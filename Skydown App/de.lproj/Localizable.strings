@@ -1383,3 +1383,8 @@
 "agent.error.title" = "Agent braucht Aufmerksamkeit";
 "agent.error.retry" = "Erneut versuchen";
 "agent.error.upgrade" = "Upgrade";
+"settings.ai_control.primary_action_hint" = "Hauptaktion: Automation Control oeffnen und Workflow-Aenderungen speichern.";
+"settings.artist_page.create.title" = "Neue Artist-Seite";
+"settings.artist_page.create.name_placeholder" = "Artist-Name (22)";
+"settings.artist_page.create.visibility_hint" = "Wird direkt im Music Hub sichtbar.";
+"settings.artist_page.create.add" = "Artist hinzufuegen";

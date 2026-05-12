@@ -1,13 +1,10 @@
 package com.nash.skyos
 
-import android.Manifest
 import android.content.pm.ApplicationInfo
 import android.media.AudioManager
 import android.graphics.Color as AndroidColor
-import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.compose.setContent
@@ -29,7 +26,6 @@ import com.nash.skyos.data.AiAccessMode
 import com.nash.skyos.data.AiConversationHistoryStore
 import com.nash.skyos.data.AiVisualReferenceLibraryPreferences
 import com.nash.skyos.data.CheckoutRedirectStore
-import com.nash.skyos.data.NotificationPermissionCoordinator
 import com.nash.skyos.data.AppSessionStore
 import com.nash.skyos.data.MembershipAnalyticsTracker
 import com.nash.skyos.data.SpotifyAuthManager
@@ -52,12 +48,6 @@ class MainActivity : ComponentActivity() {
         const val EXTRA_UI_TEST_SIGNED_IN_USER = "ui_test_signed_in_user"
         /** When used with [EXTRA_UI_TEST_SIGNED_IN_USER], session resolves as platform owner (Owner hub). */
         const val EXTRA_UI_TEST_PLATFORM_OWNER = "ui_test_platform_owner"
-    }
-
-    private val notificationPermissionLauncher = registerForActivityResult(
-        ActivityResultContracts.RequestPermission(),
-    ) {
-        NotificationPermissionCoordinator.markPrompted(this)
     }
 
     @OptIn(ExperimentalLayoutApi::class)
@@ -124,9 +114,6 @@ class MainActivity : ComponentActivity() {
         )
         handleIncomingLink(intent?.data)
         volumeControlStream = AudioManager.STREAM_MUSIC
-        if (!isUiTestLaunch) {
-            maybeRequestNotificationPermissionOnLaunch()
-        }
         lifecycleScope.launch {
             AppFeatureFlagsStore.refresh()
         }
@@ -180,16 +167,6 @@ class MainActivity : ComponentActivity() {
             lifecycleScope.launch {
                 SpotifyAuthManager.handleRedirect(uri)
             }
-        }
-    }
-
-    private fun maybeRequestNotificationPermissionOnLaunch() {
-        if (!NotificationPermissionCoordinator.shouldRequestOnLaunch(this)) {
-            return
-        }
-        NotificationPermissionCoordinator.markPrompted(this)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
         }
     }
 

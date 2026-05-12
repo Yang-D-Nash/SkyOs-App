@@ -6,27 +6,32 @@ Single source of truth for live release state is `docs/release/store-upload-runb
 
 ## Current RC Snapshot
 
-Status as of 2026-05-08 CEST: backend Meta/social live-data setup remains deployed, and the previous
-AI visual fullscreen / Android display hotfix RC is superseded by the premium brand-system release prep candidate.
-Current prepared client identity is iOS build `10029` and Android versionCode `10032`. The duplicate top
-`22 Music`/Zweizwei social entry remains removed so the hub shows only the five canonical artists, AI-generated
-visuals open full-screen on both platforms, and the iOS/Android settings/admin surfaces now use the premium
+Status as of 2026-05-12 17:17 CEST: release owner confirmed the app is out. Backend
+Meta/social live-data setup remains deployed, and the previous App Store Connect build `10029` /
+Play versionCode `10032` uploads are superseded by the post-hardening release. Current released
+client identity is iOS build `10030` and Android versionCode `10033`; Android versionCode `10034`
+is completed on the Play internal track and has passed a Play-installed Samsung Fold smoke. The duplicate top `22 Music`/Zweizwei
+social entry remains removed so the hub shows only the five canonical artists, AI-generated visuals
+open full-screen on both platforms, and the iOS/Android settings/admin surfaces now use the premium
 tokenized control system.
-Public store rollout remains `no-go` until the open
-items in [release/store-upload-runbook.md](release/store-upload-runbook.md) are closed.
+Post-release monitoring remains active until the store consoles show no new policy, crash,
+subscription, or data-safety issues. Android versionCode `10033` has passed expanded
+Play-installed navigation smoke; Android `10034` has passed local release gate, Play internal
+completion, and Play-installed tester smoke; iOS build `10030` has passed installed store/TestFlight navigation smoke through a
+destination-artifacts XCUITest runner.
 
-Known open release gates:
+Known open post-release gates:
 
-- App Store Connect: iOS build `10029` uploaded; wait for processing, then attach it to Internal TestFlight testers.
-- Google Play: Android versionCode `10032` is uploaded as Internal Testing draft; review and roll it to internal testers.
-- Store assets: upload/map the generated iPhone, iPad, Play-compliant Android screenshots, and Play listing graphics.
-- Store URLs and legal: replace placeholder console URLs with final hosted pages and confirm final legal approval.
-- QA: complete real-device smoke from uploaded store artifacts on iPhone and Android.
+- App Store Connect: confirm build `10030` status and review any warnings/messages after release.
+- Google Play: internal track reports Android versionCode `10034` as `completed`, no production/beta/alpha release exists, and Samsung Fold tester smoke passed from the Play-installed `10034`. Owner approved widening, but Play API production/closed-track validation is blocked by `FAILED_PRECONDITION`; finish Play Console setup/review/country availability tasks before retrying.
+- Store assets/listing: confirm uploaded iPhone, iPad, Android screenshots, and Play listing graphics are mapped as intended.
+- Store URLs and legal: confirm public privacy/terms/support URLs and final legal wording in both consoles.
+- QA: real-device navigation smoke is passed on iOS `10030`, Android `10033`, and Android hotfix `10034`; `10034` fixes the German Payments copy.
 - Handover/ops: complete USB + Mac reset handover checklist in `docs/release/mac-reset-usb-handover.md`.
 
 Post-release automation note:
 
-- Google Play automated upload is working through Fastlane with the local Play service-account JSON; keep that key out of git and rotate it if it is ever exposed.
+- Google Play automated draft upload is working through Fastlane with the local Play service-account JSON; keep that key out of git and rotate it if it is ever exposed. `10034` now has tester-device smoke evidence.
 
 ## 1. Source and Hygiene
 

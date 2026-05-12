@@ -68,43 +68,10 @@ object ProductivityReminderNotificationCenter {
             .apply()
         val pi = buildPendingIntent(context, reminderId)
         try {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                if (am.canScheduleExactAlarms()) {
-                    am.setAlarmClock(
-                        AlarmManager.AlarmClockInfo(at, activityLaunchPendingIntent(context)),
-                        pi,
-                    )
-                } else {
-                    am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi)
-                }
-            } else {
-                @Suppress("DEPRECATION")
-                am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi)
-            }
-        } catch (e: SecurityException) {
-            Log.w("Reminders", "Exact alarm scheduling denied; falling back to inexact alarm.", e)
-            try {
-                @Suppress("DEPRECATION")
-                am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi)
-            } catch (e2: Exception) {
-                Log.w("Reminders", "Could not schedule fallback alarm.", e2)
-            }
+            am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi)
         } catch (e: Exception) {
             Log.w("Reminders", "Could not schedule alarm.", e)
         }
-    }
-
-    private fun activityLaunchPendingIntent(context: Context): PendingIntent {
-        val app = context.applicationContext
-        val i = Intent(app, MainActivity::class.java)
-            .setAction(Intent.ACTION_VIEW)
-            .setData(Uri.parse("com.nash.skyos://reminders"))
-        return PendingIntent.getActivity(
-            app,
-            1,
-            i,
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
-        )
     }
 
     fun cancel(context: Context, reminderId: String) {

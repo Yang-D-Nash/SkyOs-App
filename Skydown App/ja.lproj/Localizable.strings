@@ -1401,3 +1401,8 @@
 "orders.status.failed" = "失敗";
 "orders.status.expired" = "期限切れ";
 "orders.status.canceled" = "キャンセル";
+"settings.ai_control.primary_action_hint" = "メイン操作: Automation Controlを開き、ワークフローの変更を保存します。";
+"settings.artist_page.create.title" = "新しいアーティストページ";
+"settings.artist_page.create.name_placeholder" = "アーティスト名 (22)";
+"settings.artist_page.create.visibility_hint" = "Music Hubに直接表示されます。";
+"settings.artist_page.create.add" = "アーティストを追加";

@@ -1758,7 +1758,7 @@ struct SettingsView: View {
     private var personalAgentServiceSectionCard: some View {
         SettingsSectionCard(title: AppLocalized.text("settings.ai_control.title", fallback: "AI control"), colorScheme: effectiveColorScheme) {
             VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingPill) {
-                Text("Primary action: open automation control and save workflow changes.")
+                Text(AppLocalized.text("settings.ai_control.primary_action_hint", fallback: "Primary action: open automation control and save workflow changes."))
                     .font(.footnote)
                     .foregroundColor(AppColors.secondaryText(for: effectiveColorScheme))
                 ScrollView(.horizontal, showsIndicators: false) {
@@ -7523,11 +7523,11 @@ private struct SettingsArtistPageCreateCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingRelaxed) {
-            Text("Neue Artist-Seite")
+            Text(AppLocalized.text("settings.artist_page.create.title", fallback: "New artist page"))
                 .font(.headline)
                 .foregroundColor(AppColors.text(for: colorScheme))
 
-            TextField("Artist-Name (22)", text: $artistNameDraft)
+            TextField(AppLocalized.text("settings.artist_page.create.name_placeholder", fallback: "Artist name (22)"), text: $artistNameDraft)
                 .textInputAutocapitalization(.words)
                 .disableAutocorrection(true)
                 .foregroundColor(AppColors.text(for: colorScheme))
@@ -7536,12 +7536,12 @@ private struct SettingsArtistPageCreateCard: View {
                 .background(AppColors.cardBackground(for: colorScheme))
                 .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.denseRadius, style: .continuous))
 
-            Text("Wird direkt im Music Hub sichtbar.")
+            Text(AppLocalized.text("settings.artist_page.create.visibility_hint", fallback: "Visible directly in Music Hub."))
                 .font(.caption)
                 .foregroundColor(AppColors.secondaryText(for: colorScheme))
 
             SkydownBrandActionButton(
-                title: "Artist hinzufuegen",
+                title: AppLocalized.text("settings.artist_page.create.add", fallback: "Add artist"),
                 systemImage: "plus",
                 accent: AppColors.accentMystic(for: colorScheme),
                 colorScheme: colorScheme,

@@ -40,8 +40,8 @@ It brings AI, Music, Video, Merch, reminders, tasks, notes, and workflow automat
 native product flow so users can move faster without switching between disconnected apps.
 
 Reminder workflows are already end-to-end live: users can create a timed reminder in natural
-language and receive an automatic push notification on signed-in iPhone or Android devices at the
-scheduled time.
+language and receive a push notification on signed-in iPhone or Android devices when the reminder is
+due.
 
 AI and Agent are built as focused workspaces for prompts, responses, and guided execution. Music is
 curated as a dedicated ZweiZwei / 22 environment. Video stays integrated into the Skydown

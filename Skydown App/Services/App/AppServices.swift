@@ -104,15 +104,11 @@ final class NotificationPermissionStore: ObservableObject {
     @Published private(set) var authorizationStatus: UNAuthorizationStatus = .notDetermined
 
     private let center: UNUserNotificationCenter
-    private let defaults: UserDefaults
-    private let promptedAtLaunchKey = "skydown.notifications.prompted.once"
 
     init(
-        center: UNUserNotificationCenter = .current(),
-        defaults: UserDefaults = .standard
+        center: UNUserNotificationCenter = .current()
     ) {
         self.center = center
-        self.defaults = defaults
         Task {
             await refresh()
         }
@@ -136,12 +132,6 @@ final class NotificationPermissionStore: ObservableObject {
 
     func requestAuthorizationIfNeededOnLaunch() async {
         await refresh()
-        if authorizationStatus == .notDetermined {
-            guard defaults.bool(forKey: promptedAtLaunchKey) == false else { return }
-            _ = await requestAuthorization()
-            defaults.set(true, forKey: promptedAtLaunchKey)
-            return
-        }
         if notificationsEnabled {
             await MainActor.run {
                 UIApplication.shared.registerForRemoteNotifications()

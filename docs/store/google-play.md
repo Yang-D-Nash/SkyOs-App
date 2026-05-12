@@ -35,8 +35,8 @@ Instead of fragmented tools, Skydown combines AI, Music, Video, Merch, reminders
 workflow automation in one clear structure with a calm interface and consistent interaction
 patterns.
 
-Reminder is already fully operational end to end: users can create reminders in natural language and
-get automatic push notifications on signed-in devices at the right time.
+Reminder is already operational end to end: users can create reminders in natural language and get
+push notifications on signed-in devices when reminders are due.
 
 AI and Agent are designed as practical workspaces for input, context, and results. Music is
 presented in a dedicated ZweiZwei / 22 environment. Video stays integrated into the Skydown

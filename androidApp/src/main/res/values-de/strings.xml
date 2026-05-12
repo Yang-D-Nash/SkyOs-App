@@ -484,7 +484,7 @@
     <string name="home_sheet_add">Hinzufuegen</string>
     <string name="order_topbar_title">Bestellungen</string>
     <string name="order_topbar_subtitle">Status, Mengen und Rückstand klar im Blick.</string>
-    <string name="order_action_close">Schliessen</string>
+    <string name="order_action_close">Schließen</string>
     <string name="order_syncing_title">Synchronisierung</string>
     <string name="order_syncing_line1">Bestellungen werden aktualisiert…</string>
     <string name="order_syncing_line2">Die Uebersicht wird sicher aktualisiert.</string>
@@ -549,7 +549,7 @@
         <item quantity="one">%d Bestellung</item>
         <item quantity="other">%d Bestellungen</item>
     </plurals>
-    <string name="common_close">Schließen Sie</string>
+    <string name="common_close">Schließen</string>
     <string name="common_public">Öffentlich</string>
     <string name="common_private">Privat</string>
     <string name="common_home_badge">Startseite</string>
@@ -1066,7 +1066,7 @@
     <string name="settings_card_header_music">Music-Hub-Header</string>
     <string name="settings_card_header_shop">Shop-Header</string>
     <string name="settings_card_header_video">Video-Header</string>
-    <string name="settings_payment_method_stripe">Streifen</string>
+    <string name="settings_payment_method_stripe">Stripe</string>
     <string name="settings_payment_method_paypal">PayPal</string>
     <string name="settings_payment_method_klarna">Klarna</string>
     <string name="settings_subadmin_music_title">Musik verwalten</string>

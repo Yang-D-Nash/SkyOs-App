@@ -1401,3 +1401,8 @@
 "orders.status.failed" = "Fallido";
 "orders.status.expired" = "Caducado";
 "orders.status.canceled" = "Cancelado";
+"settings.ai_control.primary_action_hint" = "Accion principal: abrir el control de automatizacion y guardar cambios del flujo.";
+"settings.artist_page.create.title" = "Nueva pagina de artista";
+"settings.artist_page.create.name_placeholder" = "Nombre de artista (22)";
+"settings.artist_page.create.visibility_hint" = "Visible directamente en Music Hub.";
+"settings.artist_page.create.add" = "Anadir artista";

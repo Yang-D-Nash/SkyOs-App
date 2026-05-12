@@ -10,19 +10,6 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 
 object NotificationPermissionCoordinator {
-    private const val prefsName = "skydown.permissions"
-    private const val notificationPromptedKey = "notifications.prompted.once"
-
-    fun shouldRequestOnLaunch(context: Context): Boolean {
-        if (!requiresRuntimePermission()) {
-            return false
-        }
-        if (hasRuntimePermission(context)) {
-            return false
-        }
-        return !wasPromptedBefore(context)
-    }
-
     fun requiresRuntimePermission(): Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
 
     fun hasRuntimePermission(context: Context): Boolean {
@@ -37,14 +24,6 @@ object NotificationPermissionCoordinator {
 
     fun areNotificationsEnabled(context: Context): Boolean {
         return NotificationManagerCompat.from(context).areNotificationsEnabled() && hasRuntimePermission(context)
-    }
-
-    fun markPrompted(context: Context) {
-        context.applicationContext
-            .getSharedPreferences(prefsName, Context.MODE_PRIVATE)
-            .edit()
-            .putBoolean(notificationPromptedKey, true)
-            .apply()
     }
 
     fun openNotificationSettings(context: Context) {
@@ -63,11 +42,5 @@ object NotificationPermissionCoordinator {
             }
             appContext.startActivity(fallbackIntent)
         }
-    }
-
-    private fun wasPromptedBefore(context: Context): Boolean {
-        return context.applicationContext
-            .getSharedPreferences(prefsName, Context.MODE_PRIVATE)
-            .getBoolean(notificationPromptedKey, false)
     }
 }

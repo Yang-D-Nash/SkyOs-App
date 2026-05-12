@@ -1401,3 +1401,8 @@
 "orders.status.failed" = "Başarısız";
 "orders.status.expired" = "Süresi doldu";
 "orders.status.canceled" = "İptal edildi";
+"settings.ai_control.primary_action_hint" = "Ana islem: otomasyon kontrolunu ac ve is akisi degisikliklerini kaydet.";
+"settings.artist_page.create.title" = "Yeni sanatci sayfasi";
+"settings.artist_page.create.name_placeholder" = "Sanatci adi (22)";
+"settings.artist_page.create.visibility_hint" = "Music Hub icinde dogrudan gorunur.";
+"settings.artist_page.create.add" = "Sanatci ekle";

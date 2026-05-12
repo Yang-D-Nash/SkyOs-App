@@ -1401,3 +1401,8 @@
 "orders.status.failed" = "Mislukt";
 "orders.status.expired" = "Verlopen";
 "orders.status.canceled" = "Geannuleerd";
+"settings.ai_control.primary_action_hint" = "Primaire actie: open automatiseringsbeheer en sla workflowwijzigingen op.";
+"settings.artist_page.create.title" = "Nieuwe artiestpagina";
+"settings.artist_page.create.name_placeholder" = "Artiestennaam (22)";
+"settings.artist_page.create.visibility_hint" = "Direct zichtbaar in Music Hub.";
+"settings.artist_page.create.add" = "Artiest toevoegen";

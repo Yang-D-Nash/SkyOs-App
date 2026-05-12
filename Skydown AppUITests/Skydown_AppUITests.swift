@@ -194,6 +194,98 @@ final class Skydown_AppUITests: XCTestCase {
     }
 
     @MainActor
+    func testInstalledStoreBuildCoreNavigationSmoke() throws {
+        let app = XCUIApplication(bundleIdentifier: "com.skydown.ios")
+        app.terminate()
+        app.launch()
+
+        XCTAssertTrue(
+            app.wait(for: .runningForeground, timeout: 30),
+            "The installed SkyOS store build should launch into the foreground."
+        )
+
+        if !waitForMainShellChrome(app: app, timeout: 6) {
+            let landingEntrypoints = [
+                app.buttons["launch.hero.open_home"].firstMatch,
+                app.buttons["Open Home"].firstMatch,
+                app.buttons["Home öffnen"].firstMatch,
+                app.buttons["launch.open_music"].firstMatch,
+            ]
+            guard let entrypoint = landingEntrypoints.first(where: { $0.waitForExistence(timeout: 4) }) else {
+                XCTFail("Landing or main shell entry point should be visible in the installed store build.")
+                return
+            }
+            entrypoint.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        }
+
+        XCTAssertTrue(
+            waitForMainShellChrome(app: app, timeout: 45),
+            "The installed store build should reach the main shell."
+        )
+        attachScreenshot(app, name: "store-smoke-01-shell")
+
+        tapTab(app: app, index: 0)
+        XCTAssertTrue(
+            app.descendants(matching: .any)["shop.root"].firstMatch.waitForExistence(timeout: 30),
+            "Merch should open from the installed store build."
+        )
+        attachScreenshot(app, name: "store-smoke-02-merch")
+
+        tapTab(app: app, index: 1)
+        XCTAssertTrue(
+            app.descendants(matching: .any)["music.hub.root"].firstMatch.waitForExistence(timeout: 30),
+            "Music should open from the installed store build."
+        )
+        attachScreenshot(app, name: "store-smoke-03-music")
+
+        tapTab(app: app, index: 3)
+        let videoHeader = app.descendants(matching: .any)["video.hub.library.header"].firstMatch
+        XCTAssertTrue(
+            videoHeader.waitForExistence(timeout: 35) ||
+            app.staticTexts["Video"].firstMatch.waitForExistence(timeout: 2) ||
+            app.staticTexts["Videos"].firstMatch.waitForExistence(timeout: 2),
+            "Video should open from the installed store build."
+        )
+        attachScreenshot(app, name: "store-smoke-04-video")
+
+        tapTab(app: app, index: 4)
+        XCTAssertTrue(
+            app.buttons["tools.mode.bot"].firstMatch.waitForExistence(timeout: 35) ||
+            app.buttons["tools.mode.agent"].firstMatch.waitForExistence(timeout: 2) ||
+            app.staticTexts["Core AI"].firstMatch.waitForExistence(timeout: 2) ||
+            app.staticTexts["KI"].firstMatch.waitForExistence(timeout: 2),
+            "AI should open from the installed store build."
+        )
+        attachScreenshot(app, name: "store-smoke-05-ai")
+
+        if app.buttons["ai.hub.exit"].firstMatch.waitForExistence(timeout: 4) {
+            app.buttons["ai.hub.exit"].firstMatch.tap()
+            XCTAssertTrue(waitForMainShellChrome(app: app, timeout: 20), "Main shell should return after leaving AI.")
+        }
+
+        openSettings(app: app)
+        XCTAssertTrue(
+            app.descendants(matching: .any)["settings.root"].firstMatch.waitForExistence(timeout: 30),
+            "Settings should open from the installed store build."
+        )
+
+        let privacyButtons = [
+            app.buttons["Privacy"].firstMatch,
+            app.buttons["Datenschutz"].firstMatch,
+            app.staticTexts["Privacy"].firstMatch,
+            app.staticTexts["Datenschutz"].firstMatch,
+        ]
+        if !privacyButtons.contains(where: { $0.exists }) {
+            app.swipeUp()
+        }
+        XCTAssertTrue(
+            privacyButtons.contains(where: { $0.waitForExistence(timeout: 6) }),
+            "Settings should expose Privacy/Datenschutz legal content in the installed store build."
+        )
+        attachScreenshot(app, name: "store-smoke-06-settings-legal")
+    }
+
+    @MainActor
     func testAppStoreScreenshots() throws {
         let app = XCUIApplication()
         app.launchArguments += [
@@ -1365,5 +1457,13 @@ private extension Skydown_AppUITests {
         try? fileManager.createDirectory(at: outputURL, withIntermediateDirectories: true)
         let fileURL = outputURL.appendingPathComponent("\(name).png")
         try? screenshot.pngRepresentation.write(to: fileURL, options: .atomic)
+    }
+
+    @MainActor
+    func attachScreenshot(_ app: XCUIApplication, name: String) {
+        let attachment = XCTAttachment(screenshot: app.screenshot())
+        attachment.name = name
+        attachment.lifetime = .keepAlways
+        add(attachment)
     }
 }

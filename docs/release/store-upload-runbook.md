@@ -1,6 +1,6 @@
 # SkyOS Store Upload Runbook
 
-Last updated: 2026-05-12 CEST (release owner confirmed the app is out; Android 10034 hotfix completed on Play internal and passed Play-installed smoke.)
+Last updated: 2026-05-16 CEST (premium production calculator/support funnel uploaded: iOS 10031 processing in App Store Connect; Android 10035 uploaded to Play internal testing as draft.)
 Owner: Release Engineering
 
 Single source of truth for current release state: this file.
@@ -12,20 +12,21 @@ If any other release note conflicts with this runbook, follow this runbook.
 - Bundle ID: `com.skydown.ios`
 - Display Name: `SkyOS` (from `SkydownApp-Info.plist`)
 - Version: `1.0.0`
-- Build: `10030` (current project version; post-hardening release candidate)
+- Build: `10031` (current project version; premium production calculator/support funnel release candidate)
 - Team ID: `F3BNLG6L7P`
 
 ### Android
 - Application ID: `com.nash.skyos`
 - App Label: `SkyOS`
 - versionName: `1.0.0`
-- versionCode: `10034`
+- versionCode: `10035`
 - Play Billing Library: `8.3.0`
 
 ## Current Release Status
 
 - Release owner confirmation: app is out as of 2026-05-12 13:24 CEST.
 - Current shipped/released client identities: iOS `SkyOS 1.0.0 (10030)` and Android `SkyOS 1.0.0 (10033)`.
+- Current upload candidates: iOS `SkyOS 1.0.0 (10031)` uploaded to App Store Connect at 2026-05-16 23:15 CEST and package processing started; Android `SkyOS 1.0.0 (10035)` uploaded to Google Play internal testing as a draft at 2026-05-16 22:28 CEST. These contain the premium Video production calculator and unified request/support backend.
 - Android hotfix candidate: versionCode `10034` corrects the German Payments provider copy (`Stripe`, not `Streifen`) and German close labels. It was uploaded to Google Play internal testing as a draft at 2026-05-12 14:28 CEST, later completed on the internal track, and is not production/public.
 - Google Play API status at 2026-05-12 15:15 CEST: internal track contains `10034` with status `completed`; production, beta, and alpha tracks have no releases. The Samsung Fold installed Play package `versionCode=10034` at 2026-05-12 17:03 CEST and passed the Play-installed hotfix smoke.
 - Previous store uploads iOS `10029` and Android `10032` are superseded and must not be selected for tester/public rollout.
@@ -102,22 +103,25 @@ Hosting currently serves `site/` at **`https://skydown-a6add.web.app`** (privacy
 
 ## Build Artifacts
 
-- iOS archive: `build/ios/SkyOS-1.0.0-10030-20260512.xcarchive` (created 2026-05-12, identity target `SkyOS` / `com.skydown.ios` / `1.0.0` / `10030`)
+- iOS archive: `build/ios/SkyOS-1.0.0-10031-20260516.xcarchive` (created 2026-05-16, identity target `SkyOS` / `com.skydown.ios` / `1.0.0` / `10031`)
 - iOS UI test evidence: latest full fresh UI-test evidence remains `build/ios/Skydown-App-10018-ui-tests-fresh-20260428-170034.xcresult` and raw log `build/ios/Skydown-App-10018-ui-tests-fresh-20260428-170034.log`; build `10020` contains the refreshed keyboard dismissal and Agent new-conversation UX after that gate.
-- iOS IPA export: `build/ios/export-10030/SkyOS.ipa` (exported 2026-05-12 12:09 CEST using `destination=export`, SHA-256 `53763455354820e7945abd3868f97dcd6fc2a89910843e3d9a96efd1a59d9b7f`)
-- iOS upload evidence: `xcodebuild -exportArchive` using `build/ios/ExportOptions-app-store-upload-10030.plist` completed with `Upload succeeded` and `** EXPORT SUCCEEDED **` at 2026-05-12 13:15 CEST.
-- iOS upload status: UPLOADED for build `10030`; package processing started in App Store Connect. Build `10029` was uploaded on 2026-05-08 but is superseded.
-- Android AAB: `androidApp/build/outputs/bundle/release/androidApp-release.aab` (rebuilt 2026-05-12 14:24 CEST, versionCode `10034`, SHA-256 `ba9adc71291d734bbc12b13114a953b30c2b99bf5b0e3002ec7932eacd65dd92`)
-- Android APK: `androidApp/build/outputs/apk/release/androidApp-release.apk` (rebuilt 2026-05-12 14:24 CEST, versionCode `10034`, SHA-256 `0d7a2ee20b2ff6f1013aa0aecd3cd3197aa7cda727865204579f75568429c40b`)
+- iOS upload evidence: `xcodebuild -exportArchive` using `build/ios/ExportOptions-app-store-upload-10031.plist` completed with `Upload succeeded`, `Uploaded Skydown App`, and `** EXPORT SUCCEEDED **` at 2026-05-16 23:15 CEST.
+- iOS upload status: UPLOADED for build `10031`; package processing started in App Store Connect. Build `10030` is the currently released/superseded baseline for this follow-up.
+- Android AAB: `androidApp/build/outputs/bundle/release/androidApp-release.aab` (rebuilt 2026-05-16 22:18 CEST, versionCode `10035`, SHA-256 `c751600ea768c330de6083b5d260c358bd2042c1103e2a746cb9235000812839`)
+- Android APK: `androidApp/build/outputs/apk/release/androidApp-release.apk` (rebuilt 2026-05-16 22:18 CEST, versionCode `10035`, SHA-256 `944e04bd9fb901a0ee598838d52138417cb4ab7a44560587d18f8c1d198fc2c9`)
 
 ## Upload Status
 
 ### iOS Upload Status
+- Archive build: SUCCEEDED for current build `10031` at `build/ios/SkyOS-1.0.0-10031-20260516.xcarchive`.
+- App Store Connect upload: SUCCEEDED for current build `10031` at 2026-05-16 23:15 CEST; package processing started.
 - Archive build: SUCCEEDED for current build `10030` at `build/ios/SkyOS-1.0.0-10030-20260512.xcarchive`.
 - App Store IPA export: SUCCEEDED for current build `10030` at `build/ios/export-10030/SkyOS.ipa`.
 - App Store Connect upload: SUCCEEDED for current build `10030` at 2026-05-12 13:15 CEST.
 - Processing/status follow-up: release owner confirmed the app is out at 2026-05-12 13:24 CEST; continue monitoring App Store Connect status for build `10030`.
 - Notes:
+  - Target upload build `10031` contains the premium Video production calculator, unified request/support sheet, and `submitAppRequest` backend callable. Upload used `build/ios/ExportOptions-app-store-upload-10031.plist` with `destination=upload` and `manageAppVersionAndBuildNumber=false`.
+  - Xcode reported missing dSYMs for FirebaseFirestoreInternal, absl, grpc, grpcpp, and openssl_grpc during symbol upload for build `10031`; app package upload still succeeded.
   - Target upload build `10030` is required because build `10029` does not contain the 2026-05-12 localization, notification, exact-alarm, and dependency hardening changes.
   - Upload used `build/ios/ExportOptions-app-store-upload-10030.plist` with `destination=upload` and `manageAppVersionAndBuildNumber=false`.
   - Keep `manageAppVersionAndBuildNumber=false` in ExportOptions for reproducible build-number control.
@@ -149,6 +153,9 @@ Hosting currently serves `site/` at **`https://skydown-a6add.web.app`** (privacy
   - Previous build `10003` had resolved the Apple AppIcon alpha rejection (`90717`) by converting active AppIcon PNGs to opaque RGB.
 
 ### Google Upload Status
+- Active upload candidate versionCode `10035` passed clean Android release gate locally at 2026-05-16 22:18 CEST.
+- Fastlane `validate_android_internal` passed against Google Play for versionCode `10035` at 2026-05-16 22:20 CEST.
+- Fastlane `upload_android_internal` uploaded versionCode `10035` to Google Play internal testing as a draft at 2026-05-16 22:28 CEST. This did not start a production rollout.
 - Release AAB build: SUCCEEDED for versionCode `10031`, but Google Play rejected validation because that versionCode had already been used.
 - Active hotfix candidate versionCode `10034` passed release identity check and clean Android release gate locally at 2026-05-12 14:24 CEST.
 - Fastlane `validate_android_internal` passed against Google Play for versionCode `10034` at 2026-05-12 14:26 CEST.
@@ -167,6 +174,7 @@ Hosting currently serves `site/` at **`https://skydown-a6add.web.app`** (privacy
 - Play upload automation: WORKING via Fastlane `upload_android_internal` when `SUPPLY_JSON_KEY` points at the local Play service-account JSON.
 - Notes:
   - Fastlane used `release_status: draft`, so this did not start a production rollout.
+  - VersionCode `10035` contains the premium Video production calculator, live quote breakdown, support/request submission flow, and `submitAppRequest` backend integration.
   - VersionCode `10034` supersedes `10033` as an Android internal hotfix candidate for German Payments/close-label copy only. It is completed on the Play internal track and passed a Play-installed tester smoke. Owner approved widening, but Play API blocks production/closed promotion until console prerequisites are resolved.
   - VersionCode `10033` is required for the 2026-05-12 release-hardening follow-up; previous draft `10032` is superseded.
   - VersionCode `10032` supersedes `10031` for the premium brand release prep upload after Play reported `10031` as already used.

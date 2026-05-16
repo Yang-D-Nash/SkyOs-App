@@ -1,4 +1,4 @@
-# SkyOS Imprint
+# 22kyOs Imprint
 
 Status: release operator baseline. Operator details are set from the current owner-provided launch
 data; any outside legal review can continue alongside the release and should update this package if
@@ -16,7 +16,7 @@ Current repository baseline:
 
 ## Product
 
-- Product name: `SkyOS`
+- Product name: `22kyOs`
 - Ecosystem / operator context: `Skydown`
 
 ## Contact
@@ -25,6 +25,6 @@ Current repository baseline:
 
 ## Important Note
 
-This document is the repo's canonical imprint baseline for the current SkyOS / Skydown launch
+This document is the repo's canonical imprint baseline for the current 22kyOs / Skydown launch
 package. It documents the operator identity used by app, website, store, support, and compliance
 materials.

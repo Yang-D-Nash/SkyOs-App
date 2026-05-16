@@ -47,7 +47,7 @@ struct HomeHeroIntroCard: View {
         [viewModel.featuredTrack != nil, viewModel.featuredVideo != nil].filter { $0 }.count
     }
     private var dynamicTitle: String {
-        AppLocalized.text("home.hero.title", fallback: "SkyOS")
+        AppLocalized.text("home.hero.title", fallback: "22kyOs")
     }
     private var dynamicSubtitle: String {
         String(
@@ -83,7 +83,7 @@ struct HomeHeroIntroCard: View {
     var body: some View {
         BrandHeroSurface(
             colorScheme: colorScheme,
-            eyebrow: screenHeaderSettingsStore.settings.resolvedHomeEyebrow ?? "SkyOS",
+            eyebrow: screenHeaderSettingsStore.settings.resolvedHomeEyebrow ?? "22kyOs",
             title: screenHeaderSettingsStore.settings.resolvedHomeTitle ?? dynamicTitle,
             subtitle: screenHeaderSettingsStore.settings.resolvedHomeSubtitle ?? dynamicSubtitle,
             detail: screenHeaderSettingsStore.settings.resolvedHomeDetail ?? dynamicDetail,

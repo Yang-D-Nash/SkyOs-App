@@ -55,7 +55,7 @@ fun MerchandiseCard(
     /** Denser, calmer treatment for later rows (curated rhythm, not a new flow). */
     shelfSettled: Boolean = false,
 ) {
-    // SkyOS retail accents only — never third-party brand colors for catalog source.
+    // 22kyOs retail accents only — never third-party brand colors for catalog source.
     val accentColor = if (item.featured) {
         MaterialTheme.colorScheme.tertiary
     } else {

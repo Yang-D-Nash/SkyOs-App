@@ -272,7 +272,7 @@ enum LegalTextTemplateFactory {
         let symbolicCodeExplanation = settings.resolvedSymbolicCodeExplanation
 
         return """
-        SkyOS Guide · \(brand)
+        22kyOs Guide · \(brand)
 
         Stand: \(updatedAt)
 

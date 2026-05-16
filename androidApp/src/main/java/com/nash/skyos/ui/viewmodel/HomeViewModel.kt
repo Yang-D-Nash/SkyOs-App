@@ -47,7 +47,7 @@ class HomeViewModel(
     val uiState: StateFlow<HomeUiState> = _uiState.asStateFlow()
     private var refreshGeneration: Long = 0
 
-    /** SkyOS Home notes auto-expire (align with creator-tier AI note retention messaging). */
+    /** 22kyOs Home notes auto-expire (align with creator-tier AI note retention messaging). */
     private val noteRetentionMillis: Long = 7L * 24L * 60L * 60L * 1000L
 
     private fun resString(resId: Int) = getApplication<Application>().getString(resId)

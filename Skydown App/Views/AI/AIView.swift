@@ -367,7 +367,7 @@ private struct AIPlanPreviewCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingMicro) {
-            Text(AppLocalized.text("ai.membership.plans.title", fallback: "SkyOS AI plans"))
+            Text(AppLocalized.text("ai.membership.plans.title", fallback: "22kyOs AI plans"))
                 .font(.caption2.weight(.bold))
                 .foregroundColor(AppColors.accent(for: colorScheme))
             Text(AppLocalized.text("ai.membership.plans.tiers", fallback: "Free, Pro, Creator"))
@@ -694,7 +694,7 @@ struct AIMembershipSheet: View {
             .padding()
             }
             .background(AppColors.primaryBackground(for: colorScheme).ignoresSafeArea())
-            .navigationTitle(AppLocalized.text("ai.membership.sheet.title", fallback: "SkyOS AI Membership"))
+            .navigationTitle(AppLocalized.text("ai.membership.sheet.title", fallback: "22kyOs AI Membership"))
             .navigationBarTitleDisplayMode(.inline)
             .skydownNavigationChrome(colorScheme: colorScheme)
             .toolbar {
@@ -779,7 +779,7 @@ private struct AIEmptyStateHeader: View {
                 .shadow(color: accent.opacity(0.22), radius: 14, y: 8)
 
                 VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingSubtle) {
-                    Text(AppLocalized.text("ai.bot.hero.title", fallback: "SkyOS AI"))
+                    Text(AppLocalized.text("ai.bot.hero.title", fallback: "22kyOs AI"))
                         .font(
                             isCompact
                                 ? .system(size: 25, weight: .black, design: .rounded)
@@ -874,7 +874,7 @@ private struct AIDisabledCard: View {
                 Image(systemName: "lock.fill")
                     .font(.caption.weight(.bold))
                     .foregroundColor(AppColors.accent(for: colorScheme))
-                Text(AppLocalized.text("ai.bot.paused", fallback: "SkyOS Bot paused"))
+                Text(AppLocalized.text("ai.bot.paused", fallback: "22kyOs Bot paused"))
                     .font(.subheadline.weight(.bold))
                     .foregroundColor(AppColors.text(for: colorScheme))
                 Spacer(minLength: 0)
@@ -1028,7 +1028,7 @@ private struct AIMessageBubble: View {
                 Text(
                     isUser
                         ? AppLocalized.text("agent.bubble.user", fallback: "You")
-                        : AppLocalized.text("ai.bot.bubble.assistant", fallback: "SkyOS Bot")
+                        : AppLocalized.text("ai.bot.bubble.assistant", fallback: "22kyOs Bot")
                 )
                     .font(.caption.weight(.bold))
                     .foregroundColor(isUser ? .white.opacity(0.9) : AppColors.accent(for: colorScheme))
@@ -1045,7 +1045,7 @@ private struct AIMessageBubble: View {
                                 scale: 0.72
                             )
 
-                            Text(AppLocalized.text("ai.bot.progress.building", fallback: "SkyOS Bot is drafting a calm answer…"))
+                            Text(AppLocalized.text("ai.bot.progress.building", fallback: "22kyOs Bot is drafting a calm answer…"))
                                 .font(.subheadline.weight(.semibold))
                                 .foregroundColor(AppColors.secondaryText(for: colorScheme))
                         }

@@ -77,7 +77,7 @@ class SettingsViewModel : ViewModel() {
                     ?: user?.email
                         ?.substringBefore("@")
                         ?.takeIf { it.isNotBlank() }
-                    ?: if (user != null) "SkyOS User" else ""
+                    ?: if (user != null) "22kyOs User" else ""
 
                 _uiState.update {
                     it.copy(

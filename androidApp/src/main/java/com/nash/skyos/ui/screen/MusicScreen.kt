@@ -298,7 +298,7 @@ private fun MusicCatalogHero(
         modifier = modifier,
     ) {
         BrandHeroCard(
-            eyebrow = screenHeader.musicHubEyebrow.ifBlank { "SkyOS" },
+            eyebrow = screenHeader.musicHubEyebrow.ifBlank { "22kyOs" },
             title = screenHeader.musicHubTitle.ifBlank { "Music" },
             subtitle = screenHeader.musicHubSubtitle.ifBlank { "Ein Hub · drei Wege." },
             detail = screenHeader.musicHubDetail.ifBlank { "Katalog, Releases, Studio." },

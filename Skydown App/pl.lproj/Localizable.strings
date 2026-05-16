@@ -1,5 +1,5 @@
 "offline.banner.title" = "Nieaktywny";
-"brand.system.name" = "SkyOS";
+"brand.system.name" = "22kyOs";
 "brand.product.name" = "Skydown";
 "brand.music.name" = "ZweiZwei / 22";
 "brand.merch.name" = "Skydown x 22";
@@ -16,7 +16,7 @@
 "agent.queue.toast.queued" = "Zapisano offline. Wysylka automatycznie po powrocie online.";
 "agent.queue.toast.sent" = "Zadanie z kolejki wyslano pomyslnie.";
 "agent.automation.triggered" = "Uruchomiono workflow n8n.";
-"auth.login.welcome" = "Witamy w SkyOS";
+"auth.login.welcome" = "Witamy w 22kyOs";
 "auth.login.subtitle" = "Zaloguj sie, aby uzyskac dostep do konta i narzedzi tworczych.";
 "auth.login.title" = "Zaloguj sie";
 "auth.email" = "E-mail";
@@ -144,7 +144,7 @@
 "landing.video.detail" = "Otwarte materiały wideo.";
 "landing.merch.detail" = "Otwarty towar.";
 
-"home.hero.title" = "SkyOS";
+"home.hero.title" = "22kyOs";
 "home.hero.live_count" = "%d/%d na żywo";
 "home.hero.detail" = "Otwórz muzykę, filmy lub towary.";
 
@@ -168,7 +168,7 @@
 "agent.feature_status.next_title" = "NASTĘPNY";
 "agent.membership.caption" = "Creator odblokowuje większy zasięg i wydajność premium.";
 "agent.membership.sheet.subtitle" = "Aktualizacja jako postęp, nigdy jako presja.";
-"agent.paused" = "Agent SkyOS wstrzymany";
+"agent.paused" = "Agent 22kyOs wstrzymany";
 "agent.paused.detail" = "Pozostała część aplikacji pozostaje dostępna. Agent kontynuuje działanie po ponownym włączeniu.";
 "agent.prefill.create_note" = "Utwórz notatkę na temat";
 "agent.prefill.create_reminder" = "Utwórz przypomnienie dla";
@@ -179,7 +179,7 @@
 "agent.usage.warning.high" = "Wykryto wysokie użycie. Wszystko jest stabilne, ale monitorowane.";
 "agent.workspace.status.line.adjusted" = "Agent - dostosowana przestrzeń robocza";
 "agent.workspace.status.line.ready" = "Agent - przestrzeń robocza";
-"ai.bot.paused" = "SkyOS Bot wstrzymany";
+"ai.bot.paused" = "22kyOs Bot wstrzymany";
 "ai.bot.paused.detail" = "Pozostała część aplikacji pozostaje dostępna. Bot kontynuuje działanie po ponownym włączeniu.";
 "ai.empty.memory" = "Historia użytkownika pozostaje na koncie, więc bot nie uruchamia się ponownie od zera za każdym razem.";
 "ai.empty.subtitle" = "Pisz krótko i zacznij spokojnie.";
@@ -199,11 +199,11 @@
 "ai.membership.open" = "otwarty";
 "ai.membership.plans.caption" = "Odblokuj większy zasięg i priorytet, gdy tego potrzebujesz.";
 "ai.membership.plans.tiers" = "Darmowy, profesjonalny, twórca";
-"ai.membership.plans.title" = "Plany SkyOS AI";
+"ai.membership.plans.title" = "Plany 22kyOs AI";
 "ai.membership.plans.title_short" = "Członkostwo w AI";
 "ai.membership.pro_detail" = "Większy zasięg, silniejszy agent, codzienny przepływ twórców";
 "ai.membership.sheet.subtitle" = "Przede wszystkim możliwości. Brak sklepu z kredytami.";
-"ai.membership.sheet.title" = "Członkostwo w SkyOS AI";
+"ai.membership.sheet.title" = "Członkostwo w 22kyOs AI";
 "ai.membership.upgrade_hint" = "Wskazówka dotycząca aktualizacji";
 "ai.retry_in" = "Spróbuj ponownie za około";
 "ai.usage.warning.critical" = "Limit jest prawie wyczerpany.";
@@ -253,7 +253,7 @@
 "home.manager.empty" = "Czysto.";
 "home.manager.reminders.title" = "Przypomnienia";
 "home.manager.rename_placeholder" = "Nowy tytuł";
-"home.productivity.ask_anything" = "Zapytaj SkyOS o cokolwiek";
+"home.productivity.ask_anything" = "Zapytaj 22kyOs o cokolwiek";
 "home.productivity.collapse_summary" = "%d więcej - R%02d - T%02d - N%02d";
 "home.productivity.empty_notes" = "Brak ostatnich notatek";
 "home.productivity.empty_tasks" = "Brak otwartych zadań";
@@ -275,7 +275,7 @@
 "home.sheet.add" = "Dodaj";
 "home.sheet.note.hint" = "Użyj krótkiego tytułu i zachowaj konkretny pierwszy wiersz.";
 "home.sheet.reminder.date_label" = "Termin płatności";
-"home.sheet.reminder.hint" = "Wybierz wyraźny tytuł, a następnie ustaw datę i godzinę. SkyOS używa dokładnego znacznika czasu do planowania push.";
+"home.sheet.reminder.hint" = "Wybierz wyraźny tytuł, a następnie ustaw datę i godzinę. 22kyOs używa dokładnego znacznika czasu do planowania push.";
 "home.sheet.reminder.title_hint" = "Tytuł przypomnienia";
 "home.sheet.task.hint" = "Zacznij od czasownika i zachowaj możliwość działania. Przykład: Wyślij fakturę do Alexa.";
 "home.task.due_sublabel" = "Należność (opcjonalnie)";
@@ -351,7 +351,7 @@
 "settings.admin.headers.home_detail" = "Szczegóły strony głównej / tekst powitalny";
 "settings.admin.headers.home_detail.placeholder" = "Dłuższa kopia wprowadzająca z wartością, orientacją i następnym krokiem.";
 "settings.admin.headers.home_eyebrow" = "Domowa brew";
-"settings.admin.headers.home_eyebrow.placeholder" = "np. Witamy w SkyOS";
+"settings.admin.headers.home_eyebrow.placeholder" = "np. Witamy w 22kyOs";
 "settings.admin.headers.home_header" = "Nagłówek strony głównej";
 "settings.admin.headers.home_header.uploading" = "Stosowany jest nagłówek Home.";
 "settings.admin.headers.home_subtitle" = "Podtytuł Home";
@@ -707,7 +707,7 @@
 "tasks.title" = "Zadania";
 "nav.title.ai" = "AI";
 "nav.title.music" = "Music";
-"music.hub.hero.eyebrow.fallback" = "SkyOS";
+"music.hub.hero.eyebrow.fallback" = "22kyOs";
 "music.hub.hero.title.fallback" = "Music";
 "music.hub.hero.subtitle.fallback" = "One hub · three paths.";
 "music.hub.hero.detail.fallback" = "Catalog, releases, studio.";
@@ -784,7 +784,7 @@
 "agent.audio.player" = "Audio player";
 "agent.automation.workflow" = "Workflow";
 "agent.automation.workflow.personal" = "Personal workflow";
-"agent.bubble.assistant" = "SkyOS Agent";
+"agent.bubble.assistant" = "22kyOs Agent";
 "agent.bubble.copied" = "Copied";
 "agent.bubble.copy" = "Copy";
 "agent.bubble.open_in_home" = "Open in Home";
@@ -829,7 +829,7 @@
 "agent.platform.tiktok" = "TikTok";
 "agent.platform.youtube" = "YouTube";
 "agent.primary.send" = "Send";
-"agent.progress.structuring" = "SkyOS Agent is structuring the answer…";
+"agent.progress.structuring" = "22kyOs Agent is structuring the answer…";
 "agent.quick_starts" = "Quick starts";
 "agent.result.audio" = "Audio";
 "agent.result.file" = "File";
@@ -913,15 +913,15 @@
 
 /* sync_localizations: filled from en */
 "ai.bot.action.share_save" = "Share / save";
-"ai.bot.bubble.assistant" = "SkyOS Bot";
+"ai.bot.bubble.assistant" = "22kyOs Bot";
 "ai.bot.chip.live" = "Live";
 "ai.bot.chip.memory" = "Memory";
 "ai.bot.chip.text_mode" = "Text";
 "ai.bot.chip.visual_mode" = "Visual";
 "ai.bot.hero.subtitle" = "Copy, release ideas, and visual prompts in one calm flow.";
-"ai.bot.hero.title" = "SkyOS AI";
+"ai.bot.hero.title" = "22kyOs AI";
 "ai.bot.nav.title" = "Bot";
-"ai.bot.progress.building" = "SkyOS Bot is drafting a calm answer…";
+"ai.bot.progress.building" = "22kyOs Bot is drafting a calm answer…";
 "ai.composer.format" = "Format";
 "ai.composer.generate" = "Generate";
 "ai.composer.picker.depth" = "Depth";
@@ -1116,7 +1116,7 @@
 "videohub.original.inline_hint" = "In-app playback. Close returns you right away.";
 "videohub.original.unavailable_message" = "The original could not be loaded. Please try again in a moment.";
 "videohub.original.unavailable_title" = "Original unavailable";
-"videohub.reel.brand_title" = "SkyOS Video";
+"videohub.reel.brand_title" = "22kyOs Video";
 "videohub.reel.position_format" = "%1$d of %2$d";
 "videohub.reel.preparing" = "Przygotowywanie klipu…";
 "videohub.reel.swipe_hint" = "Swipe vertically through all clips.";
@@ -1284,7 +1284,7 @@
 "settings.legal.field.brand_manifesto" = "Who we are (manifest)";
 "settings.legal.field.brand_manifesto_placeholder" = "Where the sky falls...";
 "settings.legal.field.brand_name" = "Brand name";
-"settings.legal.field.brand_name_placeholder" = "e.g. SkyOS";
+"settings.legal.field.brand_name_placeholder" = "e.g. 22kyOs";
 "settings.legal.field.imprint_reference" = "Imprint reference";
 "settings.legal.field.imprint_reference_placeholder" = "Notice for legal provider identification.";
 "settings.legal.field.last_updated" = "Last updated";

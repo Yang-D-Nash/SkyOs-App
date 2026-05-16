@@ -402,7 +402,7 @@ fun HomeScreen(
             TopAppBar(
                 title = {
                     SkydownTopBarTitle(
-                        "SkyOS",
+                        "22kyOs",
                         accent = homeAccent,
                     )
                 },
@@ -495,7 +495,7 @@ fun HomeScreen(
                                     backgroundImageUrl = screenHeaderSettings.homeImageUrl.ifBlank { null },
                                     accent = homeAccent,
                                     secondaryAccent = homeMysticAccent,
-                                    marks = listOf(BrandArtwork.SkyOS, BrandArtwork.Skydown),
+                                    marks = listOf(BrandArtwork.System, BrandArtwork.Skydown),
                                     immersive = true,
                                     edgeToEdge = true,
                                     onSurfaceClick = onOpenProfile,

@@ -73,8 +73,8 @@ enum class BrandArtwork(
     @param:DrawableRes val drawableRes: Int,
     @param:StringRes val labelRes: Int,
 ) {
-    SkyOS(
-        drawableRes = R.drawable.skyos_brand_logo,
+    System(
+        drawableRes = R.drawable.sky22_brand_logo,
         labelRes = R.string.brand_system_name,
     ),
     Sky22(

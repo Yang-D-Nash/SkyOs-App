@@ -870,7 +870,7 @@ struct SettingsView: View {
                                         title: AppLocalized.text("settings.legal.field.brand_name", fallback: "Brand name"),
                                         text: $legalBrandNameDraft,
                                         colorScheme: effectiveColorScheme,
-                                        placeholder: AppLocalized.text("settings.legal.field.brand_name_placeholder", fallback: "e.g. SkyOS")
+                                        placeholder: AppLocalized.text("settings.legal.field.brand_name_placeholder", fallback: "e.g. 22kyOs")
                                     )
 
                                     SettingsInputField(
@@ -1900,7 +1900,7 @@ struct SettingsView: View {
                         title: AppLocalized.text("settings.admin.headers.home_eyebrow", fallback: "Home eyebrow"),
                         text: $homeHeaderEyebrowDraft,
                         colorScheme: effectiveColorScheme,
-                        placeholder: AppLocalized.text("settings.admin.headers.home_eyebrow.placeholder", fallback: "e.g. Welcome to SkyOS")
+                        placeholder: AppLocalized.text("settings.admin.headers.home_eyebrow.placeholder", fallback: "e.g. Welcome to 22kyOs")
                     )
 
                     SettingsInputField(
@@ -2229,7 +2229,7 @@ struct SettingsView: View {
                         statusText: paymentMethodSettingsStore.settings.stripe.connected ? "Verbunden" : "Nicht verbunden",
                         checkoutVisible: paymentMethodSettingsStore.settings.stripe.connected && paymentMethodSettingsStore.settings.stripe.enabled,
                         accountHintTitle: "Stripe Konto / Workspace",
-                        accountHintPlaceholder: "z. B. SkyOS Merch Workspace",
+                        accountHintPlaceholder: "z. B. 22kyOs Merch Workspace",
                         accountHint: $stripeAccountHintDraft,
                         actionTitle: paymentMethodSettingsStore.settings.stripe.connected ? "Verbindung aktualisieren" : "Mit Stripe verbinden",
                         secondaryActionTitle: paymentMethodSettingsStore.settings.stripe.connected ? "Trennen" : nil,
@@ -2557,7 +2557,7 @@ struct SettingsView: View {
                         title: "Workflow Name",
                         text: $automationWorkflowNameDraft,
                         colorScheme: effectiveColorScheme,
-                        placeholder: "z. B. SkyOS Owner Flow"
+                        placeholder: "z. B. 22kyOs Owner Flow"
                     )
 
                     SettingsInputField(
@@ -2579,7 +2579,7 @@ struct SettingsView: View {
                         title: "Auth Header Name",
                         text: $automationAuthHeaderNameDraft,
                         colorScheme: effectiveColorScheme,
-                        placeholder: "z. B. X-SkyOS-Automation-Key",
+                        placeholder: "z. B. X-22kyOs-Automation-Key",
                         keyboardType: .asciiCapable
                     )
 
@@ -6335,7 +6335,7 @@ private struct SettingsHeroCard: View {
         VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingComfortable) {
             HStack(alignment: .top, spacing: SkydownLayout.stackSpacingComfortable) {
                 VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingPill) {
-                    Text(username ?? "SkyOS Einstellungen")
+                    Text(username ?? "22kyOs Einstellungen")
                         .font(.largeTitle)
                         .fontWeight(.bold)
                         .foregroundColor(AppColors.text(for: colorScheme))

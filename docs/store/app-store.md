@@ -1,20 +1,20 @@
-# Skydown App Store Listing
+# 22kyOs App Store Listing
 
-This document defines the App Store presence for the Skydown product experience powered by SkyOS.
+This document defines the App Store presence for the 22kyOs product experience by Skydown.
 It follows the naming lock in `docs/store-listing.md`.
 
 ## Positioning
 
 Use one clear sentence everywhere:
 
-> Skydown runs on SkyOS: AI, Music, Video, Merch, reminders, tasks, notes, and workflow automation in one calm native product.
+> 22kyOs brings AI, Music, Video, Merch, reminders, tasks, notes, and workflow automation into one calm native product.
 
 ## Brand Roles
 
 | Name | Public role |
 | --- | --- |
-| `Skydown` | App/product experience users install and use daily |
-| `SkyOS` | System layer, launcher identity, design language, and platform quality signal |
+| `22kyOs` | App/product experience users install and use daily |
+| `Skydown` | Operator, creator ecosystem, support and legal context |
 | `ZweiZwei / 22` | Music and sound identity only |
 | `Skydown x 22` | Merch and commerce context only |
 
@@ -22,19 +22,19 @@ Use one clear sentence everywhere:
 
 ### English
 
-- App Name: `Skydown`
+- App Name: `22kyOs`
 - Subtitle: `AI, Music, Video, Merch`
 - Promotional Text:
 
-  `Skydown runs on SkyOS: one premium space for AI, Music, Video, and Merch with clear workflows, calm design, and trusted account controls.`
+  `22kyOs combines AI, Music, Video, Merch and clear workflows in one calm premium app with trusted account, support and legal controls.`
 
 - Keywords:
 
-  `skydown,skyos,ai,music,video,merch,workspace,creator,artist,shop`
+  `22kyos,skydown,ai,music,video,merch,workspace,creator,artist,shop`
 
 ### Full Description
 
-Skydown is the everyday app experience powered by SkyOS.
+22kyOs is the everyday app experience from Skydown.
 
 It brings AI, Music, Video, Merch, reminders, tasks, notes, and workflow automation into one calm
 native product flow so users can move faster without switching between disconnected apps.
@@ -50,23 +50,23 @@ experience. Merch is organized as Skydown x 22 with a guided path from discovery
 Tasks and Notes are live for structured capture, storage, and management in the app, and can also be
 created from the Activepieces workflow API.
 
-SkyOS provides the system foundation behind this experience: visual consistency, motion language,
-and reliable interaction patterns across supported platforms.
+22kyOs provides visual consistency, motion language, and reliable interaction patterns across
+supported platforms.
 
-Skydown also includes account, settings, support, and legal surfaces to keep trust visible inside
-the app.
+The app also includes account, settings, support, and legal surfaces to keep trust visible inside
+the product.
 
 ### German
 
-- App Name: `Skydown`
+- App Name: `22kyOs`
 - Subtitle: `KI, Music, Video, Merch`
 - Promotional Text:
 
-  `Skydown basiert auf SkyOS: ein Premium-Ort fuer KI, Music, Video und Merch mit klaren Workflows, ruhigem Design und verlaesslichen Kontrollen.`
+  `22kyOs verbindet KI, Music, Video, Merch und klare Workflows in einer ruhigen Premium-App mit verlaesslichen Konto-, Support- und Legal-Flaechen.`
 
 ### Vollbeschreibung
 
-Skydown ist die taegliche App-Erfahrung, die auf SkyOS laeuft.
+22kyOs ist die taegliche App-Erfahrung von Skydown.
 
 Die App bringt KI, Music, Video, Merch, Reminder, Tasks, Notes und Workflow-Automation in einem
 ruhigen nativen Produktfluss zusammen, damit Nutzer schneller arbeiten koennen, ohne zwischen
@@ -83,11 +83,11 @@ Merch erscheint als Skydown x 22 mit einem gefuehrten Weg von Entdeckung bis War
 Tasks und Notes sind live fuer strukturierte Erfassung, Speicherung und Verwaltung in der App; die
 Erstellung ueber die Activepieces Workflow API ist ebenfalls moeglich.
 
-SkyOS liefert die Systemebene dahinter: visuelle Konsistenz, Bewegungslogik und verlaessliche
-Interaktionsmuster ueber unterstuetzte Plattformen hinweg.
+22kyOs liefert visuelle Konsistenz, Bewegungslogik und verlaessliche Interaktionsmuster ueber
+unterstuetzte Plattformen hinweg.
 
-Skydown enthaelt ausserdem Konto-, Settings-, Support- und Legal-Flaechen, damit Vertrauen direkt in
-der App sichtbar bleibt.
+Die App enthaelt ausserdem Konto-, Settings-, Support- und Legal-Flaechen, damit Vertrauen direkt
+im Produkt sichtbar bleibt.
 
 ## What's New Template
 
@@ -101,8 +101,8 @@ Use this structure for every release:
 
 ## App Store Rules
 
-- Keep the App Store product name as `Skydown`.
-- Use `SkyOS` only as the system/platform layer, not as a competing app name in metadata.
+- Keep the App Store product name as `22kyOs`.
+- Use `Skydown` for operator/support/legal context, not as a competing app name in metadata.
 - Do not explain internal providers in primary public copy unless the user truly needs that detail.
 - Mention payment or membership with clarity, never with urgency pressure.
 - If a feature is gated by plan or rollout state, describe it honestly.

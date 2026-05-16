@@ -1,6 +1,6 @@
 # Store Console Submission Worksheet
 
-Last local release audit: 2026-05-12 CEST.
+Last local release audit: 2026-05-17 CEST.
 Release owner confirmation: app is out as of 2026-05-12 13:24 CEST; post-release monitoring is active.
 
 Use this worksheet while filling App Store Connect and Google Play Console. It is intentionally
@@ -10,20 +10,21 @@ practical: copy the relevant wording, then confirm the account-specific fields i
 
 | Platform | Store identity | Shipped app label | Version |
 | --- | --- | --- | --- |
-| iOS | `com.skydown.ios` | `SkyOS` | `1.0.0` build `10030` |
-| Android | `com.nash.skyos` | `SkyOS` | `1.0.0` versionCode `10034` |
+| iOS | `com.skydown.ios` | `22kyOs` | `1.0.0` build `10032` |
+| Android | `com.nash.skyos` | `22kyOs` | `1.0.0` versionCode `10036` |
 
 Android note: versionCode `10034` is the completed Play internal hotfix with Samsung Fold smoke
 evidence. The previously shipped Android versionCode `10033` is superseded for future widening.
 
 Public product naming decision:
 
-- Store product name: `Skydown`
-- Launcher/system label: `SkyOS`
+- Store product name: `22kyOs`
+- Launcher label: `22kyOs`
+- Operator / creative ecosystem: `Skydown`
 - Reviewer note:
 
 ```text
-Skydown is the store product experience. SkyOS is the shipped launcher name and the system/design layer inside the product. Internal bundle/package names may still contain Skydown/SkyOS identifiers.
+22kyOs is the store product and shipped launcher name. Skydown is the operator and creative ecosystem behind the product. Internal bundle/package names may still contain Skydown/skyos identifiers for release stability.
 ```
 
 ## Public URLs
@@ -44,7 +45,7 @@ Core review path: launch the app, sign in or create an account, then review AI, 
 
 The backend for Firebase Auth, Firestore, Storage, Cloud Functions, App Check, AI, commerce, and membership state is live for review. If subscription products are attached, use Apple sandbox test users / Google license testing for purchase and restore verification.
 
-Skydown is the store product experience. SkyOS is the shipped launcher name and system layer.
+22kyOs is the store product and shipped launcher name. Skydown is the operator and creative ecosystem behind the product.
 ```
 
 Reviewer access decision still required:

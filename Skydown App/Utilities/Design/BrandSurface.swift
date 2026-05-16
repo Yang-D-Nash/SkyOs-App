@@ -43,7 +43,7 @@ enum BrandMark: String, Identifiable {
     var imageName: String {
         switch self {
         case .skyos:
-            return "SkyOSBrandMark"
+            return "Sky22BrandLogo"
         case .sky22:
             return "Sky22BrandLogo"
         case .zweizwei:

@@ -444,7 +444,7 @@ private fun ProfileHeroCard(
                             verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingMicro),
                         ) {
                             Text(
-                                text = uiState.username.ifBlank { "SkyOS User" },
+                                text = uiState.username.ifBlank { "22kyOs User" },
                                 style = MaterialTheme.typography.headlineSmall,
                                 fontWeight = FontWeight.Bold,
                                 color = androidx.compose.ui.graphics.Color.White,

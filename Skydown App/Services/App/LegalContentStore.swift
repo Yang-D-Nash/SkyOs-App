@@ -1,13 +1,13 @@
 import Foundation
 import FirebaseFirestore
 
-private let defaultLegalBrandName = "SkyOS"
+private let defaultLegalBrandName = "22kyOs"
 private let defaultLegalOperatorName = "Nguyen Phuong Ngoc Anh (Yang D. Nash - Skydown)"
 private let defaultLegalRightsHolderName = "Nguyen Phuong Ngoc Anh / Yang D. Nash - Skydown"
 private let legacyLegalOperatorName = "Skydown"
 private let legacyLegalRightsHolderName = "Skydown"
 private let defaultLegalSupportEmail = PlatformContactEmails.defaultSupportEmail
-private let defaultLegalLastUpdatedLabel = "5. Mai 2026"
+private let defaultLegalLastUpdatedLabel = "17. Mai 2026"
 private let defaultLegalImprintReference =
     "Anbieterkennzeichnung: Nguyen Phuong Ngoc Anh (Yang D. Nash - Skydown), Erich-Plate-Weg 44, 22419 Hamburg, Deutschland. Kontakt: \(PlatformContactEmails.defaultSupportEmail)."
 private let legacyLegalImprintReference =

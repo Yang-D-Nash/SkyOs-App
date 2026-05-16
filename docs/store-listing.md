@@ -1,4 +1,4 @@
-# SkyOS Premium Store Listing
+# 22kyOs Premium Store Listing
 
 Status: `store-ready copy draft (operator details finalized)`
 
@@ -6,20 +6,20 @@ This document contains production-grade listing copy for App Store and Google Pl
 
 ## Positioning
 
-SkyOS is the operating core and visual system.  
-Skydown is the product experience users install and use daily.
+22kyOs is the product experience users install and use daily.
+Skydown is the operator and creative ecosystem behind the product.
 
 | Brand | Role in listing copy |
 | --- | --- |
-| `SkyOS` | system foundation, platform quality, premium identity |
-| `Skydown` | app product for AI, Music, Video, and Merch |
+| `22kyOs` | app product, launcher identity, platform quality |
+| `Skydown` | operator, creator ecosystem, support and legal context |
 | `ZweiZwei / 22` | music-specific brand context only |
 | `Skydown x 22` | merch and commerce context only |
 
 ### Naming lock (must stay consistent)
 
-- Use `SkyOS` for system/platform language and launcher identity.
-- Use `Skydown` for app product communication (AI, Video, core UX).
+- Use `22kyOs` for the App Store / Google Play name, launcher identity, screenshots, and core UX.
+- Use `Skydown` for operator, support, creator ecosystem, and selected brand context.
 - Use `ZweiZwei / 22` only for music surfaces and music copy.
 - Use `Skydown x 22` only for merch and commerce surfaces.
 - Do not swap or blend these labels in store metadata, screenshots, or release notes.
@@ -38,7 +38,7 @@ Skydown is the product experience users install and use daily.
 
 ### App Name
 
-`Skydown`
+`22kyOs`
 
 ### Subtitle (max 30)
 
@@ -48,17 +48,17 @@ Character count: `23 / 30`
 
 ### Promotional Text (max 170)
 
-`Skydown runs on SkyOS: one premium space for AI, Music, Video, and Merch with clear workflows, calm design, and trusted account controls.`
+`22kyOs combines AI, Music, Video, Merch and clear workflows in one calm premium app with trusted account, support and legal controls.`
 
 Character count: `143 / 170`
 
 ### Keywords (max 100, comma-separated)
 
-`skydown,skyos,ai,music,video,merch,workspace,creator,artist,shop`
+`22kyos,skydown,ai,music,video,merch,workspace,creator,artist,shop`
 
 ### Full Description (App Store)
 
-Skydown is the everyday app experience powered by SkyOS.
+22kyOs is the everyday app experience from Skydown.
 
 It brings AI, Music, Video, and Merch into one calm and coherent product flow so users can move faster without switching between disconnected apps.
 
@@ -73,13 +73,13 @@ Tasks and Notes are live for capture, storage, and management in the app, and ca
 
 Longer-lived profile memory and deeper follow-up automations are coming next.
 
-SkyOS provides the system foundation behind this experience: visual consistency, motion language, and reliable interaction patterns across supported platforms.
+22kyOs provides visual consistency, motion language, and reliable interaction patterns across supported platforms.
 
-Skydown also includes account, settings, support, and legal surfaces to keep trust visible inside the app.
+The app also includes account, settings, support, and legal surfaces to keep trust visible inside the product.
 
 ### What is New (template)
 
-- Refined SkyOS-first brand presentation across key screens
+- Refined 22kyOs-first brand presentation across key screens
 - Improved AI workspace clarity and navigation rhythm
 - Updated media and commerce surfaces for cleaner conversion paths
 - Improved in-app trust surfaces (settings, support, legal entry points)
@@ -90,19 +90,19 @@ Skydown also includes account, settings, support, and legal surfaces to keep tru
 
 ### App Name
 
-`Skydown`
+`22kyOs`
 
 ### Short Description (max 80)
 
-`Skydown on SkyOS: AI, Music, Video, and Merch in one premium flow.`
+`AI, Music, Video and Merch in one calm premium app.`
 
 Character count: `68 / 80`
 
 ### Full Description (Play Store)
 
-Skydown is a premium product experience built on SkyOS.
+22kyOs is a premium product experience by Skydown.
 
-Instead of fragmented tools, Skydown combines AI, Music, Video, and Merch in one clear structure with a calm interface and consistent interaction patterns.
+Instead of fragmented tools, 22kyOs combines AI, Music, Video, and Merch in one clear structure with a calm interface and consistent interaction patterns.
 
 Reminder is already fully operational end-to-end: users can create reminders in natural language and get automatic push notifications on signed-in devices at the right time.
 
@@ -115,13 +115,13 @@ Tasks and Notes are live for structured capture, storage, and management in the 
 
 Longer-lived profile memory and deeper follow-up automations are coming next.
 
-SkyOS powers the system layer behind the app: design language, visual hierarchy, and cross-platform continuity.
+22kyOs brings the product together through design language, visual hierarchy, and cross-platform continuity.
 
-Skydown includes settings, support, and legal access points so users can understand account and policy context directly inside the app.
+The app includes settings, support, and legal access points so users can understand account and policy context directly inside the app.
 
 ### Release Notes (template)
 
-- Elevated SkyOS premium branding across core product surfaces
+- Elevated 22kyOs premium branding across core product surfaces
 - Better AI workspace readability and flow
 - Improved media and merch navigation structure
 - Stronger trust and support entry points in settings
@@ -143,7 +143,7 @@ Do not use:
 
 ### English
 
-- `skyos`
+- `22kyos`
 - `skydown`
 - `ai workspace`
 - `music app`
@@ -155,7 +155,7 @@ Do not use:
 
 ### German
 
-- `skyos`
+- `22kyos`
 - `skydown`
 - `ki workspace`
 - `musik app`

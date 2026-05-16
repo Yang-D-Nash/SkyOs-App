@@ -95,7 +95,7 @@ final class ProductionCalculatorViewModel: ObservableObject {
                 ProductionQuoteLine(
                     id: "base",
                     title: selectedProjectType.title,
-                    detail: "\(selectedProjectType.segment.badge)-Basisproduktion",
+                    detail: "\(selectedProjectType.segment.badge)-Basisproduktion · \(ProductionPricingDisclosure.vatIncludedShort)",
                     amount: selectedProjectType.basePrice,
                     kind: .base
                 )
@@ -106,7 +106,7 @@ final class ProductionCalculatorViewModel: ObservableObject {
             ProductionQuoteLine(
                 id: "shoot-days",
                 title: "\(shootDays) Drehtag\(shootDays == 1 ? "" : "e")",
-                detail: "\(ProductionPriceFormatter.euro(dayRate)) pro Drehtag",
+                detail: "\(ProductionPriceFormatter.euro(dayRate)) brutto pro Drehtag",
                 amount: shootDaysPrice,
                 kind: .shootDays
             )

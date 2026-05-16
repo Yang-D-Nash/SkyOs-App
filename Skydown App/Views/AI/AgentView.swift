@@ -973,7 +973,7 @@ struct AgentMembershipSheet: View {
             .padding()
             }
             .background(AppColors.primaryBackground(for: colorScheme).ignoresSafeArea())
-            .navigationTitle(AppLocalized.text("ai.membership.sheet.title", fallback: "SkyOS AI-Mitgliedschaft"))
+            .navigationTitle(AppLocalized.text("ai.membership.sheet.title", fallback: "22kyOs AI-Mitgliedschaft"))
             .navigationBarTitleDisplayMode(.inline)
             .skydownNavigationChrome(colorScheme: colorScheme)
             .toolbar {
@@ -1650,7 +1650,7 @@ private struct AgentDisabledCard: View {
                 Image(systemName: "lock.fill")
                     .font(.caption.weight(.bold))
                     .foregroundColor(AppColors.accentMystic(for: colorScheme))
-                Text(AppLocalized.text("agent.paused", fallback: "SkyOS Agent pausiert"))
+                Text(AppLocalized.text("agent.paused", fallback: "22kyOs Agent pausiert"))
                     .font(.subheadline.weight(.bold))
                     .foregroundColor(AppColors.text(for: colorScheme))
                 Spacer(minLength: 0)
@@ -2608,7 +2608,7 @@ private struct AgentMessageBubble: View {
                 Text(
                     isUser
                         ? AppLocalized.text("agent.bubble.user", fallback: "You")
-                        : AppLocalized.text("agent.bubble.assistant", fallback: "SkyOS Agent")
+                        : AppLocalized.text("agent.bubble.assistant", fallback: "22kyOs Agent")
                 )
                     .font(.caption.weight(.bold))
                     .foregroundColor(isUser ? .white.opacity(0.9) : AppColors.accentMystic(for: colorScheme))
@@ -2625,7 +2625,7 @@ private struct AgentMessageBubble: View {
                                 scale: 0.72
                             )
 
-                            Text(AppLocalized.text("agent.progress.structuring", fallback: "SkyOS Agent is structuring the answer…"))
+                            Text(AppLocalized.text("agent.progress.structuring", fallback: "22kyOs Agent is structuring the answer…"))
                                 .font(.subheadline.weight(.semibold))
                                 .foregroundColor(AppColors.secondaryText(for: colorScheme))
                         }

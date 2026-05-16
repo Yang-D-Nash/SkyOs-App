@@ -236,6 +236,14 @@ enum ProductionCalculatorCatalog {
     ]
 }
 
+enum ProductionPricingDisclosure {
+    static let vatRatePercent = 19
+    static let vatIncludedShort = "inkl. 19 % MwSt."
+    static let grossEstimateLabel = "Unverbindlicher Brutto-Richtwert"
+    static let grossEstimateDetail = "Alle Werte sind Brutto-Richtwerte inkl. 19 % MwSt. und kein verbindliches Angebot."
+    static let scopeCaveat = "Finale Preise koennen je nach Location, Fahrt, Nutzungsrechten, Timing, Kuenstler-/Sprecherhonoraren und konkretem Leistungsumfang abweichen."
+}
+
 enum ProductionCalculatorStep: Int, CaseIterable, Identifiable {
     case clientSegment
     case projectType
@@ -326,6 +334,7 @@ struct ProductionCalculatorLeadDraft: Equatable {
             "Tagessatz: \(ProductionPriceFormatter.euro(dayRate))",
             "Zusatzleistungen: \(selectedExtras.isEmpty ? "Keine" : selectedExtras.map(\.title).joined(separator: ", "))",
             "Budget-Richtwert: \(ProductionPriceFormatter.euro(totalPrice))",
+            "Preis-Hinweis: \(ProductionPricingDisclosure.grossEstimateDetail) \(ProductionPricingDisclosure.scopeCaveat)",
             "",
             "Preisaufschluesselung:"
         ]
@@ -404,6 +413,7 @@ struct ProductionConsultationRequest: Equatable {
             "Tagessatz: \(ProductionPriceFormatter.euro(quote.dayRate))",
             "Zusatzleistungen: \(quote.selectedExtras.isEmpty ? "Keine" : quote.selectedExtras.map(\.title).joined(separator: ", "))",
             "Budget-Richtwert: \(ProductionPriceFormatter.euro(quote.totalPrice))",
+            "Preis-Hinweis: \(ProductionPricingDisclosure.grossEstimateDetail) \(ProductionPricingDisclosure.scopeCaveat)",
             "",
             "Preisaufschluesselung:"
         ]

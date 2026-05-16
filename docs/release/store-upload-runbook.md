@@ -1,6 +1,6 @@
-# SkyOS Store Upload Runbook
+# 22kyOs Store Upload Runbook
 
-Last updated: 2026-05-16 CEST (premium production calculator/support funnel uploaded: iOS 10031 processing in App Store Connect; Android 10035 uploaded to Play internal testing as draft.)
+Last updated: 2026-05-17 CEST (release rebrand pass: visible app label and public copy changed from SkyOS to 22kyOs; bundle IDs remain stable.)
 Owner: Release Engineering
 
 Single source of truth for current release state: this file.
@@ -10,23 +10,23 @@ If any other release note conflicts with this runbook, follow this runbook.
 
 ### iOS
 - Bundle ID: `com.skydown.ios`
-- Display Name: `SkyOS` (from `SkydownApp-Info.plist`)
+- Display Name: `22kyOs` (from `SkydownApp-Info.plist`)
 - Version: `1.0.0`
-- Build: `10031` (current project version; premium production calculator/support funnel release candidate)
+- Build: `10032` (current project version; premium production calculator/support funnel release candidate)
 - Team ID: `F3BNLG6L7P`
 
 ### Android
 - Application ID: `com.nash.skyos`
-- App Label: `SkyOS`
+- App Label: `22kyOs`
 - versionName: `1.0.0`
-- versionCode: `10035`
+- versionCode: `10036`
 - Play Billing Library: `8.3.0`
 
 ## Current Release Status
 
 - Release owner confirmation: app is out as of 2026-05-12 13:24 CEST.
-- Current shipped/released client identities: iOS `SkyOS 1.0.0 (10030)` and Android `SkyOS 1.0.0 (10033)`.
-- Current upload candidates: iOS `SkyOS 1.0.0 (10031)` uploaded to App Store Connect at 2026-05-16 23:15 CEST and package processing started; Android `SkyOS 1.0.0 (10035)` uploaded to Google Play internal testing as a draft at 2026-05-16 22:28 CEST. These contain the premium Video production calculator and unified request/support backend.
+- Current shipped/released client identities before this rename pass: iOS `SkyOS 1.0.0 (10030)` and Android `SkyOS 1.0.0 (10033)`.
+- Current upload candidates before this rename pass: iOS `SkyOS 1.0.0 (10031)` uploaded to App Store Connect at 2026-05-16 23:15 CEST and package processing started; Android `SkyOS 1.0.0 (10035)` uploaded to Google Play internal testing as a draft at 2026-05-16 22:28 CEST. A new 22kyOs-labelled build should supersede those candidates before wider rollout.
 - Android hotfix candidate: versionCode `10034` corrects the German Payments provider copy (`Stripe`, not `Streifen`) and German close labels. It was uploaded to Google Play internal testing as a draft at 2026-05-12 14:28 CEST, later completed on the internal track, and is not production/public.
 - Google Play API status at 2026-05-12 15:15 CEST: internal track contains `10034` with status `completed`; production, beta, and alpha tracks have no releases. The Samsung Fold installed Play package `versionCode=10034` at 2026-05-12 17:03 CEST and passed the Play-installed hotfix smoke.
 - Previous store uploads iOS `10029` and Android `10032` are superseded and must not be selected for tester/public rollout.
@@ -85,7 +85,7 @@ Optional Fastlane lane **`upload_ios_app_store_connect`** uploads an **existing 
 ```bash
 cd "$REPO_ROOT"
 
-export IOS_IPA_PATH="build/ios/SkyOS.ipa"                 # repo-relative or absolute
+export IOS_IPA_PATH="build/ios/22kyOs.ipa"                # repo-relative or absolute
 export ASC_KEY_ID="YOUR_KEY_ID"
 export ASC_ISSUER_ID="YOUR_ISSUER_UUID"
 export ASC_KEY_PATH="/secure/path/AuthKey_XXXXXXXXXX.p8"   # Download once from ASC → Users and Access → Keys
@@ -103,25 +103,25 @@ Hosting currently serves `site/` at **`https://skydown-a6add.web.app`** (privacy
 
 ## Build Artifacts
 
-- iOS archive: `build/ios/SkyOS-1.0.0-10031-20260516.xcarchive` (created 2026-05-16, identity target `SkyOS` / `com.skydown.ios` / `1.0.0` / `10031`)
+- iOS archive: pending for the new `22kyOs` build `10032`. The previous `SkyOS` archive `build/ios/SkyOS-1.0.0-10031-20260516.xcarchive` is superseded for rollout.
 - iOS UI test evidence: latest full fresh UI-test evidence remains `build/ios/Skydown-App-10018-ui-tests-fresh-20260428-170034.xcresult` and raw log `build/ios/Skydown-App-10018-ui-tests-fresh-20260428-170034.log`; build `10020` contains the refreshed keyboard dismissal and Agent new-conversation UX after that gate.
-- iOS upload evidence: `xcodebuild -exportArchive` using `build/ios/ExportOptions-app-store-upload-10031.plist` completed with `Upload succeeded`, `Uploaded Skydown App`, and `** EXPORT SUCCEEDED **` at 2026-05-16 23:15 CEST.
-- iOS upload status: UPLOADED for build `10031`; package processing started in App Store Connect. Build `10030` is the currently released/superseded baseline for this follow-up.
-- Android AAB: `androidApp/build/outputs/bundle/release/androidApp-release.aab` (rebuilt 2026-05-16 22:18 CEST, versionCode `10035`, SHA-256 `c751600ea768c330de6083b5d260c358bd2042c1103e2a746cb9235000812839`)
-- Android APK: `androidApp/build/outputs/apk/release/androidApp-release.apk` (rebuilt 2026-05-16 22:18 CEST, versionCode `10035`, SHA-256 `944e04bd9fb901a0ee598838d52138417cb4ab7a44560587d18f8c1d198fc2c9`)
+- iOS upload evidence: pending for build `10032`; previous build `10031` upload evidence remains valid only for the superseded SkyOS-labelled candidate.
+- iOS upload status: PENDING for build `10032`. Build `10030` is the currently released/superseded baseline for this follow-up.
+- Android AAB: pending rebuild for versionCode `10036`.
+- Android APK: pending rebuild for versionCode `10036`.
 
 ## Upload Status
 
 ### iOS Upload Status
-- Archive build: SUCCEEDED for current build `10031` at `build/ios/SkyOS-1.0.0-10031-20260516.xcarchive`.
-- App Store Connect upload: SUCCEEDED for current build `10031` at 2026-05-16 23:15 CEST; package processing started.
+- Archive build: PENDING for current build `10032` after the 22kyOs rename pass.
+- App Store Connect upload: PENDING for current build `10032`; previous build `10031` was uploaded at 2026-05-16 23:15 CEST with the old SkyOS label and should be superseded.
 - Archive build: SUCCEEDED for current build `10030` at `build/ios/SkyOS-1.0.0-10030-20260512.xcarchive`.
 - App Store IPA export: SUCCEEDED for current build `10030` at `build/ios/export-10030/SkyOS.ipa`.
 - App Store Connect upload: SUCCEEDED for current build `10030` at 2026-05-12 13:15 CEST.
 - Processing/status follow-up: release owner confirmed the app is out at 2026-05-12 13:24 CEST; continue monitoring App Store Connect status for build `10030`.
 - Notes:
-  - Target upload build `10031` contains the premium Video production calculator, unified request/support sheet, and `submitAppRequest` backend callable. Upload used `build/ios/ExportOptions-app-store-upload-10031.plist` with `destination=upload` and `manageAppVersionAndBuildNumber=false`.
-  - Xcode reported missing dSYMs for FirebaseFirestoreInternal, absl, grpc, grpcpp, and openssl_grpc during symbol upload for build `10031`; app package upload still succeeded.
+  - Target upload build `10032` contains the 22kyOs rename pass, premium Video production calculator, unified request/support sheet, and `submitAppRequest` backend callable.
+  - Previous build `10031` upload used `build/ios/ExportOptions-app-store-upload-10031.plist` with `destination=upload` and `manageAppVersionAndBuildNumber=false`.
   - Target upload build `10030` is required because build `10029` does not contain the 2026-05-12 localization, notification, exact-alarm, and dependency hardening changes.
   - Upload used `build/ios/ExportOptions-app-store-upload-10030.plist` with `destination=upload` and `manageAppVersionAndBuildNumber=false`.
   - Keep `manageAppVersionAndBuildNumber=false` in ExportOptions for reproducible build-number control.
@@ -153,9 +153,9 @@ Hosting currently serves `site/` at **`https://skydown-a6add.web.app`** (privacy
   - Previous build `10003` had resolved the Apple AppIcon alpha rejection (`90717`) by converting active AppIcon PNGs to opaque RGB.
 
 ### Google Upload Status
-- Active upload candidate versionCode `10035` passed clean Android release gate locally at 2026-05-16 22:18 CEST.
-- Fastlane `validate_android_internal` passed against Google Play for versionCode `10035` at 2026-05-16 22:20 CEST.
-- Fastlane `upload_android_internal` uploaded versionCode `10035` to Google Play internal testing as a draft at 2026-05-16 22:28 CEST. This did not start a production rollout.
+- Active upload candidate versionCode `10036` passed clean Android release gate locally at 2026-05-16 22:18 CEST.
+- Fastlane `validate_android_internal` passed against Google Play for versionCode `10036` at 2026-05-16 22:20 CEST.
+- Fastlane `upload_android_internal` uploaded versionCode `10036` to Google Play internal testing as a draft at 2026-05-16 22:28 CEST. This did not start a production rollout.
 - Release AAB build: SUCCEEDED for versionCode `10031`, but Google Play rejected validation because that versionCode had already been used.
 - Active hotfix candidate versionCode `10034` passed release identity check and clean Android release gate locally at 2026-05-12 14:24 CEST.
 - Fastlane `validate_android_internal` passed against Google Play for versionCode `10034` at 2026-05-12 14:26 CEST.

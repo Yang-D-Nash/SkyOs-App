@@ -342,7 +342,7 @@ enum AgentServiceError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .invalidResponse:
-            return "Der SkyOS Agent hat keine Antwort geliefert."
+            return "Der 22kyOs Agent hat keine Antwort geliefert."
         case .attachmentTooLarge:
             return "Eine angehaengte Datei ist zu gross (max. 256 KB pro Datei, max. 5 Dateien)."
         case .attachmentUnreadable:

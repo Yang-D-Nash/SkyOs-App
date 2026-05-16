@@ -10,13 +10,13 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.tasks.await
 
-private const val defaultLegalBrandName = "SkyOS"
+private const val defaultLegalBrandName = "22kyOs"
 private const val defaultLegalOperatorName = "Nguyen Phuong Ngoc Anh (Yang D. Nash - Skydown)"
 private const val defaultLegalRightsHolderName = "Nguyen Phuong Ngoc Anh / Yang D. Nash - Skydown"
 private const val legacyLegalOperatorName = "Skydown"
 private const val legacyLegalRightsHolderName = "Skydown"
 private val defaultLegalSupportEmail = PlatformContactEmails.DEFAULT_SUPPORT_EMAIL
-private const val defaultLegalLastUpdatedLabel = "5. Mai 2026"
+private const val defaultLegalLastUpdatedLabel = "17. Mai 2026"
 private val defaultLegalImprintReference =
     "Anbieterkennzeichnung: Nguyen Phuong Ngoc Anh (Yang D. Nash - Skydown), Erich-Plate-Weg 44, 22419 Hamburg, Deutschland. Kontakt: ${PlatformContactEmails.DEFAULT_SUPPORT_EMAIL}."
 private val legacyLegalImprintReference =

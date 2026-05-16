@@ -16,11 +16,11 @@
 "agent.queue.toast.queued" = "Saved offline. Sending automatically once you are online.";
 "agent.queue.toast.sent" = "Queued request sent successfully.";
 "agent.automation.triggered" = "n8n workflow started.";
-"brand.system.name" = "SkyOS";
+"brand.system.name" = "22kyOs";
 "brand.product.name" = "Skydown";
 "brand.music.name" = "ZweiZwei / 22";
 "brand.merch.name" = "Skydown x 22";
-"auth.login.welcome" = "Welcome to SkyOS";
+"auth.login.welcome" = "Welcome to 22kyOs";
 "auth.login.subtitle" = "Sign in to access your account and creator tools.";
 "auth.login.title" = "Sign in";
 "auth.email" = "Email";
@@ -163,9 +163,9 @@
 "membership.restore.success" = "App Store purchases synced.";
 "membership.restore.failed" = "Sync failed";
 "membership.manage.failed" = "Could not open subscription management.";
-"ai.membership.sheet.title" = "SkyOS AI Membership";
+"ai.membership.sheet.title" = "22kyOs AI Membership";
 "ai.membership.sheet.subtitle" = "Capability-first. No credit shop.";
-"ai.membership.plans.title" = "SkyOS AI plans";
+"ai.membership.plans.title" = "22kyOs AI plans";
 "ai.membership.plans.title_short" = "AI Membership";
 "ai.membership.plans.tiers" = "Free, Pro, Creator";
 "ai.membership.plans.caption" = "Unlock more reach and priority when you need it.";
@@ -182,15 +182,15 @@
 "ai.usage.warning.critical" = "Quota is almost used up.";
 "ai.usage.warning.high" = "Usage is approaching the limit.";
 "ai.empty.title" = "What should become clear?";
-"ai.empty.subtitle" = "Name the signal. SkyOS turns it into a calm next step.";
+"ai.empty.subtitle" = "Name the signal. 22kyOs turns it into a calm next step.";
 "ai.empty.memory" = "Your history stays per account, so the bot does not restart from zero each time.";
-"ai.bot.paused" = "SkyOS Bot paused";
+"ai.bot.paused" = "22kyOs Bot paused";
 "ai.bot.paused.detail" = "The rest of the app stays available. The bot continues once re-enabled.";
 "agent.membership.caption" = "Creator unlocks more reach and premium output.";
 "agent.membership.sheet.subtitle" = "Upgrade as progress, never as pressure.";
 "agent.usage.warning.critical" = "Close to the limit. Upgrade keeps workflows steady.";
 "agent.usage.warning.high" = "High usage detected. Everything is stable, but monitored.";
-"agent.paused" = "SkyOS Agent paused";
+"agent.paused" = "22kyOs Agent paused";
 "agent.paused.detail" = "The rest of the app stays available. The agent continues once re-enabled.";
 "feature.status.live.title" = "Live now:";
 "feature.status.live.body" = "Reminders with push, plus saved tasks and notes in the productivity dock.";
@@ -279,7 +279,7 @@
 "settings.admin.headers.home_header" = "Home header";
 "settings.admin.headers.home_header.uploading" = "Home header is being applied.";
 "settings.admin.headers.home_eyebrow" = "Home eyebrow";
-"settings.admin.headers.home_eyebrow.placeholder" = "e.g. Welcome to SkyOS";
+"settings.admin.headers.home_eyebrow.placeholder" = "e.g. Welcome to 22kyOs";
 "settings.admin.headers.home_title" = "Home title";
 "settings.admin.headers.home_title.placeholder" = "e.g. Your space for music, store, and visuals";
 "settings.admin.headers.home_subtitle" = "Home subtitle";
@@ -477,7 +477,7 @@
 "home.federated.content" = "Content: %@";
 
 
-"landing.home.subtitle" = "A calm operating system for AI, reminders, tasks, notes, music and video.";
+"landing.home.subtitle" = "A calm product system for AI, reminders, tasks, notes, music and video.";
 "landing.home.detail" = "Choose the first clear step.";
 "landing.home.recommended" = "Start with Home";
 "landing.home.tap" = "Tap to open";
@@ -494,14 +494,14 @@
 "landing.video.detail" = "Open videos.";
 "landing.merch.detail" = "Open merch.";
 
-"home.hero.title" = "SkyOS";
+"home.hero.title" = "22kyOs";
 "home.hero.live_count" = "%d/%d live";
 "home.hero.detail" = "Start with a signal: reminder, task, note, AI, music or video.";
 "home.productivity.today" = "Today";
 "home.productivity.upcoming" = "Upcoming";
 "home.productivity.open_tasks" = "Open Tasks";
 "home.productivity.recent_notes" = "Recent Notes";
-"home.productivity.ask_anything" = "Ask SkyOS anything";
+"home.productivity.ask_anything" = "Ask 22kyOs anything";
 "home.productivity.empty_today" = "No reminders due today";
 "home.productivity.empty_upcoming" = "No upcoming reminders";
 "home.productivity.empty_tasks" = "No open tasks";
@@ -539,7 +539,7 @@
 "home.owner.workflows.followup" = "Follow-up";
 "home.owner.workflows.summarize" = "Summarize";
 "home.productivity.quick_hint" = "Tap a shortcut to open a calm capture sheet on Home — no tab switch.";
-"home.sheet.reminder.hint" = "Pick a clear title, then set date and time. SkyOS uses the exact timestamp for push scheduling.";
+"home.sheet.reminder.hint" = "Pick a clear title, then set date and time. 22kyOs uses the exact timestamp for push scheduling.";
 "home.sheet.reminder.title_hint" = "Reminder title";
 "home.sheet.reminder.date_label" = "Due at";
 "home.sheet.task.hint" = "Start with a verb and keep it actionable. Example: Send invoice to Alex.";
@@ -824,9 +824,9 @@
 "agent.section.attachments.footnote" = "Optional. Reference files, PDFs, images.";
 "agent.quick_starts" = "Quick starts";
 "agent.chip.prompts" = "Prompts";
-"agent.progress.structuring" = "SkyOS Agent is structuring the answer…";
+"agent.progress.structuring" = "22kyOs Agent is structuring the answer…";
 "agent.bubble.user" = "You";
-"agent.bubble.assistant" = "SkyOS Agent";
+"agent.bubble.assistant" = "22kyOs Agent";
 "agent.audio.player" = "Audio player";
 "agent.workflow.debug.step" = "Step: %@";
 "agent.workflow.debug.eta" = "ETA: %@s";
@@ -889,7 +889,7 @@
 "agent.attachments.default_name" = "File";
 "nav.title.ai" = "AI";
 "nav.title.music" = "Music";
-"music.hub.hero.eyebrow.fallback" = "SkyOS";
+"music.hub.hero.eyebrow.fallback" = "22kyOs";
 "music.hub.hero.title.fallback" = "Music";
 "music.hub.hero.subtitle.fallback" = "One hub · three paths.";
 "music.hub.hero.detail.fallback" = "Catalog, releases, studio.";
@@ -957,7 +957,7 @@
 "ai.decision.limit_format" = "Limit: %@";
 "ai.decision.block_format" = "Block: %@";
 "ai.decision.retry_format" = "Retry: %@";
-"ai.bot.hero.title" = "SkyOS AI";
+"ai.bot.hero.title" = "22kyOs AI";
 "ai.bot.hero.subtitle" = "Copy, release ideas, and visual prompts in one calm flow.";
 "ai.bot.chip.live" = "Live";
 "ai.bot.chip.text_mode" = "Text";
@@ -971,8 +971,8 @@
 "ai.visual.fullscreen.title" = "Generated visual";
 "ai.visual.fullscreen.close" = "Close";
 "ai.visual.fullscreen.share_save" = "Share / save";
-"ai.bot.bubble.assistant" = "SkyOS Bot";
-"ai.bot.progress.building" = "SkyOS Bot is drafting a calm answer…";
+"ai.bot.bubble.assistant" = "22kyOs Bot";
+"ai.bot.progress.building" = "22kyOs Bot is drafting a calm answer…";
 "ai.bot.action.share_save" = "Share / save";
 "ai.fab.state.working" = "Working";
 "ai.fab.state.prompt" = "Prompt";
@@ -1089,7 +1089,7 @@
 "videohub.destination.no_original" = "No original link available.";
 "videohub.destination.inline_player" = "This clip starts directly in the in-app viewer.";
 "videohub.destination.web_view" = "This link opens in an in-app web view with back and close.";
-"videohub.reel.brand_title" = "SkyOS Video";
+"videohub.reel.brand_title" = "22kyOs Video";
 "videohub.reel.position_format" = "%1$d of %2$d";
 "videohub.reel.swipe_hint" = "Swipe vertically through all clips.";
 "videohub.reel.preparing" = "Loading clip…";
@@ -1278,7 +1278,7 @@
 "settings.command_nav_users" = "Users";
 "settings.command_nav_membership_ops" = "Membership ops";
 "settings.legal.field.brand_name" = "Brand name";
-"settings.legal.field.brand_name_placeholder" = "e.g. SkyOS";
+"settings.legal.field.brand_name_placeholder" = "e.g. 22kyOs";
 "settings.legal.field.operator_name" = "Operator / contracting party";
 "settings.legal.field.operator_name_placeholder" = "e.g. Nguyen Phuong Ngoc Anh (Yang D. Nash - Skydown)";
 "settings.legal.field.rights_holder" = "Rights holder";

@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name" translatable="false">SkyOS</string>
+    <string name="app_name" translatable="false">22kyOs</string>
     <string name="attribution_core" translatable="false">Core app interactions</string>
     <string name="attribution_media" translatable="false">Media playback and video</string>
     <string name="attribution_auth" translatable="false">Authentication and sign-in</string>
     <string name="attribution_commerce" translatable="false">Store and checkout</string>
     <string name="attribution_ai" translatable="false">KI und Automatisierung</string>
-    <string name="brand_system_name">SkyOS</string>
+    <string name="brand_system_name">22kyOs</string>
     <string name="brand_product_name">Skydown</string>
     <string name="brand_music_name">ZweiZwei / 22</string>
     <string name="brand_merch_name">Skydown x 22</string>
@@ -132,7 +132,7 @@
     <string name="notes_create_with_ai">Erstelle Notizen mit KI</string>
     <string name="auth_close">Schließen</string>
     <string name="auth_login_title">Anmelden</string>
-    <string name="auth_login_welcome">Willkommen bei SkyOS</string>
+    <string name="auth_login_welcome">Willkommen bei 22kyOs</string>
     <string name="auth_login_subtitle">Melde dich an, um auf dein Konto und Creator-Tools zuzugreifen.</string>
     <string name="auth_entry_subtitle_ai">Jetzt live: Reminder mit Push, gespeicherte Aufgaben und Notizen. Als Nächstes: längerfristiges Profil-Memory und intelligentere Follow-up-Automationen.</string>
     <string name="auth_entry_subtitle_merch">Bestellungen und Lieferung an einem ruhigen Ort nachverfolgen, wenn du soweit bist.</string>
@@ -238,7 +238,7 @@
     <string name="ai_retry_in">Bitte in etwa erneut versuchen in</string>
     <string name="ai_next_step">Nächster Schritt</string>
     <string name="ai_upgrade_hint">Upgrade-Tipp</string>
-    <string name="ai_membership_sheet_title">SkyOS KI Membership</string>
+    <string name="ai_membership_sheet_title">22kyOs KI Membership</string>
     <string name="ai_membership_sheet_subtitle">Wähle Pro oder Creator, bevor KI-Generierungen laufen.</string>
     <string name="ai_membership_free_detail">Free: Konto, Restore und Planübersicht. Keine KI-Generierung.</string>
     <string name="ai_membership_pro_detail">Pro: Bot, Standard-Visuals und Tageslimits für regelmäßige Arbeit.</string>
@@ -250,7 +250,7 @@
     <string name="membership_decide_later">Später entscheiden</string>
     <string name="agent_empty_title">Was soll klar werden?</string>
     <string name="agent_empty_subtitle">Ein Signal reicht. Der Agent macht daraus Struktur und Handlung.</string>
-    <string name="agent_workspace_hero_title">SkyOS-Agent</string>
+    <string name="agent_workspace_hero_title">22kyOs-Agent</string>
     <string name="agent_workspace_hero_status_on">Agent aktiv</string>
     <string name="agent_workspace_hero_status_off">Agent pausiert</string>
     <string name="agent_workspace_hero_body">Für Plan, Struktur und ruhige Ausführung.</string>
@@ -263,7 +263,7 @@
     <string name="agent_section_conversation">Dieser Faden</string>
     <string name="agent_section_conversation_sub">Hier verfeinert der Agent den Durchlauf mit dir — derselbe Arbeitsbereich, kein getrennter Chat.</string>
     <string name="agent_empty_first_step">Tippe unten ein oder wähle eine Schnellaufforderung. Der Agent hält den Ablauf strukturiert.</string>
-    <string name="agent_paused_title">SkyOS Agent pausiert</string>
+    <string name="agent_paused_title">22kyOs Agent pausiert</string>
     <string name="agent_paused_subtitle">Rest der App bleibt nutzbar. Der Agent folgt, sobald er wieder verfügbar ist.</string>
     <string name="common_status_idle">Ruhend</string>
     <string name="common_save">Speichern</string>
@@ -299,7 +299,7 @@
     <string name="settings_membership_ops_rerun">Ähnliches Experiment neu starten</string>
     <string name="settings_admin_headers_home_header_uploading">Home Header wird übernommen.</string>
     <string name="settings_admin_headers_home_eyebrow">Home Eyebrow</string>
-    <string name="settings_admin_headers_home_eyebrow_placeholder">z. B. Willkommen bei SkyOS</string>
+    <string name="settings_admin_headers_home_eyebrow_placeholder">z. B. Willkommen bei 22kyOs</string>
     <string name="settings_admin_headers_home_title">Home Titel</string>
     <string name="settings_admin_headers_home_title_placeholder">z. B. Dein Space für Musik, Store und Visuals</string>
     <string name="settings_admin_headers_home_subtitle">Home Untertitel</string>
@@ -415,7 +415,7 @@
     <string name="home_content_signal_new_drop">Neuer Release aktiv: %1$s</string>
     <string name="home_content_signal_video_activity">Video-Aktivität: %1$s</string>
     <string name="home_federated_content">Inhalt: %1$s</string>
-    <string name="landing_home_subtitle">Ein ruhiges Betriebssystem für KI, Reminder, Aufgaben, Notizen, Musik und Video.</string>
+    <string name="landing_home_subtitle">Ein ruhiges Produktsystem für KI, Reminder, Aufgaben, Notizen, Musik und Video.</string>
     <string name="landing_home_detail">Wähle den ersten klaren Schritt.</string>
     <string name="landing_home_recommended">Start mit Home</string>
     <string name="landing_home_tap">Tippen zum Öffnen</string>
@@ -431,14 +431,14 @@
     <string name="landing_eyebrow_music">Musik</string>
     <string name="landing_eyebrow_video">Video</string>
     <string name="landing_eyebrow_store">Speichern</string>
-    <string name="home_hero_title">SkyOS</string>
+    <string name="home_hero_title">22kyOs</string>
     <string name="home_hero_live_count">%1$d/%2$d aktiv</string>
     <string name="home_hero_detail">Starte mit einem Signal: Reminder, Aufgabe, Notiz, KI, Musik oder Video.</string>
     <string name="home_productivity_today">Heute</string>
     <string name="home_productivity_upcoming">Anstehend</string>
     <string name="home_productivity_open_tasks">Offene Aufgaben</string>
     <string name="home_productivity_recent_notes">Neueste Notizen</string>
-    <string name="home_productivity_ask_anything">Frag SkyOS alles</string>
+    <string name="home_productivity_ask_anything">Frag 22kyOs alles</string>
     <string name="home_productivity_empty_prompt">Noch nichts aktiv. Starte mit einem schnellen Reminder, Task oder einer Notiz.</string>
     <string name="home_productivity_empty_today">Heute keine fälligen Reminder</string>
     <string name="home_productivity_empty_upcoming">Keine anstehenden Reminder</string>
@@ -474,7 +474,7 @@
     <string name="home_owner_briefing_copy_label">Founder Briefing</string>
     <string name="home_productivity_quick_hint">Tippe auf eine Kurzaktion, um ein ruhiges Capture-Sheet auf Home zu öffnen — ohne Tab-Wechsel.</string>
     <string name="home_recovery_sync_paused">Die Synchronisierung ist pausiert. Tippe auf Aktualisieren, um fortzufahren.</string>
-    <string name="home_sheet_reminder_hint">Wähle einen klaren Titel, dann Datum und Uhrzeit. SkyOS nutzt den exakten Zeitstempel für Push-Scheduling.</string>
+    <string name="home_sheet_reminder_hint">Wähle einen klaren Titel, dann Datum und Uhrzeit. 22kyOs nutzt den exakten Zeitstempel für Push-Scheduling.</string>
     <string name="home_sheet_reminder_title_hint">Reminder-Titel</string>
     <string name="home_sheet_reminder_when">Wann</string>
     <string name="home_sheet_reminder_pick_date">Datum setzen</string>
@@ -695,9 +695,9 @@
     <string name="video_action_delete">Löschen</string>
     <string name="video_inline_in_preview">In der Vorschau</string>
     <string name="video_inline_in_video">Direkt im Video</string>
-    <string name="video_reel_title_preview">SkyOS-Vorschau</string>
-    <string name="video_reel_title_reel">SkyOS Reel</string>
-    <string name="video_reel_title_video">SkyOS-Video</string>
+    <string name="video_reel_title_preview">22kyOs-Vorschau</string>
+    <string name="video_reel_title_reel">22kyOs Reel</string>
+    <string name="video_reel_title_video">22kyOs-Video</string>
     <string name="video_reel_page_of">%1$d von %2$d</string>
     <string name="video_reel_swipe_hint">Wischen Sie vertikal durch alle Clips</string>
     <string name="video_reel_preparing">Clip wird vorbereitet...</string>
@@ -823,13 +823,13 @@
     <string name="settings_automation_activepieces">Activepieces</string>
     <string name="settings_automation_n8n">n8n</string>
     <string name="settings_automation_workflow_name">Workflow-Name</string>
-    <string name="settings_automation_workflow_name_placeholder">z. B. SkyOS owner flow</string>
+    <string name="settings_automation_workflow_name_placeholder">z. B. 22kyOs owner flow</string>
     <string name="settings_automation_activepieces_base_url">Activepieces-Basis-URL</string>
     <string name="settings_automation_activepieces_base_url_placeholder">https://cloud.activepieces.com</string>
     <string name="settings_automation_webhook_path">Webhook-Pfad</string>
     <string name="settings_automation_webhook_path_placeholder">Webhook/skydown-app</string>
     <string name="settings_automation_auth_header_name">Auth-Header-Name</string>
-    <string name="settings_automation_auth_header_name_placeholder">z. B. X-SkyOS-Automation-Key</string>
+    <string name="settings_automation_auth_header_name_placeholder">z. B. X-22kyOs-Automation-Key</string>
     <string name="settings_automation_auth_header_value">Auth-Header-Wert</string>
     <string name="settings_automation_optional">optional</string>
     <string name="settings_automation_knowledge_context">Wissenskontext (optional)</string>
@@ -919,13 +919,13 @@
     <string name="settings_open_orders">Bestellungen öffnen</string>
     <string name="settings_manage_agent_service">Agent-Service verwalten</string>
     <string name="settings_legal_brand_name">Markenname</string>
-    <string name="settings_legal_brand_name_placeholder">z. B. SkyOS</string>
+    <string name="settings_legal_brand_name_placeholder">z. B. 22kyOs</string>
     <string name="settings_legal_operator">Betreiber / Vertragspartner</string>
     <string name="settings_legal_operator_placeholder">z. B. Nguyen Phuong Ngoc Anh (Yang D. Nash - Skydown)</string>
     <string name="settings_legal_rights_holder">Rechteinhaber</string>
     <string name="settings_legal_support_email_field">Support-E-Mail</string>
     <string name="settings_legal_last_updated">Zuletzt aktualisiert</string>
-    <string name="settings_legal_last_updated_placeholder">z. B. 5. Mai 2026</string>
+    <string name="settings_legal_last_updated_placeholder">z. B. 17. Mai 2026</string>
     <string name="settings_legal_imprint_note">Impressum-Hinweis</string>
     <string name="settings_legal_master22_meaning">Masterzahl 22 — Bedeutung</string>
     <string name="settings_legal_manifesto">Wer wir sind (Manifesto)</string>
@@ -1233,7 +1233,7 @@
     <string name="settings_membership_ops_experiment_complete_failed">Experiment konnte nicht abgeschlossen werden.</string>
     <string name="settings_membership_ops_reset_defaults_failed">Reset auf Defaults fehlgeschlagen.</string>
     <string name="settings_payments_stripe_account_hint_label">Stripe-Konto / Workspace</string>
-    <string name="settings_payments_stripe_account_hint_placeholder">z. B. SkyOS Merch Workspace</string>
+    <string name="settings_payments_stripe_account_hint_placeholder">z. B. 22kyOs Merch Workspace</string>
     <string name="settings_payments_paypal_account_hint_label">PayPal.Me-Link oder Business-E-Mail</string>
     <string name="settings_payments_paypal_account_hint_placeholder">z. B. https://paypal.me/deinname</string>
     <string name="settings_payments_klarna_account_hint_label">Klarna-Händler- / Store-ID</string>
@@ -1361,9 +1361,9 @@
     <string name="cart_email_item_color_part">| Farbe: %1$s</string>
     <string name="cart_email_item_line">- %1$s | Größe: %2$s%3$s | Menge: %4$d | Preis: EUR %5$s</string>
     <string name="cart_email_country_default">Deutschland</string>
-    <string name="cart_email_body_template">Hallo SkyOS-Team,
+    <string name="cart_email_body_template">Hallo 22kyOs-Team,
 
-in SkyOS wurde eine neue Bestellung vorbereitet.
+in 22kyOs wurde eine neue Bestellung vorbereitet.
 
 Name: %1$s
 E-Mail: %2$s
@@ -1455,7 +1455,7 @@ Nachricht:
     <string name="cart_route_callback">Die Zahlungsweise erfolgt per Rückruf.</string>
     <string name="cart_route_default">Zahlungsweg für diese Bestellung.</string>
     <string name="ai_sessions_title">KI-Chats</string>
-    <string name="ai_brand_title">SkyOS KI</string>
+    <string name="ai_brand_title">22kyOs KI</string>
     <string name="ai_brand_subtitle">Kopieren, Ideen freisetzen und visuelle Anregungen in einem ruhigen Fluss.</string>
     <string name="ai_chip_live">Aktiv</string>
     <string name="ai_chip_text">Text</string>
@@ -1497,7 +1497,7 @@ Nachricht:
     <string name="ai_session_signal_mode">Modus</string>
     <string name="ai_session_signal_focus">Schwerpunkt</string>
     <string name="ai_session_signal_memory">Speicher</string>
-    <string name="ai_disabled_title">SkyOS Bot pausiert</string>
+    <string name="ai_disabled_title">22kyOs Bot pausiert</string>
     <string name="ai_disabled_subtitle">Der Rest der App bleibt nutzbar - der Bot folgt, sobald er wieder verfügbar ist.</string>
     <string name="ai_prompt_library_title">Eingabeaufforderung Bibliothek</string>
     <string name="ai_prompt_library_subtitle">Schnelle Starts.</string>
@@ -1507,7 +1507,7 @@ Nachricht:
     <string name="ai_prompt_eyebrow_shot">SHOT</string>
     <string name="ai_prompt_detail_start_now">Jetzt beginnen</string>
     <string name="ai_user_label_you">Sie</string>
-    <string name="ai_streaming_reply">SkyOS KI antwortet…</string>
+    <string name="ai_streaming_reply">22kyOs KI antwortet…</string>
     <string name="ai_action_copy">Kopieren</string>
     <string name="ai_action_share">Teilen</string>
     <string name="ai_action_save">Speichern</string>
@@ -1737,7 +1737,7 @@ Nachricht:
     <string name="agent_workflow_start">Arbeitsablauf starten</string>
     <string name="agent_workflow_attached">wird einbezogen</string>
     <string name="agent_workflow_provider">Activepieces</string>
-    <string name="agent_streaming_status">SkyOS Agent strukturiert die Antwort...</string>
+    <string name="agent_streaming_status">22kyOs Agent strukturiert die Antwort...</string>
     <string name="agent_feedback_copied">Antwort kopiert.</string>
     <string name="agent_action_copy">Kopieren</string>
     <string name="agent_action_share">Teilen</string>
@@ -1790,8 +1790,8 @@ Nachricht:
     <string name="video_public_artist_phil_highlight">Ruhiger Rahmen, menschliches Aussehen, klare Präsenz.</string>
     <string name="video_public_artist_phil_vibe">Porträt</string>
     <string name="music_instagram_artist_subtitle">%1$s - Künstler</string>
-    <string name="legal_readme_title">README / SkyOS-Anleitung</string>
-    <string name="legal_readme_intro">Dieser Guide hilft dir beim schnellen Einstieg in %1$s als zusammenhängendes Creator Operating System. Du findest hier die wichtigsten Flows für Rollen, KI, Agenten, Workflows, Content und Support.</string>
+    <string name="legal_readme_title">README / 22kyOs-Anleitung</string>
+    <string name="legal_readme_intro">Dieser Guide hilft dir beim schnellen Einstieg in %1$s als zusammenhängendes Creator Produktsystem. Du findest hier die wichtigsten Flows für Rollen, KI, Agenten, Workflows, Content und Support.</string>
     <string name="legal_readme_s1_title">1. Schnellstart</string>
     <string name="legal_readme_s1_body">Konto erstellen oder einloggen, Profil mit Bild/Biografie vervollständigen und danach Home als Orientierung nutzen, bevor Music, Video, Shop und KI Schritt für Schritt erschlossen werden.</string>
     <string name="legal_readme_s2_title">2. Rollen</string>
@@ -1799,7 +1799,7 @@ Nachricht:
     <string name="legal_readme_s3_title">3. KI-Bot</string>
     <string name="legal_readme_s3_body">Der Bot unterstützt bei Text- und Visual-Workflows, z. B. Captions, Hooks, Konzepte und Creative-Richtungen. Ergebnisse sollten vor produktiver Nutzung immer geprüft werden.</string>
     <string name="legal_readme_s4_title">4. Agent und Workflow-Trigger</string>
-    <string name="legal_readme_s4_body">Der Agent ist für umsetzungsorientierte Aufgaben gedacht und kann optional eigene Workflow-Services (z. B. n8n/Webhook) triggern. Bei externen Services können je nach Setup eigene API-Kosten entstehen. SkyOS trennt persönliche Workflow-Konfigurationen pro Konto, damit Verantwortung, Rechte und Kosten klar bleiben.</string>
+    <string name="legal_readme_s4_body">Der Agent ist für umsetzungsorientierte Aufgaben gedacht und kann optional eigene Workflow-Services (z. B. n8n/Webhook) triggern. Bei externen Services können je nach Setup eigene API-Kosten entstehen. 22kyOs trennt persönliche Workflow-Konfigurationen pro Konto, damit Verantwortung, Rechte und Kosten klar bleiben.</string>
     <string name="legal_readme_s5_title">5. Kostenkontrolle</string>
     <string name="legal_readme_s5_body">Kontingente, Hard Caps und globale Tageslimits helfen, Kostenrisiken zu begrenzen. Aktionen werden bei deaktiviertem Zugriff oder überschrittenen Limits blockiert.</string>
     <string name="legal_readme_s6_title">6. Inhalt und Handel</string>
@@ -1819,7 +1819,7 @@ Nachricht:
     <string name="legal_privacy_s4_title">4. Konten, Sicherheit und Firebase</string>
     <string name="legal_privacy_s4_body">Für Authentifizierung, Datenbank, Storage, serverseitige Logik, Produktmetriken und Security-Schutz können Dienste von Firebase und Google Cloud eingesetzt werden, etwa Firebase Auth, Cloud Firestore, Cloud Storage, Cloud Functions, App Check, Remote Config, Analytics, Logging und Kostenkontrolle.</string>
     <string name="legal_privacy_s5_title">5. KI, Workflow und Drittanbieter</string>
-    <string name="legal_privacy_s5_body">KI-Funktionen sind Assistenzfunktionen. Je nach Nutzung können Prompts, Uploads und Ausgaben an eingebundene KI- oder Workflow-Dienste übermittelt werden. Bei BYOS-Setups mit n8n oder Manus verwaltet der Nutzer seinen externen Dienstzugang eigenverantwortlich. SkyOS trennt persönliche Konfigurationen pro Konto, damit Verantwortung, Rechte und Kosten nachvollziehbar bleiben. KI-Ausgaben müssen vor verbindlicher Nutzung geprüft werden.</string>
+    <string name="legal_privacy_s5_body">KI-Funktionen sind Assistenzfunktionen. Je nach Nutzung können Prompts, Uploads und Ausgaben an eingebundene KI- oder Workflow-Dienste übermittelt werden. Bei BYOS-Setups mit n8n oder Manus verwaltet der Nutzer seinen externen Dienstzugang eigenverantwortlich. 22kyOs trennt persönliche Konfigurationen pro Konto, damit Verantwortung, Rechte und Kosten nachvollziehbar bleiben. KI-Ausgaben müssen vor verbindlicher Nutzung geprüft werden.</string>
     <string name="legal_privacy_s6_title">6. Rechte der Nutzer</string>
     <string name="legal_privacy_s6_body">Sie haben nach Maßgabe der gesetzlichen Voraussetzungen das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit sowie Widerspruch gegen bestimmte Verarbeitungen.</string>
     <string name="legal_privacy_s7_title">7. Datensicherheit und Änderungen</string>
@@ -1950,8 +1950,8 @@ Nachricht:
     <string name="ai_upgrade_hint_value">Upgrade-Hinweis: %1$s</string>
     <string name="ai_session_memory_detail">Verlauf remains active per account</string>
     <string name="video_original_title">Original</string>
-    <string name="video_original_mode_video">SkyOS-Video</string>
-    <string name="video_original_mode_web">SkyOS web</string>
+    <string name="video_original_mode_video">22kyOs-Video</string>
+    <string name="video_original_mode_web">22kyOs web</string>
     <string name="video_nav_forward">Weiterleiten</string>
     <string name="video_action_open_external">Extern öffnen</string>
     <string name="video_nav_previous_clip">Vorheriger Clip</string>
@@ -2033,7 +2033,7 @@ Nachricht:
     <string name="nicma_validation_email_required">Bitte geben Sie eine gültige E-Mail ein.</string>
 
     <!-- Locale fallback sync -->
-    <string name="agent_error_no_response">Der SkyOS-Agent hat keine Antwort gegeben.</string>
+    <string name="agent_error_no_response">Der 22kyOs-Agent hat keine Antwort gegeben.</string>
     <string name="agent_error_offline">Sie sind offline. Der Agent wird fortgesetzt, sobald das Internet wieder verfügbar ist.</string>
     <string name="agent_result_ready_fallback">Ihr Inhalt ist fertig.</string>
     <string name="ai_chat_error_offline">Sie sind offline. Der Bot ist wieder verfügbar, sobald das Internet zurückkehrt.</string>
@@ -2108,7 +2108,7 @@ Nachricht:
     <string name="home_productivity_collapse_summary" translatable="true">%1$d mehr - R %2$d - T %3$d - N %4$d</string>
     <string name="home_task_clear_due" translatable="true">Klar</string>
     <string name="home_task_due_sublabel" translatable="true">Fällig (fakultativ)</string>
-    <string name="notification_channel_productivity_description" translatable="true">Zeitbasierte Erinnerungen, die Sie in SkyOS Home erstellen.</string>
+    <string name="notification_channel_productivity_description" translatable="true">Zeitbasierte Erinnerungen, die Sie in 22kyOs Home erstellen.</string>
     <string name="notification_channel_productivity_name" translatable="true">Erinnerungen &amp; Produktivität</string>
     <string name="notification_productivity_reminder_title" translatable="true">Erinnerung</string>
     <string name="settings_profile_save">Profil speichern</string>

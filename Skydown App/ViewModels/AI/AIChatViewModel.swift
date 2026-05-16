@@ -273,19 +273,19 @@ final class AIChatViewModel: ObservableObject {
     let visualPrompts = [
         AIVisualPrompt(
             label: "Artist Foto",
-            prompt: "Generiere ein cineastisches Artist-Foto fuer SkyOS wie ein hochwertiger ARRI-Frame: 35mm Prime, offene Blende um f/1.4, organisches Bokeh, natuerliche Tiefenstaffelung, moody Licht, realistisches Editorial-Foto, keine Illustration, kein CGI und kein generischer AI-Look."
+            prompt: "Generiere ein cineastisches Artist-Foto fuer 22kyOs wie ein hochwertiger ARRI-Frame: 35mm Prime, offene Blende um f/1.4, organisches Bokeh, natuerliche Tiefenstaffelung, moody Licht, realistisches Editorial-Foto, keine Illustration, kein CGI und kein generischer AI-Look."
         ),
         AIVisualPrompt(
             label: "Cover Art",
-            prompt: "Generiere ein quadratisches Cover-Art fuer einen dunklen Hip-Hop-Release von SkyOS mit cineastischer Nachtstimmung und starkem Fokus auf Mood statt Schrift."
+            prompt: "Generiere ein quadratisches Cover-Art fuer einen dunklen Hip-Hop-Release von 22kyOs mit cineastischer Nachtstimmung und starkem Fokus auf Mood statt Schrift."
         ),
         AIVisualPrompt(
             label: "Release Poster",
-            prompt: "Generiere ein vertikales Release-Poster fuer SkyOS, urban, premium, moody, mit Platz fuer einen kuenftigen Tracktitel."
+            prompt: "Generiere ein vertikales Release-Poster fuer 22kyOs, urban, premium, moody, mit Platz fuer einen kuenftigen Tracktitel."
         ),
         AIVisualPrompt(
             label: "Story Visual",
-            prompt: "Generiere ein starkes 9:16 Story-Visual fuer einen neuen SkyOS Drop, street, cinematic, klarer Fokus und wenig Text im Bild."
+            prompt: "Generiere ein starkes 9:16 Story-Visual fuer einen neuen 22kyOs Drop, street, cinematic, klarer Fokus und wenig Text im Bild."
         )
     ]
 
@@ -1036,7 +1036,7 @@ final class AIChatViewModel: ObservableObject {
             case .notFound, .unimplemented:
                 return "Dieser Bot-Bereich wird gerade vorbereitet."
             case .unavailable:
-                return "Der SkyOS Bot ist gerade kurz nicht erreichbar."
+                return "Der 22kyOs Bot ist gerade kurz nicht erreichbar."
             case .deadlineExceeded:
                 return "Die Antwort dauert gerade laenger als gewohnt."
             case .resourceExhausted:
@@ -1066,6 +1066,6 @@ final class AIChatViewModel: ObservableObject {
             return "Der Visual-Server antwortet gerade unruhig. Bitte kurz erneut versuchen."
         }
 
-        return "Der SkyOS Bot ist gerade kurz pausiert. Bitte in einem Moment erneut versuchen."
+        return "Der 22kyOs Bot ist gerade kurz pausiert. Bitte in einem Moment erneut versuchen."
     }
 }

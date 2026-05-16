@@ -115,6 +115,7 @@ struct ProductionCalculatorView: View {
             VStack(alignment: .leading, spacing: SkydownLayout.sectionSpacing) {
                 ProductionCalculatorQuestionHeader(
                     step: viewModel.currentStep,
+                    selectedClientSegment: viewModel.selectedClientSegment,
                     totalPrice: viewModel.totalPrice,
                     colorScheme: colorScheme
                 )
@@ -122,9 +123,22 @@ struct ProductionCalculatorView: View {
 
                 Group {
                     switch viewModel.currentStep {
+                    case .clientSegment:
+                        ProductionClientSegmentStep(
+                            clientSegments: viewModel.clientSegments,
+                            selectedClientSegment: viewModel.selectedClientSegment,
+                            colorScheme: colorScheme,
+                            onSelect: { segment in
+                                SkydownHaptics.selection()
+                                withAnimation(stepAnimation) {
+                                    viewModel.selectClientSegment(segment)
+                                }
+                            }
+                        )
                     case .projectType:
                         ProductionProjectTypeStep(
                             projectTypes: viewModel.projectTypes,
+                            selectedClientSegment: viewModel.selectedClientSegment,
                             selectedProjectType: viewModel.selectedProjectType,
                             colorScheme: colorScheme,
                             onSelect: { projectType in
@@ -163,6 +177,7 @@ struct ProductionCalculatorView: View {
                         ProductionResultStep(
                             totalPrice: viewModel.totalPrice,
                             breakdown: viewModel.quoteBreakdown,
+                            selectedClientSegment: viewModel.selectedClientSegment,
                             selectedProjectType: viewModel.selectedProjectType,
                             colorScheme: colorScheme
                         )
@@ -192,7 +207,7 @@ struct ProductionCalculatorView: View {
 
     private func handlePrimaryAction() {
         switch viewModel.currentStep {
-        case .projectType, .shootDays, .extras:
+        case .clientSegment, .projectType, .shootDays, .extras:
             withAnimation(stepAnimation) {
                 viewModel.advance()
             }
@@ -386,6 +401,7 @@ private struct ProductionProgressStepPill: View {
 
 private struct ProductionCalculatorQuestionHeader: View {
     let step: ProductionCalculatorStep
+    let selectedClientSegment: ProductionClientSegment?
     let totalPrice: Int
     let colorScheme: ColorScheme
 
@@ -400,8 +416,8 @@ private struct ProductionCalculatorQuestionHeader: View {
                 )
 
                 ProductionMiniBadge(
-                    text: step.eyebrow,
-                    systemImage: "scope",
+                    text: selectedClientSegment?.badge ?? step.eyebrow,
+                    systemImage: selectedClientSegment?.systemImage ?? "scope",
                     accent: AppColors.accentMystic(for: colorScheme),
                     colorScheme: colorScheme
                 )
@@ -416,9 +432,9 @@ private struct ProductionCalculatorQuestionHeader: View {
                 HStack(spacing: SkydownLayout.stackSpacingPill) {
                     Image(systemName: "chart.line.uptrend.xyaxis")
                         .font(.subheadline.weight(.bold))
-                    Text("Live-Schaetzung")
+                    Text(step == .clientSegment ? "Startet mit deinem Kontext" : "Live-Schaetzung")
                     Spacer(minLength: 8)
-                    Text(ProductionPriceFormatter.euro(totalPrice))
+                    Text(step == .clientSegment ? "Business oder privat" : ProductionPriceFormatter.euro(totalPrice))
                         .fontWeight(.semibold)
                 }
                 .font(AppTypography.bodyCaption)
@@ -430,7 +446,7 @@ private struct ProductionCalculatorQuestionHeader: View {
                     accent: AppColors.accentMystic(for: colorScheme)
                 )
             } else {
-                Text("Bereit fuer ein praezises Beratungsgespraech mit klarer Budgetbasis.")
+                Text("Bereit fuer ein praezises Beratungsgespraech mit klarer Budgetbasis und sauberem Kontext.")
                     .font(AppTypography.editorialCaption)
                     .foregroundColor(AppColors.secondaryText(for: colorScheme))
                     .fixedSize(horizontal: false, vertical: true)
@@ -474,14 +490,120 @@ private struct ProductionMiniBadge: View {
     }
 }
 
+private struct ProductionClientSegmentStep: View {
+    let clientSegments: [ProductionClientSegment]
+    let selectedClientSegment: ProductionClientSegment?
+    let colorScheme: ColorScheme
+    let onSelect: (ProductionClientSegment) -> Void
+
+    var body: some View {
+        LazyVStack(spacing: SkydownLayout.stackSpacingPill) {
+            ForEach(clientSegments) { segment in
+                ProductionClientSegmentCard(
+                    segment: segment,
+                    isSelected: selectedClientSegment == segment,
+                    colorScheme: colorScheme,
+                    onSelect: { onSelect(segment) }
+                )
+            }
+        }
+    }
+}
+
+private struct ProductionClientSegmentCard: View {
+    let segment: ProductionClientSegment
+    let isSelected: Bool
+    let colorScheme: ColorScheme
+    let onSelect: () -> Void
+
+    var body: some View {
+        Button(action: onSelect) {
+            VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingRelaxed) {
+                HStack(alignment: .top, spacing: SkydownLayout.stackSpacingRelaxed) {
+                    ProductionOptionIcon(
+                        systemImage: segment.systemImage,
+                        isSelected: isSelected,
+                        colorScheme: colorScheme
+                    )
+
+                    VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingDense) {
+                        HStack(alignment: .firstTextBaseline) {
+                            Text(segment.title)
+                                .font(AppTypography.cardTitle)
+                                .foregroundColor(AppColors.text(for: colorScheme))
+                                .lineLimit(2)
+
+                            Spacer(minLength: 10)
+
+                            ProductionPriceBadge(
+                                label: "Tag",
+                                amount: segment.dayRate,
+                                isSelected: isSelected,
+                                colorScheme: colorScheme
+                            )
+                        }
+
+                        Text(segment.subtitle)
+                            .font(AppTypography.editorialCaption)
+                            .foregroundColor(AppColors.secondaryText(for: colorScheme))
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+
+                Text(segment.detail)
+                    .font(AppTypography.listMeta)
+                    .foregroundColor(AppColors.secondaryText(for: colorScheme))
+                    .fixedSize(horizontal: false, vertical: true)
+
+                if isSelected {
+                    ProductionSelectedSignal(
+                        text: "Flow wird auf \(segment.badge) zugeschnitten",
+                        colorScheme: colorScheme
+                    )
+                    .transition(.move(edge: .top).combined(with: .opacity))
+                }
+            }
+            .padding(SkydownLayout.cardPadding)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .skydownPanelSurface(
+                colorScheme: colorScheme,
+                accent: isSelected ? AppColors.accentHighlight(for: colorScheme) : AppColors.accentMystic(for: colorScheme),
+                cornerRadius: SkydownLayout.cardCornerRadius,
+                shadowRadius: isSelected ? 13 : 8,
+                shadowYOffset: isSelected ? 6 : 3
+            )
+            .overlay(alignment: .topTrailing) {
+                if isSelected {
+                    Image(systemName: "checkmark.circle.fill")
+                        .font(.system(size: 22, weight: .bold))
+                        .foregroundColor(AppColors.accentHighlight(for: colorScheme))
+                        .padding(12)
+                        .transition(.scale.combined(with: .opacity))
+                }
+            }
+        }
+        .buttonStyle(.plain)
+        .skydownTactileAction()
+        .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
+    }
+}
+
 private struct ProductionProjectTypeStep: View {
     let projectTypes: [ProductionProjectKind]
+    let selectedClientSegment: ProductionClientSegment?
     let selectedProjectType: ProductionProjectKind?
     let colorScheme: ColorScheme
     let onSelect: (ProductionProjectKind) -> Void
 
     var body: some View {
         LazyVStack(spacing: SkydownLayout.stackSpacingPill) {
+            if let selectedClientSegment {
+                ProductionSegmentInsightCard(
+                    segment: selectedClientSegment,
+                    colorScheme: colorScheme
+                )
+            }
+
             ForEach(projectTypes) { projectType in
                 ProductionProjectTypeCard(
                     projectType: projectType,
@@ -491,6 +613,44 @@ private struct ProductionProjectTypeStep: View {
                 )
             }
         }
+    }
+}
+
+private struct ProductionSegmentInsightCard: View {
+    let segment: ProductionClientSegment
+    let colorScheme: ColorScheme
+
+    var body: some View {
+        HStack(alignment: .top, spacing: SkydownLayout.stackSpacingPill) {
+            Image(systemName: "sparkles")
+                .font(.headline.weight(.bold))
+                .foregroundColor(AppColors.accentHighlight(for: colorScheme))
+                .frame(width: 34, height: 34)
+                .skydownCapsuleSurface(
+                    colorScheme: colorScheme,
+                    accent: AppColors.accentHighlight(for: colorScheme)
+                )
+
+            VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingHairline) {
+                Text("\(segment.badge)-Scope aktiv")
+                    .font(AppTypography.bodyCaption)
+                    .foregroundColor(AppColors.text(for: colorScheme))
+
+                Text("Die naechsten Optionen, Tagessaetze und Kontaktfelder sind auf diesen Kontext abgestimmt.")
+                    .font(AppTypography.listMeta)
+                    .foregroundColor(AppColors.secondaryText(for: colorScheme))
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .padding(SkydownLayout.cardPadding)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .skydownPanelSurface(
+            colorScheme: colorScheme,
+            accent: AppColors.accentHighlight(for: colorScheme),
+            cornerRadius: SkydownLayout.cardCornerRadius,
+            shadowRadius: 8,
+            shadowYOffset: 3
+        )
     }
 }
 
@@ -862,6 +1022,7 @@ private struct ProductionDayRail: View {
 private struct ProductionResultStep: View {
     let totalPrice: Int
     let breakdown: [ProductionQuoteLine]
+    let selectedClientSegment: ProductionClientSegment?
     let selectedProjectType: ProductionProjectKind?
     let colorScheme: ColorScheme
     @State private var animatedTotal: Double = 0
@@ -882,6 +1043,18 @@ private struct ProductionResultStep: View {
                     Text(selectedProjectType?.title ?? "Videoproduktion")
                         .font(AppTypography.listTitle)
                         .foregroundColor(AppColors.text(for: colorScheme))
+
+                    Spacer(minLength: 8)
+
+                    Text(selectedClientSegment?.badge ?? "Scope")
+                        .font(AppTypography.listMeta)
+                        .foregroundColor(AppColors.text(for: colorScheme))
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 7)
+                        .skydownCapsuleSurface(
+                            colorScheme: colorScheme,
+                            accent: AppColors.accentMystic(for: colorScheme)
+                        )
                 }
 
                 ProductionAnimatedPriceText(
@@ -895,7 +1068,7 @@ private struct ProductionResultStep: View {
                     colorScheme: colorScheme
                 )
 
-                Text("Unverbindliche Schaetzung fuer Konzept, Produktion und die gewaehlten Zusatzleistungen.")
+                Text("Unverbindliche Schaetzung fuer Konzept, Produktion und die gewaehlten Zusatzleistungen. Final wird der Scope nach Timing, Location und Nutzungsrechten bestaetigt.")
                     .font(AppTypography.editorialCaption)
                     .foregroundColor(AppColors.secondaryText(for: colorScheme))
                     .fixedSize(horizontal: false, vertical: true)
@@ -938,6 +1111,8 @@ private struct ProductionResultStep: View {
                 shadowRadius: 9,
                 shadowYOffset: 4
             )
+
+            ProductionNextStepsCard(colorScheme: colorScheme)
         }
         .onAppear {
             animatedTotal = 0
@@ -950,6 +1125,56 @@ private struct ProductionResultStep: View {
                 animatedTotal = Double(newValue)
             }
         }
+    }
+}
+
+private struct ProductionNextStepsCard: View {
+    let colorScheme: ColorScheme
+
+    private let steps: [(String, String, String)] = [
+        ("Briefing Check", "Wir pruefen Ziel, Timing und wichtigste Szenen.", "doc.text"),
+        ("Finaler Scope", "Du bekommst eine klare Empfehlung fuer Dreh, Schnitt und Add-ons.", "slider.horizontal.3"),
+        ("Terminplan", "Danach klaeren wir Verfuegbarkeit und naechste Schritte.", "calendar")
+    ]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingRelaxed) {
+            Text("Was danach passiert")
+                .font(AppTypography.cardTitle)
+                .foregroundColor(AppColors.text(for: colorScheme))
+
+            VStack(spacing: SkydownLayout.stackSpacingDense) {
+                ForEach(Array(steps.enumerated()), id: \.offset) { index, item in
+                    HStack(alignment: .top, spacing: SkydownLayout.stackSpacingPill) {
+                        Image(systemName: item.2)
+                            .font(.subheadline.weight(.bold))
+                            .foregroundColor(AppColors.accentHighlight(for: colorScheme))
+                            .frame(width: 30, height: 30)
+                            .background(AppColors.secondaryBackground(for: colorScheme))
+                            .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.tightRadius, style: .continuous))
+
+                        VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingHairline) {
+                            Text("\(index + 1). \(item.0)")
+                                .font(AppTypography.bodyCaption)
+                                .foregroundColor(AppColors.text(for: colorScheme))
+                            Text(item.1)
+                                .font(AppTypography.listMeta)
+                                .foregroundColor(AppColors.secondaryText(for: colorScheme))
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+                }
+            }
+        }
+        .padding(SkydownLayout.cardPadding)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .skydownPanelSurface(
+            colorScheme: colorScheme,
+            accent: AppColors.accentHighlight(for: colorScheme),
+            cornerRadius: SkydownLayout.cardCornerRadius,
+            shadowRadius: 9,
+            shadowYOffset: 4
+        )
     }
 }
 
@@ -1062,6 +1287,12 @@ private struct ProductionLeadCaptureSheet: View {
 
                         HStack(spacing: SkydownLayout.stackSpacingMicro) {
                             ProductionLeadSummaryMetric(
+                                title: "Scope",
+                                value: quote.clientSegment.badge,
+                                accent: AppColors.accent(for: colorScheme),
+                                colorScheme: colorScheme
+                            )
+                            ProductionLeadSummaryMetric(
                                 title: quote.projectType.title,
                                 value: ProductionPriceFormatter.euro(quote.totalPrice),
                                 accent: AppColors.accentHighlight(for: colorScheme),
@@ -1104,10 +1335,10 @@ private struct ProductionLeadCaptureSheet: View {
                         )
 
                         ProductionLeadField(
-                            title: "Firma",
+                            title: quote.clientSegment.contactContextLabel,
                             text: $contactDraft.company,
                             colorScheme: colorScheme,
-                            textContentType: .organizationName
+                            textContentType: quote.clientSegment == .business ? .organizationName : nil
                         )
 
                         ProductionLeadField(
@@ -1119,7 +1350,7 @@ private struct ProductionLeadCaptureSheet: View {
                         )
 
                         ProductionLeadMessageField(
-                            title: "Projektkontext",
+                            title: quote.clientSegment == .business ? "Projektkontext" : "Anlass, Location, Timing",
                             text: $contactDraft.message,
                             colorScheme: colorScheme
                         )
@@ -1516,10 +1747,10 @@ private struct ProductionCalculatorStickyCTA: View {
         VStack(spacing: SkydownLayout.stackSpacingPill) {
             HStack(alignment: .center) {
                 VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingHairline) {
-                    Text(step == .result ? "Gesamtpreis" : "Aktuelle Schaetzung")
+                    Text(step == .clientSegment ? "Start" : (step == .result ? "Gesamtpreis" : "Aktuelle Schaetzung"))
                         .font(AppTypography.listMeta)
                         .foregroundColor(AppColors.secondaryText(for: colorScheme))
-                    Text(ProductionPriceFormatter.euro(price))
+                    Text(step == .clientSegment ? "Business oder privat" : ProductionPriceFormatter.euro(price))
                         .font(AppTypography.metricLabel)
                         .foregroundColor(AppColors.text(for: colorScheme))
                         .contentTransition(.numericText())
@@ -1527,7 +1758,7 @@ private struct ProductionCalculatorStickyCTA: View {
 
                 Spacer(minLength: 12)
 
-                if step != .projectType {
+                if step != .clientSegment {
                     Button(action: onBack) {
                         Image(systemName: "chevron.left")
                             .font(.headline.weight(.bold))
@@ -1590,18 +1821,18 @@ struct ProductionCalculatorEntryCard: View {
                     .foregroundColor(AppColors.text(for: colorScheme))
                     .fixedSize(horizontal: false, vertical: true)
 
-                Text("Eine schnelle Schaetzung mit Projektart, Drehtagen und optionalen Leistungen.")
+                Text("Premium-Schaetzung fuer Business-Videos und private Momente mit klarer Budgetlogik.")
                     .font(AppTypography.editorialCaption)
                     .foregroundColor(AppColors.secondaryText(for: colorScheme))
                     .fixedSize(horizontal: false, vertical: true)
 
                 HStack(spacing: SkydownLayout.stackSpacingMicro) {
                     ProductionCalculatorEntryPill(
-                        text: "ab \(ProductionPriceFormatter.euro(1_800))",
+                        text: "ab \(ProductionPriceFormatter.euro(900))",
                         colorScheme: colorScheme
                     )
                     ProductionCalculatorEntryPill(
-                        text: "4 Schritte",
+                        text: "5 Schritte",
                         colorScheme: colorScheme
                     )
                 }

@@ -90,11 +90,13 @@ final class FirebaseAppRequestSubmissionService: AppRequestSubmissionServicing {
                 "acceptsContact": request.contact.acceptsContact
             ],
             "quote": [
+                "clientSegmentId": request.quote.clientSegment.id,
+                "clientSegmentTitle": request.quote.clientSegment.title,
                 "projectTypeId": request.quote.projectType.id,
                 "projectTypeTitle": request.quote.projectType.title,
                 "basePrice": request.quote.projectType.basePrice,
                 "shootDays": request.quote.shootDays,
-                "dayRate": ProductionCalculatorCatalog.dayRate,
+                "dayRate": request.quote.dayRate,
                 "extras": request.quote.selectedExtras.map { extra in
                     [
                         "id": extra.id,

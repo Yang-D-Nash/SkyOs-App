@@ -9,6 +9,7 @@ import com.nash.skyos.data.AppTextResolver
 import com.nash.skyos.data.ProductionConsultationSubmission
 import com.nash.skyos.data.toAppCheckVerificationMessage
 import com.nash.skyos.ui.model.ProductionCalculatorCatalog
+import com.nash.skyos.ui.model.ProductionCalculatorStep
 import com.nash.skyos.ui.model.ProductionCalculatorUiState
 import com.nash.skyos.ui.model.canAdvanceFromCurrentStep
 import com.nash.skyos.ui.model.selectedExtras
@@ -42,9 +43,23 @@ class ProductionCalculatorViewModel(
         }
     }
 
+    fun selectSegment(segmentId: String) {
+        _uiState.update { state ->
+            val selectedProject = state.selectedProjectOption()
+            state.copy(
+                selectedSegmentId = segmentId,
+                selectedProjectId = selectedProject?.takeIf { it.segmentId == segmentId }?.id,
+                feedbackMessage = null,
+                submittedRequestId = null,
+            )
+        }
+    }
+
     fun selectProject(projectId: String) {
         _uiState.update {
             it.copy(
+                selectedSegmentId = it.selectedSegmentId
+                    ?: ProductionCalculatorCatalog.projectOptions.firstOrNull { option -> option.id == projectId }?.segmentId,
                 selectedProjectId = projectId,
                 feedbackMessage = null,
                 submittedRequestId = null,
@@ -117,7 +132,11 @@ class ProductionCalculatorViewModel(
         val state = _uiState.value
         if (!state.canAdvanceFromCurrentStep()) {
             showFeedback(
-                message = AppTextResolver.string(R.string.production_calculator_validation_project),
+                message = if (state.step == ProductionCalculatorStep.CLIENT) {
+                    AppTextResolver.string(R.string.production_calculator_validation_segment)
+                } else {
+                    AppTextResolver.string(R.string.production_calculator_validation_project)
+                },
                 isError = true,
             )
             return
@@ -147,7 +166,12 @@ class ProductionCalculatorViewModel(
     fun submitConsultation() {
         val state = _uiState.value
         val project = state.selectedProjectOption()
+        val segmentId = state.selectedSegmentId ?: project?.segmentId
         when {
+            segmentId == null -> {
+                showFeedback(AppTextResolver.string(R.string.production_calculator_validation_segment), true)
+                return
+            }
             project == null -> {
                 showFeedback(AppTextResolver.string(R.string.production_calculator_validation_project), true)
                 return
@@ -179,6 +203,7 @@ class ProductionCalculatorViewModel(
             runCatching {
                 submissionClient.submitProductionConsultation(
                     ProductionConsultationSubmission(
+                        clientSegmentId = segmentId,
                         projectTypeId = project.id,
                         shootDays = state.shootDays,
                         selectedExtraIds = state.selectedExtras().map { it.id },

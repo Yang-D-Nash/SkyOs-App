@@ -83,6 +83,7 @@ struct Skydown_AppTests {
             initialSelectedExtraIDs: ["drone", "voiceover"]
         )
 
+        #expect(viewModel.selectedClientSegment == .business)
         #expect(viewModel.basePrice == 4_000)
         #expect(viewModel.shootDaysPrice == 2_400)
         #expect(viewModel.extrasPrice == 800)
@@ -91,14 +92,20 @@ struct Skydown_AppTests {
     }
 
     @MainActor
-    @Test func productionCalculatorRequiresProjectBeforeAdvancing() async throws {
+    @Test func productionCalculatorRequiresSegmentAndProjectBeforeAdvancing() async throws {
         let viewModel = ProductionCalculatorViewModel()
 
-        #expect(viewModel.currentStep == .projectType)
+        #expect(viewModel.currentStep == .clientSegment)
         #expect(!viewModel.canAdvance)
 
         viewModel.advance()
+        #expect(viewModel.currentStep == .clientSegment)
+
+        viewModel.selectClientSegment(.business)
+        #expect(viewModel.canAdvance)
+        viewModel.advance()
         #expect(viewModel.currentStep == .projectType)
+        #expect(!viewModel.canAdvance)
 
         viewModel.selectProjectType(.recruitingVideo)
         #expect(viewModel.canAdvance)
@@ -160,10 +167,28 @@ struct Skydown_AppTests {
         #expect(payload["kind"] as? String == AppRequestKind.productionConsultation.rawValue)
         #expect(payload["source"] as? String == "ios_production_calculator")
         #expect(contactPayload?["acceptsContact"] as? Bool == true)
+        #expect(quotePayload?["clientSegmentId"] as? String == ProductionClientSegment.business.id)
         #expect(quotePayload?["projectTypeId"] as? String == ProductionProjectKind.socialMediaAds.id)
         #expect(quotePayload?["dayRate"] as? Int == ProductionCalculatorCatalog.dayRate)
         #expect(quotePayload?["totalPrice"] as? Int == 6_150)
         #expect(extrasPayload?.count == 2)
+    }
+
+    @MainActor
+    @Test func productionCalculatorSupportsPrivateBudgets() async throws {
+        let viewModel = ProductionCalculatorViewModel(
+            initialProjectType: .weddingFilm,
+            initialShootDays: 2,
+            initialSelectedExtraIDs: ["drone", "social_cuts"]
+        )
+
+        #expect(viewModel.selectedClientSegment == .privateClient)
+        #expect(viewModel.dayRate == ProductionCalculatorCatalog.privateDayRate)
+        #expect(viewModel.basePrice == 2_200)
+        #expect(viewModel.shootDaysPrice == 1_700)
+        #expect(viewModel.extrasPrice == 1_100)
+        #expect(viewModel.totalPrice == 5_000)
+        #expect(viewModel.leadDraft?.clientSegment == .privateClient)
     }
 
     @Test func supportRequestRequiresEmailAndMessage() async throws {

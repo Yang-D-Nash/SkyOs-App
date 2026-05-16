@@ -102,11 +102,20 @@ const APP_REQUEST_STATUSES = Object.freeze({
   received: "received",
 });
 const PRODUCTION_CALCULATOR_DAY_RATE_EUR = 1200;
+const PRODUCTION_CALCULATOR_PRIVATE_DAY_RATE_EUR = 850;
+const PRODUCTION_CLIENT_SEGMENTS = Object.freeze({
+  business: Object.freeze({title: "Business / Marke", dayRate: PRODUCTION_CALCULATOR_DAY_RATE_EUR}),
+  private: Object.freeze({title: "Privat / Moment", dayRate: PRODUCTION_CALCULATOR_PRIVATE_DAY_RATE_EUR}),
+});
 const PRODUCTION_PROJECT_TYPES = Object.freeze({
-  recruiting_video: Object.freeze({title: "Recruiting Video", basePrice: 2500}),
-  imagefilm: Object.freeze({title: "Imagefilm", basePrice: 4000}),
-  social_media_ads: Object.freeze({title: "Social Media Ads", basePrice: 1800}),
-  eventfilm: Object.freeze({title: "Eventfilm", basePrice: 3000}),
+  recruiting_video: Object.freeze({title: "Recruiting Video", basePrice: 2500, segment: "business"}),
+  imagefilm: Object.freeze({title: "Imagefilm", basePrice: 4000, segment: "business"}),
+  social_media_ads: Object.freeze({title: "Social Media Ads", basePrice: 1800, segment: "business"}),
+  eventfilm: Object.freeze({title: "Eventfilm", basePrice: 3000, segment: "business"}),
+  wedding_film: Object.freeze({title: "Hochzeitsfilm", basePrice: 2200, segment: "private"}),
+  private_event_film: Object.freeze({title: "Private Feier", basePrice: 1600, segment: "private"}),
+  family_story: Object.freeze({title: "Family Story", basePrice: 1200, segment: "private"}),
+  creator_package: Object.freeze({title: "Creator Paket", basePrice: 900, segment: "private"}),
 });
 const PRODUCTION_EXTRA_OPTIONS = Object.freeze({
   drone: Object.freeze({title: "Drohnenaufnahmen", price: 500}),
@@ -13448,6 +13457,18 @@ function normalizeProductionConsultationQuote(input) {
     throw new HttpsError("invalid-argument", "Projektart wird nicht unterstuetzt.");
   }
 
+  const requestedSegmentId = nonEmptyString(
+    data.clientSegmentId || data.clientSegment?.id || data.segmentId,
+  )?.toLowerCase() || "";
+  const segmentId = requestedSegmentId || projectType.segment || "business";
+  const clientSegment = PRODUCTION_CLIENT_SEGMENTS[segmentId];
+  if (!clientSegment) {
+    throw new HttpsError("invalid-argument", "Produktionskontext wird nicht unterstuetzt.");
+  }
+  if (projectType.segment !== segmentId) {
+    throw new HttpsError("invalid-argument", "Projektart passt nicht zum Produktionskontext.");
+  }
+
   const shootDays = normalizeIntegerInRange(data.shootDays, "Drehtage", 1, 10);
   const rawExtras = Array.isArray(data.extras) ? data.extras : [];
   const selectedExtras = [];
@@ -13468,7 +13489,8 @@ function normalizeProductionConsultationQuote(input) {
     });
   }
 
-  const shootDaysAmount = shootDays * PRODUCTION_CALCULATOR_DAY_RATE_EUR;
+  const dayRate = clientSegment.dayRate;
+  const shootDaysAmount = shootDays * dayRate;
   const extrasAmount = selectedExtras.reduce((sum, extra) => sum + extra.price, 0);
   const totalPrice = projectType.basePrice + shootDaysAmount + extrasAmount;
   const clientTotalPrice = Number.isFinite(Number(data.totalPrice)) ? Math.round(Number(data.totalPrice)) : null;
@@ -13476,14 +13498,14 @@ function normalizeProductionConsultationQuote(input) {
     {
       id: "base",
       title: projectType.title,
-      detail: "Basisproduktion",
+      detail: `${clientSegment.title}-Basisproduktion`,
       amount: projectType.basePrice,
       kind: "base",
     },
     {
       id: "shoot_days",
       title: `${shootDays} ${shootDays === 1 ? "Drehtag" : "Drehtage"}`,
-      detail: `${PRODUCTION_CALCULATOR_DAY_RATE_EUR} EUR pro Drehtag`,
+      detail: `${dayRate} EUR pro Drehtag`,
       amount: shootDaysAmount,
       kind: "shoot_days",
     },
@@ -13497,11 +13519,13 @@ function normalizeProductionConsultationQuote(input) {
   ];
 
   return {
+    clientSegmentId: segmentId,
+    clientSegmentTitle: clientSegment.title,
     projectTypeId,
     projectTypeTitle: projectType.title,
     basePrice: projectType.basePrice,
     shootDays,
-    dayRate: PRODUCTION_CALCULATOR_DAY_RATE_EUR,
+    dayRate,
     selectedExtras,
     totalPrice,
     clientTotalPrice,
@@ -13575,9 +13599,10 @@ function formatProductionRequestNotification(requestId, data) {
   const breakdown = Array.isArray(quote.breakdown) ?
     quote.breakdown.map((line) => `- ${line.title}: ${line.amount} EUR`).join("\n") :
     "- Keine Aufschluesselung";
+  const contactContextLabel = quote.clientSegmentId === "private" ? "Anlass/Ort" : "Firma";
 
   return {
-    subject: `Neue Produktionsanfrage - ${contact.email}`,
+    subject: `Neue Produktionsanfrage (${quote.clientSegmentTitle || "Kontext offen"}) - ${contact.email}`,
     replyTo: contact.email,
     text: `
 Hallo Skydown-Team,
@@ -13587,12 +13612,14 @@ es ist eine neue Produktionsanfrage eingegangen.
 Anfrage-ID: ${requestId}
 Name: ${contact.name || "Nicht angegeben"}
 E-Mail: ${contact.email || "Nicht angegeben"}
-Firma: ${contact.company || "Nicht angegeben"}
+${contactContextLabel}: ${contact.company || "Nicht angegeben"}
 Telefon/WhatsApp: ${contact.phone || "Nicht angegeben"}
 
 Projekt:
+Kontext: ${quote.clientSegmentTitle || "Nicht angegeben"}
 Art: ${quote.projectTypeTitle || "Nicht angegeben"}
 Drehtage: ${quote.shootDays || "Nicht angegeben"}
+Tagessatz: ${quote.dayRate || 0} EUR
 Geschaetztes Budget: ${quote.totalPrice || 0} EUR
 
 Extras:

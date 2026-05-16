@@ -1,7 +1,16 @@
 package com.nash.skyos.ui.model
 
+data class ProductionClientSegmentOption(
+    val id: String,
+    val title: String,
+    val subtitle: String,
+    val detail: String,
+    val dayRateEur: Int,
+)
+
 data class ProductionProjectOption(
     val id: String,
+    val segmentId: String,
     val title: String,
     val subtitle: String,
     val basePrice: Int,
@@ -22,10 +31,11 @@ data class ProductionQuoteLineItem(
 )
 
 enum class ProductionCalculatorStep(val position: Int) {
-    PROJECT(0),
-    SHOOT_DAYS(1),
-    EXTRAS(2),
-    RESULT(3);
+    CLIENT(0),
+    PROJECT(1),
+    SHOOT_DAYS(2),
+    EXTRAS(3),
+    RESULT(4);
 
     fun next(): ProductionCalculatorStep? = all.getOrNull(position + 1)
 
@@ -37,7 +47,8 @@ enum class ProductionCalculatorStep(val position: Int) {
 }
 
 data class ProductionCalculatorUiState(
-    val step: ProductionCalculatorStep = ProductionCalculatorStep.PROJECT,
+    val step: ProductionCalculatorStep = ProductionCalculatorStep.CLIENT,
+    val selectedSegmentId: String? = null,
     val selectedProjectId: String? = null,
     val shootDays: Int = 1,
     val selectedExtraIds: Set<String> = emptySet(),
@@ -55,35 +66,88 @@ data class ProductionCalculatorUiState(
 
 object ProductionCalculatorCatalog {
     const val dayRateEur: Int = 1200
+    const val privateDayRateEur: Int = 850
     const val minShootDays: Int = 1
     const val maxShootDays: Int = 10
+
+    val clientSegmentOptions: List<ProductionClientSegmentOption> = listOf(
+        ProductionClientSegmentOption(
+            id = "business",
+            title = "Business / Marke",
+            subtitle = "Recruiting, Imagefilm, Ads oder Eventkommunikation.",
+            detail = "Fuer Ziele, Plattformen, Nutzungsrechte und eine professionelle Budgetbasis.",
+            dayRateEur = dayRateEur,
+        ),
+        ProductionClientSegmentOption(
+            id = "private",
+            title = "Privat / Moment",
+            subtitle = "Hochzeit, Feier, Family Story oder persoenliches Content-Paket.",
+            detail = "Fuer Anlass, Ablauf, Location und eine transparente private Budgetspanne.",
+            dayRateEur = privateDayRateEur,
+        ),
+    )
 
     val projectOptions: List<ProductionProjectOption> = listOf(
         ProductionProjectOption(
             id = "recruiting_video",
+            segmentId = "business",
             title = "Recruiting Video",
             subtitle = "Employer Branding, Teamstories und klare Bewerber-Aktivierung.",
             basePrice = 2500,
         ),
         ProductionProjectOption(
             id = "imagefilm",
+            segmentId = "business",
             title = "Imagefilm",
             subtitle = "Markenfilm mit Konzept, hochwertigem Look und sauberer Dramaturgie.",
             basePrice = 4000,
         ),
         ProductionProjectOption(
             id = "social_media_ads",
+            segmentId = "business",
             title = "Social Media Ads",
             subtitle = "Performance-orientierte Kurzformate fuer Reels, Shorts und Kampagnen.",
             basePrice = 1800,
         ),
         ProductionProjectOption(
             id = "eventfilm",
+            segmentId = "business",
             title = "Eventfilm",
             subtitle = "Aftermovie, Recap oder Highlight-Schnitt fuer Events und Launches.",
             basePrice = 3000,
         ),
+        ProductionProjectOption(
+            id = "wedding_film",
+            segmentId = "private",
+            title = "Hochzeitsfilm",
+            subtitle = "Cinematic Highlightfilm fuer Trauung, Feier und die wichtigsten Stimmen.",
+            basePrice = 2200,
+        ),
+        ProductionProjectOption(
+            id = "private_event_film",
+            segmentId = "private",
+            title = "Private Feier",
+            subtitle = "Premium Recap fuer Geburtstag, Taufe, Jubilaeum oder private Veranstaltung.",
+            basePrice = 1600,
+        ),
+        ProductionProjectOption(
+            id = "family_story",
+            segmentId = "private",
+            title = "Family Story",
+            subtitle = "Persoenlicher Mini-Film fuer Familie, Zuhause, Reise oder Erinnerungen.",
+            basePrice = 1200,
+        ),
+        ProductionProjectOption(
+            id = "creator_package",
+            segmentId = "private",
+            title = "Creator Paket",
+            subtitle = "Kompaktes Shooting fuer Reels, Portrait-Clips und Social Content.",
+            basePrice = 900,
+        ),
     )
+
+    fun projectOptionsForSegment(segmentId: String): List<ProductionProjectOption> =
+        projectOptions.filter { it.segmentId == segmentId }
 
     val extraOptions: List<ProductionExtraOption> = listOf(
         ProductionExtraOption(
@@ -119,15 +183,21 @@ object ProductionCalculatorCatalog {
     )
 }
 
+fun ProductionCalculatorUiState.selectedClientSegmentOption(): ProductionClientSegmentOption? =
+    ProductionCalculatorCatalog.clientSegmentOptions.firstOrNull { it.id == selectedSegmentId }
+
 fun ProductionCalculatorUiState.selectedProjectOption(): ProductionProjectOption? =
     ProductionCalculatorCatalog.projectOptions.firstOrNull { it.id == selectedProjectId }
 
 fun ProductionCalculatorUiState.selectedExtras(): List<ProductionExtraOption> =
     ProductionCalculatorCatalog.extraOptions.filter { it.id in selectedExtraIds }
 
+fun ProductionCalculatorUiState.selectedDayRateEur(): Int =
+    selectedClientSegmentOption()?.dayRateEur ?: ProductionCalculatorCatalog.dayRateEur
+
 fun ProductionCalculatorUiState.totalPrice(): Int {
     val basePrice = selectedProjectOption()?.basePrice ?: 0
-    val shootDaysPrice = shootDays * ProductionCalculatorCatalog.dayRateEur
+    val shootDaysPrice = shootDays * selectedDayRateEur()
     val extrasPrice = selectedExtras().sumOf { it.price }
     return basePrice + shootDaysPrice + extrasPrice
 }
@@ -147,8 +217,8 @@ fun ProductionCalculatorUiState.quoteLineItems(): List<ProductionQuoteLineItem> 
             ProductionQuoteLineItem(
                 id = "shoot_days",
                 title = if (shootDays == 1) "1 Drehtag" else "$shootDays Drehtage",
-                detail = "${ProductionCalculatorCatalog.dayRateEur} EUR pro Drehtag",
-                amount = shootDays * ProductionCalculatorCatalog.dayRateEur,
+                detail = "${selectedDayRateEur()} EUR pro Drehtag",
+                amount = shootDays * selectedDayRateEur(),
             ),
         )
         selectedExtras().forEach { extra ->
@@ -166,6 +236,7 @@ fun ProductionCalculatorUiState.quoteLineItems(): List<ProductionQuoteLineItem> 
 
 fun ProductionCalculatorUiState.canAdvanceFromCurrentStep(): Boolean =
     when (step) {
+        ProductionCalculatorStep.CLIENT -> selectedSegmentId != null
         ProductionCalculatorStep.PROJECT -> selectedProjectId != null
         ProductionCalculatorStep.SHOOT_DAYS,
         ProductionCalculatorStep.EXTRAS,

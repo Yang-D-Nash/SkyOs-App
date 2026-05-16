@@ -4,6 +4,7 @@ import com.google.firebase.functions.FirebaseFunctions
 import com.nash.skyos.R
 
 data class ProductionConsultationSubmission(
+    val clientSegmentId: String,
     val projectTypeId: String,
     val shootDays: Int,
     val selectedExtraIds: List<String>,
@@ -45,6 +46,7 @@ class AppRequestSubmissionClient(
                     "acceptsContact" to true,
                 ),
                 "quote" to mapOf(
+                    "clientSegmentId" to submission.clientSegmentId,
                     "projectTypeId" to submission.projectTypeId,
                     "shootDays" to submission.shootDays,
                     "extras" to submission.selectedExtraIds.map { extraId ->

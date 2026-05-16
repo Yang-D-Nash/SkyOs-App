@@ -85,10 +85,13 @@ import com.nash.skyos.ui.component.skydownPressable
 import com.nash.skyos.ui.model.ProductionCalculatorCatalog
 import com.nash.skyos.ui.model.ProductionCalculatorStep
 import com.nash.skyos.ui.model.ProductionCalculatorUiState
+import com.nash.skyos.ui.model.ProductionClientSegmentOption
 import com.nash.skyos.ui.model.ProductionExtraOption
 import com.nash.skyos.ui.model.ProductionProjectOption
 import com.nash.skyos.ui.model.canAdvanceFromCurrentStep
 import com.nash.skyos.ui.model.quoteLineItems
+import com.nash.skyos.ui.model.selectedClientSegmentOption
+import com.nash.skyos.ui.model.selectedDayRateEur
 import com.nash.skyos.ui.model.selectedProjectOption
 import com.nash.skyos.ui.model.totalPrice
 import com.nash.skyos.ui.theme.SkydownCardTitleTextStyle
@@ -190,6 +193,10 @@ fun ProductionCalculatorSheet(
                     verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingComfortable),
                 ) {
                     when (step) {
+                        ProductionCalculatorStep.CLIENT -> ProductionClientSegmentStep(
+                            uiState = uiState,
+                            onSelectSegment = viewModel::selectSegment,
+                        )
                         ProductionCalculatorStep.PROJECT -> ProductionProjectStep(
                             uiState = uiState,
                             onSelectProject = viewModel::selectProject,
@@ -330,6 +337,11 @@ private fun ProductionCalculatorSummaryStrip(
         horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingMicro),
     ) {
         BrandPill(
+            text = uiState.selectedClientSegmentOption()?.title
+                ?: stringResource(R.string.production_calculator_summary_segment_pending),
+            tint = MaterialTheme.colorScheme.skydownAccentMystic(),
+        )
+        BrandPill(
             text = uiState.selectedProjectOption()?.title
                 ?: stringResource(R.string.production_calculator_summary_project_pending),
             tint = accent,
@@ -377,6 +389,33 @@ private fun ProductionStepCounter(
 }
 
 @Composable
+private fun ProductionClientSegmentStep(
+    uiState: ProductionCalculatorUiState,
+    onSelectSegment: (String) -> Unit,
+) {
+    val haptics = LocalHapticFeedback.current
+    val accent = MaterialTheme.colorScheme.skydownAccentHighlight()
+    ProductionQuestionHeader(
+        label = stringResource(R.string.production_calculator_step_client_label),
+        title = stringResource(R.string.production_calculator_client_question),
+        subtitle = stringResource(R.string.production_calculator_client_subtitle),
+        accent = accent,
+    )
+    Column(verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingDense)) {
+        ProductionCalculatorCatalog.clientSegmentOptions.forEach { option ->
+            ProductionClientSegmentOptionRow(
+                option = option,
+                selected = option.id == uiState.selectedSegmentId,
+                onClick = {
+                    haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                    onSelectSegment(option.id)
+                },
+            )
+        }
+    }
+}
+
+@Composable
 private fun ProductionProjectStep(
     uiState: ProductionCalculatorUiState,
     onSelectProject: (String) -> Unit,
@@ -390,7 +429,17 @@ private fun ProductionProjectStep(
         accent = accent,
     )
     Column(verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingDense)) {
-        ProductionCalculatorCatalog.projectOptions.forEach { option ->
+        uiState.selectedClientSegmentOption()?.let { segment ->
+            ProductionScopeInsightCard(
+                title = stringResource(R.string.production_calculator_scope_active, segment.title),
+                body = stringResource(R.string.production_calculator_scope_body),
+                accent = accent,
+            )
+        }
+
+        val projectOptions = uiState.selectedSegmentId?.let(ProductionCalculatorCatalog::projectOptionsForSegment)
+            ?: ProductionCalculatorCatalog.projectOptions
+        projectOptions.forEach { option ->
             ProductionProjectOptionRow(
                 option = option,
                 selected = option.id == uiState.selectedProjectId,
@@ -411,7 +460,8 @@ private fun ProductionShootDaysStep(
 ) {
     val haptics = LocalHapticFeedback.current
     val accent = MaterialTheme.colorScheme.skydownAccent()
-    val shootDaysPrice = uiState.shootDays * ProductionCalculatorCatalog.dayRateEur
+    val dayRate = uiState.selectedDayRateEur()
+    val shootDaysPrice = uiState.shootDays * dayRate
 
     ProductionQuestionHeader(
         label = stringResource(R.string.production_calculator_step_days_label),
@@ -476,7 +526,7 @@ private fun ProductionShootDaysStep(
                     text = stringResource(
                         R.string.production_calculator_days_formula,
                         uiState.shootDays,
-                        formatEuro(ProductionCalculatorCatalog.dayRateEur),
+                        formatEuro(dayRate),
                     ),
                     style = MaterialTheme.typography.labelMedium,
                     fontWeight = FontWeight.Bold,
@@ -570,6 +620,7 @@ private fun ProductionResultStep(
     onToggleConsent: () -> Unit,
 ) {
     val accent = MaterialTheme.colorScheme.skydownAccentMystic()
+    val isPrivateScope = uiState.selectedSegmentId == "private"
     val animatedTotal by animateIntAsState(
         targetValue = uiState.totalPrice(),
         animationSpec = tween(
@@ -656,8 +707,12 @@ private fun ProductionResultStep(
         SkydownPremiumTextField(
             value = uiState.contactCompany,
             onValueChange = onUpdateCompany,
-            label = stringResource(R.string.production_calculator_field_company),
-            leadingIcon = Icons.Default.Business,
+            label = if (isPrivateScope) {
+                stringResource(R.string.production_calculator_field_private_context)
+            } else {
+                stringResource(R.string.production_calculator_field_company)
+            },
+            leadingIcon = if (isPrivateScope) Icons.Default.Person else Icons.Default.Business,
             keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
                 imeAction = ImeAction.Next,
             ),
@@ -675,7 +730,11 @@ private fun ProductionResultStep(
         SkydownPremiumTextField(
             value = uiState.contactMessage,
             onValueChange = onUpdateMessage,
-            label = stringResource(R.string.production_calculator_field_message),
+            label = if (isPrivateScope) {
+                stringResource(R.string.production_calculator_field_private_message)
+            } else {
+                stringResource(R.string.production_calculator_field_message)
+            },
             leadingIcon = Icons.Default.Movie,
             singleLine = false,
             minLines = 3,
@@ -720,6 +779,23 @@ private fun ProductionQuestionHeader(
 }
 
 @Composable
+private fun ProductionClientSegmentOptionRow(
+    option: ProductionClientSegmentOption,
+    selected: Boolean,
+    onClick: () -> Unit,
+) {
+    ProductionSelectableRow(
+        title = option.title,
+        subtitle = "${option.subtitle} ${option.detail}",
+        trailing = formatEuro(option.dayRateEur),
+        selected = selected,
+        accent = MaterialTheme.colorScheme.skydownAccentHighlight(),
+        icon = if (option.id == "business") Icons.Default.Business else Icons.Default.Person,
+        onClick = onClick,
+    )
+}
+
+@Composable
 private fun ProductionProjectOptionRow(
     option: ProductionProjectOption,
     selected: Boolean,
@@ -751,6 +827,47 @@ private fun ProductionExtraOptionRow(
         icon = Icons.Default.CheckCircle,
         onClick = onClick,
     )
+}
+
+@Composable
+private fun ProductionScopeInsightCard(
+    title: String,
+    body: String,
+    accent: Color,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(SkydownUiTokens.messageBubbleRadius))
+            .background(accent.copy(alpha = 0.09f))
+            .border(1.dp, accent.copy(alpha = 0.18f), RoundedCornerShape(SkydownUiTokens.messageBubbleRadius))
+            .padding(14.dp),
+        horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingCompact),
+        verticalAlignment = Alignment.Top,
+    ) {
+        Icon(
+            imageVector = Icons.Default.CheckCircle,
+            contentDescription = null,
+            tint = accent,
+            modifier = Modifier.size(22.dp),
+        )
+        Column(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(3.dp),
+        ) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.skydownText(),
+            )
+            Text(
+                text = body,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.skydownSecondaryText(),
+            )
+        }
+    }
 }
 
 @Composable

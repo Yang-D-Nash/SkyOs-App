@@ -1,12 +1,95 @@
 import Foundation
 
+enum ProductionClientSegment: String, CaseIterable, Identifiable {
+    case business
+    case privateClient = "private"
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .business:
+            return "Business / Marke"
+        case .privateClient:
+            return "Privat / Moment"
+        }
+    }
+
+    var badge: String {
+        switch self {
+        case .business:
+            return "Business"
+        case .privateClient:
+            return "Privat"
+        }
+    }
+
+    var subtitle: String {
+        switch self {
+        case .business:
+            return "Recruiting, Imagefilm, Ads oder Eventkommunikation mit klarer Conversion."
+        case .privateClient:
+            return "Hochzeit, Feier, Family Story oder persoenliches Content-Paket."
+        }
+    }
+
+    var detail: String {
+        switch self {
+        case .business:
+            return "Fokus auf Ziel, Plattform, Nutzungsrechte und eine professionelle Budgetbasis."
+        case .privateClient:
+            return "Fokus auf Moment, Ablauf, Location und eine transparente private Budgetspanne."
+        }
+    }
+
+    var systemImage: String {
+        switch self {
+        case .business:
+            return "briefcase.fill"
+        case .privateClient:
+            return "heart.fill"
+        }
+    }
+
+    var dayRate: Int {
+        switch self {
+        case .business:
+            return 1_200
+        case .privateClient:
+            return 850
+        }
+    }
+
+    var contactContextLabel: String {
+        switch self {
+        case .business:
+            return "Firma"
+        case .privateClient:
+            return "Anlass / Ort"
+        }
+    }
+}
+
 enum ProductionProjectKind: String, CaseIterable, Identifiable {
     case recruitingVideo = "recruiting_video"
     case imageFilm = "imagefilm"
     case socialMediaAds = "social_media_ads"
     case eventFilm = "eventfilm"
+    case weddingFilm = "wedding_film"
+    case privateEventFilm = "private_event_film"
+    case familyStory = "family_story"
+    case creatorPackage = "creator_package"
 
     var id: String { rawValue }
+
+    var segment: ProductionClientSegment {
+        switch self {
+        case .recruitingVideo, .imageFilm, .socialMediaAds, .eventFilm:
+            return .business
+        case .weddingFilm, .privateEventFilm, .familyStory, .creatorPackage:
+            return .privateClient
+        }
+    }
 
     var title: String {
         switch self {
@@ -18,6 +101,14 @@ enum ProductionProjectKind: String, CaseIterable, Identifiable {
             return "Social Media Ads"
         case .eventFilm:
             return "Eventfilm"
+        case .weddingFilm:
+            return "Hochzeitsfilm"
+        case .privateEventFilm:
+            return "Private Feier"
+        case .familyStory:
+            return "Family Story"
+        case .creatorPackage:
+            return "Creator Paket"
         }
     }
 
@@ -31,6 +122,14 @@ enum ProductionProjectKind: String, CaseIterable, Identifiable {
             return "Performance Clips fuer schnelle Iteration auf Social Channels."
         case .eventFilm:
             return "Highlights, Stimmung und Recap fuer Live-Momente."
+        case .weddingFilm:
+            return "Cinematic Highlightfilm fuer Trauung, Feier und die wichtigsten Stimmen."
+        case .privateEventFilm:
+            return "Premium Recap fuer Geburtstag, Taufe, Jubilaeum oder private Veranstaltung."
+        case .familyStory:
+            return "Persoenlicher Mini-Film fuer Familie, Zuhause, Reise oder Erinnerungen."
+        case .creatorPackage:
+            return "Kompaktes Shooting fuer Reels, Portrait-Clips und Social Content."
         }
     }
 
@@ -44,6 +143,14 @@ enum ProductionProjectKind: String, CaseIterable, Identifiable {
             return 1_800
         case .eventFilm:
             return 3_000
+        case .weddingFilm:
+            return 2_200
+        case .privateEventFilm:
+            return 1_600
+        case .familyStory:
+            return 1_200
+        case .creatorPackage:
+            return 900
         }
     }
 
@@ -57,6 +164,14 @@ enum ProductionProjectKind: String, CaseIterable, Identifiable {
             return "megaphone"
         case .eventFilm:
             return "calendar.badge.play"
+        case .weddingFilm:
+            return "heart.circle.fill"
+        case .privateEventFilm:
+            return "gift.fill"
+        case .familyStory:
+            return "person.3.fill"
+        case .creatorPackage:
+            return "camera.fill"
         }
     }
 }
@@ -71,7 +186,13 @@ struct ProductionExtraOption: Identifiable, Hashable {
 
 enum ProductionCalculatorCatalog {
     static let dayRate = 1_200
+    static let privateDayRate = 850
+    static let clientSegments = ProductionClientSegment.allCases
     static let projectTypes = ProductionProjectKind.allCases
+
+    static func projectTypes(for segment: ProductionClientSegment) -> [ProductionProjectKind] {
+        projectTypes.filter { $0.segment == segment }
+    }
 
     static let extras: [ProductionExtraOption] = [
         ProductionExtraOption(
@@ -113,6 +234,7 @@ enum ProductionCalculatorCatalog {
 }
 
 enum ProductionCalculatorStep: Int, CaseIterable, Identifiable {
+    case clientSegment
     case projectType
     case shootDays
     case extras
@@ -122,6 +244,8 @@ enum ProductionCalculatorStep: Int, CaseIterable, Identifiable {
 
     var eyebrow: String {
         switch self {
+        case .clientSegment:
+            return "Kunde"
         case .projectType:
             return "Projekt"
         case .shootDays:
@@ -135,8 +259,10 @@ enum ProductionCalculatorStep: Int, CaseIterable, Identifiable {
 
     var question: String {
         switch self {
+        case .clientSegment:
+            return "Fuer wen ist die Produktion gedacht?"
         case .projectType:
-            return "Welche Art von Videoproduktion planst du?"
+            return "Welcher Produktionsrahmen passt zu deinem Ziel?"
         case .shootDays:
             return "Wie viele Drehtage brauchst du?"
         case .extras:
@@ -148,7 +274,7 @@ enum ProductionCalculatorStep: Int, CaseIterable, Identifiable {
 
     var primaryActionTitle: String {
         switch self {
-        case .projectType, .shootDays:
+        case .clientSegment, .projectType, .shootDays:
             return "Weiter"
         case .extras:
             return "Ergebnis anzeigen"
@@ -173,14 +299,16 @@ struct ProductionQuoteLine: Identifiable, Equatable {
 }
 
 struct ProductionCalculatorLeadDraft: Equatable {
+    let clientSegment: ProductionClientSegment
     let projectType: ProductionProjectKind
     let shootDays: Int
+    let dayRate: Int
     let selectedExtras: [ProductionExtraOption]
     let totalPrice: Int
     let breakdown: [ProductionQuoteLine]
 
     var subject: String {
-        "Kostenlose Beratung fuer \(projectType.title)"
+        "Kostenlose Beratung fuer \(clientSegment.badge): \(projectType.title)"
     }
 
     var body: String {
@@ -189,8 +317,10 @@ struct ProductionCalculatorLeadDraft: Equatable {
             "",
             "ich moechte eine kostenlose Beratung fuer eine Videoproduktion anfragen.",
             "",
+            "Kundentyp: \(clientSegment.title)",
             "Projektart: \(projectType.title)",
             "Drehtage: \(shootDays)",
+            "Tagessatz: \(ProductionPriceFormatter.euro(dayRate))",
             "Zusatzleistungen: \(selectedExtras.isEmpty ? "Keine" : selectedExtras.map(\.title).joined(separator: ", "))",
             "Geschaetztes Budget: \(ProductionPriceFormatter.euro(totalPrice))",
             "",
@@ -261,12 +391,14 @@ struct ProductionConsultationRequest: Equatable {
             "Kontakt:",
             "Name: \(contact.trimmedName)",
             "E-Mail: \(contact.trimmedEmail)",
-            "Firma: \(contact.trimmedCompany.isEmpty ? "Nicht angegeben" : contact.trimmedCompany)",
+            "\(quote.clientSegment.contactContextLabel): \(contact.trimmedCompany.isEmpty ? "Nicht angegeben" : contact.trimmedCompany)",
             "Telefon/WhatsApp: \(contact.trimmedPhone.isEmpty ? "Nicht angegeben" : contact.trimmedPhone)",
             "",
             "Projekt:",
+            "Kundentyp: \(quote.clientSegment.title)",
             "Projektart: \(quote.projectType.title)",
             "Drehtage: \(quote.shootDays)",
+            "Tagessatz: \(ProductionPriceFormatter.euro(quote.dayRate))",
             "Zusatzleistungen: \(quote.selectedExtras.isEmpty ? "Keine" : quote.selectedExtras.map(\.title).joined(separator: ", "))",
             "Geschaetztes Budget: \(ProductionPriceFormatter.euro(quote.totalPrice))",
             "",

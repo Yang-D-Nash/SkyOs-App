@@ -3,30 +3,36 @@ import Foundation
 
 @MainActor
 final class ProductionCalculatorViewModel: ObservableObject {
-    let projectTypes: [ProductionProjectKind]
+    let clientSegments: [ProductionClientSegment]
+    private let allProjectTypes: [ProductionProjectKind]
     let extras: [ProductionExtraOption]
     let shootDayRange: ClosedRange<Int>
-    let dayRate: Int
+    private let dayRateOverride: Int?
 
     @Published var currentStep: ProductionCalculatorStep
+    @Published var selectedClientSegment: ProductionClientSegment?
     @Published var selectedProjectType: ProductionProjectKind?
     @Published var shootDays: Int
     @Published var selectedExtraIDs: Set<ProductionExtraOption.ID>
 
     init(
+        clientSegments: [ProductionClientSegment] = ProductionCalculatorCatalog.clientSegments,
         projectTypes: [ProductionProjectKind] = ProductionCalculatorCatalog.projectTypes,
         extras: [ProductionExtraOption] = ProductionCalculatorCatalog.extras,
         shootDayRange: ClosedRange<Int> = 1...10,
-        dayRate: Int = ProductionCalculatorCatalog.dayRate,
+        dayRate: Int? = nil,
+        initialClientSegment: ProductionClientSegment? = nil,
         initialProjectType: ProductionProjectKind? = nil,
         initialShootDays: Int = 1,
         initialSelectedExtraIDs: Set<ProductionExtraOption.ID> = []
     ) {
-        self.projectTypes = projectTypes
+        self.clientSegments = clientSegments
+        allProjectTypes = projectTypes
         self.extras = extras
         self.shootDayRange = shootDayRange
-        self.dayRate = dayRate
-        currentStep = .projectType
+        dayRateOverride = dayRate
+        currentStep = .clientSegment
+        selectedClientSegment = initialClientSegment ?? initialProjectType?.segment
         selectedProjectType = initialProjectType
         shootDays = min(max(initialShootDays, shootDayRange.lowerBound), shootDayRange.upperBound)
         selectedExtraIDs = initialSelectedExtraIDs
@@ -42,11 +48,22 @@ final class ProductionCalculatorViewModel: ObservableObject {
 
     var canAdvance: Bool {
         switch currentStep {
+        case .clientSegment:
+            return selectedClientSegment != nil
         case .projectType:
             return selectedProjectType != nil
         case .shootDays, .extras, .result:
             return true
         }
+    }
+
+    var projectTypes: [ProductionProjectKind] {
+        guard let selectedClientSegment else { return [] }
+        return allProjectTypes.filter { $0.segment == selectedClientSegment }
+    }
+
+    var dayRate: Int {
+        dayRateOverride ?? selectedClientSegment?.dayRate ?? ProductionCalculatorCatalog.dayRate
     }
 
     var selectedExtras: [ProductionExtraOption] {
@@ -78,7 +95,7 @@ final class ProductionCalculatorViewModel: ObservableObject {
                 ProductionQuoteLine(
                     id: "base",
                     title: selectedProjectType.title,
-                    detail: "Basisproduktion",
+                    detail: "\(selectedProjectType.segment.badge)-Basisproduktion",
                     amount: selectedProjectType.basePrice,
                     kind: .base
                 )
@@ -111,17 +128,29 @@ final class ProductionCalculatorViewModel: ObservableObject {
     }
 
     var leadDraft: ProductionCalculatorLeadDraft? {
-        guard let selectedProjectType else { return nil }
+        guard let selectedClientSegment, let selectedProjectType else { return nil }
         return ProductionCalculatorLeadDraft(
+            clientSegment: selectedClientSegment,
             projectType: selectedProjectType,
             shootDays: shootDays,
+            dayRate: dayRate,
             selectedExtras: selectedExtras,
             totalPrice: totalPrice,
             breakdown: quoteBreakdown
         )
     }
 
+    func selectClientSegment(_ segment: ProductionClientSegment) {
+        selectedClientSegment = segment
+        if selectedProjectType?.segment != segment {
+            selectedProjectType = nil
+        }
+    }
+
     func selectProjectType(_ projectType: ProductionProjectKind) {
+        if selectedClientSegment == nil {
+            selectedClientSegment = projectType.segment
+        }
         selectedProjectType = projectType
     }
 
@@ -153,7 +182,8 @@ final class ProductionCalculatorViewModel: ObservableObject {
     }
 
     func reset() {
-        currentStep = .projectType
+        currentStep = .clientSegment
+        selectedClientSegment = nil
         selectedProjectType = nil
         shootDays = shootDayRange.lowerBound
         selectedExtraIDs = []

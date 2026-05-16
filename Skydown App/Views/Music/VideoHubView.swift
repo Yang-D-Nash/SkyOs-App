@@ -78,6 +78,14 @@ struct VideoHubView: View {
                             }
                         }
                     )
+                    NavigationLink {
+                        ProductionCalculatorView()
+                    } label: {
+                        ProductionCalculatorEntryCard(colorScheme: colorScheme)
+                    }
+                    .buttonStyle(.plain)
+                    .skydownTactileAction()
+
                     if viewModel.isAdmin && showingUploadComposer {
                         uploadCard
                             .transition(

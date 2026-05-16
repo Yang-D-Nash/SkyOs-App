@@ -9,7 +9,6 @@
 // swiftlint:disable multiple_closures_with_trailing_closure
 
 import SwiftUI
-import MessageUI
 import FirebaseFunctions
 #if canImport(UIKit)
 import UIKit
@@ -71,7 +70,6 @@ struct SettingsView: View {
     @State private var activeAdminWorkspace: SettingsAdminWorkspaceSection?
     @State private var activeSettingsRootArea: SettingsRootArea = .user
     @State private var activeOwnerConsoleArea: OwnerConsoleArea = .ops
-    @State private var showingMailOptions = false
     @State private var stripeAccountHintDraft = ""
     @State private var stripeSecretKeyDraft = ""
     @State private var stripeWebhookSecretDraft = ""
@@ -252,10 +250,6 @@ struct SettingsView: View {
             return version
         }
         return "\(version) (\(build))"
-    }
-
-    private var canPresentInAppMailComposer: Bool {
-        SkydownPlatform.supportsInAppMailComposer && MFMailComposeViewController.canSendMail()
     }
 
     private var shopifyCatalogURL: URL? {
@@ -852,27 +846,13 @@ struct SettingsView: View {
 
                             SkydownBrandActionButton(
                                 title: AppLocalized.text("settings.support.send", fallback: "Send support request"),
-                                systemImage: "envelope.fill",
+                                systemImage: "message.fill",
                                 accent: AppColors.accent(for: effectiveColorScheme),
                                 colorScheme: effectiveColorScheme,
                                 font: .subheadline.weight(.semibold),
                                 cornerRadius: SkydownLayout.denseRadius,
                                 verticalPadding: 11,
-                                action: {
-                                    #if targetEnvironment(simulator)
-                                    if canPresentInAppMailComposer {
-                                        presentSheet(.mailComposer)
-                                    } else {
-                                        showToastMessage("Mail kann im Simulator nicht gesendet werden", style: .error)
-                                    }
-                                    #else
-                                    if SkydownPlatform.isDesktop {
-                                        openMailAppFallback()
-                                    } else {
-                                        showingMailOptions = true
-                                    }
-                                    #endif
-                                }
+                                action: { presentSheet(.supportRequest) }
                             )
                             .skydownInteractiveFeedback()
 
@@ -1039,25 +1019,6 @@ struct SettingsView: View {
         .sheet(item: activePresentedSheetBinding) { sheet in
             settingsSheetContent(for: sheet)
                 .fancyToast(isPresented: $showToast, message: toastMessage, style: toastStyle)
-        }
-        .confirmationDialog(
-            AppLocalized.text("settings.support.send", fallback: "Send support request"),
-            isPresented: $showingMailOptions,
-            titleVisibility: .visible
-        ) {
-            Button(AppLocalized.text("settings.support.send_in_app", fallback: "Send in app")) {
-                if canPresentInAppMailComposer {
-                    presentSheet(.mailComposer)
-                } else {
-                    showToastMessage("Mail kann auf diesem Geraet nicht gesendet werden", style: .error)
-                }
-            }
-
-            Button(AppLocalized.text("settings.support.open_mail_app", fallback: "Open Mail app")) {
-                openMailAppFallback()
-            }
-
-            Button(AppLocalized.text("common.cancel", fallback: "Cancel"), role: .cancel) {}
         }
         .alert(item: $activeAlert) { alert in
             switch alert {
@@ -1502,7 +1463,7 @@ struct SettingsView: View {
                                     if isOwnerUser {
                                         presentSheet(.adminWorkspace(.payments))
                                     } else {
-                                        presentSheet(.mailComposer)
+                                        presentSheet(.supportRequest)
                                     }
                                 }
                             ),
@@ -4019,12 +3980,27 @@ struct SettingsView: View {
         }
     }
 
-    private var supportMailbox: String {
-        legalContentStore.settings.resolvedSupportEmail
-    }
-
     private var preferredSupportSenderEmail: String? {
         authManager.userSession?.email.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    private var supportAccountContext: [String: String] {
+        var context: [String: String] = [
+            "platform": "ios",
+            "appearance": currentAppearanceLabel,
+            "systemLanguage": systemLanguage
+        ]
+
+        if let user = authManager.userSession {
+            if let userId = user.id {
+                context["userId"] = userId
+            }
+            context["username"] = user.username
+            context["email"] = user.email
+            context["role"] = user.role
+        }
+
+        return context
     }
 
     private var ownerConsoleAreaHint: String {
@@ -4043,49 +4019,6 @@ struct SettingsView: View {
             return AppLocalized.text(
                 "settings.command.hint.vault",
                 fallback: "Vault fuer Nutzer, Zugriffe und Membership-Policy."
-            )
-        }
-    }
-
-    private var supportMailSubject: String {
-        guard let email = preferredSupportSenderEmail, !email.isEmpty else {
-            return "Support-Anfrage"
-        }
-        return "Support-Anfrage - \(email)"
-    }
-
-    private var supportMailBody: String {
-        let username = authManager.userSession?.username
-            .trimmingCharacters(in: .whitespacesAndNewlines)
-            .takeIfNotBlank()
-            ?? "Nicht verfuegbar"
-        let email = preferredSupportSenderEmail?.takeIfNotBlank() ?? "Nicht verfuegbar"
-
-        return """
-        Hallo SkyOS-Team,
-
-        ich habe folgende Anfrage:
-
-        Eingeloggter Account: \(username)
-        Account-E-Mail: \(email)
-
-        Nachricht:
-        """
-    }
-
-    private func openMailAppFallback() {
-        let encodedSubject = supportMailSubject.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? ""
-        let encodedBody = supportMailBody.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? ""
-
-        guard let url = URL(string: "mailto:\(supportMailbox)?subject=\(encodedSubject)&body=\(encodedBody)") else {
-            showToastMessage("Mail-App konnte nicht geoeffnet werden", style: .error)
-            return
-        }
-
-        openURL(url) { accepted in
-            showToastMessage(
-                accepted ? "Mail-App geoeffnet" : "Mail-App konnte nicht geoeffnet werden",
-                style: accepted ? .success : .error
             )
         }
     }
@@ -4548,6 +4481,16 @@ struct SettingsView: View {
                 title: AppLocalized.text("settings.legal.imprint", fallback: "Imprint / company info"),
                 text: legalContentStore.settings.imprintInfoText
             )
+        case .supportRequest:
+            AppSupportRequestSheet(
+                initialName: authManager.userSession?.username ?? "",
+                initialEmail: preferredSupportSenderEmail ?? "",
+                accountContext: supportAccountContext,
+                colorScheme: effectiveColorScheme
+            ) { receipt in
+                activePresentedSheetBinding.wrappedValue = nil
+                showToastMessage("Support-Anfrage angekommen. Referenz: \(receipt.requestID)", style: .success)
+            }
         case .adminWorkspace(let section):
             NavigationStack {
                 ScrollView {
@@ -4586,13 +4529,6 @@ struct SettingsView: View {
                 }
             }
             .environment(\.colorScheme, effectiveColorScheme)
-        case .mailComposer:
-            MailView(
-                subject: supportMailSubject,
-                body: supportMailBody,
-                recipients: [supportMailbox],
-                preferredSendingEmailAddress: preferredSupportSenderEmail
-            )
         case .editableImage(let target):
             SingleImagePicker { provider in
                 handleEditableImageProvider(provider, for: target)
@@ -8124,8 +8060,8 @@ private enum SettingsPresentedSheet: Identifiable, Equatable {
     case subscriptionTerms
     case aiUsageNotice
     case imprintInfo
+    case supportRequest
     case adminWorkspace(SettingsAdminWorkspaceSection)
-    case mailComposer
     case editableImage(SettingsEditableImageTarget)
 
     var id: String {
@@ -8152,10 +8088,10 @@ private enum SettingsPresentedSheet: Identifiable, Equatable {
             return "aiUsageNotice"
         case .imprintInfo:
             return "imprintInfo"
+        case .supportRequest:
+            return "supportRequest"
         case .adminWorkspace(let section):
             return "adminWorkspace-\(section.rawValue)"
-        case .mailComposer:
-            return "mailComposer"
         case .editableImage(let target):
             return "editableImage-\(target.rawValue)"
         }

@@ -202,6 +202,7 @@ fun VideoHubScreen(
     var showReelViewer by rememberSaveable { mutableStateOf(false) }
     var showUploadSheet by rememberSaveable { mutableStateOf(false) }
     var showAdminSheet by rememberSaveable { mutableStateOf(false) }
+    var showProductionCalculatorSheet by rememberSaveable { mutableStateOf(false) }
     var selectedEquipmentItem by remember { mutableStateOf<VideoEquipmentItem?>(null) }
     var pendingConfigImageTarget by remember { mutableStateOf<VideoConfigImageTarget?>(null) }
     var activeConfigImageUploadTarget by remember { mutableStateOf<VideoConfigImageTarget?>(null) }
@@ -476,6 +477,12 @@ fun VideoHubScreen(
                 }
 
                 item {
+                    ProductionCalculatorEntryCard(
+                        onOpen = { showProductionCalculatorSheet = true },
+                    )
+                }
+
+                item {
                     VideoPlayerCard(
                         video = selectedVideo,
                         player = player,
@@ -570,6 +577,12 @@ fun VideoHubScreen(
                 VideoHubImageViewerDialog(
                     imageUrl = imageUrl,
                     onDismiss = { inAppImageUrl = null },
+                )
+            }
+
+            if (showProductionCalculatorSheet) {
+                ProductionCalculatorSheet(
+                    onDismiss = { showProductionCalculatorSheet = false },
                 )
             }
 
@@ -870,6 +883,87 @@ private fun VideoHubHeroCard(
                 modifier = Modifier.weight(1f),
             )
         }
+    }
+}
+
+@Composable
+private fun ProductionCalculatorEntryCard(
+    onOpen: () -> Unit,
+) {
+    val colorScheme = MaterialTheme.colorScheme
+    val accent = colorScheme.skydownAccentMystic()
+    val highlight = colorScheme.skydownAccentHighlight()
+    SkydownCard {
+        BrandSectionBanner(
+            title = stringResource(R.string.production_calculator_entry_title),
+            subtitle = stringResource(R.string.production_calculator_entry_subtitle),
+            accent = accent,
+            icon = Icons.Default.Movie,
+            tag = stringResource(R.string.production_calculator_entry_tag),
+        )
+        Text(
+            text = stringResource(R.string.production_calculator_entry_body),
+            style = MaterialTheme.typography.bodyMedium,
+            color = colorScheme.onSurface.copy(alpha = 0.74f),
+            modifier = Modifier.padding(top = 8.dp),
+        )
+        Row(
+            modifier = Modifier.padding(top = 14.dp),
+            horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingMicro),
+        ) {
+            VideoHubHeroStatCard(
+                label = stringResource(R.string.production_calculator_entry_metric_budget),
+                value = stringResource(R.string.production_calculator_entry_metric_budget_value),
+                icon = Icons.Default.Movie,
+                accent = accent,
+                isActive = true,
+                modifier = Modifier.weight(1f),
+            )
+            VideoHubHeroStatCard(
+                label = stringResource(R.string.production_calculator_entry_metric_steps),
+                value = stringResource(R.string.production_calculator_entry_metric_steps_value),
+                icon = Icons.Default.Sync,
+                accent = colorScheme.skydownAccent(),
+                isActive = true,
+                modifier = Modifier.weight(1f),
+            )
+            VideoHubHeroStatCard(
+                label = stringResource(R.string.production_calculator_entry_metric_request),
+                value = stringResource(R.string.production_calculator_entry_metric_request_value),
+                icon = Icons.Default.CheckCircle,
+                accent = highlight,
+                isActive = true,
+                modifier = Modifier.weight(1f),
+            )
+        }
+        Row(
+            modifier = Modifier
+                .padding(top = 14.dp)
+                .horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingMicro),
+        ) {
+            BrandPill(
+                text = stringResource(R.string.production_calculator_entry_pill_budget),
+                tint = accent,
+            )
+            BrandPill(
+                text = stringResource(R.string.production_calculator_entry_pill_live),
+                tint = colorScheme.skydownAccent(),
+            )
+            BrandPill(
+                text = stringResource(R.string.production_calculator_entry_pill_lead),
+                tint = highlight,
+            )
+        }
+        BrandActionButton(
+            text = stringResource(R.string.production_calculator_entry_cta),
+            onClick = onOpen,
+            accent = accent,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 14.dp),
+            icon = Icons.Default.PlayArrow,
+        )
     }
 }
 

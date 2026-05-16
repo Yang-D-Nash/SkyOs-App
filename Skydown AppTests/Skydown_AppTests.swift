@@ -76,6 +76,115 @@ struct Skydown_AppTests {
     }
 
     @MainActor
+    @Test func productionCalculatorComputesLiveQuote() async throws {
+        let viewModel = ProductionCalculatorViewModel(
+            initialProjectType: .imageFilm,
+            initialShootDays: 2,
+            initialSelectedExtraIDs: ["drone", "voiceover"]
+        )
+
+        #expect(viewModel.basePrice == 4_000)
+        #expect(viewModel.shootDaysPrice == 2_400)
+        #expect(viewModel.extrasPrice == 800)
+        #expect(viewModel.totalPrice == 7_200)
+        #expect(viewModel.quoteBreakdown.count == 4)
+    }
+
+    @MainActor
+    @Test func productionCalculatorRequiresProjectBeforeAdvancing() async throws {
+        let viewModel = ProductionCalculatorViewModel()
+
+        #expect(viewModel.currentStep == .projectType)
+        #expect(!viewModel.canAdvance)
+
+        viewModel.advance()
+        #expect(viewModel.currentStep == .projectType)
+
+        viewModel.selectProjectType(.recruitingVideo)
+        #expect(viewModel.canAdvance)
+
+        viewModel.advance()
+        #expect(viewModel.currentStep == .shootDays)
+    }
+
+    @Test func productionLeadContactRequiresValidLeadData() async throws {
+        var draft = ProductionLeadContactDraft(
+            name: "Skydown Kunde",
+            email: "kunde@example.com",
+            company: "Skydown Studio",
+            phone: "+49 40 123456",
+            message: "Launchfilm fuer Recruiting",
+            acceptsContact: true
+        )
+
+        #expect(draft.canSubmit)
+
+        draft.email = "kunde"
+        #expect(!draft.canSubmit)
+
+        draft.email = "kunde@example.com"
+        draft.acceptsContact = false
+        #expect(!draft.canSubmit)
+    }
+
+    @MainActor
+    @Test func productionConsultationPayloadMatchesCallableContract() async throws {
+        let viewModel = ProductionCalculatorViewModel(
+            initialProjectType: .socialMediaAds,
+            initialShootDays: 3,
+            initialSelectedExtraIDs: ["subtitles", "social_cuts"]
+        )
+
+        guard let quote = viewModel.leadDraft else {
+            Issue.record("Expected quote draft")
+            return
+        }
+
+        let request = ProductionConsultationRequest(
+            quote: quote,
+            contact: ProductionLeadContactDraft(
+                name: "Skydown Kunde",
+                email: "kunde@example.com",
+                company: "Studio",
+                phone: "+49 40 123456",
+                message: "Paid Social Launch",
+                acceptsContact: true
+            )
+        )
+
+        let payload = FirebaseAppRequestSubmissionService.productionConsultationPayload(for: request)
+        let quotePayload = payload["quote"] as? [String: Any]
+        let contactPayload = payload["contact"] as? [String: Any]
+        let extrasPayload = quotePayload?["extras"] as? [[String: Any]]
+
+        #expect(payload["kind"] as? String == AppRequestKind.productionConsultation.rawValue)
+        #expect(payload["source"] as? String == "ios_production_calculator")
+        #expect(contactPayload?["acceptsContact"] as? Bool == true)
+        #expect(quotePayload?["projectTypeId"] as? String == ProductionProjectKind.socialMediaAds.id)
+        #expect(quotePayload?["dayRate"] as? Int == ProductionCalculatorCatalog.dayRate)
+        #expect(quotePayload?["totalPrice"] as? Int == 6_150)
+        #expect(extrasPayload?.count == 2)
+    }
+
+    @Test func supportRequestRequiresEmailAndMessage() async throws {
+        var request = AppSupportRequest(
+            name: "Support User",
+            email: "support@example.com",
+            topic: "Login",
+            message: "Ich brauche Hilfe."
+        )
+
+        #expect(request.canSubmit)
+
+        request.email = "support"
+        #expect(!request.canSubmit)
+
+        request.email = "support@example.com"
+        request.message = "   "
+        #expect(!request.canSubmit)
+    }
+
+    @MainActor
     @Test func hostedCheckoutCancelRestoresPendingCartItems() async throws {
         let authManager = AuthManager(authService: TestAuthService())
         authManager.userSession = User(

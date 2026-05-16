@@ -92,6 +92,30 @@ const SHOPIFY_CONFIG_COLLECTION = "appConfig";
 const SHOPIFY_CONFIG_DOCUMENT = "shopifyMerch";
 const SHOPIFY_PRIVATE_CONFIG_COLLECTION = "adminConfig";
 const SHOPIFY_PRIVATE_CONFIG_DOCUMENT = "shopifyMerchPrivate";
+const APP_REQUESTS_COLLECTION = "appRequests";
+const APP_REQUEST_KINDS = Object.freeze({
+  productionConsultation: "production_consultation",
+  support: "support",
+});
+const APP_REQUEST_STATUSES = Object.freeze({
+  new: "new",
+  received: "received",
+});
+const PRODUCTION_CALCULATOR_DAY_RATE_EUR = 1200;
+const PRODUCTION_PROJECT_TYPES = Object.freeze({
+  recruiting_video: Object.freeze({title: "Recruiting Video", basePrice: 2500}),
+  imagefilm: Object.freeze({title: "Imagefilm", basePrice: 4000}),
+  social_media_ads: Object.freeze({title: "Social Media Ads", basePrice: 1800}),
+  eventfilm: Object.freeze({title: "Eventfilm", basePrice: 3000}),
+});
+const PRODUCTION_EXTRA_OPTIONS = Object.freeze({
+  drone: Object.freeze({title: "Drohnenaufnahmen", price: 500}),
+  voiceover: Object.freeze({title: "Sprecher/Voiceover", price: 300}),
+  photography: Object.freeze({title: "Fotografie", price: 400}),
+  subtitles: Object.freeze({title: "Untertitel", price: 150}),
+  social_cuts: Object.freeze({title: "Social Media Cuts", price: 600}),
+});
+const APP_REQUEST_EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const AUTOMATION_CONFIG_COLLECTION = "adminConfig";
 const OWNER_ACTIVEPIECES_CONFIG_DOCUMENT = "ownerActivepiecesFlow";
 const USER_AUTOMATION_CONFIG_DOCUMENT_PREFIX = "automationN8n_";
@@ -13344,6 +13368,364 @@ exports.submitMerchOrder = onCall({
   return {
     orderId: orderRef.id,
     message: "Bestellung erfolgreich angelegt.",
+  };
+});
+
+function plainObjectOrEmpty(value) {
+  return value && typeof value === "object" && !Array.isArray(value) ? value : {};
+}
+
+function normalizeAppRequestKind(value) {
+  const kind = nonEmptyString(value)?.toLowerCase() || "";
+  if (Object.values(APP_REQUEST_KINDS).includes(kind)) {
+    return kind;
+  }
+  throw new HttpsError("invalid-argument", "Anfragetyp wird nicht unterstuetzt.");
+}
+
+function normalizeAppRequestSource(value, fallback) {
+  const source = nonEmptyString(value)?.toLowerCase() || fallback;
+  return trimTextMax(source.replace(/[^a-z0-9_-]/g, "_"), 80) || fallback;
+}
+
+function assertValidAppRequestEmail(value) {
+  const email = normalizeEmail(value);
+  if (!email || !APP_REQUEST_EMAIL_PATTERN.test(email)) {
+    throw new HttpsError("invalid-argument", "Bitte gib eine gueltige E-Mail-Adresse an.");
+  }
+  return email;
+}
+
+function normalizeAppRequestContact(input, {requireConsent = false, allowEmptyName = false} = {}) {
+  const data = plainObjectOrEmpty(input);
+  const name = trimTextMax(nonEmptyString(data.name) || "", 120);
+  if (!allowEmptyName && !name) {
+    throw new HttpsError("invalid-argument", "Bitte gib deinen Namen an.");
+  }
+
+  const contact = {
+    name,
+    email: assertValidAppRequestEmail(data.email),
+    company: trimTextMax(nonEmptyString(data.company) || "", 160),
+    phone: trimTextMax(nonEmptyString(data.phone) || "", 80),
+    message: trimTextMax(nonEmptyString(data.message) || "", 2000),
+    acceptsContact: data.acceptsContact === true,
+  };
+
+  if (requireConsent && contact.acceptsContact !== true) {
+    throw new HttpsError("invalid-argument", "Bitte bestaetige die Kontaktfreigabe.");
+  }
+
+  return contact;
+}
+
+function normalizeStringMap(input, maxEntries = 24, maxChars = 260) {
+  const data = plainObjectOrEmpty(input);
+  const entries = Object.entries(data).slice(0, maxEntries);
+  return entries.reduce((result, [key, value]) => {
+    const normalizedKey = trimTextMax(nonEmptyString(key) || "", 80);
+    if (!normalizedKey) return result;
+    if (typeof value === "string" || typeof value === "number" || typeof value === "boolean") {
+      result[normalizedKey] = trimTextMax(String(value), maxChars);
+    }
+    return result;
+  }, {});
+}
+
+function normalizeIntegerInRange(value, fieldName, min, max) {
+  const numeric = Number(value);
+  if (!Number.isInteger(numeric) || numeric < min || numeric > max) {
+    throw new HttpsError("invalid-argument", `${fieldName} ist ungueltig.`);
+  }
+  return numeric;
+}
+
+function normalizeProductionConsultationQuote(input) {
+  const data = plainObjectOrEmpty(input);
+  const projectTypeId = nonEmptyString(data.projectTypeId || data.projectType?.id)?.toLowerCase() || "";
+  const projectType = PRODUCTION_PROJECT_TYPES[projectTypeId];
+  if (!projectType) {
+    throw new HttpsError("invalid-argument", "Projektart wird nicht unterstuetzt.");
+  }
+
+  const shootDays = normalizeIntegerInRange(data.shootDays, "Drehtage", 1, 10);
+  const rawExtras = Array.isArray(data.extras) ? data.extras : [];
+  const selectedExtras = [];
+  const seenExtraIDs = new Set();
+
+  for (const rawExtra of rawExtras) {
+    const extraID = nonEmptyString(rawExtra?.id)?.toLowerCase() || "";
+    if (!extraID || seenExtraIDs.has(extraID)) continue;
+    const extra = PRODUCTION_EXTRA_OPTIONS[extraID];
+    if (!extra) {
+      throw new HttpsError("invalid-argument", "Zusatzleistung wird nicht unterstuetzt.");
+    }
+    seenExtraIDs.add(extraID);
+    selectedExtras.push({
+      id: extraID,
+      title: extra.title,
+      price: extra.price,
+    });
+  }
+
+  const shootDaysAmount = shootDays * PRODUCTION_CALCULATOR_DAY_RATE_EUR;
+  const extrasAmount = selectedExtras.reduce((sum, extra) => sum + extra.price, 0);
+  const totalPrice = projectType.basePrice + shootDaysAmount + extrasAmount;
+  const clientTotalPrice = Number.isFinite(Number(data.totalPrice)) ? Math.round(Number(data.totalPrice)) : null;
+  const breakdown = [
+    {
+      id: "base",
+      title: projectType.title,
+      detail: "Basisproduktion",
+      amount: projectType.basePrice,
+      kind: "base",
+    },
+    {
+      id: "shoot_days",
+      title: `${shootDays} ${shootDays === 1 ? "Drehtag" : "Drehtage"}`,
+      detail: `${PRODUCTION_CALCULATOR_DAY_RATE_EUR} EUR pro Drehtag`,
+      amount: shootDaysAmount,
+      kind: "shoot_days",
+    },
+    ...selectedExtras.map((extra) => ({
+      id: `extra_${extra.id}`,
+      title: extra.title,
+      detail: "Zusatzleistung",
+      amount: extra.price,
+      kind: "extra",
+    })),
+  ];
+
+  return {
+    projectTypeId,
+    projectTypeTitle: projectType.title,
+    basePrice: projectType.basePrice,
+    shootDays,
+    dayRate: PRODUCTION_CALCULATOR_DAY_RATE_EUR,
+    selectedExtras,
+    totalPrice,
+    clientTotalPrice,
+    clientTotalMatchesServer: clientTotalPrice === null ? null : clientTotalPrice === totalPrice,
+    breakdown,
+  };
+}
+
+function normalizeProductionConsultationRequestPayload(data, auth, appCheckState) {
+  const contact = normalizeAppRequestContact(data.contact, {requireConsent: true});
+  const quote = normalizeProductionConsultationQuote(data.quote);
+  return {
+    kind: APP_REQUEST_KINDS.productionConsultation,
+    status: APP_REQUEST_STATUSES.new,
+    source: normalizeAppRequestSource(data.source, "ios_production_calculator"),
+    contact,
+    quote,
+    authUid: nonEmptyString(auth?.uid) || null,
+    authEmail: normalizeEmail(auth?.token?.email) || null,
+    appCheck: appCheckState || null,
+    createdAt: admin.firestore.FieldValue.serverTimestamp(),
+    updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+  };
+}
+
+function normalizeSupportRequestPayload(data, auth, appCheckState) {
+  const contact = normalizeAppRequestContact(data.contact, {allowEmptyName: true});
+  const support = plainObjectOrEmpty(data.support);
+  const topic = trimTextMax(nonEmptyString(support.topic) || "Support-Anfrage", 160);
+  const message = trimTextMax(nonEmptyString(support.message) || "", 2500);
+  if (!message) {
+    throw new HttpsError("invalid-argument", "Bitte beschreibe kurz dein Anliegen.");
+  }
+
+  return {
+    kind: APP_REQUEST_KINDS.support,
+    status: APP_REQUEST_STATUSES.new,
+    source: normalizeAppRequestSource(data.source, "ios_settings_support"),
+    contact,
+    support: {
+      topic,
+      message,
+      accountContext: normalizeStringMap(support.accountContext),
+    },
+    authUid: nonEmptyString(auth?.uid) || null,
+    authEmail: normalizeEmail(auth?.token?.email) || null,
+    appCheck: appCheckState || null,
+    createdAt: admin.firestore.FieldValue.serverTimestamp(),
+    updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+  };
+}
+
+function normalizeAppRequestPayload(data, auth, appCheckState) {
+  const payload = plainObjectOrEmpty(data);
+  const kind = normalizeAppRequestKind(payload.kind);
+  if (kind === APP_REQUEST_KINDS.productionConsultation) {
+    return normalizeProductionConsultationRequestPayload(payload, auth, appCheckState);
+  }
+  if (kind === APP_REQUEST_KINDS.support) {
+    return normalizeSupportRequestPayload(payload, auth, appCheckState);
+  }
+  throw new HttpsError("invalid-argument", "Anfragetyp wird nicht unterstuetzt.");
+}
+
+function formatProductionRequestNotification(requestId, data) {
+  const contact = data.contact || {};
+  const quote = data.quote || {};
+  const extras = Array.isArray(quote.selectedExtras) && quote.selectedExtras.length > 0 ?
+    quote.selectedExtras.map((extra) => `- ${extra.title}: ${extra.price} EUR`).join("\n") :
+    "- Keine";
+  const breakdown = Array.isArray(quote.breakdown) ?
+    quote.breakdown.map((line) => `- ${line.title}: ${line.amount} EUR`).join("\n") :
+    "- Keine Aufschluesselung";
+
+  return {
+    subject: `Neue Produktionsanfrage - ${contact.email}`,
+    replyTo: contact.email,
+    text: `
+Hallo Skydown-Team,
+
+es ist eine neue Produktionsanfrage eingegangen.
+
+Anfrage-ID: ${requestId}
+Name: ${contact.name || "Nicht angegeben"}
+E-Mail: ${contact.email || "Nicht angegeben"}
+Firma: ${contact.company || "Nicht angegeben"}
+Telefon/WhatsApp: ${contact.phone || "Nicht angegeben"}
+
+Projekt:
+Art: ${quote.projectTypeTitle || "Nicht angegeben"}
+Drehtage: ${quote.shootDays || "Nicht angegeben"}
+Geschaetztes Budget: ${quote.totalPrice || 0} EUR
+
+Extras:
+${extras}
+
+Preisaufschluesselung:
+${breakdown}
+
+Nachricht:
+${contact.message || "Keine zusaetzliche Nachricht."}
+    `.trim(),
+  };
+}
+
+function formatSupportRequestNotification(requestId, data) {
+  const contact = data.contact || {};
+  const support = data.support || {};
+  const context = plainObjectOrEmpty(support.accountContext);
+  const contextLines = Object.keys(context).length > 0 ?
+    Object.entries(context).map(([key, value]) => `- ${key}: ${value}`).join("\n") :
+    "- Kein Kontext";
+
+  return {
+    subject: `Neue Support-Anfrage - ${contact.email}`,
+    replyTo: contact.email,
+    text: `
+Hallo Skydown-Team,
+
+es ist eine neue Support-Anfrage eingegangen.
+
+Anfrage-ID: ${requestId}
+Name: ${contact.name || "Nicht angegeben"}
+E-Mail: ${contact.email || "Nicht angegeben"}
+Thema: ${support.topic || "Support-Anfrage"}
+
+Kontext:
+${contextLines}
+
+Nachricht:
+${support.message || "Keine Nachricht."}
+    `.trim(),
+  };
+}
+
+function formatAppRequestNotification(requestId, data) {
+  if (data.kind === APP_REQUEST_KINDS.productionConsultation) {
+    return formatProductionRequestNotification(requestId, data);
+  }
+  return formatSupportRequestNotification(requestId, data);
+}
+
+async function sendAppRequestNotification(requestRef, requestId, data) {
+  const connectionUrl = smtpConnectionUrl.value();
+  if (!connectionUrl) {
+    logger.error("SMTP_CONNECTION_URL is not configured. Cannot send app request notification.", {
+      requestId,
+      kind: data.kind,
+    });
+    await requestRef.set({
+      notificationStatus: "smtp_missing",
+      notificationUpdatedAt: admin.firestore.FieldValue.serverTimestamp(),
+    }, {merge: true});
+    return "smtp_missing";
+  }
+
+  const recipient = process.env.APP_REQUEST_NOTIFICATION_TO || DEFAULT_SUPPORT_EMAIL;
+  const from =
+    process.env.APP_REQUEST_NOTIFICATION_FROM || `Skydown Requests <${DEFAULT_SUPPORT_EMAIL}>`;
+  const {subject, replyTo, text} = formatAppRequestNotification(requestId, data);
+  const transporter = nodemailer.createTransport(connectionUrl);
+
+  await transporter.sendMail({
+    from,
+    to: recipient,
+    replyTo: replyTo || undefined,
+    subject,
+    text,
+  });
+
+  await requestRef.set({
+    notificationStatus: "sent",
+    notificationSentAt: admin.firestore.FieldValue.serverTimestamp(),
+    notificationRecipient: recipient,
+  }, {merge: true});
+
+  logger.info("App request notification sent.", {
+    requestId,
+    kind: data.kind,
+    recipient,
+  });
+
+  return "sent";
+}
+
+exports.submitAppRequest = onCall({
+  region: "us-central1",
+  timeoutSeconds: 60,
+  secrets: [smtpConnectionUrl],
+}, async (request) => {
+  const appCheckState = await assertCallableSecurity(request, "submitAppRequest");
+  const runtimeConfig = await getRuntimeConfig();
+  if (runtimeConfig.lockdown === true || runtimeConfig.userWritesEnabled === false) {
+    throw new HttpsError("failed-precondition", "Anfragen sind derzeit pausiert.");
+  }
+
+  const appRequestData = normalizeAppRequestPayload(request.data, request.auth, appCheckState);
+  const requestRef = await admin.firestore().collection(APP_REQUESTS_COLLECTION).add({
+    ...appRequestData,
+    notificationStatus: "pending",
+  });
+
+  let notificationStatus = "pending";
+  try {
+    notificationStatus = await sendAppRequestNotification(requestRef, requestRef.id, appRequestData);
+  } catch (error) {
+    notificationStatus = "failed";
+    const errorMessage = error instanceof Error ? error.message : `${error}`;
+    logger.error("App request notification failed.", {
+      requestId: requestRef.id,
+      kind: appRequestData.kind,
+      message: errorMessage,
+    });
+    await requestRef.set({
+      notificationStatus,
+      notificationError: trimTextMax(errorMessage, 1000),
+      notificationUpdatedAt: admin.firestore.FieldValue.serverTimestamp(),
+    }, {merge: true});
+  }
+
+  return {
+    requestId: requestRef.id,
+    status: APP_REQUEST_STATUSES.received,
+    notificationStatus,
   };
 });
 

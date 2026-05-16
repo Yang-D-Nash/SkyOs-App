@@ -65,8 +65,8 @@ data class ProductionCalculatorUiState(
 )
 
 object ProductionCalculatorCatalog {
-    const val dayRateEur: Int = 1200
-    const val privateDayRateEur: Int = 850
+    const val dayRateEur: Int = 850
+    const val privateDayRateEur: Int = 490
     const val minShootDays: Int = 1
     const val maxShootDays: Int = 10
 
@@ -93,56 +93,56 @@ object ProductionCalculatorCatalog {
             segmentId = "business",
             title = "Recruiting Video",
             subtitle = "Employer Branding, Teamstories und klare Bewerber-Aktivierung.",
-            basePrice = 2500,
+            basePrice = 1450,
         ),
         ProductionProjectOption(
             id = "imagefilm",
             segmentId = "business",
             title = "Imagefilm",
             subtitle = "Markenfilm mit Konzept, hochwertigem Look und sauberer Dramaturgie.",
-            basePrice = 4000,
+            basePrice = 2400,
         ),
         ProductionProjectOption(
             id = "social_media_ads",
             segmentId = "business",
             title = "Social Media Ads",
             subtitle = "Performance-orientierte Kurzformate fuer Reels, Shorts und Kampagnen.",
-            basePrice = 1800,
+            basePrice = 950,
         ),
         ProductionProjectOption(
             id = "eventfilm",
             segmentId = "business",
             title = "Eventfilm",
             subtitle = "Aftermovie, Recap oder Highlight-Schnitt fuer Events und Launches.",
-            basePrice = 3000,
+            basePrice = 1650,
         ),
         ProductionProjectOption(
             id = "wedding_film",
             segmentId = "private",
             title = "Hochzeitsfilm",
             subtitle = "Cinematic Highlightfilm fuer Trauung, Feier und die wichtigsten Stimmen.",
-            basePrice = 2200,
+            basePrice = 1450,
         ),
         ProductionProjectOption(
             id = "private_event_film",
             segmentId = "private",
             title = "Private Feier",
             subtitle = "Premium Recap fuer Geburtstag, Taufe, Jubilaeum oder private Veranstaltung.",
-            basePrice = 1600,
+            basePrice = 890,
         ),
         ProductionProjectOption(
             id = "family_story",
             segmentId = "private",
             title = "Family Story",
             subtitle = "Persoenlicher Mini-Film fuer Familie, Zuhause, Reise oder Erinnerungen.",
-            basePrice = 1200,
+            basePrice = 590,
         ),
         ProductionProjectOption(
             id = "creator_package",
             segmentId = "private",
             title = "Creator Paket",
             subtitle = "Kompaktes Shooting fuer Reels, Portrait-Clips und Social Content.",
-            basePrice = 900,
+            basePrice = 390,
         ),
     )
 
@@ -154,31 +154,31 @@ object ProductionCalculatorCatalog {
             id = "drone",
             title = "Drohnenaufnahmen",
             subtitle = "Aerial Establishing Shots und dynamische Location-Perspektiven.",
-            price = 500,
+            price = 290,
         ),
         ProductionExtraOption(
             id = "voiceover",
             title = "Sprecher/Voiceover",
             subtitle = "Professionelle Stimme fuer Story, Hook oder Erklaerung.",
-            price = 300,
+            price = 190,
         ),
         ProductionExtraOption(
             id = "photography",
             title = "Fotografie",
             subtitle = "Begleitende Stills fuer Website, Social und Presse.",
-            price = 400,
+            price = 260,
         ),
         ProductionExtraOption(
             id = "subtitles",
             title = "Untertitel",
             subtitle = "Saubere Captions fuer mobile Wiedergabe ohne Ton.",
-            price = 150,
+            price = 90,
         ),
         ProductionExtraOption(
             id = "social_cuts",
             title = "Social Media Cuts",
             subtitle = "Zusaetzliche Vertical Cuts fuer bezahlte und organische Kanaele.",
-            price = 600,
+            price = 350,
         ),
     )
 }

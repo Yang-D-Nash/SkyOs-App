@@ -225,12 +225,12 @@ fun Modifier.skydownPressable(
         label = "skydownPressScale",
     )
     val animatedAlpha by animateFloatAsState(
-        targetValue = if (isPressed) 0.97f else 1f,
+        targetValue = if (isPressed) 0.985f else 1f,
         animationSpec = pressSpec,
         label = "skydownPressAlpha",
     )
     val animatedTranslationY by animateFloatAsState(
-        targetValue = if (isPressed) 0.5f else 0f,
+        targetValue = if (isPressed) 0.8f else 0f,
         animationSpec = pressSpec,
         label = "skydownPressTranslationY",
     )

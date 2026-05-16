@@ -84,10 +84,10 @@ struct Skydown_AppTests {
         )
 
         #expect(viewModel.selectedClientSegment == .business)
-        #expect(viewModel.basePrice == 4_000)
-        #expect(viewModel.shootDaysPrice == 2_400)
-        #expect(viewModel.extrasPrice == 800)
-        #expect(viewModel.totalPrice == 7_200)
+        #expect(viewModel.basePrice == 2_400)
+        #expect(viewModel.shootDaysPrice == 1_700)
+        #expect(viewModel.extrasPrice == 480)
+        #expect(viewModel.totalPrice == 4_580)
         #expect(viewModel.quoteBreakdown.count == 4)
     }
 
@@ -170,7 +170,7 @@ struct Skydown_AppTests {
         #expect(quotePayload?["clientSegmentId"] as? String == ProductionClientSegment.business.id)
         #expect(quotePayload?["projectTypeId"] as? String == ProductionProjectKind.socialMediaAds.id)
         #expect(quotePayload?["dayRate"] as? Int == ProductionCalculatorCatalog.dayRate)
-        #expect(quotePayload?["totalPrice"] as? Int == 6_150)
+        #expect(quotePayload?["totalPrice"] as? Int == 3_940)
         #expect(extrasPayload?.count == 2)
     }
 
@@ -184,10 +184,10 @@ struct Skydown_AppTests {
 
         #expect(viewModel.selectedClientSegment == .privateClient)
         #expect(viewModel.dayRate == ProductionCalculatorCatalog.privateDayRate)
-        #expect(viewModel.basePrice == 2_200)
-        #expect(viewModel.shootDaysPrice == 1_700)
-        #expect(viewModel.extrasPrice == 1_100)
-        #expect(viewModel.totalPrice == 5_000)
+        #expect(viewModel.basePrice == 1_450)
+        #expect(viewModel.shootDaysPrice == 980)
+        #expect(viewModel.extrasPrice == 640)
+        #expect(viewModel.totalPrice == 3_070)
         #expect(viewModel.leadDraft?.clientSegment == .privateClient)
     }
 

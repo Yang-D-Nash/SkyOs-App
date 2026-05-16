@@ -432,7 +432,7 @@ private struct ProductionCalculatorQuestionHeader: View {
                 HStack(spacing: SkydownLayout.stackSpacingPill) {
                     Image(systemName: "chart.line.uptrend.xyaxis")
                         .font(.subheadline.weight(.bold))
-                    Text(step == .clientSegment ? "Startet mit deinem Kontext" : "Live-Schaetzung")
+                    Text(step == .clientSegment ? "Startet mit deinem Kontext" : "Live-Richtwert")
                     Spacer(minLength: 8)
                     Text(step == .clientSegment ? "Business oder privat" : ProductionPriceFormatter.euro(totalPrice))
                         .fontWeight(.semibold)
@@ -1026,6 +1026,11 @@ private struct ProductionResultStep: View {
     let selectedProjectType: ProductionProjectKind?
     let colorScheme: ColorScheme
     @State private var animatedTotal: Double = 0
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    private var priceAnimation: Animation {
+        reduceMotion ? .linear(duration: 0.01) : SkydownMotion.priceCount
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: SkydownLayout.sectionSpacing) {
@@ -1061,14 +1066,14 @@ private struct ProductionResultStep: View {
                     value: animatedTotal,
                     colorScheme: colorScheme
                 )
-                .animation(.timingCurve(0.2, 0.96, 0.3, 1, duration: 0.78), value: animatedTotal)
+                .animation(priceAnimation, value: animatedTotal)
 
                 ProductionResultMetricStrip(
                     breakdown: breakdown,
                     colorScheme: colorScheme
                 )
 
-                Text("Unverbindliche Schaetzung fuer Konzept, Produktion und die gewaehlten Zusatzleistungen. Final wird der Scope nach Timing, Location und Nutzungsrechten bestaetigt.")
+                Text("Unverbindlicher Richtwert fuer Konzept, Produktion und die gewaehlten Zusatzleistungen. Im kostenlosen Briefing kann der Scope bewusst schlanker oder hochwertiger geplant werden.")
                     .font(AppTypography.editorialCaption)
                     .foregroundColor(AppColors.secondaryText(for: colorScheme))
                     .fixedSize(horizontal: false, vertical: true)
@@ -1087,6 +1092,8 @@ private struct ProductionResultStep: View {
                 accent: AppColors.accentHighlight(for: colorScheme),
                 alpha: 0.14
             )
+
+            ProductionBudgetComfortCard(colorScheme: colorScheme)
 
             VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingRelaxed) {
                 Text("Preisaufschluesselung")
@@ -1116,15 +1123,81 @@ private struct ProductionResultStep: View {
         }
         .onAppear {
             animatedTotal = 0
-            withAnimation(.timingCurve(0.2, 0.96, 0.3, 1, duration: 0.78)) {
+            withAnimation(priceAnimation) {
                 animatedTotal = Double(totalPrice)
             }
         }
         .onChange(of: totalPrice) { _, newValue in
-            withAnimation(.timingCurve(0.2, 0.96, 0.3, 1, duration: 0.52)) {
+            withAnimation(priceAnimation) {
                 animatedTotal = Double(newValue)
             }
         }
+    }
+}
+
+private struct ProductionBudgetComfortCard: View {
+    let colorScheme: ColorScheme
+
+    private let items: [(String, String)] = [
+        ("Richtwert", "Kein harter Fixpreis"),
+        ("Briefing", "Kostenlos abstimmen"),
+        ("Scope", "Budget feinjustieren")
+    ]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingRelaxed) {
+            HStack(spacing: SkydownLayout.stackSpacingPill) {
+                Image(systemName: "slider.horizontal.3")
+                    .font(.headline.weight(.bold))
+                    .foregroundColor(AppColors.accentHighlight(for: colorScheme))
+                    .frame(width: 34, height: 34)
+                    .skydownCapsuleSurface(
+                        colorScheme: colorScheme,
+                        accent: AppColors.accentHighlight(for: colorScheme)
+                    )
+
+                VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingHairline) {
+                    Text("Budget bleibt formbar")
+                        .font(AppTypography.cardTitle)
+                        .foregroundColor(AppColors.text(for: colorScheme))
+                    Text("Der Kalkulator startet das Gespraech. Final wird nach Aufwand, Location und Prioritaeten angepasst.")
+                        .font(AppTypography.listMeta)
+                        .foregroundColor(AppColors.secondaryText(for: colorScheme))
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+
+            HStack(spacing: SkydownLayout.stackSpacingMicro) {
+                ForEach(Array(items.enumerated()), id: \.offset) { _, item in
+                    VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingHairline) {
+                        Text(item.0)
+                            .font(AppTypography.listMeta)
+                            .foregroundColor(AppColors.secondaryText(for: colorScheme))
+                        Text(item.1)
+                            .font(.system(size: 12.5, weight: .semibold, design: .rounded))
+                            .foregroundColor(AppColors.text(for: colorScheme))
+                            .lineLimit(2)
+                            .minimumScaleFactor(0.82)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 10)
+                    .background(
+                        RoundedRectangle(cornerRadius: SkydownLayout.compactRadius, style: .continuous)
+                            .fill(AppColors.secondaryBackground(for: colorScheme).opacity(colorScheme == .dark ? 0.34 : 0.52))
+                    )
+                }
+            }
+        }
+        .padding(SkydownLayout.cardPadding)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .skydownPanelSurface(
+            colorScheme: colorScheme,
+            accent: AppColors.accentHighlight(for: colorScheme),
+            cornerRadius: SkydownLayout.cardCornerRadius,
+            shadowRadius: 8,
+            shadowYOffset: 3
+        )
     }
 }
 
@@ -1747,7 +1820,7 @@ private struct ProductionCalculatorStickyCTA: View {
         VStack(spacing: SkydownLayout.stackSpacingPill) {
             HStack(alignment: .center) {
                 VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingHairline) {
-                    Text(step == .clientSegment ? "Start" : (step == .result ? "Gesamtpreis" : "Aktuelle Schaetzung"))
+                    Text(step == .clientSegment ? "Start" : (step == .result ? "Budget-Richtwert" : "Live-Richtwert"))
                         .font(AppTypography.listMeta)
                         .foregroundColor(AppColors.secondaryText(for: colorScheme))
                     Text(step == .clientSegment ? "Business oder privat" : ProductionPriceFormatter.euro(price))
@@ -1821,14 +1894,14 @@ struct ProductionCalculatorEntryCard: View {
                     .foregroundColor(AppColors.text(for: colorScheme))
                     .fixedSize(horizontal: false, vertical: true)
 
-                Text("Premium-Schaetzung fuer Business-Videos und private Momente mit klarer Budgetlogik.")
+                Text("Premium-Richtwert fuer Business-Videos und private Momente. Kostenloses Briefing inklusive.")
                     .font(AppTypography.editorialCaption)
                     .foregroundColor(AppColors.secondaryText(for: colorScheme))
                     .fixedSize(horizontal: false, vertical: true)
 
                 HStack(spacing: SkydownLayout.stackSpacingMicro) {
                     ProductionCalculatorEntryPill(
-                        text: "ab \(ProductionPriceFormatter.euro(900))",
+                        text: "ab \(ProductionPriceFormatter.euro(ProductionCalculatorCatalog.minimumEstimatedTotal))",
                         colorScheme: colorScheme
                     )
                     ProductionCalculatorEntryPill(

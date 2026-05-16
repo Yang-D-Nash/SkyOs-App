@@ -101,28 +101,28 @@ const APP_REQUEST_STATUSES = Object.freeze({
   new: "new",
   received: "received",
 });
-const PRODUCTION_CALCULATOR_DAY_RATE_EUR = 1200;
-const PRODUCTION_CALCULATOR_PRIVATE_DAY_RATE_EUR = 850;
+const PRODUCTION_CALCULATOR_DAY_RATE_EUR = 850;
+const PRODUCTION_CALCULATOR_PRIVATE_DAY_RATE_EUR = 490;
 const PRODUCTION_CLIENT_SEGMENTS = Object.freeze({
   business: Object.freeze({title: "Business / Marke", dayRate: PRODUCTION_CALCULATOR_DAY_RATE_EUR}),
   private: Object.freeze({title: "Privat / Moment", dayRate: PRODUCTION_CALCULATOR_PRIVATE_DAY_RATE_EUR}),
 });
 const PRODUCTION_PROJECT_TYPES = Object.freeze({
-  recruiting_video: Object.freeze({title: "Recruiting Video", basePrice: 2500, segment: "business"}),
-  imagefilm: Object.freeze({title: "Imagefilm", basePrice: 4000, segment: "business"}),
-  social_media_ads: Object.freeze({title: "Social Media Ads", basePrice: 1800, segment: "business"}),
-  eventfilm: Object.freeze({title: "Eventfilm", basePrice: 3000, segment: "business"}),
-  wedding_film: Object.freeze({title: "Hochzeitsfilm", basePrice: 2200, segment: "private"}),
-  private_event_film: Object.freeze({title: "Private Feier", basePrice: 1600, segment: "private"}),
-  family_story: Object.freeze({title: "Family Story", basePrice: 1200, segment: "private"}),
-  creator_package: Object.freeze({title: "Creator Paket", basePrice: 900, segment: "private"}),
+  recruiting_video: Object.freeze({title: "Recruiting Video", basePrice: 1450, segment: "business"}),
+  imagefilm: Object.freeze({title: "Imagefilm", basePrice: 2400, segment: "business"}),
+  social_media_ads: Object.freeze({title: "Social Media Ads", basePrice: 950, segment: "business"}),
+  eventfilm: Object.freeze({title: "Eventfilm", basePrice: 1650, segment: "business"}),
+  wedding_film: Object.freeze({title: "Hochzeitsfilm", basePrice: 1450, segment: "private"}),
+  private_event_film: Object.freeze({title: "Private Feier", basePrice: 890, segment: "private"}),
+  family_story: Object.freeze({title: "Family Story", basePrice: 590, segment: "private"}),
+  creator_package: Object.freeze({title: "Creator Paket", basePrice: 390, segment: "private"}),
 });
 const PRODUCTION_EXTRA_OPTIONS = Object.freeze({
-  drone: Object.freeze({title: "Drohnenaufnahmen", price: 500}),
-  voiceover: Object.freeze({title: "Sprecher/Voiceover", price: 300}),
-  photography: Object.freeze({title: "Fotografie", price: 400}),
-  subtitles: Object.freeze({title: "Untertitel", price: 150}),
-  social_cuts: Object.freeze({title: "Social Media Cuts", price: 600}),
+  drone: Object.freeze({title: "Drohnenaufnahmen", price: 290}),
+  voiceover: Object.freeze({title: "Sprecher/Voiceover", price: 190}),
+  photography: Object.freeze({title: "Fotografie", price: 260}),
+  subtitles: Object.freeze({title: "Untertitel", price: 90}),
+  social_cuts: Object.freeze({title: "Social Media Cuts", price: 350}),
 });
 const APP_REQUEST_EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const AUTOMATION_CONFIG_COLLECTION = "adminConfig";
@@ -13620,7 +13620,7 @@ Kontext: ${quote.clientSegmentTitle || "Nicht angegeben"}
 Art: ${quote.projectTypeTitle || "Nicht angegeben"}
 Drehtage: ${quote.shootDays || "Nicht angegeben"}
 Tagessatz: ${quote.dayRate || 0} EUR
-Geschaetztes Budget: ${quote.totalPrice || 0} EUR
+Budget-Richtwert: ${quote.totalPrice || 0} EUR
 
 Extras:
 ${extras}

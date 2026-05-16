@@ -100,7 +100,9 @@ enum SkydownMotion {
     static let contentReveal = Animation.timingCurve(0.2, 0.96, 0.3, 1, duration: 0.3)
     static let listStaggerDelay: Double = 0.05
     static let smoothScroll = Animation.timingCurve(0.2, 0.96, 0.3, 1, duration: 0.34)
-    static let pressInteraction = Animation.easeOut(duration: 0.18)
+    static let microInteraction = Animation.timingCurve(0.17, 0.92, 0.26, 1, duration: 0.16)
+    static let priceCount = Animation.timingCurve(0.2, 0.96, 0.3, 1, duration: 0.62)
+    static let pressInteraction = microInteraction
     static let sheetPresentation = Animation.timingCurve(0.2, 0.96, 0.3, 1, duration: 0.3)
     static let ambientLoopDuration: Double = 6.2
 
@@ -295,14 +297,14 @@ private struct SkydownTactileButtonBody: View {
 
     var body: some View {
         configuration.label
-            .scaleEffect(configuration.isPressed ? 0.978 : 1)
-            .opacity(configuration.isPressed ? 0.97 : 1)
-            .saturation(configuration.isPressed ? 1.02 : 1)
-            .brightness(configuration.isPressed ? -0.014 : 0)
-            .offset(y: configuration.isPressed ? 1.2 : 0)
+            .scaleEffect(configuration.isPressed ? 0.982 : 1)
+            .opacity(configuration.isPressed ? 0.985 : 1)
+            .saturation(configuration.isPressed ? 1.03 : 1)
+            .brightness(configuration.isPressed ? -0.01 : 0)
+            .offset(y: configuration.isPressed ? 0.8 : 0)
             .shadow(
-                color: Color.black.opacity(configuration.isPressed ? 0.1 : 0.06),
-                radius: configuration.isPressed ? 4 : 10,
+                color: Color.black.opacity(configuration.isPressed ? 0.08 : 0.055),
+                radius: configuration.isPressed ? 5 : 11,
                 y: configuration.isPressed ? 2 : 6
             )
             .animation(
@@ -332,13 +334,13 @@ private struct SkydownPressFeedbackModifier: ViewModifier {
     func body(content: Content) -> some View {
         content
             .scaleEffect(isPressed ? pressedScale : 1)
-            .opacity(isPressed ? 0.97 : 1)
-            .saturation(isPressed ? 1.02 : 1)
-            .brightness(isPressed ? -0.012 : 0)
+            .opacity(isPressed ? 0.985 : 1)
+            .saturation(isPressed ? 1.03 : 1)
+            .brightness(isPressed ? -0.01 : 0)
             .offset(y: isPressed ? pressedOffsetY : 0)
             .shadow(
-                color: Color.black.opacity(isPressed ? 0.1 : 0.06),
-                radius: isPressed ? 4 : 10,
+                color: Color.black.opacity(isPressed ? 0.08 : 0.055),
+                radius: isPressed ? 5 : 11,
                 y: isPressed ? 2 : 6
             )
             .animation(

@@ -3,6 +3,8 @@ package com.nash.skyos.ui.screen
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.core.animateFloatAsState
@@ -56,6 +58,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -82,6 +85,7 @@ import com.nash.skyos.ui.component.skydownPremiumSheetContentColor
 import com.nash.skyos.ui.component.skydownPremiumSheetScrimColor
 import com.nash.skyos.ui.component.skydownPremiumSheetShape
 import com.nash.skyos.ui.component.skydownPressable
+import com.nash.skyos.ui.component.skydownTween
 import com.nash.skyos.ui.model.ProductionCalculatorCatalog
 import com.nash.skyos.ui.model.ProductionCalculatorStep
 import com.nash.skyos.ui.model.ProductionCalculatorUiState
@@ -163,6 +167,12 @@ fun ProductionCalculatorSheet(
                                     durationMillis = SkydownMotionTokens.contentRevealEnterMillis,
                                     easing = SkydownStandardEasing,
                                 ),
+                            ) + scaleIn(
+                                initialScale = 0.985f,
+                                animationSpec = tween(
+                                    durationMillis = SkydownMotionTokens.contentRevealEnterMillis,
+                                    easing = SkydownStandardEasing,
+                                ),
                             ) + slideInHorizontally(
                                 animationSpec = tween(
                                     durationMillis = SkydownMotionTokens.contentRevealEnterMillis,
@@ -171,6 +181,12 @@ fun ProductionCalculatorSheet(
                             ) { width -> direction * width / 7 }
                             ) togetherWith (
                             fadeOut(
+                                animationSpec = tween(
+                                    durationMillis = SkydownMotionTokens.statusExitDurationMillis,
+                                    easing = SkydownStandardEasing,
+                                ),
+                            ) + scaleOut(
+                                targetScale = 0.992f,
                                 animationSpec = tween(
                                     durationMillis = SkydownMotionTokens.statusExitDurationMillis,
                                     easing = SkydownStandardEasing,
@@ -624,7 +640,7 @@ private fun ProductionResultStep(
     val animatedTotal by animateIntAsState(
         targetValue = uiState.totalPrice(),
         animationSpec = tween(
-            durationMillis = 720,
+            durationMillis = SkydownMotionTokens.priceCountMillis,
             easing = SkydownStandardEasing,
         ),
         label = "production-calculator-total",
@@ -675,6 +691,8 @@ private fun ProductionResultStep(
             color = MaterialTheme.colorScheme.skydownSecondaryText(),
         )
     }
+
+    ProductionBudgetComfortCard()
 
     ProductionBreakdownCard(uiState = uiState)
 
@@ -882,9 +900,18 @@ private fun ProductionSelectableRow(
 ) {
     val colorScheme = MaterialTheme.colorScheme
     val interactionSource = remember { MutableInteractionSource() }
+    val selectedScale by animateFloatAsState(
+        targetValue = if (selected) 1.006f else 1f,
+        animationSpec = skydownTween(SkydownMotionTokens.microInteractionMillis),
+        label = "production-row-selected-scale",
+    )
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .graphicsLayer {
+                scaleX = selectedScale
+                scaleY = selectedScale
+            }
             .clip(RoundedCornerShape(SkydownUiTokens.messageBubbleRadius))
             .background(
                 Brush.linearGradient(
@@ -946,6 +973,67 @@ private fun ProductionSelectableRow(
             fontWeight = FontWeight.Bold,
             color = accent,
         )
+    }
+}
+
+@Composable
+private fun ProductionBudgetComfortCard() {
+    val accent = MaterialTheme.colorScheme.skydownAccentHighlight()
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(SkydownUiTokens.messageBubbleRadius))
+            .background(accent.copy(alpha = 0.085f))
+            .border(1.dp, accent.copy(alpha = 0.18f), RoundedCornerShape(SkydownUiTokens.messageBubbleRadius))
+            .padding(14.dp),
+        verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingDense),
+    ) {
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingCompact),
+            verticalAlignment = Alignment.Top,
+        ) {
+            Icon(
+                imageVector = Icons.Default.Sync,
+                contentDescription = null,
+                tint = accent,
+                modifier = Modifier.size(22.dp),
+            )
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(3.dp),
+            ) {
+                Text(
+                    text = stringResource(R.string.production_calculator_comfort_title),
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.skydownText(),
+                )
+                Text(
+                    text = stringResource(R.string.production_calculator_comfort_body),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.skydownSecondaryText(),
+                )
+            }
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingMicro)) {
+            listOf(
+                R.string.production_calculator_comfort_item_guide,
+                R.string.production_calculator_comfort_item_briefing,
+                R.string.production_calculator_comfort_item_scope,
+            ).forEach { label ->
+                Text(
+                    text = stringResource(label),
+                    modifier = Modifier
+                        .weight(1f)
+                        .clip(RoundedCornerShape(SkydownUiTokens.compactRadius))
+                        .background(MaterialTheme.colorScheme.skydownSecondaryBackground().copy(alpha = 0.48f))
+                        .padding(horizontal = 9.dp, vertical = 9.dp),
+                    style = MaterialTheme.typography.labelSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.skydownText(),
+                )
+            }
+        }
     }
 }
 

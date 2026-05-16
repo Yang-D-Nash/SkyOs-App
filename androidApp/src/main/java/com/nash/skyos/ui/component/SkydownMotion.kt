@@ -45,7 +45,9 @@ object SkydownMotionTokens {
     const val premiumAccentTransitionMillis = 310
     const val premiumLabelTransitionMillis = 260
     const val dockSelectionDurationMillis = 260
-    const val pressDurationMillis = 200
+    const val microInteractionMillis = 160
+    const val priceCountMillis = 620
+    const val pressDurationMillis = microInteractionMillis
     const val selectionCrossFadeMillis = 260
     const val contentRevealEnterMillis = 300
     const val contentRevealExitMillis = 190

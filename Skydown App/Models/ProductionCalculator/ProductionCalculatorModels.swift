@@ -54,9 +54,9 @@ enum ProductionClientSegment: String, CaseIterable, Identifiable {
     var dayRate: Int {
         switch self {
         case .business:
-            return 1_200
-        case .privateClient:
             return 850
+        case .privateClient:
+            return 490
         }
     }
 
@@ -136,21 +136,21 @@ enum ProductionProjectKind: String, CaseIterable, Identifiable {
     var basePrice: Int {
         switch self {
         case .recruitingVideo:
-            return 2_500
+            return 1_450
         case .imageFilm:
-            return 4_000
+            return 2_400
         case .socialMediaAds:
-            return 1_800
+            return 950
         case .eventFilm:
-            return 3_000
+            return 1_650
         case .weddingFilm:
-            return 2_200
+            return 1_450
         case .privateEventFilm:
-            return 1_600
+            return 890
         case .familyStory:
-            return 1_200
+            return 590
         case .creatorPackage:
-            return 900
+            return 390
         }
     }
 
@@ -185,10 +185,13 @@ struct ProductionExtraOption: Identifiable, Hashable {
 }
 
 enum ProductionCalculatorCatalog {
-    static let dayRate = 1_200
-    static let privateDayRate = 850
+    static let dayRate = 850
+    static let privateDayRate = 490
     static let clientSegments = ProductionClientSegment.allCases
     static let projectTypes = ProductionProjectKind.allCases
+    static let minimumEstimatedTotal = projectTypes
+        .map { $0.basePrice + $0.segment.dayRate }
+        .min() ?? 0
 
     static func projectTypes(for segment: ProductionClientSegment) -> [ProductionProjectKind] {
         projectTypes.filter { $0.segment == segment }
@@ -199,35 +202,35 @@ enum ProductionCalculatorCatalog {
             id: "drone",
             title: "Drohnenaufnahmen",
             detail: "Luftbilder fuer Establishing Shots und starke Uebergaenge.",
-            price: 500,
+            price: 290,
             systemImage: "camera.aperture"
         ),
         ProductionExtraOption(
             id: "voiceover",
             title: "Sprecher/Voiceover",
             detail: "Gefuehrte Erzaehlspur fuer Story, Recruiting oder Erklaerung.",
-            price: 300,
+            price: 190,
             systemImage: "waveform"
         ),
         ProductionExtraOption(
             id: "photography",
             title: "Fotografie",
             detail: "Begleitende Still Assets fuer Website und Social Media.",
-            price: 400,
+            price: 260,
             systemImage: "camera"
         ),
         ProductionExtraOption(
             id: "subtitles",
             title: "Untertitel",
             detail: "Optimiert fuer mobile Nutzung, Ads und barrierearme Ausspielung.",
-            price: 150,
+            price: 90,
             systemImage: "captions.bubble"
         ),
         ProductionExtraOption(
             id: "social_cuts",
             title: "Social Media Cuts",
             detail: "Zusatzformate fuer Reels, Shorts, Stories und Paid Social.",
-            price: 600,
+            price: 350,
             systemImage: "rectangle.stack.badge.play"
         )
     ]
@@ -322,7 +325,7 @@ struct ProductionCalculatorLeadDraft: Equatable {
             "Drehtage: \(shootDays)",
             "Tagessatz: \(ProductionPriceFormatter.euro(dayRate))",
             "Zusatzleistungen: \(selectedExtras.isEmpty ? "Keine" : selectedExtras.map(\.title).joined(separator: ", "))",
-            "Geschaetztes Budget: \(ProductionPriceFormatter.euro(totalPrice))",
+            "Budget-Richtwert: \(ProductionPriceFormatter.euro(totalPrice))",
             "",
             "Preisaufschluesselung:"
         ]
@@ -400,7 +403,7 @@ struct ProductionConsultationRequest: Equatable {
             "Drehtage: \(quote.shootDays)",
             "Tagessatz: \(ProductionPriceFormatter.euro(quote.dayRate))",
             "Zusatzleistungen: \(quote.selectedExtras.isEmpty ? "Keine" : quote.selectedExtras.map(\.title).joined(separator: ", "))",
-            "Geschaetztes Budget: \(ProductionPriceFormatter.euro(quote.totalPrice))",
+            "Budget-Richtwert: \(ProductionPriceFormatter.euro(quote.totalPrice))",
             "",
             "Preisaufschluesselung:"
         ]

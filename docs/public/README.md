@@ -48,7 +48,7 @@ official policy URLs will be announced through the live store listings and publi
 
 ## Current Rollout Update
 
-- Latest prepared store candidate keeps app version `1.0.0` and advances build identities to iOS build `10033` and Android versionCode `10037`.
+- Latest prepared store candidate keeps app version `1.0.0` and advances build identities to iOS build `10033` and Android versionCode `10038`.
 - Video now includes the premium production calculator for business and private clients with live gross budget estimates, transparent breakdowns, and a direct consultation request path.
 
 ## Transparency

@@ -742,9 +742,9 @@
     <string name="production_calculator_entry_title">Production calculator</string>
     <string name="production_calculator_entry_subtitle">A softer budget guide for premium video productions.</string>
     <string name="production_calculator_entry_body">Choose business or private, refine the scope, then start a free briefing with a transparent budget basis.</string>
-    <string name="production_calculator_entry_pill_budget">From EUR 880</string>
-    <string name="production_calculator_entry_pill_live">Live guide</string>
-    <string name="production_calculator_entry_pill_lead">Direct request</string>
+    <string name="production_calculator_entry_pill_budget">Private from EUR 880</string>
+    <string name="production_calculator_entry_pill_live">Business from EUR 1,800</string>
+    <string name="production_calculator_entry_pill_lead">Live guide</string>
     <string name="production_calculator_entry_metric_budget">Budget</string>
     <string name="production_calculator_entry_metric_budget_value">from 880</string>
     <string name="production_calculator_entry_metric_steps">Flow</string>
@@ -807,7 +807,7 @@
     <string name="production_calculator_field_private_message">Occasion, location, timing</string>
     <string name="production_calculator_consent">I agree that Skydown may contact me about this free consultation request.</string>
     <string name="production_calculator_live_budget">Live guide</string>
-    <string name="production_calculator_budget_from">from EUR 880</string>
+    <string name="production_calculator_budget_from">private from EUR 880</string>
     <string name="production_calculator_back">Back</string>
     <string name="production_calculator_next">Next</string>
     <string name="production_calculator_submit">Request free consultation</string>

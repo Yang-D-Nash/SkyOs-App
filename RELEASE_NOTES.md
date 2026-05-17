@@ -5,22 +5,24 @@
 Current prepared client identity:
 
 - iOS: `1.0.0` build `10033`
-- Android: `1.0.0` versionCode `10037`
+- Android: `1.0.0` versionCode `10038`
 
 What changed for this rollout increment:
 
 - Added the premium Video production calculator to the release candidate with business/private client paths, live gross pricing, quote breakdowns, consultation CTA, and production-ready request payloads.
+- Android calculator UX hotfix: each sheet open now starts fresh at the private/business context step, and the entry/segment rows expose approachable starting budgets instead of resurfacing an old high-scope state.
 - Refined the support/request path so production consultation and support inquiries use a consistent callable-backed submission model.
 - Repaired Firebase App Check debug-token registration for local/release QA by sending the proper Google Cloud quota project header.
 
 Verification status:
 
 - Release identity check: pass (`./scripts/release_identity_check.sh`, 2026-05-17)
-- Android release gate: pass (`./scripts/android_release_gate.sh`, versionCode `10037`, AAB/APK rebuilt 2026-05-17 14:35 CEST)
-- Android Play validate-only: pass (`fastlane android validate_android_internal`, 2026-05-17 14:46 CEST)
-- Android Play internal upload: pass (`fastlane android upload_android_internal`, draft, versionCode `10037`, 2026-05-17 14:47 CEST)
-- Android Play AAB SHA-256: `cd75f5f11e6195f52e6ffb4af4e2e68cdfd1d03a76506c77eb34dd491588a6d4`
-- Android QA APK SHA-256: `5490e57a569acffc466bb47ce71252c863eacad6c7770ed796d8ed8d245baf95`
+- Android release gate: pass (`./scripts/android_release_gate.sh`, versionCode `10038`, AAB/APK rebuilt 2026-05-17 15:10 CEST)
+- Android Play validate-only: pass (`fastlane android validate_android_internal`, 2026-05-17 15:13 CEST)
+- Android Play internal upload: pass (`fastlane android upload_android_internal`, draft, versionCode `10038`, 2026-05-17 15:27 CEST)
+- Android Play AAB SHA-256: `2e36f25d5f590b2fac5fc9c8adf05d3fc7873943336cddd3e50a61dbf5e6f26f`
+- Android QA APK SHA-256: `4a81096fadbf11ee6e2d7286110a9571d4fbcafc4fa856501c13f8715d50097d`
+- Previous Android `10037`: release gate, Play validate-only, and Play internal draft upload passed on 2026-05-17, but it is superseded by the calculator UX hotfix.
 - iOS unit tests: pass (`xcodebuild test -skip-testing:"Skydown AppUITests"`, 11 tests, 2026-05-17 14:37 CEST)
 - iOS store smoke: pass (`testInstalledStoreBuildCoreNavigationSmoke`, 2026-05-17 14:51 CEST)
 - iOS archive/upload: pass (`build/ios/22kydwn-1.0.0-10033-20260517.xcarchive`, App Store Connect upload succeeded 2026-05-17 14:44 CEST)

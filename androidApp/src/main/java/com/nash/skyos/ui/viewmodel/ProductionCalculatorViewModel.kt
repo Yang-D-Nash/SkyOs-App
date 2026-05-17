@@ -244,6 +244,17 @@ class ProductionCalculatorViewModel(
         _uiState.update { it.copy(feedbackMessage = null) }
     }
 
+    fun startNewQuote() {
+        _uiState.update {
+            ProductionCalculatorUiState(
+                contactName = it.contactName,
+                contactEmail = it.contactEmail,
+                contactCompany = it.contactCompany,
+                contactPhone = it.contactPhone,
+            )
+        }
+    }
+
     fun resetAfterCompletion() {
         _uiState.update {
             ProductionCalculatorUiState(

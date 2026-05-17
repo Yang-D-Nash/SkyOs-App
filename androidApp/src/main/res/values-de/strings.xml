@@ -709,9 +709,9 @@
     <string name="production_calculator_entry_title">Produktionskalkulator</string>
     <string name="production_calculator_entry_subtitle">Sanfter Richtwert für hochwertige Videoproduktionen.</string>
     <string name="production_calculator_entry_body">Wähle Business oder privat, verfeinere den Scope und starte ein kostenloses Briefing mit transparenter Budgetbasis.</string>
-    <string name="production_calculator_entry_pill_budget">Ab EUR 880</string>
-    <string name="production_calculator_entry_pill_live">Live-Richtwert</string>
-    <string name="production_calculator_entry_pill_lead">Direkte Anfrage</string>
+    <string name="production_calculator_entry_pill_budget">Privat ab EUR 880</string>
+    <string name="production_calculator_entry_pill_live">Business ab EUR 1.800</string>
+    <string name="production_calculator_entry_pill_lead">Live-Richtwert</string>
     <string name="production_calculator_entry_metric_budget">Budget</string>
     <string name="production_calculator_entry_metric_budget_value">ab 880</string>
     <string name="production_calculator_entry_metric_steps">Flow</string>
@@ -774,7 +774,7 @@
     <string name="production_calculator_field_private_message">Anlass, Location, Timing</string>
     <string name="production_calculator_consent">Ich bin einverstanden, dass Skydown mich zu dieser kostenlosen Beratungsanfrage kontaktieren darf.</string>
     <string name="production_calculator_live_budget">Live-Richtwert</string>
-    <string name="production_calculator_budget_from">ab EUR 880</string>
+    <string name="production_calculator_budget_from">Privat ab EUR 880</string>
     <string name="production_calculator_back">Zurück</string>
     <string name="production_calculator_next">Weiter</string>
     <string name="production_calculator_submit">Kostenlose Beratung anfragen</string>

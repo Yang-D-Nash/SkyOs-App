@@ -5,7 +5,7 @@
 - Video: shipped the premium multi-step production calculator for business and private clients with live gross budget estimates, breakdowns, polished micro-interactions, and a direct consultation CTA.
 - Requests: aligned production and support inquiries with the unified callable-backed request flow so submitted lead context lands in the owner request system.
 - Release tooling: installed/configured `gcloud`, registered Firebase App Check debug tokens, and fixed the token-registration script for quota-project aware Firebase Admin API calls.
-- Release identity: prepared and uploaded the fresh rollout candidate as iOS build `10033` and Android versionCode `10037`, superseding iOS `10032` and Android `10036`.
+- Release identity: prepared and uploaded the fresh rollout candidate as iOS build `10033`; prepared Android versionCode `10038` as the calculator UX hotfix, superseding Android `10037`.
 - Verification: release identity check, Android release gate, iOS unit tests, iOS archive/upload, Google Play validate-only, and Google Play internal draft upload all passed on 2026-05-17.
 
 ## 1.0.0 Premium music artist rollout - 2026-05-07

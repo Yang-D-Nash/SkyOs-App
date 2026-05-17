@@ -19,13 +19,13 @@ If any other release note conflicts with this runbook, follow this runbook.
 - Application ID: `com.nash.skyos`
 - App Label: `22kydwn`
 - versionName: `1.0.0`
-- versionCode: `10037`
+- versionCode: `10038`
 - Play Billing Library: `8.3.0`
 
 ## Current Release Status
 
 - Branding pass complete (2026-05-17 CEST): public product name **22kydwn**; video **Skydown Entertainment**; music **ZweiZwei**; merch line artwork unchanged.
-- Current upload candidates: iOS **22kydwn 1.0.0 (10033)** and Android **22kydwn 1.0.0 (10037)**. Both include the premium Video production calculator/support funnel and supersede iOS `10032` / Android `10036` before wider rollout.
+- Current upload candidates: iOS **22kydwn 1.0.0 (10033)** and Android **22kydwn 1.0.0 (10038)**. Both include the premium Video production calculator/support funnel; Android `10038` specifically fixes the calculator entry/state UX so private/business starts clearly and approachable.
 - `./scripts/release_identity_check.sh` passes against the build identity block above.
 - Store copy source: `docs/store-listing.md` (App Store + Play descriptions and keywords).
 - Previously shipped store identities before this pass may still show older labels until new binaries are approved.
@@ -109,8 +109,8 @@ Hosting currently serves `site/` at **`https://skydown-a6add.web.app`** (privacy
 - iOS UI/unit evidence: `xcodebuild test -skip-testing:"Skydown AppUITests"` passed for build identity `10033` at 2026-05-17 14:37 CEST; the store core-navigation smoke also passed at 2026-05-17 14:51 CEST.
 - iOS upload evidence: App Store Connect upload for build `10033` succeeded via `xcodebuild -exportArchive` at 2026-05-17 14:44 CEST.
 - iOS upload status: SUCCEEDED for build `10033`; package is processing in App Store Connect. Build `10032` is superseded by this follow-up.
-- Android AAB: `androidApp/build/outputs/bundle/release/androidApp-release.aab`, versionCode `10037`, SHA-256 `cd75f5f11e6195f52e6ffb4af4e2e68cdfd1d03a76506c77eb34dd491588a6d4`.
-- Android APK: `androidApp/build/outputs/apk/release/androidApp-release.apk`, versionCode `10037`, SHA-256 `5490e57a569acffc466bb47ce71252c863eacad6c7770ed796d8ed8d245baf95`.
+- Android AAB: `androidApp/build/outputs/bundle/release/androidApp-release.aab`, versionCode `10038`, SHA-256 `2e36f25d5f590b2fac5fc9c8adf05d3fc7873943336cddd3e50a61dbf5e6f26f`.
+- Android APK: `androidApp/build/outputs/apk/release/androidApp-release.apk`, versionCode `10038`, SHA-256 `4a81096fadbf11ee6e2d7286110a9571d4fbcafc4fa856501c13f8715d50097d`.
 
 ## Upload Status
 
@@ -155,8 +155,8 @@ Hosting currently serves `site/` at **`https://skydown-a6add.web.app`** (privacy
   - Previous build `10003` had resolved the Apple AppIcon alpha rejection (`90717`) by converting active AppIcon PNGs to opaque RGB.
 
 ### Google Upload Status
-- Active upload candidate versionCode `10037` passed the clean Android release gate at 2026-05-17 14:35 CEST, passed Google Play validate-only at 2026-05-17 14:46 CEST, and was uploaded to Google Play internal testing as a draft at 2026-05-17 14:47 CEST. This did not start a production rollout.
-- Previous upload candidate versionCode `10036` passed clean Android release gate locally at 2026-05-16 22:18 CEST and was uploaded to Google Play internal testing as a draft at 2026-05-16 22:28 CEST. It is superseded by `10037`.
+- Active upload candidate versionCode `10038` is the Android calculator UX hotfix. It passed the clean Android release gate at 2026-05-17 15:10 CEST, passed Google Play validate-only at 2026-05-17 15:13 CEST, and was uploaded to Google Play internal testing as a draft at 2026-05-17 15:27 CEST. This did not start a production rollout.
+- Previous upload candidate versionCode `10037` passed the clean Android release gate at 2026-05-17 14:35 CEST, passed Google Play validate-only at 2026-05-17 14:46 CEST, and was uploaded to Google Play internal testing as a draft at 2026-05-17 14:47 CEST. It is superseded by `10038`.
 - Release AAB build: SUCCEEDED for versionCode `10031`, but Google Play rejected validation because that versionCode had already been used.
 - Active hotfix candidate versionCode `10034` passed release identity check and clean Android release gate locally at 2026-05-12 14:24 CEST.
 - Fastlane `validate_android_internal` passed against Google Play for versionCode `10034` at 2026-05-12 14:26 CEST.
@@ -175,6 +175,7 @@ Hosting currently serves `site/` at **`https://skydown-a6add.web.app`** (privacy
 - Play upload automation: WORKING via Fastlane `upload_android_internal` when `SUPPLY_JSON_KEY` points at the local Play service-account JSON.
 - Notes:
   - Fastlane used `release_status: draft`, so this did not start a production rollout.
+  - VersionCode `10038` contains the Android calculator UX hotfix: fresh private/business context step on each sheet open plus visible private/business starting budgets.
   - VersionCode `10037` contains the premium Video production calculator, live quote breakdown, support/request submission flow, `submitAppRequest` backend integration, and the fresh post-App-Check CLI release wiring.
   - VersionCode `10036` carried the 22kydwn upload candidate before this fresh calculator/support-funnel rollout and is now superseded.
   - VersionCode `10034` supersedes `10033` as an Android internal hotfix candidate for German Payments/close-label copy only. It is completed on the Play internal track and passed a Play-installed tester smoke. Owner approved widening, but Play API blocks production/closed promotion until console prerequisites are resolved.

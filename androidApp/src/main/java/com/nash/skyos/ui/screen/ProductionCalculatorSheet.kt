@@ -124,6 +124,10 @@ fun ProductionCalculatorSheet(
     val reduceMotion = rememberSkydownReduceMotion()
     val accent = MaterialTheme.colorScheme.skydownAccentMystic()
 
+    LaunchedEffect(Unit) {
+        viewModel.startNewQuote()
+    }
+
     LaunchedEffect(uiState.feedbackMessage) {
         if (!uiState.feedbackMessage.isNullOrBlank() && !uiState.feedbackIsError) {
             kotlinx.coroutines.delay(3_200)
@@ -802,10 +806,13 @@ private fun ProductionClientSegmentOptionRow(
     selected: Boolean,
     onClick: () -> Unit,
 ) {
+    val startingPrice = ProductionCalculatorCatalog.projectOptionsForSegment(option.id)
+        .minOfOrNull { project -> project.basePrice + option.dayRateEur }
+        ?: option.dayRateEur
     ProductionSelectableRow(
         title = option.title,
         subtitle = "${option.subtitle} ${option.detail}",
-        trailing = formatEuro(option.dayRateEur),
+        trailing = "ab ${formatEuro(startingPrice)}",
         selected = selected,
         accent = MaterialTheme.colorScheme.skydownAccentHighlight(),
         icon = if (option.id == "business") Icons.Default.Business else Icons.Default.Person,

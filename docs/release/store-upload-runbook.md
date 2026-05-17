@@ -1,6 +1,6 @@
 # 22kydwn Store Upload Runbook
 
-Last updated: 2026-05-17 CEST (fresh calculator/support-funnel rollout candidate; visible app label is 22kydwn, bundle IDs remain stable.)
+Last updated: 2026-05-17 CEST (calculator/support-funnel tester rollout is out; post-release monitoring and backend cleanup active.)
 Owner: Release Engineering
 
 Single source of truth for current release state: this file.
@@ -26,13 +26,14 @@ If any other release note conflicts with this runbook, follow this runbook.
 
 - Branding pass complete (2026-05-17 CEST): public product name **22kydwn**; video **Skydown Entertainment**; music **ZweiZwei**; merch line artwork unchanged.
 - Current upload candidates: iOS **22kydwn 1.0.0 (10033)** and Android **22kydwn 1.0.0 (10038)**. Both include the premium Video production calculator/support funnel; Android `10038` specifically fixes the calculator entry/state UX so private/business starts clearly and approachable.
+- Release owner confirmed the fresh tester rollout is out on 2026-05-17 CEST. Treat this as an internal-tester release until App Store Connect / Play Console production rollout is explicitly approved and recorded.
 - `./scripts/release_identity_check.sh` passes against the build identity block above.
 - Store copy source: `docs/store-listing.md` (App Store + Play descriptions and keywords).
 - Previously shipped store identities before this pass may still show older labels until new binaries are approved.
 - Android hotfix candidate: versionCode `10034` corrects the German Payments provider copy (`Stripe`, not `Streifen`) and German close labels. It was uploaded to Google Play internal testing as a draft at 2026-05-12 14:28 CEST, later completed on the internal track, and is not production/public.
 - Google Play API status at 2026-05-12 15:15 CEST: internal track contains `10034` with status `completed`; production, beta, and alpha tracks have no releases. The Samsung Fold installed Play package `versionCode=10034` at 2026-05-12 17:03 CEST and passed the Play-installed hotfix smoke.
 - Previous store uploads iOS `10029` and Android `10032` are superseded and must not be selected for tester/public rollout.
-- Post-release mode is active: monitor crashes, first-session analytics, purchase/restore behavior, auth, AI, Music, Video, Shop, Orders, Settings, push permission, and reminders from installed store builds.
+- Post-release mode is active: monitor crashes, first-session analytics, purchase/restore behavior, auth, AI, Music, Video, Shop, Orders, Settings, push permission, calculator lead/support requests, and reminders from installed store builds.
 
 ## Fastlane: store upload lanes
 
@@ -108,7 +109,7 @@ Hosting currently serves `site/` at **`https://skydown-a6add.web.app`** (privacy
 - iOS archive: `build/ios/22kydwn-1.0.0-10033-20260517.xcarchive` built successfully at 2026-05-17 14:40 CEST.
 - iOS UI/unit evidence: `xcodebuild test -skip-testing:"Skydown AppUITests"` passed for build identity `10033` at 2026-05-17 14:37 CEST; the store core-navigation smoke also passed at 2026-05-17 14:51 CEST.
 - iOS upload evidence: App Store Connect upload for build `10033` succeeded via `xcodebuild -exportArchive` at 2026-05-17 14:44 CEST.
-- iOS upload status: SUCCEEDED for build `10033`; package is processing in App Store Connect. Build `10032` is superseded by this follow-up.
+- iOS upload status: SUCCEEDED for build `10033`; release owner confirmed the fresh tester rollout is out on 2026-05-17 CEST. Build `10032` is superseded by this follow-up.
 - Android AAB: `androidApp/build/outputs/bundle/release/androidApp-release.aab`, versionCode `10038`, SHA-256 `2e36f25d5f590b2fac5fc9c8adf05d3fc7873943336cddd3e50a61dbf5e6f26f`.
 - Android APK: `androidApp/build/outputs/apk/release/androidApp-release.apk`, versionCode `10038`, SHA-256 `4a81096fadbf11ee6e2d7286110a9571d4fbcafc4fa856501c13f8715d50097d`.
 
@@ -116,7 +117,7 @@ Hosting currently serves `site/` at **`https://skydown-a6add.web.app`** (privacy
 
 ### iOS Upload Status
 - Archive build: SUCCEEDED for current build `10033` at `build/ios/22kydwn-1.0.0-10033-20260517.xcarchive`.
-- App Store Connect upload: SUCCEEDED for current build `10033` at 2026-05-17 14:44 CEST; previous build `10032` is superseded by this fresh calculator/support-funnel candidate.
+- App Store Connect upload: SUCCEEDED for current build `10033` at 2026-05-17 14:44 CEST; release owner confirmed the fresh tester rollout is out on 2026-05-17 CEST. Previous build `10032` is superseded by this fresh calculator/support-funnel candidate.
 - Archive build: SUCCEEDED for current build `10030` at `build/ios/SkyOS-1.0.0-10030-20260512.xcarchive`.
 - App Store IPA export: SUCCEEDED for current build `10030` at `build/ios/export-10030/SkyOS.ipa`.
 - App Store Connect upload: SUCCEEDED for current build `10030` at 2026-05-12 13:15 CEST.
@@ -155,7 +156,7 @@ Hosting currently serves `site/` at **`https://skydown-a6add.web.app`** (privacy
   - Previous build `10003` had resolved the Apple AppIcon alpha rejection (`90717`) by converting active AppIcon PNGs to opaque RGB.
 
 ### Google Upload Status
-- Active upload candidate versionCode `10038` is the Android calculator UX hotfix. It passed the clean Android release gate at 2026-05-17 15:10 CEST, passed Google Play validate-only at 2026-05-17 15:13 CEST, and was uploaded to Google Play internal testing as a draft at 2026-05-17 15:27 CEST. This did not start a production rollout.
+- Active upload candidate versionCode `10038` is the Android calculator UX hotfix. It passed the clean Android release gate at 2026-05-17 15:10 CEST, passed Google Play validate-only at 2026-05-17 15:13 CEST, and was uploaded to Google Play internal testing as a draft at 2026-05-17 15:27 CEST. Release owner confirmed the fresh tester rollout is out on 2026-05-17 CEST. This did not start a production rollout.
 - Previous upload candidate versionCode `10037` passed the clean Android release gate at 2026-05-17 14:35 CEST, passed Google Play validate-only at 2026-05-17 14:46 CEST, and was uploaded to Google Play internal testing as a draft at 2026-05-17 14:47 CEST. It is superseded by `10038`.
 - Release AAB build: SUCCEEDED for versionCode `10031`, but Google Play rejected validation because that versionCode had already been used.
 - Active hotfix candidate versionCode `10034` passed release identity check and clean Android release gate locally at 2026-05-12 14:24 CEST.
@@ -379,9 +380,12 @@ Historical 2026-04-26 upload notes retained for traceability; current upload tar
   - `npx firebase-tools deploy --non-interactive --project skydown-a6add --only firestore:rules,storage,functions`
 - Firestore index deploy passed on 2026-04-25:
   - `npx firebase-tools deploy --non-interactive --project skydown-a6add --only firestore:indexes`
+- Firestore index deploy passed on 2026-05-17:
+  - `npx -y firebase-tools@latest deploy --non-interactive --project skydown-a6add --only firestore:indexes`
+  - Added the `reminders` collection-group composite index for `status ASC` + `scheduledAt ASC` so `processDueReminders` can run without the post-release `FAILED_PRECONDITION` index error.
 - Deployed surfaces:
   - Cloud Firestore rules
-  - Cloud Firestore composite indexes for AI FAQ review revert, denied AI usage reporting, and featured public video lookup
+  - Cloud Firestore composite indexes for AI FAQ review revert, denied AI usage reporting, featured public video lookup, and due reminder processing
   - Firebase Storage rules
   - Cloud Functions, including account deletion purge hardening, App Check callable gate updates, AI membership/admin functions, and `validateManusApiKey` auth protection.
 - Firestore rules cleanup:
@@ -444,11 +448,11 @@ Suggested review note text:
 
 Run these checks from the shipped store builds, not from local debug builds:
 
-1. Install/update iOS build `10030` from the store/TestFlight channel used for release and complete a real-device smoke pass.
-2. Install/update Android versionCode `10033` from Play internal/closed/public channel used for release and complete a real-device smoke pass.
+1. Install/update iOS build `10033` from the store/TestFlight channel used for release and complete a real-device smoke pass.
+2. Install/update Android versionCode `10038` from Play internal/closed/public channel used for release and complete a real-device smoke pass.
 3. Watch Crashlytics for new fatal/non-fatal clusters for the first 2 hours, then again after 24 hours.
 4. Verify Analytics/Firebase events for app open, onboarding, signup/login, AI use, membership views, purchase/restore outcomes, and first value.
-5. Verify one successful auth path, one AI text path, one Music path, one Video path, one Shop/Orders path, Settings legal/support, notification permission, and one reminder notification.
+5. Verify one successful auth path, one AI text path, one Music path, one Video path, one calculator lead/support request path, one Shop/Orders path, Settings legal/support, notification permission, and one reminder notification.
 6. Confirm StoreKit/Google Play subscription metadata, pricing, entitlement unlock, and restore behavior from sandbox/license-test users before widening rollout.
 7. Record any console review messages or policy warnings here before increasing distribution.
 
@@ -470,7 +474,7 @@ Run these checks from the shipped store builds, not from local debug builds:
 
 1. Confirm final legal approval for public privacy/terms wording.
 2. Confirm final production domain and replace URL placeholders in App Store Connect and Play Console.
-3. Verify subscription product setup status for iOS build `10030` and Android versionCode `10034` in the tester channel before widening Android beyond internal testing.
+3. Verify subscription product setup status for iOS build `10033` and Android versionCode `10038` in the tester channel before widening beyond internal testing.
 4. Update production Firestore `appConfig/legalContent` and `appConfig/commerceSettings` if old remote operator/legal values still exist.
 5. Firestore/Storage rules were deployed on 2026-04-25; fixed owner Firebase Auth account was verified with `emailVerified=true`.
 6. Verify data safety/privacy forms reflect actual SDK usage:
@@ -482,7 +486,7 @@ Run these checks from the shipped store builds, not from local debug builds:
    - Not used by current binaries: precise/coarse location, camera capture, microphone, contacts, calendar. Photo/video selection uses system pickers; Android `WRITE_EXTERNAL_STORAGE` is capped to API 28 only for saving generated images.
 7. Upload and map final screenshot sets for iPhone, iPad, and Android phone form factors. Use `screenshots/final/ipad/` for iPad, `screenshots/final/google-play/android-phone/` for Play phone screenshots, and `docs/assets/google-play/` for the Play icon/feature graphic.
 8. Set age rating/content rating questionnaires in both consoles.
-9. Build numbers are current for the post-hardening release plus Android copy hotfix: iOS build `10030` and Android `10034` are the active project/upload candidates. The currently confirmed released Android build remains `10033` until `10034` is promoted. Previous uploads `10029`/`10032` are superseded.
+9. Build numbers are current for the calculator/support-funnel tester rollout: iOS build `10033` and Android `10038` are the active project/upload candidates. Previous uploads `10029`/`10032`/`10034`/`10037` are superseded for future widening.
 
 Use `docs/release/store-console-submission-worksheet.md` while filling App Store Connect and Google
 Play Console. It contains reviewer notes, Data Safety/App Privacy draft categories, Exact Alarm
@@ -509,12 +513,11 @@ status, public URL values, and the localization language decision for this RC.
 
 ## Go/No-Go Checklist
 
-- [x] Release owner confirmed app is out
-- [x] iOS build `10030` archived locally
-- [x] iOS build `10030` exported locally as App Store IPA
-- [x] iOS build `10030` uploaded to App Store Connect
-- [x] Android release `10033` built and verified locally
-- [x] Android release `10033` uploaded to Play Console internal testing as a draft
+- [x] Release owner confirmed fresh tester rollout is out
+- [x] iOS build `10033` archived locally
+- [x] iOS build `10033` uploaded to App Store Connect
+- [x] Android release `10038` built and verified locally
+- [x] Android release `10038` uploaded to Play Console internal testing as a draft
 - [x] Android hotfix `10034` built, verified, validated, and uploaded to Play Console internal testing as a draft
 - [x] Android hotfix `10034` Play API status verified as internal `completed`; no production/beta/alpha rollout exists
 - [x] Android hotfix `10034` Play internal track completed and Play-installed tester smoke passed
@@ -535,8 +538,8 @@ status, public URL values, and the localization language decision for this RC.
 1. Open [App Store Connect](https://appstoreconnect.apple.com/).
 2. Go to **My Apps** -> select/create app for bundle `com.skydown.ios`.
 3. Open **TestFlight** tab.
-4. Confirm build `10030` is the active released/tester build and record its current status.
-5. Review any processing/review/policy warnings for build `10030`.
+4. Confirm build `10033` is the active released/tester build and record its current status.
+5. Review any processing/review/policy warnings for build `10033`.
 6. Confirm internal tester or public availability matches the intended release scope.
 7. Fill **App Information** and **App Privacy** sections.
 8. Fill **Pricing and Availability** (manual business decision required).
@@ -557,7 +560,7 @@ status, public URL values, and the localization language decision for this RC.
 6. Go to **Pricing and availability** and select target production countries/regions. API read currently returns empty production country availability.
 7. Go to **Monetize** for in-app products/subscriptions validation.
 8. Go to **Release** -> **Production**. If **Create new release** is disabled, follow the listed Play Console blocker.
-9. Use versionCode `10034` from the app bundle library, review release notes, and continue to **Preview and confirm**.
+9. Use versionCode `10038` from the app bundle library, review release notes, and continue to **Preview and confirm**.
 10. If the page shows **Errors summary**, expand it and resolve the required items before rollout.
 11. If changes land in **Publishing overview**, send the ready changes for review there and record the resulting status.
 12. Keep public changes aligned with the confirmed release scope; the API validation has not committed any production/closed release.

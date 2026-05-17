@@ -22,8 +22,9 @@ practical: copy the relevant wording, then confirm the account-specific fields i
 | iOS | `com.skydown.ios` | `22kydwn` | `1.0.0` build `10033` |
 | Android | `com.nash.skyos` | `22kydwn` | `1.0.0` versionCode `10038` |
 
-Android note: versionCode `10034` is the completed Play internal hotfix with Samsung Fold smoke
-evidence. The previously shipped Android versionCode `10033` is superseded for future widening.
+Android note: versionCode `10038` is the active calculator/support-funnel tester rollout. Historical
+versionCode `10034` remains the completed Play internal hotfix with Samsung Fold smoke evidence.
+Previously shipped Android versionCodes `10033` and `10034` are superseded for future widening.
 
 Public product naming decision:
 

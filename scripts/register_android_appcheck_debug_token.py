@@ -16,6 +16,7 @@ Usage:
 
 Override defaults (see androidApp/google-services.json):
   FIREBASE_PROJECT_NUMBER=1069068117600 \\
+  FIREBASE_PROJECT_ID='skydown-a6add' \\
   FIREBASE_ANDROID_APP_ID='1:1069068117600:android:c955aeea53265155e84505' \\
   APP_CHECK_DEBUG_TOKEN_NAME='My laptop' \\
   ./scripts/register_android_appcheck_debug_token.py
@@ -75,6 +76,10 @@ def main() -> None:
         sys.exit(1)
 
     project_number = os.environ.get("FIREBASE_PROJECT_NUMBER", "1069068117600")
+    quota_project = os.environ.get("GOOGLE_CLOUD_QUOTA_PROJECT") or os.environ.get(
+        "FIREBASE_PROJECT_ID",
+        "skydown-a6add",
+    )
     app_id = os.environ.get(
         "FIREBASE_ANDROID_APP_ID",
         "1:1069068117600:android:c955aeea53265155e84505",
@@ -101,6 +106,7 @@ def main() -> None:
         headers={
             "Authorization": f"Bearer {_access_token()}",
             "Content-Type": "application/json; charset=utf-8",
+            "X-Goog-User-Project": quota_project,
         },
     )
     try:

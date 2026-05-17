@@ -64,11 +64,11 @@ a {
 }
 
 .brand-mark {
-  width: 14px;
-  height: 14px;
+  width: 28px;
+  height: 28px;
   border-radius: 999px;
-  background: linear-gradient(135deg, var(--accent-strong), var(--accent));
-  box-shadow: 0 0 24px rgba(199, 216, 234, 0.4);
+  background: url("assets/22kyos-brand-mark.png") center / cover no-repeat;
+  box-shadow: 0 0 24px rgba(199, 216, 234, 0.28);
 }
 
 .brand-title {

@@ -48,8 +48,8 @@ official policy URLs will be announced through the live store listings and publi
 
 ## Current Rollout Update
 
-- Latest released build keeps app version `1.0.0` and advances build identities to iOS build `10030` and Android versionCode `10033`.
-- Music hub artist management was updated to support premium artist-page operations: canonical artist ordering, owner CRUD, and in-app rename flows with clear confirmation feedback.
+- Latest prepared store candidate keeps app version `1.0.0` and advances build identities to iOS build `10033` and Android versionCode `10037`.
+- Video now includes the premium production calculator for business and private clients with live gross budget estimates, transparent breakdowns, and a direct consultation request path.
 
 ## Transparency
 

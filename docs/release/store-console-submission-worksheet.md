@@ -8,7 +8,7 @@ practical: copy the relevant wording, then confirm the account-specific fields i
 ## Quick go-live order
 
 1. `./scripts/release_identity_check.sh` (must pass)
-2. Build/upload iOS `22kydwn 1.0.0 (10032)` and Android `22kydwn 1.0.0 (10036)`
+2. Build/upload iOS `22kydwn 1.0.0 (10033)` and Android `22kydwn 1.0.0 (10037)`
 3. Paste descriptions from `docs/store-listing.md` (EN + DE)
 4. Map screenshots; confirm first frame shows `22kydwn`
 5. Set privacy/terms/support URLs (below)
@@ -19,8 +19,8 @@ practical: copy the relevant wording, then confirm the account-specific fields i
 
 | Platform | Store identity | Shipped app label | Version |
 | --- | --- | --- | --- |
-| iOS | `com.skydown.ios` | `22kydwn` | `1.0.0` build `10032` |
-| Android | `com.nash.skyos` | `22kydwn` | `1.0.0` versionCode `10036` |
+| iOS | `com.skydown.ios` | `22kydwn` | `1.0.0` build `10033` |
+| Android | `com.nash.skyos` | `22kydwn` | `1.0.0` versionCode `10037` |
 
 Android note: versionCode `10034` is the completed Play internal hotfix with Samsung Fold smoke
 evidence. The previously shipped Android versionCode `10033` is superseded for future widening.

@@ -1,10 +1,19 @@
 # Store Console Submission Worksheet
 
 Last local release audit: 2026-05-17 CEST.
-Release owner confirmation: app is out as of 2026-05-12 13:24 CEST; post-release monitoring is active.
 
 Use this worksheet while filling App Store Connect and Google Play Console. It is intentionally
 practical: copy the relevant wording, then confirm the account-specific fields in the consoles.
+
+## Quick go-live order
+
+1. `./scripts/release_identity_check.sh` (must pass)
+2. Build/upload iOS `22kydwn 1.0.0 (10032)` and Android `22kydwn 1.0.0 (10036)`
+3. Paste descriptions from `docs/store-listing.md` (EN + DE)
+4. Map screenshots; confirm first frame shows `22kydwn`
+5. Set privacy/terms/support URLs (below)
+6. Sandbox purchase + restore smoke
+7. Submit for review / promote internal draft when QA is green
 
 ## Current Build Identity
 

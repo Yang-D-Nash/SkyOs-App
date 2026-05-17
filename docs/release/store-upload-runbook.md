@@ -24,9 +24,11 @@ If any other release note conflicts with this runbook, follow this runbook.
 
 ## Current Release Status
 
-- Release owner confirmation: app is out as of 2026-05-12 13:24 CEST.
-- Current shipped/released client identities before this rename pass: iOS `SkyOS 1.0.0 (10030)` and Android `SkyOS 1.0.0 (10033)`.
-- Current upload candidates before this rename pass: iOS `SkyOS 1.0.0 (10031)` uploaded to App Store Connect at 2026-05-16 23:15 CEST and package processing started; Android `SkyOS 1.0.0 (10035)` uploaded to Google Play internal testing as a draft at 2026-05-16 22:28 CEST. A new 22kydwn-labelled build should supersede those candidates before wider rollout.
+- Branding pass complete (2026-05-17 CEST): public product name **22kydwn**; video **Skydown Entertainment**; music **ZweiZwei**; merch line artwork unchanged.
+- Current upload candidates: iOS **22kydwn 1.0.0 (10032)** and Android **22kydwn 1.0.0 (10036)**. Supersede any older SkyOS-labelled store binaries before wider rollout.
+- `./scripts/release_identity_check.sh` passes against the build identity block above.
+- Store copy source: `docs/store-listing.md` (App Store + Play descriptions and keywords).
+- Previously shipped store identities before this pass may still show older labels until new binaries are approved.
 - Android hotfix candidate: versionCode `10034` corrects the German Payments provider copy (`Stripe`, not `Streifen`) and German close labels. It was uploaded to Google Play internal testing as a draft at 2026-05-12 14:28 CEST, later completed on the internal track, and is not production/public.
 - Google Play API status at 2026-05-12 15:15 CEST: internal track contains `10034` with status `completed`; production, beta, and alpha tracks have no releases. The Samsung Fold installed Play package `versionCode=10034` at 2026-05-12 17:03 CEST and passed the Play-installed hotfix smoke.
 - Previous store uploads iOS `10029` and Android `10032` are superseded and must not be selected for tester/public rollout.

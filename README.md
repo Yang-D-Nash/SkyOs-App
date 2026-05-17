@@ -38,10 +38,11 @@ Die App richtet sich an Creator, Betreiber und Power-User, die KI, Medien, Produ
 | Feld | Stand im Checkout |
 | --- | --- |
 | Produktversion | `1.0.0` in `VERSION`, Android `versionName`, iOS `MARKETING_VERSION` und `functions/package.json` |
-| Android | `applicationId` `com.nash.skyos`, `versionCode` `10031`, SDK 36, minSdk 26 |
-| Apple | Bundle-ID `com.skydown.ios`, Build `10028`, Mac Catalyst im Xcode-Projekt aktiviert |
+| Android | `applicationId` `com.nash.skyos`, `versionCode` `10036`, SDK 36, minSdk 26 |
+| Apple | Bundle-ID `com.skydown.ios`, Build `10032`, Display Name `22kydwn`, Mac Catalyst aktiviert |
 | Backend | Firebase Functions in `us-central1`, 64 Exports laut `npm run list-exports --prefix functions` |
-| Interner Store-Test | iOS Build `10028` und Android versionCode `10031` sind als naechster Rollout-Kandidat vorbereitet; Play-Upload wartet weiterhin auf `SUPPLY_JSON_KEY` |
+| Release-Kandidat | iOS `22kydwn 1.0.0 (10032)` und Android `22kydwn 1.0.0 (10036)` — Identity-Check grün; Store-Copy in `docs/store-listing.md` |
+| Marke | Dachmarke `22kydwn`; Video `Skydown Entertainment`; Musik `ZweiZwei`; Merch-Linien unveraendert |
 | Lokale Qualität | `./scripts/ci_local_gate.sh` bündelt Shared-Tests, Android-Checks und Functions-/Rules-Tests |
 | Veröffentlichungsmodell | Closed Source mit öffentlicher README-/Dokumentationsspiegelung für Transparenz |
 | Offene Projektangaben | Finale Produktions-URLs und formaler Security-Kontaktprozess sind als TODO markiert |
@@ -99,8 +100,8 @@ Gleichzeitig ist das Projekt bewusst transparent dokumentiert: Die öffentliche 
 | Home | Native Startfläche mit Produkt-Signalen, Einstieg in Workflows und Navigationszentrale. |
 | AI und Agent | Text-, Visual- und Agent-Flächen mit serverseitiger Ausführung, Nutzungsgrenzen, Membership-Gating und Verlaufssynchronisierung. |
 | Reminder, Tasks, Notes | Live ausgewiesene Produktivitätsfläche. Reminder werden serverseitig verarbeitet und per Push zugestellt; Tasks und Notes sind in der App und über Workflow-Endpunkte nutzbar. |
-| Music | ZweiZwei/22-Musikbereich mit Tracks, Artist Pages, Beat-/Producer-Flächen, externen Links und Spotify-Anbindung inklusive Owner-CRUD und In-App-Rename fuer Artist Pages. |
-| Video | Video Hub mit öffentlichen Konfigurationen, Player-/WebView-Komponenten und Owner/Admin-Verwaltungslogik. |
+| Music | **ZweiZwei** unter 22kydwn: Tracks, Artist Pages, Beat-/Producer-Flächen, externe Links und Spotify-Anbindung inklusive Owner-CRUD. |
+| Video | **Skydown Entertainment** unter 22kydwn: Video Hub, Player-/WebView-Komponenten und Owner/Admin-Verwaltungslogik. |
 | Shop, Cart, Orders | Merch-Katalog, Warenkorb, serverseitige Bestelllogik, gehosteter Checkout, Stripe/Klarna-Pfade, Shopify-Sync und Order-Ansichten. |
 | Membership | KI-Mitgliedschaften mit StoreKit auf iOS, Google Play Billing auf Android, Restore-Pfaden und Backend-Sync. |
 | Profil und Galerie | Profilpflege, Profilbild/Galerie, abgesicherte Upload-Slots, Storage-Regeln und Moderationsrechte. |
@@ -438,7 +439,9 @@ Die öffentliche README-Spiegelung dient Transparenz und Projektvertrauen. Sie i
 | Betreiber | Nguyen Phuong Ngoc Anh (Yang D. Nash - Skydown) |
 | Anschrift | Erich-Plate-Weg 44, 22419 Hamburg, Deutschland |
 | Support | [skydownent@gmail.com](mailto:skydownent@gmail.com) |
-| Produkt | 22kydwn / Skydown |
+| Dachmarke | 22kydwn |
+| Betreiber | Skydown |
+| Sub-Marken | Skydown Entertainment (Video), ZweiZwei (Musik) |
 | Version | `1.0.0` |
 
 Rechtliche und operative Basisdokumente:

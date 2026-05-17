@@ -19,11 +19,11 @@ the outer packaging:
 
 Primary positioning line:
 
-> 22kydwn is a native mobile platform that combines AI, reminders, tasks, notes, workflow automation, creator media, merch, and membership in one controlled product.
+> 22kydwn is the umbrella app that unifies AI, productivity, ZweiZwei music, Skydown Entertainment video, and established merch lines in one calm native product.
 
 Short public variant:
 
-> AI, workflows, productivity, media, merch, and membership in one calm native app.
+> 22kydwn — AI, workflows, ZweiZwei music, Skydown Entertainment video, and merch in one app.
 
 ## Store System
 

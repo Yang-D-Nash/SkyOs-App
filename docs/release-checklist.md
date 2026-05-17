@@ -1,37 +1,25 @@
-# SkyOS Release Checklist
+# 22kydwn Release Checklist
 
-Use this checklist for every release candidate. SkyOS is only release-ready when product behavior,
-trust paths, backend authority, and support readiness all line up at the same time.
+Use this checklist for every release candidate. 22kydwn is only release-ready when product behavior,
+trust paths, backend authority, branding, and support readiness all line up at the same time.
 Single source of truth for live release state is `docs/release/store-upload-runbook.md`.
 
 ## Current RC Snapshot
 
-Status as of 2026-05-12 17:17 CEST: release owner confirmed the app is out. Backend
-Meta/social live-data setup remains deployed, and the previous App Store Connect build `10029` /
-Play versionCode `10032` uploads are superseded by the post-hardening release. Current released
-client identity is iOS build `10030` and Android versionCode `10033`; Android versionCode `10034`
-is completed on the Play internal track and has passed a Play-installed Samsung Fold smoke. The duplicate top `22 Music`/Zweizwei
-social entry remains removed so the hub shows only the five canonical artists, AI-generated visuals
-open full-screen on both platforms, and the iOS/Android settings/admin surfaces now use the premium
-tokenized control system.
-Post-release monitoring remains active until the store consoles show no new policy, crash,
-subscription, or data-safety issues. Android versionCode `10033` has passed expanded
-Play-installed navigation smoke; Android `10034` has passed local release gate, Play internal
-completion, and Play-installed tester smoke; iOS build `10030` has passed installed store/TestFlight navigation smoke through a
-destination-artifacts XCUITest runner.
+Status as of 2026-05-17 CEST:
 
-Known open post-release gates:
+- Umbrella rebrand to **22kydwn** is in code, legal, store copy, and README.
+- Sub-brands: **Skydown Entertainment** (video), **ZweiZwei** (music); merch line artwork unchanged.
+- Identity preflight **PASSED**: iOS `22kydwn 1.0.0 (10032)`, Android `22kydwn 1.0.0 (10036)`.
+- Store copy: `docs/store-listing.md` · Console paste sheet: `docs/release/store-console-submission-worksheet.md`.
 
-- App Store Connect: confirm build `10030` status and review any warnings/messages after release.
-- Google Play: internal track reports Android versionCode `10034` as `completed`, no production/beta/alpha release exists, and Samsung Fold tester smoke passed from the Play-installed `10034`. Owner approved widening, but Play API production/closed-track validation is blocked by `FAILED_PRECONDITION`; finish Play Console setup/review/country availability tasks before retrying.
-- Store assets/listing: confirm uploaded iPhone, iPad, Android screenshots, and Play listing graphics are mapped as intended.
-- Store URLs and legal: confirm public privacy/terms/support URLs and final legal wording in both consoles.
-- QA: real-device navigation smoke is passed on iOS `10030`, Android `10033`, and Android hotfix `10034`; `10034` fixes the German Payments copy.
-- Handover/ops: complete USB + Mac reset handover checklist in `docs/release/mac-reset-usb-handover.md`.
+Before upload:
 
-Post-release automation note:
-
-- Google Play automated draft upload is working through Fastlane with the local Play service-account JSON; keep that key out of git and rotate it if it is ever exposed. `10034` now has tester-device smoke evidence.
+1. `./scripts/release_identity_check.sh`
+2. Fresh iOS archive + Android release AAB for the build numbers above
+3. Paste store text; map screenshots to `22kydwn`
+4. Device smoke: Home, AI, Agent, ZweiZwei, Skydown Entertainment video, Shop, Settings/Legal
+5. Trigger or verify public README sync (`Sync public README` workflow on `main`)
 
 ## 1. Source and Hygiene
 

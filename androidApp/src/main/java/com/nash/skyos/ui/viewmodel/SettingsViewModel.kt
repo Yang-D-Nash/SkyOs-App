@@ -1283,29 +1283,23 @@ class SettingsViewModel : ViewModel() {
     }
 
     private fun setAccountSaving() {
-        _uiState.update {
-            it.copy(
-                isSavingProfile = true,
-                accountErrorMessage = null,
-            )
-        }
+        _uiState.value = _uiState.value.copy(
+            isSavingProfile = true,
+            accountErrorMessage = null,
+        )
     }
 
     private fun failAccountAction(message: String) {
-        _uiState.update {
-            it.copy(
-                isSavingProfile = false,
-                accountErrorMessage = message,
-            )
-        }
+        _uiState.value = _uiState.value.copy(
+            isSavingProfile = false,
+            accountErrorMessage = message,
+        )
     }
 
     private fun failSignOut(message: String) {
-        _uiState.update {
-            it.copy(
-                isSigningOut = false,
-                accountErrorMessage = message,
-            )
-        }
+        _uiState.value = _uiState.value.copy(
+            isSigningOut = false,
+            accountErrorMessage = message,
+        )
     }
 }

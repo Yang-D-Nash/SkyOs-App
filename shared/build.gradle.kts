@@ -1,15 +1,12 @@
 plugins {
     kotlin("multiplatform")
-    id("com.android.kotlin.multiplatform.library")
+    id("com.android.library")
     kotlin("plugin.serialization")
     id("dev.detekt")
 }
 
 kotlin {
-    android {
-        namespace = "com.skydown.shared"
-        compileSdk = 36
-        minSdk = 26
+    androidTarget {
         compilerOptions {
             jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
         }
@@ -37,6 +34,15 @@ kotlin {
                 implementation(kotlin("test"))
             }
         }
+    }
+}
+
+android {
+    namespace = "com.skydown.shared"
+    compileSdk = 36
+
+    defaultConfig {
+        minSdk = 26
     }
 }
 

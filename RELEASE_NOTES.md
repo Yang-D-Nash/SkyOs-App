@@ -37,7 +37,7 @@ What changed since the previous store-review candidate:
 Verification status:
 
 - Release identity check: pass (`./scripts/release_identity_check.sh`, 2026-05-07)
-- iOS archive/upload: pass (`build/ios/22kyOs-1.0.0-10027-20260507.xcarchive`, App Store Connect upload succeeded 2026-05-07 09:13 CEST)
+- iOS archive/upload: pass (`build/ios/22kydwn-1.0.0-10027-20260507.xcarchive`, App Store Connect upload succeeded 2026-05-07 09:13 CEST)
 - iOS simulator compile check: pass (`xcodebuild ... CODE_SIGNING_ALLOWED=NO build`, 2026-05-07)
 - Android release gate: pass (`./scripts/android_release_gate.sh`, versionCode `10030`, AAB/APK rebuilt 2026-05-07 09:07 CEST)
 - Android Play AAB SHA-256: `5a74d34c3850825b547de25561eebca3d2d518978f5bb8c52400ba53031677a9`

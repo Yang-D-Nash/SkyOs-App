@@ -28,7 +28,7 @@ struct LoginView: View {
             VStack(spacing: SkydownLayout.sectionSpacing) {
                 Spacer()
                 VStack(spacing: SkydownLayout.stackSpacingSubtle) {
-                    Text(localized("auth.login.welcome", "Welcome to 22kyOs"))
+                    Text(localized("auth.login.welcome", "Welcome to 22kydwn"))
                         .font(.largeTitle)
                         .fontWeight(.bold)
                         .foregroundColor(AppColors.text(for: colorScheme))

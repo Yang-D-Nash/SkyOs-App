@@ -1958,7 +1958,7 @@ fun AiMessageBubble(
                                 text = stringResource(R.string.ai_action_copy),
                             accent = MaterialTheme.colorScheme.primary,
                             onClick = {
-                                copyAiText(context, "22kyOs Bot", message.text)
+                                copyAiText(context, "22kydwn Bot", message.text)
                                 onFeedback(feedbackCopiedText, ToastType.Success)
                             },
                         )
@@ -1967,7 +1967,7 @@ fun AiMessageBubble(
                                 text = stringResource(R.string.ai_action_share),
                             accent = MaterialTheme.colorScheme.secondary,
                             onClick = {
-                                shareAiText(context, "22kyOs Bot", message.text)
+                                shareAiText(context, "22kydwn Bot", message.text)
                                 onFeedback(feedbackShareOpenedText, ToastType.Info)
                             },
                         )

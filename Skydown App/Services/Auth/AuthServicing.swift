@@ -943,7 +943,7 @@ final class FirebaseAuthService: AuthServicing {
         let candidate = username?.trimmedNilIfEmpty
             ?? authUserDisplayName?.trimmedNilIfEmpty
             ?? fallbackEmail.split(separator: "@").first.map(String.init)?.trimmedNilIfEmpty
-            ?? "22kyOs User"
+            ?? "22kydwn User"
         let trimmedCandidate = candidate.trimmingCharacters(in: .whitespacesAndNewlines)
 
         if trimmedCandidate.count <= 32 {

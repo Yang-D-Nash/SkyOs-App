@@ -14,10 +14,10 @@ data class WorkflowAutomationSettings(
     val scope: String = "owner_global",
     val isEnabled: Boolean = false,
     val sendsUserContext: Boolean = true,
-    val workflowName: String = "22kyOs Owner Activepieces Flow",
+    val workflowName: String = "22kydwn Owner Activepieces Flow",
     val baseUrl: String = "",
     val webhookPath: String = "",
-    val authHeaderName: String = "X-22kyOs-Automation-Key",
+    val authHeaderName: String = "X-22kydwn-Automation-Key",
     val authHeaderValue: String = "",
     val knowledgeContext: String = "",
 ) {
@@ -128,7 +128,7 @@ object WorkflowAutomationPreferences {
         return WorkflowAutomationSettings(
             provider = "activepieces",
             scope = currentScope,
-            workflowName = if (currentScope == "user_personal") "Persoenlicher Workflow" else "22kyOs Owner Activepieces Flow",
+            workflowName = if (currentScope == "user_personal") "Persoenlicher Workflow" else "22kydwn Owner Activepieces Flow",
         )
     }
 }
@@ -141,7 +141,7 @@ private fun Map<String, Any>.toWorkflowAutomationSettings(fallbackScope: String 
         scope = scope,
         isEnabled = this["isEnabled"] as? Boolean ?: false,
         sendsUserContext = this["sendsUserContext"] as? Boolean ?: true,
-        workflowName = (this["workflowName"] as? String).orEmpty().trim().ifBlank { "22kyOs Owner Activepieces Flow" },
+        workflowName = (this["workflowName"] as? String).orEmpty().trim().ifBlank { "22kydwn Owner Activepieces Flow" },
         baseUrl = normalizeAutomationBaseUrl(this["baseURL"] as? String).orEmpty(),
         webhookPath = normalizeAutomationWebhookPath(this["webhookPath"] as? String).orEmpty(),
         authHeaderName = (this["authHeaderName"] as? String).orEmpty().trim(),
@@ -159,7 +159,7 @@ private fun WorkflowAutomationSettings.toMap(): Map<String, Any> {
         "isEnabled" to isEnabled,
         "sendsUserContext" to sendsUserContext,
         "workflowName" to workflowName.trim().ifBlank {
-            if (normalizedScope == "user_personal") "Persoenlicher Workflow" else "22kyOs Owner Activepieces Flow"
+            if (normalizedScope == "user_personal") "Persoenlicher Workflow" else "22kydwn Owner Activepieces Flow"
         },
         "baseURL" to normalizeAutomationBaseUrl(baseUrl).orEmpty(),
         "webhookPath" to normalizeAutomationWebhookPath(webhookPath).orEmpty(),

@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name" translatable="false">22kyOs</string>
+    <string name="app_name" translatable="false">22kydwn</string>
     <string name="attribution_core" translatable="false">Core app interactions</string>
     <string name="attribution_media" translatable="false">Media playback and video</string>
     <string name="attribution_auth" translatable="false">Authentication and sign-in</string>
     <string name="attribution_commerce" translatable="false">Store and checkout</string>
     <string name="attribution_ai" translatable="false">AI and automation tools</string>
-    <string name="brand_system_name">22kyOs</string>
+    <string name="brand_system_name">22kydwn</string>
     <string name="brand_product_name">Skydown</string>
     <string name="brand_music_name">ZweiZwei / 22</string>
     <string name="brand_merch_name">Skydown x 22</string>
@@ -138,7 +138,7 @@
 
     <string name="auth_close">Close</string>
     <string name="auth_login_title">Sign in</string>
-    <string name="auth_login_welcome">Welcome to 22kyOs</string>
+    <string name="auth_login_welcome">Welcome to 22kydwn</string>
     <string name="auth_login_subtitle">Sign in to access your account and creator tools.</string>
     <string name="auth_entry_subtitle_ai">Live now: reminders with push, saved tasks and notes. Next: longer-lived profile memory and smarter follow-up automations.</string>
     <string name="auth_entry_subtitle_merch">Track orders and delivery in one place when you are ready.</string>
@@ -237,7 +237,7 @@
     <string name="ai_retry_in">Please retry in about</string>
     <string name="ai_next_step">Next step</string>
     <string name="ai_upgrade_hint">Upgrade hint</string>
-    <string name="ai_membership_sheet_title">22kyOs AI Membership</string>
+    <string name="ai_membership_sheet_title">22kydwn AI Membership</string>
     <string name="ai_membership_sheet_subtitle">Choose Pro or Creator before AI generations run.</string>
     <string name="ai_membership_free_detail">Free: account, restore and plan overview. No AI generation.</string>
     <string name="ai_membership_pro_detail">Pro: Bot, standard visuals and daily limits for regular work.</string>
@@ -249,7 +249,7 @@
     <string name="membership_decide_later">Decide later</string>
     <string name="agent_empty_title">What should we build next?</string>
     <string name="agent_empty_subtitle">One clear task is enough. The agent structures the rest calmly.</string>
-    <string name="agent_workspace_hero_title">22kyOs Agent</string>
+    <string name="agent_workspace_hero_title">22kydwn Agent</string>
     <string name="agent_workspace_hero_status_on">Agent on</string>
     <string name="agent_workspace_hero_status_off">Agent paused</string>
     <string name="agent_workspace_hero_body">For planning, structure, and calm execution.</string>
@@ -262,7 +262,7 @@
     <string name="agent_section_conversation">This thread</string>
     <string name="agent_section_conversation_sub">Where the agent refines the turn with you — same workspace, not a side chat.</string>
     <string name="agent_empty_first_step">Type below or pick a quick prompt. The agent keeps the run structured.</string>
-    <string name="agent_paused_title">22kyOs Agent paused</string>
+    <string name="agent_paused_title">22kydwn Agent paused</string>
     <string name="agent_paused_subtitle">The rest of the app stays available. The agent continues once available again.</string>
     <string name="common_status_idle">Idle</string>
     <string name="common_save">Save</string>
@@ -298,7 +298,7 @@
     <string name="settings_membership_ops_rerun">Re-run similar experiment</string>
     <string name="settings_admin_headers_home_header_uploading">Home header is being applied.</string>
     <string name="settings_admin_headers_home_eyebrow">Home eyebrow</string>
-    <string name="settings_admin_headers_home_eyebrow_placeholder">e.g. Welcome to 22kyOs</string>
+    <string name="settings_admin_headers_home_eyebrow_placeholder">e.g. Welcome to 22kydwn</string>
     <string name="settings_admin_headers_home_title">Home title</string>
     <string name="settings_admin_headers_home_title_placeholder">e.g. Your space for music, store, and visuals</string>
     <string name="settings_admin_headers_home_subtitle">Home subtitle</string>
@@ -430,14 +430,14 @@
     <string name="landing_eyebrow_music">Music</string>
     <string name="landing_eyebrow_video">Video</string>
     <string name="landing_eyebrow_store">Store</string>
-    <string name="home_hero_title">22kyOs</string>
+    <string name="home_hero_title">22kydwn</string>
     <string name="home_hero_live_count">%1$d/%2$d live</string>
     <string name="home_hero_detail">Open music, videos or merch.</string>
     <string name="home_productivity_today">Today</string>
     <string name="home_productivity_upcoming">Upcoming</string>
     <string name="home_productivity_open_tasks">Open Tasks</string>
     <string name="home_productivity_recent_notes">Recent Notes</string>
-    <string name="home_productivity_ask_anything">Ask 22kyOs anything</string>
+    <string name="home_productivity_ask_anything">Ask 22kydwn anything</string>
     <string name="home_productivity_empty_prompt">現在アクティブな項目はありません。リマインダー、タスク、またはメモをすぐに作成して始めましょう。</string>
     <string name="home_productivity_empty_today">No reminders due today</string>
     <string name="home_productivity_empty_upcoming">No upcoming reminders</string>
@@ -473,7 +473,7 @@
     <string name="home_owner_briefing_copy_label">Founder Briefing</string>
     <string name="home_productivity_quick_hint">Tap a shortcut to open a calm capture sheet on Home — no tab switch.</string>
     <string name="home_recovery_sync_paused">同期は現在一時停止中です。</string>
-    <string name="home_sheet_reminder_hint">Pick a clear title, then set date and time. 22kyOs uses the exact timestamp for push scheduling.</string>
+    <string name="home_sheet_reminder_hint">Pick a clear title, then set date and time. 22kydwn uses the exact timestamp for push scheduling.</string>
     <string name="home_sheet_reminder_title_hint">Reminder title</string>
     <string name="home_sheet_reminder_when">When</string>
     <string name="home_sheet_reminder_pick_date">Set date</string>
@@ -693,9 +693,9 @@
     <string name="video_action_delete">Delete</string>
     <string name="video_inline_in_preview">In preview</string>
     <string name="video_inline_in_video">Direct in video</string>
-    <string name="video_reel_title_preview">22kyOs preview</string>
-    <string name="video_reel_title_reel">22kyOs reel</string>
-    <string name="video_reel_title_video">22kyOs video</string>
+    <string name="video_reel_title_preview">22kydwn preview</string>
+    <string name="video_reel_title_reel">22kydwn reel</string>
+    <string name="video_reel_title_video">22kydwn video</string>
     <string name="video_reel_page_of">%1$d of %2$d</string>
     <string name="video_reel_swipe_hint">Swipe vertically through all clips</string>
     <string name="video_reel_preparing">クリップを準備しています…</string>
@@ -736,13 +736,13 @@
     <string name="settings_automation_activepieces">Activepieces</string>
     <string name="settings_automation_n8n">n8n</string>
     <string name="settings_automation_workflow_name">Workflow name</string>
-    <string name="settings_automation_workflow_name_placeholder">e.g. 22kyOs owner flow</string>
+    <string name="settings_automation_workflow_name_placeholder">e.g. 22kydwn owner flow</string>
     <string name="settings_automation_activepieces_base_url">Activepieces base URL</string>
     <string name="settings_automation_activepieces_base_url_placeholder">https://cloud.activepieces.com</string>
     <string name="settings_automation_webhook_path">Webhook path</string>
     <string name="settings_automation_webhook_path_placeholder">webhook/skydown-app</string>
     <string name="settings_automation_auth_header_name">Auth header name</string>
-    <string name="settings_automation_auth_header_name_placeholder">e.g. X-22kyOs-Automation-Key</string>
+    <string name="settings_automation_auth_header_name_placeholder">e.g. X-22kydwn-Automation-Key</string>
     <string name="settings_automation_auth_header_value">Auth header value</string>
     <string name="settings_automation_optional">optional</string>
     <string name="settings_automation_knowledge_context">Knowledge context (optional)</string>
@@ -832,7 +832,7 @@
     <string name="settings_open_orders">Open orders</string>
     <string name="settings_manage_agent_service">Manage agent service</string>
     <string name="settings_legal_brand_name">Brand name</string>
-    <string name="settings_legal_brand_name_placeholder">e.g. 22kyOs</string>
+    <string name="settings_legal_brand_name_placeholder">e.g. 22kydwn</string>
     <string name="settings_legal_operator">Operator / contracting party</string>
     <string name="settings_legal_operator_placeholder">e.g. Nguyen Phuong Ngoc Anh (Yang D. Nash - Skydown)</string>
     <string name="settings_legal_rights_holder">Rights holder</string>
@@ -1159,7 +1159,7 @@
 
     <!-- Payment provider admin (labels + status) -->
     <string name="settings_payments_stripe_account_hint_label">Stripe account / workspace</string>
-    <string name="settings_payments_stripe_account_hint_placeholder">e.g. 22kyOs merch workspace</string>
+    <string name="settings_payments_stripe_account_hint_placeholder">e.g. 22kydwn merch workspace</string>
     <string name="settings_payments_paypal_account_hint_label">PayPal.Me link or business email</string>
     <string name="settings_payments_paypal_account_hint_placeholder">e.g. https://paypal.me/yourname</string>
     <string name="settings_payments_klarna_account_hint_label">Klarna merchant / store ID</string>
@@ -1293,9 +1293,9 @@
     <string name="cart_email_item_color_part"> | カラー: %1$s</string>
     <string name="cart_email_item_line">- %1$s | サイズ: %2$s%3$s | 数量: %4$d | 価格: EUR %5$s</string>
     <string name="cart_email_country_default">ドイツ</string>
-    <string name="cart_email_body_template">22kyOsチームへ
+    <string name="cart_email_body_template">22kydwnチームへ
 
-22kyOsで新しい注文が準備されました。
+22kydwnで新しい注文が準備されました。
 
 お名前: %1$s
 メール: %2$s
@@ -1387,7 +1387,7 @@ WhatsApp: %3$s
     <string name="cart_route_callback">お支払い方法はコールバックで案内。</string>
     <string name="cart_route_default">この注文の決済ルート。</string>
     <string name="ai_sessions_title">AI chats</string>
-    <string name="ai_brand_title">22kyOs AI</string>
+    <string name="ai_brand_title">22kydwn AI</string>
     <string name="ai_brand_subtitle">Copy, release ideas, and visual prompts in one calm flow.</string>
     <string name="ai_chip_live">Live</string>
     <string name="ai_chip_text">Text</string>
@@ -1429,7 +1429,7 @@ WhatsApp: %3$s
     <string name="ai_session_signal_mode">Mode</string>
     <string name="ai_session_signal_focus">Focus</string>
     <string name="ai_session_signal_memory">Memory</string>
-    <string name="ai_disabled_title">22kyOs bot paused</string>
+    <string name="ai_disabled_title">22kydwn bot paused</string>
     <string name="ai_disabled_subtitle">The rest of the app stays usable — the bot follows once available again.</string>
     <string name="ai_prompt_library_title">Prompt library</string>
     <string name="ai_prompt_library_subtitle">Quick starts.</string>
@@ -1439,7 +1439,7 @@ WhatsApp: %3$s
     <string name="ai_prompt_eyebrow_shot">SHOT</string>
     <string name="ai_prompt_detail_start_now">Start now</string>
     <string name="ai_user_label_you">You</string>
-    <string name="ai_streaming_reply">22kyOs AI is responding…</string>
+    <string name="ai_streaming_reply">22kydwn AI is responding…</string>
     <string name="ai_action_copy">Copy</string>
     <string name="ai_action_share">Share</string>
     <string name="ai_action_save">Save</string>
@@ -1647,7 +1647,7 @@ WhatsApp: %3$s
     <string name="agent_workflow_start">Start workflow</string>
     <string name="agent_workflow_attached">will be included</string>
     <string name="agent_workflow_provider">Activepieces</string>
-    <string name="agent_streaming_status">22kyOs Agent is structuring the response...</string>
+    <string name="agent_streaming_status">22kydwn Agent is structuring the response...</string>
     <string name="agent_feedback_copied">Response copied.</string>
     <string name="agent_action_copy">Copy</string>
     <string name="agent_action_share">Share</string>
@@ -1700,7 +1700,7 @@ WhatsApp: %3$s
     <string name="video_public_artist_phil_highlight">Calm frames, human look, clear presence.</string>
     <string name="video_public_artist_phil_vibe">Portrait</string>
     <string name="music_instagram_artist_subtitle">%1$s • Artist</string>
-    <string name="legal_readme_title">README / 22kyOs Guide</string>
+    <string name="legal_readme_title">README / 22kydwn Guide</string>
     <string name="legal_readme_intro">Dieser Guide hilft dir beim schnellen Einstieg in %1$s als zusammenhaengendes Creator Produktsystem. Du findest hier die wichtigsten Flows fuer Rollen, KI, Agenten, Workflows, Content und Support.</string>
     <string name="legal_readme_s1_title">1. Schnellstart</string>
     <string name="legal_readme_s1_body">Konto erstellen oder einloggen, Profil mit Bild/Bio vervollstaendigen und danach Home als Orientierung nutzen, bevor Music, Video, Shop und AI Schritt fuer Schritt erschlossen werden.</string>
@@ -1709,7 +1709,7 @@ WhatsApp: %3$s
     <string name="legal_readme_s3_title">3. KI Bot</string>
     <string name="legal_readme_s3_body">Der Bot unterstuetzt bei Text- und Visual-Workflows, z. B. Captions, Hooks, Konzepte und Creative-Richtungen. Ergebnisse sollten vor produktiver Nutzung immer geprueft werden.</string>
     <string name="legal_readme_s4_title">4. Agent und Workflow-Trigger</string>
-    <string name="legal_readme_s4_body">Der Agent ist fuer umsetzungsorientierte Aufgaben gedacht und kann optional eigene Workflow-Services (z. B. n8n/Webhook) triggern. Bei externen Services koennen je nach Setup eigene API-Kosten entstehen. 22kyOs trennt persoenliche Workflow-Konfigurationen pro Konto, damit Verantwortung, Rechte und Kosten klar bleiben.</string>
+    <string name="legal_readme_s4_body">Der Agent ist fuer umsetzungsorientierte Aufgaben gedacht und kann optional eigene Workflow-Services (z. B. n8n/Webhook) triggern. Bei externen Services koennen je nach Setup eigene API-Kosten entstehen. 22kydwn trennt persoenliche Workflow-Konfigurationen pro Konto, damit Verantwortung, Rechte und Kosten klar bleiben.</string>
     <string name="legal_readme_s5_title">5. Kostenkontrolle</string>
     <string name="legal_readme_s5_body">Kontingente, Hard Caps und globale Tageslimits helfen, Kostenrisiken zu begrenzen. Aktionen werden bei deaktiviertem Zugriff oder ueberschrittenen Limits blockiert.</string>
     <string name="legal_readme_s6_title">6. Content und Commerce</string>
@@ -1729,7 +1729,7 @@ WhatsApp: %3$s
     <string name="legal_privacy_s4_title">4. Konten, Sicherheit und Firebase</string>
     <string name="legal_privacy_s4_body">Fuer Authentifizierung, Datenbank, Storage, serverseitige Logik, Produktmetriken und Security-Schutz koennen Dienste von Firebase und Google Cloud eingesetzt werden, etwa Firebase Auth, Cloud Firestore, Cloud Storage, Cloud Functions, App Check, Remote Config, Analytics, Logging und Kostenkontrolle.</string>
     <string name="legal_privacy_s5_title">5. KI, Workflow und Drittanbieter</string>
-    <string name="legal_privacy_s5_body">KI-Funktionen sind Assistenzfunktionen. Je nach Nutzung koennen Prompts, Uploads und Ausgaben an eingebundene KI- oder Workflow-Dienste uebermittelt werden. Bei BYOS-Setups mit n8n oder Manus verwaltet der Nutzer seinen externen Dienstzugang eigenverantwortlich. 22kyOs trennt persoenliche Konfigurationen pro Konto, damit Verantwortung, Rechte und Kosten nachvollziehbar bleiben. KI-Ausgaben muessen vor verbindlicher Nutzung geprueft werden.</string>
+    <string name="legal_privacy_s5_body">KI-Funktionen sind Assistenzfunktionen. Je nach Nutzung koennen Prompts, Uploads und Ausgaben an eingebundene KI- oder Workflow-Dienste uebermittelt werden. Bei BYOS-Setups mit n8n oder Manus verwaltet der Nutzer seinen externen Dienstzugang eigenverantwortlich. 22kydwn trennt persoenliche Konfigurationen pro Konto, damit Verantwortung, Rechte und Kosten nachvollziehbar bleiben. KI-Ausgaben muessen vor verbindlicher Nutzung geprueft werden.</string>
     <string name="legal_privacy_s6_title">6. Rechte der Nutzer</string>
     <string name="legal_privacy_s6_body">Sie haben nach Massgabe der gesetzlichen Voraussetzungen das Recht auf Auskunft, Berichtigung, Loeschung, Einschraenkung der Verarbeitung, Datenuebertragbarkeit sowie Widerspruch gegen bestimmte Verarbeitungen.</string>
     <string name="legal_privacy_s7_title">7. Datensicherheit und Aenderungen</string>
@@ -1860,8 +1860,8 @@ WhatsApp: %3$s
     <string name="ai_upgrade_hint_value">Upgrade hint: %1$s</string>
     <string name="ai_session_memory_detail">History remains active per account</string>
     <string name="video_original_title">Original</string>
-    <string name="video_original_mode_video">22kyOs video</string>
-    <string name="video_original_mode_web">22kyOs web</string>
+    <string name="video_original_mode_video">22kydwn video</string>
+    <string name="video_original_mode_web">22kydwn web</string>
     <string name="video_nav_forward">Forward</string>
     <string name="video_action_open_external">Open externally</string>
     <string name="video_nav_previous_clip">Previous clip</string>
@@ -1956,7 +1956,7 @@ WhatsApp: %3$s
     <string name="ai_visual_error_no_image_data">No image data in the response.</string>
     <string name="ai_visual_generated_fallback_text">Visual generated.</string>
     <string name="agent_error_offline">You are offline. The agent will continue once internet returns.</string>
-    <string name="agent_error_no_response">The 22kyOs agent did not return a response.</string>
+    <string name="agent_error_no_response">The 22kydwn agent did not return a response.</string>
     <string name="agent_result_ready_fallback">Your content is ready.</string>
     <!-- Round 5 localization additions -->
     <string name="auth_error_user_not_loaded">User could not be loaded.</string>
@@ -2009,7 +2009,7 @@ WhatsApp: %3$s
     <string name="spotify_error_api_with_code_payload">Spotify API error %1$d: %2$s</string>
     <string name="home_error_unknown_viewmodel_class">Unknown ViewModel class: %1$s</string>
     <string name="notification_channel_productivity_name" translatable="true">Reminders &amp; productivity</string>
-    <string name="notification_channel_productivity_description" translatable="true">Time-based reminders you create in 22kyOs Home.</string>
+    <string name="notification_channel_productivity_description" translatable="true">Time-based reminders you create in 22kydwn Home.</string>
     <string name="notification_productivity_reminder_title" translatable="true">Reminder</string>
     <string name="home_task_due_sublabel" translatable="true">Due (optional)</string>
     <string name="home_task_clear_due" translatable="true">Clear</string>

@@ -132,7 +132,7 @@ struct MainTabView: View {
         authManager.userSession?.isPlatformOwner == true
     }
 
-    /// Single 22kyOs chrome accent for tab bar + `.accentColor` — avoids per-tab Spotify/YouTube retail colors reading as five separate products.
+    /// Single 22kydwn chrome accent for tab bar + `.accentColor` — avoids per-tab Spotify/YouTube retail colors reading as five separate products.
     private var selectedTabAccent: Color {
         AppColors.accentMystic(for: currentScheme)
     }
@@ -772,7 +772,7 @@ private struct ZweizweiTabView: View {
                                 BrandHeroSurface(
                                     colorScheme: colorScheme,
                                     eyebrow: screenHeaderSettingsStore.settings.resolvedMusicHubEyebrow
-                                        ?? AppLocalized.text("music.hub.hero.eyebrow.fallback", fallback: "22kyOs"),
+                                        ?? AppLocalized.text("music.hub.hero.eyebrow.fallback", fallback: "22kydwn"),
                                     title: screenHeaderSettingsStore.settings.resolvedMusicHubTitle
                                         ?? AppLocalized.text("music.hub.hero.title.fallback", fallback: "Music"),
                                     subtitle: screenHeaderSettingsStore.settings.resolvedMusicHubSubtitle

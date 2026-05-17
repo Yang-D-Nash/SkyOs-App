@@ -17,8 +17,8 @@ internal fun FirebaseUser.toSharedUser(
         email = fallbackEmail,
         username = (displayName
             ?.takeIf { it.isNotBlank() }
-            ?: fallbackEmail.substringBefore("@").ifBlank { "22kyOs User" }
-        ).trim().take(32).trim().ifBlank { "22kyOs User" },
+            ?: fallbackEmail.substringBefore("@").ifBlank { "22kydwn User" }
+        ).trim().take(32).trim().ifBlank { "22kydwn User" },
         profileImageURL = null,
         whatsApp = null,
         profileTagline = null,
@@ -54,7 +54,7 @@ internal fun DocumentSnapshot.toSharedUser(authUser: FirebaseUser? = null): User
         ?: return null
     val username = (data["username"] as? String)?.takeIf { it.isNotBlank() }
         ?: authUser?.displayName?.takeIf { it.isNotBlank() }
-        ?: email.substringBefore("@").ifBlank { "22kyOs User" }
+        ?: email.substringBefore("@").ifBlank { "22kydwn User" }
     val storedIsAdmin = data["isAdmin"] as? Boolean ?: false
     val resolvedRole = UserRole.resolve(
         rawValue = data["role"] as? String,

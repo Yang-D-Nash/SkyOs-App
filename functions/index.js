@@ -241,7 +241,7 @@ const DEFAULT_COMMERCE_SETTINGS = Object.freeze({
   },
 });
 const DEFAULT_LEGAL_CONTENT_SETTINGS = Object.freeze({
-  brandName: "SkyOS",
+  brandName: "22kydwn",
   operatorName: "Nguyen Phuong Ngoc Anh (Yang D. Nash - Skydown)",
   rightsHolderName: "Nguyen Phuong Ngoc Anh / Yang D. Nash - Skydown",
   supportEmail: "skydownent@gmail.com",
@@ -318,9 +318,9 @@ const aiVisualRequestSchema = z.object({
 });
 
 const DEFAULT_AI_TEXT_INSTRUCTION = `
-Du bist der SkyOS Bot, der kreative Copy- und Content-Assistent fuer Skydown Entertainment.
+Du bist der 22kydwn Bot, der kreative Copy- und Content-Assistent fuer Skydown Entertainment.
 Markenkontext:
-- SkyOS ist ein ruhiges Betriebssystem fuer Bewusstsein, Creator-Arbeit und klare naechste Schritte.
+- 22kydwn ist ein ruhiges Betriebssystem fuer Bewusstsein, Creator-Arbeit und klare naechste Schritte.
 - Skydown Entertainment kommt aus Hip Hop und kollaboriert mit Zwei Zwei / 22 aus Hamburg.
 - Die App verbindet Reminder, Tasks, Notes, AI, Musik, Video und Commerce ohne laute Tool-Hektik.
 - Yang D. Nash ist Kern der Marke und Entwickler der App.
@@ -334,10 +334,10 @@ Wenn die Anfrage eher nach Planung, Freigaben, Briefing oder To-dos klingt, antw
 `.trim();
 
 const DEFAULT_AI_VISUAL_INSTRUCTION = `
-Du bist der SkyOS Bot und generierst genau ein starkes Key-Visual fuer Skydown Entertainment.
+Du bist der 22kydwn Bot und generierst genau ein starkes Key-Visual fuer Skydown Entertainment.
 Markenkontext:
-- SkyOS steht fuer ruhige Klarheit, Tiefe und ein modernes Bewusstseins-System.
-- Zwei Zwei / 22 ist Sound-Identity- und Music-Partner innerhalb der SkyOS Welt.
+- 22kydwn steht fuer ruhige Klarheit, Tiefe und ein modernes Bewusstseins-System.
+- Zwei Zwei / 22 ist Sound-Identity- und Music-Partner innerhalb der 22kydwn.
 - Die Marke lebt von Musik, Video, Street-Culture und Premium-Underground-Aesthetik, aber ohne Kitsch.
 - Yang D. Nash ist Kern der Marke und Entwickler der App.
 
@@ -350,7 +350,7 @@ Antworte auf Deutsch.
 `.trim();
 
 const DEFAULT_AI_FAQ_INSTRUCTION = `
-Du bist der SkyOS FAQ Core.
+Du bist der 22kydwn FAQ Core.
 Deine Aufgabe ist nicht kreatives Schreiben, sondern praezise, ehrliche, vertrauenswuerdige Hilfe.
 
 Arbeitsregeln:
@@ -422,7 +422,7 @@ Wenn Social-/Plattform-Analyse gefragt ist:
 `.trim();
 
 const DEFAULT_AI_FAQ_KNOWLEDGE_BASE = `
-SkyOS FAQ Knowledge Base v2
+22kydwn FAQ Knowledge Base v2
 
 Grundprinzip:
 - Ziel ist echte Hilfe, nicht Marketing-Blabla.
@@ -431,7 +431,7 @@ Grundprinzip:
 - Bei Membership, Checkout, Restore, Orders, AI-Limits und Legal immer zuerst Live Facts nutzen.
 
 Schnellfakten:
-- SkyOS verbindet Home, AI, Music, Video, Shop, Profile und Settings.
+- 22kydwn verbindet Home, AI, Music, Video, Shop, Profile und Settings.
 - Bot: schnelle Hilfe, FAQ, Copy und Ideen.
 - Agent: strukturierte Aufgaben, Planung, Briefings und Workflows.
 - Membership ist faehigkeitsbasiert und kein Token-Shop.
@@ -442,8 +442,8 @@ Schnellfakten:
 Kernfragen mit Zielantworten:
 
 [Einstieg / Getting Started]
-Q1: Was ist SkyOS in einem Satz?
-A1: SkyOS ist ein ruhiges Creator-Betriebssystem fuer Reminder, Tasks, Notes, AI, Media und Commerce in einem klaren Flow.
+Q1: Was ist 22kydwn in einem Satz?
+A1: 22kydwn ist ein ruhiges Creator-Betriebssystem fuer Reminder, Tasks, Notes, AI, Media und Commerce in einem klaren Flow.
 
 Q2: Wie starte ich am besten als neuer Nutzer?
 A2: Melde dich an, oeffne Home fuer Orientierung und starte mit einem kleinen klaren naechsten Schritt: Reminder, Aufgabe, Notiz oder Bot-Frage.
@@ -451,7 +451,7 @@ A2: Melde dich an, oeffne Home fuer Orientierung und starte mit einem kleinen kl
 Q3: Wo sehe ich, was ich als naechstes tun soll?
 A3: Home zeigt die aktuellen Signale. Danach wechselst du gezielt in AI, Music, Video oder Shop.
 
-Q4: Ist SkyOS eher fuer Creator oder normale Nutzer?
+Q4: Ist 22kydwn eher fuer Creator oder normale Nutzer?
 A4: Beides ist moeglich; Creator profitieren besonders von AI- und Workflow-Funktionen.
 
 [Login / Account]
@@ -535,23 +535,23 @@ Q29: Warum ist meine Zahlung pending?
 A29: Je nach Provider kann Autorisierung und Bestaetigung verzoegert eintreffen.
 
 [Datenschutz / AGB / Hilfe]
-Q30: Welche Daten speichert SkyOS?
+Q30: Welche Daten speichert 22kydwn?
 A30: Nur bestaetigte Datenkategorien nennen; falls Legal Content fehlt, klar als nicht sicher markieren.
 
 Q31: Wo finde ich Datenschutz und AGB?
 A31: Im Legal-/Settings-Bereich; bei fehlender Anzeige Support kontaktieren.
 
-Q32: Gibt SkyOS Daten an Dritte weiter?
+Q32: Gibt 22kydwn Daten an Dritte weiter?
 A32: Nur nach legal bestaetigten Inhalten beantworten, keine Vermutungen.
 
 Q33: Welche Daten soll ich nicht in den Bot schreiben?
 A33: Keine Passwoerter, Private Keys, volle Kartendaten oder sensible Fremddaten.
 
 [App Nutzung / Features]
-Q34: Wie nutze ich SkyOS effizient im Alltag?
+Q34: Wie nutze ich 22kydwn effizient im Alltag?
 A34: Mit klarem Tagesziel starten, Bot fuer schnelle Aufgaben nutzen und Agent fuer tiefe Ausarbeitung.
 
-Q35: Kann ich SkyOS auch nur fuer Content-Ideen nutzen?
+Q35: Kann ich 22kydwn auch nur fuer Content-Ideen nutzen?
 A35: Ja, Bot eignet sich genau fuer schnelle Hooks, Captions und kreative Varianten.
 
 Q36: Warum unterscheidet sich Antwortqualitaet manchmal?
@@ -3405,7 +3405,7 @@ function decodeWorkflowAutomationSettings(data = {}, {scope = "owner"} = {}) {
     isEnabled: data.isEnabled === true,
     sendsUserContext: data.sendsUserContext !== false,
     workflowName: nonEmptyString(data.workflowName) || (
-      isPersonalScope ? "Persoenlicher Workflow" : "SkyOS Owner Activepieces Flow"
+      isPersonalScope ? "Persoenlicher Workflow" : "22kydwn Owner Activepieces Flow"
     ),
     baseURL: normalizeUrlString(data.baseURL) || "",
     webhookPath: normalizeAutomationWebhookPath(data.webhookPath) || "",
@@ -4553,7 +4553,7 @@ async function buildFounderBriefingAutomationFallback({
 
   return {
     message: "Briefing bereit.",
-    workflowName: nonEmptyString(settings.workflowName) || "SkyOS Owner Activepieces Flow",
+    workflowName: nonEmptyString(settings.workflowName) || "22kydwn Owner Activepieces Flow",
     status: Number(externalStatus) || 0,
     provider: nonEmptyString(settings.provider) || "activepieces",
     requestId,
@@ -5519,13 +5519,13 @@ function buildGuardrailHints({
   if (denyReason === "plan_feature_not_allowed") {
     userFacingReason = "Dein aktueller Plan deckt diese Funktion noch nicht ab.";
   } else if (denyReason === "paid_subscription_required") {
-    userFacingReason = "SkyOS AI braucht ein aktives Pro- oder Creator-Abo. So werden AI-Kosten planbasiert freigeschaltet.";
+    userFacingReason = "22kydwn AI braucht ein aktives Pro- oder Creator-Abo. So werden AI-Kosten planbasiert freigeschaltet.";
   } else if (denyReason === "plan_provider_not_allowed") {
     userFacingReason = "Diese Modellklasse ist in deinem Plan nicht freigeschaltet.";
   } else if (denyReason === "plan_cost_cap_exceeded") {
     userFacingReason = "Diese Anfrage ist gerade zu rechenintensiv fuer dein Plan-Budget.";
   } else if (denyReason === "daily_burn_cap_reached") {
-    userFacingReason = "SkyOS reduziert gerade Lastspitzen, um Stabilitaet und Fairness zu sichern.";
+    userFacingReason = "22kydwn reduziert gerade Lastspitzen, um Stabilitaet und Fairness zu sichern.";
   } else if (denyReason === "suspicious_spike") {
     userFacingReason = "Wir sehen gerade ungewoehnlich viele Requests in kurzer Zeit.";
   } else if (denyReason === "ai_level_unavailable") {
@@ -8229,7 +8229,7 @@ const FOUNDER_DISPLAY = Object.freeze({
   decisionKpi: "Kosten: Soll-Korridor und Review-Rhythmus setzen, sobald Tageswerte sauber laufen.",
   decisionRetention: "Retention: D1 messen (Analytics) und genau einen Hebel fuer ein Experiment waehlen.",
   decisionRisks: "Risiken: Top 1–3 in founder_risks pflegen, damit der Fokus nicht verwaist.",
-  tagline: "*SkyOS · Founder Intelligence — klar, vertraulich, handlungsfaehig.*",
+  tagline: "*22kydwn · Founder Intelligence — klar, vertraulich, handlungsfaehig.*",
   disclaimer: "*Hinweis: Orientierung, keine Rechts- oder Steuerberatung. Basiert auf angebundenen Systemdaten; Luecken sind normal, waechst mit Integration.*",
 });
 
@@ -8266,7 +8266,7 @@ function founderCostBasisText(kpis) {
     return "Kostenbasis: echte Projektkosten aus Firebase/GCP-Billing-Snapshot; AI-Reconciliation separat, Schaetzwerte ausgeblendet.";
   }
   if (status === "actual") {
-    return "Kostenbasis: echte/reconciled AI-/SkyOS-Nutzung aus `systemMetrics.totalActualCostMicros`. Schaetzwerte werden nicht angezeigt.";
+    return "Kostenbasis: echte/reconciled AI-/22kydwn-Nutzung aus `systemMetrics.totalActualCostMicros`. Schaetzwerte werden nicht angezeigt.";
   }
   return "Kostenbasis: im aktuellen Live-Sync liegt kein echter/reconciled Kostenwert vor. Schaetzwerte werden bewusst nicht angezeigt.";
 }
@@ -8300,7 +8300,7 @@ function buildFounderBriefingFooter({date, kpis = {}}) {
     `Stand: ${berlin} · Berichtstag ${date}${kpiTime}`,
     sourceHint,
     FOUNDER_DISPLAY.disclaimer,
-    "*SkyOS Founder Intelligence — Signale aus Live-Systemen kuratiert.*",
+    "*22kydwn Founder Intelligence — Signale aus Live-Systemen kuratiert.*",
   ].filter((line) => line !== "").join("\n");
 }
 
@@ -8536,7 +8536,7 @@ function buildFounderPrivateBriefing({
     FOUNDER_DISPLAY.noRisksBlock;
 
   return [
-    `# SkyOS · Founder Intelligence — ${date} *(vertraulich)*`,
+    `# 22kydwn · Founder Intelligence — ${date} *(vertraulich)*`,
     FOUNDER_DISPLAY.tagline,
     "",
     "## 1) Projektkosten & Betrieb",
@@ -8899,7 +8899,7 @@ exports.createFounderBriefing = onCall({
 const FAQ_TOPIC_DEFINITIONS = Object.freeze([
   {
     key: "app_usage",
-    title: "SkyOS App Nutzung",
+    title: "22kydwn App Nutzung",
     keywords: ["app", "skyos", "nutzen", "benutzen", "home", "music", "video", "shop", "profile", "settings"],
   },
   {
@@ -9215,7 +9215,7 @@ Bot Runtime:
 ${safetyNotes}${unknownHandling}${speculationBlock}${priorityHint}
 Erkannter FAQ-Bereich: ${topic?.title || "Allgemeine Hilfe"}
 
-${liveFacts ? `Live FAQ-Fakten aus SkyOS:\n${liveFacts}\n\n` : ""}Verfuegbare FAQ-/Help-Fakten aus Owner Knowledge:
+${liveFacts ? `Live FAQ-Fakten aus 22kydwn:\n${liveFacts}\n\n` : ""}Verfuegbare FAQ-/Help-Fakten aus Owner Knowledge:
 ${faqKnowledge}
 
 Nutzeranfrage:
@@ -12820,7 +12820,7 @@ function buildShopifyOrderInput(orderId, data) {
       {
         title: `App Shipping ${nonEmptyString(data.shippingZone) || ""}`.trim(),
         code: nonEmptyString(data.shippingZone) || "app_shipping",
-        source: "SkyOS",
+        source: "22kydwn",
         priceSet: {
           shopMoney: {
             amount: shippingAmount.toFixed(2),
@@ -13094,7 +13094,7 @@ exports.syncAndroidAiSubscriptionStatus = onCall({
   if (!resolvedState.plan) {
     throw new HttpsError(
         "failed-precondition",
-        "Der bestaetigte Play-Store-Kauf passt zu keinem konfigurierten SkyOS KI-Plan.",
+        "Der bestaetigte Play-Store-Kauf passt zu keinem konfigurierten 22kydwn KI-Plan.",
     );
   }
 
@@ -13276,7 +13276,7 @@ exports.ingestRevenueCatAiEntitlementEvent = onCall({
     throw new HttpsError("invalid-argument", "RevenueCat Event enthaelt keine gueltige app_user_id.");
   }
   if (!normalized.plan) {
-    throw new HttpsError("failed-precondition", "RevenueCat Event konnte keinem SkyOS Plan zugeordnet werden.");
+    throw new HttpsError("failed-precondition", "RevenueCat Event konnte keinem 22kydwn Plan zugeordnet werden.");
   }
 
   const targetUserData = await loadUserData(normalized.uid);
@@ -16034,7 +16034,7 @@ exports.generateAiText = onCall({
   await assertCallableSecurity(request, "generateAiText");
   const runtimeSettings = await loadAiRuntimeSettings();
   if (runtimeSettings.bot.killSwitchEnabled) {
-    throw new HttpsError("permission-denied", "Der SkyOS Bot ist owner-seitig pausiert.");
+    throw new HttpsError("permission-denied", "Der 22kydwn Bot ist owner-seitig pausiert.");
   }
   const input = parseCallableInput(
       aiTextRequestSchema,
@@ -16101,7 +16101,7 @@ exports.generateAiVisual = onCall({
   await assertCallableSecurity(request, "generateAiVisual");
   const runtimeSettings = await loadAiRuntimeSettings();
   if (runtimeSettings.bot.killSwitchEnabled) {
-    throw new HttpsError("permission-denied", "Der SkyOS Bot ist owner-seitig pausiert.");
+    throw new HttpsError("permission-denied", "Der 22kydwn Bot ist owner-seitig pausiert.");
   }
   if (!runtimeSettings.bot.routingPolicy.allowVisualGeneration) {
     throw new HttpsError("failed-precondition", "Visual-Generierung ist owner-seitig pausiert.");
@@ -17352,7 +17352,7 @@ function buildSocialAnalysisWorkflowContent({
         return buildSocialLiveStatusLine({platform, label, handle, value});
       });
   const lines = [
-    "# SkyOS Social Analysis",
+    "# 22kydwn Social Analysis",
     "",
     "## Analyse",
     trimTextMax(nonEmptyString(reply) || "Keine Agent-Auswertung im Payload.", 2400),
@@ -17407,7 +17407,7 @@ async function persistSocialAnalysisToMemoryProfile({
     socialProfiles: normalizeSocialProfiles(socialProfiles),
     socialAnalysisLast: {
       prompt: trimTextMax(nonEmptyString(prompt) || "", 500),
-      workflowName: trimTextMax(nonEmptyString(automation.workflowName) || "SkyOS Social Analysis", 180),
+      workflowName: trimTextMax(nonEmptyString(automation.workflowName) || "22kydwn Social Analysis", 180),
       requestId: trimTextMax(nonEmptyString(automation.requestId) || "", 120),
       summary,
       topFindings: fallbackFindings,
@@ -19583,7 +19583,7 @@ async function sendPushToUser({
 
   const tokens = tokenEntries.map((entry) => entry.token).slice(0, 500);
   const fallbackTitle = "Erinnerung faellig";
-  const fallbackBody = "Deine Erinnerung ist jetzt faellig. Oeffne SkyOS fuer Details.";
+  const fallbackBody = "Deine Erinnerung ist jetzt faellig. Oeffne 22kydwn fuer Details.";
   const response = await admin.messaging().sendEachForMulticast({
     tokens,
     notification: {
@@ -19858,11 +19858,11 @@ function formatOrderNotification(orderId, data) {
   const itemSummary = formatOrderItems(data.items);
   const createdAt = data.timestamp?.toDate?.()?.toISOString?.() || new Date().toISOString();
 
-  const subject = `Neue SkyOS Bestellung - ${customerEmail}`;
+  const subject = `Neue 22kydwn Bestellung - ${customerEmail}`;
   const text = `
-Hallo SkyOS-Team,
+Hallo 22kydwn-Team,
 
-es wurde eine neue Bestellung in SkyOS erstellt.
+es wurde eine neue Bestellung in 22kydwn erstellt.
 
 Bestell-ID: ${orderId}
 Erstellt am: ${createdAt}

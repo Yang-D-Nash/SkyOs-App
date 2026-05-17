@@ -1,19 +1,19 @@
-# 22kyOs App Store Listing
+# 22kydwn App Store Listing
 
-This document defines the App Store presence for the 22kyOs product experience by Skydown.
+This document defines the App Store presence for the 22kydwn product experience by Skydown.
 It follows the naming lock in `docs/store-listing.md`.
 
 ## Positioning
 
 Use one clear sentence everywhere:
 
-> 22kyOs brings AI, Music, Video, Merch, reminders, tasks, notes, and workflow automation into one calm native product.
+> 22kydwn brings AI, Music, Video, Merch, reminders, tasks, notes, and workflow automation into one calm native product.
 
 ## Brand Roles
 
 | Name | Public role |
 | --- | --- |
-| `22kyOs` | App/product experience users install and use daily |
+| `22kydwn` | App/product experience users install and use daily |
 | `Skydown` | Operator, creator ecosystem, support and legal context |
 | `ZweiZwei / 22` | Music and sound identity only |
 | `Skydown x 22` | Merch and commerce context only |
@@ -22,11 +22,11 @@ Use one clear sentence everywhere:
 
 ### English
 
-- App Name: `22kyOs`
+- App Name: `22kydwn`
 - Subtitle: `AI, Music, Video, Merch`
 - Promotional Text:
 
-  `22kyOs combines AI, Music, Video, Merch and clear workflows in one calm premium app with trusted account, support and legal controls.`
+  `22kydwn combines AI, Music, Video, Merch and clear workflows in one calm premium app with trusted account, support and legal controls.`
 
 - Keywords:
 
@@ -34,7 +34,7 @@ Use one clear sentence everywhere:
 
 ### Full Description
 
-22kyOs is the everyday app experience from Skydown.
+22kydwn is the everyday app experience from Skydown.
 
 It brings AI, Music, Video, Merch, reminders, tasks, notes, and workflow automation into one calm
 native product flow so users can move faster without switching between disconnected apps.
@@ -50,7 +50,7 @@ experience. Merch is organized as Skydown x 22 with a guided path from discovery
 Tasks and Notes are live for structured capture, storage, and management in the app, and can also be
 created from the Activepieces workflow API.
 
-22kyOs provides visual consistency, motion language, and reliable interaction patterns across
+22kydwn provides visual consistency, motion language, and reliable interaction patterns across
 supported platforms.
 
 The app also includes account, settings, support, and legal surfaces to keep trust visible inside
@@ -58,15 +58,15 @@ the product.
 
 ### German
 
-- App Name: `22kyOs`
+- App Name: `22kydwn`
 - Subtitle: `KI, Music, Video, Merch`
 - Promotional Text:
 
-  `22kyOs verbindet KI, Music, Video, Merch und klare Workflows in einer ruhigen Premium-App mit verlaesslichen Konto-, Support- und Legal-Flaechen.`
+  `22kydwn verbindet KI, Music, Video, Merch und klare Workflows in einer ruhigen Premium-App mit verlaesslichen Konto-, Support- und Legal-Flaechen.`
 
 ### Vollbeschreibung
 
-22kyOs ist die taegliche App-Erfahrung von Skydown.
+22kydwn ist die taegliche App-Erfahrung von Skydown.
 
 Die App bringt KI, Music, Video, Merch, Reminder, Tasks, Notes und Workflow-Automation in einem
 ruhigen nativen Produktfluss zusammen, damit Nutzer schneller arbeiten koennen, ohne zwischen
@@ -83,7 +83,7 @@ Merch erscheint als Skydown x 22 mit einem gefuehrten Weg von Entdeckung bis War
 Tasks und Notes sind live fuer strukturierte Erfassung, Speicherung und Verwaltung in der App; die
 Erstellung ueber die Activepieces Workflow API ist ebenfalls moeglich.
 
-22kyOs liefert visuelle Konsistenz, Bewegungslogik und verlaessliche Interaktionsmuster ueber
+22kydwn liefert visuelle Konsistenz, Bewegungslogik und verlaessliche Interaktionsmuster ueber
 unterstuetzte Plattformen hinweg.
 
 Die App enthaelt ausserdem Konto-, Settings-, Support- und Legal-Flaechen, damit Vertrauen direkt
@@ -101,7 +101,7 @@ Use this structure for every release:
 
 ## App Store Rules
 
-- Keep the App Store product name as `22kyOs`.
+- Keep the App Store product name as `22kydwn`.
 - Use `Skydown` for operator/support/legal context, not as a competing app name in metadata.
 - Do not explain internal providers in primary public copy unless the user truly needs that detail.
 - Mention payment or membership with clarity, never with urgency pressure.

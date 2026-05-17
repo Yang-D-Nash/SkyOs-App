@@ -128,7 +128,7 @@ final class Skydown_AppUITests: XCTestCase {
             return
         }
         XCTAssertTrue(
-            draftString.contains("SkyOS Daily Briefing"),
+            draftString.contains("22kydwn Daily Briefing"),
             "Der Prefill-Text sollte das Daily-Briefing-Template enthalten."
         )
     }

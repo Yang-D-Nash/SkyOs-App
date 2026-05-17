@@ -64,7 +64,7 @@ while IFS= read -r spec; do
   resize "$size" "$IOS_ICONSET/$name"
 done <<< "$IOS_ICON_SPECS"
 
-# In-app 22kyOs marks (system + music accent share the new round mark).
+# In-app 22kydwn marks (system + music accent share the new round mark).
 cp "$MASTER_PNG" "$IOS_ASSETS/Sky22BrandLogo.imageset/22-logo.png"
 cp "$MASTER_PNG" "$IOS_ASSETS/SkyOSBrandMark.imageset/skyos-mark.png"
 
@@ -103,4 +103,4 @@ cp "$ANDROID_PADDED" "$MASTER_DIR/skyos-app-icon-1024-android-padded.png"
 cp "$MASTER_DIR/google-play/22kyos-play-icon-512.png" "$MASTER_DIR/google-play/skyos-play-icon-512.png" 2>/dev/null || true
 sips -z 640 640 "$MASTER_PNG" --out "$MASTER_DIR/skyos-logo-original.png" >/dev/null
 
-echo "Applied 22kyOs logo master from: $SOURCE"
+echo "Applied 22kydwn logo master from: $SOURCE"

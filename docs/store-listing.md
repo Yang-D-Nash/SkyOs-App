@@ -1,4 +1,4 @@
-# 22kyOs Premium Store Listing
+# 22kydwn Premium Store Listing
 
 Status: `store-ready copy draft (operator details finalized)`
 
@@ -6,19 +6,19 @@ This document contains production-grade listing copy for App Store and Google Pl
 
 ## Positioning
 
-22kyOs is the product experience users install and use daily.
+22kydwn is the product experience users install and use daily.
 Skydown is the operator and creative ecosystem behind the product.
 
 | Brand | Role in listing copy |
 | --- | --- |
-| `22kyOs` | app product, launcher identity, platform quality |
+| `22kydwn` | app product, launcher identity, platform quality |
 | `Skydown` | operator, creator ecosystem, support and legal context |
 | `ZweiZwei / 22` | music-specific brand context only |
 | `Skydown x 22` | merch and commerce context only |
 
 ### Naming lock (must stay consistent)
 
-- Use `22kyOs` for the App Store / Google Play name, launcher identity, screenshots, and core UX.
+- Use `22kydwn` for the App Store / Google Play name, launcher identity, screenshots, and core UX.
 - Use `Skydown` for operator, support, creator ecosystem, and selected brand context.
 - Use `ZweiZwei / 22` only for music surfaces and music copy.
 - Use `Skydown x 22` only for merch and commerce surfaces.
@@ -38,7 +38,7 @@ Skydown is the operator and creative ecosystem behind the product.
 
 ### App Name
 
-`22kyOs`
+`22kydwn`
 
 ### Subtitle (max 30)
 
@@ -48,7 +48,7 @@ Character count: `23 / 30`
 
 ### Promotional Text (max 170)
 
-`22kyOs combines AI, Music, Video, Merch and clear workflows in one calm premium app with trusted account, support and legal controls.`
+`22kydwn combines AI, Music, Video, Merch and clear workflows in one calm premium app with trusted account, support and legal controls.`
 
 Character count: `143 / 170`
 
@@ -58,7 +58,7 @@ Character count: `143 / 170`
 
 ### Full Description (App Store)
 
-22kyOs is the everyday app experience from Skydown.
+22kydwn is the everyday app experience from Skydown.
 
 It brings AI, Music, Video, and Merch into one calm and coherent product flow so users can move faster without switching between disconnected apps.
 
@@ -73,13 +73,13 @@ Tasks and Notes are live for capture, storage, and management in the app, and ca
 
 Longer-lived profile memory and deeper follow-up automations are coming next.
 
-22kyOs provides visual consistency, motion language, and reliable interaction patterns across supported platforms.
+22kydwn provides visual consistency, motion language, and reliable interaction patterns across supported platforms.
 
 The app also includes account, settings, support, and legal surfaces to keep trust visible inside the product.
 
 ### What is New (template)
 
-- Refined 22kyOs-first brand presentation across key screens
+- Refined 22kydwn-first brand presentation across key screens
 - Improved AI workspace clarity and navigation rhythm
 - Updated media and commerce surfaces for cleaner conversion paths
 - Improved in-app trust surfaces (settings, support, legal entry points)
@@ -90,7 +90,7 @@ The app also includes account, settings, support, and legal surfaces to keep tru
 
 ### App Name
 
-`22kyOs`
+`22kydwn`
 
 ### Short Description (max 80)
 
@@ -100,9 +100,9 @@ Character count: `68 / 80`
 
 ### Full Description (Play Store)
 
-22kyOs is a premium product experience by Skydown.
+22kydwn is a premium product experience by Skydown.
 
-Instead of fragmented tools, 22kyOs combines AI, Music, Video, and Merch in one clear structure with a calm interface and consistent interaction patterns.
+Instead of fragmented tools, 22kydwn combines AI, Music, Video, and Merch in one clear structure with a calm interface and consistent interaction patterns.
 
 Reminder is already fully operational end-to-end: users can create reminders in natural language and get automatic push notifications on signed-in devices at the right time.
 
@@ -115,13 +115,13 @@ Tasks and Notes are live for structured capture, storage, and management in the 
 
 Longer-lived profile memory and deeper follow-up automations are coming next.
 
-22kyOs brings the product together through design language, visual hierarchy, and cross-platform continuity.
+22kydwn brings the product together through design language, visual hierarchy, and cross-platform continuity.
 
 The app includes settings, support, and legal access points so users can understand account and policy context directly inside the app.
 
 ### Release Notes (template)
 
-- Elevated 22kyOs premium branding across core product surfaces
+- Elevated 22kydwn premium branding across core product surfaces
 - Better AI workspace readability and flow
 - Improved media and merch navigation structure
 - Stronger trust and support entry points in settings

@@ -172,7 +172,7 @@ class MainActivity : ComponentActivity() {
 
     private fun createUiTestSignedInUser(platformOwner: Boolean): User {
         val email = if (platformOwner) UserRole.OWNER_EMAIL else "creator@skydown.app"
-        val username = if (platformOwner) "22kyOs Owner" else "22kyOs Creator"
+        val username = if (platformOwner) "22kydwn Owner" else "22kydwn Creator"
         val quotaPlan = if (platformOwner) UserQuotaPlan.OwnerUnlimited else UserQuotaPlan.Free
         return User(
             id = if (platformOwner) "ui-test-owner" else "ui-test-user",

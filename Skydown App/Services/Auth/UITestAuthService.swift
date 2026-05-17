@@ -148,7 +148,7 @@ final class UITestAuthService: @preconcurrency AuthServicing {
             && username == nil
             && whatsApp == nil
         if platformOwnerSession {
-            let resolvedUsername = "22kyOs Owner"
+            let resolvedUsername = "22kydwn Owner"
             return User(
                 id: "ui-test-owner",
                 email: UserRole.ownerEmail,
@@ -184,7 +184,7 @@ final class UITestAuthService: @preconcurrency AuthServicing {
         return User(
             id: "ui-test-user",
             email: normalizedEmail ?? "creator@skydown.app",
-            username: (username?.trimmingCharacters(in: .whitespacesAndNewlines)).flatMap { $0.isEmpty ? nil : $0 } ?? "22kyOs Creator",
+            username: (username?.trimmingCharacters(in: .whitespacesAndNewlines)).flatMap { $0.isEmpty ? nil : $0 } ?? "22kydwn Creator",
             profileImageURL: nil,
             whatsApp: whatsApp,
             profileTagline: "AI, media and merch in one place.",

@@ -1449,7 +1449,7 @@ private fun LaunchLandingScreen(
 
                 BrandHeroCard(
                     eyebrow = screenHeaderSettings.homeEyebrow.ifBlank { stringResource(R.string.skydown_home_fallback_eyebrow) },
-                    title = screenHeaderSettings.homeTitle.ifBlank { "22kyOs" },
+                    title = screenHeaderSettings.homeTitle.ifBlank { "22kydwn" },
                     subtitle = screenHeaderSettings.homeSubtitle.ifBlank { stringResource(R.string.landing_home_subtitle) },
                     detail = screenHeaderSettings.homeDetail.ifBlank {
                         stringResource(R.string.landing_home_detail)

@@ -1,8 +1,8 @@
-# 22kyOs Premium Brand System
+# 22kydwn Premium Brand System
 
 ## Brand Position
 
-22kyOs ist ein ruhiges Atelier fuer digitale Musik-, Commerce- und Agent-Workflows. Die Marke fuehlt sich nicht laut, ornamental oder tech-demohaft an, sondern wie ein hochwertiges Instrument: praezise, kontrolliert, taktil, vertrauenswuerdig und bewusst exklusiv.
+22kydwn ist ein ruhiges Atelier fuer digitale Musik-, Commerce- und Agent-Workflows. Die Marke fuehlt sich nicht laut, ornamental oder tech-demohaft an, sondern wie ein hochwertiges Instrument: praezise, kontrolliert, taktil, vertrauenswuerdig und bewusst exklusiv.
 
 ## Brand Audit
 
@@ -19,7 +19,7 @@ Quiet Precision. Obsidian fuer Tiefe, Porcelain und Platinum fuer Licht, Mystic 
 
 ## Voice
 
-Kurz, bestimmt, elegant. 22kyOs sagt, was passiert, nicht wie clever die Technik ist. Fehler nennen Ursache und naechsten Schritt. Empty States zeigen Moeglichkeit statt Mangel. Admin-Copy bleibt sachlich, aber nicht kalt.
+Kurz, bestimmt, elegant. 22kydwn sagt, was passiert, nicht wie clever die Technik ist. Fehler nennen Ursache und naechsten Schritt. Empty States zeigen Moeglichkeit statt Mangel. Admin-Copy bleibt sachlich, aber nicht kalt.
 
 ## Color System
 

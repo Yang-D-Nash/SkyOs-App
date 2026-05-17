@@ -10,21 +10,21 @@ practical: copy the relevant wording, then confirm the account-specific fields i
 
 | Platform | Store identity | Shipped app label | Version |
 | --- | --- | --- | --- |
-| iOS | `com.skydown.ios` | `22kyOs` | `1.0.0` build `10032` |
-| Android | `com.nash.skyos` | `22kyOs` | `1.0.0` versionCode `10036` |
+| iOS | `com.skydown.ios` | `22kydwn` | `1.0.0` build `10032` |
+| Android | `com.nash.skyos` | `22kydwn` | `1.0.0` versionCode `10036` |
 
 Android note: versionCode `10034` is the completed Play internal hotfix with Samsung Fold smoke
 evidence. The previously shipped Android versionCode `10033` is superseded for future widening.
 
 Public product naming decision:
 
-- Store product name: `22kyOs`
-- Launcher label: `22kyOs`
+- Store product name: `22kydwn`
+- Launcher label: `22kydwn`
 - Operator / creative ecosystem: `Skydown`
 - Reviewer note:
 
 ```text
-22kyOs is the store product and shipped launcher name. Skydown is the operator and creative ecosystem behind the product. Internal bundle/package names may still contain Skydown/skyos identifiers for release stability.
+22kydwn is the store product and shipped launcher name. Skydown is the operator and creative ecosystem behind the product. Internal bundle/package names may still contain Skydown/skyos identifiers for release stability.
 ```
 
 ## Public URLs
@@ -45,7 +45,7 @@ Core review path: launch the app, sign in or create an account, then review AI, 
 
 The backend for Firebase Auth, Firestore, Storage, Cloud Functions, App Check, AI, commerce, and membership state is live for review. If subscription products are attached, use Apple sandbox test users / Google license testing for purchase and restore verification.
 
-22kyOs is the store product and shipped launcher name. Skydown is the operator and creative ecosystem behind the product.
+22kydwn is the store product and shipped launcher name. Skydown is the operator and creative ecosystem behind the product.
 ```
 
 Reviewer access decision still required:

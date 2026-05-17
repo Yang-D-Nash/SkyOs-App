@@ -2736,7 +2736,7 @@ private fun AgentMessageBubble(
                         BrandActionButton(
                             text = stringResource(R.string.agent_action_copy),
                             onClick = {
-                                copyAiText(context, "22kyOs Agent", message.text)
+                                copyAiText(context, "22kydwn Agent", message.text)
                                 onFeedback(copiedFeedback, ToastType.Success)
                             },
                             accent = MaterialTheme.colorScheme.tertiary,
@@ -2745,7 +2745,7 @@ private fun AgentMessageBubble(
                         BrandActionButton(
                             text = stringResource(R.string.agent_action_share),
                             onClick = {
-                                shareAiText(context, "22kyOs Agent", message.text)
+                                shareAiText(context, "22kydwn Agent", message.text)
                             },
                             accent = MaterialTheme.colorScheme.primary,
                             filled = false,

@@ -278,7 +278,7 @@ struct HomeViewContent: View {
                 .overlay { HomeMapBackdrop(colorScheme: colorScheme) }
                 .ignoresSafeArea()
             }
-            .navigationTitle("22kyOs")
+            .navigationTitle("22kydwn")
             .navigationBarTitleDisplayMode(.inline)
             .skydownNavigationChrome(colorScheme: colorScheme)
             .toolbar {
@@ -1116,7 +1116,7 @@ private struct HomeReminderComposerSheet: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingCompact) {
-                Text(AppLocalized.text("home.sheet.reminder.hint", fallback: "Pick a clear title, then set date and time. 22kyOs uses the exact timestamp for push scheduling."))
+                Text(AppLocalized.text("home.sheet.reminder.hint", fallback: "Pick a clear title, then set date and time. 22kydwn uses the exact timestamp for push scheduling."))
                     .font(.caption)
                     .foregroundColor(AppColors.secondaryText(for: colorScheme))
                 TextField(AppLocalized.text("home.sheet.reminder.title_hint", fallback: "Reminder title"), text: $titleText)
@@ -1757,7 +1757,7 @@ private struct HomeProductivityOverviewSection: View {
         let hasNoProductivitySignals = reminderCount == 0 && taskCount == 0 && noteCount == 0
         VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingPill) {
             HomeSectionEyebrow(
-                AppLocalized.text("home.productivity.ask_anything", fallback: "Ask 22kyOs anything"),
+                AppLocalized.text("home.productivity.ask_anything", fallback: "Ask 22kydwn anything"),
                 colorScheme: colorScheme,
                 emphasizesWeight: true
             )

@@ -8,7 +8,7 @@ class OwnerHubPromptsTest {
     fun dailyBriefing_containsExpectedStructure() {
         val prompt = OwnerHubPrompts.dailyBriefing
         assertTrue(prompt.isNotBlank())
-        assertTrue(prompt.contains("SkyOS Daily Briefing", ignoreCase = true))
+        assertTrue(prompt.contains("22kydwn Daily Briefing", ignoreCase = true))
         assertTrue(prompt.contains("Executive summary", ignoreCase = true))
         assertTrue(prompt.contains("Risks", ignoreCase = true))
         assertTrue(prompt.contains("Recommended actions", ignoreCase = true))

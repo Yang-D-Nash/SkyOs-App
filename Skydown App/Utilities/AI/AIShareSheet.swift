@@ -33,7 +33,7 @@ private struct DesktopAIShareSheet: View {
     let activityItems: [Any]
     @State private var showingExporter = false
     @State private var exportDocument: ShareExportDocument?
-    @State private var exportFilename = "22kyOs-Share"
+    @State private var exportFilename = "22kydwn-Share"
     @State private var statusMessage: String?
 
     private var sharedText: String? {
@@ -105,7 +105,7 @@ private struct DesktopAIShareSheet: View {
                         verticalPadding: 11,
                         action: {
                             exportDocument = ShareExportDocument(data: pngData, contentType: .png)
-                            exportFilename = "22kyOs-Image"
+                            exportFilename = "22kydwn-Image"
                             showingExporter = true
                         }
                     )

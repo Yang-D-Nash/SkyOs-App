@@ -1,12 +1,12 @@
 <p align="center">
-  <img src="docs/assets/skyos-logo-original.png" alt="22kyOs Logo" width="320" />
+  <img src="docs/assets/skyos-logo-original.png" alt="22kydwn Logo" width="320" />
 </p>
 
-<h1 align="center">22kyOs</h1>
+<h1 align="center">22kydwn</h1>
 
 <p align="center">
-  Native Produkt- und Automationsplattform für Skydown: KI, Agent-Workflows, Reminder,
-  Tasks, Notes, Creator-Medien, Merch-Commerce und vertrauenswürdige Kontosteuerung.
+  Dachmarke für Creator-Workflows: KI, Agent, Reminder, Tasks, Notes, Medien und Commerce —
+  mit <strong>Skydown Entertainment</strong> (Video), <strong>ZweiZwei</strong> (Musik) und bestehenden Merch-Linien darunter.
 </p>
 
 <p align="center">
@@ -19,17 +19,17 @@
 
 ## Kurzbeschreibung
 
-**22kyOs** ist der technische Systemkern hinter der Skydown-App. Das Repository bündelt native Apple- und Android-Clients, ein Kotlin-Multiplatform-Modul, Firebase-Backend, Cloud Functions, Sicherheitsregeln, Store-Assets und Release-Dokumentation in einem Monorepo.
+**22kydwn** ist die Dachmarke und der technische Systemkern der nativen App. Darunter laufen **Skydown Entertainment** (Video), **ZweiZwei** (Musik) und die bestehenden Merch-Identitäten. Das Repository bündelt Apple- und Android-Clients, Kotlin Multiplatform, Firebase-Backend, Functions, Store-Assets und Release-Dokumentation in einem Monorepo.
 
 Die App richtet sich an Creator, Betreiber und Power-User, die KI, Medien, Produktivität, Commerce und Kontensteuerung nicht in getrennten Werkzeugen verwalten möchten, sondern in einer ruhigen, nativen Oberfläche mit klaren Rollen, Grenzen und Support-Pfaden.
 
 ## Hero
 
-22kyOs löst ein konkretes Produktproblem: kreative Arbeit, KI-Ausführung, Erinnerungen, Aufgaben, Notizen, Medienflächen, Merch und Mitgliedschaften liegen normalerweise in vielen getrennten Systemen. Dieses Projekt führt diese Bereiche in einer nativen App zusammen und verlagert sensible Entscheidungen wie Rollen, Zahlungen, Upload-Freigaben, KI-Nutzung und Runtime-Sperren in ein Firebase-Backend.
+22kydwn löst ein konkretes Produktproblem: kreative Arbeit, KI-Ausführung, Erinnerungen, Aufgaben, Notizen, Medienflächen, Merch und Mitgliedschaften liegen normalerweise in vielen getrennten Systemen. Dieses Projekt führt diese Bereiche in einer nativen App zusammen und verlagert sensible Entscheidungen wie Rollen, Zahlungen, Upload-Freigaben, KI-Nutzung und Runtime-Sperren in ein Firebase-Backend.
 
 | Frage | Antwort |
 | --- | --- |
-| Was macht die App? | Skydown auf 22kyOs verbindet Home, AI, Agent, Music, Video, Shop, Cart, Orders, Profile, Settings und Owner/Admin-Flächen. |
+| Was macht die App? | **22kydwn** verbindet Home, AI, Agent, Music (ZweiZwei), Video (Skydown Entertainment), Shop, Cart, Orders, Profile, Settings und Owner/Admin in einem Flow. |
 | Für wen ist sie? | Für Creator-Workflows, Skydown-Betrieb, Team-/Owner-Rollen, Testende und Entwickler, die ein natives Produkt mit Backend-Autorität betreiben. |
 | Welches Problem löst sie? | Weniger fragmentierte Tools, mehr nachvollziehbare Aktionen: Reminder mit Push, Tasks, Notes, KI-/Agent-Ausgaben, Medien, Shop und Trust-Flächen in einem System. |
 
@@ -70,7 +70,7 @@ Die App richtet sich an Creator, Betreiber und Power-User, die KI, Medien, Produ
 
 ## Transparenzmodell
 
-22kyOs ist **kein Open-Source-Projekt**. Der Quellcode, produktive Konfigurationen, Secrets, Store-Zugänge und operative Infrastruktur bleiben geschlossen.
+22kydwn ist **kein Open-Source-Projekt**. Der Quellcode, produktive Konfigurationen, Secrets, Store-Zugänge und operative Infrastruktur bleiben geschlossen.
 
 Gleichzeitig ist das Projekt bewusst transparent dokumentiert: Die öffentliche README-Spiegelung erklärt Zweck, Architektur, reale Funktionen, Tech Stack, Sicherheitsgrenzen, Release-Qualität, bekannte TODOs und Kontaktwege. Ziel ist Nachvollziehbarkeit für Nutzer, Reviewer, Partner und technische Stakeholder, ohne Nutzungsrechte am privaten Code zu vergeben oder produktive Betriebsdaten offenzulegen.
 
@@ -81,7 +81,7 @@ Gleichzeitig ist das Projekt bewusst transparent dokumentiert: Die öffentliche 
 
 ## Premium Brand System
 
-22kyOs wurde auf ein zentrales Premium-Brand-System gehoben, damit Apple- und Android-Client dieselbe ruhige, präzise und hochwertige Produktsprache tragen. Die Leitidee ist nicht generische Material-/System-UI, sondern eine native Oberfläche mit kontrollierter Reduktion, klarer Hierarchie, wertigen Interaktionen und wiedererkennbarer Skydown-Materialität.
+22kydwn wurde auf ein zentrales Premium-Brand-System gehoben, damit Apple- und Android-Client dieselbe ruhige, präzise und hochwertige Produktsprache tragen. Die Leitidee ist nicht generische Material-/System-UI, sondern eine native Oberfläche mit kontrollierter Reduktion, klarer Hierarchie, wertigen Interaktionen und wiedererkennbarer Skydown-Materialität.
 
 | Ebene | Stand |
 | --- | --- |
@@ -125,11 +125,11 @@ Im Repository liegen validierte Screenshot-Sets für iOS, iPad, Android und Goog
 
 | Home | AI | Music |
 | --- | --- | --- |
-| <img src="screenshots/final/ios/01_home.png" alt="22kyOs iOS Home" width="220" /> | <img src="screenshots/final/ios/02_ai.png" alt="22kyOs iOS AI" width="220" /> | <img src="screenshots/final/ios/03_music.png" alt="22kyOs iOS Music" width="220" /> |
+| <img src="screenshots/final/ios/01_home.png" alt="22kydwn iOS Home" width="220" /> | <img src="screenshots/final/ios/02_ai.png" alt="22kydwn iOS AI" width="220" /> | <img src="screenshots/final/ios/03_music.png" alt="22kydwn iOS Music" width="220" /> |
 
 | Video | Merch | Legal |
 | --- | --- | --- |
-| <img src="screenshots/final/android/04_video.png" alt="22kyOs Android Video" width="220" /> | <img src="screenshots/final/android/05_merch.png" alt="22kyOs Android Merch" width="220" /> | <img src="screenshots/final/android/06_legal.png" alt="22kyOs Android Legal" width="220" /> |
+| <img src="screenshots/final/android/04_video.png" alt="22kydwn Android Video" width="220" /> | <img src="screenshots/final/android/05_merch.png" alt="22kydwn Android Merch" width="220" /> | <img src="screenshots/final/android/06_legal.png" alt="22kydwn Android Legal" width="220" /> |
 
 ## Tech Stack
 
@@ -411,7 +411,7 @@ firebase deploy --only hosting
 
 ## Mitwirken
 
-22kyOs ist aktuell nicht für öffentliche Code-Beiträge geöffnet. Externe Rückmeldungen, Security-Hinweise, Review-Fragen oder Produktfeedback laufen über den Kontakt im Abschnitt [Kontakt und Autor](#kontakt-und-autor).
+22kydwn ist aktuell nicht für öffentliche Code-Beiträge geöffnet. Externe Rückmeldungen, Security-Hinweise, Review-Fragen oder Produktfeedback laufen über den Kontakt im Abschnitt [Kontakt und Autor](#kontakt-und-autor).
 
 Für interne Mitarbeit gilt ein konservativer Ablauf:
 
@@ -425,7 +425,7 @@ Für interne Mitarbeit gilt ein konservativer Ablauf:
 
 ## Lizenz
 
-22kyOs ist **Closed Source**. Soweit keine separate schriftliche Lizenz oder Vereinbarung vorliegt, sind Quellcode, Assets, Dokumentation, Marken, Produkttexte und Build-/Betriebsartefakte nicht zur Nutzung, Weitergabe, Veränderung oder kommerziellen Verwertung freigegeben.
+22kydwn ist **Closed Source**. Soweit keine separate schriftliche Lizenz oder Vereinbarung vorliegt, sind Quellcode, Assets, Dokumentation, Marken, Produkttexte und Build-/Betriebsartefakte nicht zur Nutzung, Weitergabe, Veränderung oder kommerziellen Verwertung freigegeben.
 
 Die öffentlich sichtbaren Inhalte dürfen gelesen und verlinkt werden. Eine Nutzung, Vervielfältigung, Bearbeitung, Wiederveröffentlichung oder kommerzielle Verwertung ist ohne ausdrückliche schriftliche Zustimmung nicht gestattet.
 
@@ -438,7 +438,7 @@ Die öffentliche README-Spiegelung dient Transparenz und Projektvertrauen. Sie i
 | Betreiber | Nguyen Phuong Ngoc Anh (Yang D. Nash - Skydown) |
 | Anschrift | Erich-Plate-Weg 44, 22419 Hamburg, Deutschland |
 | Support | [skydownent@gmail.com](mailto:skydownent@gmail.com) |
-| Produkt | 22kyOs / Skydown |
+| Produkt | 22kydwn / Skydown |
 | Version | `1.0.0` |
 
 Rechtliche und operative Basisdokumente:

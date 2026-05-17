@@ -1673,7 +1673,7 @@ class AgentViewModel : ViewModel() {
             FirebaseFunctionsException.Code.NOT_FOUND,
             FirebaseFunctionsException.Code.UNIMPLEMENTED,
             -> "Dieser Agent-Bereich wird gerade vorbereitet."
-            FirebaseFunctionsException.Code.UNAVAILABLE -> "Der 22kyOs Agent ist gerade kurz nicht erreichbar."
+            FirebaseFunctionsException.Code.UNAVAILABLE -> "Der 22kydwn Agent ist gerade kurz nicht erreichbar."
             FirebaseFunctionsException.Code.DEADLINE_EXCEEDED -> "Die Agent-Antwort dauert gerade laenger als gewohnt."
             FirebaseFunctionsException.Code.RESOURCE_EXHAUSTED -> {
                 val server = error.message?.trim().orEmpty()
@@ -1690,10 +1690,10 @@ class AgentViewModel : ViewModel() {
             FirebaseFunctionsException.Code.PERMISSION_DENIED ->
                 AppTextResolver.string(R.string.ai_level_unavailable)
             FirebaseFunctionsException.Code.UNAUTHENTICATED -> "Bitte melde dich erneut an und versuch es noch einmal."
-            else -> "Der 22kyOs Agent ist gerade kurz pausiert."
+            else -> "Der 22kydwn Agent ist gerade kurz pausiert."
         }
         else -> error.message?.takeIf { it.isNotBlank() }
-            ?: "Der 22kyOs Agent ist gerade kurz pausiert."
+            ?: "Der 22kydwn Agent ist gerade kurz pausiert."
     }
 
     private fun isAgentRequestAllowed(): Boolean {
@@ -1703,7 +1703,7 @@ class AgentViewModel : ViewModel() {
             return false
         }
         if (!_uiState.value.isAgentEnabled) {
-            _uiState.update { it.copy(errorMessage = "Der 22kyOs Agent ist gerade pausiert.") }
+            _uiState.update { it.copy(errorMessage = "Der 22kydwn Agent ist gerade pausiert.") }
             return false
         }
         return true
@@ -1731,7 +1731,7 @@ class AgentViewModel : ViewModel() {
         if (taskLines.isEmpty() && noteLines.isEmpty() && reminderLines.isEmpty()) return userPrompt
 
         val memoryBlock = buildString {
-            appendLine("[22kyOs Memory Context]")
+            appendLine("[22kydwn Memory Context]")
             appendLine("Open tasks:")
             appendLine(if (taskLines.isEmpty()) "- none" else taskLines.joinToString("\n"))
             appendLine("Recent notes:")
@@ -1743,7 +1743,7 @@ class AgentViewModel : ViewModel() {
             appendLine("- Task: fuer konkrete umsetzbare Arbeit ohne feste Erinnerungszeit.")
             appendLine("- Note: fuer Referenzwissen ohne direkte Aktion.")
             appendLine("- Bei aehnlichen offenen Eintraegen zuerst aktualisieren statt duplizieren.")
-            appendLine("[/22kyOs Memory Context]")
+            appendLine("[/22kydwn Memory Context]")
         }
         return "$memoryBlock\nUser request:\n$userPrompt"
     }

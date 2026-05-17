@@ -1951,7 +1951,7 @@ private struct VideoReelViewer: View {
 
                 HStack(alignment: .top) {
                     VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingTick) {
-                        Text(AppLocalized.text("videohub.reel.brand_title", fallback: "22kyOs Video"))
+                        Text(AppLocalized.text("videohub.reel.brand_title", fallback: "Skydown Entertainment"))
                             .font(.subheadline.weight(.semibold))
                             .foregroundColor(.white.opacity(0.92))
 

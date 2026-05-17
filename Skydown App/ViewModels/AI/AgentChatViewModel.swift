@@ -1600,7 +1600,7 @@ final class AgentChatViewModel: ObservableObject {
         }
 
         let memoryBlock = """
-        [22kyOs Memory Context]
+        [22kydwn Memory Context]
         Open tasks:
         \(taskLines.isEmpty ? "- none" : taskLines.joined(separator: "\n"))
         Recent notes:
@@ -1612,7 +1612,7 @@ final class AgentChatViewModel: ObservableObject {
         - Task: fuer konkrete umsetzbare Arbeit ohne feste Erinnerungszeit.
         - Note: fuer Referenzwissen ohne direkte Aktion.
         - Bei aehnlichen offenen Eintraegen zuerst aktualisieren statt duplizieren.
-        [/22kyOs Memory Context]
+        [/22kydwn Memory Context]
         """
 
         return "\(memoryBlock)\n\nUser request:\n\(userPrompt)"
@@ -1843,7 +1843,7 @@ final class AgentChatViewModel: ObservableObject {
             case .notFound, .unimplemented:
                 return "Dieser Agent-Bereich wird gerade vorbereitet."
             case .unavailable:
-                return "Der 22kyOs Agent ist gerade kurz nicht erreichbar."
+                return "Der 22kydwn Agent ist gerade kurz nicht erreichbar."
             case .deadlineExceeded:
                 return "Die Agent-Antwort dauert gerade laenger als gewohnt."
             case .resourceExhausted:
@@ -1864,7 +1864,7 @@ final class AgentChatViewModel: ObservableObject {
             }
         }
 
-        return "Der 22kyOs Agent ist gerade kurz pausiert. Bitte in einem Moment erneut versuchen."
+        return "Der 22kydwn Agent ist gerade kurz pausiert. Bitte in einem Moment erneut versuchen."
     }
 }
 

@@ -1,19 +1,19 @@
-# 22kyOs Google Play Listing
+# 22kydwn Google Play Listing
 
-This document defines the Google Play presence for the 22kyOs Android product experience by
+This document defines the Google Play presence for the 22kydwn Android product experience by
 Skydown. It follows the naming lock in `docs/store-listing.md`.
 
 ## Positioning
 
 Use one sentence that explains the product immediately:
 
-> 22kyOs brings AI, Music, Video, Merch, reminders, tasks, notes, and workflows into one calm Android experience.
+> 22kydwn brings AI, Music, Video, Merch, reminders, tasks, notes, and workflows into one calm Android experience.
 
 ## Brand Roles
 
 | Name | Public role |
 | --- | --- |
-| `22kyOs` | Google Play product name and everyday app experience |
+| `22kydwn` | Google Play product name and everyday app experience |
 | `Skydown` | Operator, creator ecosystem, support and legal context |
 | `ZweiZwei / 22` | Music and sound identity only |
 | `Skydown x 22` | Merch and commerce context only |
@@ -22,16 +22,16 @@ Use one sentence that explains the product immediately:
 
 ### English
 
-- Title: `22kyOs`
+- Title: `22kydwn`
 - Short Description:
 
   `AI, Music, Video and Merch in one calm premium app.`
 
 ### Long Description
 
-22kyOs is a premium product experience by Skydown.
+22kydwn is a premium product experience by Skydown.
 
-Instead of fragmented tools, 22kyOs combines AI, Music, Video, Merch, reminders, tasks, notes, and
+Instead of fragmented tools, 22kydwn combines AI, Music, Video, Merch, reminders, tasks, notes, and
 workflow automation in one clear structure with a calm interface and consistent interaction
 patterns.
 
@@ -45,7 +45,7 @@ experience. Merch appears as Skydown x 22 with a guided commerce flow from produ
 Tasks and Notes are live for structured capture, storage, and management in the app, with
 Activepieces creation available through the workflow API.
 
-22kyOs brings the product together through design language, visual hierarchy, motion rhythm, and
+22kydwn brings the product together through design language, visual hierarchy, motion rhythm, and
 cross-platform continuity.
 
 The app includes settings, support, and legal access points so users can understand account and
@@ -53,16 +53,16 @@ policy context directly inside the app.
 
 ### German
 
-- Title: `22kyOs`
+- Title: `22kydwn`
 - Short Description:
 
   `KI, Music, Video und Merch in einer ruhigen Premium-App.`
 
 ### Long Description
 
-22kyOs ist eine Premium-Produkterfahrung von Skydown.
+22kydwn ist eine Premium-Produkterfahrung von Skydown.
 
-Statt fragmentierter Tools verbindet 22kyOs KI, Music, Video, Merch, Reminder, Tasks, Notes und
+Statt fragmentierter Tools verbindet 22kydwn KI, Music, Video, Merch, Reminder, Tasks, Notes und
 Workflow-Automation in einer klaren Struktur mit ruhiger Oberflaeche und konsistenten
 Interaktionsmustern.
 
@@ -77,7 +77,7 @@ als Skydown x 22 mit einem gefuehrten Commerce-Flow vom Produkt bis zum Warenkor
 Tasks und Notes sind live fuer strukturierte Erfassung, Speicherung und Verwaltung in der App; die
 Erstellung ueber die Activepieces Workflow API ist ebenfalls verfuegbar.
 
-22kyOs verbindet das Produkt durch Designsprache, visuelle Hierarchie, Bewegungsrhythmus und
+22kydwn verbindet das Produkt durch Designsprache, visuelle Hierarchie, Bewegungsrhythmus und
 plattformuebergreifende Kontinuitaet.
 
 Die App enthaelt Settings, Support und Legal-Zugaenge, damit Nutzer Konto- und Richtlinienkontext
@@ -85,7 +85,7 @@ direkt im Produkt verstehen koennen.
 
 ## Google Play Rules
 
-- Keep the Google Play product name as `22kyOs`.
+- Keep the Google Play product name as `22kydwn`.
 - Use `Skydown` for operator/support/legal context, not as a competing store title.
 - Keep SEO natural; do not stuff repeated terms into the title or opening lines.
 - The first two lines must explain user value, not internal infrastructure.

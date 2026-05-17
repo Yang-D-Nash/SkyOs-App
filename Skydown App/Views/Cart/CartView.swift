@@ -782,9 +782,9 @@ struct CartView: View {
                 .replacingOccurrences(of: "%@", with: $0)
         } ?? AppLocalized.text("cart.mail.subject", fallback: "New order")
         let body = """
-        \(AppLocalized.text("cart.mail.greeting", fallback: "Hello 22kyOs team,"))
+        \(AppLocalized.text("cart.mail.greeting", fallback: "Hello 22kydwn team,"))
 
-        \(AppLocalized.text("cart.mail.intro", fallback: "a new order has been prepared in 22kyOs."))
+        \(AppLocalized.text("cart.mail.intro", fallback: "a new order has been prepared in 22kydwn."))
 
         \(AppLocalized.text("cart.mail.field.name", fallback: "Name")): \(name.isEmpty ? AppLocalized.text("cart.mail.value.not_provided", fallback: "Not provided") : name)
         \(AppLocalized.text("cart.mail.field.email", fallback: "Email")): \(email.isEmpty ? AppLocalized.text("cart.mail.value.not_provided", fallback: "Not provided") : email)

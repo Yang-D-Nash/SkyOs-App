@@ -754,7 +754,7 @@ class AiViewModel : ViewModel() {
             FirebaseFunctionsException.Code.UNIMPLEMENTED,
             -> "Dieser Bot-Bereich wird gerade vorbereitet."
             FirebaseFunctionsException.Code.UNAVAILABLE ->
-                "Der 22kyOs Bot ist gerade kurz nicht erreichbar."
+                "Der 22kydwn Bot ist gerade kurz nicht erreichbar."
             FirebaseFunctionsException.Code.DEADLINE_EXCEEDED ->
                 "Die Antwort dauert gerade laenger als gewohnt."
             FirebaseFunctionsException.Code.RESOURCE_EXHAUSTED ->
@@ -779,14 +779,14 @@ class AiViewModel : ViewModel() {
                         ?: "Der Visual-Server antwortet gerade unruhig. Bitte kurz erneut versuchen."
                 }
             else ->
-                "Der 22kyOs Bot ist gerade kurz pausiert."
+                "Der 22kydwn Bot ist gerade kurz pausiert."
         }
         else -> {
             val message = error.message?.takeIf { it.isNotBlank() }
             if (message?.contains("server responded with an error", ignoreCase = true) == true) {
                 "Der Visual-Server antwortet gerade unruhig. Bitte kurz erneut versuchen."
             } else {
-                message ?: "Der 22kyOs Bot ist gerade kurz pausiert."
+                message ?: "Der 22kydwn Bot ist gerade kurz pausiert."
             }
         }
     }
@@ -857,7 +857,7 @@ class AiViewModel : ViewModel() {
             return false
         }
         if (!_uiState.value.isAiEnabled) {
-            _uiState.update { it.copy(errorMessage = "Der 22kyOs Bot ist gerade pausiert.") }
+            _uiState.update { it.copy(errorMessage = "Der 22kydwn Bot ist gerade pausiert.") }
             return false
         }
         return true

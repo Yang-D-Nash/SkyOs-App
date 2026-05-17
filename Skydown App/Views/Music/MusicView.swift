@@ -347,7 +347,7 @@ struct MusicView: View {
 
     @ViewBuilder
     private var catalogHeroBanner: some View {
-        let resolvedEyebrow = screenHeaderSettingsStore.settings.resolvedMusicHubEyebrow ?? "22kyOs"
+        let resolvedEyebrow = screenHeaderSettingsStore.settings.resolvedMusicHubEyebrow ?? "22kydwn"
         let resolvedTitle = screenHeaderSettingsStore.settings.resolvedMusicHubTitle ?? brand.navigationTitle
         let resolvedSubtitle = screenHeaderSettingsStore.settings.resolvedMusicHubSubtitle
             ?? "Ein Hub · drei Wege."

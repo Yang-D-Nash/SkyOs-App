@@ -258,7 +258,7 @@ private struct LaunchLandingView: View {
                 VStack(alignment: .leading, spacing: sectionCadence) {
                     HStack(spacing: SkydownLayout.stackSpacingMicro) {
                         LaunchLandingMetaPill(
-                            text: "22kyOs",
+                            text: "22kydwn",
                             accent: AppColors.accent(for: hubColorScheme),
                             onTap: onOpenHome
                         )
@@ -275,7 +275,7 @@ private struct LaunchLandingView: View {
                         BrandHeroSurface(
                             colorScheme: hubColorScheme,
                             eyebrow: screenHeaderSettingsStore.settings.resolvedHomeEyebrow ?? "Willkommen",
-                            title: screenHeaderSettingsStore.settings.resolvedHomeTitle ?? "22kyOs",
+                            title: screenHeaderSettingsStore.settings.resolvedHomeTitle ?? "22kydwn",
                             subtitle: screenHeaderSettingsStore.settings.resolvedHomeSubtitle ?? AppLocalized.text("landing.home.subtitle", fallback: "Open music, videos and merch."),
                             detail: screenHeaderSettingsStore.settings.resolvedHomeDetail ?? AppLocalized.text("landing.home.detail", fallback: "Choose where you want to start."),
                             backgroundImageURL: screenHeaderSettingsStore.settings.resolvedHomeImageURL,
@@ -1082,7 +1082,7 @@ private struct LaunchLandingVisionBand: View {
                 .foregroundColor(.white.opacity(0.96))
                 .fixedSize(horizontal: false, vertical: true)
 
-            Text("22kyOs verbindet Vision und Realitaet in einem ruhigen Einstieg, der modern wirkt und menschlich bleibt.")
+            Text("22kydwn verbindet Vision und Realitaet in einem ruhigen Einstieg, der modern wirkt und menschlich bleibt.")
                 .font(AppTypography.editorialBody)
                 .foregroundColor(.white.opacity(0.82))
                 .fixedSize(horizontal: false, vertical: true)

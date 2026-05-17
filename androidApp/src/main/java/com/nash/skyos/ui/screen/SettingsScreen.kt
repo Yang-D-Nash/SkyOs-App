@@ -7789,7 +7789,7 @@ private fun openSupportEmail(
         "Support-Anfrage"
     }
     val body = """
-        Hallo 22kyOs-Team,
+        Hallo 22kydwn-Team,
 
         ich habe folgende Anfrage:
 

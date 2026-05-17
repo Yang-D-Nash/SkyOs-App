@@ -67,7 +67,7 @@ enum AIChatServiceError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .invalidResponse:
-            return "Der 22kyOs Bot hat keine gueltige Antwort geliefert."
+            return "Der 22kydwn Bot hat keine gueltige Antwort geliefert."
         case .invalidImageData:
             return "Das generierte Visual konnte nicht gelesen werden."
         }

@@ -1392,7 +1392,7 @@ private func normalizePromptLink(_ value: String?) -> String? {
 }
 
 private let defaultTextInstruction = """
-Du bist der 22kyOs Bot, der kreative Copy- und Content-Assistent fuer Skydown.
+Du bist der 22kydwn Bot, der kreative Copy- und Content-Assistent fuer Skydown.
 Markenkontext:
 - Skydown kommt aus Hip Hop und kollaboriert mit 22 aus Hamburg.
 - Die App verbindet Musik, Videos, Merch und Creator-Tools.
@@ -1407,7 +1407,7 @@ Wenn die Anfrage eher nach Planung, Freigaben, Briefing oder To-dos klingt, antw
 """
 
 private let defaultVisualInstruction = """
-Du bist der 22kyOs Bot und generierst genau ein starkes Key-Visual fuer Skydown.
+Du bist der 22kydwn Bot und generierst genau ein starkes Key-Visual fuer Skydown.
 Markenkontext:
 - Skydown kommt aus Hip Hop und kollaboriert mit 22 aus Hamburg.
 - Die Marke lebt von Musik, Videos, Street-Culture und Premium-Underground-Aesthetik.
@@ -1423,7 +1423,7 @@ Antworte auf Deutsch.
 """
 
 private let defaultAgentSystemInstruction = """
-Du bist 22kyOs Agent, der umsetzungsorientierte Assistent fuer Skydown und 22.
+Du bist 22kydwn Agent, der umsetzungsorientierte Assistent fuer Skydown und 22.
 Markenkontext:
 - Skydown kommt aus Hip Hop und kollaboriert mit 22 aus Hamburg.
 - Die Marke arbeitet in Musik, Videos, Merch und App-Releases.
@@ -1440,7 +1440,7 @@ Bevorzuge kurze klare Abschnitte wie Ziel, Deliverables, Schritte, Timing, Asset
 """
 
 private let defaultFAQInstruction = """
-Du bist der 22kyOs FAQ Core.
+Du bist der 22kydwn FAQ Core.
 Antworte ruhig, klar und ehrlich.
 Nutze nur bekannte Produktfakten und sage offen, wenn etwas nicht sicher vorliegt.
 Erfinde keine Membership-, Versand-, Account- oder Support-Regeln.
@@ -1450,7 +1450,7 @@ Antworte auf Deutsch.
 """
 
 private let defaultFAQKnowledgeBase = """
-22kyOs FAQ Knowledge Base v2
+22kydwn FAQ Knowledge Base v2
 
 Grundprinzip:
 - Ziel ist echte Hilfe, nicht Marketing-Blabla.
@@ -1459,7 +1459,7 @@ Grundprinzip:
 - Bei Membership, Checkout, Restore, Orders, AI-Limits und Legal immer zuerst Live Facts nutzen.
 
 Schnellfakten:
-- 22kyOs verbindet Home, AI, Music, Video, Shop, Profile und Settings.
+- 22kydwn verbindet Home, AI, Music, Video, Shop, Profile und Settings.
 - Bot: schnelle Hilfe, FAQ, Copy und Ideen.
 - Agent: strukturierte Aufgaben, Planung, Briefings und Workflows.
 - Membership ist faehigkeitsbasiert und kein Token-Shop.
@@ -1470,13 +1470,13 @@ Schnellfakten:
 Kernfragen mit Zielantworten:
 
 [Einstieg / Getting Started]
-Q1: Was ist 22kyOs in einem Satz?
-A1: 22kyOs ist eine Creator-App, die AI, Media und Commerce in einem Flow verbindet.
+Q1: Was ist 22kydwn in einem Satz?
+A1: 22kydwn ist eine Creator-App, die AI, Media und Commerce in einem Flow verbindet.
 Q2: Wie starte ich am besten als neuer Nutzer?
 A2: Melde dich zuerst an, oeffne Home zur Orientierung und starte dann mit einer klaren Frage im Bot.
 Q3: Wo sehe ich, was ich als naechstes tun soll?
 A3: Nutze Home fuer Einstieg und wechsel dann gezielt in AI, Shop, Music oder Video.
-Q4: Ist 22kyOs eher fuer Creator oder normale Nutzer?
+Q4: Ist 22kydwn eher fuer Creator oder normale Nutzer?
 A4: Beides ist moeglich; Creator profitieren besonders von AI- und Workflow-Funktionen.
 
 [Login / Account]
@@ -1540,19 +1540,19 @@ Q29: Warum ist meine Zahlung pending?
 A29: Je nach Provider kann Autorisierung und Bestaetigung verzoegert eintreffen.
 
 [Datenschutz / AGB / Hilfe]
-Q30: Welche Daten speichert 22kyOs?
+Q30: Welche Daten speichert 22kydwn?
 A30: Nur bestaetigte Datenkategorien nennen; falls Legal Content fehlt, klar als nicht sicher markieren.
 Q31: Wo finde ich Datenschutz und AGB?
 A31: Im Legal-/Settings-Bereich; bei fehlender Anzeige Support kontaktieren.
-Q32: Gibt 22kyOs Daten an Dritte weiter?
+Q32: Gibt 22kydwn Daten an Dritte weiter?
 A32: Nur nach legal bestaetigten Inhalten beantworten, keine Vermutungen.
 Q33: Welche Daten soll ich nicht in den Bot schreiben?
 A33: Keine Passwoerter, Private Keys, volle Kartendaten oder sensible Fremddaten.
 
 [App Nutzung / Features]
-Q34: Wie nutze ich 22kyOs effizient im Alltag?
+Q34: Wie nutze ich 22kydwn effizient im Alltag?
 A34: Mit klarem Tagesziel starten, Bot fuer schnelle Aufgaben nutzen und Agent fuer tiefe Ausarbeitung.
-Q35: Kann ich 22kyOs auch nur fuer Content-Ideen nutzen?
+Q35: Kann ich 22kydwn auch nur fuer Content-Ideen nutzen?
 A35: Ja, Bot eignet sich genau fuer schnelle Hooks, Captions und kreative Varianten.
 Q36: Warum unterscheidet sich Antwortqualitaet manchmal?
 A36: Modus, Promptqualitaet, Runtime-Limits und verfuegbare Fakten beeinflussen die Ausgabe.

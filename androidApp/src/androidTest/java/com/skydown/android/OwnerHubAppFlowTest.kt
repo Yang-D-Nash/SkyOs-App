@@ -58,7 +58,7 @@ class OwnerHubAppFlowTest {
                 .fetchSemanticsNodes(atLeastOneRootRequired = false)
                 .any { node ->
                     val text = node.config.getOrNull(SemanticsProperties.EditableText)?.text.orEmpty()
-                    text.contains("SkyOS Daily Briefing")
+                    text.contains("22kydwn Daily Briefing")
                 }
         }
         val draftText = composeRule.onNodeWithTag("agent.prompt.draft", useUnmergedTree = true)
@@ -67,7 +67,7 @@ class OwnerHubAppFlowTest {
             .getOrNull(SemanticsProperties.EditableText)
             ?.text
             .orEmpty()
-        assertTrue(draftText.contains("SkyOS Daily Briefing"))
+        assertTrue(draftText.contains("22kydwn Daily Briefing"))
     }
 
     private fun resolveActivity(rule: ActivityScenarioRule<MainActivity>): MainActivity {

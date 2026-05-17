@@ -7,16 +7,17 @@ It follows the naming lock in `docs/store-listing.md`.
 
 Use one clear sentence everywhere:
 
-> 22kydwn brings AI, Music, Video, Merch, reminders, tasks, notes, and workflow automation into one calm native product.
+> 22kydwn unifies AI, productivity, ZweiZwei music, Skydown Entertainment video, and established merch lines in one calm native app.
 
 ## Brand Roles
 
 | Name | Public role |
 | --- | --- |
-| `22kydwn` | App/product experience users install and use daily |
-| `Skydown` | Operator, creator ecosystem, support and legal context |
-| `ZweiZwei / 22` | Music and sound identity only |
-| `Skydown x 22` | Merch and commerce context only |
+| `22kydwn` | App Store product name, launcher, umbrella promise |
+| `Skydown` | Operator, support, legal, creator ecosystem |
+| `Skydown Entertainment` | Video surfaces only |
+| `ZweiZwei` | Music surfaces only |
+| `Skydown x 22` (+ line marks) | Merch and commerce only — existing artwork |
 
 ## Recommended Metadata
 
@@ -30,22 +31,21 @@ Use one clear sentence everywhere:
 
 - Keywords:
 
-  `22kyos,skydown,ai,music,video,merch,workspace,creator,artist,shop`
+  `22kydwn,skydown,zweizwei,ai,music,video,merch,creator,entertainment,shop`
 
 ### Full Description
 
-22kydwn is the everyday app experience from Skydown.
+22kydwn is the umbrella app from Skydown — one calm native home for AI, productivity, media, and commerce.
 
-It brings AI, Music, Video, Merch, reminders, tasks, notes, and workflow automation into one calm
-native product flow so users can move faster without switching between disconnected apps.
+Under 22kydwn, sub-brands stay distinct: **ZweiZwei** for music, **Skydown Entertainment** for video, and established merch lines (**Skydown**, **ZweiZwei**, **Skydown x 22**) in the shop. Users move faster without switching between disconnected apps.
 
 Reminder workflows are already end-to-end live: users can create a timed reminder in natural
 language and receive a push notification on signed-in iPhone or Android devices when the reminder is
 due.
 
 AI and Agent are built as focused workspaces for prompts, responses, and guided execution. Music is
-curated as a dedicated ZweiZwei / 22 environment. Video stays integrated into the Skydown
-experience. Merch is organized as Skydown x 22 with a guided path from discovery to cart.
+curated under **ZweiZwei**. Video is presented under **Skydown Entertainment**. Merch keeps its
+existing line identities with a guided path from discovery to cart.
 
 Tasks and Notes are live for structured capture, storage, and management in the app, and can also be
 created from the Activepieces workflow API.
@@ -66,19 +66,17 @@ the product.
 
 ### Vollbeschreibung
 
-22kydwn ist die taegliche App-Erfahrung von Skydown.
+22kydwn ist die Dachmarke und App von Skydown — ein ruhiger nativer Ort fuer KI, Produktivitaet, Medien und Commerce.
 
-Die App bringt KI, Music, Video, Merch, Reminder, Tasks, Notes und Workflow-Automation in einem
-ruhigen nativen Produktfluss zusammen, damit Nutzer schneller arbeiten koennen, ohne zwischen
-getrennten Apps zu springen.
+Unter 22kydwn bleiben die Linien klar: **ZweiZwei** fuer Musik, **Skydown Entertainment** fuer Video und die bestehenden Merch-Identitaeten (**Skydown**, **ZweiZwei**, **Skydown x 22**) im Shop — ohne die etablierten Merch-Designs zu ersetzen.
 
 Reminder sind bereits Ende zu Ende live: Nutzer koennen einen zeitgesteuerten Reminder in
 natuerlicher Sprache erstellen und auf angemeldeten iPhone- oder Android-Geraeten automatisch eine
 Push-Benachrichtigung zur geplanten Zeit erhalten.
 
 AI und Agent sind fokussierte Workspaces fuer Eingaben, Antworten und strukturierte Umsetzung.
-Music ist als dedizierte ZweiZwei / 22 Umgebung kuratiert. Video bleibt Teil der Skydown-Erfahrung.
-Merch erscheint als Skydown x 22 mit einem gefuehrten Weg von Entdeckung bis Warenkorb.
+Music laeuft unter **ZweiZwei**. Video laeuft unter **Skydown Entertainment**. Merch folgt den
+bestehenden Linien mit einem gefuehrten Weg von Entdeckung bis Warenkorb.
 
 Tasks und Notes sind live fuer strukturierte Erfassung, Speicherung und Verwaltung in der App; die
 Erstellung ueber die Activepieces Workflow API ist ebenfalls moeglich.
@@ -103,6 +101,8 @@ Use this structure for every release:
 
 - Keep the App Store product name as `22kydwn`.
 - Use `Skydown` for operator/support/legal context, not as a competing app name in metadata.
+- Name **Skydown Entertainment** in video copy and **ZweiZwei** in music copy.
+- Do not use `SkyOS` in public metadata.
 - Do not explain internal providers in primary public copy unless the user truly needs that detail.
 - Mention payment or membership with clarity, never with urgency pressure.
 - If a feature is gated by plan or rollout state, describe it honestly.

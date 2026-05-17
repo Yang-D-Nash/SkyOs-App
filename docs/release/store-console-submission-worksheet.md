@@ -21,10 +21,11 @@ Public product naming decision:
 - Store product name: `22kydwn`
 - Launcher label: `22kydwn`
 - Operator / creative ecosystem: `Skydown`
+- Sub-brands in product copy: `Skydown Entertainment` (video), `ZweiZwei` (music), existing merch line marks in shop
 - Reviewer note:
 
 ```text
-22kydwn is the store product and shipped launcher name. Skydown is the operator and creative ecosystem behind the product. Internal bundle/package names may still contain Skydown/skyos identifiers for release stability.
+22kydwn is the store product and shipped launcher name (umbrella brand). Skydown is the operator. Video is branded Skydown Entertainment; music is branded ZweiZwei; merch uses the existing Skydown / ZweiZwei / combination line artwork. Internal bundle/package names may still contain Skydown/skyos identifiers for release stability.
 ```
 
 ## Public URLs
@@ -45,7 +46,7 @@ Core review path: launch the app, sign in or create an account, then review AI, 
 
 The backend for Firebase Auth, Firestore, Storage, Cloud Functions, App Check, AI, commerce, and membership state is live for review. If subscription products are attached, use Apple sandbox test users / Google license testing for purchase and restore verification.
 
-22kydwn is the store product and shipped launcher name. Skydown is the operator and creative ecosystem behind the product.
+22kydwn is the umbrella store product and launcher name. Skydown is the operator. Video: Skydown Entertainment. Music: ZweiZwei. Merch: existing line identities in Shop.
 ```
 
 Reviewer access decision still required:

@@ -6,23 +6,26 @@ This document contains production-grade listing copy for App Store and Google Pl
 
 ## Positioning
 
-22kydwn is the product experience users install and use daily.
-Skydown is the operator and creative ecosystem behind the product.
+**22kydwn** is the umbrella brand and the name users install from the store.
+**Skydown** is the operator behind the product. **Skydown Entertainment** and **ZweiZwei** are fused
+sub-brands that stay visible inside the app and in listing copy where they help orientation.
 
 | Brand | Role in listing copy |
 | --- | --- |
-| `22kydwn` | app product, launcher identity, platform quality |
-| `Skydown` | operator, creator ecosystem, support and legal context |
-| `ZweiZwei / 22` | music-specific brand context only |
-| `Skydown x 22` | merch and commerce context only |
+| `22kydwn` | App Store / Play product name, launcher, platform promise |
+| `Skydown` | Operator, support, legal, creator ecosystem |
+| `Skydown Entertainment` | Video surfaces only |
+| `ZweiZwei` | Music surfaces only |
+| `Skydown x 22` / line merch marks | Merch and commerce only — existing artwork, no redesign in listing |
 
 ### Naming lock (must stay consistent)
 
-- Use `22kydwn` for the App Store / Google Play name, launcher identity, screenshots, and core UX.
-- Use `Skydown` for operator, support, creator ecosystem, and selected brand context.
-- Use `ZweiZwei / 22` only for music surfaces and music copy.
-- Use `Skydown x 22` only for merch and commerce surfaces.
-- Do not swap or blend these labels in store metadata, screenshots, or release notes.
+- Use `22kydwn` for store title, launcher, screenshots, and the first two lines of every description.
+- Use `Skydown Entertainment` for video — not a generic “video tab” without the line name.
+- Use `ZweiZwei` for music — not “22 music” alone in primary copy.
+- Use `Skydown x 22` (and existing merch line names) only for shop/merch paragraphs.
+- Do not use `SkyOS` as a public product name in store metadata.
+- Do not imply that merch logos were replaced; the app unifies the experience under `22kydwn`.
 
 ## Conversion Strategy
 
@@ -54,20 +57,20 @@ Character count: `143 / 170`
 
 ### Keywords (max 100, comma-separated)
 
-`22kyos,skydown,ai,music,video,merch,workspace,creator,artist,shop`
+`22kydwn,skydown,zweizwei,ai,music,video,merch,creator,entertainment,shop`
 
 ### Full Description (App Store)
 
-22kydwn is the everyday app experience from Skydown.
+22kydwn is the umbrella app from Skydown — one calm native home for AI, productivity, media, and commerce.
 
-It brings AI, Music, Video, and Merch into one calm and coherent product flow so users can move faster without switching between disconnected apps.
+Under 22kydwn, fused sub-brands stay clear instead of blurred: **ZweiZwei** for music, **Skydown Entertainment** for video, and existing **Skydown / ZweiZwei / Skydown x 22** merch lines in the shop. Users move faster without juggling separate apps.
 
 Reminder workflows are already end-to-end live: users can create a timed reminder in natural language and receive an automatic push notification on signed-in iPhone or Android devices at the scheduled time.
 
-AI and Agent are built as focused workspaces for prompts, responses, and guided execution.  
-Music is curated as a dedicated ZweiZwei / 22 environment.  
-Video remains part of the Skydown core experience.  
-Merch is organized as Skydown x 22 with a clear path from discovery to cart.
+AI and Agent are focused workspaces for prompts, responses, and guided execution.  
+Music lives in **ZweiZwei**.  
+Video lives in **Skydown Entertainment**.  
+Merch keeps its established line identities with a guided path from discovery to cart.
 
 Tasks and Notes are live for capture, storage, and management in the app, and can also be created from the Activepieces workflow API.
 
@@ -100,16 +103,16 @@ Character count: `68 / 80`
 
 ### Full Description (Play Store)
 
-22kydwn is a premium product experience by Skydown.
+22kydwn is the umbrella Android app from Skydown — AI, reminders, tasks, notes, media, and commerce in one premium structure.
 
-Instead of fragmented tools, 22kydwn combines AI, Music, Video, and Merch in one clear structure with a calm interface and consistent interaction patterns.
+Instead of fragmented tools, 22kydwn unifies the experience while keeping sub-brands readable: **ZweiZwei** for music, **Skydown Entertainment** for video, and established merch lines (**Skydown**, **ZweiZwei**, **Skydown x 22**) in the shop.
 
 Reminder is already fully operational end-to-end: users can create reminders in natural language and get automatic push notifications on signed-in devices at the right time.
 
-AI and Agent are designed as practical workspaces for input, context, and results.  
-Music is presented in a dedicated ZweiZwei / 22 environment.  
-Video stays integrated into the Skydown experience.  
-Merch appears as Skydown x 22 with a guided commerce flow from product view to cart.
+AI and Agent are practical workspaces for input, context, and results.  
+Music is presented under **ZweiZwei**.  
+Video is presented under **Skydown Entertainment**.  
+Merch follows the existing line artwork with a guided commerce flow from product view to cart.
 
 Tasks and Notes are live for structured capture, storage, and management in the app, with Activepieces creation available through the workflow API.
 
@@ -137,14 +140,18 @@ Do not use:
 - `guaranteed correct results`
 - unverified partner claims
 - unverified legal-compliance guarantees
-- ZweiZwei / 22 branding outside music context
+- `ZweiZwei` outside music context
+- `Skydown Entertainment` outside video context
+- `SkyOS` as a public product name
 
 ## ASO Keyword Banks
 
 ### English
 
-- `22kyos`
+- `22kydwn`
 - `skydown`
+- `zweizwei`
+- `skydown entertainment`
 - `ai workspace`
 - `music app`
 - `video app`
@@ -155,8 +162,10 @@ Do not use:
 
 ### German
 
-- `22kyos`
+- `22kydwn`
 - `skydown`
+- `zweizwei`
+- `skydown entertainment`
 - `ki workspace`
 - `musik app`
 - `video app`

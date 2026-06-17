@@ -745,10 +745,11 @@ service cloud.firestore {
       && optionalMapTimestamp(request.resource.data, "aiConsentUpdatedAt")
       && optionalMapString(request.resource.data, "aiConsentSource", 64)
       && optionalMapTimestamp(request.resource.data, "updatedAt")
-      && (
-        !request.resource.data.keys().hasAny(["aiConsentGiven"])
-        || request.resource.data.aiConsentGiven == request.resource.data.aiAccessEnabled
-      )
+      && !request.resource.data.diff(resource.data).changedKeys().hasAny([
+        "aiConsentGiven",
+        "aiConsentUpdatedAt",
+        "aiConsentSource"
+      ])
       && request.resource.data.canManageMusicCatalog is bool
       && request.resource.data.canManageVideoCatalog is bool
       && request.resource.data.canModerateProfiles is bool;
@@ -1003,7 +1004,8 @@ service cloud.firestore {
     }
 
     match /system/runtimeConfig {
-      allow read: if signedIn();
+      // Public feature flags (registrationsEnabled, lockdown) must be readable before sign-in.
+      allow read: if true;
       allow create, update, delete: if isOwner();
     }
 

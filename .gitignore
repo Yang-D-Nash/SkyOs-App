@@ -46,6 +46,7 @@ functions/firestore-debug.log
 /GoogleService-Info.plist
 
 .idea/
+.cursor/
 
 *.xcuserstate
 xcuserdata/

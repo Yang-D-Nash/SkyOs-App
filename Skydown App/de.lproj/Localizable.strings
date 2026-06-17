@@ -26,16 +26,23 @@
 "auth.email" = "E-Mail";
 "auth.password" = "Passwort";
 "auth.sign_in" = "Anmelden";
+"auth.sign_in_apple" = "Mit Apple anmelden";
 "auth.sign_in_google" = "Mit Google anmelden";
+"auth.social_legal_notice" = "Apple/Google ist fuer bestehende Konten. Neue Konten nutzen zuerst Registrieren; dort werden AGB, Datenschutz und KI-Datenfreigabe angezeigt, bevor KI-Daten gesendet werden.";
 "auth.no_account_register" = "Noch kein Konto? Registrieren";
 "auth.register.section" = "Konto erstellen";
 "auth.username" = "Benutzername";
 "auth.confirm_password" = "Passwort bestaetigen";
 "auth.register" = "Registrieren";
+"auth.register_apple" = "Mit Apple registrieren";
 "auth.register_google" = "Mit Google registrieren";
 "auth.register.google_hint" = "Dein Konto wird beim ersten Google-Login automatisch erstellt.";
+"auth.register.apple_hint" = "E-Mail verbergen wird mit Apple unterstuetzt.";
 "auth.register.username_hint" = "Wenn du oben einen Benutzernamen eintraegst, wird er fuer dein Profil genutzt.";
 "auth.register.title" = "Neues Konto";
+"auth.register.legal.ai" = "Ich stimme zu, meine KI-Prompts und optionale Anhaenge an Google Cloud / Vertex AI (Gemini) zu senden.";
+"auth.register.ai_disclosure.title" = "KI-Datenfreigabe";
+"auth.register.ai_disclosure.body" = "Wenn du das aktivierst, sendet 22kydwn deine KI-Prompts, optionale Dateianhaenge, aktuellen Chat-Kontext, Konto-ID, Nutzungsmetadaten und KI-Ausgaben an Google Cloud / Vertex AI (Gemini), damit Bot, Visuals und Agent antworten koennen. KI bleibt aus, bis du zustimmst; spaeter kannst du sie in Profil oder Einstellungen wieder ausschalten.";
 "auth.entry.subtitle.ai" = "Jetzt live: Reminder mit Push, gespeicherte Aufgaben und Notizen. Als Naechstes: laengerfristiges Profil-Memory und intelligentere Follow-up-Automationen.";
 "auth.entry.subtitle.merch" = "Bestellungen und Lieferung an einem ruhigen Ort nachverfolgen, wenn du soweit bist.";
 "auth.entry.subtitle.cart" = "Warenkorb sichern und Checkout abschliessen, sobald es fuer dich passt.";
@@ -97,8 +104,8 @@
 "profile.field.instagram" = "Instagram";
 "profile.field.whatsapp" = "WhatsApp";
 "profile.field.bio" = "Bio";
-"profile.ai_toggle.title" = "KI fuer mein Konto aktiv";
-"profile.ai_toggle.subtitle" = "Aus = Bot, Visuals, Agent pausiert.";
+"profile.ai_toggle.title" = "KI-Datenfreigabe erlauben";
+"profile.ai_toggle.subtitle" = "Ein sendet KI-Prompts, optionale Anhaenge, aktuellen Kontext, Konto-ID, Nutzungsmetadaten und Ausgaben an Google Cloud / Vertex AI (Gemini). Aus blockiert Bot, Visuals und Agent.";
 "profile.gallery.load_failed" = "Bild konnte nicht geladen werden.";
 "profile.ui_test.title" = "Studio Fixtures";
 "profile.ui_test.subtitle" = "Nur im internen Abnahme-Modus sichtbar.";
@@ -143,19 +150,30 @@
 "legal.ui.transparency_a11y" = "Hinweisbox vor dem Richtext";
 "legal.ui.contact_header" = "Kontakt";
 "cart.legal.checkout_references" = "Fuer Vertrag, Widerruf und Retoure gelten die im Checkout angezeigten Angaben sowie die Rechtstexte unter Einstellungen.";
-"ai.legal_disclosure_short" = "KI kann fehlerhaft sein. Vollstaendiger Hinweis: Einstellungen → Datenschutz / Recht / Hilfe → KI-Nutzungshinweis.";
+"ai.legal_disclosure_short" = "KI kann fehlerhaft sein. Anfragen gehen erst nach KI-Zustimmung an Google Cloud / Vertex AI (Gemini). Voller Hinweis: Einstellungen -> Datenschutz / Recht / Hilfe.";
+"ai.consent.hub_disclosure" = "Um Bot, Visuals oder Agent zu nutzen, erlaube 22kydwn, deine KI-Prompts, optionale Anhaenge, aktuellen Kontext, Konto-ID, Nutzungsmetadaten und KI-Ausgaben an Google Cloud / Vertex AI (Gemini) zu senden. Vor deiner Zustimmung wird nichts gesendet.";
+"ai.consent.allow_button" = "KI-Datenfreigabe erlauben";
+"ai.consent.enabled.toast" = "KI-Datenfreigabe aktiviert.";
 "settings.support.send" = "Support-Anfrage senden";
 "settings.support.send_in_app" = "In-App senden";
 "settings.support.open_mail_app" = "Mail-App oeffnen";
 "membership.plan.free" = "Frei";
 "membership.plan.pro" = "Profi";
 "membership.plan.creator" = "Schöpfer";
+"membership.plan.studio" = "Studio";
 "membership.pro.starting" = "Pro wird gestartet...";
 "membership.pro.activate" = "Pro aktivieren";
 "membership.creator.starting" = "Creator wird gestartet...";
 "membership.creator.activate" = "Creator aktivieren";
+"membership.studio.starting" = "Studio wird gestartet...";
+"membership.studio.activate" = "Studio aktivieren";
+"membership.price.loading" = "Preis wird geladen";
+"membership.price.unavailable" = "Preis nicht verfuegbar";
+"membership.products.loading" = "App-Store-Preise werden geladen...";
+"membership.products.unavailable" = "Membership-Preise sind gerade nicht verfuegbar. Bitte gleich erneut versuchen.";
 "membership.restore" = "Kaeufe wiederherstellen";
 "membership.manage" = "Abo verwalten";
+"membership.open_store" = "KI-Mitgliedschaften ansehen";
 "membership.upgrade.success" = "Upgrade erfolgreich aktiviert.";
 "membership.purchase.pending" = "Kauf wartet auf App-Store-Freigabe.";
 "membership.purchase.cancelled" = "Kauf abgebrochen.";
@@ -174,7 +192,7 @@
 "ai.membership.open" = "offen";
 "ai.membership.upgrade_hint" = "Upgrade-Tipp";
 "ai.membership.next_step" = "Naechster Schritt";
-"ai.membership.annual_coming" = "Annual Option folgt als naechster Schritt in der nativen Abwicklung.";
+"ai.membership.annual_coming" = "Monthly plans are managed through App Store subscriptions.";
 "ai.membership.free_detail" = "Bot Basis, wenig Images, leichter Agent";
 "ai.membership.pro_detail" = "Mehr Reichweite, staerkerer Agent, Creator Daily Flow";
 "ai.membership.creator_detail" = "Mehr Reichweite, Premium Outputs, Prioritaet";
@@ -319,7 +337,7 @@
 "settings.admin.headers.empty_gradient" = "Leer = System-Gradient.";
 "settings.admin.headers.save" = "Header speichern";
 
-/* Merch (Android parity) */
+/* Merch */
 "shop.topbar.subtitle" = "Kuratierte Drops & Sammlungen";
 "shop.hero.subtitle.fallback" = "Drops, Kollaborationen und der Live-Katalog.";
 "shop.loading" = "Shop wird geoeffnet…";
@@ -607,7 +625,7 @@
 "settings.ai_prompts.empty_resets_default" = "Leere Felder werden automatisch auf den Standardwert zurückgesetzt.";
 "settings.ai_prompts.intro" = "Bot-, Visual- und Agent-Anweisungen in adminConfig/aiPromptSettings. Optionaler globaler Asset-Link.";
 "settings.ai_prompts.save" = "Speichern Sie KI-Anweisungen";
-"settings.ai_runtime.bot_core_governance_hint" = "Bot-Core- und Agent-Anbieter teilen sich die Governance für iOS und Android.";
+"settings.ai_runtime.bot_core_governance_hint" = "Bot core and agent provider share governance across Apple devices.";
 "settings.ai_runtime.bot_core_heading" = "Bot-Kern (adminConfig/aiRuntime.bot)";
 "settings.ai_runtime.expected_impact_prefix" = "Erwartete Auswirkungen";
 "settings.ai_runtime.faq_priority_live_owner" = "Live -> Eigentümer -> Allgemein";
@@ -626,7 +644,7 @@
 "settings.ai_runtime.strongest_trigger_prefix" = "Stärkster Auslöser";
 "settings.ai_runtime.weak_trigger_prefix" = "Schwacher Auslöser";
 "settings.ai_subscriptions.coming_soon_ids_pending" = "Abonnements sind in Vorbereitung. Ausweise stehen noch aus.";
-"settings.ai_subscriptions.detail_hint" = "Stripe-Preise plus native Produkt-IDs (iOS jetzt, Android später). iOS verwendet Preis-IDs, Produkt-IDs und App-IDs.";
+"settings.ai_subscriptions.detail_hint" = "Native App Store product IDs power iOS memberships for this app.";
 "settings.ai_subscriptions.manage_subscription" = "Abonnement verwalten";
 "settings.ai_subscriptions.restore_purchases" = "Einkäufe wiederherstellen";
 "settings.ai_subscriptions.save" = "AI-Abonnement speichern";
@@ -907,7 +925,7 @@
 "music.entry.artist_links.spotify" = "Spotify";
 "ai.hub.badge.agent" = "Agent";
 "ai.hub.badge.visuals" = "Visuals";
-"ai.hub.restricted.title" = "KI derzeit gesperrt";
+"ai.hub.restricted.title" = "KI-Datenfreigabe erforderlich";
 "ai.hub.open_settings" = "Einstellungen";
 "ai.hub.workflow.connect_description" = "Verbinde Agent, Kontext und Aktionen so, dass der naechste Schritt klar bleibt.";
 "ai.hub.workflow.step1.title" = "Briefing";
@@ -951,7 +969,7 @@
 "ai.decision.state.blocked" = "Blockiert";
 "ai.decision.state.retryable" = "Retry";
 "ai.decision.state.default" = "Live";
-"ai.decision.summary.placeholder" = "Antwortpfad dokumentiert.";
+"ai.decision.summary.placeholder" = "Response path documented.";
 "ai.decision.topic_format" = "Thema: %@";
 "ai.decision.fallback_format" = "Fallback: %@";
 "ai.decision.limit_format" = "Limit: %@";
@@ -987,7 +1005,7 @@
 "ai.composer.section.inspiration_footnote" = "Schnellstarte — tippen und anpassen.";
 "ai.composer.section.input" = "Eingabe";
 "ai.composer.section.input_footnote" = "Klar formulieren — je praeziser, desto besser das Ergebnis.";
-"ai.composer.visual_placeholder" = "Beschreibe Szenenlicht, Stimmung, Stil. Ein Satz reicht als Start.";
+"ai.composer.visual_placeholder" = "Describe the goal, subject, lighting, and format.";
 "ai.composer.send" = "Senden";
 "ai.composer.generate" = "Generieren";
 "ai.session.signal.mode" = "Modus";

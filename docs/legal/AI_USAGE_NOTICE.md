@@ -33,9 +33,14 @@ These controls are part of platform safety and cost management.
 
 ## 5. External Providers and Automation
 
-If enabled, 22kydwn may route work through the owner-managed Activepieces workflow gateway, optional
-user-owned Activepieces/n8n workflows, or optional Manus BYOS. These routes should remain transparent,
-backend-gated, and governed by the current role, plan, runtime, and cost settings.
+AI stays off for an account until the user opts in to AI data sharing. After opt-in, 22kydwn may send
+AI prompts, optional file attachments, recent conversation context, account identifier, usage metadata,
+and AI outputs to Google Cloud / Vertex AI (Gemini) so Bot, Visuals, and Agent can respond.
+
+If enabled, Agent or automation work may additionally route through xAI/Grok, optional Manus BYOS, the
+owner-managed Activepieces workflow gateway, or optional user-owned Activepieces/n8n workflows. These
+routes should remain transparent, backend-gated, and governed by the current role, plan, runtime,
+consent, and cost settings.
 
 ## 6. Misuse
 

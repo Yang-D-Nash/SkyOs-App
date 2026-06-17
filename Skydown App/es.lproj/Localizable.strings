@@ -22,14 +22,17 @@
 "auth.email" = "Correo";
 "auth.password" = "Contrasena";
 "auth.sign_in" = "Iniciar sesion";
+"auth.sign_in_apple" = "Iniciar sesion con Apple";
 "auth.sign_in_google" = "Iniciar sesion con Google";
 "auth.no_account_register" = "Aun no tienes cuenta? Registrate";
 "auth.register.section" = "Crear cuenta";
 "auth.username" = "Nombre de usuario";
 "auth.confirm_password" = "Confirmar contrasena";
 "auth.register" = "Registrarse";
+"auth.register_apple" = "Registrarse con Apple";
 "auth.register_google" = "Registrarse con Google";
 "auth.register.google_hint" = "Tu cuenta se crea automaticamente en el primer inicio de sesion con Google.";
+"auth.register.apple_hint" = "Ocultar mi correo es compatible con Apple.";
 "auth.register.username_hint" = "Si escribes un nombre de usuario arriba, se usara en tu perfil.";
 "auth.register.title" = "Nueva cuenta";
 "common.cancel" = "Cancelar";
@@ -307,7 +310,7 @@
 "ai.level.pro.subtitle" = "Para un análisis más profundo";
 "ai.level.standard.subtitle" = "Para el trabajo diario";
 "ai.level.unavailable" = "Este modo aún no está disponible para su acceso actual.";
-"ai.membership.annual_coming" = "La opción anual será la siguiente en la facturación nativa.";
+"ai.membership.annual_coming" = "Monthly plans are managed through App Store subscriptions.";
 "ai.membership.creator_detail" = "Más alcance, resultados premium, prioridad";
 "ai.membership.free_detail" = "Bot central, menos imágenes, agente ligero";
 "ai.membership.pro_detail" = "Más alcance, agente más fuerte, flujo diario del creador";
@@ -435,7 +438,7 @@
 "settings.ai_prompts.empty_resets_default" = "Los campos vacíos se restablecen automáticamente por defecto.";
 "settings.ai_prompts.intro" = "Instrucciones para bots, visuales y agentes en adminConfig/aiPromptSettings. Enlace global de activos opcional.";
 "settings.ai_prompts.save" = "Guardar instrucciones AI";
-"settings.ai_runtime.bot_core_governance_hint" = "El núcleo del bot y el proveedor de agentes comparten la gobernanza en iOS y Android.";
+"settings.ai_runtime.bot_core_governance_hint" = "Bot core and agent provider share governance across Apple devices.";
 "settings.ai_runtime.bot_core_heading" = "Núcleo del bot (adminConfig/aiRuntime.bot)";
 "settings.ai_runtime.expected_impact_prefix" = "Impacto previsto";
 "settings.ai_runtime.faq_priority_live_owner" = "Vivo -> Propietario -> Genérico";
@@ -454,7 +457,7 @@
 "settings.ai_runtime.strongest_trigger_prefix" = "Gatillo más fuerte";
 "settings.ai_runtime.weak_trigger_prefix" = "Gatillo débil";
 "settings.ai_subscriptions.coming_soon_ids_pending" = "Las suscripciones están en preparación. Las identificaciones están pendientes.";
-"settings.ai_subscriptions.detail_hint" = "Precios de Stripe más ID de producto nativos (iOS ahora, Android después). iOS utiliza ID de precio, ID de producto e ID de aplicación.";
+"settings.ai_subscriptions.detail_hint" = "Native App Store product IDs power iOS memberships for this app.";
 "settings.ai_subscriptions.manage_subscription" = "Gestionar la suscripción";
 "settings.ai_subscriptions.restore_purchases" = "Restaurar compras";
 "settings.ai_subscriptions.save" = "Ahorrar suscripción AI";
@@ -935,7 +938,7 @@
 "ai.composer.subtitle" = "Everything below is dropdowns — one send is enough.";
 "ai.composer.title" = "New request";
 "ai.composer.tone" = "Tone";
-"ai.composer.visual_placeholder" = "Describe scene light, mood, style. One sentence is enough to start.";
+"ai.composer.visual_placeholder" = "Describe the goal, subject, lighting, and format.";
 "ai.decision.badge.why" = "Why";
 "ai.decision.block_format" = "Block: %@";
 "ai.decision.fallback_format" = "Fallback: %@";
@@ -946,7 +949,7 @@
 "ai.decision.state.degraded" = "Degraded";
 "ai.decision.state.faq_answer" = "FAQ";
 "ai.decision.state.retryable" = "Retry";
-"ai.decision.summary.placeholder" = "Answer path documented.";
+"ai.decision.summary.placeholder" = "Response path documented.";
 "ai.decision.topic_format" = "Topic: %@";
 "ai.fab.state.prompt" = "Prompt";
 "ai.fab.state.working" = "Working";
@@ -1000,8 +1003,8 @@
 "videohub.upload.title" = "Video upload";
 
 /* sync_localizations: filled from en */
-"profile.ai_toggle.subtitle" = "Off pauses bot, visuals, and agent.";
-"profile.ai_toggle.title" = "AI enabled for my account";
+"profile.ai_toggle.subtitle" = "On sends AI prompts, optional attachments, recent context, account ID, usage metadata and outputs to Google Cloud / Vertex AI (Gemini). Off blocks Bot, Visuals and Agent.";
+"profile.ai_toggle.title" = "Allow AI data sharing";
 "profile.edit.subtitle" = "Name, tagline, contact — live on your profile.";
 "profile.field.bio" = "Bio";
 "profile.field.instagram" = "Instagram";

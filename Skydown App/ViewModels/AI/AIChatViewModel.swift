@@ -55,19 +55,19 @@ enum AITextMode: String, CaseIterable, Identifiable {
     var placeholder: String {
         switch self {
         case .general:
-            return "Zum Beispiel: Copy fuer den naechsten Drop."
+            return "Formuliere Copy, Briefing oder naechste Schritte."
         case .faq:
-            return "Zum Beispiel: Wie funktioniert Membership oder Restore?"
+            return "Stelle eine Frage zu Membership, Restore oder Nutzung."
         case .caption:
-            return "Zum Beispiel: Caption fuer den neuen Track."
+            return "Beschreibe Thema, Ton und Ziel fuer die Caption."
         case .releasePlan:
-            return "Zum Beispiel: 7-Tage-Plan fuer den Release."
+            return "Nenne Ziel, Datum und vorhandene Assets."
         case .briefing:
-            return "Zum Beispiel: Briefing fuer Foto- oder Video-Team."
+            return "Beschreibe Ziel, Mood, Team und Deliverables."
         case .merchCopy:
-            return "Zum Beispiel: Copy fuer einen neuen Merch-Drop."
+            return "Nenne Produkt, Stil, Preislogik und Zielgruppe."
         case .videoConcept:
-            return "Zum Beispiel: Konzept fuer Reel oder Musikvideo."
+            return "Beschreibe Format, Mood, Hook und Szenen."
         }
     }
 
@@ -89,7 +89,7 @@ enum AITextMode: String, CaseIterable, Identifiable {
             ]
         case .caption:
             return [
-                "Schreib 3 Instagram Captions fuer einen neuen Track mit CTA und 5 Hashtags.",
+                "Schreib 3 Social-Captions fuer einen neuen Track mit CTA und 5 Hashtags.",
                 "Mach mir 4 Story-Captions fuer einen dunklen Teaser mit kurzer Hook.",
                 "Schreib eine Caption fuer ein Studio-Snippet mit Hamburg-Vibe.",
                 "Formuliere einen Release-Post, kurz, druckvoll und nicht generisch."
@@ -117,7 +117,7 @@ enum AITextMode: String, CaseIterable, Identifiable {
             ]
         case .videoConcept:
             return [
-                "Mach mir ein 15-Sekunden Reel-Skript mit Hook, Shots und On-Screen-Text.",
+                "Mach mir ein 15-Sekunden Shortform-Skript mit Hook, Shots und On-Screen-Text.",
                 "Gib mir 5 kurze Hook-Ideen fuer einen dunklen Song-Teaser.",
                 "Baue ein Storyboard fuer ein moody Performance-Visual.",
                 "Mach ein Konzept fuer ein vertikales Promo-Video mit 3 Szenen."

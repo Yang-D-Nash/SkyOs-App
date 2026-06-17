@@ -89,7 +89,7 @@ class SettingsViewModel : ViewModel() {
                         profileTagline = user?.profileTagline.orEmpty(),
                         profileBio = user?.profileBio.orEmpty(),
                         instagramHandle = user?.instagramHandle.orEmpty(),
-                        aiAccessEnabled = user?.aiAccessEnabled ?: true,
+                        aiAccessEnabled = user?.aiAccessEnabled ?: false,
                         isOwner = isOwner,
                         accountErrorMessage = null,
                     )
@@ -1071,7 +1071,7 @@ class SettingsViewModel : ViewModel() {
                         profileTagline = "",
                         profileBio = "",
                         instagramHandle = "",
-                        aiAccessEnabled = true,
+                        aiAccessEnabled = false,
                         isOwner = false,
                         isSavingProfile = false,
                         accountErrorMessage = null,

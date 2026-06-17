@@ -43,13 +43,19 @@ native Apple and Android behavior, accessibility, motion preferences, and platfo
 
 ## Public Status
 
-22kydwn is preparing its first public release. Store availability, supported regions, pricing, and
-official policy URLs will be announced through the live store listings and public support channels.
+22kydwn passed Apple App Review for the `1.0.0` iOS release line after the build `10047` review
+hardening pass. Public availability, supported regions, pricing, and official policy URLs are still
+controlled through the live store listings and public support channels.
 
 ## Current Rollout Update
 
-- Latest prepared store candidate keeps app version `1.0.0` and advances build identities to iOS build `10033` and Android versionCode `10038`.
-- Video now includes the premium production calculator for business and private clients with live gross budget estimates, transparent breakdowns, and a direct consultation request path.
+- Latest Apple-approved build: iOS `22kydwn 1.0.0 (10047)`.
+- Current Android release identity: `22kydwn 1.0.0`, versionCode `10040`.
+- The approved iOS build includes the launch hardening, Sign in with Apple repair, pre-auth
+  Terms/Privacy consent, and optional AI data-sharing disclosure for Google Cloud / Vertex AI
+  (Gemini).
+- Video includes the premium production calculator for business and private clients with live gross
+  budget estimates, transparent breakdowns, and a direct consultation request path.
 
 ## Transparency
 

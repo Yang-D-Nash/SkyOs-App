@@ -387,6 +387,10 @@ fun RegistrationScreen(
                     onCheckedChange = viewModel::updateAiConsentEnabled,
                     enabled = !isAuthBusy,
                 )
+                SkydownPremiumMicrocopy(
+                    text = stringResource(R.string.auth_register_ai_disclosure),
+                    modifier = Modifier.padding(top = 2.dp),
+                )
                 consentValidationMessage?.let { message ->
                     SkydownPremiumMicrocopy(
                         text = message,

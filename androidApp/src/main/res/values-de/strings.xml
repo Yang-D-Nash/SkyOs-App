@@ -191,7 +191,8 @@
     <string name="auth_register_legal_version">Rechtliche Version: %1$s</string>
     <string name="auth_register_accept_terms">Ich akzeptiere die Allgemeinen Geschäftsbedingungen (AGB).</string>
     <string name="auth_register_accept_privacy">Ich akzeptiere die Datenschutzerklärung.</string>
-    <string name="auth_register_ai_optin">KI für mein Konto aktivieren (später in den Einstellungen änderbar).</string>
+    <string name="auth_register_ai_optin">Ich stimme zu, meine KI-Prompts und optionale Anhänge an Google Cloud / Vertex AI (Gemini) zu senden.</string>
+    <string name="auth_register_ai_disclosure">Wenn aktiviert, sendet 22kydwn KI-Prompts, optionale Dateianhänge, aktuellen Chat-Kontext, Konto-ID, Nutzungsmetadaten und KI-Ausgaben an Google Cloud / Vertex AI (Gemini). KI bleibt aus, bis du zustimmst.</string>
     <string name="auth_register_open_terms">AGB öffnen</string>
     <string name="auth_register_open_privacy">Datenschutz öffnen</string>
     <string name="auth_google_register_missing_token">Google-Registrierung hat kein gültiges Token geliefert.</string>
@@ -1819,7 +1820,7 @@ Nachricht:
     <string name="legal_privacy_s4_title">4. Konten, Sicherheit und Firebase</string>
     <string name="legal_privacy_s4_body">Für Authentifizierung, Datenbank, Storage, serverseitige Logik, Produktmetriken und Security-Schutz können Dienste von Firebase und Google Cloud eingesetzt werden, etwa Firebase Auth, Cloud Firestore, Cloud Storage, Cloud Functions, App Check, Remote Config, Analytics, Logging und Kostenkontrolle.</string>
     <string name="legal_privacy_s5_title">5. KI, Workflow und Drittanbieter</string>
-    <string name="legal_privacy_s5_body">KI-Funktionen sind Assistenzfunktionen. Je nach Nutzung können Prompts, Uploads und Ausgaben an eingebundene KI- oder Workflow-Dienste übermittelt werden. Bei BYOS-Setups mit n8n oder Manus verwaltet der Nutzer seinen externen Dienstzugang eigenverantwortlich. 22kydwn trennt persönliche Konfigurationen pro Konto, damit Verantwortung, Rechte und Kosten nachvollziehbar bleiben. KI-Ausgaben müssen vor verbindlicher Nutzung geprüft werden.</string>
+    <string name="legal_privacy_s5_body">KI-Funktionen sind Assistenzfunktionen. Nach aktiver KI-Zustimmung können Prompts, optionale Dateianhänge, aktueller Chat-Kontext, Konto-ID, Nutzungsmetadaten und KI-Ausgaben an Google Cloud / Vertex AI (Gemini) übermittelt werden. Agent-Routen können je nach Konfiguration zusätzlich xAI/Grok, Manus BYOS oder Activepieces/n8n verwenden; diese optionalen Routen sind kontogebunden, serverseitig begrenzt und werden nur für die ausgewählte Funktion genutzt. KI-Ausgaben müssen vor verbindlicher Nutzung geprüft werden.</string>
     <string name="legal_privacy_s6_title">6. Rechte der Nutzer</string>
     <string name="legal_privacy_s6_body">Sie haben nach Maßgabe der gesetzlichen Voraussetzungen das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit sowie Widerspruch gegen bestimmte Verarbeitungen.</string>
     <string name="legal_privacy_s7_title">7. Datensicherheit und Änderungen</string>

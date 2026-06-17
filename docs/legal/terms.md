@@ -44,7 +44,7 @@ the account state, and the active plan.
 Where membership or subscription features are active:
 
 - the available plan, price, renewal interval, and store terms should be shown before purchase
-- App Store and Google Play subscriptions are governed in part by the applicable platform rules
+- App Store subscriptions are governed in part by the applicable platform rules
 - hosted web subscription flows, where enabled, are governed by the active payment provider flow
 - restore and support paths should remain visible for subscription issues
 

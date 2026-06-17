@@ -127,6 +127,39 @@ class RegistrationViewModel: ObservableObject {
         }
     }
 
+    func signInWithApple() async -> Bool {
+        guard acceptedTerms, acceptedPrivacyPolicy else {
+            showUserToast("Bitte AGB und Datenschutz akzeptieren.", style: .error)
+            return false
+        }
+        isLoading = true
+        errorMessage = nil
+        let preferredUsername = username.trimmingCharacters(in: .whitespacesAndNewlines).trimmedNilIfEmpty
+
+        do {
+            try await authService.signInWithApple(
+                preferredUsername: preferredUsername,
+                registrationConsent: RegistrationLegalConsent(
+                    acceptedTerms: acceptedTerms,
+                    acceptedPrivacyPolicy: acceptedPrivacyPolicy,
+                    aiConsentEnabled: aiConsentEnabled,
+                    legalVersionLabel: legalVersionLabel,
+                    consentSource: "ios_registration_apple"
+                )
+            )
+            growthTracker.track("signup_complete", surface: "registration_apple")
+            showUserToast("Apple-Registrierung erfolgreich!", style: .success)
+            isLoading = false
+            return true
+        } catch {
+            skydownDebugLog("Dev Fehler bei Apple-Anmeldung: \(error.localizedDescription)")
+            errorMessage = error.localizedDescription
+            showUserToast("Fehler bei Apple-Anmeldung: \(error.localizedDescription)", style: .error)
+            isLoading = false
+            return false
+        }
+    }
+
     private func showUserToast(_ message: String, style: ToastStyle) {
         toastMessage = message
         toastStyle = style

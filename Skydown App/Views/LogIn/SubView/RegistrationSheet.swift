@@ -89,9 +89,11 @@ struct RegistrationSheet: View {
                         .toggleStyle(SkydownPremiumToggleStyle(colorScheme: colorScheme))
 
                         Toggle(isOn: $viewModel.aiConsentEnabled) {
-                            Text(localized("auth.register.legal.ai", "Enable AI (change anytime in Settings)."))
+                            Text(localized("auth.register.legal.ai", "I agree to send my AI prompts and optional attachments to Google Cloud / Vertex AI (Gemini)."))
                         }
                         .toggleStyle(SkydownPremiumToggleStyle(colorScheme: colorScheme))
+
+                        AIDataSharingDisclosure(colorScheme: colorScheme)
 
                         VStack(spacing: SkydownLayout.stackSpacingCompact) {
                             SkydownBrandActionButton(
@@ -154,6 +156,23 @@ struct RegistrationSheet: View {
                         accent: AppColors.accentMystic(for: colorScheme)
                     ) {
                         SkydownBrandActionButton(
+                            title: localized("auth.register_apple", "Register with Apple"),
+                            systemImage: "apple.logo",
+                            accent: AppColors.text(for: colorScheme),
+                            colorScheme: colorScheme,
+                            role: .muted,
+                            isEnabled: !viewModel.isLoading,
+                            action: {
+                                Task {
+                                    if await viewModel.signInWithApple() {
+                                        dismiss()
+                                    }
+                                }
+                            }
+                        )
+                        .skydownInteractiveFeedback()
+
+                        SkydownBrandActionButton(
                             title: localized("auth.register_google", "Register with Google"),
                             systemImage: "globe",
                             accent: AppColors.accentMystic(for: colorScheme),
@@ -171,6 +190,10 @@ struct RegistrationSheet: View {
                         .skydownInteractiveFeedback()
 
                         Text(localized("auth.register.google_hint", "Google: account on first sign-in."))
+                            .font(.footnote)
+                            .foregroundColor(AppColors.secondaryText(for: colorScheme))
+
+                        Text(localized("auth.register.apple_hint", "Apple: Hide My Email supported."))
                             .font(.footnote)
                             .foregroundColor(AppColors.secondaryText(for: colorScheme))
 
@@ -246,6 +269,28 @@ private enum RegistrationLegalDocument: String, Identifiable {
     case privacy
 
     var id: String { rawValue }
+}
+
+private struct AIDataSharingDisclosure: View {
+    let colorScheme: ColorScheme
+
+    private func localized(_ key: String, _ fallback: String) -> String {
+        AppLocalized.text(key, fallback: fallback)
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingMicro) {
+            Text(localized("auth.register.ai_disclosure.title", "AI data sharing"))
+                .font(.footnote.weight(.bold))
+                .foregroundColor(AppColors.text(for: colorScheme))
+
+            Text(localized("auth.register.ai_disclosure.body", "If you turn this on, 22kydwn sends your AI prompts, optional file attachments, recent conversation context, account identifier, usage metadata and AI outputs to Google Cloud / Vertex AI (Gemini) so Bot, Visuals and Agent can respond. AI stays off until you opt in, and you can turn it off later in Profile or Settings."))
+                .font(.footnote)
+                .foregroundColor(AppColors.secondaryText(for: colorScheme))
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(.top, SkydownLayout.stackSpacingNano)
+    }
 }
 
 private struct SkydownRegistrationPanel<Content: View>: View {

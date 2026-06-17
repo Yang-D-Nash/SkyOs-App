@@ -11,7 +11,7 @@ import UIKit
 
 struct LaunchScreenView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var phase: LaunchPhase = .intro
+    @State private var phase: LaunchPhase = .landing
     @State private var player: AVPlayer?
     @State private var hasCompletedIntro = false
     @State private var hasTrackedOnboardingStarted = false
@@ -24,7 +24,12 @@ struct LaunchScreenView: View {
         if launchArguments.contains("-ui_test_start_main_shell") {
             _phase = State(initialValue: .shell(.hub))
             _hasCompletedIntro = State(initialValue: true)
+        } else if launchArguments.contains("-skydown_show_intro_video") {
+            _phase = State(initialValue: .intro)
         } else if launchArguments.contains(where: { $0.hasPrefix("-ui_test") }) {
+            _phase = State(initialValue: .landing)
+            _hasCompletedIntro = State(initialValue: true)
+        } else {
             _phase = State(initialValue: .landing)
             _hasCompletedIntro = State(initialValue: true)
         }
@@ -47,6 +52,7 @@ struct LaunchScreenView: View {
             }
         }
         .onAppear {
+            guard case .intro = phase else { return }
             guard player == nil else { return }
             if !hasTrackedOnboardingStarted {
                 hasTrackedOnboardingStarted = true
@@ -510,6 +516,7 @@ private struct LaunchLandingView: View {
                         .zIndex(1)
                     }
                 }
+                .accessibilityIdentifier("launch.landing.root")
                 .frame(maxWidth: contentWidth, alignment: .leading)
                 .padding(.horizontal, layout.horizontalPadding)
                 .padding(.top, verticalTopPad)

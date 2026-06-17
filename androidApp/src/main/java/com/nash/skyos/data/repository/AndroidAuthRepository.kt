@@ -3,6 +3,7 @@ package com.nash.skyos.data.repository
 import com.nash.skyos.data.AppSessionStore
 import com.nash.skyos.data.AppTextResolver
 import com.nash.skyos.data.GoogleSignInManager
+import com.nash.skyos.data.callWithAppCheckRetry
 import com.google.firebase.auth.GoogleAuthProvider
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseAuthException
@@ -74,7 +75,6 @@ class AndroidAuthRepository(
 
     override suspend fun register(input: RegistrationInput): Result<User> {
         return runCatching {
-            ensureRegistrationsOpen()
             val normalizedEmail = input.email.trim().lowercase()
             val normalizedUsername = sanitizedUsername(
                 username = input.username,
@@ -104,6 +104,7 @@ class AndroidAuthRepository(
                 role = resolvedRole.rawValue,
                 quotaPlan = quotaPlan.rawValue,
                 aiAccessEnabled = input.consent.aiConsentEnabled,
+                aiConsentGiven = input.consent.aiConsentEnabled,
                 aiTextRequestsPerDay = quotaPlan.aiTextRequestsPerDay,
                 aiVisualRequestsPerDay = quotaPlan.aiVisualRequestsPerDay,
                 aiAgentRequestsPerDay = quotaPlan.aiAgentRequestsPerDay,
@@ -112,22 +113,31 @@ class AndroidAuthRepository(
                 canManageVideoCatalog = false,
                 canModerateProfiles = false,
             )
-            val payload = user.toFirestorePayload().toMutableMap()
-            payload.putAll(consentPayload(input.consent))
-            firestore.collection("users").document(firebaseUser.uid).set(payload).await()
-            syncPublicProfileDocument(
-                uid = firebaseUser.uid,
-                username = user.username,
-                profileImageUrl = null,
-                profileImagePath = null,
-                profileTagline = null,
-                profileBio = null,
-                instagramHandle = null,
-                whatsApp = user.whatsApp,
+            runCatching {
+                bootstrapRegisteredUserViaServer(
+                    username = user.username,
+                    whatsApp = user.whatsApp,
+                    consent = input.consent,
+                )
+                firebaseUser.getIdToken(true).await()
+            }.getOrElse { error ->
+                val userDocExists = runCatching {
+                    firestore.collection("users").document(firebaseUser.uid).get().await().exists()
+                }.getOrDefault(false)
+                if (userDocExists) {
+                    runCatching { firebaseUser.getIdToken(true).await() }
+                } else {
+                    runCatching { firebaseUser.delete().await() }
+                    throw error.toReadableAuthError()
+                }
+            }
+            val hydratedUser = resolveCurrentUserAfterAuth(
+                authUser = firebaseUser,
+                preferredUsername = normalizedUsername,
+                registrationConsent = input.consent,
             )
-            syncSessionClaimsIfPossible(firebaseUser)
-            AppSessionStore.update(user)
-            user
+            AppSessionStore.update(hydratedUser)
+            hydratedUser
         }.recoverCatching { error ->
             throw error.toReadableAuthError()
         }
@@ -233,51 +243,19 @@ class AndroidAuthRepository(
                 isAdmin = false,
                 email = fallbackEmail,
             )
-            val quotaPlan = UserQuotaPlan.defaultPlanFor(resolvedRole)
             ensureRegistrationAllowedForBootstrap(authUser, resolvedRole)
-            val user = User(
-                id = authUser.uid,
-                email = fallbackEmail,
+            val effectiveConsent = registrationConsent ?: legacyConsentPayload(
+                aiConsentEnabled = resolvedRole == UserRole.Owner,
+                source = "android_legacy_sync",
+            )
+            bootstrapRegisteredUserViaServer(
                 username = resolvedUsername,
                 whatsApp = null,
-                profileTagline = null,
-                profileBio = null,
-                instagramHandle = null,
-                registrationDateEpochMillis = authUser.metadata?.creationTimestamp ?: System.currentTimeMillis(),
-                isAdmin = resolvedRole.hasStaffAccess,
-                role = resolvedRole.rawValue,
-                quotaPlan = quotaPlan.rawValue,
-                aiAccessEnabled = registrationConsent?.aiConsentEnabled ?: true,
-                aiTextRequestsPerDay = quotaPlan.aiTextRequestsPerDay,
-                aiVisualRequestsPerDay = quotaPlan.aiVisualRequestsPerDay,
-                aiAgentRequestsPerDay = quotaPlan.aiAgentRequestsPerDay,
-                aiHistoryRetentionDays = quotaPlan.aiHistoryRetentionDays,
-                canManageMusicCatalog = resolvedRole == UserRole.Owner,
-                canManageVideoCatalog = resolvedRole == UserRole.Owner,
-                canModerateProfiles = resolvedRole == UserRole.Owner,
+                consent = effectiveConsent,
             )
-            val payload = user.toFirestorePayload().toMutableMap()
-            payload.putAll(
-                consentPayload(
-                    registrationConsent ?: legacyConsentPayload(
-                        aiConsentEnabled = user.aiAccessEnabled,
-                        source = "android_legacy_sync",
-                    ),
-                ),
-            )
-            documentReference.set(payload).await()
-            syncPublicProfileDocument(
-                uid = authUser.uid,
-                username = user.username,
-                profileImageUrl = null,
-                profileImagePath = null,
-                profileTagline = null,
-                profileBio = null,
-                instagramHandle = null,
-                whatsApp = null,
-            )
-            syncSessionClaimsIfPossible(authUser)
-            return user
+            authUser.getIdToken(true).await()
+            return documentReference.get().await().toSharedUser(authUser)
+                ?: authUser.toSharedUser().copy(username = resolvedUsername)
         }
 
         val data = snapshot.data.orEmpty()
@@ -322,7 +300,7 @@ class AndroidAuthRepository(
         }
 
         if (data["aiAccessEnabled"] !is Boolean) {
-            updates["aiAccessEnabled"] = true
+            updates["aiAccessEnabled"] = resolvedRole == UserRole.Owner
         }
 
         if (data["termsAcceptedAt"] !is com.google.firebase.Timestamp) {
@@ -346,7 +324,7 @@ class AndroidAuthRepository(
         }
 
         if (data["aiConsentGiven"] !is Boolean) {
-            updates["aiConsentGiven"] = data["aiAccessEnabled"] as? Boolean ?: true
+            updates["aiConsentGiven"] = resolvedRole == UserRole.Owner
         }
 
         if (data["aiConsentUpdatedAt"] !is com.google.firebase.Timestamp) {
@@ -520,6 +498,29 @@ class AndroidAuthRepository(
             }
             throw error
         }
+    }
+
+    private suspend fun bootstrapRegisteredUserViaServer(
+        username: String,
+        whatsApp: String?,
+        consent: RegistrationConsentInput,
+    ) {
+        val normalizedVersion = consent.legalVersionLabel.trim().takeIf { it.isNotEmpty() } ?: "unknown"
+        val normalizedSource = consent.consentSource.trim().takeIf { it.isNotEmpty() } ?: "android_register"
+        functions.callWithAppCheckRetry(
+            "bootstrapRegisteredUser",
+            mapOf(
+                "username" to username,
+                "whatsApp" to (whatsApp ?: ""),
+                "registrationConsent" to mapOf(
+                    "acceptedTerms" to consent.acceptedTerms,
+                    "acceptedPrivacyPolicy" to consent.acceptedPrivacyPolicy,
+                    "aiConsentEnabled" to consent.aiConsentEnabled,
+                    "legalVersionLabel" to normalizedVersion,
+                    "consentSource" to normalizedSource,
+                ),
+            ),
+        )
     }
 }
 

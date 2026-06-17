@@ -23,13 +23,13 @@ enum LegalTextTemplateFactory {
         Verfuegbare Plaene koennen monatlich und/oder jaehrlich angeboten werden. Konkrete Preise und Laufzeiten werden vor Kauf im Store klar angezeigt.
 
         2. Abrechnung
-        Abrechnung und Verlangerung erfolgen ueber Apple App Store oder Google Play Store gemaess deren Store-Regeln.
+        Abrechnung und Verlangerung erfolgen ueber den Apple App Store gemaess den Store-Regeln.
 
         3. Automatische Verlaengerung
         Abos verlaengern sich automatisch, sofern sie nicht spaetestens vor Ende des laufenden Zeitraums im jeweiligen Store gekuendigt werden.
 
         4. Kuendigung
-        Kuendigungen erfolgen ausschliesslich ueber den jeweiligen Store-Account des Nutzers (Apple/Google), nicht direkt in der App.
+        Kuendigungen erfolgen ausschliesslich ueber den jeweiligen Store-Account des Nutzers, nicht direkt in der App.
 
         5. Restore
         Bereits gekaufte Abos koennen ueber "Restore purchases" / "Wiederherstellen" erneut synchronisiert werden.
@@ -136,8 +136,8 @@ enum LegalTextTemplateFactory {
         6. Zahlung, Fulfillment
         Externe Anbieter (z. B. Shopify, Zahlung, Versand, Fulfillment) erhalten nur fuer Abwicklung, Zustellung, Support und Nachweis noetige Daten.
 
-        7. KI und EU AI Act
-        KI ist Assistenz; Ausgaben vor verbindlicher Nutzung pruefen. Keine unnoetig sensiblen oder fremden Geheimnisse in Prompts.
+        7. KI, Drittanbieter und Einwilligung
+        KI ist Assistenz; Ausgaben vor verbindlicher Nutzung pruefen. KI-Funktionen bleiben fuer ein Konto aus, bis die KI-Datenfreigabe aktiv gewaehlt wird. Nach Zustimmung koennen Prompts, optionale Dateianhaenge, aktueller Chat-Kontext, Konto-ID, Nutzungsmetadaten und KI-Ausgaben an Google Cloud / Vertex AI (Gemini) uebermittelt werden, damit Bot, Visuals und Agent antworten koennen. Agent-Routen koennen je nach Konfiguration zusaetzlich xAI/Grok, Manus BYOS oder Activepieces/n8n verwenden. Diese Anbieter erhalten Daten nur fuer die ausgewaehlte Funktion und muessen vertraglich oder technisch ein angemessenes bzw. gleichwertiges Schutzniveau bieten. Keine unnoetig sensiblen oder fremden Geheimnisse in Prompts.
 
         8. Workflows / Webhooks
         Aktivierte Automationen: serverseitig gepruefte Uebermittlung an den konfigurierten Endpunkt (z. B. n8n). BYOS: externer Zugang in Ihrer Verantwortung. Konfigurationen sind pro Konto getrennt (Rechte, Kosten).

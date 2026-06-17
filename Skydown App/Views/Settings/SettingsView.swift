@@ -1375,7 +1375,10 @@ struct SettingsView: View {
         let zweizweiOrder = mergeZweizweiArtists(
             Array(Set(orderedZweizwei.map(\.artistName) + zweizweiCanonicalArtists))
         )
-        let zweizweiOrderIndex = Dictionary(uniqueKeysWithValues: zweizweiOrder.enumerated().map { ($1, $0) })
+        var zweizweiOrderIndex: [String: Int] = [:]
+        for (index, artistName) in zweizweiOrder.enumerated() where zweizweiOrderIndex[artistName] == nil {
+            zweizweiOrderIndex[artistName] = index
+        }
         return pagesBySlug.values.sorted { lhs, rhs in
             if lhs.brand != rhs.brand {
                 return lhs.brand.displayTitle < rhs.brand.displayTitle
@@ -3457,7 +3460,7 @@ struct SettingsView: View {
                         }
                     }
 
-                    Text(AppLocalized.text("settings.ai_runtime.bot_core_governance_hint", fallback: "Bot core and agent provider share governance across iOS and Android."))
+                    Text(AppLocalized.text("settings.ai_runtime.bot_core_governance_hint", fallback: "Bot core and agent provider share governance across Apple devices."))
                         .font(.footnote)
                         .foregroundColor(AppColors.secondaryText(for: effectiveColorScheme))
 
@@ -5200,10 +5203,8 @@ struct SettingsView: View {
              studioPriceID.isEmpty ||
              iosCreatorProductID.isEmpty ||
              iosStudioProductID.isEmpty ||
-             iosAppAppleID.isEmpty ||
-             androidCreatorProductID.isEmpty ||
-             androidStudioProductID.isEmpty) {
-            showToastMessage("Bitte Stripe-Price-IDs, iOS-/Android-Produkt-IDs und die Apple App ID eintragen, bevor du KI-Abo aktivierst.", style: .error)
+             iosAppAppleID.isEmpty) {
+            showToastMessage("Bitte Stripe-Price-IDs, iOS-Produkt-IDs und die Apple App ID eintragen, bevor du KI-Abo aktivierst.", style: .error)
             return
         }
 
@@ -6122,11 +6123,13 @@ private struct AISubscriptionPricingCard: View {
                 VStack(alignment: .trailing, spacing: SkydownLayout.stackSpacingDense) {
                     SettingsBadge(text: hasStripePricing ? "Stripe ok" : "Stripe fehlt", colorScheme: colorScheme)
                     SettingsBadge(text: hasIOSProducts ? "iOS ok" : "iOS fehlt", colorScheme: colorScheme)
-                    SettingsBadge(text: hasAndroidProducts ? "Android ok" : "Android offen", colorScheme: colorScheme)
+                    if !AppleReviewCompliance.hidesThirdPartyMediaSurfaces {
+                        SettingsBadge(text: hasAndroidProducts ? "Secondary ok" : "Secondary offen", colorScheme: colorScheme)
+                    }
                 }
             }
 
-            Text(AppLocalized.text("settings.ai_subscriptions.detail_hint", fallback: "Stripe prices plus native product IDs (iOS now, Android later). iOS uses price IDs, product IDs, and app ID."))
+            Text(AppLocalized.text("settings.ai_subscriptions.detail_hint", fallback: "Native App Store product IDs power iOS memberships for this app."))
                 .font(.footnote)
                 .foregroundColor(AppColors.secondaryText(for: colorScheme))
 
@@ -6172,19 +6175,21 @@ private struct AISubscriptionPricingCard: View {
                 placeholder: "1234567890"
             )
 
-            SettingsInputField(
-                title: "Android Creator Product ID",
-                text: $androidCreatorProductID,
-                colorScheme: colorScheme,
-                placeholder: "skydown_ai_creator"
-            )
+            if !AppleReviewCompliance.hidesThirdPartyMediaSurfaces {
+                SettingsInputField(
+                    title: "Secondary Creator Product ID",
+                    text: $androidCreatorProductID,
+                    colorScheme: colorScheme,
+                    placeholder: "skydown_ai_creator"
+                )
 
-            SettingsInputField(
-                title: "Android Studio Product ID",
-                text: $androidStudioProductID,
-                colorScheme: colorScheme,
-                placeholder: "skydown_ai_studio"
-            )
+                SettingsInputField(
+                    title: "Secondary Studio Product ID",
+                    text: $androidStudioProductID,
+                    colorScheme: colorScheme,
+                    placeholder: "skydown_ai_studio"
+                )
+            }
 
             SkydownBrandActionButton(
                 title: AppLocalized.text("settings.ai_subscriptions.save", fallback: "Save AI subscription"),

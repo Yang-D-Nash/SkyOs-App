@@ -11,7 +11,7 @@ final class UserProfileViewModel: ObservableObject {
     @Published var taglineDraft = ""
     @Published var bioDraft = ""
     @Published var instagramDraft = ""
-    @Published var aiAccessEnabledDraft = true
+    @Published var aiAccessEnabledDraft = false
     @Published var isSavingProfile = false
     @Published var isUploadingAvatar = false
     @Published var isUploadingMedia = false
@@ -223,7 +223,7 @@ final class UserProfileViewModel: ObservableObject {
         taglineDraft = user?.profileTagline ?? ""
         bioDraft = user?.profileBio ?? ""
         instagramDraft = user?.instagramHandle ?? ""
-        aiAccessEnabledDraft = user?.aiAccessEnabled ?? true
+        aiAccessEnabledDraft = user?.aiAccessEnabled ?? false
     }
 
     private func defaultTitle(for type: ProfileMediaType) -> String {

@@ -197,7 +197,7 @@ async function setUserRoleClaims({
     role: finalRole,
     isAdmin: roleHasAdminAccess(finalRole),
     quotaPlan,
-    aiAccessEnabled: existingData.aiAccessEnabled !== false,
+    aiAccessEnabled: roleHasOwnerAccess(finalRole) || existingData.aiAccessEnabled === true,
     termsAcceptedAt: existingData.termsAcceptedAt || admin.firestore.FieldValue.serverTimestamp(),
     privacyAcceptedAt: existingData.privacyAcceptedAt || admin.firestore.FieldValue.serverTimestamp(),
     termsVersion: nonEmptyString(existingData.termsVersion) || "legacy",
@@ -205,7 +205,7 @@ async function setUserRoleClaims({
     legalConsentSource: nonEmptyString(existingData.legalConsentSource) || "roles_sync",
     aiConsentGiven: typeof existingData.aiConsentGiven === "boolean" ?
       existingData.aiConsentGiven :
-      existingData.aiAccessEnabled !== false,
+      roleHasOwnerAccess(finalRole),
     aiConsentUpdatedAt: existingData.aiConsentUpdatedAt || admin.firestore.FieldValue.serverTimestamp(),
     aiConsentSource: nonEmptyString(existingData.aiConsentSource) || "roles_sync",
     aiTextRequestsPerDay: Number.isFinite(textLimit) && textLimit > 0 ? Math.floor(textLimit) : defaults.text,

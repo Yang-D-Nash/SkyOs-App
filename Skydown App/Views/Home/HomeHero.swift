@@ -39,25 +39,35 @@ struct HomeHeroIntroCard: View {
     let onOpenProfile: () -> Void
     let onOpenTrack: () -> Void
     let onOpenVideo: () -> Void
+    var hidesThirdPartyMediaSurfaces = false
     @ObservedObject private var screenHeaderSettingsStore = ScreenHeaderSettingsStore.shared
 
     private enum HeroPriorityTarget { case track, video }
 
     private var activeSignalCount: Int {
-        [viewModel.featuredTrack != nil, viewModel.featuredVideo != nil].filter { $0 }.count
+        if hidesThirdPartyMediaSurfaces {
+            return 0
+        }
+        return [viewModel.featuredTrack != nil, viewModel.featuredVideo != nil].filter { $0 }.count
     }
     private var dynamicTitle: String {
         AppLocalized.text("home.hero.title", fallback: "22kydwn")
     }
     private var dynamicSubtitle: String {
-        String(
+        if hidesThirdPartyMediaSurfaces {
+            return AppLocalized.text("home.hero.subtitle.review", fallback: "AI, tasks, notes and merch")
+        }
+        return String(
             format: AppLocalized.text("home.hero.live_count", fallback: "%d/%d live"),
             activeSignalCount,
             2
         )
     }
     private var dynamicDetail: String {
-        AppLocalized.text("home.hero.detail", fallback: "Open music, videos or merch.")
+        if hidesThirdPartyMediaSurfaces {
+            return AppLocalized.text("home.hero.detail.review", fallback: "Create with AI, organize work, and shop from one calm app.")
+        }
+        return AppLocalized.text("home.hero.detail", fallback: "Open music, videos or merch.")
     }
     private var heroPriorityTarget: HeroPriorityTarget {
         if viewModel.featuredTrack == nil { return .track }
@@ -95,34 +105,36 @@ struct HomeHeroIntroCard: View {
             edgeToEdge: true,
             onSurfaceTap: onOpenProfile
         ) {
-            HStack(alignment: .top, spacing: SkydownLayout.stackSpacingPill) {
-                ForEach(Array(heroPillOrder.enumerated()), id: \.offset) { index, target in
-                    let weight: CGFloat = index == 0 ? 1.3 : 1.0
-                    Group {
-                        switch target {
-                        case .track:
-                            BrandHeroPill(
-                                text: AppLocalized.text("home.utility.music", fallback: "Music"),
-                                colorScheme: colorScheme,
-                                tint: heroPillTint(for: .track),
-                                onTap: onOpenTrack
-                            )
-                        case .video:
-                            BrandHeroPill(
-                                text: AppLocalized.text("home.utility.videos", fallback: "Videos"),
-                                colorScheme: colorScheme,
-                                tint: heroPillTint(for: .video),
-                                onTap: onOpenVideo
-                            )
+            if !hidesThirdPartyMediaSurfaces {
+                HStack(alignment: .top, spacing: SkydownLayout.stackSpacingPill) {
+                    ForEach(Array(heroPillOrder.enumerated()), id: \.offset) { index, target in
+                        let weight: CGFloat = index == 0 ? 1.3 : 1.0
+                        Group {
+                            switch target {
+                            case .track:
+                                BrandHeroPill(
+                                    text: AppLocalized.text("home.utility.music", fallback: "Music"),
+                                    colorScheme: colorScheme,
+                                    tint: heroPillTint(for: .track),
+                                    onTap: onOpenTrack
+                                )
+                            case .video:
+                                BrandHeroPill(
+                                    text: AppLocalized.text("home.utility.videos", fallback: "Videos"),
+                                    colorScheme: colorScheme,
+                                    tint: heroPillTint(for: .video),
+                                    onTap: onOpenVideo
+                                )
+                            }
                         }
+                        .frame(maxWidth: .infinity)
+                        .layoutPriority(weight)
+                        .padding(.trailing, index == 0 ? SkydownLayout.stackSpacingTick : SkydownLayout.stackSpacingNone)
                     }
-                    .frame(maxWidth: .infinity)
-                    .layoutPriority(weight)
-                    .padding(.trailing, index == 0 ? SkydownLayout.stackSpacingTick : SkydownLayout.stackSpacingNone)
                 }
+                .padding(.top, SkydownLayout.stackSpacingMicro)
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .padding(.top, SkydownLayout.stackSpacingMicro)
-            .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 }

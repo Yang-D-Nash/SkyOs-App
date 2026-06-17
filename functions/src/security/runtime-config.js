@@ -20,13 +20,17 @@ function sanitizeRuntimeConfig(data = {}) {
     ? data.appCheckMode
     : DEFAULT_RUNTIME_CONFIG.appCheckMode;
 
+  const appCheckAiSoftFailEnabled = typeof data.appCheckAiSoftFailEnabled === "boolean" ?
+    data.appCheckAiSoftFailEnabled :
+    DEFAULT_RUNTIME_CONFIG.appCheckAiSoftFailEnabled;
+
   return {
     lockdown: data.lockdown === true,
     uploadsEnabled: data.uploadsEnabled !== false,
     registrationsEnabled: data.registrationsEnabled !== false,
     userWritesEnabled: data.userWritesEnabled !== false,
     appCheckMode,
-    appCheckAiSoftFailEnabled: data.appCheckAiSoftFailEnabled === true,
+    appCheckAiSoftFailEnabled,
     budgetLockdownEnabled: data.budgetLockdownEnabled === true,
     lastLockdownReason: typeof data.lastLockdownReason === "string" ? data.lastLockdownReason : "",
   };

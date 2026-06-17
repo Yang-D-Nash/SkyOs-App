@@ -6,6 +6,7 @@ struct HomeUtilityRow: View {
     let onOpenVideo: () -> Void
     let onOpenMerch: () -> Void
     let onOpenSettings: () -> Void
+    var hidesThirdPartyMediaSurfaces = false
 
     private enum UtilityKind: Hashable { case music, video, merch, settings }
 
@@ -17,7 +18,7 @@ struct HomeUtilityRow: View {
     }
 
     private var utilities: [UtilityItem] {
-        [
+        var items = [
             UtilityItem(
                 kind: .music,
                 title: AppLocalized.text("home.utility.music", fallback: "Music"),
@@ -43,6 +44,12 @@ struct HomeUtilityRow: View {
                 action: onOpenSettings
             )
         ]
+
+        if hidesThirdPartyMediaSurfaces {
+            items.removeAll { $0.kind == .music || $0.kind == .video }
+        }
+
+        return items
     }
 
     var body: some View {

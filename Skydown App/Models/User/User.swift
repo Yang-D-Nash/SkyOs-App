@@ -169,7 +169,8 @@ struct User: Codable, Identifiable {
     var isAdmin: Bool = false
     var role: String = UserRole.user.rawValue
     var quotaPlan: String = UserQuotaPlan.free.rawValue
-    var aiAccessEnabled: Bool = true
+    var aiAccessEnabled: Bool = false
+    var aiConsentGiven: Bool = false
     var aiTextRequestsPerDay: Int = UserRole.user.defaultAITextRequestsPerDay
     var aiVisualRequestsPerDay: Int = UserRole.user.defaultAIVisualRequestsPerDay
     var aiAgentRequestsPerDay: Int = UserRole.user.defaultAIAgentRequestsPerDay
@@ -237,6 +238,10 @@ struct User: Codable, Identifiable {
 
     var isPlatformOwner: Bool {
         resolvedRole == .owner
+    }
+
+    var hasAIDataSharingConsent: Bool {
+        isPlatformOwner || (aiAccessEnabled && aiConsentGiven)
     }
 
     var normalizedAISubscriptionStatus: String {
@@ -318,6 +323,7 @@ extension User {
             "role": role,
             "quotaPlan": quotaPlan,
             "aiAccessEnabled": aiAccessEnabled,
+            "aiConsentGiven": aiConsentGiven,
             "aiTextRequestsPerDay": aiTextRequestsPerDay,
             "aiVisualRequestsPerDay": aiVisualRequestsPerDay,
             "aiAgentRequestsPerDay": aiAgentRequestsPerDay,

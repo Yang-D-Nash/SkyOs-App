@@ -183,6 +183,7 @@ class MainActivity : ComponentActivity() {
             role = if (platformOwner) UserRole.Owner.rawValue else UserRole.User.rawValue,
             quotaPlan = quotaPlan.rawValue,
             aiAccessEnabled = true,
+            aiConsentGiven = true,
             aiTextRequestsPerDay = quotaPlan.aiTextRequestsPerDay,
             aiVisualRequestsPerDay = quotaPlan.aiVisualRequestsPerDay,
             aiAgentRequestsPerDay = quotaPlan.aiAgentRequestsPerDay,

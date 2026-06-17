@@ -6,14 +6,16 @@ readiness.
 
 ## Current Honest Read
 
-22kydwn already has real product substance: native apps, AI, reminders, tasks, notes, workflow
-automation, media, merch, membership, and owner controls. What was missing before this pass was
-the outer packaging:
+22kydwn has real product substance: native apps, AI, reminders, tasks, notes, workflow automation,
+media, merch, membership, and owner controls. The 2026-06 review pass closed the Apple-side launch,
+Sign in with Apple, Privacy/Terms, and AI data-sharing disclosure blockers for iOS build `10047`.
 
-- no single source of truth for App Store and Google Play metadata
-- no clear screenshot story across AI, media, membership, and commerce
-- no maintained public positioning line that explains the product in one sentence
-- no dedicated review/support prep for restore, billing clarity, and trust
+The remaining store work is operational rather than conceptual:
+
+- keep App Store and Google Play metadata aligned with `docs/store-listing.md`
+- keep screenshot mapping current across AI, media, membership, and commerce
+- keep public positioning stable across README, store listings, support, and legal pages
+- continue post-approval monitoring for auth, AI consent, restore, billing clarity, and support
 
 ## Product Positioning
 
@@ -34,11 +36,12 @@ Short public variant:
 
 ## Current Asset Read
 
-The repository has usable capture foundations and local Play-ready exports, but the public store set
-is not complete until console upload/mapping and final story/order approval are closed:
+The repository has usable capture foundations, iOS App Store exports, and local Play-ready exports.
+Console upload/mapping remains the owner-controlled final step:
 
 - iPhone raw set: 7 captures at `1320x2868` under `store-assets/ios/raw/`
 - iOS final set: 6 captures at `1320x2868` under `screenshots/final/ios/`
+- iOS App Store final set: 6 captures under `screenshots/final/ios-appstore/`
 - iPad final set: 7 captures at `2064x2752` under `screenshots/final/ipad/`
 - Android phone raw set: 7 captures at `1080x2424` under `store-assets/android/raw/`
 - Google Play Android phone export: 7 captures at `1242x2424` under `screenshots/final/google-play/android-phone/`

@@ -144,7 +144,14 @@ else
   fail "iOS DEVELOPMENT_TEAM is empty"
 fi
 
-ios_archive_path="$(find build/ios -maxdepth 1 -type d -name "22kydwn-${EXPECTED_VERSION}-${ios_build_number}-*.xcarchive" 2>/dev/null | sort | tail -1 || true)"
+ios_archive_path="$(
+  find build/ios -maxdepth 1 -type d \( \
+    -name "22kydwn-${EXPECTED_VERSION}-${ios_build_number}-*.xcarchive" \
+    -o -name "SkyOS-${EXPECTED_VERSION}-${ios_build_number}-*.xcarchive" \
+    -o -name "Skydown-App-*-${ios_build_number}.xcarchive" \
+    -o -name "Skydown-App-*-${ios_build_number}-*.xcarchive" \
+  \) 2>/dev/null | sort | tail -1 || true
+)"
 if [[ -n "$ios_archive_path" ]]; then
   archive_app_info="$ios_archive_path/Products/Applications/Skydown App.app/Info.plist"
   archive_display_name="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleDisplayName' "$archive_app_info")"

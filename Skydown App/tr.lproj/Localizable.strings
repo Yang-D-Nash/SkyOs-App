@@ -22,14 +22,17 @@
 "auth.email" = "E-posta";
 "auth.password" = "Sifre";
 "auth.sign_in" = "Giris yap";
+"auth.sign_in_apple" = "Apple ile giris yap";
 "auth.sign_in_google" = "Google ile giris yap";
 "auth.no_account_register" = "Henuz hesabin yok mu? Kaydol";
 "auth.register.section" = "Hesap olustur";
 "auth.username" = "Kullanici adi";
 "auth.confirm_password" = "Sifreyi onayla";
 "auth.register" = "Kaydol";
+"auth.register_apple" = "Apple ile kaydol";
 "auth.register_google" = "Google ile kaydol";
 "auth.register.google_hint" = "Hesabin ilk Google girisinde otomatik olusturulur.";
+"auth.register.apple_hint" = "E-postami Gizle Apple ile desteklenir.";
 "auth.register.username_hint" = "Yukarida bir kullanici adi girersen profilinde kullanilir.";
 "auth.register.title" = "Yeni hesap";
 "common.cancel" = "Iptal";
@@ -190,7 +193,7 @@
 "ai.level.pro.subtitle" = "Daha derin analiz için";
 "ai.level.standard.subtitle" = "Günlük işler için";
 "ai.level.unavailable" = "Bu mod henüz mevcut erişiminiz için mevcut değil.";
-"ai.membership.annual_coming" = "Yerel faturalandırmada bir sonraki seçenek yıllık seçenektir.";
+"ai.membership.annual_coming" = "Monthly plans are managed through App Store subscriptions.";
 "ai.membership.available" = "mevcut";
 "ai.membership.creator_detail" = "Daha fazla erişim, premium çıktılar, öncelik";
 "ai.membership.current_plan" = "Planı";
@@ -410,7 +413,7 @@
 "settings.ai_prompts.empty_resets_default" = "Boş alanlar otomatik olarak varsayılana sıfırlanır.";
 "settings.ai_prompts.intro" = "AdminConfig/aiPromptSettings'deki bot, görsel ve aracı talimatları. İsteğe bağlı küresel varlık bağlantısı.";
 "settings.ai_prompts.save" = "AI talimatlarını kaydet";
-"settings.ai_runtime.bot_core_governance_hint" = "Bot çekirdeği ve aracı sağlayıcı, iOS ve Android genelinde yönetimi paylaşır.";
+"settings.ai_runtime.bot_core_governance_hint" = "Bot core and agent provider share governance across Apple devices.";
 "settings.ai_runtime.bot_core_heading" = "Bot çekirdeği (adminConfig/aiRuntime.bot)";
 "settings.ai_runtime.expected_impact_prefix" = "Beklenen etki";
 "settings.ai_runtime.faq_priority_live_owner" = "Canlı -> Sahip -> Genel";
@@ -429,7 +432,7 @@
 "settings.ai_runtime.strongest_trigger_prefix" = "En güçlü tetikleyici";
 "settings.ai_runtime.weak_trigger_prefix" = "Zayıf tetik";
 "settings.ai_subscriptions.coming_soon_ids_pending" = "Abonelikler hazırlık aşamasındadır. Kimlikler bekleniyor.";
-"settings.ai_subscriptions.detail_hint" = "Stripe fiyatları artı yerel ürün kimlikleri (şimdi iOS, daha sonra Android). iOS, fiyat kimliklerini, ürün kimliklerini ve uygulama kimliğini kullanır.";
+"settings.ai_subscriptions.detail_hint" = "Native App Store product IDs power iOS memberships for this app.";
 "settings.ai_subscriptions.manage_subscription" = "Aboneliği yönet";
 "settings.ai_subscriptions.restore_purchases" = "Satın alınanları geri yükle";
 "settings.ai_subscriptions.save" = "AI aboneliğini kaydet";
@@ -935,7 +938,7 @@
 "ai.composer.subtitle" = "Everything below is dropdowns — one send is enough.";
 "ai.composer.title" = "New request";
 "ai.composer.tone" = "Tone";
-"ai.composer.visual_placeholder" = "Describe scene light, mood, style. One sentence is enough to start.";
+"ai.composer.visual_placeholder" = "Describe the goal, subject, lighting, and format.";
 "ai.decision.badge.why" = "Why";
 "ai.decision.block_format" = "Block: %@";
 "ai.decision.fallback_format" = "Fallback: %@";
@@ -946,7 +949,7 @@
 "ai.decision.state.degraded" = "Degraded";
 "ai.decision.state.faq_answer" = "FAQ";
 "ai.decision.state.retryable" = "Retry";
-"ai.decision.summary.placeholder" = "Answer path documented.";
+"ai.decision.summary.placeholder" = "Response path documented.";
 "ai.decision.topic_format" = "Topic: %@";
 "ai.fab.state.prompt" = "Prompt";
 "ai.fab.state.working" = "Working";
@@ -1000,8 +1003,8 @@
 "videohub.upload.title" = "Video upload";
 
 /* sync_localizations: filled from en */
-"profile.ai_toggle.subtitle" = "Off pauses bot, visuals, and agent.";
-"profile.ai_toggle.title" = "AI enabled for my account";
+"profile.ai_toggle.subtitle" = "On sends AI prompts, optional attachments, recent context, account ID, usage metadata and outputs to Google Cloud / Vertex AI (Gemini). Off blocks Bot, Visuals and Agent.";
+"profile.ai_toggle.title" = "Allow AI data sharing";
 "profile.edit.subtitle" = "Name, tagline, contact — live on your profile.";
 "profile.field.bio" = "Bio";
 "profile.field.instagram" = "Instagram";

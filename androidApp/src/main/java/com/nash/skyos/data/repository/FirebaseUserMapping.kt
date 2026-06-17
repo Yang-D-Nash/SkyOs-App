@@ -28,7 +28,8 @@ internal fun FirebaseUser.toSharedUser(
         isAdmin = isAdmin,
         role = resolvedRole.rawValue,
         quotaPlan = quotaPlan.rawValue,
-        aiAccessEnabled = true,
+        aiAccessEnabled = resolvedRole == UserRole.Owner,
+        aiConsentGiven = resolvedRole == UserRole.Owner,
         aiTextRequestsPerDay = quotaPlan.aiTextRequestsPerDay,
         aiVisualRequestsPerDay = quotaPlan.aiVisualRequestsPerDay,
         aiAgentRequestsPerDay = quotaPlan.aiAgentRequestsPerDay,
@@ -82,7 +83,8 @@ internal fun DocumentSnapshot.toSharedUser(authUser: FirebaseUser? = null): User
         isAdmin = resolvedRole.hasStaffAccess,
         role = resolvedRole.rawValue,
         quotaPlan = resolvedQuotaPlan.rawValue,
-        aiAccessEnabled = data["aiAccessEnabled"] as? Boolean ?: true,
+        aiAccessEnabled = data["aiAccessEnabled"] as? Boolean ?: (resolvedRole == UserRole.Owner),
+        aiConsentGiven = data["aiConsentGiven"] as? Boolean ?: (resolvedRole == UserRole.Owner),
         aiTextRequestsPerDay = (data["aiTextRequestsPerDay"] as? Number)?.toInt()
             ?: resolvedQuotaPlan.aiTextRequestsPerDay,
         aiVisualRequestsPerDay = (data["aiVisualRequestsPerDay"] as? Number)?.toInt()
@@ -115,6 +117,7 @@ internal fun User.toFirestorePayload(): Map<String, Any?> {
         "role" to role,
         "quotaPlan" to quotaPlan,
         "aiAccessEnabled" to aiAccessEnabled,
+        "aiConsentGiven" to aiConsentGiven,
         "aiTextRequestsPerDay" to aiTextRequestsPerDay,
         "aiVisualRequestsPerDay" to aiVisualRequestsPerDay,
         "aiAgentRequestsPerDay" to aiAgentRequestsPerDay,

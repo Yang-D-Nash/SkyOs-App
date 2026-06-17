@@ -1,0 +1,1 @@
+Registrierung, Server-Bootstrap und Stabilitaet.

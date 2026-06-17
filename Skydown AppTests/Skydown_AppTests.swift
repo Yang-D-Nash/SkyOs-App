@@ -286,6 +286,7 @@ private struct TestAuthService: AuthServicing {
     func observeAuthState(_ onChange: @escaping @MainActor (User?) -> Void) -> () -> Void { {} }
     func signIn(email: String, password: String) async throws {}
     func signInWithGoogle(preferredUsername: String?, registrationConsent: RegistrationLegalConsent?) async throws {}
+    func signInWithApple(preferredUsername: String?, registrationConsent: RegistrationLegalConsent?) async throws {}
     func register(username: String, email: String, whatsApp: String, password: String, registrationConsent: RegistrationLegalConsent) async throws {}
     func updateCurrentProfile(username: String, whatsApp: String?, profileTagline: String?, profileBio: String?, instagramHandle: String?) async throws -> User {
         throw NSError(domain: "TestAuthService", code: 1)

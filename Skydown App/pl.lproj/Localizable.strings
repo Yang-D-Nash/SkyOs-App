@@ -22,14 +22,17 @@
 "auth.email" = "E-mail";
 "auth.password" = "Haslo";
 "auth.sign_in" = "Zaloguj sie";
+"auth.sign_in_apple" = "Zaloguj sie przez Apple";
 "auth.sign_in_google" = "Zaloguj sie przez Google";
 "auth.no_account_register" = "Nie masz konta? Zarejestruj sie";
 "auth.register.section" = "Utworz konto";
 "auth.username" = "Nazwa uzytkownika";
 "auth.confirm_password" = "Potwierdz haslo";
 "auth.register" = "Zarejestruj sie";
+"auth.register_apple" = "Zarejestruj sie przez Apple";
 "auth.register_google" = "Zarejestruj sie przez Google";
 "auth.register.google_hint" = "Twoje konto zostanie utworzone automatycznie przy pierwszym logowaniu Google.";
+"auth.register.apple_hint" = "Ukryj moj e-mail jest obslugiwane przez Apple.";
 "auth.register.username_hint" = "Jesli wpiszesz nazwe uzytkownika powyzej, zostanie uzyta w profilu.";
 "auth.register.title" = "Nowe konto";
 "common.cancel" = "Anuluj";
@@ -190,7 +193,7 @@
 "ai.level.pro.subtitle" = "Dla głębszej analizy";
 "ai.level.standard.subtitle" = "Do codziennej pracy";
 "ai.level.unavailable" = "Ten tryb nie jest jeszcze dostępny dla bieżącego dostępu.";
-"ai.membership.annual_coming" = "Opcja roczna będzie następna w natywnych rozliczeniach.";
+"ai.membership.annual_coming" = "Monthly plans are managed through App Store subscriptions.";
 "ai.membership.available" = "dostępny";
 "ai.membership.creator_detail" = "Większy zasięg, produkty premium, priorytet";
 "ai.membership.current_plan" = "Plan";
@@ -410,7 +413,7 @@
 "settings.ai_prompts.empty_resets_default" = "Puste pola są automatycznie resetowane do wartości domyślnych.";
 "settings.ai_prompts.intro" = "Instrukcje bota, wizualne i agenta w adminConfig/aiPromptSettings. Opcjonalny globalny link do zasobów.";
 "settings.ai_prompts.save" = "Zapisywanie instrukcji AI";
-"settings.ai_runtime.bot_core_governance_hint" = "Rdzeń bota i dostawca agenta współdzielą zarządzanie w systemach iOS i Android.";
+"settings.ai_runtime.bot_core_governance_hint" = "Bot core and agent provider share governance across Apple devices.";
 "settings.ai_runtime.bot_core_heading" = "Rdzeń bota (adminConfig/aiRuntime.bot)";
 "settings.ai_runtime.expected_impact_prefix" = "Oczekiwany wpływ";
 "settings.ai_runtime.faq_priority_live_owner" = "Live -> Właściciel -> Ogólne";
@@ -429,7 +432,7 @@
 "settings.ai_runtime.strongest_trigger_prefix" = "Najsilniejszy wyzwalacz";
 "settings.ai_runtime.weak_trigger_prefix" = "Słaby spust";
 "settings.ai_subscriptions.coming_soon_ids_pending" = "Subskrypcje są w przygotowaniu. Oczekujemy na identyfikatory.";
-"settings.ai_subscriptions.detail_hint" = "Ceny Stripe plus natywne identyfikatory produktów (iOS teraz, Android później). iOS używa identyfikatorów cen, identyfikatorów produktów i identyfikatorów aplikacji.";
+"settings.ai_subscriptions.detail_hint" = "Native App Store product IDs power iOS memberships for this app.";
 "settings.ai_subscriptions.manage_subscription" = "Zarządzanie subskrypcją";
 "settings.ai_subscriptions.restore_purchases" = "Przywracanie zakupów";
 "settings.ai_subscriptions.save" = "Oszczędzaj subskrypcję AI";
@@ -935,7 +938,7 @@
 "ai.composer.subtitle" = "Everything below is dropdowns — one send is enough.";
 "ai.composer.title" = "New request";
 "ai.composer.tone" = "Tone";
-"ai.composer.visual_placeholder" = "Describe scene light, mood, style. One sentence is enough to start.";
+"ai.composer.visual_placeholder" = "Describe the goal, subject, lighting, and format.";
 "ai.decision.badge.why" = "Why";
 "ai.decision.block_format" = "Block: %@";
 "ai.decision.fallback_format" = "Fallback: %@";
@@ -946,7 +949,7 @@
 "ai.decision.state.degraded" = "Degraded";
 "ai.decision.state.faq_answer" = "FAQ";
 "ai.decision.state.retryable" = "Retry";
-"ai.decision.summary.placeholder" = "Answer path documented.";
+"ai.decision.summary.placeholder" = "Response path documented.";
 "ai.decision.topic_format" = "Topic: %@";
 "ai.fab.state.prompt" = "Prompt";
 "ai.fab.state.working" = "Working";
@@ -1000,8 +1003,8 @@
 "videohub.upload.title" = "Video upload";
 
 /* sync_localizations: filled from en */
-"profile.ai_toggle.subtitle" = "Off pauses bot, visuals, and agent.";
-"profile.ai_toggle.title" = "AI enabled for my account";
+"profile.ai_toggle.subtitle" = "On sends AI prompts, optional attachments, recent context, account ID, usage metadata and outputs to Google Cloud / Vertex AI (Gemini). Off blocks Bot, Visuals and Agent.";
+"profile.ai_toggle.title" = "Allow AI data sharing";
 "profile.edit.subtitle" = "Name, tagline, contact — live on your profile.";
 "profile.field.bio" = "Bio";
 "profile.field.instagram" = "Instagram";

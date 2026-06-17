@@ -51,12 +51,15 @@ class LoginViewModel: ObservableObject {
         isLoading = false
     }
 
-    func signInWithGoogle() async {
+    func signInWithGoogle(registrationConsent: RegistrationLegalConsent? = nil) async {
         isLoading = true
         errorMessage = nil
 
         do {
-            try await authService.signInWithGoogle()
+            try await authService.signInWithGoogle(
+                preferredUsername: nil,
+                registrationConsent: registrationConsent
+            )
             isAuthenticated = true
             showUserToast("Google-Anmeldung erfolgreich!", style: .success)
         } catch {
@@ -64,6 +67,27 @@ class LoginViewModel: ObservableObject {
             errorMessage = error.localizedDescription
             isAuthenticated = false
             showUserToast("Fehler bei Google-Anmeldung: \(error.localizedDescription)", style: .error)
+        }
+
+        isLoading = false
+    }
+
+    func signInWithApple(registrationConsent: RegistrationLegalConsent? = nil) async {
+        isLoading = true
+        errorMessage = nil
+
+        do {
+            try await authService.signInWithApple(
+                preferredUsername: nil,
+                registrationConsent: registrationConsent
+            )
+            isAuthenticated = true
+            showUserToast("Apple-Anmeldung erfolgreich!", style: .success)
+        } catch {
+            skydownDebugLog("Dev Fehler bei Apple-Anmeldung: \(error.localizedDescription)")
+            errorMessage = error.localizedDescription
+            isAuthenticated = false
+            showUserToast("Fehler bei Apple-Anmeldung: \(error.localizedDescription)", style: .error)
         }
 
         isLoading = false

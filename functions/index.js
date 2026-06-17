@@ -28,6 +28,7 @@ const {
   setUserRoleClaims,
   syncClaimsForCurrentUser,
 } = require("./src/security/roles");
+const {bootstrapRegisteredUser} = require("./src/security/bootstrap-registered-user");
 const {
   areRegistrationsBlocked,
   getRuntimeConfig,
@@ -1287,7 +1288,7 @@ function resolveAiLimits(userData = {}) {
   return {
     role,
     quotaPlan,
-    isEnabled: userData.aiAccessEnabled !== false && userData.aiConsentGiven !== false,
+    isEnabled: userData.aiAccessEnabled === true && userData.aiConsentGiven === true,
     text: resolvedLimit(text, defaults.text),
     visual: resolvedLimit(visual, defaults.visual),
     agent: resolvedLimit(agent, defaults.agent),
@@ -1411,7 +1412,7 @@ async function ensureAuthUserBootstrapDocument(userRecord, {forcedRole = null} =
     }
 
     if (typeof existingData.aiAccessEnabled !== "boolean") {
-      updates.aiAccessEnabled = true;
+      updates.aiAccessEnabled = false;
     }
 
     if (!(existingData.termsAcceptedAt instanceof admin.firestore.Timestamp)) {
@@ -1435,7 +1436,7 @@ async function ensureAuthUserBootstrapDocument(userRecord, {forcedRole = null} =
     }
 
     if (typeof existingData.aiConsentGiven !== "boolean") {
-      updates.aiConsentGiven = existingData.aiAccessEnabled !== false;
+      updates.aiConsentGiven = false;
     }
 
     if (!(existingData.aiConsentUpdatedAt instanceof admin.firestore.Timestamp)) {
@@ -19032,6 +19033,22 @@ exports.syncCurrentUserClaims = onCall({
 }, async (request) => {
   await assertCallableSecurity(request, "syncCurrentUserClaims");
   return syncClaimsForCurrentUser(request.auth);
+});
+
+exports.bootstrapRegisteredUser = onCall({
+  region: "us-central1",
+  timeoutSeconds: 60,
+}, async (request) => {
+  const runtimeConfig = await getRuntimeConfig();
+  await assertCallableSecurity(request, "bootstrapRegisteredUser");
+  if (!request.auth?.uid) {
+    throw new HttpsError("unauthenticated", "Bitte melde dich an.");
+  }
+  return bootstrapRegisteredUser({
+    auth: request.auth,
+    data: request.data,
+    runtimeConfig,
+  });
 });
 
 exports.deleteCurrentUserAccount = onCall({

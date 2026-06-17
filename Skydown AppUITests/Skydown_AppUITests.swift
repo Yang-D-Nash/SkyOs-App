@@ -365,6 +365,56 @@ final class Skydown_AppUITests: XCTestCase {
         saveScreenshot(name: "07-membership")
     }
 
+    /// Slow navigation for premium simulator screen recordings (see scripts/capture_premium_sim_recordings.sh).
+    @MainActor
+    func testPremiumTrailerCapture() throws {
+        let app = XCUIApplication()
+        app.launchArguments += [
+            "-AppleLanguages",
+            "(en)",
+            "-AppleLocale",
+            "en_US",
+            "-ui_test_start_main_shell",
+            "-ui_test_signed_in",
+            "-ui_test_merch_flow",
+        ]
+        app.launch()
+
+        enterMainShellIfNeeded(app: app)
+
+        tapTab(app: app, index: 2)
+        waitForPremiumSettle()
+        app.swipeUp()
+        waitForPremiumSettle(short: true)
+
+        tapTab(app: app, index: 4)
+        waitForPremiumSettle()
+        app.swipeUp()
+        waitForPremiumSettle(short: true)
+
+        let immersiveExit = app.buttons["ai.hub.exit"].firstMatch
+        if immersiveExit.waitForExistence(timeout: 6) {
+            immersiveExit.tap()
+            _ = waitForMainShellChrome(app: app, timeout: 15)
+            waitForPremiumSettle(short: true)
+        }
+
+        tapTab(app: app, index: 1)
+        waitForPremiumSettle()
+        app.swipeUp()
+        waitForPremiumSettle(short: true)
+
+        tapTab(app: app, index: 3)
+        waitForPremiumSettle()
+        app.swipeUp()
+        waitForPremiumSettle(short: true)
+
+        tapTab(app: app, index: 0)
+        waitForPremiumSettle()
+        app.swipeUp()
+        waitForPremiumSettle(short: true)
+    }
+
     @MainActor
     func testMerchFullscreenCanBeClosed() throws {
         let app = XCUIApplication()
@@ -1205,6 +1255,12 @@ private extension Skydown_AppUITests {
     @MainActor
     func waitForUISettle() {
         RunLoop.current.run(until: Date().addingTimeInterval(1.8))
+    }
+
+    @MainActor
+    func waitForPremiumSettle(short: Bool = false) {
+        let seconds: TimeInterval = short ? 1.2 : 3.5
+        RunLoop.current.run(until: Date().addingTimeInterval(seconds))
     }
 
     /// Settings uses a `LazyVStack`: owner workspace + lock card can appear only after scrolling.

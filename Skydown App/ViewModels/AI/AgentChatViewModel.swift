@@ -86,15 +86,18 @@ enum AgentExecutionMode: String, CaseIterable, Identifiable {
     var placeholder: String {
         switch self {
         case .release:
-            return "Zum Beispiel: Release-Plan fuer Freitag."
+            return "Nenne Release-Ziel, Datum, Assets und naechste Schritte."
         case .briefing:
-            return "Zum Beispiel: Briefing fuer ein Video-Team."
+            return "Beschreibe Ziel, Team, Mood und Deliverables."
         case .content:
-            return "Zum Beispiel: Content-Plan fuer Reels und Story."
+            return "Nenne Kampagnenziel, Format und Zeitraum."
         case .merch:
-            return "Zum Beispiel: Struktur fuer einen Merch-Drop."
+            return "Beschreibe Produkt, Drop-Ziel und To-dos."
         case .automation:
-            return "Zum Beispiel: Instagram, TikTok, YouTube, Meta oder Spotify analysieren."
+            if AppleReviewCompliance.hidesThirdPartyMediaSurfaces {
+                return "Beschreibe Aufgaben, Notizen oder Reminder, die strukturiert werden sollen."
+            }
+            return "Beschreibe Analyseziel, Quellen und gewuenschte naechste Schritte."
         }
     }
 
@@ -116,7 +119,7 @@ enum AgentExecutionMode: String, CaseIterable, Identifiable {
             ]
         case .content:
             return [
-                "Erstelle einen Content-Plan fuer TikTok, Reels und Story mit Timing.",
+                "Erstelle einen Content-Plan fuer Shortform, Story und Timing.",
                 "Plane 5 Tage Promo-Content fuer einen neuen Track.",
                 "Mach eine Hook- und CTA-Strategie fuer Shortform-Content.",
                 "Strukturiere eine Woche Content aus einem Dreh heraus."
@@ -129,9 +132,17 @@ enum AgentExecutionMode: String, CaseIterable, Identifiable {
                 "Plane eine Merch-Aktion mit Story, Shop und Follow-up."
             ]
         case .automation:
+            if AppleReviewCompliance.hidesThirdPartyMediaSurfaces {
+                return [
+                    "Erstelle aus diesem Ziel konkrete Tasks mit Reihenfolge und Ownern.",
+                    "Fasse diese Idee als speicherbare Note mit naechsten Schritten zusammen.",
+                    "Plane einen Reminder-Ablauf mit Zeitpunkt, Kontext und Follow-up.",
+                    "Pruefe diesen Workflow auf Risiken, Luecken und klare naechste Aktionen."
+                ]
+            }
             return [
-                "Analysiere Instagram und TikTok: welche Hooks, Formate und naechsten Tests sind sinnvoll?",
-                "Vergleiche YouTube, Meta und Spotify und gib mir eine klare Content-Prioritaet.",
+                "Analysiere vorhandene Kanaldaten: welche Hooks, Formate und naechsten Tests sind sinnvoll?",
+                "Vergleiche die wichtigsten Quellen und gib mir eine klare Content-Prioritaet.",
                 "Pruefe dieses Profil fuer Release-Potenzial: Signale, Risiken, naechste drei Schritte.",
                 "Baue aus der Social-Analyse eine speicherbare Note mit Tasks fuer den naechsten Workflow."
             ]

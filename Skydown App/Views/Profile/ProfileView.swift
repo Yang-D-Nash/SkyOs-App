@@ -239,7 +239,7 @@ struct ProfileView: View {
 
     private var aiSystemStatusTitle: String {
         guard let user = viewModel.currentUser else { return localized("profile.ai_status.guest", "Guest mode") }
-        if !user.aiAccessEnabled { return localized("profile.ai_status.paused", "AI paused") }
+        if !user.hasAIDataSharingConsent { return localized("profile.ai_status.paused", "AI paused") }
         if user.hasActiveAISubscription { return localized("profile.ai_status.premium", "Premium active") }
         return localized("profile.ai_status.base", "Base active")
     }
@@ -739,9 +739,9 @@ struct ProfileView: View {
 
                 Toggle(isOn: $viewModel.aiAccessEnabledDraft) {
                     VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingNano) {
-                        Text(localized("profile.ai_toggle.title", "AI enabled for my account"))
+                        Text(localized("profile.ai_toggle.title", "Allow AI data sharing"))
                             .font(.subheadline.weight(.semibold))
-                        Text(localized("profile.ai_toggle.subtitle", "Off pauses bot, visuals, and agent."))
+                        Text(localized("profile.ai_toggle.subtitle", "On sends AI prompts, optional attachments, recent context, account ID, usage metadata and outputs to Google Cloud / Vertex AI (Gemini). Off blocks Bot, Visuals and Agent."))
                             .font(.caption)
                             .foregroundColor(AppColors.secondaryText(for: colorScheme))
                     }

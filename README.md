@@ -38,10 +38,10 @@ Die App richtet sich an Creator, Betreiber und Power-User, die KI, Medien, Produ
 | Feld | Stand im Checkout |
 | --- | --- |
 | Produktversion | `1.0.0` in `VERSION`, Android `versionName`, iOS `MARKETING_VERSION` und `functions/package.json` |
-| Android | `applicationId` `com.nash.skyos`, `versionCode` `10038`, SDK 36, minSdk 26 |
-| Apple | Bundle-ID `com.skydown.ios`, Build `10033`, Display Name `22kydwn`, Mac Catalyst aktiviert |
+| Android | `applicationId` `com.nash.skyos`, `versionCode` `10040`, SDK 36, minSdk 26 |
+| Apple | Bundle-ID `com.skydown.ios`, Build `10047`, Display Name `22kydwn`, Mac Catalyst aktiviert |
 | Backend | Firebase Functions in `us-central1`, 64 Exports laut `npm run list-exports --prefix functions` |
-| Release-Kandidat | iOS `22kydwn 1.0.0 (10033)` hochgeladen und Android `22kydwn 1.0.0 (10038)` als Play-Internal-Draft hochgeladen; Store-Copy in `docs/store-listing.md` |
+| Release-Status | Apple Review ist fuer iOS `22kydwn 1.0.0 (10047)` durch; Android `22kydwn 1.0.0 (10040)` bleibt der aktuelle Play-Kandidat; Store-Copy in `docs/store-listing.md` |
 | Marke | Dachmarke `22kydwn`; Video `Skydown Entertainment`; Musik `ZweiZwei`; Merch-Linien unveraendert |
 | Lokale Qualität | `./scripts/ci_local_gate.sh` bündelt Shared-Tests, Android-Checks und Functions-/Rules-Tests |
 | Veröffentlichungsmodell | Closed Source mit öffentlicher README-/Dokumentationsspiegelung für Transparenz |
@@ -110,6 +110,7 @@ Gleichzeitig ist das Projekt bewusst transparent dokumentiert: Die öffentliche 
 | Externe Workflows | Activepieces/n8n-Konfigurationen, Secret-geschützte HTTP-Endpunkte und Agent-Bridge-Auditpfade. |
 | Statische Website | Firebase-Hosting-Seiten in `site/` für Datenschutz, Nutzungsbedingungen und Support. |
 | Premium UI System | Gemeinsame Premium-Controls, Token, Loading-/Empty-/Error-Zustände und ruhige Admin-Komponenten für iOS und Android. |
+| App-Review-Härtung | Sign in with Apple, Social-Login-Consent, AI-Datenfreigabe, Privacy/Terms-Gates und Launch-Verhalten sind in Build `10047` fuer Review abgesichert. |
 
 ## Nutzen
 

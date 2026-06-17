@@ -59,6 +59,15 @@ final class UITestAuthService: @preconcurrency AuthServicing {
         notifyObservers()
     }
 
+    func signInWithApple(
+        preferredUsername: String?,
+        registrationConsent: RegistrationLegalConsent?
+    ) async throws {
+        defaults.removeObject(forKey: persistedEmailKey)
+        currentUser = Self.fixtureUser(email: "apple-reviewer@privaterelay.appleid.com", username: preferredUsername)
+        notifyObservers()
+    }
+
     func signInWithGoogle(
         preferredUsername: String?,
         registrationConsent: RegistrationLegalConsent?
@@ -106,6 +115,7 @@ final class UITestAuthService: @preconcurrency AuthServicing {
     func updateCurrentAIAccessEnabled(_ enabled: Bool) async throws -> User {
         var updated = currentUser ?? Self.fixtureUser()
         updated.aiAccessEnabled = enabled
+        updated.aiConsentGiven = enabled
         currentUser = updated
         notifyObservers()
         return updated
@@ -163,6 +173,7 @@ final class UITestAuthService: @preconcurrency AuthServicing {
                 role: UserRole.owner.rawValue,
                 quotaPlan: UserQuotaPlan.ownerUnlimited.rawValue,
                 aiAccessEnabled: true,
+                aiConsentGiven: true,
                 aiTextRequestsPerDay: UserRole.owner.defaultAITextRequestsPerDay,
                 aiVisualRequestsPerDay: UserRole.owner.defaultAIVisualRequestsPerDay,
                 aiAgentRequestsPerDay: UserRole.owner.defaultAIAgentRequestsPerDay,
@@ -195,6 +206,7 @@ final class UITestAuthService: @preconcurrency AuthServicing {
             role: resolvedRole.rawValue,
             quotaPlan: resolvedPlan.rawValue,
             aiAccessEnabled: true,
+            aiConsentGiven: true,
             aiTextRequestsPerDay: resolvedPlan.aiTextRequestsPerDay,
             aiVisualRequestsPerDay: resolvedPlan.aiVisualRequestsPerDay,
             aiAgentRequestsPerDay: resolvedPlan.aiAgentRequestsPerDay,

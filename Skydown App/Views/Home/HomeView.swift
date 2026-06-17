@@ -147,7 +147,8 @@ struct HomeViewContent: View {
                                     colorScheme: colorScheme,
                                     onOpenProfile: onOpenProfile,
                                     onOpenTrack: openReleaseSection,
-                                    onOpenVideo: openVideoSection
+                                    onOpenVideo: openVideoSection,
+                                    hidesThirdPartyMediaSurfaces: AppleReviewCompliance.hidesThirdPartyMediaSurfaces
                                 )
                                 .padding(.vertical, 4)
                                 .homeReveal(0)
@@ -157,21 +158,24 @@ struct HomeViewContent: View {
                                     onOpenMusic: openReleaseSection,
                                     onOpenVideo: openVideoSection,
                                     onOpenMerch: onOpenCart,
-                                    onOpenSettings: onOpenSettings
+                                    onOpenSettings: onOpenSettings,
+                                    hidesThirdPartyMediaSurfaces: AppleReviewCompliance.hidesThirdPartyMediaSurfaces
                                 )
                                 .homeReveal(2)
 
-                                HomeArtistSocialLinksRow(
-                                    colorScheme: colorScheme,
-                                    onOpenArtistPage: { artistName in
-                                        if let onOpenArtistPage {
-                                            onOpenArtistPage(artistName)
-                                        } else {
-                                            openReleaseSection()
+                                if !AppleReviewCompliance.hidesThirdPartyMediaSurfaces {
+                                    HomeArtistSocialLinksRow(
+                                        colorScheme: colorScheme,
+                                        onOpenArtistPage: { artistName in
+                                            if let onOpenArtistPage {
+                                                onOpenArtistPage(artistName)
+                                            } else {
+                                                openReleaseSection()
+                                            }
                                         }
-                                    }
-                                )
+                                    )
                                     .homeReveal(3)
+                                }
 
                                 HomeProductivityOverviewSection(
                                     colorScheme: colorScheme,
@@ -230,15 +234,17 @@ struct HomeViewContent: View {
                                 )
                             }
 
-                            HomeMediaClusterSection(
-                                colorScheme: colorScheme,
-                                viewModel: viewModel,
-                                playbackManager: audioPlayerManager,
-                                videoPlaybackManager: videoPlaybackManager,
-                                onOpenVideoHub: openVideoHubFromMediaCluster(video:),
-                                onOpenOriginal: openOriginalFromMediaCluster(video:)
-                            )
-                            .homeReveal(4)
+                            if !AppleReviewCompliance.hidesThirdPartyMediaSurfaces {
+                                HomeMediaClusterSection(
+                                    colorScheme: colorScheme,
+                                    viewModel: viewModel,
+                                    playbackManager: audioPlayerManager,
+                                    videoPlaybackManager: videoPlaybackManager,
+                                    onOpenVideoHub: openVideoHubFromMediaCluster(video:),
+                                    onOpenOriginal: openOriginalFromMediaCluster(video:)
+                                )
+                                .homeReveal(4)
+                            }
 
                             Text(
                                 AppLocalized.text(

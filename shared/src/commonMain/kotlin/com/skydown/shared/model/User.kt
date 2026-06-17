@@ -111,7 +111,8 @@ data class User(
     val isAdmin: Boolean = false,
     val role: String = UserRole.User.rawValue,
     val quotaPlan: String = UserQuotaPlan.Free.rawValue,
-    val aiAccessEnabled: Boolean = true,
+    val aiAccessEnabled: Boolean = false,
+    val aiConsentGiven: Boolean = false,
     val aiTextRequestsPerDay: Int = 30,
     val aiVisualRequestsPerDay: Int = 4,
     val aiAgentRequestsPerDay: Int = 18,
@@ -162,3 +163,6 @@ val User.resolvedAiHistoryRetentionDays: Int
 
 val User.isPlatformOwner: Boolean
     get() = resolvedRole == UserRole.Owner
+
+val User.hasAiDataSharingConsent: Boolean
+    get() = isPlatformOwner || (aiAccessEnabled && aiConsentGiven)

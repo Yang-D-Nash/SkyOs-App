@@ -87,8 +87,8 @@ struct AgentView: View {
                 socialFacebookHandle: $viewModel.socialFacebookHandle,
                 socialSpotifyEnabled: $viewModel.socialSpotifyEnabled,
                 socialSpotifyHandle: $viewModel.socialSpotifyHandle,
-                shouldShowSocialSetupCard: viewModel.shouldShowSocialSetupCard,
-                canTriggerAutomation: viewModel.canTriggerAutomation,
+                shouldShowSocialSetupCard: viewModel.shouldShowSocialSetupCard && !AppleReviewCompliance.hidesThirdPartyMediaSurfaces,
+                canTriggerAutomation: viewModel.canTriggerAutomation && !AppleReviewCompliance.hidesThirdPartyMediaSurfaces,
                 canUseGlobalOwnerAutomationFlow: viewModel.canUseGlobalOwnerAutomationFlow,
                 interactionPhase: viewModel.phase,
                 attachments: inputAttachments,
@@ -895,6 +895,9 @@ struct AgentMembershipSheet: View {
     let isLoadingProducts: Bool
     let isSyncing: Bool
     let activePurchasePlan: UserQuotaPlan?
+    let creatorProduct: NativeAISubscriptionProduct?
+    let studioProduct: NativeAISubscriptionProduct?
+    let productLoadError: String?
     let onSelectPlan: (UserQuotaPlan) -> Void
     let onRestore: () -> Void
     let onManage: () -> Void
@@ -905,72 +908,155 @@ struct AgentMembershipSheet: View {
         !(isLoadingProducts || isSyncing)
     }
 
+    private var productStatusText: String? {
+        if isLoadingProducts {
+            return AppLocalized.text("membership.products.loading", fallback: "App-Store-Preise werden geladen...")
+        }
+        if let productLoadError, !productLoadError.isEmpty {
+            return productLoadError
+        }
+        if creatorProduct == nil || studioProduct == nil {
+            return AppLocalized.text("membership.products.unavailable", fallback: "Abo-Preise sind gerade nicht verfuegbar. Bitte gleich erneut versuchen.")
+        }
+        return nil
+    }
+
+    private func product(for plan: UserQuotaPlan) -> NativeAISubscriptionProduct? {
+        switch plan {
+        case .creator:
+            return creatorProduct
+        case .studio:
+            return studioProduct
+        default:
+            return nil
+        }
+    }
+
+    private func priceText(for plan: UserQuotaPlan) -> String {
+        if let product = product(for: plan) {
+            return product.displayPrice
+        }
+        if isLoadingProducts {
+            return AppLocalized.text("membership.price.loading", fallback: "Preis wird geladen")
+        }
+        return AppLocalized.text("membership.price.unavailable", fallback: "Preis nicht verfuegbar")
+    }
+
+    private func actionTitle(
+        for plan: UserQuotaPlan,
+        activeKey: String,
+        activeFallback: String,
+        idleKey: String,
+        idleFallback: String
+    ) -> String {
+        if activePurchasePlan == plan {
+            return AppLocalized.text(activeKey, fallback: activeFallback)
+        }
+        return "\(AppLocalized.text(idleKey, fallback: idleFallback)) · \(priceText(for: plan))"
+    }
+
     var body: some View {
         NavigationStack {
             ScrollView {
-            VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingCompact) {
-                Text(AppLocalized.text("agent.membership.sheet.subtitle", fallback: "Upgrade als Fortschritt, nie als Druck."))
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundColor(AppColors.secondaryText(for: colorScheme))
-                AgentPlanTile(title: AppLocalized.text("membership.plan.free", fallback: "Free"), detail: AppLocalized.text("ai.membership.free_detail", fallback: "Kern-Bot, weniger Bilder, leichter Agent"), colorScheme: colorScheme)
-                AgentPlanTile(title: AppLocalized.text("membership.plan.pro", fallback: "Pro"), detail: AppLocalized.text("ai.membership.pro_detail", fallback: "Mehr Reichweite, staerkerer Agent, Creator-Tagesflow"), colorScheme: colorScheme)
-                AgentPlanTile(title: AppLocalized.text("membership.plan.creator", fallback: "Creator"), detail: AppLocalized.text("ai.membership.creator_detail", fallback: "Workflow-Tiefe, Premium-Outputs, Prioritaet"), colorScheme: colorScheme)
-                Text(AppLocalized.text("ai.membership.annual_coming", fallback: "Eine Jahresoption folgt als naechstes im nativen Billing."))
-                    .font(.caption)
-                    .foregroundColor(AppColors.secondaryText(for: colorScheme))
+                VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingCompact) {
+                    Text(AppLocalized.text("agent.membership.sheet.subtitle", fallback: "Upgrade als Fortschritt, nie als Druck."))
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundColor(AppColors.secondaryText(for: colorScheme))
 
-                SkydownBrandActionButton(
-                    title: activePurchasePlan == .creator
-                        ? AppLocalized.text("membership.pro.starting", fallback: "Pro wird gestartet...")
-                        : AppLocalized.text("membership.pro.activate", fallback: "Pro aktivieren"),
-                    accent: AppColors.accent(for: colorScheme),
-                    colorScheme: colorScheme,
-                    role: .muted,
-                    isEnabled: planActionsEnabled,
-                    font: .subheadline.weight(.semibold),
-                    cornerRadius: SkydownLayout.denseRadius,
-                    verticalPadding: 11,
-                    action: { onSelectPlan(.creator) }
-                )
-                SkydownBrandActionButton(
-                    title: activePurchasePlan == .studio
-                        ? AppLocalized.text("membership.creator.starting", fallback: "Creator wird gestartet...")
-                        : AppLocalized.text("membership.creator.activate", fallback: "Creator aktivieren"),
-                    accent: AppColors.accent(for: colorScheme),
-                    colorScheme: colorScheme,
-                    isEnabled: planActionsEnabled,
-                    font: .subheadline.weight(.semibold),
-                    cornerRadius: SkydownLayout.denseRadius,
-                    verticalPadding: 11,
-                    action: { onSelectPlan(.studio) }
-                )
-                HStack(spacing: SkydownLayout.stackSpacingMicro) {
+                    if let productStatusText {
+                        Text(productStatusText)
+                            .font(.caption.weight(.semibold))
+                            .foregroundColor(AppColors.secondaryText(for: colorScheme))
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(10)
+                            .background(AppColors.secondaryBackground(for: colorScheme))
+                            .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.denseRadius, style: .continuous))
+                    }
+
+                    AgentPlanTile(
+                        title: AppLocalized.text("membership.plan.free", fallback: "Free"),
+                        detail: AppLocalized.text("ai.membership.free_detail", fallback: "Kern-Bot, weniger Bilder, leichter Agent"),
+                        price: nil,
+                        colorScheme: colorScheme
+                    )
+                    AgentPlanTile(
+                        title: AppLocalized.text("membership.plan.creator", fallback: "Creator"),
+                        detail: AppLocalized.text("ai.membership.creator_detail", fallback: "Workflow-Tiefe, Premium-Outputs, Prioritaet"),
+                        price: priceText(for: .creator),
+                        colorScheme: colorScheme
+                    )
+                    AgentPlanTile(
+                        title: AppLocalized.text("membership.plan.studio", fallback: "Studio"),
+                        detail: AppLocalized.text("ai.membership.pro_detail", fallback: "Mehr Reichweite, staerkerer Agent und Studio-Produktivitaet"),
+                        price: priceText(for: .studio),
+                        colorScheme: colorScheme
+                    )
+                    Text(AppLocalized.text("ai.membership.manage_subscriptions_note", fallback: "Monatliche Plaene werden ueber App-Store-Abos verwaltet."))
+                        .font(.caption)
+                        .foregroundColor(AppColors.secondaryText(for: colorScheme))
+
                     SkydownBrandActionButton(
-                        title: AppLocalized.text("membership.restore", fallback: "Kaeufe wiederherstellen"),
-                        accent: AppColors.accentMystic(for: colorScheme),
+                        title: actionTitle(
+                            for: .creator,
+                            activeKey: "membership.creator.starting",
+                            activeFallback: "Creator wird gestartet...",
+                            idleKey: "membership.creator.activate",
+                            idleFallback: "Creator aktivieren"
+                        ),
+                        accent: AppColors.accent(for: colorScheme),
                         colorScheme: colorScheme,
                         role: .muted,
-                        font: .caption.weight(.semibold),
+                        isEnabled: planActionsEnabled && creatorProduct != nil,
+                        font: .subheadline.weight(.semibold),
                         cornerRadius: SkydownLayout.denseRadius,
-                        verticalPadding: 8,
-                        expandToFullWidth: true,
-                        action: onRestore
+                        verticalPadding: 11,
+                        action: { onSelectPlan(.creator) }
                     )
-                    .frame(maxWidth: .infinity, alignment: .leading)
                     SkydownBrandActionButton(
-                        title: AppLocalized.text("membership.manage", fallback: "Mitgliedschaft verwalten"),
-                        accent: AppColors.accentMystic(for: colorScheme),
+                        title: actionTitle(
+                            for: .studio,
+                            activeKey: "membership.studio.starting",
+                            activeFallback: "Studio wird gestartet...",
+                            idleKey: "membership.studio.activate",
+                            idleFallback: "Studio aktivieren"
+                        ),
+                        accent: AppColors.accent(for: colorScheme),
                         colorScheme: colorScheme,
-                        role: .muted,
-                        font: .caption.weight(.semibold),
+                        isEnabled: planActionsEnabled && studioProduct != nil,
+                        font: .subheadline.weight(.semibold),
                         cornerRadius: SkydownLayout.denseRadius,
-                        verticalPadding: 8,
-                        expandToFullWidth: false,
-                        action: onManage
+                        verticalPadding: 11,
+                        action: { onSelectPlan(.studio) }
                     )
+
+                    VStack(spacing: SkydownLayout.stackSpacingMicro) {
+                        SkydownBrandActionButton(
+                            title: AppLocalized.text("membership.restore", fallback: "Kaeufe wiederherstellen"),
+                            accent: AppColors.accentMystic(for: colorScheme),
+                            colorScheme: colorScheme,
+                            role: .muted,
+                            font: .caption.weight(.semibold),
+                            cornerRadius: SkydownLayout.denseRadius,
+                            verticalPadding: 8,
+                            expandToFullWidth: true,
+                            action: onRestore
+                        )
+                        SkydownBrandActionButton(
+                            title: AppLocalized.text("membership.manage", fallback: "Mitgliedschaft verwalten"),
+                            accent: AppColors.accentMystic(for: colorScheme),
+                            colorScheme: colorScheme,
+                            role: .muted,
+                            font: .caption.weight(.semibold),
+                            cornerRadius: SkydownLayout.denseRadius,
+                            verticalPadding: 8,
+                            expandToFullWidth: true,
+                            action: onManage
+                        )
+                    }
                 }
-            }
-            .padding()
+                .padding(20)
+                .frame(maxWidth: 640, alignment: .leading)
+                .frame(maxWidth: .infinity)
             }
             .background(AppColors.primaryBackground(for: colorScheme).ignoresSafeArea())
             .navigationTitle(AppLocalized.text("ai.membership.sheet.title", fallback: "22kydwn AI-Mitgliedschaft"))
@@ -999,16 +1085,29 @@ struct AgentMembershipSheet: View {
 private struct AgentPlanTile: View {
     let title: String
     let detail: String
+    let price: String?
     let colorScheme: ColorScheme
 
     var body: some View {
-        VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingNano) {
-            Text(title)
-                .font(.subheadline.weight(.bold))
-                .foregroundColor(AppColors.text(for: colorScheme))
-            Text(detail)
-                .font(.caption)
-                .foregroundColor(AppColors.secondaryText(for: colorScheme))
+        HStack(alignment: .top, spacing: SkydownLayout.stackSpacingCompact) {
+            VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingNano) {
+                Text(title)
+                    .font(.subheadline.weight(.bold))
+                    .foregroundColor(AppColors.text(for: colorScheme))
+                Text(detail)
+                    .font(.caption)
+                    .foregroundColor(AppColors.secondaryText(for: colorScheme))
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+
+            if let price {
+                Text(price)
+                    .font(.caption.weight(.bold))
+                    .foregroundColor(AppColors.accent(for: colorScheme))
+                    .multilineTextAlignment(.trailing)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.85)
+            }
         }
         .padding(10)
         .frame(maxWidth: .infinity, alignment: .leading)

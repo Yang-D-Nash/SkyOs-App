@@ -3,6 +3,7 @@ package com.nash.skyos.data
 import com.google.firebase.remoteconfig.FirebaseRemoteConfig
 import com.google.firebase.remoteconfig.FirebaseRemoteConfigSettings
 import com.skydown.shared.model.User
+import com.skydown.shared.model.hasAiDataSharingConsent
 import com.skydown.shared.model.hasStaffAccess
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -76,7 +77,7 @@ object AppFeatureFlagsStore {
     ): Boolean {
         if (!isEnabled) return false
         val resolvedUser = user ?: return false
-        if (!resolvedUser.aiAccessEnabled) return false
+        if (!resolvedUser.hasAiDataSharingConsent) return false
 
         return when (accessMode) {
             AiAccessMode.Off -> false
@@ -97,8 +98,8 @@ object AppFeatureFlagsStore {
         return when {
             user == null && accessMode == AiAccessMode.AdminOnly ->
                 "Bitte melde dich an. Die KI ist aktuell nur fuer freigegebene Konten sichtbar."
-            user?.aiAccessEnabled == false ->
-                "Der KI-Zugriff ist fuer dein Konto derzeit deaktiviert."
+            user?.hasAiDataSharingConsent == false ->
+                "KI-Datenfreigabe ist fuer dein Konto derzeit nicht aktiv."
             user == null ->
                 "Bitte melde dich an, um die KI zu nutzen."
             accessMode == AiAccessMode.AdminOnly && !user.hasStaffAccess ->

@@ -1,6 +1,6 @@
 # 22kydwn Store Upload Runbook
 
-Last updated: 2026-05-17 CEST (calculator/support-funnel tester rollout is out; post-release monitoring and backend cleanup active.)
+Last updated: 2026-06-16 CEST (App Review follow-up for iOS 1.0.0 build 10047; Sign in with Apple and social AI-consent fix uploaded to App Store Connect.)
 Owner: Release Engineering
 
 Single source of truth for current release state: this file.
@@ -12,21 +12,25 @@ If any other release note conflicts with this runbook, follow this runbook.
 - Bundle ID: `com.skydown.ios`
 - Display Name: `22kydwn` (from `SkydownApp-Info.plist`)
 - Version: `1.0.0`
-- Build: `10033` (current project version; premium production calculator/support funnel release candidate)
+- Build: `10047` (current App Review candidate for version 1.0 / 1.0.0)
 - Team ID: `F3BNLG6L7P`
 
 ### Android
 - Application ID: `com.nash.skyos`
 - App Label: `22kydwn`
 - versionName: `1.0.0`
-- versionCode: `10038`
+- versionCode: `10040`
 - Play Billing Library: `8.3.0`
 
 ## Current Release Status
 
-- Branding pass complete (2026-05-17 CEST): public product name **22kydwn**; video **Skydown Entertainment**; music **ZweiZwei**; merch line artwork unchanged.
-- Current upload candidates: iOS **22kydwn 1.0.0 (10033)** and Android **22kydwn 1.0.0 (10038)**. Both include the premium Video production calculator/support funnel; Android `10038` specifically fixes the calculator entry/state UX so private/business starts clearly and approachable.
-- Release owner confirmed the fresh tester rollout is out on 2026-05-17 CEST. Treat this as an internal-tester release until App Store Connect / Play Console production rollout is explicitly approved and recorded.
+- Branding pass complete: public product name **22kydwn**; video **Skydown Entertainment**; music **ZweiZwei**; merch line artwork unchanged.
+- Current App Review candidate: iOS **22kydwn 1.0.0 (10047)** for App Store version `1.0`.
+- App Review follow-up from 2026-06-16 is handled by build `10047`: Sign in with Apple from the login screen now shows the required pre-auth Terms/Privacy consent plus optional AI data-sharing disclosure before provider auth, no longer rejects fresh Apple IDs that create an account from the login flow, and can bootstrap/repair the signed-in user profile after provider auth.
+- Production `system/runtimeConfig` was checked at 2026-06-16 16:08 CEST for App Review: `registrationsEnabled=true`, `lockdown=false`, `userWritesEnabled=true`, `uploadsEnabled=true`, so fresh Apple reviewer accounts can be created during review.
+- App Review follow-up from 2026-06-15 is retained in build `10047`: default launch opens the interactive landing immediately and no longer waits on the intro video / AVPlayer completion path.
+- App Review follow-up from 2026-06-13 is retained in build `10047`: AI access requires explicit in-app data-sharing consent before personal data can be sent to the third-party AI service.
+- Remote config blocker found on 2026-06-07: production `appConfig/paymentMethods.aiSubscriptions` is empty, so StoreKit products will not load until the remote config is enabled with the iOS Product IDs and Apple App ID.
 - `./scripts/release_identity_check.sh` passes against the build identity block above.
 - Store copy source: `docs/store-listing.md` (App Store + Play descriptions and keywords).
 - Previously shipped store identities before this pass may still show older labels until new binaries are approved.
@@ -106,16 +110,26 @@ Hosting currently serves `site/` at **`https://skydown-a6add.web.app`** (privacy
 
 ## Build Artifacts
 
-- iOS archive: `build/ios/22kydwn-1.0.0-10033-20260517.xcarchive` built successfully at 2026-05-17 14:40 CEST.
+- iOS archive: `build/ios/Skydown-App-1.0-10047.xcarchive` built successfully at 2026-06-16 15:52 CEST.
 - iOS UI/unit evidence: `xcodebuild test -skip-testing:"Skydown AppUITests"` passed for build identity `10033` at 2026-05-17 14:37 CEST; the store core-navigation smoke also passed at 2026-05-17 14:51 CEST.
-- iOS upload evidence: App Store Connect upload for build `10033` succeeded via `xcodebuild -exportArchive` at 2026-05-17 14:44 CEST.
-- iOS upload status: SUCCEEDED for build `10033`; release owner confirmed the fresh tester rollout is out on 2026-05-17 CEST. Build `10032` is superseded by this follow-up.
-- Android AAB: `androidApp/build/outputs/bundle/release/androidApp-release.aab`, versionCode `10038`, SHA-256 `2e36f25d5f590b2fac5fc9c8adf05d3fc7873943336cddd3e50a61dbf5e6f26f`.
-- Android APK: `androidApp/build/outputs/apk/release/androidApp-release.apk`, versionCode `10038`, SHA-256 `4a81096fadbf11ee6e2d7286110a9571d4fbcafc4fa856501c13f8715d50097d`.
+- iOS launch evidence: Release simulator build `10047` was clean-installed and launched on iPad Air 11-inch (M4), iPadOS 26.5 simulator; screenshot captured at `/private/tmp/skydown-auth-10047-launch.png` shows the interactive landing after 4 seconds.
+- iOS upload evidence: `xcodebuild -exportArchive` reported App Store Connect upload success for build `10047` at 2026-06-16 15:57 CEST.
+- iOS review backend evidence: public Firestore read of `system/runtimeConfig` at 2026-06-16 16:08 CEST showed registrations and user writes enabled with lockdown disabled.
+- iOS upload status: uploaded build `10047` is processing in App Store Connect. Select build `10047` in the App Store version `1.0` submission after processing, add the Apple Sign-In and AI-consent review notes from `docs/store/apple-review-reply-10047.md`, then resubmit for review.
+- Android AAB: `androidApp/build/outputs/bundle/release/androidApp-release.aab`, versionCode `10040`.
+- Android APK: `androidApp/build/outputs/apk/release/androidApp-release.apk`, versionCode `10040`.
 
 ## Upload Status
 
 ### iOS Upload Status
+- Archive build: SUCCEEDED for current build `10047` at `build/ios/Skydown-App-1.0-10047.xcarchive`.
+- App Store Connect upload: SUCCEEDED for build `10047` at 2026-06-16 15:57 CEST; uploaded package is processing. App Review's 2026-06-16 Sign in with Apple and AI data-sharing message requires selecting build `10047`, adding the prepared review notes from `docs/store/apple-review-reply-10047.md`, and resubmitting the App Store version `1.0`.
+- Apple Sign-In verification for build `10047`: Release simulator build installed fresh and launched on iPad Air 11-inch (M4), iPadOS 26.5 simulator; app opened to the interactive landing. Login social buttons now present the pre-auth Terms/Privacy and optional AI data-sharing consent sheet before Apple/Google provider auth, and fresh social users receive registration consent plus client/server profile bootstrap.
+- Archive build: SUCCEEDED for current build `10046` at `build/ios/Skydown-App-1.0-10046.xcarchive`.
+- App Store Connect upload: SUCCEEDED for build `10046` at 2026-06-15 14:42 CEST; uploaded package is processing. App Review's 2026-06-15 launch-unresponsive message requires selecting build `10046`, adding the prepared review notes from `docs/store/apple-review-reply-10046.md`, and resubmitting the App Store version `1.0`.
+- Launch verification for build `10046`: Release simulator build installed fresh and launched on iPad Air 11-inch (M4), iPadOS 26.5 simulator; app opened directly to the interactive landing instead of waiting for the intro video path. `git diff --check` passed for touched launch/project files.
+- Archive build: SUCCEEDED for current build `10045` at `build/ios/Skydown-App-1.0-10045.xcarchive`.
+- App Store Connect upload: SUCCEEDED for build `10045` at 2026-06-14 01:41 CEST; uploaded package is processing. App Review's 2026-06-13 AI data-sharing message requires selecting build `10045`, adding the prepared review notes from `docs/store/apple-review-reply-10045.md`, and resubmitting the App Store version `1.0`.
 - Archive build: SUCCEEDED for current build `10033` at `build/ios/22kydwn-1.0.0-10033-20260517.xcarchive`.
 - App Store Connect upload: SUCCEEDED for current build `10033` at 2026-05-17 14:44 CEST; release owner confirmed the fresh tester rollout is out on 2026-05-17 CEST. Previous build `10032` is superseded by this fresh calculator/support-funnel candidate.
 - Archive build: SUCCEEDED for current build `10030` at `build/ios/SkyOS-1.0.0-10030-20260512.xcarchive`.
@@ -448,8 +462,8 @@ Suggested review note text:
 
 Run these checks from the shipped store builds, not from local debug builds:
 
-1. Install/update iOS build `10033` from the store/TestFlight channel used for release and complete a real-device smoke pass.
-2. Install/update Android versionCode `10038` from Play internal/closed/public channel used for release and complete a real-device smoke pass.
+1. Install/update iOS build `10047` from the App Store/TestFlight channel used for review and complete a real-device smoke pass.
+2. Install/update Android versionCode `10040` from Play internal/closed/public channel used for release and complete a real-device smoke pass.
 3. Watch Crashlytics for new fatal/non-fatal clusters for the first 2 hours, then again after 24 hours.
 4. Verify Analytics/Firebase events for app open, onboarding, signup/login, AI use, membership views, purchase/restore outcomes, and first value.
 5. Verify one successful auth path, one AI text path, one Music path, one Video path, one calculator lead/support request path, one Shop/Orders path, Settings legal/support, notification permission, and one reminder notification.
@@ -474,7 +488,7 @@ Run these checks from the shipped store builds, not from local debug builds:
 
 1. Confirm final legal approval for public privacy/terms wording.
 2. Confirm final production domain and replace URL placeholders in App Store Connect and Play Console.
-3. Verify subscription product setup status for iOS build `10033` and Android versionCode `10038` in the tester channel before widening beyond internal testing.
+3. Verify subscription product setup status for iOS build `10047` and Android versionCode `10040` in the tester channel before widening beyond internal testing.
 4. Update production Firestore `appConfig/legalContent` and `appConfig/commerceSettings` if old remote operator/legal values still exist.
 5. Firestore/Storage rules were deployed on 2026-04-25; fixed owner Firebase Auth account was verified with `emailVerified=true`.
 6. Verify data safety/privacy forms reflect actual SDK usage:
@@ -486,7 +500,7 @@ Run these checks from the shipped store builds, not from local debug builds:
    - Not used by current binaries: precise/coarse location, camera capture, microphone, contacts, calendar. Photo/video selection uses system pickers; Android `WRITE_EXTERNAL_STORAGE` is capped to API 28 only for saving generated images.
 7. Upload and map final screenshot sets for iPhone, iPad, and Android phone form factors. Use `screenshots/final/ipad/` for iPad, `screenshots/final/google-play/android-phone/` for Play phone screenshots, and `docs/assets/google-play/` for the Play icon/feature graphic.
 8. Set age rating/content rating questionnaires in both consoles.
-9. Build numbers are current for the calculator/support-funnel tester rollout: iOS build `10033` and Android `10038` are the active project/upload candidates. Previous uploads `10029`/`10032`/`10034`/`10037` are superseded for future widening.
+9. Build numbers are current for the App Review follow-up: iOS build `10047` and Android `10040` are the active project/upload candidates. Previous iOS uploads below `10047` are superseded for App Review.
 
 Use `docs/release/store-console-submission-worksheet.md` while filling App Store Connect and Google
 Play Console. It contains reviewer notes, Data Safety/App Privacy draft categories, Exact Alarm
@@ -514,10 +528,9 @@ status, public URL values, and the localization language decision for this RC.
 ## Go/No-Go Checklist
 
 - [x] Release owner confirmed fresh tester rollout is out
-- [x] iOS build `10033` archived locally
-- [x] iOS build `10033` uploaded to App Store Connect
-- [x] Android release `10038` built and verified locally
-- [x] Android release `10038` uploaded to Play Console internal testing as a draft
+- [x] iOS build `10043` archived locally
+- [x] iOS build `10043` uploaded to App Store Connect
+- [x] Android release `10040` built and verified locally
 - [x] Android hotfix `10034` built, verified, validated, and uploaded to Play Console internal testing as a draft
 - [x] Android hotfix `10034` Play API status verified as internal `completed`; no production/beta/alpha rollout exists
 - [x] Android hotfix `10034` Play internal track completed and Play-installed tester smoke passed
@@ -538,13 +551,19 @@ status, public URL values, and the localization language decision for this RC.
 1. Open [App Store Connect](https://appstoreconnect.apple.com/).
 2. Go to **My Apps** -> select/create app for bundle `com.skydown.ios`.
 3. Open **TestFlight** tab.
-4. Confirm build `10033` is the active released/tester build and record its current status.
-5. Review any processing/review/policy warnings for build `10033`.
-6. Confirm internal tester or public availability matches the intended release scope.
-7. Fill **App Information** and **App Privacy** sections.
-8. Fill **Pricing and Availability** (manual business decision required).
-9. Fill **App Review Information** with support contact + reviewer login instructions (Google sign-in; no seeded release test account).
-10. Keep production/public changes aligned with the confirmed release scope; do not widen rollout without explicit approval.
+4. Confirm build `10043` is processed and available.
+5. Open **App Store** -> **iOS App 1.0** and select build `10043` in the app version's **Build** section.
+6. Enable production Firebase `appConfig/paymentMethods.aiSubscriptions` before review:
+   - `enabled = true`
+   - `iosCreatorProductId = com.skydown.ai.creator`
+   - `iosStudioProductId = com.skydown.ai.studio`
+   - `iosAppAppleId = 6761268946`
+7. Remove optional promoted IAP images/promotions for `com.skydown.ai.creator` and `com.skydown.ai.studio`, or replace them with the unique `store-assets/in-app-purchases/*-promotional-1024.png` assets.
+8. Confirm Paid Apps Agreement is active under **Business**.
+9. Confirm the Creator and AI Studio subscriptions have complete metadata, pricing, review screenshots, subscription group, and country/region availability.
+10. Attach `build/review-10043/apple-review-5.2.3-evidence-pack-10043-SIGNED.zip` in **App Review Information**.
+11. Add the app version and any ready IAP/subscription products to the draft submission, then click **Submit for Review**.
+12. Keep production/public changes aligned with the confirmed release scope; do not widen rollout without explicit approval.
 
 ## Exact Next Clicks: Google Play Console
 
@@ -560,7 +579,7 @@ status, public URL values, and the localization language decision for this RC.
 6. Go to **Pricing and availability** and select target production countries/regions. API read currently returns empty production country availability.
 7. Go to **Monetize** for in-app products/subscriptions validation.
 8. Go to **Release** -> **Production**. If **Create new release** is disabled, follow the listed Play Console blocker.
-9. Use versionCode `10038` from the app bundle library, review release notes, and continue to **Preview and confirm**.
+9. Use versionCode `10040` from the app bundle library, review release notes, and continue to **Preview and confirm**.
 10. If the page shows **Errors summary**, expand it and resolve the required items before rollout.
 11. If changes land in **Publishing overview**, send the ready changes for review there and record the resulting status.
 12. Keep public changes aligned with the confirmed release scope; the API validation has not committed any production/closed release.

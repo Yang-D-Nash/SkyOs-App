@@ -105,6 +105,7 @@ private struct CachedAuthSessionPayload: Codable {
     var role: String
     var quotaPlan: String
     var aiAccessEnabled: Bool
+    var aiConsentGiven: Bool?
     var aiTextRequestsPerDay: Int
     var aiVisualRequestsPerDay: Int
     var aiAgentRequestsPerDay: Int
@@ -135,6 +136,7 @@ private struct CachedAuthSessionPayload: Codable {
         self.role = user.role
         self.quotaPlan = user.quotaPlan
         self.aiAccessEnabled = user.aiAccessEnabled
+        self.aiConsentGiven = user.aiConsentGiven
         self.aiTextRequestsPerDay = user.aiTextRequestsPerDay
         self.aiVisualRequestsPerDay = user.aiVisualRequestsPerDay
         self.aiAgentRequestsPerDay = user.aiAgentRequestsPerDay
@@ -167,6 +169,7 @@ private struct CachedAuthSessionPayload: Codable {
             role: role,
             quotaPlan: quotaPlan,
             aiAccessEnabled: aiAccessEnabled,
+            aiConsentGiven: aiConsentGiven ?? (UserRole.resolve(from: role, isAdmin: isAdmin, email: email) == .owner),
             aiTextRequestsPerDay: aiTextRequestsPerDay,
             aiVisualRequestsPerDay: aiVisualRequestsPerDay,
             aiAgentRequestsPerDay: aiAgentRequestsPerDay,

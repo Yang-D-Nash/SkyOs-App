@@ -1,15 +1,15 @@
-# SkyOS Dokumentation
+# 22kydwn Dokumentation
 
-Willkommen in der zentralen Produkt- und Systemdokumentation von SkyOS.
+Willkommen in der zentralen Produkt- und Systemdokumentation von 22kydwn.
 
-Dieser Ordner erklärt SkyOS so, dass ein neuer Nutzer, ein Entwickler, ein Reviewer, ein Partner
+Dieser Ordner erklärt 22kydwn so, dass ein neuer Nutzer, ein Entwickler, ein Reviewer, ein Partner
 oder der Betrieb schnell versteht, was die Plattform kann, wie sie aufgebaut ist und welche Grenzen
 bewusst gesetzt sind. Die Dokumentation soll nicht wie ein internes Notizlager wirken, sondern wie
 ein verlässlicher Einstieg in ein echtes Produkt.
 
 ## Orientierung
 
-SkyOS ist die technische und operative Grundlage der Skydown-App: native mobile Clients,
+22kydwn ist die technische und operative Grundlage der Skydown-App: native mobile Clients,
 Firebase-Backend, AI-Assistenten, Agent-Automation, Creator-Medien, Commerce, Membership,
 Rechtstexte und Release-Betrieb.
 
@@ -59,14 +59,14 @@ Die wichtigsten Prinzipien:
 
 ## Release und Store
 
-Stand 2026-05-05 ist SkyOS als `1.0.0` Release Candidate fuer den Productivity- und
-Automation-Launch dokumentiert und in den Store-Konsolen für interne/TestFlight-Pfade hochgeladen.
-Reminder mit Push, Tasks, Notes und Activepieces-Erstellungsendpunkte sind die live ausgewiesene
-Workflow-Fläche. Längerfristige Memory-Funktionen und tiefere Follow-up-Automationen bleiben
-bewusst als nächster Schritt markiert.
+Stand 2026-06-17 ist 22kydwn als `1.0.0` Release dokumentiert. Apple Review ist fuer iOS build
+`10047` durch; Android `10040` bleibt die aktuelle Play-Release-Identität. Reminder mit Push, Tasks,
+Notes, AI/Agent, StoreKit/Play-Mitgliedschaften, Store-Copy, Legal-Texte und Review-Antworten sind in
+den Release-Unterlagen zusammengeführt.
 
-Der öffentliche Store-Rollout hängt weiterhin von Store-Konsole, Recht, URLs, Asset-Mapping und
-echten Geräte-Smokes außerhalb des Repos ab.
+Der finale öffentliche Rollout wird weiterhin in den Store-Konsolen gesteuert. Dieses Repository
+dokumentiert den freigegebenen Stand, die Build-Identität, die Review-Fixes und die offenen
+Console-/Monitoring-Schritte.
 
 - [release/app-release-workflow.md](release/app-release-workflow.md) - verbindlicher Schritt-für-Schritt-Release für iOS, Android und Backend
 - [release/store-upload-runbook.md](release/store-upload-runbook.md) - Build-Identität, Upload-Status, Blocker, Hashes und nächste Console-Schritte
@@ -114,4 +114,4 @@ Jede Änderung, die Nutzervertrauen, Produktverhalten, Berechtigungen, Billing, 
 Release-Prozess oder Backend-Autorität betrifft, sollte mit einer passenden Dokumentationsänderung
 kommen.
 
-SkyOS soll nicht von stillen Annahmen leben. Die Dokumentation ist Teil des Produkts.
+22kydwn soll nicht von stillen Annahmen leben. Die Dokumentation ist Teil des Produkts.

@@ -9,6 +9,8 @@ const APP_CHECK_SOFT_FAIL_FUNCTIONS = new Set([
   "generateAiText",
   "generateAiVisual",
   "skydownAgent",
+  "bootstrapRegisteredUser",
+  "syncCurrentUserClaims",
 ]);
 
 function assertAppCheck(request, runtimeConfig, functionName) {

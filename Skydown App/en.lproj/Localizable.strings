@@ -26,16 +26,23 @@
 "auth.email" = "Email";
 "auth.password" = "Password";
 "auth.sign_in" = "Sign in";
+"auth.sign_in_apple" = "Sign in with Apple";
 "auth.sign_in_google" = "Sign in with Google";
+"auth.social_legal_notice" = "Use Apple or Google for an existing account. New accounts use Register first, where Terms, Privacy and AI data sharing consent are shown before any AI data is sent.";
 "auth.no_account_register" = "No account yet? Register";
 "auth.register.section" = "Create account";
 "auth.username" = "Username";
 "auth.confirm_password" = "Confirm password";
 "auth.register" = "Register";
+"auth.register_apple" = "Register with Apple";
 "auth.register_google" = "Register with Google";
 "auth.register.google_hint" = "Your account is created automatically on first Google login.";
+"auth.register.apple_hint" = "Hide My Email is supported with Apple.";
 "auth.register.username_hint" = "If you enter a username above, it is used for your profile.";
 "auth.register.title" = "New account";
+"auth.register.legal.ai" = "I agree to send my AI prompts and optional attachments to Google Cloud / Vertex AI (Gemini).";
+"auth.register.ai_disclosure.title" = "AI data sharing";
+"auth.register.ai_disclosure.body" = "If you turn this on, 22kydwn sends your AI prompts, optional file attachments, recent conversation context, account identifier, usage metadata and AI outputs to Google Cloud / Vertex AI (Gemini) so Bot, Visuals and Agent can respond. AI stays off until you opt in, and you can turn it off later in Profile or Settings.";
 "auth.entry.subtitle.ai" = "Live now: reminders with push, saved tasks and notes. Next: longer-lived profile memory and smarter follow-up automations.";
 "auth.entry.subtitle.merch" = "Track orders and delivery in one place when you are ready.";
 "auth.entry.subtitle.cart" = "Secure your bag and finish checkout on your terms.";
@@ -97,8 +104,8 @@
 "profile.field.instagram" = "Instagram";
 "profile.field.whatsapp" = "WhatsApp";
 "profile.field.bio" = "Bio";
-"profile.ai_toggle.title" = "AI enabled for my account";
-"profile.ai_toggle.subtitle" = "Off pauses bot, visuals, and agent.";
+"profile.ai_toggle.title" = "Allow AI data sharing";
+"profile.ai_toggle.subtitle" = "On sends AI prompts, optional attachments, recent context, account ID, usage metadata and outputs to Google Cloud / Vertex AI (Gemini). Off blocks Bot, Visuals and Agent.";
 "profile.gallery.load_failed" = "Image could not be loaded.";
 "profile.ui_test.title" = "Studio fixtures";
 "profile.ui_test.subtitle" = "Only visible in internal review mode.";
@@ -143,19 +150,30 @@
 "legal.ui.transparency_a11y" = "Transparency note before the policy text";
 "legal.ui.contact_header" = "Contact";
 "cart.legal.checkout_references" = "Binding terms, cancellation and returns follow the information shown in checkout and the legal documents in Settings.";
-"ai.legal_disclosure_short" = "AI can be wrong. Full policy: Settings → Privacy / Legal / Help → AI usage notice.";
+"ai.legal_disclosure_short" = "AI can be wrong. Requests are sent to Google Cloud / Vertex AI (Gemini) only after AI consent. Full policy: Settings -> Privacy / Legal / Help.";
+"ai.consent.hub_disclosure" = "To use Bot, Visuals or Agent, allow 22kydwn to send your AI prompts, optional attachments, recent context, account ID, usage metadata and AI outputs to Google Cloud / Vertex AI (Gemini). Nothing is sent until you allow this.";
+"ai.consent.allow_button" = "Allow AI data sharing";
+"ai.consent.enabled.toast" = "AI data sharing enabled.";
 "settings.support.send" = "Send support request";
 "settings.support.send_in_app" = "Send in app";
 "settings.support.open_mail_app" = "Open Mail app";
 "membership.plan.free" = "Free";
 "membership.plan.pro" = "Pro";
 "membership.plan.creator" = "Creator";
+"membership.plan.studio" = "Studio";
 "membership.pro.starting" = "Starting Pro...";
 "membership.pro.activate" = "Activate Pro";
 "membership.creator.starting" = "Starting Creator...";
 "membership.creator.activate" = "Activate Creator";
+"membership.studio.starting" = "Starting Studio...";
+"membership.studio.activate" = "Activate Studio";
+"membership.price.loading" = "Loading price";
+"membership.price.unavailable" = "Price unavailable";
+"membership.products.loading" = "App Store prices are loading...";
+"membership.products.unavailable" = "Membership prices are not available yet. Please try again shortly.";
 "membership.restore" = "Restore purchases";
 "membership.manage" = "Manage subscription";
+"membership.open_store" = "View AI memberships";
 "membership.upgrade.success" = "Upgrade activated successfully.";
 "membership.purchase.pending" = "Purchase is pending App Store approval.";
 "membership.purchase.cancelled" = "Purchase cancelled.";
@@ -174,7 +192,7 @@
 "ai.membership.open" = "open";
 "ai.membership.upgrade_hint" = "Upgrade hint";
 "ai.membership.next_step" = "Next step";
-"ai.membership.annual_coming" = "Annual option is coming next in native billing.";
+"ai.membership.annual_coming" = "Monthly plans are managed through App Store subscriptions.";
 "ai.membership.free_detail" = "Core bot, fewer images, light agent";
 "ai.membership.pro_detail" = "More reach, stronger agent, creator daily flow";
 "ai.membership.creator_detail" = "More reach, premium outputs, priority";
@@ -319,7 +337,7 @@
 "settings.admin.headers.empty_gradient" = "Empty = system gradient.";
 "settings.admin.headers.save" = "Save headers";
 
-/* Merch (cross-platform with Android) */
+/* Merch */
 "shop.topbar.subtitle" = "Curated drops & collections";
 "shop.hero.subtitle.fallback" = "Drops, collabs, and the live catalog.";
 "shop.loading" = "Opening the shop…";
@@ -607,7 +625,7 @@
 "settings.ai_prompts.empty_resets_default" = "Empty fields automatically reset to the default.";
 "settings.ai_prompts.intro" = "Bot, visual, and agent instructions in adminConfig/aiPromptSettings. Optional global asset link.";
 "settings.ai_prompts.save" = "Save AI instructions";
-"settings.ai_runtime.bot_core_governance_hint" = "Bot core and agent provider share governance across iOS and Android.";
+"settings.ai_runtime.bot_core_governance_hint" = "Bot core and agent provider share governance across Apple devices.";
 "settings.ai_runtime.bot_core_heading" = "Bot core (adminConfig/aiRuntime.bot)";
 "settings.ai_runtime.expected_impact_prefix" = "Expected impact";
 "settings.ai_runtime.faq_priority_live_owner" = "Live -> Owner -> Generic";
@@ -626,7 +644,7 @@
 "settings.ai_runtime.strongest_trigger_prefix" = "Strongest trigger";
 "settings.ai_runtime.weak_trigger_prefix" = "Weak trigger";
 "settings.ai_subscriptions.coming_soon_ids_pending" = "Subscriptions are in preparation. IDs are pending.";
-"settings.ai_subscriptions.detail_hint" = "Stripe prices plus native product IDs (iOS now, Android later). iOS uses price IDs, product IDs, and app ID.";
+"settings.ai_subscriptions.detail_hint" = "Native App Store product IDs power iOS memberships for this app.";
 "settings.ai_subscriptions.manage_subscription" = "Manage subscription";
 "settings.ai_subscriptions.restore_purchases" = "Restore purchases";
 "settings.ai_subscriptions.save" = "Save AI subscription";
@@ -907,7 +925,7 @@
 "music.entry.artist_links.spotify" = "Spotify";
 "ai.hub.badge.agent" = "Agent";
 "ai.hub.badge.visuals" = "Visuals";
-"ai.hub.restricted.title" = "AI is currently disabled";
+"ai.hub.restricted.title" = "AI data sharing required";
 "ai.hub.open_settings" = "Settings";
 "ai.hub.workflow.connect_description" = "Connect agent, context, and actions so the next step stays clear.";
 "ai.hub.workflow.step1.title" = "Briefing";
@@ -951,7 +969,7 @@
 "ai.decision.state.blocked" = "Blocked";
 "ai.decision.state.retryable" = "Retry";
 "ai.decision.state.default" = "Live";
-"ai.decision.summary.placeholder" = "Answer path documented.";
+"ai.decision.summary.placeholder" = "Response path documented.";
 "ai.decision.topic_format" = "Topic: %@";
 "ai.decision.fallback_format" = "Fallback: %@";
 "ai.decision.limit_format" = "Limit: %@";
@@ -987,7 +1005,7 @@
 "ai.composer.section.inspiration_footnote" = "Quick starters — tap and adjust.";
 "ai.composer.section.input" = "Input";
 "ai.composer.section.input_footnote" = "Write clearly — the more precise, the better the result.";
-"ai.composer.visual_placeholder" = "Describe scene light, mood, style. One sentence is enough to start.";
+"ai.composer.visual_placeholder" = "Describe the goal, subject, lighting, and format.";
 "ai.composer.send" = "Send";
 "ai.composer.generate" = "Generate";
 "ai.session.signal.mode" = "Mode";

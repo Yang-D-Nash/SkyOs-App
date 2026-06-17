@@ -7,6 +7,10 @@
 
 import SwiftUI
 
+enum AppleReviewCompliance {
+    static let hidesThirdPartyMediaSurfaces = false
+}
+
 enum MainTab: Hashable {
     case hub
     case zweizwei
@@ -211,19 +215,21 @@ struct MainTabView: View {
                 .skydownTabBadge(count: services.cartViewModel.items.count)
                 .tag(MainTab.merch)
 
-                DeferredView {
-                    ZweizweiTabView(
-                        artistPageRequest: pendingZweizweiArtistPageRequest,
-                        onConsumeArtistPageRequest: { pendingZweizweiArtistPageRequest = nil },
-                        onOpenCart: { presentModal(.cart) },
-                        onOpenProfile: { presentModal(.profile) },
-                        onOpenSettings: { presentSettings() },
-                        onGuestSignIn: { presentLogin(.music) }
-                    )
-                    .skydownSceneActivation(isActive: selectedTab == .zweizwei, axis: .horizontal, travel: 22)
+                if !AppleReviewCompliance.hidesThirdPartyMediaSurfaces {
+                    DeferredView {
+                        ZweizweiTabView(
+                            artistPageRequest: pendingZweizweiArtistPageRequest,
+                            onConsumeArtistPageRequest: { pendingZweizweiArtistPageRequest = nil },
+                            onOpenCart: { presentModal(.cart) },
+                            onOpenProfile: { presentModal(.profile) },
+                            onOpenSettings: { presentSettings() },
+                            onGuestSignIn: { presentLogin(.music) }
+                        )
+                        .skydownSceneActivation(isActive: selectedTab == .zweizwei, axis: .horizontal, travel: 22)
+                    }
+                    .tabItem { Label(localized("tabs.music", "Music"), systemImage: "waveform.circle.fill") }
+                    .tag(MainTab.zweizwei)
                 }
-                .tabItem { Label(localized("tabs.music", "Music"), systemImage: "waveform.circle.fill") }
-                .tag(MainTab.zweizwei)
 
                 DeferredView {
                     HomeView(
@@ -252,7 +258,7 @@ struct MainTabView: View {
                                 selectedTab = .tools
                             }
                         } : nil,
-                        onOpenArtistPage: { artistName in
+                        onOpenArtistPage: AppleReviewCompliance.hidesThirdPartyMediaSurfaces ? nil : { artistName in
                             pendingZweizweiArtistPageRequest = artistName
                             withAnimation(
                                 SkydownMotion.preferredScreenTransition(
@@ -268,17 +274,19 @@ struct MainTabView: View {
                 .tabItem { Label(localized("tabs.home", "Home"), systemImage: "house.fill") }
                 .tag(MainTab.hub)
 
-                DeferredView {
-                    VideoHubTabView(
-                        onOpenCart: { presentModal(.cart) },
-                        onOpenProfile: { presentModal(.profile) },
-                        onOpenSettings: { presentSettings() },
-                        onGuestSignIn: { presentLogin(.standard) }
-                    )
-                    .skydownSceneActivation(isActive: selectedTab == .skydown, axis: .horizontal, travel: 22)
+                if !AppleReviewCompliance.hidesThirdPartyMediaSurfaces {
+                    DeferredView {
+                        VideoHubTabView(
+                            onOpenCart: { presentModal(.cart) },
+                            onOpenProfile: { presentModal(.profile) },
+                            onOpenSettings: { presentSettings() },
+                            onGuestSignIn: { presentLogin(.standard) }
+                        )
+                        .skydownSceneActivation(isActive: selectedTab == .skydown, axis: .horizontal, travel: 22)
+                    }
+                    .tabItem { Label(localized("tabs.videos", "Videos"), systemImage: "play.rectangle.fill") }
+                    .tag(MainTab.skydown)
                 }
-                .tabItem { Label(localized("tabs.videos", "Videos"), systemImage: "play.rectangle.fill") }
-                .tag(MainTab.skydown)
 
                 DeferredView {
                     AIHubView(
@@ -1440,6 +1448,8 @@ private struct AIHubView: View {
     @State private var showsMembershipToast = false
     @State private var membershipToastMessage = ""
     @State private var membershipToastStyle: ToastStyle = .info
+    @State private var isEnablingAIConsent = false
+    @State private var aiConsentErrorMessage: String?
     @Environment(\.accessibilityReduceMotion) private var accessibilityReduceMotion
     @Environment(\.colorScheme) private var colorScheme
     @EnvironmentObject private var aiSubscriptionStore: NativeAISubscriptionStore
@@ -1499,12 +1509,22 @@ private struct AIHubView: View {
             String(session?.resolvedAIHistoryRetentionDays ?? UserRole.user.defaultAIHistoryRetentionDays),
             session?.normalizedAISubscriptionProvider ?? "none",
             String(session?.aiAccessEnabled ?? false),
+            String(session?.aiConsentGiven ?? false),
             mode.rawValue
         ].joined(separator: "|")
     }
 
     private var currentUserQuotaPlan: UserQuotaPlan? {
         authManager.userSession?.resolvedQuotaPlan
+    }
+
+    private var canEnableAIConsentFromHub: Bool {
+        guard let user = authManager.userSession, !user.hasAIDataSharingConsent else { return false }
+        guard featureFlags.isAIEnabled, featureFlags.aiAccessMode != .off else { return false }
+        if featureFlags.aiAccessMode == .adminOnly {
+            return user.hasStaffAccess
+        }
+        return true
     }
 
     private func activatePendingAgentPrefillIfNeeded(_ value: String?) {
@@ -1564,6 +1584,12 @@ private struct AIHubView: View {
                         AIHubRestrictedCard(
                             colorScheme: colorScheme,
                             message: featureFlags.aiAccessMessage(for: authManager.userSession),
+                            canEnableAIConsent: canEnableAIConsentFromHub,
+                            isEnablingAIConsent: isEnablingAIConsent,
+                            aiConsentErrorMessage: aiConsentErrorMessage,
+                            onEnableAIConsent: {
+                                Task { await enableAIConsentFromHub() }
+                            },
                             onOpenSettings: onOpenSettings
                         )
                         .frame(maxWidth: .infinity)
@@ -1588,7 +1614,7 @@ private struct AIHubView: View {
                         Text(
                             AppLocalized.text(
                                 "ai.legal_disclosure_short",
-                                fallback: "AI can be wrong. Full policy: Settings → Privacy / Legal / Help → AI usage notice."
+                                fallback: "AI can be wrong. Requests are sent to Google Cloud / Vertex AI (Gemini) only after AI consent. Full policy: Settings -> Privacy / Legal / Help."
                             )
                         )
                         .font(.caption2.weight(.medium))
@@ -1597,8 +1623,24 @@ private struct AIHubView: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(.top, 4)
                         .accessibilityLabel(
-                            AppLocalized.text("ai.legal_disclosure_short", fallback: "AI can be wrong. Full policy: Settings → Privacy / Legal / Help → AI usage notice.")
+                            AppLocalized.text("ai.legal_disclosure_short", fallback: "AI can be wrong. Requests are sent to Google Cloud / Vertex AI (Gemini) only after AI consent. Full policy: Settings -> Privacy / Legal / Help.")
                         )
+
+                        SkydownBrandActionButton(
+                            title: AppLocalized.text("membership.open_store", fallback: "View AI memberships"),
+                            systemImage: "creditcard.fill",
+                            accent: AppColors.accentMystic(for: colorScheme),
+                            colorScheme: colorScheme,
+                            role: .muted,
+                            font: .subheadline.weight(.semibold),
+                            cornerRadius: SkydownLayout.denseRadius,
+                            verticalPadding: 11,
+                            action: {
+                                membershipCoordinator.openMembership(reason: .manual, surface: "ai_hub_manual")
+                            }
+                        )
+                        .skydownInteractiveFeedback()
+                        .accessibilityIdentifier("ai.membership.open")
 
                         Group {
                             if showsWorkflowWorkspace {
@@ -1736,6 +1778,9 @@ private struct AIHubView: View {
                 isLoadingProducts: aiSubscriptionStore.isLoadingProducts,
                 isSyncing: aiSubscriptionStore.isSyncing,
                 activePurchasePlan: aiSubscriptionStore.activePurchasePlan,
+                creatorProduct: aiSubscriptionStore.product(for: .creator),
+                studioProduct: aiSubscriptionStore.product(for: .studio),
+                productLoadError: aiSubscriptionStore.lastErrorMessage,
                 onSelectPlan: { plan in
                     Task { await purchaseMembership(plan: plan) }
                 },
@@ -1753,6 +1798,9 @@ private struct AIHubView: View {
                 isLoadingProducts: aiSubscriptionStore.isLoadingProducts,
                 isSyncing: aiSubscriptionStore.isSyncing,
                 activePurchasePlan: aiSubscriptionStore.activePurchasePlan,
+                creatorProduct: aiSubscriptionStore.product(for: .creator),
+                studioProduct: aiSubscriptionStore.product(for: .studio),
+                productLoadError: aiSubscriptionStore.lastErrorMessage,
                 onSelectPlan: { plan in
                     Task { await purchaseMembership(plan: plan) }
                 },
@@ -1883,6 +1931,23 @@ private struct AIHubView: View {
         membershipToastStyle = style
         showsMembershipToast = true
     }
+
+    private func enableAIConsentFromHub() async {
+        guard !isEnablingAIConsent else { return }
+        isEnablingAIConsent = true
+        aiConsentErrorMessage = nil
+        defer { isEnablingAIConsent = false }
+
+        do {
+            try await authManager.updateCurrentAIAccessEnabled(true)
+            showMembershipToast(
+                AppLocalized.text("ai.consent.enabled.toast", fallback: "AI data sharing enabled."),
+                style: .success
+            )
+        } catch {
+            aiConsentErrorMessage = error.localizedDescription
+        }
+    }
 }
 
 private struct AIHubAgentWarmupView: View {
@@ -1973,6 +2038,10 @@ private struct AIHubLoginCard: View {
 private struct AIHubRestrictedCard: View {
     let colorScheme: ColorScheme
     let message: String
+    let canEnableAIConsent: Bool
+    let isEnablingAIConsent: Bool
+    let aiConsentErrorMessage: String?
+    let onEnableAIConsent: () -> Void
     let onOpenSettings: () -> Void
 
     var body: some View {
@@ -1985,22 +2054,57 @@ private struct AIHubRestrictedCard: View {
                 .font(.body)
                 .foregroundColor(AppColors.secondaryText(for: colorScheme))
 
+            if canEnableAIConsent {
+                Text(AppLocalized.text(
+                    "ai.consent.hub_disclosure",
+                    fallback: "To use Bot, Visuals or Agent, allow 22kydwn to send your AI prompts, optional attachments, recent context, account ID, usage metadata and AI outputs to Google Cloud / Vertex AI (Gemini). Nothing is sent until you allow this."
+                ))
+                .font(.footnote.weight(.semibold))
+                .foregroundColor(AppColors.secondaryText(for: colorScheme))
+                .fixedSize(horizontal: false, vertical: true)
+
+                if let aiConsentErrorMessage,
+                   !aiConsentErrorMessage.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                    Text(aiConsentErrorMessage)
+                        .font(.footnote.weight(.semibold))
+                        .foregroundColor(AppColors.error(for: colorScheme))
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+
             HStack(spacing: SkydownLayout.stackSpacingPill) {
                 AIHubBadge(text: AppLocalized.text("ai.hub.mode.core_ai", fallback: "Core AI"), color: AppColors.accent(for: colorScheme))
                 AIHubBadge(text: AppLocalized.text("ai.hub.badge.agent", fallback: "Agent"), color: AppColors.accentHighlight(for: colorScheme))
                 AIHubBadge(text: AppLocalized.text("ai.hub.badge.visuals", fallback: "Visuals"), color: AppColors.accentMystic(for: colorScheme))
             }
 
+            if canEnableAIConsent {
+                SkydownBrandActionButton(
+                    title: AppLocalized.text("ai.consent.allow_button", fallback: "Allow AI data sharing"),
+                    systemImage: "checkmark.shield.fill",
+                    accent: AppColors.accentMystic(for: colorScheme),
+                    colorScheme: colorScheme,
+                    isLoading: isEnablingAIConsent,
+                    font: .headline,
+                    cornerRadius: SkydownLayout.denseRadius,
+                    verticalPadding: 14,
+                    action: onEnableAIConsent
+                )
+                .skydownInteractiveFeedback()
+            }
+
             SkydownBrandActionButton(
                 title: AppLocalized.text("ai.hub.open_settings", fallback: "Settings"),
                 systemImage: "gearshape.fill",
-                accent: AppColors.accentMystic(for: colorScheme),
+                accent: AppColors.accent(for: colorScheme),
                 colorScheme: colorScheme,
-                font: .headline,
+                role: .muted,
+                font: .subheadline.weight(.semibold),
                 cornerRadius: SkydownLayout.denseRadius,
-                verticalPadding: 14,
+                verticalPadding: 12,
                 action: onOpenSettings
             )
+            .skydownInteractiveFeedback()
         }
         .padding(SkydownLayout.cardPadding)
         .background(AppColors.cardBackground(for: colorScheme))

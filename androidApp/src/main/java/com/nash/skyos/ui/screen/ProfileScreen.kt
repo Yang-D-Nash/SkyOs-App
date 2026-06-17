@@ -81,6 +81,7 @@ import com.nash.skyos.ui.viewmodel.ProfileViewModel
 import com.skydown.shared.model.User
 import com.skydown.shared.model.UserQuotaPlan
 import com.skydown.shared.model.UserRole
+import com.skydown.shared.model.hasAiDataSharingConsent
 import com.skydown.shared.model.resolvedQuotaPlan
 import com.skydown.shared.model.resolvedRole
 import java.text.SimpleDateFormat
@@ -619,7 +620,7 @@ private fun ProfileDashboardCard(
         ?: stringResource(R.string.profile_plan_free)
     val aiStatus = when {
         user == null -> stringResource(R.string.profile_ai_status_guest)
-        !user.aiAccessEnabled -> stringResource(R.string.profile_ai_status_paused)
+        !user.hasAiDataSharingConsent -> stringResource(R.string.profile_ai_status_paused)
         !user.aiSubscriptionProvider.isNullOrBlank() -> stringResource(R.string.profile_ai_status_premium)
         else -> stringResource(R.string.profile_ai_status_base)
     }

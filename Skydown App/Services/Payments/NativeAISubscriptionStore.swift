@@ -109,7 +109,7 @@ final class NativeAISubscriptionStore: ObservableObject {
         self.onSubscriptionSynced = onSubscriptionSynced
         self.currentConfig = NativeAISubscriptionConfig(settings: self.paymentSettingsStore.settings)
         observePaymentSettings()
-        startTransactionUpdatesListener()
+        startTransactionUpdatesListenerIfNeeded()
     }
 
     deinit {
@@ -212,12 +212,14 @@ final class NativeAISubscriptionStore: ObservableObject {
         lastSyncedEntitlementSignature = ""
 
         if !updatedConfig.isStoreKitReady {
+            stopTransactionUpdatesListener()
             loadedProductCatalog = [:]
             products = []
             lastErrorMessage = nil
             return
         }
 
+        startTransactionUpdatesListenerIfNeeded()
         await refreshProductsIfNeeded(force: true)
     }
 
@@ -256,7 +258,11 @@ final class NativeAISubscriptionStore: ObservableObject {
         }
     }
 
-    private func startTransactionUpdatesListener() {
+    private func startTransactionUpdatesListenerIfNeeded() {
+        guard currentConfig.isStoreKitReady, transactionUpdatesTask == nil else {
+            return
+        }
+
         transactionUpdatesTask = Task(priority: .background) { [weak self] in
             guard let self else { return }
 
@@ -264,6 +270,11 @@ final class NativeAISubscriptionStore: ObservableObject {
                 await self.handleTransactionUpdate(result)
             }
         }
+    }
+
+    private func stopTransactionUpdatesListener() {
+        transactionUpdatesTask?.cancel()
+        transactionUpdatesTask = nil
     }
 
     private func handleTransactionUpdate(_ result: VerificationResult<Transaction>) async {
@@ -410,10 +421,20 @@ private struct NativeAISubscriptionConfig: Equatable {
 
     init(settings: PaymentMethodSettings) {
         let aiSubscriptions = settings.aiSubscriptions
-        self.isEnabled = aiSubscriptions.enabled
-        self.creatorProductID = aiSubscriptions.iosCreatorProductID.trimmed
-        self.studioProductID = aiSubscriptions.iosStudioProductID.trimmed
-        self.appleAppID = aiSubscriptions.iosAppAppleID.trimmed
+        let configuredCreatorProductID = aiSubscriptions.iosCreatorProductID.trimmed
+        let configuredStudioProductID = aiSubscriptions.iosStudioProductID.trimmed
+        let configuredAppleAppID = aiSubscriptions.iosAppAppleID.trimmed
+
+        self.creatorProductID = configuredCreatorProductID.isEmpty
+            ? "com.skydown.ai.creator"
+            : configuredCreatorProductID
+        self.studioProductID = configuredStudioProductID.isEmpty
+            ? "com.skydown.ai.studio"
+            : configuredStudioProductID
+        self.appleAppID = configuredAppleAppID.isEmpty
+            ? "6761268946"
+            : configuredAppleAppID
+        self.isEnabled = aiSubscriptions.enabled || aiSubscriptions.isIOSConfigured
     }
 
     var isStoreKitReady: Bool {

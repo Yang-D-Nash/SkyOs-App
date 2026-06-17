@@ -12,7 +12,7 @@ names, pricing, and billing cadence depend on the currently active product confi
 
 - pricing should be shown before purchase
 - the purchase flow should identify the active billing platform or hosted provider
-- store-managed subscriptions follow the applicable App Store or Google Play billing rules
+- store-managed subscriptions follow the applicable App Store billing rules
 - hosted web subscription flows, where enabled, follow the active payment provider flow
 
 ## 3. Renewal and Cancellation

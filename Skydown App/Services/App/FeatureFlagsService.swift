@@ -51,7 +51,7 @@ final class FeatureFlagsService: ObservableObject {
 
         guard let user else { return false }
 
-        guard user.aiAccessEnabled else {
+        guard user.hasAIDataSharingConsent else {
             return false
         }
 
@@ -78,14 +78,14 @@ final class FeatureFlagsService: ObservableObject {
                 return "Bitte melde dich an. Die KI ist aktuell nur fuer freigegebene Konten sichtbar."
             }
 
-            if user?.aiAccessEnabled == false {
-                return "Der KI-Zugriff ist fuer dein Konto derzeit deaktiviert."
+            if user?.hasAIDataSharingConsent == false {
+                return "KI-Datenfreigabe ist fuer dein Konto derzeit nicht aktiv."
             }
 
             return "Die KI ist gerade nur fuer Staff-Konten freigeschaltet."
         case .signedIn:
-            if user?.aiAccessEnabled == false {
-                return "Der KI-Zugriff ist fuer dein Konto derzeit deaktiviert."
+            if user?.hasAIDataSharingConsent == false {
+                return "KI-Datenfreigabe ist fuer dein Konto derzeit nicht aktiv."
             }
             return "Melde dich an, um Bot, Agent und Visuals zu nutzen."
         }

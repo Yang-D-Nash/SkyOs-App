@@ -45,38 +45,36 @@ sub-brands that stay visible inside the app and in listing copy where they help 
 
 ### Subtitle (max 30)
 
-`AI, Music, Video, Merch`
+`AI, Tasks, Notes, Merch`
 
-Character count: `23 / 30`
+Character count: `22 / 30`
 
 ### Promotional Text (max 170)
 
-`22kydwn combines AI, Music, Video, Merch and clear workflows in one calm premium app with trusted account, support and legal controls.`
+`22kydwn combines AI, tasks, notes, merch and clear workflows in one calm premium app with trusted account, support and legal controls.`
 
 Character count: `143 / 170`
 
 ### Keywords (max 100, comma-separated)
 
-`22kydwn,skydown,zweizwei,ai,music,video,merch,creator,entertainment,shop`
+`22kydwn,skydown,ai,tasks,notes,merch,creator,productivity,shop,reminders`
 
 ### Full Description (App Store)
 
-22kydwn is the umbrella app from Skydown — one calm native home for AI, productivity, media, and commerce.
+22kydwn is the umbrella app from Skydown — one calm native home for AI, productivity, tasks, notes, and commerce.
 
-Under 22kydwn, fused sub-brands stay clear instead of blurred: **ZweiZwei** for music, **Skydown Entertainment** for video, and existing **Skydown / ZweiZwei / Skydown x 22** merch lines in the shop. Users move faster without juggling separate apps.
+Under 22kydwn, AI, reminders, tasks, notes, account, support, and merch workflows stay in one clear native structure. Users move faster without juggling separate tools.
 
-Reminder workflows are already end-to-end live: users can create a timed reminder in natural language and receive an automatic push notification on signed-in iPhone or Android devices at the scheduled time.
+Reminder workflows are already end-to-end live: users can create a timed reminder in natural language and receive an automatic push notification on signed-in iPhone and iPad devices at the scheduled time.
 
 AI and Agent are focused workspaces for prompts, responses, and guided execution.  
-Music lives in **ZweiZwei**.  
-Video lives in **Skydown Entertainment**.  
 Merch keeps its established line identities with a guided path from discovery to cart.
 
-Tasks and Notes are live for capture, storage, and management in the app, and can also be created from the Activepieces workflow API.
+Tasks and Notes are live for capture, storage, and management in the app.
 
 Longer-lived profile memory and deeper follow-up automations are coming next.
 
-22kydwn provides visual consistency, motion language, and reliable interaction patterns across supported platforms.
+22kydwn provides visual consistency, motion language, and reliable interaction patterns across Apple devices.
 
 The app also includes account, settings, support, and legal surfaces to keep trust visible inside the product.
 
@@ -84,7 +82,7 @@ The app also includes account, settings, support, and legal surfaces to keep tru
 
 - Refined 22kydwn-first brand presentation across key screens
 - Improved AI workspace clarity and navigation rhythm
-- Updated media and commerce surfaces for cleaner conversion paths
+- Updated productivity and commerce surfaces for cleaner conversion paths
 - Improved in-app trust surfaces (settings, support, legal entry points)
 
 ---

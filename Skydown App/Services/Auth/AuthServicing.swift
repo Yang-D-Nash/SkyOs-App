@@ -1,15 +1,22 @@
 import Foundation
+import AuthenticationServices
+import CryptoKit
 import FirebaseAppCheck
 import FirebaseCore
 import FirebaseAuth
 import FirebaseFirestore
 import FirebaseFunctions
 import GoogleSignIn
+import Security
 import UIKit
 
 protocol AuthServicing {
     func observeAuthState(_ onChange: @escaping @MainActor (User?) -> Void) -> () -> Void
     func signIn(email: String, password: String) async throws
+    func signInWithApple(
+        preferredUsername: String?,
+        registrationConsent: RegistrationLegalConsent?
+    ) async throws
     func signInWithGoogle(
         preferredUsername: String?,
         registrationConsent: RegistrationLegalConsent?
@@ -35,6 +42,10 @@ protocol AuthServicing {
 }
 
 extension AuthServicing {
+    func signInWithApple() async throws {
+        try await signInWithApple(preferredUsername: nil, registrationConsent: nil)
+    }
+
     func signInWithGoogle() async throws {
         try await signInWithGoogle(preferredUsername: nil, registrationConsent: nil)
     }
@@ -67,15 +78,24 @@ enum AuthServiceError: LocalizedError {
     case missingGoogleClientID
     case missingPresentingViewController
     case missingGoogleIDToken
+    case missingAppleIDToken
+    case unsupportedAppleCredential
+    case appleNonceGenerationFailed
 
     var errorDescription: String? {
         switch self {
         case .missingGoogleClientID:
             return "Google Sign-In ist noch nicht vollständig konfiguriert. Lade eine aktuelle GoogleService-Info.plist mit CLIENT_ID herunter."
         case .missingPresentingViewController:
-            return "Google Sign-In konnte nicht gestartet werden."
+            return "Die Anmeldung konnte nicht gestartet werden."
         case .missingGoogleIDToken:
             return "Google Sign-In hat kein gültiges Token geliefert."
+        case .missingAppleIDToken:
+            return "Sign in with Apple hat kein gültiges Token geliefert."
+        case .unsupportedAppleCredential:
+            return "Sign in with Apple hat keine verwendbaren Zugangsdaten geliefert."
+        case .appleNonceGenerationFailed:
+            return "Sign in with Apple konnte nicht sicher vorbereitet werden."
         }
     }
 }
@@ -134,6 +154,92 @@ final class FirebaseAuthService: AuthServicing {
         await syncUserDocumentIfPossible(for: result.user)
     }
 
+    func signInWithApple(
+        preferredUsername: String? = nil,
+        registrationConsent: RegistrationLegalConsent? = nil
+    ) async throws {
+        let presentationAnchor: ASPresentationAnchor = try await MainActor.run {
+            guard let presentingViewController = topViewController(),
+                  let presentationAnchor = presentingViewController.view.window else {
+                throw AuthServiceError.missingPresentingViewController
+            }
+            return presentationAnchor
+        }
+
+        let rawNonce = try AppleSignInCoordinator.randomNonceString()
+        let hashedNonce = AppleSignInCoordinator.sha256(rawNonce)
+        let appleCredential: ASAuthorizationAppleIDCredential
+
+        do {
+            appleCredential = try await AppleSignInCoordinator(
+                presentationAnchor: presentationAnchor
+            ).signIn(nonce: hashedNonce)
+        } catch {
+            throw readableAppleSignInError(error)
+        }
+
+        guard let identityToken = appleCredential.identityToken,
+              let idToken = String(data: identityToken, encoding: .utf8) else {
+            throw AuthServiceError.missingAppleIDToken
+        }
+
+        let credential = OAuthProvider.appleCredential(
+            withIDToken: idToken,
+            rawNonce: rawNonce,
+            fullName: appleCredential.fullName
+        )
+        let authResult = try await auth.signIn(with: credential)
+        let isNewUser = authResult.additionalUserInfo?.isNewUser ?? false
+        let displayName = Self.appleDisplayName(from: appleCredential.fullName)
+        let fallbackEmail = authResult.user.email?.trimmedNilIfEmpty
+            ?? appleCredential.email?.trimmedNilIfEmpty
+            ?? ""
+        let resolvedUsername = Self.sanitizedUsername(
+            preferredUsername,
+            authUserDisplayName: displayName,
+            fallbackEmail: fallbackEmail
+        )
+
+        if authResult.user.displayName?.trimmedNilIfEmpty == nil,
+           let displayName {
+            let changeRequest = authResult.user.createProfileChangeRequest()
+            changeRequest.displayName = displayName
+            try? await changeRequest.commitChanges()
+        }
+
+        if isNewUser, let registrationConsent, registrationConsent.isValid {
+            do {
+                try await syncUserDocument(
+                    for: authResult.user,
+                    preferredUsername: resolvedUsername,
+                    registrationConsent: registrationConsent
+                )
+            } catch {
+                let userDoc = try? await firestore.collection("users").document(authResult.user.uid).getDocument()
+                if userDoc?.exists == true {
+                    _ = try? await authResult.user.getIDToken(forcingRefresh: true)
+                    return
+                }
+                try? await authResult.user.delete()
+                try? auth.signOut()
+                throw readableRegistrationBootstrapError(error)
+            }
+            return
+        }
+
+        if isNewUser {
+            try? await authResult.user.delete()
+            try? auth.signOut()
+            throw NSError(
+                domain: "FirebaseAuthService",
+                code: 400,
+                userInfo: [NSLocalizedDescriptionKey: "Bitte nutze den Registrieren-Flow und bestaetige AGB sowie Datenschutz."]
+            )
+        }
+
+        await syncUserDocumentIfPossible(for: authResult.user, preferredUsername: resolvedUsername)
+    }
+
     func signInWithGoogle(
         preferredUsername: String? = nil,
         registrationConsent: RegistrationLegalConsent? = nil
@@ -161,11 +267,22 @@ final class FirebaseAuthService: AuthServicing {
         let isNewUser = authResult.additionalUserInfo?.isNewUser ?? false
 
         if isNewUser, let registrationConsent, registrationConsent.isValid {
-            await syncUserDocumentIfPossible(
-                for: authResult.user,
-                preferredUsername: preferredUsername,
-                registrationConsent: registrationConsent
-            )
+            do {
+                try await syncUserDocument(
+                    for: authResult.user,
+                    preferredUsername: preferredUsername,
+                    registrationConsent: registrationConsent
+                )
+            } catch {
+                let userDoc = try? await firestore.collection("users").document(authResult.user.uid).getDocument()
+                if userDoc?.exists == true {
+                    _ = try? await authResult.user.getIDToken(forcingRefresh: true)
+                    return
+                }
+                try? await authResult.user.delete()
+                try? auth.signOut()
+                throw readableRegistrationBootstrapError(error)
+            }
             return
         }
 
@@ -189,7 +306,6 @@ final class FirebaseAuthService: AuthServicing {
         password: String,
         registrationConsent: RegistrationLegalConsent
     ) async throws {
-        try await ensureRegistrationsOpen()
         guard registrationConsent.isValid else {
             throw NSError(
                 domain: "FirebaseAuthService",
@@ -204,46 +320,28 @@ final class FirebaseAuthService: AuthServicing {
         )
         let result = try await auth.createUser(withEmail: normalizedEmail, password: password)
         await syncSessionClaimsIfPossible(for: result.user)
-        let registeredEmail = result.user.email?.trimmedNilIfEmpty ?? normalizedEmail
-        let role: UserRole = .user
-        let quotaPlan = UserQuotaPlan.defaultPlan(for: role)
-        let newUser = User(
-            id: nil,
-            email: registeredEmail,
-            username: normalizedUsername,
-            whatsApp: whatsApp.trimmedNilIfEmpty,
-            registrationDate: Date(),
-            isAdmin: role.hasStaffAccess,
-            role: role.rawValue,
-            quotaPlan: quotaPlan.rawValue,
-            aiAccessEnabled: registrationConsent.aiConsentEnabled,
-            aiTextRequestsPerDay: quotaPlan.aiTextRequestsPerDay,
-            aiVisualRequestsPerDay: quotaPlan.aiVisualRequestsPerDay,
-            aiAgentRequestsPerDay: quotaPlan.aiAgentRequestsPerDay,
-            aiHistoryRetentionDays: quotaPlan.aiHistoryRetentionDays,
-            canManageMusicCatalog: false,
-            canManageVideoCatalog: false,
-            canModerateProfiles: false
-        )
 
         let changeRequest = result.user.createProfileChangeRequest()
         changeRequest.displayName = normalizedUsername
         try await changeRequest.commitChanges()
 
-        var payload = newUser.firestorePayload
-        payload.merge(consentPayload(from: registrationConsent), uniquingKeysWith: { _, new in new })
-        try await firestore.collection("users").document(result.user.uid).setData(payload)
-        try await syncPublicProfileDocument(
-            uid: result.user.uid,
-            username: normalizedUsername,
-            profileImageURL: nil,
-            profileImagePath: nil,
-            profileTagline: nil,
-            profileBio: nil,
-            instagramHandle: nil,
-            whatsApp: whatsApp.trimmedNilIfEmpty
-        )
-        try await syncSessionClaims(for: result.user)
+        do {
+            try await bootstrapRegisteredUserViaServer(
+                for: result.user,
+                username: normalizedUsername,
+                whatsApp: whatsApp.trimmedNilIfEmpty,
+                registrationConsent: registrationConsent
+            )
+            _ = try await result.user.getIDToken(forcingRefresh: true)
+        } catch {
+            let userDoc = try? await firestore.collection("users").document(result.user.uid).getDocument()
+            if userDoc?.exists == true {
+                _ = try? await result.user.getIDToken(forcingRefresh: true)
+                return
+            }
+            try? await result.user.delete()
+            throw readableRegistrationBootstrapError(error)
+        }
     }
 
     func updateCurrentProfile(
@@ -412,7 +510,8 @@ final class FirebaseAuthService: AuthServicing {
             email: email
         )
         let isAdmin = resolvedRole.hasStaffAccess
-        let aiAccessEnabled = data["aiAccessEnabled"] as? Bool ?? true
+        let aiAccessEnabled = data["aiAccessEnabled"] as? Bool ?? (resolvedRole == .owner)
+        let aiConsentGiven = data["aiConsentGiven"] as? Bool ?? (resolvedRole == .owner)
         let resolvedQuotaPlan = UserQuotaPlan.resolve(
             from: data["quotaPlan"] as? String,
             role: resolvedRole
@@ -449,6 +548,7 @@ final class FirebaseAuthService: AuthServicing {
             role: resolvedRole.rawValue,
             quotaPlan: resolvedQuotaPlan.rawValue,
             aiAccessEnabled: aiAccessEnabled,
+            aiConsentGiven: aiConsentGiven,
             aiTextRequestsPerDay: aiTextRequestsPerDay,
             aiVisualRequestsPerDay: aiVisualRequestsPerDay,
             aiAgentRequestsPerDay: aiAgentRequestsPerDay,
@@ -481,48 +581,32 @@ final class FirebaseAuthService: AuthServicing {
             fallbackEmail: email
         )
         let bootstrapRole = UserRole.resolve(from: nil, isAdmin: false, email: email)
-        let bootstrapQuotaPlan = UserQuotaPlan.defaultPlan(for: bootstrapRole)
 
         guard snapshot.exists else {
             try await ensureRegistrationAllowedForBootstrap(authUser: authUser, bootstrapRole: bootstrapRole)
-            let newUser = User(
-                id: nil,
-                email: email,
-                username: username,
-                profileImageURL: nil,
-                whatsApp: nil,
-                registrationDate: authUser.metadata.creationDate ?? .now,
-                isAdmin: bootstrapRole.hasStaffAccess,
-                role: bootstrapRole.rawValue,
-                quotaPlan: bootstrapQuotaPlan.rawValue,
-                aiAccessEnabled: registrationConsent?.aiConsentEnabled ?? true,
-                aiTextRequestsPerDay: bootstrapQuotaPlan.aiTextRequestsPerDay,
-                aiVisualRequestsPerDay: bootstrapQuotaPlan.aiVisualRequestsPerDay,
-                aiAgentRequestsPerDay: bootstrapQuotaPlan.aiAgentRequestsPerDay,
-                aiHistoryRetentionDays: bootstrapQuotaPlan.aiHistoryRetentionDays,
-                canManageMusicCatalog: bootstrapRole == .owner,
-                canManageVideoCatalog: bootstrapRole == .owner,
-                canModerateProfiles: bootstrapRole == .owner
-            )
             let effectiveConsent = registrationConsent ?? .legacy(
-                aiConsentEnabled: newUser.aiAccessEnabled,
+                aiConsentEnabled: bootstrapRole == .owner,
                 source: "ios_legacy_sync"
             )
-            var payload = newUser.firestorePayload
-            payload.merge(consentPayload(from: effectiveConsent), uniquingKeysWith: { _, new in new })
-            try await documentReference.setData(payload)
-            try await syncPublicProfileDocument(
-                uid: authUser.uid,
-                username: username,
-                profileImageURL: nil,
-                profileImagePath: nil,
-                profileTagline: nil,
-                profileBio: nil,
-                instagramHandle: nil,
-                whatsApp: nil
-            )
-            await syncSessionClaimsIfPossible(for: authUser)
-            return
+            do {
+                try await bootstrapRegisteredUserViaServer(
+                    for: authUser,
+                    username: username,
+                    whatsApp: nil,
+                    registrationConsent: effectiveConsent
+                )
+                _ = try await authUser.getIDToken(forcingRefresh: true)
+                return
+            } catch {
+                try await bootstrapRegisteredUserViaClient(
+                    for: authUser,
+                    username: username,
+                    whatsApp: nil,
+                    registrationConsent: effectiveConsent
+                )
+                _ = try await authUser.getIDToken(forcingRefresh: true)
+                return
+            }
         }
 
         let data = snapshot.data() ?? [:]
@@ -561,7 +645,7 @@ final class FirebaseAuthService: AuthServicing {
         }
 
         if data["aiAccessEnabled"] == nil {
-            repairFields["aiAccessEnabled"] = true
+            repairFields["aiAccessEnabled"] = resolvedRole == .owner
         }
 
         if data["termsAcceptedAt"] == nil {
@@ -585,7 +669,7 @@ final class FirebaseAuthService: AuthServicing {
         }
 
         if data["aiConsentGiven"] == nil {
-            repairFields["aiConsentGiven"] = data["aiAccessEnabled"] as? Bool ?? true
+            repairFields["aiConsentGiven"] = resolvedRole == .owner
         }
 
         if data["aiConsentUpdatedAt"] == nil {
@@ -715,6 +799,8 @@ final class FirebaseAuthService: AuthServicing {
             userID,
             user.role.trimmingCharacters(in: .whitespacesAndNewlines).lowercased(),
             String(user.isAdmin),
+            String(user.aiAccessEnabled),
+            String(user.aiConsentGiven),
             String(user.canManageMusicCatalog),
             String(user.canManageVideoCatalog),
             String(user.canModerateProfiles)
@@ -729,6 +815,8 @@ final class FirebaseAuthService: AuthServicing {
             snapshot.documentID,
             ((data["role"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()) ?? "",
             String((data["isAdmin"] as? Bool) == true),
+            String((data["aiAccessEnabled"] as? Bool) == true),
+            String((data["aiConsentGiven"] as? Bool) == true),
             String((data["canManageMusicCatalog"] as? Bool) == true),
             String((data["canManageVideoCatalog"] as? Bool) == true),
             String((data["canModerateProfiles"] as? Bool) == true)
@@ -919,6 +1007,131 @@ final class FirebaseAuthService: AuthServicing {
         }
     }
 
+    private func bootstrapRegisteredUserViaServer(
+        for authUser: FirebaseAuth.User,
+        username: String,
+        whatsApp: String?,
+        registrationConsent: RegistrationLegalConsent
+    ) async throws {
+        _ = try await callCloudFunction(
+            "bootstrapRegisteredUser",
+            payload: [
+                "username": username,
+                "whatsApp": whatsApp ?? "",
+                "registrationConsent": [
+                    "acceptedTerms": registrationConsent.acceptedTerms,
+                    "acceptedPrivacyPolicy": registrationConsent.acceptedPrivacyPolicy,
+                    "aiConsentEnabled": registrationConsent.aiConsentEnabled,
+                    "legalVersionLabel": registrationConsent.normalizedLegalVersionLabel,
+                    "consentSource": registrationConsent.normalizedConsentSource,
+                ],
+            ]
+        )
+    }
+
+    private func bootstrapRegisteredUserViaClient(
+        for authUser: FirebaseAuth.User,
+        username: String,
+        whatsApp: String?,
+        registrationConsent: RegistrationLegalConsent
+    ) async throws {
+        let documentReference = firestore.collection("users").document(authUser.uid)
+        let existingSnapshot = try? await documentReference.getDocument()
+        if existingSnapshot?.exists == true {
+            return
+        }
+
+        let providerEmail = authUser.providerData
+            .compactMap { $0.email?.trimmedNilIfEmpty?.lowercased() }
+            .first
+        let normalizedEmail = authUser.email?.trimmedNilIfEmpty?.lowercased()
+            ?? providerEmail
+            ?? "apple-\(String(authUser.uid.prefix(12)).lowercased())@privaterelay.appleid.com"
+        let resolvedRole = UserRole.resolve(from: nil, isAdmin: false, email: normalizedEmail)
+        let quotaPlan = UserQuotaPlan.defaultPlan(for: resolvedRole)
+        let isOwner = resolvedRole == .owner
+        let aiConsentEnabled = isOwner || registrationConsent.aiConsentEnabled
+        let now = Timestamp(date: .now)
+        let normalizedWhatsApp = whatsApp?.trimmedNilIfEmpty
+        let whatsAppValue: Any = normalizedWhatsApp.map { $0 as Any } ?? NSNull()
+
+        let payload: [String: Any] = [
+            "email": normalizedEmail,
+            "username": username,
+            "profileImageURL": NSNull(),
+            "profileImagePath": NSNull(),
+            "whatsApp": whatsAppValue,
+            "profileTagline": NSNull(),
+            "profileBio": NSNull(),
+            "instagramHandle": NSNull(),
+            "registrationDateEpochMillis": Int(Date().timeIntervalSince1970 * 1000),
+            "isAdmin": isOwner,
+            "role": resolvedRole.rawValue,
+            "quotaPlan": quotaPlan.rawValue,
+            "aiAccessEnabled": aiConsentEnabled,
+            "termsAcceptedAt": now,
+            "privacyAcceptedAt": now,
+            "termsVersion": registrationConsent.normalizedLegalVersionLabel,
+            "privacyVersion": registrationConsent.normalizedLegalVersionLabel,
+            "legalConsentSource": registrationConsent.normalizedConsentSource,
+            "aiConsentGiven": aiConsentEnabled,
+            "aiConsentUpdatedAt": now,
+            "aiConsentSource": registrationConsent.normalizedConsentSource,
+            "aiTextRequestsPerDay": quotaPlan.aiTextRequestsPerDay,
+            "aiVisualRequestsPerDay": quotaPlan.aiVisualRequestsPerDay,
+            "aiAgentRequestsPerDay": quotaPlan.aiAgentRequestsPerDay,
+            "aiHistoryRetentionDays": quotaPlan.aiHistoryRetentionDays,
+            "canManageMusicCatalog": isOwner,
+            "canManageVideoCatalog": isOwner,
+            "canModerateProfiles": isOwner
+        ]
+
+        try await documentReference.setData(payload, merge: false)
+
+        try await syncPublicProfileDocument(
+            uid: authUser.uid,
+            username: username,
+            profileImageURL: nil,
+            profileImagePath: nil,
+            profileTagline: nil,
+            profileBio: nil,
+            instagramHandle: nil,
+            whatsApp: normalizedWhatsApp
+        )
+    }
+
+    private func readableRegistrationBootstrapError(_ error: Error) -> Error {
+        let nsError = error as NSError
+        if nsError.domain == FunctionsErrorDomain,
+           let functionsCode = FunctionsErrorCode(rawValue: nsError.code) {
+            switch functionsCode {
+            case .failedPrecondition:
+                return NSError(
+                    domain: "FirebaseAuthService",
+                    code: nsError.code,
+                    userInfo: [NSLocalizedDescriptionKey: nsError.localizedDescription]
+                )
+            case .unauthenticated:
+                return NSError(
+                    domain: "FirebaseAuthService",
+                    code: nsError.code,
+                    userInfo: [NSLocalizedDescriptionKey: "Bitte melde dich nach der Registrierung erneut an."]
+                )
+            default:
+                break
+            }
+        }
+
+        return NSError(
+            domain: "FirebaseAuthService",
+            code: 500,
+            userInfo: [
+                NSLocalizedDescriptionKey:
+                    "Konto konnte nicht vollstaendig eingerichtet werden. Bitte versuche es erneut oder nutze eine andere E-Mail."
+            ]
+        )
+    }
+
     private func consentPayload(from consent: RegistrationLegalConsent) -> [String: Any] {
         let now = Timestamp(date: .now)
         let version = consent.normalizedLegalVersionLabel
@@ -951,6 +1164,28 @@ final class FirebaseAuthService: AuthServicing {
         }
 
         return String(trimmedCandidate.prefix(32)).trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    private static func appleDisplayName(from components: PersonNameComponents?) -> String? {
+        guard let components else { return nil }
+        let formatter = PersonNameComponentsFormatter()
+        formatter.style = .medium
+        return formatter.string(from: components).trimmedNilIfEmpty
+    }
+
+    private func readableAppleSignInError(_ error: Error) -> Error {
+        let nsError = error as NSError
+        if nsError.domain == ASAuthorizationError.errorDomain,
+           let code = ASAuthorizationError.Code(rawValue: nsError.code),
+           code == .canceled {
+            return NSError(
+                domain: "FirebaseAuthService",
+                code: nsError.code,
+                userInfo: [NSLocalizedDescriptionKey: "Apple-Anmeldung wurde abgebrochen."]
+            )
+        }
+
+        return error
     }
 
     private func topViewController() -> UIViewController? {
@@ -1013,6 +1248,100 @@ final class FirebaseAuthService: AuthServicing {
         if !window.isHidden { value += 10 }
         if window.alpha > 0 { value += 1 }
         return value
+    }
+}
+
+private final class AppleSignInCoordinator: NSObject, ASAuthorizationControllerDelegate, ASAuthorizationControllerPresentationContextProviding {
+    private let presentationAnchor: ASPresentationAnchor
+    private var authorizationController: ASAuthorizationController?
+    private var continuation: CheckedContinuation<ASAuthorizationAppleIDCredential, Error>?
+
+    init(presentationAnchor: ASPresentationAnchor) {
+        self.presentationAnchor = presentationAnchor
+    }
+
+    func signIn(nonce: String) async throws -> ASAuthorizationAppleIDCredential {
+        try await withCheckedThrowingContinuation { continuation in
+            self.continuation = continuation
+
+            let provider = ASAuthorizationAppleIDProvider()
+            let request = provider.createRequest()
+            request.requestedScopes = [.fullName, .email]
+            request.nonce = nonce
+
+            let controller = ASAuthorizationController(authorizationRequests: [request])
+            authorizationController = controller
+            controller.delegate = self
+            controller.presentationContextProvider = self
+            controller.performRequests()
+        }
+    }
+
+    func presentationAnchor(for controller: ASAuthorizationController) -> ASPresentationAnchor {
+        presentationAnchor
+    }
+
+    func authorizationController(
+        controller: ASAuthorizationController,
+        didCompleteWithAuthorization authorization: ASAuthorization
+    ) {
+        guard let credential = authorization.credential as? ASAuthorizationAppleIDCredential else {
+            resume(throwing: AuthServiceError.unsupportedAppleCredential)
+            return
+        }
+
+        resume(returning: credential)
+    }
+
+    func authorizationController(
+        controller: ASAuthorizationController,
+        didCompleteWithError error: Error
+    ) {
+        resume(throwing: error)
+    }
+
+    private func resume(returning credential: ASAuthorizationAppleIDCredential) {
+        continuation?.resume(returning: credential)
+        cleanup()
+    }
+
+    private func resume(throwing error: Error) {
+        continuation?.resume(throwing: error)
+        cleanup()
+    }
+
+    private func cleanup() {
+        continuation = nil
+        authorizationController = nil
+    }
+
+    nonisolated static func randomNonceString(length: Int = 32) throws -> String {
+        precondition(length > 0)
+
+        let charset = Array("0123456789ABCDEFGHIJKLMNOPQRSTUVXYZabcdefghijklmnopqrstuvwxyz-._")
+        var result = ""
+        var remainingLength = length
+
+        while remainingLength > 0 {
+            var randomByte: UInt8 = 0
+            let status = SecRandomCopyBytes(kSecRandomDefault, 1, &randomByte)
+            guard status == errSecSuccess else {
+                throw AuthServiceError.appleNonceGenerationFailed
+            }
+
+            if randomByte < UInt8(charset.count) {
+                result.append(charset[Int(randomByte)])
+                remainingLength -= 1
+            }
+        }
+
+        return result
+    }
+
+    nonisolated static func sha256(_ input: String) -> String {
+        let inputData = Data(input.utf8)
+        let hashedData = SHA256.hash(data: inputData)
+        return hashedData.map { String(format: "%02x", $0) }.joined()
     }
 }
 
@@ -1145,7 +1474,8 @@ private extension FirebaseAuth.User {
             isAdmin: isAdmin,
             role: resolvedRole.rawValue,
             quotaPlan: quotaPlan.rawValue,
-            aiAccessEnabled: true,
+            aiAccessEnabled: resolvedRole == .owner,
+            aiConsentGiven: resolvedRole == .owner,
             aiTextRequestsPerDay: quotaPlan.aiTextRequestsPerDay,
             aiVisualRequestsPerDay: quotaPlan.aiVisualRequestsPerDay,
             aiAgentRequestsPerDay: quotaPlan.aiAgentRequestsPerDay,

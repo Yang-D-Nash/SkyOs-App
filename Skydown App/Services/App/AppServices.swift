@@ -174,6 +174,7 @@ final class PushTokenSyncService: NSObject, PushTokenSyncServicing, MessagingDel
     private let defaults: UserDefaults
     private let tokenDefaultsKey = "skydown.push.fcm.token"
     private var lastSyncedFingerprint: String?
+    private var didConfigureMessaging = false
 
     init(
         functions: Functions = Functions.functions(region: "us-central1"),
@@ -182,14 +183,10 @@ final class PushTokenSyncService: NSObject, PushTokenSyncServicing, MessagingDel
         self.functions = functions
         self.defaults = defaults
         super.init()
-        Messaging.messaging().delegate = self
-        Messaging.messaging().token { [weak self] token, error in
-            guard error == nil else { return }
-            self?.cacheFCMToken(token)
-        }
     }
 
     func cacheAPNSToken(_ tokenData: Data) {
+        configureMessagingIfNeeded()
         Messaging.messaging().apnsToken = tokenData
         Messaging.messaging().token { [weak self] token, error in
             guard error == nil else { return }
@@ -199,6 +196,12 @@ final class PushTokenSyncService: NSObject, PushTokenSyncServicing, MessagingDel
 
     func messaging(_ messaging: Messaging, didReceiveRegistrationToken fcmToken: String?) {
         cacheFCMToken(fcmToken)
+    }
+
+    private func configureMessagingIfNeeded() {
+        guard !didConfigureMessaging else { return }
+        didConfigureMessaging = true
+        Messaging.messaging().delegate = self
     }
 
     private func cacheFCMToken(_ token: String?) {

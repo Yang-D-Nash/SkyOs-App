@@ -197,7 +197,8 @@ private func mapManagedUser(document: QueryDocumentSnapshot) -> User? {
         isAdmin: isAdmin,
         role: resolvedRole.rawValue,
         quotaPlan: resolvedQuotaPlan.rawValue,
-        aiAccessEnabled: data["aiAccessEnabled"] as? Bool ?? true,
+        aiAccessEnabled: data["aiAccessEnabled"] as? Bool ?? (resolvedRole == .owner),
+        aiConsentGiven: data["aiConsentGiven"] as? Bool ?? (resolvedRole == .owner),
         aiTextRequestsPerDay: (data["aiTextRequestsPerDay"] as? NSNumber)?.intValue
             ?? resolvedQuotaPlan.aiTextRequestsPerDay,
         aiVisualRequestsPerDay: (data["aiVisualRequestsPerDay"] as? NSNumber)?.intValue

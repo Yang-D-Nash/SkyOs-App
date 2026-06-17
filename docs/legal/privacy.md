@@ -22,7 +22,7 @@ Depending on the active features and the user's actions, 22kydwn can process:
 - account and authentication data
 - profile data
 - uploaded media metadata
-- AI prompts, outputs, and related usage metadata
+- AI prompts, optional file attachments, recent conversation context, outputs, account identifier, and related usage metadata
 - membership and entitlement data
 - order, payment, shipping, and support-related data
 - legal-consent and support-routing data
@@ -34,7 +34,7 @@ Typical purposes include:
 
 - providing login and account access
 - showing and maintaining user profile data
-- enabling AI and agent features
+- enabling AI and agent features after the user has opted in to AI data sharing
 - delivering membership and restore behavior
 - operating merch orders and payment confirmation
 - securing the service and limiting abuse
@@ -48,10 +48,11 @@ Where required by applicable law, additional consent or disclosure may be needed
 Depending on what is enabled, the repo currently integrates with or prepares for:
 
 - Firebase / Google Cloud for Auth, Firestore, Storage, Cloud Functions, and App Check
-- Apple App Store and Google Play for subscription and distribution flows
+- Apple App Store for subscription and distribution flows
 - Shopify for catalog and commerce operations
 - Stripe and Klarna for hosted payment flows where active
-- Genkit / Gemini-backed AI execution
+- Google Cloud / Vertex AI (Gemini), through Genkit, for AI text, visual, and agent execution after AI consent
+- optional xAI/Grok, Manus BYOS, owner-managed Activepieces, or user-owned Activepieces/n8n workflow routes where explicitly configured for Agent/automation
 - owner-managed Activepieces workflow gateway, optional user-owned Activepieces/n8n workflows, and optional Manus BYOS
 
 Some of these providers may act as processors, and some may have their own independent platform role.
@@ -59,12 +60,14 @@ See the compliance register in `docs/compliance/` for the current internal view.
 
 ## 5. AI and Automation Requests
 
-If AI, automation, or BYOS features are used:
+AI, automation, or BYOS features remain off for the account until the user enables AI data sharing or configures the relevant external route. If these features are used:
 
-- relevant request content may be sent to the configured runtime or external provider
+- AI prompts, optional file attachments, recent conversation context, account identifier, usage metadata, and AI outputs may be sent to Google Cloud / Vertex AI (Gemini)
+- Agent or automation requests may also be sent to xAI/Grok, Manus BYOS, Activepieces, or n8n only when that route is configured and selected
 - usage may be logged for quotas, supportability, and abuse prevention
 - prompts should not contain unnecessary secrets or high-sensitivity data
 - account-scoped external automation settings should remain isolated per user
+- third-party providers used for AI or automation must provide appropriate contractual, technical, and organizational protection for the shared data
 
 ## 6. Legal Bases and Regional Notes
 

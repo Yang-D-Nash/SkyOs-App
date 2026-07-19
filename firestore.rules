@@ -476,8 +476,8 @@ service cloud.firestore {
       && request.resource.data.updatedAt is timestamp;
     }
 
-    function validLegalContentPayload() {
-      return request.resource.data.keys().hasOnly([
+    function legalContentAllowedKeys() {
+      return [
         "brandName",
         "operatorName",
         "rightsHolderName",
@@ -490,8 +490,11 @@ service cloud.firestore {
         "symbolicLeetCode",
         "symbolicCodeExplanation",
         "updatedAt"
-      ])
-      && optionalMapString(request.resource.data, "brandName", 120)
+      ];
+    }
+
+    function validLegalContentValues() {
+      return optionalMapString(request.resource.data, "brandName", 120)
       && optionalMapString(request.resource.data, "operatorName", 160)
       && optionalMapString(request.resource.data, "rightsHolderName", 160)
       && optionalMapString(request.resource.data, "supportEmail", 160)
@@ -503,6 +506,16 @@ service cloud.firestore {
       && optionalMapString(request.resource.data, "symbolicLeetCode", 160)
       && optionalMapString(request.resource.data, "symbolicCodeExplanation", 4000)
       && request.resource.data.updatedAt is timestamp;
+    }
+
+    function validLegalContentPayload() {
+      return request.resource.data.keys().hasOnly(legalContentAllowedKeys())
+        && validLegalContentValues();
+    }
+
+    function validLegalContentUpdatePayload() {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(legalContentAllowedKeys())
+        && validLegalContentValues();
     }
 
     function validUserCreatePayload() {
@@ -1258,12 +1271,19 @@ service cloud.firestore {
         "legalContent"
       ];
 
-      allow create, update, delete: if isOwner()
+      allow create: if isOwner()
         && (
           (documentId == "screenHeaders" && validScreenHeadersPayload())
           || (documentId == "legalContent" && validLegalContentPayload())
           || (documentId != "screenHeaders" && documentId != "legalContent")
         );
+      allow update: if isOwner()
+        && (
+          (documentId == "screenHeaders" && validScreenHeadersPayload())
+          || (documentId == "legalContent" && validLegalContentUpdatePayload())
+          || (documentId != "screenHeaders" && documentId != "legalContent")
+        );
+      allow delete: if isOwner();
     }
 
     match /adminConfig/{documentId} {

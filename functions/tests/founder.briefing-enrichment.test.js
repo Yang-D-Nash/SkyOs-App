@@ -106,9 +106,38 @@ test("founder briefing accepts exact artist matches only", () => {
   assert.equal(artistNamesMatch("TANGAJOE007", "TANGAJOE007"), true);
   assert.equal(artistNamesMatch("JANNO", "Janno Gibbs"), false);
   assert.equal(artistNamesMatch("MAVE", "Mave & Random Artist"), false);
+  assert.equal(artistNamesMatch("ActivePieces", "ActivePieces Records"), false);
 });
 
-test("founder briefing uses registered artistPages instead of default demo artists", async (t) => {
+test("founder briefing keeps external catalog lookup disabled by default", async (t) => {
+  const originalFetch = global.fetch;
+  let fetchCount = 0;
+  t.after(() => {
+    global.fetch = originalFetch;
+  });
+
+  global.fetch = async () => {
+    fetchCount += 1;
+    throw new Error("external lookup should not run by default");
+  };
+
+  const enrichment = await loadFounderBriefingEnrichment(fakeFirestore({
+    artistPages: [
+      {id: "zweizwei-activepieces", data: {brand: "zweizwei", artistName: "ActivePieces"}},
+    ],
+  }), {
+    uid: "owner-1",
+    businessDate: "2026-05-04",
+  });
+
+  assert.deepEqual(enrichment.musicArtists, ["ActivePieces"]);
+  assert.equal(enrichment.musicArtistSource, "artistPages");
+  assert.equal(enrichment.musicLookupStatus, "disabled_name_collision_guard");
+  assert.equal(enrichment.music.length, 0);
+  assert.equal(fetchCount, 0);
+});
+
+test("founder briefing uses registered artistPages when external lookup is explicitly enabled", async (t) => {
   const originalFetch = global.fetch;
   const fetchQueries = [];
   t.after(() => {
@@ -146,6 +175,7 @@ test("founder briefing uses registered artistPages instead of default demo artis
   };
 
   const enrichment = await loadFounderBriefingEnrichment(fakeFirestore({
+    appConfig: {enableExternalMusicLookup: true},
     artistPages: [
       {id: "zweizwei-janno", data: {brand: "zweizwei", artistName: "JANNO"}},
       {id: "zweizwei-yang-d-nash", data: {brand: "zweizwei", artistName: "Yang D. Nash"}},

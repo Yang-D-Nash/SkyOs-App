@@ -106,7 +106,10 @@ final class FirebaseArtistPagesService: ArtistPagesServicing {
             "updatedAt": FieldValue.serverTimestamp()
         ]
         let targetDocumentID = artistPageDocumentID(brand: .nicma, artistName: targetArtistName)
-        try await firestore.collection(collectionName).document(targetDocumentID).setData(mirroredPayload, merge: true)
+        let targetReference = firestore.collection(collectionName).document(targetDocumentID)
+        let targetSnapshot = try await targetReference.getDocument()
+        guard targetSnapshot.exists else { return }
+        try await targetReference.setData(mirroredPayload, merge: true)
     }
 
     private static func firstURLString(_ data: [String: Any], _ keys: String...) -> String? {
@@ -150,16 +153,11 @@ final class FirebaseArtistPagesService: ArtistPagesServicing {
         let trimmed = fieldArtistName.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return nil }
         // Firestore `artistName` can be copy-paste wrong; document ID (same as on save) is source of truth.
-        let artistName: String
-        if brand == .nicma {
-            switch document.documentID {
-            case "nicma-nicma-music": artistName = "NICMA MUSIC"
-            case "nicma-nicma-studio": artistName = "NICMA STUDIO"
-            default: artistName = trimmed
-            }
-        } else {
-            artistName = trimmed
-        }
+        let artistName = canonicalArtistNameForDocument(
+            brand: brand,
+            documentID: document.documentID,
+            storedArtistName: trimmed
+        )
 
         let createdAt = (data["createdAt"] as? Timestamp)?.dateValue() ?? .now
         let updatedAt = (data["updatedAt"] as? Timestamp)?.dateValue() ?? createdAt
@@ -215,6 +213,31 @@ final class FirebaseArtistPagesService: ArtistPagesServicing {
             updatedAt: updatedAt,
             isPlaceholder: false
         )
+    }
+
+    private static func canonicalArtistNameForDocument(
+        brand: ArtistPageBrand,
+        documentID: String,
+        storedArtistName: String
+    ) -> String {
+        if brand == .zweizwei {
+            let storedKey = storedArtistName
+                .trimmingCharacters(in: .whitespacesAndNewlines)
+                .lowercased()
+                .components(separatedBy: CharacterSet.alphanumerics.inverted)
+                .joined()
+            if documentID == "zweizwei-dangu61" || storedKey == "dangu" || storedKey == "dangu61" {
+                return "Dangu"
+            }
+        }
+        if brand == .nicma {
+            switch documentID {
+            case "nicma-nicma-music": return "NICMA MUSIC"
+            case "nicma-nicma-studio": return "NICMA STUDIO"
+            default: return storedArtistName
+            }
+        }
+        return storedArtistName
     }
 }
 

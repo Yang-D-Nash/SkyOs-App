@@ -12,7 +12,7 @@ let zweizweiCanonicalArtists = [
     "JANNO",
     "MAVE040",
     "Tangajoe007",
-    "DANGU61",
+    "Dangu",
     "Yang D. Nash",
     "ThaDude"
 ]
@@ -34,6 +34,8 @@ private func canonicalZweizweiArtistName(_ artist: String) -> String {
         return "MAVE040"
     case "tangajoe", "tangajoe007":
         return "Tangajoe007"
+    case "dangu", "dangu61":
+        return "Dangu"
     default:
         return artist.trimmingCharacters(in: .whitespacesAndNewlines)
     }
@@ -428,7 +430,7 @@ let artistInstagramDestinations: [String: MusicInstagramDestination] = [
         handle: "@mave040_official",
         urlString: "https://www.instagram.com/mave040_official/",
         helper: "Artist aktuell ausgewaehlt",
-        spotifyURLString: "https://open.spotify.com/artist/0GXymtRaIk2ngbXSkcHtsp",
+        spotifyURLString: "https://open.spotify.com/artist/063fLJsBxNLbnInxl0BnDg",
         artistPageName: "MAVE040"
     ),
     musicArtistKey("Tangajoe007"): MusicInstagramDestination(
@@ -440,14 +442,14 @@ let artistInstagramDestinations: [String: MusicInstagramDestination] = [
         spotifyURLString: "https://open.spotify.com/artist/0OA5dgpVdwzI8K82m8FPxN",
         artistPageName: "Tangajoe007"
     ),
-    musicArtistKey("DANGU61"): MusicInstagramDestination(
-        id: "artist_dangu61",
-        title: "DANGU61",
-        handle: "@dangusechseins",
-        urlString: "https://www.instagram.com/dangusechseins/",
+    musicArtistKey("Dangu"): MusicInstagramDestination(
+        id: "artist_dangu",
+        title: "Dangu",
+        handle: "@danguofficial",
+        urlString: "https://www.instagram.com/danguofficial/",
         helper: "Artist aktuell ausgewaehlt",
         spotifyURLString: "https://open.spotify.com/artist/08rIanUNO6en6coKEafyPO?si=iDnJKScMQYGZEB_ZHArkNQ",
-        artistPageName: "DANGU61"
+        artistPageName: "Dangu"
     ),
     musicArtistKey("Yang D. Nash"): MusicInstagramDestination(
         id: "artist_yang_d_nash",

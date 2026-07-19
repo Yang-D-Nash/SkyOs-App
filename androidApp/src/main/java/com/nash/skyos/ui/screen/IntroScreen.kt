@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -24,6 +25,9 @@ import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.PlayerView
 import com.nash.skyos.data.mediaAttributionContext
+import kotlinx.coroutines.delay
+
+private const val INTRO_PLAYBACK_FALLBACK_MILLIS = 30_000L
 
 @androidx.media3.common.util.UnstableApi
 @Composable
@@ -81,6 +85,12 @@ fun IntroScreen(
             player.release()
         }
     }
+
+    LaunchedEffect(player) {
+        delay(INTRO_PLAYBACK_FALLBACK_MILLIS)
+        finishOnce()
+    }
+
     Box(
         modifier = Modifier
             .fillMaxSize()

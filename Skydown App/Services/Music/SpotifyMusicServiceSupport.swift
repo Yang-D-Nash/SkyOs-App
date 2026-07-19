@@ -19,9 +19,9 @@ enum SpotifyMusicConstants {
     static let artistIDs: [String: String] = [
         // Canonical names used across Music Hub.
         "JANNO": "7hpiHzP9aLLb5liDLxtwhM",
-        "MAVE040": "0GXymtRaIk2ngbXSkcHtsp",
+        "MAVE040": "063fLJsBxNLbnInxl0BnDg",
         "Tangajoe007": "0OA5dgpVdwzI8K82m8FPxN",
-        "DANGU61": "08rIanUNO6en6coKEafyPO",
+        "Dangu": "08rIanUNO6en6coKEafyPO",
         "Yang D. Nash": "63Sh0kQAWW3ZWn2aKDksbo",
         "ThaDude": "0Jmb7DXFkKxxRjqD70vi0e",
         "NICMA MUSIC": "0OoRIo7pJjtLgg3qyf1oDS",
@@ -31,6 +31,7 @@ enum SpotifyMusicConstants {
         "MAVE": "0GXymtRaIk2ngbXSkcHtsp",
         "Tangajoe": "0OA5dgpVdwzI8K82m8FPxN",
         "TANGAJOE007": "0OA5dgpVdwzI8K82m8FPxN",
+        "DANGU61": "08rIanUNO6en6coKEafyPO",
         "THADUDE": "0Jmb7DXFkKxxRjqD70vi0e",
         "NICMA": "0OoRIo7pJjtLgg3qyf1oDS"
     ]

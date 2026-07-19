@@ -31,10 +31,7 @@ function artistNamesMatch(expected, actual) {
   if (!expectedKey || !actualKey) {
     return false;
   }
-  if (expectedKey === actualKey) {
-    return true;
-  }
-  return expectedKey.length >= 8 && actualKey.includes(expectedKey);
+  return expectedKey === actualKey;
 }
 
 function uniqueArtistNames(values) {
@@ -173,6 +170,7 @@ async function loadFounderBriefingConfiguredArtists(firestore) {
     return {
       artists: uniqueArtistNames(Array.isArray(arr) ? arr : []).slice(0, MAX_FOUNDER_MUSIC_ARTISTS),
       includeConfiguredWithArtistPages: d.includeConfiguredArtists === true,
+      enableExternalMusicLookup: d.enableExternalMusicLookup === true,
     };
   } catch (e) {
     logger.warn("founder_briefing.appConfig_founderBriefing_read_failed", {
@@ -181,6 +179,7 @@ async function loadFounderBriefingConfiguredArtists(firestore) {
     return {
       artists: [],
       includeConfiguredWithArtistPages: false,
+      enableExternalMusicLookup: false,
     };
   }
 }
@@ -273,6 +272,7 @@ async function loadFounderBriefingEnrichment(firestore, {uid, businessDate}) {
     sources: [],
     musicArtists: [],
     musicArtistSource: "none",
+    musicLookupStatus: "disabled_name_collision_guard",
     users: buildFounderUserSnapshot(null),
   };
 
@@ -294,6 +294,7 @@ async function loadFounderBriefingEnrichment(firestore, {uid, businessDate}) {
   const musicArtistSource = artistPageArtists.length ?
     "artistPages" :
     (configArtists.length ? "appConfig/founderBriefing" : "none");
+  const externalMusicLookupEnabled = configuredArtistSettings.enableExternalMusicLookup === true;
 
   const [merchSnapshot, runtimeSnapshot, ordersSnapshot, usersSnapshot] = await Promise.all([
     firestore.collection("merchandise").limit(64).get().catch(() => ({empty: true, docs: []})),
@@ -373,19 +374,21 @@ async function loadFounderBriefingEnrichment(firestore, {uid, businessDate}) {
 
   const music = [];
   let musicErrors = 0;
-  const seenMusic = new Set();
-  await Promise.all(artists.map(async (a) => {
-    const row = await fetchLatestItunesTrackForArtist(a);
-    if (row) {
-      const key = `${row.artistName}|${row.trackName}`.toLowerCase();
-      if (!seenMusic.has(key)) {
-        seenMusic.add(key);
-        music.push(row);
+  if (externalMusicLookupEnabled) {
+    const seenMusic = new Set();
+    await Promise.all(artists.map(async (a) => {
+      const row = await fetchLatestItunesTrackForArtist(a);
+      if (row) {
+        const key = `${row.artistName}|${row.trackName}`.toLowerCase();
+        if (!seenMusic.has(key)) {
+          seenMusic.add(key);
+          music.push(row);
+        }
+      } else {
+        musicErrors += 1;
       }
-    } else {
-      musicErrors += 1;
-    }
-  }));
+    }));
+  }
 
   const sources = [
     "merch: firestore/merchandise (aktive Produkte)",
@@ -393,7 +396,11 @@ async function loadFounderBriefingEnrichment(firestore, {uid, businessDate}) {
     "orders: orders (letzte, fuer Owner-Operationsblick)",
     "users: firestore/users (Rollen, AI-Abo-Signale, letzte User-Dokumente)",
     artists.length ?
-      `music: artist source ${musicArtistSource}; itunes.apple.com/search exact artist match` :
+      (
+        externalMusicLookupEnabled ?
+          `music: artist source ${musicArtistSource}; itunes.apple.com/search exact artist match` :
+          `music: artist source ${musicArtistSource}; external catalog lookup disabled to avoid same-name contamination`
+      ) :
       "music: keine hinterlegten Artist-Namen gefunden",
   ];
 
@@ -407,6 +414,7 @@ async function loadFounderBriefingEnrichment(firestore, {uid, businessDate}) {
     sources,
     musicArtists: artists,
     musicArtistSource,
+    musicLookupStatus: externalMusicLookupEnabled ? "itunes_exact_artist_match" : "disabled_name_collision_guard",
     users: buildFounderUserSnapshot(usersSnapshot),
   };
 }

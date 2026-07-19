@@ -68,10 +68,10 @@ private val artistSocialProfiles = mapOf(
         handle = "@mave040_official",
         instagramUrl = "https://www.instagram.com/mave040_official/",
     ),
-    musicArtistKey("DANGU61") to ArtistSocialProfile(
-        artist = "DANGU61",
-        handle = "@dangusechseins",
-        instagramUrl = "https://www.instagram.com/dangusechseins/",
+    musicArtistKey("Dangu") to ArtistSocialProfile(
+        artist = "Dangu",
+        handle = "@danguofficial",
+        instagramUrl = "https://www.instagram.com/danguofficial/",
     ),
     musicArtistKey("Tangajoe007") to ArtistSocialProfile(
         artist = "Tangajoe007",

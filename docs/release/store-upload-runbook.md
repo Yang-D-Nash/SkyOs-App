@@ -1,6 +1,6 @@
 # 22kydwn Store Upload Runbook
 
-Last updated: 2026-06-16 CEST (App Review follow-up for iOS 1.0.0 build 10047; Sign in with Apple and social AI-consent fix uploaded to App Store Connect.)
+Last updated: 2026-07-19 CEST (maintenance update 1.0.1; Artist routing, provider information, documentation and performance hardening.)
 Owner: Release Engineering
 
 Single source of truth for current release state: this file.
@@ -11,29 +11,34 @@ If any other release note conflicts with this runbook, follow this runbook.
 ### iOS
 - Bundle ID: `com.skydown.ios`
 - Display Name: `22kydwn` (from `SkydownApp-Info.plist`)
-- Version: `1.0.0`
-- Build: `10047` (current App Review candidate for version 1.0 / 1.0.0)
+- Version: `1.0.1`
+- Build: `10048` (current maintenance release candidate)
 - Team ID: `F3BNLG6L7P`
 
 ### Android
 - Application ID: `com.nash.skyos`
 - App Label: `22kydwn`
-- versionName: `1.0.0`
-- versionCode: `10040`
+- versionName: `1.0.1`
+- versionCode: `10041`
 - Play Billing Library: `8.3.0`
 
 ## Current Release Status
 
-- Branding pass complete: public product name **22kydwn**; video **Skydown Entertainment**; music **ZweiZwei**; merch line artwork unchanged.
-- Current App Review candidate: iOS **22kydwn 1.0.0 (10047)** for App Store version `1.0`.
+- Live Apple storefront: **Skydown x 22 1.0**, released 2026-06-17. The installed app uses **22kydwn** as its platform and launcher identity.
+- Current maintenance candidate: iOS **1.0.1 (10048)**. It is not uploaded or submitted until the signed archive and real-device smoke pass.
+- Android source identity is **22kydwn 1.0.1 (10041)**; no public Play availability is claimed.
+- Build `10048` fixes the stale iOS catalog state that could send the Dangu link to JANNO and adds a Dangu route regression test.
+- The targeted Dangu iPhone UI regression passed on an iPhone 17 Pro / iOS 26.5 simulator on 2026-07-19: Dangu opened the Dangu Artist Page and no JANNO navigation was present.
+- Artist matching and canonical mappings are aligned across iOS, Android and shared logic; MAVE040 uses the corrected Spotify Artist ID.
+- Gewerblicher Anbieter is consistently identified as **Nguyen Phuong Ngoc Anh (Yang D. Nash - Skydown)** with the current Hamburg address and support email.
 - App Review follow-up from 2026-06-16 is handled by build `10047`: Sign in with Apple from the login screen now shows the required pre-auth Terms/Privacy consent plus optional AI data-sharing disclosure before provider auth, no longer rejects fresh Apple IDs that create an account from the login flow, and can bootstrap/repair the signed-in user profile after provider auth.
 - Production `system/runtimeConfig` was checked at 2026-06-16 16:08 CEST for App Review: `registrationsEnabled=true`, `lockdown=false`, `userWritesEnabled=true`, `uploadsEnabled=true`, so fresh Apple reviewer accounts can be created during review.
 - App Review follow-up from 2026-06-15 is retained in build `10047`: default launch opens the interactive landing immediately and no longer waits on the intro video / AVPlayer completion path.
 - App Review follow-up from 2026-06-13 is retained in build `10047`: AI access requires explicit in-app data-sharing consent before personal data can be sent to the third-party AI service.
 - Remote config blocker found on 2026-06-07: production `appConfig/paymentMethods.aiSubscriptions` is empty, so StoreKit products will not load until the remote config is enabled with the iOS Product IDs and Apple App ID.
-- `./scripts/release_identity_check.sh` passes against the build identity block above.
+- `./scripts/release_identity_check.sh` must pass against the build identity block above before archive/upload.
 - Store copy source: `docs/store-listing.md` (App Store + Play descriptions and keywords).
-- Previously shipped store identities before this pass may still show older labels until new binaries are approved.
+- Apple currently exposes seller name `Ngoc Anh Nguyen`; verify the full legal name and DSA trader data in App Store Connect against current business documents.
 - Android hotfix candidate: versionCode `10034` corrects the German Payments provider copy (`Stripe`, not `Streifen`) and German close labels. It was uploaded to Google Play internal testing as a draft at 2026-05-12 14:28 CEST, later completed on the internal track, and is not production/public.
 - Google Play API status at 2026-05-12 15:15 CEST: internal track contains `10034` with status `completed`; production, beta, and alpha tracks have no releases. The Samsung Fold installed Play package `versionCode=10034` at 2026-05-12 17:03 CEST and passed the Play-installed hotfix smoke.
 - Previous store uploads iOS `10029` and Android `10032` are superseded and must not be selected for tester/public rollout.
@@ -106,22 +111,36 @@ fastlane ios upload_ios_app_store_connect   # uploads IPA; finalize review/submi
 
 ### Public legal / support URLs (reference)
 
-Hosting currently serves `site/` at **`https://skydown-a6add.web.app`** (privacy, terms, support). Paste the HTTPS URLs you expose **in storefront listings** under `docs/release/store-upload-runbook.md` → Metadata and URLs; do not leave placeholder domains live.
+Hosting serves `site/` at **`https://skydown-a6add.web.app`**. The refreshed home, privacy, terms,
+support and imprint pages were deployed and returned HTTP 200 on 2026-07-19; `/imprint` exposes the
+confirmed provider name, Hamburg address and support email.
 
-## Build Artifacts
+## Current RC Artifacts
+
+- iOS `1.0.1 (10048)`: Release simulator build and targeted Dangu UI regression passed on 2026-07-19; signed archive, real-device smoke and upload are pending.
+- Android `1.0.1 (10041)`: fresh shared tests, debug Kotlin compilation, Android Lint and Detekt passed on 2026-07-19; signed AAB/APK are not public-release artifacts yet.
+- Do not reuse any `1.0.0` archive for the 1.0.1 App Store version.
+
+## Historical Build Artifacts
 
 - iOS archive: `build/ios/Skydown-App-1.0-10047.xcarchive` built successfully at 2026-06-16 15:52 CEST.
 - iOS UI/unit evidence: `xcodebuild test -skip-testing:"Skydown AppUITests"` passed for build identity `10033` at 2026-05-17 14:37 CEST; the store core-navigation smoke also passed at 2026-05-17 14:51 CEST.
 - iOS launch evidence: Release simulator build `10047` was clean-installed and launched on iPad Air 11-inch (M4), iPadOS 26.5 simulator; screenshot captured at `/private/tmp/skydown-auth-10047-launch.png` shows the interactive landing after 4 seconds.
 - iOS upload evidence: `xcodebuild -exportArchive` reported App Store Connect upload success for build `10047` at 2026-06-16 15:57 CEST.
 - iOS review backend evidence: public Firestore read of `system/runtimeConfig` at 2026-06-16 16:08 CEST showed registrations and user writes enabled with lockdown disabled.
-- iOS upload status: uploaded build `10047` is processing in App Store Connect. Select build `10047` in the App Store version `1.0` submission after processing, add the Apple Sign-In and AI-consent review notes from `docs/store/apple-review-reply-10047.md`, then resubmit for review.
+- iOS build `10047` belongs to the published 1.0 release history and is superseded for new submissions.
 - Android AAB: `androidApp/build/outputs/bundle/release/androidApp-release.aab`, versionCode `10040`.
 - Android APK: `androidApp/build/outputs/apk/release/androidApp-release.apk`, versionCode `10040`.
 
 ## Upload Status
 
-### iOS Upload Status
+### Current 1.0.1 Status
+
+- App Store Connect upload: **PENDING** for build `10048`.
+- App Review submission: **PENDING**; do not submit before archive validation, real-device smoke,
+  legal URL verification and DSA trader-data verification.
+
+### Historical iOS Upload Status
 - Archive build: SUCCEEDED for current build `10047` at `build/ios/Skydown-App-1.0-10047.xcarchive`.
 - App Store Connect upload: SUCCEEDED for build `10047` at 2026-06-16 15:57 CEST; uploaded package is processing. App Review's 2026-06-16 Sign in with Apple and AI data-sharing message requires selecting build `10047`, adding the prepared review notes from `docs/store/apple-review-reply-10047.md`, and resubmitting the App Store version `1.0`.
 - Apple Sign-In verification for build `10047`: Release simulator build installed fresh and launched on iPad Air 11-inch (M4), iPadOS 26.5 simulator; app opened to the interactive landing. Login social buttons now present the pre-auth Terms/Privacy and optional AI data-sharing consent sheet before Apple/Google provider auth, and fresh social users receive registration consent plus client/server profile bootstrap.
@@ -462,13 +481,14 @@ Suggested review note text:
 
 Run these checks from the shipped store builds, not from local debug builds:
 
-1. Install/update iOS build `10047` from the App Store/TestFlight channel used for review and complete a real-device smoke pass.
-2. Install/update Android versionCode `10040` from Play internal/closed/public channel used for release and complete a real-device smoke pass.
-3. Watch Crashlytics for new fatal/non-fatal clusters for the first 2 hours, then again after 24 hours.
-4. Verify Analytics/Firebase events for app open, onboarding, signup/login, AI use, membership views, purchase/restore outcomes, and first value.
-5. Verify one successful auth path, one AI text path, one Music path, one Video path, one calculator lead/support request path, one Shop/Orders path, Settings legal/support, notification permission, and one reminder notification.
-6. Confirm StoreKit/Google Play subscription metadata, pricing, entitlement unlock, and restore behavior from sandbox/license-test users before widening rollout.
-7. Record any console review messages or policy warnings here before increasing distribution.
+1. Install iOS `1.0.1 (10048)` from TestFlight and confirm Dangu opens Dangu, JANNO opens JANNO, and back navigation returns to the Music Hub.
+2. Confirm the in-app imprint shows `Nguyen Phuong Ngoc Anh`, the Hamburg address, and `skydownent@gmail.com`.
+3. For an Android rollout, install versionCode `10041` from the intended Play test channel and repeat the Artist and Legal smoke.
+4. Watch Crashlytics for new fatal/non-fatal clusters for the first 2 hours, then again after 24 hours.
+5. Verify Analytics/Firebase events for app open, onboarding, signup/login, AI use, membership views, purchase/restore outcomes, and first value.
+6. Verify one successful auth path, one AI text path, Music, Video, Shop/Orders, Settings legal/support, notification permission, and one reminder notification.
+7. Confirm StoreKit/Google Play subscription metadata, pricing, entitlement unlock, and restore behavior from sandbox/license-test users before widening rollout.
+8. Record any console review messages or policy warnings here before increasing distribution.
 
 ### 2026-05-12 Device Smoke Attempt
 

@@ -1,26 +1,29 @@
-# 22kydwn Premium Store Listing
+# Skydown x 22 / 22kydwn Store Listing
 
-Status: `store-ready copy draft (operator details finalized)`
+Status: `1.0.1 release-candidate copy · 19 July 2026`
 
 This document contains production-grade listing copy for App Store and Google Play, optimized for premium branding, clarity, and conversion.
 
 ## Positioning
 
-**22kydwn** is the umbrella brand and the name users install from the store.
+**Skydown x 22** is the existing Apple App Store name. **22kydwn** is the in-app platform and the
+Android launcher name.
 **Skydown** is the operator behind the product. **Skydown Entertainment** and **ZweiZwei** are fused
 sub-brands that stay visible inside the app and in listing copy where they help orientation.
 
 | Brand | Role in listing copy |
 | --- | --- |
-| `22kydwn` | App Store / Play product name, launcher, platform promise |
+| `Skydown x 22` | Existing Apple App Store product name |
+| `22kydwn` | In-app platform name and Android launcher |
 | `Skydown` | Operator, support, legal, creator ecosystem |
 | `Skydown Entertainment` | Video surfaces only |
 | `ZweiZwei` | Music surfaces only |
-| `Skydown x 22` / line merch marks | Merch and commerce only — existing artwork, no redesign in listing |
+| `Skydown x 22` / line merch marks | Existing store continuity and merch artwork |
 
 ### Naming lock (must stay consistent)
 
-- Use `22kydwn` for store title, launcher, screenshots, and the first two lines of every description.
+- Keep `Skydown x 22` as the Apple App Store title unless a separate rename is deliberately approved.
+- Use `22kydwn` for the in-app platform, launcher, screenshots, and product description.
 - Use `Skydown Entertainment` for video — not a generic “video tab” without the line name.
 - Use `ZweiZwei` for music — not “22 music” alone in primary copy.
 - Use `Skydown x 22` (and existing merch line names) only for shop/merch paragraphs.
@@ -41,7 +44,7 @@ sub-brands that stay visible inside the app and in listing copy where they help 
 
 ### App Name
 
-`22kydwn`
+`Skydown x 22`
 
 ### Subtitle (max 30)
 
@@ -65,7 +68,7 @@ Character count: `143 / 170`
 
 Under 22kydwn, AI, reminders, tasks, notes, account, support, and merch workflows stay in one clear native structure. Users move faster without juggling separate tools.
 
-Reminder workflows are already end-to-end live: users can create a timed reminder in natural language and receive an automatic push notification on signed-in iPhone and iPad devices at the scheduled time.
+Reminder workflows are already end-to-end live: users can create a timed reminder in natural language and receive an automatic push notification on signed-in iPhone devices at the scheduled time.
 
 AI and Agent are focused workspaces for prompts, responses, and guided execution.  
 Merch keeps its established line identities with a guided path from discovery to cart.
@@ -78,12 +81,12 @@ Longer-lived profile memory and deeper follow-up automations are coming next.
 
 The app also includes account, settings, support, and legal surfaces to keep trust visible inside the product.
 
-### What is New (template)
+### What is New — Version 1.0.1
 
-- Refined 22kydwn-first brand presentation across key screens
-- Improved AI workspace clarity and navigation rhythm
-- Updated productivity and commerce surfaces for cleaner conversion paths
-- Improved in-app trust surfaces (settings, support, legal entry points)
+- Fixed Artist navigation so Dangu consistently opens the correct Dangu Artist Page
+- Refreshed Artist mappings and external profile links
+- Updated business, support and legal information
+- Improved startup and navigation stability
 
 ---
 

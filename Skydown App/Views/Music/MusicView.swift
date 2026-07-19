@@ -94,7 +94,6 @@ struct MusicView: View {
     @ObservedObject private var screenHeaderSettingsStore = ScreenHeaderSettingsStore.shared
     @State private var selectedArtist: String
     @State private var sheetPresentation = SkydownQueuedPresentation<MusicPresentedSheet>()
-    @State private var hasAutoPresentedArtistPage = false
     @State private var stageMotionTrigger = 0
     @State private var listMotionRevealed = false
     @EnvironmentObject private var services: AppServices
@@ -109,12 +108,10 @@ struct MusicView: View {
     let onOpenSettings: (() -> Void)?
     let onGuestSignIn: (() -> Void)?
     let onArtistContextChange: ((String) -> Void)?
-    private let autoPresentArtistPageOnAppear: Bool
 
     init(
         brand: MusicExperienceBrand = .skydown,
         initialArtist: String? = nil,
-        autoPresentArtistPageOnAppear: Bool = false,
         onBack: (() -> Void)? = nil,
         onArtistContextChange: ((String) -> Void)? = nil,
         onOpenCart: (() -> Void)? = nil,
@@ -124,7 +121,6 @@ struct MusicView: View {
     ) {
         self.brand = brand
         self.onBack = onBack
-        self.autoPresentArtistPageOnAppear = autoPresentArtistPageOnAppear
         self.onArtistContextChange = onArtistContextChange
         self.onOpenCart = onOpenCart
         self.onOpenProfile = onOpenProfile
@@ -239,10 +235,6 @@ struct MusicView: View {
                         ) {
                             listMotionRevealed = true
                         }
-                    }
-                    if autoPresentArtistPageOnAppear && brand.showsArtistPages && !hasAutoPresentedArtistPage {
-                        presentSheet(.artistPage)
-                        hasAutoPresentedArtistPage = true
                     }
                 }
             }

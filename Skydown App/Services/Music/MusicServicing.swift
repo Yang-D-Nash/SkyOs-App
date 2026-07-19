@@ -718,9 +718,19 @@ final class SpotifyMusicService: NSObject, MusicServicing {
 
     private func artistMatches(expectedArtist: String, actualArtist: String?) -> Bool {
         guard let actualArtist else { return false }
-        let expected = normalizeArtistName(expectedArtist)
-        let actual = normalizeArtistName(actualArtist)
-        return actual == expected || actual.contains(expected) || expected.contains(actual)
+        let expected = comparableArtistName(expectedArtist)
+        let actual = comparableArtistName(actualArtist)
+        return !expected.isEmpty && !actual.isEmpty && expected == actual
+    }
+
+    private func comparableArtistName(_ value: String) -> String {
+        let normalized = normalizeArtistName(value)
+        switch normalized {
+        case "dangu", "dangu61":
+            return "dangu61"
+        default:
+            return normalized
+        }
     }
 
     private func normalizeArtistName(_ value: String) -> String {

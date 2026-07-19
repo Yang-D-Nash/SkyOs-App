@@ -1,8 +1,6 @@
 # 22kydwn Privacy
 
-Status: release operator baseline for product and implementation alignment. Operator details are
-finalized for the current launch package; outside legal review can continue as a business process
-and should update this package if wording changes.
+Status: operator baseline updated 19 July 2026 for product and implementation alignment.
 
 ## 1. Controller / Operator
 

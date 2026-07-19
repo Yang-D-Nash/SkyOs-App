@@ -28,6 +28,16 @@
     "cleanUrls": true,
     "redirects": [
       {
+        "source": "/impressum",
+        "destination": "/imprint.html",
+        "type": 301
+      },
+      {
+        "source": "/legal/imprint",
+        "destination": "/imprint.html",
+        "type": 301
+      },
+      {
         "source": "/legal/terms",
         "destination": "/terms.html",
         "type": 301

@@ -56,6 +56,7 @@ private enum AIHubMode: String, CaseIterable, Identifiable {
 private enum ZweizweiDestination: Equatable {
     case hub
     case catalog
+    case artistPage(String)
     case nicma
 }
 
@@ -746,11 +747,11 @@ private struct ZweizweiTabView: View {
     @Environment(\.accessibilityReduceMotion) private var accessibilityReduceMotion
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.openURL) private var openURL
+    @EnvironmentObject private var services: AppServices
     @ObservedObject private var screenHeaderSettingsStore = ScreenHeaderSettingsStore.shared
     @ObservedObject private var artistPagesStore = ArtistPagesStore.shared
     @State private var destination: ZweizweiDestination = .hub
     @State private var catalogInitialArtist: String?
-    @State private var catalogAutoPresentArtistPage = false
     @State private var highlightedSocialArtist = "JANNO"
     let artistPageRequest: String?
     let onConsumeArtistPageRequest: () -> Void
@@ -794,7 +795,6 @@ private struct ZweizweiTabView: View {
                                     edgeToEdge: true,
                                     onSurfaceTap: {
                                         catalogInitialArtist = "JANNO"
-                                        catalogAutoPresentArtistPage = false
                                         withAnimation(
                 SkydownMotion.preferredScreenTransition(accessibilityReduceMotion: accessibilityReduceMotion)
             ) {
@@ -809,7 +809,6 @@ private struct ZweizweiTabView: View {
                                             tint: AppColors.spotify(for: colorScheme),
                                             onTap: {
                                                 catalogInitialArtist = "JANNO"
-                                                catalogAutoPresentArtistPage = false
                                                 withAnimation(
                 SkydownMotion.preferredScreenTransition(accessibilityReduceMotion: accessibilityReduceMotion)
             ) {
@@ -858,7 +857,6 @@ private struct ZweizweiTabView: View {
                                         accessibilityID: "music.hub.open_catalog"
                                     ) {
                                         catalogInitialArtist = "JANNO"
-                                        catalogAutoPresentArtistPage = false
                                         withAnimation(
                 SkydownMotion.preferredScreenTransition(accessibilityReduceMotion: accessibilityReduceMotion)
             ) {
@@ -932,10 +930,8 @@ private struct ZweizweiTabView: View {
                 MusicView(
                     brand: .zweizwei,
                     initialArtist: catalogInitialArtist,
-                    autoPresentArtistPageOnAppear: catalogAutoPresentArtistPage,
                     onBack: {
                         catalogInitialArtist = nil
-                        catalogAutoPresentArtistPage = false
                         withAnimation(
                 SkydownMotion.preferredScreenTransition(accessibilityReduceMotion: accessibilityReduceMotion)
             ) {
@@ -947,6 +943,23 @@ private struct ZweizweiTabView: View {
                     onOpenProfile: onOpenProfile,
                     onOpenSettings: onOpenSettings,
                     onGuestSignIn: onGuestSignIn
+                )
+
+            case .artistPage(let artistName):
+                ArtistPageView(
+                    authManager: services.authManager,
+                    store: artistPagesStore,
+                    brand: .zweizwei,
+                    artistName: artistName,
+                    onBack: {
+                        withAnimation(
+                            SkydownMotion.preferredScreenTransition(
+                                accessibilityReduceMotion: accessibilityReduceMotion
+                            )
+                        ) {
+                            destination = .hub
+                        }
+                    }
                 )
 
             case .nicma:
@@ -973,12 +986,10 @@ private struct ZweizweiTabView: View {
         let requestedArtist = artistName?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         guard !requestedArtist.isEmpty else { return }
         highlightedSocialArtist = requestedArtist
-        catalogInitialArtist = requestedArtist
-        catalogAutoPresentArtistPage = true
         withAnimation(
                 SkydownMotion.preferredScreenTransition(accessibilityReduceMotion: accessibilityReduceMotion)
             ) {
-            destination = .catalog
+            destination = .artistPage(requestedArtist)
         }
         onConsumeArtistPageRequest()
     }
@@ -1071,7 +1082,7 @@ private struct ZweizweiTabView: View {
             return AppColors.accentHighlight(for: colorScheme)
         case "mave040":
             return AppColors.accentHighlight(for: colorScheme)
-        case "dangu61":
+        case "dangu", "dangu61":
             return AppColors.accentMystic(for: colorScheme)
         case "thadude":
             return AppColors.accent(for: colorScheme)
@@ -1102,12 +1113,10 @@ private struct ZweizweiTabView: View {
     private func openMusicHubArtistPage(for destination: MusicInstagramDestination) {
         highlightedSocialArtist = destination.title
         guard let artistName = destination.artistPageName else { return }
-        catalogInitialArtist = artistName
-        catalogAutoPresentArtistPage = true
         withAnimation(
                 SkydownMotion.preferredScreenTransition(accessibilityReduceMotion: accessibilityReduceMotion)
             ) {
-            self.destination = .catalog
+            self.destination = .artistPage(artistName)
         }
     }
 
@@ -1176,11 +1185,16 @@ private struct ZweizweiTabView: View {
                         lineWidth: 0.8
                     )
             )
+            .accessibilityElement(children: .ignore)
+            .accessibilityIdentifier(accessibilityID)
+            .accessibilityLabel(title)
         }
         .buttonStyle(.plain)
         .disabled(!isEnabled)
-        .accessibilityIdentifier(accessibilityID)
         .skydownTactileAction()
+        .accessibilityElement(children: .ignore)
+        .accessibilityIdentifier(accessibilityID)
+        .accessibilityLabel(title)
     }
 
     private enum MusicHubSecondaryArtistAction {

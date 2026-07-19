@@ -1,3 +1,7 @@
+import org.gradle.api.tasks.AbstractCopyTask
+import org.gradle.api.tasks.SourceTask
+import org.gradle.api.tasks.bundling.AbstractArchiveTask
+
 plugins {
     id("com.android.application") version "9.1.1" apply false
     id("com.android.library") version "9.1.1" apply false
@@ -19,6 +23,57 @@ val detektAll =
     }
 
 subprojects {
+    val cleanupRootPaths =
+        listOf(
+            layout.buildDirectory.get().asFile.absolutePath,
+            projectDir.resolve("src").absolutePath,
+        )
+    val cleanAppleDoubleFiles = {
+        cleanupRootPaths
+            .asSequence()
+            .map { path -> java.io.File(path) }
+            .filter { root -> root.exists() }
+            .forEach { root ->
+                root.walkBottomUp()
+                    .filter { file -> file.name.startsWith("._") || file.name == ".DS_Store" }
+                    .forEach { file -> file.delete() }
+            }
+    }
+    tasks.withType<SourceTask>().configureEach {
+        exclude("**/._*", "**/.DS_Store")
+    }
+    tasks.withType<AbstractCopyTask>().configureEach {
+        exclude("**/._*", "**/.DS_Store")
+    }
+    tasks.withType<AbstractArchiveTask>().configureEach {
+        exclude("**/._*", "**/.DS_Store")
+    }
+    tasks.configureEach {
+        val shouldCleanAppleDoubleFiles =
+            (name.startsWith("compile") && name.contains("Kotlin")) ||
+                name.startsWith("bundleLib") ||
+                name.contains("Dex") ||
+                (name.startsWith("package") && name.contains("Resources")) ||
+                (name.startsWith("parse") && name.endsWith("LocalResources"))
+        if (shouldCleanAppleDoubleFiles) {
+            if (name.startsWith("bundleLib")) {
+                outputs.upToDateWhen { false }
+            }
+            doFirst {
+                cleanAppleDoubleFiles()
+            }
+        }
+
+        // External macOS volumes can recreate AppleDouble sidecars after Kotlin compilation.
+        // Lint scans compiled class directories directly, so remove those invalid `._*.class`
+        // entries immediately before analysis instead of relying only on the earlier cleanup task.
+        if (name.startsWith("lintAnalyze")) {
+            doFirst {
+                cleanAppleDoubleFiles()
+            }
+        }
+    }
+
     pluginManager.withPlugin("dev.detekt") {
         detektAll.configure {
             dependsOn(tasks.named("detekt"))

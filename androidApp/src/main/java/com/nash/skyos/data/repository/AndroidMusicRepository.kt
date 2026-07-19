@@ -950,9 +950,16 @@ class AndroidMusicRepository : MusicRepository {
 
     private fun artistMatches(expectedArtist: String, actualArtist: String?): Boolean {
         if (actualArtist.isNullOrBlank()) return false
-        val expected = normalizeArtistName(expectedArtist)
-        val actual = normalizeArtistName(actualArtist)
-        return actual == expected || actual.contains(expected) || expected.contains(actual)
+        val expected = comparableArtistName(expectedArtist)
+        val actual = comparableArtistName(actualArtist)
+        return expected.isNotEmpty() && actual.isNotEmpty() && expected == actual
+    }
+
+    private fun comparableArtistName(value: String): String {
+        return when (val normalized = normalizeArtistName(value)) {
+            "dangu", "dangu61" -> "dangu61"
+            else -> normalized
+        }
     }
 
     private fun catalogTrackKey(track: CatalogTrack): String {
@@ -969,9 +976,9 @@ class AndroidMusicRepository : MusicRepository {
     private val artistIds = mapOf(
         // Canonical names used across Music Hub.
         "JANNO" to "7hpiHzP9aLLb5liDLxtwhM",
-        "MAVE040" to "0GXymtRaIk2ngbXSkcHtsp",
+        "MAVE040" to "063fLJsBxNLbnInxl0BnDg",
         "Tangajoe007" to "0OA5dgpVdwzI8K82m8FPxN",
-        "DANGU61" to "08rIanUNO6en6coKEafyPO",
+        "Dangu" to "08rIanUNO6en6coKEafyPO",
         "Yang D. Nash" to "63Sh0kQAWW3ZWn2aKDksbo",
         "ThaDude" to "0Jmb7DXFkKxxRjqD70vi0e",
         "NICMA MUSIC" to "0OoRIo7pJjtLgg3qyf1oDS",
@@ -981,6 +988,7 @@ class AndroidMusicRepository : MusicRepository {
         "MAVE" to "0GXymtRaIk2ngbXSkcHtsp",
         "Tangajoe" to "0OA5dgpVdwzI8K82m8FPxN",
         "TANGAJOE007" to "0OA5dgpVdwzI8K82m8FPxN",
+        "DANGU61" to "08rIanUNO6en6coKEafyPO",
         "THADUDE" to "0Jmb7DXFkKxxRjqD70vi0e",
         "NICMA" to "0OoRIo7pJjtLgg3qyf1oDS",
     )

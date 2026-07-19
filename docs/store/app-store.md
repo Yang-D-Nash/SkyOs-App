@@ -1,4 +1,4 @@
-# 22kydwn App Store Listing
+# Skydown x 22 App Store Listing
 
 This document defines the App Store presence for the 22kydwn product experience by Skydown.
 It follows the naming lock in `docs/store-listing.md`.
@@ -13,7 +13,8 @@ Use one clear sentence everywhere:
 
 | Name | Public role |
 | --- | --- |
-| `22kydwn` | App Store product name, launcher, umbrella promise |
+| `Skydown x 22` | Existing App Store product name |
+| `22kydwn` | In-app platform and launcher name |
 | `Skydown` | Operator, support, legal, creator ecosystem |
 | `Skydown x 22` (+ line marks) | Merch and commerce only — existing artwork |
 
@@ -21,7 +22,7 @@ Use one clear sentence everywhere:
 
 ### English
 
-- App Name: `22kydwn`
+- App Name: `Skydown x 22`
 - Subtitle: `AI, Tasks, Notes, Merch`
 - Promotional Text:
 
@@ -38,7 +39,7 @@ Use one clear sentence everywhere:
 Under 22kydwn, AI, reminders, tasks, notes, account, support, and merch workflows stay in one clear native structure. Users move faster without switching between disconnected tools.
 
 Reminder workflows are already end-to-end live: users can create a timed reminder in natural
-language and receive a push notification on signed-in iPhone and iPad devices when the reminder is
+language and receive a push notification on signed-in iPhone devices when the reminder is
 due.
 
 AI and Agent are built as focused workspaces for prompts, responses, and guided execution. Merch keeps its existing line identities with a guided path from discovery to cart.
@@ -53,7 +54,7 @@ the product.
 
 ### German
 
-- App Name: `22kydwn`
+- App Name: `Skydown x 22`
 - Subtitle: `KI, Tasks, Notes, Merch`
 - Promotional Text:
 
@@ -66,7 +67,7 @@ the product.
 Unter 22kydwn bleiben KI, Reminder, Tasks, Notes, Konto, Support und Merch in einer klaren nativen Struktur. Nutzer bewegen sich schneller, ohne zwischen losen Tools zu wechseln.
 
 Reminder sind bereits Ende zu Ende live: Nutzer koennen einen zeitgesteuerten Reminder in
-natuerlicher Sprache erstellen und auf angemeldeten iPhone- und iPad-Geraeten automatisch eine
+natuerlicher Sprache erstellen und auf angemeldeten iPhone-Geraeten automatisch eine
 Push-Benachrichtigung zur geplanten Zeit erhalten.
 
 AI und Agent sind fokussierte Workspaces fuer Eingaben, Antworten und strukturierte Umsetzung.
@@ -80,19 +81,25 @@ Geraeten.
 Die App enthaelt ausserdem Konto-, Settings-, Support- und Legal-Flaechen, damit Vertrauen direkt
 im Produkt sichtbar bleibt.
 
-## What's New Template
+## Version 1.0.1 Release Notes
 
-Use this structure for every release:
+### English
 
-`New in this version:`
+- Fixed Artist navigation so Dangu consistently opens the correct Dangu Artist Page
+- Refreshed Artist mappings and external profile links
+- Updated business, support and legal information
+- Improved startup and navigation stability
 
-- `Clear summary of the most visible product improvement`
-- `One meaningful quality or performance improvement`
-- `One trust or reliability improvement when applicable`
+### Deutsch
+
+- Artist-Navigation korrigiert: Dangu öffnet jetzt zuverlässig die richtige Dangu Artist Page
+- Artist-Zuordnungen und externe Profil-Links aktualisiert
+- Gewerbe-, Support- und Rechtsangaben vereinheitlicht
+- Stabilität beim Start und bei der Navigation verbessert
 
 ## App Store Rules
 
-- Keep the App Store product name as `22kydwn`.
+- Keep the existing App Store product name as `Skydown x 22`; use `22kydwn` inside the product.
 - Use `Skydown` for operator/support/legal context, not as a competing app name in metadata.
 - Do not use `SkyOS` in public metadata.
 - Do not explain internal providers in primary public copy unless the user truly needs that detail.

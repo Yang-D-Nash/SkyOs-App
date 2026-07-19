@@ -6,9 +6,10 @@ readiness.
 
 ## Current Honest Read
 
-22kydwn has real product substance: native apps, AI, reminders, tasks, notes, workflow automation,
-media, merch, membership, and owner controls. The 2026-06 review pass closed the Apple-side launch,
-Sign in with Apple, Privacy/Terms, and AI data-sharing disclosure blockers for iOS build `10047`.
+The Apple app is live as **Skydown x 22**, with **22kydwn** as its in-app platform identity. Version
+`1.0.1 (10048)` is the current maintenance release candidate. It fixes the Dangu Artist Page route,
+refreshes Artist mappings, aligns provider information, and carries the existing review hardening
+forward from build `10047`.
 
 The remaining store work is operational rather than conceptual:
 

@@ -219,7 +219,7 @@ import kotlinx.coroutines.withContext
 fun SkydownApp() {
     SkydownApp(
         startRouteOverride = null,
-        skipIntro = false,
+        skipIntro = true,
     )
 }
 
@@ -238,7 +238,9 @@ fun SkydownApp(
     val currentUser by AppContainer.currentUser.collectAsStateWithLifecycle()
     val aiAccessMode by AppFeatureFlagsStore.aiAccessMode.collectAsStateWithLifecycle()
     val isOnline by AppNetworkMonitor.isOnline.collectAsStateWithLifecycle()
-    var showIntro by rememberSaveable(skipIntro) { mutableStateOf(!skipIntro) }
+    var showIntro by rememberSaveable(skipIntro, startRouteOverride) {
+        mutableStateOf(!skipIntro && startRouteOverride == null)
+    }
     var selectedEntryRoute by rememberSaveable(startRouteOverride) { mutableStateOf(startRouteOverride) }
     var showsWorkflowWorkspace by rememberSaveable { mutableStateOf(false) }
     var pendingAgentPrefillPrompt by rememberSaveable { mutableStateOf<String?>(null) }
@@ -330,9 +332,6 @@ fun SkydownApp(
         if (showIntro && !hasTrackedOnboardingStarted) {
             hasTrackedOnboardingStarted = true
             growthTracker.track("onboarding_started", surface = "launch_intro")
-        } else if (!showIntro && !hasTrackedOnboardingCompleted) {
-            hasTrackedOnboardingCompleted = true
-            growthTracker.track("onboarding_completed", surface = "launch_landing")
         }
     }
 
@@ -349,6 +348,15 @@ fun SkydownApp(
         if (hasTrackedFirstValueMoment) return
         hasTrackedFirstValueMoment = true
         growthTracker.track("first_value_moment", surface = surface)
+    }
+
+    fun completeIntro() {
+        if (!showIntro) return
+        showIntro = false
+        if (!hasTrackedOnboardingCompleted) {
+            hasTrackedOnboardingCompleted = true
+            growthTracker.track("onboarding_completed", surface = "launch_landing")
+        }
     }
 
     if (!AppContainer.isUiTestCurrentUserOverrideActive) {
@@ -411,7 +419,7 @@ fun SkydownApp(
 
         if (showIntro) {
             IntroScreen(
-                onFinished = { showIntro = false },
+                onFinished = { completeIntro() },
             )
         } else if (selectedEntryRoute == null) {
             Box(Modifier.fillMaxSize()) {
@@ -1835,7 +1843,7 @@ private val musicHubFallbackInstagramQuickLinks = listOf(
         "@mave040_official",
         "https://www.instagram.com/mave040_official/",
         "MAVE040",
-        "https://open.spotify.com/artist/0GXymtRaIk2ngbXSkcHtsp",
+        "https://open.spotify.com/artist/063fLJsBxNLbnInxl0BnDg",
     ),
     MusicHubSocialLink(
         "Tangajoe007",
@@ -1845,10 +1853,10 @@ private val musicHubFallbackInstagramQuickLinks = listOf(
         "https://open.spotify.com/artist/0OA5dgpVdwzI8K82m8FPxN",
     ),
     MusicHubSocialLink(
-        "DANGU61",
-        "@dangusechseins",
-        "https://www.instagram.com/dangusechseins/",
-        "DANGU61",
+        "Dangu",
+        "@danguofficial",
+        "https://www.instagram.com/danguofficial/",
+        "Dangu",
         "https://open.spotify.com/artist/08rIanUNO6en6coKEafyPO?si=iDnJKScMQYGZEB_ZHArkNQ",
     ),
     MusicHubSocialLink(
@@ -1932,7 +1940,7 @@ private fun MusicHubSocialLinkButton(
         "janno" -> colorScheme.secondary
         "yangdnash" -> colorScheme.tertiary
         "mave040" -> colorScheme.tertiary
-        "dangu61" -> colorScheme.secondary
+        "dangu", "dangu61" -> colorScheme.secondary
         "thadude" -> colorScheme.primary
         else -> colorScheme.skydownAccent()
     }

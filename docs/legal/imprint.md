@@ -1,14 +1,13 @@
-# 22kydwn Imprint
+# Skydown x 22 / 22kydwn Imprint
 
-Status: release operator baseline. Operator details are set from the current owner-provided launch
-data; any outside legal review can continue alongside the release and should update this package if
-wording changes.
+Status: operator baseline confirmed by the owner on 19 July 2026.
 
-## Operator
+## Gewerblicher Diensteanbieter
 
 Current repository baseline:
 
-- `Nguyen Phuong Ngoc Anh (Yang D. Nash - Skydown)`
+- `Nguyen Phuong Ngoc Anh`
+- Außenauftritt: `Yang D. Nash - Skydown`
 - `Erich-Plate-Weg 44`
 - `22419 Hamburg`
 - `Germany`
@@ -26,6 +25,11 @@ Current repository baseline:
 ## Contact
 
 - Support and general legal contact: `skydownent@gmail.com`
+
+## Product and Brand Names
+
+`Skydown x 22`, `22kydwn`, `Skydown Entertainment` and `ZweiZwei` are product or brand names used
+in the public presentation. The service provider is the natural person named above.
 
 ## Important Note
 

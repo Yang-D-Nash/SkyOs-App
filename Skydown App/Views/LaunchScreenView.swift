@@ -898,12 +898,17 @@ private struct LaunchLandingButton: View {
                     )
             }
             .shadow(color: .black.opacity(emphasis == .primary ? 0.28 : (emphasis == .secondary ? 0.06 : 0.22)), radius: emphasis == .primary ? 16 : (emphasis == .secondary ? 4 : 14), y: emphasis == .secondary ? 2 : 8)
+            .accessibilityElement(children: .ignore)
+            .accessibilityIdentifier(accessibilityID ?? "")
+            .accessibilityLabel("\(title) öffnen")
+            .accessibilityHint("Öffnet den Bereich \(title)")
         }
+        .buttonStyle(.plain)
+        .skydownTactileAction()
+        .accessibilityElement(children: .ignore)
         .accessibilityIdentifier(accessibilityID ?? "")
         .accessibilityLabel("\(title) öffnen")
         .accessibilityHint("Öffnet den Bereich \(title)")
-        .buttonStyle(.plain)
-        .skydownTactileAction()
         .task(id: resolvedBackgroundURL) {
             guard let url = resolvedBackgroundURL else {
                 backgroundLuminance = nil

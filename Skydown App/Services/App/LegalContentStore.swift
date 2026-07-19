@@ -7,25 +7,28 @@ private let defaultLegalRightsHolderName = "Nguyen Phuong Ngoc Anh / Yang D. Nas
 private let legacyLegalOperatorName = "Skydown"
 private let legacyLegalRightsHolderName = "Skydown"
 private let defaultLegalSupportEmail = PlatformContactEmails.defaultSupportEmail
-private let defaultLegalLastUpdatedLabel = "17. Mai 2026"
+private let defaultLegalLastUpdatedLabel = "19. Juli 2026"
 private let defaultLegalImprintReference =
-    "Anbieterkennzeichnung: Nguyen Phuong Ngoc Anh (Yang D. Nash - Skydown), Erich-Plate-Weg 44, 22419 Hamburg, Deutschland. Kontakt: \(PlatformContactEmails.defaultSupportEmail)."
+    "Gewerblicher Diensteanbieter: Nguyen Phuong Ngoc Anh (Yang D. Nash - Skydown), Erich-Plate-Weg 44, 22419 Hamburg, Deutschland. Kontakt: \(PlatformContactEmails.defaultSupportEmail)."
 private let legacyLegalImprintReference =
     "Anbieterkennzeichnung: Skydown, Erich-Plate-Weg 44, 22419 Hamburg, Deutschland. Kontakt: \(PlatformContactEmails.defaultSupportEmail)."
 private let previousLegalOperatorNames = [
     legacyLegalOperatorName,
     "Skydown (Betreiber), vertreten durch Yang D. Nash",
     "Ngoc Anh Nguyen (Yang D. Nash - Skydown)",
+    "Nguyen Phuong Ngoc Anh (Yang D. Nash - Skydown)",
 ]
 private let previousLegalRightsHolderNames = [
     legacyLegalRightsHolderName,
     "Skydown / Yang D. Nash",
     "Ngoc Anh Nguyen (Yang D. Nash - Skydown)",
+    "Nguyen Phuong Ngoc Anh / Yang D. Nash - Skydown",
 ]
 private let previousLegalImprintReferences = [
     legacyLegalImprintReference,
     "Anbieterkennzeichnung: Skydown (Betreiber), vertreten durch Yang D. Nash, Erich-Plate-Weg 44, 22419 Hamburg, Deutschland. Kontakt: \(PlatformContactEmails.defaultSupportEmail).",
     "Anbieterkennzeichnung: Ngoc Anh Nguyen (Yang D. Nash - Skydown), Erich-Plate-Weg 44, 22419 Hamburg, Deutschland. Kontakt: \(PlatformContactEmails.defaultSupportEmail).",
+    "Anbieterkennzeichnung: Nguyen Phuong Ngoc Anh (Yang D. Nash - Skydown), Erich-Plate-Weg 44, 22419 Hamburg, Deutschland. Kontakt: \(PlatformContactEmails.defaultSupportEmail).",
 ]
 
 struct LegalContentSettings: Codable, Equatable {

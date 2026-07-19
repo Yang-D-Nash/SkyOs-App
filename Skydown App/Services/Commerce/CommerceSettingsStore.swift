@@ -2,8 +2,13 @@ import Foundation
 import FirebaseFirestore
 
 private let defaultInvoiceCompanyName = "Nguyen Phuong Ngoc Anh (Yang D. Nash - Skydown)"
-private let legacyInvoiceCompanyName = "Skydown"
-private let previousInvoiceCompanyName = "Ngoc Anh Nguyen (Yang D. Nash - Skydown)"
+private let defaultInvoiceCompanyAddress = "Erich-Plate-Weg 44, 22419 Hamburg, Deutschland"
+private let previousInvoiceCompanyNames = [
+    "Skydown",
+    "Skydown x 22",
+    "Ngoc Anh Nguyen (Yang D. Nash - Skydown)",
+    "Nguyen Phuong Ngoc Anh (Yang D. Nash - Skydown)",
+]
 
 struct CommerceShippingSettings: Equatable {
     var domesticCost: Double = 4.90
@@ -15,7 +20,7 @@ struct CommerceShippingSettings: Equatable {
 
 struct CommerceInvoiceSettings: Equatable {
     var companyName: String = defaultInvoiceCompanyName
-    var companyAddress: String = ""
+    var companyAddress: String = defaultInvoiceCompanyAddress
     var taxNumber: String = ""
     var vatId: String = ""
     var taxRate: Double = 19.0
@@ -82,7 +87,7 @@ final class FirestoreCommerceSettingsService: CommerceSettingsServicing {
             ),
             invoice: CommerceInvoiceSettings(
                 companyName: normalizeInvoiceCompanyName(invoice["companyName"] as? String),
-                companyAddress: invoice["companyAddress"] as? String ?? "",
+                companyAddress: normalizeInvoiceCompanyAddress(invoice["companyAddress"] as? String),
                 taxNumber: invoice["taxNumber"] as? String ?? "",
                 vatId: invoice["vatId"] as? String ?? "",
                 taxRate: decodeDouble(invoice["taxRate"], fallback: 19.0),
@@ -127,12 +132,14 @@ final class FirestoreCommerceSettingsService: CommerceSettingsServicing {
 
     private static func normalizeInvoiceCompanyName(_ value: String?) -> String {
         let trimmed = value?.trimmed ?? ""
-        switch trimmed {
-        case "", legacyInvoiceCompanyName, previousInvoiceCompanyName:
+        if trimmed.isEmpty || previousInvoiceCompanyNames.contains(trimmed) {
             return defaultInvoiceCompanyName
-        default:
-            return trimmed
         }
+        return trimmed
+    }
+
+    private static func normalizeInvoiceCompanyAddress(_ value: String?) -> String {
+        value?.trimmed.nilIfEmpty ?? defaultInvoiceCompanyAddress
     }
 }
 
@@ -178,5 +185,9 @@ final class CommerceSettingsStore: ObservableObject {
 private extension String {
     var trimmed: String {
         trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    var nilIfEmpty: String? {
+        isEmpty ? nil : self
     }
 }

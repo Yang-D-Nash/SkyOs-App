@@ -88,6 +88,11 @@ private fun canonicalArtistNameForDocument(
     documentId: String,
     storedArtistName: String,
 ): String {
+    if (brand == ArtistPageBrand.Zweizwei &&
+        (documentId == "zweizwei-dangu61" || artistPageSlug(storedArtistName) in setOf("dangu", "dangu61"))
+    ) {
+        return "Dangu"
+    }
     if (brand != ArtistPageBrand.Nicma) {
         return storedArtistName
     }
@@ -221,7 +226,9 @@ object ArtistPagesStore {
             else -> return
         }
         val targetDocumentId = artistPageDocumentId(ArtistPageBrand.Nicma, targetArtistName)
-        collection.document(targetDocumentId).set(
+        val targetReference = collection.document(targetDocumentId)
+        if (!targetReference.get().await().exists()) return
+        targetReference.set(
             mapOf(
                 "instagramURL" to page.instagramURL.trimmedOrNull(),
                 "spotifyURL" to page.spotifyURL.trimmedOrNull(),

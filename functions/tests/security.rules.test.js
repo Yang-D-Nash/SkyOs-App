@@ -1055,6 +1055,15 @@ test("legalContent ist oeffentlich lesbar, aber nur Owner darf valide Inhalte sp
     symbolicCodeExplanation: "Symbolischer Zugangscode fuer die Markenidee.",
     updatedAt: Timestamp.fromDate(new Date("2026-04-12T16:00:00.000Z")),
   }));
+  await testEnv.withSecurityRulesDisabled(async (context) => {
+    await updateDoc(doc(context.firestore(), "appConfig", "legalContent"), {
+      legacyConsoleNote: "old owner-managed field from production",
+    });
+  });
+  await assertSucceeds(updateDoc(doc(ownerDb, "appConfig", "legalContent"), {
+    supportEmail: "owner-legal@skydown.com",
+    updatedAt: Timestamp.fromDate(new Date("2026-04-12T16:30:00.000Z")),
+  }));
   await assertFails(updateDoc(doc(userDb, "appConfig", "legalContent"), {
     supportEmail: "hijack@example.com",
     updatedAt: Timestamp.fromDate(new Date("2026-04-12T17:00:00.000Z")),

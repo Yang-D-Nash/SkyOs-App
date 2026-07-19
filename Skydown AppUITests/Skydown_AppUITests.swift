@@ -140,7 +140,7 @@ final class Skydown_AppUITests: XCTestCase {
 
         let settingsButton = app.buttons["app.open_settings"].firstMatch
         if !settingsButton.waitForExistence(timeout: 6) {
-            let openMusicButton = app.buttons["launch.open_music"].firstMatch
+            let openMusicButton = app.descendants(matching: .any)["launch.open_music"].firstMatch
             XCTAssertTrue(
                 openMusicButton.waitForExistence(timeout: 45),
                 "Nach Intro/Landing sollte mindestens ein Einstiegspunkt verfuegbar sein."
@@ -166,9 +166,12 @@ final class Skydown_AppUITests: XCTestCase {
         let app = XCUIApplication()
         app.launch()
 
-        let openMusicButton = app.buttons["launch.open_music"].firstMatch
+        let openMusicByIdentifier = app.descendants(matching: .any)["launch.open_music"].firstMatch
+        let openMusicButton = openMusicByIdentifier.waitForExistence(timeout: 10)
+            ? openMusicByIdentifier
+            : app.buttons["Music öffnen"].firstMatch
         XCTAssertTrue(
-            openMusicButton.waitForExistence(timeout: 45),
+            openMusicButton.waitForExistence(timeout: 35),
             "Der Music-Einstieg sollte nach Intro/Landing sichtbar sein."
         )
         openMusicButton.tap()
@@ -194,6 +197,41 @@ final class Skydown_AppUITests: XCTestCase {
     }
 
     @MainActor
+    func testDanguLinkOpensDanguArtistPage() throws {
+        let app = XCUIApplication()
+        app.launch()
+
+        let openMusicByIdentifier = app.descendants(matching: .any)["launch.open_music"].firstMatch
+        let openMusicButton = openMusicByIdentifier.waitForExistence(timeout: 10)
+            ? openMusicByIdentifier
+            : app.buttons["Music öffnen"].firstMatch
+        XCTAssertTrue(
+            openMusicButton.waitForExistence(timeout: 35),
+            "Der Music-Einstieg sollte nach Intro/Landing sichtbar sein."
+        )
+        openMusicButton.tap()
+
+        let musicHub = app.descendants(matching: .any)["music.hub.root"].firstMatch
+        XCTAssertTrue(musicHub.waitForExistence(timeout: 30), "Der Music-Hub sollte erscheinen.")
+
+        let danguArtistPage = app.descendants(matching: .any)["music.hub.artist_page.artist_dangu"].firstMatch
+        for _ in 0..<12 where !danguArtistPage.isHittable {
+            musicHub.swipeUp()
+        }
+        XCTAssertTrue(danguArtistPage.waitForExistence(timeout: 10), "Der Dangu-Artist-Link sollte existieren.")
+        danguArtistPage.tap()
+
+        XCTAssertTrue(
+            app.navigationBars["Dangu"].firstMatch.waitForExistence(timeout: 30),
+            "Der Dangu-Link darf nicht auf der JANNO-Artist-Page landen."
+        )
+        XCTAssertFalse(
+            app.navigationBars["JANNO"].firstMatch.exists,
+            "Nach dem Dangu-Link darf keine JANNO-Navigation aktiv sein."
+        )
+    }
+
+    @MainActor
     func testInstalledStoreBuildCoreNavigationSmoke() throws {
         let app = XCUIApplication(bundleIdentifier: "com.skydown.ios")
         app.terminate()
@@ -209,7 +247,7 @@ final class Skydown_AppUITests: XCTestCase {
                 app.buttons["launch.hero.open_home"].firstMatch,
                 app.buttons["Open Home"].firstMatch,
                 app.buttons["Home öffnen"].firstMatch,
-                app.buttons["launch.open_music"].firstMatch,
+                app.descendants(matching: .any)["launch.open_music"].firstMatch,
             ]
             guard let entrypoint = landingEntrypoints.first(where: { $0.waitForExistence(timeout: 4) }) else {
                 XCTFail("Landing or main shell entry point should be visible in the installed store build.")

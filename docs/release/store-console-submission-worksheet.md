@@ -1,6 +1,6 @@
 # Store Console Submission Worksheet
 
-Last local release audit: 2026-05-17 CEST.
+Last local release audit: 2026-07-19 CEST.
 
 Use this worksheet while filling App Store Connect and Google Play Console. It is intentionally
 practical: copy the relevant wording, then confirm the account-specific fields in the consoles.
@@ -8,10 +8,10 @@ practical: copy the relevant wording, then confirm the account-specific fields i
 ## Quick go-live order
 
 1. `./scripts/release_identity_check.sh` (must pass)
-2. Build/upload iOS `22kydwn 1.0.0 (10033)` and Android `22kydwn 1.0.0 (10038)`
+2. Build and test iOS `Skydown x 22 / 22kydwn 1.0.1 (10048)`
 3. Paste descriptions from `docs/store-listing.md` (EN + DE)
 4. Map screenshots; confirm first frame shows `22kydwn`
-5. Set privacy/terms/support URLs (below)
+5. Set privacy/terms/support/imprint URLs (below)
 6. Sandbox purchase + restore smoke
 7. Submit for review / promote internal draft when QA is green
 
@@ -19,23 +19,25 @@ practical: copy the relevant wording, then confirm the account-specific fields i
 
 | Platform | Store identity | Shipped app label | Version |
 | --- | --- | --- | --- |
-| iOS | `com.skydown.ios` | `22kydwn` | `1.0.0` build `10033` |
-| Android | `com.nash.skyos` | `22kydwn` | `1.0.0` versionCode `10038` |
+| iOS | `com.skydown.ios` | App Store: `Skydown x 22`; launcher: `22kydwn` | `1.0.1` build `10048` |
+| Android | `com.nash.skyos` | `22kydwn` | `1.0.1` versionCode `10041` |
 
-Android note: versionCode `10038` is the active calculator/support-funnel tester rollout. Historical
-versionCode `10034` remains the completed Play internal hotfix with Samsung Fold smoke evidence.
-Previously shipped Android versionCodes `10033` and `10034` are superseded for future widening.
+Apple live-state check on 2026-07-19: App Store version `1.0`, product name `Skydown x 22`, released
+2026-06-17. Version `1.0.1 (10048)` is the next update and is not live until App Review approves it.
+
+Android versionCode `10041` is source identity for the next shared candidate. Do not describe it as
+publicly available until a Play production rollout has actually completed.
 
 Public product naming decision:
 
-- Store product name: `22kydwn`
+- Apple App Store product name: `Skydown x 22` (keep unchanged)
 - Launcher label: `22kydwn`
 - Operator / creative ecosystem: `Skydown`
 - Sub-brands in product copy: `Skydown Entertainment` (video), `ZweiZwei` (music), existing merch line marks in shop
 - Reviewer note:
 
 ```text
-22kydwn is the store product and shipped launcher name (umbrella brand). Skydown is the operator. Video is branded Skydown Entertainment; music is branded ZweiZwei; merch uses the existing Skydown / ZweiZwei / combination line artwork. Internal bundle/package names may still contain Skydown/skyos identifiers for release stability.
+Skydown x 22 is the existing App Store product name. The installed app uses 22kydwn as its platform and launcher identity. Skydown is the operator context. Video is branded Skydown Entertainment; music is branded ZweiZwei. Internal bundle/package names remain unchanged for release stability.
 ```
 
 ## Public URLs
@@ -45,6 +47,7 @@ Use the final approved production URLs. The current hosted Firebase URLs respond
 - Privacy: `https://skydown-a6add.web.app/privacy`
 - Terms: `https://skydown-a6add.web.app/terms`
 - Support: `https://skydown-a6add.web.app/support`
+- Imprint: `https://skydown-a6add.web.app/imprint`
 
 If a custom domain is intended, do not submit production until the custom-domain versions replace
 these URLs in App Store Connect and Play Console.
@@ -56,8 +59,24 @@ Core review path: launch the app, sign in or create an account, then review AI, 
 
 The backend for Firebase Auth, Firestore, Storage, Cloud Functions, App Check, AI, commerce, and membership state is live for review. If subscription products are attached, use Apple sandbox test users / Google license testing for purchase and restore verification.
 
-22kydwn is the umbrella store product and launcher name. Skydown is the operator. Video: Skydown Entertainment. Music: ZweiZwei. Merch: existing line identities in Shop.
+Skydown x 22 is the App Store product name. 22kydwn is the in-app platform and launcher identity. Skydown is the operator context. Video: Skydown Entertainment. Music: ZweiZwei. Merch: existing line identities in Shop.
+
+Version 1.0.1 fixes the Artist route used by the Dangu link. Dangu now opens the Dangu Artist Page directly instead of inheriting a previously selected Artist such as JANNO.
 ```
+
+## EU DSA Trader Information
+
+App Store Connect must use the exact data supported by the current business documents:
+
+- Trader / gewerblicher Anbieter: `Nguyen Phuong Ngoc Anh`
+- Public business context: `Yang D. Nash - Skydown`
+- Address: `Erich-Plate-Weg 44, 22419 Hamburg, Deutschland`
+- Email: `skydownent@gmail.com`
+- Phone: verify and enter directly in App Store Connect; do not store it in this repository
+
+Current storefront API data lists the seller as `Ngoc Anh Nguyen`. Confirm with Apple that the
+account display matches the current legal documents, especially the full name including `Phuong`.
+This seller label cannot be changed by an app binary or README edit.
 
 Reviewer access decision still required:
 

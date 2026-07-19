@@ -6,20 +6,23 @@ Single source of truth for live release state is `docs/release/store-upload-runb
 
 ## Current RC Snapshot
 
-Status as of 2026-05-17 CEST:
+Status as of 2026-07-19 CEST:
 
 - Umbrella rebrand to **22kydwn** is in code, legal, store copy, and README.
 - Sub-brands: **Skydown Entertainment** (video), **ZweiZwei** (music); merch line artwork unchanged.
-- Identity preflight **PASSED**: iOS `22kydwn 1.0.0 (10032)`, Android `22kydwn 1.0.0 (10036)`.
+- Current RC identity: iOS `Skydown x 22 / 22kydwn 1.0.1 (10048)`, Android `22kydwn 1.0.1 (10041)`.
+- Dangu-to-Dangu Artist Page regression coverage is required before upload.
+- Gewerblicher Anbieter: `Nguyen Phuong Ngoc Anh (Yang D. Nash - Skydown)`.
 - Store copy: `docs/store-listing.md` · Console paste sheet: `docs/release/store-console-submission-worksheet.md`.
 
 Before upload:
 
 1. `./scripts/release_identity_check.sh`
-2. Fresh iOS archive + Android release AAB for the build numbers above
+2. Fresh iOS archive for build `10048`; Android artifacts only when the Play candidate is being shipped
 3. Paste store text; map screenshots to `22kydwn`
 4. Device smoke: Home, AI, Agent, ZweiZwei, Skydown Entertainment video, Shop, Settings/Legal
 5. Trigger or verify public README sync (`Sync public README` workflow on `main`)
+6. Verify Apple DSA trader address, phone number and email in App Store Connect
 
 ## 1. Source and Hygiene
 
@@ -76,6 +79,7 @@ Before upload:
 
 - [ ] legal center opens on both platforms
 - [ ] Terms, Privacy, Subscription Terms, AI Usage Notice, and Imprint display correctly
+- [ ] public imprint URL responds and shows the current business name, address, and email
 - [ ] support email or support route is visible
 - [ ] account deletion path is reviewed
 - [ ] no broken localization keys or obvious placeholder copy remain

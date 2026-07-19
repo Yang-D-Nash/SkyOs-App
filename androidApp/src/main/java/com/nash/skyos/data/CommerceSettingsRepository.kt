@@ -8,8 +8,13 @@ import com.google.firebase.firestore.SetOptions
 import kotlinx.coroutines.tasks.await
 
 private const val defaultInvoiceCompanyName = "Nguyen Phuong Ngoc Anh (Yang D. Nash - Skydown)"
-private const val legacyInvoiceCompanyName = "Skydown"
-private const val previousInvoiceCompanyName = "Ngoc Anh Nguyen (Yang D. Nash - Skydown)"
+private const val defaultInvoiceCompanyAddress = "Erich-Plate-Weg 44, 22419 Hamburg, Deutschland"
+private val previousInvoiceCompanyNames = setOf(
+    "Skydown",
+    "Skydown x 22",
+    "Ngoc Anh Nguyen (Yang D. Nash - Skydown)",
+    "Nguyen Phuong Ngoc Anh (Yang D. Nash - Skydown)",
+)
 
 data class CommerceShippingSettings(
     val domesticCost: Double = 4.90,
@@ -21,7 +26,7 @@ data class CommerceShippingSettings(
 
 data class CommerceInvoiceSettings(
     val companyName: String = defaultInvoiceCompanyName,
-    val companyAddress: String = "",
+    val companyAddress: String = defaultInvoiceCompanyAddress,
     val taxNumber: String = "",
     val vatId: String = "",
     val taxRate: Double = 19.0,
@@ -77,7 +82,10 @@ private fun Map<String, Any>.toCommerceSettings(): CommerceSettings {
         ),
         invoice = CommerceInvoiceSettings(
             companyName = normalizeInvoiceCompanyName(invoice["companyName"] as? String),
-            companyAddress = invoice["companyAddress"] as? String ?: "",
+            companyAddress = (invoice["companyAddress"] as? String)
+                ?.trim()
+                ?.ifBlank { defaultInvoiceCompanyAddress }
+                ?: defaultInvoiceCompanyAddress,
             taxNumber = invoice["taxNumber"] as? String ?: "",
             vatId = invoice["vatId"] as? String ?: "",
             taxRate = invoice["taxRate"].asDouble(19.0),
@@ -113,8 +121,7 @@ private fun normalizeInvoiceCompanyName(value: String?): String {
     val trimmed = value?.trim().orEmpty()
     return when {
         trimmed.isEmpty() -> defaultInvoiceCompanyName
-        trimmed == legacyInvoiceCompanyName -> defaultInvoiceCompanyName
-        trimmed == previousInvoiceCompanyName -> defaultInvoiceCompanyName
+        trimmed in previousInvoiceCompanyNames -> defaultInvoiceCompanyName
         else -> trimmed
     }
 }

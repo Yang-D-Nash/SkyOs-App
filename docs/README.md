@@ -31,6 +31,7 @@ Die wichtigsten Prinzipien:
 | Release vorbereiten | [release/app-release-workflow.md](release/app-release-workflow.md), [release/store-upload-runbook.md](release/store-upload-runbook.md), [release-checklist.md](release-checklist.md) |
 | Owner- und Admin-Steuerung verstehen | [owner-admin.md](owner-admin.md), [backend.md](backend.md), [commerce.md](commerce.md) |
 | Store-Auftritt und Review vorbereiten | [store/README.md](store/README.md), [store/app-store.md](store/app-store.md), [store/google-play.md](store/google-play.md) |
+| App wirtschaftlich bewerten | [business-valuation-analysis.md](business-valuation-analysis.md) |
 | Transparenz, Nachbau und Verantwortlichkeiten prüfen | [transparency-reengineering.md](transparency-reengineering.md), [compliance/README.md](compliance/README.md) |
 
 ## Kernbereiche
@@ -43,6 +44,7 @@ Die wichtigsten Prinzipien:
 - [owner-admin.md](owner-admin.md) - Owner-Abläufe, Admin-Berechtigungen, Kill-Switches und Governance
 - [architecture.md](architecture.md) - Gesamtarchitektur und Produktzusammenhang
 - [branding.md](branding.md) - Sprache, Produktnamen, Copy-Regeln und Markenlogik
+- [business-valuation-analysis.md](business-valuation-analysis.md) - wirtschaftliche Einordnung, Kostenrekonstruktion, IP-/Verkaufswert und Wertsteigerungsmaßnahmen
 
 ## Plattform und Entwicklung
 
@@ -59,10 +61,10 @@ Die wichtigsten Prinzipien:
 
 ## Release und Store
 
-Stand 2026-06-17 ist 22kydwn als `1.0.0` Release dokumentiert. Apple Review ist fuer iOS build
-`10047` durch; Android `10040` bleibt die aktuelle Play-Release-Identität. Reminder mit Push, Tasks,
-Notes, AI/Agent, StoreKit/Play-Mitgliedschaften, Store-Copy, Legal-Texte und Review-Antworten sind in
-den Release-Unterlagen zusammengeführt.
+Stand 2026-07-19 ist **Skydown x 22** als Version `1.0` im Apple App Store verfügbar. Das
+Wartungsupdate `1.0.1 (10048)` ist der aktuelle iOS Release Candidate; Android wird als
+`1.0.1 (10041)` aus derselben Produktbasis gepflegt. Der RC korrigiert die Dangu-Artist-Navigation,
+vereinheitlicht Anbieterangaben und aktualisiert Store- und Release-Unterlagen.
 
 Der finale öffentliche Rollout wird weiterhin in den Store-Konsolen gesteuert. Dieses Repository
 dokumentiert den freigegebenen Stand, die Build-Identität, die Review-Fixes und die offenen

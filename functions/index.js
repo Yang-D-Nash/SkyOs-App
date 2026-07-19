@@ -233,7 +233,7 @@ const DEFAULT_COMMERCE_SETTINGS = Object.freeze({
   },
   invoice: {
     companyName: "Nguyen Phuong Ngoc Anh (Yang D. Nash - Skydown)",
-    companyAddress: "",
+    companyAddress: "Erich-Plate-Weg 44, 22419 Hamburg, Deutschland",
     taxNumber: "",
     vatId: "",
     taxRate: 19.0,
@@ -246,9 +246,34 @@ const DEFAULT_LEGAL_CONTENT_SETTINGS = Object.freeze({
   operatorName: "Nguyen Phuong Ngoc Anh (Yang D. Nash - Skydown)",
   rightsHolderName: "Nguyen Phuong Ngoc Anh / Yang D. Nash - Skydown",
   supportEmail: "skydownent@gmail.com",
-  lastUpdatedLabel: "5. Mai 2026",
-  imprintReference: "Anbieter: Nguyen Phuong Ngoc Anh (Yang D. Nash - Skydown) · Erich-Plate-Weg 44 · 22419 Hamburg · DE · skydownent@gmail.com",
+  lastUpdatedLabel: "19. Juli 2026",
+  imprintReference: "Gewerblicher Diensteanbieter: Nguyen Phuong Ngoc Anh (Yang D. Nash - Skydown) · Erich-Plate-Weg 44 · 22419 Hamburg · Deutschland · skydownent@gmail.com",
 });
+const PREVIOUS_INVOICE_COMPANY_NAMES = new Set([
+  "Skydown",
+  "Skydown x 22",
+  "Ngoc Anh Nguyen (Yang D. Nash - Skydown)",
+  "Nguyen Phuong Ngoc Anh (Yang D. Nash - Skydown)",
+]);
+const PREVIOUS_LEGAL_OPERATOR_NAMES = new Set([
+  "Skydown",
+  "Skydown (Betreiber), vertreten durch Yang D. Nash",
+  "Ngoc Anh Nguyen (Yang D. Nash - Skydown)",
+  "Nguyen Phuong Ngoc Anh (Yang D. Nash - Skydown)",
+]);
+const PREVIOUS_LEGAL_RIGHTS_HOLDER_NAMES = new Set([
+  "Skydown",
+  "Skydown / Yang D. Nash",
+  "Ngoc Anh Nguyen (Yang D. Nash - Skydown)",
+  "Nguyen Phuong Ngoc Anh / Yang D. Nash - Skydown",
+]);
+const PREVIOUS_LEGAL_IMPRINT_REFERENCES = new Set([
+  "Anbieterkennzeichnung: Skydown, Erich-Plate-Weg 44, 22419 Hamburg, Deutschland. Kontakt: skydownent@gmail.com.",
+  "Anbieterkennzeichnung: Skydown (Betreiber), vertreten durch Yang D. Nash, Erich-Plate-Weg 44, 22419 Hamburg, Deutschland. Kontakt: skydownent@gmail.com.",
+  "Anbieterkennzeichnung: Ngoc Anh Nguyen (Yang D. Nash - Skydown), Erich-Plate-Weg 44, 22419 Hamburg, Deutschland. Kontakt: skydownent@gmail.com.",
+  "Anbieterkennzeichnung: Nguyen Phuong Ngoc Anh (Yang D. Nash - Skydown), Erich-Plate-Weg 44, 22419 Hamburg, Deutschland. Kontakt: skydownent@gmail.com.",
+  "Anbieter: Nguyen Phuong Ngoc Anh (Yang D. Nash - Skydown) · Erich-Plate-Weg 44 · 22419 Hamburg · DE · skydownent@gmail.com",
+]);
 const EU_COUNTRY_CODES = new Set([
   "AT", "BE", "BG", "HR", "CY", "CZ", "DK", "EE", "FI", "FR", "DE", "GR", "HU",
   "IE", "IT", "LV", "LT", "LU", "MT", "NL", "PL", "PT", "RO", "SK", "SI", "ES", "SE",
@@ -8339,10 +8364,18 @@ function buildFounderEnrichmentPrivateMarkdown(enrichment) {
     out.push("");
     out.push("## 6) Musik & Releases (Katalog)");
     if (configuredMusicArtists.length) {
-      out.push(
-          "- Hinterlegte Kuenstler: " + configuredMusicArtists.join(", ") +
-        ". Keine verifizierten Katalogtreffer mit exaktem Artist-Match; es werden bewusst keine Ersatzkuenstler angezeigt.",
-      );
+      const lookupStatus = nonEmptyString(enrichment.musicLookupStatus);
+      if (lookupStatus === "disabled_name_collision_guard") {
+        out.push(
+            "- Hinterlegte Kuenstler: " + configuredMusicArtists.join(", ") +
+          ". Externe Katalogsuche ist deaktiviert, damit keine Daten fremder Kuenstler mit gleichem oder aehnlichem Namen in die Nachricht geraten.",
+        );
+      } else {
+        out.push(
+            "- Hinterlegte Kuenstler: " + configuredMusicArtists.join(", ") +
+          ". Keine verifizierten Katalogtreffer mit exaktem Artist-Match; es werden bewusst keine Ersatzkuenstler angezeigt.",
+        );
+      }
     } else {
       out.push(
           "- Keine Artist-Pages oder `appConfig/founderBriefing.musicArtists` gefunden. Sobald Kuenstler hinterlegt sind, erscheinen hier nur verifizierte Treffer.",
@@ -10070,6 +10103,7 @@ async function loadCommerceSettings() {
   const data = snapshot.data() || {};
   const shipping = data.shipping || {};
   const invoice = data.invoice || {};
+  const configuredCompanyName = nonEmptyString(invoice.companyName);
 
   return {
     shipping: {
@@ -10086,8 +10120,10 @@ async function loadCommerceSettings() {
       shippingNotes: nonEmptyString(shipping.shippingNotes) || "",
     },
     invoice: {
-      companyName: nonEmptyString(invoice.companyName) || DEFAULT_COMMERCE_SETTINGS.invoice.companyName,
-      companyAddress: nonEmptyString(invoice.companyAddress) || "",
+      companyName: configuredCompanyName && !PREVIOUS_INVOICE_COMPANY_NAMES.has(configuredCompanyName) ?
+        configuredCompanyName :
+        DEFAULT_COMMERCE_SETTINGS.invoice.companyName,
+      companyAddress: nonEmptyString(invoice.companyAddress) || DEFAULT_COMMERCE_SETTINGS.invoice.companyAddress,
       taxNumber: nonEmptyString(invoice.taxNumber) || "",
       vatId: nonEmptyString(invoice.vatId) || "",
       taxRate: Math.max(0, parsePrice(invoice.taxRate || DEFAULT_COMMERCE_SETTINGS.invoice.taxRate)),
@@ -10103,14 +10139,26 @@ async function loadLegalContentSettings() {
       .doc("legalContent")
       .get();
   const data = snapshot.data() || {};
+  const configuredOperatorName = nonEmptyString(data.operatorName);
+  const configuredRightsHolderName = nonEmptyString(data.rightsHolderName);
+  const configuredImprintReference = nonEmptyString(data.imprintReference);
+  const usesPreviousImprint = PREVIOUS_LEGAL_IMPRINT_REFERENCES.has(configuredImprintReference);
 
   return {
     brandName: nonEmptyString(data.brandName) || DEFAULT_LEGAL_CONTENT_SETTINGS.brandName,
-    operatorName: nonEmptyString(data.operatorName) || DEFAULT_LEGAL_CONTENT_SETTINGS.operatorName,
-    rightsHolderName: nonEmptyString(data.rightsHolderName) || DEFAULT_LEGAL_CONTENT_SETTINGS.rightsHolderName,
+    operatorName: configuredOperatorName && !PREVIOUS_LEGAL_OPERATOR_NAMES.has(configuredOperatorName) ?
+      configuredOperatorName :
+      DEFAULT_LEGAL_CONTENT_SETTINGS.operatorName,
+    rightsHolderName: configuredRightsHolderName && !PREVIOUS_LEGAL_RIGHTS_HOLDER_NAMES.has(configuredRightsHolderName) ?
+      configuredRightsHolderName :
+      DEFAULT_LEGAL_CONTENT_SETTINGS.rightsHolderName,
     supportEmail: nonEmptyString(data.supportEmail) || DEFAULT_LEGAL_CONTENT_SETTINGS.supportEmail,
-    lastUpdatedLabel: nonEmptyString(data.lastUpdatedLabel) || DEFAULT_LEGAL_CONTENT_SETTINGS.lastUpdatedLabel,
-    imprintReference: nonEmptyString(data.imprintReference) || DEFAULT_LEGAL_CONTENT_SETTINGS.imprintReference,
+    lastUpdatedLabel: usesPreviousImprint ?
+      DEFAULT_LEGAL_CONTENT_SETTINGS.lastUpdatedLabel :
+      (nonEmptyString(data.lastUpdatedLabel) || DEFAULT_LEGAL_CONTENT_SETTINGS.lastUpdatedLabel),
+    imprintReference: configuredImprintReference && !usesPreviousImprint ?
+      configuredImprintReference :
+      DEFAULT_LEGAL_CONTENT_SETTINGS.imprintReference,
   };
 }
 

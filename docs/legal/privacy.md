@@ -9,6 +9,7 @@ The repository currently identifies the operator contact for 22kydwn as:
 - `Nguyen Phuong Ngoc Anh (Yang D. Nash - Skydown)`
 - `Erich-Plate-Weg 44, 22419 Hamburg, Germany`
 - `skydownent@gmail.com`
+- `+49 173 1545312`
 
 This document describes the current data-handling baseline reflected in the repository and related
 compliance notes for the current 22kydwn / Skydown launch package.
@@ -119,5 +120,6 @@ the compliance materials under `docs/compliance/`.
 For the current repository baseline, privacy and deletion requests should be routed to:
 
 - `skydownent@gmail.com`
+- `+49 173 1545312`
 
 Production support and legal routing use the operator contact above.

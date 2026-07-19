@@ -15,6 +15,7 @@ Hinweis:
 - Anschrift: `Erich-Plate-Weg 44, 22419 Hamburg, Deutschland`
 - Produkt: `SkyOS / Skydown`
 - Kontakt Datenschutzanfragen: `skydownent@gmail.com`
+- Telefon: `+49 173 1545312`
 - Version: `v1`
 - Stand: `2026-05-05`
 

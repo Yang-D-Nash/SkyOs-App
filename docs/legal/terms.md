@@ -10,6 +10,7 @@ operator contact as:
 - `Nguyen Phuong Ngoc Anh (Yang D. Nash - Skydown)`
 - `Erich-Plate-Weg 44, 22419 Hamburg, Germany`
 - `skydownent@gmail.com`
+- `+49 173 1545312`
 
 These terms describe the current product baseline and the use of 22kydwn mobile services, including
 AI features, creator media surfaces, membership features, merch commerce, support paths, and
@@ -97,4 +98,4 @@ target markets before public distribution.
 ## 11. Contact
 
 Support and legal routing should use the current operator details published in the active release.
-For the current repository baseline, use `skydownent@gmail.com`.
+For the current repository baseline, use `skydownent@gmail.com` or `+49 173 1545312`.

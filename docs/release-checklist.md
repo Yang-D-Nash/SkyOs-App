@@ -13,6 +13,7 @@ Status as of 2026-07-19 CEST:
 - Current RC identity: iOS `Skydown x 22 / 22kydwn 1.0.1 (10048)`, Android `22kydwn 1.0.1 (10041)`.
 - Dangu-to-Dangu Artist Page regression coverage is required before upload.
 - Gewerblicher Anbieter: `Nguyen Phuong Ngoc Anh (Yang D. Nash - Skydown)`.
+- DSA business phone: `+49 173 1545312`.
 - Store copy: `docs/store-listing.md` · Console paste sheet: `docs/release/store-console-submission-worksheet.md`.
 
 Before upload:

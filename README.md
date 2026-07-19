@@ -96,7 +96,8 @@ Außenauftritt: Yang D. Nash - Skydown<br>
 Erich-Plate-Weg 44<br>
 22419 Hamburg<br>
 Deutschland<br>
-[skydownent@gmail.com](mailto:skydownent@gmail.com)
+[skydownent@gmail.com](mailto:skydownent@gmail.com)<br>
+Telefon: [+49 173 1545312](tel:+491731545312)
 
 Das vollständige Impressum ist unter
 [skydown-a6add.web.app/imprint](https://skydown-a6add.web.app/imprint) erreichbar.

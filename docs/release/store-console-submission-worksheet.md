@@ -72,7 +72,7 @@ App Store Connect must use the exact data supported by the current business docu
 - Public business context: `Yang D. Nash - Skydown`
 - Address: `Erich-Plate-Weg 44, 22419 Hamburg, Deutschland`
 - Email: `skydownent@gmail.com`
-- Phone: verify and enter directly in App Store Connect; do not store it in this repository
+- Phone: `+49 173 1545312`
 
 Current storefront API data lists the seller as `Ngoc Anh Nguyen`. Confirm with Apple that the
 account display matches the current legal documents, especially the full name including `Phuong`.

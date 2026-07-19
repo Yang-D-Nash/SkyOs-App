@@ -30,7 +30,7 @@ If any other release note conflicts with this runbook, follow this runbook.
 - Build `10048` fixes the stale iOS catalog state that could send the Dangu link to JANNO and adds a Dangu route regression test.
 - The targeted Dangu iPhone UI regression passed on an iPhone 17 Pro / iOS 26.5 simulator on 2026-07-19: Dangu opened the Dangu Artist Page and no JANNO navigation was present.
 - Artist matching and canonical mappings are aligned across iOS, Android and shared logic; MAVE040 uses the corrected Spotify Artist ID.
-- Gewerblicher Anbieter is consistently identified as **Nguyen Phuong Ngoc Anh (Yang D. Nash - Skydown)** with the current Hamburg address and support email.
+- Gewerblicher Anbieter is consistently identified as **Nguyen Phuong Ngoc Anh (Yang D. Nash - Skydown)** with the current Hamburg address, support email and phone `+49 173 1545312`.
 - App Review follow-up from 2026-06-16 is handled by build `10047`: Sign in with Apple from the login screen now shows the required pre-auth Terms/Privacy consent plus optional AI data-sharing disclosure before provider auth, no longer rejects fresh Apple IDs that create an account from the login flow, and can bootstrap/repair the signed-in user profile after provider auth.
 - Production `system/runtimeConfig` was checked at 2026-06-16 16:08 CEST for App Review: `registrationsEnabled=true`, `lockdown=false`, `userWritesEnabled=true`, `uploadsEnabled=true`, so fresh Apple reviewer accounts can be created during review.
 - App Review follow-up from 2026-06-15 is retained in build `10047`: default launch opens the interactive landing immediately and no longer waits on the intro video / AVPlayer completion path.
@@ -138,7 +138,7 @@ confirmed provider name, Hamburg address and support email.
 
 - App Store Connect upload: **PENDING** for build `10048`.
 - App Review submission: **PENDING**; do not submit before archive validation, real-device smoke,
-  legal URL verification and DSA trader-data verification.
+  legal URL verification and entry of the confirmed DSA trader data in App Store Connect.
 
 ### Historical iOS Upload Status
 - Archive build: SUCCEEDED for current build `10047` at `build/ios/Skydown-App-1.0-10047.xcarchive`.
@@ -485,7 +485,7 @@ Run these checks from the shipped store builds, not from local debug builds:
 
 1. Install iOS `1.0.1 (10048)` from TestFlight and confirm Dangu opens Dangu, JANNO opens JANNO, and back navigation returns to the Music Hub.
 2. Replay the intro from the landing screen, close it early, and confirm the normal landing returns immediately.
-3. Confirm the in-app imprint shows `Nguyen Phuong Ngoc Anh`, the Hamburg address, and `skydownent@gmail.com`.
+3. Confirm the in-app imprint shows `Nguyen Phuong Ngoc Anh`, the Hamburg address, `skydownent@gmail.com`, and `+49 173 1545312`.
 4. For an Android rollout, install versionCode `10041` from the intended Play test channel and repeat the Artist and Legal smoke.
 5. Watch Crashlytics for new fatal/non-fatal clusters for the first 2 hours, then again after 24 hours.
 6. Verify Analytics/Firebase events for app open, onboarding, signup/login, AI use, membership views, purchase/restore outcomes, and first value.

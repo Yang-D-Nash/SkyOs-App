@@ -18,7 +18,7 @@ private const val legacyLegalRightsHolderName = "Skydown"
 private val defaultLegalSupportEmail = PlatformContactEmails.DEFAULT_SUPPORT_EMAIL
 private const val defaultLegalLastUpdatedLabel = "19. Juli 2026"
 private val defaultLegalImprintReference =
-    "Gewerblicher Diensteanbieter: Nguyen Phuong Ngoc Anh (Yang D. Nash - Skydown), Erich-Plate-Weg 44, 22419 Hamburg, Deutschland. Kontakt: ${PlatformContactEmails.DEFAULT_SUPPORT_EMAIL}."
+    "Gewerblicher Diensteanbieter: Nguyen Phuong Ngoc Anh (Yang D. Nash - Skydown), Erich-Plate-Weg 44, 22419 Hamburg, Deutschland. E-Mail: ${PlatformContactEmails.DEFAULT_SUPPORT_EMAIL}. Telefon: ${PlatformContactEmails.DEFAULT_BUSINESS_PHONE_DISPLAY}."
 private val legacyLegalImprintReference =
     "Anbieterkennzeichnung: Skydown, Erich-Plate-Weg 44, 22419 Hamburg, Deutschland. Kontakt: ${PlatformContactEmails.DEFAULT_SUPPORT_EMAIL}."
 private val previousLegalOperatorNames = setOf(
@@ -35,6 +35,8 @@ private val previousLegalRightsHolderNames = setOf(
 )
 private val previousLegalImprintReferences = setOf(
     legacyLegalImprintReference,
+    "Gewerblicher Diensteanbieter: Nguyen Phuong Ngoc Anh (Yang D. Nash - Skydown), Erich-Plate-Weg 44, 22419 Hamburg, Deutschland. Kontakt: ${PlatformContactEmails.DEFAULT_SUPPORT_EMAIL}.",
+    "Gewerblicher Diensteanbieter: Nguyen Phuong Ngoc Anh (Yang D. Nash - Skydown) · Erich-Plate-Weg 44 · 22419 Hamburg · Deutschland · ${PlatformContactEmails.DEFAULT_SUPPORT_EMAIL}",
     "Anbieterkennzeichnung: Skydown (Betreiber), vertreten durch Yang D. Nash, Erich-Plate-Weg 44, 22419 Hamburg, Deutschland. Kontakt: ${PlatformContactEmails.DEFAULT_SUPPORT_EMAIL}.",
     "Anbieterkennzeichnung: Ngoc Anh Nguyen (Yang D. Nash - Skydown), Erich-Plate-Weg 44, 22419 Hamburg, Deutschland. Kontakt: ${PlatformContactEmails.DEFAULT_SUPPORT_EMAIL}.",
     "Anbieterkennzeichnung: Nguyen Phuong Ngoc Anh (Yang D. Nash - Skydown), Erich-Plate-Weg 44, 22419 Hamburg, Deutschland. Kontakt: ${PlatformContactEmails.DEFAULT_SUPPORT_EMAIL}.",

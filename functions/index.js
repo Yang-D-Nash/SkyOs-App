@@ -247,7 +247,7 @@ const DEFAULT_LEGAL_CONTENT_SETTINGS = Object.freeze({
   rightsHolderName: "Nguyen Phuong Ngoc Anh / Yang D. Nash - Skydown",
   supportEmail: "skydownent@gmail.com",
   lastUpdatedLabel: "19. Juli 2026",
-  imprintReference: "Gewerblicher Diensteanbieter: Nguyen Phuong Ngoc Anh (Yang D. Nash - Skydown) · Erich-Plate-Weg 44 · 22419 Hamburg · Deutschland · skydownent@gmail.com",
+  imprintReference: "Gewerblicher Diensteanbieter: Nguyen Phuong Ngoc Anh (Yang D. Nash - Skydown) · Erich-Plate-Weg 44 · 22419 Hamburg · Deutschland · E-Mail: skydownent@gmail.com · Telefon: +49 173 1545312",
 });
 const PREVIOUS_INVOICE_COMPANY_NAMES = new Set([
   "Skydown",
@@ -268,6 +268,8 @@ const PREVIOUS_LEGAL_RIGHTS_HOLDER_NAMES = new Set([
   "Nguyen Phuong Ngoc Anh / Yang D. Nash - Skydown",
 ]);
 const PREVIOUS_LEGAL_IMPRINT_REFERENCES = new Set([
+  "Gewerblicher Diensteanbieter: Nguyen Phuong Ngoc Anh (Yang D. Nash - Skydown) · Erich-Plate-Weg 44 · 22419 Hamburg · Deutschland · skydownent@gmail.com",
+  "Gewerblicher Diensteanbieter: Nguyen Phuong Ngoc Anh (Yang D. Nash - Skydown), Erich-Plate-Weg 44, 22419 Hamburg, Deutschland. Kontakt: skydownent@gmail.com.",
   "Anbieterkennzeichnung: Skydown, Erich-Plate-Weg 44, 22419 Hamburg, Deutschland. Kontakt: skydownent@gmail.com.",
   "Anbieterkennzeichnung: Skydown (Betreiber), vertreten durch Yang D. Nash, Erich-Plate-Weg 44, 22419 Hamburg, Deutschland. Kontakt: skydownent@gmail.com.",
   "Anbieterkennzeichnung: Ngoc Anh Nguyen (Yang D. Nash - Skydown), Erich-Plate-Weg 44, 22419 Hamburg, Deutschland. Kontakt: skydownent@gmail.com.",

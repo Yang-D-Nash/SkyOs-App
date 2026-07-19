@@ -12,6 +12,7 @@ Current repository baseline:
 - `22419 Hamburg`
 - `Germany`
 - `skydownent@gmail.com`
+- `+49 173 1545312`
 
 ## Product
 
@@ -25,6 +26,7 @@ Current repository baseline:
 ## Contact
 
 - Support and general legal contact: `skydownent@gmail.com`
+- Business phone: `+49 173 1545312`
 
 ## Product and Brand Names
 

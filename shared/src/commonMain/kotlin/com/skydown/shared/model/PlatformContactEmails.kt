@@ -12,4 +12,5 @@ package com.skydown.shared.model
 object PlatformContactEmails {
     const val OWNER_EMAIL: String = "nash.lioncorna@gmail.com"
     const val DEFAULT_SUPPORT_EMAIL: String = "skydownent@gmail.com"
+    const val DEFAULT_BUSINESS_PHONE_DISPLAY: String = "+49 173 1545312"
 }

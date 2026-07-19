@@ -6,4 +6,5 @@ import Foundation
 enum PlatformContactEmails {
     static let ownerEmail = "nash.lioncorna@gmail.com"
     static let defaultSupportEmail = "skydownent@gmail.com"
+    static let defaultBusinessPhoneDisplay = "+49 173 1545312"
 }

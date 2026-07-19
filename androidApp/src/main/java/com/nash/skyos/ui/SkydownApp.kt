@@ -456,6 +456,10 @@ fun SkydownApp(
                         trackFirstValueMoment("launch_entry_shop")
                         selectedEntryRoute = "shop"
                     },
+                    onReplayIntro = {
+                        growthTracker.track("intro_replayed", surface = "launch_landing")
+                        showIntro = true
+                    },
                 )
             }
         } else {
@@ -1336,6 +1340,7 @@ private fun LaunchLandingScreen(
     onOpenMusic: () -> Unit,
     onOpenVideography: () -> Unit,
     onOpenShop: () -> Unit,
+    onReplayIntro: () -> Unit,
 ) {
     val screenHeaderSettings by AppContainer.screenHeaderSettingsRepository.settings.collectAsStateWithLifecycle()
 
@@ -1443,6 +1448,12 @@ private fun LaunchLandingScreen(
                         text = stringResource(R.string.brand_system_name),
                         accent = MaterialTheme.colorScheme.primary,
                         onClick = onOpenHome,
+                    )
+                    LaunchLandingMetaPill(
+                        text = "Intro",
+                        accent = SpotifyGreen,
+                        modifier = Modifier.testTag("launch.replay_intro"),
+                        onClick = onReplayIntro,
                     )
                     if (isWideLayout) {
                         LaunchLandingMetaPill(
@@ -2965,6 +2976,7 @@ private fun HubSignalCard(
 private fun LaunchLandingMetaPill(
     text: String,
     accent: Color,
+    modifier: Modifier = Modifier,
     onClick: () -> Unit = {},
 ) {
     val colorScheme = MaterialTheme.colorScheme
@@ -2981,7 +2993,7 @@ private fun LaunchLandingMetaPill(
         style = SkydownEditorialCaptionTextStyle,
         color = contentColor,
         fontWeight = FontWeight.SemiBold,
-        modifier = Modifier
+        modifier = modifier
             .skydownCapsuleSurface(accent = accent)
             .skydownPressable(interactionSource)
             .clickable(

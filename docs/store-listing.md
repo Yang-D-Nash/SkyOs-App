@@ -86,6 +86,7 @@ The app also includes account, settings, support, and legal surfaces to keep tru
 - Fixed Artist navigation so Dangu consistently opens the correct Dangu Artist Page
 - Refreshed Artist mappings and external profile links
 - Updated business, support and legal information
+- Added an optional replay for the intro video without delaying startup
 - Improved startup and navigation stability
 
 ---

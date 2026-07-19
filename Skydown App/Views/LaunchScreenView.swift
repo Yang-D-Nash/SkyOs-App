@@ -45,7 +45,8 @@ struct LaunchScreenView: View {
                     onOpenHome: { openShell(tab: .hub) },
                     onOpenMusic: { openShell(tab: .zweizwei) },
                     onOpenVideography: { openShell(tab: .skydown) },
-                    onOpenShop: { openShell(tab: .merch) }
+                    onOpenShop: { openShell(tab: .merch) },
+                    onReplayIntro: replayIntro
                 )
             case .shell(let initialTab):
                 MainTabView(initialTab: initialTab)
@@ -91,6 +92,33 @@ struct LaunchScreenView: View {
                     endPoint: .bottom
                 )
                 .ignoresSafeArea()
+
+                VStack {
+                    HStack {
+                        Spacer()
+                        Button(action: transitionToLanding) {
+                            Label(
+                                AppLocalized.text("common.close", fallback: "Close"),
+                                systemImage: "xmark"
+                            )
+                            .font(.caption.weight(.semibold))
+                            .foregroundColor(.white.opacity(0.94))
+                            .padding(.horizontal, 14)
+                            .frame(minHeight: 44)
+                            .background(.black.opacity(0.46), in: Capsule(style: .continuous))
+                            .overlay(
+                                Capsule(style: .continuous)
+                                    .stroke(.white.opacity(0.20), lineWidth: 1)
+                            )
+                        }
+                        .buttonStyle(.plain)
+                        .skydownTactileAction()
+                        .accessibilityIdentifier("launch.intro.close")
+                    }
+                    Spacer()
+                }
+                .padding(.horizontal, 16)
+                .padding(.top, 8)
             }
             .onAppear {
                 configureIntroAudioSession()
@@ -146,9 +174,24 @@ struct LaunchScreenView: View {
             growthTracker.track("onboarding_completed", surface: "launch_landing")
         }
         player?.pause()
+        player = nil
         deactivateIntroAudioSession()
         withAnimation(SkydownMotion.preferredContentReveal(accessibilityReduceMotion: reduceMotion)) {
             phase = .landing
+        }
+    }
+
+    private func replayIntro() {
+        guard let url = Bundle.main.url(forResource: "Intro Launch", withExtension: "mp4") else {
+            skydownDebugLog("Video 'Intro Launch.mp4' nicht gefunden!")
+            return
+        }
+        player?.pause()
+        player = AVPlayer(url: url)
+        hasCompletedIntro = false
+        growthTracker.track("intro_replayed", surface: "launch_landing")
+        withAnimation(SkydownMotion.preferredContentReveal(accessibilityReduceMotion: reduceMotion)) {
+            phase = .intro
         }
     }
 
@@ -189,6 +232,7 @@ private struct LaunchLandingView: View {
     let onOpenMusic: () -> Void
     let onOpenVideography: () -> Void
     let onOpenShop: () -> Void
+    let onReplayIntro: () -> Void
     @ObservedObject private var screenHeaderSettingsStore = ScreenHeaderSettingsStore.shared
 
     private var hubColorScheme: ColorScheme { .dark }
@@ -267,6 +311,13 @@ private struct LaunchLandingView: View {
                             text: "22kydwn",
                             accent: AppColors.accent(for: hubColorScheme),
                             onTap: onOpenHome
+                        )
+                        LaunchLandingMetaPill(
+                            text: "Intro",
+                            accent: AppColors.spotify(for: hubColorScheme),
+                            accessibilityID: "launch.replay_intro",
+                            accessibilityLabel: "Intro ansehen",
+                            onTap: onReplayIntro
                         )
                         if layout.prefersTwoColumn || layout.prefersThreeColumn {
                             LaunchLandingMetaPill(
@@ -516,6 +567,7 @@ private struct LaunchLandingView: View {
                         .zIndex(1)
                     }
                 }
+                .accessibilityElement(children: .contain)
                 .accessibilityIdentifier("launch.landing.root")
                 .frame(maxWidth: contentWidth, alignment: .leading)
                 .padding(.horizontal, layout.horizontalPadding)
@@ -1057,6 +1109,8 @@ private struct LaunchLandingActionButton: View {
 private struct LaunchLandingMetaPill: View {
     let text: String
     let accent: Color
+    var accessibilityID: String? = nil
+    var accessibilityLabel: String? = nil
     var onTap: () -> Void = {}
 
     var body: some View {
@@ -1078,7 +1132,8 @@ private struct LaunchLandingMetaPill: View {
         }
         .buttonStyle(.plain)
         .skydownTactileAction()
-        .accessibilityLabel("\(text) öffnen")
+        .accessibilityIdentifier(accessibilityID ?? "launch.meta.\(text.lowercased())")
+        .accessibilityLabel(accessibilityLabel ?? "\(text) öffnen")
     }
 }
 

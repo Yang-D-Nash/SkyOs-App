@@ -50,7 +50,8 @@ des Produkts bleibt **22kydwn** die zentrale Plattformbezeichnung.
 Die App ist seit dem 17. Juni 2026 im Apple App Store verfügbar. Das nächste Wartungsupdate `1.0.1`
 konzentriert sich auf korrekte Artist-Verlinkungen, konsistente Anbieterangaben, technische
 Stabilität und Performance. Insbesondere wird der mobile Dangu-Link durch einen Regressionstest
-gegen eine falsche Weiterleitung zur JANNO-Seite abgesichert.
+gegen eine falsche Weiterleitung zur JANNO-Seite abgesichert. Das bestehende Introvideo bleibt als
+freiwilliger Einstieg auf der Startfläche verfügbar, ohne den normalen App-Start zu verzögern.
 
 Android wird aus derselben Codebasis gepflegt. Ein öffentlicher Google-Play-Rollout wird erst als
 verfügbar bezeichnet, wenn er tatsächlich im öffentlichen Track veröffentlicht ist.

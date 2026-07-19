@@ -468,12 +468,14 @@ Suggested review note text:
 - Agent mode startup is hardened so tapping Agent opens the surface before live task/note observers attach.
 - Unified first-session growth tracking events across startup, onboarding, signup, and first value.
 - Stability and trust cleanup across launch and public-facing support/legal surfaces.
+- The intro video can be replayed from the landing screen and closed at any time without delaying normal startup.
 - Video Hub player flow replaces the public video list; owner controls stay admin-only.
 - General reliability and navigation polish.
 
 ### Google Play release notes
 - Unified first-session growth tracking events across startup, onboarding, signup, and first value.
 - Stability and trust cleanup across launch and public-facing support/legal surfaces.
+- The intro video can be replayed from the landing screen and closed at any time without delaying normal startup.
 - Video Hub player flow replaces the public video list; owner controls stay admin-only.
 - General reliability and navigation polish.
 
@@ -482,13 +484,14 @@ Suggested review note text:
 Run these checks from the shipped store builds, not from local debug builds:
 
 1. Install iOS `1.0.1 (10048)` from TestFlight and confirm Dangu opens Dangu, JANNO opens JANNO, and back navigation returns to the Music Hub.
-2. Confirm the in-app imprint shows `Nguyen Phuong Ngoc Anh`, the Hamburg address, and `skydownent@gmail.com`.
-3. For an Android rollout, install versionCode `10041` from the intended Play test channel and repeat the Artist and Legal smoke.
-4. Watch Crashlytics for new fatal/non-fatal clusters for the first 2 hours, then again after 24 hours.
-5. Verify Analytics/Firebase events for app open, onboarding, signup/login, AI use, membership views, purchase/restore outcomes, and first value.
-6. Verify one successful auth path, one AI text path, Music, Video, Shop/Orders, Settings legal/support, notification permission, and one reminder notification.
-7. Confirm StoreKit/Google Play subscription metadata, pricing, entitlement unlock, and restore behavior from sandbox/license-test users before widening rollout.
-8. Record any console review messages or policy warnings here before increasing distribution.
+2. Replay the intro from the landing screen, close it early, and confirm the normal landing returns immediately.
+3. Confirm the in-app imprint shows `Nguyen Phuong Ngoc Anh`, the Hamburg address, and `skydownent@gmail.com`.
+4. For an Android rollout, install versionCode `10041` from the intended Play test channel and repeat the Artist and Legal smoke.
+5. Watch Crashlytics for new fatal/non-fatal clusters for the first 2 hours, then again after 24 hours.
+6. Verify Analytics/Firebase events for app open, onboarding, signup/login, AI use, membership views, purchase/restore outcomes, and first value.
+7. Verify one successful auth path, one AI text path, Music, Video, Shop/Orders, Settings legal/support, notification permission, and one reminder notification.
+8. Confirm StoreKit/Google Play subscription metadata, pricing, entitlement unlock, and restore behavior from sandbox/license-test users before widening rollout.
+9. Record any console review messages or policy warnings here before increasing distribution.
 
 ### 2026-05-12 Device Smoke Attempt
 

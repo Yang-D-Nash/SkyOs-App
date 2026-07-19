@@ -197,6 +197,31 @@ final class Skydown_AppUITests: XCTestCase {
     }
 
     @MainActor
+    func testIntroCanReplayAndCloseFromLanding() throws {
+        let app = XCUIApplication()
+        app.launch()
+
+        let replayIntro = app.descendants(matching: .any)["launch.replay_intro"].firstMatch
+        XCTAssertTrue(
+            replayIntro.waitForExistence(timeout: 35),
+            "Der freiwillige Intro-Einstieg sollte auf der Landing sichtbar sein."
+        )
+        replayIntro.tap()
+
+        let closeIntro = app.buttons["launch.intro.close"].firstMatch
+        XCTAssertTrue(
+            closeIntro.waitForExistence(timeout: 15),
+            "Das Intro sollte jederzeit geschlossen werden können."
+        )
+        closeIntro.tap()
+
+        XCTAssertTrue(
+            replayIntro.waitForExistence(timeout: 15),
+            "Nach dem Intro sollte die Landing wieder erscheinen."
+        )
+    }
+
+    @MainActor
     func testDanguLinkOpensDanguArtistPage() throws {
         let app = XCUIApplication()
         app.launch()

@@ -1,6 +1,6 @@
 # 22kydwn Store Upload Runbook
 
-Last updated: 2026-07-29 CEST (maintenance update 1.0.1; signed iOS archive, real-device regression pass and App Store Connect upload.)
+Last updated: 2026-07-29 CEST (maintenance update 1.0.1; App Store Connect build verified and version draft configured.)
 Owner: Release Engineering
 
 Single source of truth for current release state: this file.
@@ -25,7 +25,7 @@ If any other release note conflicts with this runbook, follow this runbook.
 ## Current Release Status
 
 - Live Apple storefront: **Skydown x 22 1.0**, released 2026-06-17. The installed app uses **22kydwn** as its platform and launcher identity.
-- Current maintenance candidate: iOS **1.0.1 (10048)**. The signed archive passed validation and was uploaded to App Store Connect on 2026-07-29; App Review submission remains pending.
+- Current maintenance candidate: iOS **1.0.1 (10048)**. The signed archive passed validation, Apple marked the uploaded build as verified, and the App Store version draft is configured with current release notes and manual release control; App Review submission remains pending.
 - Android source identity is **22kydwn 1.0.1 (10041)**; no public Play availability is claimed.
 - Build `10048` fixes the stale iOS catalog state that could send the Dangu link to JANNO and adds a Dangu route regression test.
 - The targeted Dangu iPhone UI regression passed on an iPhone 17 Pro / iOS 26.5 simulator on 2026-07-19: Dangu opened the Dangu Artist Page and no JANNO navigation was present.
@@ -40,7 +40,7 @@ If any other release note conflicts with this runbook, follow this runbook.
 - Remote config blocker found on 2026-06-07: production `appConfig/paymentMethods.aiSubscriptions` is empty, so StoreKit products will not load until the remote config is enabled with the iOS Product IDs and Apple App ID.
 - `./scripts/release_identity_check.sh` must pass against the build identity block above before archive/upload.
 - Store copy source: `docs/store-listing.md` (App Store + Play descriptions and keywords).
-- Apple currently exposes seller name `Ngoc Anh Nguyen`; verify the full legal name and DSA trader data in App Store Connect against current business documents.
+- Apple currently exposes seller name `Ngoc Anh Nguyen` and still declares the app developer a non-trader. Do not submit the commercial update until Apple accepts the DSA trader evidence for **Nguyen Phuong Ngoc Anh** and the verified Hamburg contact data.
 - Android hotfix candidate: versionCode `10034` corrects the German Payments provider copy (`Stripe`, not `Streifen`) and German close labels. It was uploaded to Google Play internal testing as a draft at 2026-05-12 14:28 CEST, later completed on the internal track, and is not production/public.
 - Google Play API status at 2026-05-12 15:15 CEST: internal track contains `10034` with status `completed`; production, beta, and alpha tracks have no releases. The Samsung Fold installed Play package `versionCode=10034` at 2026-05-12 17:03 CEST and passed the Play-installed hotfix smoke.
 - Previous store uploads iOS `10029` and Android `10032` are superseded and must not be selected for tester/public rollout.
@@ -119,7 +119,7 @@ confirmed provider name, Hamburg address and support email.
 
 ## Current RC Artifacts
 
-- iOS `1.0.1 (10048)`: release simulator coverage passed on 2026-07-19; signed archive and identity/signature validation passed on 2026-07-29; the targeted Dangu UI regression passed on the paired iPhone 16 Pro; App Store Connect upload succeeded at 2026-07-29 23:11 CEST and Apple reported the package as processing.
+- iOS `1.0.1 (10048)`: release simulator coverage passed on 2026-07-19; signed archive and identity/signature validation passed on 2026-07-29; the targeted Dangu UI regression passed on the paired iPhone 16 Pro; App Store Connect upload succeeded at 2026-07-29 23:11 CEST and Apple marked the build as verified.
 - Android `1.0.1 (10041)`: fresh shared tests, debug Kotlin compilation, Android Lint and Detekt passed on 2026-07-19; signed AAB/APK are not public-release artifacts yet.
 - Do not reuse any `1.0.0` archive for the 1.0.1 App Store version.
 
@@ -140,10 +140,11 @@ confirmed provider name, Hamburg address and support email.
 
 - Archive and App Store IPA export: **SUCCEEDED** for build `10048`; archive path `build/ios/Skydown-App-1.0.1-10048.xcarchive`, exported IPA `build/ios/export-10048/22kydwn.ipa`.
 - Real-device regression: **SUCCEEDED** on the paired iPhone 16 Pro at 2026-07-29 23:08 CEST; Dangu opened Dangu and no JANNO navigation was present.
-- App Store Connect upload: **SUCCEEDED** for build `10048` at 2026-07-29 23:11 CEST; Apple reported the uploaded package as processing.
+- App Store Connect upload: **SUCCEEDED** for build `10048` at 2026-07-29 23:11 CEST; Apple marked the build as **Verified**.
+- App Store version: **DRAFT SAVED** for iOS `1.0.1` with build `10048`, professional German release notes, current review phone `+49 173 1545312`, fresh build-specific review notes and manual release after approval.
+- Apple 2026 age-rating questionnaire: **SAVED** with the existing UGC/chat declarations, no social-media feed features and a calculated global rating of `4+`.
 - Xcode reported missing vendor dSYMs for FirebaseFirestoreInternal, absl, grpc, grpcpp and openssl_grpc; the app package upload itself succeeded.
-- App Review submission: **PENDING**; do not submit before App Store Connect processing completes,
-  the legal URLs are re-verified and the confirmed DSA trader data/document evidence is accepted.
+- App Review submission: **PENDING**; the draft is technically ready, but do not click **Add for Review** while App Store Connect still declares the commercial app developer a non-trader. Submit only after Apple accepts the confirmed DSA trader data/document evidence.
 
 ### Historical iOS Upload Status
 - Archive build: SUCCEEDED for current build `10047` at `build/ios/Skydown-App-1.0-10047.xcarchive`.

@@ -11,7 +11,9 @@ Status as of 2026-07-29 CEST:
 - Umbrella rebrand to **22kydwn** is in code, legal, store copy, and README.
 - Sub-brands: **Skydown Entertainment** (video), **ZweiZwei** (music); merch line artwork unchanged.
 - Current RC identity: iOS `Skydown x 22 / 22kydwn 1.0.1 (10048)`, Android `22kydwn 1.0.1 (10041)`.
-- Dangu-to-Dangu Artist Page regression passed on the paired iPhone 16 Pro; build `10048` was uploaded successfully and Apple reported it as processing.
+- Dangu-to-Dangu Artist Page regression passed on the paired iPhone 16 Pro; Apple marked build `10048` as verified and the iOS `1.0.1` App Store draft is saved with that build.
+- Apple 2026 age-rating questionnaire is current and saved at `4+`; version release is set to manual.
+- App Review submission is intentionally blocked while App Store Connect still declares the commercial app developer a non-trader.
 - Gewerblicher Anbieter: `Nguyen Phuong Ngoc Anh (Yang D. Nash - Skydown)`.
 - DSA business phone: `+49 173 1545312`.
 - Store copy: `docs/store-listing.md` · Console paste sheet: `docs/release/store-console-submission-worksheet.md`.

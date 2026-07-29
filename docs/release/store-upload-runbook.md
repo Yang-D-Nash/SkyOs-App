@@ -1,6 +1,6 @@
 # 22kydwn Store Upload Runbook
 
-Last updated: 2026-07-19 CEST (maintenance update 1.0.1; Artist routing, provider information, documentation and performance hardening.)
+Last updated: 2026-07-29 CEST (maintenance update 1.0.1; signed iOS archive, real-device regression pass and App Store Connect upload.)
 Owner: Release Engineering
 
 Single source of truth for current release state: this file.
@@ -25,10 +25,11 @@ If any other release note conflicts with this runbook, follow this runbook.
 ## Current Release Status
 
 - Live Apple storefront: **Skydown x 22 1.0**, released 2026-06-17. The installed app uses **22kydwn** as its platform and launcher identity.
-- Current maintenance candidate: iOS **1.0.1 (10048)**. It is not uploaded or submitted until the signed archive and real-device smoke pass.
+- Current maintenance candidate: iOS **1.0.1 (10048)**. The signed archive passed validation and was uploaded to App Store Connect on 2026-07-29; App Review submission remains pending.
 - Android source identity is **22kydwn 1.0.1 (10041)**; no public Play availability is claimed.
 - Build `10048` fixes the stale iOS catalog state that could send the Dangu link to JANNO and adds a Dangu route regression test.
 - The targeted Dangu iPhone UI regression passed on an iPhone 17 Pro / iOS 26.5 simulator on 2026-07-19: Dangu opened the Dangu Artist Page and no JANNO navigation was present.
+- The same targeted Dangu regression passed on the paired iPhone 16 Pro on 2026-07-29: 1 UI test, 0 failures; Dangu opened the Dangu Artist Page and JANNO navigation was absent.
 - Artist matching and canonical mappings are aligned across iOS, Android and shared logic; MAVE040 uses the corrected Spotify Artist ID.
 - Gewerblicher Anbieter is consistently identified as **Nguyen Phuong Ngoc Anh (Yang D. Nash - Skydown)** with the current Hamburg address, support email and phone `+49 173 1545312`.
 - Backend dependency hardening moved Nodemailer and the affected network/protobuf packages to patched versions. The production audit now reports zero critical findings; four high findings remain transitive in the current Genkit/OpenTelemetry tree and require an upstream-compatible migration rather than an unsafe forced downgrade.
@@ -118,7 +119,7 @@ confirmed provider name, Hamburg address and support email.
 
 ## Current RC Artifacts
 
-- iOS `1.0.1 (10048)`: Release simulator build and targeted Dangu UI regression passed on 2026-07-19; signed archive, real-device smoke and upload are pending.
+- iOS `1.0.1 (10048)`: release simulator coverage passed on 2026-07-19; signed archive and identity/signature validation passed on 2026-07-29; the targeted Dangu UI regression passed on the paired iPhone 16 Pro; App Store Connect upload succeeded at 2026-07-29 23:11 CEST and Apple reported the package as processing.
 - Android `1.0.1 (10041)`: fresh shared tests, debug Kotlin compilation, Android Lint and Detekt passed on 2026-07-19; signed AAB/APK are not public-release artifacts yet.
 - Do not reuse any `1.0.0` archive for the 1.0.1 App Store version.
 
@@ -137,9 +138,12 @@ confirmed provider name, Hamburg address and support email.
 
 ### Current 1.0.1 Status
 
-- App Store Connect upload: **PENDING** for build `10048`.
-- App Review submission: **PENDING**; do not submit before archive validation, real-device smoke,
-  legal URL verification and entry of the confirmed DSA trader data in App Store Connect.
+- Archive and App Store IPA export: **SUCCEEDED** for build `10048`; archive path `build/ios/Skydown-App-1.0.1-10048.xcarchive`, exported IPA `build/ios/export-10048/22kydwn.ipa`.
+- Real-device regression: **SUCCEEDED** on the paired iPhone 16 Pro at 2026-07-29 23:08 CEST; Dangu opened Dangu and no JANNO navigation was present.
+- App Store Connect upload: **SUCCEEDED** for build `10048` at 2026-07-29 23:11 CEST; Apple reported the uploaded package as processing.
+- Xcode reported missing vendor dSYMs for FirebaseFirestoreInternal, absl, grpc, grpcpp and openssl_grpc; the app package upload itself succeeded.
+- App Review submission: **PENDING**; do not submit before App Store Connect processing completes,
+  the legal URLs are re-verified and the confirmed DSA trader data/document evidence is accepted.
 
 ### Historical iOS Upload Status
 - Archive build: SUCCEEDED for current build `10047` at `build/ios/Skydown-App-1.0-10047.xcarchive`.

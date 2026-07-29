@@ -6,12 +6,12 @@ Single source of truth for live release state is `docs/release/store-upload-runb
 
 ## Current RC Snapshot
 
-Status as of 2026-07-19 CEST:
+Status as of 2026-07-29 CEST:
 
 - Umbrella rebrand to **22kydwn** is in code, legal, store copy, and README.
 - Sub-brands: **Skydown Entertainment** (video), **ZweiZwei** (music); merch line artwork unchanged.
 - Current RC identity: iOS `Skydown x 22 / 22kydwn 1.0.1 (10048)`, Android `22kydwn 1.0.1 (10041)`.
-- Dangu-to-Dangu Artist Page regression coverage is required before upload.
+- Dangu-to-Dangu Artist Page regression passed on the paired iPhone 16 Pro; build `10048` was uploaded successfully and Apple reported it as processing.
 - Gewerblicher Anbieter: `Nguyen Phuong Ngoc Anh (Yang D. Nash - Skydown)`.
 - DSA business phone: `+49 173 1545312`.
 - Store copy: `docs/store-listing.md` · Console paste sheet: `docs/release/store-console-submission-worksheet.md`.
@@ -95,7 +95,7 @@ Before upload:
 
 ## 8. Device Reality
 
-- [ ] at least one real iPhone smoke pass completed for the release candidate
+- [x] at least one real iPhone smoke pass completed for the release candidate (`10048`, iPhone 16 Pro, 2026-07-29)
 - [ ] at least one real Android phone smoke pass completed for the release candidate
 - [ ] foldable smoke completed if foldables are in target scope
 - [ ] platform-specific polish issues are accepted or fixed before ship

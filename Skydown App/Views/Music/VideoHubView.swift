@@ -10,7 +10,6 @@ import AVFoundation
 import AVKit
 import SwiftUI
 import UIKit
-import UniformTypeIdentifiers
 import WebKit
 
 private enum VideoHubSectionAnchor: String {
@@ -25,7 +24,6 @@ struct VideoHubView: View {
     @ObservedObject private var screenHeaderSettingsStore = ScreenHeaderSettingsStore.shared
     @StateObject private var viewModel = SkydownVideoHubViewModel()
     @StateObject private var playbackManager = VideoPlaybackManager()
-    @State private var showingFileImporter = false
     @State private var showingUploadComposer = false
     @State private var sheetPresentation = SkydownQueuedPresentation<VideoHubPresentedSheet>()
     @State private var showingReelViewer = false
@@ -174,9 +172,9 @@ struct VideoHubView: View {
                     SkydownBrandActionButton(
                         title: showingUploadComposer
                             ? AppLocalized.text("common.close", fallback: "Close")
-                            : AppLocalized.text("videohub.dock.upload", fallback: "Upload"),
-                        systemImage: showingUploadComposer ? "xmark.circle" : "arrow.up.circle",
-                        accent: AppColors.accent(for: colorScheme),
+                            : AppLocalized.text("videohub.dock.upload", fallback: "YouTube-Link"),
+                        systemImage: showingUploadComposer ? "xmark.circle" : "play.rectangle.fill",
+                        accent: AppColors.youtube(for: colorScheme),
                         colorScheme: colorScheme,
                         role: .muted,
                         font: .subheadline.weight(.semibold),
@@ -204,13 +202,6 @@ struct VideoHubView: View {
         }
         .onDisappear {
             playbackManager.stop()
-        }
-        .fileImporter(
-            isPresented: $showingFileImporter,
-            allowedContentTypes: supportedVideoContentTypes,
-            allowsMultipleSelection: true
-        ) { result in
-            viewModel.handleFileImport(result)
         }
         .fancyToast(
             isPresented: $viewModel.showToast,
@@ -502,15 +493,15 @@ struct VideoHubView: View {
 
     private var formatCard: some View {
         VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingCompact) {
-            Text(AppLocalized.text("videohub.format.title", fallback: "Format-Hinweis"))
+            Text(AppLocalized.text("videohub.format.title", fallback: "YouTube-Link"))
                 .font(.headline)
                 .foregroundColor(AppColors.text(for: colorScheme))
 
-            Text(AppLocalized.text("videohub.format.body", fallback: "MP4, MOV oder M4V."))
+            Text(AppLocalized.text("videohub.format.body", fallback: "Fuege eine normale YouTube-URL ein."))
                 .font(.subheadline)
                 .foregroundColor(AppColors.secondaryText(for: colorScheme))
 
-            Text(AppLocalized.text("videohub.format.smaller_faster", fallback: "Kleinere Dateien laden schneller hoch."))
+            Text(AppLocalized.text("videohub.format.smaller_faster", fallback: "Die App speichert nur den Link, keine Videodatei."))
                 .font(.footnote)
                 .foregroundColor(AppColors.secondaryText(for: colorScheme))
         }
@@ -559,11 +550,11 @@ struct VideoHubView: View {
 
     private var uploadCard: some View {
         VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingRelaxed) {
-            Text(AppLocalized.text("videohub.upload.title", fallback: "Video-Upload"))
+            Text(AppLocalized.text("videohub.upload.title", fallback: "YouTube-Link hinzufuegen"))
                 .font(.headline)
                 .foregroundColor(AppColors.text(for: colorScheme))
 
-            Text(AppLocalized.text("videohub.upload.admin_only", fallback: "Nur fuer Admins."))
+            Text(AppLocalized.text("videohub.upload.admin_only", fallback: "Nur fuer Admins. Es wird keine Videodatei in Firebase gespeichert."))
                 .font(.subheadline)
                 .foregroundColor(AppColors.secondaryText(for: colorScheme))
 
@@ -571,20 +562,6 @@ struct VideoHubView: View {
                 title: AppLocalized.text("videohub.field.title", fallback: "Titel"),
                 text: $viewModel.videoTitle,
                 colorScheme: colorScheme
-            )
-
-            NicmaUploadField(
-                title: AppLocalized.text("videohub.field.project_artist", fallback: "Projekt / Artist"),
-                text: $viewModel.projectName,
-                colorScheme: colorScheme
-            )
-
-            NicmaUploadField(
-                title: AppLocalized.text("videohub.field.email", fallback: "E-Mail"),
-                text: $viewModel.email,
-                colorScheme: colorScheme,
-                keyboard: .emailAddress,
-                autocapitalization: .never
             )
 
             VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingMicro) {
@@ -603,42 +580,17 @@ struct VideoHubView: View {
                     )
             }
 
-            SkydownBrandActionButton(
-                title: AppLocalized.text("videohub.upload.pick_videos", fallback: "Videos auswaehlen"),
-                systemImage: "video.badge.plus",
-                accent: AppColors.accentMystic(for: colorScheme),
-                colorScheme: colorScheme,
-                role: .muted,
-                font: .headline,
-                cornerRadius: SkydownLayout.denseRadius,
-                verticalPadding: 14,
-                action: { showingFileImporter = true }
-            )
-
-            Text(AppLocalized.text("videohub.upload.or_link", fallback: "Oder einen Videolink einfuegen."))
+            Text(AppLocalized.text("videohub.upload.or_link", fallback: "YouTube-Link"))
                 .font(.footnote)
                 .foregroundColor(AppColors.secondaryText(for: colorScheme))
 
             NicmaUploadField(
-                title: AppLocalized.text("videohub.field.external_link", fallback: "Google Drive / MEGA / anderer Videolink"),
+                title: AppLocalized.text("videohub.field.external_link", fallback: "https://youtube.com/watch?v=…"),
                 text: $viewModel.externalVideoURL,
                 colorScheme: colorScheme,
                 keyboard: .URL,
                 autocapitalization: .never
             )
-
-            if !viewModel.selectedFiles.isEmpty {
-                VStack(spacing: SkydownLayout.stackSpacingPill) {
-                    ForEach(viewModel.selectedFiles) { file in
-                        SkydownSelectedVideoRow(
-                            file: file,
-                            colorScheme: colorScheme
-                        ) {
-                            viewModel.removeFile(file.id)
-                        }
-                    }
-                }
-            }
 
             if let validationMessage = viewModel.validationMessage {
                 Text(validationMessage)
@@ -647,31 +599,14 @@ struct VideoHubView: View {
             }
 
             SkydownBrandActionButton(
-                title: AppLocalized.text("videohub.upload.submit", fallback: "Videos hochladen"),
-                systemImage: "arrow.up.circle.fill",
-                accent: AppColors.accent(for: colorScheme),
+                title: AppLocalized.text("videohub.upload.share_external", fallback: "YouTube-Link speichern"),
+                systemImage: "play.rectangle.fill",
+                accent: AppColors.youtube(for: colorScheme),
                 colorScheme: colorScheme,
-                isEnabled: viewModel.canUpload,
+                isEnabled: viewModel.canAddExternalVideo,
                 isLoading: viewModel.isUploading,
                 font: .headline,
                 cornerRadius: SkydownLayout.messageBubbleRadius,
-                verticalPadding: 14,
-                action: {
-                    Task {
-                        await viewModel.uploadSelectedVideos()
-                    }
-                }
-            )
-
-            SkydownBrandActionButton(
-                title: AppLocalized.text("videohub.upload.share_external", fallback: "Externes Video teilen"),
-                systemImage: "link.badge.plus",
-                accent: AppColors.accentMystic(for: colorScheme),
-                colorScheme: colorScheme,
-                role: .muted,
-                isEnabled: viewModel.canAddExternalVideo,
-                font: .headline,
-                cornerRadius: SkydownLayout.denseRadius,
                 verticalPadding: 14,
                 action: {
                     Task {
@@ -2191,7 +2126,7 @@ private struct VideoHubQuickActionDock: View {
     var body: some View {
         VStack(alignment: .trailing, spacing: SkydownLayout.stackSpacingPill) {
             SkydownPremiumIconAction(
-                systemImage: isUploadOpen ? "xmark.circle.fill" : "arrow.up.circle.fill",
+                systemImage: isUploadOpen ? "xmark.circle.fill" : "play.rectangle.fill",
                 tint: AppColors.accent(for: colorScheme),
                 colorScheme: colorScheme,
                 isSelected: isUploadOpen,
@@ -2199,7 +2134,7 @@ private struct VideoHubQuickActionDock: View {
                 iconSize: 22,
                 accessibilityLabel: isUploadOpen
                     ? AppLocalized.text("common.close", fallback: "Schliessen")
-                    : AppLocalized.text("videohub.dock.upload", fallback: "Upload"),
+                    : AppLocalized.text("videohub.dock.upload", fallback: "YouTube-Link"),
                 action: onOpenUpload
             )
         }

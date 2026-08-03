@@ -37,7 +37,8 @@ Instead of fragmented tools, 22kydwn unifies the experience while keeping sub-br
 Reminder is already operational end to end: users can create reminders in natural language and get
 push notifications on signed-in devices when reminders are due.
 
-AI and Agent are designed as practical workspaces for input, context, and results. Music is
+The text Bot is available after AI data-sharing consent. Visual and Agent surfaces clearly indicate
+when their optional server-side services are not configured. Music is
 presented under **ZweiZwei**. Video is presented under **Skydown Entertainment**. Merch keeps its
 existing line artwork with a guided commerce flow from product view to cart.
 
@@ -67,7 +68,8 @@ Reminder funktionieren bereits Ende zu Ende: Nutzer koennen Erinnerungen in natu
 erstellen und auf angemeldeten Geraeten zur richtigen Zeit automatische Push-Benachrichtigungen
 erhalten.
 
-AI und Agent sind praktische Workspaces fuer Input, Kontext und Ergebnisse. Music laeuft unter
+Der Text-Bot ist nach der AI-Datenfreigabe verfuegbar. Visual- und Agent-Flaechen zeigen klar an,
+wenn ihre optionalen serverseitigen Dienste nicht konfiguriert sind. Music laeuft unter
 **ZweiZwei**. Video laeuft unter **Skydown Entertainment**. Merch nutzt die etablierten Linien mit
 einem gefuehrten Commerce-Flow vom Produkt bis zum Warenkorb.
 

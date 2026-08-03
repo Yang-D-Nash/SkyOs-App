@@ -67,6 +67,7 @@ data class VideoHubItem(
         get() = when (provider) {
             ExternalMediaProvider.FIREBASE_STORAGE -> "Storage"
             ExternalMediaProvider.GOOGLE_DRIVE -> "Drive"
+            ExternalMediaProvider.YOUTUBE -> "YouTube"
             ExternalMediaProvider.MEGA -> "MEGA"
             ExternalMediaProvider.EXTERNAL_LINK -> "Extern"
         }

@@ -1335,6 +1335,31 @@ test("Owner darf ein externes Drive-Video fuer alle User freigeben", async () =>
   }));
 });
 
+test("Owner darf einen YouTube-Link ohne Video-Upload freigeben", async () => {
+  const ownerDb = testEnv.authenticatedContext("owner", {role: "owner"}).firestore();
+
+  await assertSucceeds(setDoc(doc(ownerDb, "videographyHub", "youtube_link"), {
+    title: "Dangu auf YouTube",
+    projectName: "Dangu",
+    email: "owner@example.com",
+    notes: "Nur als YouTube-Link gespeichert",
+    fileName: "source-dQw4w9WgXcQ",
+    mimeType: "video/youtube",
+    downloadURL: "",
+    externalURL: "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+    embedURL: "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ",
+    storagePath: "",
+    uploaderName: "Owner",
+    uploaderEmail: "owner@example.com",
+    uploaderID: "owner",
+    isPublic: true,
+    isHomeFeatured: false,
+    sourceProvider: "youtube",
+    sourceFileID: "dQw4w9WgXcQ",
+    createdAt: Timestamp.fromDate(new Date("2026-04-03T18:00:00.000Z")),
+  }));
+});
+
 test("Owner darf keine ungueltigen Video-Provider speichern", async () => {
   const ownerDb = testEnv.authenticatedContext("owner", {role: "owner"}).firestore();
 

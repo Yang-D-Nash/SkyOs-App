@@ -741,7 +741,7 @@ struct ProfileView: View {
                     VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingNano) {
                         Text(localized("profile.ai_toggle.title", "Allow AI data sharing"))
                             .font(.subheadline.weight(.semibold))
-                        Text(localized("profile.ai_toggle.subtitle", "On sends AI prompts, optional attachments, recent context, account ID, usage metadata and outputs to Google Cloud / Vertex AI (Gemini). Off blocks Bot, Visuals and Agent."))
+                        Text(localized("profile.ai_toggle.subtitle", "On sends AI prompts, optional attachments, recent context, account ID, usage metadata and outputs to Google Gemini through Firebase AI Logic or Vertex AI. Off blocks Bot, Visuals and Agent."))
                             .font(.caption)
                             .foregroundColor(AppColors.secondaryText(for: colorScheme))
                     }

@@ -150,7 +150,7 @@ class MainActivity : ComponentActivity() {
                 ) {
                     SkydownApp(
                         startRouteOverride = startRouteForUiTest,
-                        skipIntro = skipIntroForUiTest || startRouteForUiTest != null || !showIntroForDebug,
+                        skipIntro = skipIntroForUiTest || startRouteForUiTest != null,
                     )
                 }
             }

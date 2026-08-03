@@ -1,6 +1,10 @@
 package com.nash.skyos.data
 
-import com.google.firebase.functions.FirebaseFunctions
+import com.google.firebase.Firebase
+import com.google.firebase.ai.GenerativeModel
+import com.google.firebase.ai.ai
+import com.google.firebase.ai.type.GenerativeBackend
+import com.google.firebase.ai.type.generationConfig
 import com.nash.skyos.R
 
 data class AiGeneratedTextResult(
@@ -11,30 +15,83 @@ data class AiGeneratedTextResult(
 )
 
 class AiChatClient(
-    private val functions: FirebaseFunctions = FirebaseFunctions.getInstance("us-central1"),
+    private val textModel: GenerativeModel = Firebase
+        .ai(backend = GenerativeBackend.googleAI())
+        .generativeModel(
+            modelName = FREE_TEXT_MODEL_NAME,
+            generationConfig = generationConfig {
+                temperature = 0.65f
+                maxOutputTokens = 1_024
+            },
+        ),
 ) {
     suspend fun generateText(prompt: String, mode: String, aiLevel: String): AiGeneratedTextResult {
         if (!AppNetworkMonitor.isOnline.value) {
             error(AppTextResolver.string(R.string.ai_chat_error_offline))
         }
 
-        val result = functions
-            .callWithAppCheckRetry(
-                functionName = "generateAiText",
-                payload = mapOf(
-                    "prompt" to prompt,
-                    "mode" to mode,
-                    "aiLevel" to aiLevel,
-                ),
+        val reply = try {
+            textModel
+                .generateContent(directTextPrompt(prompt, mode, aiLevel))
+                .text
+                ?.takeIf { it.isNotBlank() }
+                ?: error(AppTextResolver.string(R.string.ai_chat_error_response_missing))
+        } catch (error: Throwable) {
+            throw IllegalStateException(
+                AppTextResolver.string(R.string.ai_chat_error_text_service_unavailable),
+                error,
             )
+        }
 
-        val data = result.data as? Map<*, *> ?: error(AppTextResolver.string(R.string.ai_chat_error_response_unreadable))
-        val reply = data["reply"] as? String
         return AiGeneratedTextResult(
-            text = reply?.takeIf { it.isNotBlank() } ?: error(AppTextResolver.string(R.string.ai_chat_error_response_missing)),
-            historyRetentionDays = (data["historyRetentionDays"] as? Number)?.toInt() ?: 3,
-            usage = parseAiUsageSnapshot(data["usage"]),
-            decision = parseAiBotDecision(data["botDecision"]),
+            text = reply,
+            historyRetentionDays = 3,
+            usage = null,
+            decision = AiBotDecision(
+                state = "complete",
+                route = "assistant",
+                topic = "",
+                summary = "Antwort ueber Firebase AI Logic im kostenlosen Modus.",
+                promptVersion = "spark-direct-v1",
+                qualityMode = mode,
+                faqMode = "",
+                ownerMode = "",
+                answerLength = "standard",
+                personalityStyle = "clear_creator_assistant",
+                loggingLevel = "minimal",
+                diagnosticsMode = "",
+                ownerDiagnosticActive = false,
+                selectedModel = FREE_TEXT_MODEL_NAME,
+                selectedProvider = "firebase_ai_logic_google_ai",
+                fallbackActivated = false,
+                fallbackReason = "",
+                responseLimited = false,
+                responseLimitReason = "",
+                blocked = false,
+                blockReason = "",
+                retryable = false,
+                retryReason = "",
+                trace = listOf("spark_direct_text"),
+            ),
         )
+    }
+
+    private fun directTextPrompt(prompt: String, mode: String, aiLevel: String): String {
+        val boundedPrompt = prompt.take(MAXIMUM_PROMPT_CHARACTERS)
+        return """
+            Du bist der 22kydwn Bot, ein klarer und hilfreicher Assistent fuer Creator, Musik, Content, Planung und Alltag.
+            Antworte in der Sprache der Nutzeranfrage. Bleibe konkret, ehrlich und kompakt. Erfinde keine angeblichen App-Aktionen, Uploads, Bestellungen oder externen Ergebnisse. Weise bei rechtlichen, medizinischen oder finanziellen Themen knapp darauf hin, dass deine Antwort keine Fachberatung ersetzt.
+
+            Gewaehlter Textmodus: $mode
+            Gewaehltes KI-Level: $aiLevel
+
+            Anfrage und freigegebener Chat-Kontext:
+            $boundedPrompt
+        """.trimIndent()
+    }
+
+    private companion object {
+        const val FREE_TEXT_MODEL_NAME = "gemini-3.5-flash-lite"
+        const val MAXIMUM_PROMPT_CHARACTERS = 12_000
     }
 }

@@ -203,8 +203,8 @@
     <string name="auth_register_legal_version">Legal version: %1$s</string>
     <string name="auth_register_accept_terms">I accept the Terms and Conditions (AGB).</string>
     <string name="auth_register_accept_privacy">I accept the Privacy Policy.</string>
-    <string name="auth_register_ai_optin">I agree to send my AI prompts and optional attachments to Google Cloud / Vertex AI (Gemini).</string>
-    <string name="auth_register_ai_disclosure">If enabled, 22kydwn sends AI prompts, optional file attachments, recent conversation context, account identifier, usage metadata and AI outputs to Google Cloud / Vertex AI (Gemini). AI stays off until you opt in.</string>
+    <string name="auth_register_ai_optin">I agree to send my AI prompts and optional attachments to Google Gemini through Firebase AI Logic or Vertex AI.</string>
+    <string name="auth_register_ai_disclosure">If enabled, 22kydwn sends AI prompts, optional file attachments, recent conversation context, account identifier, usage metadata and AI outputs to Google Gemini through Firebase AI Logic or Vertex AI. AI stays off until you opt in.</string>
     <string name="auth_register_open_terms">Open AGB</string>
     <string name="auth_register_open_privacy">Open Privacy</string>
     <string name="auth_google_register_missing_token">Google registration did not return a valid token.</string>
@@ -590,9 +590,9 @@
 
     <string name="video_topbar_title">Video</string>
     <string name="video_topbar_subtitle">Clips, videos, and collabs.</string>
-    <string name="video_cd_open_upload">Open upload</string>
+    <string name="video_cd_open_upload">Add YouTube link</string>
     <string name="video_cd_back">Back</string>
-    <string name="video_cd_fab_upload">Upload</string>
+    <string name="video_cd_fab_upload">Add YouTube link</string>
     <string name="video_label_original">Original</string>
     <string name="video_feedback_image_uploaded">Image saved.</string>
     <string name="video_feedback_image_failed">Could not upload the image.</string>
@@ -615,14 +615,14 @@
     <string name="video_tag_admin">ADMIN</string>
     <string name="video_admin_open_editor">Open editor</string>
     <string name="video_admin_hint">Visible to VideoHub admins only.</string>
-    <string name="video_format_title">Format check</string>
-    <string name="video_format_subtitle">Clean uploads keep the hub fast and clear.</string>
+    <string name="video_format_title">YouTube link</string>
+    <string name="video_format_subtitle">The hub stores links instead of video files.</string>
     <string name="video_tag_format">FORMAT</string>
-    <string name="video_format_body">MP4, MOV, or M4V remain the most stable formats for the player and the video flow.</string>
+    <string name="video_format_body">Paste a regular YouTube video URL.</string>
     <string name="video_pill_mp4">MP4</string>
     <string name="video_pill_916">9:16 ready</string>
     <string name="video_pill_compressed">Compressed</string>
-    <string name="video_format_body2">Compressed cuts load faster, feel calmer in the feed, and stay on tap.</string>
+    <string name="video_format_body2">No video file is uploaded to Firebase.</string>
     <string name="video_collab_featured_title">Featured collabs</string>
     <string name="video_collab_featured_subtitle">Artists and creatives behind the look.</string>
     <string name="video_tag_crew">CREW</string>
@@ -675,10 +675,10 @@
     <string name="video_artist_social_pending">Social links coming soon</string>
     <string name="video_artist_social_links_title">Links</string>
     <string name="video_badge_collab">COLLAB</string>
-    <string name="video_upload_title">Video upload</string>
-    <string name="video_upload_subtitle">Admin-only area for new clips and external video sources.</string>
-    <string name="video_tag_upload">UPLOAD</string>
-    <string name="video_upload_body">You control direct uploads to cloud storage or external video links for the hub.</string>
+    <string name="video_upload_title">Add YouTube link</string>
+    <string name="video_upload_subtitle">Simple admin entry for a YouTube video.</string>
+    <string name="video_tag_upload">YOUTUBE</string>
+    <string name="video_upload_body">Enter a title and YouTube URL. The app stores only the link.</string>
     <string name="video_pill_storage">Storage</string>
     <string name="video_pill_video_link">Video link</string>
     <string name="video_pill_external">External</string>
@@ -686,12 +686,12 @@
     <string name="video_field_contact_email">Contact email</string>
     <string name="video_field_note">Note</string>
     <string name="video_select_videos">Choose videos</string>
-    <string name="video_upload_or_external">Or share as an external video link.</string>
-    <string name="video_field_external_url_label">Google Drive / MEGA / other video link</string>
+    <string name="video_upload_or_external">YouTube link</string>
+    <string name="video_field_external_url_label">https://youtube.com/watch?v=…</string>
     <string name="video_action_remove">Remove</string>
     <string name="video_upload_in_progress">Uploading…</string>
     <string name="video_upload_cta">Upload videos</string>
-    <string name="video_add_external">Share external video</string>
+    <string name="video_add_external">Save YouTube link</string>
     <string name="video_player_section_title">Now playing</string>
     <string name="video_tag_live">LIVE</string>
     <string name="video_player_subtitle">The active video stays large, focused, and easy to play.</string>
@@ -702,7 +702,7 @@
     <string name="video_lib_header_guest">%1$d ready to watch</string>
     <string name="video_lib_subtitle_admin">%1$d videos in the list. The list, Home focus, edit, and delete are owner-only.</string>
     <string name="video_lib_subtitle_guest">%1$d videos are available.</string>
-    <string name="video_lib_new_video">Create new video</string>
+    <string name="video_lib_new_video">Create YouTube link</string>
     <string name="video_lib_loading">Opening video library…</string>
     <string name="video_lib_empty">No videos are visible right now. Please check back later.</string>
     <string name="video_edit_heading">Edit video</string>
@@ -1911,7 +1911,7 @@ Message:
     <string name="legal_privacy_s4_title">4. Konten, Sicherheit und Firebase</string>
     <string name="legal_privacy_s4_body">Fuer Authentifizierung, Datenbank, Storage, serverseitige Logik, Produktmetriken und Security-Schutz koennen Dienste von Firebase und Google Cloud eingesetzt werden, etwa Firebase Auth, Cloud Firestore, Cloud Storage, Cloud Functions, App Check, Remote Config, Analytics, Logging und Kostenkontrolle.</string>
     <string name="legal_privacy_s5_title">5. KI, Workflow und Drittanbieter</string>
-    <string name="legal_privacy_s5_body">KI-Funktionen sind Assistenzfunktionen. Nach aktiver KI-Zustimmung koennen Prompts, optionale Dateianhaenge, aktueller Chat-Kontext, Konto-ID, Nutzungsmetadaten und KI-Ausgaben an Google Cloud / Vertex AI (Gemini) uebermittelt werden. Agent-Routen koennen je nach Konfiguration zusaetzlich xAI/Grok, Manus BYOS oder Activepieces/n8n verwenden; diese optionalen Routen sind kontogebunden, serverseitig begrenzt und werden nur fuer die ausgewaehlte Funktion genutzt. KI-Ausgaben muessen vor verbindlicher Nutzung geprueft werden.</string>
+    <string name="legal_privacy_s5_body">KI-Funktionen sind Assistenzfunktionen. Nach aktiver KI-Zustimmung koennen Prompts, optionale Dateianhaenge, aktueller Chat-Kontext, Konto-ID, Nutzungsmetadaten und KI-Ausgaben an Google Gemini ueber Firebase AI Logic oder Vertex AI uebermittelt werden. Agent-Routen koennen je nach Konfiguration zusaetzlich xAI/Grok, Manus BYOS oder Activepieces/n8n verwenden; diese optionalen Routen sind kontogebunden, serverseitig begrenzt und werden nur fuer die ausgewaehlte Funktion genutzt. KI-Ausgaben muessen vor verbindlicher Nutzung geprueft werden.</string>
     <string name="legal_privacy_s6_title">6. Rechte der Nutzer</string>
     <string name="legal_privacy_s6_body">Sie haben nach Massgabe der gesetzlichen Voraussetzungen das Recht auf Auskunft, Berichtigung, Loeschung, Einschraenkung der Verarbeitung, Datenuebertragbarkeit sowie Widerspruch gegen bestimmte Verarbeitungen.</string>
     <string name="legal_privacy_s7_title">7. Datensicherheit und Aenderungen</string>
@@ -2132,7 +2132,9 @@ Message:
     <string name="ai_chat_error_offline">You are offline. The bot is available again once internet returns.</string>
     <string name="ai_chat_error_response_unreadable">The bot response could not be read.</string>
     <string name="ai_chat_error_response_missing">The bot response is missing.</string>
+    <string name="ai_chat_error_text_service_unavailable">The text bot is currently unavailable. Please try again later.</string>
     <string name="ai_visual_error_generate_failed">The visual server could not generate an image right now.</string>
+    <string name="ai_visual_error_server_plan_required">Visuals currently require the paid server plan. The text bot also works in free mode.</string>
     <string name="ai_visual_error_offline">You are offline. Visuals can be generated again once internet returns.</string>
     <string name="ai_visual_error_response_unreadable">The visual response could not be read.</string>
     <string name="ai_visual_error_no_image_data">No image data in the response.</string>
@@ -2178,6 +2180,7 @@ Message:
     <string name="spotify_error_code_missing">Spotify did not return a code.</string>
     <string name="spotify_error_pkce_verifier_missing">Spotify PKCE verifier is missing.</string>
     <string name="video_external_link_parse_failed">External video link could not be recognized.</string>
+    <string name="video_youtube_link_required">Please enter a valid YouTube video link.</string>
     <string name="storage_error_download_url_failed">Download URL could not be loaded.</string>
     <string name="merch_error_load_failed_permissions">Merch cannot be loaded right now. Please sign in first or check Firestore read permissions.</string>
     <string name="ai_export_error_target_unavailable">No storage target available for the image.</string>
@@ -2239,4 +2242,8 @@ Message:
     <string name="settings_command_nav_runtime">Runtime</string>
     <string name="settings_command_nav_users">Users</string>
     <string name="settings_command_nav_membership_ops">Membership ops</string>
+    <string name="shop_closed_eyebrow">22KYDWN STORE</string>
+    <string name="shop_closed_title">Temporarily closed</string>
+    <string name="shop_closed_body">We are preparing the next drop and will be back for you soon.</string>
+    <string name="shop_closed_status">REOPENING SOON</string>
 </resources>

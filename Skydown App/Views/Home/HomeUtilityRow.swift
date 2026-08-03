@@ -142,7 +142,7 @@ struct HomeArtistSocialLinksRow: View {
     private var entries: [ArtistSocialEntry] {
         let yangPage = artistPagesStore.page(for: .zweizwei, artistName: "Yang D. Nash")
         let skydownPage = artistPagesStore.page(for: .skydown, artistName: "Skydown")
-        let zweizweiPage = artistPagesStore.page(for: .zweizwei, artistName: "JANNO")
+        let danguPage = artistPagesStore.page(for: .zweizwei, artistName: "Dangu")
 
         return [
             ArtistSocialEntry(
@@ -169,14 +169,17 @@ struct HomeArtistSocialLinksRow: View {
                 spotifyURL: nil
             ),
             ArtistSocialEntry(
-                id: "zweizwei",
-                title: "Zweizwei",
-                subtitle: nil,
+                id: "dangu",
+                title: "Dangu",
+                subtitle: "@danguofficial",
                 instagramURL: resolvedURL(
-                    zweizweiPage.instagramURL,
-                    fallback: "https://www.instagram.com/zweizwei_music/"
+                    danguPage.instagramURL,
+                    fallback: "https://www.instagram.com/danguofficial/"
                 ),
-                spotifyURL: nil
+                spotifyURL: resolvedOptionalURL(
+                    danguPage.spotifyURL,
+                    fallback: "https://open.spotify.com/artist/08rIanUNO6en6coKEafyPO"
+                )
             )
         ]
     }

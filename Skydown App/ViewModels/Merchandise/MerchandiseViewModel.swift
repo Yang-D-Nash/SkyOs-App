@@ -299,6 +299,10 @@ struct FeaturedHomeVideo: Identifiable {
         ExternalMediaProvider(rawValueOrDefault: sourceProvider)
     }
 
+    var isYouTubeSource: Bool {
+        isYouTubeVideoURL(embedURL.isEmpty ? externalURL : embedURL)
+    }
+
     var nativePlaybackURLString: String {
         let trimmedDownloadURL = downloadURL.trimmingCharacters(in: .whitespacesAndNewlines)
         if !trimmedDownloadURL.isEmpty {
@@ -991,12 +995,10 @@ final class HomeViewModel: ObservableObject {
                 .limit(to: 12)
                 .getDocuments()
 
-            let latestDocument = snapshot.documents.max { lhs, rhs in
-                documentDate(lhs) < documentDate(rhs)
-            }
-
-            guard let latestDocument else { return nil }
-            return mapFeaturedVideo(from: latestDocument)
+            return snapshot.documents
+                .sorted { documentDate($0) > documentDate($1) }
+                .compactMap(mapFeaturedVideo)
+                .first
         } catch {
             return nil
         }
@@ -1008,7 +1010,7 @@ final class HomeViewModel: ObservableObject {
             return nil
         }
 
-        return FeaturedHomeVideo(
+        let video = FeaturedHomeVideo(
             id: document.documentID,
             title: title,
             projectName: document.data()["projectName"] as? String ?? "Skydown Visual",
@@ -1018,6 +1020,7 @@ final class HomeViewModel: ObservableObject {
             embedURL: document.data()["embedURL"] as? String ?? "",
             sourceProvider: document.data()["sourceProvider"] as? String ?? ExternalMediaProvider.firebaseStorage.rawValue
         )
+        return video.isYouTubeSource ? video : nil
     }
 
     private func documentDate(_ document: QueryDocumentSnapshot) -> Date {

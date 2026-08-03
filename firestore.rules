@@ -332,7 +332,7 @@ service cloud.firestore {
     function validMediaProvider(value) {
       return value == null || (
         value is string
-        && value in ["firebase_storage", "google_drive", "mega", "external_link"]
+        && value in ["firebase_storage", "google_drive", "youtube", "mega", "external_link"]
       );
     }
 

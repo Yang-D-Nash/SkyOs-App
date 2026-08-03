@@ -221,7 +221,7 @@ fun ShopScreen(
             )
         },
     ) { innerPadding ->
-        BoxWithConstraints(
+        Box(
             modifier = Modifier
                 .fillMaxSize()
                 .skydownAtmosphereBackground(
@@ -231,14 +231,21 @@ fun ShopScreen(
                     secondaryAlpha = 0.018f,
                 ),
         ) {
-            val isWideLayout = maxWidth >= 920.dp
-            LazyColumn(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .testTag("shop.root"),
-                contentPadding = skydownContentPadding(innerPadding),
-                verticalArrangement = Arrangement.spacedBy(mainSectionSpacing),
-            ) {
+            if (!uiState.isStoreOpen && !uiState.isAdmin) {
+                ShopClosedScreen(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(skydownContentPadding(innerPadding))
+                        .testTag("shop.closed"),
+                )
+            } else {
+                LazyColumn(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .testTag("shop.root"),
+                    contentPadding = skydownContentPadding(innerPadding),
+                    verticalArrangement = Arrangement.spacedBy(mainSectionSpacing),
+                ) {
                 item {
                     ShopOverviewCard(
                         uiState = uiState,
@@ -386,6 +393,7 @@ fun ShopScreen(
                         )
                     }
                 }
+                }
             }
 
             uiState.selectedItem?.let { item ->
@@ -413,6 +421,90 @@ fun ShopScreen(
                 type = if (uiState.isErrorToast || uiState.errorMessage != null) ToastType.Error else ToastType.Success,
                 modifier = Modifier.padding(bottom = 12.dp),
             )
+        }
+    }
+}
+
+@Composable
+private fun ShopClosedScreen(
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier = modifier,
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        SkydownCard(
+            modifier = Modifier.fillMaxWidth(),
+            contentPadding = PaddingValues(horizontal = 24.dp, vertical = 32.dp),
+        ) {
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingComfortable),
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(112.dp)
+                        .clip(CircleShape)
+                        .background(
+                            Brush.linearGradient(
+                                colors = listOf(
+                                    MaterialTheme.colorScheme.tertiary.copy(alpha = 0.32f),
+                                    MaterialTheme.colorScheme.primary.copy(alpha = 0.12f),
+                                ),
+                            ),
+                        )
+                        .border(
+                            width = 1.dp,
+                            color = MaterialTheme.colorScheme.primary.copy(alpha = 0.22f),
+                            shape = CircleShape,
+                        ),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.ShoppingBag,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.tertiary,
+                        modifier = Modifier.size(42.dp),
+                    )
+                }
+
+                Text(
+                    text = stringResource(R.string.shop_closed_eyebrow),
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.primary,
+                    letterSpacing = 1.8.sp,
+                )
+                Text(
+                    text = stringResource(R.string.shop_closed_title),
+                    style = MaterialTheme.typography.headlineLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                Text(
+                    text = stringResource(R.string.shop_closed_body),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.72f),
+                )
+                Text(
+                    text = stringResource(R.string.shop_closed_status),
+                    style = MaterialTheme.typography.labelSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.tertiary,
+                    letterSpacing = 1.2.sp,
+                    modifier = Modifier
+                        .clip(CircleShape)
+                        .background(MaterialTheme.colorScheme.tertiary.copy(alpha = 0.12f))
+                        .border(
+                            width = 1.dp,
+                            color = MaterialTheme.colorScheme.tertiary.copy(alpha = 0.18f),
+                            shape = CircleShape,
+                        )
+                        .padding(horizontal = 14.dp, vertical = 8.dp),
+                )
+            }
         }
     }
 }

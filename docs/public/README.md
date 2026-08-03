@@ -15,7 +15,7 @@ is a calm, precise, trustworthy experience for creative work, commerce, membersh
 
 | Area | Purpose |
 | --- | --- |
-| AI Studio | Text, visual, agent, and guided creative workflows |
+| AI Studio | Text Bot; Visual and Agent surfaces report when optional server services are unavailable |
 | Music | Artist profile, tracks, releases, media context, and owner-managed artist page updates |
 | Video | Clips, visuals, collaborations, and featured content |
 | Merch | Product discovery, checkout entry points, and order support |
@@ -50,10 +50,11 @@ controlled through the live store listings and public support channels.
 ## Current Rollout Update
 
 - Latest Apple-approved build: iOS `22kydwn 1.0.0 (10047)`.
-- Current Android release identity: `22kydwn 1.0.0`, versionCode `10040`.
+- Current App Store update candidate: iOS `22kydwn 1.0.2 (10050)`; uploaded and assigned, not submitted for review.
+- Current Android source candidate: `22kydwn 1.0.2`, versionCode `10042`; no public Play rollout is claimed.
 - The approved iOS build includes the launch hardening, Sign in with Apple repair, pre-auth
-  Terms/Privacy consent, and optional AI data-sharing disclosure for Google Cloud / Vertex AI
-  (Gemini).
+  Terms/Privacy consent, and optional AI data-sharing disclosure for Google Gemini through Firebase
+  AI Logic or Vertex AI.
 - Video includes the premium production calculator for business and private clients with live gross
   budget estimates, transparent breakdowns, and a direct consultation request path.
 

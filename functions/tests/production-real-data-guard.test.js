@@ -22,12 +22,7 @@ const productionContentFiles = [
 ];
 
 const approvedZweizweiArtists = [
-  "JANNO",
-  "MAVE040",
-  "Tangajoe007",
   "Dangu",
-  "Yang D. Nash",
-  "ThaDude",
 ];
 
 test("production content paths do not reintroduce legacy demo artists", () => {
@@ -64,7 +59,7 @@ test("music hub keeps the approved artist order on iOS and Android", () => {
   assert.deepEqual(androidArtists, approvedZweizweiArtists);
 });
 
-test("music hub keeps MAVE040 and ThaDude on their exact public profiles", () => {
+test("music hub keeps Dangu on the exact public profile", () => {
   const androidContent = fs.readFileSync(
       path.join(repoRoot, "androidApp/src/main/java/com/nash/skyos/ui/SkydownApp.kt"),
       "utf8",
@@ -83,13 +78,10 @@ test("music hub keeps MAVE040 and ThaDude on their exact public profiles", () =>
   );
 
   for (const content of [androidContent, iosContent]) {
-    assert.match(content, /https:\/\/www\.instagram\.com\/mave040_official\//);
     assert.match(content, /https:\/\/www\.instagram\.com\/danguofficial\//);
-    assert.match(content, /https:\/\/www\.instagram\.com\/thadude_offizielle\//);
   }
 
   for (const content of [androidContent, androidCatalogContent, iosContent, iosSpotifyContent]) {
-    assert.match(content, /https:\/\/open\.spotify\.com\/artist\/063fLJsBxNLbnInxl0BnDg|063fLJsBxNLbnInxl0BnDg/);
-    assert.match(content, /https:\/\/open\.spotify\.com\/artist\/0Jmb7DXFkKxxRjqD70vi0e|0Jmb7DXFkKxxRjqD70vi0e/);
+    assert.match(content, /https:\/\/open\.spotify\.com\/artist\/08rIanUNO6en6coKEafyPO|08rIanUNO6en6coKEafyPO/);
   }
 });

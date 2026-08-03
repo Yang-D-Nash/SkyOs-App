@@ -70,7 +70,8 @@ Under 22kydwn, AI, reminders, tasks, notes, account, support, and merch workflow
 
 Reminder workflows are already end-to-end live: users can create a timed reminder in natural language and receive an automatic push notification on signed-in iPhone devices at the scheduled time.
 
-AI and Agent are focused workspaces for prompts, responses, and guided execution.  
+The text Bot is available after AI data-sharing consent. Visual and Agent surfaces clearly indicate
+when their optional server-side services are not configured.
 Merch keeps its established line identities with a guided path from discovery to cart.
 
 Tasks and Notes are live for capture, storage, and management in the app.
@@ -81,13 +82,14 @@ Longer-lived profile memory and deeper follow-up automations are coming next.
 
 The app also includes account, settings, support, and legal surfaces to keep trust visible inside the product.
 
-### What is New — Version 1.0.1
+### What is New — Version 1.0.2
 
-- Fixed Artist navigation so Dangu consistently opens the correct Dangu Artist Page
-- Refreshed Artist mappings and external profile links
-- Updated business, support and legal information
-- Added an optional replay for the intro video without delaying startup
-- Improved startup and navigation stability
+- Music now shows Dangu as the sole Artist
+- Video now uses owner-managed YouTube links instead of Firebase video-file uploads
+- Added a dedicated screen for the temporarily closed Shop
+- Restored replayable intro-video playback
+- Moved the text Bot to Firebase AI Logic with clearer availability messaging
+- Improved stability and product details
 
 ---
 
@@ -111,7 +113,8 @@ Instead of fragmented tools, 22kydwn unifies the experience while keeping sub-br
 
 Reminder is already fully operational end-to-end: users can create reminders in natural language and get automatic push notifications on signed-in devices at the right time.
 
-AI and Agent are practical workspaces for input, context, and results.  
+The text Bot is available after AI data-sharing consent. Visual and Agent surfaces clearly indicate
+when their optional server-side services are not configured.
 Music is presented under **ZweiZwei**.  
 Video is presented under **Skydown Entertainment**.  
 Merch follows the existing line artwork with a guided commerce flow from product view to cart.
@@ -126,8 +129,11 @@ The app includes settings, support, and legal access points so users can underst
 
 ### Release Notes (template)
 
-- Elevated 22kydwn premium branding across core product surfaces
-- Better AI workspace readability and flow
+- Music now shows Dangu as the sole Artist
+- Video uses owner-managed YouTube links instead of uploaded video files
+- Added a temporary Shop closure screen
+- Restored replayable intro-video playback
+- Updated the text Bot for Firebase AI Logic
 - Improved media and merch navigation structure
 - Stronger trust and support entry points in settings
 

@@ -1,6 +1,6 @@
 # Store Console Submission Worksheet
 
-Last local release audit: 2026-07-19 CEST.
+Last local release audit: 2026-08-03 CEST.
 
 Use this worksheet while filling App Store Connect and Google Play Console. It is intentionally
 practical: copy the relevant wording, then confirm the account-specific fields in the consoles.
@@ -8,24 +8,26 @@ practical: copy the relevant wording, then confirm the account-specific fields i
 ## Quick go-live order
 
 1. `./scripts/release_identity_check.sh` (must pass)
-2. Build and test iOS `Skydown x 22 / 22kydwn 1.0.1 (10048)`
+2. Build and test iOS `Skydown x 22 / 22kydwn 1.0.2 (10050)`
 3. Paste descriptions from `docs/store-listing.md` (EN + DE)
 4. Map screenshots; confirm first frame shows `22kydwn`
 5. Set privacy/terms/support/imprint URLs (below)
 6. Sandbox purchase + restore smoke
-7. Submit for review / promote internal draft when QA is green
+7. Activate Firebase AI Logic with the Gemini Developer API and pass a production Bot prompt smoke
+8. Submit for review / promote internal draft only when QA and documented release blockers are green
 
 ## Current Build Identity
 
 | Platform | Store identity | Shipped app label | Version |
 | --- | --- | --- | --- |
-| iOS | `com.skydown.ios` | App Store: `Skydown x 22`; launcher: `22kydwn` | `1.0.1` build `10048` |
-| Android | `com.nash.skyos` | `22kydwn` | `1.0.1` versionCode `10041` |
+| iOS | `com.skydown.ios` | App Store: `Skydown x 22`; launcher: `22kydwn` | `1.0.2` build `10050` |
+| Android | `com.nash.skyos` | `22kydwn` | `1.0.2` versionCode `10042` |
 
-Apple live-state check on 2026-07-19: App Store version `1.0`, product name `Skydown x 22`, released
-2026-06-17. Version `1.0.1 (10048)` is the next update and is not live until App Review approves it.
+Apple live-state check on 2026-08-03: App Store version `1.0.1` is Ready for Distribution. Version
+`1.0.2 (10050)` is created with build `10050`, saved metadata, and manual release; it has not been
+added for review.
 
-Android versionCode `10041` is source identity for the next shared candidate. Do not describe it as
+Android versionCode `10042` is source identity for the next shared candidate. Do not describe it as
 publicly available until a Play production rollout has actually completed.
 
 Public product naming decision:
@@ -61,7 +63,7 @@ The backend for Firebase Auth, Firestore, Storage, Cloud Functions, App Check, A
 
 Skydown x 22 is the App Store product name. 22kydwn is the in-app platform and launcher identity. Skydown is the operator context. Video: Skydown Entertainment. Music: ZweiZwei. Merch: existing line identities in Shop.
 
-Version 1.0.1 fixes the Artist route used by the Dangu link. Dangu now opens the Dangu Artist Page directly instead of inheriting a previously selected Artist such as JANNO.
+Version 1.0.2 keeps Dangu as the only Music Artist, uses owner-managed YouTube links instead of Firebase video-file uploads, shows an intentional temporary-closure screen while the Shop is closed, restores replayable intro-video playback, and routes text Bot requests through Firebase AI Logic after explicit AI consent. Visual and Agent surfaces report when their optional server services are unavailable.
 ```
 
 ## EU DSA Trader Information

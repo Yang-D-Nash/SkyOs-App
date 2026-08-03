@@ -112,6 +112,8 @@ open class VideoHubService(
         request: ExternalVideoHubRequest,
         currentUser: User?,
     ) {
+        resolveYouTubeVideoId(request.externalUrl)
+            ?: error(AppTextResolver.string(R.string.video_youtube_link_required))
         val source = resolveExternalVideoSource(request.externalUrl)
             ?: error(AppTextResolver.string(R.string.video_external_link_parse_failed))
         val trimmedTitle = request.title.trim()

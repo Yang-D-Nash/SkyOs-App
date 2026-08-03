@@ -127,6 +127,12 @@ struct ShopView: View {
                         }
                         .tint(AppColors.accent(for: colorScheme))
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    } else if !viewModel.isStoreOpen && !isAdmin {
+                        ShopClosedScreen(colorScheme: colorScheme)
+                            .frame(maxWidth: contentWidth, maxHeight: .infinity)
+                            .padding(.horizontal, layout.horizontalPadding)
+                            .frame(maxWidth: .infinity, maxHeight: .infinity)
+                            .accessibilityIdentifier("shop.closed")
                     } else {
                         ScrollView {
                             VStack(alignment: .leading, spacing: layout.sectionSpacing) {
@@ -323,6 +329,80 @@ struct ShopView: View {
 }
 
 // Home components moved to Views/Home/*.
+
+private struct ShopClosedScreen: View {
+    let colorScheme: ColorScheme
+
+    var body: some View {
+        VStack(spacing: SkydownLayout.stackSpacingComfortable) {
+            Spacer(minLength: SkydownLayout.screenTopPadding)
+
+            ZStack {
+                Circle()
+                    .fill(
+                        LinearGradient(
+                            colors: [
+                                AppColors.accentMystic(for: colorScheme).opacity(0.34),
+                                AppColors.accent(for: colorScheme).opacity(0.12),
+                            ],
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        )
+                    )
+                    .frame(width: 112, height: 112)
+
+                Circle()
+                    .stroke(AppColors.accent(for: colorScheme).opacity(0.24), lineWidth: 1)
+                    .frame(width: 112, height: 112)
+
+                Image(systemName: "storefront.fill")
+                    .font(.system(size: 38, weight: .semibold))
+                    .foregroundColor(AppColors.accentHighlight(for: colorScheme))
+            }
+
+            VStack(spacing: SkydownLayout.stackSpacingMicro) {
+                Text(AppLocalized.text("shop.closed.eyebrow", fallback: "22KYDWN STORE"))
+                    .font(.caption.weight(.bold))
+                    .tracking(1.8)
+                    .foregroundColor(AppColors.accent(for: colorScheme))
+
+                Text(AppLocalized.text("shop.closed.title", fallback: "Momentan geschlossen"))
+                    .font(.largeTitle.weight(.bold))
+                    .multilineTextAlignment(.center)
+                    .foregroundColor(AppColors.text(for: colorScheme))
+
+                Text(AppLocalized.text(
+                    "shop.closed.body",
+                    fallback: "Wir bereiten den naechsten Drop vor und sind demnaechst wieder fuer euch da."
+                ))
+                    .font(.body)
+                    .multilineTextAlignment(.center)
+                    .foregroundColor(AppColors.secondaryText(for: colorScheme))
+                    .frame(maxWidth: 460)
+            }
+
+            Text(AppLocalized.text("shop.closed.status", fallback: "BALD WIEDER GEOEFFNET"))
+                .font(.caption2.weight(.bold))
+                .tracking(1.2)
+                .foregroundColor(AppColors.accentHighlight(for: colorScheme))
+                .padding(.horizontal, 14)
+                .padding(.vertical, 8)
+                .background(
+                    Capsule(style: .continuous)
+                        .fill(AppColors.accentHighlight(for: colorScheme).opacity(0.12))
+                )
+                .overlay(
+                    Capsule(style: .continuous)
+                        .stroke(AppColors.accentHighlight(for: colorScheme).opacity(0.18), lineWidth: 1)
+                )
+
+            Spacer(minLength: SkydownLayout.screenBottomPadding)
+        }
+        .padding(.horizontal, SkydownLayout.cardPadding)
+        .padding(.vertical, SkydownLayout.cardPadding)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+}
 
 // Remaining Home media components moved to Views/Home/HomeMediaCluster.swift.
 

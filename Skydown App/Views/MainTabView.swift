@@ -752,7 +752,7 @@ private struct ZweizweiTabView: View {
     @ObservedObject private var artistPagesStore = ArtistPagesStore.shared
     @State private var destination: ZweizweiDestination = .hub
     @State private var catalogInitialArtist: String?
-    @State private var highlightedSocialArtist = "JANNO"
+    @State private var highlightedSocialArtist = "Dangu"
     let artistPageRequest: String?
     let onConsumeArtistPageRequest: () -> Void
     let onOpenCart: () -> Void
@@ -794,7 +794,7 @@ private struct ZweizweiTabView: View {
                                     marks: [.zweizwei],
                                     edgeToEdge: true,
                                     onSurfaceTap: {
-                                        catalogInitialArtist = "JANNO"
+                                        catalogInitialArtist = "Dangu"
                                         withAnimation(
                 SkydownMotion.preferredScreenTransition(accessibilityReduceMotion: accessibilityReduceMotion)
             ) {
@@ -808,7 +808,7 @@ private struct ZweizweiTabView: View {
                                             colorScheme: colorScheme,
                                             tint: AppColors.spotify(for: colorScheme),
                                             onTap: {
-                                                catalogInitialArtist = "JANNO"
+                                                catalogInitialArtist = "Dangu"
                                                 withAnimation(
                 SkydownMotion.preferredScreenTransition(accessibilityReduceMotion: accessibilityReduceMotion)
             ) {
@@ -856,7 +856,7 @@ private struct ZweizweiTabView: View {
                                         accent: AppColors.spotify(for: colorScheme),
                                         accessibilityID: "music.hub.open_catalog"
                                     ) {
-                                        catalogInitialArtist = "JANNO"
+                                        catalogInitialArtist = "Dangu"
                                         withAnimation(
                 SkydownMotion.preferredScreenTransition(accessibilityReduceMotion: accessibilityReduceMotion)
             ) {
@@ -1628,7 +1628,7 @@ private struct AIHubView: View {
                         Text(
                             AppLocalized.text(
                                 "ai.legal_disclosure_short",
-                                fallback: "AI can be wrong. Requests are sent to Google Cloud / Vertex AI (Gemini) only after AI consent. Full policy: Settings -> Privacy / Legal / Help."
+                                fallback: "AI can be wrong. Requests are sent to Google Gemini through Firebase AI Logic or Vertex AI only after AI consent. Full policy: Settings -> Privacy / Legal / Help."
                             )
                         )
                         .font(.caption2.weight(.medium))
@@ -1637,7 +1637,7 @@ private struct AIHubView: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(.top, 4)
                         .accessibilityLabel(
-                            AppLocalized.text("ai.legal_disclosure_short", fallback: "AI can be wrong. Requests are sent to Google Cloud / Vertex AI (Gemini) only after AI consent. Full policy: Settings -> Privacy / Legal / Help.")
+                            AppLocalized.text("ai.legal_disclosure_short", fallback: "AI can be wrong. Requests are sent to Google Gemini through Firebase AI Logic or Vertex AI only after AI consent. Full policy: Settings -> Privacy / Legal / Help.")
                         )
 
                         SkydownBrandActionButton(
@@ -2071,7 +2071,7 @@ private struct AIHubRestrictedCard: View {
             if canEnableAIConsent {
                 Text(AppLocalized.text(
                     "ai.consent.hub_disclosure",
-                    fallback: "To use Bot, Visuals or Agent, allow 22kydwn to send your AI prompts, optional attachments, recent context, account ID, usage metadata and AI outputs to Google Cloud / Vertex AI (Gemini). Nothing is sent until you allow this."
+                    fallback: "To use Bot, Visuals or Agent, allow 22kydwn to send your AI prompts, optional attachments, recent context, account ID, usage metadata and AI outputs to Google Gemini through Firebase AI Logic or Vertex AI. Nothing is sent until you allow this."
                 ))
                 .font(.footnote.weight(.semibold))
                 .foregroundColor(AppColors.secondaryText(for: colorScheme))

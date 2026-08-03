@@ -335,11 +335,11 @@ private struct SocialSignInConsentSheet: View {
 
                     VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingCompact) {
                         Toggle(isOn: $aiConsentEnabled) {
-                            Text(localized("auth.social_consent.ai_toggle", "Allow AI data sharing with Google Cloud / Vertex AI (Gemini)."))
+                            Text(localized("auth.social_consent.ai_toggle", "Allow AI data sharing with Google Gemini through Firebase AI Logic or Vertex AI."))
                         }
                         .toggleStyle(SkydownPremiumToggleStyle(colorScheme: colorScheme))
 
-                        Text(localized("auth.social_consent.ai_disclosure", "Optional AI permission: if you turn this on, 22kydwn may send your AI prompts, optional file attachments, recent conversation context, account identifier, usage metadata and AI outputs to Google Cloud / Vertex AI (Gemini) so Bot, Visuals and Agent can respond. If this is off, AI stays disabled and no AI request data is sent."))
+                        Text(localized("auth.social_consent.ai_disclosure", "Optional AI permission: if you turn this on, 22kydwn may send your AI prompts, optional file attachments, recent conversation context, account identifier, usage metadata and AI outputs to Google Gemini through Firebase AI Logic or Vertex AI so Bot, Visuals and Agent can respond. If this is off, AI stays disabled and no AI request data is sent."))
                             .font(.footnote.weight(.medium))
                             .foregroundColor(AppColors.secondaryText(for: colorScheme))
                             .fixedSize(horizontal: false, vertical: true)

@@ -147,6 +147,10 @@ private func resolveExternalVideoSource(from rawURL: String) -> ExternalMediaSou
     resolveExternalMediaSource(from: rawURL, kind: .video)
 }
 
+func isYouTubeVideoURL(_ rawURL: String) -> Bool {
+    resolveExternalVideoSource(from: rawURL)?.provider == .youTube
+}
+
 private func resolveExternalAudioSource(from rawURL: String) -> ExternalMediaSource? {
     resolveExternalMediaSource(from: rawURL, kind: .audio)
 }
@@ -1005,7 +1009,7 @@ struct SkydownVideoHubItem: Identifiable {
     }
 
     var youTubeItem: SkydownYouTubeVideoItem? {
-        guard provider == .youTube else { return nil }
+        guard isYouTubeSource else { return nil }
         let resolvedURL = openURLString.musicNilIfEmpty ?? embedURL.musicNilIfEmpty
         guard let resolvedURL else { return nil }
         return SkydownYouTubeVideoItem(
@@ -1016,12 +1020,17 @@ struct SkydownVideoHubItem: Identifiable {
         )
     }
 
+    var isYouTubeSource: Bool {
+        let candidate = openURLString.musicNilIfEmpty ?? embedURL.musicNilIfEmpty ?? ""
+        return isYouTubeVideoURL(candidate)
+    }
+
     var usesEmbeddedPreview: Bool {
         provider != .firebaseStorage && provider != .youTube && !embedURL.isEmpty && nativePlaybackURLString.isEmpty
     }
 
     var supportsInlinePlayback: Bool {
-        youTubeItem != nil || usesEmbeddedPreview || isPlayable
+        !isYouTubeSource && (usesEmbeddedPreview || isPlayable)
     }
 
     var opensOriginalInApp: Bool {
@@ -1167,9 +1176,9 @@ final class FirebaseSkydownVideoHubService: SkydownVideoHubServicing {
     }
 
     func addExternalVideo(_ request: SkydownExternalVideoRequest, currentUser: User?) async throws {
-        guard let source = resolveExternalVideoSource(from: request.externalURL) else {
+        guard let source = resolveExternalVideoSource(from: request.externalURL), source.provider == .youTube else {
             throw NSError(domain: "SkydownExternalVideo", code: 1, userInfo: [
-                NSLocalizedDescriptionKey: "Externer Video-Link konnte nicht erkannt werden."
+                NSLocalizedDescriptionKey: "Bitte fuege einen gueltigen YouTube-Video-Link ein."
             ])
         }
 
@@ -1658,9 +1667,7 @@ final class SkydownVideoHubViewModel: ObservableObject {
 
     var canAddExternalVideo: Bool {
         isAdmin &&
-        !projectName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty &&
-        email.contains("@") &&
-        !externalVideoURL.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty &&
+        resolveExternalVideoSource(from: externalVideoURL)?.provider == .youTube &&
         !isUploading
     }
 
@@ -1776,23 +1783,22 @@ final class SkydownVideoHubViewModel: ObservableObject {
         }
 
         let trimmedTitle = videoTitle.trimmingCharacters(in: .whitespacesAndNewlines)
-        let trimmedProject = projectName.trimmingCharacters(in: .whitespacesAndNewlines)
-        let trimmedEmail = email.trimmingCharacters(in: .whitespacesAndNewlines)
+        let trimmedProject = projectName.trimmingCharacters(in: .whitespacesAndNewlines).musicNilIfEmpty
+            ?? (currentUser?.username ?? "").trimmingCharacters(in: .whitespacesAndNewlines).musicNilIfEmpty
+            ?? "YouTube"
+        let trimmedEmail = email.trimmingCharacters(in: .whitespacesAndNewlines).musicNilIfEmpty
+            ?? (currentUser?.email ?? "").trimmingCharacters(in: .whitespacesAndNewlines).musicNilIfEmpty
+            ?? ""
         let trimmedNotes = notes.trimmingCharacters(in: .whitespacesAndNewlines)
         let trimmedURL = externalVideoURL.trimmingCharacters(in: .whitespacesAndNewlines)
 
-        guard !trimmedProject.isEmpty else {
-            validationMessage = "Bitte trag ein Projekt, einen Artist oder einen Videotitel ein."
-            return
-        }
-
         guard trimmedEmail.contains("@") else {
-            validationMessage = "Bitte trag eine gueltige E-Mail ein."
+            validationMessage = "Deinem Admin-Konto fehlt eine gueltige E-Mail-Adresse."
             return
         }
 
-        guard !trimmedURL.isEmpty else {
-            validationMessage = "Bitte trag einen Google-Drive-, MEGA- oder anderen Video-Link ein."
+        guard resolveExternalVideoSource(from: trimmedURL)?.provider == .youTube else {
+            validationMessage = "Bitte fuege einen gueltigen YouTube-Video-Link ein."
             return
         }
 
@@ -1813,13 +1819,13 @@ final class SkydownVideoHubViewModel: ObservableObject {
             videoTitle = ""
             notes = ""
             externalVideoURL = ""
-            showUserToast("Externes Reel wurde freigegeben.", style: .success)
+            showUserToast("YouTube-Link wurde gespeichert.", style: .success)
         } catch {
             let detail = error.localizedDescription.trimmingCharacters(in: .whitespacesAndNewlines)
             if detail.isEmpty {
-                showUserToast("Der externe Reel-Link konnte nicht gespeichert werden.", style: .error)
+                showUserToast("Der YouTube-Link konnte nicht gespeichert werden.", style: .error)
             } else {
-                showUserToast("Der externe Reel-Link konnte nicht gespeichert werden: \(detail)", style: .error)
+                showUserToast("Der YouTube-Link konnte nicht gespeichert werden: \(detail)", style: .error)
             }
         }
 
@@ -2133,7 +2139,8 @@ final class SkydownVideoHubViewModel: ObservableObject {
     }
 
     private func applyVisibleVideos() {
-        videos = isAdmin ? allVideos : allVideos.filter(\.isPublic)
+        let youtubeVideos = allVideos.filter(\.isYouTubeSource)
+        videos = isAdmin ? youtubeVideos : youtubeVideos.filter(\.isPublic)
         isLoadingVideos = false
     }
 

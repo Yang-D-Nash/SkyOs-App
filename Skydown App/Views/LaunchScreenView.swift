@@ -30,8 +30,8 @@ struct LaunchScreenView: View {
             _phase = State(initialValue: .landing)
             _hasCompletedIntro = State(initialValue: true)
         } else {
-            _phase = State(initialValue: .landing)
-            _hasCompletedIntro = State(initialValue: true)
+            _phase = State(initialValue: .intro)
+            _hasCompletedIntro = State(initialValue: false)
         }
     }
 

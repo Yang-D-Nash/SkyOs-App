@@ -1631,7 +1631,7 @@ private fun HomeArtistSocialLinksRow(
     )
     val yangPage = remember(artistPages) { ArtistPagesStore.pageFor(ArtistPageBrand.Zweizwei, "Yang D. Nash") }
     val skydownPage = remember(artistPages) { ArtistPagesStore.pageFor(ArtistPageBrand.Skydown, "Skydown") }
-    val zweizweiPage = remember(artistPages) { ArtistPagesStore.pageFor(ArtistPageBrand.Zweizwei, "JANNO") }
+    val danguPage = remember(artistPages) { ArtistPagesStore.pageFor(ArtistPageBrand.Zweizwei, "Dangu") }
     val entries = listOf(
         ArtistSocialEntry(
             title = "Yang D. Nash",
@@ -1654,10 +1654,14 @@ private fun HomeArtistSocialLinksRow(
             ),
         ),
         ArtistSocialEntry(
-            title = "Zweizwei",
+            title = "Dangu",
             instagramUrl = resolvedHomeSocialUrl(
-                zweizweiPage.instagramURL,
-                fallback = "https://www.instagram.com/zweizwei_music/",
+                danguPage.instagramURL,
+                fallback = "https://www.instagram.com/danguofficial/",
+            ),
+            spotifyUrl = resolvedHomeSocialUrl(
+                danguPage.spotifyURL,
+                fallback = "https://open.spotify.com/artist/08rIanUNO6en6coKEafyPO",
             ),
         ),
     )

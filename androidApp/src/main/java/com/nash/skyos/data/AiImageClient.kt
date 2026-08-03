@@ -41,14 +41,24 @@ open class AiImageClient(
             error(AppTextResolver.string(R.string.ai_visual_error_offline))
         }
 
-        val result = functions
-            .callWithAppCheckRetry(
-                functionName = "generateAiVisual",
-                payload = mapOf(
-                    "prompt" to prompt,
-                    "aiLevel" to aiLevel,
-                ),
-            )
+        val result = try {
+            functions
+                .callWithAppCheckRetry(
+                    functionName = "generateAiVisual",
+                    payload = mapOf(
+                        "prompt" to prompt,
+                        "aiLevel" to aiLevel,
+                    ),
+                )
+        } catch (error: Throwable) {
+            if (error.serverAiIsUnavailable()) {
+                throw IllegalStateException(
+                    AppTextResolver.string(R.string.ai_visual_error_server_plan_required),
+                    error,
+                )
+            }
+            throw error
+        }
 
         val data = result.data as? Map<*, *> ?: error(AppTextResolver.string(R.string.ai_visual_error_response_unreadable))
         val imagePayload = data["imageBase64"] as? String
@@ -109,3 +119,13 @@ private fun Throwable.shouldRetryVisualGeneration(): Boolean {
         message.contains("keine bilddaten") ||
         message.contains("visual-antwort")
 }
+
+private fun Throwable.serverAiIsUnavailable(): Boolean =
+    this is FirebaseFunctionsException && when (code) {
+        FirebaseFunctionsException.Code.NOT_FOUND,
+        FirebaseFunctionsException.Code.UNIMPLEMENTED,
+        FirebaseFunctionsException.Code.FAILED_PRECONDITION,
+        -> true
+
+        else -> false
+    }

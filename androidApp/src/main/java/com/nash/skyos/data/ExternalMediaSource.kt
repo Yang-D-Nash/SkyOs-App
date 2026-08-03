@@ -6,6 +6,7 @@ import java.util.Locale
 enum class ExternalMediaProvider(val rawValue: String) {
     FIREBASE_STORAGE("firebase_storage"),
     GOOGLE_DRIVE("google_drive"),
+    YOUTUBE("youtube"),
     MEGA("mega"),
     EXTERNAL_LINK("external_link"),
     ;
@@ -20,6 +21,7 @@ enum class ExternalMediaProvider(val rawValue: String) {
         get() = when (this) {
             FIREBASE_STORAGE -> "Original ansehen"
             GOOGLE_DRIVE -> "Drive ansehen"
+            YOUTUBE -> "Auf YouTube ansehen"
             MEGA -> "MEGA ansehen"
             EXTERNAL_LINK -> "Link ansehen"
         }
@@ -58,13 +60,13 @@ private fun resolveExternalMediaSource(
         val youtubeVideoId = resolveYouTubeVideoId(normalizedUrl)
         if (youtubeVideoId != null) {
             return ExternalMediaSource(
-                provider = ExternalMediaProvider.EXTERNAL_LINK,
+                provider = ExternalMediaProvider.YOUTUBE,
                 normalizedUrl = normalizedUrl,
                 externalUrl = resolveYouTubeExternalUrl(normalizedUrl) ?: normalizedUrl,
                 embedUrl = null,
                 downloadUrl = null,
                 sourceFileId = youtubeVideoId,
-                mimeType = "video/external",
+                mimeType = "video/youtube",
             )
         }
     }

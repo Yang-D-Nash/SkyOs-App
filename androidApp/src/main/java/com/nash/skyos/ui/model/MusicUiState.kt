@@ -19,7 +19,7 @@ data class MusicInstagramDestination(
 )
 
 data class MusicUiState(
-    val selectedArtist: String = "JANNO",
+    val selectedArtist: String = "Dangu",
     val availableArtists: List<String> = defaultZweizweiMusicArtists,
     val tracks: List<Track> = emptyList(),
     val isSpotifyConnected: Boolean = false,
@@ -53,35 +53,10 @@ data class MusicUiState(
 }
 
 private val artistSocialProfiles = mapOf(
-    musicArtistKey("Yang D. Nash") to ArtistSocialProfile(
-        artist = "Yang D. Nash",
-        handle = "@y.d.nash",
-        instagramUrl = "https://www.instagram.com/y.d.nash/",
-    ),
-    musicArtistKey("JANNO") to ArtistSocialProfile(
-        artist = "JANNO",
-        handle = "@janno_official_",
-        instagramUrl = "https://www.instagram.com/janno_official_/",
-    ),
-    musicArtistKey("MAVE040") to ArtistSocialProfile(
-        artist = "MAVE040",
-        handle = "@mave040_official",
-        instagramUrl = "https://www.instagram.com/mave040_official/",
-    ),
     musicArtistKey("Dangu") to ArtistSocialProfile(
         artist = "Dangu",
         handle = "@danguofficial",
         instagramUrl = "https://www.instagram.com/danguofficial/",
-    ),
-    musicArtistKey("Tangajoe007") to ArtistSocialProfile(
-        artist = "Tangajoe007",
-        handle = "@tangajoe007",
-        instagramUrl = "https://www.instagram.com/tangajoe007/",
-    ),
-    musicArtistKey("ThaDude") to ArtistSocialProfile(
-        artist = "ThaDude",
-        handle = "@thadude_offizielle",
-        instagramUrl = "https://www.instagram.com/thadude_offizielle/",
     ),
 )
 

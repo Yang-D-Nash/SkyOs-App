@@ -47,11 +47,16 @@ des Produkts bleibt **22kydwn** die zentrale Plattformbezeichnung.
 
 ## Aktueller Stand
 
-Die App ist seit dem 17. Juni 2026 im Apple App Store verfügbar. Das nächste Wartungsupdate `1.0.1`
+Die App ist seit dem 17. Juni 2026 im Apple App Store verfügbar. Das nächste Wartungsupdate `1.0.2`
 konzentriert sich auf korrekte Artist-Verlinkungen, konsistente Anbieterangaben, technische
-Stabilität und Performance. Insbesondere wird der mobile Dangu-Link durch einen Regressionstest
-gegen eine falsche Weiterleitung zur JANNO-Seite abgesichert. Das bestehende Introvideo bleibt als
-freiwilliger Einstieg auf der Startfläche verfügbar, ohne den normalen App-Start zu verzögern.
+Stabilität und Performance. Der Music-Bereich zeigt ausschließlich Dangu; ein Regressionstest
+sichert den mobilen Dangu-Link gegen falsche Artist-Ziele ab. Das bestehende Introvideo wird beim
+normalen App-Start abgespielt und kann jederzeit geschlossen oder auf der Startfläche erneut geöffnet
+werden.
+
+Der Video-Hub nimmt im Admin-Bereich ausschließlich YouTube-Links entgegen. Videodateien werden
+dort nicht mehr in Firebase Storage hochgeladen; auch die Startseite berücksichtigt nur verlinkte
+YouTube-Videos.
 
 Android wird aus derselben Codebasis gepflegt. Ein öffentlicher Google-Play-Rollout wird erst als
 verfügbar bezeichnet, wenn er tatsächlich im öffentlichen Track veröffentlicht ist.
@@ -63,7 +68,7 @@ verfügbar bezeichnet, wenn er tatsächlich im öffentlichen Track veröffentlic
 | Apple | Swift, SwiftUI, StoreKit, Firebase |
 | Android | Kotlin, Jetpack Compose, Google Play Billing, Firebase |
 | Gemeinsam | Kotlin Multiplatform für geteilte Domänenlogik |
-| Backend | Firebase Auth, Firestore, Storage, Cloud Functions und App Check |
+| Backend | Firebase Auth, Firestore, Storage, Cloud Functions, Firebase AI Logic und App Check |
 | Qualität | Unit-, Rules-, UI- und Release-Identity-Tests sowie GitHub Actions |
 
 Der Quellcode ist nicht öffentlich lizenziert. Dieses README wird als transparente, öffentliche

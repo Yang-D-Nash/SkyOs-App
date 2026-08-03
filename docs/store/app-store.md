@@ -42,7 +42,7 @@ Reminder workflows are already end-to-end live: users can create a timed reminde
 language and receive a push notification on signed-in iPhone devices when the reminder is
 due.
 
-AI and Agent are built as focused workspaces for prompts, responses, and guided execution. Merch keeps its existing line identities with a guided path from discovery to cart.
+The text Bot is available after AI data-sharing consent. Visual and Agent surfaces clearly indicate when their optional server-side services are not configured. Merch keeps its existing line identities with a guided path from discovery to cart.
 
 Tasks and Notes are live for structured capture, storage, and management in the app.
 
@@ -70,7 +70,8 @@ Reminder sind bereits Ende zu Ende live: Nutzer koennen einen zeitgesteuerten Re
 natuerlicher Sprache erstellen und auf angemeldeten iPhone-Geraeten automatisch eine
 Push-Benachrichtigung zur geplanten Zeit erhalten.
 
-AI und Agent sind fokussierte Workspaces fuer Eingaben, Antworten und strukturierte Umsetzung.
+Der Text-Bot ist nach der AI-Datenfreigabe verfuegbar. Visual- und Agent-Flaechen zeigen klar an,
+wenn ihre optionalen serverseitigen Dienste nicht konfiguriert sind.
 Merch folgt den bestehenden Linien mit einem gefuehrten Weg von Entdeckung bis Warenkorb.
 
 Tasks und Notes sind live fuer strukturierte Erfassung, Speicherung und Verwaltung in der App.
@@ -81,21 +82,25 @@ Geraeten.
 Die App enthaelt ausserdem Konto-, Settings-, Support- und Legal-Flaechen, damit Vertrauen direkt
 im Produkt sichtbar bleibt.
 
-## Version 1.0.1 Release Notes
+## Version 1.0.2 Release Notes
 
 ### English
 
-- Fixed Artist navigation so Dangu consistently opens the correct Dangu Artist Page
-- Refreshed Artist mappings and external profile links
-- Updated business, support and legal information
-- Improved startup and navigation stability
+- Music now shows Dangu as the sole Artist
+- Video now uses owner-managed YouTube links instead of Firebase video-file uploads
+- Added a dedicated screen for the temporarily closed Shop
+- Restored replayable intro-video playback
+- Moved the text Bot to Firebase AI Logic with clearer availability messaging
+- Improved stability and product details
 
 ### Deutsch
 
-- Artist-Navigation korrigiert: Dangu öffnet jetzt zuverlässig die richtige Dangu Artist Page
-- Artist-Zuordnungen und externe Profil-Links aktualisiert
-- Gewerbe-, Support- und Rechtsangaben vereinheitlicht
-- Stabilität beim Start und bei der Navigation verbessert
+- Im Musikbereich wird ausschließlich Dangu angezeigt
+- Videos werden über vom Admin gepflegte YouTube-Links geöffnet
+- Für den vorübergehend geschlossenen Shop gibt es einen eigenen Hinweisbildschirm
+- Das Intro-Video wird wieder zuverlässig abgespielt und kann erneut gestartet werden
+- Der AI-Text-Bot wurde für Firebase AI Logic überarbeitet
+- Weitere Stabilitäts- und Detailverbesserungen
 
 ## App Store Rules
 

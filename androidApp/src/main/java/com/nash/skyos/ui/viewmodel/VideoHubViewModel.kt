@@ -10,6 +10,7 @@ import com.nash.skyos.data.ExternalVideoHubRequest
 import com.nash.skyos.data.VideoHubService
 import com.nash.skyos.data.VideoHubUpdateRequest
 import com.nash.skyos.data.VideoHubUploadRequest
+import com.nash.skyos.data.resolveYouTubeVideoId
 import com.nash.skyos.ui.model.VideoEquipmentItem
 import com.nash.skyos.ui.model.ProducedWithArtist
 import com.nash.skyos.ui.model.SelectedVideoFile
@@ -212,24 +213,22 @@ class VideoHubViewModel(
         }
 
         val trimmedProject = currentState.projectName.trim()
+            .ifBlank { currentUser?.username?.trim().orEmpty() }
+            .ifBlank { "YouTube" }
         val trimmedEmail = currentState.email.trim()
+            .ifBlank { currentUser?.email?.trim().orEmpty() }
         val trimmedTitle = currentState.videoTitle.trim()
         val trimmedNotes = currentState.notes.trim()
         val trimmedUrl = currentState.externalVideoUrl.trim()
 
         when {
-            trimmedProject.isBlank() -> {
-                setValidationMessage("Bitte trag ein Projekt, einen Artist oder einen Videotitel ein.")
-                return
-            }
-
             !trimmedEmail.contains("@") -> {
-                setValidationMessage("Bitte trag eine gueltige E-Mail ein.")
+                setValidationMessage("Deinem Admin-Konto fehlt eine gueltige E-Mail-Adresse.")
                 return
             }
 
-            trimmedUrl.isBlank() -> {
-                setValidationMessage("Bitte trag einen Google-Drive-, MEGA- oder anderen Video-Link ein.")
+            resolveYouTubeVideoId(trimmedUrl) == null -> {
+                setValidationMessage("Bitte fuege einen gueltigen YouTube-Video-Link ein.")
                 return
             }
         }
@@ -255,7 +254,7 @@ class VideoHubViewModel(
                         notes = "",
                         externalVideoUrl = "",
                         isUploading = false,
-                        feedbackMessage = "Externes Reel wurde freigegeben.",
+                        feedbackMessage = "YouTube-Link wurde gespeichert.",
                         feedbackIsError = false,
                     )
                 }
@@ -263,8 +262,8 @@ class VideoHubViewModel(
                 val detail = error.localizedMessage?.takeIf { message -> message.isNotBlank() }
                 failUpload(
                     detail?.let { message ->
-                        "Der externe Reel-Link ist fehlgeschlagen: $message"
-                    } ?: "Der externe Reel-Link konnte nicht gespeichert werden.",
+                        "Der YouTube-Link ist fehlgeschlagen: $message"
+                    } ?: "Der YouTube-Link konnte nicht gespeichert werden.",
                 )
             }
         }
@@ -597,9 +596,10 @@ class VideoHubViewModel(
         videoObservationCancellation = videoHubService.observeVideos(isAdmin = isAdmin) { result ->
             result.onSuccess { videos ->
                 hasLoadedVideosOnce = true
+                val youtubeVideos = videos.filter { it.isYouTubeSource }
                 _uiState.update {
                     it.copy(
-                        videos = videos,
+                        videos = youtubeVideos,
                         isLoadingVideos = false,
                     )
                 }

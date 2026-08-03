@@ -1,4 +1,5 @@
 import Foundation
+import FirebaseAI
 import FirebaseFunctions
 
 struct AITextResponse {
@@ -63,6 +64,8 @@ protocol AIChatServicing {
 enum AIChatServiceError: LocalizedError {
     case invalidResponse
     case invalidImageData
+    case textServiceUnavailable
+    case visualRequiresServerPlan
 
     var errorDescription: String? {
         switch self {
@@ -70,38 +73,64 @@ enum AIChatServiceError: LocalizedError {
             return "Der 22kydwn Bot hat keine gueltige Antwort geliefert."
         case .invalidImageData:
             return "Das generierte Visual konnte nicht gelesen werden."
+        case .textServiceUnavailable:
+            return "Der Text-Bot ist gerade nicht erreichbar. Bitte versuche es spaeter noch einmal."
+        case .visualRequiresServerPlan:
+            return "Visuals brauchen aktuell den kostenpflichtigen Server-Tarif. Der Text-Bot funktioniert auch im kostenlosen Modus."
         }
     }
 }
 
 struct FirebaseFunctionsAIChatService: AIChatServicing {
-    private let functions: Functions
+    private static let freeTextModelName = "gemini-3.5-flash-lite"
+    private static let maximumPromptCharacters = 12_000
 
-    init(functions: Functions = Functions.functions(region: "us-central1")) {
+    private let functions: Functions
+    private let textModel: GenerativeModel
+
+    init(
+        functions: Functions = Functions.functions(region: "us-central1"),
+        textModel: GenerativeModel? = nil
+    ) {
         self.functions = functions
+        self.textModel = textModel ?? FirebaseAI
+            .firebaseAI(backend: .googleAI())
+            .generativeModel(
+                modelName: Self.freeTextModelName,
+                generationConfig: GenerationConfig(
+                    temperature: 0.65,
+                    maxOutputTokens: 1_024
+                )
+            )
     }
 
     func generateText(prompt: String, mode: String, aiLevel: String) async throws -> AITextResponse {
         try await ensureConnectivity()
-        let result = try await functions.invokeCallable("generateAiText", payload: [
-                "prompt": prompt,
-                "mode": mode,
-                "aiLevel": aiLevel
-            ])
+        let request = Self.directTextPrompt(
+            prompt: prompt,
+            mode: mode,
+            aiLevel: aiLevel
+        )
 
-        guard
-            let payload = result.data as? [String: Any],
-            let reply = (payload["reply"] as? String)?.trimmedNilIfEmpty
-        else {
-            throw AIChatServiceError.invalidResponse
+        let reply: String
+        do {
+            let response = try await textModel.generateContent(request)
+            guard let generatedText = response.text?.trimmedNilIfEmpty else {
+                throw AIChatServiceError.invalidResponse
+            }
+            reply = generatedText
+        } catch let serviceError as AIChatServiceError {
+            throw serviceError
+        } catch {
+            skydownDebugLog("Firebase AI Logic text request failed: \(error.localizedDescription)")
+            throw AIChatServiceError.textServiceUnavailable
         }
 
         return AITextResponse(
             text: reply,
-            historyRetentionDays: (payload["historyRetentionDays"] as? NSNumber)?.intValue
-                ?? UserRole.user.defaultAIHistoryRetentionDays,
-            usage: Self.parseUsage(payload["usage"] as? [String: Any]),
-            decision: Self.parseDecision(payload["botDecision"] as? [String: Any])
+            historyRetentionDays: UserRole.user.defaultAIHistoryRetentionDays,
+            usage: nil,
+            decision: Self.directTextDecision(mode: mode)
         )
     }
 
@@ -136,10 +165,18 @@ struct FirebaseFunctionsAIChatService: AIChatServicing {
 
     private func generateVisualOnce(prompt: String, aiLevel: String) async throws -> AIGeneratedVisual {
         try await ensureConnectivity()
-        let result = try await functions.invokeCallable("generateAiVisual", payload: [
-            "prompt": prompt,
-            "aiLevel": aiLevel
-        ])
+        let result: HTTPSCallableResult
+        do {
+            result = try await functions.invokeCallable("generateAiVisual", payload: [
+                "prompt": prompt,
+                "aiLevel": aiLevel
+            ])
+        } catch {
+            if Self.serverAIIsUnavailable(error) {
+                throw AIChatServiceError.visualRequiresServerPlan
+            }
+            throw error
+        }
 
         guard let payload = result.data as? [String: Any] else {
             throw AIChatServiceError.invalidResponse
@@ -178,6 +215,64 @@ struct FirebaseFunctionsAIChatService: AIChatServicing {
         )
     }
 
+    private static func directTextPrompt(prompt: String, mode: String, aiLevel: String) -> String {
+        let boundedPrompt = String(prompt.prefix(maximumPromptCharacters))
+        return """
+        Du bist der 22kydwn Bot, ein klarer und hilfreicher Assistent fuer Creator, Musik, Content, Planung und Alltag.
+        Antworte in der Sprache der Nutzeranfrage. Bleibe konkret, ehrlich und kompakt. Erfinde keine angeblichen App-Aktionen, Uploads, Bestellungen oder externen Ergebnisse. Weise bei rechtlichen, medizinischen oder finanziellen Themen knapp darauf hin, dass deine Antwort keine Fachberatung ersetzt.
+
+        Gewaehlter Textmodus: \(mode)
+        Gewaehltes KI-Level: \(aiLevel)
+
+        Anfrage und freigegebener Chat-Kontext:
+        \(boundedPrompt)
+        """
+    }
+
+    private static func directTextDecision(mode: String) -> AIBotDecision {
+        AIBotDecision(
+            state: "complete",
+            route: "assistant",
+            topic: "",
+            summary: "Antwort ueber Firebase AI Logic im kostenlosen Modus.",
+            promptVersion: "spark-direct-v1",
+            qualityMode: mode,
+            faqMode: "",
+            ownerMode: "",
+            answerLength: "standard",
+            personalityStyle: "clear_creator_assistant",
+            loggingLevel: "minimal",
+            diagnosticsMode: "",
+            ownerDiagnosticActive: false,
+            selectedModel: freeTextModelName,
+            selectedProvider: "firebase_ai_logic_google_ai",
+            fallbackActivated: false,
+            fallbackReason: "",
+            responseLimited: false,
+            responseLimitReason: "",
+            blocked: false,
+            blockReason: "",
+            retryable: false,
+            retryReason: "",
+            trace: ["spark_direct_text"]
+        )
+    }
+
+    private static func serverAIIsUnavailable(_ error: Error) -> Bool {
+        let nsError = error as NSError
+        guard nsError.domain == FunctionsErrorDomain,
+              let code = FunctionsErrorCode(rawValue: nsError.code) else {
+            return false
+        }
+
+        switch code {
+        case .notFound, .unimplemented, .failedPrecondition:
+            return true
+        default:
+            return false
+        }
+    }
+
     private static func parseDecision(_ payload: [String: Any]?) -> AIBotDecision? {
         guard let payload else { return nil }
         return AIBotDecision(
@@ -213,6 +308,8 @@ struct FirebaseFunctionsAIChatService: AIChatServicing {
             switch serviceError {
             case .invalidResponse, .invalidImageData:
                 return true
+            case .textServiceUnavailable, .visualRequiresServerPlan:
+                return false
             }
         }
 

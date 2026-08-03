@@ -1,7 +1,5 @@
 package com.nash.skyos.ui.screen
 
-import android.content.Intent
-import android.content.res.Resources
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -144,7 +142,6 @@ import com.nash.skyos.ui.component.skydownPremiumSheetShape
 import com.nash.skyos.ui.component.skydownTopBarColors
 import com.nash.skyos.ui.model.ProducedWithArtist
 import com.nash.skyos.ui.model.VideoEquipmentItem
-import com.nash.skyos.ui.model.SelectedVideoFile
 import com.nash.skyos.ui.model.VideoHubItem
 import com.nash.skyos.ui.theme.InstagramOrange
 import com.nash.skyos.ui.theme.InstagramPink
@@ -243,13 +240,6 @@ fun VideoHubScreen(
         if (uiState.videos.isNotEmpty()) {
             player.pause()
             showReelViewer = true
-        }
-    }
-    val videoPickerLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.OpenMultipleDocuments(),
-    ) { uris ->
-        if (!uris.isNullOrEmpty()) {
-            viewModel.setSelectedFiles(context, uris)
         }
     }
     val currentConfigImageUrl: (VideoConfigImageTarget) -> String = { target ->
@@ -383,7 +373,7 @@ fun VideoHubScreen(
 
                     if (uiState.isAdmin) {
                         SkydownPremiumIconAction(
-                            icon = Icons.Default.Movie,
+                            icon = Icons.Default.PlayArrow,
                             contentDescription = stringResource(R.string.video_cd_open_upload),
                             onClick = { showUploadSheet = true },
                             accent = videoMysticAccent,
@@ -427,7 +417,7 @@ fun VideoHubScreen(
             ) {
                 if (uiState.isAdmin) {
                     SkydownPremiumIconAction(
-                        icon = Icons.Default.Movie,
+                        icon = Icons.Default.PlayArrow,
                         contentDescription = stringResource(R.string.video_cd_fab_upload),
                         onClick = {
                             showUploadSheet = true
@@ -604,26 +594,8 @@ fun VideoHubScreen(
                             VideoUploadCard(
                                 uiState = uiState,
                                 onUpdateTitle = viewModel::updateTitle,
-                                onUpdateProjectName = viewModel::updateProjectName,
-                                onUpdateEmail = viewModel::updateEmail,
                                 onUpdateNotes = viewModel::updateNotes,
                                 onUpdateExternalVideoUrl = viewModel::updateExternalVideoUrl,
-                                onPickFiles = {
-                                    dismissKeyboard()
-                                    videoPickerLauncher.launch(
-                                        arrayOf(
-                                            "video/mp4",
-                                            "video/quicktime",
-                                            "video/x-m4v",
-                                            "video/*",
-                                        ),
-                                    )
-                                },
-                                onRemoveFile = viewModel::removeFile,
-                                onUpload = {
-                                    dismissKeyboard()
-                                    viewModel.upload(context)
-                                },
                                 onAddExternalVideo = {
                                     dismissKeyboard()
                                     viewModel.addExternalVideo()
@@ -1857,24 +1829,16 @@ private fun SocialActionChip(
 private fun VideoUploadCard(
     uiState: com.nash.skyos.ui.model.VideoHubUiState,
     onUpdateTitle: (String) -> Unit,
-    onUpdateProjectName: (String) -> Unit,
-    onUpdateEmail: (String) -> Unit,
     onUpdateNotes: (String) -> Unit,
     onUpdateExternalVideoUrl: (String) -> Unit,
-    onPickFiles: () -> Unit,
-    onRemoveFile: (SelectedVideoFile) -> Unit,
-    onUpload: () -> Unit,
     onAddExternalVideo: () -> Unit,
 ) {
-    val colorScheme = MaterialTheme.colorScheme
-    val res = LocalContext.current.resources
-    val uploadAccent = colorScheme.skydownAccentHighlight()
-    val pickerAccent = colorScheme.skydownAccent()
+    val uploadAccent = YouTubeRed
     SkydownCard {
         VideoHubSectionBanner(
             title = stringResource(R.string.video_upload_title),
             subtitle = stringResource(R.string.video_upload_subtitle),
-            icon = Icons.Default.Movie,
+            icon = Icons.Default.PlayArrow,
             accent = uploadAccent,
             tag = stringResource(R.string.video_tag_upload),
         )
@@ -1889,9 +1853,8 @@ private fun VideoUploadCard(
             modifier = Modifier.padding(top = 14.dp),
             horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingMicro),
         ) {
-            VideoPill(text = stringResource(R.string.video_pill_storage), isActive = true)
+            VideoPill(text = "YouTube", isActive = true)
             VideoPill(text = stringResource(R.string.video_pill_video_link), isActive = false)
-            VideoPill(text = stringResource(R.string.video_pill_external), isActive = false)
         }
 
         SkydownPremiumTextField(
@@ -1903,20 +1866,14 @@ private fun VideoUploadCard(
                 .padding(top = 16.dp),
         )
         SkydownPremiumTextField(
-            value = uiState.projectName,
-            onValueChange = onUpdateProjectName,
-            label = stringResource(R.string.video_field_project_artist),
+            value = uiState.externalVideoUrl,
+            onValueChange = onUpdateExternalVideoUrl,
+            label = stringResource(R.string.video_field_external_url_label),
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(top = 10.dp),
-        )
-        SkydownPremiumTextField(
-            value = uiState.email,
-            onValueChange = onUpdateEmail,
-            label = stringResource(R.string.video_field_contact_email),
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = 10.dp),
+            singleLine = false,
+            minLines = 2,
         )
         SkydownPremiumTextField(
             value = uiState.notes,
@@ -1929,92 +1886,6 @@ private fun VideoUploadCard(
             minLines = 3,
         )
 
-        BrandActionButton(
-            text = stringResource(R.string.video_select_videos),
-            onClick = onPickFiles,
-            accent = pickerAccent,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = 14.dp),
-            icon = Icons.Default.Movie,
-            filled = false,
-        )
-
-        Text(
-            text = stringResource(R.string.video_upload_or_external),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.68f),
-            modifier = Modifier.padding(top = 14.dp),
-        )
-
-        SkydownPremiumTextField(
-            value = uiState.externalVideoUrl,
-            onValueChange = onUpdateExternalVideoUrl,
-            label = stringResource(R.string.video_field_external_url_label),
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = 10.dp),
-            singleLine = false,
-            minLines = 2,
-        )
-
-        if (uiState.selectedFiles.isNotEmpty()) {
-            Column(
-                modifier = Modifier.padding(top = 12.dp),
-                verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingMicro),
-            ) {
-                uiState.selectedFiles.forEach { file ->
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(SkydownUiTokens.denseRadius))
-                            .background(
-                                Brush.linearGradient(
-                                    colors = listOf(
-                                        colorScheme.skydownCardBackground().copy(alpha = 0.96f),
-                                        pickerAccent.copy(alpha = 0.10f),
-                                        colorScheme.skydownAccentHighlight().copy(alpha = 0.08f),
-                                    ),
-                                ),
-                            )
-                            .border(
-                                width = 1.dp,
-                                color = pickerAccent.copy(alpha = 0.18f),
-                                shape = RoundedCornerShape(SkydownUiTokens.denseRadius),
-                            )
-                            .padding(horizontal = 14.dp, vertical = 12.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingPill),
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Movie,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
-                        )
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = file.fileName,
-                                style = MaterialTheme.typography.bodyMedium,
-                                fontWeight = FontWeight.SemiBold,
-                            )
-                            Text(
-                                text = readableFileSize(file.fileSizeBytes, res),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.65f),
-                            )
-                        }
-                        BrandActionButton(
-                            text = stringResource(R.string.video_action_remove),
-                            onClick = { onRemoveFile(file) },
-                            accent = MaterialTheme.colorScheme.error,
-                            filled = false,
-                            compact = true,
-                        )
-                    }
-                }
-            }
-        }
-
         uiState.validationMessage?.let { message ->
             Text(
                 text = message,
@@ -2024,31 +1895,15 @@ private fun VideoUploadCard(
         }
 
         BrandActionButton(
-            text = if (uiState.isUploading) {
-                stringResource(R.string.video_upload_in_progress)
-            } else {
-                stringResource(R.string.video_upload_cta)
-            },
-            onClick = onUpload,
+            text = stringResource(R.string.video_add_external),
+            onClick = onAddExternalVideo,
             accent = uploadAccent,
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(top = 16.dp),
-            icon = Icons.Default.Movie,
+            icon = Icons.Default.PlayArrow,
             enabled = !uiState.isUploading,
             isLoading = uiState.isUploading,
-        )
-
-        BrandActionButton(
-            text = stringResource(R.string.video_add_external),
-            onClick = onAddExternalVideo,
-            accent = colorScheme.skydownAccent(),
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = 10.dp),
-            icon = Icons.Default.Language,
-            enabled = !uiState.isUploading,
-            filled = false,
         )
     }
 }
@@ -3442,16 +3297,6 @@ private fun VideoPill(
         isActive = isActive,
         onClick = onClick,
     )
-}
-
-private fun readableFileSize(bytes: Long, res: Resources): String {
-    if (bytes <= 0L) return res.getString(R.string.common_unknown_file_size)
-    val megabytes = bytes / 1024f / 1024f
-    return if (megabytes >= 1024f) {
-        res.getString(R.string.video_size_gb, megabytes / 1024f)
-    } else {
-        res.getString(R.string.video_size_mb, megabytes)
-    }
 }
 
 private fun formatVideoDate(timestamp: Long): String {

@@ -1852,7 +1852,7 @@ final class AgentChatViewModel: ObservableObject {
            let code = FunctionsErrorCode(rawValue: nsError.code) {
             switch code {
             case .notFound, .unimplemented:
-                return "Dieser Agent-Bereich wird gerade vorbereitet."
+                return "Der Agent braucht aktuell den kostenpflichtigen Server-Tarif. Der Text-Bot funktioniert auch im kostenlosen Modus."
             case .unavailable:
                 return "Der 22kydwn Agent ist gerade kurz nicht erreichbar."
             case .deadlineExceeded:
@@ -1865,7 +1865,7 @@ final class AgentChatViewModel: ObservableObject {
                 if nsError.localizedDescription.localizedCaseInsensitiveContains("App Check") {
                     return "Der Sicherheitscheck laeuft noch. Bitte kurz erneut versuchen."
                 }
-                return "Der Agent ist gerade noch nicht voll bereit. Bitte in einem Moment erneut versuchen."
+                return "Der Agent braucht aktuell den kostenpflichtigen Server-Tarif. Der Text-Bot funktioniert auch im kostenlosen Modus."
             case .permissionDenied:
                 return AIExperienceLevel.unavailableMessage
             case .unauthenticated:

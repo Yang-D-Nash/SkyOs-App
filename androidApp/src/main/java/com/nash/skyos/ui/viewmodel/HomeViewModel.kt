@@ -683,12 +683,9 @@ class HomeViewModel(
             .get()
             .await()
 
-        val latestDocument = snapshot.documents
+        return snapshot.documents
             .sortedByDescending(::documentTimestamp)
-            .firstOrNull()
-            ?: return null
-
-        return mapFeaturedVideo(latestDocument)
+            .firstNotNullOfOrNull(::mapFeaturedVideo)
     }
 
     private fun mapFeaturedVideo(document: com.google.firebase.firestore.DocumentSnapshot): FeaturedVideoHighlight? {
@@ -705,7 +702,7 @@ class HomeViewModel(
             embedUrl = document.getString("embedURL").orEmpty(),
             sourceProvider = document.getString("sourceProvider")
                 ?: ExternalMediaProvider.FIREBASE_STORAGE.rawValue,
-        )
+        ).takeIf { it.isYouTubeSource }
     }
 
     private fun documentTimestamp(document: com.google.firebase.firestore.DocumentSnapshot): Long {

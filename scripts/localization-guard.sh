@@ -3,12 +3,12 @@ set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
-python3 - <<'PY'
+python3 - "$ROOT_DIR" <<'PY'
 from pathlib import Path
 import re
 import sys
 
-root = Path("""/Users/nash/StudioProjects/SkyOs-App""")
+root = Path(sys.argv[1])
 swift_file = root / "Skydown App/Views/Settings/SettingsView.swift"
 kotlin_file = root / "androidApp/src/main/java/com/nash/skyos/ui/screen/SettingsScreen.kt"
 

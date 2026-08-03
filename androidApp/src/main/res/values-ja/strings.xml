@@ -189,8 +189,8 @@
     <string name="auth_register_legal_version">Legal version: %1$s</string>
     <string name="auth_register_accept_terms">I accept the Terms and Conditions (AGB).</string>
     <string name="auth_register_accept_privacy">I accept the Privacy Policy.</string>
-    <string name="auth_register_ai_optin">I agree to send my AI prompts and optional attachments to Google Cloud / Vertex AI (Gemini).</string>
-    <string name="auth_register_ai_disclosure">If enabled, 22kydwn sends AI prompts, optional file attachments, recent conversation context, account identifier, usage metadata and AI outputs to Google Cloud / Vertex AI (Gemini). AI stays off until you opt in.</string>
+    <string name="auth_register_ai_optin">I agree to send my AI prompts and optional attachments to Google Gemini through Firebase AI Logic or Vertex AI.</string>
+    <string name="auth_register_ai_disclosure">If enabled, 22kydwn sends AI prompts, optional file attachments, recent conversation context, account identifier, usage metadata and AI outputs to Google Gemini through Firebase AI Logic or Vertex AI. AI stays off until you opt in.</string>
     <string name="auth_register_open_terms">Open AGB</string>
     <string name="auth_register_open_privacy">Open Privacy</string>
     <string name="auth_google_register_missing_token">Google registration did not return a valid token.</string>

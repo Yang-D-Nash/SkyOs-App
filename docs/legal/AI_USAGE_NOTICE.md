@@ -35,7 +35,7 @@ These controls are part of platform safety and cost management.
 
 AI stays off for an account until the user opts in to AI data sharing. After opt-in, 22kydwn may send
 AI prompts, optional file attachments, recent conversation context, account identifier, usage metadata,
-and AI outputs to Google Cloud / Vertex AI (Gemini) so Bot, Visuals, and Agent can respond.
+and AI outputs to Google Gemini through Firebase AI Logic or Vertex AI so Bot, Visuals, and Agent can respond.
 
 If enabled, Agent or automation work may additionally route through xAI/Grok, optional Manus BYOS, the
 owner-managed Activepieces workflow gateway, or optional user-owned Activepieces/n8n workflows. These

@@ -1028,6 +1028,10 @@ final class AIChatViewModel: ObservableObject {
     }
 
     private func userFacingErrorMessage(for error: Error) -> String {
+        if let serviceError = error as? AIChatServiceError {
+            return serviceError.errorDescription ?? "Der 22kydwn Bot ist gerade kurz pausiert."
+        }
+
         let nsError = error as NSError
 
         if nsError.domain == FunctionsErrorDomain,

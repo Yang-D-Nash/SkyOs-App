@@ -191,8 +191,8 @@
     <string name="auth_register_legal_version">Rechtliche Version: %1$s</string>
     <string name="auth_register_accept_terms">Ich akzeptiere die Allgemeinen Geschäftsbedingungen (AGB).</string>
     <string name="auth_register_accept_privacy">Ich akzeptiere die Datenschutzerklärung.</string>
-    <string name="auth_register_ai_optin">Ich stimme zu, meine KI-Prompts und optionale Anhänge an Google Cloud / Vertex AI (Gemini) zu senden.</string>
-    <string name="auth_register_ai_disclosure">Wenn aktiviert, sendet 22kydwn KI-Prompts, optionale Dateianhänge, aktuellen Chat-Kontext, Konto-ID, Nutzungsmetadaten und KI-Ausgaben an Google Cloud / Vertex AI (Gemini). KI bleibt aus, bis du zustimmst.</string>
+    <string name="auth_register_ai_optin">Ich stimme zu, meine KI-Prompts und optionale Anhänge an Google Gemini über Firebase AI Logic oder Vertex AI zu senden.</string>
+    <string name="auth_register_ai_disclosure">Wenn aktiviert, sendet 22kydwn KI-Prompts, optionale Dateianhänge, aktuellen Chat-Kontext, Konto-ID, Nutzungsmetadaten und KI-Ausgaben an Google Gemini über Firebase AI Logic oder Vertex AI. KI bleibt aus, bis du zustimmst.</string>
     <string name="auth_register_open_terms">AGB öffnen</string>
     <string name="auth_register_open_privacy">Datenschutz öffnen</string>
     <string name="auth_google_register_missing_token">Google-Registrierung hat kein gültiges Token geliefert.</string>
@@ -557,9 +557,9 @@
     <string name="common_unknown_file_size">Unbekannte Dateigröße</string>
     <string name="video_topbar_title">Video</string>
     <string name="video_topbar_subtitle">Clips und Kollaborationen.</string>
-    <string name="video_cd_open_upload">Upload öffnen</string>
+    <string name="video_cd_open_upload">YouTube-Link hinzufügen</string>
     <string name="video_cd_back">Zurück</string>
-    <string name="video_cd_fab_upload">Hochladen</string>
+    <string name="video_cd_fab_upload">YouTube-Link hinzufügen</string>
     <string name="video_label_original">Original</string>
     <string name="video_feedback_image_uploaded">Bild gespeichert.</string>
     <string name="video_feedback_image_failed">Das Bild konnte nicht hochgeladen werden.</string>
@@ -582,14 +582,14 @@
     <string name="video_tag_admin">ADMIN</string>
     <string name="video_admin_open_editor">Editor öffnen</string>
     <string name="video_admin_hint">Nur für VideoHub-Admins sichtbar.</string>
-    <string name="video_format_title">Formatprüfung</string>
-    <string name="video_format_subtitle">Saubere Uploads halten den Hub schnell und übersichtlich.</string>
+    <string name="video_format_title">YouTube-Link</string>
+    <string name="video_format_subtitle">Der Hub speichert Links statt Videodateien.</string>
     <string name="video_tag_format">FORMAT</string>
-    <string name="video_format_body">MP4, MOV oder M4V bleiben die stabilsten Formate für den Videoplayer und den Videofluss.</string>
+    <string name="video_format_body">Füge eine normale YouTube-Video-URL ein.</string>
     <string name="video_pill_mp4">MP4</string>
     <string name="video_pill_916">9:16 bereit</string>
     <string name="video_pill_compressed">Komprimiert</string>
-    <string name="video_format_body2">Komprimierte Schnitte werden schneller geladen, wirken im Feed ruhiger und bleiben beim Tippen stabil.</string>
+    <string name="video_format_body2">Es wird keine Videodatei in Firebase hochgeladen.</string>
     <string name="video_collab_featured_title">Empfohlene Kollaborationen</string>
     <string name="video_collab_featured_subtitle">Künstler und Kreative, die hinter diesem Look stehen.</string>
     <string name="video_tag_crew">CREW</string>
@@ -642,10 +642,10 @@
     <string name="video_artist_social_pending">Social-Links folgen</string>
     <string name="video_artist_social_links_title">Links</string>
     <string name="video_badge_collab">COLLAB</string>
-    <string name="video_upload_title">Video-Upload</string>
-    <string name="video_upload_subtitle">Nur für Administratoren zugänglicher Bereich für neue Clips und externe Videoquellen.</string>
-    <string name="video_tag_upload">UPLOAD</string>
-    <string name="video_upload_body">Sie steuern direkte Uploads in den Cloud-Speicher oder externe Videolinks für den Hub.</string>
+    <string name="video_upload_title">YouTube-Link hinzufügen</string>
+    <string name="video_upload_subtitle">Einfacher Admin-Eintrag für ein YouTube-Video.</string>
+    <string name="video_tag_upload">YOUTUBE</string>
+    <string name="video_upload_body">Trage Titel und YouTube-URL ein. Die App speichert nur den Link.</string>
     <string name="video_pill_storage">Lagerung</string>
     <string name="video_pill_video_link">Video-Link</string>
     <string name="video_pill_external">Extern</string>
@@ -653,12 +653,12 @@
     <string name="video_field_contact_email">Kontakt E-Mail</string>
     <string name="video_field_note">Hinweis</string>
     <string name="video_select_videos">Videos auswählen</string>
-    <string name="video_upload_or_external">Oder teilen Sie es als externen Videolink.</string>
-    <string name="video_field_external_url_label">Google Drive / MEGA / anderer Videolink</string>
+    <string name="video_upload_or_external">YouTube-Link</string>
+    <string name="video_field_external_url_label">https://youtube.com/watch?v=…</string>
     <string name="video_action_remove">Entfernen</string>
     <string name="video_upload_in_progress">Wird hochgeladen ...</string>
     <string name="video_upload_cta">Videos hochladen</string>
-    <string name="video_add_external">Externes Video freigeben</string>
+    <string name="video_add_external">YouTube-Link speichern</string>
     <string name="video_player_section_title">Jetzt spielen</string>
     <string name="video_tag_live">LIVE</string>
     <string name="video_player_subtitle">Das aktive Video bleibt groß, fokussiert und einfach zu spielen.</string>
@@ -669,7 +669,7 @@
     <string name="video_lib_header_guest">%1$d bereit zu sehen</string>
     <string name="video_lib_subtitle_admin">%1$d Videos in der Liste. Die Liste, der Startseiten-Fokus, das Bearbeiten und das Löschen sind nur für den Besitzer zugänglich.</string>
     <string name="video_lib_subtitle_guest">%1$d Videos sind verfügbar.</string>
-    <string name="video_lib_new_video">Neues Video erstellen</string>
+    <string name="video_lib_new_video">YouTube-Link anlegen</string>
     <string name="video_lib_loading">Videos werden vorbereitet...</string>
     <string name="video_lib_empty">Im Moment sind keine Videos zu sehen. Bitte schauen Sie später wieder vorbei.</string>
     <string name="video_edit_heading">Video bearbeiten</string>
@@ -1820,7 +1820,7 @@ Nachricht:
     <string name="legal_privacy_s4_title">4. Konten, Sicherheit und Firebase</string>
     <string name="legal_privacy_s4_body">Für Authentifizierung, Datenbank, Storage, serverseitige Logik, Produktmetriken und Security-Schutz können Dienste von Firebase und Google Cloud eingesetzt werden, etwa Firebase Auth, Cloud Firestore, Cloud Storage, Cloud Functions, App Check, Remote Config, Analytics, Logging und Kostenkontrolle.</string>
     <string name="legal_privacy_s5_title">5. KI, Workflow und Drittanbieter</string>
-    <string name="legal_privacy_s5_body">KI-Funktionen sind Assistenzfunktionen. Nach aktiver KI-Zustimmung können Prompts, optionale Dateianhänge, aktueller Chat-Kontext, Konto-ID, Nutzungsmetadaten und KI-Ausgaben an Google Cloud / Vertex AI (Gemini) übermittelt werden. Agent-Routen können je nach Konfiguration zusätzlich xAI/Grok, Manus BYOS oder Activepieces/n8n verwenden; diese optionalen Routen sind kontogebunden, serverseitig begrenzt und werden nur für die ausgewählte Funktion genutzt. KI-Ausgaben müssen vor verbindlicher Nutzung geprüft werden.</string>
+    <string name="legal_privacy_s5_body">KI-Funktionen sind Assistenzfunktionen. Nach aktiver KI-Zustimmung können Prompts, optionale Dateianhänge, aktueller Chat-Kontext, Konto-ID, Nutzungsmetadaten und KI-Ausgaben an Google Gemini über Firebase AI Logic oder Vertex AI übermittelt werden. Agent-Routen können je nach Konfiguration zusätzlich xAI/Grok, Manus BYOS oder Activepieces/n8n verwenden; diese optionalen Routen sind kontogebunden, serverseitig begrenzt und werden nur für die ausgewählte Funktion genutzt. KI-Ausgaben müssen vor verbindlicher Nutzung geprüft werden.</string>
     <string name="legal_privacy_s6_title">6. Rechte der Nutzer</string>
     <string name="legal_privacy_s6_body">Sie haben nach Maßgabe der gesetzlichen Voraussetzungen das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit sowie Widerspruch gegen bestimmte Verarbeitungen.</string>
     <string name="legal_privacy_s7_title">7. Datensicherheit und Änderungen</string>
@@ -2040,7 +2040,9 @@ Nachricht:
     <string name="ai_chat_error_offline">Sie sind offline. Der Bot ist wieder verfügbar, sobald das Internet zurückkehrt.</string>
     <string name="ai_chat_error_response_missing">Die Antwort des Bots fehlt.</string>
     <string name="ai_chat_error_response_unreadable">Die Antwort des Bot konnte nicht gelesen werden.</string>
+    <string name="ai_chat_error_text_service_unavailable">Der Text-Bot ist gerade nicht erreichbar. Bitte versuchen Sie es später noch einmal.</string>
     <string name="ai_visual_error_generate_failed">Der visuelle Server kann im Moment kein Bild erzeugen.</string>
+    <string name="ai_visual_error_server_plan_required">Visuals benötigen derzeit den kostenpflichtigen Server-Tarif. Der Text-Bot funktioniert auch im kostenlosen Modus.</string>
     <string name="ai_visual_error_no_image_data">Keine Bilddaten in der Antwort.</string>
     <string name="ai_visual_error_offline">Sie sind offline. Sobald das Internet wieder zur Verfügung steht, kann das Bildmaterial erneut generiert werden.</string>
     <string name="ai_visual_error_response_unreadable">Die visuelle Antwort konnte nicht gelesen werden.</string>
@@ -2096,6 +2098,7 @@ Nachricht:
     <string name="upload_error_path_missing">Der Upload-Pfad fehlt.</string>
     <string name="upload_error_slot_missing">Es fehlt ein Upload-Slot.</string>
     <string name="video_external_link_parse_failed">Externer Videolink konnte nicht erkannt werden.</string>
+    <string name="video_youtube_link_required">Bitte füge einen gültigen YouTube-Video-Link ein.</string>
 
     <!-- Locale fallback sync -->
     <string name="admin_user_error_invalid_user_id">Dieses Konto hat keine gültige Benutzer-ID.</string>
@@ -2205,4 +2208,8 @@ Nachricht:
     <string name="home_signal_commerce">Commerce: %1$s</string>
     <string name="home_signal_system_sync_paused">System: Sync ist derzeit pausiert.</string>
     <string name="home_signal_system_error">System: %1$s</string>
+    <string name="shop_closed_eyebrow">22KYDWN STORE</string>
+    <string name="shop_closed_title">Momentan geschlossen</string>
+    <string name="shop_closed_body">Wir bereiten den nächsten Drop vor und sind demnächst wieder für euch da.</string>
+    <string name="shop_closed_status">BALD WIEDER GEÖFFNET</string>
 </resources>

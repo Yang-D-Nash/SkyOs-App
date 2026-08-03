@@ -7,9 +7,11 @@ readiness.
 ## Current Honest Read
 
 The Apple app is live as **Skydown x 22**, with **22kydwn** as its in-app platform identity. Version
-`1.0.1 (10048)` is the current maintenance release candidate. It fixes the Dangu Artist Page route,
-refreshes Artist mappings, aligns provider information, and carries the existing review hardening
-forward from build `10047`.
+`1.0.2 (10050)` is the current maintenance release candidate. It keeps only Dangu in Music, uses
+owner-managed YouTube links in Video, adds the temporary Shop closure screen, restores intro
+playback, and moves the text Bot to the Spark-compatible Firebase AI Logic path. The App Store
+version is saved with build `10050` and manual release; review submission remains blocked pending
+Firebase AI Logic activation, a production prompt smoke test, and the documented Apple trader check.
 
 The remaining store work is operational rather than conceptual:
 

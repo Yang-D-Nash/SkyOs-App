@@ -1672,7 +1672,7 @@ class AgentViewModel : ViewModel() {
         is FirebaseFunctionsException -> when (error.code) {
             FirebaseFunctionsException.Code.NOT_FOUND,
             FirebaseFunctionsException.Code.UNIMPLEMENTED,
-            -> "Dieser Agent-Bereich wird gerade vorbereitet."
+            -> "Der Agent braucht aktuell den kostenpflichtigen Server-Tarif. Der Text-Bot funktioniert auch im kostenlosen Modus."
             FirebaseFunctionsException.Code.UNAVAILABLE -> "Der 22kydwn Agent ist gerade kurz nicht erreichbar."
             FirebaseFunctionsException.Code.DEADLINE_EXCEEDED -> "Die Agent-Antwort dauert gerade laenger als gewohnt."
             FirebaseFunctionsException.Code.RESOURCE_EXHAUSTED -> {
@@ -1685,7 +1685,7 @@ class AgentViewModel : ViewModel() {
                 if (error.localizedMessage?.contains("App Check", ignoreCase = true) == true) {
                     "Der Sicherheitscheck laeuft noch. Bitte kurz erneut versuchen."
                 } else {
-                    error.localizedMessage?.takeIf { it.isNotBlank() } ?: "Der Agent ist noch nicht voll bereit."
+                    "Der Agent braucht aktuell den kostenpflichtigen Server-Tarif. Der Text-Bot funktioniert auch im kostenlosen Modus."
                 }
             FirebaseFunctionsException.Code.PERMISSION_DENIED ->
                 AppTextResolver.string(R.string.ai_level_unavailable)

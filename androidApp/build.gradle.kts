@@ -53,8 +53,8 @@ android {
         minSdk = 26
         targetSdk = 36
         // Source of truth for Play versionName/versionCode; release scripts and verify_android_release_artifacts.sh read these.
-        versionCode = 10043
-        versionName = "1.0.2"
+        versionCode = 10044
+        versionName = "1.0.3"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {

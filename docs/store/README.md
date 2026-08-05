@@ -7,12 +7,13 @@ readiness.
 ## Current Honest Read
 
 The Apple app is live as **Skydown x 22**, with **22kydwn** as its in-app platform identity. Version
-`1.0.2 (10051)` is the current maintenance source candidate. It keeps the complete Music Artist
+`1.0.3 (10051)` is the current maintenance source candidate. It keeps the complete Music Artist
 catalog while merging the duplicate `Dangu61` alias into `Dangu`, uses owner-managed YouTube links
 in Video, adds the temporary Shop closure screen, restores intro playback, and moves the text Bot to
-the Spark-compatible Firebase AI Logic path. App Store build `10050` is saved but superseded and must
-be replaced by `10051` before review. Submission remains blocked pending Firebase AI Logic
-activation, a production prompt smoke test, and the documented Apple trader check.
+the Spark-compatible Firebase AI Logic path. Apple reports the approved `1.0.2` train as closed, so
+the corrected build `10051` must be uploaded and selected under version `1.0.3`. Submission remains
+blocked pending Firebase AI Logic activation, a production prompt smoke test, and the documented
+Apple trader check.
 
 The remaining store work is operational rather than conceptual:
 

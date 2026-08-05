@@ -50,7 +50,7 @@ controlled through the live store listings and public support channels.
 ## Current Rollout Update
 
 - Latest Apple-approved version reported by App Store upload validation: iOS `22kydwn 1.0.2`; confirm the approved build number in App Store Connect.
-- Current App Store source candidate: iOS `22kydwn 1.0.3 (10051)`; Apple reports `1.0.2` as approved and its upload train as closed, so the corrected build moved to `1.0.3`.
+- Current App Store source candidate: iOS `22kydwn 1.0.3 (10051)`; upload succeeded on 2026-08-05 and Apple processing/build selection are pending.
 - Current Android source candidate: `22kydwn 1.0.3`, versionCode `10044`; no public Play rollout is claimed.
 - The approved iOS build includes the launch hardening, Sign in with Apple repair, pre-auth
   Terms/Privacy consent, and optional AI data-sharing disclosure for Google Gemini through Firebase

@@ -25,8 +25,9 @@ practical: copy the relevant wording, then confirm the account-specific fields i
 
 Apple upload validation on 2026-08-05 reports version `1.0.2` as previously approved and its build
 train as closed. The attempted `1.0.2 (10051)` upload was rejected before ingestion. Corrected build
-`1.0.3 (10051)` uploaded successfully at 20:06 CEST and is processing. Create/open version `1.0.3`,
-select build `10051` after processing, and keep manual release; do not add it for review yet.
+`1.0.3 (10051)` uploaded successfully at 20:06 CEST. App Store Connect version `1.0.3` was created
+and saved with build `10051` later that evening. Manual release remains selected, and the version
+was intentionally not added for review.
 
 Android versionCode `10044` is source identity for the next shared candidate. Do not describe it as
 publicly available until a Play production rollout has actually completed.

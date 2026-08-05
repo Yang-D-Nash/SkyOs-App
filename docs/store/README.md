@@ -11,9 +11,10 @@ The Apple app is live as **Skydown x 22**, with **22kydwn** as its in-app platfo
 catalog while merging the duplicate `Dangu61` alias into `Dangu`, uses owner-managed YouTube links
 in Video, adds the temporary Shop closure screen, restores intro playback, and moves the text Bot to
 the Spark-compatible Firebase AI Logic path. Apple reports the approved `1.0.2` train as closed, so
-the corrected build `10051` was uploaded under version `1.0.3` and must be selected after Apple
-finishes processing. Submission remains blocked pending Firebase AI Logic activation, a production
-prompt smoke test, and the documented Apple trader check.
+the corrected build `10051` was uploaded under version `1.0.3`. App Store Connect version `1.0.3`
+was created and saved with build `10051` on 2026-08-05; it was intentionally not added for review.
+Submission remains blocked pending Firebase AI Logic activation, a production prompt smoke test,
+and the documented Apple trader check.
 
 The remaining store work is operational rather than conceptual:
 

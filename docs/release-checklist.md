@@ -14,7 +14,7 @@ Status as of 2026-08-05 CEST:
 - Build `10051` restores the complete Music Artist catalog and merges only the duplicate `Dangu61` alias into `Dangu`. Uploaded build `10050` is superseded and must not be submitted for review.
 - Build `10051` passed the release-identity check, iOS unit suite (12/12), Android catalog unit test and Debug Kotlin compilation on 2026-08-05.
 - Apple rejected the `1.0.2 (10051)` upload before ingestion because `1.0.2` is already approved and the train is closed; the same corrected source is therefore shipping as `1.0.3 (10051)`.
-- The fresh `1.0.3 (10051)` signed archive, Apple Distribution export, identity/signature validation, and App Store Connect upload succeeded on 2026-08-05; Apple processing and build selection are pending.
+- The fresh `1.0.3 (10051)` signed archive, Apple Distribution export, identity/signature validation, App Store Connect upload, processing, version creation, build selection, and metadata save succeeded on 2026-08-05. The version was intentionally not added for review.
 - The text Bot now uses Firebase AI Logic with the no-cost Gemini Developer API path. Firebase Console guided activation and a production-signed prompt smoke test are required before App Review.
 - The public privacy page was updated, deployed to Firebase Hosting, and live-verified for the Firebase AI Logic disclosure.
 - Apple 2026 age-rating questionnaire is current and saved at `4+`; version release is set to manual.

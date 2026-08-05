@@ -84,7 +84,7 @@ The app also includes account, settings, support, and legal surfaces to keep tru
 
 ### What is New — Version 1.0.2
 
-- Music now shows Dangu as the sole Artist
+- Removed the duplicate Dangu61 entry while keeping the complete Artist catalog
 - Video now uses owner-managed YouTube links instead of Firebase video-file uploads
 - Added a dedicated screen for the temporarily closed Shop
 - Restored replayable intro-video playback
@@ -129,7 +129,7 @@ The app includes settings, support, and legal access points so users can underst
 
 ### Release Notes (template)
 
-- Music now shows Dangu as the sole Artist
+- Removed the duplicate Dangu61 entry while keeping the complete Artist catalog
 - Video uses owner-managed YouTube links instead of uploaded video files
 - Added a temporary Shop closure screen
 - Restored replayable intro-video playback

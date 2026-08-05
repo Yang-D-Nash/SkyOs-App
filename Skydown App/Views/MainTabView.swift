@@ -752,7 +752,7 @@ private struct ZweizweiTabView: View {
     @ObservedObject private var artistPagesStore = ArtistPagesStore.shared
     @State private var destination: ZweizweiDestination = .hub
     @State private var catalogInitialArtist: String?
-    @State private var highlightedSocialArtist = "Dangu"
+    @State private var highlightedSocialArtist = "JANNO"
     let artistPageRequest: String?
     let onConsumeArtistPageRequest: () -> Void
     let onOpenCart: () -> Void
@@ -794,7 +794,7 @@ private struct ZweizweiTabView: View {
                                     marks: [.zweizwei],
                                     edgeToEdge: true,
                                     onSurfaceTap: {
-                                        catalogInitialArtist = "Dangu"
+                                        catalogInitialArtist = "JANNO"
                                         withAnimation(
                 SkydownMotion.preferredScreenTransition(accessibilityReduceMotion: accessibilityReduceMotion)
             ) {
@@ -808,7 +808,7 @@ private struct ZweizweiTabView: View {
                                             colorScheme: colorScheme,
                                             tint: AppColors.spotify(for: colorScheme),
                                             onTap: {
-                                                catalogInitialArtist = "Dangu"
+                                                catalogInitialArtist = "JANNO"
                                                 withAnimation(
                 SkydownMotion.preferredScreenTransition(accessibilityReduceMotion: accessibilityReduceMotion)
             ) {
@@ -856,7 +856,7 @@ private struct ZweizweiTabView: View {
                                         accent: AppColors.spotify(for: colorScheme),
                                         accessibilityID: "music.hub.open_catalog"
                                     ) {
-                                        catalogInitialArtist = "Dangu"
+                                        catalogInitialArtist = "JANNO"
                                         withAnimation(
                 SkydownMotion.preferredScreenTransition(accessibilityReduceMotion: accessibilityReduceMotion)
             ) {

@@ -1,6 +1,6 @@
 # 22kydwn Store Upload Runbook
 
-Last updated: 2026-08-03 CEST (maintenance update 1.0.2 build 10050 uploaded; Firebase AI Logic activation pending before review.)
+Last updated: 2026-08-05 CEST (corrected maintenance build 10051 prepared; build 10050 superseded before review.)
 Owner: Release Engineering
 
 Single source of truth for current release state: this file.
@@ -12,23 +12,23 @@ If any other release note conflicts with this runbook, follow this runbook.
 - Bundle ID: `com.skydown.ios`
 - Display Name: `22kydwn` (from `SkydownApp-Info.plist`)
 - Version: `1.0.2`
-- Build: `10050` (current maintenance release candidate)
+- Build: `10051` (current corrected maintenance source candidate)
 - Team ID: `F3BNLG6L7P`
 
 ### Android
 - Application ID: `com.nash.skyos`
 - App Label: `22kydwn`
 - versionName: `1.0.2`
-- versionCode: `10042`
+- versionCode: `10043`
 - Play Billing Library: `8.3.0`
 
 ## Current Release Status
 
 - Live Apple storefront: **Skydown x 22 1.0**, released 2026-06-17. The installed app uses **22kydwn** as its platform and launcher identity.
-- Current maintenance candidate: iOS **1.0.2 (10050)**. It adds the Dangu-only catalog, YouTube-link video flow, closed-shop screen, restored intro playback, and a Spark-compatible text bot through Firebase AI Logic. This fresh version is required because App Store version `1.0.1` is already Ready for Distribution; build `10049` cannot become a new public version.
+- Current maintenance source candidate: iOS **1.0.2 (10051)**. It restores the complete Music Artist catalog while merging only the duplicate `Dangu61` alias into `Dangu`, and retains the YouTube-link video flow, closed-shop screen, restored intro playback, and Spark-compatible text bot through Firebase AI Logic. Uploaded build `10050` is superseded and must not be submitted for review.
 - Spark AI architecture: Bot text uses Firebase AI Logic with the Gemini Developer API and `gemini-3.5-flash-lite`; it no longer depends on the `generateAiText` Cloud Function. Visuals and Agent retain their server callables and show a clear paid-server-plan notice when those endpoints are unavailable.
 - **AI release blocker before App Review:** complete Firebase Console → AI Services → AI Logic → Get started → Gemini Developer API for project `skydown-a6add`, then smoke-test one text prompt on a production-signed build. Do not select Blaze for this setup.
-- Android source identity is **22kydwn 1.0.2 (10042)** with the same product changes. Play upload is waiting for the local service-account credential path. No public Play availability is claimed.
+- Android source identity is **22kydwn 1.0.2 (10043)** with the same product changes. Play upload is waiting for the local service-account credential path. No public Play availability is claimed.
 - Build `10048` fixes the stale iOS catalog state that could send the Dangu link to JANNO and adds a Dangu route regression test.
 - The targeted Dangu iPhone UI regression passed on an iPhone 17 Pro / iOS 26.5 simulator on 2026-07-19: Dangu opened the Dangu Artist Page and no JANNO navigation was present.
 - The same targeted Dangu regression passed on the paired iPhone 16 Pro on 2026-07-29: 1 UI test, 0 failures; Dangu opened the Dangu Artist Page and JANNO navigation was absent.
@@ -145,6 +145,8 @@ Firebase AI Logic for client-side text from Vertex AI for server-side Visuals an
 
 ### Current 1.0.2 Status
 
+- Build `10051` source correction: **PREPARED AND LOCALLY VERIFIED** on 2026-08-05; the full Artist catalog remains available and `Dangu61` canonicalizes to the single visible `Dangu` entry. Release identity, static catalog guards, iOS unit suite (12/12), Android catalog unit test, and Debug Kotlin compilation passed. Fresh archive, upload, selection, and device smoke are pending.
+- Build `10050`: **SUPERSEDED BEFORE REVIEW** because its Music catalog was unintentionally restricted to Dangu. It was not submitted for review and must not be selected for submission.
 - Build `10050` archive and App Store IPA export: **SUCCEEDED** on 2026-08-03; archive path `/Users/yangd.nashblank/.cache/skyos-release-10050/build/ios/Skydown-App-1.0.2-10050.xcarchive`, exported IPA `/Users/yangd.nashblank/.cache/skyos-release-10050/build/ios/export-10050/22kydwn.ipa`.
 - Build `10050` App Store Connect upload: **SUCCEEDED** at 2026-08-03 22:19 CEST; Apple reported `Uploaded package is processing`. No review submission or automatic release was triggered.
 - App Store version `1.0.2`: **CREATED AND SAVED** at 2026-08-03 22:43 CEST with build `10050`, German release notes, updated App Review notes, and manual release selected. `Add for Review` was not clicked.

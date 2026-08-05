@@ -9,7 +9,12 @@ import SwiftUI
 import UIKit
 
 let zweizweiCanonicalArtists = [
-    "Dangu"
+    "JANNO",
+    "MAVE040",
+    "Tangajoe007",
+    "Dangu",
+    "Yang D. Nash",
+    "ThaDude"
 ]
 
 func musicArtistKey(_ artist: String) -> String {
@@ -20,8 +25,46 @@ func musicArtistKey(_ artist: String) -> String {
         .joined()
 }
 
-func mergeZweizweiArtists(_: [String]) -> [String] {
-    ["Dangu"]
+private func canonicalZweizweiArtistName(_ artist: String) -> String {
+    let key = musicArtistKey(artist)
+    switch key {
+    case "janno":
+        return "JANNO"
+    case "mave", "mave040":
+        return "MAVE040"
+    case "tangajoe", "tangajoe007":
+        return "Tangajoe007"
+    case "dangu", "dangu61":
+        return "Dangu"
+    default:
+        return artist.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+}
+
+func mergeZweizweiArtists(_ liveArtists: [String]) -> [String] {
+    var merged: [String: String] = [:]
+    var order: [String] = []
+
+    for artist in zweizweiCanonicalArtists {
+        let canonical = canonicalZweizweiArtistName(artist)
+        let key = musicArtistKey(canonical)
+        if merged[key] == nil {
+            order.append(key)
+        }
+        merged[key] = canonical
+    }
+
+    for artist in liveArtists {
+        let canonical = canonicalZweizweiArtistName(artist)
+        guard !canonical.isEmpty else { continue }
+        let key = musicArtistKey(canonical)
+        if merged[key] == nil {
+            order.append(key)
+            merged[key] = canonical
+        }
+    }
+
+    return order.compactMap { merged[$0] }
 }
 
 struct MusicBadge: View {
@@ -372,6 +415,33 @@ struct MusicInstagramDestination: Identifiable {
 }
 
 let artistInstagramDestinations: [String: MusicInstagramDestination] = [
+    musicArtistKey("JANNO"): MusicInstagramDestination(
+        id: "artist_janno",
+        title: "JANNO",
+        handle: "@janno_official_",
+        urlString: "https://www.instagram.com/janno_official_/",
+        helper: "Artist aktuell ausgewaehlt",
+        spotifyURLString: "https://open.spotify.com/artist/7hpiHzP9aLLb5liDLxtwhM",
+        artistPageName: "JANNO"
+    ),
+    musicArtistKey("MAVE040"): MusicInstagramDestination(
+        id: "artist_mave",
+        title: "MAVE040",
+        handle: "@mave040_official",
+        urlString: "https://www.instagram.com/mave040_official/",
+        helper: "Artist aktuell ausgewaehlt",
+        spotifyURLString: "https://open.spotify.com/artist/063fLJsBxNLbnInxl0BnDg",
+        artistPageName: "MAVE040"
+    ),
+    musicArtistKey("Tangajoe007"): MusicInstagramDestination(
+        id: "artist_tangajoe007",
+        title: "Tangajoe007",
+        handle: "@tangajoe007",
+        urlString: "https://www.instagram.com/tangajoe007/",
+        helper: "Artist aktuell ausgewaehlt",
+        spotifyURLString: "https://open.spotify.com/artist/0OA5dgpVdwzI8K82m8FPxN",
+        artistPageName: "Tangajoe007"
+    ),
     musicArtistKey("Dangu"): MusicInstagramDestination(
         id: "artist_dangu",
         title: "Dangu",
@@ -380,6 +450,24 @@ let artistInstagramDestinations: [String: MusicInstagramDestination] = [
         helper: "Artist aktuell ausgewaehlt",
         spotifyURLString: "https://open.spotify.com/artist/08rIanUNO6en6coKEafyPO?si=iDnJKScMQYGZEB_ZHArkNQ",
         artistPageName: "Dangu"
+    ),
+    musicArtistKey("Yang D. Nash"): MusicInstagramDestination(
+        id: "artist_yang_d_nash",
+        title: "Yang D. Nash",
+        handle: "@y.d.nash",
+        urlString: "https://www.instagram.com/y.d.nash/",
+        helper: "Artist aktuell ausgewaehlt",
+        spotifyURLString: "https://open.spotify.com/artist/63Sh0kQAWW3ZWn2aKDksbo",
+        artistPageName: "Yang D. Nash"
+    ),
+    musicArtistKey("ThaDude"): MusicInstagramDestination(
+        id: "artist_thadude",
+        title: "ThaDude",
+        handle: "@thadude_offizielle",
+        urlString: "https://www.instagram.com/thadude_offizielle/",
+        helper: "Artist aktuell ausgewaehlt",
+        spotifyURLString: "https://open.spotify.com/artist/0Jmb7DXFkKxxRjqD70vi0e",
+        artistPageName: "ThaDude"
     )
 ]
 

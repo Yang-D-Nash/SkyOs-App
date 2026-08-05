@@ -1843,11 +1843,46 @@ private data class MusicHubSocialLink(
 
 private val musicHubFallbackInstagramQuickLinks = listOf(
     MusicHubSocialLink(
+        "JANNO",
+        "@janno_official_",
+        "https://www.instagram.com/janno_official_/",
+        "JANNO",
+        "https://open.spotify.com/artist/7hpiHzP9aLLb5liDLxtwhM",
+    ),
+    MusicHubSocialLink(
+        "MAVE040",
+        "@mave040_official",
+        "https://www.instagram.com/mave040_official/",
+        "MAVE040",
+        "https://open.spotify.com/artist/063fLJsBxNLbnInxl0BnDg",
+    ),
+    MusicHubSocialLink(
+        "Tangajoe007",
+        "@tangajoe007",
+        "https://www.instagram.com/tangajoe007/",
+        "Tangajoe007",
+        "https://open.spotify.com/artist/0OA5dgpVdwzI8K82m8FPxN",
+    ),
+    MusicHubSocialLink(
         "Dangu",
         "@danguofficial",
         "https://www.instagram.com/danguofficial/",
         "Dangu",
         "https://open.spotify.com/artist/08rIanUNO6en6coKEafyPO?si=iDnJKScMQYGZEB_ZHArkNQ",
+    ),
+    MusicHubSocialLink(
+        "Yang D. Nash",
+        "@y.d.nash",
+        "https://www.instagram.com/y.d.nash/",
+        "Yang D. Nash",
+        "https://open.spotify.com/artist/63Sh0kQAWW3ZWn2aKDksbo",
+    ),
+    MusicHubSocialLink(
+        "ThaDude",
+        "@thadude_offizielle",
+        "https://www.instagram.com/thadude_offizielle/",
+        "ThaDude",
+        "https://open.spotify.com/artist/0Jmb7DXFkKxxRjqD70vi0e",
     ),
 )
 
@@ -2108,7 +2143,7 @@ private fun ZweizweiMusicLaneScreen(
     var catalogInitialArtist by rememberSaveable { mutableStateOf<String?>(null) }
     var selectedArtistPage by rememberSaveable { mutableStateOf<String?>(null) }
     var artistPageReturnDestination by rememberSaveable { mutableStateOf(ZweizweiMusicDestination.Hub) }
-    var highlightedSocialArtist by rememberSaveable { mutableStateOf("Dangu") }
+    var highlightedSocialArtist by rememberSaveable { mutableStateOf("JANNO") }
     val hubListState = rememberLazyListState()
     val hubHorizontalPadding = if (useCompactHubVisuals) 15.dp else 16.dp
     val hubTopPadding = if (useCompactHubVisuals) 12.dp else 18.dp
@@ -2247,7 +2282,7 @@ private fun ZweizweiMusicLaneScreen(
                                 edgeToEdge = true,
                                 topContentPadding = 0.dp,
                                 onSurfaceClick = {
-                                    catalogInitialArtist = "Dangu"
+                                    catalogInitialArtist = "JANNO"
                                     destination = ZweizweiMusicDestination.Catalog
                                 },
                             ) {
@@ -2256,7 +2291,7 @@ private fun ZweizweiMusicLaneScreen(
                                         text = stringResource(R.string.music_hub_catalog_title),
                                         tint = MaterialTheme.colorScheme.primary,
                                         onClick = {
-                                            catalogInitialArtist = "Dangu"
+                                            catalogInitialArtist = "JANNO"
                                             destination = ZweizweiMusicDestination.Catalog
                                         },
                                     )
@@ -2272,7 +2307,7 @@ private fun ZweizweiMusicLaneScreen(
                         item {
                             MusicHubQuickActions(
                                 onOpenCatalog = {
-                                    catalogInitialArtist = "Dangu"
+                                    catalogInitialArtist = "JANNO"
                                     destination = ZweizweiMusicDestination.Catalog
                                 },
                                 onOpenStudio = { destination = ZweizweiMusicDestination.NicmaProducer },

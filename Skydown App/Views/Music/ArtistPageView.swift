@@ -1292,7 +1292,7 @@ struct ArtistPageView: View {
                 ArtistPageInputField(
                     title: "Artist-Name (22)",
                     text: $artistNameDraft,
-                    placeholder: "z. B. Dangu",
+                    placeholder: "z. B. JANNO",
                     colorScheme: colorScheme
                 )
                 Text("Aendert Anzeigenamen und Artist-Page-Adresse.")

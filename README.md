@@ -49,8 +49,9 @@ des Produkts bleibt **22kydwn** die zentrale Plattformbezeichnung.
 
 Die App ist seit dem 17. Juni 2026 im Apple App Store verfügbar. Das nächste Wartungsupdate `1.0.2`
 konzentriert sich auf korrekte Artist-Verlinkungen, konsistente Anbieterangaben, technische
-Stabilität und Performance. Der Music-Bereich zeigt ausschließlich Dangu; ein Regressionstest
-sichert den mobilen Dangu-Link gegen falsche Artist-Ziele ab. Das bestehende Introvideo wird beim
+Stabilität und Performance. Der vollständige Music-Katalog bleibt erhalten; lediglich der doppelte
+Alias `Dangu61` wird mit `Dangu` zusammengeführt. Regressionstests sichern sowohl die Artist-Liste
+als auch den mobilen Dangu-Link gegen falsche Ziele ab. Das bestehende Introvideo wird beim
 normalen App-Start abgespielt und kann jederzeit geschlossen oder auf der Startfläche erneut geöffnet
 werden.
 

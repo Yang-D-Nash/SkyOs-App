@@ -86,7 +86,7 @@ im Produkt sichtbar bleibt.
 
 ### English
 
-- Music now shows Dangu as the sole Artist
+- Removed the duplicate Dangu61 entry while keeping the complete Artist catalog
 - Video now uses owner-managed YouTube links instead of Firebase video-file uploads
 - Added a dedicated screen for the temporarily closed Shop
 - Restored replayable intro-video playback
@@ -95,7 +95,7 @@ im Produkt sichtbar bleibt.
 
 ### Deutsch
 
-- Im Musikbereich wird ausschließlich Dangu angezeigt
+- Der doppelte Eintrag Dangu61 wurde entfernt; der vollständige Artist-Katalog bleibt erhalten
 - Videos werden über vom Admin gepflegte YouTube-Links geöffnet
 - Für den vorübergehend geschlossenen Shop gibt es einen eigenen Hinweisbildschirm
 - Das Intro-Video wird wieder zuverlässig abgespielt und kann erneut gestartet werden

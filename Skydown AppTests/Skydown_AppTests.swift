@@ -11,6 +11,22 @@ import Testing
 
 struct Skydown_AppTests {
 
+    @Test func zweizweiCatalogKeepsArtistsAndDeduplicatesDanguAlias() async throws {
+        let merged = mergeZweizweiArtists(["Dangu61", "Dangu", "New Artist"])
+
+        #expect(merged == [
+            "JANNO",
+            "MAVE040",
+            "Tangajoe007",
+            "Dangu",
+            "Yang D. Nash",
+            "ThaDude",
+            "New Artist"
+        ])
+        #expect(merged.filter { $0 == "Dangu" }.count == 1)
+        #expect(!merged.contains("Dangu61"))
+    }
+
     @Test func sanitizedUsernamePrefersPreferredValueAndClampsToFirestoreLimit() async throws {
         let longName = "  This Display Name Is Definitely Longer Than Thirty Two Chars  "
 

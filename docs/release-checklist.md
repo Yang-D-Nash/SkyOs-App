@@ -6,12 +6,13 @@ Single source of truth for live release state is `docs/release/store-upload-runb
 
 ## Current RC Snapshot
 
-Status as of 2026-08-03 CEST:
+Status as of 2026-08-05 CEST:
 
 - Umbrella rebrand to **22kydwn** is in code, legal, store copy, and README.
 - Sub-brands: **Skydown Entertainment** (video), **ZweiZwei** (music); merch line artwork unchanged.
-- Current RC identity: iOS `Skydown x 22 / 22kydwn 1.0.2 (10050)`, Android `22kydwn 1.0.2 (10042)`.
-- iOS `1.0.2 (10050)` passed Debug compilation, signed archive/export validation, and App Store Connect upload; the App Store version is created, build `10050` is assigned, metadata is saved, and manual release remains selected.
+- Current RC identity: iOS `Skydown x 22 / 22kydwn 1.0.2 (10051)`, Android `22kydwn 1.0.2 (10043)`.
+- Build `10051` restores the complete Music Artist catalog and merges only the duplicate `Dangu61` alias into `Dangu`. Uploaded build `10050` is superseded and must not be submitted for review.
+- Build `10051` passed the release-identity check, iOS unit suite (12/12), Android catalog unit test and Debug Kotlin compilation on 2026-08-05.
 - The text Bot now uses Firebase AI Logic with the no-cost Gemini Developer API path. Firebase Console guided activation and a production-signed prompt smoke test are required before App Review.
 - The public privacy page was updated, deployed to Firebase Hosting, and live-verified for the Firebase AI Logic disclosure.
 - Apple 2026 age-rating questionnaire is current and saved at `4+`; version release is set to manual.
@@ -23,7 +24,7 @@ Status as of 2026-08-03 CEST:
 Before upload:
 
 1. `./scripts/release_identity_check.sh`
-2. Fresh iOS archive for build `10050`; Android artifacts only when the Play candidate is being shipped
+2. Fresh iOS archive for build `10051`; Android artifacts only when the Play candidate is being shipped
 3. Paste store text; map screenshots to `22kydwn`
 4. Device smoke: Home, AI, Agent, ZweiZwei, Skydown Entertainment video, Shop, Settings/Legal
 5. Trigger or verify public README sync (`Sync public README` workflow on `main`)

@@ -12,7 +12,16 @@ import Testing
 struct Skydown_AppTests {
 
     @Test func zweizweiCatalogKeepsArtistsAndDeduplicatesDanguAlias() async throws {
-        let merged = mergeZweizweiArtists(["Dangu61", "Dangu", "New Artist"])
+        let merged = mergeZweizweiArtists([
+            "Janno",
+            "MAVE",
+            "Tangajoe",
+            "Dangu61",
+            "Dangu",
+            "Y.D. Nash",
+            "thadude",
+            "New Artist"
+        ])
 
         #expect(merged == [
             "JANNO",
@@ -25,6 +34,26 @@ struct Skydown_AppTests {
         ])
         #expect(merged.filter { $0 == "Dangu" }.count == 1)
         #expect(!merged.contains("Dangu61"))
+        #expect(!merged.contains("MAVE"))
+        #expect(!merged.contains("Tangajoe"))
+        #expect(!merged.contains("Y.D. Nash"))
+    }
+
+    @Test func zweizweiAliasesAlwaysResolveToTheSixPublicArtists() async throws {
+        #expect(canonicalZweizweiArtistName("Janno") == "JANNO")
+        #expect(canonicalZweizweiArtistName("MAVE") == "MAVE040")
+        #expect(canonicalZweizweiArtistName("Tangajoe") == "Tangajoe007")
+        #expect(canonicalZweizweiArtistName("Dangu61") == "Dangu")
+        #expect(canonicalZweizweiArtistName("Y.D. Nash") == "Yang D. Nash")
+        #expect(canonicalZweizweiArtistName("thadude") == "ThaDude")
+    }
+
+    @Test func videoHubAcceptsOnlyConcreteYouTubeVideoLinks() async throws {
+        #expect(isYouTubeVideoURL("https://www.youtube.com/watch?v=aqz-KE-bpKQ"))
+        #expect(isYouTubeVideoURL("https://youtu.be/aqz-KE-bpKQ"))
+        #expect(isYouTubeVideoURL("https://www.youtube.com/shorts/aqz-KE-bpKQ"))
+        #expect(!isYouTubeVideoURL("https://www.youtube.com/@skydown"))
+        #expect(!isYouTubeVideoURL("https://vimeo.com/123456"))
     }
 
     @Test func sanitizedUsernamePrefersPreferredValueAndClampsToFirestoreLimit() async throws {

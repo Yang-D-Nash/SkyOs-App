@@ -403,6 +403,8 @@ service cloud.firestore {
         "isPublic",
         "isHomeFeatured",
         "createdAt",
+        "updatedAt",
+        "updatedBy",
         "sourceProvider",
         "sourceFileID"
       ])
@@ -422,6 +424,8 @@ service cloud.firestore {
       && request.resource.data.isPublic is bool
       && request.resource.data.isHomeFeatured is bool
       && request.resource.data.createdAt is timestamp
+      && optionalMapTimestamp(request.resource.data, "updatedAt")
+      && optionalMapString(request.resource.data, "updatedBy", 128)
       && validMediaProvider(request.resource.data.sourceProvider)
       && optionalMapString(request.resource.data, "sourceFileID", 256)
       && hasVideoSource(request.resource.data);

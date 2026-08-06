@@ -110,6 +110,7 @@ data class VideoHubUiState(
     val email: String = "",
     val notes: String = "",
     val externalVideoUrl: String = "",
+    val isNewVideoPublic: Boolean = true,
     val publicConfig: VideoHubPublicConfig = VideoHubPublicConfig.default(),
     val selectedFiles: List<SelectedVideoFile> = emptyList(),
     val videos: List<VideoHubItem> = emptyList(),

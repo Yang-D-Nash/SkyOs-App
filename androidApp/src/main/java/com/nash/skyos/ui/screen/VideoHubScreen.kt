@@ -594,8 +594,10 @@ fun VideoHubScreen(
                             VideoUploadCard(
                                 uiState = uiState,
                                 onUpdateTitle = viewModel::updateTitle,
+                                onUpdateProjectName = viewModel::updateProjectName,
                                 onUpdateNotes = viewModel::updateNotes,
                                 onUpdateExternalVideoUrl = viewModel::updateExternalVideoUrl,
+                                onUpdateVisibility = viewModel::updateNewVideoVisibility,
                                 onAddExternalVideo = {
                                     dismissKeyboard()
                                     viewModel.addExternalVideo()
@@ -1829,8 +1831,10 @@ private fun SocialActionChip(
 private fun VideoUploadCard(
     uiState: com.nash.skyos.ui.model.VideoHubUiState,
     onUpdateTitle: (String) -> Unit,
+    onUpdateProjectName: (String) -> Unit,
     onUpdateNotes: (String) -> Unit,
     onUpdateExternalVideoUrl: (String) -> Unit,
+    onUpdateVisibility: (Boolean) -> Unit,
     onAddExternalVideo: () -> Unit,
 ) {
     val uploadAccent = YouTubeRed
@@ -1866,6 +1870,15 @@ private fun VideoUploadCard(
                 .padding(top = 16.dp),
         )
         SkydownPremiumTextField(
+            value = uiState.projectName,
+            onValueChange = onUpdateProjectName,
+            label = stringResource(R.string.video_field_project_artist),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 10.dp),
+            singleLine = true,
+        )
+        SkydownPremiumTextField(
             value = uiState.externalVideoUrl,
             onValueChange = onUpdateExternalVideoUrl,
             label = stringResource(R.string.video_field_external_url_label),
@@ -1884,6 +1897,21 @@ private fun VideoUploadCard(
                 .padding(top = 10.dp),
             singleLine = false,
             minLines = 3,
+        )
+
+        BrandActionButton(
+            text = if (uiState.isNewVideoPublic) {
+                stringResource(R.string.common_public)
+            } else {
+                stringResource(R.string.common_private)
+            },
+            onClick = { onUpdateVisibility(!uiState.isNewVideoPublic) },
+            accent = uploadAccent,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 10.dp),
+            icon = if (uiState.isNewVideoPublic) Icons.Default.CheckCircle else Icons.Default.Close,
+            filled = false,
         )
 
         uiState.validationMessage?.let { message ->
@@ -2160,7 +2188,7 @@ private fun VideoLibraryCard(
     onOpenOriginal: (VideoHubItem) -> Unit,
     onToggleHomeFeatured: (VideoHubItem) -> Unit,
     onDeleteVideo: (VideoHubItem) -> Unit,
-    onEditVideo: (VideoHubItem, String, String, String, Boolean) -> Unit,
+    onEditVideo: (VideoHubItem, String, String, String, String, Boolean) -> Boolean,
     onCreateVideo: () -> Unit,
 ) {
     val colorScheme = MaterialTheme.colorScheme
@@ -2276,9 +2304,10 @@ private fun VideoLibraryCard(
                             VideoOwnerEditPanel(
                                 video = video,
                                 onCancel = { editingVideoId = null },
-                                onSave = { title, projectName, notes, isPublic ->
-                                    onEditVideo(video, title, projectName, notes, isPublic)
-                                    editingVideoId = null
+                                onSave = { title, projectName, notes, externalUrl, isPublic ->
+                                    if (onEditVideo(video, title, projectName, notes, externalUrl, isPublic)) {
+                                        editingVideoId = null
+                                    }
                                 },
                             )
                         }
@@ -2293,12 +2322,13 @@ private fun VideoLibraryCard(
 private fun VideoOwnerEditPanel(
     video: VideoHubItem,
     onCancel: () -> Unit,
-    onSave: (String, String, String, Boolean) -> Unit,
+    onSave: (String, String, String, String, Boolean) -> Unit,
 ) {
     val colorScheme = MaterialTheme.colorScheme
     var title by rememberSaveable(video.id) { mutableStateOf(video.title) }
     var projectName by rememberSaveable(video.id) { mutableStateOf(video.projectName) }
     var notes by rememberSaveable(video.id) { mutableStateOf(video.notes) }
+    var externalUrl by rememberSaveable(video.id) { mutableStateOf(video.openUrl) }
     var isPublic by rememberSaveable(video.id) { mutableStateOf(video.isPublic) }
 
     Column(
@@ -2342,14 +2372,22 @@ private fun VideoOwnerEditPanel(
         )
         SkydownPremiumTextField(
             value = projectName,
-            onValueChange = { projectName = it.take(120) },
+            onValueChange = { projectName = it.take(80) },
             label = stringResource(R.string.video_field_project_artist),
             modifier = Modifier.fillMaxWidth(),
             singleLine = true,
         )
         SkydownPremiumTextField(
+            value = externalUrl,
+            onValueChange = { externalUrl = it },
+            label = stringResource(R.string.video_field_external_url_label),
+            modifier = Modifier.fillMaxWidth(),
+            singleLine = false,
+            minLines = 2,
+        )
+        SkydownPremiumTextField(
             value = notes,
-            onValueChange = { notes = it.take(800) },
+            onValueChange = { notes = it.take(1_000) },
             label = stringResource(R.string.video_field_notes),
             modifier = Modifier.fillMaxWidth(),
             singleLine = false,
@@ -2372,7 +2410,7 @@ private fun VideoOwnerEditPanel(
             )
             BrandActionButton(
                 text = stringResource(R.string.video_action_save),
-                onClick = { onSave(title, projectName, notes, isPublic) },
+                onClick = { onSave(title, projectName, notes, externalUrl, isPublic) },
                 accent = colorScheme.skydownAccent(),
                 modifier = Modifier.weight(1f),
             )

@@ -1337,8 +1337,9 @@ test("Owner darf ein externes Drive-Video fuer alle User freigeben", async () =>
 
 test("Owner darf einen YouTube-Link ohne Video-Upload freigeben", async () => {
   const ownerDb = testEnv.authenticatedContext("owner", {role: "owner"}).firestore();
+  const videoRef = doc(ownerDb, "videographyHub", "youtube_link");
 
-  await assertSucceeds(setDoc(doc(ownerDb, "videographyHub", "youtube_link"), {
+  await assertSucceeds(setDoc(videoRef, {
     title: "Dangu auf YouTube",
     projectName: "Dangu",
     email: "owner@example.com",
@@ -1357,6 +1358,15 @@ test("Owner darf einen YouTube-Link ohne Video-Upload freigeben", async () => {
     sourceProvider: "youtube",
     sourceFileID: "dQw4w9WgXcQ",
     createdAt: Timestamp.fromDate(new Date("2026-04-03T18:00:00.000Z")),
+  }));
+
+  await assertSucceeds(updateDoc(videoRef, {
+    title: "Dangu auf YouTube – aktualisiert",
+    externalURL: "https://www.youtube.com/watch?v=aqz-KE-bpKQ",
+    embedURL: "https://www.youtube-nocookie.com/embed/aqz-KE-bpKQ",
+    sourceFileID: "aqz-KE-bpKQ",
+    updatedAt: Timestamp.fromDate(new Date("2026-08-06T10:00:00.000Z")),
+    updatedBy: "owner",
   }));
 });
 

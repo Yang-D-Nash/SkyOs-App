@@ -564,6 +564,12 @@ struct VideoHubView: View {
                 colorScheme: colorScheme
             )
 
+            NicmaUploadField(
+                title: AppLocalized.text("videohub.field.project_artist", fallback: "Projekt / Artist"),
+                text: $viewModel.projectName,
+                colorScheme: colorScheme
+            )
+
             VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingMicro) {
                 Text(AppLocalized.text("videohub.field.note_optional", fallback: "Hinweis (optional)"))
                     .font(.subheadline.weight(.semibold))
@@ -591,6 +597,18 @@ struct VideoHubView: View {
                 keyboard: .URL,
                 autocapitalization: .never
             )
+
+            Toggle(isOn: $viewModel.isNewVideoPublic) {
+                Label(
+                    viewModel.isNewVideoPublic
+                        ? AppLocalized.text("videohub.visibility.public_visible", fallback: "Oeffentlich sichtbar")
+                        : AppLocalized.text("videohub.visibility.private_hidden", fallback: "Privat verborgen"),
+                    systemImage: viewModel.isNewVideoPublic ? "checkmark.circle.fill" : "eye.slash.fill"
+                )
+                .font(.subheadline.weight(.semibold))
+                .foregroundColor(AppColors.text(for: colorScheme))
+            }
+            .toggleStyle(SkydownPremiumToggleStyle(colorScheme: colorScheme))
 
             if let validationMessage = viewModel.validationMessage {
                 Text(validationMessage)
@@ -926,17 +944,20 @@ struct VideoHubView: View {
                                     editingVideoID = nil
                                 }
                             },
-                            onSave: { title, projectName, notes, isPublic in
+                            onSave: { title, projectName, notes, externalURL, isPublic in
                                 Task {
-                                    await viewModel.updateVideo(
+                                    let didSave = await viewModel.updateVideo(
                                         video,
                                         title: title,
                                         projectName: projectName,
                                         notes: notes,
+                                        externalURL: externalURL,
                                         isPublic: isPublic
                                     )
-                                    withAnimation(SkydownMotion.preferredScreenTransition(accessibilityReduceMotion: reduceMotion)) {
-                                        editingVideoID = nil
+                                    if didSave {
+                                        withAnimation(SkydownMotion.preferredScreenTransition(accessibilityReduceMotion: reduceMotion)) {
+                                            editingVideoID = nil
+                                        }
                                     }
                                 }
                             }
@@ -1602,11 +1623,12 @@ private struct VideoOwnerEditPanel: View {
     let video: SkydownVideoHubItem
     let colorScheme: ColorScheme
     let onCancel: () -> Void
-    let onSave: (String, String, String, Bool) -> Void
+    let onSave: (String, String, String, String, Bool) -> Void
 
     @State private var title: String
     @State private var projectName: String
     @State private var notes: String
+    @State private var externalURL: String
     @State private var isPublic: Bool
 
     private var sourceLabel: String {
@@ -1618,7 +1640,7 @@ private struct VideoOwnerEditPanel: View {
         video: SkydownVideoHubItem,
         colorScheme: ColorScheme,
         onCancel: @escaping () -> Void,
-        onSave: @escaping (String, String, String, Bool) -> Void
+        onSave: @escaping (String, String, String, String, Bool) -> Void
     ) {
         self.video = video
         self.colorScheme = colorScheme
@@ -1627,6 +1649,7 @@ private struct VideoOwnerEditPanel: View {
         _title = State(initialValue: video.title)
         _projectName = State(initialValue: video.projectName)
         _notes = State(initialValue: video.notes)
+        _externalURL = State(initialValue: video.openURLString)
         _isPublic = State(initialValue: video.isPublic)
     }
 
@@ -1668,6 +1691,14 @@ private struct VideoOwnerEditPanel: View {
                 title: AppLocalized.text("videohub.field.project_artist", fallback: "Projekt / Artist"),
                 text: $projectName,
                 colorScheme: colorScheme
+            )
+
+            NicmaUploadField(
+                title: AppLocalized.text("videohub.field.external_link", fallback: "https://youtube.com/watch?v=…"),
+                text: $externalURL,
+                colorScheme: colorScheme,
+                keyboard: .URL,
+                autocapitalization: .never
             )
 
             VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingMicro) {
@@ -1723,7 +1754,7 @@ private struct VideoOwnerEditPanel: View {
                     cornerRadius: SkydownLayout.denseRadius,
                     verticalPadding: 11,
                     expandToFullWidth: true,
-                    action: { onSave(title, projectName, notes, isPublic) }
+                    action: { onSave(title, projectName, notes, externalURL, isPublic) }
                 )
                 .frame(maxWidth: .infinity, alignment: .leading)
             }

@@ -1033,7 +1033,7 @@
 "videohub.format.body" = "Fuege eine normale YouTube-Video-URL ein.";
 "videohub.format.smaller_faster" = "Die App speichert nur den Link, keine Videodatei.";
 "videohub.admin.title" = "Video Admin";
-"videohub.admin.subtitle" = "Equipment und Kollaborationen im Editor.";
+"videohub.admin.subtitle" = "YouTube-Links verwalten sowie Equipment und Kollaborationen bearbeiten.";
 "videohub.admin.open_editor" = "Editor oeffnen";
 "videohub.original_title" = "Original";
 "videohub.upload.title" = "YouTube-Link hinzufuegen";
@@ -1056,11 +1056,11 @@
 "videohub.library.count_admin" = "%d Titel im Hub";
 "videohub.library.count_viewer" = "%d zum Schauen bereit";
 "videohub.library.owner_title" = "Videoverwaltung";
-"videohub.library.owner_subtitle" = "Liste ansehen, Startseiten-Video setzen, Clips bearbeiten oder loeschen.";
+"videohub.library.owner_subtitle" = "YouTube-Links ansehen, korrigieren, veroeffentlichen, auf Home setzen oder loeschen.";
 "videohub.library.new" = "Neu";
 "videohub.library.new_a11y" = "Neuen YouTube-Link anlegen";
 "videohub.library.loading" = "Videos werden ruhig vorbereitet ...";
-"videohub.library.empty_admin" = "Noch keine Videos im Hub. Neue Uploads erscheinen hier automatisch.";
+"videohub.library.empty_admin" = "Noch keine YouTube-Links im Hub. Lege oben den ersten Link an.";
 "videohub.library.empty_guest" = "Aktuell sind noch keine Videos freigegeben. Bitte spaeter erneut pruefen.";
 "videohub.route.reel" = "Direkt im Video-Stream";
 "videohub.route.original_in_app" = "Original in App";

@@ -1033,7 +1033,7 @@
 "videohub.format.body" = "Paste a regular YouTube video URL.";
 "videohub.format.smaller_faster" = "The app stores only the link, never the video file.";
 "videohub.admin.title" = "Video admin";
-"videohub.admin.subtitle" = "Equipment & collabs in the editor.";
+"videohub.admin.subtitle" = "Manage YouTube links, equipment, and collaborations.";
 "videohub.admin.open_editor" = "Open editor";
 "videohub.original_title" = "Original";
 "videohub.upload.title" = "Add YouTube link";
@@ -1056,11 +1056,11 @@
 "videohub.library.count_admin" = "%d titles in hub";
 "videohub.library.count_viewer" = "%d ready to watch";
 "videohub.library.owner_title" = "Owner video control";
-"videohub.library.owner_subtitle" = "Browse the list, set the home video, edit or delete clips.";
+"videohub.library.owner_subtitle" = "Review, correct, publish, feature, or delete YouTube links.";
 "videohub.library.new" = "New";
 "videohub.library.new_a11y" = "Create new YouTube link";
 "videohub.library.loading" = "Opening video library…";
-"videohub.library.empty_admin" = "No videos in the hub yet. New uploads appear here automatically.";
+"videohub.library.empty_admin" = "No YouTube links in the hub yet. Add the first link above.";
 "videohub.library.empty_guest" = "No videos are published yet. Please check back later.";
 "videohub.route.reel" = "Inline reel";
 "videohub.route.original_in_app" = "Original in app";

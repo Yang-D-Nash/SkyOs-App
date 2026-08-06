@@ -25,7 +25,7 @@ func musicArtistKey(_ artist: String) -> String {
         .joined()
 }
 
-private func canonicalZweizweiArtistName(_ artist: String) -> String {
+func canonicalZweizweiArtistName(_ artist: String) -> String {
     let key = musicArtistKey(artist)
     switch key {
     case "janno":
@@ -36,6 +36,10 @@ private func canonicalZweizweiArtistName(_ artist: String) -> String {
         return "Tangajoe007"
     case "dangu", "dangu61":
         return "Dangu"
+    case "ydnash", "yangdnash":
+        return "Yang D. Nash"
+    case "thadude":
+        return "ThaDude"
     default:
         return artist.trimmingCharacters(in: .whitespacesAndNewlines)
     }

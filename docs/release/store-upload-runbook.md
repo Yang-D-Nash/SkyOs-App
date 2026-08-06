@@ -1,6 +1,6 @@
 # 22kydwn Store Upload Runbook
 
-Last updated: 2026-08-05 CEST (Apple closed the approved 1.0.2 train; corrected maintenance build 10051 moved to 1.0.3.)
+Last updated: 2026-08-07 CEST (1.0.4 hotfix for the resilient six-artist catalog and complete YouTube-link admin flow.)
 Owner: Release Engineering
 
 Single source of truth for current release state: this file.
@@ -11,24 +11,24 @@ If any other release note conflicts with this runbook, follow this runbook.
 ### iOS
 - Bundle ID: `com.skydown.ios`
 - Display Name: `22kydwn` (from `SkydownApp-Info.plist`)
-- Version: `1.0.3`
-- Build: `10051` (current corrected maintenance source candidate)
+- Version: `1.0.4`
+- Build: `10052` (current Artist/YouTube hotfix candidate)
 - Team ID: `F3BNLG6L7P`
 
 ### Android
 - Application ID: `com.nash.skyos`
 - App Label: `22kydwn`
-- versionName: `1.0.3`
-- versionCode: `10044`
+- versionName: `1.0.4`
+- versionCode: `10045`
 - Play Billing Library: `8.3.0`
 
 ## Current Release Status
 
-- Live Apple storefront: **Skydown x 22 1.0**, released 2026-06-17. The installed app uses **22kydwn** as its platform and launcher identity.
-- Current maintenance source candidate: iOS **1.0.3 (10051)**. Apple rejected the attempted `1.0.2 (10051)` upload on 2026-08-05 because version `1.0.2` is already approved and its pre-release train is closed. The corrected candidate restores the complete Music Artist catalog while merging only the duplicate `Dangu61` alias into `Dangu`, and retains the YouTube-link video flow, closed-shop screen, restored intro playback, and Spark-compatible text bot through Firebase AI Logic.
+- Live Apple storefront: **Skydown x 22 1.0.3 (10051)**, confirmed live by the release owner on 2026-08-06. The installed app uses **22kydwn** as its platform and launcher identity.
+- Current maintenance source candidate: iOS **1.0.4 (10052)**. It makes all six approved ZweiZwei Artists resilient against incomplete or duplicate Firestore documents, canonicalizes the known aliases, and completes the owner-managed YouTube-link create/edit/publish/delete flow without Firebase video-file uploads.
 - Spark AI architecture: Bot text uses Firebase AI Logic with the Gemini Developer API and `gemini-3.5-flash-lite`; it no longer depends on the `generateAiText` Cloud Function. Visuals and Agent retain their server callables and show a clear paid-server-plan notice when those endpoints are unavailable.
-- **AI release blocker before App Review:** complete Firebase Console → AI Services → AI Logic → Get started → Gemini Developer API for project `skydown-a6add`, then smoke-test one text prompt on a production-signed build. Do not select Blaze for this setup.
-- Android source identity is **22kydwn 1.0.3 (10044)** with the same product changes. Play upload is waiting for the local service-account credential path. No public Play availability is claimed.
+- Firebase AI Logic is connected through the Gemini Developer API for project `skydown-a6add`; retain a production-candidate text prompt smoke before final review submission.
+- Android source identity is **22kydwn 1.0.4 (10045)** with the same product changes. Play upload is waiting for the local service-account credential path. No public Play availability is claimed.
 - Build `10048` fixes the stale iOS catalog state that could send the Dangu link to JANNO and adds a Dangu route regression test.
 - The targeted Dangu iPhone UI regression passed on an iPhone 17 Pro / iOS 26.5 simulator on 2026-07-19: Dangu opened the Dangu Artist Page and no JANNO navigation was present.
 - The same targeted Dangu regression passed on the paired iPhone 16 Pro on 2026-07-29: 1 UI test, 0 failures; Dangu opened the Dangu Artist Page and JANNO navigation was absent.
@@ -42,7 +42,7 @@ If any other release note conflicts with this runbook, follow this runbook.
 - Remote config blocker found on 2026-06-07: production `appConfig/paymentMethods.aiSubscriptions` is empty, so StoreKit products will not load until the remote config is enabled with the iOS Product IDs and Apple App ID.
 - `./scripts/release_identity_check.sh` must pass against the build identity block above before archive/upload.
 - Store copy source: `docs/store-listing.md` (App Store + Play descriptions and keywords).
-- Apple currently exposes seller name `Ngoc Anh Nguyen` and still declares the app developer a non-trader. Do not submit the commercial update until Apple accepts the DSA trader evidence for **Nguyen Phuong Ngoc Anh** and the verified Hamburg contact data.
+- Reconfirm the accepted App Store Connect trader status and verified Hamburg contact data before final submission; the 1.0.3 predecessor is already live.
 - Android hotfix candidate: versionCode `10034` corrects the German Payments provider copy (`Stripe`, not `Streifen`) and German close labels. It was uploaded to Google Play internal testing as a draft at 2026-05-12 14:28 CEST, later completed on the internal track, and is not production/public.
 - Google Play API status at 2026-05-12 15:15 CEST: internal track contains `10034` with status `completed`; production, beta, and alpha tracks have no releases. The Samsung Fold installed Play package `versionCode=10034` at 2026-05-12 17:03 CEST and passed the Play-installed hotfix smoke.
 - Previous store uploads iOS `10029` and Android `10032` are superseded and must not be selected for tester/public rollout.

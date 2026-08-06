@@ -6,19 +6,20 @@ Single source of truth for live release state is `docs/release/store-upload-runb
 
 ## Current RC Snapshot
 
-Status as of 2026-08-05 CEST:
+Status as of 2026-08-07 CEST:
 
 - Umbrella rebrand to **22kydwn** is in code, legal, store copy, and README.
 - Sub-brands: **Skydown Entertainment** (video), **ZweiZwei** (music); merch line artwork unchanged.
-- Current RC identity: iOS `Skydown x 22 / 22kydwn 1.0.3 (10051)`, Android `22kydwn 1.0.3 (10044)`.
+- Current RC identity: iOS `Skydown x 22 / 22kydwn 1.0.4 (10052)`, Android `22kydwn 1.0.4 (10045)`.
+- Build `10052` hardens the six-artist catalog against incomplete/duplicate Firestore data and completes the YouTube-only owner create/edit/publish/delete flow.
 - Build `10051` restores the complete Music Artist catalog and merges only the duplicate `Dangu61` alias into `Dangu`. Uploaded build `10050` is superseded and must not be submitted for review.
 - Build `10051` passed the release-identity check, iOS unit suite (12/12), Android catalog unit test and Debug Kotlin compilation on 2026-08-05.
 - Apple rejected the `1.0.2 (10051)` upload before ingestion because `1.0.2` is already approved and the train is closed; the same corrected source is therefore shipping as `1.0.3 (10051)`.
 - The fresh `1.0.3 (10051)` signed archive, Apple Distribution export, identity/signature validation, App Store Connect upload, processing, version creation, build selection, and metadata save succeeded on 2026-08-05. The version was intentionally not added for review.
-- The text Bot now uses Firebase AI Logic with the no-cost Gemini Developer API path. Firebase Console guided activation and a production-signed prompt smoke test are required before App Review.
+- The text Bot uses Firebase AI Logic with the no-cost Gemini Developer API path; the release owner confirmed the Firebase connection.
 - The public privacy page was updated, deployed to Firebase Hosting, and live-verified for the Firebase AI Logic disclosure.
 - Apple 2026 age-rating questionnaire is current and saved at `4+`; version release is set to manual.
-- App Review submission is intentionally blocked while App Store Connect still declares the commercial app developer a non-trader.
+- App Store submission is authorized for the 1.0.4 hotfix; confirm the current trader status remains accepted before the final submit action.
 - Gewerblicher Anbieter: `Nguyen Phuong Ngoc Anh (Yang D. Nash - Skydown)`.
 - DSA business phone: `+49 173 1545312`.
 - Store copy: `docs/store-listing.md` · Console paste sheet: `docs/release/store-console-submission-worksheet.md`.
@@ -26,12 +27,12 @@ Status as of 2026-08-05 CEST:
 Before upload:
 
 1. `./scripts/release_identity_check.sh`
-2. Fresh iOS archive for build `10051`; Android artifacts only when the Play candidate is being shipped
+2. Fresh iOS archive for build `10052`; Android artifacts only when the Play candidate is being shipped
 3. Paste store text; map screenshots to `22kydwn`
 4. Device smoke: Home, AI, Agent, ZweiZwei, Skydown Entertainment video, Shop, Settings/Legal
 5. Trigger or verify public README sync (`Sync public README` workflow on `main`)
 6. Verify Apple DSA trader address, phone number and email in App Store Connect
-7. Enable Firebase AI Logic with **Gemini Developer API** (Spark/no-cost) and smoke-test Bot text; do not submit Review while this is pending
+7. Smoke-test the connected Firebase AI Logic **Gemini Developer API** path on the production candidate
 
 ## 1. Source and Hygiene
 

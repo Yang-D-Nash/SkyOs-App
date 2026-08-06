@@ -221,13 +221,15 @@ final class FirebaseArtistPagesService: ArtistPagesServicing {
         storedArtistName: String
     ) -> String {
         if brand == .zweizwei {
-            let storedKey = storedArtistName
-                .trimmingCharacters(in: .whitespacesAndNewlines)
-                .lowercased()
-                .components(separatedBy: CharacterSet.alphanumerics.inverted)
-                .joined()
-            if documentID == "zweizwei-dangu61" || storedKey == "dangu" || storedKey == "dangu61" {
-                return "Dangu"
+            switch documentID {
+            case "zweizwei-janno": return "JANNO"
+            case "zweizwei-mave", "zweizwei-mave040": return "MAVE040"
+            case "zweizwei-tangajoe", "zweizwei-tangajoe007": return "Tangajoe007"
+            case "zweizwei-dangu", "zweizwei-dangu61": return "Dangu"
+            case "zweizwei-y-d-nash", "zweizwei-yang-d-nash": return "Yang D. Nash"
+            case "zweizwei-thadude": return "ThaDude"
+            default:
+                return canonicalZweizweiArtistName(storedArtistName)
             }
         }
         if brand == .nicma {
@@ -298,16 +300,51 @@ final class ArtistPagesStore: ObservableObject {
     }
 
     func pages(for brand: ArtistPageBrand) -> [ArtistPage] {
-        pages.filter { $0.brand == brand }
-            .sorted { $0.artistName.localizedCaseInsensitiveCompare($1.artistName) == .orderedAscending }
+        let remotePages = pages.filter { $0.brand == brand }
+        guard brand == .zweizwei else {
+            return remotePages.sorted {
+                $0.artistName.localizedCaseInsensitiveCompare($1.artistName) == .orderedAscending
+            }
+        }
+
+        var pagesByArtistKey: [String: ArtistPage] = [:]
+        for page in remotePages {
+            let key = musicArtistKey(canonicalZweizweiArtistName(page.artistName))
+            if let existing = pagesByArtistKey[key] {
+                pagesByArtistKey[key] = resolvedPreferredPage(between: existing, and: page)
+            } else {
+                pagesByArtistKey[key] = page
+            }
+        }
+
+        var resolvedPages = zweizweiCanonicalArtists.map { artistName in
+            pagesByArtistKey.removeValue(forKey: musicArtistKey(artistName))
+                ?? ArtistPage.draft(brand: .zweizwei, artistName: artistName)
+        }
+        resolvedPages.append(
+            contentsOf: pagesByArtistKey.values.sorted {
+                $0.artistName.localizedCaseInsensitiveCompare($1.artistName) == .orderedAscending
+            }
+        )
+        return resolvedPages
     }
 
     func page(for brand: ArtistPageBrand, artistName: String) -> ArtistPage {
-        let slug = artistPageDocumentID(brand: brand, artistName: artistName)
+        let resolvedArtistName = brand == .zweizwei
+            ? canonicalZweizweiArtistName(artistName)
+            : artistName.trimmingCharacters(in: .whitespacesAndNewlines)
+        let slug = artistPageDocumentID(brand: brand, artistName: resolvedArtistName)
         if let page = pages.first(where: { $0.brand == brand && $0.slug == slug }) {
             return page
         }
-        return ArtistPage.draft(brand: brand, artistName: artistName)
+        if brand == .zweizwei,
+           let page = pages.first(where: {
+               $0.brand == brand
+               && musicArtistKey(canonicalZweizweiArtistName($0.artistName)) == musicArtistKey(resolvedArtistName)
+           }) {
+            return page
+        }
+        return ArtistPage.draft(brand: brand, artistName: resolvedArtistName)
     }
 
     func canEdit(_ page: ArtistPage, user: User?) -> Bool {

@@ -51,12 +51,14 @@ fun musicArtistKey(artist: String): String {
         .replace(Regex("[^a-z0-9]+"), "")
 }
 
-private fun canonicalZweizweiArtistName(artist: String): String {
+fun canonicalZweizweiArtistName(artist: String): String {
     return when (musicArtistKey(artist)) {
         "janno" -> "JANNO"
         "mave", "mave040" -> "MAVE040"
         "tangajoe", "tangajoe007" -> "Tangajoe007"
         "dangu", "dangu61" -> "Dangu"
+        "ydnash", "yangdnash" -> "Yang D. Nash"
+        "thadude" -> "ThaDude"
         else -> artist.trim()
     }
 }

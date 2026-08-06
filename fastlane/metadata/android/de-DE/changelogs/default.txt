@@ -1,1 +1,1 @@
-Korrekte Artist-Verlinkungen, konsistente Anbieterangaben und Stabilitätsverbesserungen.
+Alle sechs ZweiZwei-Artists bleiben sichtbar. Videos werden vom Admin ausschließlich als YouTube-Links angelegt, bearbeitet und veröffentlicht.

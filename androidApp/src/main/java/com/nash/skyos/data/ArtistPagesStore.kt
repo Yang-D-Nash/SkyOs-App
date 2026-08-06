@@ -5,6 +5,9 @@ import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.ListenerRegistration
 import com.google.firebase.firestore.SetOptions
+import com.nash.skyos.ui.model.canonicalZweizweiArtistName
+import com.nash.skyos.ui.model.defaultZweizweiMusicArtists
+import com.nash.skyos.ui.model.musicArtistKey
 import com.skydown.shared.model.User
 import com.skydown.shared.model.isPlatformOwner
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -88,10 +91,16 @@ private fun canonicalArtistNameForDocument(
     documentId: String,
     storedArtistName: String,
 ): String {
-    if (brand == ArtistPageBrand.Zweizwei &&
-        (documentId == "zweizwei-dangu61" || artistPageSlug(storedArtistName) in setOf("dangu", "dangu61"))
-    ) {
-        return "Dangu"
+    if (brand == ArtistPageBrand.Zweizwei) {
+        return when (documentId) {
+            "zweizwei-janno" -> "JANNO"
+            "zweizwei-mave", "zweizwei-mave040" -> "MAVE040"
+            "zweizwei-tangajoe", "zweizwei-tangajoe007" -> "Tangajoe007"
+            "zweizwei-dangu", "zweizwei-dangu61" -> "Dangu"
+            "zweizwei-y-d-nash", "zweizwei-yang-d-nash" -> "Yang D. Nash"
+            "zweizwei-thadude" -> "ThaDude"
+            else -> canonicalZweizweiArtistName(storedArtistName)
+        }
     }
     if (brand != ArtistPageBrand.Nicma) {
         return storedArtistName
@@ -137,15 +146,45 @@ object ArtistPagesStore {
     }
 
     fun pagesForBrand(brand: ArtistPageBrand): List<ArtistPageUi> {
-        return pages.value
-            .filter { it.brand == brand }
-            .sortedBy { it.artistName.lowercase() }
+        val remotePages = pages.value.filter { it.brand == brand }
+        if (brand != ArtistPageBrand.Zweizwei) {
+            return remotePages.sortedBy { it.artistName.lowercase() }
+        }
+
+        val pagesByArtistKey = linkedMapOf<String, ArtistPageUi>()
+        remotePages.forEach { page ->
+            val key = musicArtistKey(canonicalZweizweiArtistName(page.artistName))
+            val existing = pagesByArtistKey[key]
+            if (existing == null || page.updatedAtEpochMillis > existing.updatedAtEpochMillis) {
+                pagesByArtistKey[key] = page
+            }
+        }
+
+        return buildList {
+            defaultZweizweiMusicArtists.forEach { artistName ->
+                add(
+                    pagesByArtistKey.remove(musicArtistKey(artistName))
+                        ?: draftArtistPage(ArtistPageBrand.Zweizwei, artistName),
+                )
+            }
+            addAll(pagesByArtistKey.values.sortedBy { it.artistName.lowercase() })
+        }
     }
 
     fun pageFor(brand: ArtistPageBrand, artistName: String): ArtistPageUi {
-        val slug = artistPageDocumentId(brand, artistName)
+        val resolvedArtistName = if (brand == ArtistPageBrand.Zweizwei) {
+            canonicalZweizweiArtistName(artistName)
+        } else {
+            artistName.trim()
+        }
+        val slug = artistPageDocumentId(brand, resolvedArtistName)
         return pages.value.firstOrNull { it.brand == brand && it.slug == slug }
-            ?: draftArtistPage(brand = brand, artistName = artistName)
+            ?: pages.value.firstOrNull {
+                brand == ArtistPageBrand.Zweizwei &&
+                    it.brand == brand &&
+                    musicArtistKey(canonicalZweizweiArtistName(it.artistName)) == musicArtistKey(resolvedArtistName)
+            }
+            ?: draftArtistPage(brand = brand, artistName = resolvedArtistName)
     }
 
     fun documentIdFor(brand: ArtistPageBrand, artistName: String): String =

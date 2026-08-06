@@ -7,7 +7,9 @@ import org.junit.Test
 class MusicArtistCatalogTest {
     @Test
     fun keepsExistingArtistsAndDeduplicatesDanguAlias() {
-        val merged = mergeZweizweiMusicArtists(listOf("Dangu61", "Dangu", "New Artist"))
+        val merged = mergeZweizweiMusicArtists(
+            listOf("Janno", "MAVE", "Tangajoe", "Dangu61", "Dangu", "Y.D. Nash", "thadude", "New Artist"),
+        )
 
         assertEquals(
             listOf(
@@ -23,5 +25,18 @@ class MusicArtistCatalogTest {
         )
         assertEquals(1, merged.count { it == "Dangu" })
         assertFalse(merged.contains("Dangu61"))
+        assertFalse(merged.contains("MAVE"))
+        assertFalse(merged.contains("Tangajoe"))
+        assertFalse(merged.contains("Y.D. Nash"))
+    }
+
+    @Test
+    fun resolvesAllPublicArtistAliases() {
+        assertEquals("JANNO", canonicalZweizweiArtistName("Janno"))
+        assertEquals("MAVE040", canonicalZweizweiArtistName("MAVE"))
+        assertEquals("Tangajoe007", canonicalZweizweiArtistName("Tangajoe"))
+        assertEquals("Dangu", canonicalZweizweiArtistName("Dangu61"))
+        assertEquals("Yang D. Nash", canonicalZweizweiArtistName("Y.D. Nash"))
+        assertEquals("ThaDude", canonicalZweizweiArtistName("thadude"))
     }
 }

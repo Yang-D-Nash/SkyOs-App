@@ -33,12 +33,14 @@ data class ExternalVideoHubRequest(
     val email: String,
     val notes: String,
     val externalUrl: String,
+    val isPublic: Boolean,
 )
 
 data class VideoHubUpdateRequest(
     val title: String,
     val projectName: String,
     val notes: String,
+    val externalUrl: String,
     val isPublic: Boolean,
 )
 
@@ -143,7 +145,7 @@ open class VideoHubService(
                 "uploaderName" to (currentUser?.username ?: request.projectName),
                 "uploaderEmail" to (currentUser?.email ?: request.email),
                 "uploaderID" to currentUser?.id.orEmpty(),
-                "isPublic" to true,
+                "isPublic" to request.isPublic,
                 "isHomeFeatured" to false,
                 "sourceProvider" to source.provider.rawValue,
                 "externalURL" to source.externalUrl,
@@ -172,10 +174,22 @@ open class VideoHubService(
         request: VideoHubUpdateRequest,
         currentUser: User?,
     ) {
+        val videoId = resolveYouTubeVideoId(request.externalUrl)
+            ?: error(AppTextResolver.string(R.string.video_youtube_link_required))
+        val source = resolveExternalVideoSource(request.externalUrl)
+            ?: error(AppTextResolver.string(R.string.video_external_link_parse_failed))
         val updates = mutableMapOf<String, Any>(
             "title" to request.title,
             "projectName" to request.projectName,
             "notes" to request.notes,
+            "fileName" to "source-$videoId",
+            "mimeType" to source.mimeType,
+            "downloadURL" to "",
+            "externalURL" to source.externalUrl,
+            "embedURL" to source.embedUrl.orEmpty(),
+            "storagePath" to "",
+            "sourceProvider" to source.provider.rawValue,
+            "sourceFileID" to videoId,
             "isPublic" to request.isPublic,
             "updatedAt" to FieldValue.serverTimestamp(),
             "updatedBy" to currentUser?.id.orEmpty(),

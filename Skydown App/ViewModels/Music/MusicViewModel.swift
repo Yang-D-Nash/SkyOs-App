@@ -1076,12 +1076,14 @@ struct SkydownExternalVideoRequest {
     let email: String
     let notes: String
     let externalURL: String
+    let isPublic: Bool
 }
 
 struct SkydownVideoUpdateRequest {
     let title: String
     let projectName: String
     let notes: String
+    let externalURL: String
     let isPublic: Bool
 }
 
@@ -1208,7 +1210,7 @@ final class FirebaseSkydownVideoHubService: SkydownVideoHubServicing {
             "uploaderName": currentUser?.username ?? request.projectName,
             "uploaderEmail": currentUser?.email ?? request.email,
             "uploaderID": currentUser?.id ?? "",
-            "isPublic": true,
+            "isPublic": request.isPublic,
             "isHomeFeatured": false,
             "sourceProvider": source.provider.rawValue,
             "sourceFileID": source.sourceFileID ?? "",
@@ -1223,10 +1225,24 @@ final class FirebaseSkydownVideoHubService: SkydownVideoHubServicing {
         request: SkydownVideoUpdateRequest,
         currentUser: User?
     ) async throws {
+        guard let source = resolveExternalVideoSource(from: request.externalURL), source.provider == .youTube else {
+            throw NSError(domain: "SkydownExternalVideo", code: 2, userInfo: [
+                NSLocalizedDescriptionKey: "Bitte fuege einen gueltigen YouTube-Video-Link ein."
+            ])
+        }
+        let fallbackFileName = source.sourceFileID.map { "source-\($0)" } ?? "youtube-video"
         var updates: [String: Any] = [
             "title": request.title,
             "projectName": request.projectName,
             "notes": request.notes,
+            "fileName": fallbackFileName,
+            "mimeType": source.mimeType,
+            "downloadURL": "",
+            "externalURL": source.externalURL.absoluteString,
+            "embedURL": source.embedURL?.absoluteString ?? "",
+            "storagePath": "",
+            "sourceProvider": source.provider.rawValue,
+            "sourceFileID": source.sourceFileID ?? "",
             "isPublic": request.isPublic,
             "updatedAt": FieldValue.serverTimestamp(),
             "updatedBy": currentUser?.id ?? ""
@@ -1627,6 +1643,7 @@ final class SkydownVideoHubViewModel: ObservableObject {
     @Published var email = ""
     @Published var notes = ""
     @Published var externalVideoURL = ""
+    @Published var isNewVideoPublic = true
     @Published var selectedFiles: [SkydownSelectedVideoFile] = []
     @Published var videos: [SkydownVideoHubItem] = []
     @Published var isLoadingVideos = true
@@ -1782,14 +1799,14 @@ final class SkydownVideoHubViewModel: ObservableObject {
             return
         }
 
-        let trimmedTitle = videoTitle.trimmingCharacters(in: .whitespacesAndNewlines)
-        let trimmedProject = projectName.trimmingCharacters(in: .whitespacesAndNewlines).musicNilIfEmpty
+        let trimmedTitle = String(videoTitle.trimmingCharacters(in: .whitespacesAndNewlines).prefix(120))
+        let trimmedProject = String(projectName.trimmingCharacters(in: .whitespacesAndNewlines).prefix(80)).musicNilIfEmpty
             ?? (currentUser?.username ?? "").trimmingCharacters(in: .whitespacesAndNewlines).musicNilIfEmpty
             ?? "YouTube"
-        let trimmedEmail = email.trimmingCharacters(in: .whitespacesAndNewlines).musicNilIfEmpty
+        let trimmedEmail = String(email.trimmingCharacters(in: .whitespacesAndNewlines).prefix(160)).musicNilIfEmpty
             ?? (currentUser?.email ?? "").trimmingCharacters(in: .whitespacesAndNewlines).musicNilIfEmpty
             ?? ""
-        let trimmedNotes = notes.trimmingCharacters(in: .whitespacesAndNewlines)
+        let trimmedNotes = String(notes.trimmingCharacters(in: .whitespacesAndNewlines).prefix(1_000))
         let trimmedURL = externalVideoURL.trimmingCharacters(in: .whitespacesAndNewlines)
 
         guard trimmedEmail.contains("@") else {
@@ -1812,13 +1829,15 @@ final class SkydownVideoHubViewModel: ObservableObject {
                     projectName: trimmedProject,
                     email: trimmedEmail,
                     notes: trimmedNotes,
-                    externalURL: trimmedURL
+                    externalURL: trimmedURL,
+                    isPublic: isNewVideoPublic
                 ),
                 currentUser: currentUser
             )
             videoTitle = ""
             notes = ""
             externalVideoURL = ""
+            isNewVideoPublic = true
             showUserToast("YouTube-Link wurde gespeichert.", style: .success)
         } catch {
             let detail = error.localizedDescription.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -1837,24 +1856,32 @@ final class SkydownVideoHubViewModel: ObservableObject {
         title: String,
         projectName: String,
         notes: String,
+        externalURL: String,
         isPublic: Bool
-    ) async {
-        guard isAdmin else { return }
+    ) async -> Bool {
+        guard isAdmin else { return false }
 
-        let trimmedTitle = title.trimmingCharacters(in: .whitespacesAndNewlines)
-        let trimmedProject = projectName.trimmingCharacters(in: .whitespacesAndNewlines)
-        let trimmedNotes = notes.trimmingCharacters(in: .whitespacesAndNewlines)
+        let trimmedTitle = String(title.trimmingCharacters(in: .whitespacesAndNewlines).prefix(120))
+        let trimmedProject = String(projectName.trimmingCharacters(in: .whitespacesAndNewlines).prefix(80))
+        let trimmedNotes = String(notes.trimmingCharacters(in: .whitespacesAndNewlines).prefix(1_000))
+        let trimmedURL = externalURL.trimmingCharacters(in: .whitespacesAndNewlines)
 
         guard !trimmedTitle.isEmpty else {
             validationMessage = "Bitte trag einen Videotitel ein."
             showUserToast("Videotitel fehlt.", style: .error)
-            return
+            return false
         }
 
         guard !trimmedProject.isEmpty else {
             validationMessage = "Bitte trag ein Projekt oder einen Artist ein."
             showUserToast("Projekt oder Artist fehlt.", style: .error)
-            return
+            return false
+        }
+
+        guard resolveExternalVideoSource(from: trimmedURL)?.provider == .youTube else {
+            validationMessage = "Bitte fuege einen gueltigen YouTube-Video-Link ein."
+            showUserToast("YouTube-Link ist ungueltig.", style: .error)
+            return false
         }
 
         do {
@@ -1864,14 +1891,21 @@ final class SkydownVideoHubViewModel: ObservableObject {
                     title: trimmedTitle,
                     projectName: trimmedProject,
                     notes: trimmedNotes,
+                    externalURL: trimmedURL,
                     isPublic: isPublic
                 ),
                 currentUser: currentUser
             )
             validationMessage = nil
             showUserToast("Video gespeichert.", style: .success)
+            return true
         } catch {
-            showUserToast("Das Video konnte nicht gespeichert werden.", style: .error)
+            let detail = error.localizedDescription.trimmingCharacters(in: .whitespacesAndNewlines)
+            showUserToast(
+                detail.isEmpty ? "Das Video konnte nicht gespeichert werden." : "Speichern fehlgeschlagen: \(detail)",
+                style: .error
+            )
+            return false
         }
     }
 

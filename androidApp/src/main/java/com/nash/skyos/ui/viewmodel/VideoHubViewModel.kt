@@ -93,6 +93,10 @@ class VideoHubViewModel(
         _uiState.update { it.copy(externalVideoUrl = value) }
     }
 
+    fun updateNewVideoVisibility(value: Boolean) {
+        _uiState.update { it.copy(isNewVideoPublic = value) }
+    }
+
     fun setSelectedFiles(
         context: Context,
         uris: List<android.net.Uri>,
@@ -146,10 +150,10 @@ class VideoHubViewModel(
             return
         }
 
-        val trimmedProject = currentState.projectName.trim()
+        val trimmedProject = currentState.projectName.trim().take(80)
         val trimmedEmail = currentState.email.trim()
-        val trimmedTitle = currentState.videoTitle.trim()
-        val trimmedNotes = currentState.notes.trim()
+        val trimmedTitle = currentState.videoTitle.trim().take(120)
+        val trimmedNotes = currentState.notes.trim().take(1_000)
 
         when {
             trimmedProject.isBlank() -> {
@@ -212,13 +216,13 @@ class VideoHubViewModel(
             return
         }
 
-        val trimmedProject = currentState.projectName.trim()
+        val trimmedProject = currentState.projectName.trim().take(80)
             .ifBlank { currentUser?.username?.trim().orEmpty() }
             .ifBlank { "YouTube" }
-        val trimmedEmail = currentState.email.trim()
+        val trimmedEmail = currentState.email.trim().take(160)
             .ifBlank { currentUser?.email?.trim().orEmpty() }
-        val trimmedTitle = currentState.videoTitle.trim()
-        val trimmedNotes = currentState.notes.trim()
+        val trimmedTitle = currentState.videoTitle.trim().take(120)
+        val trimmedNotes = currentState.notes.trim().take(1_000)
         val trimmedUrl = currentState.externalVideoUrl.trim()
 
         when {
@@ -244,6 +248,7 @@ class VideoHubViewModel(
                         email = trimmedEmail,
                         notes = trimmedNotes,
                         externalUrl = trimmedUrl,
+                        isPublic = currentState.isNewVideoPublic,
                     ),
                     currentUser = currentUser,
                 )
@@ -253,6 +258,7 @@ class VideoHubViewModel(
                         videoTitle = "",
                         notes = "",
                         externalVideoUrl = "",
+                        isNewVideoPublic = true,
                         isUploading = false,
                         feedbackMessage = "YouTube-Link wurde gespeichert.",
                         feedbackIsError = false,
@@ -298,13 +304,15 @@ class VideoHubViewModel(
         title: String,
         projectName: String,
         notes: String,
+        externalUrl: String,
         isPublic: Boolean,
-    ) {
-        if (!_uiState.value.isAdmin) return
+    ): Boolean {
+        if (!_uiState.value.isAdmin) return false
 
-        val trimmedTitle = title.trim()
-        val trimmedProject = projectName.trim()
-        val trimmedNotes = notes.trim()
+        val trimmedTitle = title.trim().take(120)
+        val trimmedProject = projectName.trim().take(80)
+        val trimmedNotes = notes.trim().take(1_000)
+        val trimmedExternalUrl = externalUrl.trim()
         when {
             trimmedTitle.isBlank() -> {
                 _uiState.update {
@@ -314,7 +322,7 @@ class VideoHubViewModel(
                         feedbackIsError = true,
                     )
                 }
-                return
+                return false
             }
 
             trimmedProject.isBlank() -> {
@@ -325,7 +333,18 @@ class VideoHubViewModel(
                         feedbackIsError = true,
                     )
                 }
-                return
+                return false
+            }
+
+            resolveYouTubeVideoId(trimmedExternalUrl) == null -> {
+                _uiState.update {
+                    it.copy(
+                        validationMessage = "Bitte fuege einen gueltigen YouTube-Video-Link ein.",
+                        feedbackMessage = "Der YouTube-Link ist ungueltig.",
+                        feedbackIsError = true,
+                    )
+                }
+                return false
             }
         }
 
@@ -337,6 +356,7 @@ class VideoHubViewModel(
                         title = trimmedTitle,
                         projectName = trimmedProject,
                         notes = trimmedNotes,
+                        externalUrl = trimmedExternalUrl,
                         isPublic = isPublic,
                     ),
                     currentUser = currentUser,
@@ -358,6 +378,7 @@ class VideoHubViewModel(
                 }
             }
         }
+        return true
     }
 
     fun toggleHomeFeatured(video: VideoHubItem) {

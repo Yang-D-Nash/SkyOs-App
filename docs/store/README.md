@@ -7,10 +7,10 @@ readiness.
 ## Current Honest Read
 
 The Apple app is live as **Skydown x 22**, with **22kydwn** as its in-app platform identity. Version
-`1.0.4 (10052)` is the current maintenance source candidate. It keeps the complete Music Artist
-catalog resilient against incomplete or duplicate Firestore data and completes the YouTube-only owner
-management flow. The previous `1.0.3 (10051)` release is the live predecessor. Firebase AI Logic is
-connected; the remaining 1.0.4 work is archive, upload, App Store review and rollout.
+`1.0.4 (10052)` was submitted to Apple on 2026-08-07 and is **Waiting for Review**, with automatic
+release after approval enabled. It keeps the complete Music Artist catalog resilient against incomplete
+or duplicate Firestore data and completes the YouTube-only owner management flow. The previous
+`1.0.3 (10051)` release remains live until Apple approves the update. Firebase AI Logic is connected.
 
 The remaining store work is operational rather than conceptual:
 

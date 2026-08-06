@@ -12,14 +12,15 @@ Status as of 2026-08-07 CEST:
 - Sub-brands: **Skydown Entertainment** (video), **ZweiZwei** (music); merch line artwork unchanged.
 - Current RC identity: iOS `Skydown x 22 / 22kydwn 1.0.4 (10052)`, Android `22kydwn 1.0.4 (10045)`.
 - Build `10052` hardens the six-artist catalog against incomplete/duplicate Firestore data and completes the YouTube-only owner create/edit/publish/delete flow.
+- Build `10052` passed the complete release gate, was uploaded successfully, mapped to App Store version `1.0.4`, and submitted on 2026-08-07. Apple status is **Waiting for Review**; automatic release after approval and immediate rollout to all users are enabled.
 - Build `10051` restores the complete Music Artist catalog and merges only the duplicate `Dangu61` alias into `Dangu`. Uploaded build `10050` is superseded and must not be submitted for review.
 - Build `10051` passed the release-identity check, iOS unit suite (12/12), Android catalog unit test and Debug Kotlin compilation on 2026-08-05.
 - Apple rejected the `1.0.2 (10051)` upload before ingestion because `1.0.2` is already approved and the train is closed; the same corrected source is therefore shipping as `1.0.3 (10051)`.
 - The fresh `1.0.3 (10051)` signed archive, Apple Distribution export, identity/signature validation, App Store Connect upload, processing, version creation, build selection, and metadata save succeeded on 2026-08-05. The version was intentionally not added for review.
 - The text Bot uses Firebase AI Logic with the no-cost Gemini Developer API path; the release owner confirmed the Firebase connection.
 - The public privacy page was updated, deployed to Firebase Hosting, and live-verified for the Firebase AI Logic disclosure.
-- Apple 2026 age-rating questionnaire is current and saved at `4+`; version release is set to manual.
-- App Store submission is authorized for the 1.0.4 hotfix; confirm the current trader status remains accepted before the final submit action.
+- Apple 2026 age-rating questionnaire is current and saved at `4+`; version 1.0.4 is configured for automatic release after approval.
+- App Store Connect accepted the final 1.0.4 submission without a trader-status or contact-data blocker. Submission ID: `ae1023e5-5a07-4be1-9587-8ed695da35f2`.
 - Gewerblicher Anbieter: `Nguyen Phuong Ngoc Anh (Yang D. Nash - Skydown)`.
 - DSA business phone: `+49 173 1545312`.
 - Store copy: `docs/store-listing.md` · Console paste sheet: `docs/release/store-console-submission-worksheet.md`.

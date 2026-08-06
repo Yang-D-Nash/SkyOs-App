@@ -30,3 +30,14 @@ and metadata; it does not upload or host video files in Firebase Storage.
 The tested Firestore rules required by the edit flow were deployed to project `skydown-a6add` on
 2026-08-07. Existing legal, support, account deletion, AI consent, restore and subscription surfaces
 remain available in Settings.
+
+## Submission evidence
+
+- Clean source commit: `e522fea9997ce8107fb4c1c5990d81ceaac626a7`
+- App Store Connect build: `1.0.4 (10052)`
+- IPA SHA-256: `f48f3799fa411457b749373a02a0e0e1b6ba1c1bc1c776579a54bb3b99c9b2e3`
+- Upload accepted: 2026-08-07 00:30 CEST
+- Submitted: 2026-08-07 00:36 CEST
+- Submission ID: `ae1023e5-5a07-4be1-9587-8ed695da35f2`
+- Current Apple status: **Waiting for Review**
+- Release mode: automatic after approval, immediately to all users

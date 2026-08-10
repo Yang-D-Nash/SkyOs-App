@@ -1312,6 +1312,9 @@
     <string name="editable_image_remove">Bild entfernen</string>
     <string name="youtube_player_unavailable">Der YouTube-Player konnte für dieses Video nicht initialisiert werden.</string>
     <string name="youtube_watch">Auf YouTube ansehen</string>
+    <string name="video_youtube_link_valid">YouTube-Video erkannt · Vorschau bereit</string>
+    <string name="video_youtube_link_invalid">Bitte einen direkten YouTube-Video-Link einfügen.</string>
+    <string name="video_youtube_play_in_app">In App abspielen</string>
     <string name="launch_press_back_again_to_exit">Zum Beenden erneut Zurück drücken</string>
     <string name="common_back">Zurück</string>
     <string name="common_remove">Entfernen</string>

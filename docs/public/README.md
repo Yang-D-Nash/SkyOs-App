@@ -43,20 +43,22 @@ native Apple and Android behavior, accessibility, motion preferences, and platfo
 
 ## Public Status
 
-22kydwn passed Apple App Review for the `1.0.0` iOS release line after the build `10047` review
-hardening pass. Public availability, supported regions, pricing, and official policy URLs are still
-controlled through the live store listings and public support channels.
+22kydwn is publicly available on Apple under the store name **Skydown x 22**. Apple's public lookup
+record reports version `1.0.4`, released on 2026-08-08. Public availability, supported regions,
+pricing, and official policy URLs remain controlled through the live store listing and support
+channels.
 
 ## Current Rollout Update
 
-- Current live Apple version: iOS `22kydwn 1.0.3 (10051)`.
-- Current App Store update: iOS `22kydwn 1.0.4 (10052)` was submitted on 2026-08-07 and is waiting for Apple review; automatic release after approval is enabled.
-- Current Android source candidate: `22kydwn 1.0.4`, versionCode `10045`; no public Play rollout is claimed.
+- Current live Apple version: `Skydown x 22 1.0.4` (submitted as build `10052`, public since 2026-08-08).
+- Current repository candidate: iOS `22kydwn 1.0.5 (10053)` and Android `22kydwn 1.0.5 (10046)`.
+- Version `1.0.5` improves YouTube-link presentation and owner/admin video maintenance; it is not yet claimed as public.
+- No public Google Play rollout is claimed.
 - The approved iOS build includes the launch hardening, Sign in with Apple repair, pre-auth
   Terms/Privacy consent, and optional AI data-sharing disclosure for Google Gemini through Firebase
   AI Logic or Vertex AI.
-- Video includes the premium production calculator for business and private clients with live gross
-  budget estimates, transparent breakdowns, and a direct consultation request path.
+- Video content is owner-curated through YouTube links. The app does not upload those video files to
+  Firebase Storage; owner/admin can create, edit, publish/hide, feature and delete the link entries.
 
 ## Transparency
 

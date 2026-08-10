@@ -41,6 +41,7 @@ import androidx.compose.foundation.pager.VerticalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.CheckCircle
@@ -97,6 +98,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.nash.skyos.data.AppContainer
 import com.nash.skyos.data.resolveYouTubeThumbnailUrl
+import com.nash.skyos.data.resolveYouTubeVideoId
 import com.nash.skyos.data.ExternalMediaProvider
 import com.nash.skyos.data.mediaAttributionContext
 import androidx.media3.common.MediaItem
@@ -115,6 +117,7 @@ import com.nash.skyos.ui.component.BrandStatusChip
 import com.nash.skyos.ui.component.BrandPill
 import com.nash.skyos.ui.component.ExternalVideoWebPlayer
 import com.nash.skyos.ui.component.OriginalVideoViewerDialog
+import com.nash.skyos.ui.component.YouTubePlayerDialog
 import com.nash.skyos.ui.component.SkydownFullscreenChromeIconButton
 import com.nash.skyos.ui.component.SkydownFullscreenVideoControlBar
 import com.nash.skyos.ui.component.isLikelyDirectVideoUrl
@@ -143,6 +146,7 @@ import com.nash.skyos.ui.component.skydownTopBarColors
 import com.nash.skyos.ui.model.ProducedWithArtist
 import com.nash.skyos.ui.model.VideoEquipmentItem
 import com.nash.skyos.ui.model.VideoHubItem
+import com.nash.skyos.ui.model.VideoYouTubeItem
 import com.nash.skyos.ui.theme.InstagramOrange
 import com.nash.skyos.ui.theme.InstagramPink
 import com.nash.skyos.ui.theme.InstagramPurple
@@ -206,6 +210,7 @@ fun VideoHubScreen(
     var hasHandledInitialSelection by rememberSaveable { mutableStateOf(false) }
     var localFeedbackMessage by remember { mutableStateOf<String?>(null) }
     var localFeedbackIsError by remember { mutableStateOf(false) }
+    var selectedYouTubeVideo by remember { mutableStateOf<VideoYouTubeItem?>(null) }
     var inAppOriginalUrl by rememberSaveable { mutableStateOf<String?>(null) }
     var inAppOriginalTitle by rememberSaveable {
         mutableStateOf(resources.getString(R.string.video_label_original))
@@ -236,6 +241,23 @@ fun VideoHubScreen(
     }
     val fallbackSelectedVideo = uiState.videos.firstOrNull { it.supportsInlinePlayback } ?: uiState.videos.firstOrNull()
     val selectedVideo = uiState.videos.firstOrNull { it.id == selectedVideoId } ?: fallbackSelectedVideo
+    val openVideoDestination: (VideoHubItem) -> Unit = { video ->
+        if (video.isYouTubeSource) {
+            selectedYouTubeVideo = VideoYouTubeItem(
+                id = video.id,
+                title = video.title.ifBlank { defaultOriginalTitle },
+                subtitle = video.projectName,
+                highlight = video.notes,
+                url = video.openUrl,
+            )
+        } else {
+            val originalUrl = video.inAppOriginalUrl.trim()
+            if (originalUrl.isNotBlank()) {
+                inAppOriginalTitle = video.title.ifBlank { defaultOriginalTitle }
+                inAppOriginalUrl = originalUrl
+            }
+        }
+    }
     val openVideoPlayer: () -> Unit = {
         if (uiState.videos.isNotEmpty()) {
             player.pause()
@@ -476,12 +498,7 @@ fun VideoHubScreen(
                     VideoPlayerCard(
                         video = selectedVideo,
                         player = player,
-                        onOpenOriginal = { video ->
-                            val originalUrl = video.inAppOriginalUrl.trim()
-                            if (originalUrl.isBlank()) return@VideoPlayerCard
-                            inAppOriginalTitle = video.title.ifBlank { defaultOriginalTitle }
-                            inAppOriginalUrl = originalUrl
-                        },
+                        onOpenOriginal = openVideoDestination,
                         onOpenReel = if (selectedVideo != null) {
                             openVideoPlayer
                         } else {
@@ -535,11 +552,8 @@ fun VideoHubScreen(
                     selectedVideoId = selectedVideoId,
                     onSelectVideo = { video -> selectedVideoId = video.id },
                     onOpenOriginal = { video ->
-                        val originalUrl = video.inAppOriginalUrl.trim()
-                        if (originalUrl.isNotBlank()) {
-                            inAppOriginalTitle = video.title.ifBlank { defaultOriginalTitle }
-                            inAppOriginalUrl = originalUrl
-                        }
+                        showReelViewer = false
+                        openVideoDestination(video)
                     },
                     onDismiss = { showReelViewer = false },
                 )
@@ -560,6 +574,14 @@ fun VideoHubScreen(
                     url = url,
                     title = inAppOriginalTitle,
                     onDismiss = { inAppOriginalUrl = null },
+                )
+            }
+
+            selectedYouTubeVideo?.let { item ->
+                YouTubePlayerDialog(
+                    item = item,
+                    onDismiss = { selectedYouTubeVideo = null },
+                    onOpenExternal = { url -> openExternalLink(context, url) },
                 )
             }
 
@@ -638,11 +660,8 @@ fun VideoHubScreen(
                                     showReelViewer = true
                                 },
                                 onOpenOriginal = { video ->
-                                    val originalUrl = video.inAppOriginalUrl.trim()
-                                    if (originalUrl.isBlank()) return@VideoLibraryCard
                                     showAdminSheet = false
-                                    inAppOriginalTitle = video.title.ifBlank { defaultOriginalTitle }
-                                    inAppOriginalUrl = originalUrl
+                                    openVideoDestination(video)
                                 },
                                 onToggleHomeFeatured = viewModel::toggleHomeFeatured,
                                 onDeleteVideo = viewModel::deleteVideo,
@@ -1828,6 +1847,65 @@ private fun SocialActionChip(
 }
 
 @Composable
+private fun YouTubeLinkPreview(
+    url: String,
+    modifier: Modifier = Modifier,
+) {
+    val trimmedUrl = url.trim()
+    if (trimmedUrl.isBlank()) return
+
+    val thumbnailUrl = remember(trimmedUrl) { resolveYouTubeThumbnailUrl(trimmedUrl) }
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingPill),
+    ) {
+        if (thumbnailUrl != null) {
+            BrandPreviewFrame(
+                accent = YouTubeRed,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .aspectRatio(16f / 9f),
+            ) {
+                Box(modifier = Modifier.fillMaxSize()) {
+                    AsyncImage(
+                        model = thumbnailUrl,
+                        contentDescription = null,
+                        modifier = Modifier.fillMaxSize(),
+                        contentScale = ContentScale.Crop,
+                    )
+                    Box(
+                        modifier = Modifier
+                            .align(Alignment.Center)
+                            .size(56.dp)
+                            .clip(CircleShape)
+                            .background(YouTubeRed.copy(alpha = 0.94f)),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.PlayArrow,
+                            contentDescription = null,
+                            tint = Color.White,
+                            modifier = Modifier.size(32.dp),
+                        )
+                    }
+                }
+            }
+        }
+
+        Text(
+            text = if (thumbnailUrl != null) {
+                stringResource(R.string.video_youtube_link_valid)
+            } else {
+                stringResource(R.string.video_youtube_link_invalid)
+            },
+            style = MaterialTheme.typography.labelMedium,
+            fontWeight = FontWeight.SemiBold,
+            color = if (thumbnailUrl != null) YouTubeRed else MaterialTheme.colorScheme.error,
+        )
+    }
+}
+
+@Composable
 private fun VideoUploadCard(
     uiState: com.nash.skyos.ui.model.VideoHubUiState,
     onUpdateTitle: (String) -> Unit,
@@ -1862,12 +1940,25 @@ private fun VideoUploadCard(
         }
 
         SkydownPremiumTextField(
+            value = uiState.externalVideoUrl,
+            onValueChange = onUpdateExternalVideoUrl,
+            label = stringResource(R.string.video_field_external_url_label),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 16.dp),
+            singleLine = true,
+        )
+        YouTubeLinkPreview(
+            url = uiState.externalVideoUrl,
+            modifier = Modifier.padding(top = 10.dp),
+        )
+        SkydownPremiumTextField(
             value = uiState.videoTitle,
             onValueChange = onUpdateTitle,
             label = stringResource(R.string.video_field_title),
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(top = 16.dp),
+                .padding(top = 10.dp),
         )
         SkydownPremiumTextField(
             value = uiState.projectName,
@@ -1877,16 +1968,6 @@ private fun VideoUploadCard(
                 .fillMaxWidth()
                 .padding(top = 10.dp),
             singleLine = true,
-        )
-        SkydownPremiumTextField(
-            value = uiState.externalVideoUrl,
-            onValueChange = onUpdateExternalVideoUrl,
-            label = stringResource(R.string.video_field_external_url_label),
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = 10.dp),
-            singleLine = false,
-            minLines = 2,
         )
         SkydownPremiumTextField(
             value = uiState.notes,
@@ -1930,7 +2011,7 @@ private fun VideoUploadCard(
                 .fillMaxWidth()
                 .padding(top = 16.dp),
             icon = Icons.Default.PlayArrow,
-            enabled = !uiState.isUploading,
+            enabled = !uiState.isUploading && resolveYouTubeVideoId(uiState.externalVideoUrl) != null,
             isLoading = uiState.isUploading,
         )
     }
@@ -1946,6 +2027,9 @@ private fun VideoPlayerCard(
     val colorScheme = MaterialTheme.colorScheme
     val playerAccent = colorScheme.skydownAccentMystic()
     val homeBadge = stringResource(R.string.common_home_badge)
+    val youTubeThumbnail = remember(video?.openUrl, video?.isYouTubeSource) {
+        if (video?.isYouTubeSource == true) resolveYouTubeThumbnailUrl(video.openUrl) else null
+    }
     SkydownCard {
         VideoHubSectionBanner(
             title = stringResource(R.string.video_player_section_title),
@@ -1976,11 +2060,34 @@ private fun VideoPlayerCard(
             accent = videoHubProviderAccent(video),
             modifier = Modifier
                 .fillMaxWidth()
-                .height(560.dp)
-                .padding(top = 14.dp),
+                .padding(top = 14.dp)
+                .then(
+                    if (video.isYouTubeSource) {
+                        Modifier.aspectRatio(16f / 9f)
+                    } else {
+                        Modifier.height(560.dp)
+                    },
+                ),
         ) {
             Box(modifier = Modifier.fillMaxSize()) {
                 when {
+                    video.isYouTubeSource -> {
+                        if (youTubeThumbnail != null) {
+                            AsyncImage(
+                                model = youTubeThumbnail,
+                                contentDescription = null,
+                                modifier = Modifier.fillMaxSize(),
+                                contentScale = ContentScale.Crop,
+                            )
+                        } else {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .background(YouTubeRed.copy(alpha = 0.28f)),
+                            )
+                        }
+                    }
+
                     video.usesEmbeddedPreview -> {
                         ExternalVideoWebPlayer(
                             url = video.inlineEmbedUrl,
@@ -2032,6 +2139,24 @@ private fun VideoPlayerCard(
                             ),
                         ),
                 )
+
+                if (video.isYouTubeSource) {
+                    Box(
+                        modifier = Modifier
+                            .align(Alignment.Center)
+                            .size(64.dp)
+                            .clip(CircleShape)
+                            .background(YouTubeRed.copy(alpha = 0.94f)),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.PlayArrow,
+                            contentDescription = null,
+                            tint = Color.White,
+                            modifier = Modifier.size(36.dp),
+                        )
+                    }
+                }
 
                 Column(
                     modifier = Modifier
@@ -2093,7 +2218,11 @@ private fun VideoPlayerCard(
             }
         } else if (video.opensOriginalInApp) {
             BrandActionButton(
-                text = video.directOpenActionLabel,
+                text = if (video.isYouTubeSource) {
+                    stringResource(R.string.video_youtube_play_in_app)
+                } else {
+                    video.directOpenActionLabel
+                },
                 onClick = { onOpenOriginal(video) },
                 accent = videoHubProviderAccent(video),
                 modifier = Modifier
@@ -2269,36 +2398,19 @@ private fun VideoLibraryCard(
                     verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingPill),
                 ) {
                     uiState.videos.forEachIndexed { index, video ->
-                        val presentation = when {
-                            index == 0 -> VideoLibraryRowPresentation.Featured
-                            index == 1 && uiState.videos.size > 1 -> VideoLibraryRowPresentation.Secondary
-                            else -> VideoLibraryRowPresentation.Catalog
-                        }
-                        val topPad = when {
-                            index == 0 && uiState.videos.size > 1 -> 2.dp
-                            index == 2 && uiState.videos.size > 2 -> 10.dp
-                            else -> 0.dp
-                        }
-                        val bottomAfterFeatured = if (index == 0 && uiState.videos.size > 1) {
-                            6.dp
-                        } else {
-                            0.dp
-                        }
                         VideoLibraryRow(
                             video = video,
                             isSelected = video.id == selectedVideoId,
                             isAdmin = uiState.isAdmin,
                             rowIndex = index,
-                            presentation = presentation,
+                            presentation = VideoLibraryRowPresentation.Secondary,
                             onSelect = { onSelectVideo(video) },
                             onOpenReel = { onOpenReel(video) },
                             onOpenOriginal = { onOpenOriginal(video) },
                             onToggleHomeFeatured = { onToggleHomeFeatured(video) },
                             onDelete = { onDeleteVideo(video) },
                             onEdit = { editingVideoId = video.id },
-                            modifier = Modifier
-                                .padding(top = topPad)
-                                .padding(bottom = bottomAfterFeatured),
+                            modifier = Modifier,
                         )
                         if (uiState.isAdmin && editingVideoId == video.id) {
                             VideoOwnerEditPanel(
@@ -2385,6 +2497,7 @@ private fun VideoOwnerEditPanel(
             singleLine = false,
             minLines = 2,
         )
+        YouTubeLinkPreview(url = externalUrl)
         SkydownPremiumTextField(
             value = notes,
             onValueChange = { notes = it.take(1_000) },
@@ -2413,6 +2526,9 @@ private fun VideoOwnerEditPanel(
                 onClick = { onSave(title, projectName, notes, externalUrl, isPublic) },
                 accent = colorScheme.skydownAccent(),
                 modifier = Modifier.weight(1f),
+                enabled = title.isNotBlank() &&
+                    projectName.isNotBlank() &&
+                    resolveYouTubeVideoId(externalUrl) != null,
             )
         }
         BrandActionButton(
@@ -2787,7 +2903,11 @@ private fun VideoLibraryRow(
                     )
                 } else if (video.openUrl.isNotBlank()) {
                     BrandActionButton(
-                        text = video.originalActionLabel,
+                        text = if (video.isYouTubeSource) {
+                            stringResource(R.string.video_youtube_play_in_app)
+                        } else {
+                            video.originalActionLabel
+                        },
                         onClick = onOpenOriginal,
                         accent = providerAccent,
                         modifier = Modifier.fillMaxWidth(),
@@ -2839,7 +2959,11 @@ private fun VideoLibraryRow(
                     )
                 } else if (video.opensOriginalInApp) {
                     BrandActionButton(
-                        text = video.originalActionLabel,
+                        text = if (video.isYouTubeSource) {
+                            stringResource(R.string.video_youtube_play_in_app)
+                        } else {
+                            video.originalActionLabel
+                        },
                         onClick = onOpenOriginal,
                         accent = providerAccent,
                         modifier = Modifier.fillMaxWidth(),

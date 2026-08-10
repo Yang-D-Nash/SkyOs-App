@@ -1,6 +1,6 @@
 # 22kydwn Store Upload Runbook
 
-Last updated: 2026-08-07 CEST (1.0.4 hotfix for the resilient six-artist catalog and complete YouTube-link admin flow.)
+Last updated: 2026-08-10 CEST (1.0.4 is live; 1.0.5 source candidate improves YouTube presentation and admin UX.)
 Owner: Release Engineering
 
 Single source of truth for current release state: this file.
@@ -11,24 +11,24 @@ If any other release note conflicts with this runbook, follow this runbook.
 ### iOS
 - Bundle ID: `com.skydown.ios`
 - Display Name: `22kydwn` (from `SkydownApp-Info.plist`)
-- Version: `1.0.4`
-- Build: `10052` (current Artist/YouTube hotfix candidate)
+- Version: `1.0.5`
+- Build: `10053` (current source candidate; not uploaded)
 - Team ID: `F3BNLG6L7P`
 
 ### Android
 - Application ID: `com.nash.skyos`
 - App Label: `22kydwn`
-- versionName: `1.0.4`
-- versionCode: `10045`
+- versionName: `1.0.5`
+- versionCode: `10046`
 - Play Billing Library: `8.3.0`
 
 ## Current Release Status
 
-- Live Apple storefront: **Skydown x 22 1.0.3 (10051)**, confirmed live by the release owner on 2026-08-06. The installed app uses **22kydwn** as its platform and launcher identity.
-- Current Apple update: iOS **1.0.4 (10052)** was archived, distribution-signed, uploaded, mapped to the Store version and submitted to App Review on 2026-08-07. Apple reports **Waiting for Review** and automatic release after approval is enabled. It makes all six approved ZweiZwei Artists resilient against incomplete or duplicate Firestore documents, canonicalizes the known aliases, and completes the owner-managed YouTube-link create/edit/publish/delete flow without Firebase video-file uploads.
+- Live Apple storefront: **Skydown x 22 1.0.4**, publicly reported by Apple since 2026-08-08. The accepted submission history associates it with build `10052`; the installed app uses **22kydwn** as its platform and launcher identity.
+- Current source candidate: iOS **1.0.5 (10053)** and Android **1.0.5 (10046)**. It improves YouTube URL normalization, card/thumbnail presentation and playback/browser fallbacks, and refines the complete owner/admin create/edit/publish/hide/feature/delete flow. It is **not archived, uploaded, submitted or public** yet.
 - Spark AI architecture: Bot text uses Firebase AI Logic with the Gemini Developer API and `gemini-3.5-flash-lite`; it no longer depends on the `generateAiText` Cloud Function. Visuals and Agent retain their server callables and show a clear paid-server-plan notice when those endpoints are unavailable.
 - Firebase AI Logic is connected through the Gemini Developer API for project `skydown-a6add`; retain a production-candidate text prompt smoke before final review submission.
-- Android source identity is **22kydwn 1.0.4 (10045)** with the same product changes. Play upload is waiting for the local service-account credential path. No public Play availability is claimed.
+- Android source identity is **22kydwn 1.0.5 (10046)** with the same product changes. A Play upload requires the local service-account credential path and an explicit release decision. No public Play availability is claimed.
 - Build `10048` fixes the stale iOS catalog state that could send the Dangu link to JANNO and adds a Dangu route regression test.
 - The targeted Dangu iPhone UI regression passed on an iPhone 17 Pro / iOS 26.5 simulator on 2026-07-19: Dangu opened the Dangu Artist Page and no JANNO navigation was present.
 - The same targeted Dangu regression passed on the paired iPhone 16 Pro on 2026-07-29: 1 UI test, 0 failures; Dangu opened the Dangu Artist Page and JANNO navigation was absent.
@@ -42,7 +42,7 @@ If any other release note conflicts with this runbook, follow this runbook.
 - Remote config blocker found on 2026-06-07: production `appConfig/paymentMethods.aiSubscriptions` is empty, so StoreKit products will not load until the remote config is enabled with the iOS Product IDs and Apple App ID.
 - `./scripts/release_identity_check.sh` must pass against the build identity block above before archive/upload.
 - Store copy source: `docs/store-listing.md` (App Store + Play descriptions and keywords).
-- App Store Connect accepted the final 1.0.4 submission without a trader-status or contact-data blocker; the 1.0.3 predecessor remains live until Apple approves 1.0.4.
+- App Store Connect accepted the final 1.0.4 submission without a trader-status or contact-data blocker; Apple later published version 1.0.4 on 2026-08-08.
 - Android hotfix candidate: versionCode `10034` corrects the German Payments provider copy (`Stripe`, not `Streifen`) and German close labels. It was uploaded to Google Play internal testing as a draft at 2026-05-12 14:28 CEST, later completed on the internal track, and is not production/public.
 - Google Play API status at 2026-05-12 15:15 CEST: internal track contains `10034` with status `completed`; production, beta, and alpha tracks have no releases. The Samsung Fold installed Play package `versionCode=10034` at 2026-05-12 17:03 CEST and passed the Play-installed hotfix smoke.
 - Previous store uploads iOS `10029` and Android `10032` are superseded and must not be selected for tester/public rollout.
@@ -123,6 +123,8 @@ Firebase AI Logic for client-side text from Vertex AI for server-side Visuals an
 
 ## Current RC Artifacts
 
+- iOS `1.0.5 (10053)` / Android `1.0.5 (10046)`: source identity only. No signed iOS archive,
+  IPA, Android release AAB/APK, store upload or public rollout exists for this candidate yet.
 - iOS `1.0.4 (10052)`: fresh archive and Apple Distribution IPA built from Git commit `e522fea9997ce8107fb4c1c5990d81ceaac626a7` passed identity, certificate-chain, signature and production-entitlement validation on 2026-08-07. App Store Connect upload succeeded at 00:30 CEST. Archive: `/private/tmp/skyos-release-10052/build/ios/Skydown-App-1.0.4-10052.xcarchive`; IPA: `/private/tmp/skyos-release-10052/build/ios/export-10052/22kydwn.ipa`; IPA SHA-256: `f48f3799fa411457b749373a02a0e0e1b6ba1c1bc1c776579a54bb3b99c9b2e3`.
 - iOS `1.0.3 (10051)`: fresh signed archive and Apple Distribution IPA passed identity/signature validation on 2026-08-05; App Store Connect upload succeeded at 20:06 CEST and the package entered processing. Archive: `/Users/yangd.nashblank/.cache/skyos-release-10051-v103/build/ios/Skydown-App-1.0.3-10051.xcarchive`; IPA: `/Users/yangd.nashblank/.cache/skyos-release-10051-v103/build/ios/export-10051/22kydwn.ipa`; IPA SHA-256: `2663043ae01396c183053790490f3931c824c41390c3183edad993315bbe7fb5`.
 - iOS `1.0.2 (10050)`: signed archive and Apple Distribution IPA passed identity/signature validation on 2026-08-03; App Store Connect upload succeeded at 22:19 CEST, processing completed, and build `10050` was assigned to the saved `1.0.2` version at 22:43 CEST. Archive: `/Users/yangd.nashblank/.cache/skyos-release-10050/build/ios/Skydown-App-1.0.2-10050.xcarchive`; IPA: `/Users/yangd.nashblank/.cache/skyos-release-10050/build/ios/export-10050/22kydwn.ipa`; IPA SHA-256: `068ffc2a50ae132b76fc179099f8f6885dfbb500614f11ed3b8b64fc6092d589`.
@@ -145,13 +147,26 @@ Firebase AI Logic for client-side text from Vertex AI for server-side Visuals an
 
 ## Upload Status
 
-### Current 1.0.4 Status
+### Current 1.0.5 Status
+
+- iOS `1.0.5 (10053)` and Android `1.0.5 (10046)` are the current repository identities.
+- Release identity, Android Debug compilation/unit tests, Functions syntax/39 Node tests, internal
+  Markdown links and diff hygiene passed on 2026-08-10.
+- The YouTube iOS code passed a generic device Debug build before the identity/docs-only bump. A
+  fresh post-bump iOS verify run was stopped after prolonged external-USB I/O and must be repeated.
+- Firestore/Storage rules are unchanged and previously passed. The 2026-08-10 repeat did not start
+  because the cleaned Firestore emulator download did not complete; rerun it before archive/upload.
+- iOS archive/export/signing, Android signed AAB/APK, store upload, review submission, device smoke
+  and public rollout are **not performed** for 1.0.5.
+- Do not reuse a 1.0.4 archive or describe the 1.0.5 YouTube UI changes as live.
+
+### Public 1.0.4 Status
 
 - Build `10052`: **ARCHIVED, EXPORTED, UPLOADED, SELECTED, AND SUBMITTED FOR APP REVIEW** on 2026-08-07. The archive was produced from clean pushed commit `e522fea9997ce8107fb4c1c5990d81ceaac626a7`; iOS tests passed 14/14, Android validation passed, production guards passed 3/3, Firebase emulator tests passed 51/51, and Firestore rules were deployed successfully.
 - App Store Connect upload: **SUCCEEDED** at 00:30 CEST; Apple reported `Upload succeeded` and processed build `10052` to `Ready to Submit`. The non-fatal missing vendor-dSYM warnings affect precompiled FirebaseFirestoreInternal/absl/gRPC frameworks only; the app package and app dSYM upload succeeded.
 - App Store version `1.0.4`: **CREATED, SAVED, AND MAPPED TO BUILD 10052** with the corrected German release notes, complete App Review notes, inherited screenshots and automatic release after approval.
-- App Review submission: **WAITING FOR REVIEW** since 00:36 CEST. Submission ID: `ae1023e5-5a07-4be1-9587-8ed695da35f2`. App Store Connect accepted the submission without a metadata, trader-status or compliance blocker.
-- Public rollout: **AUTOMATIC AFTER APPLE APPROVAL** and immediate for all users; Apple review timing remains outside repository/operator control. Version `1.0.3 (10051)` stays live until approval completes.
+- App Review submission was accepted after entering **Waiting for Review** at 00:36 CEST on 2026-08-07. Submission ID: `ae1023e5-5a07-4be1-9587-8ed695da35f2`; no metadata, trader-status or compliance blocker was reported at submission.
+- Public rollout: **LIVE**. Apple's public lookup record reports version `1.0.4` with current-version release timestamp `2026-08-08T00:10:44Z`.
 
 ### Previous 1.0.3 Status
 
@@ -165,7 +180,7 @@ Firebase AI Logic for client-side text from Vertex AI for server-side Visuals an
 - App Store version `1.0.2`: **CREATED AND SAVED** at 2026-08-03 22:43 CEST with build `10050`, German release notes, updated App Review notes, and manual release selected. `Add for Review` was not clicked.
 - Build `10050` hygiene gates: fresh iOS simulator Debug build; Android Debug Kotlin compilation, shared tests/metadata compilation, Detekt, and Lint; 39/39 Functions Node tests; 92/92 Firebase emulator tests; release identity, localization, and brand-copy checks all **SUCCEEDED** on 2026-08-03 after the Firebase AI Logic client integration.
 - Public privacy disclosure: **DEPLOYED AND LIVE-VERIFIED** on Firebase Hosting at 2026-08-03; only Hosting content was deployed.
-- Historical 1.0.3 blockers are resolved for the successor submission: Firebase AI Logic is connected, App Store Connect accepted the 1.0.4 submission, and 1.0.3 is the live predecessor.
+- Historical 1.0.3 blockers were resolved for the successor submission: Firebase AI Logic was connected, App Store Connect accepted the 1.0.4 submission, and 1.0.3 was the live predecessor until 1.0.4 launched.
 
 ### Previous 1.0.1 Status
 

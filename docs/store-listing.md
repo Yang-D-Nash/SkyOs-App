@@ -1,6 +1,6 @@
 # Skydown x 22 / 22kydwn Store Listing
 
-Status: `1.0.1 release-candidate copy · 19 July 2026`
+Status: `1.0.5 release-candidate copy · 10 August 2026`
 
 This document contains production-grade listing copy for App Store and Google Play, optimized for premium branding, clarity, and conversion.
 
@@ -82,14 +82,14 @@ Longer-lived profile memory and deeper follow-up automations are coming next.
 
 The app also includes account, settings, support, and legal surfaces to keep trust visible inside the product.
 
-### What is New — Version 1.0.2
+### What is New — Version 1.0.5
 
-- Removed the duplicate Dangu61 entry while keeping the complete Artist catalog
-- Video now uses owner-managed YouTube links instead of Firebase video-file uploads
-- Added a dedicated screen for the temporarily closed Shop
-- Restored replayable intro-video playback
-- Moved the text Bot to Firebase AI Logic with clearer availability messaging
-- Improved stability and product details
+- Kept all six approved Artists visible while merging the Dangu61 alias into Dangu
+- Improved YouTube video cards, thumbnails and metadata presentation
+- Added reliable in-app playback with an external YouTube fallback
+- Refined owner/admin create, validate, edit, publish/hide, feature and delete controls
+- Kept video management link-only with no YouTube video-file upload to Firebase Storage
+- Improved stability and localized guidance
 
 ---
 
@@ -129,13 +129,11 @@ The app includes settings, support, and legal access points so users can underst
 
 ### Release Notes (template)
 
-- Removed the duplicate Dangu61 entry while keeping the complete Artist catalog
-- Video uses owner-managed YouTube links instead of uploaded video files
-- Added a temporary Shop closure screen
-- Restored replayable intro-video playback
-- Updated the text Bot for Firebase AI Logic
-- Improved media and merch navigation structure
-- Stronger trust and support entry points in settings
+- Keeps all six approved Artists visible and merges Dangu61 into Dangu
+- Improves YouTube cards, thumbnails, metadata and playback fallbacks
+- Gives owner/admin the full link create/edit/publish/hide/feature/delete workflow
+- Keeps video management link-only without Firebase video-file uploads
+- Improves stability and localized guidance
 
 ---
 

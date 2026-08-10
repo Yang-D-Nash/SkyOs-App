@@ -1,4 +1,4 @@
-# SkyOS Backend
+# 22kydwn / SkyOS Backend
 
 SkyOS uses Firebase as the backend authority layer. The mobile clients are rich and native, but
 the system does not trust clients with the final say on billing, role changes, AI execution,
@@ -15,6 +15,11 @@ legal content, or owner-grade operations.
 | App Check | Abuse reduction and client integrity hardening |
 | Pub/Sub-triggered Functions | Budget and runtime response automation |
 | Firebase Secret Manager | Sensitive provider credentials and payment secrets |
+
+Current runtime baseline: Cloud Functions Gen 2 on Node.js `22`, `firebase-functions 7.2.5`,
+`firebase-admin 13.9.0` and Genkit `1.33.0`. Exact direct and transitive versions are pinned by
+`functions/package.json` and `functions/package-lock.json`; productive Secret-Werte are not part of
+the repository.
 
 ## 2. Important Collections and Documents
 
@@ -149,3 +154,9 @@ firebase deploy --only functions:syncShopifyMerch,functions:startAiSubscriptionC
 
 Deployment discipline, rollback basics, and smoke validation live in [deployment.md](deployment.md)
 and [release-checklist.md](release-checklist.md).
+
+For an acquisition or operator change, also use the
+[technical due diligence](buyer/technical-due-diligence.md) and
+[transfer checklist](buyer/transfer-checklist.md). A code handover without Firebase IAM, Billing,
+Secrets, App Check, provider contracts, backups and an observed production smoke is not a complete
+backend transfer.

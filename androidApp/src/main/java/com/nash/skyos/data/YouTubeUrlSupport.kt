@@ -52,7 +52,7 @@ fun resolveYouTubeExternalUrl(rawUrl: String): String? {
 
 fun resolveYouTubeThumbnailUrl(rawUrl: String): String? {
     val videoId = resolveYouTubeVideoId(rawUrl) ?: return null
-    return "https://img.youtube.com/vi/$videoId/hqdefault.jpg"
+    return "https://img.youtube.com/vi/$videoId/mqdefault.jpg"
 }
 
 private fun isYouTubeHost(host: String): Boolean {

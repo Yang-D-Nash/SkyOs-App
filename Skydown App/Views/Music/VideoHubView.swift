@@ -84,14 +84,6 @@ struct VideoHubView: View {
                     .buttonStyle(.plain)
                     .skydownTactileAction()
 
-                    if viewModel.isAdmin && showingUploadComposer {
-                        uploadCard
-                            .transition(
-                                reduceMotion
-                                    ? .opacity
-                                    : .move(edge: .top).combined(with: .opacity)
-                            )
-                    }
                     playerCard
                     VideoEquipmentCard(
                         colorScheme: colorScheme,
@@ -117,11 +109,11 @@ struct VideoHubView: View {
             if viewModel.isAdmin {
                 VideoHubQuickActionDock(
                     colorScheme: colorScheme,
-                    isUploadOpen: showingUploadComposer
+                    isUploadOpen: showingAdminEditor && showingUploadComposer
                 ) {
-                    withAnimation(SkydownMotion.preferredScreenTransition(accessibilityReduceMotion: reduceMotion)) {
-                        showingUploadComposer.toggle()
-                    }
+                    editingVideoID = nil
+                    showingUploadComposer = true
+                    showingAdminEditor = true
                 }
                 .padding(.trailing, SkydownLayout.screenHorizontalPadding)
                 .padding(.bottom, 20)
@@ -170,10 +162,8 @@ struct VideoHubView: View {
 
                 if viewModel.isAdmin {
                     SkydownBrandActionButton(
-                        title: showingUploadComposer
-                            ? AppLocalized.text("common.close", fallback: "Close")
-                            : AppLocalized.text("videohub.dock.upload", fallback: "YouTube-Link"),
-                        systemImage: showingUploadComposer ? "xmark.circle" : "play.rectangle.fill",
+                        title: AppLocalized.text("videohub.dock.upload", fallback: "YouTube-Link"),
+                        systemImage: "play.rectangle.fill",
                         accent: AppColors.youtube(for: colorScheme),
                         colorScheme: colorScheme,
                         role: .muted,
@@ -182,9 +172,9 @@ struct VideoHubView: View {
                         verticalPadding: 8,
                         expandToFullWidth: false,
                         action: {
-                            withAnimation(SkydownMotion.preferredScreenTransition(accessibilityReduceMotion: reduceMotion)) {
-                                showingUploadComposer.toggle()
-                            }
+                            editingVideoID = nil
+                            showingUploadComposer = true
+                            showingAdminEditor = true
                         }
                     )
                     .skydownInteractiveFeedback()
@@ -220,11 +210,22 @@ struct VideoHubView: View {
                 colorScheme: colorScheme
             )
         }
-        .sheet(isPresented: $showingAdminEditor) {
+        .sheet(isPresented: $showingAdminEditor, onDismiss: {
+            showingUploadComposer = false
+            editingVideoID = nil
+        }) {
             NavigationStack {
                 ScrollView {
                     VStack(alignment: .leading, spacing: SkydownLayout.sectionSpacing) {
                         formatCard
+                        if showingUploadComposer {
+                            uploadCard
+                                .transition(
+                                    reduceMotion
+                                        ? .opacity
+                                        : .move(edge: .top).combined(with: .opacity)
+                                )
+                        }
                         libraryCard
                         VideoPublicConfigEditorCard(
                             colorScheme: colorScheme,
@@ -292,6 +293,13 @@ struct VideoHubView: View {
     }
 
     private func openOriginalVideo(_ video: SkydownVideoHubItem) {
+        if let youTubeItem = video.youTubeItem {
+            playbackManager.player.pause()
+            originalViewerTarget = nil
+            presentSheet(.youTube(youTubeItem))
+            return
+        }
+
         if video.supportsInlinePlayback {
             playbackManager.load(video: video)
             activePresentedSheetBinding.wrappedValue = nil
@@ -317,12 +325,6 @@ struct VideoHubView: View {
         playbackManager.player.pause()
         activePresentedSheetBinding.wrappedValue = nil
         showingReelViewer = true
-    }
-
-    private func videoHubRowPresentation(index: Int, total: Int) -> VideoHubLibraryRowPresentation {
-        if index == 0 { return .featured }
-        if index == 1, total > 1 { return .secondary }
-        return .catalog
     }
 
     @ViewBuilder
@@ -550,16 +552,55 @@ struct VideoHubView: View {
 
     private var uploadCard: some View {
         VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingRelaxed) {
-            Text(AppLocalized.text("videohub.upload.title", fallback: "YouTube-Link hinzufuegen"))
-                .font(.headline)
-                .foregroundColor(AppColors.text(for: colorScheme))
+            HStack(alignment: .center, spacing: SkydownLayout.stackSpacingCompact) {
+                Text(AppLocalized.text("videohub.upload.title", fallback: "YouTube-Link hinzufuegen"))
+                    .font(.headline)
+                    .foregroundColor(AppColors.text(for: colorScheme))
+
+                Spacer()
+
+                SkydownBrandActionButton(
+                    title: "",
+                    systemImage: "xmark",
+                    accent: AppColors.accentMystic(for: colorScheme),
+                    colorScheme: colorScheme,
+                    role: .muted,
+                    font: .caption.weight(.bold),
+                    cornerRadius: SkydownLayout.denseRadius,
+                    verticalPadding: 6,
+                    expandToFullWidth: false,
+                    action: {
+                        withAnimation(
+                            SkydownMotion.preferredScreenTransition(
+                                accessibilityReduceMotion: reduceMotion
+                            )
+                        ) {
+                            showingUploadComposer = false
+                        }
+                    }
+                )
+                .accessibilityLabel(AppLocalized.text("common.close", fallback: "Schliessen"))
+            }
 
             Text(AppLocalized.text("videohub.upload.admin_only", fallback: "Nur fuer Admins. Es wird keine Videodatei in Firebase gespeichert."))
                 .font(.subheadline)
                 .foregroundColor(AppColors.secondaryText(for: colorScheme))
 
             NicmaUploadField(
-                title: AppLocalized.text("videohub.field.title", fallback: "Titel"),
+                title: AppLocalized.text("videohub.field.external_link", fallback: "https://youtube.com/watch?v=…"),
+                text: $viewModel.externalVideoURL,
+                colorScheme: colorScheme,
+                keyboard: .URL,
+                autocapitalization: .never
+            )
+
+            YouTubeLinkPreviewCard(
+                rawURL: viewModel.externalVideoURL,
+                colorScheme: colorScheme
+            )
+
+            NicmaUploadField(
+                title: AppLocalized.text("videohub.field.title", fallback: "Titel (optional)"),
                 text: $viewModel.videoTitle,
                 colorScheme: colorScheme
             )
@@ -576,8 +617,9 @@ struct VideoHubView: View {
                     .foregroundColor(AppColors.text(for: colorScheme))
 
                 TextEditor(text: $viewModel.notes)
-                    .frame(minHeight: 110)
+                    .frame(minHeight: 92)
                     .padding(12)
+                    .scrollContentBackground(.hidden)
                     .background(AppColors.secondaryBackground(for: colorScheme))
                     .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.messageBubbleRadius, style: .continuous))
                     .overlay(
@@ -585,18 +627,6 @@ struct VideoHubView: View {
                             .stroke(AppColors.accent(for: colorScheme).opacity(0.12), lineWidth: 1)
                     )
             }
-
-            Text(AppLocalized.text("videohub.upload.or_link", fallback: "YouTube-Link"))
-                .font(.footnote)
-                .foregroundColor(AppColors.secondaryText(for: colorScheme))
-
-            NicmaUploadField(
-                title: AppLocalized.text("videohub.field.external_link", fallback: "https://youtube.com/watch?v=…"),
-                text: $viewModel.externalVideoURL,
-                colorScheme: colorScheme,
-                keyboard: .URL,
-                autocapitalization: .never
-            )
 
             Toggle(isOn: $viewModel.isNewVideoPublic) {
                 Label(
@@ -629,6 +659,15 @@ struct VideoHubView: View {
                 action: {
                     Task {
                         await viewModel.addExternalVideo()
+                        if viewModel.externalVideoURL.isEmpty && viewModel.validationMessage == nil {
+                            withAnimation(
+                                SkydownMotion.preferredScreenTransition(
+                                    accessibilityReduceMotion: reduceMotion
+                                )
+                            ) {
+                                showingUploadComposer = false
+                            }
+                        }
                     }
                 }
             )
@@ -649,7 +688,7 @@ struct VideoHubView: View {
         VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingRelaxed) {
             Text(AppLocalized.text(
                 "videohub.player.focus_hint",
-                fallback: "Der Clip bleibt gross, vertikal und im Fokus. Du kannst jederzeit in den Vollmodus wechseln."
+                fallback: "Der ausgewaehlte Clip bleibt im Fokus und oeffnet sich im passenden Format."
             ))
                 .font(.subheadline)
                 .foregroundColor(AppColors.secondaryText(for: colorScheme))
@@ -659,36 +698,39 @@ struct VideoHubView: View {
                     Group {
                         if selectedVideo.youTubeItem != nil {
                             ZStack {
-                                RoundedRectangle(cornerRadius: SkydownLayout.elevatedPanelRadius, style: .continuous)
-                                    .fill(
-                                        LinearGradient(
-                                            colors: [
-                                                Color(red: 0.18, green: 0.02, blue: 0.03),
-                                                Color(red: 0.45, green: 0.05, blue: 0.06),
-                                                Color.black
-                                            ],
-                                            startPoint: .topLeading,
-                                            endPoint: .bottomTrailing
-                                        )
+                                if let posterURL = youTubeLibraryPosterURL(for: selectedVideo) {
+                                    AsyncImage(url: posterURL) { phase in
+                                        if let image = phase.image {
+                                            image
+                                                .resizable()
+                                                .scaledToFill()
+                                        } else {
+                                            AppColors.youtube(for: colorScheme).opacity(0.3)
+                                        }
+                                    }
+                                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                                    .clipped()
+                                } else {
+                                    LinearGradient(
+                                        colors: [
+                                            Color(red: 0.18, green: 0.02, blue: 0.03),
+                                            Color(red: 0.45, green: 0.05, blue: 0.06),
+                                            Color.black
+                                        ],
+                                        startPoint: .topLeading,
+                                        endPoint: .bottomTrailing
                                     )
+                                }
 
-                                VStack(spacing: SkydownLayout.stackSpacingComfortable) {
+                                Circle()
+                                    .fill(AppColors.youtube(for: colorScheme).opacity(0.94))
+                                    .frame(width: 68, height: 68)
+                                    .shadow(color: .black.opacity(0.3), radius: 12, y: 5)
+
+                                VStack(spacing: 0) {
                                     Image(systemName: "play.rectangle.fill")
-                                        .font(.system(size: 54, weight: .bold))
+                                        .font(.system(size: 32, weight: .bold))
                                         .foregroundColor(.white.opacity(0.95))
-
-                                    Text(AppLocalized.text("videohub.player.youtube_title", fallback: "YouTube-Clip"))
-                                        .font(.title3.weight(.bold))
-                                        .foregroundColor(.white)
-
-                                    Text(AppLocalized.text(
-                                        "videohub.player.youtube_subtitle",
-                                        fallback: "Der Clip ist als YouTube-Video hinterlegt und spielt direkt in der App."
-                                    ))
-                                        .font(.subheadline.weight(.semibold))
-                                        .multilineTextAlignment(.center)
-                                        .foregroundColor(.white.opacity(0.84))
-                                        .padding(.horizontal, 28)
                                 }
                             }
                         } else if selectedVideo.usesEmbeddedPreview {
@@ -714,7 +756,9 @@ struct VideoHubView: View {
                             }
                         }
                     }
-                    .frame(height: 560)
+                    .frame(maxWidth: .infinity)
+                    .aspectRatio(selectedVideo.youTubeItem == nil ? nil : 16 / 9, contentMode: .fit)
+                    .frame(height: selectedVideo.youTubeItem == nil ? 560 : nil)
                     .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.elevatedPanelRadius, style: .continuous))
 
                     LinearGradient(
@@ -762,7 +806,7 @@ struct VideoHubView: View {
                     )
                 } else if let youTubeItem = selectedVideo.youTubeItem {
                     SkydownBrandActionButton(
-                        title: AppLocalized.text("videohub.player.open_youtube", fallback: "Auf YouTube ansehen"),
+                        title: AppLocalized.text("videohub.youtube.play_in_app", fallback: "In App abspielen"),
                         systemImage: "play.rectangle.fill",
                         accent: AppColors.youtube(for: colorScheme),
                         colorScheme: colorScheme,
@@ -853,7 +897,6 @@ struct VideoHubView: View {
                         expandToFullWidth: false,
                         action: {
                             editingVideoID = nil
-                            showingAdminEditor = false
                             withAnimation(SkydownMotion.preferredScreenTransition(accessibilityReduceMotion: reduceMotion)) {
                                 showingUploadComposer = true
                             }
@@ -892,7 +935,7 @@ struct VideoHubView: View {
                         isPlaying: playbackManager.playingVideoID == video.id,
                         colorScheme: colorScheme,
                         rowIndex: index,
-                        presentation: videoHubRowPresentation(index: index, total: viewModel.videos.count),
+                        presentation: .secondary,
                         onSelect: { playbackManager.load(video: video) },
                         onPlayToggle: { playbackManager.togglePlayback(for: video) },
                         onOpenReel: {
@@ -904,7 +947,10 @@ struct VideoHubView: View {
                         },
                         onOpenOriginal: {
                             showingAdminEditor = false
-                            openOriginalVideo(video)
+                            Task { @MainActor in
+                                try? await Task.sleep(nanoseconds: 350_000_000)
+                                openOriginalVideo(video)
+                            }
                         },
                         onToggleHomeFeatured: {
                             Task {
@@ -924,15 +970,6 @@ struct VideoHubView: View {
                                 await viewModel.deleteVideo(video)
                             }
                         }
-                    )
-                    .padding(
-                        .top,
-                        (index == 0 && viewModel.videos.count > 1) ? 4
-                            : ((index == 2 && viewModel.videos.count > 2) ? 8 : 0)
-                    )
-                    .padding(
-                        .bottom,
-                        (index == 0 && viewModel.videos.count > 1) ? 8 : 0
                     )
 
                     if editingVideoID == video.id {
@@ -985,6 +1022,74 @@ struct VideoHubView: View {
 
 }
 
+private struct YouTubeLinkPreviewCard: View {
+    let rawURL: String
+    let colorScheme: ColorScheme
+
+    private var trimmedURL: String {
+        rawURL.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    private var thumbnailURL: URL? {
+        skydownYouTubeThumbnailURL(from: trimmedURL)
+    }
+
+    var body: some View {
+        if !trimmedURL.isEmpty {
+            VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingPill) {
+                if let thumbnailURL {
+                    ZStack {
+                        AsyncImage(url: thumbnailURL) { phase in
+                            if let image = phase.image {
+                                image
+                                    .resizable()
+                                    .scaledToFill()
+                            } else {
+                                AppColors.youtube(for: colorScheme).opacity(0.24)
+                            }
+                        }
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        .clipped()
+
+                        LinearGradient(
+                            colors: [.clear, .black.opacity(0.5)],
+                            startPoint: .top,
+                            endPoint: .bottom
+                        )
+
+                        Image(systemName: "play.rectangle.fill")
+                            .font(.system(size: 38, weight: .bold))
+                            .foregroundColor(.white)
+                            .shadow(color: .black.opacity(0.35), radius: 8, y: 3)
+                    }
+                    .frame(maxWidth: .infinity)
+                    .aspectRatio(16 / 9, contentMode: .fit)
+                    .clipShape(
+                        RoundedRectangle(
+                            cornerRadius: SkydownLayout.messageBubbleRadius,
+                            style: .continuous
+                        )
+                    )
+                }
+
+                Label(
+                    thumbnailURL == nil
+                        ? AppLocalized.text("videohub.youtube.invalid", fallback: "Kein gueltiger YouTube-Video-Link")
+                        : AppLocalized.text("videohub.youtube.valid", fallback: "YouTube-Video erkannt"),
+                    systemImage: thumbnailURL == nil ? "exclamationmark.triangle.fill" : "checkmark.circle.fill"
+                )
+                .font(.footnote.weight(.semibold))
+                .foregroundColor(
+                    thumbnailURL == nil
+                        ? AppColors.error(for: colorScheme)
+                        : AppColors.youtube(for: colorScheme)
+                )
+            }
+            .accessibilityElement(children: .combine)
+        }
+    }
+}
+
 private enum VideoHubLibraryRowPresentation {
     case featured
     case secondary
@@ -993,28 +1098,7 @@ private enum VideoHubLibraryRowPresentation {
 
 fileprivate func youTubeLibraryPosterURL(for video: SkydownVideoHubItem) -> URL? {
     guard let item = video.youTubeItem else { return nil }
-    let raw = item.urlString.trimmingCharacters(in: .whitespacesAndNewlines)
-    guard !raw.isEmpty else { return nil }
-    let url = URL(string: raw) ?? URL(string: "https://\(raw)")
-    guard let url else { return nil }
-    let comp = URLComponents(url: url, resolvingAgainstBaseURL: false)
-    if let v = comp?.queryItems?.first(where: { $0.name == "v" || $0.name == "vi" })?.value,
-       v.count == 11 {
-        return URL(string: "https://img.youtube.com/vi/\(v)/hqdefault.jpg")
-    }
-    if let host = url.host?.lowercased(), host.contains("youtu.be") {
-        if let id = url.path.split(separator: "/").map(String.init).last, id.count == 11 {
-            return URL(string: "https://img.youtube.com/vi/\(id)/hqdefault.jpg")
-        }
-    }
-    let pathParts = url.path.split(separator: "/").map(String.init)
-    if let embed = pathParts.firstIndex(of: "embed"), pathParts.indices.contains(embed + 1) {
-        let id = pathParts[embed + 1]
-        if id.count == 11 {
-            return URL(string: "https://img.youtube.com/vi/\(id)/hqdefault.jpg")
-        }
-    }
-    return nil
+    return skydownYouTubeThumbnailURL(from: item.urlString)
 }
 
 private struct VideoHubLibraryRow: View {
@@ -1636,6 +1720,12 @@ private struct VideoOwnerEditPanel: View {
         return fileName.isEmpty ? video.provider.rawValue : fileName
     }
 
+    private var canSave: Bool {
+        !title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty &&
+        !projectName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty &&
+        skydownYouTubeVideoID(from: externalURL) != nil
+    }
+
     init(
         video: SkydownVideoHubItem,
         colorScheme: ColorScheme,
@@ -1682,6 +1772,16 @@ private struct VideoOwnerEditPanel: View {
             }
 
             NicmaUploadField(
+                title: AppLocalized.text("videohub.field.external_link", fallback: "https://youtube.com/watch?v=…"),
+                text: $externalURL,
+                colorScheme: colorScheme,
+                keyboard: .URL,
+                autocapitalization: .never
+            )
+
+            YouTubeLinkPreviewCard(rawURL: externalURL, colorScheme: colorScheme)
+
+            NicmaUploadField(
                 title: AppLocalized.text("videohub.field.title", fallback: "Titel"),
                 text: $title,
                 colorScheme: colorScheme
@@ -1691,14 +1791,6 @@ private struct VideoOwnerEditPanel: View {
                 title: AppLocalized.text("videohub.field.project_artist", fallback: "Projekt / Artist"),
                 text: $projectName,
                 colorScheme: colorScheme
-            )
-
-            NicmaUploadField(
-                title: AppLocalized.text("videohub.field.external_link", fallback: "https://youtube.com/watch?v=…"),
-                text: $externalURL,
-                colorScheme: colorScheme,
-                keyboard: .URL,
-                autocapitalization: .never
             )
 
             VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingMicro) {
@@ -1750,6 +1842,7 @@ private struct VideoOwnerEditPanel: View {
                     systemImage: "checkmark.circle.fill",
                     accent: AppColors.accent(for: colorScheme),
                     colorScheme: colorScheme,
+                    isEnabled: canSave,
                     font: .subheadline.weight(.semibold),
                     cornerRadius: SkydownLayout.denseRadius,
                     verticalPadding: 11,
@@ -3813,7 +3906,12 @@ struct ExternalVideoEmbedSurface: UIViewRepresentable {
         guard let url = URL(string: urlString) else { return }
         guard skydownAllowsEmbeddedWebNavigation(url) else { return }
         if webView.url?.absoluteString != url.absoluteString {
-            webView.load(URLRequest(url: url))
+            var request = URLRequest(url: url)
+            if url.host?.contains("youtube") == true {
+                request.setValue("https://www.youtube.com", forHTTPHeaderField: "Referer")
+                request.setValue("https://www.youtube.com", forHTTPHeaderField: "Origin")
+            }
+            webView.load(request)
         }
     }
 

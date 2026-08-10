@@ -6,21 +6,19 @@ Single source of truth for live release state is `docs/release/store-upload-runb
 
 ## Current RC Snapshot
 
-Status as of 2026-08-07 CEST:
+Status as of 2026-08-10 CEST:
 
 - Umbrella rebrand to **22kydwn** is in code, legal, store copy, and README.
 - Sub-brands: **Skydown Entertainment** (video), **ZweiZwei** (music); merch line artwork unchanged.
-- Current RC identity: iOS `Skydown x 22 / 22kydwn 1.0.4 (10052)`, Android `22kydwn 1.0.4 (10045)`.
-- Build `10052` hardens the six-artist catalog against incomplete/duplicate Firestore data and completes the YouTube-only owner create/edit/publish/delete flow.
-- Build `10052` passed the complete release gate, was uploaded successfully, mapped to App Store version `1.0.4`, and submitted on 2026-08-07. Apple status is **Waiting for Review**; automatic release after approval and immediate rollout to all users are enabled.
-- Build `10051` restores the complete Music Artist catalog and merges only the duplicate `Dangu61` alias into `Dangu`. Uploaded build `10050` is superseded and must not be submitted for review.
-- Build `10051` passed the release-identity check, iOS unit suite (12/12), Android catalog unit test and Debug Kotlin compilation on 2026-08-05.
-- Apple rejected the `1.0.2 (10051)` upload before ingestion because `1.0.2` is already approved and the train is closed; the same corrected source is therefore shipping as `1.0.3 (10051)`.
-- The fresh `1.0.3 (10051)` signed archive, Apple Distribution export, identity/signature validation, App Store Connect upload, processing, version creation, build selection, and metadata save succeeded on 2026-08-05. The version was intentionally not added for review.
+- Public Apple version: `Skydown x 22 1.0.4`, released on 2026-08-08 from the accepted `10052` submission.
+- Current RC identity: iOS `Skydown x 22 / 22kydwn 1.0.5 (10053)`, Android `22kydwn 1.0.5 (10046)`.
+- Candidate `1.0.5` retains the resilient six-artist catalog and improves YouTube cards, thumbnails,
+  URL handling, playback/browser fallbacks and the complete owner/admin link-management flow.
+- Candidate `1.0.5` has no signed archive/AAB, store upload, review submission or public rollout yet.
+- Build `10050` remains superseded; historical `1.0.1`-`1.0.4` details live in the store runbook.
 - The text Bot uses Firebase AI Logic with the no-cost Gemini Developer API path; the release owner confirmed the Firebase connection.
 - The public privacy page was updated, deployed to Firebase Hosting, and live-verified for the Firebase AI Logic disclosure.
-- Apple 2026 age-rating questionnaire is current and saved at `4+`; version 1.0.4 is configured for automatic release after approval.
-- App Store Connect accepted the final 1.0.4 submission without a trader-status or contact-data blocker. Submission ID: `ae1023e5-5a07-4be1-9587-8ed695da35f2`.
+- Apple 2026 age-rating questionnaire was saved at `4+` for the 1.0.4 release; re-confirm it for 1.0.5.
 - Gewerblicher Anbieter: `Nguyen Phuong Ngoc Anh (Yang D. Nash - Skydown)`.
 - DSA business phone: `+49 173 1545312`.
 - Store copy: `docs/store-listing.md` · Console paste sheet: `docs/release/store-console-submission-worksheet.md`.
@@ -28,12 +26,13 @@ Status as of 2026-08-07 CEST:
 Before upload:
 
 1. `./scripts/release_identity_check.sh`
-2. Fresh iOS archive for build `10052`; Android artifacts only when the Play candidate is being shipped
+2. Fresh iOS archive for build `10053`; Android `10046` artifacts only when the Play candidate is being shipped
 3. Paste store text; map screenshots to `22kydwn`
 4. Device smoke: Home, AI, Agent, ZweiZwei, Skydown Entertainment video, Shop, Settings/Legal
 5. Trigger or verify public README sync (`Sync public README` workflow on `main`)
 6. Verify Apple DSA trader address, phone number and email in App Store Connect
 7. Smoke-test the connected Firebase AI Logic **Gemini Developer API** path on the production candidate
+8. Validate the YouTube user/admin stories and confirm no video-file upload path was reintroduced
 
 ## 1. Source and Hygiene
 

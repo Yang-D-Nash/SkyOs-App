@@ -1,88 +1,130 @@
-# CODEX Handover
+# Engineering Handover
 
-## 1) Projektstatus
+Stand: 10. August 2026
+Repository: `SkyOs-App`
+Aktiver Candidate: `1.0.5` — iOS `10053`, Android `10046`
+Öffentlicher Apple-Stand: `Skydown x 22 1.0.4`
 
-- Release candidate is in a green local verification state.
-- Final iOS UI-test verification passed in a fresh simulator session for build `10018`; iOS build `10019` is uploaded to App Store Connect and processing after the SkyOS brand/transparency update.
-- Critical targeted backend deployment is complete: `createFounderBriefingFromWorkflow` is live on `skydown-a6add`.
-- Core local CI gate passes end-to-end.
+## 1. Statusgrenzen
 
-## 2) Verwendeter Stack
+- Apple weist Version `1.0.4` seit 2026-08-08 öffentlich aus.
+- Der aktuelle Arbeitsstand `1.0.5` enthält weitere YouTube-UI- und Admin-Pflegeverbesserungen und
+  ist noch nicht hochgeladen, geprüft oder veröffentlicht.
+- Android wird nativ aus derselben Produktbasis gepflegt. Eine öffentliche Play-Verfügbarkeit wird
+  nicht behauptet.
+- Das Firebase-Projekt ist `skydown-a6add`; produktive Deploys und Konsolenänderungen erfolgen nur
+  nach explizitem Release-Go.
 
-- iOS/iPadOS/Mac Catalyst: SwiftUI (`Skydown App`)
-- Android: Kotlin + Jetpack Compose (`androidApp`)
-- Shared domain: Kotlin Multiplatform (`shared`)
-- Backend: Firebase Auth, Firestore, Storage, Cloud Functions (`functions`)
+## 2. Aktueller Funktionsstand
 
-## 3) Wie starten
+- sechs kanonische Artists: JANNO, MAVE040, Tangajoe007, Dangu, Yang D. Nash, ThaDude
+- Alias `Dangu61` wird mit `Dangu` zusammengeführt, ohne andere Artists auszublenden
+- Video-Hub verwendet YouTube-Links statt Firebase-Video-Uploads
+- Owner/Admin kann Videos anlegen, URL validieren, bearbeiten, veröffentlichen/verbergen,
+  hervorheben und löschen
+- Nutzer erhalten stabilere Karten/Thumbnails, Player-/Browser-Fallbacks und verständliche Fehler
+- Introvideo ist als App-Asset gebündelt, schließbar und erneut aufrufbar
+- bestehende Auth-, AI-, Productivity-, Commerce-, Membership-, Legal- und Runtime-Control-Flows
+  bleiben Teil des Produkts
 
-- Root checks:
-  - `./scripts/ci_local_gate.sh`
-- Functions only:
-  - `npm ci --prefix functions`
-  - `npm run build --prefix functions`
-  - `npm test --prefix functions`
-- Android:
-  - `./gradlew :androidApp:assembleDebug`
-- iOS:
-  - Open `Skydown App.xcodeproj` and run scheme `Skydown App`
+## 3. Stack
 
-## 4) Wie builden
+| Schicht | Basis |
+| --- | --- |
+| Apple | Swift/SwiftUI, iOS 18.5, Firebase iOS SDK 12.12.0, Google Sign-In 8.0.0 |
+| Android | Kotlin 2.3.20, Compose BOM 2026.02.01, AGP 9.1.1, SDK 26-36, Firebase BOM 34.11.0 |
+| Shared | Kotlin Multiplatform, Coroutines 1.10.2, Serialization 1.9.0 |
+| Backend | Firebase/Cloud Functions Gen 2, Node 22, Admin SDK 13.9.0, Genkit 1.33.0 |
+| Release | Xcode/SwiftPM, Gradle 9.3.1, GitHub Actions, Fastlane, Firebase CLI |
 
-- Android release artifacts:
-  - `./gradlew :androidApp:bundleRelease`
-- iOS release build (validated variant):
-  - `xcodebuild -project "Skydown App.xcodeproj" -scheme "Skydown App" -configuration Release -sdk iphonesimulator -destination "platform=iOS Simulator,name=iPhone 17" build`
-- Functions syntax + tests:
-  - `npm run build --prefix functions`
-  - `npm test --prefix functions`
+Vollständige Matrix: [docs/buyer/technical-due-diligence.md](docs/buyer/technical-due-diligence.md).
 
-## 5) Getestete Flows
+## 4. Verzeichnisorientierung
 
-- Shared KMP unit/integration path (`:shared:allTests`)
-- Android static quality path (`lintDebug`, `detektAll`)
-- Functions callable and security behavior (`test:node`)
-- Firestore/Storage rules suite under emulators (`test:rules`)
-- iOS scheme release build path (`Skydown App`, Release)
-- iOS UI-test target (`Skydown AppUITests`) on a fresh iPhone 17 simulator for build `10018`
+- `Skydown App/`: iOS-/iPadOS-App
+- `androidApp/`: Android-App
+- `shared/`: ausgewählte KMP-Modelle und Domain-Helfer
+- `functions/`: Callables, HTTP-Endpunkte, Trigger, Scheduler und Backend-Tests
+- `firestore.rules`, `storage.rules`, `firestore.indexes.json`: Datenzugriff und Indizes
+- `site/`: Firebase-Hosting für Legal, Support und öffentliche Seiten
+- `scripts/`, `fastlane/`, `.github/workflows/`: QA, Release und Automation
+- `docs/`: Produkt-, Architektur-, Betriebs-, Legal-, Store- und Käuferdokumentation
 
-## 6) Bekannte NICHT kritische Punkte
+## 5. Lokaler Start und Pflichtchecks
 
-- Local Node version can be newer than declared Functions engine (`22`) and prints `EBADENGINE` warnings during local `npm ci`; tests/build still pass.
-- Firestore emulator logs expected permission-denied traces during negative rules tests (asserted behavior).
+```bash
+./scripts/release_identity_check.sh
+./scripts/ci_local_gate.sh
+```
 
-## 7) Release command
+Gezielt:
 
-- Targeted function deploy:
-  - `npx firebase-tools deploy --only "functions:createFounderBriefingFromWorkflow" --project skydown-a6add`
-- Full functions deploy (if needed):
-  - `npx firebase-tools deploy --only functions --project skydown-a6add`
+```bash
+./gradlew :shared:allTests
+./gradlew :androidApp:compileDebugKotlin :androidApp:testDebugUnitTest
+npm ci --prefix functions
+npm run build --prefix functions
+npm test --prefix functions
+xcodebuild -project "Skydown App.xcodeproj" \
+  -scheme "Skydown App" \
+  -configuration Debug \
+  -destination "generic/platform=iOS" \
+  CODE_SIGNING_ALLOWED=NO build
+```
 
-## 8) Upload instructions
+Voraussetzungen: Xcode mit iOS-SDK, JDK 17 für CI-/Bytecode-Kompatibilität, Gradle Wrapper, Node 22
+für Functions und die in den Runbooks beschriebenen Store-/Firebase-Werkzeuge.
 
-- iOS:
-  - Follow `docs/release/store-upload-runbook.md` and `docs/release/app-release-workflow.md`.
-  - Ensure build/version bump consistency before archive upload.
-- Android:
-  - Build/sign with configured keystore env values from `.env.example`.
-  - Upload AAB through Play Console per runbook/checklist docs.
-- Backend:
-  - Ensure required secrets exist in `skydown-a6add` before deploy.
+## 6. Letzte Verifikation
 
-## 9) Letzte Änderungen
+Am 2026-08-10:
 
-- Deployed `createFounderBriefingFromWorkflow` to production project.
-- Uploaded iOS `1.0.0` / build `10019` to App Store Connect; package processing started.
-- Built signed Android `1.0.0` / versionCode `10020` and uploaded it to Google Play internal testing as a draft.
-- Fixed Android detekt failure in `ProfileScreen` wiring.
-- Fixed Firestore rules expression issue that broke security rules tests.
-- Added release-level handover docs (`RELEASE_NOTES.md`, `CODEX_HANDOVER.md`) and screenshot manifest.
+- Release Identity für iOS `1.0.5 (10053)` und Android `1.0.5 (10046)`: erfolgreich
+- Android `compileDebugKotlin` und Unit Tests: erfolgreich (`BUILD SUCCESSFUL`)
+- Functions Syntax und sequenzieller Node-Testlauf: 39/39 erfolgreich
+- interne Markdown-Links, Whitespace und `git diff --check`: erfolgreich
+- iOS generischer Device-Debug-Build: für den YouTube-Code vor dem reinen Versions-/Doku-Bump
+  erfolgreich; der frische Post-Bump-Lauf wurde nach langem externem USB-I/O beendet
+- Firestore-/Storage-Rules: unveränderter Stand hatte zuvor bestanden; der heutige Wiederholungslauf
+  startete wegen eines nicht abgeschlossenen Emulator-Downloads nicht
 
-## 10) Warum release-ready
+Vor Archive/Upload sind deshalb ein frischer iOS-Build und die Rules-Emulator-Suite erneut Pflicht.
+Store-, Payment-, Device- und Produktionssmokes bleiben separate manuelle Abnahmen.
 
-- All mandatory local quality gates currently pass.
-- iOS release build path is verified.
-- Fresh iOS UI-test run passed for build `10018`; build `10019` only adds brand/transparency/docs/version updates on top of that gate.
-- iOS build `10019` and Android versionCode `10020` are uploaded to their store consoles for internal/TestFlight processing paths.
-- Required targeted backend function is deployed and reachable.
-- Release/handover documentation is now explicit enough for Codex to execute final store/release actions without additional debugging.
+## 7. Release und Deploy
+
+- Kanonischer Store-/Build-Status: [docs/release/store-upload-runbook.md](docs/release/store-upload-runbook.md)
+- Release-Ablauf: [docs/release/app-release-workflow.md](docs/release/app-release-workflow.md)
+- Backend-Deploy/Rollback: [docs/deployment.md](docs/deployment.md)
+- Go/No-Go: [docs/release-checklist.md](docs/release-checklist.md)
+- Console-Werte/Review: [docs/release/store-console-submission-worksheet.md](docs/release/store-console-submission-worksheet.md)
+
+Ein erfolgreicher lokaler Build autorisiert keinen Upload, Deploy oder öffentlichen Rollout. Vor
+`1.0.5` müssen mindestens Archive/AAB, Signaturen, Tests, Store-Metadaten, Screenshots,
+Datenschutzangaben und Device-Smokes neu belegt werden.
+
+## 8. Secrets und Zugangsdaten
+
+- `.env.example` und `keystore.properties.example` enthalten ausschließlich Namen/Platzhalter.
+- Android Keystore, App Store Connect `.p8`, Play-Service-Account, Stripe/Shopify-/SMTP-/AI-/Social-
+  und Workflow-Secrets bleiben außerhalb von Git.
+- Firebase Client-Konfigurationsdateien identifizieren das Projekt, sind aber kein Ersatz für
+  serverseitige IAM-, Rules-, App-Check- und Secret-Manager-Sicherheit.
+- Bei Betreiberwechsel alle Credentials im Ziel neu ausstellen und alte Werte nach Abnahme widerrufen.
+
+## 9. Bekannte Risiken und offene Abnahmen
+
+- `1.0.5` ist noch kein Store-Build und kein öffentlicher Release.
+- Öffentlicher Google-Play-Status muss in der Console geklärt werden.
+- Server-AI, Functions und Wachstum können einen kostenpflichtigen Firebase-/Google-Cloud-Billing-
+  Plan erfordern; Budget- und Quotensteuerung vor Rollout testen.
+- Store-Produkte, Subscription Restore, Stripe/Shopify und Webhooks benötigen reale Sandbox-/Provider-Smokes.
+- Musik-, Video-, Marken-, Merch-, Bild- und Fontrechte müssen bei externer Übergabe belegt werden.
+- Rechts- und Datenschutzunterlagen sind technische Arbeitsgrundlagen, keine anwaltliche Freigabe.
+
+## 10. Käufer-/Betreiberübergabe
+
+Für externe Abnehmer sind [docs/buyer/README.md](docs/buyer/README.md) und
+[docs/buyer/transfer-checklist.md](docs/buyer/transfer-checklist.md) verbindliche Einstiegspunkte.
+Eine vollständige Übergabe umfasst Code, Rechtekette, Stores, Firebase/Cloud, Domains, Secrets,
+Payments, Daten/Backups, Support, Monitoring und eine beobachtete Cutover-Phase.

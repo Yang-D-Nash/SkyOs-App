@@ -39,5 +39,6 @@ remain available in Settings.
 - Upload accepted: 2026-08-07 00:30 CEST
 - Submitted: 2026-08-07 00:36 CEST
 - Submission ID: `ae1023e5-5a07-4be1-9587-8ed695da35f2`
-- Current Apple status: **Waiting for Review**
+- Status at submission on 2026-08-07: **Waiting for Review**
+- Later outcome: **approved and publicly released as version 1.0.4 on 2026-08-08**
 - Release mode: automatic after approval, immediately to all users

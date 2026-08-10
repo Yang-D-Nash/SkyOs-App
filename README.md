@@ -47,17 +47,20 @@ des Produkts bleibt **22kydwn** die zentrale Plattformbezeichnung.
 
 ## Aktueller Stand
 
-Die App ist seit dem 17. Juni 2026 im Apple App Store verfügbar. Das nächste Wartungsupdate `1.0.2`
-konzentriert sich auf korrekte Artist-Verlinkungen, konsistente Anbieterangaben, technische
-Stabilität und Performance. Der vollständige Music-Katalog bleibt erhalten; lediglich der doppelte
-Alias `Dangu61` wird mit `Dangu` zusammengeführt. Regressionstests sichern sowohl die Artist-Liste
-als auch den mobilen Dangu-Link gegen falsche Ziele ab. Das bestehende Introvideo wird beim
-normalen App-Start abgespielt und kann jederzeit geschlossen oder auf der Startfläche erneut geöffnet
-werden.
+Die App ist seit dem 17. Juni 2026 im Apple App Store verfügbar. Apple weist seit dem 8. August 2026
+**Skydown x 22 1.0.4** als öffentliche Version aus. Der aktuelle Repository- und nächste
+Release-Candidate-Stand ist **1.0.5** (`iOS 10053`, `Android 10046`). Er verbessert die Darstellung
+verlinkter YouTube-Inhalte und die vollständige Admin-Pflege, ist aber noch nicht als Store-Release
+zu bezeichnen, bevor ein neuer Build hochgeladen, geprüft und veröffentlicht wurde.
 
-Der Video-Hub nimmt im Admin-Bereich ausschließlich YouTube-Links entgegen. Videodateien werden
-dort nicht mehr in Firebase Storage hochgeladen; auch die Startseite berücksichtigt nur verlinkte
-YouTube-Videos.
+Der Music-Katalog enthält die sechs freigegebenen Artists **JANNO, MAVE040, Tangajoe007, Dangu,
+Yang D. Nash und ThaDude**. Bekannte Aliase und doppelte Firebase-Dokumente werden kanonisch
+zusammengeführt; `Dangu61` erscheint als `Dangu`, ohne die übrigen Artists auszublenden.
+
+Der Video-Hub nimmt im Admin-Bereich ausschließlich YouTube-Links entgegen. Admins können Einträge
+anlegen, prüfen, bearbeiten, veröffentlichen oder verbergen, hervorheben und löschen. Videodateien
+werden dafür nicht in Firebase Storage hochgeladen. Das Introvideo bleibt als gebündeltes App-Asset
+verfügbar und kann geschlossen oder erneut geöffnet werden.
 
 Android wird aus derselben Codebasis gepflegt. Ein öffentlicher Google-Play-Rollout wird erst als
 verfügbar bezeichnet, wenn er tatsächlich im öffentlichen Track veröffentlicht ist.
@@ -66,11 +69,17 @@ verfügbar bezeichnet, wenn er tatsächlich im öffentlichen Track veröffentlic
 
 | Ebene | Grundlage |
 | --- | --- |
-| Apple | Swift, SwiftUI, StoreKit, Firebase |
-| Android | Kotlin, Jetpack Compose, Google Play Billing, Firebase |
-| Gemeinsam | Kotlin Multiplatform für geteilte Domänenlogik |
-| Backend | Firebase Auth, Firestore, Storage, Cloud Functions, Firebase AI Logic und App Check |
-| Qualität | Unit-, Rules-, UI- und Release-Identity-Tests sowie GitHub Actions |
+| Apple | Swift/SwiftUI, StoreKit, AuthenticationServices, AVKit/WebKit, Firebase iOS SDK `12.12.0`, Google Sign-In `8.0.0`; Deployment Target iOS `18.5` |
+| Android | Kotlin `2.3.20`, Jetpack Compose BOM `2026.02.01`, Media3 `1.8.0`, Play Billing `8.3.0`, Firebase BOM `34.11.0`; minSdk `26`, target/compileSdk `36` |
+| Gemeinsam | Kotlin Multiplatform mit Coroutines `1.10.2` und Serialization `1.9.0` |
+| Backend | Firebase Auth, Firestore, Storage, Hosting, App Check, Remote Config, Messaging und Cloud Functions Gen 2 auf Node.js `22` |
+| KI und Integrationen | Firebase AI Logic/Gemini, Genkit `1.33.0`, serverseitige Visual-/Agent-Flows, Stripe, Shopify, Apple/Google Subscription-Sync und optionale Workflow-/Social-Provider |
+| Qualität und Release | XCTest/XCUITest, JUnit/Compose Tests, Detekt, Android Lint, Firebase Emulator Rules Tests, GitHub Actions und Fastlane |
+
+Im privaten Repository liegen unter `docs/buyer/` das Käufer-/Interessentenpaket, die technische
+Due Diligence und die Transfer-Checkliste. `docs/README.md` führt zusätzlich zu Nutzer-, Admin-,
+Compliance- und Release-Unterlagen. Diese internen Dokumente werden nicht automatisch aus diesem
+öffentlichen README heraus verlinkt.
 
 Der Quellcode ist nicht öffentlich lizenziert. Dieses README wird als transparente, öffentliche
 Produktübersicht gespiegelt; Secrets, produktive Konfigurationen und interne Betriebsdaten bleiben

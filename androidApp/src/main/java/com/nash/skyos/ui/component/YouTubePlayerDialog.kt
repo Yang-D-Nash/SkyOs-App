@@ -4,7 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -84,11 +84,11 @@ fun YouTubePlayerDialog(
 
             if (embedUrl != null) {
                 ExternalVideoWebPlayer(
-                    url = item.url,
+                    url = embedUrl,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(420.dp)
                         .padding(top = 12.dp)
+                        .aspectRatio(16f / 9f)
                         .clip(RoundedCornerShape(SkydownUiTokens.cardCornerRadius)),
                 )
             } else {

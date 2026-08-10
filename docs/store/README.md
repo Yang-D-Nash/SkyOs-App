@@ -6,11 +6,11 @@ readiness.
 
 ## Current Honest Read
 
-The Apple app is live as **Skydown x 22**, with **22kydwn** as its in-app platform identity. Version
-`1.0.4 (10052)` was submitted to Apple on 2026-08-07 and is **Waiting for Review**, with automatic
-release after approval enabled. It keeps the complete Music Artist catalog resilient against incomplete
-or duplicate Firestore data and completes the YouTube-only owner management flow. The previous
-`1.0.3 (10051)` release remains live until Apple approves the update. Firebase AI Logic is connected.
+The Apple app is live as **Skydown x 22**, with **22kydwn** as its in-app platform identity. Apple
+publicly reports version `1.0.4` since 2026-08-08; the accepted submission used build `10052`.
+Repository candidate `1.0.5 (10053)` improves the YouTube presentation and owner/admin management
+flow but is not yet uploaded or public. Android source is `1.0.5 (10046)`; no public Play rollout is
+claimed. Firebase AI Logic is connected.
 
 The remaining store work is operational rather than conceptual:
 

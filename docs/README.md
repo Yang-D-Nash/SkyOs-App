@@ -31,6 +31,7 @@ Die wichtigsten Prinzipien:
 | Release vorbereiten | [release/app-release-workflow.md](release/app-release-workflow.md), [release/store-upload-runbook.md](release/store-upload-runbook.md), [release-checklist.md](release-checklist.md) |
 | Owner- und Admin-Steuerung verstehen | [owner-admin.md](owner-admin.md), [backend.md](backend.md), [commerce.md](commerce.md) |
 | Store-Auftritt und Review vorbereiten | [store/README.md](store/README.md), [store/app-store.md](store/app-store.md), [store/google-play.md](store/google-play.md) |
+| App prüfen, übernehmen oder erwerben | [buyer/README.md](buyer/README.md), [buyer/technical-due-diligence.md](buyer/technical-due-diligence.md), [buyer/transfer-checklist.md](buyer/transfer-checklist.md) |
 | App wirtschaftlich bewerten | [business-valuation-analysis.md](business-valuation-analysis.md) |
 | Transparenz, Nachbau und Verantwortlichkeiten prüfen | [transparency-reengineering.md](transparency-reengineering.md), [compliance/README.md](compliance/README.md) |
 
@@ -45,6 +46,9 @@ Die wichtigsten Prinzipien:
 - [architecture.md](architecture.md) - Gesamtarchitektur und Produktzusammenhang
 - [branding.md](branding.md) - Sprache, Produktnamen, Copy-Regeln und Markenlogik
 - [business-valuation-analysis.md](business-valuation-analysis.md) - wirtschaftliche Einordnung, Kostenrekonstruktion, IP-/Verkaufswert und Wertsteigerungsmaßnahmen
+- [buyer/README.md](buyer/README.md) - kanonisches Informationspaket für Abnehmer, Käufer, Partner und technische Prüfer
+- [buyer/technical-due-diligence.md](buyer/technical-due-diligence.md) - Frameworks, Versionen, Architektur, Daten, Sicherheit, QA und technische Risiken
+- [buyer/transfer-checklist.md](buyer/transfer-checklist.md) - vollständige Konto-, Rechte-, Secret-, Daten- und Betriebsübergabe ohne geheime Werte
 
 ## Plattform und Entwicklung
 
@@ -61,10 +65,11 @@ Die wichtigsten Prinzipien:
 
 ## Release und Store
 
-Stand 2026-07-19 ist **Skydown x 22** als Version `1.0` im Apple App Store verfügbar. Das
-Wartungsupdate `1.0.1 (10048)` ist der aktuelle iOS Release Candidate; Android wird als
-`1.0.1 (10041)` aus derselben Produktbasis gepflegt. Der RC korrigiert die Dangu-Artist-Navigation,
-vereinheitlicht Anbieterangaben und aktualisiert Store- und Release-Unterlagen.
+Stand 2026-08-10 ist **Skydown x 22 1.0.4** im Apple App Store öffentlich verfügbar. Der aktuelle
+Repository-Stand ist `1.0.5`: iOS Build `10053`, Android `versionCode 10046`. Dieser Stand enthält
+die weiter verbesserte YouTube-Darstellung und Admin-Pflege und bleibt bis zu Upload, Store-Prüfung
+und Veröffentlichung ausdrücklich ein Release Candidate. Für Android wird keine öffentliche
+Google-Play-Verfügbarkeit behauptet.
 
 Der finale öffentliche Rollout wird weiterhin in den Store-Konsolen gesteuert. Dieses Repository
 dokumentiert den freigegebenen Stand, die Build-Identität, die Review-Fixes und die offenen

@@ -1,8 +1,12 @@
-# SkyOS Architecture
+# 22kydwn / SkyOS Architecture
 
-SkyOS is a native mobile product system with Firebase as the operational backbone. It is built to
+22kydwn is a native mobile product system with Firebase as the operational backbone. It is built to
 keep user experience fast and expressive while moving authority for sensitive behavior into backend
 services, rules, and owner-governed runtime controls.
+
+Status boundary as of 2026-08-10: Apple publicly serves version `1.0.4`; this repository prepares
+`1.0.5` (`iOS 10053`, `Android 10046`). The complete versioned dependency inventory is maintained in
+[buyer/technical-due-diligence.md](buyer/technical-due-diligence.md).
 
 ## 1. System Overview
 
@@ -180,3 +184,17 @@ The architecture is only release-ready when:
 
 For current operational commands and deploy guidance, see [backend.md](backend.md),
 [deployment.md](deployment.md), and [release-checklist.md](release-checklist.md).
+
+## 8. Framework Baseline
+
+| Surface | Current baseline |
+| --- | --- |
+| iOS | Swift/SwiftUI, iOS 18.5, Firebase iOS SDK 12.12.0, Google Sign-In 8.0.0 |
+| Android | Kotlin 2.3.20, Compose BOM 2026.02.01, AGP 9.1.1, SDK 26-36, Firebase BOM 34.11.0 |
+| Shared | Kotlin Multiplatform, Coroutines 1.10.2, Serialization 1.9.0 |
+| Backend | Cloud Functions Gen 2, Node.js 22, Firebase Functions 7.2.5, Admin SDK 13.9.0, Genkit 1.33.0 |
+| Delivery | GitHub Actions, Gradle 9.3.1, Xcode/SwiftPM, Fastlane, Firebase CLI 15.15.0 |
+
+Versioned source files and lockfiles remain authoritative. Framework upgrades require both platform
+builds, rules/functions tests, dependency/security review and store-policy validation; they are not
+treated as documentation-only maintenance.

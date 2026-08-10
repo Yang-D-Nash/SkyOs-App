@@ -56,6 +56,16 @@ struct Skydown_AppTests {
         #expect(!isYouTubeVideoURL("https://vimeo.com/123456"))
     }
 
+    @Test func videoHubBuildsStableYouTubePreviewAndEmbedURLs() async throws {
+        let videoID = "aqz-KE-bpKQ"
+
+        #expect(skydownYouTubeVideoID(from: "youtu.be/\(videoID)?si=share") == videoID)
+        #expect(skydownYouTubeVideoID(from: "https://www.youtube.com/live/\(videoID)") == videoID)
+        #expect(skydownYouTubeVideoID(from: "https://www.youtube.com/@skydown") == nil)
+        #expect(skydownYouTubeThumbnailURL(from: "https://www.youtube.com/shorts/\(videoID)")?.absoluteString == "https://img.youtube.com/vi/\(videoID)/mqdefault.jpg")
+        #expect(skydownYouTubeEmbedURL(from: "https://youtu.be/\(videoID)")?.host == "www.youtube-nocookie.com")
+    }
+
     @Test func sanitizedUsernamePrefersPreferredValueAndClampsToFirestoreLimit() async throws {
         let longName = "  This Display Name Is Definitely Longer Than Thirty Two Chars  "
 

@@ -1,4 +1,43 @@
-# Release Notes - 1.0.0
+# Release Notes - 1.0.5 Candidate
+
+## 2026-08-10 YouTube and documentation candidate
+
+Current source identity:
+
+- iOS: `1.0.5` build `10053`
+- Android: `1.0.5` versionCode `10046`
+- Public Apple predecessor: `1.0.4`
+
+User-visible changes:
+
+- clearer YouTube video cards, thumbnail handling and metadata presentation
+- more reliable in-app playback with an external YouTube fallback when embedding is unavailable
+- complete owner/admin link workflow for creating, validating, editing, publishing/hiding,
+  featuring and deleting entries
+- no YouTube video-file upload to Firebase Storage
+- retained six-artist catalog with canonical Dangu alias handling
+
+Engineering and handover changes:
+
+- refreshed release identity after Apple published version `1.0.4`
+- expanded YouTube URL/presentation tests on iOS and Android
+- added comprehensive buyer, technical due-diligence and transfer documentation
+- documented exact direct framework versions, external systems, security boundaries, rights and
+  operational risks without exposing secrets
+
+Verification status:
+
+- release identity for iOS `10053` / Android `10046`: passed on 2026-08-10
+- Android Debug Kotlin compilation and unit tests: passed on 2026-08-10
+- Functions syntax and sequential Node tests: passed, 39/39 on 2026-08-10
+- documentation links, whitespace and `git diff --check`: passed on 2026-08-10
+- iOS generic device Debug build: passed for the YouTube code before the version/documentation update;
+  a fresh post-bump verify run was stopped after prolonged external-USB I/O and must be repeated
+- Firestore/Storage emulator tests: unchanged rules previously passed; today's repeat did not start
+  because the cleaned Firestore emulator download did not complete and must be repeated
+- archive/signing, store upload, device smoke and public release: not yet performed for `1.0.5`
+
+## Historical 1.0.0 release line
 
 ## 2026-05-17 premium production calculator rollout
 

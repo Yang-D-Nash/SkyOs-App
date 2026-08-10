@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.0.5 YouTube experience and handover documentation - 2026-08-10
+
+- Release identity: prepared the next source candidate as iOS `1.0.5 (10053)` and Android
+  `1.0.5 (10046)` after Apple published `1.0.4` on 2026-08-08.
+- Video UX: improved YouTube URL normalization, thumbnails, presentation and player/browser
+  fallbacks across iOS and Android.
+- Admin UX: refined the complete YouTube-link lifecycle for create, validate, edit, publish/hide,
+  feature and delete; no linked video file is uploaded to Firebase Storage.
+- Tests: expanded YouTube URL and presentation regressions; release identity, Android compile/unit
+  tests, Functions syntax/39 Node tests, documentation links and diff hygiene passed. A fresh
+  post-bump iOS build and Rules emulator rerun remain release gates after USB/download constraints.
+- Documentation: added a buyer pack, versioned framework inventory, technical due diligence,
+  full transfer checklist and refreshed product, architecture, backend and handover status.
+- Transparency: separated public Apple `1.0.4`, repository candidate `1.0.5` and unverified public
+  Google Play status throughout the canonical docs.
+
 ## 1.0.0 Premium production calculator rollout - 2026-05-17
 
 - Video: shipped the premium multi-step production calculator for business and private clients with live gross budget estimates, breakdowns, polished micro-interactions, and a direct consultation CTA.

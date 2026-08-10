@@ -82,25 +82,25 @@ Geraeten.
 Die App enthaelt ausserdem Konto-, Settings-, Support- und Legal-Flaechen, damit Vertrauen direkt
 im Produkt sichtbar bleibt.
 
-## Version 1.0.2 Release Notes
+## Version 1.0.5 Release Notes
 
 ### English
 
-- Removed the duplicate Dangu61 entry while keeping the complete Artist catalog
-- Video now uses owner-managed YouTube links instead of Firebase video-file uploads
-- Added a dedicated screen for the temporarily closed Shop
-- Restored replayable intro-video playback
-- Moved the text Bot to Firebase AI Logic with clearer availability messaging
-- Improved stability and product details
+- Kept all six approved Artists visible while merging the Dangu61 alias into Dangu
+- Improved YouTube video cards, thumbnails and metadata presentation
+- Added reliable in-app playback with an external YouTube fallback
+- Refined owner/admin create, validate, edit, publish/hide, feature and delete controls
+- Kept video management link-only with no YouTube video-file upload to Firebase Storage
+- Improved stability and localized guidance
 
 ### Deutsch
 
-- Der doppelte Eintrag Dangu61 wurde entfernt; der vollständige Artist-Katalog bleibt erhalten
-- Videos werden über vom Admin gepflegte YouTube-Links geöffnet
-- Für den vorübergehend geschlossenen Shop gibt es einen eigenen Hinweisbildschirm
-- Das Intro-Video wird wieder zuverlässig abgespielt und kann erneut gestartet werden
-- Der AI-Text-Bot wurde für Firebase AI Logic überarbeitet
-- Weitere Stabilitäts- und Detailverbesserungen
+- Alle sechs freigegebenen Artists bleiben sichtbar; Dangu61 wird mit Dangu zusammengeführt
+- YouTube-Videokarten, Vorschaubilder und Metadaten wurden verbessert
+- Die Wiedergabe ist zuverlässiger und bietet einen externen YouTube-Fallback
+- Owner/Admin können Links anlegen, prüfen, bearbeiten, veröffentlichen/verbergen, hervorheben und löschen
+- Die Videopflege bleibt linkbasiert; es werden keine YouTube-Videodateien in Firebase hochgeladen
+- Weitere Stabilitäts- und Lokalisierungsverbesserungen
 
 ## App Store Rules
 

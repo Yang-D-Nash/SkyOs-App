@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.0.5 Private repository consolidation - 2026-08-11
+
+- Repository: retired the separate public README repository and kept source, operational
+  documentation and buyer material private.
+- CI: removed the public README sync workflow, its manual mirror script and the corresponding
+  release/transfer steps.
+- Release state: retained the `1.0.5` candidate identity while consolidating the current maintenance
+  branch into the private default branch.
+
 ## 1.0.5 YouTube experience and handover documentation - 2026-08-10
 
 - Release identity: prepared the next source candidate as iOS `1.0.5 (10053)` and Android

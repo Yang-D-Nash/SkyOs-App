@@ -6,7 +6,7 @@ Single source of truth for live release state is `docs/release/store-upload-runb
 
 ## Current RC Snapshot
 
-Status as of 2026-08-10 CEST:
+Status as of 2026-08-11 CEST:
 
 - Umbrella rebrand to **22kydwn** is in code, legal, store copy, and README.
 - Sub-brands: **Skydown Entertainment** (video), **ZweiZwei** (music); merch line artwork unchanged.
@@ -22,6 +22,7 @@ Status as of 2026-08-10 CEST:
 - Gewerblicher Anbieter: `Nguyen Phuong Ngoc Anh (Yang D. Nash - Skydown)`.
 - DSA business phone: `+49 173 1545312`.
 - Store copy: `docs/store-listing.md` · Console paste sheet: `docs/release/store-console-submission-worksheet.md`.
+- Repository and release documentation are private; no public GitHub mirror is part of the release flow.
 
 Before upload:
 
@@ -29,10 +30,9 @@ Before upload:
 2. Fresh iOS archive for build `10053`; Android `10046` artifacts only when the Play candidate is being shipped
 3. Paste store text; map screenshots to `22kydwn`
 4. Device smoke: Home, AI, Agent, ZweiZwei, Skydown Entertainment video, Shop, Settings/Legal
-5. Trigger or verify public README sync (`Sync public README` workflow on `main`)
-6. Verify Apple DSA trader address, phone number and email in App Store Connect
-7. Smoke-test the connected Firebase AI Logic **Gemini Developer API** path on the production candidate
-8. Validate the YouTube user/admin stories and confirm no video-file upload path was reintroduced
+5. Verify Apple DSA trader address, phone number and email in App Store Connect
+6. Smoke-test the connected Firebase AI Logic **Gemini Developer API** path on the production candidate
+7. Validate the YouTube user/admin stories and confirm no video-file upload path was reintroduced
 
 ## 1. Source and Hygiene
 

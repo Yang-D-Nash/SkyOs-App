@@ -1,6 +1,6 @@
 # Übernahme- und Transfer-Checkliste
 
-Stand: 10. August 2026
+Stand: 11. August 2026
 Zweck: kontrollierte Übergabe des Produkts an einen Käufer, Abnehmer oder neuen Betreiber
 
 Diese Liste ist ein technischer und operativer Rahmen, kein Ersatz für Kaufvertrag, Steuerberatung,
@@ -34,7 +34,7 @@ Datenschutzberatung oder die Transferregeln der jeweiligen Plattform. Jeder Punk
 - [ ] Branches, Tags, Releases, Issues, Actions und geschützte Branches inventarisieren
 - [ ] `main`/Release-Branch und aktuelles Candidate-Commit schriftlich festhalten
 - [ ] GitHub Actions Secrets/Variables separat exportieren und im Ziel neu anlegen
-- [ ] Public-README-Mirror und dessen Token/Repository-Eigentum übertragen oder deaktivieren
+- [ ] Bestätigen, dass kein öffentliches Repository und keine README-Sync-Automation mehr betrieben werden
 - [ ] Secret Scan und große Binär-/LFS-Prüfung durchführen
 - [ ] Frischen Clone ohne lokale Caches bauen und testen
 - [ ] Alte Zugänge erst nach erfolgreicher Abnahme entziehen
@@ -95,7 +95,7 @@ Cloud Secret Manager oder CI Secret Store.
 | AI/Agent | `MANUS_API_KEY`, `XAI_API_KEY`, Google-/Gemini-Projektzugriff |
 | Social | Spotify-, YouTube-, Meta- und TikTok-Client-/Token-Werte |
 | Automation | `SKYOS_WORKFLOW_SECRET`, `AGENT_RUN_CALLBACK_SECRET` |
-| GitHub/CI | Public-README-Token sowie alle Store-/Deploy-Secrets und Variablen |
+| GitHub/CI | Alle Store-/Deploy-Secrets und Variablen; nicht mehr benötigte Secrets entfernen |
 
 - [ ] Werte im Käufer-Tenant neu erzeugen, wo möglich
 - [ ] Gültigkeit und minimal notwendige Rechte testen

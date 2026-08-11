@@ -78,12 +78,12 @@ verfügbar bezeichnet, wenn er tatsächlich im öffentlichen Track veröffentlic
 
 Im privaten Repository liegen unter `docs/buyer/` das Käufer-/Interessentenpaket, die technische
 Due Diligence und die Transfer-Checkliste. `docs/README.md` führt zusätzlich zu Nutzer-, Admin-,
-Compliance- und Release-Unterlagen. Diese internen Dokumente werden nicht automatisch aus diesem
-öffentlichen README heraus verlinkt.
+Compliance- und Release-Unterlagen.
 
-Der Quellcode ist nicht öffentlich lizenziert. Dieses README wird als transparente, öffentliche
-Produktübersicht gespiegelt; Secrets, produktive Konfigurationen und interne Betriebsdaten bleiben
-privat.
+Der Quellcode ist nicht öffentlich lizenziert. Repository, Dokumentation, produktive
+Konfigurationen und interne Betriebsdaten bleiben privat. Öffentliche Produktinformationen werden
+ausschließlich über die Store-Präsenzen und die offiziellen Website-, Support- und Rechtsseiten
+bereitgestellt.
 
 ## Datenschutz und Sicherheit
 

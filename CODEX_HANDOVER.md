@@ -1,6 +1,6 @@
 # Engineering Handover
 
-Stand: 10. August 2026
+Stand: 11. August 2026
 Repository: `SkyOs-App`
 Aktiver Candidate: `1.0.5` — iOS `10053`, Android `10046`
 Öffentlicher Apple-Stand: `Skydown x 22 1.0.4`
@@ -12,6 +12,8 @@ Aktiver Candidate: `1.0.5` — iOS `10053`, Android `10046`
   ist noch nicht hochgeladen, geprüft oder veröffentlicht.
 - Android wird nativ aus derselben Produktbasis gepflegt. Eine öffentliche Play-Verfügbarkeit wird
   nicht behauptet.
+- GitHub-Quellcode und Repository-Dokumentation werden ausschließlich privat betrieben; der frühere
+  Public-README-Mirror und seine Sync-Automation sind stillgelegt.
 - Das Firebase-Projekt ist `skydown-a6add`; produktive Deploys und Konsolenänderungen erfolgen nur
   nach explizitem Release-Go.
 
@@ -77,12 +79,14 @@ für Functions und die in den Runbooks beschriebenen Store-/Firebase-Werkzeuge.
 
 ## 6. Letzte Verifikation
 
-Am 2026-08-10:
+Am 2026-08-10/11:
 
 - Release Identity für iOS `1.0.5 (10053)` und Android `1.0.5 (10046)`: erfolgreich
 - Android `compileDebugKotlin` und Unit Tests: erfolgreich (`BUILD SUCCESSFUL`)
 - Functions Syntax und sequenzieller Node-Testlauf: 39/39 erfolgreich
 - interne Markdown-Links, Whitespace und `git diff --check`: erfolgreich
+- Repository-/Remote-Abgleich: Maintenance-Branch vollständig auf dem privaten Remote; `main` wird
+  auf denselben Candidate-Stand konsolidiert; Public-Mirror-Automation entfernt
 - iOS generischer Device-Debug-Build: für den YouTube-Code vor dem reinen Versions-/Doku-Bump
   erfolgreich; der frische Post-Bump-Lauf wurde nach langem externem USB-I/O beendet
 - Firestore-/Storage-Rules: unveränderter Stand hatte zuvor bestanden; der heutige Wiederholungslauf
@@ -115,6 +119,14 @@ Datenschutzangaben und Device-Smokes neu belegt werden.
 ## 9. Bekannte Risiken und offene Abnahmen
 
 - `1.0.5` ist noch kein Store-Build und kein öffentlicher Release.
+- AGP 9.1 meldet die bestehende Kotlin-Android-/KMP-Konfiguration als vor AGP 10 zu migrieren
+  (`android.builtInKotlin`/`android.newDsl` und neues KMP-Android-Plugin); aktuell ist dies eine
+  Warnung und kein Buildfehler.
+- `npm audit` unter Node `22.23.2` meldet im unveränderten Lockfile 70 Produktions-Advisories
+  (62 moderat, 8 hoch, 0 kritisch) und insgesamt inklusive Dev-Tools 85 (70 moderat, 14 hoch,
+  1 kritisch). Direkte Pakete sind innerhalb der deklarierten Ranges aktuell; eine automatische
+  Behebung würde jedoch den Genkit-/Firebase-/OpenTelemetry-Baum breit aktualisieren und gehört in
+  einen getrennten, vollständig getesteten Dependency-Upgrade-Zyklus.
 - Öffentlicher Google-Play-Status muss in der Console geklärt werden.
 - Server-AI, Functions und Wachstum können einen kostenpflichtigen Firebase-/Google-Cloud-Billing-
   Plan erfordern; Budget- und Quotensteuerung vor Rollout testen.

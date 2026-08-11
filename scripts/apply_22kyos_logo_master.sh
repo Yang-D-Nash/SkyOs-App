@@ -97,7 +97,7 @@ sips -z 512 512 "$ANDROID_PADDED" --out "$MASTER_DIR/google-play/22kyos-play-ico
 mkdir -p "$ROOT/site/assets"
 sips -z 128 128 "$MASTER_PNG" --out "$ROOT/site/assets/22kyos-brand-mark.png" >/dev/null
 
-# Legacy doc paths still referenced by release notes / audits / public README.
+# Legacy doc paths still referenced by release notes and audits.
 cp "$MASTER_PNG" "$MASTER_DIR/skyos-app-icon-1024.png"
 cp "$ANDROID_PADDED" "$MASTER_DIR/skyos-app-icon-1024-android-padded.png"
 cp "$MASTER_DIR/google-play/22kyos-play-icon-512.png" "$MASTER_DIR/google-play/skyos-play-icon-512.png" 2>/dev/null || true

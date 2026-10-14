@@ -14,7 +14,19 @@ const {vertexAI} = require("@genkit-ai/google-genai");
 const nodemailer = require("nodemailer");
 const crypto = require("crypto");
 const net = require("node:net");
+const {normalizeProjectRequest, formatProjectRequestNotification} = require("./src/requests/project-request");
+const {reserveProjectRequestAllowance} = require("./src/requests/project-request-limits");
+const {createProjectNotificationJob, processProjectNotificationJobs, projectSmtpOptions} = require("./src/requests/project-notification-outbox");
+const {applySubscriptionUpdateOrReview} = require("./src/payments/subscription-account-review");
+const {
+  readOrderLifecycle, recordOrderLifecycle, beginAccountDeletion, finishAccountDeletion,
+  assertAccountWritesAllowed,
+  readAccountWriteLifecycle, recordAccountWriteLifecycle,
+  updateExistingAccountData,
+} = require("./src/security/account-commerce-lifecycle");
 const {assertAppCheck} = require("./src/security/app-check");
+const {readOwnerAiBudget, ownerAiBudgetLedger} = require("./src/security/owner-ai-budget");
+const {streamAiText, runAuthorizedAiText, deliverAiTextChunk} = require("./src/security/ai-text-stream");
 const {
   BILLING_LOCKDOWN_REASON_PREFIX,
   DEFAULT_SUPPORT_EMAIL,
@@ -95,6 +107,7 @@ const SHOPIFY_PRIVATE_CONFIG_COLLECTION = "adminConfig";
 const SHOPIFY_PRIVATE_CONFIG_DOCUMENT = "shopifyMerchPrivate";
 const APP_REQUESTS_COLLECTION = "appRequests";
 const APP_REQUEST_KINDS = Object.freeze({
+  project: "project_inquiry",
   productionConsultation: "production_consultation",
   support: "support",
 });
@@ -239,6 +252,16 @@ const DEFAULT_COMMERCE_SETTINGS = Object.freeze({
     taxRate: 19.0,
     invoicePrefix: "SD",
     supportEmail: "skydownent@gmail.com",
+  },
+  profitProtection: {
+    enabled: true,
+    requireCostData: true,
+    paymentFeePercent: 0,
+    paymentFeeFixed: 0,
+    minimumOrderProfit: 0,
+    domesticFulfillmentShippingCost: 4.90,
+    euFulfillmentShippingCost: 6.90,
+    internationalFulfillmentShippingCost: 11.90,
   },
 });
 const DEFAULT_LEGAL_CONTENT_SETTINGS = Object.freeze({
@@ -1180,7 +1203,6 @@ async function saveCanonicalAiEntitlement(uid, state, {
       `${normalizedEventSource}_${normalizedEventType}_${Date.now()}`,
   );
   const eventRef = userRef.collection(AI_ENTITLEMENT_EVENTS_SUBCOLLECTION).doc(dedupeId);
-  const previousState = await loadCanonicalAiEntitlement(uid);
   const payload = entitlementPayloadFromState(state, {
     originEventId: originEventId || dedupeId,
     version: 1,
@@ -1189,11 +1211,19 @@ async function saveCanonicalAiEntitlement(uid, state, {
   const normalizedMetadata = metadata && typeof metadata === "object" && !Array.isArray(metadata) ? metadata : {};
   let wasDuplicate = false;
   await admin.firestore().runTransaction(async (transaction) => {
+    wasDuplicate = false;
+    const firestore = admin.firestore();
+    const barrier = await readAccountWriteLifecycle(transaction, firestore, uid);
+    const userSnapshot = await transaction.get(userRef);
+    if (!userSnapshot.exists) throw new HttpsError("not-found", "Konto wurde nicht gefunden.");
     const existingEvent = await transaction.get(eventRef);
     if (existingEvent.exists) {
       wasDuplicate = true;
       return;
     }
+    const previousSnapshot = await transaction.get(entitlementRef);
+    const previousState = previousSnapshot.exists ? resolveCanonicalAiEntitlement(previousSnapshot.data() || {}) : null;
+    recordAccountWriteLifecycle(transaction, barrier);
     transaction.set(entitlementRef, payload, {merge: true});
     transaction.set(eventRef, {
       eventType: normalizedEventType,
@@ -1367,8 +1397,11 @@ async function ensureAuthUserBootstrapDocument(userRecord, {forcedRole = null} =
     return;
   }
 
-  const userRef = admin.firestore().doc(`users/${uid}`);
-  const snapshot = await userRef.get();
+  const firestore = admin.firestore();
+  const userRef = firestore.doc(`users/${uid}`);
+  const appliedFields = await firestore.runTransaction(async (transaction) => {
+  const barrier = await readAccountWriteLifecycle(transaction, firestore, uid);
+  const snapshot = await transaction.get(userRef);
   const existingData = snapshot.exists ? (snapshot.data() || {}) : {};
   const normalizedEmail = normalizeEmail(userRecord?.email) || normalizeEmail(existingData.email);
 
@@ -1504,13 +1537,17 @@ async function ensureAuthUserBootstrapDocument(userRecord, {forcedRole = null} =
   }
 
   if (Object.keys(updates).length === 0) {
-    return;
+    return [];
   }
 
-  await userRef.set(updates, {merge: true});
+  recordAccountWriteLifecycle(transaction, barrier);
+  transaction.set(userRef, updates, {merge: true});
+  return Object.keys(updates);
+  });
+  if (appliedFields.length === 0) return;
   logger.info("User bootstrap document ensured on auth create.", {
     uid,
-    appliedFields: Object.keys(updates),
+    appliedFields,
   });
 }
 
@@ -2737,6 +2774,8 @@ async function assertAiAccess(auth) {
     throw new HttpsError("unauthenticated", "Bitte melde dich an, um die KI zu nutzen.");
   }
 
+  await assertAccountWritesAllowed(auth.uid);
+
   let userData = await loadUserData(auth.uid);
   if (!userData) {
     // Repair missing bootstrap docs lazily so signed-in users are not blocked forever.
@@ -3122,29 +3161,35 @@ async function deleteCollectionDocumentsByField(collectionName, fieldName, field
   return deleteDocumentsFromSnapshot(snapshot);
 }
 
-async function deleteOrdersForAccount(uid, email = null) {
+async function assertAccountDeletionHasNoOrders(uid, email = null) {
   const firestore = admin.firestore();
-  const orderReferences = [];
   const ordersByUidSnapshot = await firestore
       .collection("orders")
       .where("orderOwnerUid", "==", uid)
+      .limit(1)
       .get();
-
-  orderReferences.push(...ordersByUidSnapshot.docs.map((document) => document.ref));
-
+  let hasOrders = !ordersByUidSnapshot.empty;
   if (email) {
     const legacyOrdersSnapshot = await firestore
         .collection("orders")
         .where("userEmail", "==", email)
+        .limit(1)
         .get();
-    orderReferences.push(...legacyOrdersSnapshot.docs.map((document) => document.ref));
+    hasOrders = hasOrders || !legacyOrdersSnapshot.empty;
   }
-
-  return deleteDocumentReferences(orderReferences);
+  if (hasOrders) {
+    throw new HttpsError("failed-precondition",
+        "Zu deinem Konto bestehen Bestellungen. Bitte kontaktiere den Support fuer eine gepruefte Kontoloeschung. Es wurde nichts geloescht.",
+        {reason: "account_deletion_requires_order_review"});
+  }
 }
 
 async function purgeCurrentUserAccountData(uid, email = null) {
   const firestore = admin.firestore();
+
+  // Temporary safety gate until order retention/anonymization is defined.
+  // Must run before any account data is removed; never delete commerce records here.
+  await assertAccountDeletionHasNoOrders(uid, email);
 
   await firestore.recursiveDelete(firestore.doc(`users/${uid}`));
   await firestore.recursiveDelete(
@@ -3161,13 +3206,11 @@ async function purgeCurrentUserAccountData(uid, email = null) {
       .where("ownerUid", "==", uid)
       .get();
   const [
-    deletedOrders,
     deletedUploadSlots,
     deletedStorageObjects,
     deletedAiUsageEvents,
     deletedAiMembershipEvents,
   ] = await Promise.all([
-    deleteOrdersForAccount(uid, email),
     deleteDocumentsFromSnapshot(uploadSlotsSnapshot),
     deleteStoragePrefix(`users/${uid}/`),
     deleteCollectionDocumentsByField(AI_USAGE_EVENTS_COLLECTION, "uid", uid),
@@ -3175,7 +3218,7 @@ async function purgeCurrentUserAccountData(uid, email = null) {
   ]);
 
   return {
-    deletedOrders,
+    deletedOrders: 0,
     deletedStorageObjects,
     deletedUploadSlots,
     deletedAiUsageEvents,
@@ -7125,6 +7168,7 @@ async function authorizeAiUsage({
 
   let denyReasonInTransaction = "";
   let usageSummary = null;
+  const ownerBudgetRef = admin.firestore().doc(`users/${auth.uid}/aiBudget/${monthKey}`);
   try {
     usageSummary = await admin.firestore().runTransaction(async (transaction) => {
       const [userSnapshot, globalSnapshot, monthlySnapshot, burnSnapshot] = await Promise.all([
@@ -7137,6 +7181,20 @@ async function authorizeAiUsage({
     const currentGlobalData = globalSnapshot.exists ? (globalSnapshot.data() || {}) : {};
     const currentMonthlyData = monthlySnapshot.exists ? (monthlySnapshot.data() || {}) : {};
     const currentBurnData = burnSnapshot.exists ? (burnSnapshot.data() || {}) : {};
+    let ownerBudget = null;
+    if (isOwnerUnlimitedUsage) {
+      ownerBudget = await readOwnerAiBudget(transaction, ownerBudgetRef, monthKey, {
+        estimatedCostMicros: normalizedEstimatedCostMicros,
+        weight: normalizedWeight,
+        estimateCurrency: process.env.AI_ESTIMATE_CURRENCY,
+      });
+      if (!ownerBudget.allowed) {
+        denyReasonInTransaction = ownerBudget.reason;
+        throw new HttpsError("resource-exhausted", ownerBudget.reason === "owner_monthly_budget_reached" ?
+          "Das monatliche Owner-KI-Budget von 15 EUR ist ausgeschöpft." :
+          "Das Owner-KI-Budget kann mangels verifizierter EUR-Kostenschätzung nicht freigegeben werden.");
+      }
+    }
     const counterField = aiUsageCounterField(kind);
     const currentCount = Number(currentData[counterField]) || 0;
     const currentTotal = Number(currentData.totalRequests) || 0;
@@ -7280,6 +7338,12 @@ async function authorizeAiUsage({
       lastRequestId: normalizedRequestId,
       lastConsumedAt: admin.firestore.FieldValue.serverTimestamp(),
     }, {merge: true});
+    if (ownerBudget) {
+      transaction.set(ownerBudgetRef, {
+        ...ownerAiBudgetLedger(monthKey, ownerBudget),
+        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      }, {merge: true});
+    }
 
     transaction.set(globalUsageRef, {
       dateKey,
@@ -7326,6 +7390,7 @@ async function authorizeAiUsage({
     } else if (usagePercent >= runtimeSettings.costGuardrails.warningThresholdPercent) {
       warningLevel = "warning";
     }
+    if (ownerBudget?.warning && warningLevel === "ok") warningLevel = "warning";
 
     return {
       dateKey,
@@ -7372,13 +7437,18 @@ async function authorizeAiUsage({
       functionName,
       resultType,
       warningLevel,
-      guardrailHints: buildGuardrailHints({
+      guardrailHints: {
+        ...buildGuardrailHints({
         warningLevel,
         remainingForKind: Math.max(limit - nextCount, 0),
         limitForKind: limit,
         allowDegrade: allowDegrade && runtimeSettings.costGuardrails.enableDegradeMode,
         plan,
-      }),
+        }),
+        ...(ownerBudget?.warning ? {
+          userFacingReason: "Dein geschätztes monatliches Owner-KI-Budget hat 10 EUR erreicht. Bei 15 EUR werden weitere Anfragen gesperrt.",
+        } : {}),
+      },
       decision: {
         allow: true,
         deny: false,
@@ -9401,7 +9471,13 @@ async function generateTextWithModel({
   prompt,
   temperature,
   maxOutputTokens,
+  onChunk = null,
 }) {
+  if (onChunk) {
+    return streamAiText({generateStream: (request) => ai.generateStream(request),
+      request: {model: vertexAI.model(modelName), prompt, config: {temperature, maxOutputTokens}},
+      onChunk});
+  }
   const response = await ai.generate({
     model: vertexAI.model(modelName),
     prompt,
@@ -9422,6 +9498,7 @@ async function generateAiTextReply({
   runtimeSettings,
   usage,
   auth,
+  onChunk = null,
 }) {
   const [promptSettings, publishedOwnerFaqKnowledge, publishedOwnerInspiration] = await Promise.all([
     loadAiPromptSettings(),
@@ -9491,9 +9568,10 @@ async function generateAiTextReply({
       prompt: requestPrompt,
       temperature: textConfig.temperature,
       maxOutputTokens: textConfig.maxOutputTokens,
+      onChunk,
     });
   } catch (error) {
-    if (!botRuntime.fallbackPolicy.allowTextFallback || fallbackModel === primaryModel) {
+    if (onChunk || !botRuntime.fallbackPolicy.allowTextFallback || fallbackModel === primaryModel) {
       throw error;
     }
     reply = await generateTextWithModel({
@@ -10105,19 +10183,20 @@ async function loadCommerceSettings() {
   const data = snapshot.data() || {};
   const shipping = data.shipping || {};
   const invoice = data.invoice || {};
+  const profitProtection = data.profitProtection || {};
   const configuredCompanyName = nonEmptyString(invoice.companyName);
 
   return {
     shipping: {
-      domesticCost: Math.max(0, parsePrice(shipping.domesticCost || DEFAULT_COMMERCE_SETTINGS.shipping.domesticCost)),
-      euCost: Math.max(0, parsePrice(shipping.euCost || DEFAULT_COMMERCE_SETTINGS.shipping.euCost)),
+      domesticCost: Math.max(0, parsePrice(shipping.domesticCost ?? DEFAULT_COMMERCE_SETTINGS.shipping.domesticCost)),
+      euCost: Math.max(0, parsePrice(shipping.euCost ?? DEFAULT_COMMERCE_SETTINGS.shipping.euCost)),
       internationalCost: Math.max(
           0,
-          parsePrice(shipping.internationalCost || DEFAULT_COMMERCE_SETTINGS.shipping.internationalCost),
+          parsePrice(shipping.internationalCost ?? DEFAULT_COMMERCE_SETTINGS.shipping.internationalCost),
       ),
       freeShippingThreshold: Math.max(
           0,
-          parsePrice(shipping.freeShippingThreshold || DEFAULT_COMMERCE_SETTINGS.shipping.freeShippingThreshold),
+          parsePrice(shipping.freeShippingThreshold ?? DEFAULT_COMMERCE_SETTINGS.shipping.freeShippingThreshold),
       ),
       shippingNotes: nonEmptyString(shipping.shippingNotes) || "",
     },
@@ -10128,9 +10207,34 @@ async function loadCommerceSettings() {
       companyAddress: nonEmptyString(invoice.companyAddress) || DEFAULT_COMMERCE_SETTINGS.invoice.companyAddress,
       taxNumber: nonEmptyString(invoice.taxNumber) || "",
       vatId: nonEmptyString(invoice.vatId) || "",
-      taxRate: Math.max(0, parsePrice(invoice.taxRate || DEFAULT_COMMERCE_SETTINGS.invoice.taxRate)),
+      taxRate: Math.max(0, parsePrice(invoice.taxRate ?? DEFAULT_COMMERCE_SETTINGS.invoice.taxRate)),
       invoicePrefix: nonEmptyString(invoice.invoicePrefix) || DEFAULT_COMMERCE_SETTINGS.invoice.invoicePrefix,
       supportEmail: nonEmptyString(invoice.supportEmail) || DEFAULT_COMMERCE_SETTINGS.invoice.supportEmail,
+    },
+    profitProtection: {
+      enabled: profitProtection.enabled !== false,
+      requireCostData: profitProtection.requireCostData !== false,
+      paymentFeePercent: Math.max(0, parsePrice(
+          profitProtection.paymentFeePercent ?? DEFAULT_COMMERCE_SETTINGS.profitProtection.paymentFeePercent,
+      )),
+      paymentFeeFixed: Math.max(0, parsePrice(
+          profitProtection.paymentFeeFixed ?? DEFAULT_COMMERCE_SETTINGS.profitProtection.paymentFeeFixed,
+      )),
+      minimumOrderProfit: Math.max(0, parsePrice(
+          profitProtection.minimumOrderProfit ?? DEFAULT_COMMERCE_SETTINGS.profitProtection.minimumOrderProfit,
+      )),
+      domesticFulfillmentShippingCost: Math.max(0, parsePrice(
+          profitProtection.domesticFulfillmentShippingCost ??
+            DEFAULT_COMMERCE_SETTINGS.profitProtection.domesticFulfillmentShippingCost,
+      )),
+      euFulfillmentShippingCost: Math.max(0, parsePrice(
+          profitProtection.euFulfillmentShippingCost ??
+            DEFAULT_COMMERCE_SETTINGS.profitProtection.euFulfillmentShippingCost,
+      )),
+      internationalFulfillmentShippingCost: Math.max(0, parsePrice(
+          profitProtection.internationalFulfillmentShippingCost ??
+            DEFAULT_COMMERCE_SETTINGS.profitProtection.internationalFulfillmentShippingCost,
+      )),
     },
   };
 }
@@ -10821,6 +10925,9 @@ function isHostedPaymentMethodEnabled(paymentSettings, paymentMethod) {
   if (normalizedMethod === "Klarna") {
     return paymentSettings?.klarna?.connected === true && paymentSettings?.klarna?.enabled === true;
   }
+  if (normalizedMethod === "PayPal") {
+    return paymentSettings?.paypal?.connected === true && paymentSettings?.paypal?.enabled === true;
+  }
   return false;
 }
 
@@ -10944,7 +11051,7 @@ async function resolveUserDocumentForAiSubscription({
   return null;
 }
 
-async function processAiSubscriptionCheckoutWebhook(eventType, stripeObject = {}) {
+async function processAiSubscriptionCheckoutWebhook(eventType, stripeObject = {}, verifiedEvent = null) {
   if (nonEmptyString(stripeObject?.mode)?.toLowerCase() !== "subscription") {
     return {handled: false};
   }
@@ -10962,12 +11069,14 @@ async function processAiSubscriptionCheckoutWebhook(eventType, stripeObject = {}
     stripeCustomerId: nonEmptyString(stripeObject?.customer),
   });
   if (!userDocument) {
+    await applySubscriptionUpdateOrReview({uid: null, expectedUid: metadata.userId,
+      updates: {}, event: verifiedEvent, object: stripeObject});
     logger.warn("AI subscription checkout webhook received for unknown user.", {
       eventType,
       userId: metadata.userId,
       sessionId: identifiers.sessionId,
     });
-    return {handled: true, ignored: true};
+    return {handled: true, status: "review_required"};
   }
 
   const userData = userDocument.snapshot.data() || {};
@@ -11008,7 +11117,11 @@ async function processAiSubscriptionCheckoutWebhook(eventType, stripeObject = {}
     Object.assign(updates, resolveAiLimitsUpdateForRole(role));
   }
 
-  await userDocument.ref.set(updates, {merge: true});
+  const reconciliation = await applySubscriptionUpdateOrReview({
+    uid: userDocument.ref.id, expectedUid: metadata.userId,
+    updates, event: verifiedEvent, object: stripeObject,
+  });
+  if (reconciliation.reviewRequired) return {handled: true, status: "review_required"};
 
   if (
     isAiSubscriptionStatusActive(status) &&
@@ -11055,7 +11168,7 @@ async function processAiSubscriptionCheckoutWebhook(eventType, stripeObject = {}
   };
 }
 
-async function processAiSubscriptionLifecycleWebhook(eventType, stripeObject = {}) {
+async function processAiSubscriptionLifecycleWebhook(eventType, stripeObject = {}, verifiedEvent = null) {
   if (!eventType.startsWith("customer.subscription.")) {
     return {handled: false};
   }
@@ -11067,12 +11180,14 @@ async function processAiSubscriptionLifecycleWebhook(eventType, stripeObject = {
     stripeCustomerId: nonEmptyString(stripeObject?.customer),
   });
   if (!userDocument) {
+    await applySubscriptionUpdateOrReview({uid: null, expectedUid: metadata.userId,
+      updates: {}, event: verifiedEvent, object: stripeObject});
     logger.warn("AI subscription lifecycle webhook received for unknown user.", {
       eventType,
       subscriptionId: nonEmptyString(stripeObject?.id),
       customerId: nonEmptyString(stripeObject?.customer),
     });
-    return {handled: true, ignored: true};
+    return {handled: true, status: "review_required"};
   }
 
   const userData = userDocument.snapshot.data() || {};
@@ -11110,7 +11225,11 @@ async function processAiSubscriptionLifecycleWebhook(eventType, stripeObject = {
     Object.assign(updates, resolveAiLimitsUpdateForRole(role));
   }
 
-  await userDocument.ref.set(updates, {merge: true});
+  const reconciliation = await applySubscriptionUpdateOrReview({
+    uid: userDocument.ref.id, expectedUid: metadata.userId,
+    updates, event: verifiedEvent, object: stripeObject,
+  });
+  if (reconciliation.reviewRequired) return {handled: true, status: "review_required"};
 
   const stripeSubscriptionId =
     nonEmptyString(stripeObject?.id) || nonEmptyString(stripeObject?.subscription);
@@ -12456,7 +12575,7 @@ function ensureShippingAddress(data) {
 }
 
 function normalizeOrderItems(items) {
-  if (!Array.isArray(items) || items.length === 0) {
+  if (!Array.isArray(items) || items.length === 0 || items.length > 50) {
     throw new HttpsError("invalid-argument", "Es wurden keine gueltigen Artikel uebergeben.");
   }
 
@@ -12473,7 +12592,7 @@ function normalizeOrderItems(items) {
       throw new HttpsError("invalid-argument", `Name fuer Artikel ${index + 1} fehlt.`);
     }
 
-    if (!Number.isInteger(quantity) || quantity <= 0) {
+    if (!Number.isInteger(quantity) || quantity <= 0 || quantity > 10) {
       throw new HttpsError("invalid-argument", `Menge fuer Artikel ${index + 1} ist ungueltig.`);
     }
 
@@ -12527,18 +12646,20 @@ function resolveMatchingVariant(variants, item, itemLabel) {
   }
 
   if (normalizedSize || normalizedColor) {
-    const optionMatch = variants.find((variant) => {
+    const optionMatches = variants.filter((variant) => {
       const sameSize = !normalizedSize || normalizeComparableString(variant.size) === normalizedSize;
       const sameColor = !normalizedColor || normalizeComparableString(variant.color) === normalizedColor;
       return sameSize && sameColor;
     });
 
-    if (!optionMatch) {
+    if (optionMatches.length !== 1) {
       throw new HttpsError(
           "failed-precondition",
           `${itemLabel} ist in dieser Auswahl nicht mehr verfuegbar. Bitte aktualisiere den Warenkorb.`,
       );
     }
+
+    const optionMatch = optionMatches[0];
 
     if (optionMatch.availableForSale === false) {
       throw new HttpsError(
@@ -12550,7 +12671,10 @@ function resolveMatchingVariant(variants, item, itemLabel) {
     return optionMatch;
   }
 
-  return variants.find((variant) => variant.availableForSale !== false) || variants[0] || null;
+  if (variants.length !== 1 || variants[0].availableForSale === false) {
+    throw new HttpsError("failed-precondition", `${itemLabel}: Bitte eine eindeutige verfuegbare Variante waehlen.`);
+  }
+  return variants[0];
 }
 
 async function resolveCanonicalOrderItems(items) {
@@ -12573,6 +12697,13 @@ async function resolveCanonicalOrderItems(items) {
     }
 
     const productData = productSnapshot.data() || {};
+    const categoryId = nonEmptyString(productData.categoryId);
+    if (categoryId) {
+      const category = await firestore.collection("merchCategories").doc(categoryId).get();
+      if (!category.exists || category.data()?.isVisibleInApp === false) {
+        throw new HttpsError("failed-precondition", `${itemLabel} gehoert zu einer nicht verfuegbaren Kategorie.`);
+      }
+    }
     if (productData.isVisibleInApp === false) {
       throw new HttpsError(
           "failed-precondition",
@@ -12589,18 +12720,38 @@ async function resolveCanonicalOrderItems(items) {
 
     const variants = Array.isArray(productData.variants) ? productData.variants : [];
     const matchedVariant = resolveMatchingVariant(variants, item, itemLabel);
-    const canonicalUnitPrice = matchedVariant ?
-      roundCurrency(matchedVariant.price) :
-      roundCurrency(productData.price);
-    const canonicalCurrency = nonEmptyString(matchedVariant?.currency) ||
+    const rawUnitPrice = matchedVariant ? matchedVariant.price : productData.price;
+    if (rawUnitPrice == null || rawUnitPrice === "" || !Number.isFinite(Number(rawUnitPrice)) || Number(rawUnitPrice) < 0) {
+      throw new HttpsError("failed-precondition", `${itemLabel} hat keinen gueltigen Preis im Katalog.`);
+    }
+    const canonicalUnitPrice = roundCurrency(rawUnitPrice);
+    const canonicalCurrency = (nonEmptyString(matchedVariant?.currency) ||
       nonEmptyString(productData.currency) ||
-      "EUR";
+      "EUR").toUpperCase();
     const canonicalSku = nonEmptyString(matchedVariant?.sku) ||
       nonEmptyString(productData.sku) ||
       "";
     const canonicalVariantId = nonEmptyString(matchedVariant?.shopifyVariantId) || "";
     const canonicalSize = nonEmptyString(matchedVariant?.size) || nonEmptyString(item.size) || "";
     const canonicalColor = nonEmptyString(matchedVariant?.color) || nonEmptyString(item.color) || "";
+    const costSnapshot = await firestore.collection("merchandiseCosts").doc(productId).get();
+    const costData = costSnapshot.data() || {};
+    const rawUnitCost = costData.variantCosts?.[matchedVariant?.id] ?? costData.unitCost ??
+      matchedVariant?.unitCost ?? productData.unitCost;
+    const hasConfiguredUnitCost = rawUnitCost !== null && rawUnitCost !== undefined && rawUnitCost !== "" &&
+      Number.isFinite(Number(rawUnitCost)) && Number(rawUnitCost) >= 0;
+    const canonicalUnitCost = hasConfiguredUnitCost ? roundCurrency(rawUnitCost) : null;
+    const costCurrency = nonEmptyString(costData.costCurrency) || nonEmptyString(productData.costCurrency) || canonicalCurrency;
+    const fulfillmentProvider = normalizeFulfillmentProvider(
+        productData.fulfillmentProvider || (nonEmptyString(productData.shopifyProductId) ? "podpartner" : "manual"),
+    );
+    const rawMinimumProfit = costData.minimumProfitAmount ?? productData.minimumProfitAmount;
+    const minimumProfitAmount = rawMinimumProfit == null || rawMinimumProfit === "" ?
+      null : Math.max(0, roundCurrency(rawMinimumProfit));
+    const tracksInventory = matchedVariant?.stockQuantity !== null && matchedVariant?.stockQuantity !== undefined ?
+      true : productData.trackInventory === true;
+    const stockQuantity = matchedVariant?.stockQuantity !== null && matchedVariant?.stockQuantity !== undefined ?
+      Number(matchedVariant.stockQuantity) : Number(productData.stockQuantity);
 
     if (!Number.isFinite(canonicalUnitPrice) || canonicalUnitPrice < 0) {
       throw new HttpsError(
@@ -12608,10 +12759,17 @@ async function resolveCanonicalOrderItems(items) {
           `${itemLabel} hat keinen gueltigen Preis im Katalog.`,
       );
     }
+    if (tracksInventory && (!Number.isInteger(stockQuantity) || stockQuantity < item.quantity)) {
+      throw new HttpsError(
+          "failed-precondition",
+          `${itemLabel} ist in der gewuenschten Menge nicht mehr verfuegbar.`,
+      );
+    }
 
     return {
       productId,
       name: nonEmptyString(productData.name) || itemLabel,
+      catalogVariantId: nonEmptyString(matchedVariant?.id),
       quantity: item.quantity,
       size: canonicalSize,
       color: canonicalColor,
@@ -12619,8 +12777,160 @@ async function resolveCanonicalOrderItems(items) {
       sku: canonicalSku,
       unitPrice: canonicalUnitPrice,
       currency: canonicalCurrency,
+      unitCost: canonicalUnitCost,
+      costCurrency,
+      minimumProfitAmount,
+      fulfillmentProvider,
     };
   }));
+}
+
+function fulfillmentShippingCostForZone(profitProtection, shippingZone) {
+  if (shippingZone === "DE") {
+    return roundCurrency(profitProtection.domesticFulfillmentShippingCost);
+  }
+  if (shippingZone === "EU") {
+    return roundCurrency(profitProtection.euFulfillmentShippingCost);
+  }
+  return roundCurrency(profitProtection.internationalFulfillmentShippingCost);
+}
+
+function calculateOrderFinancialSnapshot({
+  items,
+  subtotalAmount,
+  shippingAmount,
+  taxAmount,
+  totalAmount,
+  currency,
+  shippingZone,
+  commerceSettings,
+}) {
+  const protection = commerceSettings.profitProtection || DEFAULT_COMMERCE_SETTINGS.profitProtection;
+  const missingCostProductIds = items
+      .filter((item) => item.unitCost === null || item.unitCost === undefined || item.costCurrency !== currency)
+      .map((item) => item.productId);
+  const productCostAmount = roundCurrency(items.reduce((sum, item) => {
+    return sum + ((item.unitCost || 0) * item.quantity);
+  }, 0));
+  const paymentFeeAmount = roundCurrency(
+      totalAmount * (parsePrice(protection.paymentFeePercent) / 100) + parsePrice(protection.paymentFeeFixed),
+  );
+  const fulfillmentShippingCost = fulfillmentShippingCostForZone(protection, shippingZone);
+  const netRevenueAfterTax = roundCurrency(totalAmount - taxAmount);
+  const contributionMarginAmount = roundCurrency(
+      netRevenueAfterTax - productCostAmount - paymentFeeAmount - fulfillmentShippingCost,
+  );
+  const itemMinimumProfit = roundCurrency(items.reduce((sum, item) => {
+    return sum + ((item.minimumProfitAmount || 0) * item.quantity);
+  }, 0));
+  const requiredMinimumProfit = Math.max(
+      roundCurrency(protection.minimumOrderProfit),
+      itemMinimumProfit,
+  );
+  const contributionMarginPercent = netRevenueAfterTax > 0 ?
+    Number(((contributionMarginAmount / netRevenueAfterTax) * 100).toFixed(2)) :
+    0;
+
+  if (protection.enabled === true && protection.requireCostData === true && missingCostProductIds.length > 0) {
+    throw new HttpsError(
+        "failed-precondition",
+        "Checkout ist voruebergehend gesperrt, weil fuer mindestens ein Piece noch keine sichere Kostenbasis hinterlegt ist.",
+    );
+  }
+  if (protection.enabled === true && contributionMarginAmount < requiredMinimumProfit) {
+    throw new HttpsError(
+        "failed-precondition",
+        "Checkout ist voruebergehend gesperrt, weil die hinterlegte Mindestmarge unterschritten wuerde.",
+    );
+  }
+
+  return {
+    schemaVersion: 1,
+    currency,
+    subtotalAmount,
+    shippingRevenueAmount: shippingAmount,
+    grossRevenueAmount: totalAmount,
+    includedTaxAmount: taxAmount,
+    netRevenueAfterTax,
+    productCostAmount,
+    paymentFeeEstimateAmount: paymentFeeAmount,
+    fulfillmentShippingCostEstimateAmount: fulfillmentShippingCost,
+    contributionMarginAmount,
+    contributionMarginPercent,
+    requiredMinimumProfit,
+    missingCostProductIds,
+    protectionEnabled: protection.enabled === true,
+    calculationStatus: missingCostProductIds.length > 0 ? "cost_data_missing" : "calculated",
+    lineCostSnapshot: items.map((item) => ({
+      productId: item.productId,
+      sku: item.sku || "",
+      quantity: item.quantity,
+      unitRevenue: item.unitPrice,
+      unitCost: item.unitCost,
+      currency,
+    })),
+    createdAt: admin.firestore.FieldValue.serverTimestamp(),
+    updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+  };
+}
+
+async function persistOrderWithFinancialSnapshot(orderRef, orderData, financialSnapshot) {
+  const financialRef = admin.firestore().collection("orderFinancials").doc(orderRef.id);
+  const firestore = admin.firestore();
+  await firestore.runTransaction(async (transaction) => {
+    const lifecycle = await readOrderLifecycle(transaction, firestore, orderData.orderOwnerUid);
+    const ids = [...new Set(orderData.items.map((item) => item.productId))];
+    const products = new Map();
+    for (const id of ids) {
+      const snapshot = await transaction.get(firestore.collection("merchandise").doc(id));
+      products.set(id, snapshot.data());
+    }
+    let plan;
+    try {
+      plan = require("./src/payments/merch-inventory").planInventoryReservation(orderData.items, products);
+    } catch (error) {
+      throw new HttpsError("failed-precondition", "Der Bestand hat sich geaendert. Bitte Warenkorb aktualisieren.");
+    }
+    recordOrderLifecycle(transaction, lifecycle, orderRef.id);
+    for (const [id, product] of plan.updates) {
+      transaction.update(firestore.collection("merchandise").doc(id), {
+        stockQuantity: product.stockQuantity ?? null,
+        variants: product.variants || [],
+      });
+    }
+    transaction.set(orderRef, {...orderData, inventoryReservations: plan.reservations,
+      inventoryReservationStatus: orderData.paymentStatus === "confirmed" ? "consumed" : "reserved"});
+    transaction.set(financialRef, {
+    ...financialSnapshot,
+    orderId: orderRef.id,
+    orderOwnerUid: orderData.orderOwnerUid,
+    paymentStatus: orderData.paymentStatus,
+  });
+  });
+}
+
+async function releaseMerchInventory(transaction, orderData) {
+  if (orderData.inventoryReservationStatus !== "reserved") return false;
+  const firestore = admin.firestore();
+  const reservations = orderData.inventoryReservations || [];
+  const products = new Map();
+  for (const id of new Set(reservations.map((entry) => entry.productId))) {
+    const snapshot = await transaction.get(firestore.collection("merchandise").doc(id));
+    if (!snapshot.exists) throw new Error("Reserved product missing; inventory requires review.");
+    products.set(id, snapshot.data());
+  }
+  for (const entry of reservations) {
+    const product = products.get(entry.productId);
+    const target = entry.variantId ? product.variants?.find((variant) => variant.id === entry.variantId) : product;
+    if (!target || !Number.isInteger(target.stockQuantity)) throw new Error("Reserved inventory requires review.");
+    target.stockQuantity += entry.quantity;
+  }
+  for (const [id, product] of products) {
+    transaction.update(firestore.collection("merchandise").doc(id), {
+      stockQuantity: product.stockQuantity ?? null, variants: product.variants || [],
+    });
+  }
+  return true;
 }
 
 function normalizeFulfillmentProvider(value) {
@@ -12687,12 +12997,17 @@ async function normalizeOrderSubmissionPayload(data, auth) {
   const submittedItems = normalizeOrderItems(data?.items);
   const items = await resolveCanonicalOrderItems(submittedItems);
   const shippingAddressData = ensureShippingAddress(data);
-  const fulfillmentProvider = normalizeFulfillmentProvider(data?.fulfillmentProvider);
+  const submittedFulfillmentProvider = normalizeFulfillmentProvider(data?.fulfillmentProvider);
   const submittedSubtotalAmount = roundCurrency(data?.subtotalAmount);
   const submittedShippingAmount = roundCurrency(data?.shippingAmount);
   const submittedTaxRate = roundCurrency(data?.taxRate);
   const submittedTaxAmount = roundCurrency(data?.taxAmount);
   const submittedTotalAmount = roundCurrency(data?.totalAmount);
+
+  const storeSnapshot = await admin.firestore().collection("appConfig").doc("merchandiseStore").get();
+  if (storeSnapshot.data()?.isOpen === false) {
+    throw new HttpsError("failed-precondition", "Der Shop ist aktuell pausiert.");
+  }
 
   if (!customerName || !customerEmail || !shippingAddress || !shippingZone || !shippingCountryCode) {
     throw new HttpsError("invalid-argument", "Bestellung ist unvollstaendig.");
@@ -12719,6 +13034,19 @@ async function normalizeOrderSubmissionPayload(data, auth) {
     0;
   const currency = items[0]?.currency || "EUR";
   const hasMixedCurrencies = items.some((item) => (item.currency || currency) !== currency);
+  const fulfillmentProviders = [...new Set(items.map((item) => item.fulfillmentProvider))];
+  if (fulfillmentProviders.length !== 1 || fulfillmentProviders[0] !== submittedFulfillmentProvider) {
+    throw new HttpsError(
+        "failed-precondition",
+        "Die Fulfillment-Zuordnung des Warenkorbs hat sich geaendert. Bitte den Warenkorb aktualisieren.",
+    );
+  }
+  const fulfillmentProvider = fulfillmentProviders[0];
+  if (fulfillmentProvider === "podpartner") {
+    throw new HttpsError("failed-precondition",
+        "Dieses Piece ist noch nicht bestellbar: Die direkte Produktionsanbindung wird eingerichtet. Es wurde keine Zahlung gestartet.",
+        {reason: "direct_fulfillment_unavailable"});
+  }
 
   if (hasMixedCurrencies) {
     throw new HttpsError("failed-precondition", "Der Warenkorb enthaelt gemischte Waehrungen und kann nicht verarbeitet werden.");
@@ -12742,7 +13070,30 @@ async function normalizeOrderSubmissionPayload(data, auth) {
     );
   }
 
-  return {
+  const financialSnapshot = calculateOrderFinancialSnapshot({
+    items,
+    subtotalAmount,
+    shippingAmount,
+    taxAmount,
+    totalAmount,
+    currency,
+    shippingZone: canonicalShipping.shippingZone,
+    commerceSettings,
+  });
+  const publicItems = items.map((item) => ({
+    productId: item.productId,
+    name: item.name,
+    quantity: item.quantity,
+    size: item.size,
+    color: item.color,
+    shopifyVariantId: item.shopifyVariantId,
+    catalogVariantId: item.catalogVariantId || null,
+    sku: item.sku,
+    unitPrice: item.unitPrice,
+    currency: item.currency,
+  }));
+
+  return {orderData: {
     userEmail,
     orderOwnerUid: authUid,
     customerName,
@@ -12754,7 +13105,7 @@ async function normalizeOrderSubmissionPayload(data, auth) {
     shippingCountryCode,
     paymentMethod,
     message,
-    items,
+    items: publicItems,
     subtotalAmount,
     shippingAmount,
     shippingPriceCharged: shippingAmount,
@@ -12766,7 +13117,7 @@ async function normalizeOrderSubmissionPayload(data, auth) {
     ...buildInitialOrderState(fulfillmentProvider),
     isCompleted: false,
     timestamp: admin.firestore.FieldValue.serverTimestamp(),
-  };
+  }, financialSnapshot};
 }
 
 function splitCustomerName(customerName) {
@@ -13071,6 +13422,7 @@ exports.syncAndroidAiSubscriptionStatus = onCall({
   timeoutSeconds: 60,
 }, async (request) => {
   await assertCallableSecurity(request, "syncAndroidAiSubscriptionStatus");
+  await assertAccountWritesAllowed(request.auth?.uid);
 
   const uid = assertAuthenticatedUser(
       request.auth,
@@ -13226,7 +13578,7 @@ exports.syncAndroidAiSubscriptionStatus = onCall({
     };
   }
 
-  await userRef.set(updates, {merge: true});
+  await updateExistingAccountData(uid, updates);
   const syncEvent = await saveCanonicalAiEntitlement(uid, {
     plan: resolvedState.plan,
     status: resolvedState.status,
@@ -13413,9 +13765,13 @@ exports.submitMerchOrder = onCall({
     throw new HttpsError("failed-precondition", "Bestellungen sind derzeit pausiert.");
   }
 
-  const orderData = await normalizeOrderSubmissionPayload(request.data, request.auth);
+  const {orderData, financialSnapshot} = await normalizeOrderSubmissionPayload(request.data, request.auth);
   const finalOrderData = isZeroCostOrder(orderData) ? applyZeroCostOrderState(orderData) : orderData;
-  const orderRef = await admin.firestore().collection("orders").add(finalOrderData);
+  const orderRef = admin.firestore().collection("orders").doc();
+  await persistOrderWithFinancialSnapshot(orderRef, finalOrderData, {
+    ...financialSnapshot,
+    paymentStatus: finalOrderData.paymentStatus,
+  });
 
   logger.info("Merch order created.", {
     orderId: orderRef.id,
@@ -13632,6 +13988,32 @@ function normalizeSupportRequestPayload(data, auth, appCheckState) {
 function normalizeAppRequestPayload(data, auth, appCheckState) {
   const payload = plainObjectOrEmpty(data);
   const kind = normalizeAppRequestKind(payload.kind);
+  if (kind === APP_REQUEST_KINDS.project) {
+    const normalized = normalizeProjectRequest(payload);
+    const rawContact = plainObjectOrEmpty(payload.contact);
+    if (typeof rawContact.name !== "string" || rawContact.name.trim().length > 120 ||
+        typeof rawContact.email !== "string" || rawContact.email.trim().length > 254 ||
+        /[\r\n\u0000]/.test(rawContact.name + rawContact.email)) {
+      throw new HttpsError("invalid-argument", "Name oder E-Mail-Adresse ist ungueltig oder zu lang.");
+    }
+    // General project inquiries collect only the contact fields their UI explains.
+    const contact = normalizeAppRequestContact({
+      name: rawContact.name,
+      email: rawContact.email,
+      acceptsContact: rawContact.acceptsContact,
+    }, {requireConsent: true});
+    return {
+      kind,
+      ...normalized,
+      contact,
+      status: APP_REQUEST_STATUSES.new,
+      source: normalizeAppRequestSource(payload.source, "project_inquiry"),
+      authUid: nonEmptyString(auth?.uid) || null,
+      appCheck: appCheckState || null,
+      createdAt: admin.firestore.FieldValue.serverTimestamp(),
+      updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+    };
+  }
   if (kind === APP_REQUEST_KINDS.productionConsultation) {
     return normalizeProductionConsultationRequestPayload(payload, auth, appCheckState);
   }
@@ -13716,6 +14098,9 @@ ${support.message || "Keine Nachricht."}
 }
 
 function formatAppRequestNotification(requestId, data) {
+  if (data.kind === APP_REQUEST_KINDS.project) {
+    return formatProjectRequestNotification(requestId, data);
+  }
   if (data.kind === APP_REQUEST_KINDS.productionConsultation) {
     return formatProductionRequestNotification(requestId, data);
   }
@@ -13777,10 +14162,62 @@ exports.submitAppRequest = onCall({
   }
 
   const appRequestData = normalizeAppRequestPayload(request.data, request.auth, appCheckState);
-  const requestRef = await admin.firestore().collection(APP_REQUESTS_COLLECTION).add({
-    ...appRequestData,
-    notificationStatus: "pending",
-  });
+  let requestRef;
+  if (appRequestData.kind === APP_REQUEST_KINDS.project) {
+    // New flow is deliberately opt-in until clients and abuse/recovery policies are verified.
+    if (process.env.PROJECT_INQUIRIES_ENABLED !== "true") {
+      throw new HttpsError("failed-precondition", "Projektanfragen sind noch nicht freigeschaltet.");
+    }
+    if (!request.app?.appId) {
+      throw new HttpsError("failed-precondition", "App-Verifizierung fuer Projektanfragen erforderlich.");
+    }
+    const fingerprint = crypto.createHash("sha256").update(JSON.stringify({
+      contact: appRequestData.contact,
+      project: appRequestData.project,
+      authUid: appRequestData.authUid,
+    })).digest("hex");
+    const documentId = crypto.createHash("sha256").update(JSON.stringify([
+      appRequestData.contact.email, appRequestData.clientRequestId,
+    ])).digest("hex");
+    requestRef = admin.firestore().collection(APP_REQUESTS_COLLECTION).doc(`project_${documentId}`);
+    const limitTime = Date.now();
+    const existingReceipt = await admin.firestore().runTransaction(async (transaction) => {
+      const existing = await transaction.get(requestRef);
+      if (existing.exists) {
+        const previous = existing.data();
+        if (previous.payloadFingerprint !== fingerprint) {
+          throw new HttpsError("already-exists", "Diese Anfragekennung gehoert zu anderen Angaben.");
+        }
+        return {
+          requestId: requestRef.id,
+          status: APP_REQUEST_STATUSES.received,
+          notificationStatus: previous.notificationStatus || "pending",
+        };
+      }
+      await reserveProjectRequestAllowance({
+        transaction,
+        firestore: admin.firestore(),
+        email: appRequestData.contact.email,
+        uid: appRequestData.authUid,
+        ip: request.rawRequest?.ip || null,
+        now: limitTime,
+      });
+      transaction.create(requestRef, {
+        ...appRequestData, payloadFingerprint: fingerprint, notificationStatus: "pending",
+      });
+      createProjectNotificationJob(transaction, admin.firestore(), requestRef.id, limitTime);
+      return null;
+    });
+    // A repeated submission must not send a second notification.
+    if (existingReceipt) return existingReceipt;
+    // Project notifications are durable and asynchronous; the callable only confirms storage.
+    return {requestId: requestRef.id, status: APP_REQUEST_STATUSES.received, notificationStatus: "pending"};
+  } else {
+    requestRef = await admin.firestore().collection(APP_REQUESTS_COLLECTION).add({
+      ...appRequestData,
+      notificationStatus: "pending",
+    });
+  }
 
   let notificationStatus = "pending";
   try {
@@ -13807,6 +14244,51 @@ exports.submitAppRequest = onCall({
   };
 });
 
+exports.processProjectInquiryNotifications = onSchedule({
+  region: "us-central1",
+  schedule: "every 5 minutes",
+  timeoutSeconds: 120,
+  maxInstances: 1,
+  secrets: [smtpConnectionUrl],
+}, async () => {
+  if (process.env.PROJECT_INQUIRY_NOTIFICATIONS_ENABLED !== "true") return;
+  const notificationsAllowed = async () => {
+    if (process.env.PROJECT_INQUIRY_NOTIFICATIONS_ENABLED !== "true") return false;
+    const runtime = await getRuntimeConfig({forceRefresh: true});
+    return runtime.lockdown !== true && runtime.userWritesEnabled !== false;
+  };
+  if (!await notificationsAllowed()) return;
+  const connection = smtpConnectionUrl.value();
+  const recipient = process.env.APP_REQUEST_NOTIFICATION_TO || DEFAULT_SUPPORT_EMAIL;
+  const from = process.env.APP_REQUEST_NOTIFICATION_FROM || `Skydown Requests <${DEFAULT_SUPPORT_EMAIL}>`;
+  let transporter = null;
+  try {
+    const options = projectSmtpOptions(connection);
+    if (options) transporter = nodemailer.createTransport(options);
+  } catch (_) {
+    logger.error("Project notification SMTP configuration invalid; no messages attempted.");
+  }
+  const summary = await processProjectNotificationJobs({
+    firestore: admin.firestore(), configured: Boolean(transporter), limit: 3,
+    allowed: notificationsAllowed,
+    send: async (requestId, data) => {
+      const message = formatProjectRequestNotification(requestId, data);
+      const result = await transporter.sendMail({from, to: recipient, replyTo: message.replyTo,
+        subject: message.subject, text: message.text,
+        messageId: `<${requestId}@project-requests.skydown.invalid>`,
+      });
+      return Array.isArray(result.accepted) && result.accepted.length > 0 &&
+        (!Array.isArray(result.rejected) || result.rejected.length === 0);
+    },
+  });
+  logger.info("Project inquiry notification queue processed.", summary);
+  if (summary.review > 0 || summary.failed > 0) {
+    logger.error("Project inquiry notifications need review; no automatic resend of uncertain attempts.", {
+      reviewCount: summary.review, failureCount: summary.failed,
+    });
+  }
+});
+
 exports.startMerchCheckout = onCall({
   region: "us-central1",
   timeoutSeconds: 60,
@@ -13820,7 +14302,7 @@ exports.startMerchCheckout = onCall({
 
   const paymentMethod = normalizeHostedCheckoutMethod(request.data?.paymentMethod);
   if (!paymentMethod || !isHostedCheckoutMethod(paymentMethod)) {
-    throw new HttpsError("invalid-argument", "Hosted Checkout ist nur fuer Stripe oder Klarna verfuegbar.");
+    throw new HttpsError("invalid-argument", "Hosted Checkout ist nur fuer Karte/Wallets, Klarna oder PayPal verfuegbar.");
   }
 
   const paymentSettings = await loadPaymentMethodSettings();
@@ -13839,7 +14321,7 @@ exports.startMerchCheckout = onCall({
   }
 
   const platform = normalizeCheckoutPlatform(request.data?.platform);
-  const orderData = await normalizeOrderSubmissionPayload({
+  const {orderData, financialSnapshot} = await normalizeOrderSubmissionPayload({
     ...request.data,
     paymentMethod,
   }, request.auth);
@@ -13847,7 +14329,10 @@ exports.startMerchCheckout = onCall({
 
   if (isZeroCostOrder(orderData)) {
     const finalOrderData = applyZeroCostOrderState(orderData);
-    await orderRef.set(finalOrderData);
+    await persistOrderWithFinancialSnapshot(orderRef, finalOrderData, {
+      ...financialSnapshot,
+      paymentStatus: finalOrderData.paymentStatus,
+    });
 
     logger.info("Zero-cost merch order confirmed without hosted payment.", {
       orderId: orderRef.id,
@@ -13867,6 +14352,14 @@ exports.startMerchCheckout = onCall({
     };
   }
 
+  // Persist before contacting Stripe: a fast webhook must never race a missing order.
+  await persistOrderWithFinancialSnapshot(orderRef, {
+    ...orderData,
+    paymentMethod,
+    paymentProvider: "stripe",
+    stripeCheckoutStatus: "creating",
+  }, financialSnapshot);
+
   const checkoutSession = await createHostedCheckoutSession({
     secretKey,
     projectId,
@@ -13877,13 +14370,10 @@ exports.startMerchCheckout = onCall({
   });
 
   await orderRef.set({
-    ...orderData,
-    paymentMethod,
-    paymentProvider: "stripe",
     stripeCheckoutSessionId: checkoutSession.sessionId,
     stripeCheckoutStatus: checkoutSession.stripeCheckoutStatus,
     stripeCheckoutExpiresAtEpochSeconds: checkoutSession.expiresAtEpochSeconds,
-  });
+  }, {merge: true});
 
   logger.info("Hosted merch checkout created.", {
     orderId: orderRef.id,
@@ -13905,6 +14395,7 @@ exports.startAiSubscriptionCheckout = onCall({
   secrets: [stripeSecretKey],
 }, async (request) => {
   await assertCallableSecurity(request, "startAiSubscriptionCheckout");
+  await assertAccountWritesAllowed(request.auth?.uid);
 
   const uid = assertAuthenticatedUser(
       request.auth,
@@ -13986,8 +14477,7 @@ exports.startAiSubscriptionCheckout = onCall({
     platform,
   });
 
-  const userRef = admin.firestore().doc(`users/${uid}`);
-  await userRef.set({
+  await updateExistingAccountData(uid, {
     aiSubscriptionStatus: "checkout_pending",
     aiSubscriptionPlan: requestedPlan,
     aiSubscriptionPriceId: priceId,
@@ -14002,7 +14492,7 @@ exports.startAiSubscriptionCheckout = onCall({
       admin.firestore.FieldValue.delete(),
     aiSubscriptionCheckoutExpiresAtEpochSeconds: checkoutSession.expiresAtEpochSeconds || admin.firestore.FieldValue.delete(),
     aiSubscriptionUpdatedAt: admin.firestore.FieldValue.serverTimestamp(),
-  }, {merge: true});
+  });
 
   logger.info("AI subscription checkout created.", {
     uid,
@@ -14024,6 +14514,7 @@ exports.syncIosAiSubscriptionStatus = onCall({
   timeoutSeconds: 60,
 }, async (request) => {
   await assertCallableSecurity(request, "syncIosAiSubscriptionStatus");
+  await assertAccountWritesAllowed(request.auth?.uid);
 
   const uid = assertAuthenticatedUser(
       request.auth,
@@ -14134,7 +14625,7 @@ exports.syncIosAiSubscriptionStatus = onCall({
     };
   }
 
-  await userRef.set(updates, {merge: true});
+  await updateExistingAccountData(uid, updates);
   await saveCanonicalAiEntitlement(uid, {
     plan: resolvedState.plan || null,
     status: resolvedState.status || "inactive",
@@ -14232,21 +14723,47 @@ exports.confirmMerchOrderPayment = onCall({
   }
 
   const orderData = orderSnapshot.data() || {};
+  if (orderData.paymentProvider === "stripe" || orderData.stripeCheckoutSessionId) {
+    throw new HttpsError("failed-precondition", "Hosted-Zahlungen werden ausschliesslich durch den Zahlungsanbieter bestaetigt.");
+  }
   const paymentMethod = nonEmptyString(request.data?.paymentMethod)
     || nonEmptyString(orderData.paymentMethod)
     || "Extern bezahlt";
   const paymentReference = nonEmptyString(request.data?.paymentReference);
+  if (!paymentReference) {
+    throw new HttpsError("invalid-argument", "Fuer eine manuelle Zahlungsbestaetigung ist ein Zahlungsbeleg erforderlich.");
+  }
   const requiresShopifySubmission = orderData.fulfillmentProvider === "podpartner";
 
-  await orderRef.set({
+  await admin.firestore().runTransaction(async (transaction) => {
+    const current = await transaction.get(orderRef);
+    const currentData = current.data() || {};
+    if (!current.exists || currentData.inventoryReservationStatus === "released" ||
+        ["cancelled", "expired", "failed"].includes(currentData.paymentStatus)) {
+      throw new HttpsError("failed-precondition", "Diese Bestellung muss vor Zahlungsbestaetigung geprueft werden.");
+    }
+    if (currentData.paymentProvider === "stripe" || currentData.stripeCheckoutSessionId) {
+      throw new HttpsError("failed-precondition", "Hosted-Zahlungen sind servergeschuetzt.");
+    }
+    if (currentData.paymentStatus === "confirmed") return;
+    transaction.set(orderRef, {
     paymentMethod,
     paymentStatus: "confirmed",
+    inventoryReservationStatus: "consumed",
     shopifySyncStatus: requiresShopifySubmission ? "pending_submission" : (orderData.shopifySyncStatus || "not_required"),
     paymentConfirmedAt: admin.firestore.FieldValue.serverTimestamp(),
     paymentConfirmedByUid: request.auth.uid,
     paymentConfirmedByEmail: `${request.auth.token?.email || ""}`.trim().toLowerCase() || admin.firestore.FieldValue.delete(),
     paymentReference: paymentReference || admin.firestore.FieldValue.delete(),
   }, {merge: true});
+  transaction.set(admin.firestore().collection("orderFinancials").doc(orderId), {
+    paymentStatus: "confirmed",
+    paymentMethod,
+    paymentProvider: "manual_confirmation",
+    paymentVerifiedAt: admin.firestore.FieldValue.serverTimestamp(),
+    updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+  }, {merge: true});
+  });
 
   logger.info("Merch payment confirmed.", {
     orderId,
@@ -14315,13 +14832,13 @@ exports.stripeMerchWebhook = onRequest({
   const eventType = nonEmptyString(event?.type) || "";
   const stripeObject = event?.data?.object || {};
 
-  const aiCheckoutResult = await processAiSubscriptionCheckoutWebhook(eventType, stripeObject);
+  const aiCheckoutResult = await processAiSubscriptionCheckoutWebhook(eventType, stripeObject, event);
   if (aiCheckoutResult.handled) {
     response.status(200).json({received: true, aiSubscription: true, status: aiCheckoutResult.status || "ignored"});
     return;
   }
 
-  const aiLifecycleResult = await processAiSubscriptionLifecycleWebhook(eventType, stripeObject);
+  const aiLifecycleResult = await processAiSubscriptionLifecycleWebhook(eventType, stripeObject, event);
   if (aiLifecycleResult.handled) {
     response.status(200).json({received: true, aiSubscription: true, status: aiLifecycleResult.status || "ignored"});
     return;
@@ -14347,7 +14864,7 @@ exports.stripeMerchWebhook = onRequest({
       orderId,
       sessionId: nonEmptyString(session?.id),
     });
-    response.status(200).json({received: true, ignored: true});
+    response.status(503).json({received: false, retry: true});
     return;
   }
 
@@ -14356,7 +14873,67 @@ exports.stripeMerchWebhook = onRequest({
   const stripeCheckoutStatus = deriveStripeCheckoutStatus(eventType, session);
   const shippingUpdate = formatStripeShippingAddress(session?.shipping_details);
 
+  if (orderData.paymentProvider !== "stripe") {
+    response.status(200).json({received: true, ignored: true});
+    return;
+  }
+  if (!orderData.stripeCheckoutSessionId && orderData.stripeCheckoutStatus === "creating") {
+    response.status(503).json({received: false, retry: true});
+    return;
+  }
+  if (nonEmptyString(session?.id) !== nonEmptyString(orderData.stripeCheckoutSessionId)) {
+    logger.error("Stripe event does not belong to the stored checkout session.", {orderId, eventType});
+    response.status(200).json({received: true, ignored: true});
+    return;
+  }
+
+  // Late or duplicate events must not regress payment or restart fulfillment.
+  if (["confirmed", "inventory_review_required"].includes(orderData.paymentStatus)) {
+    response.status(200).json({received: true, duplicate: true});
+    return;
+  }
+
   if (shouldConfirmPaymentFromStripeEvent(eventType, session)) {
+    const expectedAmountMinor = Math.round(roundCurrency(orderData.totalAmount) * 100);
+    const receivedAmountMinor = Number(session?.amount_total);
+    const expectedCurrency = `${orderData.currency || "EUR"}`.trim().toLowerCase();
+    const receivedCurrency = `${session?.currency || ""}`.trim().toLowerCase();
+    const expectedSessionId = nonEmptyString(orderData.stripeCheckoutSessionId);
+    const sessionMatches = Boolean(expectedSessionId && identifiers.sessionId === expectedSessionId);
+    const amountMatches = Number.isInteger(receivedAmountMinor) && receivedAmountMinor === expectedAmountMinor;
+    const currencyMatches = Boolean(receivedCurrency && receivedCurrency === expectedCurrency);
+
+    if (!sessionMatches || !amountMatches || !currencyMatches) {
+      await admin.firestore().runTransaction(async (transaction) => {
+        const current = await transaction.get(orderRef);
+        if (current.data()?.paymentStatus === "confirmed") return;
+        transaction.set(orderRef, {
+        paymentStatus: "verification_failed",
+        paymentFailureReason: "Stripe-Betrag, Waehrung oder Checkout-Session stimmen nicht mit der Bestellung ueberein.",
+        stripeCheckoutStatus: "verification_failed",
+        paymentVerification: {
+          sessionMatches,
+          amountMatches,
+          currencyMatches,
+          receivedAmountMinor: Number.isFinite(receivedAmountMinor) ? receivedAmountMinor : null,
+          expectedAmountMinor,
+          receivedCurrency,
+          expectedCurrency,
+          checkedAt: admin.firestore.FieldValue.serverTimestamp(),
+        },
+        }, {merge: true});
+      });
+      logger.error("Stripe merch payment verification failed.", {
+        eventType,
+        orderId,
+        sessionMatches,
+        amountMatches,
+        currencyMatches,
+      });
+      response.status(200).json({received: true, confirmed: false, verificationFailed: true});
+      return;
+    }
+
     const paymentMethod = normalizeHostedCheckoutMethod(session?.metadata?.paymentMethod)
       || normalizeHostedCheckoutMethod(orderData.paymentMethod)
       || "Stripe";
@@ -14379,7 +14956,28 @@ exports.stripeMerchWebhook = onRequest({
       ...shippingUpdate,
     };
 
-    await orderRef.set(confirmedUpdate, {merge: true});
+    const confirmed = await admin.firestore().runTransaction(async (transaction) => {
+      const current = await transaction.get(orderRef);
+      if (current.data()?.paymentStatus === "confirmed") return true;
+      if (current.data()?.inventoryReservationStatus === "released") {
+        transaction.set(orderRef, {paymentStatus: "inventory_review_required",
+          paymentReference: identifiers.paymentIntentId || identifiers.sessionId,
+          paymentFailureReason: "Zahlung nach Bestandsfreigabe eingegangen. Bestand und Erstattung manuell pruefen."}, {merge: true});
+        return false;
+      }
+      transaction.set(orderRef, confirmedUpdate, {merge: true});
+      transaction.set(orderRef, {inventoryReservationStatus: "consumed"}, {merge: true});
+      transaction.set(admin.firestore().collection("orderFinancials").doc(orderId), {
+        paymentStatus: "confirmed",
+        paymentProvider: "stripe",
+        paymentMethod,
+        verifiedAmountMinor: receivedAmountMinor,
+        verifiedCurrency: receivedCurrency,
+        paymentVerifiedAt: admin.firestore.FieldValue.serverTimestamp(),
+        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      }, {merge: true});
+      return true;
+    });
 
     logger.info("Stripe payment confirmed via webhook.", {
       eventType,
@@ -14389,12 +14987,19 @@ exports.stripeMerchWebhook = onRequest({
       paymentIntentId: identifiers.paymentIntentId,
     });
 
-    response.status(200).json({received: true, confirmed: true});
+    response.status(200).json({received: true, confirmed: confirmed === true,
+      inventoryReviewRequired: confirmed === false});
     return;
   }
 
   if (["checkout.session.async_payment_failed", "checkout.session.expired"].includes(eventType)) {
-    await orderRef.set({
+    await admin.firestore().runTransaction(async (transaction) => {
+      const current = await transaction.get(orderRef);
+      if (current.data()?.paymentStatus === "confirmed") return;
+      const released = eventType === "checkout.session.expired" ?
+        await releaseMerchInventory(transaction, current.data() || {}) : false;
+      transaction.set(orderRef, {
+      ...(released ? {inventoryReservationStatus: "released"} : {}),
       paymentStatus: eventType === "checkout.session.expired" ? "expired" : "failed",
       paymentFailureReason: eventType === "checkout.session.expired" ?
         "Stripe Checkout ist abgelaufen." :
@@ -14402,7 +15007,8 @@ exports.stripeMerchWebhook = onRequest({
       stripeCheckoutSessionId: identifiers.sessionId || orderData.stripeCheckoutSessionId || admin.firestore.FieldValue.delete(),
       stripePaymentIntentId: identifiers.paymentIntentId || orderData.stripePaymentIntentId || admin.firestore.FieldValue.delete(),
       stripeCheckoutStatus,
-    }, {merge: true});
+      }, {merge: true});
+    });
 
     logger.warn("Stripe payment not completed.", {
       eventType,
@@ -16081,8 +16687,9 @@ exports.getAiProfitDashboard = onCall({
 exports.generateAiText = onCall({
   region: "us-central1",
   timeoutSeconds: 60,
-}, async (request) => {
+}, async (request, response) => {
   await assertCallableSecurity(request, "generateAiText");
+  await assertAccountWritesAllowed(request.auth?.uid);
   const runtimeSettings = await loadAiRuntimeSettings();
   if (runtimeSettings.bot.killSwitchEnabled) {
     throw new HttpsError("permission-denied", "Der 22kydwn Bot ist owner-seitig pausiert.");
@@ -16099,29 +16706,32 @@ exports.generateAiText = onCall({
   );
   const aiLevel = normalizeAiExperienceLevel(input.aiLevel);
   const selectedModel = resolveAiTextModelForLevel(aiLevel, runtimeSettings);
-  const usage = await authorizeAiUsage({
-    auth: request.auth,
-    kind: AI_USAGE_KINDS.text,
-    provider: "google_vertex",
-    model: selectedModel,
-    eventType: "bot_text_generation",
-    sourceRoute: "callable.generateAiText",
-    functionName: "generateAiText",
-    featureClass: AI_FEATURE_CLASSES.text,
-    resultType: "text",
-    requestWeight: aiLevelRequestWeightMultiplier(aiLevel),
-    aiLevel,
-    estimatedCostMicros: 12_000,
-    requestId: nonEmptyString(request.data?.requestId) || "",
-  });
-  const textResult = await generateAiTextReply({
-    prompt: input.prompt,
-    mode: input.mode,
-    aiLevel,
-    selectedModel,
-    runtimeSettings,
-    usage,
-    auth: request.auth,
+  const {usage, result: textResult} = await runAuthorizedAiText({
+    authorize: () => authorizeAiUsage({
+      auth: request.auth,
+      kind: AI_USAGE_KINDS.text,
+      provider: "google_vertex",
+      model: selectedModel,
+      eventType: "bot_text_generation",
+      sourceRoute: "callable.generateAiText",
+      functionName: "generateAiText",
+      featureClass: AI_FEATURE_CLASSES.text,
+      resultType: "text",
+      requestWeight: aiLevelRequestWeightMultiplier(aiLevel),
+      aiLevel,
+      estimatedCostMicros: 12_000,
+      requestId: nonEmptyString(request.data?.requestId) || "",
+    }),
+    generate: (usage) => generateAiTextReply({
+      prompt: input.prompt,
+      mode: input.mode,
+      aiLevel,
+      selectedModel,
+      runtimeSettings,
+      usage,
+      auth: request.auth,
+      onChunk: request.acceptsStreaming ? (chunk) => deliverAiTextChunk(response, chunk) : null,
+    }),
   });
 
   return {
@@ -16150,6 +16760,7 @@ exports.generateAiVisual = onCall({
   timeoutSeconds: 120,
 }, async (request) => {
   await assertCallableSecurity(request, "generateAiVisual");
+  await assertAccountWritesAllowed(request.auth?.uid);
   const runtimeSettings = await loadAiRuntimeSettings();
   if (runtimeSettings.bot.killSwitchEnabled) {
     throw new HttpsError("permission-denied", "Der 22kydwn Bot ist owner-seitig pausiert.");
@@ -18160,6 +18771,7 @@ exports.skydownAgent = onCall({
   secrets: [manusApiKey, xaiApiKey],
 }, async (request) => {
   await assertCallableSecurity(request, "skydownAgent");
+  await assertAccountWritesAllowed(request.auth?.uid);
   const input = parseCallableInput(
       agentRequestSchema,
       request.data,
@@ -19043,38 +19655,22 @@ exports.skydownAgent = onCall({
 exports.syncShopifyMerch = onCall({
   region: "us-central1",
   timeoutSeconds: 120,
-  secrets: [shopifyAdminAccessToken],
 }, async (request) => {
   await assertCallableSecurity(request, "syncShopifyMerch");
   await assertOwner(request.auth);
-  return runShopifyMerchSync();
+  throw new HttpsError("failed-precondition", "Shopify wurde abgeloest. Bitte den eigenen Firebase-Katalog pflegen.",
+      {reason: "shopify_retired"});
 });
 
 exports.listShopifyCollections = onCall({
   region: "us-central1",
   timeoutSeconds: 120,
-  secrets: [shopifyAdminAccessToken],
 }, async (request) => {
   await assertCallableSecurity(request, "listShopifyCollections");
   await assertOwner(request.auth);
 
-  const config = await loadShopifyAdminConfig();
-  const collections = await fetchAvailableShopifyCollections(config);
-  const reconciliation = reconcileShopifyCollectionHandles(config.collectionHandles || [], collections);
-  const collectionConfigUpdated = await persistShopifyCollectionHandlesIfChanged({
-    originalCollectionHandles: config.collectionHandles || [],
-    activeCollectionHandles: reconciliation.activeCollectionHandles,
-    removedCollectionHandles: reconciliation.removedCollectionHandles,
-    syncSource: "listShopifyCollections",
-  });
-
-  return {
-    storeDomain: config.storeDomain,
-    selectedCollectionHandles: reconciliation.activeCollectionHandles,
-    removedCollectionHandles: reconciliation.removedCollectionHandles,
-    collectionConfigUpdated,
-    collections,
-  };
+  throw new HttpsError("failed-precondition", "Shopify wurde abgeloest. Kategorien werden im eigenen Katalog gepflegt.",
+      {reason: "shopify_retired"});
 });
 
 exports.syncCurrentUserClaims = onCall({
@@ -19108,8 +19704,35 @@ exports.deleteCurrentUserAccount = onCall({
   await assertCallableSecurity(request, "deleteCurrentUserAccount");
   const uid = assertRecentAccountDeletionAuth(request.auth);
   const email = normalizeEmail(request.auth?.token?.email);
-  const deletionSummary = await purgeCurrentUserAccountData(uid, email);
-  await admin.auth().deleteUser(uid);
+  const firestore = admin.firestore();
+  const operation = await beginAccountDeletion(firestore, uid, email);
+  if (operation.completed) return {deleted: true, alreadyDeleted: true};
+  let deletionSummary;
+  try {
+    deletionSummary = await purgeCurrentUserAccountData(uid, email);
+    try {
+      await admin.auth().deleteUser(uid);
+    } catch (error) {
+      if (error?.code !== "auth/user-not-found") throw error;
+    }
+  } catch (error) {
+    try {
+      await finishAccountDeletion(firestore, uid, operation.operationId, false);
+    } catch (_) {
+      logger.error("Account cleanup state could not be finalized; checkout remains blocked.", {uid});
+    }
+    logger.error("Account cleanup incomplete; checkout remains blocked.", {uid});
+    throw new HttpsError("failed-precondition", "Die Kontoloeschung wurde nicht vollstaendig abgeschlossen. Bitte kontaktiere den Support.",
+        {reason: "account_deletion_cleanup_incomplete"});
+  }
+  let lifecycleStatus = "completed";
+  try {
+    await finishAccountDeletion(firestore, uid, operation.operationId, true);
+  } catch (_) {
+    lifecycleStatus = "completion_pending";
+    // Auth is already removed. Do not falsely report that account deletion failed.
+    logger.error("Account removed but lifecycle completion is pending.", {uid});
+  }
 
   logger.info("User account deleted with server cleanup.", {
     uid,
@@ -19122,6 +19745,7 @@ exports.deleteCurrentUserAccount = onCall({
 
   return {
     deleted: true,
+    lifecycleStatus,
     ...deletionSummary,
   };
 });
@@ -19637,6 +20261,7 @@ async function sendPushToUser({
   title,
   body,
   reminderId,
+  data = {},
 }) {
   const tokenEntries = await loadUserPushTokenEntries(uid);
   if (tokenEntries.length === 0) {
@@ -19661,6 +20286,9 @@ async function sendPushToUser({
       type: "reminder",
       reminderId: nonEmptyString(reminderId) || "",
       uid: nonEmptyString(uid) || "",
+      ...Object.fromEntries(
+          Object.entries(data || {}).map(([key, value]) => [key, `${value ?? ""}`]),
+      ),
     },
     android: {
       priority: "high",
@@ -19838,7 +20466,6 @@ exports.enforceRegistrationLockdown = functionsV1
 exports.processConfirmedMerchOrders = onDocumentWritten({
   document: "orders/{orderId}",
   region: "us-central1",
-  secrets: [shopifyAdminAccessToken],
   timeoutSeconds: 120,
 }, async (event) => {
   const beforeData = event.data?.before?.data() || null;
@@ -19849,58 +20476,40 @@ exports.processConfirmedMerchOrders = onDocumentWritten({
     return;
   }
 
-  if (!shouldSubmitToShopify(beforeData, afterData)) {
+  if (afterData.fulfillmentProvider !== "podpartner" || afterData.paymentStatus !== "confirmed") {
     return;
   }
 
   const orderRef = admin.firestore().doc(`orders/${orderId}`);
 
-  logger.info("Shopify order submission started.", {
+  logger.info("Paid POD order requires direct-provider migration review.", {
     orderId,
     shippingZone: afterData.shippingZone || null,
     fulfillmentProvider: afterData.fulfillmentProvider || null,
   });
 
   try {
-    await orderRef.set({
-      shopifySyncStatus: "submitting",
-      shopifySyncError: admin.firestore.FieldValue.delete(),
-      shopifySyncUpdatedAt: admin.firestore.FieldValue.serverTimestamp(),
-    }, {merge: true});
-
-    const {shopifyOrderId, shopifyOrderName, storeDomain} = await createShopifyOrder({
-      orderId,
-      data: afterData,
+    const claimed = await admin.firestore().runTransaction(async (transaction) => {
+      const current = await transaction.get(orderRef);
+      const data = current.data() || {};
+      if (data.fulfillmentProvider !== "podpartner" || data.paymentStatus !== "confirmed") return false;
+      // Preserve historical submissions and unclear in-flight states; never create another order.
+      if (data.shopifyOrderId || ["submitted", "submitting"].includes(data.shopifySyncStatus) ||
+          ["submitted_to_shopify", "shipped", "delivered", "completed"].includes(data.fulfillmentStatus)) return false;
+      if (data.fulfillmentStatus === "direct_provider_review_required") return false;
+      transaction.set(orderRef, {
+        fulfillmentStatus: "direct_provider_review_required",
+        fulfillmentReviewReason: "direct_podpartner_integration_unavailable",
+        fulfillmentUpdatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      }, {merge: true});
+      return true;
     });
+    if (!claimed) return;
 
-    await orderRef.set({
-      shopifyOrderId,
-      shopifyOrderName,
-      shopifyStoreDomain: storeDomain,
-      shopifySyncStatus: "submitted",
-      fulfillmentStatus: "submitted_to_shopify",
-      shopifySyncUpdatedAt: admin.firestore.FieldValue.serverTimestamp(),
-    }, {merge: true});
-
-    logger.info("Shopify order created successfully.", {
-      orderId,
-      shopifyOrderId,
-      shopifyOrderName,
-      storeDomain,
-    });
+    logger.warn("Paid POD order parked for review; no Shopify or supplier submission performed.", {orderId});
   } catch (error) {
-    const errorMessage = error instanceof Error ? error.message : "Unbekannter Shopify-Fehler.";
-    logger.error("Shopify order creation failed.", {
-      orderId,
-      error: errorMessage,
-    });
-
-    await orderRef.set({
-      shopifySyncStatus: "failed",
-      fulfillmentStatus: "submission_failed",
-      shopifySyncError: errorMessage,
-      shopifySyncUpdatedAt: admin.firestore.FieldValue.serverTimestamp(),
-    }, {merge: true});
+    logger.error("POD migration review could not be persisted.", {orderId});
+    throw error;
   }
 });
 
@@ -19917,22 +20526,32 @@ function formatOrderItems(items) {
   }).join("\n");
 }
 
-function formatOrderNotification(orderId, data) {
+function formatOrderNotification(orderId, data, financialData = {}) {
   const customerName = data.customerName || "Nicht angegeben";
   const customerEmail = data.customerEmail || data.userEmail || "Nicht angegeben";
   const whatsApp = data.whatsApp || "Nicht angegeben";
   const message = data.message || "Keine zusaetzliche Nachricht.";
   const itemSummary = formatOrderItems(data.items);
   const createdAt = data.timestamp?.toDate?.()?.toISOString?.() || new Date().toISOString();
+  const currency = nonEmptyString(data.currency) || "EUR";
+  const totalAmount = roundCurrency(data.totalAmount).toFixed(2);
+  const contributionMargin = Number.isFinite(Number(financialData.contributionMarginAmount)) ?
+    `${roundCurrency(financialData.contributionMarginAmount).toFixed(2)} ${currency}` :
+    "Noch nicht berechenbar";
+  const calculationStatus = nonEmptyString(financialData.calculationStatus) || "unbekannt";
 
-  const subject = `Neue 22kydwn Bestellung - ${customerEmail}`;
+  const subject = `Bezahlt: 22kydwn Bestellung ${orderId} - ${totalAmount} ${currency}`;
   const text = `
 Hallo 22kydwn-Team,
 
-es wurde eine neue Bestellung in 22kydwn erstellt.
+eine Bestellung wurde serverseitig als bezahlt bestaetigt und fuer die Abwicklung freigegeben.
 
 Bestell-ID: ${orderId}
 Erstellt am: ${createdAt}
+Zahlart: ${data.paymentMethod || "Nicht angegeben"}
+Gesamtbetrag: ${totalAmount} ${currency}
+Deckungsbeitrag (Kalkulation): ${contributionMargin}
+Kalkulationsstatus: ${calculationStatus}
 Account-E-Mail: ${data.userEmail || "Nicht angegeben"}
 Kontaktname: ${customerName}
 Kontakt-E-Mail: ${customerEmail}
@@ -19948,46 +20567,88 @@ ${message}
   return {subject, text};
 }
 
-exports.notifyOrderCreated = onDocumentCreated({
+exports.notifyConfirmedOrder = onDocumentWritten({
   document: "orders/{orderId}",
   region: "us-central1",
   secrets: [smtpConnectionUrl],
 }, async (event) => {
-  const snapshot = event.data;
-  if (!snapshot) {
-    logger.warn("Order notification skipped because no snapshot data was provided.");
+  const beforeData = event.data?.before?.data() || null;
+  const snapshot = event.data?.after;
+  const data = snapshot?.data() || null;
+  if (!snapshot || !data) {
+    return;
+  }
+  if (data.paymentStatus !== "confirmed" || beforeData?.paymentStatus === "confirmed") {
     return;
   }
 
-  const data = snapshot.data();
-  if (!data) {
-    logger.warn("Order notification skipped because the order document was empty.");
-    return;
-  }
-
-  const connectionUrl = smtpConnectionUrl.value();
-  if (!connectionUrl) {
-    logger.error("SMTP_CONNECTION_URL is not configured. Cannot send order notification.");
-    return;
-  }
-
+  const orderId = event.params.orderId;
+  const financialSnapshot = await admin.firestore().collection("orderFinancials").doc(orderId).get();
+  const financialData = financialSnapshot.data() || {};
   const recipient = process.env.ORDER_NOTIFICATION_TO || DEFAULT_SUPPORT_EMAIL;
   const from =
     process.env.ORDER_NOTIFICATION_FROM || `Skydown Orders <${DEFAULT_SUPPORT_EMAIL}>`;
-  const {subject, text} = formatOrderNotification(event.params.orderId, data);
+  const {subject, text} = formatOrderNotification(orderId, data, financialData);
+  let emailStatus = "skipped_missing_smtp";
+  let pushStatus = "skipped_missing_owner";
+  let emailError = "";
+  let pushError = "";
 
-  const transporter = nodemailer.createTransport(connectionUrl);
-  await transporter.sendMail({
-    from,
-    to: recipient,
-    replyTo: data.customerEmail || data.userEmail || undefined,
-    subject,
-    text,
-  });
+  const connectionUrl = smtpConnectionUrl.value();
+  if (connectionUrl) {
+    try {
+      const transporter = nodemailer.createTransport(connectionUrl);
+      await transporter.sendMail({
+        from,
+        to: recipient,
+        replyTo: data.customerEmail || data.userEmail || undefined,
+        subject,
+        text,
+      });
+      emailStatus = "sent";
+    } catch (error) {
+      emailStatus = "failed";
+      emailError = error instanceof Error ? error.message : `${error}`;
+      logger.error("Paid order email notification failed.", {orderId, error: emailError});
+    }
+  } else {
+    logger.error("SMTP_CONNECTION_URL is not configured. Cannot send paid order email.");
+  }
 
-  logger.info("Order notification sent.", {
-    orderId: event.params.orderId,
+  try {
+    const owner = await admin.auth().getUserByEmail(OWNER_EMAIL);
+    const pushResult = await sendPushToUser({
+      uid: owner.uid,
+      title: "Neue bezahlte Bestellung",
+      body: `${data.customerName || data.customerEmail || "Kunde"} · ${roundCurrency(data.totalAmount).toFixed(2)} ${data.currency || "EUR"}`,
+      data: {
+        type: "merch_order_paid",
+        orderId,
+      },
+    });
+    pushStatus = pushResult.noTokens ? "skipped_no_tokens" :
+      (pushResult.failedCount > 0 ? "partial" : "sent");
+  } catch (error) {
+    pushStatus = "failed";
+    pushError = error instanceof Error ? error.message : `${error}`;
+    logger.error("Paid order push notification failed.", {orderId, error: pushError});
+  }
+
+  await snapshot.ref.set({
+    adminNotificationStatus: emailStatus === "sent" && pushStatus === "sent" ?
+      "sent" : "attention_required",
+    adminEmailNotificationStatus: emailStatus,
+    adminPushNotificationStatus: pushStatus,
+    adminNotificationError: trimTextMax([emailError, pushError].filter(Boolean).join(" | "), 1000) ||
+      admin.firestore.FieldValue.delete(),
+    adminNotificationUpdatedAt: admin.firestore.FieldValue.serverTimestamp(),
+  }, {merge: true});
+
+  logger.info("Paid order admin notification processed.", {
+    orderId,
     recipient,
+    emailStatus,
+    pushStatus,
   });
 });
 

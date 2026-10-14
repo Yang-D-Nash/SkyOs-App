@@ -12,6 +12,7 @@ const {
 } = require("./constants");
 const {getRuntimeConfig, areUploadsBlocked} = require("./runtime-config");
 const {resolveRoleFromClaims} = require("./roles");
+const {assertAccountWritesAllowed, readAccountWriteLifecycle, recordAccountWriteLifecycle} = require("./account-commerce-lifecycle");
 
 function nonEmptyString(value) {
   return typeof value === "string" && value.trim().length > 0 ? value.trim() : null;
@@ -105,6 +106,7 @@ async function requestUploadSlot({auth, data, appCheckState}) {
   if (!auth?.uid) {
     throw new HttpsError("unauthenticated", "Bitte melde dich an.");
   }
+  await assertAccountWritesAllowed(auth.uid);
 
   const role = resolveRoleFromClaims(auth);
   const requestedUserId = nonEmptyString(data?.userId);
@@ -186,7 +188,8 @@ async function requestUploadSlot({auth, data, appCheckState}) {
       new Date(now.getTime() + (SECURITY_LIMITS.uploadSlotTtlMinutes * 60 * 1000)),
   );
 
-  await admin.firestore().collection(UPLOAD_SLOT_COLLECTION).doc(slotId).set({
+  const firestore = admin.firestore();
+  const slotData = {
     ownerUid: auth.uid,
     kind,
     storagePath,
@@ -198,15 +201,32 @@ async function requestUploadSlot({auth, data, appCheckState}) {
     createdAt: admin.firestore.FieldValue.serverTimestamp(),
     expiresAt,
     appCheckAppId: appCheckState.appId || null,
+  };
+  await firestore.runTransaction(async (transaction) => {
+    const barrier = await readAccountWriteLifecycle(transaction, firestore, auth.uid);
+    const usageRef = firestore.collection(UPLOAD_USAGE_COLLECTION).doc(auth.uid);
+    const latestUsage = (await transaction.get(usageRef)).data() || {};
+    const latestExpiry = latestUsage.windowExpiresAt?.toDate?.();
+    const latestActive = latestExpiry instanceof Date && latestExpiry.getTime() > now.getTime();
+    const window = latestActive ? {
+      startedAt: latestUsage.windowStartedAt,
+      expiresAt: latestUsage.windowExpiresAt,
+      count: latestUsage.windowUploadCount,
+    } : nextUsageWindow(now);
+    const count = latestActive ? window.count : 0;
+    if (!Number.isSafeInteger(count) || count < 0 || count >= maxUploadsPer24Hours) {
+      throw new HttpsError("resource-exhausted", "Das Upload-Limit ist erreicht oder muss geprueft werden.");
+    }
+    recordAccountWriteLifecycle(transaction, barrier);
+    transaction.create(firestore.collection(UPLOAD_SLOT_COLLECTION).doc(slotId), slotData);
+    transaction.set(usageRef, {
+      ownerUid: auth.uid,
+      windowStartedAt: window.startedAt,
+      windowExpiresAt: window.expiresAt,
+      windowUploadCount: count + 1,
+      updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+    }, {merge: true});
   });
-
-  await admin.firestore().collection(UPLOAD_USAGE_COLLECTION).doc(auth.uid).set({
-    ownerUid: auth.uid,
-    windowStartedAt: nextWindow.startedAt,
-    windowExpiresAt: nextWindow.expiresAt,
-    windowUploadCount: nextWindow.count + 1,
-    updatedAt: admin.firestore.FieldValue.serverTimestamp(),
-  }, {merge: true});
 
   logger.info("Upload slot granted.", {
     uid: auth.uid,

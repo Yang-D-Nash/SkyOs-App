@@ -50,7 +50,9 @@ class AuthManager: ObservableObject {
     }
 
     func deleteAccount() async throws {
+        let deletingUID = userSession?.id
         try await authService.deleteCurrentAccount()
+        guard userSession?.id == deletingUID || userSession == nil else { return }
         userSession = nil
         sessionCache.clear()
     }

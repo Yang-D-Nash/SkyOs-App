@@ -242,7 +242,8 @@ struct PublicShopifyCatalogService: PublicShopifyCatalogServicing {
             customImageOverride: "",
             category: category,
             collabPartner: collabPartner ?? "",
-            shopifyCollectionHandles: shopifyCollectionHandles
+            shopifyCollectionHandles: shopifyCollectionHandles,
+            fulfillmentProvider: "podpartner"
         )
     }
 

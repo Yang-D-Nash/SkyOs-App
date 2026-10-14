@@ -1,4 +1,5 @@
 import Foundation
+import CoreFoundation
 import FirebaseAI
 import FirebaseFunctions
 
@@ -56,9 +57,48 @@ struct AIBotDecision: Equatable {
     let trace: [String]
 }
 
+enum AITextDelivery {
+    case streaming
+    case completeResponse
+
+    func isStreamingUpdate(_ text: String) -> Bool {
+        self == .streaming && !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
+}
+
+enum AICallableErrorMessage {
+    static func localizationKey(for error: Error) -> String? {
+        let error = error as NSError
+        guard error.domain == FunctionsErrorDomain,
+              let code = FunctionsErrorCode(rawValue: error.code) else { return nil }
+        switch code {
+        case .permissionDenied: return "ai.server.access_denied"
+        case .unauthenticated: return "ai.server.sign_in"
+        case .unavailable: return "ai.server.unavailable"
+        case .deadlineExceeded: return "ai.server.timeout"
+        case .internal: return "ai.server.internal"
+        default: return nil
+        }
+    }
+}
+
 protocol AIChatServicing {
+    var textDelivery: AITextDelivery { get }
     func generateText(prompt: String, mode: String, aiLevel: String) async throws -> AITextResponse
+    func generateText(prompt: String, mode: String, aiLevel: String,
+                      onPartial: @escaping @MainActor (String) -> Void) async throws -> AITextResponse
     func generateVisual(prompt: String, aiLevel: String) async throws -> AIGeneratedVisual
+}
+
+extension AIChatServicing {
+    var textDelivery: AITextDelivery { .completeResponse }
+    func generateText(prompt: String, mode: String, aiLevel: String,
+                      onPartial: @escaping @MainActor (String) -> Void) async throws -> AITextResponse {
+        let result = try await generateText(prompt: prompt, mode: mode, aiLevel: aiLevel)
+        try Task.checkCancellation()
+        await onPartial(result.text)
+        return result
+    }
 }
 
 enum AIChatServiceError: LocalizedError {
@@ -66,6 +106,8 @@ enum AIChatServiceError: LocalizedError {
     case invalidImageData
     case textServiceUnavailable
     case visualRequiresServerPlan
+    case promptTooLong
+    case invalidRequest
 
     var errorDescription: String? {
         switch self {
@@ -76,12 +118,17 @@ enum AIChatServiceError: LocalizedError {
         case .textServiceUnavailable:
             return "Der Text-Bot ist gerade nicht erreichbar. Bitte versuche es spaeter noch einmal."
         case .visualRequiresServerPlan:
-            return "Visuals brauchen aktuell den kostenpflichtigen Server-Tarif. Der Text-Bot funktioniert auch im kostenlosen Modus."
+            return "Die Bildgenerierung ist derzeit nicht verfügbar. Bitte prüfe die Server-Konfiguration und deine Zugriffsberechtigung."
+        case .promptTooLong:
+            return "Die Anfrage samt Verlauf ist zu lang. Bitte kuerzen oder einen neuen Chat starten."
+        case .invalidRequest:
+            return "Die KI-Anfrage enthält einen ungültigen Modus oder keine Nachricht."
         }
     }
 }
 
 struct FirebaseFunctionsAIChatService: AIChatServicing {
+    var textDelivery: AITextDelivery { .streaming }
     private static let freeTextModelName = "gemini-3.5-flash-lite"
     private static let maximumPromptCharacters = 12_000
 
@@ -105,7 +152,14 @@ struct FirebaseFunctionsAIChatService: AIChatServicing {
     }
 
     func generateText(prompt: String, mode: String, aiLevel: String) async throws -> AITextResponse {
+        try await generateText(prompt: prompt, mode: mode, aiLevel: aiLevel, onPartial: { _ in })
+    }
+
+    func generateText(prompt: String, mode: String, aiLevel: String,
+                      onPartial: @escaping @MainActor (String) -> Void) async throws -> AITextResponse {
+        guard prompt.count <= Self.maximumPromptCharacters else { throw AIChatServiceError.promptTooLong }
         try await ensureConnectivity()
+        try Task.checkCancellation()
         let request = Self.directTextPrompt(
             prompt: prompt,
             mode: mode,
@@ -114,14 +168,29 @@ struct FirebaseFunctionsAIChatService: AIChatServicing {
 
         let reply: String
         do {
-            let response = try await textModel.generateContent(request)
-            guard let generatedText = response.text?.trimmedNilIfEmpty else {
+            var accumulated = ""
+            var lastPublishedAt = 0.0
+            for try await response in try textModel.generateContentStream(request) {
+                try Task.checkCancellation()
+                guard let delta = response.text, !delta.isEmpty else { continue }
+                accumulated += delta
+                let now = ProcessInfo.processInfo.systemUptime
+                if now - lastPublishedAt >= 0.06 {
+                    await onPartial(accumulated)
+                    lastPublishedAt = now
+                }
+            }
+            try Task.checkCancellation()
+            guard let generatedText = accumulated.trimmedNilIfEmpty else {
                 throw AIChatServiceError.invalidResponse
             }
             reply = generatedText
+        } catch is CancellationError {
+            throw CancellationError()
         } catch let serviceError as AIChatServiceError {
             throw serviceError
         } catch {
+            if Task.isCancelled { throw CancellationError() }
             skydownDebugLog("Firebase AI Logic text request failed: \(error.localizedDescription)")
             throw AIChatServiceError.textServiceUnavailable
         }
@@ -135,21 +204,8 @@ struct FirebaseFunctionsAIChatService: AIChatServicing {
     }
 
     func generateVisual(prompt: String, aiLevel: String) async throws -> AIGeneratedVisual {
-        var lastError: Error?
-        for attempt in 1...2 {
-            do {
-                return try await generateVisualOnce(prompt: prompt, aiLevel: aiLevel)
-            } catch {
-                lastError = error
-                guard attempt < 2, shouldRetryVisualGeneration(after: error) else {
-                    throw error
-                }
-
-                try? await Task.sleep(nanoseconds: 800_000_000)
-            }
-        }
-
-        throw lastError ?? AIChatServiceError.invalidResponse
+        try Task.checkCancellation()
+        return try await generateVisualOnce(prompt: prompt, aiLevel: aiLevel)
     }
 
     private func ensureConnectivity() async throws {
@@ -167,7 +223,7 @@ struct FirebaseFunctionsAIChatService: AIChatServicing {
         try await ensureConnectivity()
         let result: HTTPSCallableResult
         do {
-            result = try await functions.invokeCallable("generateAiVisual", payload: [
+            result = try await functions.callAIOnce("generateAiVisual", payload: [
                 "prompt": prompt,
                 "aiLevel": aiLevel
             ])
@@ -189,6 +245,7 @@ struct FirebaseFunctionsAIChatService: AIChatServicing {
             throw AIChatServiceError.invalidImageData
         }
 
+        try Task.checkCancellation()
         return AIGeneratedVisual(
             text: (payload["text"] as? String)?.trimmedNilIfEmpty ?? "Visual generiert.",
             imageData: imageData,
@@ -200,7 +257,7 @@ struct FirebaseFunctionsAIChatService: AIChatServicing {
         )
     }
 
-    private static func parseUsage(_ payload: [String: Any]?) -> AIUsageSnapshot? {
+    static func parseUsage(_ payload: [String: Any]?) -> AIUsageSnapshot? {
         guard let payload else { return nil }
         let hints = payload["guardrailHints"] as? [String: Any]
         return AIUsageSnapshot(
@@ -216,7 +273,7 @@ struct FirebaseFunctionsAIChatService: AIChatServicing {
     }
 
     private static func directTextPrompt(prompt: String, mode: String, aiLevel: String) -> String {
-        let boundedPrompt = String(prompt.prefix(maximumPromptCharacters))
+        let boundedPrompt = prompt
         return """
         Du bist der 22kydwn Bot, ein klarer und hilfreicher Assistent fuer Creator, Musik, Content, Planung und Alltag.
         Antworte in der Sprache der Nutzeranfrage. Bleibe konkret, ehrlich und kompakt. Erfinde keine angeblichen App-Aktionen, Uploads, Bestellungen oder externen Ergebnisse. Weise bei rechtlichen, medizinischen oder finanziellen Themen knapp darauf hin, dass deine Antwort keine Fachberatung ersetzt.
@@ -234,7 +291,7 @@ struct FirebaseFunctionsAIChatService: AIChatServicing {
             state: "complete",
             route: "assistant",
             topic: "",
-            summary: "Antwort ueber Firebase AI Logic im kostenlosen Modus.",
+            summary: "Antwort ueber Firebase AI Logic.",
             promptVersion: "spark-direct-v1",
             qualityMode: mode,
             faqMode: "",
@@ -273,7 +330,7 @@ struct FirebaseFunctionsAIChatService: AIChatServicing {
         }
     }
 
-    private static func parseDecision(_ payload: [String: Any]?) -> AIBotDecision? {
+    static func parseDecision(_ payload: [String: Any]?) -> AIBotDecision? {
         guard let payload else { return nil }
         return AIBotDecision(
             state: (payload["state"] as? String) ?? "complete",
@@ -308,7 +365,7 @@ struct FirebaseFunctionsAIChatService: AIChatServicing {
             switch serviceError {
             case .invalidResponse, .invalidImageData:
                 return true
-            case .textServiceUnavailable, .visualRequiresServerPlan:
+            case .textServiceUnavailable, .visualRequiresServerPlan, .promptTooLong, .invalidRequest:
                 return false
             }
         }
@@ -327,6 +384,189 @@ struct FirebaseFunctionsAIChatService: AIChatServicing {
         let message = nsError.localizedDescription.lowercased()
         return message.contains("server responded with an error") ||
             message.contains("nicht sauber geantwortet")
+    }
+}
+
+/// Opt-in adapter for the complete-response callable. Not a streaming transport.
+struct ServerBackedAITextService: AIChatServicing {
+    typealias Transport = ([String: Any]) async throws -> [String: Any]
+    private let transport: Transport
+
+    init(transport: @escaping Transport) {
+        self.transport = transport
+    }
+
+    init(functions: Functions) {
+        transport = { payload in
+            let result = try await functions.callAIOnce("generateAiText", payload: payload)
+            guard let response = result.data as? [String: Any] else {
+                throw AIChatServiceError.invalidResponse
+            }
+            return response
+        }
+    }
+
+    func generateText(prompt: String, mode: String, aiLevel: String) async throws -> AITextResponse {
+        let normalizedPrompt = prompt.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !normalizedPrompt.isEmpty,
+              ["general", "faq", "caption", "release_plan", "briefing", "merch_copy", "video_concept"].contains(mode),
+              ["standard", "advanced", "pro"].contains(aiLevel) else {
+            throw AIChatServiceError.invalidRequest
+        }
+        guard normalizedPrompt.utf16.count <= AITextContextBuilder.maximumRequestCharacters else {
+            throw AIChatServiceError.promptTooLong
+        }
+        try Task.checkCancellation()
+        // No automatic retry: backend charging/idempotency must be verified separately.
+        let payload = try await transport([
+            "prompt": normalizedPrompt, "mode": mode, "aiLevel": aiLevel,
+            "requestId": UUID().uuidString
+        ])
+        try Task.checkCancellation()
+        return try Self.parseResponse(payload)
+    }
+
+    static func parseResponse(_ payload: [String: Any]) throws -> AITextResponse {
+        guard let reply = (payload["reply"] as? String)?.trimmedNilIfEmpty,
+              let retention = Self.wholeNonNegative(payload["historyRetentionDays"], maximum: 3650),
+              let usage = payload["usage"] as? [String: Any],
+              let remaining = Self.wholeNonNegative(usage["remainingForKind"]),
+              let limit = Self.wholeNonNegative(usage["limitForKind"]),
+              remaining <= limit else {
+            throw AIChatServiceError.invalidResponse
+        }
+        return AITextResponse(text: reply, historyRetentionDays: retention,
+                              usage: FirebaseFunctionsAIChatService.parseUsage(usage),
+                              decision: FirebaseFunctionsAIChatService.parseDecision(payload["botDecision"] as? [String: Any]))
+    }
+
+    func generateVisual(prompt: String, aiLevel: String) async throws -> AIGeneratedVisual {
+        throw AIChatServiceError.visualRequiresServerPlan
+    }
+
+    private static func wholeNonNegative(_ value: Any?, maximum: Int = Int(Int32.max)) -> Int? {
+        guard let number = value as? NSNumber,
+              CFGetTypeID(number) != CFBooleanGetTypeID() else { return nil }
+        let value = number.doubleValue
+        guard value.isFinite, value >= 0, value <= Double(maximum),
+              value.rounded(.towardZero) == value else { return nil }
+        return Int(value)
+    }
+}
+
+/// Explicit opt-in only; the active direct-provider service is unchanged.
+struct ServerStreamingAITextService: AIChatServicing {
+    enum Event { case delta(String), result([String: Any]) }
+    typealias Transport = ([String: String]) throws -> AsyncThrowingStream<Event, Error>
+    private let transport: Transport
+    var textDelivery: AITextDelivery { .streaming }
+
+    init(transport: @escaping Transport) { self.transport = transport }
+
+    init(functions: Functions) {
+        transport = { request in
+            let callable: Callable<[String: String], StreamResponse<AIStreamChunk, AIStreamJSON>> =
+                functions.httpsCallable("generateAiText")
+            let source = try callable.stream(request)
+            return AsyncThrowingStream { continuation in
+                let task = Task {
+                    do {
+                        for try await event in source {
+                            try Task.checkCancellation()
+                            switch event {
+                            case .message(let chunk): continuation.yield(.delta(chunk.delta))
+                            case .result(let result):
+                                guard let payload = result.value as? [String: Any] else {
+                                    throw AIChatServiceError.invalidResponse
+                                }
+                                continuation.yield(.result(payload))
+                            }
+                        }
+                        continuation.finish()
+                    } catch { continuation.finish(throwing: error) }
+                }
+                continuation.onTermination = { _ in task.cancel() }
+            }
+        }
+    }
+
+    func generateText(prompt: String, mode: String, aiLevel: String) async throws -> AITextResponse {
+        try await generateText(prompt: prompt, mode: mode, aiLevel: aiLevel, onPartial: { _ in })
+    }
+
+    func generateText(prompt: String, mode: String, aiLevel: String,
+                      onPartial: @escaping @MainActor (String) -> Void) async throws -> AITextResponse {
+        let prompt = prompt.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !prompt.isEmpty,
+              ["general", "faq", "caption", "release_plan", "briefing", "merch_copy", "video_concept"].contains(mode),
+              ["standard", "advanced", "pro"].contains(aiLevel) else { throw AIChatServiceError.invalidRequest }
+        guard prompt.utf16.count <= AITextContextBuilder.maximumRequestCharacters else {
+            throw AIChatServiceError.promptTooLong
+        }
+        try Task.checkCancellation()
+        var accumulator = ServerAIStreamAccumulator()
+        var response: AITextResponse?
+        for try await event in try transport(["prompt": prompt, "mode": mode, "aiLevel": aiLevel,
+                                              "requestId": UUID().uuidString]) {
+            try Task.checkCancellation()
+            switch event {
+            case .delta(let delta):
+                let text = try accumulator.append(delta: delta)
+                if !delta.isEmpty { await onPartial(text) }
+            case .result(let payload):
+                let validated = try ServerBackedAITextService.parseResponse(payload)
+                _ = try accumulator.finish(reply: validated.text)
+                response = validated
+            }
+        }
+        try Task.checkCancellation()
+        guard let response else { throw AIChatServiceError.invalidResponse }
+        return response
+    }
+
+    func generateVisual(prompt: String, aiLevel: String) async throws -> AIGeneratedVisual {
+        throw AIChatServiceError.visualRequiresServerPlan
+    }
+}
+
+private struct AIStreamChunk: Decodable, Sendable { let delta: String }
+
+/// Preserve all server metadata for the existing strict response validator.
+private indirect enum AIStreamJSON: Decodable, Sendable {
+    case object([String: AIStreamJSON]), array([AIStreamJSON]), string(String), number(Double), bool(Bool), null
+    init(from decoder: Decoder) throws {
+        let container = try decoder.singleValueContainer()
+        if container.decodeNil() { self = .null }
+        else if let value = try? container.decode(Bool.self) { self = .bool(value) }
+        else if let value = try? container.decode(String.self) { self = .string(value) }
+        else if let value = try? container.decode(Double.self) { self = .number(value) }
+        else if let value = try? container.decode([String: AIStreamJSON].self) { self = .object(value) }
+        else { self = .array(try container.decode([AIStreamJSON].self)) }
+    }
+    var value: Any {
+        switch self {
+        case .object(let values): return values.mapValues { $0.value }
+        case .array(let values): return values.map { $0.value }
+        case .string(let value): return value
+        case .number(let value): return NSNumber(value: value)
+        case .bool(let value): return NSNumber(value: value)
+        case .null: return NSNull()
+        }
+    }
+}
+
+private extension Functions {
+    func callAIOnce(_ name: String, payload: [String: Any]) async throws -> HTTPSCallableResult {
+        try Task.checkCancellation()
+        let result: HTTPSCallableResult = try await withCheckedThrowingContinuation { continuation in
+            httpsCallable(name).call(payload) { result, error in
+                if let error { continuation.resume(throwing: error) }
+                else if let result { continuation.resume(returning: result) }
+                else { continuation.resume(throwing: AIChatServiceError.invalidResponse) }
+            }
+        }
+        try Task.checkCancellation()
+        return result
     }
 }
 

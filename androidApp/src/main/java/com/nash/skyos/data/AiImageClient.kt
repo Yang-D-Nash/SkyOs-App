@@ -4,7 +4,10 @@ import android.util.Base64
 import com.google.firebase.functions.FirebaseFunctions
 import com.google.firebase.functions.FirebaseFunctionsException
 import com.nash.skyos.R
-import kotlinx.coroutines.delay
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.tasks.await
+import kotlinx.coroutines.CancellationException
 
 data class AiGeneratedVisualResult(
     val text: String,
@@ -19,21 +22,10 @@ open class AiImageClient(
     private val functions: FirebaseFunctions = FirebaseFunctions.getInstance("us-central1"),
 ) {
     open suspend fun generateVisual(prompt: String, aiLevel: String): AiGeneratedVisualResult {
-        var lastError: Throwable? = null
-        repeat(2) { attempt ->
-            try {
-                return generateVisualOnce(prompt, aiLevel)
-            } catch (error: Throwable) {
-                lastError = error
-                if (attempt == 0 && error.shouldRetryVisualGeneration()) {
-                    delay(800)
-                } else {
-                    throw error
-                }
-            }
-        }
-
-        throw lastError ?: error(AppTextResolver.string(R.string.ai_visual_error_generate_failed))
+        currentCoroutineContext().ensureActive()
+        val result = generateVisualOnce(prompt, aiLevel)
+        currentCoroutineContext().ensureActive()
+        return result
     }
 
     private suspend fun generateVisualOnce(prompt: String, aiLevel: String): AiGeneratedVisualResult {
@@ -43,14 +35,13 @@ open class AiImageClient(
 
         val result = try {
             functions
-                .callWithAppCheckRetry(
-                    functionName = "generateAiVisual",
-                    payload = mapOf(
+                .getHttpsCallable("generateAiVisual")
+                .call(mapOf(
                         "prompt" to prompt,
                         "aiLevel" to aiLevel,
-                    ),
-                )
+                    )).await()
         } catch (error: Throwable) {
+            if (error is CancellationException) throw error
             if (error.serverAiIsUnavailable()) {
                 throw IllegalStateException(
                     AppTextResolver.string(R.string.ai_visual_error_server_plan_required),
@@ -60,6 +51,8 @@ open class AiImageClient(
             throw error
         }
 
+        // A completed HTTP request may race with Stop; do not decode/publish its image afterward.
+        currentCoroutineContext().ensureActive()
         val data = result.data as? Map<*, *> ?: error(AppTextResolver.string(R.string.ai_visual_error_response_unreadable))
         val imagePayload = data["imageBase64"] as? String
         val imageBytes = imagePayload
@@ -67,6 +60,7 @@ open class AiImageClient(
             ?.let(::decodeImagePayload)
             ?: error(AppTextResolver.string(R.string.ai_visual_error_no_image_data))
 
+        currentCoroutineContext().ensureActive()
         return AiGeneratedVisualResult(
             text = (data["text"] as? String)?.takeIf { it.isNotBlank() }
                 ?: AppTextResolver.string(R.string.ai_visual_generated_fallback_text),
@@ -99,25 +93,6 @@ private fun decodeImagePayload(payload: String): ByteArray {
     }
 
     error(AppTextResolver.string(R.string.ai_visual_error_no_image_data))
-}
-
-private fun Throwable.shouldRetryVisualGeneration(): Boolean {
-    if (this is FirebaseFunctionsException) {
-        when (code) {
-            FirebaseFunctionsException.Code.INTERNAL,
-            FirebaseFunctionsException.Code.UNAVAILABLE,
-            FirebaseFunctionsException.Code.DEADLINE_EXCEEDED,
-            -> return true
-
-            else -> Unit
-        }
-    }
-
-    val message = localizedMessage.orEmpty().lowercase()
-    return message.contains("server responded with an error") ||
-        message.contains("nicht sauber geantwortet") ||
-        message.contains("keine bilddaten") ||
-        message.contains("visual-antwort")
 }
 
 private fun Throwable.serverAiIsUnavailable(): Boolean =

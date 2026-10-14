@@ -8,6 +8,114 @@
 import SwiftUI
 import UIKit
 
+/// Real catalog imagery with a neutral fallback; never invent artist artwork.
+struct MusicArtworkThumbnail: View {
+    let imageURL: String?
+    let size: CGFloat
+    let fallbackSymbol: String
+    let colorScheme: ColorScheme
+
+    private var url: URL? {
+        guard let raw = imageURL?.trimmingCharacters(in: .whitespacesAndNewlines),
+              let url = URL(string: raw), ["https", "http"].contains(url.scheme?.lowercased() ?? "") else { return nil }
+        return url
+    }
+
+    private var placeholder: some View {
+        ZStack {
+            AppColors.secondaryBackground(for: colorScheme)
+            Image(systemName: fallbackSymbol)
+                .font(.title2.weight(.medium))
+                .foregroundStyle(AppColors.secondaryText(for: colorScheme))
+        }
+    }
+
+    var body: some View {
+        Group {
+            if let url {
+                AsyncImage(url: url) { phase in
+                    if case .success(let image) = phase {
+                        image.resizable().scaledToFill()
+                    } else {
+                        placeholder
+                    }
+                }
+            } else {
+                placeholder
+            }
+        }
+        .frame(width: size, height: size)
+        .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.compactRadius, style: .continuous))
+        .accessibilityHidden(true)
+    }
+}
+
+struct MusicArtistDiscoveryCard: View {
+    let artist: String
+    let tagline: String?
+    let imageURL: String?
+    let colorScheme: ColorScheme
+    let isSelected: Bool
+    let onOpenArtist: () -> Void
+    let onOpenSpotify: (() -> Void)?
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingComfortable) {
+            HStack(alignment: .top, spacing: SkydownLayout.stackSpacingComfortable) {
+                MusicArtworkThumbnail(imageURL: imageURL, size: SkydownLayout.musicArtistArtworkSize,
+                                      fallbackSymbol: "music.mic", colorScheme: colorScheme)
+                VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingDense) {
+                    Text(artist)
+                        .font(AppTypography.musicArtistName)
+                        .foregroundStyle(AppColors.text(for: colorScheme))
+                        .fixedSize(horizontal: false, vertical: true)
+                    if let tagline, !tagline.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                        Text(tagline)
+                            .font(AppTypography.bodyCaption)
+                            .foregroundStyle(AppColors.secondaryText(for: colorScheme))
+                            .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 2)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+
+            let actions = dynamicTypeSize.isAccessibilitySize
+                ? AnyLayout(VStackLayout(spacing: SkydownLayout.stackSpacingPill))
+                : AnyLayout(HStackLayout(spacing: SkydownLayout.stackSpacingPill))
+            actions {
+                SkydownBrandActionButton(
+                    title: AppLocalized.text("music.card.artist_page", fallback: "Künstlerseite"),
+                    systemImage: "chevron.right",
+                    accent: AppColors.accent(for: colorScheme), colorScheme: colorScheme,
+                    font: AppTypography.buttonLabel, cornerRadius: SkydownLayout.compactRadius,
+                    action: onOpenArtist
+                )
+                .accessibilityIdentifier("music.artist.open_page.\(artist)")
+
+                SkydownBrandActionButton(
+                    title: AppLocalized.text("music.card.spotify", fallback: "In Spotify"),
+                    systemImage: "arrow.up.right",
+                    accent: AppColors.spotify(for: colorScheme), colorScheme: colorScheme,
+                    role: .muted, isEnabled: onOpenSpotify != nil,
+                    font: AppTypography.buttonLabel, cornerRadius: SkydownLayout.compactRadius,
+                    action: { onOpenSpotify?() }
+                )
+                .accessibilityIdentifier("music.artist.open_spotify.\(artist)")
+            }
+        }
+        .padding(SkydownLayout.cardPadding)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(AppColors.cardBackground(for: colorScheme),
+                    in: RoundedRectangle(cornerRadius: SkydownLayout.cardCornerRadius, style: .continuous))
+        .overlay {
+            RoundedRectangle(cornerRadius: SkydownLayout.cardCornerRadius, style: .continuous)
+                .stroke(AppColors.accent(for: colorScheme).opacity(isSelected ? 0.30 : 0.12), lineWidth: 1)
+        }
+    }
+}
+
 let zweizweiCanonicalArtists = [
     "JANNO",
     "MAVE040",

@@ -6,9 +6,11 @@ struct ProfileView: View {
     @ObservedObject private var legalContentStore = LegalContentStore.shared
     @Environment(\.dismiss) private var dismiss
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.openURL) private var openURL
     @State private var pendingImagePickerTarget: ProfileImagePickerTarget?
     @State private var galleryPreviewTarget: ProfileGalleryPreviewTarget?
+    @State private var pendingGalleryDeletion: ProfileGalleryItem?
     #if DEBUG
     private let isUITestMode = ProcessInfo.processInfo.arguments.contains("-ui_test")
         || ProcessInfo.processInfo.arguments.contains("-ui_test_role_matrix")
@@ -38,9 +40,11 @@ struct ProfileView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: SkydownLayout.sectionSpacing) {
                     profileHeader
-                    personalDashboardSection
                     quickActionsSection
-                    personalHistorySection
+
+                    if viewModel.isEditing && viewModel.canEditCurrentProfile {
+                        editSection
+                    }
 
                     if let uploadStatus = currentUploadStatus {
                         ProfileUploadStatusCard(
@@ -51,11 +55,17 @@ struct ProfileView: View {
                     }
 
                     mediaSection
-                    trustSection
-
-                    if viewModel.isEditing && viewModel.canEditCurrentProfile {
-                        editSection
+                    DisclosureGroup(localized("profile.activity.title", "Activity")) {
+                        VStack(spacing: SkydownLayout.stackSpacingComfortable) {
+                            personalDashboardSection
+                            personalHistorySection
+                        }
+                        .padding(.top, SkydownLayout.stackSpacingCompact)
                     }
+                    .font(AppTypography.sectionHeadline)
+                    .tint(AppColors.accent(for: colorScheme))
+                    .accessibilityIdentifier("profile.activity.expand")
+                    trustSection
 
                     if isUITestMode && viewModel.canEditCurrentProfile {
                         uiTestActionsSection
@@ -74,18 +84,12 @@ struct ProfileView: View {
             .skydownKeyboardDismissToolbar()
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
-                    SkydownBrandActionButton(
-                        title: localized("common.close", "Close"),
-                        systemImage: "xmark",
-                        accent: AppColors.accent(for: colorScheme),
-                        colorScheme: colorScheme,
-                        role: .muted,
-                        font: .subheadline.weight(.semibold),
-                        cornerRadius: SkydownLayout.denseRadius,
-                        verticalPadding: 8,
-                        expandToFullWidth: false,
-                        action: { dismiss() }
-                    )
+                    Button { dismiss() } label: {
+                        Image(systemName: "xmark")
+                            .frame(minWidth: SkydownLayout.minimumTouchTarget,
+                                   minHeight: SkydownLayout.minimumTouchTarget)
+                    }
+                    .accessibilityLabel(localized("common.close", "Close"))
                     .skydownInteractiveFeedback()
                     .accessibilityIdentifier("profile.close")
                 }
@@ -113,6 +117,28 @@ struct ProfileView: View {
             ProfileGalleryMediaViewerSheet(
                 item: target.item
             )
+        }
+        .confirmationDialog(
+            AppLocalized.text("profile.gallery.delete.confirm", fallback: "Bild aus der Galerie löschen?"),
+            isPresented: Binding(
+                get: { pendingGalleryDeletion != nil },
+                set: { if !$0 { pendingGalleryDeletion = nil } }
+            ),
+            titleVisibility: .visible
+        ) {
+            if let item = pendingGalleryDeletion {
+                Button(AppLocalized.text("profile.gallery.delete", fallback: "Medien löschen"), role: .destructive) {
+                    pendingGalleryDeletion = nil
+                    Task { await viewModel.deleteGalleryItem(item) }
+                }
+                .accessibilityIdentifier("profile.gallery.confirm_delete")
+            }
+            Button(AppLocalized.text("common.cancel", fallback: "Abbrechen"), role: .cancel) {
+                pendingGalleryDeletion = nil
+            }
+            .accessibilityIdentifier("profile.gallery.cancel_delete")
+        } message: {
+            if let item = pendingGalleryDeletion { Text(item.title) }
         }
     }
 
@@ -449,19 +475,22 @@ struct ProfileView: View {
 
     private var mediaSection: some View {
         let isUploadingMedia = viewModel.isUploadingMedia
+        let headerLayout = dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: SkydownLayout.stackSpacingCompact))
+            : AnyLayout(HStackLayout(alignment: .center, spacing: SkydownLayout.stackSpacingCompact))
 
         return VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingRelaxed) {
-            HStack(alignment: .center, spacing: SkydownLayout.stackSpacingCompact) {
+            headerLayout {
                 VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingNano) {
                     Text(localized("profile.gallery.title", "Gallery"))
-                        .font(.headline)
+                        .font(AppTypography.sectionHeadline)
                         .foregroundColor(AppColors.text(for: colorScheme))
                     Text(localized("profile.gallery.subtitle", "Personal images from your profile."))
                         .font(.footnote.weight(.medium))
                         .foregroundColor(AppColors.secondaryText(for: colorScheme))
                 }
 
-                Spacer()
+                if !dynamicTypeSize.isAccessibilitySize { Spacer() }
 
                 if viewModel.canEditCurrentProfile {
                     Button {
@@ -489,7 +518,7 @@ struct ProfileView: View {
                 )
             } else {
                 LazyVGrid(
-                    columns: Array(repeating: GridItem(.flexible(), spacing: SkydownLayout.stackSpacingCompact), count: 2),
+                    columns: Array(repeating: GridItem(.flexible(), spacing: SkydownLayout.stackSpacingCompact), count: dynamicTypeSize.isAccessibilitySize ? 1 : 2),
                     spacing: SkydownLayout.stackSpacingCompact
                 ) {
                     ForEach(viewModel.filteredItems) { item in
@@ -501,9 +530,7 @@ struct ProfileView: View {
                                 galleryPreviewTarget = ProfileGalleryPreviewTarget(item: item)
                             }
                         ) {
-                            Task {
-                                await viewModel.deleteGalleryItem(item)
-                            }
+                            pendingGalleryDeletion = item
                         }
                     }
                 }
@@ -1064,96 +1091,86 @@ private struct ProfileGalleryEmptyState: View {
 }
 
 private struct ProfileMediaGridTile: View {
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     let item: ProfileGalleryItem
     let colorScheme: ColorScheme
     var canDelete: Bool = false
     let onOpen: () -> Void
     var onDelete: (() -> Void)?
 
+    private var thumbnailURL: URL? {
+        let candidate = item.thumbnailURL?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        let raw = candidate.isEmpty ? item.mediaURL : candidate
+        return raw.isEmpty ? nil : URL(string: raw)
+    }
+
+    private var thumbnail: some View {
+        GeometryReader { proxy in
+            ZStack {
+                AppColors.secondaryBackground(for: colorScheme)
+                Image(systemName: item.mediaType.systemImage)
+                    .font(.title2.weight(.medium))
+                    .foregroundStyle(AppColors.secondaryText(for: colorScheme))
+                if item.mediaType == .image,
+                   let url = thumbnailURL {
+                    AsyncImage(url: url) { phase in
+                        if let image = phase.image { image.resizable().scaledToFill() }
+                    }
+                }
+            }
+            .frame(width: proxy.size.width, height: proxy.size.height)
+            .clipped()
+        }
+        .accessibilityHidden(true)
+    }
+
     var body: some View {
         ZStack(alignment: .topTrailing) {
-            Button {
-                onOpen()
-            } label: {
-                ZStack(alignment: .bottomLeading) {
-                    RoundedRectangle(cornerRadius: SkydownLayout.messageBubbleRadius, style: .continuous)
-                        .fill(AppColors.secondaryBackground(for: colorScheme))
-                        .aspectRatio(0.92, contentMode: .fit)
-
-                    if item.mediaType == .image,
-                       let thumb = URL(string: item.thumbnailURL ?? item.mediaURL) {
-                        AsyncImage(url: thumb) { image in
-                            image
-                                .resizable()
-                                .scaledToFill()
-                        } placeholder: {
-                            tileFallback
-                        }
-                        .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.messageBubbleRadius, style: .continuous))
+            Button(action: onOpen) {
+                VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingNone) {
+                    if dynamicTypeSize.isAccessibilitySize {
+                        thumbnail.frame(height: 200)
                     } else {
-                        tileFallback
+                        thumbnail.aspectRatio(1, contentMode: .fit)
                     }
-
-                    LinearGradient(
-                        colors: [.clear, .black.opacity(0.55)],
-                        startPoint: .top,
-                        endPoint: .bottom
-                    )
-                    .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.messageBubbleRadius, style: .continuous))
-
-                    HStack(spacing: SkydownLayout.stackSpacingDense) {
-                        Image(systemName: item.mediaType.systemImage)
-                        VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingHairline) {
-                            Text(item.title)
-                                .lineLimit(1)
-                            if let caption = item.caption, !caption.isEmpty {
-                                Text(caption)
-                                    .lineLimit(1)
-                                    .foregroundColor(.white.opacity(0.72))
-                            }
+                    VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingDense) {
+                        Text(item.title)
+                            .font(AppTypography.cardTitle)
+                            .foregroundStyle(AppColors.text(for: colorScheme))
+                            .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 2)
+                            .fixedSize(horizontal: false, vertical: true)
+                        if let caption = item.caption, !caption.isEmpty {
+                            Text(caption)
+                                .font(AppTypography.bodyCaption)
+                                .foregroundStyle(AppColors.secondaryText(for: colorScheme))
+                                .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 2)
+                                .fixedSize(horizontal: false, vertical: true)
                         }
                     }
-                    .font(.caption2.weight(.bold))
-                    .foregroundColor(.white)
-                    .padding(8)
+                    .padding(SkydownLayout.inlineSurfacePadding)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .background(AppColors.cardBackground(for: colorScheme))
+                .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.cardCornerRadius, style: .continuous))
+                .overlay {
+                    RoundedRectangle(cornerRadius: SkydownLayout.cardCornerRadius, style: .continuous)
+                        .stroke(AppColors.secondaryText(for: colorScheme).opacity(0.14), lineWidth: 1)
                 }
             }
             .buttonStyle(.plain)
-            .skydownTactileAction()
+            .accessibilityLabel(item.title)
             .accessibilityIdentifier("profile.gallery.item.\(item.id ?? "unknown")")
 
             if canDelete, let onDelete {
                 SkydownPremiumIconAction(
-                    systemImage: "trash.fill",
-                    tint: AppColors.error(for: colorScheme),
-                    colorScheme: colorScheme,
-                    size: SkydownLayout.iconActionCompactSurfaceSize,
-                    iconSize: 13,
+                    systemImage: "trash.fill", tint: AppColors.error(for: colorScheme),
+                    colorScheme: colorScheme, size: SkydownLayout.minimumTouchTarget,
                     accessibilityLabel: AppLocalized.text("profile.gallery.delete", fallback: "Delete media"),
                     action: onDelete
                 )
-                .padding(10)
+                .padding(SkydownLayout.stackSpacingMicro)
                 .accessibilityIdentifier("profile.gallery.delete.\(item.id ?? "unknown")")
             }
-        }
-    }
-
-    private var tileFallback: some View {
-        ZStack {
-            RoundedRectangle(cornerRadius: SkydownLayout.messageBubbleRadius, style: .continuous)
-                .fill(
-                    LinearGradient(
-                        colors: [
-                            AppColors.accent(for: colorScheme).opacity(0.18),
-                            AppColors.accentMystic(for: colorScheme).opacity(0.16)
-                        ],
-                        startPoint: .topLeading,
-                        endPoint: .bottomTrailing
-                    )
-                )
-            Image(systemName: item.mediaType.systemImage)
-                .font(.title2.weight(.bold))
-                .foregroundColor(AppColors.text(for: colorScheme))
         }
     }
 }
@@ -1166,79 +1183,81 @@ private struct ProfileGalleryPreviewTarget: Identifiable {
 private struct ProfileGalleryMediaViewerSheet: View {
     let item: ProfileGalleryItem
     @Environment(\.dismiss) private var dismiss
+    @State private var loadAttempt = 0
 
     private var imageURL: URL? {
-        URL(string: item.mediaURL)
+        guard !item.mediaURL.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return nil }
+        return URL(string: item.mediaURL)
     }
 
     var body: some View {
-        GeometryReader { proxy in
-            ZStack(alignment: .top) {
-                Color.black
-                    .ignoresSafeArea()
-
-                if let imageURL {
-                    AsyncImage(url: imageURL) { image in
-                        image
-                            .resizable()
-                            .scaledToFit()
+        ZStack {
+            Color.black.ignoresSafeArea()
+            if let imageURL {
+                AsyncImage(url: imageURL) { phase in
+                    if let image = phase.image {
+                        image.resizable().scaledToFit()
                             .frame(maxWidth: .infinity, maxHeight: .infinity)
-                            .padding(.horizontal, SkydownLayout.cardPadding)
-                            .padding(.top, max(proxy.safeAreaInsets.top + 72, 96))
-                            .padding(.bottom, max(proxy.safeAreaInsets.bottom + 24, 40))
-                    } placeholder: {
-                        SkydownPremiumCircularProgress(
-                            tint: .white,
-                            colorScheme: .dark,
-                            scale: 0.82
-                        )
-                    }
-                } else {
-                    VStack(spacing: SkydownLayout.stackSpacingPill) {
-                        Image(systemName: "photo")
-                            .font(.system(size: 44, weight: .bold))
-                            .foregroundColor(.white.opacity(0.74))
-                        Text(AppLocalized.text("profile.gallery.load_failed", fallback: "Image could not be loaded."))
-                            .font(.headline)
-                            .foregroundColor(.white.opacity(0.82))
+                            .padding(SkydownLayout.cardPadding)
+                    } else if phase.error != nil {
+                        imageLoadError
+                    } else {
+                        SkydownPremiumCircularProgress(tint: .white, colorScheme: .dark, scale: 0.82)
                     }
                 }
-
-                VStack(spacing: SkydownLayout.stackSpacingPill) {
-                    HStack(alignment: .top) {
-                        VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingNano) {
-                            Text(item.title)
-                                .font(.headline.weight(.bold))
-                                .foregroundColor(.white)
-                                .lineLimit(2)
-
-                            if let caption = item.caption, !caption.isEmpty {
-                                Text(caption)
-                                    .font(.subheadline)
-                                    .foregroundColor(.white.opacity(0.72))
-                                    .lineLimit(2)
-                            }
-                        }
-
-                        Spacer()
-
-                        SkydownPremiumIconAction(
-                            systemImage: "xmark",
-                            tint: .white,
-                            colorScheme: .dark,
-                            size: SkydownLayout.iconActionCompactSurfaceSize,
-                            iconSize: 13,
-                            accessibilityLabel: AppLocalized.text("common.close", fallback: "Close"),
-                            action: { dismiss() }
-                        )
-                    }
-                    .padding(.horizontal, 20)
-                    .padding(.top, max(proxy.safeAreaInsets.top, 12))
-                    .zIndex(10)
-
-                    Spacer()
-                }
+                .id(loadAttempt)
+            } else {
+                imageLoadError
             }
         }
+        .safeAreaInset(edge: .top, spacing: SkydownLayout.stackSpacingNone) {
+            HStack(alignment: .top, spacing: SkydownLayout.stackSpacingCompact) {
+                VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingDense) {
+                    Text(item.title)
+                        .font(AppTypography.sectionHeadline)
+                        .foregroundStyle(.white)
+                        .lineLimit(2)
+                        .fixedSize(horizontal: false, vertical: true)
+                    if let caption = item.caption, !caption.isEmpty {
+                        Text(caption)
+                            .font(AppTypography.bodyCaption)
+                            .foregroundStyle(.white.opacity(0.85))
+                            .lineLimit(2)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                SkydownPremiumIconAction(
+                    systemImage: "xmark", tint: .white, colorScheme: .dark,
+                    size: SkydownLayout.minimumTouchTarget,
+                    accessibilityLabel: AppLocalized.text("common.close", fallback: "Close"),
+                    action: { dismiss() }
+                )
+                .accessibilityIdentifier("profile.gallery.viewer.close")
+            }
+            .padding(SkydownLayout.cardPadding)
+            .background(Color.black)
+        }
+    }
+
+    private var imageLoadError: some View {
+        VStack(spacing: SkydownLayout.stackSpacingPill) {
+            Image(systemName: "photo")
+                .font(.system(size: 44, weight: .bold))
+            Text(AppLocalized.text("profile.gallery.load_failed", fallback: "Image could not be loaded."))
+                .font(.headline)
+                .multilineTextAlignment(.center)
+                .accessibilityIdentifier("profile.gallery.viewer.error")
+            if imageURL != nil {
+                Button(AppLocalized.text("videohub.library.retry", fallback: "Try again")) {
+                    loadAttempt += 1
+                }
+                .frame(minHeight: SkydownLayout.minimumTouchTarget)
+                .accessibilityIdentifier("profile.gallery.viewer.retry")
+            }
+        }
+        .foregroundColor(.white)
+        .padding(SkydownLayout.cardPadding)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }

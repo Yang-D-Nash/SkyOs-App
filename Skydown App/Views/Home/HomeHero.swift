@@ -44,12 +44,6 @@ struct HomeHeroIntroCard: View {
 
     private enum HeroPriorityTarget { case track, video }
 
-    private var activeSignalCount: Int {
-        if hidesThirdPartyMediaSurfaces {
-            return 0
-        }
-        return [viewModel.featuredTrack != nil, viewModel.featuredVideo != nil].filter { $0 }.count
-    }
     private var dynamicTitle: String {
         AppLocalized.text("home.hero.title", fallback: "22kydwn")
     }
@@ -57,23 +51,18 @@ struct HomeHeroIntroCard: View {
         if hidesThirdPartyMediaSurfaces {
             return AppLocalized.text("home.hero.subtitle.review", fallback: "AI, tasks, notes and merch")
         }
-        return String(
-            format: AppLocalized.text("home.hero.live_count", fallback: "%d/%d live"),
-            activeSignalCount,
-            2
-        )
+        return AppLocalized.text("home.hero.business.subtitle", fallback: "Video · Studio · Apps & AI")
     }
     private var dynamicDetail: String {
         if hidesThirdPartyMediaSurfaces {
             return AppLocalized.text("home.hero.detail.review", fallback: "Create with AI, organize work, and shop from one calm app.")
         }
-        return AppLocalized.text("home.hero.detail", fallback: "Open music, videos or merch.")
+        return AppLocalized.text("home.hero.business.detail", fallback: "Video production. Recording, mixing & mastering. App development, AI expertise and merch.")
     }
     private var heroPriorityTarget: HeroPriorityTarget {
-        if viewModel.featuredTrack == nil { return .track }
-        if viewModel.featuredVideo == nil { return .video }
         let hour = Calendar.current.component(.hour, from: Date())
-        return hour < 12 ? .track : .video
+        return HomeMediaPriority.choose(hasTrack: viewModel.featuredTrack != nil,
+                                        hasVideo: viewModel.featuredVideo != nil, hour: hour) == .music ? .track : .video
     }
     private func heroPillTint(for target: HeroPriorityTarget) -> Color {
         let base: Color
@@ -81,7 +70,7 @@ struct HomeHeroIntroCard: View {
         case .track: base = AppColors.accent(for: colorScheme)
         case .video: base = AppColors.accentHighlight(for: colorScheme)
         }
-        return heroPriorityTarget == target ? base : base.opacity(0.32)
+        return base
     }
     private var heroPillOrder: [HeroPriorityTarget] {
         switch heroPriorityTarget {
@@ -116,6 +105,7 @@ struct HomeHeroIntroCard: View {
                                     text: AppLocalized.text("home.utility.music", fallback: "Music"),
                                     colorScheme: colorScheme,
                                     tint: heroPillTint(for: .track),
+                                    opaqueBackground: true,
                                     onTap: onOpenTrack
                                 )
                             case .video:
@@ -123,6 +113,7 @@ struct HomeHeroIntroCard: View {
                                     text: AppLocalized.text("home.utility.videos", fallback: "Videos"),
                                     colorScheme: colorScheme,
                                     tint: heroPillTint(for: .video),
+                                    opaqueBackground: true,
                                     onTap: onOpenVideo
                                 )
                             }

@@ -353,13 +353,17 @@ class CartViewModel: ObservableObject {
     }
 
     private var hasMixedFulfillmentProviders: Bool {
-        let hasShopifyItems = items.contains { $0.shopifyVariantId?.takeIfNotBlank() != nil }
-        let hasLegacyItems = items.contains { $0.shopifyVariantId?.takeIfNotBlank() == nil }
-        return hasShopifyItems && hasLegacyItems
+        Set(items.map { resolvedFulfillmentProvider(for: $0) }).count > 1
     }
 
     private func deriveFulfillmentProvider() -> String {
-        items.contains { $0.shopifyVariantId?.takeIfNotBlank() != nil } ? "podpartner" : "manual"
+        items.first.map { resolvedFulfillmentProvider(for: $0) } ?? "manual"
+    }
+
+    private func resolvedFulfillmentProvider(for item: CartItem) -> String {
+        let configured = item.item.fulfillmentProvider.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        if configured == "podpartner" || configured == "manual" { return configured }
+        return item.shopifyVariantId?.takeIfNotBlank() != nil ? "podpartner" : "manual"
     }
 
     private func shippingAddressCountryName(from shippingAddress: String) -> String {

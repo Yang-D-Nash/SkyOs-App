@@ -27,7 +27,8 @@ class SkydownApplication : Application() {
     private fun configureFirestoreCache() {
         runCatching {
             val cacheSettings = PersistentCacheSettings.newBuilder()
-                .setSizeBytes(FirebaseFirestoreSettings.CACHE_SIZE_UNLIMITED)
+                // Cleanup threshold, not a hard limit; preserve offline persistence.
+                .setSizeBytes(128L * 1024 * 1024)
                 .build()
 
             val settings = FirebaseFirestoreSettings.Builder()

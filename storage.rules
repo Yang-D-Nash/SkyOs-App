@@ -92,10 +92,13 @@ service firebase.storage {
     }
 
     function uploadsAllowed() {
-      return !runtimeConfigExists() || (
+      return signedIn()
+        && (!firestore.exists(/databases/(default)/documents/accountCommerceLifecycle/$(request.auth.uid))
+          || firestore.get(/databases/(default)/documents/accountCommerceLifecycle/$(request.auth.uid)).data.status == "active")
+        && (!runtimeConfigExists() || (
         runtimeConfig().lockdown != true
         && runtimeConfig().uploadsEnabled != false
-      );
+      ));
     }
 
     function allowedImageType() {

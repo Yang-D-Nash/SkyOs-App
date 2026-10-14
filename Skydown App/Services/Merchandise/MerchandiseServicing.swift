@@ -85,7 +85,7 @@ final class FirebaseMerchandiseService: MerchandiseServicing {
     }
 }
 
-private extension DocumentSnapshot {
+extension DocumentSnapshot {
     func toMerchandiseItem() -> MerchandiseItem? {
         guard let data = data() else { return nil }
         let imageURLs = (data["imageURLs"] as? [String])
@@ -120,7 +120,9 @@ private extension DocumentSnapshot {
                     sku: rawVariant["sku"] as? String,
                     price: (rawVariant["price"] as? NSNumber)?.doubleValue ?? 0,
                     currency: rawVariant["currency"] as? String ?? "EUR",
-                    availableForSale: rawVariant["availableForSale"] as? Bool ?? true
+                    availableForSale: rawVariant["availableForSale"] as? Bool ?? true,
+                    unitCost: (rawVariant["unitCost"] as? NSNumber)?.doubleValue,
+                    stockQuantity: (rawVariant["stockQuantity"] as? NSNumber)?.intValue
                 )
             } ?? [],
             source: data["source"] as? String ?? "manual",
@@ -129,6 +131,7 @@ private extension DocumentSnapshot {
             sortOrder: (data["sortOrder"] as? NSNumber)?.intValue ?? 0,
             customBadge: data["customBadge"] as? String ?? "",
             customImageOverride: data["customImageOverride"] as? String ?? "",
+            categoryId: data["categoryId"] as? String ?? "",
             category: data["category"] as? String
                 ?? data["collabCategory"] as? String
                 ?? data["collection"] as? String
@@ -136,7 +139,14 @@ private extension DocumentSnapshot {
             collabPartner: data["collabPartner"] as? String
                 ?? data["collab"] as? String
                 ?? "",
-            shopifyCollectionHandles: (data["shopifyCollectionHandles"] as? [String]) ?? []
+            shopifyCollectionHandles: (data["shopifyCollectionHandles"] as? [String]) ?? [],
+            fulfillmentProvider: data["fulfillmentProvider"] as? String
+                ?? ((data["shopifyProductId"] as? String) == nil ? "manual" : "podpartner"),
+            unitCost: (data["unitCost"] as? NSNumber)?.doubleValue,
+            costCurrency: data["costCurrency"] as? String ?? (data["currency"] as? String ?? "EUR"),
+            minimumProfitAmount: (data["minimumProfitAmount"] as? NSNumber)?.doubleValue,
+            trackInventory: data["trackInventory"] as? Bool ?? false,
+            stockQuantity: (data["stockQuantity"] as? NSNumber)?.intValue
         )
     }
 }

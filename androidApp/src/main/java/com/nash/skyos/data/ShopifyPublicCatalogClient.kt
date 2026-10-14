@@ -335,6 +335,7 @@ private data class ShopifyStorefrontProduct(
             category = category,
             collabPartner = collabPartner.orEmpty(),
             shopifyCollectionHandles = shopifyCollectionHandles,
+            fulfillmentProvider = "podpartner",
         )
     }
 

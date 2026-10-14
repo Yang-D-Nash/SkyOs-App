@@ -9,6 +9,7 @@ const STRIPE_WEBHOOK_TOLERANCE_SECONDS = 300;
 const HOSTED_CHECKOUT_METHODS = Object.freeze({
   Stripe: "card",
   Klarna: "klarna",
+  PayPal: "paypal",
 });
 
 function nonEmptyString(value) {
@@ -22,6 +23,9 @@ function normalizeHostedCheckoutMethod(value) {
   }
   if (normalized === "klarna") {
     return "Klarna";
+  }
+  if (normalized === "paypal") {
+    return "PayPal";
   }
   return null;
 }
@@ -187,8 +191,10 @@ async function createHostedCheckoutSession({
   }
 
   const stripePaymentMethod = HOSTED_CHECKOUT_METHODS[normalizedMethod];
-  if (normalizedMethod === "Klarna") {
+  if (normalizedMethod === "Klarna" || normalizedMethod === "PayPal") {
     params.append("payment_method_types[0]", stripePaymentMethod);
+  }
+  if (normalizedMethod === "Klarna") {
     params.append("payment_method_options[klarna][preferred_locale]", "de-DE");
   }
 
@@ -362,7 +368,7 @@ function verifyStripeWebhookSignature({payloadBuffer, signatureHeader, endpointS
 
 function shouldConfirmPaymentFromStripeEvent(eventType, session) {
   if (eventType === "checkout.session.async_payment_succeeded") {
-    return true;
+    return nonEmptyString(session?.payment_status)?.toLowerCase() === "paid";
   }
 
   return eventType === "checkout.session.completed" &&

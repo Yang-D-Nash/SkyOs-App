@@ -89,6 +89,7 @@ struct BrandHeroSurface<Footer: View>: View {
     var onSurfaceTap: (() -> Void)?
     let footer: Footer
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     init(
         colorScheme: ColorScheme,
@@ -174,7 +175,8 @@ struct BrandHeroSurface<Footer: View>: View {
                         .lineSpacing(3)
                         .foregroundColor(subtitleColor)
                         .shadow(color: subtitleShadowColor, radius: 5, y: 2)
-                        .lineLimit(isCompactHero ? 1 : 2)
+                        .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : (isCompactHero ? 1 : 2))
+                        .fixedSize(horizontal: false, vertical: dynamicTypeSize.isAccessibilitySize)
 
                     if let detail, shouldShowDetail {
                         Text(detail)
@@ -183,7 +185,8 @@ struct BrandHeroSurface<Footer: View>: View {
                             .foregroundColor(detailColor)
                             .padding(.top, 1)
                             .shadow(color: subtitleShadowColor.opacity(0.45), radius: 4, y: 2)
-                            .lineLimit(isCompactHero ? 1 : 2)
+                            .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : (isCompactHero ? 1 : 2))
+                            .fixedSize(horizontal: false, vertical: dynamicTypeSize.isAccessibilitySize)
                     }
                 }
 
@@ -415,6 +418,7 @@ struct BrandHeroPill: View {
     let text: String
     let colorScheme: ColorScheme
     let tint: Color
+    var opaqueBackground = false
     var onTap: () -> Void = {}
 
     var body: some View {
@@ -442,6 +446,7 @@ struct BrandHeroPill: View {
         .padding(.horizontal, 14)
         .padding(.vertical, 9)
         .skydownCapsuleSurface(colorScheme: colorScheme, accent: tint)
+        .background(opaqueBackground ? AppColors.secondaryBackground(for: colorScheme) : .clear, in: Capsule())
     }
 }
 

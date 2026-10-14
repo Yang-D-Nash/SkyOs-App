@@ -9,6 +9,228 @@ import XCTest
 
 final class Skydown_AppUITests: XCTestCase {
 
+    @MainActor
+    func testGalleryViewerMissingImageShowsErrorAndCanClose() throws {
+        let app = XCUIApplication()
+        app.launchArguments += ["-AppleLanguages", "(en)", "-AppleLocale", "en_US",
+                                "-ui_test_start_main_shell", "-ui_test_signed_in", "-ui_test_gallery_confirmation"]
+        app.launch()
+        openSettings(app: app)
+        openProfileFromSettings(app: app)
+        let media = app.buttons["profile.gallery.item.first"].firstMatch
+        for _ in 0..<12 {
+            if media.isHittable { break }
+            app.swipeUp()
+        }
+        XCTAssertTrue(media.waitForExistence(timeout: 10))
+        media.tap()
+        XCTAssertTrue(app.staticTexts["profile.gallery.viewer.error"].waitForExistence(timeout: 10))
+        let close = app.buttons["profile.gallery.viewer.close"].firstMatch
+        XCTAssertTrue(close.waitForExistence(timeout: 10))
+        close.tap()
+        XCTAssertTrue(close.waitForNonExistence(timeout: 10))
+        XCTAssertTrue(media.exists)
+    }
+
+    @MainActor
+    func testGalleryDeletionCanBeCancelledAndTargetsOnlySelectedItem() throws {
+        let app = XCUIApplication()
+        app.launchArguments += ["-AppleLanguages", "(en)", "-AppleLocale", "en_US",
+                                "-ui_test_start_main_shell", "-ui_test_signed_in", "-ui_test_gallery_confirmation"]
+        app.launch()
+        openSettings(app: app)
+        openProfileFromSettings(app: app)
+        let first = app.buttons["profile.gallery.delete.first"].firstMatch
+        for _ in 0..<12 {
+            if first.isHittable { break }
+            app.swipeUp()
+        }
+        XCTAssertTrue(first.waitForExistence(timeout: 10))
+        XCTAssertTrue(first.isHittable)
+        let galleryScreenshot = XCTAttachment(screenshot: app.screenshot())
+        galleryScreenshot.name = "Gallery long text layout"
+        galleryScreenshot.lifetime = .keepAlways
+        add(galleryScreenshot)
+        first.tap()
+        let confirm = app.buttons["profile.gallery.confirm_delete"].firstMatch
+        XCTAssertTrue(confirm.waitForExistence(timeout: 10))
+        let cancel = app.buttons["profile.gallery.cancel_delete"].firstMatch
+        if cancel.exists {
+            cancel.tap()
+        } else {
+            let dismissPopup = app.otherElements["PopoverDismissRegion"].firstMatch
+            XCTAssertTrue(dismissPopup.waitForExistence(timeout: 10))
+            dismissPopup.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.7)).tap()
+        }
+        XCTAssertTrue(confirm.waitForNonExistence(timeout: 5))
+        XCTAssertTrue(first.exists)
+        XCTAssertTrue(app.buttons["profile.gallery.delete.second"].exists)
+        first.tap()
+        XCTAssertTrue(confirm.waitForExistence(timeout: 10))
+        confirm.tap()
+        XCTAssertTrue(first.waitForNonExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["profile.gallery.delete.second"].exists)
+    }
+
+    @MainActor
+    func testVideoLoadFailureIsVisibleAndRetryClearsIt() throws {
+        let app = XCUIApplication()
+        app.launchArguments += ["-AppleLanguages", "(en)", "-AppleLocale", "en_US",
+                                "-ui_test_start_main_shell", "-ui_test_signed_in", "-ui_test_video_load_error"]
+        app.launch()
+        let tab = app.tabBars.buttons["Videos"].firstMatch
+        XCTAssertTrue(tab.waitForExistence(timeout: 30))
+        tab.tap()
+        XCTAssertTrue(app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "Clips, stories and behind the scenes.")).firstMatch.waitForExistence(timeout: 15))
+        let heroScreenshot = XCTAttachment(screenshot: app.screenshot())
+        heroScreenshot.name = "Video hero text layout"
+        heroScreenshot.lifetime = .keepAlways
+        add(heroScreenshot)
+        let retry = app.buttons["video.player.retry"].firstMatch
+        scrollToElementIfNeeded(retry, in: app, maxSwipes: 6)
+        XCTAssertTrue(retry.waitForExistence(timeout: 15))
+        let calculator = app.buttons["video.production.open"].firstMatch
+        XCTAssertTrue(calculator.exists)
+        XCTAssertTrue(app.staticTexts["Plan your video budget"].firstMatch.exists)
+        XCTAssertFalse(app.staticTexts["Videoproduktion kalkulieren"].exists)
+        let screenshot = XCTAttachment(screenshot: app.screenshot())
+        screenshot.name = "Video load error visible to non-admin"
+        screenshot.lifetime = .keepAlways
+        add(screenshot)
+        let calculatorTitle = app.staticTexts["Plan your video budget"].firstMatch
+        XCTAssertLessThan(retry.frame.midY, calculatorTitle.frame.midY,
+                          "Playback recovery must appear before the production calculator title.")
+        retry.tap()
+        XCTAssertTrue(retry.waitForNonExistence(timeout: 10))
+    }
+
+    @MainActor
+    func testMusicArtistPageCanBeOpenedAndClosed() throws {
+        let app = XCUIApplication()
+        app.launchArguments += ["-AppleLanguages", "(en)", "-AppleLocale", "en_US",
+                                "-ui_test_start_main_shell", "-ui_test_signed_in"]
+        app.launch()
+        let musicTab = app.tabBars.buttons["Music"].firstMatch
+        XCTAssertTrue(musicTab.waitForExistence(timeout: 30))
+        musicTab.tap()
+        let catalog = app.buttons["music.hub.open_catalog"].firstMatch
+        XCTAssertTrue(catalog.waitForExistence(timeout: 20))
+        catalog.tap()
+        let artist = app.buttons["music.artist.open_page.JANNO"].firstMatch
+        scrollToElementIfNeeded(artist, in: app, maxSwipes: 4)
+        XCTAssertTrue(artist.waitForExistence(timeout: 15))
+        let catalogScreenshot = XCTAttachment(screenshot: app.screenshot())
+        catalogScreenshot.name = "Modernized music catalog"
+        catalogScreenshot.lifetime = .keepAlways
+        add(catalogScreenshot)
+        artist.tap()
+        let back = app.buttons["artist.page.back"].firstMatch
+        XCTAssertTrue(back.waitForExistence(timeout: 20))
+        XCTAssertFalse(app.staticTexts["Now Playing"].exists,
+                       "Opening an artist page must not imply active playback.")
+        XCTAssertTrue(app.staticTexts["6 Songs"].firstMatch.waitForExistence(timeout: 15),
+                      "The status must count the entire six-track fixture, not only its top three.")
+        let pageScreenshot = XCTAttachment(screenshot: app.screenshot())
+        pageScreenshot.name = "Artist page navigation"
+        pageScreenshot.lifetime = .keepAlways
+        add(pageScreenshot)
+        back.tap()
+        XCTAssertTrue(artist.waitForExistence(timeout: 15))
+    }
+
+    @MainActor
+    func testMusicArtistSearchShowsEmptyStateAndRestoresCatalog() throws {
+        let app = XCUIApplication()
+        app.launchArguments += ["-AppleLanguages", "(en)", "-AppleLocale", "en_US",
+                                "-ui_test_start_main_shell", "-ui_test_signed_in"]
+        app.launch()
+        let musicTab = app.tabBars.buttons["Music"].firstMatch
+        XCTAssertTrue(musicTab.waitForExistence(timeout: 30))
+        musicTab.tap()
+        let catalog = app.buttons["music.hub.open_catalog"].firstMatch
+        XCTAssertTrue(catalog.waitForExistence(timeout: 20))
+        catalog.tap()
+        let search = app.searchFields.firstMatch
+        if !search.exists { app.swipeDown() }
+        XCTAssertTrue(search.waitForExistence(timeout: 15))
+        search.tap()
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 10))
+        search.typeText("zzzz-no-artist")
+        XCTAssertTrue(app.staticTexts["music.search.empty"].waitForExistence(timeout: 10))
+        XCTAssertLessThan(app.staticTexts["music.search.empty"].frame.maxY,
+                          app.keyboards.firstMatch.frame.minY,
+                          "The empty search result must be visible above the keyboard.")
+        let searchScreenshot = XCTAttachment(screenshot: app.screenshot())
+        searchScreenshot.name = "Music search empty state with keyboard"
+        searchScreenshot.lifetime = .keepAlways
+        add(searchScreenshot)
+        search.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: "zzzz-no-artist".count))
+        XCTAssertTrue(app.staticTexts["JANNO"].firstMatch.waitForExistence(timeout: 10))
+    }
+
+    @MainActor
+    func testHomeMerchEntryOpensShopInsteadOfCart() throws {
+        let app = XCUIApplication()
+        app.launchArguments += ["-AppleLanguages", "(en)", "-AppleLocale", "en_US",
+                                "-ui_test_start_main_shell", "-ui_test_signed_in", "-ui_test_merch_flow"]
+        app.launch()
+        XCTAssertTrue(app.tabBars.buttons["Home"].firstMatch.waitForExistence(timeout: 30))
+        let homeScreenshot = XCTAttachment(screenshot: app.screenshot())
+        homeScreenshot.name = "Home shared hero regression"
+        homeScreenshot.lifetime = .keepAlways
+        add(homeScreenshot)
+        let merch = app.buttons["home.utility.merch"].firstMatch
+        scrollToElementIfNeeded(merch, in: app, maxSwipes: 6)
+        XCTAssertTrue(merch.waitForExistence(timeout: 20))
+        merch.tap()
+        let merchTab = app.tabBars.buttons["Merch"].firstMatch
+        XCTAssertTrue(merchTab.waitForExistence(timeout: 20))
+        XCTAssertTrue(merchTab.isSelected, "Home Merch must select the shop destination, not present a cart.")
+        XCTAssertTrue(app.descendants(matching: .any)["shop.screen"].firstMatch.waitForExistence(timeout: 20),
+                      "Shop navigation needs to work independently of catalog loading or paused checkout.")
+    }
+
+    @MainActor
+    func testAIWelcomeKeepsComposerAndAdvancedToolsReachable() throws {
+        let app = XCUIApplication()
+        app.launchArguments += ["-AppleLanguages", "(en)", "-AppleLocale", "en_US",
+                                "-ui_test_start_main_shell", "-ui_test_signed_in", "-ui_test_ai_welcome"]
+        app.launch()
+        let aiTab = app.tabBars.buttons["AI"].firstMatch
+        XCTAssertTrue(aiTab.waitForExistence(timeout: 30))
+        aiTab.tap()
+
+        let title = app.staticTexts["ai.welcome.title"].firstMatch
+        XCTAssertTrue(title.waitForExistence(timeout: 20))
+        let field = app.textFields["ai.thread.followup.field"].firstMatch
+        let multiLineField = app.textViews["ai.thread.followup.field"].firstMatch
+        XCTAssertTrue(field.exists || multiLineField.exists, "A new conversation must have a visible composer.")
+        let screenshot = XCTAttachment(screenshot: app.screenshot())
+        screenshot.name = "AI welcome – default size"
+        screenshot.lifetime = .keepAlways
+        add(screenshot)
+
+        let suggestion = app.buttons["Refine a text"].firstMatch
+        XCTAssertTrue(suggestion.exists)
+        let composer = field.exists ? field : multiLineField
+        let welcomeScroll = app.scrollViews["ai.welcome.scroll"].firstMatch
+        for _ in 0..<6 {
+            if suggestion.isHittable && suggestion.frame.maxY < composer.frame.minY { break }
+            welcomeScroll.swipeUp()
+        }
+        XCTAssertTrue(suggestion.isHittable && suggestion.frame.maxY < composer.frame.minY,
+                      "A suggestion must be visibly above the composer before tapping.")
+        suggestion.tap()
+        XCTAssertTrue(title.exists, "Selecting a suggestion must not submit a request.")
+        let value = (field.exists ? field.value : multiLineField.value) as? String ?? ""
+        XCTAssertTrue(value.hasPrefix("Help me make a text"), "The tapped suggestion must fill the matching draft.")
+        let openTools = app.buttons["ai.composer.open"].firstMatch
+        XCTAssertTrue(openTools.isHittable)
+        openTools.tap()
+        XCTAssertTrue(app.descendants(matching: .any)["ai.composer.format"].firstMatch.waitForExistence(timeout: 10), "Advanced composer must remain reachable.")
+        XCTAssertFalse(app.keyboards.firstMatch.exists, "Opening settings must not automatically summon the keyboard.")
+    }
+
     override func setUpWithError() throws {
         // Put setup code here. This method is called before the invocation of each test method in the class.
 
@@ -738,6 +960,9 @@ final class Skydown_AppUITests: XCTestCase {
             let anyDelete = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "profile.gallery.delete.")).firstMatch
             XCTAssertTrue(anyDelete.waitForExistence(timeout: 60), "Expected at least one gallery item delete button after upload.")
             anyDelete.tap()
+            let confirmDelete = app.buttons["profile.gallery.confirm_delete"].firstMatch
+            XCTAssertTrue(confirmDelete.waitForExistence(timeout: 10))
+            confirmDelete.tap()
 
             // After delete, the delete button should go away (eventual consistency)
             XCTAssertTrue(waitForNonExistence(of: anyDelete, timeout: 30), "Deleted gallery item should disappear.")
@@ -915,6 +1140,9 @@ final class Skydown_AppUITests: XCTestCase {
             "A gallery delete button should appear after the server-backed upload finishes."
         )
         deleteButton.tap()
+        let confirmDelete = app.buttons["profile.gallery.confirm_delete"].firstMatch
+        XCTAssertTrue(confirmDelete.waitForExistence(timeout: 10))
+        confirmDelete.tap()
 
         XCTAssertTrue(
             waitForNonExistence(of: deleteButton, timeout: 30),

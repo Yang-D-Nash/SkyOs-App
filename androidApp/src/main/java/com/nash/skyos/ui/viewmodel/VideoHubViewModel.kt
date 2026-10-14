@@ -36,6 +36,7 @@ class VideoHubViewModel(
     private var videoObservationCancellation: (() -> Unit)? = null
     private var publicConfigObservationCancellation: (() -> Unit)? = null
     private var observedAdminState: Boolean? = null
+    private var videoObservationGeneration = 0L
     private var hasLoadedVideosOnce = false
 
     init {
@@ -610,17 +611,24 @@ class VideoHubViewModel(
         }
     }
 
+    fun retryLoadingVideos() {
+        observeVideos(isAdmin = _uiState.value.isAdmin)
+    }
+
     private fun observeVideos(isAdmin: Boolean) {
+        val generation = ++videoObservationGeneration
         observedAdminState = isAdmin
-        _uiState.update { it.copy(isLoadingVideos = true, videos = emptyList()) }
+        _uiState.update { it.copy(isLoadingVideos = true, videoLoadFailed = false, videos = emptyList()) }
         videoObservationCancellation?.invoke()
         videoObservationCancellation = videoHubService.observeVideos(isAdmin = isAdmin) { result ->
+            if (generation != videoObservationGeneration) return@observeVideos
             result.onSuccess { videos ->
                 hasLoadedVideosOnce = true
                 val youtubeVideos = videos.filter { it.isYouTubeSource }
                 _uiState.update {
                     it.copy(
                         videos = youtubeVideos,
+                        videoLoadFailed = false,
                         isLoadingVideos = false,
                     )
                 }
@@ -628,6 +636,7 @@ class VideoHubViewModel(
                 _uiState.update {
                     it.copy(
                         videos = emptyList(),
+                        videoLoadFailed = true,
                         isLoadingVideos = false,
                         feedbackMessage = if (currentUser?.canManageVideos == true || hasLoadedVideosOnce) {
                             "Die Videos konnten gerade nicht geladen werden."

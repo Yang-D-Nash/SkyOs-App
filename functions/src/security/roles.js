@@ -2,6 +2,7 @@
 
 const admin = require("firebase-admin");
 const {HttpsError} = require("firebase-functions/v2/https");
+const {assertAccountWritesAllowed, readAccountWriteLifecycle, recordAccountWriteLifecycle} = require("./account-commerce-lifecycle");
 const {
   OWNER_EMAIL,
   USER_QUOTA_PLANS,
@@ -171,10 +172,17 @@ async function setUserRoleClaims({
     throw new HttpsError("permission-denied", "Nur das feste Owner-Konto darf die Owner-Rolle tragen.");
   }
 
+  await assertAccountWritesAllowed(targetUid);
+  if (resolvedTarget.migratedFromUid) await assertAccountWritesAllowed(resolvedTarget.migratedFromUid);
   await admin.auth().setCustomUserClaims(targetUid, buildRoleClaims(finalRole));
 
-  const userDocRef = admin.firestore().doc(`users/${targetUid}`);
-  const existingSnapshot = await userDocRef.get();
+  const firestore = admin.firestore();
+  const userDocRef = firestore.doc(`users/${targetUid}`);
+  await firestore.runTransaction(async (transaction) => {
+  const targetBarrier = await readAccountWriteLifecycle(transaction, firestore, targetUid);
+  const migratedBarrier = resolvedTarget.migratedFromUid ?
+    await readAccountWriteLifecycle(transaction, firestore, resolvedTarget.migratedFromUid) : null;
+  const existingSnapshot = await transaction.get(userDocRef);
   const canonicalData = existingSnapshot.exists ? (existingSnapshot.data() || {}) : {};
   const existingData = resolvedTarget.staleData ?
     {...resolvedTarget.staleData, ...canonicalData} :
@@ -191,7 +199,7 @@ async function setUserRoleClaims({
   const agentLimit = Number(existingData.aiAgentRequestsPerDay);
   const historyRetentionDays = Number(existingData.aiHistoryRetentionDays);
 
-  await userDocRef.set({
+  transaction.set(userDocRef, {
     ...migrationCarryover,
     email: email || admin.firestore.FieldValue.delete(),
     role: finalRole,
@@ -229,7 +237,7 @@ async function setUserRoleClaims({
   }, {merge: true});
 
   if (resolvedTarget.migratedFromUid) {
-    await admin.firestore().doc(`users/${resolvedTarget.migratedFromUid}`).set({
+    transaction.set(firestore.doc(`users/${resolvedTarget.migratedFromUid}`), {
       accountStatus: "migrated",
       mergedIntoUid: targetUid,
       migratedAt: admin.firestore.FieldValue.serverTimestamp(),
@@ -237,6 +245,9 @@ async function setUserRoleClaims({
       migratedByEmail: updatedByEmail || admin.firestore.FieldValue.delete(),
     }, {merge: true});
   }
+  recordAccountWriteLifecycle(transaction, targetBarrier);
+  if (migratedBarrier) recordAccountWriteLifecycle(transaction, migratedBarrier);
+  });
 
   return {
     uid: targetUid,

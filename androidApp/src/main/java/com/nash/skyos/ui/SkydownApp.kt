@@ -581,6 +581,7 @@ fun SkydownApp(
                         composable("home") {
                             HomeScreen(
                                 onOpenCart = openCart,
+                                onOpenShop = { navigateToTopLevel("shop") },
                                 onOpenProfile = openProfile,
                                 onOpenSettings = openSettings,
                                 onGuestSignIn = { openAuthLogin(AuthEntryContext.DEFAULT) },

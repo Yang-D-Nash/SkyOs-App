@@ -235,6 +235,7 @@ struct MainTabView: View {
                 DeferredView {
                     HomeView(
                         onOpenCart: { presentModal(.cart) },
+                        onOpenShop: { selectedTab = .merch },
                         onOpenProfile: { presentModal(.profile) },
                         onOpenSettings: { presentSettings() },
                         onGuestSignIn: { presentLogin(.standard) },
@@ -1625,6 +1626,7 @@ private struct AIHubView: View {
                         .frame(maxWidth: .infinity)
                         .padding(.top, 8)
 
+                        DisclosureGroup(AppLocalized.text("ai.hub.access_details", fallback: "KI-Zugang und Hinweise")) {
                         Text(
                             AppLocalized.text(
                                 "ai.legal_disclosure_short",
@@ -1655,6 +1657,10 @@ private struct AIHubView: View {
                         )
                         .skydownInteractiveFeedback()
                         .accessibilityIdentifier("ai.membership.open")
+                        }
+                        .font(.subheadline)
+                        .foregroundStyle(AppColors.secondaryText(for: colorScheme))
+                        .accessibilityIdentifier("ai.hub.access_details")
 
                         Group {
                             if showsWorkflowWorkspace {
@@ -1756,19 +1762,13 @@ private struct AIHubView: View {
             .toolbar {
                 if !SkydownPlatform.isDesktop {
                     ToolbarItem(placement: .topBarLeading) {
-                        SkydownBrandActionButton(
-                            title: AppLocalized.text("common.back", fallback: "Zurueck"),
-                            systemImage: "chevron.backward",
-                            accent: AppColors.accent(for: colorScheme),
-                            colorScheme: colorScheme,
-                            role: .muted,
-                            font: .subheadline.weight(.semibold),
-                            cornerRadius: SkydownLayout.denseRadius,
-                            verticalPadding: 8,
-                            expandToFullWidth: false,
-                            action: onExitImmersive
-                        )
-                        .skydownInteractiveFeedback()
+                        Button(action: onExitImmersive) {
+                            Image(systemName: "chevron.backward")
+                                .font(.body.weight(.semibold))
+                                .frame(minWidth: SkydownLayout.minimumTouchTarget, minHeight: SkydownLayout.minimumTouchTarget)
+                        }
+                        .foregroundStyle(AppColors.text(for: colorScheme))
+                        .accessibilityLabel(AppLocalized.text("common.back", fallback: "Zurueck"))
                         .accessibilityIdentifier("ai.hub.exit")
                     }
                 }
@@ -2131,6 +2131,7 @@ private struct AIHubRestrictedCard: View {
 }
 
 private struct AIHubCompactHeader: View {
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     let mode: AIHubMode
     let colorScheme: ColorScheme
     let showsWorkflowWorkspace: Bool
@@ -2181,9 +2182,11 @@ private struct AIHubCompactHeader: View {
                         VStack(alignment: .leading, spacing: 1) {
                             Text(currentMode.displayTitle)
                                 .fontWeight(.semibold)
+                            if !dynamicTypeSize.isAccessibilitySize {
                             Text(currentMode.displaySubtitle)
                                 .font(.caption2.weight(.semibold))
                                 .opacity(mode == currentMode ? 0.84 : 0.66)
+                            }
                         }
                     }
                     .frame(maxWidth: .infinity)
@@ -2198,7 +2201,7 @@ private struct AIHubCompactHeader: View {
                     )
                     .foregroundColor(
                         mode == currentMode
-                        ? .white
+                        ? (colorScheme == .dark ? AppColors.primaryBackground(for: colorScheme) : .white)
                         : AppColors.text(for: colorScheme)
                     )
                 }
@@ -2210,19 +2213,10 @@ private struct AIHubCompactHeader: View {
 
     private var workflowToggleButton: some View {
         Button(action: onToggleWorkflow) {
-            HStack(spacing: SkydownLayout.stackSpacingDense) {
                 Image(systemName: showsWorkflowWorkspace ? "xmark.circle.fill" : "bolt.horizontal.circle.fill")
                     .font(.headline)
-                Text(
-                    showsWorkflowWorkspace
-                    ? AppLocalized.text("ai.hub.workflow.return_intelligence", fallback: "Zur Intelligenz")
-                    : AppLocalized.text("ai.hub.workflow.automation_studio", fallback: "Automation Studio")
-                )
-                    .font(.subheadline.weight(.semibold))
-            }
             .foregroundColor(AppColors.text(for: colorScheme))
-            .padding(.horizontal, 12)
-            .frame(height: 42)
+            .frame(minWidth: SkydownLayout.minimumTouchTarget, minHeight: SkydownLayout.minimumTouchTarget)
             .background(
                 RoundedRectangle(cornerRadius: SkydownLayout.denseRadius, style: .continuous)
                     .fill(
@@ -2242,6 +2236,10 @@ private struct AIHubCompactHeader: View {
             )
         }
         .buttonStyle(SkydownTactileButtonStyle())
+        .accessibilityLabel(showsWorkflowWorkspace
+            ? AppLocalized.text("ai.hub.workflow.return_intelligence", fallback: "Zur Intelligenz")
+            : AppLocalized.text("ai.hub.workflow.automation_studio", fallback: "Automation Studio"))
+        .accessibilityIdentifier("ai.workflow.open")
     }
 }
 

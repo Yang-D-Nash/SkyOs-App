@@ -76,15 +76,16 @@ struct VideoHubView: View {
                             }
                         }
                     )
+                    playerCard
                     NavigationLink {
                         ProductionCalculatorView()
                     } label: {
                         ProductionCalculatorEntryCard(colorScheme: colorScheme)
                     }
                     .buttonStyle(.plain)
+                    .accessibilityIdentifier("video.production.open")
                     .skydownTactileAction()
 
-                    playerCard
                     VideoEquipmentCard(
                         colorScheme: colorScheme,
                         items: viewModel.publicConfig.equipmentItems,
@@ -470,12 +471,13 @@ struct VideoHubView: View {
             ScrollView(.horizontal, showsIndicators: false) {
                 Text(AppLocalized.text("videohub.social.section_title", fallback: "Links"))
                     .font(.caption2.weight(.semibold))
-                    .foregroundColor(AppColors.secondaryText(for: colorScheme))
+                    .foregroundColor(settings.resolvedVideoHubImageURL?.isEmpty == false ? .white : AppColors.secondaryText(for: colorScheme))
+                    .shadow(color: settings.resolvedVideoHubImageURL?.isEmpty == false ? .black.opacity(0.7) : .clear, radius: 3)
 
                 HStack(spacing: SkydownLayout.stackSpacingMicro) {
                     MusicBadge(
                         text: AppLocalized.text("videohub.badge.videos", fallback: "Videos"),
-                        isAccent: true,
+                        isAccent: false,
                         onTap: onOpenVideos
                     )
                     MusicBadge(
@@ -686,12 +688,25 @@ struct VideoHubView: View {
 
     private var playerCard: some View {
         VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingRelaxed) {
+            if viewModel.videoLoadFailed {
+                VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingCompact) {
+                    Text(AppLocalized.text("videohub.library.load_error", fallback: "Videos konnten nicht geladen werden. Versuche es erneut."))
+                        .font(.subheadline)
+                    Button(AppLocalized.text("videohub.library.retry", fallback: "Erneut versuchen")) {
+                        viewModel.retryLoadingVideos()
+                    }
+                    .frame(minHeight: SkydownLayout.minimumTouchTarget)
+                    .accessibilityIdentifier("video.player.retry")
+                }
+            }
+            if !viewModel.videoLoadFailed && selectedVideo != nil {
             Text(AppLocalized.text(
                 "videohub.player.focus_hint",
                 fallback: "Der ausgewaehlte Clip bleibt im Fokus und oeffnet sich im passenden Format."
             ))
                 .font(.subheadline)
                 .foregroundColor(AppColors.secondaryText(for: colorScheme))
+            }
 
             if let selectedVideo {
                 ZStack(alignment: .bottomLeading) {
@@ -837,7 +852,7 @@ struct VideoHubView: View {
                         .font(.subheadline)
                         .foregroundColor(AppColors.secondaryText(for: colorScheme))
                 }
-            } else {
+            } else if !viewModel.videoLoadFailed {
                 Text(AppLocalized.text("videohub.player.no_focus", fallback: "Noch kein Fokus-Video. Sobald ein Clip veroeffentlicht ist, erscheint er hier."))
                     .font(.subheadline)
                     .foregroundColor(AppColors.secondaryText(for: colorScheme))
@@ -917,6 +932,16 @@ struct VideoHubView: View {
                     Text(AppLocalized.text("videohub.library.loading", fallback: "Videos werden vorbereitet…"))
                         .font(.subheadline.weight(.semibold))
                         .foregroundColor(AppColors.secondaryText(for: colorScheme))
+                }
+            } else if viewModel.videoLoadFailed {
+                VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingCompact) {
+                    Text(AppLocalized.text("videohub.library.load_error", fallback: "Videos konnten nicht geladen werden. Versuche es erneut."))
+                        .font(.subheadline)
+                    Button(AppLocalized.text("videohub.library.retry", fallback: "Erneut versuchen")) {
+                        viewModel.retryLoadingVideos()
+                    }
+                    .frame(minHeight: SkydownLayout.minimumTouchTarget)
+                    .accessibilityIdentifier("video.library.retry")
                 }
             } else if viewModel.videos.isEmpty {
                 Text(
@@ -1102,6 +1127,7 @@ fileprivate func youTubeLibraryPosterURL(for video: SkydownVideoHubItem) -> URL?
 }
 
 private struct VideoHubLibraryRow: View {
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     let video: SkydownVideoHubItem
     let isAdmin: Bool
     let isSelected: Bool
@@ -1496,41 +1522,44 @@ private struct VideoHubLibraryRow: View {
 
     @ViewBuilder
     private var listRow: some View {
-        VStack(alignment: .leading, spacing: presentation == .catalog ? 7 : 9) {
-            HStack(alignment: .top, spacing: presentation == .secondary ? 12 : 7) {
+        let metadataLayout = dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: SkydownLayout.stackSpacingCompact))
+            : AnyLayout(HStackLayout(alignment: .top, spacing: SkydownLayout.stackSpacingCompact))
+        let actionLayout = dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(spacing: SkydownLayout.stackSpacingPill))
+            : AnyLayout(HStackLayout(spacing: SkydownLayout.stackSpacingPill))
+        return VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingCompact) {
+            metadataLayout {
                 listThumb
                 VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingNano) {
                     Text(video.title)
-                        .font(
-                            presentation == .secondary
-                                ? .subheadline.weight(.semibold)
-                                : .subheadline
-                        )
-                        .foregroundColor(
-                            AppColors.text(for: colorScheme)
-                                .opacity(presentation == .catalog ? 0.9 : 1.0)
-                        )
-                        .lineLimit(2)
+                        .font(AppTypography.listTitle)
+                        .foregroundColor(AppColors.text(for: colorScheme))
+                        .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 2)
+                        .fixedSize(horizontal: false, vertical: true)
 
                     Text(libraryRowMetaLine)
-                        .font(.caption2)
-                        .foregroundColor(AppColors.secondaryText(for: colorScheme).opacity(0.9))
-                        .lineLimit(1)
+                        .font(AppTypography.listMeta)
+                        .foregroundColor(AppColors.secondaryText(for: colorScheme))
+                        .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 2)
+                        .fixedSize(horizontal: false, vertical: true)
 
                     if isAdmin, !video.fileName.isEmpty, presentation == .secondary {
                         Text(video.fileName)
-                            .font(.caption2)
-                            .foregroundColor(AppColors.secondaryText(for: colorScheme).opacity(0.9))
-                            .lineLimit(1)
+                            .font(AppTypography.listMeta)
+                            .foregroundColor(AppColors.secondaryText(for: colorScheme))
+                            .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                     if !video.notes.isEmpty, presentation == .secondary {
                         Text(video.notes)
-                            .font(.caption2)
-                            .foregroundColor(AppColors.secondaryText(for: colorScheme).opacity(0.85))
-                            .lineLimit(1)
+                            .font(AppTypography.listMeta)
+                            .foregroundColor(AppColors.secondaryText(for: colorScheme))
+                            .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 2)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                 }
-                Spacer()
+                if !dynamicTypeSize.isAccessibilitySize { Spacer(minLength: 0) }
             }
 
             if presentation != .catalog {
@@ -1547,12 +1576,13 @@ private struct VideoHubLibraryRow: View {
                 )
                 .font(.caption2)
                 .foregroundColor(AppColors.secondaryText(for: colorScheme).opacity(0.92))
-                .lineLimit(presentation == .secondary ? 1 : 2)
+                .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 2)
+                .fixedSize(horizontal: false, vertical: true)
             }
             }
 
             if isAdmin {
-                HStack(spacing: SkydownLayout.stackSpacingPill) {
+                actionLayout {
                     SkydownBrandActionButton(
                         title: isSelected
                             ? AppLocalized.text("videohub.action.in_player", fallback: "Im Player")

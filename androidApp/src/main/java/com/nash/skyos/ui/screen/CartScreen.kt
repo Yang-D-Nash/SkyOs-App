@@ -507,9 +507,9 @@ fun CartScreen(
                                             fontWeight = FontWeight.SemiBold,
                                         )
                                         Text(
-                                            text = if (isZeroCostOrder && uiState.selectedPaymentMethod in listOf("Stripe", "Klarna")) {
+                                            text = if (isZeroCostOrder && uiState.selectedPaymentMethod in listOf("Stripe", "Klarna", "PayPal")) {
                                                 stringResource(R.string.cart_checkout_zero_eur_hint)
-                                            } else if (uiState.selectedPaymentMethod in listOf("Stripe", "Klarna")) {
+                                            } else if (uiState.selectedPaymentMethod in listOf("Stripe", "Klarna", "PayPal")) {
                                                 stringResource(R.string.cart_checkout_stripe_live_hint)
                                             } else {
                                                 stringResource(R.string.cart_checkout_followup_hint)
@@ -523,9 +523,9 @@ fun CartScreen(
                                 BrandActionButton(
                                     text = if (uiState.isSubmitting) {
                                         stringResource(R.string.cart_action_preparing)
-                                    } else if (isZeroCostOrder && uiState.selectedPaymentMethod in listOf("Stripe", "Klarna")) {
+                                    } else if (isZeroCostOrder && uiState.selectedPaymentMethod in listOf("Stripe", "Klarna", "PayPal")) {
                                         stringResource(R.string.cart_action_confirm_order)
-                                    } else if (uiState.selectedPaymentMethod in listOf("Stripe", "Klarna")) {
+                                    } else if (uiState.selectedPaymentMethod in listOf("Stripe", "Klarna", "PayPal")) {
                                         stringResource(R.string.cart_action_continue_securely)
                                     } else {
                                         stringResource(R.string.cart_action_review_order)
@@ -533,7 +533,7 @@ fun CartScreen(
                                     onClick = {
                                         val orderSnapshot = uiState
                                         coroutineScope.launch {
-                                            if (uiState.selectedPaymentMethod in listOf("Stripe", "Klarna")) {
+                                            if (uiState.selectedPaymentMethod in listOf("Stripe", "Klarna", "PayPal")) {
                                                 val result = viewModel.startHostedCheckout()
                                                 result.getOrNull()?.let { session ->
                                                     openExternalUrl(appContext, session.checkoutUrl)
@@ -862,7 +862,7 @@ private fun PaymentMethodSelectionCard(
             }
         }
 
-        if (isZeroCostOrder && selectedMethod in listOf("Stripe", "Klarna")) {
+        if (isZeroCostOrder && selectedMethod in listOf("Stripe", "Klarna", "PayPal")) {
             Text(
                 text = stringResource(R.string.cart_zero_eur_no_payment),
                 modifier = Modifier.padding(top = 12.dp),
@@ -1066,25 +1066,6 @@ private fun PaymentMethodDetailCard(
         SectionHeader(stringResource(R.string.cart_payment_info_title))
 
         when (selectedMethod) {
-            "PayPal" -> {
-                Text(
-                    text = stringResource(R.string.cart_payment_info_paypal_body),
-                    modifier = Modifier.padding(top = 8.dp),
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.72f),
-                )
-                if (settings.paypal.accountHint.isBlank()) {
-                    Text(
-                        text = stringResource(R.string.cart_payment_info_paypal_missing),
-                        modifier = Modifier.padding(top = 12.dp),
-                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.72f),
-                    )
-                } else {
-                    CartInfoPill(
-                        text = settings.paypal.accountHint,
-                    )
-                }
-            }
-
             "Bankueberweisung" -> {
                 Text(
                     text = stringResource(R.string.cart_payment_info_bank_body),
@@ -1113,12 +1094,14 @@ private fun PaymentMethodDetailCard(
                 }
             }
 
-            "Stripe", "Klarna" -> {
+            "Stripe", "Klarna", "PayPal" -> {
                 Text(
                     text = if (isZeroCostOrder) {
                         stringResource(R.string.cart_payment_info_stripe_zero_eur)
                     } else if (selectedMethod == "Klarna") {
                         stringResource(R.string.cart_payment_info_klarna_body)
+                    } else if (selectedMethod == "PayPal") {
+                        stringResource(R.string.cart_payment_info_paypal_body)
                     } else {
                         stringResource(R.string.cart_payment_info_stripe_body)
                     },

@@ -111,12 +111,23 @@ service cloud.firestore {
       return !runtimeConfigExists() || runtimeConfig().uploadsEnabled != false;
     }
 
+    function accountWritesAllowed(uid) {
+      return !exists(/databases/$(database)/documents/accountCommerceLifecycle/$(uid))
+        || get(/databases/$(database)/documents/accountCommerceLifecycle/$(uid)).data.status == "active";
+    }
+
     function regularUserWriteAllowed() {
-      return !lockdownEnabled() && userWritesEnabled();
+      return signedIn() && accountWritesAllowed(request.auth.uid)
+        && !lockdownEnabled() && userWritesEnabled();
+    }
+
+    function ownerAccountWriteAllowed(uid) {
+      return isOwner() && accountWritesAllowed(request.auth.uid) && accountWritesAllowed(uid);
     }
 
     function registrationWriteAllowed() {
-      return !lockdownEnabled() && registrationsEnabled();
+      return signedIn() && accountWritesAllowed(request.auth.uid)
+        && !lockdownEnabled() && registrationsEnabled();
     }
 
     function requiredString(value, min, max) {
@@ -1066,39 +1077,40 @@ service cloud.firestore {
 
       allow read: if isSelf(uid) || isAdmin();
 
-      allow update: if (
+      allow update: if accountWritesAllowed(uid) && ((
         isSelf(uid)
         && regularUserWriteAllowed()
         && validOwnUserUpdatePayload()
       ) || (
-        isOwner()
+        ownerAccountWriteAllowed(uid)
         && validStaffUserUpdatePayload()
-      );
+      ));
 
-      allow delete: if isSelf(uid) || isOwner();
+      // Account removal must use the server cleanup/commerce coordination path.
+      allow delete: if false;
     }
 
     match /users/{uid}/texts/{textId} {
       allow read: if isSelf(uid) || isOwner();
-      allow create, update, delete: if (isSelf(uid) && regularUserWriteAllowed()) || isOwner();
+      allow create, update, delete: if (isSelf(uid) && regularUserWriteAllowed()) || ownerAccountWriteAllowed(uid);
     }
 
     match /users/{uid}/aiSessions/{sessionId} {
       allow read: if isSelf(uid) || isOwner();
       allow create, update: if (
         (isSelf(uid) && regularUserWriteAllowed())
-        || isOwner()
+        || ownerAccountWriteAllowed(uid)
       ) && validAiConversationSessionPayload();
-      allow delete: if (isSelf(uid) && regularUserWriteAllowed()) || isOwner();
+      allow delete: if (isSelf(uid) && regularUserWriteAllowed()) || ownerAccountWriteAllowed(uid);
     }
 
     match /users/{uid}/aiEntries/{entryId} {
       allow read: if isSelf(uid) || isOwner();
       allow create, update: if (
         (isSelf(uid) && regularUserWriteAllowed())
-        || isOwner()
+        || ownerAccountWriteAllowed(uid)
       ) && validAiConversationEntryPayload();
-      allow delete: if (isSelf(uid) && regularUserWriteAllowed()) || isOwner();
+      allow delete: if (isSelf(uid) && regularUserWriteAllowed()) || ownerAccountWriteAllowed(uid);
     }
 
     match /users/{uid}/aiUsage/{usageId} {
@@ -1131,58 +1143,58 @@ service cloud.firestore {
       allow read: if isSelf(uid) || isOwner();
       allow create, update: if (
         (isSelf(uid) && regularUserWriteAllowed())
-        || isOwner()
+        || ownerAccountWriteAllowed(uid)
       ) && validReminderPayload();
-      allow delete: if (isSelf(uid) && regularUserWriteAllowed()) || isOwner();
+      allow delete: if (isSelf(uid) && regularUserWriteAllowed()) || ownerAccountWriteAllowed(uid);
     }
 
     match /users/{uid}/tasks/{taskId} {
       allow read: if isSelf(uid) || isOwner();
       allow create, update: if (
         (isSelf(uid) && regularUserWriteAllowed())
-        || isOwner()
+        || ownerAccountWriteAllowed(uid)
       ) && validTaskPayload();
-      allow delete: if (isSelf(uid) && regularUserWriteAllowed()) || isOwner();
+      allow delete: if (isSelf(uid) && regularUserWriteAllowed()) || ownerAccountWriteAllowed(uid);
     }
 
     match /users/{uid}/notes/{noteId} {
       allow read: if isSelf(uid) || isOwner();
       allow create, update: if (
         (isSelf(uid) && regularUserWriteAllowed())
-        || isOwner()
+        || ownerAccountWriteAllowed(uid)
       ) && validNotePayload();
-      allow delete: if (isSelf(uid) && regularUserWriteAllowed()) || isOwner();
+      allow delete: if (isSelf(uid) && regularUserWriteAllowed()) || ownerAccountWriteAllowed(uid);
     }
 
     match /users/{uid}/pushTokens/{tokenId} {
       allow read: if isSelf(uid) || isOwner();
       allow create, update: if (
         (isSelf(uid) && regularUserWriteAllowed())
-        || isOwner()
+        || ownerAccountWriteAllowed(uid)
       ) && validPushTokenPayload();
-      allow delete: if (isSelf(uid) && regularUserWriteAllowed()) || isOwner();
+      allow delete: if (isSelf(uid) && regularUserWriteAllowed()) || ownerAccountWriteAllowed(uid);
     }
 
     // Writes are performed by privileged Cloud Functions (Admin SDK bypasses rules) or Owner tools.
     // Denying self client writes prevents arbitrarily large payloads and wallet DoS via the mobile/web SDK.
     match /users/{uid}/memoryProfile/{documentId} {
       allow read: if isSelf(uid) || isOwner();
-      allow create, update, delete: if isOwner();
+      allow create, update, delete: if ownerAccountWriteAllowed(uid);
     }
 
     match /users/{uid}/goals/{goalId} {
       allow read: if isSelf(uid) || isOwner();
-      allow create, update, delete: if isOwner();
+      allow create, update, delete: if ownerAccountWriteAllowed(uid);
     }
 
     match /users/{uid}/habits/{habitId} {
       allow read: if isSelf(uid) || isOwner();
-      allow create, update, delete: if isOwner();
+      allow create, update, delete: if ownerAccountWriteAllowed(uid);
     }
 
     match /users/{uid}/moodLogs/{logId} {
       allow read: if isSelf(uid) || isOwner();
-      allow create, update, delete: if isOwner();
+      allow create, update, delete: if ownerAccountWriteAllowed(uid);
     }
 
     match /userProfiles/{uid} {
@@ -1192,16 +1204,16 @@ service cloud.firestore {
 
       allow read: if isSelf(uid) || canModerateProfiles();
 
-      allow update: if (
+      allow update: if accountWritesAllowed(uid) && ((
         isSelf(uid)
         && regularUserWriteAllowed()
         && validUserProfilePayload(uid)
         && request.resource.data.ownerUid == resource.data.ownerUid
         && request.resource.data.createdAt == resource.data.createdAt
       ) || (
-        isOwner()
+        ownerAccountWriteAllowed(uid)
         && validUserProfilePayload(uid)
-      );
+      ));
 
       allow delete: if isSelf(uid) || isOwner();
     }
@@ -1258,11 +1270,48 @@ service cloud.firestore {
       allow create, update, delete: if isOwner();
     }
 
+    match /merchCategories/{categoryId} {
+      allow read: if true;
+      allow create, update, delete: if isOwner();
+    }
+
+    match /merchandiseCosts/{itemId} {
+      allow read, create, update, delete: if isOwner();
+    }
+
     match /orders/{orderId} {
       allow create: if false;
       allow read: if isOwner()
         || (signedIn() && resource.data.orderOwnerUid == request.auth.uid);
-      allow update, delete: if isOwner();
+      // Financial/payment state is server-owned, including for administrators.
+      allow update: if isOwner()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["isCompleted"])
+        && request.resource.data.isCompleted is bool;
+      allow delete: if false;
+    }
+
+    // Server-only coordination. Clients must never release deletion/checkout barriers.
+    match /accountCommerceLifecycle/{uid} {
+      allow read, write: if false;
+    }
+
+    // Verified billing events needing reconciliation; never editable by clients.
+    match /aiSubscriptionReview/{eventId} {
+      allow read: if isOwner();
+      allow write: if false;
+    }
+
+    match /projectInquiryOutbox/{requestId} {
+      allow read: if isOwner();
+      allow write: if false;
+    }
+
+    // Private cost and margin ledger. Customers can read their order status, never supplier costs.
+    match /orderFinancials/{orderId} {
+      allow read: if isOwner();
+      // Financial snapshots and payment reconciliation are written by the backend only.
+      // This also prevents accidental edits/deletion through an owner-authenticated client.
+      allow create, update, delete: if false;
     }
 
     match /appConfig/{documentId} {

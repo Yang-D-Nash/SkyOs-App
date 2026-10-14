@@ -10,6 +10,7 @@ extension Notification.Name {
 /// Dedicated Home entry surface for clearer ownership and faster iteration.
 struct HomeView: View {
     let onOpenCart: () -> Void
+    let onOpenShop: (() -> Void)?
     let onOpenProfile: () -> Void
     let onOpenSettings: () -> Void
     let onGuestSignIn: (() -> Void)?
@@ -19,6 +20,7 @@ struct HomeView: View {
 
     init(
         onOpenCart: @escaping () -> Void = {},
+        onOpenShop: (() -> Void)? = nil,
         onOpenProfile: @escaping () -> Void = {},
         onOpenSettings: @escaping () -> Void = {},
         onGuestSignIn: (() -> Void)? = nil,
@@ -27,6 +29,7 @@ struct HomeView: View {
         onOpenArtistPage: ((String) -> Void)? = nil
     ) {
         self.onOpenCart = onOpenCart
+        self.onOpenShop = onOpenShop
         self.onOpenProfile = onOpenProfile
         self.onOpenSettings = onOpenSettings
         self.onGuestSignIn = onGuestSignIn
@@ -38,6 +41,7 @@ struct HomeView: View {
     var body: some View {
         HomeViewContent(
             onOpenCart: onOpenCart,
+            onOpenShop: onOpenShop,
             onOpenProfile: onOpenProfile,
             onOpenSettings: onOpenSettings,
             onGuestSignIn: onGuestSignIn,
@@ -91,6 +95,7 @@ struct HomeViewContent: View {
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let onOpenCart: () -> Void
+    let onOpenShop: (() -> Void)?
     let onOpenProfile: () -> Void
     let onOpenSettings: () -> Void
     let onGuestSignIn: (() -> Void)?
@@ -100,6 +105,7 @@ struct HomeViewContent: View {
 
     init(
         onOpenCart: @escaping () -> Void = {},
+        onOpenShop: (() -> Void)? = nil,
         onOpenProfile: @escaping () -> Void = {},
         onOpenSettings: @escaping () -> Void = {},
         onGuestSignIn: (() -> Void)? = nil,
@@ -108,6 +114,7 @@ struct HomeViewContent: View {
         onOpenArtistPage: ((String) -> Void)? = nil
     ) {
         self.onOpenCart = onOpenCart
+        self.onOpenShop = onOpenShop
         self.onOpenProfile = onOpenProfile
         self.onOpenSettings = onOpenSettings
         self.onGuestSignIn = onGuestSignIn
@@ -139,7 +146,7 @@ struct HomeViewContent: View {
                                     proxy.scrollTo(HomeSectionAnchor.video.rawValue, anchor: .top)
                                 }
                             }
-                            VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingDense) {
+                            VStack(alignment: .leading, spacing: SkydownLayout.sectionSpacing) {
                                 Spacer()
                                     .frame(height: 4)
                                 HomeHeroIntroCard(
@@ -153,17 +160,34 @@ struct HomeViewContent: View {
                                 .padding(.vertical, 4)
                                 .homeReveal(0)
 
+                                if !AppleReviewCompliance.hidesThirdPartyMediaSurfaces {
+                                    HomeServicesOverview(colorScheme: colorScheme)
+                                }
+
                                 HomeUtilityRow(
                                     colorScheme: colorScheme,
                                     onOpenMusic: openReleaseSection,
                                     onOpenVideo: openVideoSection,
-                                    onOpenMerch: onOpenCart,
+                                    onOpenMerch: onOpenShop ?? onOpenCart,
                                     onOpenSettings: onOpenSettings,
                                     hidesThirdPartyMediaSurfaces: AppleReviewCompliance.hidesThirdPartyMediaSurfaces
                                 )
                                 .homeReveal(2)
 
                                 if !AppleReviewCompliance.hidesThirdPartyMediaSurfaces {
+                                    HomeMediaClusterSection(
+                                        colorScheme: colorScheme,
+                                        viewModel: viewModel,
+                                        playbackManager: audioPlayerManager,
+                                        videoPlaybackManager: videoPlaybackManager,
+                                        onOpenVideoHub: openVideoHubFromMediaCluster(video:),
+                                        onOpenOriginal: openOriginalFromMediaCluster(video:)
+                                    )
+                                    .homeReveal(3)
+                                }
+
+                                if !AppleReviewCompliance.hidesThirdPartyMediaSurfaces {
+                                    DisclosureGroup(AppLocalized.text("home.artist_links.title", fallback: "Artist links")) {
                                     HomeArtistSocialLinksRow(
                                         colorScheme: colorScheme,
                                         onOpenArtistPage: { artistName in
@@ -175,6 +199,10 @@ struct HomeViewContent: View {
                                         }
                                     )
                                     .homeReveal(3)
+                                    }
+                                    .font(.subheadline.weight(.semibold))
+                                    .tint(AppColors.accent(for: colorScheme))
+                                    .accessibilityIdentifier("home.artist_links.expand")
                                 }
 
                                 HomeProductivityOverviewSection(
@@ -232,18 +260,6 @@ struct HomeViewContent: View {
                                     startPoint: .top,
                                     endPoint: .bottom
                                 )
-                            }
-
-                            if !AppleReviewCompliance.hidesThirdPartyMediaSurfaces {
-                                HomeMediaClusterSection(
-                                    colorScheme: colorScheme,
-                                    viewModel: viewModel,
-                                    playbackManager: audioPlayerManager,
-                                    videoPlaybackManager: videoPlaybackManager,
-                                    onOpenVideoHub: openVideoHubFromMediaCluster(video:),
-                                    onOpenOriginal: openOriginalFromMediaCluster(video:)
-                                )
-                                .homeReveal(4)
                             }
 
                             Text(

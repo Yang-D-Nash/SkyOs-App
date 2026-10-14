@@ -28,9 +28,21 @@ struct CommerceInvoiceSettings: Equatable {
     var supportEmail: String = PlatformContactEmails.defaultSupportEmail
 }
 
+struct CommerceProfitProtectionSettings: Equatable {
+    var enabled: Bool = true
+    var requireCostData: Bool = true
+    var paymentFeePercent: Double = 0
+    var paymentFeeFixed: Double = 0
+    var minimumOrderProfit: Double = 0
+    var domesticFulfillmentShippingCost: Double = 4.90
+    var euFulfillmentShippingCost: Double = 6.90
+    var internationalFulfillmentShippingCost: Double = 11.90
+}
+
 struct CommerceSettings: Equatable {
     var shipping: CommerceShippingSettings = .init()
     var invoice: CommerceInvoiceSettings = .init()
+    var profitProtection: CommerceProfitProtectionSettings = .init()
 
     static let `default` = CommerceSettings()
 }
@@ -73,6 +85,7 @@ final class FirestoreCommerceSettingsService: CommerceSettingsServicing {
     private static func decode(_ data: [String: Any]) -> CommerceSettings {
         let shipping = data["shipping"] as? [String: Any] ?? [:]
         let invoice = data["invoice"] as? [String: Any] ?? [:]
+        let profitProtection = data["profitProtection"] as? [String: Any] ?? [:]
 
         return CommerceSettings(
             shipping: CommerceShippingSettings(
@@ -93,6 +106,16 @@ final class FirestoreCommerceSettingsService: CommerceSettingsServicing {
                 taxRate: decodeDouble(invoice["taxRate"], fallback: 19.0),
                 invoicePrefix: invoice["invoicePrefix"] as? String ?? "SD",
                 supportEmail: invoice["supportEmail"] as? String ?? PlatformContactEmails.defaultSupportEmail
+            ),
+            profitProtection: CommerceProfitProtectionSettings(
+                enabled: profitProtection["enabled"] as? Bool ?? true,
+                requireCostData: profitProtection["requireCostData"] as? Bool ?? true,
+                paymentFeePercent: decodeDouble(profitProtection["paymentFeePercent"], fallback: 0),
+                paymentFeeFixed: decodeDouble(profitProtection["paymentFeeFixed"], fallback: 0),
+                minimumOrderProfit: decodeDouble(profitProtection["minimumOrderProfit"], fallback: 0),
+                domesticFulfillmentShippingCost: decodeDouble(profitProtection["domesticFulfillmentShippingCost"], fallback: 4.90),
+                euFulfillmentShippingCost: decodeDouble(profitProtection["euFulfillmentShippingCost"], fallback: 6.90),
+                internationalFulfillmentShippingCost: decodeDouble(profitProtection["internationalFulfillmentShippingCost"], fallback: 11.90)
             )
         )
     }
@@ -114,6 +137,16 @@ final class FirestoreCommerceSettingsService: CommerceSettingsServicing {
                 "taxRate": settings.invoice.taxRate,
                 "invoicePrefix": settings.invoice.invoicePrefix.trimmed,
                 "supportEmail": settings.invoice.supportEmail.trimmed
+            ],
+            "profitProtection": [
+                "enabled": settings.profitProtection.enabled,
+                "requireCostData": settings.profitProtection.requireCostData,
+                "paymentFeePercent": settings.profitProtection.paymentFeePercent,
+                "paymentFeeFixed": settings.profitProtection.paymentFeeFixed,
+                "minimumOrderProfit": settings.profitProtection.minimumOrderProfit,
+                "domesticFulfillmentShippingCost": settings.profitProtection.domesticFulfillmentShippingCost,
+                "euFulfillmentShippingCost": settings.profitProtection.euFulfillmentShippingCost,
+                "internationalFulfillmentShippingCost": settings.profitProtection.internationalFulfillmentShippingCost
             ],
             "updatedAt": FieldValue.serverTimestamp()
         ]

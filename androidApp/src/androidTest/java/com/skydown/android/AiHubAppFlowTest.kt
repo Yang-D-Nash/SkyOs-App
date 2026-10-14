@@ -35,6 +35,8 @@ class AiHubAppFlowTest {
     @Test
     fun aiHubVisualPromptShowsGeneratedImageFromAppFlow() {
         composeRule.waitUntilAtLeastOneExists(hasTestTag("ai.screen.root"), timeoutMillis = 15_000)
+        composeRule.onNodeWithTag("ai.welcome").assertIsDisplayed()
+        composeRule.onNodeWithTag("ai.composer.open").performClick()
 
         composeRule.onNodeWithTag("ai.composer.mode.visual").performClick()
         composeRule.onNodeWithTag("ai.composer.input").performTextInput(

@@ -6,6 +6,7 @@ import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -27,6 +28,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -50,6 +52,7 @@ import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -83,6 +86,7 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.zIndex
 import androidx.compose.ui.text.style.TextOverflow
@@ -313,12 +317,22 @@ fun AiScreen(
         } else {
             {}
         },
-        floatingActionButton = {
+        bottomBar = {
             if (uiState.isAiEnabled) {
-                AiPromptFab(
-                    isWorking = uiState.botPhase.isBusy,
-                    onOpen = { showPromptComposer = true },
-                )
+                Box(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface)
+                    .imePadding().navigationBarsPadding(), contentAlignment = Alignment.Center) {
+                    AiThreadFollowUpBar(
+                        draft = uiState.draft,
+                        isWorking = uiState.botPhase.isBusy,
+                        canSend = viewModel.canSendTextFollowUp(),
+                        onDraftChanged = viewModel::updateDraft,
+                        onOpenFullComposer = { showPromptComposer = true },
+                        onStop = viewModel::stopResponse,
+                        onSend = { viewModel.sendTextFollowUp(); dismissKeyboard() },
+                        modifier = Modifier.widthIn(max = contentMaxWidth).fillMaxWidth()
+                            .padding(horizontal = SkydownUiTokens.screenHorizontalPadding, vertical = 12.dp),
+                    )
+                }
             }
         },
     ) { innerPadding ->
@@ -350,9 +364,15 @@ fun AiScreen(
                                 start = SkydownUiTokens.screenHorizontalPadding,
                                 top = sessionHeaderTopPadding + sessionHeaderReservedHeight,
                                 end = SkydownUiTokens.screenHorizontalPadding,
-                                bottom = innerPadding.calculateBottomPadding() + 92.dp,
+                                bottom = innerPadding.calculateBottomPadding() + 16.dp,
                             ),
-                    )
+                    ) {
+                        AiWelcomePanel { prompt ->
+                            viewModel.updateComposerMode(AiComposerMode.Text)
+                            viewModel.updateTextMode(AiTextMode.General)
+                            viewModel.updateDraft(prompt)
+                        }
+                    }
                 } else {
                     LazyColumn(
                         state = listState,
@@ -369,7 +389,7 @@ fun AiScreen(
                                 if (uiState.isAiEnabled) sessionHeaderReservedHeight else 0.dp
                             },
                             end = SkydownUiTokens.screenHorizontalPadding,
-                            bottom = innerPadding.calculateBottomPadding() + if (uiState.messages.isNotEmpty()) 150.dp else 92.dp,
+                            bottom = innerPadding.calculateBottomPadding() + 16.dp,
                         ),
                         verticalArrangement = Arrangement.spacedBy(if (compactLayout) SkydownUiTokens.stackSpacingMicro else SkydownUiTokens.stackSpacingPill),
                     ) {
@@ -433,41 +453,12 @@ fun AiScreen(
                 }
             }
 
-            if (uiState.isAiEnabled && uiState.messages.isNotEmpty()) {
-                Row(
-                    modifier = Modifier
-                        .align(Alignment.BottomCenter)
-                        .zIndex(2f)
-                        .widthIn(max = contentMaxWidth)
-                        .fillMaxWidth()
-                        .windowInsetsPadding(WindowInsets.navigationBars)
-                        .padding(horizontal = SkydownUiTokens.screenHorizontalPadding)
-                        .padding(bottom = 78.dp),
-                ) {
-                    AiThreadFollowUpBar(
-                        draft = uiState.draft,
-                        isWorking = uiState.botPhase.isBusy,
-                        canSend = viewModel.canSendTextFollowUp(),
-                        onDraftChanged = viewModel::updateDraft,
-                        onOpenFullComposer = { showPromptComposer = true },
-                        onSend = {
-                            viewModel.sendTextFollowUp()
-                            dismissKeyboard()
-                        },
-                    )
-                }
-            }
-
             ToastHost(
                 message = localFeedbackMessage ?: uiState.errorMessage,
                 type = if (localFeedbackMessage != null) localFeedbackType else ToastType.Error,
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
-                    .padding(bottom = if (uiState.isAiEnabled) {
-                        if (compactLayout) 64.dp else 76.dp
-                    } else {
-                        28.dp
-                    }),
+                    .padding(bottom = innerPadding.calculateBottomPadding() + 12.dp),
             )
 
             if (showPromptComposer) {
@@ -667,6 +658,36 @@ private fun AiEmptyStateHeader(
 }
 
 @Composable
+private fun AiWelcomePanel(onSelect: (String) -> Unit) {
+    Column(
+        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).testTag("ai.welcome"),
+        verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.screenSectionSpacing),
+    ) {
+        Spacer(Modifier.height(24.dp))
+        Text("22kydwn AI", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(stringResource(R.string.ai_welcome_title), style = MaterialTheme.typography.headlineLarge,
+            fontWeight = FontWeight.SemiBold, modifier = Modifier.semantics { heading() })
+        Text(stringResource(R.string.ai_welcome_subtitle), style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Column(verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingCompact)) {
+            AiWelcomeSuggestion(R.string.ai_welcome_copy, R.string.ai_welcome_copy_prompt, onSelect)
+            AiWelcomeSuggestion(R.string.ai_welcome_release, R.string.ai_welcome_release_prompt, onSelect)
+            AiWelcomeSuggestion(R.string.ai_welcome_video, R.string.ai_welcome_video_prompt, onSelect)
+        }
+        Text(stringResource(R.string.ai_welcome_hint), style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Spacer(Modifier.height(24.dp))
+    }
+}
+
+@Composable
+private fun AiWelcomeSuggestion(title: Int, prompt: Int, onSelect: (String) -> Unit) {
+    val promptText = stringResource(prompt)
+    BrandActionButton(text = stringResource(title), onClick = { onSelect(promptText) },
+        accent = MaterialTheme.colorScheme.primary, filled = false, modifier = Modifier.fillMaxWidth())
+}
+
+@Composable
 private fun AiThreadFollowUpBar(
     draft: String,
     isWorking: Boolean,
@@ -674,6 +695,8 @@ private fun AiThreadFollowUpBar(
     onDraftChanged: (String) -> Unit,
     onOpenFullComposer: () -> Unit,
     onSend: () -> Unit,
+    onStop: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val focusManager = LocalFocusManager.current
     val keyboardController = LocalSoftwareKeyboardController.current
@@ -685,7 +708,7 @@ private fun AiThreadFollowUpBar(
         }
     }
     Row(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth(),
         verticalAlignment = Alignment.Bottom,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
@@ -713,17 +736,18 @@ private fun AiThreadFollowUpBar(
             icon = Icons.Filled.Settings,
             contentDescription = stringResource(R.string.ai_thread_open_full_composer_a11y),
             onClick = onOpenFullComposer,
+            modifier = Modifier.testTag("ai.composer.open"),
             accent = MaterialTheme.colorScheme.primary,
-            size = 40.dp,
+            size = 48.dp,
             iconSize = 19.dp,
         )
         SkydownPremiumIconAction(
-            icon = Icons.AutoMirrored.Filled.Send,
-            contentDescription = stringResource(R.string.ai_thread_send_a11y),
-            onClick = submit,
+            icon = if (isWorking) Icons.Filled.Stop else Icons.AutoMirrored.Filled.Send,
+            contentDescription = stringResource(if (isWorking) R.string.ai_response_stop else R.string.ai_thread_send_a11y),
+            onClick = if (isWorking) onStop else submit,
             accent = MaterialTheme.colorScheme.primary,
-            enabled = canSend && !isWorking,
-            size = 40.dp,
+            enabled = isWorking || canSend,
+            size = 48.dp,
             iconSize = 19.dp,
         )
     }
@@ -1824,12 +1848,7 @@ fun AiMessageBubble(
     } else {
         Color.Transparent
     }
-    val bubbleMaxWidth = when {
-        generatedImageBytes != null && compactLayout -> 372.dp
-        generatedImageBytes != null -> 456.dp
-        compactLayout -> 360.dp
-        else -> 400.dp
-    }
+    val bubbleMaxWidth = if (isUser) 480.dp else 680.dp
 
     Row(
         modifier = Modifier.fillMaxWidth(),
@@ -1838,6 +1857,7 @@ fun AiMessageBubble(
         Column(
             modifier = Modifier
                 .widthIn(max = bubbleMaxWidth)
+                .fillMaxWidth(if (isUser) 0.9f else 1f)
                 .testTag("ai.message.bubble")
                 .clip(bubbleShape)
                 .background(bubbleColor)
@@ -1847,7 +1867,7 @@ fun AiMessageBubble(
                     shape = bubbleShape,
                 )
                 .padding(
-                    horizontal = if (compactLayout) 12.dp else 14.dp,
+                    horizontal = if (isUser) SkydownUiTokens.cardPadding else 0.dp,
                     vertical = if (compactLayout) 10.dp else 12.dp,
                 ),
         ) {
@@ -1876,12 +1896,14 @@ fun AiMessageBubble(
                     )
                 }
             } else {
-                Text(
-                    text = message.text,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    modifier = Modifier.padding(top = 8.dp),
-                )
+                SelectionContainer {
+                    Text(
+                        text = message.text,
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.padding(top = 8.dp),
+                    )
+                }
 
                 if (generatedImageBytes != null) {
                     Box(
@@ -1899,7 +1921,7 @@ fun AiMessageBubble(
                         AsyncImage(
                             model = generatedImageBytes,
                             contentDescription = null,
-                            contentScale = ContentScale.Crop,
+                            contentScale = ContentScale.Fit,
                             modifier = Modifier.fillMaxSize(),
                         )
 

@@ -7,6 +7,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -33,6 +34,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -55,6 +57,20 @@ fun MerchandiseCard(
     /** Denser, calmer treatment for later rows (curated rhythm, not a new flow). */
     shelfSettled: Boolean = false,
 ) {
+    val largeText = LocalDensity.current.fontScale >= 1.5f
+    val formattedPrice = remember(item.price, item.currency) {
+        runCatching {
+            java.text.NumberFormat.getCurrencyInstance().apply {
+                currency = java.util.Currency.getInstance(item.currency.trim().uppercase(java.util.Locale.ROOT))
+            }.format(item.price)
+        }.getOrElse {
+            val number = java.text.NumberFormat.getNumberInstance().apply {
+                minimumFractionDigits = 2
+                maximumFractionDigits = 2
+            }.format(item.price)
+            "${item.currency} $number"
+        }
+    }
     // 22kydwn retail accents only — never third-party brand colors for catalog source.
     val accentColor = if (item.featured) {
         MaterialTheme.colorScheme.tertiary
@@ -149,14 +165,11 @@ fun MerchandiseCard(
                 )
 
                 if (safeImageUrls.size > 1) {
-                    Row(
-                        modifier = Modifier
-                            .align(Alignment.BottomCenter)
-                            .padding(bottom = 8.dp),
-                        horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingNano),
-                    ) {
-                        repeat(safeImageUrls.size) { index ->
-                            Box(
+        BoxWithConstraints(
+            modifier = Modifier.fillMaxWidth().clickable { onTap(item) },
+        ) {
+            val artwork: @Composable () -> Unit = {
+            Box(
                                 modifier = Modifier
                                     .size(if (pagerState.currentPage == index) 9.dp else 6.dp)
                                     .clip(CircleShape)
@@ -172,9 +185,10 @@ fun MerchandiseCard(
                     }
                 }
             }
-
+            }
+            val metadata: @Composable (Modifier) -> Unit = { metadataModifier ->
             Column(
-                modifier = Modifier.weight(1f),
+                modifier = metadataModifier,
                 verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingChrome),
             ) {
                 Row(
@@ -222,16 +236,12 @@ fun MerchandiseCard(
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurface,
-                    maxLines = 2,
+                    maxLines = if (largeText) Int.MAX_VALUE else 2,
                     overflow = TextOverflow.Ellipsis,
                 )
                 Text(
-                    text = stringResource(
-                        R.string.shop_currency_price,
-                        item.currency,
-                        String.format(java.util.Locale.US, "%.2f", item.price),
-                    ),
-                    style = MaterialTheme.typography.titleSmall,
+                    text = formattedPrice,
+                    style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.primary,
                 )
@@ -240,8 +250,8 @@ fun MerchandiseCard(
                     Text(
                         text = item.description,
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.72f),
-                        maxLines = 2,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = if (largeText) Int.MAX_VALUE else 2,
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
@@ -258,8 +268,8 @@ fun MerchandiseCard(
                             stringResource(R.string.merch_house_line)
                         },
                         style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.62f),
-                        maxLines = 1,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = if (largeText) Int.MAX_VALUE else 1,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f),
                     )
@@ -274,6 +284,19 @@ fun MerchandiseCard(
                         fontWeight = FontWeight.SemiBold,
                         color = accentColor,
                     )
+                }
+            }
+            }
+            if (largeText || maxWidth < 300.dp) {
+                Column(verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingComfortable)) {
+                    artwork()
+                    metadata(Modifier.fillMaxWidth())
+                }
+            } else {
+                Row(horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingCompact),
+                    verticalAlignment = Alignment.Top) {
+                    artwork()
+                    metadata(Modifier.weight(1f))
                 }
             }
         }

@@ -12,14 +12,17 @@ struct MerchandiseItemView: View {
     var shelfSpotlight: Bool = false
     var shelfSettled: Bool = false
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var selectedImageIndex = 0
     @State private var showingFullscreenGallery = false
     private var imageWidth: CGFloat {
+        if dynamicTypeSize.isAccessibilitySize { return 180 }
         if shelfSpotlight { return 132 }
         if shelfSettled { return 108 }
         return 112
     }
     private var imageHeight: CGFloat {
+        if dynamicTypeSize.isAccessibilitySize { return 200 }
         if shelfSpotlight { return 168 }
         if shelfSettled { return 128 }
         return 132
@@ -46,7 +49,10 @@ struct MerchandiseItemView: View {
     }
 
     var body: some View {
-        HStack(alignment: .top, spacing: rowHSpacing) {
+        let layout = dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: SkydownLayout.stackSpacingComfortable))
+            : AnyLayout(HStackLayout(alignment: .top, spacing: rowHSpacing))
+        return layout {
             imagePager
 
             VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingMicro) {
@@ -55,25 +61,27 @@ struct MerchandiseItemView: View {
                 Text(item.name)
                     .font(AppTypography.listTitle)
                     .foregroundColor(AppColors.text(for: colorScheme))
-                    .lineLimit(2)
+                    .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 2)
                     .fixedSize(horizontal: false, vertical: true)
 
-                Text("\(item.currency) \(item.price, specifier: "%.2f")")
-                    .font(AppTypography.metricLabel)
+                Text(item.price.formatted(.currency(code: item.currency.trimmingCharacters(in: .whitespacesAndNewlines).uppercased())))
+                    .font(AppTypography.sectionHeadline)
                     .foregroundColor(priceAccentColor)
 
                 if !item.description.isEmpty {
                     Text(item.description)
                         .font(AppTypography.bodyCaption)
                         .foregroundColor(AppColors.secondaryText(for: colorScheme))
-                        .lineLimit(2)
+                        .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 2)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
 
                 HStack(spacing: SkydownLayout.stackSpacingMicro) {
                     Text(item.hasCuratedMerchCategory ? item.merchCategorySubtitle : "House line")
                         .font(AppTypography.listMeta)
                         .foregroundColor(AppColors.secondaryText(for: colorScheme))
-                        .lineLimit(1)
+                        .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
+                        .fixedSize(horizontal: false, vertical: true)
 
                     Spacer(minLength: 6)
 
@@ -144,7 +152,7 @@ struct MerchandiseItemView: View {
             LinearGradient(
                 colors: [
                     .clear,
-                    Color.black.opacity(0.24)
+                    Color.black.opacity(0.10)
                 ],
                 startPoint: .center,
                 endPoint: .bottom
@@ -168,12 +176,13 @@ struct MerchandiseItemView: View {
                 Image(systemName: "arrow.up.left.and.arrow.down.right")
                     .font(.caption2.weight(.bold))
                     .foregroundColor(.white)
-                    .padding(7)
+                    .frame(minWidth: SkydownLayout.minimumTouchTarget, minHeight: SkydownLayout.minimumTouchTarget)
                     .background(Color.black.opacity(0.32))
                     .clipShape(Circle())
             }
             .buttonStyle(.plain)
             .skydownTactileAction()
+            .accessibilityLabel(AppLocalized.text("ai.visual.fullscreen.open", fallback: "Open large"))
             .accessibilityIdentifier("shop.merch.fullscreen.open")
             .frame(width: imageWidth, height: imageHeight, alignment: .topTrailing)
             .padding(7)
@@ -239,8 +248,9 @@ private struct MerchCatalogThumbImage: View {
                     case .success(let image):
                         image
                             .resizable()
-                            .aspectRatio(contentMode: .fill)
+                            .aspectRatio(contentMode: .fit)
                             .frame(width: width, height: height)
+                            .background(AppColors.secondaryBackground(for: colorScheme))
                             .clipped()
                     case .failure:
                         thumbPlaceholder

@@ -66,6 +66,7 @@ object SkydownUiTokens {
     val heroSingleArtworkWidth = 118.dp
     val heroStackedArtworkWidth = 96.dp
     val cardCornerRadius = 20.dp
+    val destinationCardMinimumHeight = 64.dp
     val heroCornerRadius = 28.dp
     val buttonCornerRadius = 14.dp
     val buttonCompactCornerRadius = 15.dp

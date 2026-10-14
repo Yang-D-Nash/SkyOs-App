@@ -399,6 +399,18 @@ final class AIChatViewModel: ObservableObject {
         sendPrompt(draft)
     }
 
+    /// Invalidates callbacks before cancelling, so late deltas cannot revive the request.
+    func stopResponse() {
+        guard phase.isBusy else { return }
+        invalidateConversation(cancelActiveRequest: true)
+        let notice = AppLocalized.text("ai.response.stopped", fallback: "Antwort gestoppt")
+        for index in messages.indices where messages[index].isStreaming {
+            messages[index].text += messages[index].text.isEmpty ? notice : "\n\n[\(notice)]"
+            messages[index].isStreaming = false
+        }
+        phase = .idle
+    }
+
     var isCurrentTextFollowUpSendable: Bool {
         !draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty &&
             !phase.isBusy &&
@@ -408,6 +420,10 @@ final class AIChatViewModel: ObservableObject {
     func sendPrompt(_ prompt: String) {
         let trimmedPrompt = prompt.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmedPrompt.isEmpty, !phase.isBusy else { return }
+        guard trimmedPrompt.count <= AITextContextBuilder.maximumUserCharacters else {
+            showUserToast(AppLocalized.text("ai.prompt.too_long", fallback: "Bitte kuerze deine Anfrage auf hoechstens 10.000 Zeichen."), style: .info)
+            return
+        }
         guard selectedLevel.isAvailable(for: currentQuotaPlan) else {
             showUserToast(AIExperienceLevel.unavailableMessage, style: .info)
             return
@@ -429,7 +445,7 @@ final class AIChatViewModel: ObservableObject {
         messages.append(AIChatMessage(role: .user, text: trimmedPrompt))
         messages.append(AIChatMessage(id: assistantID, role: .assistant, text: "", isStreaming: true))
         draft = ""
-        phase = .streaming
+        phase = .sending
 
         activeRequestContext = requestContext
         activeRequestTask?.cancel()
@@ -437,9 +453,16 @@ final class AIChatViewModel: ObservableObject {
             guard let self else { return }
             do {
                 let result = try await service.generateText(
-                    prompt: buildPrompt(for: trimmedPrompt, history: history),
+                    prompt: try buildPrompt(for: trimmedPrompt, history: history),
                     mode: textMode.rawValue,
-                    aiLevel: levelAtSend.rawValue
+                    aiLevel: levelAtSend.rawValue,
+                    onPartial: { [weak self] partial in
+                        guard let self, self.isRequestContextValid(requestContext) else { return }
+                        guard !partial.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
+                        let streaming = self.service.textDelivery.isStreamingUpdate(partial)
+                        if streaming { self.phase = .streaming }
+                        self.updateAssistantMessage(id: assistantID, text: partial, isStreaming: streaming)
+                    }
                 )
                 guard isRequestContextValid(requestContext) else { return }
                 historyStore.updateRetentionDays(result.historyRetentionDays)
@@ -676,14 +699,8 @@ final class AIChatViewModel: ObservableObject {
         conversationRevision += 1
     }
 
-    private func buildPrompt(for userPrompt: String, history: String) -> String {
-        return """
-        Bisheriger Verlauf:
-        \(history)
-
-        Nutzeranfrage:
-        \(userPrompt)
-        """
+    private func buildPrompt(for userPrompt: String, history: [String]) throws -> String {
+        try AITextContextBuilder.build(userPrompt: userPrompt, historyMessages: history)
     }
 
     private func restoreConversationState(preferredSessionID: UUID? = nil) {
@@ -724,18 +741,14 @@ final class AIChatViewModel: ObservableObject {
         sessions = historyStore.sessionSummaries(for: currentUserKey, source: .bot)
     }
 
-    private func buildHistoryContext() -> String {
+    private func buildHistoryContext() -> [String] {
         let relevantMessages = messages.suffix(12)
-        guard !relevantMessages.isEmpty else {
-            return "Noch kein Verlauf."
-        }
 
         return relevantMessages
             .map { message in
                 let prefix = message.role == .user ? "Nutzer" : "Bot"
                 return "\(prefix): \(message.text)"
             }
-            .joined(separator: "\n")
     }
 
     private func normalizedUserKey(for userKey: String?) -> String? {
@@ -1028,6 +1041,9 @@ final class AIChatViewModel: ObservableObject {
     }
 
     private func userFacingErrorMessage(for error: Error) -> String {
+        if let key = AICallableErrorMessage.localizationKey(for: error) {
+            return AppLocalized.text(key, fallback: "Die KI-Anfrage konnte nicht abgeschlossen werden.")
+        }
         if let serviceError = error as? AIChatServiceError {
             return serviceError.errorDescription ?? "Der 22kydwn Bot ist gerade kurz pausiert."
         }

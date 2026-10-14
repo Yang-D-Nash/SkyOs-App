@@ -18,7 +18,7 @@ final class MerchandiseViewModel: ObservableObject {
     @Published var errorMessage: String?
     @Published var isStoreOpen = true
     @Published var isUpdatingStoreState = false
-    @Published var isSyncingCatalog = false
+    var isSyncingCatalog: Bool { isLoading }
 
     // Toast
     @Published var toastMessage = ""
@@ -26,13 +26,12 @@ final class MerchandiseViewModel: ObservableObject {
     @Published var toastStyle: ToastStyle = .info
     private let merchandiseService: MerchandiseServicing
     private let merchStoreStatusService: MerchStoreStatusServicing
-    private let shopifySyncService: ShopifyMerchSyncServicing
-    private let publicShopifyCatalogService: PublicShopifyCatalogServicing
     private let authManager: AuthManager
     private var stopObservingItems: (() -> Void)?
     private var stopObservingStoreStatus: (() -> Void)?
     private var allItems: [MerchandiseItem] = []
-    private var hasAttemptedAutomaticShopifySync = false
+    private var categoryListener: ListenerRegistration?
+    private var categoryData: [String: [String: Any]] = [:]
 
     private var canManageMerchandise: Bool {
         authManager.userSession?.isPlatformOwner == true
@@ -41,14 +40,10 @@ final class MerchandiseViewModel: ObservableObject {
     init(
         merchandiseService: MerchandiseServicing = FirebaseMerchandiseService(),
         merchStoreStatusService: MerchStoreStatusServicing = FirestoreMerchStoreStatusService(),
-        shopifySyncService: ShopifyMerchSyncServicing = FirebaseFunctionsShopifyMerchSyncService(),
-        publicShopifyCatalogService: PublicShopifyCatalogServicing = PublicShopifyCatalogService(),
         authManager: AuthManager
     ) {
         self.merchandiseService = merchandiseService
         self.merchStoreStatusService = merchStoreStatusService
-        self.shopifySyncService = shopifySyncService
-        self.publicShopifyCatalogService = publicShopifyCatalogService
         self.authManager = authManager
 
         Task { [weak self] in
@@ -62,12 +57,23 @@ final class MerchandiseViewModel: ObservableObject {
     func fetchData() {
         isLoading = true
         errorMessage = nil
-        if canManageMerchandise && allItems.isEmpty {
-            hasAttemptedAutomaticShopifySync = false
-        }
 
         stopObservingItems?()
         observeStoreStatusIfNeeded()
+        if categoryListener == nil {
+            categoryListener = Firestore.firestore().collection("merchCategories").addSnapshotListener { [weak self] snapshot, error in
+                Task { @MainActor in
+                    guard let self else { return }
+                    if let snapshot {
+                        self.categoryData = Dictionary(uniqueKeysWithValues: snapshot.documents.map { ($0.documentID, $0.data()) })
+                    } else if error != nil {
+                        // Fail closed for categorized products if visibility cannot be verified.
+                        self.categoryData = [:]
+                    }
+                    self.merchandiseItems = self.filterVisibleItems(self.allItems)
+                }
+            }
+        }
 
         stopObservingItems = merchandiseService.observeItems { [weak self] result in
             guard let self else { return }
@@ -78,24 +84,11 @@ final class MerchandiseViewModel: ObservableObject {
                 self.errorMessage = nil
                 self.allItems = items
                 self.merchandiseItems = self.filterVisibleItems(items)
-                if self.shouldLoadShopifyFallback(for: items) {
-                    self.handleEmptyCatalogSnapshot()
-                } else {
-                    self.hasAttemptedAutomaticShopifySync = false
-                }
             case .failure(let error):
-                Task { @MainActor in
-                    let loadedFallback = await self.loadPublicCatalogFallback(showToast: false)
-                    if loadedFallback {
-                        self.errorMessage = nil
-                        return
-                    }
-
-                    skydownDebugLog("Dev Fehler fetchData:", error.localizedDescription)
-                    self.errorMessage = Self.userFacingMerchandiseLoadError(error)
-                    self.merchandiseItems = []
-                    self.allItems = []
-                }
+                skydownDebugLog("Dev Fehler fetchData:", error.localizedDescription)
+                self.errorMessage = Self.userFacingMerchandiseLoadError(error)
+                self.merchandiseItems = []
+                self.allItems = []
             }
         }
     }
@@ -118,33 +111,6 @@ final class MerchandiseViewModel: ObservableObject {
                 "Store-Status konnte nicht aktualisiert werden. Bitte später erneut.",
                 style: .error
             )
-        }
-    }
-
-    func syncShopifyCatalog(automatic: Bool = false) async {
-        guard canManageMerchandise else {
-            showUserToast("Nur der Owner darf den Shopify-Sync starten.", style: .error)
-            return
-        }
-
-        isSyncingCatalog = true
-        defer { isSyncingCatalog = false }
-
-        do {
-            let message = try await shopifySyncService.triggerSync()
-            showUserToast(
-                automatic ? "Shopify-Katalog wurde neu geladen." : message,
-                style: .success
-            )
-            fetchData()
-        } catch {
-            let loadedFallback = await loadPublicCatalogFallback(showToast: automatic == false)
-            if !loadedFallback {
-                showUserToast(
-                    "Shopify-Sync konnte nicht abgeschlossen werden. Bitte später erneut.",
-                    style: .error
-                )
-            }
         }
     }
 
@@ -173,85 +139,24 @@ final class MerchandiseViewModel: ObservableObject {
         }
     }
 
-    private func handleEmptyCatalogSnapshot() {
-        Task {
-            let loadedFallback = await loadPublicCatalogFallback(showToast: false)
-            guard canManageMerchandise else { return }
-            guard !isSyncingCatalog else { return }
-            guard !hasAttemptedAutomaticShopifySync else { return }
-            if loadedFallback {
-                hasAttemptedAutomaticShopifySync = true
-                return
-            }
-
-            hasAttemptedAutomaticShopifySync = true
-            await syncShopifyCatalog(automatic: true)
-        }
-    }
-
-    private func shouldLoadShopifyFallback(for items: [MerchandiseItem]) -> Bool {
-        if items.isEmpty {
-            return true
-        }
-
-        if canManageMerchandise {
-            return merchandiseItems.isEmpty
-        }
-
-        return !hasVisibleShopifyItems(items)
-    }
-
-    private func hasVisibleShopifyItems(_ items: [MerchandiseItem]) -> Bool {
-        items.contains { item in
-            item.isVisibleInApp &&
-                item.source == "shopify" &&
-                item.shopifySyncActive &&
-                item.shopifyProductId?.isEmpty == false
-        }
-    }
-
-    private func loadPublicCatalogFallback(showToast: Bool) async -> Bool {
-        do {
-            let items = try await publicShopifyCatalogService.fetchCatalog()
-            guard !items.isEmpty else { return false }
-
-            allItems = items
-            merchandiseItems = filterVisibleItems(items)
-            if showToast {
-                showUserToast("Shopify-Katalog direkt aus dem Store geladen.", style: .success)
-            }
-            return true
-        } catch {
-            return false
-        }
-    }
-
     private func filterVisibleItems(_ items: [MerchandiseItem]) -> [MerchandiseItem] {
         let activeItems = items.filter { item in
             item.source != "shopify" || item.shopifySyncActive
         }
-        let visibleItems = activeItems.filter { canManageMerchandise || $0.isVisibleInApp }
-        let hasVisibleShopifyItems = visibleItems.contains { item in
-            item.source == "shopify" && item.shopifySyncActive && item.shopifyProductId?.isEmpty == false
+        let visibleItems = activeItems.filter { item in
+            guard !canManageMerchandise else { return true }
+            guard item.isVisibleInApp else { return false }
+            guard !item.categoryId.isEmpty else { return true }
+            guard let category = categoryData[item.categoryId] else { return false }
+            return category["isVisibleInApp"] as? Bool != false
+        }.map { original in
+            var item = original
+            if let name = categoryData[item.categoryId]?["name"] as? String { item.category = name }
+            return item
         }
-
-        let prioritizedItems: [MerchandiseItem]
-        if canManageMerchandise {
-            prioritizedItems = visibleItems
-        } else if hasVisibleShopifyItems {
-            prioritizedItems = visibleItems.filter { item in
-                item.source == "shopify" && item.shopifySyncActive && item.shopifyProductId?.isEmpty == false
-            }
-        } else {
-            prioritizedItems = visibleItems
-        }
-
-        return prioritizedItems.sorted {
+        return visibleItems.sorted {
             if $0.featured != $1.featured {
                 return $0.featured && !$1.featured
-            }
-            if $0.source != $1.source {
-                return $0.source == "shopify"
             }
             if $0.sortOrder != $1.sortOrder {
                 return $0.sortOrder < $1.sortOrder
@@ -280,6 +185,7 @@ final class MerchandiseViewModel: ObservableObject {
     }
 
     deinit {
+        categoryListener?.remove()
         stopObservingItems?()
         stopObservingStoreStatus?()
     }

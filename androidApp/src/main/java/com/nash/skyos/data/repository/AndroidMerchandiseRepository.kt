@@ -60,6 +60,8 @@ private fun com.google.firebase.firestore.DocumentSnapshot.toSharedMerchandiseIt
                 price = (variant["price"] as? Number)?.toDouble() ?: 0.0,
                 currency = variant["currency"] as? String ?: "EUR",
                 availableForSale = variant["availableForSale"] as? Boolean ?: true,
+                unitCost = (variant["unitCost"] as? Number)?.toDouble(),
+                stockQuantity = (variant["stockQuantity"] as? Number)?.toInt(),
             )
         } ?: emptyList(),
         source = data["source"] as? String ?: "manual",
@@ -68,6 +70,7 @@ private fun com.google.firebase.firestore.DocumentSnapshot.toSharedMerchandiseIt
         sortOrder = (data["sortOrder"] as? Number)?.toInt() ?: 0,
         customBadge = data["customBadge"] as? String ?: "",
         customImageOverride = data["customImageOverride"] as? String ?: "",
+        categoryId = data["categoryId"] as? String ?: "",
         category = data["category"] as? String
             ?: data["collabCategory"] as? String
             ?: data["collection"] as? String
@@ -76,5 +79,12 @@ private fun com.google.firebase.firestore.DocumentSnapshot.toSharedMerchandiseIt
             ?: data["collab"] as? String
             ?: "",
         shopifyCollectionHandles = (data["shopifyCollectionHandles"] as? List<*>)?.mapNotNull { it as? String } ?: emptyList(),
+        fulfillmentProvider = data["fulfillmentProvider"] as? String
+            ?: if ((data["shopifyProductId"] as? String).isNullOrBlank()) "manual" else "podpartner",
+        unitCost = (data["unitCost"] as? Number)?.toDouble(),
+        costCurrency = data["costCurrency"] as? String ?: (data["currency"] as? String ?: "EUR"),
+        minimumProfitAmount = (data["minimumProfitAmount"] as? Number)?.toDouble(),
+        trackInventory = data["trackInventory"] as? Boolean ?: false,
+        stockQuantity = (data["stockQuantity"] as? Number)?.toInt(),
     )
 }

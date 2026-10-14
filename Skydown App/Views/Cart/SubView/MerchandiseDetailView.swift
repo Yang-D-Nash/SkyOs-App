@@ -18,6 +18,7 @@ struct MerchandiseDetailView: View {
 
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var showingConfirmSheet = false
 
     private var merchVariantAnimation: Animation {
@@ -71,7 +72,15 @@ struct MerchandiseDetailView: View {
     private var isSelectionValid: Bool {
         !selectedSize.isEmpty &&
         selectedQuantity > 0 &&
+        selectedUnitPrice.isFinite && selectedUnitPrice >= 0 &&
+        selectedCurrency == item.currency.trimmingCharacters(in: .whitespacesAndNewlines).uppercased() &&
         (item.variants.isEmpty || resolvedVariant != nil)
+    }
+
+    private var selectedUnitPrice: Double { resolvedVariant?.price ?? item.price }
+
+    private var selectedCurrency: String {
+        (resolvedVariant?.currency ?? item.currency).trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
     }
 
     private var canOrder: Bool {
@@ -95,11 +104,11 @@ struct MerchandiseDetailView: View {
     }
 
     private var totalPriceLabel: String {
-        String(format: "EUR %.2f", item.price * Double(selectedQuantity))
+        (selectedUnitPrice * Double(selectedQuantity)).formatted(.currency(code: selectedCurrency))
     }
 
     private var unitPriceLabel: String {
-        String(format: "EUR %.2f", item.price)
+        selectedUnitPrice.formatted(.currency(code: selectedCurrency))
     }
 
     private var availabilityTrustLine: String {
@@ -214,7 +223,8 @@ struct MerchandiseDetailView: View {
                 MerchDetailHeroCard(
                     colorScheme: colorScheme,
                     itemName: item.name,
-                    price: item.price,
+                    price: selectedUnitPrice,
+                    currency: selectedCurrency,
                     quantity: selectedQuantity,
                     isLoggedIn: authManager.userSession != nil,
                     storeIsOpen: storeIsOpen,
@@ -240,12 +250,17 @@ struct MerchandiseDetailView: View {
                     selectionDetail: optionSummary
                 )
 
+                DisclosureGroup(AppLocalized.text("shop.detail.purchase_info", fallback: "Purchase information")) {
                 MerchDetailTrustModule(
                     colorScheme: colorScheme,
                     availability: availabilityTrustLine,
                     shipping: shippingTrustLine,
                     support: supportTrustLine
                 )
+                }
+                .font(AppTypography.sectionHeadline)
+                .tint(AppColors.accent(for: colorScheme))
+                .accessibilityIdentifier("shop.detail.purchase_info.expand")
 
                 if let story = item.description.trimmedNonEmpty {
                     MerchDetailSectionCard(title: AppLocalized.text("shop.detail.section.story", fallback: "Story"), colorScheme: colorScheme) {
@@ -268,10 +283,6 @@ struct MerchandiseDetailView: View {
                             )
                         }
                     }
-                }
-
-                MerchDetailSectionCard(title: AppLocalized.text("shop.detail.section.product", fallback: "Produkt"), colorScheme: colorScheme) {
-                    MerchandiseItemView(item: item)
                 }
 
                 MerchDetailSectionCard(title: AppLocalized.text("shop.detail.section.size", fallback: "Groesse"), colorScheme: colorScheme) {
@@ -421,7 +432,10 @@ struct MerchandiseDetailView: View {
                 Divider()
                     .overlay(AppColors.accent(for: colorScheme).opacity(0.12))
 
-                HStack(spacing: SkydownLayout.stackSpacingPill) {
+                let summaryLayout = dynamicTypeSize.isAccessibilitySize
+                    ? AnyLayout(VStackLayout(alignment: .leading, spacing: SkydownLayout.stackSpacingPill))
+                    : AnyLayout(HStackLayout(spacing: SkydownLayout.stackSpacingPill))
+                summaryLayout {
                     VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingHairline) {
                         Text(AppLocalized.text("shop.detail.footer.selection", fallback: "Selection"))
                             .font(.caption2.weight(.bold))
@@ -429,9 +443,10 @@ struct MerchandiseDetailView: View {
                         Text(selectionSummary)
                             .font(.caption.weight(.semibold))
                             .foregroundColor(AppColors.text(for: colorScheme))
-                            .lineLimit(1)
+                            .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 2)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
-                    Spacer(minLength: 0)
+                    if !dynamicTypeSize.isAccessibilitySize { Spacer(minLength: 0) }
                     VStack(alignment: .trailing, spacing: SkydownLayout.stackSpacingHairline) {
                         Text(AppLocalized.text("shop.detail.footer.total", fallback: "Total"))
                             .font(.caption2.weight(.bold))
@@ -609,6 +624,7 @@ private struct MerchDetailHeroCard: View {
     let colorScheme: ColorScheme
     let itemName: String
     let price: Double
+    let currency: String
     let quantity: Int
     let isLoggedIn: Bool
     let storeIsOpen: Bool
@@ -671,7 +687,7 @@ private struct MerchDetailHeroCard: View {
             }
 
             HStack(spacing: SkydownLayout.stackSpacingPill) {
-                MerchDetailBadge(text: String(format: "EUR %.2f", price), colorScheme: colorScheme)
+                MerchDetailBadge(text: price.formatted(.currency(code: currency)), colorScheme: colorScheme)
                 MerchDetailBadge(
                     text: isLoggedIn
                         ? AppLocalized.text("shop.detail.badge.account_active", fallback: "Account active")
@@ -703,11 +719,11 @@ private struct MerchDetailHeroCard: View {
                         .foregroundColor(AppColors.secondaryText(for: colorScheme))
 
                     HStack(spacing: SkydownLayout.stackSpacingMicro) {
-                        Text(String(format: "EUR %.2f", price))
+                        Text(price.formatted(.currency(code: currency)))
                             .font(.title2.weight(.bold))
                             .foregroundColor(AppColors.accent(for: colorScheme))
                         if quantity > 1 {
-                            Text("· \(quantity)x = \(String(format: "EUR %.2f", Double(quantity) * price))")
+                            Text("· \(quantity)x = \((Double(quantity) * price).formatted(.currency(code: currency)))")
                                 .font(.subheadline.weight(.semibold))
                                 .foregroundColor(AppColors.secondaryText(for: colorScheme))
                         }

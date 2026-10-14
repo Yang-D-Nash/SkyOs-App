@@ -10,6 +10,10 @@ import AVFoundation
 
 class AudioPlayerManager: ObservableObject {
     @Published var currentlyPlayingId: Int?
+    @Published private(set) var isPlaying = false
+    @Published private(set) var playbackFailed = false
+    private var timeControlObservation: NSKeyValueObservation?
+    private var itemStatusObservation: NSKeyValueObservation?
     private var player: AVPlayer?
     private var playbackObserver: NSObjectProtocol?
 
@@ -17,7 +21,7 @@ class AudioPlayerManager: ObservableObject {
         guard let urlString = track.previewUrl,
               let url = URL(string: urlString) else { return }
 
-        if currentlyPlayingId == track.trackId {
+        if currentlyPlayingId == track.trackId && !playbackFailed {
             stop()
             return
         }
@@ -25,12 +29,34 @@ class AudioPlayerManager: ObservableObject {
         stop()
         configureAudioSession()
         player = AVPlayer(url: url)
+        currentlyPlayingId = track.trackId
+        if let activePlayer = player {
+            timeControlObservation = activePlayer.observe(\.timeControlStatus, options: [.initial, .new]) { [weak self] observed, _ in
+                DispatchQueue.main.async { [weak self, weak observed] in
+                    guard let self, let observed, self.player === observed else { return }
+                    self.isPlaying = observed.timeControlStatus == .playing
+                }
+            }
+            itemStatusObservation = activePlayer.currentItem?.observe(\.status, options: [.initial, .new]) { [weak self, weak activePlayer] item, _ in
+                let failed = item.status == .failed
+                DispatchQueue.main.async { [weak self, weak activePlayer] in
+                    guard let self, let activePlayer, self.player === activePlayer else { return }
+                    if failed {
+                        self.playbackFailed = true
+                        self.isPlaying = false
+                    }
+                }
+            }
+        }
         observePlaybackFinished()
         player?.play()
-        currentlyPlayingId = track.trackId
     }
 
     func stop() {
+        timeControlObservation?.invalidate()
+        itemStatusObservation?.invalidate()
+        timeControlObservation = nil
+        itemStatusObservation = nil
         player?.pause()
         if let playbackObserver {
             NotificationCenter.default.removeObserver(playbackObserver)
@@ -38,6 +64,8 @@ class AudioPlayerManager: ObservableObject {
         }
         player = nil
         currentlyPlayingId = nil
+        isPlaying = false
+        playbackFailed = false
     }
 
     private func configureAudioSession() {

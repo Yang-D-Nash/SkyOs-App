@@ -6,6 +6,11 @@ import com.google.firebase.ai.ai
 import com.google.firebase.ai.type.GenerativeBackend
 import com.google.firebase.ai.type.generationConfig
 import com.nash.skyos.R
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.flow.collect
+import android.os.SystemClock
 
 data class AiGeneratedTextResult(
     val text: String,
@@ -24,18 +29,38 @@ class AiChatClient(
                 maxOutputTokens = 1_024
             },
         ),
-) {
-    suspend fun generateText(prompt: String, mode: String, aiLevel: String): AiGeneratedTextResult {
+) : AiTextService {
+    override val delivery = AiTextDelivery.Streaming
+
+    override suspend fun generateText(prompt: String, mode: String, aiLevel: String,
+                             onPartial: (String) -> Unit): AiGeneratedTextResult {
+        require(prompt.length <= MAXIMUM_PROMPT_CHARACTERS) {
+            AppTextResolver.string(R.string.ai_prompt_too_long)
+        }
         if (!AppNetworkMonitor.isOnline.value) {
             error(AppTextResolver.string(R.string.ai_chat_error_offline))
         }
 
         val reply = try {
-            textModel
-                .generateContent(directTextPrompt(prompt, mode, aiLevel))
-                .text
-                ?.takeIf { it.isNotBlank() }
+            val accumulated = StringBuilder()
+            var lastPublishedAt = 0L
+            textModel.generateContentStream(directTextPrompt(prompt, mode, aiLevel)).collect { response ->
+                currentCoroutineContext().ensureActive()
+                val delta = response.text.orEmpty()
+                if (delta.isNotEmpty()) {
+                    accumulated.append(delta)
+                    val now = SystemClock.elapsedRealtime()
+                    if (now - lastPublishedAt >= 60L) {
+                        onPartial(accumulated.toString())
+                        lastPublishedAt = now
+                    }
+                }
+            }
+            currentCoroutineContext().ensureActive()
+            accumulated.toString().takeIf { it.isNotBlank() }
                 ?: error(AppTextResolver.string(R.string.ai_chat_error_response_missing))
+        } catch (error: CancellationException) {
+            throw error
         } catch (error: Throwable) {
             throw IllegalStateException(
                 AppTextResolver.string(R.string.ai_chat_error_text_service_unavailable),
@@ -51,7 +76,7 @@ class AiChatClient(
                 state = "complete",
                 route = "assistant",
                 topic = "",
-                summary = "Antwort ueber Firebase AI Logic im kostenlosen Modus.",
+                summary = "Antwort ueber Firebase AI Logic.",
                 promptVersion = "spark-direct-v1",
                 qualityMode = mode,
                 faqMode = "",
@@ -77,7 +102,7 @@ class AiChatClient(
     }
 
     private fun directTextPrompt(prompt: String, mode: String, aiLevel: String): String {
-        val boundedPrompt = prompt.take(MAXIMUM_PROMPT_CHARACTERS)
+        val boundedPrompt = prompt
         return """
             Du bist der 22kydwn Bot, ein klarer und hilfreicher Assistent fuer Creator, Musik, Content, Planung und Alltag.
             Antworte in der Sprache der Nutzeranfrage. Bleibe konkret, ehrlich und kompakt. Erfinde keine angeblichen App-Aktionen, Uploads, Bestellungen oder externen Ergebnisse. Weise bei rechtlichen, medizinischen oder finanziellen Themen knapp darauf hin, dass deine Antwort keine Fachberatung ersetzt.

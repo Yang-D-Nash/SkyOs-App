@@ -103,19 +103,18 @@ class UserProfileRepository(
         val username = (userSnapshot.data?.get("username") as? String)?.takeIf { it.isNotBlank() } ?: "22kydwn User"
         val profileSnapshot = firestore.collection("userProfiles").document(userId).get().await()
         val createdAt = profileSnapshot.data?.get("createdAt") ?: now
-        firestore.collection("users")
-            .document(userId)
-            .set(
+        check(auth.currentUser?.uid == userId) { AppTextResolver.string(R.string.profile_upload_account_changed) }
+        val batch = firestore.batch()
+        // update must fail if account cleanup already removed the root document.
+        batch.update(
+                firestore.collection("users").document(userId),
                 mapOf(
                     "profileImageURL" to downloadUrl,
                     "profileImagePath" to slot.storagePath,
                 ),
-                com.google.firebase.firestore.SetOptions.merge(),
             )
-            .await()
-        firestore.collection("userProfiles")
-            .document(userId)
-            .set(
+        batch.set(
+                firestore.collection("userProfiles").document(userId),
                 mapOf(
                     "ownerUid" to userId,
                     "username" to username,
@@ -126,7 +125,7 @@ class UserProfileRepository(
                 ),
                 com.google.firebase.firestore.SetOptions.merge(),
             )
-            .await()
+        batch.commit().await()
         if (!previousAvatarPath.isNullOrBlank() && previousAvatarPath != slot.storagePath) {
             deleteStorageObjectIfOwned(previousAvatarPath, userId, "profile")
         }
@@ -164,6 +163,7 @@ class UserProfileRepository(
         ).await()
 
         val downloadUrl = reference.awaitStableDownloadUrl()
+        check(auth.currentUser?.uid == userId) { AppTextResolver.string(R.string.profile_upload_account_changed) }
         firestore.collection("galleryMeta")
             .document(userId)
             .collection("items")

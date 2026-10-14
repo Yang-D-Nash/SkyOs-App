@@ -54,6 +54,7 @@ struct Skydown_AppTests {
         #expect(isYouTubeVideoURL("https://www.youtube.com/shorts/aqz-KE-bpKQ"))
         #expect(!isYouTubeVideoURL("https://www.youtube.com/@skydown"))
         #expect(!isYouTubeVideoURL("https://vimeo.com/123456"))
+        #expect(!isYouTubeVideoURL("https://example.com/watch?v=aqz-KE-bpKQ"))
     }
 
     @Test func videoHubBuildsStableYouTubePreviewAndEmbedURLs() async throws {

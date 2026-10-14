@@ -18,6 +18,18 @@ struct MerchandiseVariant: Codable, Hashable, Identifiable {
     var price: Double = 0
     var currency: String = "EUR"
     var availableForSale: Bool = true
+    var unitCost: Double?
+    var stockQuantity: Int?
+}
+
+struct MerchandiseCategory: Codable, Hashable, Identifiable {
+    var id: String = UUID().uuidString
+    var name: String
+    var slug: String = ""
+    var subtitle: String = ""
+    var imageURL: String = ""
+    var isVisibleInApp: Bool = true
+    var sortOrder: Int = 0
 }
 
 struct MerchandiseItem: Codable, Identifiable {
@@ -40,9 +52,16 @@ struct MerchandiseItem: Codable, Identifiable {
     var sortOrder: Int = 0
     var customBadge: String = ""
     var customImageOverride: String = ""
+    var categoryId: String = ""
     var category: String = ""
     var collabPartner: String = ""
     var shopifyCollectionHandles: [String] = []
+    var fulfillmentProvider: String = "manual"
+    var unitCost: Double?
+    var costCurrency: String = "EUR"
+    var minimumProfitAmount: Double?
+    var trackInventory: Bool = false
+    var stockQuantity: Int?
 
     enum CodingKeys: String, CodingKey {
         case name
@@ -64,12 +83,19 @@ struct MerchandiseItem: Codable, Identifiable {
         case sortOrder
         case customBadge
         case customImageOverride
+        case categoryId
         case category
         case collabCategory
         case collabPartner
         case collab
         case collection
         case shopifyCollectionHandles
+        case fulfillmentProvider
+        case unitCost
+        case costCurrency
+        case minimumProfitAmount
+        case trackInventory
+        case stockQuantity
     }
 
     init(
@@ -92,9 +118,16 @@ struct MerchandiseItem: Codable, Identifiable {
         sortOrder: Int = 0,
         customBadge: String = "",
         customImageOverride: String = "",
+        categoryId: String = "",
         category: String = "",
         collabPartner: String = "",
-        shopifyCollectionHandles: [String] = []
+        shopifyCollectionHandles: [String] = [],
+        fulfillmentProvider: String = "manual",
+        unitCost: Double? = nil,
+        costCurrency: String = "EUR",
+        minimumProfitAmount: Double? = nil,
+        trackInventory: Bool = false,
+        stockQuantity: Int? = nil
     ) {
         self.id = id
         self.name = name
@@ -115,9 +148,16 @@ struct MerchandiseItem: Codable, Identifiable {
         self.sortOrder = sortOrder
         self.customBadge = customBadge
         self.customImageOverride = customImageOverride
+        self.categoryId = categoryId
         self.category = category
         self.collabPartner = collabPartner
         self.shopifyCollectionHandles = shopifyCollectionHandles
+        self.fulfillmentProvider = fulfillmentProvider
+        self.unitCost = unitCost
+        self.costCurrency = costCurrency
+        self.minimumProfitAmount = minimumProfitAmount
+        self.trackInventory = trackInventory
+        self.stockQuantity = stockQuantity
     }
 
     init(from decoder: Decoder) throws {
@@ -142,12 +182,20 @@ struct MerchandiseItem: Codable, Identifiable {
         sortOrder = try container.decodeIfPresent(Int.self, forKey: .sortOrder) ?? 0
         customBadge = try container.decodeIfPresent(String.self, forKey: .customBadge) ?? ""
         customImageOverride = try container.decodeIfPresent(String.self, forKey: .customImageOverride) ?? ""
+        categoryId = try container.decodeIfPresent(String.self, forKey: .categoryId) ?? ""
         let decodedCategory = try container.decodeIfPresent(String.self, forKey: .category)
         let decodedCollabCategory = try container.decodeIfPresent(String.self, forKey: .collabCategory)
         let decodedCollection = try container.decodeIfPresent(String.self, forKey: .collection)
         let decodedCollabPartner = try container.decodeIfPresent(String.self, forKey: .collabPartner)
         let decodedCollab = try container.decodeIfPresent(String.self, forKey: .collab)
         shopifyCollectionHandles = try container.decodeIfPresent([String].self, forKey: .shopifyCollectionHandles) ?? []
+        fulfillmentProvider = try container.decodeIfPresent(String.self, forKey: .fulfillmentProvider)
+            ?? (shopifyProductId?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty != false ? "manual" : "podpartner")
+        unitCost = try container.decodeIfPresent(Double.self, forKey: .unitCost)
+        costCurrency = try container.decodeIfPresent(String.self, forKey: .costCurrency) ?? currency
+        minimumProfitAmount = try container.decodeIfPresent(Double.self, forKey: .minimumProfitAmount)
+        trackInventory = try container.decodeIfPresent(Bool.self, forKey: .trackInventory) ?? false
+        stockQuantity = try container.decodeIfPresent(Int.self, forKey: .stockQuantity)
 
         category = decodedCategory ?? decodedCollabCategory ?? decodedCollection ?? ""
         collabPartner = decodedCollabPartner ?? decodedCollab ?? ""
@@ -174,9 +222,16 @@ struct MerchandiseItem: Codable, Identifiable {
         try container.encode(sortOrder, forKey: .sortOrder)
         try container.encode(customBadge, forKey: .customBadge)
         try container.encode(customImageOverride, forKey: .customImageOverride)
+        try container.encode(categoryId, forKey: .categoryId)
         try container.encode(category, forKey: .category)
         try container.encode(collabPartner, forKey: .collabPartner)
         try container.encode(shopifyCollectionHandles, forKey: .shopifyCollectionHandles)
+        try container.encode(fulfillmentProvider, forKey: .fulfillmentProvider)
+        try container.encodeIfPresent(unitCost, forKey: .unitCost)
+        try container.encode(costCurrency, forKey: .costCurrency)
+        try container.encodeIfPresent(minimumProfitAmount, forKey: .minimumProfitAmount)
+        try container.encode(trackInventory, forKey: .trackInventory)
+        try container.encodeIfPresent(stockQuantity, forKey: .stockQuantity)
     }
 
     var hasCuratedMerchCategory: Bool {

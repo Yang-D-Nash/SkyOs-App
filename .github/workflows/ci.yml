@@ -46,9 +46,15 @@ jobs:
             ios:
               - 'Skydown App/**'
               - 'Skydown App.xcodeproj/**'
+              - 'Skydown AppTests/**'
               - 'Skydown AppUITests/**'
             functions:
               - 'functions/**'
+              - 'firestore.rules'
+              - 'storage.rules'
+              - 'firestore.indexes.json'
+              - 'firebase.json'
+              - 'firebase.ai-stream-test.json'
 
       - name: Publish change summary
         run: |

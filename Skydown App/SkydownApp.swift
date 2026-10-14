@@ -121,7 +121,8 @@ private extension SkydownApp {
         let firestore = Firestore.firestore()
         let settings = firestore.settings
         settings.cacheSettings = PersistentCacheSettings(
-            sizeBytes: NSNumber(value: FirestoreCacheSizeUnlimited)
+            // Cleanup threshold, not a hard limit. Keep disk persistence enabled.
+            sizeBytes: NSNumber(value: Int64(128 * 1024 * 1024))
         )
         firestore.settings = settings
     }

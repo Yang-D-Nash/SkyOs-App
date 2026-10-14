@@ -10,7 +10,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -29,6 +31,7 @@ import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.GraphicEq
 import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.PlayCircleFilled
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -56,7 +59,10 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -99,8 +105,10 @@ import com.nash.skyos.ui.component.skydownTopBarColors
 import com.nash.skyos.ui.model.VideoYouTubeItem
 import com.nash.skyos.ui.theme.InstagramPink
 import com.nash.skyos.ui.theme.SpotifyGreen
+import com.nash.skyos.ui.theme.skydownSecondaryBackground
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
+import androidx.media3.common.PlaybackException
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.PlayerView
 import com.skydown.shared.model.Track
@@ -123,6 +131,7 @@ fun ArtistPageScreen(
     val currentUser = LocalSessionUser.current
     val pages by ArtistPagesStore.pages.collectAsState()
     val context = LocalContext.current
+    val density = LocalDensity.current
     val resources = LocalResources.current
     val editableImageAssetRepository = remember { AppContainer.editableImageAssetRepository }
     val mediaContext = remember(context) { context.mediaAttributionContext() }
@@ -178,7 +187,10 @@ fun ArtistPageScreen(
     var selectedTrackId by rememberSaveable(page.slug) { mutableStateOf<Int?>(null) }
     var currentPreviewUrl by remember(page.slug) { mutableStateOf<String?>(null) }
     var currentlyPlayingId by remember(page.slug) { mutableStateOf<Int?>(null) }
+    var isActuallyPlaying by remember { mutableStateOf(false) }
+    var playbackFailed by remember { mutableStateOf(false) }
     var isMiniBarDismissed by rememberSaveable(page.slug) { mutableStateOf(false) }
+    var miniBarHeightPx by remember(page.slug) { mutableStateOf(0) }
     var selectedYouTubeItem by remember(page.slug) { mutableStateOf<VideoYouTubeItem?>(null) }
     var pendingImageTarget by remember { mutableStateOf<ArtistPageImageTarget?>(null) }
     var activeImageUploadTarget by remember { mutableStateOf<ArtistPageImageTarget?>(null) }
@@ -243,11 +255,7 @@ fun ArtistPageScreen(
         val playingId = currentlyPlayingId ?: return@remember null
         tracks.firstOrNull { it.trackId == playingId }
     }
-    val miniBarTrack = if (isMiniBarDismissed) {
-        nowPlayingTrack
-    } else {
-        nowPlayingTrack ?: spotlightTrack
-    }
+    val miniBarTrack = if (isMiniBarDismissed) null else nowPlayingTrack
 
     val currentEditableImageUrl: (ArtistPageImageTarget) -> String = { target ->
         when (target) {
@@ -393,6 +401,13 @@ fun ArtistPageScreen(
 
     DisposableEffect(player) {
         val listener = object : Player.Listener {
+            override fun onIsPlayingChanged(isPlaying: Boolean) {
+                isActuallyPlaying = isPlaying
+            }
+            override fun onPlayerError(error: PlaybackException) {
+                playbackFailed = true
+                isActuallyPlaying = false
+            }
             override fun onPlaybackStateChanged(playbackState: Int) {
                 if (playbackState == Player.STATE_ENDED) {
                     currentlyPlayingId = null
@@ -449,6 +464,8 @@ fun ArtistPageScreen(
 
     LaunchedEffect(currentPreviewUrl) {
         val previewUrl = currentPreviewUrl
+        playbackFailed = false
+        isActuallyPlaying = false
         if (previewUrl.isNullOrBlank()) {
             player.stop()
             player.clearMediaItems()
@@ -479,6 +496,7 @@ fun ArtistPageScreen(
     }
 
     Scaffold(
+        modifier = Modifier.testTag("artist.page.screen"),
         topBar = {
             TopAppBar(
                 title = {
@@ -506,9 +524,9 @@ fun ArtistPageScreen(
                         icon = Icons.AutoMirrored.Filled.ArrowBack,
                         contentDescription = stringResource(R.string.common_back),
                         onClick = onBack,
-                        modifier = Modifier.padding(start = 4.dp),
+                        modifier = Modifier.padding(start = 4.dp).testTag("artist.page.back"),
                         accent = MaterialTheme.colorScheme.primary,
-                        size = 40.dp,
+                        size = 48.dp,
                         iconSize = 19.dp,
                     )
                 },
@@ -608,6 +626,10 @@ fun ArtistPageScreen(
             )
         },
     ) { innerPadding ->
+        val baseContentPadding = skydownContentPadding(innerPadding)
+        // Retain the existing dock clearance, adding a larger system inset when necessary.
+        val miniBarBottomInset = maxOf(70.dp, innerPadding.calculateBottomPadding() + 16.dp)
+        val miniBarHeight = with(density) { miniBarHeightPx.toDp() }
         Box(
             modifier = Modifier
                 .fillMaxSize()
@@ -632,7 +654,16 @@ fun ArtistPageScreen(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(horizontal = 0.dp),
-                contentPadding = skydownContentPadding(innerPadding),
+                contentPadding = PaddingValues(
+                    start = SkydownUiTokens.screenHorizontalPadding,
+                    end = SkydownUiTokens.screenHorizontalPadding,
+                    top = baseContentPadding.calculateTopPadding(),
+                    bottom = if (miniBarTrack != null) {
+                        maxOf(baseContentPadding.calculateBottomPadding(), miniBarHeight + miniBarBottomInset + 16.dp)
+                    } else {
+                        baseContentPadding.calculateBottomPadding()
+                    },
+                ),
                 verticalArrangement = Arrangement.spacedBy(
                     if (isNicmaStudioPage) SkydownUiTokens.stackSpacingComfortable else sectionSpacing,
                 ),
@@ -943,7 +974,7 @@ fun ArtistPageScreen(
                 type = feedbackType,
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
-                    .padding(bottom = if (miniBarTrack != null) 138.dp else 16.dp),
+                    .padding(bottom = if (miniBarTrack != null) miniBarHeight + miniBarBottomInset + 12.dp else 16.dp),
             )
 
             miniBarTrack?.let { track ->
@@ -951,14 +982,19 @@ fun ArtistPageScreen(
                     track = track,
                     modifier = Modifier
                         .align(Alignment.BottomCenter)
-                        .padding(horizontal = 16.dp, vertical = 70.dp),
+                        .padding(start = 16.dp, end = 16.dp, bottom = miniBarBottomInset)
+                        .onSizeChanged { miniBarHeightPx = it.height },
                     onOpenSpotify = {
                         spotifyUrlForTrack(track)?.let { url ->
                             openExternalLink(context, url)
                         }
                     },
                     onPlayPause = {
-                        if (currentlyPlayingId == track.trackId) {
+                        if (playbackFailed) {
+                            playbackFailed = false
+                            player.prepare()
+                            player.play()
+                        } else if (currentlyPlayingId == track.trackId) {
                             currentlyPlayingId = null
                             currentPreviewUrl = null
                         } else if (!track.previewUrl.isNullOrBlank()) {
@@ -968,7 +1004,8 @@ fun ArtistPageScreen(
                             currentPreviewUrl = track.previewUrl
                         }
                     },
-                    isPlaying = currentlyPlayingId == track.trackId,
+                    isPlaying = isActuallyPlaying,
+                    playbackFailed = playbackFailed,
                     onStop = {
                         isMiniBarDismissed = true
                         currentlyPlayingId = null
@@ -1042,70 +1079,127 @@ private fun ArtistNowPlayingMiniBar(
     onOpenSpotify: () -> Unit,
     onPlayPause: () -> Unit,
     isPlaying: Boolean,
+    playbackFailed: Boolean,
     onStop: () -> Unit,
 ) {
+    val colorScheme = MaterialTheme.colorScheme
+    val largeText = LocalDensity.current.fontScale >= 1.5f
+    val stateAccent = if (playbackFailed) colorScheme.error else colorScheme.primary
     SkydownPremiumInlineSurface(
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(SkydownUiTokens.messageBubbleRadius),
-        accent = SpotifyGreen,
-        borderAlpha = 0.20f,
-        containerAlpha = 0.72f,
+        shape = RoundedCornerShape(SkydownUiTokens.cardCornerRadius),
+        accent = stateAccent,
+        borderAlpha = 0.18f,
+        containerAlpha = 1f,
     ) {
-        Row(
+        BoxWithConstraints(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 14.dp, vertical = 10.dp),
-            horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingCompact),
-            verticalAlignment = Alignment.CenterVertically,
+                .padding(SkydownUiTokens.cardPadding),
         ) {
-            Icon(
-                imageVector = Icons.Default.GraphicEq,
-                contentDescription = null,
-                tint = SpotifyGreen,
-            )
-            Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingHairline),
-            ) {
-                Text(
-                    text = "Now Playing",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.66f),
-                )
-                Text(
-                    text = track.trackName,
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    maxLines = 1,
-                )
+            val metadata: @Composable (Modifier) -> Unit = { metadataModifier ->
+                Row(
+                    modifier = metadataModifier,
+                    horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingCompact),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(48.dp)
+                            .clip(RoundedCornerShape(SkydownUiTokens.tightRadius))
+                            .background(colorScheme.skydownSecondaryBackground()),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(Icons.Default.MusicNote, contentDescription = null, tint = colorScheme.onSurfaceVariant)
+                        if (!track.artworkUrl100.isNullOrBlank()) {
+                            AsyncImage(
+                                model = track.artworkUrl100,
+                                contentDescription = null,
+                                modifier = Modifier.fillMaxSize(),
+                                contentScale = ContentScale.Crop,
+                            )
+                        }
+                    }
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingHairline),
+                    ) {
+                        Text(
+                            text = stringResource(if (playbackFailed) R.string.music_player_failed else if (isPlaying) R.string.music_player_playing else R.string.music_player_waiting),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = if (playbackFailed) colorScheme.error else colorScheme.onSurfaceVariant,
+                        )
+                        Text(
+                            text = track.trackName,
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.SemiBold,
+                            maxLines = if (largeText) Int.MAX_VALUE else 2,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                        track.artistName?.takeIf { it.isNotBlank() }?.let { artist ->
+                            Text(
+                                text = artist,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = colorScheme.onSurfaceVariant,
+                                maxLines = if (largeText) Int.MAX_VALUE else 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                    }
+                }
             }
-            SkydownPremiumIconAction(
-                icon = if (isPlaying) Icons.Filled.GraphicEq else Icons.Filled.PlayCircleFilled,
-                contentDescription = if (isPlaying) "Pause preview" else "Play preview",
-                onClick = onPlayPause,
-                accent = SpotifyGreen,
-                size = SkydownUiTokens.iconActionCompactSurfaceSize,
-                iconSize = SkydownUiTokens.buttonStandardIconSize,
-                shape = RoundedCornerShape(SkydownUiTokens.fullCapsuleRadius),
-            )
-            SkydownPremiumIconAction(
-                icon = Icons.AutoMirrored.Filled.OpenInNew,
-                contentDescription = "Open in Spotify",
-                onClick = onOpenSpotify,
-                accent = SpotifyGreen,
-                size = SkydownUiTokens.iconActionCompactSurfaceSize,
-                iconSize = SkydownUiTokens.buttonStandardIconSize,
-                shape = RoundedCornerShape(SkydownUiTokens.fullCapsuleRadius),
-            )
-            SkydownPremiumIconAction(
-                icon = Icons.Default.Close,
-                contentDescription = "Stop preview",
-                onClick = onStop,
-                accent = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.72f),
-                size = SkydownUiTokens.iconActionCompactSurfaceSize,
-                iconSize = SkydownUiTokens.buttonStandardIconSize,
-                shape = RoundedCornerShape(SkydownUiTokens.fullCapsuleRadius),
-            )
+            val controls: @Composable (Modifier, Boolean) -> Unit = { controlsModifier, expanded ->
+                Row(
+                    modifier = controlsModifier,
+                    horizontalArrangement = if (expanded) Arrangement.SpaceBetween else Arrangement.spacedBy(SkydownUiTokens.stackSpacingPill),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    if (playbackFailed) {
+                        SkydownPremiumIconAction(
+                            icon = Icons.Filled.PlayArrow,
+                            contentDescription = stringResource(R.string.music_player_retry_preview),
+                            onClick = onPlayPause,
+                            accent = stateAccent,
+                            size = 48.dp,
+                            iconSize = 22.dp,
+                            shape = RoundedCornerShape(SkydownUiTokens.fullCapsuleRadius),
+                        )
+                    }
+                    SkydownPremiumIconAction(
+                        icon = Icons.AutoMirrored.Filled.OpenInNew,
+                        contentDescription = stringResource(R.string.music_card_spotify),
+                        onClick = onOpenSpotify,
+                        accent = SpotifyGreen,
+                        size = 48.dp,
+                        iconSize = SkydownUiTokens.buttonStandardIconSize,
+                        shape = RoundedCornerShape(SkydownUiTokens.fullCapsuleRadius),
+                    )
+                    SkydownPremiumIconAction(
+                        icon = Icons.Default.Close,
+                        contentDescription = stringResource(R.string.music_player_stop_preview),
+                        onClick = onStop,
+                        accent = colorScheme.onSurfaceVariant,
+                        size = 48.dp,
+                        iconSize = SkydownUiTokens.buttonStandardIconSize,
+                        shape = RoundedCornerShape(SkydownUiTokens.fullCapsuleRadius),
+                    )
+                }
+            }
+            val minimumInlineWidth = if (playbackFailed) 400.dp else 300.dp
+            if (largeText || maxWidth < minimumInlineWidth) {
+                Column(verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingCompact)) {
+                    metadata(Modifier.fillMaxWidth())
+                    controls(Modifier.fillMaxWidth(), true)
+                }
+            } else {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingCompact),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    metadata(Modifier.weight(1f))
+                    controls(Modifier, false)
+                }
+            }
         }
     }
 }
@@ -1124,8 +1218,8 @@ private fun ArtistPageHeroCard(
     BrandHeroCard(
         eyebrow = visualStyle.eyebrow,
         title = page.artistName,
-        subtitle = page.tagline ?: "${brand.displayTitle} Profil",
-        detail = page.bio ?: "Beschreibung fehlt noch.",
+        subtitle = page.tagline ?: stringResource(R.string.artist_profile_fallback, brand.displayTitle),
+        detail = page.bio?.takeIf { it.isNotBlank() },
         backgroundImageUrl = page.heroImageURL?.takeIf { it.isNotBlank() },
         accent = visualStyle.accent,
         secondaryAccent = visualStyle.secondaryAccent,
@@ -1134,10 +1228,12 @@ private fun ArtistPageHeroCard(
         onSurfaceClick = onSurfaceClick,
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingCompact)) {
-            ArtistPageHeroMotionStage(
-                page = page,
-                heroVideoPlayer = heroVideoPlayer,
-            )
+            if (!page.heroVideoURL.isNullOrBlank()) {
+                ArtistPageHeroMotionStage(
+                    page = page,
+                    heroVideoPlayer = heroVideoPlayer,
+                )
+            }
 
             ArtistPagePresenceGrid(
                 page = page,

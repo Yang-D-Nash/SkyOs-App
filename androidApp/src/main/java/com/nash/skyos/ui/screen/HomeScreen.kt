@@ -1,4 +1,5 @@
 package com.nash.skyos.ui.screen
+import com.nash.skyos.data.HomeMediaPriority
 
 import android.app.Application
 import android.content.Context
@@ -12,6 +13,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.rememberScrollState
@@ -90,6 +92,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
@@ -200,6 +204,7 @@ import kotlinx.coroutines.launch
 @Composable
 fun HomeScreen(
     onOpenCart: () -> Unit = {},
+    onOpenShop: (() -> Unit)? = null,
     onOpenProfile: () -> Unit = {},
     onOpenSettings: () -> Unit = {},
     onGuestSignIn: (() -> Unit)? = null,
@@ -335,8 +340,8 @@ fun HomeScreen(
         hasVideoSignal = uiState.featuredVideo != null,
     )
     val homeGreetingTitle = stringResource(R.string.home_hero_title)
-    val homeGreetingSubtitle = stringResource(R.string.home_hero_live_count, activeSignalCount, homeSignalTotal)
-    val homeGreetingDetail = stringResource(R.string.home_hero_detail)
+    val homeGreetingSubtitle = stringResource(R.string.home_hero_business_subtitle)
+    val homeGreetingDetail = stringResource(R.string.home_hero_business_detail)
     val colorScheme = MaterialTheme.colorScheme
     val homeAccent = colorScheme.skydownAccent()
     val homeMysticAccent = colorScheme.skydownAccentMystic()
@@ -347,7 +352,7 @@ fun HomeScreen(
             "track" -> homeSpotifyAccent
             else -> homeHighlightAccent
         }
-        if (heroPriorityTarget == target) base else base.copy(alpha = 0.33f)
+        base
     }
     val heroPillOrder: List<String> = when (heroPriorityTarget) {
         "track" -> listOf("track", "video")
@@ -541,21 +546,129 @@ fun HomeScreen(
                                 }
                             }
                         }
+                        HomeServicesOverview()
                         HomeAnimatedItem(order = 1) {
                             HomeUtilityRow(
                                 onOpenMusic = scrollHomeToMediaCluster,
                                 onOpenVideos = scrollHomeToMediaCluster,
-                                onOpenMerch = onOpenCart,
+                                onOpenMerch = onOpenShop ?: onOpenCart,
                                 onOpenSettings = onOpenSettings,
                             )
                         }
-                        HomeAnimatedItem(order = 2) {
+                    }
+                }
+
+                item {
+                    HomeAnimatedItem(order = 2) {
+                        val homeMediaColorScheme = MaterialTheme.colorScheme
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 2.dp),
+                            verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingDense),
+                        ) {
+                            Text(
+                                text = stringResource(R.string.home_section_current),
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.Medium,
+                                color = homeMediaColorScheme.onSurfaceVariant,
+                            )
+                        HomeMediaCluster(
+                            uiState = uiState,
+                            isTrackPlaying = currentAudioKey == uiState.featuredTrack?.let(::homeTrackAudioKey),
+                            isVideoPlaying = currentVideoId == uiState.featuredVideo?.id,
+                            player = videoPlayer,
+                            onPlayTrackToggle = { track ->
+                                val previewUrl = track.previewUrl
+                                if (previewUrl.isNullOrBlank()) return@HomeMediaCluster
+                                val audioKey = homeTrackAudioKey(track)
+                                if (currentAudioKey == audioKey) {
+                                    audioPlayer.stop()
+                                    audioPlayer.clearMediaItems()
+                                    currentAudioKey = null
+                                } else {
+                                    videoPlayer.pause()
+                                    videoPlayer.seekTo(0)
+                                    currentVideoId = null
+                                    audioPlayer.setMediaItem(MediaItem.fromUri(previewUrl))
+                                    audioPlayer.prepare()
+                                    audioPlayer.play()
+                                    currentAudioKey = audioKey
+                                }
+                            },
+                            onPlayVideoToggle = { video ->
+                                val playbackUrl = video.nativePlaybackUrl
+                                if (playbackUrl.isBlank()) return@HomeMediaCluster
+                                if (currentVideoId == video.id) {
+                                    videoPlayer.pause()
+                                    videoPlayer.seekTo(0)
+                                    currentVideoId = null
+                                } else {
+                                    audioPlayer.stop()
+                                    audioPlayer.clearMediaItems()
+                                    currentAudioKey = null
+                                    videoPlayer.setMediaItem(MediaItem.fromUri(playbackUrl))
+                                    videoPlayer.prepare()
+                                    videoPlayer.play()
+                                    currentVideoId = video.id
+                                }
+                            },
+                            onOpenSpotify = { track ->
+                                openTrackInSpotify(
+                                    context = context,
+                                    spotifyArtistId = track.spotifyArtistId,
+                                    spotifyTrackId = track.spotifyTrackId,
+                                    externalUrl = track.externalUrl,
+                                )
+                            },
+                            onOpenVideoHub = { video ->
+                                audioPlayer.stop()
+                                audioPlayer.clearMediaItems()
+                                currentAudioKey = null
+                                videoPlayer.pause()
+                                videoPlayer.seekTo(0)
+                                currentVideoId = null
+                                selectedVideoHubId = video.id
+                                activeDestination = homeDestinationVideoHub
+                            },
+                            onOpenOriginal = { video ->
+                                val originalUrl = video.openUrl.trim().ifBlank { video.inlineEmbedUrl.trim() }
+                                if (originalUrl.isBlank()) return@HomeMediaCluster
+                                videoPlayer.pause()
+                                videoPlayer.seekTo(0)
+                                currentVideoId = null
+                                inAppOriginalVideoTitle = video.title.ifBlank { defaultOriginalVideoTitle }
+                                inAppOriginalVideoUrl = originalUrl
+                            },
+                        )
+                        }
+                    }
+                }
+
+                item {
+                    Column(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalArrangement = Arrangement.spacedBy(sectionSpacing),
+                    ) {
+                        HomeAnimatedItem(order = 3) {
+                            var showsArtistLinks by rememberSaveable { mutableStateOf(false) }
+                            Column(verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingCompact)) {
+                                BrandActionButton(
+                                    text = stringResource(if (showsArtistLinks) R.string.home_artist_links_hide else R.string.home_artist_links_title),
+                                    onClick = { showsArtistLinks = !showsArtistLinks },
+                                    accent = MaterialTheme.colorScheme.primary,
+                                    filled = false,
+                                    modifier = Modifier.fillMaxWidth().testTag("home.artist_links.expand"),
+                                )
+                            if (showsArtistLinks) {
                             HomeArtistSocialLinksRow(
                                 onOpenMusic = scrollHomeToMediaCluster,
                                 onOpenArtistPage = onOpenArtistPage,
                             )
+                            }
+                            }
                         }
-                        HomeAnimatedItem(order = 3) {
+                        HomeAnimatedItem(order = 4) {
                             HomeProductivityOverviewCard(
                                 remindersToday = uiState.dueTodayReminders,
                                 remindersUpcoming = uiState.upcomingReminders,
@@ -652,94 +765,6 @@ fun HomeScreen(
                                     viewModel.refresh()
                                 },
                             )
-                        }
-                        Spacer(Modifier.height(10.dp))
-                    }
-                }
-
-                item {
-                    HomeAnimatedItem(order = 4) {
-                        val homeMediaColorScheme = MaterialTheme.colorScheme
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 2.dp),
-                            verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingDense),
-                        ) {
-                            Text(
-                                text = stringResource(R.string.home_section_current),
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.Medium,
-                                color = homeMediaColorScheme.onSurface.copy(alpha = 0.50f),
-                            )
-                        HomeMediaCluster(
-                            uiState = uiState,
-                            isTrackPlaying = currentAudioKey == uiState.featuredTrack?.let(::homeTrackAudioKey),
-                            isVideoPlaying = currentVideoId == uiState.featuredVideo?.id,
-                            player = videoPlayer,
-                            onPlayTrackToggle = { track ->
-                                val previewUrl = track.previewUrl
-                                if (previewUrl.isNullOrBlank()) return@HomeMediaCluster
-                                val audioKey = homeTrackAudioKey(track)
-                                if (currentAudioKey == audioKey) {
-                                    audioPlayer.stop()
-                                    audioPlayer.clearMediaItems()
-                                    currentAudioKey = null
-                                } else {
-                                    videoPlayer.pause()
-                                    videoPlayer.seekTo(0)
-                                    currentVideoId = null
-                                    audioPlayer.setMediaItem(MediaItem.fromUri(previewUrl))
-                                    audioPlayer.prepare()
-                                    audioPlayer.play()
-                                    currentAudioKey = audioKey
-                                }
-                            },
-                            onPlayVideoToggle = { video ->
-                                val playbackUrl = video.nativePlaybackUrl
-                                if (playbackUrl.isBlank()) return@HomeMediaCluster
-                                if (currentVideoId == video.id) {
-                                    videoPlayer.pause()
-                                    videoPlayer.seekTo(0)
-                                    currentVideoId = null
-                                } else {
-                                    audioPlayer.stop()
-                                    audioPlayer.clearMediaItems()
-                                    currentAudioKey = null
-                                    videoPlayer.setMediaItem(MediaItem.fromUri(playbackUrl))
-                                    videoPlayer.prepare()
-                                    videoPlayer.play()
-                                    currentVideoId = video.id
-                                }
-                            },
-                            onOpenSpotify = { track ->
-                                openTrackInSpotify(
-                                    context = context,
-                                    spotifyArtistId = track.spotifyArtistId,
-                                    spotifyTrackId = track.spotifyTrackId,
-                                    externalUrl = track.externalUrl,
-                                )
-                            },
-                            onOpenVideoHub = { video ->
-                                audioPlayer.stop()
-                                audioPlayer.clearMediaItems()
-                                currentAudioKey = null
-                                videoPlayer.pause()
-                                videoPlayer.seekTo(0)
-                                currentVideoId = null
-                                selectedVideoHubId = video.id
-                                activeDestination = homeDestinationVideoHub
-                            },
-                            onOpenOriginal = { video ->
-                                val originalUrl = video.openUrl.trim().ifBlank { video.inlineEmbedUrl.trim() }
-                                if (originalUrl.isBlank()) return@HomeMediaCluster
-                                videoPlayer.pause()
-                                videoPlayer.seekTo(0)
-                                currentVideoId = null
-                                inAppOriginalVideoTitle = video.title.ifBlank { defaultOriginalVideoTitle }
-                                inAppOriginalVideoUrl = originalUrl
-                            },
-                        )
                         }
                     }
                 }
@@ -1558,6 +1583,49 @@ private fun HomeReminderCaptureSheet(
 }
 
 @Composable
+private fun HomeServicesOverview() {
+    var showsProjectDraft by rememberSaveable { mutableStateOf(false) }
+    if (showsProjectDraft) ProjectInquiryDraftDialog(onDismiss = { showsProjectDraft = false })
+    val offerings = listOf(
+        Triple("video", R.string.home_services_video_title, R.string.home_services_video_detail),
+        Triple("studio", R.string.home_services_studio_title, R.string.home_services_studio_detail),
+        Triple("development", R.string.home_services_development_title, R.string.home_services_development_detail),
+        Triple("merch", R.string.home_services_merch_title, R.string.home_services_merch_detail),
+    )
+    SkydownCard(modifier = Modifier.testTag("home.services")) {
+        Text(stringResource(R.string.home_services_title), style = MaterialTheme.typography.titleMedium)
+        offerings.forEach { (id, title, detail) ->
+            var expanded by rememberSaveable(id) { mutableStateOf(false) }
+            Column {
+                Row(
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                        .clickable(
+                            role = androidx.compose.ui.semantics.Role.Button,
+                            onClickLabel = stringResource(if (expanded) R.string.home_services_hide else R.string.home_services_show),
+                        ) { expanded = !expanded }
+                        .testTag("home.services.$id"),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(stringResource(title), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                    Text(if (expanded) "−" else "+", modifier = Modifier.padding(horizontal = 12.dp))
+                }
+                if (expanded) {
+                    Text(stringResource(detail), style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(bottom = 12.dp))
+                }
+            }
+        }
+        BrandActionButton(
+            text = stringResource(R.string.project_draft_title),
+            onClick = { showsProjectDraft = true },
+            accent = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("home.services.prepare_project"),
+        )
+    }
+}
+
+@Composable
 private fun HomeUtilityRow(
     onOpenMusic: () -> Unit,
     onOpenVideos: () -> Unit,
@@ -1595,21 +1663,55 @@ private fun HomeUtilityRow(
             text = stringResource(R.string.home_explore_title),
             style = MaterialTheme.typography.labelSmall,
             fontWeight = FontWeight.Medium,
-            color = colorScheme.onSurface.copy(alpha = 0.50f),
+            color = colorScheme.onSurfaceVariant,
         )
-        LazyRow(
-            horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingPill),
-        ) {
-            items(items) { item ->
-                val tint = utilityTint(item.id)
-                SkydownPortalChip(
-                    label = item.label,
-                    icon = item.icon,
-                    tint = tint,
-                    onClick = item.action,
-                )
+        val columns = if (LocalDensity.current.fontScale >= 1.5f) 1 else 2
+        items.chunked(columns).forEach { group ->
+            Row(horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingPill)) {
+                group.forEach { item ->
+                    HomeDestinationCard(item.label, item.icon, utilityTint(item.id), item.action,
+                        Modifier.weight(1f).testTag("home.utility.${item.id}"))
+                }
+                if (group.size < columns) Spacer(Modifier.weight(1f))
             }
         }
+    }
+}
+
+@Composable
+private fun HomeDestinationCard(
+    label: String,
+    icon: ImageVector,
+    tint: Color,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val view = LocalView.current
+    val scheme = MaterialTheme.colorScheme
+    val interactionSource = remember { MutableInteractionSource() }
+    val reduceMotion = rememberSkydownReduceMotion()
+    val shape = RoundedCornerShape(SkydownUiTokens.cardCornerRadius)
+    Row(
+        modifier = modifier
+            .then(if (reduceMotion) Modifier else Modifier.skydownPressable(interactionSource))
+            .clip(shape)
+            .background(scheme.skydownCardBackground())
+            .border(SkydownUiTokens.elevationHairline, scheme.onSurfaceVariant.copy(alpha = 0.18f), shape)
+            .clickable(interactionSource = interactionSource, indication = null, role = Role.Button) {
+                view.performSkydownHaptic(SkydownHapticKind.Selection)
+                onClick()
+            }
+            .heightIn(min = SkydownUiTokens.destinationCardMinimumHeight)
+            .padding(SkydownUiTokens.cardPadding),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingPill),
+    ) {
+        Icon(icon, contentDescription = null, tint = tint,
+            modifier = Modifier.size(SkydownUiTokens.portalChipIconSurfaceSize))
+        Text(label, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold,
+            color = scheme.onSurface, modifier = Modifier.weight(1f))
+        Icon(Icons.Default.ChevronRight, contentDescription = null, tint = scheme.onSurfaceVariant,
+            modifier = Modifier.size(SkydownUiTokens.buttonCompactIconSize))
     }
 }
 
@@ -2585,12 +2687,7 @@ private fun HomeDailyOpsStrip(
     val colorScheme = MaterialTheme.colorScheme
     val view = LocalView.current
     val currentHour = remember { Calendar.getInstance().get(Calendar.HOUR_OF_DAY) }
-    val priorityTarget = when {
-        !hasTrackSignal -> "music"
-        !hasVideoSignal -> "visuals"
-        currentHour in 5..11 -> "music"
-        else -> "visuals"
-    }
+    val priorityTarget = if (HomeMediaPriority.choose(hasTrackSignal, hasVideoSignal, currentHour) == HomeMediaPriority.Music) "music" else "visuals"
     val priorityAccent = when (priorityTarget) {
         "music" -> colorScheme.skydownSpotify()
         else -> colorScheme.skydownAccentHighlight()
@@ -3298,10 +3395,8 @@ private fun homeHeroPriorityTarget(
     hasTrackSignal: Boolean,
     hasVideoSignal: Boolean,
 ): String {
-    if (!hasTrackSignal) return "track"
-    if (!hasVideoSignal) return "video"
     val hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
-    return if (hour < 12) "track" else "video"
+    return if (HomeMediaPriority.choose(hasTrackSignal, hasVideoSignal, hour) == HomeMediaPriority.Music) "track" else "video"
 }
 
 private fun homeHasSpotifyTarget(track: com.skydown.shared.model.Track): Boolean {
@@ -4029,6 +4124,6 @@ private fun shareFounderBriefingToWhatsApp(context: android.content.Context, tex
 
 private const val homeDestinationNicmaProducer = "home_nicma_producer"
 private const val homeDestinationVideoHub = "home_video_hub"
-/** LazyColumn index of [HomeMediaCluster] (0-based: hero, utility, media, footer). */
+/** LazyColumn index of [HomeMediaCluster]: hero + utility, media, workspace, footer. */
 private const val homeMediaClusterSectionIndex = 1
 private const val homeSignalTotal = 2

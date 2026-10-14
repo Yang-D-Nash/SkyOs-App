@@ -9,6 +9,7 @@ struct ArtistPageView: View {
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.openURL) private var openURL
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @StateObject private var tracksViewModel = ArtistPageTracksViewModel()
     @StateObject private var audioManager = AudioPlayerManager()
 
@@ -191,10 +192,8 @@ struct ArtistPageView: View {
     }
 
     private var miniBarTrack: Track? {
-        if isMiniBarDismissed {
-            return nowPlayingTrack
-        }
-        return nowPlayingTrack ?? spotlightTrack
+        guard !isMiniBarDismissed else { return nil }
+        return nowPlayingTrack
     }
 
     private var linkCount: Int {
@@ -209,7 +208,7 @@ struct ArtistPageView: View {
         if tracksViewModel.isLoading {
             return "Sync"
         }
-        return topTracks.isEmpty ? "Leer" : "\(topTracks.count) Songs"
+        return tracksViewModel.tracks.isEmpty ? "Leer" : "\(tracksViewModel.tracks.count) Songs"
     }
 
     private var artistReachLabel: String {
@@ -266,11 +265,12 @@ struct ArtistPageView: View {
                 .padding(.bottom, SkydownLayout.screenBottomPadding)
             }
             .background(AppColors.screenGradient(for: colorScheme).ignoresSafeArea())
+            .accessibilityIdentifier("artist.page.screen")
             .safeAreaInset(edge: .bottom) {
                 if let miniBarTrack {
                     nowPlayingMiniBar(
                         track: miniBarTrack,
-                        isPlaying: audioManager.currentlyPlayingId == miniBarTrack.trackId
+                        isPlaying: audioManager.isPlaying
                     )
                         .padding(.horizontal, SkydownLayout.screenHorizontalPadding)
                         .padding(.bottom, 54)
@@ -281,25 +281,17 @@ struct ArtistPageView: View {
             .skydownNavigationChrome(colorScheme: colorScheme)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
-                    SkydownBrandActionButton(
-                        title: onBack == nil
-                            ? AppLocalized.text("common.close", fallback: "Schliessen")
-                            : AppLocalized.text("common.back", fallback: "Zurueck"),
-                        accent: AppColors.accent(for: colorScheme),
-                        colorScheme: colorScheme,
-                        role: .muted,
-                        font: .subheadline.weight(.semibold),
-                        cornerRadius: SkydownLayout.denseRadius,
-                        verticalPadding: 8,
-                        expandToFullWidth: false,
-                        action: {
-                            if let onBack {
-                                onBack()
-                            } else {
-                                dismiss()
-                            }
-                        }
-                    )
+                    Button {
+                        if let onBack { onBack() } else { dismiss() }
+                    } label: {
+                        Image(systemName: onBack == nil ? "xmark" : "chevron.backward")
+                            .frame(minWidth: SkydownLayout.minimumTouchTarget,
+                                   minHeight: SkydownLayout.minimumTouchTarget)
+                    }
+                    .accessibilityLabel(onBack == nil
+                        ? AppLocalized.text("common.close", fallback: "Schließen")
+                        : AppLocalized.text("common.back", fallback: "Zurück"))
+                    .accessibilityIdentifier("artist.page.back")
                     .skydownInteractiveFeedback()
                 }
 
@@ -418,116 +410,105 @@ struct ArtistPageView: View {
         }
     }
 
-    private func nowPlayingMiniBar(track: Track, isPlaying: Bool) -> some View {
-        HStack(spacing: SkydownLayout.stackSpacingCompact) {
-            ArtistEqualizerPulse(
-                isActive: isPlaying,
-                tint: AppColors.spotify(for: colorScheme)
-            )
-
-            VStack(alignment: .leading, spacing: 2) {
-                Text("Now Playing")
-                    .font(.caption2.weight(.medium))
-                    .foregroundColor(AppColors.secondaryText(for: colorScheme))
-                Text(track.trackName)
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundColor(AppColors.text(for: colorScheme))
-                    .lineLimit(1)
-            }
-
-            Spacer(minLength: 0)
-
-            if let spotifyURL = spotifyURL(for: track) {
-                SkydownPremiumIconAction(
-                    systemImage: "arrow.up.forward",
-                    tint: AppColors.spotify(for: colorScheme),
-                    colorScheme: colorScheme,
-                    size: SkydownLayout.iconActionCompactSurfaceSize,
-                    iconSize: 13,
-                    accessibilityLabel: "Spotify öffnen"
-                ) {
-                    openURL(spotifyURL)
-                }
-            }
-
-            SkydownPremiumIconAction(
-                systemImage: isPlaying ? "pause.fill" : "play.fill",
-                tint: AppColors.spotify(for: colorScheme),
-                colorScheme: colorScheme,
-                isSelected: isPlaying,
-                size: SkydownLayout.iconActionCompactSurfaceSize,
-                iconSize: 13,
-                accessibilityLabel: isPlaying ? "Preview pausieren" : "Preview abspielen"
-            ) {
-                isMiniBarDismissed = false
-                selectedTrackID = track.trackId
-                audioManager.playPreview(for: track)
-            }
-
-            SkydownPremiumIconAction(
-                systemImage: "xmark",
-                tint: AppColors.text(for: colorScheme).opacity(0.78),
-                colorScheme: colorScheme,
-                size: SkydownLayout.iconActionCompactSurfaceSize,
-                iconSize: 12,
-                accessibilityLabel: "Mini Player schließen"
-            ) {
-                isMiniBarDismissed = true
-                audioManager.stop()
-            }
+    private func spotifyURL(for track: Track) -> URL? {
+        if let id = track.spotifyTrackID, !id.isEmpty,
+           id.allSatisfy({ $0.isASCII && ($0.isLetter || $0.isNumber) }) {
+            return URL(string: "https://open.spotify.com/track/\(id)")
         }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 10)
-        .background(
-            RoundedRectangle(cornerRadius: SkydownLayout.buttonCornerRadius, style: .continuous)
-                .fill(
-                    LinearGradient(
-                        colors: [
-                            AppColors.cardBackground(for: colorScheme).opacity(0.94),
-                            AppColors.secondaryBackground(for: colorScheme).opacity(0.82),
-                            AppColors.spotifySurface(for: colorScheme).opacity(0.38)
-                        ],
-                        startPoint: .topLeading,
-                        endPoint: .bottomTrailing
-                    )
-                )
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: SkydownLayout.buttonCornerRadius, style: .continuous)
-                .stroke(AppColors.spotify(for: colorScheme).opacity(0.20), lineWidth: 1)
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: SkydownLayout.buttonCornerRadius, style: .continuous)
-                .stroke(
-                    LinearGradient(
-                        colors: [
-                            .white.opacity(colorScheme == .dark ? 0.20 : 0.30),
-                            AppColors.spotify(for: colorScheme).opacity(0.24)
-                        ],
-                        startPoint: .topLeading,
-                        endPoint: .bottomTrailing
-                    ),
-                    lineWidth: 0.8
-                )
-        )
+        let query = "\(track.artistName ?? artistName) \(track.trackName)"
+        var components = URLComponents(string: "https://open.spotify.com")
+        components?.path = "/search/\(query)"
+        return components?.url
     }
 
-    private func spotifyURL(for track: Track) -> URL? {
-        if let trackID = track.spotifyTrackID?.trimmingCharacters(in: .whitespacesAndNewlines), !trackID.isEmpty {
-            return URL(string: "https://open.spotify.com/track/\(trackID)")
+    private func nowPlayingMiniBar(track: Track, isPlaying: Bool) -> some View {
+        let accent = AppColors.accent(for: colorScheme)
+        let layout = dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: SkydownLayout.stackSpacingCompact))
+            : AnyLayout(HStackLayout(spacing: SkydownLayout.stackSpacingCompact))
+
+        return layout {
+            HStack(alignment: .center, spacing: SkydownLayout.stackSpacingCompact) {
+                MusicArtworkThumbnail(imageURL: track.artworkUrl100, size: SkydownLayout.musicPlayerArtworkSize,
+                                      fallbackSymbol: "music.note", colorScheme: colorScheme)
+                VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingNano) {
+                    HStack(alignment: .center, spacing: SkydownLayout.stackSpacingDense) {
+                        ArtistEqualizerPulse(isActive: isPlaying, tint: accent)
+                            .accessibilityHidden(true)
+                        Text(AppLocalized.text(audioManager.playbackFailed ? "music.player.failed" :
+                                                (isPlaying ? "music.player.playing" : "music.player.waiting"),
+                                               fallback: "Preview"))
+                            .font(AppTypography.editorialFootnote)
+                            .foregroundStyle(audioManager.playbackFailed ? AppColors.error(for: colorScheme) :
+                                             AppColors.secondaryText(for: colorScheme))
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    Text(track.trackName)
+                        .font(AppTypography.listTitle)
+                        .foregroundStyle(AppColors.text(for: colorScheme))
+                        .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 2)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Text(track.artistName ?? artistName)
+                        .font(AppTypography.listMeta)
+                        .foregroundStyle(AppColors.secondaryText(for: colorScheme))
+                        .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .accessibilityElement(children: .combine)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+
+            HStack(spacing: SkydownLayout.stackSpacingMicro) {
+                if let spotifyURL = spotifyURL(for: track) {
+                    SkydownPremiumIconAction(
+                        systemImage: "arrow.up.right", tint: AppColors.spotify(for: colorScheme),
+                        colorScheme: colorScheme, size: SkydownLayout.minimumTouchTarget,
+                        accessibilityLabel: AppLocalized.text("music.player.open_spotify", fallback: "Spotify öffnen")
+                    ) { openURL(spotifyURL) }
+                    .accessibilityIdentifier("music.player.open_spotify")
+                }
+
+                // playPreview toggles an active request OFF; it is not a pause/resume API.
+                SkydownPremiumIconAction(
+                    systemImage: audioManager.playbackFailed ? "arrow.clockwise" : "stop.fill",
+                    tint: accent, colorScheme: colorScheme,
+                    isSelected: isPlaying, size: SkydownLayout.minimumTouchTarget,
+                    accessibilityLabel: AppLocalized.text(audioManager.playbackFailed ? "music.player.retry" : "music.player.stop",
+                                                         fallback: "Preview beenden")
+                ) {
+                    isMiniBarDismissed = false
+                    selectedTrackID = track.trackId
+                    audioManager.playPreview(for: track)
+                }
+                .accessibilityIdentifier("music.player.preview_action")
+
+                if audioManager.playbackFailed {
+                    SkydownPremiumIconAction(
+                        systemImage: "xmark", tint: AppColors.secondaryText(for: colorScheme),
+                        colorScheme: colorScheme, size: SkydownLayout.minimumTouchTarget,
+                        accessibilityLabel: AppLocalized.text("music.player.close", fallback: "Player schließen")
+                    ) {
+                        isMiniBarDismissed = true
+                        audioManager.stop()
+                    }
+                    .accessibilityIdentifier("music.player.close")
+                }
+            }
         }
-        if let artistID = track.spotifyArtistID?.trimmingCharacters(in: .whitespacesAndNewlines), !artistID.isEmpty {
-            return URL(string: "https://open.spotify.com/artist/\(artistID)")
+        .padding(SkydownLayout.inlineSurfacePadding)
+        .background(AppColors.cardBackground(for: colorScheme),
+                    in: RoundedRectangle(cornerRadius: SkydownLayout.cardCornerRadius, style: .continuous))
+        .overlay {
+            RoundedRectangle(cornerRadius: SkydownLayout.cardCornerRadius, style: .continuous)
+                .stroke(accent.opacity(0.18), lineWidth: 1)
         }
-        if let external = track.externalURL?.trimmingCharacters(in: .whitespacesAndNewlines), external.contains("spotify.com") {
-            return URL(string: external)
-        }
-        return nil
     }
 
     private struct ArtistEqualizerPulse: View {
         let isActive: Bool
         let tint: Color
+        @Environment(\.accessibilityReduceMotion) private var reduceMotion
         @State private var animate = false
 
         var body: some View {
@@ -537,20 +518,22 @@ struct ArtistPageView: View {
                         .fill(tint.opacity(isActive ? 0.9 : 0.45))
                         .frame(width: 3, height: 12)
                         .scaleEffect(
-                            y: isActive
+                            y: isActive && !reduceMotion
                                 ? (animate ? 1.2 - CGFloat(index) * 0.15 : 0.55 + CGFloat(index) * 0.1)
                                 : 0.65
                         )
                         .animation(
-                            isActive
+                            isActive && !reduceMotion
                                 ? .easeInOut(duration: 0.45).repeatForever(autoreverses: true).delay(Double(index) * 0.08)
-                                : .easeOut(duration: 0.2),
+                                : nil,
                             value: animate
                         )
                 }
             }
             .frame(width: 16, height: 14, alignment: .center)
-            .onAppear { animate = true }
+            .onAppear { animate = isActive && !reduceMotion }
+            .onChange(of: isActive) { _, active in animate = active && !reduceMotion }
+            .onChange(of: reduceMotion) { _, reduced in animate = isActive && !reduced }
         }
     }
 
@@ -904,7 +887,7 @@ struct ArtistPageView: View {
                                 .foregroundColor(.white)
                                 .shadow(color: .black.opacity(0.28), radius: 14, y: 6)
 
-                            Text(displayPage.tagline ?? "\(brand.displayTitle) Profil")
+                            Text(displayPage.tagline ?? String(format: AppLocalized.text("artist.profile.fallback", fallback: "%@ Profil"), brand.displayTitle))
                                 .font(.subheadline.weight(.semibold))
                                 .foregroundColor(.white.opacity(0.86))
                                 .lineLimit(2)
@@ -924,11 +907,16 @@ struct ArtistPageView: View {
             }
 
             VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingRelaxed) {
-                Text(displayPage.bio ?? "Noch keine Beschreibung.")
-                    .font(.body)
-                    .foregroundColor(AppColors.secondaryText(for: colorScheme))
+                if let bio = displayPage.bio?.trimmedNilIfEmpty {
+                    Text(bio)
+                        .font(.body)
+                        .foregroundColor(AppColors.secondaryText(for: colorScheme))
+                }
 
-                artistHeroMotionStage
+                // The hero already shows the image; only a distinct video adds content here.
+                if displayPage.heroVideoURL?.trimmedNilIfEmpty != nil {
+                    artistHeroMotionStage
+                }
 
                 artistSessionDeck
 
@@ -1037,15 +1025,15 @@ struct ArtistPageView: View {
             ArtistSectionBanner(
                 title: "Spotlight",
                 subtitle: spotlightTrack == nil
-                    ? "Folgt dem Feed"
-                    : "Tippen startet die Preview",
+                    ? AppLocalized.text("artist.spotlight.feed", fallback: "Folgt dem Feed")
+                    : AppLocalized.text("artist.spotlight.preview", fallback: "Tippen startet die Preview"),
                 icon: "sparkles",
                 colorScheme: colorScheme,
                 accent: artistAccent,
                 tag: spotlightTrack == nil ? "PROFILE" : "LIVE"
             )
 
-            Text(displayPage.tagline ?? "\(displayPage.artistName) auf \(brand.displayTitle) entdecken.")
+            Text(displayPage.tagline ?? String(format: AppLocalized.text("artist.spotlight.discover", fallback: "%@ auf %@ entdecken."), displayPage.artistName, brand.displayTitle))
                 .font(.title3.weight(.semibold))
                 .foregroundColor(AppColors.text(for: colorScheme))
 
@@ -1145,40 +1133,45 @@ struct ArtistPageView: View {
     }
 
     private func minimalTrackRow(track: Track) -> some View {
-        let isSelected = selectedTrackID == track.trackId
+        let hasActiveRequest = audioManager.currentlyPlayingId == track.trackId && !audioManager.playbackFailed
+        let needsRetry = audioManager.currentlyPlayingId == track.trackId && audioManager.playbackFailed
+        let hasPreview = track.previewUrl?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false
         return Button {
             isMiniBarDismissed = false
             selectedTrackID = track.trackId
             audioManager.playPreview(for: track)
         } label: {
             HStack(spacing: SkydownLayout.stackSpacingCompact) {
-                AsyncImage(url: URL(string: track.artworkUrl100 ?? "")) { image in
-                    image.resizable().scaledToFill()
-                } placeholder: {
-                    RoundedRectangle(cornerRadius: SkydownLayout.microCorner, style: .continuous)
-                        .fill(AppColors.secondaryBackground(for: colorScheme))
-                }
-                .frame(width: 44, height: 44)
-                .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.microCorner, style: .continuous))
+                MusicArtworkThumbnail(imageURL: track.artworkUrl100, size: SkydownLayout.minimumTouchTarget,
+                                      fallbackSymbol: "music.note", colorScheme: colorScheme)
 
                 VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingHairline) {
                     Text(track.trackName)
-                        .font(.subheadline.weight(.semibold))
+                        .font(AppTypography.listTitle)
                         .foregroundColor(AppColors.text(for: colorScheme))
-                        .lineLimit(1)
+                        .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 2)
+                        .fixedSize(horizontal: false, vertical: true)
                     Text(track.collectionName ?? displayPage.artistName)
-                        .font(.caption)
+                        .font(AppTypography.listMeta)
                         .foregroundColor(AppColors.secondaryText(for: colorScheme))
-                        .lineLimit(1)
+                        .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
                 Spacer(minLength: 0)
-                Image(systemName: isSelected ? "speaker.wave.2.fill" : "play.fill")
+                Image(systemName: needsRetry ? "arrow.clockwise" : (hasActiveRequest ? "stop.fill" : "play.fill"))
                     .font(.caption.weight(.semibold))
-                    .foregroundColor(AppColors.spotify(for: colorScheme).opacity(isSelected ? 1 : 0.8))
+                    .foregroundColor(AppColors.accent(for: colorScheme))
+                    .accessibilityHidden(true)
             }
             .padding(.vertical, 4)
         }
         .buttonStyle(.plain)
+        .disabled(!hasPreview)
+        .opacity(hasPreview ? 1 : 0.55)
+        .accessibilityLabel(track.trackName)
+        .accessibilityHint(AppLocalized.text(needsRetry ? "music.player.retry" :
+                                            (hasActiveRequest ? "music.player.stop" : "music.player.play"),
+                                            fallback: "Preview abspielen"))
     }
 
     private var linksCard: some View {

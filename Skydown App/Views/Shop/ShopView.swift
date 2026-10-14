@@ -20,6 +20,7 @@ struct ShopView: View {
     private let onOpenSettings: () -> Void
     private let onGuestSignIn: (() -> Void)?
     @State private var selectedItem: MerchandiseItem?
+    @State private var isCatalogAdminPresented = false
     @State private var selectedCollabLaneID = MerchandiseCollabLane.allID
     @Environment(\.colorScheme) private var colorScheme
 
@@ -196,9 +197,10 @@ struct ShopView: View {
                                         onToggleStore: {
                                             Task { await viewModel.toggleStoreOpen() }
                                         },
-                                        onSyncShopify: {
-                                            Task { await viewModel.syncShopifyCatalog() }
-                                        }
+                                        onRefreshCatalog: {
+                                            viewModel.fetchData()
+                                        },
+                                        onManageCatalog: { isCatalogAdminPresented = true }
                                     )
                                 }
 
@@ -318,8 +320,12 @@ struct ShopView: View {
                             .background(AppColors.primaryBackground(for: colorScheme))
                     }
                 }
+                .sheet(isPresented: $isCatalogAdminPresented, onDismiss: { viewModel.fetchData() }) {
+                    MerchCatalogAdminView()
+                }
             }
         }
+        .accessibilityIdentifier("shop.screen")
         .fancyToast(
             isPresented: $viewModel.showToast,
             message: viewModel.toastMessage,
@@ -549,15 +555,11 @@ private struct ShopWelcomeQuickEntryCard: View {
             }
             VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingMicro) {
                 ForEach(quickLanes, id: \.id) { lane in
-                    HomeActionButton(
-                        title: lane.id == selectedLaneID
-                            ? String(format: AppLocalized.text("shop.welcome.active_lane", fallback: "Active · %@"), lane.title)
-                            : lane.title,
-                        subtitle: lane.subtitle,
-                        icon: "bag.fill",
+                    MerchandiseCollabSidebarButton(
+                        lane: lane,
+                        isSelected: lane.id == selectedLaneID,
                         colorScheme: colorScheme,
-                        brand: .neutral,
-                        isPrimary: lane.id == selectedLaneID
+                        compact: true
                     ) {
                         onOpenLane(lane)
                     }
@@ -693,7 +695,8 @@ private struct ShopAdminControlsPanel: View {
     let isStoreOpen: Bool
     let isSyncingCatalog: Bool
     let onToggleStore: () -> Void
-    let onSyncShopify: () -> Void
+    let onRefreshCatalog: () -> Void
+    let onManageCatalog: () -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingCompact) {
@@ -721,7 +724,17 @@ private struct ShopAdminControlsPanel: View {
                     )
             }
 
-            HStack(spacing: SkydownLayout.stackSpacingPill) {
+            VStack(spacing: SkydownLayout.stackSpacingPill) {
+                HomeActionButton(
+                    title: "Pieces & Kategorien",
+                    subtitle: "Preise, Kosten, Varianten, Bestand und Sichtbarkeit pflegen.",
+                    icon: "square.grid.2x2.fill",
+                    colorScheme: colorScheme,
+                    brand: .neutral,
+                    isPrimary: true
+                ) { onManageCatalog() }
+
+                VStack(spacing: SkydownLayout.stackSpacingPill) {
                 HomeActionButton(
                     title: isUpdatingStoreState
                         ? AppLocalized.text("shop.admin.store.updating", fallback: "Store wird aktualisiert…")
@@ -740,15 +753,16 @@ private struct ShopAdminControlsPanel: View {
 
                 HomeActionButton(
                     title: isSyncingCatalog
-                        ? AppLocalized.text("shop.admin.syncing", fallback: "Synchronisiert…")
-                        : AppLocalized.text("shop.admin.sync", fallback: "Synchronisieren"),
-                    subtitle: AppLocalized.text("shop.admin.sync.hint", fallback: "Katalog mit Shopify synchronisieren."),
+                        ? AppLocalized.text("shop.admin.catalog.loading", fallback: "Katalog wird geladen…")
+                        : AppLocalized.text("shop.admin.catalog.refresh", fallback: "Katalog aktualisieren"),
+                    subtitle: AppLocalized.text("shop.admin.catalog.hint", fallback: "Eigenen Firebase-Katalog neu laden."),
                     icon: "arrow.triangle.2.circlepath",
                     colorScheme: colorScheme,
                     brand: .neutral,
                     isPrimary: false
-                ) { onSyncShopify() }
+                ) { onRefreshCatalog() }
                 .disabled(isSyncingCatalog)
+                }
             }
         }
         .padding(14)

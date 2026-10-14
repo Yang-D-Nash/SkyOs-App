@@ -4,6 +4,7 @@ const admin = require("firebase-admin");
 const {HttpsError} = require("firebase-functions/v2/https");
 const {OWNER_EMAIL, USER_QUOTA_PLANS, USER_ROLES} = require("./constants");
 const {areRegistrationsBlocked} = require("./runtime-config");
+const {assertAccountWritesAllowed, readAccountWriteLifecycle, recordAccountWriteLifecycle} = require("./account-commerce-lifecycle");
 const {defaultAiLimitsForQuotaPlan, defaultQuotaPlanForRole, normalizeEmail, setUserRoleClaims} = require("./roles");
 
 function nonEmptyString(value) {
@@ -46,6 +47,7 @@ async function bootstrapRegisteredUser(request) {
   }
 
   const email = normalizeEmail(request.auth?.token?.email);
+  await assertAccountWritesAllowed(uid);
   if (!email) {
     throw new HttpsError("failed-precondition", "E-Mail im Auth-Token fehlt.");
   }
@@ -69,7 +71,10 @@ async function bootstrapRegisteredUser(request) {
   const registrationDateEpochMillis = Date.now();
 
   const userDocRef = admin.firestore().doc(`users/${uid}`);
-  const existingSnapshot = await userDocRef.get();
+  const firestore = admin.firestore();
+  const creation = await firestore.runTransaction(async (transaction) => {
+  const barrier = await readAccountWriteLifecycle(transaction, firestore, uid);
+  const existingSnapshot = await transaction.get(userDocRef);
   if (existingSnapshot.exists) {
     return {
       uid,
@@ -80,7 +85,7 @@ async function bootstrapRegisteredUser(request) {
     };
   }
 
-  await userDocRef.set({
+  transaction.set(userDocRef, {
     email,
     username,
     profileImageURL: null,
@@ -113,7 +118,7 @@ async function bootstrapRegisteredUser(request) {
     registrationBootstrappedAt: now,
   });
 
-  await admin.firestore().doc(`userProfiles/${uid}`).set({
+  transaction.set(firestore.doc(`userProfiles/${uid}`), {
     ownerUid: uid,
     username,
     profileImageURL: null,
@@ -126,6 +131,12 @@ async function bootstrapRegisteredUser(request) {
     updatedAt: now,
   }, {merge: true});
 
+  recordAccountWriteLifecycle(transaction, barrier);
+  return {alreadyExists: false};
+  });
+  if (creation.alreadyExists) return creation;
+
+  await assertAccountWritesAllowed(uid);
   await setUserRoleClaims({
     uid,
     requestedRole: role,

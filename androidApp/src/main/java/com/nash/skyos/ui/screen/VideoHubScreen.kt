@@ -489,21 +489,33 @@ fun VideoHubScreen(
                 }
 
                 item {
-                    ProductionCalculatorEntryCard(
-                        onOpen = { showProductionCalculatorSheet = true },
-                    )
+                    if (uiState.videoLoadFailed) {
+                        SkydownPremiumStatePanel(
+                            title = stringResource(R.string.video_library_load_error),
+                            body = stringResource(R.string.video_library_load_error_body),
+                            icon = Icons.Default.Sync,
+                            accent = videoMysticAccent,
+                            actionLabel = stringResource(R.string.video_library_retry),
+                            onAction = viewModel::retryLoadingVideos,
+                            modifier = Modifier.testTag("video.player.load_error"),
+                        )
+                    } else {
+                        VideoPlayerCard(
+                            video = selectedVideo,
+                            player = player,
+                            onOpenOriginal = openVideoDestination,
+                            onOpenReel = if (selectedVideo != null) {
+                                openVideoPlayer
+                            } else {
+                                null
+                            },
+                        )
+                    }
                 }
 
                 item {
-                    VideoPlayerCard(
-                        video = selectedVideo,
-                        player = player,
-                        onOpenOriginal = openVideoDestination,
-                        onOpenReel = if (selectedVideo != null) {
-                            openVideoPlayer
-                        } else {
-                            null
-                        },
+                    ProductionCalculatorEntryCard(
+                        onOpen = { showProductionCalculatorSheet = true },
                     )
                 }
 
@@ -650,6 +662,7 @@ fun VideoHubScreen(
 
                         item {
                             VideoLibraryCard(
+                                onRetry = viewModel::retryLoadingVideos,
                                 uiState = uiState,
                                 selectedVideoId = selectedVideoId,
                                 onSelectVideo = { video -> selectedVideoId = video.id },
@@ -2310,6 +2323,7 @@ private fun videoHubLibraryMetaLineText(
 
 @Composable
 private fun VideoLibraryCard(
+    onRetry: () -> Unit,
     uiState: com.nash.skyos.ui.model.VideoHubUiState,
     selectedVideoId: String?,
     onSelectVideo: (VideoHubItem) -> Unit,
@@ -2377,6 +2391,18 @@ private fun VideoLibraryCard(
                     accent = colorScheme.skydownAccentMystic(),
                     loading = true,
                     modifier = Modifier.padding(top = 16.dp),
+                )
+            }
+
+            uiState.videoLoadFailed -> {
+                SkydownPremiumStatePanel(
+                    title = stringResource(R.string.video_library_load_error),
+                    body = stringResource(R.string.video_library_load_error_body),
+                    icon = Icons.Default.Sync,
+                    accent = colorScheme.skydownAccentMystic(),
+                    actionLabel = stringResource(R.string.video_library_retry),
+                    onAction = onRetry,
+                    modifier = Modifier.padding(top = 16.dp).testTag("video.library.error"),
                 )
             }
 
@@ -2558,6 +2584,7 @@ private fun VideoLibraryRow(
     onEdit: () -> Unit,
 ) {
     val colorScheme = MaterialTheme.colorScheme
+    val largeText = androidx.compose.ui.platform.LocalDensity.current.fontScale >= 1.5f
     val providerAccent = videoHubProviderAccent(video)
     val catalog = presentation == VideoLibraryRowPresentation.Catalog
     val isFeatured = presentation == VideoLibraryRowPresentation.Featured
@@ -2736,10 +2763,7 @@ private fun VideoLibraryRow(
             verticalArrangement = Arrangement.spacedBy(if (isFeatured) SkydownUiTokens.stackSpacingPill else if (catalog) SkydownUiTokens.stackSpacingDense else SkydownUiTokens.stackSpacingMicro),
         ) {
             if (!isFeatured) {
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(if (catalog) SkydownUiTokens.stackSpacingChrome else SkydownUiTokens.stackSpacingCompact),
-                    verticalAlignment = Alignment.Top,
-                ) {
+                val thumbnail: @Composable () -> Unit = {
                     BrandPreviewFrame(
                         accent = providerAccent,
                         modifier = Modifier
@@ -2781,9 +2805,10 @@ private fun VideoLibraryRow(
                             }
                         }
                     }
-
+                }
+                val metadata: @Composable (Modifier) -> Unit = { metadataModifier ->
                     Column(
-                        modifier = Modifier.weight(1f),
+                        modifier = metadataModifier,
                         verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingNano),
                     ) {
                         Text(
@@ -2794,12 +2819,8 @@ private fun VideoLibraryRow(
                                 MaterialTheme.typography.titleSmall
                             },
                             fontWeight = if (isSecondary) FontWeight.SemiBold else FontWeight.SemiBold,
-                            color = if (catalog) {
-                                colorScheme.onSurface.copy(alpha = 0.88f)
-                            } else {
-                                colorScheme.onSurface
-                            },
-                            maxLines = 2,
+                            color = colorScheme.onSurface,
+                            maxLines = if (largeText) Int.MAX_VALUE else 2,
                             overflow = TextOverflow.Ellipsis,
                         )
                         Text(
@@ -2813,29 +2834,41 @@ private fun VideoLibraryRow(
                             } else {
                                 MaterialTheme.typography.labelMedium
                             },
-                            color = MaterialTheme.colorScheme.onSurface.copy(
-                                alpha = if (isSecondary) 0.6f else 0.55f,
-                            ),
-                            maxLines = if (catalog) 1 else 2,
+                            color = colorScheme.onSurfaceVariant,
+                            maxLines = if (largeText) Int.MAX_VALUE else 2,
                             overflow = TextOverflow.Ellipsis,
                         )
                         if (isAdmin && video.fileName.isNotBlank() && isSecondary) {
                             Text(
                                 text = video.fileName,
                                 style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.48f),
-                                maxLines = 1,
+                                color = colorScheme.onSurfaceVariant,
+                                maxLines = if (largeText) Int.MAX_VALUE else 1,
                             )
                         }
                         if (video.notes.isNotBlank() && isSecondary) {
                             Text(
                                 text = video.notes,
                                 style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f),
-                                maxLines = 1,
+                                color = colorScheme.onSurfaceVariant,
+                                maxLines = if (largeText) Int.MAX_VALUE else 1,
                                 overflow = TextOverflow.Ellipsis,
                             )
                         }
+                    }
+                }
+                if (largeText) {
+                    Column(verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingCompact)) {
+                        thumbnail()
+                        metadata(Modifier.fillMaxWidth())
+                    }
+                } else {
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingCompact),
+                        verticalAlignment = Alignment.Top,
+                    ) {
+                        thumbnail()
+                        metadata(Modifier.weight(1f))
                     }
                 }
             } else {
@@ -2882,8 +2915,8 @@ private fun VideoLibraryRow(
                 Text(
                     text = hintText,
                     style = MaterialTheme.typography.labelSmall,
-                    color = videoHubProviderAccent(video).copy(alpha = if (isSecondary) 0.72f else 0.78f),
-                    maxLines = if (isSecondary) 1 else 2,
+                    color = colorScheme.onSurfaceVariant,
+                    maxLines = if (largeText) Int.MAX_VALUE else 2,
                     overflow = TextOverflow.Ellipsis,
                 )
             }
@@ -2915,7 +2948,7 @@ private fun VideoLibraryRow(
                     )
                 }
 
-                Row(horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingPill)) {
+                val managementActions: @Composable (Modifier, Modifier) -> Unit = { homeModifier, editModifier ->
                     BrandActionButton(
                         text = if (video.isHomeFeatured) {
                             stringResource(R.string.video_btn_home_on)
@@ -2924,7 +2957,7 @@ private fun VideoLibraryRow(
                         },
                         onClick = onToggleHomeFeatured,
                         accent = colorScheme.primary,
-                        modifier = Modifier.weight(1f),
+                        modifier = homeModifier.heightIn(min = 48.dp),
                         icon = Icons.Default.Home,
                         filled = false,
                     )
@@ -2933,10 +2966,19 @@ private fun VideoLibraryRow(
                         text = stringResource(R.string.video_action_edit),
                         onClick = onEdit,
                         accent = colorScheme.primary,
-                        modifier = Modifier.weight(1f),
+                        modifier = editModifier.heightIn(min = 48.dp),
                         icon = Icons.Default.Sync,
                         filled = false,
                     )
+                }
+                if (largeText) {
+                    Column(verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingPill)) {
+                        managementActions(Modifier.fillMaxWidth(), Modifier.fillMaxWidth())
+                    }
+                } else {
+                    Row(horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingPill)) {
+                        managementActions(Modifier.weight(1f), Modifier.weight(1f))
+                    }
                 }
 
                 Row(horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingPill)) {

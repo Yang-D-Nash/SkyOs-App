@@ -455,7 +455,7 @@ final class FirebaseAuthService: AuthServicing {
     }
 
     func deleteCurrentAccount() async throws {
-        guard auth.currentUser != nil else {
+        guard let deletingUID = auth.currentUser?.uid else {
             throw NSError(
                 domain: "FirebaseAuthService",
                 code: 401,
@@ -464,13 +464,21 @@ final class FirebaseAuthService: AuthServicing {
         }
 
         do {
-            _ = try await callCloudFunction("deleteCurrentUserAccount")
+            let response = try await callCloudFunction("deleteCurrentUserAccount")
+            guard let data = response.data as? [String: Any], data["deleted"] as? Bool == true else {
+                throw NSError(domain: "AccountDeletionReceipt", code: 1, userInfo: [
+                    NSLocalizedDescriptionKey: AppLocalized.text("auth.delete.unconfirmed", fallback: "Account deletion has not been confirmed. Check with support before trying again.")
+                ])
+            }
         } catch {
             throw readableAccountDeletionError(error)
         }
 
-        GIDSignIn.sharedInstance.signOut()
-        try? auth.signOut()
+        // Never sign out a different account that became active during the request.
+        if auth.currentUser?.uid == deletingUID {
+            GIDSignIn.sharedInstance.signOut()
+            try? auth.signOut()
+        }
     }
 
     func fetchCurrentUser() async throws -> User? {
@@ -893,8 +901,22 @@ final class FirebaseAuthService: AuthServicing {
            let functionsCode = FunctionsErrorCode(rawValue: nsError.code) {
             let message: String
             switch functionsCode {
-            case .failedPrecondition:
-                message = "Bitte melde dich erneut an, bevor du dein Konto loeschst."
+            case .failedPrecondition, .aborted:
+                let details = nsError.userInfo[FunctionsErrorDetailsKey] as? [String: Any]
+                switch details?["reason"] as? String {
+                case "account_deletion_requires_order_review":
+                    message = AppLocalized.text("auth.delete.order_review", fallback: "Automatic deletion was stopped to protect order and financial records. Contact support for a reviewed account deletion.")
+                case "account_deletion_requires_subscription_review":
+                    message = AppLocalized.text("auth.delete.subscription_review", fallback: "Subscription and payment references need review before account deletion. Deleting your account does not cancel a subscription. Contact support.")
+                case "account_deletion_in_progress":
+                    message = AppLocalized.text("auth.delete.in_progress", fallback: "Account deletion is already in progress. Please wait; new orders are blocked.")
+                case "account_deletion_cleanup_incomplete", "account_deletion_state_review":
+                    message = AppLocalized.text("auth.delete.incomplete", fallback: "Account deletion could not be completed. Some data may already have been removed. New orders remain blocked. Contact support.")
+                default:
+                    message = functionsCode == .aborted
+                        ? AppLocalized.text("auth.delete.status_unclear", fallback: "The account deletion status is unclear. Check with support before trying again.")
+                        : "Bitte melde dich erneut an, bevor du dein Konto loeschst."
+                }
             case .unauthenticated:
                 message = "Bitte melde dich an, bevor du dein Konto loeschst."
             case .notFound, .unimplemented:

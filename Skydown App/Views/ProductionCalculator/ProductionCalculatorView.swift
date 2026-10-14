@@ -1902,46 +1902,61 @@ private struct ProductionCalculatorStickyCTA: View {
 
 struct ProductionCalculatorEntryCard: View {
     let colorScheme: ColorScheme
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    private var entryLayout: AnyLayout {
+        dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: SkydownLayout.stackSpacingRelaxed))
+            : AnyLayout(HStackLayout(alignment: .center, spacing: SkydownLayout.stackSpacingRelaxed))
+    }
+
+    private var metricsLayout: AnyLayout {
+        dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: SkydownLayout.stackSpacingMicro))
+            : AnyLayout(HStackLayout(spacing: SkydownLayout.stackSpacingMicro))
+    }
 
     var body: some View {
-        HStack(alignment: .center, spacing: SkydownLayout.stackSpacingRelaxed) {
+        entryLayout {
             VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingPill) {
                 HStack(spacing: SkydownLayout.stackSpacingMicro) {
                     Image(systemName: "wand.and.stars")
                         .font(.caption.weight(.bold))
-                    Text("Budget-Funnel")
+                    Text(AppLocalized.text("production.entry.eyebrow", fallback: "Produktionsbudget"))
                         .font(AppTypography.sectionEyebrow)
                         .textCase(.uppercase)
                 }
                 .foregroundColor(AppColors.accentHighlight(for: colorScheme))
 
-                Text("Videoproduktion kalkulieren")
+                Text(AppLocalized.text("production.entry.title", fallback: "Videoproduktion kalkulieren"))
                     .font(AppTypography.cardTitle)
                     .foregroundColor(AppColors.text(for: colorScheme))
                     .fixedSize(horizontal: false, vertical: true)
 
-                Text("Premium-Bruttowert fuer Business-Videos und private Momente. Kostenloses Briefing inklusive.")
+                Text(AppLocalized.text("production.entry.body", fallback: "Budget für Business-Videos und private Momente. Kostenloses Briefing inklusive."))
                     .font(AppTypography.editorialCaption)
                     .foregroundColor(AppColors.secondaryText(for: colorScheme))
                     .fixedSize(horizontal: false, vertical: true)
 
-                HStack(spacing: SkydownLayout.stackSpacingMicro) {
+                metricsLayout {
                     ProductionCalculatorEntryPill(
-                        text: "ab \(ProductionPriceFormatter.euro(ProductionCalculatorCatalog.minimumEstimatedTotal))",
+                        text: String(format: AppLocalized.text("production.entry.from", fallback: "ab %@"), ProductionPriceFormatter.euro(ProductionCalculatorCatalog.minimumEstimatedTotal)),
                         colorScheme: colorScheme
                     )
                     ProductionCalculatorEntryPill(
-                        text: ProductionPricingDisclosure.vatIncludedShort,
+                        text: String(format: AppLocalized.text("production.entry.vat", fallback: "inkl. %d %% MwSt."), ProductionPricingDisclosure.vatRatePercent),
                         colorScheme: colorScheme
                     )
                     ProductionCalculatorEntryPill(
-                        text: "5 Schritte",
+                        text: AppLocalized.text("production.entry.steps", fallback: "5 Schritte"),
                         colorScheme: colorScheme
                     )
                 }
             }
 
-            Spacer(minLength: 10)
+            if !dynamicTypeSize.isAccessibilitySize {
+                Spacer(minLength: 10)
+            }
 
             Image(systemName: "arrow.up.right")
                 .font(.headline.weight(.bold))

@@ -129,14 +129,17 @@ final class FirebaseUserProfileService: UserProfileServicing {
         let profileSnapshot = try await firestore.collection("userProfiles").document(userId).getDocument()
         let createdAt = (profileSnapshot.data()?["createdAt"] as? Timestamp) ?? now
 
-        try await firestore.collection("users").document(userId).setData(
+        try assertUploadAccount(userId)
+        let batch = firestore.batch()
+        // updateData must fail when account cleanup has removed the root user.
+        batch.updateData(
             [
                 "profileImageURL": downloadURL.absoluteString,
                 "profileImagePath": slot.storagePath
             ],
-            merge: true
+            forDocument: firestore.collection("users").document(userId)
         )
-        try await firestore.collection("userProfiles").document(userId).setData(
+        batch.setData(
             [
                 "ownerUid": userId,
                 "username": username,
@@ -145,8 +148,10 @@ final class FirebaseUserProfileService: UserProfileServicing {
                 "updatedAt": now,
                 "createdAt": createdAt
             ],
+            forDocument: firestore.collection("userProfiles").document(userId),
             merge: true
         )
+        try await batch.commit()
 
         if let previousAvatarPath,
            previousAvatarPath != slot.storagePath {
@@ -298,6 +303,7 @@ final class FirebaseUserProfileService: UserProfileServicing {
         contentType: String
     ) async throws {
         let downloadURL = try await reference.awaitStableDownloadURL()
+        try assertUploadAccount(userId)
         var item: [String: Any] = [
             "ownerUid": userId,
             "type": type.rawValue,
@@ -324,6 +330,14 @@ final class FirebaseUserProfileService: UserProfileServicing {
         switch type {
         case .image:
             return "jpg"
+        }
+    }
+
+    private func assertUploadAccount(_ userId: String) throws {
+        guard Auth.auth().currentUser?.uid == userId else {
+            throw NSError(domain: "FirebaseUserProfileService", code: 409, userInfo: [
+                NSLocalizedDescriptionKey: AppLocalized.text("profile.upload.account_changed", fallback: "Your account changed during upload. No profile or gallery entry was saved by this step.")
+            ])
         }
     }
 

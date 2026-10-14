@@ -11,6 +11,13 @@ import UIKit
 #endif
 
 enum SkydownLayout {
+    /// Minimum interactive size; visual chrome may remain compact.
+    static let minimumTouchTarget: CGFloat = 44
+    /// Visible Home destinations, shared rather than screen-local sizing.
+    static let destinationCardMinimumHeight: CGFloat = 64
+    static let destinationCardIconWidth: CGFloat = 28
+    static let musicArtistArtworkSize: CGFloat = 64
+    static let musicPlayerArtworkSize: CGFloat = 48
     /// Parität mit Android `SkydownUiTokens.screenHorizontalPadding`.
     static let screenHorizontalPadding: CGFloat = 20
     static let screenTopPadding: CGFloat = 16

@@ -22,6 +22,11 @@ final class UserProfileViewModel: ObservableObject {
     private let authManager: AuthManager
     private let service: UserProfileServicing
     private var galleryListener: ListenerRegistration?
+    #if DEBUG
+    private var usesLocalGalleryFixture: Bool {
+        ProcessInfo.processInfo.arguments.contains("-ui_test_gallery_confirmation")
+    }
+    #endif
 
     init(
         authManager: AuthManager,
@@ -182,6 +187,12 @@ final class UserProfileViewModel: ObservableObject {
     }
 
     func deleteGalleryItem(_ item: ProfileGalleryItem) async {
+        #if DEBUG
+        if usesLocalGalleryFixture {
+            galleryItems.removeAll { $0.id == item.id }
+            return
+        }
+        #endif
         guard let userId = currentUser?.id, canEditCurrentProfile else { return }
         isUploadingMedia = true
         defer { isUploadingMedia = false }
@@ -202,6 +213,17 @@ final class UserProfileViewModel: ObservableObject {
     private func observeGallery(for userId: String?) {
         galleryListener?.remove()
         galleryItems = []
+        #if DEBUG
+        if usesLocalGalleryFixture {
+            galleryItems = ["first", "second"].map { (id: String) in
+                ProfileGalleryItem(id: id, ownerId: userId ?? "fixture", type: "image",
+                                   title: "Local gallery \(id) — behind the scenes at the studio",
+                                   caption: "A quiet moment between recording sessions and preparing the next release.",
+                                   mediaURL: "", createdAt: Date())
+            }
+            return
+        }
+        #endif
 
         guard let userId, !userId.isEmpty else { return }
         galleryListener = service.observeGallery(for: userId) { [weak self] result in

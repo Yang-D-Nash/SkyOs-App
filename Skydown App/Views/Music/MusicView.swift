@@ -93,6 +93,7 @@ struct MusicView: View {
     @ObservedObject private var artistPagesStore = ArtistPagesStore.shared
     @ObservedObject private var screenHeaderSettingsStore = ScreenHeaderSettingsStore.shared
     @State private var selectedArtist: String
+    @State private var artistSearch = ""
     @State private var sheetPresentation = SkydownQueuedPresentation<MusicPresentedSheet>()
     @State private var stageMotionTrigger = 0
     @State private var listMotionRevealed = false
@@ -154,7 +155,9 @@ struct MusicView: View {
             NavigationStack {
                 ScrollView {
                     VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingSection) {
-                        catalogHeroBanner
+                        if artistSearch.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                            catalogHeroBanner
+                        }
                         artistsCard
                     }
                     .frame(maxWidth: contentWidth, alignment: .leading)
@@ -167,6 +170,7 @@ struct MusicView: View {
                 }
                 .accessibilityIdentifier("music.catalog.root")
                 .scrollIndicators(.hidden)
+                .searchable(text: $artistSearch, prompt: AppLocalized.text("music.search.artists", fallback: "Künstler suchen"))
                 .background(musicBackground)
                 .navigationTitle(brand.navigationTitle)
                 .navigationBarTitleDisplayMode(.inline)
@@ -174,18 +178,13 @@ struct MusicView: View {
                 .toolbar {
                     if let onBack {
                         ToolbarItem(placement: .topBarLeading) {
-                            SkydownBrandActionButton(
-                                title: AppLocalized.text("common.back", fallback: "Zurueck"),
-                                systemImage: "chevron.backward",
-                                accent: AppColors.accent(for: colorScheme),
-                                colorScheme: colorScheme,
-                                role: .muted,
-                                font: .subheadline.weight(.semibold),
-                                cornerRadius: SkydownLayout.denseRadius,
-                                verticalPadding: 8,
-                                expandToFullWidth: false,
-                                action: onBack
-                            )
+                            Button(action: onBack) {
+                                Image(systemName: "chevron.backward")
+                                    .frame(minWidth: SkydownLayout.minimumTouchTarget,
+                                           minHeight: SkydownLayout.minimumTouchTarget)
+                            }
+                            .accessibilityLabel(AppLocalized.text("common.back", fallback: "Zurück"))
+                            .accessibilityIdentifier("music.catalog.back")
                             .skydownInteractiveFeedback()
                         }
                     }
@@ -229,10 +228,7 @@ struct MusicView: View {
                     if reduceMotion {
                         listMotionRevealed = true
                     } else {
-                        withAnimation(
-                            .spring(response: 0.52, dampingFraction: 0.88, blendDuration: 0.1)
-                            .delay(0.05)
-                        ) {
+                        withAnimation(SkydownMotion.contentReveal) {
                             listMotionRevealed = true
                         }
                     }
@@ -342,9 +338,9 @@ struct MusicView: View {
         let resolvedEyebrow = screenHeaderSettingsStore.settings.resolvedMusicHubEyebrow ?? "22kydwn"
         let resolvedTitle = screenHeaderSettingsStore.settings.resolvedMusicHubTitle ?? brand.navigationTitle
         let resolvedSubtitle = screenHeaderSettingsStore.settings.resolvedMusicHubSubtitle
-            ?? "Ein Hub · drei Wege."
+            ?? AppLocalized.text("music.hero.subtitle", fallback: "Ein Hub · drei Wege.")
         let resolvedDetail = screenHeaderSettingsStore.settings.resolvedMusicHubDetail
-            ?? "Katalog, Releases, Studio."
+            ?? AppLocalized.text("music.hero.detail", fallback: "Katalog, Releases, Studio.")
         Group {
             BrandHeroSurface(
                 colorScheme: colorScheme,
@@ -392,11 +388,16 @@ struct MusicView: View {
             artistEinstiegSection
         } else {
             VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingCompact) {
-                Text("Kuenstler")
-                    .font(.headline)
+                Text(AppLocalized.text("music.artists.heading", fallback: "Künstler entdecken"))
+                    .font(AppTypography.sectionHeadline)
 
-                ForEach(artists, id: \.self) { artist in
+                ForEach(filteredArtists, id: \.self) { artist in
                     artistButton(for: artist)
+                }
+                if filteredArtists.isEmpty {
+                    Text(AppLocalized.text("music.search.empty", fallback: "Keine passenden Künstler. Versuche einen anderen Namen."))
+                        .foregroundStyle(AppColors.secondaryText(for: colorScheme))
+                        .accessibilityIdentifier("music.search.empty")
                 }
             }
             .padding(SkydownLayout.cardPadding)
@@ -418,9 +419,9 @@ struct MusicView: View {
 
 
     private var artistEinstiegSection: some View {
-        VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingMicro) {
-            Text("Direkter Einstieg")
-                .font(.caption.weight(.semibold))
+        VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingComfortable) {
+            Text(AppLocalized.text("music.artists.heading", fallback: "Künstler entdecken"))
+                .font(AppTypography.sectionHeadline)
                 .foregroundColor(AppColors.secondaryText(for: colorScheme))
                 .opacity(listMotionRevealed ? 1 : 0.4)
                 .offset(y: reduceMotion || listMotionRevealed ? 0 : 4)
@@ -428,134 +429,44 @@ struct MusicView: View {
                     SkydownMotion.preferredContentReveal(accessibilityReduceMotion: reduceMotion),
                     value: listMotionRevealed
                 )
-            VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingMicro) {
-                ForEach(Array(artists.enumerated()), id: \.element) { index, artist in
+            LazyVStack(alignment: .leading, spacing: SkydownLayout.stackSpacingComfortable) {
+                ForEach(Array(filteredArtists.enumerated()), id: \.element) { index, artist in
                     artistToPageButton(artist: artist, rowIndex: index)
+                }
+                if filteredArtists.isEmpty {
+                    Text(AppLocalized.text("music.search.empty", fallback: "Keine passenden Künstler. Versuche einen anderen Namen."))
+                        .accessibilityIdentifier("music.search.empty")
+                        .foregroundStyle(AppColors.secondaryText(for: colorScheme))
+                        .padding(.vertical, 16)
                 }
             }
         }
     }
 
-    private func catalogEntryAccent(for artist: String) -> Color {
-        switch musicArtistKey(artist) {
-        case "janno":
-            return AppColors.accent(for: colorScheme)
-        case "yangdnash":
-            return AppColors.accentHighlight(for: colorScheme)
-        case "tangajoe007":
-            return AppColors.spotify(for: colorScheme)
-        case "mave":
-            return AppColors.accentHighlight(for: colorScheme)
-        case "thadude":
-            return AppColors.accent(for: colorScheme)
-        default:
-            return AppColors.spotify(for: colorScheme)
-        }
+    private var filteredArtists: [String] {
+        MusicArtistSearch.filter(artists, query: artistSearch)
     }
 
     private func artistToPageButton(artist: String, rowIndex: Int) -> some View {
-        let accent = catalogEntryAccent(for: artist)
-        let isSelected = selectedArtist == artist
-        let stagger = reduceMotion ? 0 : Double(rowIndex) * SkydownMotion.listStaggerDelay
-        let spotifyURL = spotifyURLForArtist(artist)
-        return VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingTick) {
-            Text(artist)
-                .font(AppTypography.musicArtistName)
-                .tracking(0.28)
-                .lineLimit(1)
-                .foregroundColor(AppColors.text(for: colorScheme))
-
-            HStack(spacing: SkydownLayout.stackSpacingPill) {
-                Button {
-                    withAnimation(
-                        SkydownMotion.preferredEmphasizedTransition(accessibilityReduceMotion: reduceMotion)
-                    ) {
-                        selectedArtist = artist
-                    }
-                    presentSheet(.artistPage)
-                } label: {
-                    HStack(spacing: SkydownLayout.stackSpacingTick) {
-                        Image(systemName: isSelected ? "person.crop.circle.fill.badge.checkmark" : "person.crop.circle")
-                            .font(.caption.weight(.semibold))
-                        Text("Artist Page")
-                            .font(.caption.weight(.semibold))
-                            .lineLimit(1)
-                    }
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 10)
-                    .padding(.horizontal, 12)
-                    .background(
-                        RoundedRectangle(cornerRadius: SkydownLayout.compactRadius, style: .continuous)
-                            .fill(
-                                isSelected
-                                ? accent.opacity(colorScheme == .dark ? 0.22 : 0.14)
-                                : AppColors.secondaryBackground(for: colorScheme)
-                            )
-                    )
-                    .overlay(
-                        RoundedRectangle(cornerRadius: SkydownLayout.compactRadius, style: .continuous)
-                            .stroke(accent.opacity(isSelected ? 0.55 : 0.35), lineWidth: 1)
-                    )
-                }
-                .buttonStyle(.plain)
-                .foregroundColor(isSelected ? accent : AppColors.text(for: colorScheme))
-
-                Button {
-                    if let spotifyURL, let url = URL(string: spotifyURL) {
-                        openURL(url)
-                    }
-                } label: {
-                    HStack(spacing: SkydownLayout.stackSpacingTick) {
-                        Image(systemName: "music.note")
-                            .font(.caption.weight(.semibold))
-                        Text("Spotify")
-                            .font(.caption.weight(.semibold))
-                            .lineLimit(1)
-                    }
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 10)
-                    .padding(.horizontal, 12)
-                    .background(
-                        RoundedRectangle(cornerRadius: SkydownLayout.compactRadius, style: .continuous)
-                            .fill(AppColors.secondaryBackground(for: colorScheme))
-                    )
-                    .overlay(
-                        RoundedRectangle(cornerRadius: SkydownLayout.compactRadius, style: .continuous)
-                            .stroke(AppColors.spotify(for: colorScheme).opacity(0.35), lineWidth: 1)
-                    )
-                }
-                .buttonStyle(.plain)
-                .foregroundColor(AppColors.spotify(for: colorScheme))
-                .opacity(spotifyURL == nil ? 0.5 : 1)
-            }
-        }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 11)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(
-            RoundedRectangle(cornerRadius: SkydownLayout.compactRadius, style: .continuous)
-                .fill(AppColors.secondaryBackground(for: colorScheme))
+        let page = artistPagesStore.page(for: brand.artistPageBrand, artistName: artist)
+        let spotifyURL = spotifyURLForArtist(artist).flatMap { URL(string: $0) }
+        let stagger = Double(rowIndex) * SkydownMotion.listStaggerDelay
+        return MusicArtistDiscoveryCard(
+            artist: artist,
+            tagline: page.tagline,
+            imageURL: page.profileImageURL ?? page.heroImageURL,
+            colorScheme: colorScheme,
+            isSelected: selectedArtist == artist,
+            onOpenArtist: {
+                selectedArtist = artist
+                presentSheet(.artistPage)
+            },
+            onOpenSpotify: spotifyURL.map { url in { openURL(url) } }
         )
-        .overlay(
-            RoundedRectangle(cornerRadius: SkydownLayout.compactRadius, style: .continuous)
-                .stroke(accent.opacity(isSelected ? 0.45 : 0.26), lineWidth: 1)
-        )
-        .skydownLuminousSweep(cornerRadius: SkydownLayout.compactRadius, accent: accent, alpha: colorScheme == .dark ? 0.1 : 0.07)
-        .skydownTactileAction()
-        .accessibilityIdentifier("music.artist.open_page.\(artist)")
         .opacity(listMotionRevealed ? 1 : 0)
         .offset(y: reduceMotion || listMotionRevealed ? 0 : 10)
-        .scaleEffect(reduceMotion || listMotionRevealed ? 1 : 0.985, anchor: .topLeading)
-        .animation(
-            reduceMotion
-                ? .linear(duration: 0.01)
-                : .spring(response: 0.48, dampingFraction: 0.86, blendDuration: 0.05).delay(stagger),
-            value: listMotionRevealed
-        )
-        .animation(
-            SkydownMotion.preferredStatusTransition(accessibilityReduceMotion: reduceMotion),
-            value: isSelected
-        )
+        .animation(reduceMotion ? nil : SkydownMotion.contentReveal.delay(stagger),
+                   value: listMotionRevealed)
     }
 
     private func spotifyURLForArtist(_ artist: String) -> String? {

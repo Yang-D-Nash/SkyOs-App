@@ -238,7 +238,7 @@ class CartViewModel : ViewModel() {
         val shippingAddress = composeShippingAddress(state)
         val pricing = pricingSummary(state).getOrElse { error -> return failAndReportSubmission(error) }
         val paymentMethod = state.selectedPaymentMethod.takeIf { it.isNotBlank() }.orEmpty()
-        if (paymentMethod !in setOf("Stripe", "Klarna")) {
+        if (paymentMethod !in setOf("Stripe", "Klarna", "PayPal")) {
             return failAndReportSubmission(
                 IllegalArgumentException(AppTextResolver.string(R.string.cart_error_checkout_unavailable_short)),
                 uiMessage = AppTextResolver.string(R.string.cart_error_hosted_checkout_unavailable),
@@ -364,7 +364,7 @@ class CartViewModel : ViewModel() {
     }
 
     private fun deriveFulfillmentProvider(items: List<com.skydown.shared.model.CartItem>): String {
-        return if (items.any { !it.shopifyVariantId.isNullOrBlank() }) "podpartner" else "manual"
+        return items.firstOrNull()?.resolvedFulfillmentProvider() ?: "manual"
     }
 
     private fun buildOrderSubmission(
@@ -404,12 +404,15 @@ class CartViewModel : ViewModel() {
     }
 
     private fun mixedFulfillmentError(state: CartUiState): String? {
-        val hasShopifyItems = state.items.any { !it.shopifyVariantId.isNullOrBlank() }
-        val hasLegacyItems = state.items.any { it.shopifyVariantId.isNullOrBlank() }
-        if (hasShopifyItems && hasLegacyItems) {
+        if (state.items.map { it.resolvedFulfillmentProvider() }.distinct().size > 1) {
             return AppTextResolver.string(R.string.cart_error_mixed_fulfillment)
         }
         return null
+    }
+
+    private fun com.skydown.shared.model.CartItem.resolvedFulfillmentProvider(): String {
+        return item.fulfillmentProvider.trim().lowercase().takeIf { it == "podpartner" || it == "manual" }
+            ?: if (!shopifyVariantId.isNullOrBlank()) "podpartner" else "manual"
     }
 
     private fun checkoutPreconditionFailure(state: CartUiState): CheckoutPreconditionFailure? {

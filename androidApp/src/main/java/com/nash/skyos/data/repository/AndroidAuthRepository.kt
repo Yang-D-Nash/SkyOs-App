@@ -153,13 +153,23 @@ class AndroidAuthRepository(
 
     override suspend fun deleteCurrentAccount(): Result<Unit> {
         return runCatching {
-            checkNotNull(auth.currentUser) { AppTextResolver.string(R.string.auth_error_not_signed_in) }
-            functions.getHttpsCallable("deleteCurrentUserAccount").call(emptyMap<String, Any>()).await()
-            runCatching {
-                GoogleSignInManager.client(auth.app.applicationContext).signOut().await()
+            val deletingUid = checkNotNull(auth.currentUser) { AppTextResolver.string(R.string.auth_error_not_signed_in) }.uid
+            val response = functions.getHttpsCallable("deleteCurrentUserAccount").call(emptyMap<String, Any>()).await()
+            check((response.data as? Map<*, *>)?.get("deleted") == true) {
+                AppTextResolver.string(R.string.auth_delete_unconfirmed)
             }
-            auth.signOut()
-            AppSessionStore.update(null)
+            if (auth.currentUser?.uid == deletingUid) {
+                runCatching {
+                    GoogleSignInManager.client(auth.app.applicationContext).signOut().await()
+                }
+                if (auth.currentUser?.uid == deletingUid) {
+                    auth.signOut()
+                    AppSessionStore.update(null)
+                }
+            } else if (auth.currentUser == null && AppSessionStore.currentUser.value?.id == deletingUid) {
+                AppSessionStore.update(null)
+            }
+            Unit
         }.recoverCatching { error ->
             throw error.toReadableAuthError()
         }
@@ -603,8 +613,19 @@ private fun Throwable.toReadableAuthError(): Throwable {
 
     val functionsMessage = (this as? FirebaseFunctionsException)?.let { error ->
         when (error.code) {
-            FirebaseFunctionsException.Code.FAILED_PRECONDITION ->
-                "Bitte melde dich erneut an, bevor du dein Konto loeschst."
+            FirebaseFunctionsException.Code.FAILED_PRECONDITION,
+            FirebaseFunctionsException.Code.ABORTED ->
+                when ((error.details as? Map<*, *>)?.get("reason")) {
+                    "account_deletion_requires_order_review" -> AppTextResolver.string(R.string.auth_delete_order_review)
+                    "account_deletion_requires_subscription_review" -> AppTextResolver.string(R.string.auth_delete_subscription_review)
+                    "account_deletion_in_progress" -> AppTextResolver.string(R.string.auth_delete_in_progress)
+                    "account_deletion_cleanup_incomplete", "account_deletion_state_review" -> AppTextResolver.string(R.string.auth_delete_incomplete)
+                    else -> if (error.code == FirebaseFunctionsException.Code.ABORTED) {
+                        AppTextResolver.string(R.string.auth_delete_status_unclear)
+                    } else {
+                        "Bitte melde dich erneut an, bevor du dein Konto loeschst."
+                    }
+                }
             FirebaseFunctionsException.Code.UNAUTHENTICATED ->
                 "Bitte melde dich an, bevor du dein Konto loeschst."
             FirebaseFunctionsException.Code.NOT_FOUND,

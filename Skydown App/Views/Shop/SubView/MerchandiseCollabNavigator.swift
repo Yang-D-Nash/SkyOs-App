@@ -259,6 +259,7 @@ struct MerchandiseCollabQuickGrid: View {
 }
 
 struct MerchandiseCollabCarousel: View {
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     let lanes: [MerchandiseCollabLane]
     @Binding var selectedLaneID: String
     let totalItemCount: Int
@@ -290,6 +291,11 @@ struct MerchandiseCollabCarousel: View {
             indexDisplayMode: safeLanes.count > 1 ? .automatic : .never
         )
 
+        Group {
+            if dynamicTypeSize.isAccessibilitySize {
+                MerchandiseCollabSelectionCard(selectedLane: safeLanes[resolvedPage],
+                                                totalItemCount: totalItemCount, colorScheme: colorScheme)
+            } else {
         TabView(selection: $selectedPage) {
             ForEach(Array(safeLanes.enumerated()), id: \.element.id) { index, lane in
                 MerchandiseCollabSelectionCard(
@@ -307,6 +313,8 @@ struct MerchandiseCollabCarousel: View {
         .indexViewStyle(
             PageIndexViewStyle(backgroundDisplayMode: .always)
         )
+            }
+        }
         .onAppear {
             selectedPage = resolvedPage
         }
@@ -332,6 +340,7 @@ struct MerchandiseCollabCarousel: View {
 }
 
 struct MerchandiseCollabSelectionCard: View {
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     let selectedLane: MerchandiseCollabLane
     let totalItemCount: Int
     let colorScheme: ColorScheme
@@ -369,7 +378,8 @@ struct MerchandiseCollabSelectionCard: View {
                     Text(shopMerchLocalizedLaneTitle(selectedLane))
                         .font(AppTypography.cardTitle)
                         .foregroundColor(AppColors.text(for: colorScheme))
-                        .lineLimit(2)
+                        .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 2)
+                        .fixedSize(horizontal: false, vertical: true)
                     Text(
                         selectedLane.id == MerchandiseCollabLane.allID
                             ? AppLocalized.text("shop.lane.all_drops_subtitle", fallback: "Everything in the current catalog at a glance")
@@ -377,7 +387,8 @@ struct MerchandiseCollabSelectionCard: View {
                     )
                     .font(AppTypography.bodyCaption)
                     .foregroundColor(AppColors.secondaryText(for: colorScheme))
-                    .lineLimit(2)
+                    .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 2)
+                    .fixedSize(horizontal: false, vertical: true)
                 }
                 Spacer(minLength: 0)
                 Text(laneLabel)
@@ -431,7 +442,8 @@ struct MerchandiseCollabSelectionCard: View {
     }
 }
 
-private struct MerchandiseCollabSidebarButton: View {
+struct MerchandiseCollabSidebarButton: View {
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     let lane: MerchandiseCollabLane
     let isSelected: Bool
     let colorScheme: ColorScheme
@@ -455,8 +467,8 @@ private struct MerchandiseCollabSidebarButton: View {
                             .font(AppTypography.buttonLabel)
                             .foregroundColor(isSelected ? .white : AppColors.text(for: colorScheme))
                             .multilineTextAlignment(.leading)
-                            .lineLimit(compact ? 1 : 2)
-                            .minimumScaleFactor(0.86)
+                            .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 2)
+                            .fixedSize(horizontal: false, vertical: true)
 
                         Text(shopMerchLocalizedLaneBannerSubtitle(lane))
                             .font(AppTypography.bodyCaption)
@@ -466,13 +478,17 @@ private struct MerchandiseCollabSidebarButton: View {
                                     : AppColors.secondaryText(for: colorScheme)
                             )
                             .multilineTextAlignment(.leading)
-                            .lineLimit(compact ? 1 : 2)
+                            .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 2)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
 
                     Spacer(minLength: 0)
                 }
 
-                HStack(spacing: SkydownLayout.stackSpacingMicro) {
+                let metadataLayout = dynamicTypeSize.isAccessibilitySize
+                    ? AnyLayout(VStackLayout(alignment: .leading, spacing: SkydownLayout.stackSpacingMicro))
+                    : AnyLayout(HStackLayout(spacing: SkydownLayout.stackSpacingMicro))
+                metadataLayout {
                     Text(shopMerchLocalizedPieces(lane.itemCount))
                         .font(AppTypography.bodyCaption)
                         .foregroundColor(isSelected ? .white : AppColors.accentHighlight(for: colorScheme))
@@ -505,7 +521,7 @@ private struct MerchandiseCollabSidebarButton: View {
             .padding(.horizontal, compact ? SkydownLayout.compactRadius : SkydownLayout.denseRadius)
             .padding(.vertical, compact ? 14 : 15)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .frame(height: compact ? 114 : 126, alignment: .topLeading)
+            .frame(minHeight: compact ? 114 : 126, alignment: .topLeading)
             .background(
                 RoundedRectangle(cornerRadius: SkydownLayout.cardCornerRadius, style: .continuous)
                     .fill(
@@ -526,6 +542,8 @@ private struct MerchandiseCollabSidebarButton: View {
         }
         .buttonStyle(.plain)
         .skydownTactileAction()
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+        .accessibilityIdentifier("shop.category.select.\(lane.id)")
     }
 }
 

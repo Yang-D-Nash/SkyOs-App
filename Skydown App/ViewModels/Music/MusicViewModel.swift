@@ -162,7 +162,7 @@ private func resolveExternalMediaSource(from rawURL: String, kind: ExternalMedia
     }
 
     if kind == .video,
-       let videoID = externalYouTubeVideoID(from: rawURL, normalizedURL: normalizedURL),
+       let videoID = skydownYouTubeVideoID(from: rawURL),
        let externalURL = URL(string: "https://www.youtube.com/watch?v=\(videoID)") {
         return ExternalMediaSource(
             provider: .youTube,
@@ -246,44 +246,6 @@ private func googleDriveFileID(from rawURL: String, normalizedURL: URL) -> Strin
     return String(rawURL[idRange])
 }
 
-private func externalYouTubeVideoID(from rawURL: String, normalizedURL: URL) -> String? {
-    guard let components = URLComponents(url: normalizedURL, resolvingAgainstBaseURL: false) else {
-        return nil
-    }
-
-    if let host = components.host?.lowercased(), host.contains("youtu.be") {
-        return components.path
-            .split(separator: "/")
-            .first
-            .map(String.init)?
-            .externalTakeIfYouTubeID()
-    }
-
-    let pathComponents = components.path.split(separator: "/").map(String.init)
-    if let markerIndex = pathComponents.firstIndex(where: { ["embed", "shorts", "live", "watch"].contains($0.lowercased()) }),
-       markerIndex + 1 < pathComponents.count {
-        return pathComponents[markerIndex + 1].externalTakeIfYouTubeID()
-    }
-
-    if let queryID = components.queryItems?.first(where: { $0.name == "v" || $0.name == "vi" })?.value?.externalTakeIfYouTubeID() {
-        return queryID
-    }
-
-    let trimmed = rawURL.trimmingCharacters(in: .whitespacesAndNewlines)
-    let pattern = #"(?:(?<=v=)|(?<=vi=)|(?<=\/embed\/)|(?<=\/shorts\/)|(?<=youtu\.be\/)|(?<=\/live\/))([A-Za-z0-9_-]{11})"#
-    guard let regex = try? NSRegularExpression(pattern: pattern) else {
-        return nil
-    }
-
-    let range = NSRange(trimmed.startIndex..<trimmed.endIndex, in: trimmed)
-    guard let match = regex.firstMatch(in: trimmed, range: range),
-          let idRange = Range(match.range(at: 1), in: trimmed) else {
-        return nil
-    }
-
-    return String(trimmed[idRange]).externalTakeIfYouTubeID()
-}
-
 private func isDirectMediaURL(_ url: URL, kind: ExternalMediaKind) -> Bool {
     directMimeType(for: url, kind: kind) != nil
 }
@@ -305,14 +267,6 @@ private func directMimeType(for url: URL, kind: ExternalMediaKind) -> String? {
         if path.hasSuffix(".aac") { return "audio/aac" }
         if path.hasSuffix(".flac") { return "audio/flac" }
         return nil
-    }
-}
-
-private extension String {
-    func externalTakeIfYouTubeID() -> String? {
-        let trimmed = trimmingCharacters(in: .whitespacesAndNewlines)
-        guard trimmed.count == 11 else { return nil }
-        return trimmed
     }
 }
 
@@ -1647,6 +1601,7 @@ final class SkydownVideoHubViewModel: ObservableObject {
     @Published var selectedFiles: [SkydownSelectedVideoFile] = []
     @Published var videos: [SkydownVideoHubItem] = []
     @Published var isLoadingVideos = true
+    @Published private(set) var videoLoadFailed = false
     @Published var isUploading = false
     @Published var isSavingPublicConfig = false
     @Published var isAdmin = false
@@ -1662,6 +1617,13 @@ final class SkydownVideoHubViewModel: ObservableObject {
     private var observationCancellation: (() -> Void)?
     private var configObservationCancellation: (() -> Void)?
     private var observedAdminState: Bool?
+    private var videoObservationID = UUID()
+    #if DEBUG
+    private var videoFailureFixtureAttempts = 0
+    private var usesVideoFailureFixture: Bool {
+        ProcessInfo.processInfo.arguments.contains("-ui_test_video_load_error")
+    }
+    #endif
     private var hasLoadedVideosOnce = false
 
     deinit {
@@ -1671,6 +1633,9 @@ final class SkydownVideoHubViewModel: ObservableObject {
 
     init(service: SkydownVideoHubServicing = FirebaseSkydownVideoHubService()) {
         self.service = service
+        #if DEBUG
+        if usesVideoFailureFixture { return }
+        #endif
         observePublicConfig()
     }
 
@@ -2147,21 +2112,39 @@ final class SkydownVideoHubViewModel: ObservableObject {
         )
     }
 
+    func retryLoadingVideos() {
+        observeVideos(isAdmin: isAdmin)
+    }
+
     private func observeVideos(isAdmin: Bool) {
+        let observationID = UUID()
+        videoObservationID = observationID
         observedAdminState = isAdmin
         isLoadingVideos = true
+        videoLoadFailed = false
         allVideos = []
         videos = []
         observationCancellation?()
+        #if DEBUG
+        if usesVideoFailureFixture {
+            videoLoadFailed = videoFailureFixtureAttempts == 0
+            videoFailureFixtureAttempts += 1
+            isLoadingVideos = false
+            observationCancellation = {}
+            return
+        }
+        #endif
         observationCancellation = service.observeVideos(isAdmin: isAdmin) { [weak self] result in
-            guard let self else { return }
+            guard let self, self.videoObservationID == observationID else { return }
 
             switch result {
             case .success(let videos):
+                videoLoadFailed = false
                 hasLoadedVideosOnce = true
                 allVideos = videos
                 applyVisibleVideos()
             case .failure:
+                videoLoadFailed = true
                 allVideos = []
                 isLoadingVideos = false
                 applyVisibleVideos()

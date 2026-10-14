@@ -96,7 +96,7 @@ class SettingsViewModel : ViewModel() {
                 }
 
                 if (isOwner) {
-                    refreshShopifyCollections()
+                    // Shopify is retired; opening settings must not request its collections.
                 } else {
                     _uiState.update {
                         it.copy(

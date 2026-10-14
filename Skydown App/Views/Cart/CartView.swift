@@ -103,7 +103,7 @@ struct CartView: View {
     }
 
     private var isHostedCheckoutSelection: Bool {
-        ["Stripe", "Klarna"].contains(selectedPaymentMethod)
+        ["Stripe", "Klarna", "PayPal"].contains(selectedPaymentMethod)
     }
 
     private var isZeroCostHostedCheckout: Bool {
@@ -659,7 +659,7 @@ struct CartView: View {
 
         let shippingAddress = composedShippingAddress
 
-        if ["Stripe", "Klarna"].contains(selectedPaymentMethod) {
+        if ["Stripe", "Klarna", "PayPal"].contains(selectedPaymentMethod) {
             if let session = await cartVM.startHostedCheckout(
                 customerName: name,
                 customerEmail: email,
@@ -1010,7 +1010,7 @@ private struct PaymentMethodSelectionCard: View {
 
             if !selectedMethod.isEmpty {
                 Text(
-                    isZeroCostOrder && ["Stripe", "Klarna"].contains(selectedMethod)
+                    isZeroCostOrder && ["Stripe", "Klarna", "PayPal"].contains(selectedMethod)
                         ? AppLocalized.text("cart.payment.zero_hint", fallback: "For this 0 EUR test item, no payment is opened.")
                         : AppLocalized.text("cart.payment.next_step_hint", fallback: "Your payment choice continues securely in the next step.")
                 )
@@ -1029,7 +1029,7 @@ private struct PaymentMethodSelectionCard: View {
         case "Klarna":
             return AppLocalized.text("cart.route.detail.klarna", fallback: "Klarna via Stripe")
         case "PayPal":
-            return AppLocalized.text("cart.route.detail.paypal", fallback: "PayPal follow-up")
+            return AppLocalized.text("cart.route.detail.paypal", fallback: "PayPal via secure Stripe checkout")
         case "Bankueberweisung":
             return AppLocalized.text("cart.route.detail.bank", fallback: "Direct bank transfer")
         default:
@@ -1057,17 +1057,9 @@ private struct SelectedPaymentMethodInfoCard: View {
 
             switch selectedMethod {
             case "PayPal":
-                Text(AppLocalized.text("cart.payment.paypal.start", fallback: "PayPal starts after a short team confirmation."))
+                Text(AppLocalized.text("cart.payment.paypal.start", fallback: "PayPal opens in the secure hosted checkout. Fulfillment starts only after the verified payment webhook."))
                     .font(.footnote)
                     .foregroundColor(AppColors.secondaryText(for: colorScheme))
-
-                if settings.paypal.accountHint.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                    Text(AppLocalized.text("cart.payment.paypal.link_followup", fallback: "PayPal link is shared in the follow-up."))
-                        .font(.footnote)
-                        .foregroundColor(AppColors.secondaryText(for: colorScheme))
-                } else {
-                    CartBadge(text: settings.paypal.accountHint, colorScheme: colorScheme)
-                }
 
             case "Bankueberweisung":
                 Text(AppLocalized.text("cart.payment.bank.intro", fallback: "Bank transfer with clear account details for this order."))
@@ -1117,13 +1109,13 @@ private struct SelectedPaymentMethodInfoCard: View {
     }
 
     private var paymentTrustLine: String {
-        if isZeroCostOrder && ["Stripe", "Klarna"].contains(selectedMethod) {
+        if isZeroCostOrder && ["Stripe", "Klarna", "PayPal"].contains(selectedMethod) {
             return AppLocalized.text("cart.payment.trust.zero", fallback: "No payment amount. Direct order confirmation with clear status.")
         }
         switch selectedMethod {
-        case "Stripe", "Klarna":
+        case "Stripe", "Klarna", "PayPal":
             return AppLocalized.text("cart.payment.trust.hosted", fallback: "Secure checkout with protected redirect.")
-        case "PayPal", "Bankueberweisung":
+        case "Bankueberweisung":
             return AppLocalized.text("cart.payment.trust.followup", fallback: "Clear payment route with direct follow-up.")
         default:
             return AppLocalized.text("cart.payment.trust.default", fallback: "Secure payment handling.")

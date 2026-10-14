@@ -44,13 +44,13 @@ struct SkydownBrandActionButton: View {
                 } else if let systemImage {
                     Image(systemName: systemImage)
                         .font(font)
+                        .accessibilityHidden(!trimmedTitle.isEmpty)
                 }
                 if !trimmedTitle.isEmpty {
                     Text(title)
                         .font(font)
                         .multilineTextAlignment(.center)
-                        .lineLimit(2)
-                        .minimumScaleFactor(0.88)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
             Group {
@@ -62,6 +62,9 @@ struct SkydownBrandActionButton: View {
             }
             .padding(.horizontal, isIconOnly ? 10 : 0)
             .padding(.vertical, verticalPadding)
+            .frame(minWidth: isIconOnly ? SkydownLayout.minimumTouchTarget : 0,
+                   minHeight: SkydownLayout.minimumTouchTarget)
+            .contentShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
             .foregroundColor(foregroundColor)
             .background(background)
             .overlay(
@@ -73,6 +76,8 @@ struct SkydownBrandActionButton: View {
         }
         .buttonStyle(.plain)
         .disabled(!isEnabled || isLoading)
+        .accessibilityElement(children: .combine)
+        .accessibilityValue(isLoading ? AppLocalized.text("common.loading", fallback: "Wird geladen") : "")
         .opacity(role == .muted && !isEnabled ? 0.6 : (isEnabled ? 1 : 0.78))
         .skydownTactileAction()
     }
@@ -81,7 +86,7 @@ struct SkydownBrandActionButton: View {
         switch role {
         case .primary:
             if isEnabled {
-                return .white.opacity(0.96)
+                return colorScheme == .dark ? AppColors.primaryBackground(for: colorScheme) : .white.opacity(0.96)
             }
             return AppColors.secondaryText(for: colorScheme)
         case .muted:

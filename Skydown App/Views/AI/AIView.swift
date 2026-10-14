@@ -183,7 +183,19 @@ struct AIView: View {
                         .zIndex(2)
 
                     if viewModel.messages.isEmpty {
-                        Spacer(minLength: 0)
+                        ScrollView {
+                            AIWelcomePanel(colorScheme: colorScheme) { prompt in
+                                viewModel.composerMode = .text
+                                viewModel.textMode = .general
+                                viewModel.draft = prompt
+                            }
+                            .frame(maxWidth: 680)
+                            .padding(.horizontal, SkydownLayout.screenHorizontalPadding)
+                            .padding(.vertical, 32)
+                            .frame(maxWidth: .infinity)
+                        }
+                        .scrollIndicators(.hidden)
+                        .accessibilityIdentifier("ai.welcome.scroll")
                     } else {
                         ScrollViewReader { proxy in
                             let scrollToken = viewModel.messages.last.map { message in
@@ -251,13 +263,19 @@ struct AIView: View {
                 }
             }
             .safeAreaInset(edge: .bottom, spacing: SkydownLayout.stackSpacingNone) {
-                Color.clear
-                    .frame(height: featureFlags.isAIEnabled ? (viewModel.messages.isEmpty ? 86 : 148) : 0)
-                    .allowsHitTesting(false)
-            }
-
             if featureFlags.isAIEnabled {
                 VStack(alignment: .trailing, spacing: SkydownLayout.stackSpacingCompact) {
+                    if viewModel.phase.isBusy {
+                        Button {
+                            viewModel.stopResponse()
+                        } label: {
+                            Label(AppLocalized.text("ai.response.stop", fallback: "Antwort stoppen"), systemImage: "stop.fill")
+                                .font(.subheadline.weight(.semibold))
+                                .padding(.horizontal, 16)
+                                .frame(minHeight: SkydownLayout.minimumTouchTarget)
+                        }
+                        .buttonStyle(.bordered)
+                    }
                     AIInlineNotice(
                         isPresented: $viewModel.showToast,
                         message: viewModel.toastMessage,
@@ -265,7 +283,7 @@ struct AIView: View {
                         colorScheme: colorScheme
                     )
 
-                    if !viewModel.messages.isEmpty {
+                    Group {
                         AIThreadFollowUpBar(
                             colorScheme: colorScheme,
                             draft: $viewModel.draft,
@@ -279,18 +297,12 @@ struct AIView: View {
                         .frame(maxWidth: 680)
                     }
 
-                    HStack {
-                        Spacer(minLength: 0)
-                        AIPromptFab(
-                            colorScheme: colorScheme,
-                            isWorking: viewModel.phase.isBusy,
-                            onOpen: { showingPromptComposer = true }
-                        )
-                    }
                 }
                 .padding(.horizontal, SkydownLayout.screenHorizontalPadding)
-                .padding(.bottom, max(18, keyWindowSafeAreaBottomInset + 14))
-                .zIndex(1)
+                .padding(.vertical, 12)
+                .frame(maxWidth: .infinity)
+                .background(AppColors.primaryBackground(for: colorScheme))
+            }
             }
         }
         .skydownDismissKeyboardOnTap()
@@ -359,6 +371,45 @@ struct AIView: View {
         withAnimation(SkydownMotion.preferredSheetPresentation(accessibilityReduceMotion: reduceMotion)) {
             showingPromptComposer = true
         }
+    }
+}
+
+private struct AIWelcomePanel: View {
+    let colorScheme: ColorScheme
+    let onSelect: (String) -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: SkydownLayout.sectionSpacing) {
+            Text("22kydwn AI")
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(AppColors.secondaryText(for: colorScheme))
+            Text(AppLocalized.text("ai.welcome.title", fallback: "Deine nächste Idee."))
+                .font(.largeTitle.weight(.semibold))
+                .foregroundStyle(AppColors.text(for: colorScheme))
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
+                .accessibilityIdentifier("ai.welcome.title")
+            Text(AppLocalized.text("ai.welcome.subtitle", fallback: "Schreib, was du vorhast. Wir machen den nächsten Schritt klar."))
+                .font(.body)
+                .foregroundStyle(AppColors.secondaryText(for: colorScheme))
+                .fixedSize(horizontal: false, vertical: true)
+
+            VStack(spacing: SkydownLayout.stackSpacingCompact) {
+                suggestion("ai.welcome.copy", fallback: "Einen Text verfeinern", promptKey: "ai.welcome.copy.prompt", prompt: "Hilf mir, einen Text klarer und markentauglich zu formulieren. Frage zuerst nach meinem Entwurf und der Zielgruppe.", icon: "pencil.line")
+                suggestion("ai.welcome.release", fallback: "Einen Release planen", promptKey: "ai.welcome.release.prompt", prompt: "Hilf mir, einen Musikrelease zu planen. Frage zuerst nach dem Datum, meinem Ziel und vorhandenen Assets.", icon: "music.note")
+                suggestion("ai.welcome.video", fallback: "Ein Video entwickeln", promptKey: "ai.welcome.video.prompt", prompt: "Hilf mir, eine Videoidee mit starkem Einstieg zu entwickeln. Frage zuerst nach Format, Thema und Zielgruppe.", icon: "play.rectangle")
+            }
+            Text(AppLocalized.text("ai.welcome.hint", fallback: "Die Vorschläge füllen nur deinen Entwurf. Du entscheidest, was du sendest."))
+                .font(.caption)
+                .foregroundStyle(AppColors.secondaryText(for: colorScheme))
+        }
+    }
+
+    private func suggestion(_ key: String, fallback: String, promptKey: String, prompt: String, icon: String) -> some View {
+        SkydownBrandActionButton(
+            title: AppLocalized.text(key, fallback: fallback), systemImage: icon,
+            accent: AppColors.accent(for: colorScheme), colorScheme: colorScheme, role: .muted
+        ) { onSelect(AppLocalized.text(promptKey, fallback: prompt)) }
     }
 }
 
@@ -1103,6 +1154,7 @@ private struct AIVisualPromptCard: View {
 }
 
 private struct AIMessageBubble: View {
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     let message: AIChatMessage
     let colorScheme: ColorScheme
     @State private var showingShareSheet = false
@@ -1121,7 +1173,7 @@ private struct AIMessageBubble: View {
 
     var body: some View {
         HStack {
-            if isUser { Spacer(minLength: 48) }
+            if isUser { Spacer(minLength: dynamicTypeSize.isAccessibilitySize ? 0 : 24) }
 
             VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingMicro) {
                 Text(
@@ -1129,8 +1181,8 @@ private struct AIMessageBubble: View {
                         ? AppLocalized.text("agent.bubble.user", fallback: "You")
                         : AppLocalized.text("ai.bot.bubble.assistant", fallback: "22kydwn Bot")
                 )
-                    .font(.caption.weight(.bold))
-                    .foregroundColor(isUser ? .white.opacity(0.9) : AppColors.accent(for: colorScheme))
+                    .font(AppTypography.sectionEyebrow)
+                    .foregroundColor(AppColors.secondaryText(for: colorScheme))
 
                 if message.isStreaming && message.text.isEmpty {
                     SkydownPremiumInlineSurface(
@@ -1151,8 +1203,9 @@ private struct AIMessageBubble: View {
                     }
                 } else {
                     Text(message.text)
-                        .font(.body)
-                        .foregroundColor(isUser ? .white : AppColors.text(for: colorScheme))
+                        .font(AppTypography.body)
+                        .foregroundColor(AppColors.text(for: colorScheme))
+                        .textSelection(.enabled)
 
                     if let image = generatedImage {
                         Button {
@@ -1161,9 +1214,9 @@ private struct AIMessageBubble: View {
                             ZStack(alignment: .bottomTrailing) {
                                 Image(uiImage: image)
                                     .resizable()
-                                    .scaledToFill()
+                                    .scaledToFit()
                                     .frame(maxWidth: .infinity)
-                                    .frame(height: 220)
+                                    .frame(maxHeight: 320)
                                     .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.cardCornerRadius, style: .continuous))
 
                                 SkydownPremiumIconSurface(
@@ -1181,8 +1234,11 @@ private struct AIMessageBubble: View {
                         .padding(.top, 4)
                     }
 
-                    if !isUser {
-                        HStack(spacing: SkydownLayout.stackSpacingMicro) {
+                    if !isUser && !message.isStreaming {
+                        let actions = dynamicTypeSize.isAccessibilitySize
+                            ? AnyLayout(VStackLayout(alignment: .leading, spacing: SkydownLayout.stackSpacingMicro))
+                            : AnyLayout(HStackLayout(spacing: SkydownLayout.stackSpacingMicro))
+                        actions {
                             SkydownBrandActionButton(
                                 title: showCopiedFeedback
                                     ? AppLocalized.text("agent.bubble.copied", fallback: "Copied")
@@ -1226,22 +1282,20 @@ private struct AIMessageBubble: View {
                     }
                 }
             }
-            .padding(.horizontal, SkydownLayout.cardPadding)
-            .padding(.vertical, 14)
-            .frame(maxWidth: 360, alignment: .leading)
+            .padding(.horizontal, isUser ? SkydownLayout.cardPadding : 0)
+            .padding(.vertical, SkydownLayout.stackSpacingRelaxed)
+            .frame(maxWidth: isUser ? 480 : 680, alignment: .leading)
             .background(bubbleBackground)
             .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.sheetHeroRadius, style: .continuous))
             .overlay(
                 RoundedRectangle(cornerRadius: SkydownLayout.sheetHeroRadius, style: .continuous)
                     .stroke(
-                        isUser
-                            ? Color.clear
-                            : AppColors.accent(for: colorScheme).opacity(0.14),
+                        isUser ? AppColors.secondaryText(for: colorScheme).opacity(0.14) : Color.clear,
                         lineWidth: 1
                     )
             )
 
-            if !isUser { Spacer(minLength: 48) }
+            if !isUser { Spacer(minLength: 0) }
         }
         .sheet(isPresented: $showingShareSheet) {
             AIShareSheet(activityItems: shareItems)
@@ -1258,27 +1312,7 @@ private struct AIMessageBubble: View {
     }
 
     private var bubbleBackground: some View {
-        Group {
-            if isUser {
-                LinearGradient(
-                    colors: [
-                        AppColors.accent(for: colorScheme),
-                        AppColors.accentMystic(for: colorScheme)
-                    ],
-                    startPoint: .topLeading,
-                    endPoint: .bottomTrailing
-                )
-            } else {
-                LinearGradient(
-                    colors: [
-                        AppColors.cardBackground(for: colorScheme),
-                        AppColors.secondaryBackground(for: colorScheme).opacity(0.94)
-                    ],
-                    startPoint: .topLeading,
-                    endPoint: .bottomTrailing
-                )
-            }
-        }
+        isUser ? AppColors.secondaryBackground(for: colorScheme) : Color.clear
     }
 
     private func sharePayload() -> [Any] {
@@ -1394,23 +1428,23 @@ private struct AIThreadFollowUpBar: View {
                         fallback: "Continue in this chat..."
                     )
                 )
-                .foregroundColor(AppColors.secondaryText(for: colorScheme).opacity(0.78)),
+                .foregroundColor(AppColors.secondaryText(for: colorScheme)),
                 axis: .vertical
             )
             .lineLimit(1...4)
             .focused($isFocused)
             .submitLabel(.send)
             .onSubmit(submit)
-            .font(.subheadline.weight(.medium))
+            .font(AppTypography.body)
             .foregroundColor(AppColors.text(for: colorScheme))
             .padding(.horizontal, 12)
             .padding(.vertical, 10)
             .background(
-                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                RoundedRectangle(cornerRadius: SkydownLayout.buttonCornerRadius, style: .continuous)
                     .fill(AppColors.cardBackground(for: colorScheme))
             )
             .overlay(
-                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                RoundedRectangle(cornerRadius: SkydownLayout.buttonCornerRadius, style: .continuous)
                     .stroke(AppColors.accent(for: colorScheme).opacity(0.2), lineWidth: 1)
             )
             .accessibilityIdentifier("ai.thread.followup.field")
@@ -1418,16 +1452,19 @@ private struct AIThreadFollowUpBar: View {
             Button(action: onOpenFullComposer) {
                 Image(systemName: "slider.horizontal.3")
                     .font(.body.weight(.semibold))
+                    .frame(minWidth: SkydownLayout.minimumTouchTarget, minHeight: SkydownLayout.minimumTouchTarget)
             }
             .buttonStyle(.plain)
             .foregroundColor(AppColors.accent(for: colorScheme))
             .accessibilityLabel(
                 AppLocalized.text("ai.thread.open_full_composer.a11y", fallback: "Mode and details")
             )
+            .accessibilityIdentifier("ai.composer.open")
 
             Button(action: submit) {
                 Image(systemName: "arrow.up.circle.fill")
                     .font(.system(size: 30, weight: .semibold))
+                    .frame(minWidth: SkydownLayout.minimumTouchTarget, minHeight: SkydownLayout.minimumTouchTarget)
             }
             .buttonStyle(.plain)
             .foregroundColor(
@@ -1590,6 +1627,7 @@ private struct AIPromptComposerSheet: View {
             }
             .labelsHidden()
             .pickerStyle(.menu)
+            .accessibilityIdentifier("ai.composer.format")
             .tint(composerAccent)
             .disabled(interactionPhase.isBusy)
         }
@@ -1772,11 +1810,6 @@ private struct AIPromptComposerSheet: View {
             AppColors.primaryBackground(for: colorScheme)
                 .ignoresSafeArea()
         )
-        .onAppear {
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.28) {
-                isFocused = true
-            }
-        }
     }
 }
 

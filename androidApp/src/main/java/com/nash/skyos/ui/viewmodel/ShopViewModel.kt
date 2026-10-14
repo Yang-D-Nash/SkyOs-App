@@ -3,10 +3,10 @@ package com.nash.skyos.ui.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.google.firebase.firestore.ListenerRegistration
+import com.google.firebase.firestore.FirebaseFirestore
 import com.nash.skyos.data.AppContainer
 import com.nash.skyos.data.AppCartStore
 import com.nash.skyos.data.AppTextResolver
-import com.nash.skyos.data.toAppCheckVerificationMessage
 import com.nash.skyos.R
 import com.nash.skyos.ui.model.ShopUiState
 import com.skydown.shared.model.MerchandiseItem
@@ -23,21 +23,25 @@ import kotlinx.coroutines.launch
 class ShopViewModel : ViewModel() {
     private val merchandiseService = AppContainer.merchandiseService
     private val merchStoreStatusRepository = AppContainer.merchStoreStatusRepository
-    private val shopifyMerchSyncClient = AppContainer.shopifyMerchSyncClient
-    private val shopifyPublicCatalogClient = AppContainer.shopifyPublicCatalogClient
     private val _uiState = MutableStateFlow(
         ShopUiState(),
     )
     val uiState: StateFlow<ShopUiState> = _uiState.asStateFlow()
     private var storeStatusListener: ListenerRegistration? = null
+    private var categoryListener: ListenerRegistration? = null
+    private var categoryData: Map<String, Map<String, Any>> = emptyMap()
     private var allItems: List<MerchandiseItem> = emptyList()
-    private var hasAttemptedAutomaticShopifySync = false
 
     init {
         viewModelScope.launch {
             refreshState()
         }
         observeStoreStatus()
+        categoryListener = FirebaseFirestore.getInstance().collection("merchCategories")
+            .addSnapshotListener { snapshot, _ ->
+                categoryData = snapshot?.documents?.associate { it.id to it.data.orEmpty() }.orEmpty()
+                applyVisibleItems()
+            }
         viewModelScope.launch {
             AppContainer.currentUser.collectLatest { user ->
                 _uiState.update {
@@ -97,27 +101,6 @@ class ShopViewModel : ViewModel() {
         clearTransientMessages(clearError = false, clearToast = true)
     }
 
-    fun syncShopifyCatalog() {
-        if (!_uiState.value.isAdmin) {
-            postErrorToast(AppTextResolver.string(R.string.shop_toast_owner_only_sync))
-            return
-        }
-
-        viewModelScope.launch {
-            setSyncInProgress(isCatalogLoading = false)
-            val result = shopifyMerchSyncClient.triggerSync()
-            val toastMessage = result.getOrElse(::resolveSyncErrorMessage)
-            if (result.isSuccess) {
-                postSuccessToast(toastMessage, isSyncingCatalog = false)
-            } else {
-                postErrorToast(toastMessage, isSyncingCatalog = false)
-            }
-            if (result.isSuccess) {
-                refreshState()
-            }
-        }
-    }
-
     fun addSelectionToCart(
         item: MerchandiseItem,
         size: String,
@@ -125,7 +108,7 @@ class ShopViewModel : ViewModel() {
         quantity: Int,
     ): Result<Unit> {
         return runCatching {
-            val variant = if (!item.shopifyProductId.isNullOrBlank() && item.variants.isNotEmpty()) {
+            val variant = if (item.variants.isNotEmpty()) {
                 MerchandiseVariantResolver.resolveVariant(
                     item = item,
                     size = size,
@@ -172,17 +155,8 @@ class ShopViewModel : ViewModel() {
         val isAdmin = user?.isPlatformOwner == true
         val resolvedItems = itemsResult.getOrDefault(emptyList())
         allItems = resolvedItems
-        if (resolvedItems.isNotEmpty()) {
-            hasAttemptedAutomaticShopifySync = false
-        }
-        val fallbackResult = if (resolvedItems.isEmpty() || (!isAdmin && !hasVisibleShopifyItems(resolvedItems, isAdmin = false))) {
-            shopifyPublicCatalogClient.fetchCatalog()
-        } else {
-            Result.success(emptyList())
-        }
-        val fallbackItems = fallbackResult.getOrDefault(emptyList())
-        val visibleItems = if (fallbackItems.isNotEmpty()) fallbackItems else resolvedItems
-        val filteredItems = filterVisibleItems(visibleItems, isAdmin = isAdmin)
+        // Firestore is authoritative, including an intentionally empty catalog.
+        val filteredItems = filterVisibleItems(resolvedItems, isAdmin = isAdmin)
         _uiState.update {
             it.copy(
                 items = filteredItems,
@@ -194,19 +168,10 @@ class ShopViewModel : ViewModel() {
                 },
                 errorMessage = when {
                     filteredItems.isNotEmpty() -> null
-                    fallbackResult.isFailure -> fallbackResult.exceptionOrNull()?.message
                     itemsResult.isFailure -> itemsResult.exceptionOrNull()?.message
                     else -> null
                 },
             )
-        }
-
-        if (fallbackItems.isNotEmpty()) {
-            allItems = fallbackItems
-        }
-
-        if (isAdmin && resolvedItems.isEmpty() && fallbackItems.isEmpty()) {
-            maybeAutoSyncShopify()
         }
     }
 
@@ -222,6 +187,7 @@ class ShopViewModel : ViewModel() {
     }
 
     override fun onCleared() {
+        categoryListener?.remove()
         storeStatusListener?.remove()
         super.onCleared()
     }
@@ -236,90 +202,19 @@ class ShopViewModel : ViewModel() {
 
     private fun filterVisibleItems(items: List<MerchandiseItem>, isAdmin: Boolean): List<MerchandiseItem> {
         val activeItems = items.filter { it.source != "shopify" || it.shopifySyncActive }
-        val visibleItems = activeItems.filter { isAdmin || it.isVisibleInApp }
-        val hasVisibleShopifyItems = visibleItems.any {
-            it.source == "shopify" && it.shopifySyncActive && !it.shopifyProductId.isNullOrBlank()
+        val visibleItems = activeItems.filter { item ->
+            isAdmin || (item.isVisibleInApp && (item.categoryId.isBlank() ||
+                (categoryData.containsKey(item.categoryId) && categoryData[item.categoryId]?.get("isVisibleInApp") != false)))
+        }.map { item ->
+            val categoryName = categoryData[item.categoryId]?.get("name") as? String
+            if (categoryName == null) item else item.copy(category = categoryName)
         }
-
-        val prioritizedItems = when {
-            isAdmin -> visibleItems
-            hasVisibleShopifyItems -> visibleItems.filter {
-                it.source == "shopify" && it.shopifySyncActive && !it.shopifyProductId.isNullOrBlank()
-            }
-            else -> visibleItems
-        }
-
-        return prioritizedItems
+        return visibleItems
             .sortedWith(
                 compareBy<MerchandiseItem> { !it.featured }
-                    .thenBy { if (it.source == "shopify") 0 else 1 }
                     .thenBy { it.sortOrder }
                     .thenBy { it.name.lowercase() },
             )
-    }
-
-    private fun hasVisibleShopifyItems(items: List<MerchandiseItem>, isAdmin: Boolean): Boolean {
-        return items.any { item ->
-            (isAdmin || item.isVisibleInApp) &&
-                item.source == "shopify" &&
-                item.shopifySyncActive &&
-                !item.shopifyProductId.isNullOrBlank()
-        }
-    }
-
-    private suspend fun maybeAutoSyncShopify() {
-        if (hasAttemptedAutomaticShopifySync || _uiState.value.isSyncingCatalog) {
-            return
-        }
-
-        hasAttemptedAutomaticShopifySync = true
-        setSyncInProgress(
-            isCatalogLoading = true,
-            loadingToast = AppTextResolver.string(R.string.shop_toast_sync_loading),
-        )
-
-        val syncResult = shopifyMerchSyncClient.triggerSync()
-        if (syncResult.isSuccess) {
-            val itemsResult = merchandiseService.loadItems()
-            val user = AppContainer.currentUser.value
-            val resolvedItems = itemsResult.getOrDefault(emptyList())
-            allItems = resolvedItems
-            val isAdmin = user?.isPlatformOwner == true
-            _uiState.update {
-                it.copy(
-                    items = filterVisibleItems(resolvedItems, isAdmin = isAdmin),
-                    isCatalogLoading = false,
-                    isLoggedIn = user != null,
-                    isAdmin = isAdmin,
-                    errorMessage = if (resolvedItems.isNotEmpty()) null else itemsResult.exceptionOrNull()?.message,
-                    isSyncingCatalog = false,
-                    toastMessage = AppTextResolver.string(R.string.shop_toast_sync_reloaded),
-                    isErrorToast = false,
-                )
-            }
-        } else {
-            val fallbackItems = shopifyPublicCatalogClient.fetchCatalog().getOrDefault(emptyList())
-            val syncErrorMessage = resolveSyncErrorMessage(syncResult.exceptionOrNull())
-            _uiState.update {
-                it.copy(
-                    isCatalogLoading = false,
-                    isSyncingCatalog = false,
-                    items = if (fallbackItems.isNotEmpty()) {
-                        allItems = fallbackItems
-                        filterVisibleItems(fallbackItems, isAdmin = it.isAdmin)
-                    } else {
-                        it.items
-                    },
-                    errorMessage = if (fallbackItems.isNotEmpty()) null else it.errorMessage,
-                    toastMessage = if (fallbackItems.isNotEmpty()) {
-                        AppTextResolver.string(R.string.shop_toast_sync_loaded_from_store)
-                    } else {
-                        syncErrorMessage
-                    },
-                    isErrorToast = fallbackItems.isEmpty(),
-                )
-            }
-        }
     }
 
     private fun postSuccessToast(
@@ -361,21 +256,4 @@ class ShopViewModel : ViewModel() {
         }
     }
 
-    private fun setSyncInProgress(isCatalogLoading: Boolean, loadingToast: String? = null) {
-        _uiState.update {
-            it.copy(
-                isSyncingCatalog = true,
-                isCatalogLoading = isCatalogLoading,
-                toastMessage = loadingToast ?: it.toastMessage,
-                isErrorToast = false,
-            )
-        }
-    }
-
-    private fun resolveSyncErrorMessage(error: Throwable?): String {
-        return error
-            ?.toAppCheckVerificationMessage("den Shopify-Sync erneut starten")
-            ?: error?.message
-            ?: AppTextResolver.string(R.string.shop_error_sync_failed)
-    }
 }

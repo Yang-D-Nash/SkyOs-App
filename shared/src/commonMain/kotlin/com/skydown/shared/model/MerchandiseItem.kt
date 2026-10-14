@@ -13,6 +13,19 @@ data class MerchandiseVariant(
     val price: Double = 0.0,
     val currency: String = "EUR",
     val availableForSale: Boolean = true,
+    val unitCost: Double? = null,
+    val stockQuantity: Int? = null,
+)
+
+@Serializable
+data class MerchandiseCategory(
+    val id: String = "",
+    val name: String,
+    val slug: String = "",
+    val subtitle: String = "",
+    val imageUrl: String = "",
+    val isVisibleInApp: Boolean = true,
+    val sortOrder: Int = 0,
 )
 
 @Serializable
@@ -36,9 +49,16 @@ data class MerchandiseItem(
     val sortOrder: Int = 0,
     val customBadge: String = "",
     val customImageOverride: String = "",
+    val categoryId: String = "",
     val category: String = "",
     val collabPartner: String = "",
     val shopifyCollectionHandles: List<String> = emptyList(),
+    val fulfillmentProvider: String = "manual",
+    val unitCost: Double? = null,
+    val costCurrency: String = "EUR",
+    val minimumProfitAmount: Double? = null,
+    val trackInventory: Boolean = false,
+    val stockQuantity: Int? = null,
 )
 
 val MerchandiseItem.hasCuratedMerchCategory: Boolean

@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -31,6 +32,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.selected
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.AnimatedVisibility
@@ -44,6 +47,8 @@ import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.ShoppingBag
 import androidx.compose.material.icons.filled.Sync
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.MaterialTheme
@@ -306,7 +311,7 @@ fun ShopScreen(
                         ShopAdminControlsCard(
                             uiState = uiState,
                             onToggleStore = viewModel::toggleStoreOpen,
-                            onSyncShopify = viewModel::syncShopifyCatalog,
+                            onRefreshCatalog = viewModel::refresh,
                         )
                     }
                     item {
@@ -907,8 +912,38 @@ private fun ShopHeroStatusCard(
 private fun ShopAdminControlsCard(
     uiState: ShopUiState,
     onToggleStore: () -> Unit,
-    onSyncShopify: () -> Unit,
+    onRefreshCatalog: () -> Unit,
 ) {
+    var showsPaymentReview by rememberSaveable { mutableStateOf(false) }
+    if (showsPaymentReview) SubscriptionReviewAdminDialog(onDismiss = { showsPaymentReview = false })
+    var showsProjectOutbox by rememberSaveable { mutableStateOf(false) }
+    if (showsProjectOutbox) SubscriptionReviewAdminDialog(onDismiss = { showsProjectOutbox = false }, projectOutbox = true)
+    var pendingStoreState by remember { mutableStateOf<Boolean?>(null) }
+    LaunchedEffect(uiState.isStoreOpen, uiState.isUpdatingStoreState) {
+        pendingStoreState = null
+    }
+    pendingStoreState?.let { targetState ->
+        AlertDialog(
+            onDismissRequest = { pendingStoreState = null },
+            title = { Text(stringResource(if (targetState) R.string.shop_admin_store_open else R.string.shop_admin_store_close)) },
+            text = { Text(stringResource(if (targetState) R.string.shop_admin_confirm_open_body else R.string.shop_admin_confirm_close_body)) },
+            confirmButton = {
+                TextButton(
+                    modifier = Modifier.testTag("shop.admin.confirm_store_status"),
+                    enabled = !uiState.isUpdatingStoreState,
+                    onClick = {
+                        pendingStoreState = null
+                        if (targetState != uiState.isStoreOpen && !uiState.isUpdatingStoreState) onToggleStore()
+                    },
+                ) { Text(stringResource(R.string.shop_admin_confirm_action)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { pendingStoreState = null }) {
+                    Text(stringResource(R.string.shop_admin_cancel_action))
+                }
+            },
+        )
+    }
     SkydownCard(contentPadding = PaddingValues(14.dp)) {
         BrandSectionBanner(
             title = stringResource(R.string.shop_admin_store_control_title),
@@ -917,11 +952,11 @@ private fun ShopAdminControlsCard(
             icon = Icons.Default.Sync,
             tag = stringResource(R.string.shop_admin_tag),
         )
-        Row(
+        Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(top = 12.dp),
-            horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingPill),
+            verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingPill),
         ) {
             BrandActionButton(
                 text = if (uiState.isUpdatingStoreState) {
@@ -931,25 +966,39 @@ private fun ShopAdminControlsCard(
                 } else {
                     stringResource(R.string.shop_admin_store_open)
                 },
-                onClick = onToggleStore,
+                onClick = { pendingStoreState = !uiState.isStoreOpen },
                 accent = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
                 icon = Icons.Default.CheckCircle,
                 enabled = !uiState.isUpdatingStoreState,
             )
 
             BrandActionButton(
-                text = if (uiState.isSyncingCatalog) {
+                text = if (uiState.isCatalogLoading) {
                     stringResource(R.string.shop_admin_store_loading)
                 } else {
                     stringResource(R.string.shop_admin_store_refresh)
                 },
-                onClick = onSyncShopify,
+                onClick = onRefreshCatalog,
                 accent = MaterialTheme.colorScheme.tertiary,
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
                 icon = Icons.Default.Sync,
-                enabled = !uiState.isSyncingCatalog,
-                isLoading = uiState.isSyncingCatalog,
+                enabled = !uiState.isCatalogLoading,
+                isLoading = uiState.isCatalogLoading,
+            )
+            BrandActionButton(
+                text = stringResource(R.string.billing_review_title),
+                onClick = { showsPaymentReview = true },
+                accent = MaterialTheme.colorScheme.primary,
+                filled = false,
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("shop.admin.payment_review"),
+            )
+            BrandActionButton(
+                text = stringResource(R.string.project_outbox_title),
+                onClick = { showsProjectOutbox = true },
+                accent = MaterialTheme.colorScheme.primary,
+                filled = false,
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("shop.admin.project_outbox"),
             )
         }
     }
@@ -963,13 +1012,7 @@ private fun ShopWelcomeQuickEntryCard(
     onOpenLane: (ShopCollabLane) -> Unit,
 ) {
     val colorScheme = MaterialTheme.colorScheme
-    val reduceMotion = rememberSkydownReduceMotion()
     val headerInteraction = remember { MutableInteractionSource() }
-    val laneCrossFadeSpec = if (reduceMotion) {
-        snap()
-    } else {
-        skydownTween<Float>(SkydownMotionTokens.selectionCrossFadeMillis)
-    }
     val quickLanes = remember(lanes) {
         val collections = lanes
             .filter { it.id != ShopCollabLane.ALL_ID }
@@ -1005,40 +1048,15 @@ private fun ShopWelcomeQuickEntryCard(
             verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingMicro),
         ) {
             quickLanes.forEach { lane ->
-                val laneInteraction = remember(lane.id) { MutableInteractionSource() }
-                val isActive = lane.id == selectedLaneId
-                val animatedScale by animateFloatAsState(
-                    targetValue = if (isActive) 1.0f else 0.985f,
-                    animationSpec = laneCrossFadeSpec,
-                    label = "shopLaneScale",
-                )
-                val animatedAlpha by animateFloatAsState(
-                    targetValue = if (isActive) 1.0f else 0.92f,
-                    animationSpec = laneCrossFadeSpec,
-                    label = "shopLaneAlpha",
-                )
-                BrandActionButton(
-                    text = if (isActive) {
-                        stringResource(R.string.shop_lane_active_label, shopLaneTitle(lane))
-                    } else {
-                        shopLaneTitle(lane)
-                    },
-                    onClick = {
+                ShopCollabSidebarButton(
+                    lane = lane,
+                    isSelected = lane.id == selectedLaneId,
+                    compact = true,
+                    modifier = Modifier.fillMaxWidth(),
+                    onTap = {
                         onSelect(lane)
                         onOpenLane(lane)
                     },
-                    accent = colorScheme.primary,
-                    icon = Icons.Default.ShoppingBag,
-                    filled = isActive,
-                    compact = true,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .graphicsLayer {
-                            scaleX = animatedScale
-                            scaleY = animatedScale
-                            alpha = animatedAlpha
-                        }
-                        .skydownPressable(laneInteraction, pressedScale = 0.982f),
                 )
             }
         }
@@ -1631,7 +1649,7 @@ private fun ShopCollabSelectionCard(
     }
 
     SkydownCard(
-        modifier = Modifier.height(176.dp),
+        modifier = Modifier.heightIn(min = 176.dp),
     ) {
         Column(
             verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingCompact),
@@ -1697,6 +1715,7 @@ private fun ShopCollabSidebarButton(
     modifier: Modifier = Modifier,
     compact: Boolean = false,
 ) {
+    val largeText = androidx.compose.ui.platform.LocalDensity.current.fontScale >= 1.5f
     val interactionSource = remember { MutableInteractionSource() }
     val backgroundColor = if (isSelected) {
         MaterialTheme.colorScheme.primary
@@ -1719,7 +1738,9 @@ private fun ShopCollabSidebarButton(
                 indication = LocalIndication.current,
                 onClick = onTap,
             )
-            .height(if (compact) 106.dp else 118.dp)
+            .heightIn(min = if (compact) 106.dp else 118.dp)
+            .semantics { selected = isSelected }
+            .testTag("shop.category.select.${lane.id}")
             .padding(horizontal = if (compact) 14.dp else 16.dp, vertical = if (compact) 14.dp else 15.dp),
         verticalArrangement = Arrangement.spacedBy(if (compact) SkydownUiTokens.stackSpacingMicro else SkydownUiTokens.stackSpacingPill),
     ) {
@@ -1749,14 +1770,14 @@ private fun ShopCollabSidebarButton(
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.Bold,
                     color = contentColor,
-                    maxLines = if (compact) 1 else 2,
+                    maxLines = if (largeText) Int.MAX_VALUE else 2,
                     overflow = TextOverflow.Ellipsis,
                 )
                 Text(
                     text = shopLaneBannerSubtitle(lane),
                     style = MaterialTheme.typography.bodySmall,
                     color = contentColor.copy(alpha = if (isSelected) 0.84f else 0.74f),
-                    maxLines = if (compact) 1 else 2,
+                    maxLines = if (largeText) Int.MAX_VALUE else 2,
                     overflow = TextOverflow.Ellipsis,
                 )
             }
@@ -1864,6 +1885,23 @@ private fun MerchandiseDetailSheet(
     }
     var selectedColor by rememberSaveable(item.id) { mutableStateOf(colorOptions.firstOrNull().orEmpty()) }
     var quantity by rememberSaveable(item.id) { mutableIntStateOf(1) }
+    var showsPurchaseInfo by rememberSaveable(item.id) { mutableStateOf(false) }
+    val resolvedVariant = remember(item.id, item.variants, selectedSize, selectedColor) {
+        if (item.variants.isEmpty()) null else
+            MerchandiseVariantResolver.resolveVariant(item, selectedSize, selectedColor.takeIf { it.isNotBlank() }).getOrNull()
+    }
+    val selectedUnitPrice = resolvedVariant?.price ?: item.price
+    val selectedCurrency = (resolvedVariant?.currency ?: item.currency).trim().uppercase(java.util.Locale.ROOT)
+    val validPriceSelection = selectedUnitPrice.isFinite() && selectedUnitPrice >= 0 &&
+        selectedCurrency == item.currency.trim().uppercase(java.util.Locale.ROOT) &&
+        (item.variants.isEmpty() || resolvedVariant != null)
+    val formattedPrice = remember(selectedUnitPrice, selectedCurrency) {
+        runCatching {
+            java.text.NumberFormat.getCurrencyInstance().apply {
+                currency = java.util.Currency.getInstance(selectedCurrency)
+            }.format(selectedUnitPrice)
+        }.getOrElse { "$selectedCurrency ${String.format(java.util.Locale.getDefault(), "%.2f", selectedUnitPrice)}" }
+    }
     val selectionSummary = remember(selectedSize, selectedColor, quantity) {
         buildString {
             append(quantity)
@@ -1901,10 +1939,7 @@ private fun MerchandiseDetailSheet(
         !item.available -> stringResource(R.string.shop_detail_readiness_detail_not_live)
         else -> stringResource(R.string.shop_detail_readiness_detail_check_selection)
     }
-    val addToCartLabel = stringResource(
-        R.string.shop_detail_add_to_cart_label,
-        String.format(java.util.Locale.US, "%.2f", item.price),
-    )
+    val addToCartLabel = stringResource(R.string.shop_detail_add_to_cart)
     val availabilityTrustLine = when {
         item.available && isStoreOpen -> stringResource(R.string.shop_detail_trust_availability_on)
         !isStoreOpen -> stringResource(R.string.shop_detail_trust_availability_store_paused)
@@ -1912,12 +1947,13 @@ private fun MerchandiseDetailSheet(
     }
     val shippingTrustLine = stringResource(R.string.shop_detail_trust_shipping)
     val supportTrustLine = stringResource(R.string.shop_detail_trust_support)
-    val canAddToCart = item.available && canCheckout && selectedSize.isNotBlank()
+    val canAddToCart = item.available && canCheckout && selectedSize.isNotBlank() && validPriceSelection
     val checkoutBlockerMessage = when {
         canAddToCart -> null
         !canCheckout -> stringResource(R.string.shop_detail_blocker_login_or_store)
         !item.available -> stringResource(R.string.shop_detail_blocker_not_available)
         selectedSize.isBlank() -> stringResource(R.string.shop_detail_blocker_select_size)
+        !validPriceSelection -> stringResource(R.string.shop_detail_prebuy_check)
         else -> stringResource(R.string.shop_detail_prebuy_check)
     }
 
@@ -2059,10 +2095,7 @@ private fun MerchandiseDetailSheet(
                         color = MaterialTheme.colorScheme.onPrimaryContainer,
                     )
                     Text(
-                        text = stringResource(
-                            R.string.shop_detail_price_eur,
-                            String.format(java.util.Locale.US, "%.2f", item.price),
-                        ),
+                        text = formattedPrice,
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.94f),
@@ -2208,11 +2241,20 @@ private fun MerchandiseDetailSheet(
                     )
                 }
 
+                BrandActionButton(
+                    text = stringResource(if (showsPurchaseInfo) R.string.shop_detail_info_hide else R.string.shop_detail_info_show),
+                    onClick = { showsPurchaseInfo = !showsPurchaseInfo },
+                    accent = MaterialTheme.colorScheme.primary,
+                    filled = false,
+                    modifier = Modifier.fillMaxWidth().testTag("shop.detail.purchase_info.expand"),
+                )
+                if (showsPurchaseInfo) {
                 MerchDetailTrustModule(
                     availability = availabilityTrustLine,
                     shipping = shippingTrustLine,
                     support = supportTrustLine,
                 )
+                }
 
                 if (!canCheckout) {
                     Text(
@@ -2294,24 +2336,24 @@ private fun MerchandiseDetailSheet(
                 }
             }
 
-            Row(
+            Column(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 20.dp),
-                horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingCompact),
+                verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingCompact),
             ) {
                 BrandActionButton(
                     text = stringResource(R.string.common_close),
                     onClick = onDismiss,
                     accent = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.fillMaxWidth(),
                     filled = false,
                 )
                 BrandActionButton(
                     text = addToCartLabel,
                     onClick = { onAddToCart(selectedSize, selectedColor.takeIf { it.isNotBlank() }, quantity) },
                     accent = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.fillMaxWidth(),
                     icon = Icons.Default.ShoppingBag,
                     enabled = canAddToCart,
                 )

@@ -29,6 +29,7 @@ final class FeatureFlagsService: ObservableObject {
             Keys.aiEnabled: true as NSObject,
             Keys.aiAccessMode: AIAccessMode.signedIn.rawValue as NSObject
         ])
+        if usesWelcomeTestFixture { return }
         applyRemoteConfig()
 
         Task {
@@ -37,6 +38,7 @@ final class FeatureFlagsService: ObservableObject {
     }
 
     func refresh() async {
+        guard !usesWelcomeTestFixture else { return }
         do {
             _ = try await remoteConfig.fetchAndActivate()
         } catch {
@@ -44,6 +46,10 @@ final class FeatureFlagsService: ObservableObject {
         }
 
         applyRemoteConfig()
+    }
+
+    private var usesWelcomeTestFixture: Bool {
+        UITestRuntime.usesIsolatedAuthService && ProcessInfo.processInfo.arguments.contains("-ui_test_ai_welcome")
     }
 
     func allowsAIAccess(for user: User?) -> Bool {

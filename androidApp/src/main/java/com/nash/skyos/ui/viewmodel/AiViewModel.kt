@@ -28,6 +28,9 @@ import com.skydown.shared.model.resolvedAiHistoryRetentionDays
 import com.skydown.shared.model.resolvedQuotaPlan
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
+import com.nash.skyos.data.AiTextContextBuilder
+import com.nash.skyos.data.AiTextService
+import com.nash.skyos.data.AiCallableErrorMessage
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -35,8 +38,9 @@ import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-class AiViewModel : ViewModel() {
-    private val aiChatClient = AppContainer.aiChatClient
+class AiViewModel(
+    private val aiChatClient: AiTextService = AppContainer.aiChatClient,
+) : ViewModel() {
     private val aiImageClient = AppContainer.aiImageClient
     private val syncRepository = AiConversationSyncRepository()
     private val _uiState = MutableStateFlow(AiUiState())
@@ -182,6 +186,20 @@ class AiViewModel : ViewModel() {
         sendPrompt(_uiState.value.draft)
     }
 
+    fun stopResponse() {
+        if (!_uiState.value.botPhase.isBusy) return
+        invalidateConversation(cancelActiveRequest = true)
+        val notice = AppTextResolver.string(R.string.ai_response_stopped)
+        _uiState.update { state ->
+            state.copy(botPhase = BotInteractionPhase.Idle, messages = state.messages.map { message ->
+                if (!message.isStreaming) message else message.copy(
+                    text = if (message.text.isBlank()) notice else "${message.text}\n\n[$notice]",
+                    isStreaming = false,
+                )
+            })
+        }
+    }
+
     fun canSendTextFollowUp(): Boolean =
         _uiState.value.draft.isNotBlank() &&
             !_uiState.value.botPhase.isBusy &&
@@ -191,6 +209,10 @@ class AiViewModel : ViewModel() {
         val trimmedPrompt = prompt.trim()
         if (!isAiRequestAllowed()) return
         if (trimmedPrompt.isBlank() || _uiState.value.botPhase.isBusy) return
+        if (trimmedPrompt.length > AiTextContextBuilder.MaximumUserCharacters) {
+            _uiState.update { it.copy(errorMessage = AppTextResolver.string(R.string.ai_prompt_too_long)) }
+            return
+        }
 
         val levelAtSend = _uiState.value.selectedLevel
         if (!levelAtSend.isAvailableFor(currentQuotaPlan)) {
@@ -208,7 +230,7 @@ class AiViewModel : ViewModel() {
         _uiState.update {
             it.copy(
                 draft = "",
-                botPhase = BotInteractionPhase.Streaming,
+                botPhase = BotInteractionPhase.Sending,
                 errorMessage = null,
                 lastDecision = null,
                 messages = it.messages + userMessage + assistantMessage,
@@ -223,6 +245,13 @@ class AiViewModel : ViewModel() {
                     prompt = buildPrompt(trimmedPrompt, history),
                     mode = _uiState.value.textMode.rawValue,
                     aiLevel = levelAtSend.rawValue,
+                    onPartial = { partial ->
+                        if (isRequestContextActive(requestContext) && partial.isNotBlank()) {
+                            val streaming = aiChatClient.delivery.isStreamingUpdate(partial)
+                            if (streaming) _uiState.update { it.copy(botPhase = BotInteractionPhase.Streaming) }
+                            updateAssistantMessage(messageId = assistantMessageId, text = partial, isStreaming = streaming)
+                        }
+                    },
                 )
                 if (!isRequestContextActive(requestContext)) return@launch
 
@@ -547,14 +576,8 @@ class AiViewModel : ViewModel() {
         }
     }
 
-    private fun buildPrompt(userPrompt: String, history: String): String {
-        return """
-            Bisheriger Verlauf:
-            $history
-
-            Nutzeranfrage:
-            $userPrompt
-        """.trimIndent()
+    private fun buildPrompt(userPrompt: String, history: List<String>): String {
+        return AiTextContextBuilder.build(userPrompt, history)
     }
 
     private fun restoreHistory(preferredSessionId: String? = currentSessionId) {
@@ -589,13 +612,10 @@ class AiViewModel : ViewModel() {
         }
     }
 
-    private fun buildHistoryContext(): String {
+    private fun buildHistoryContext(): List<String> {
         val relevantMessages = _uiState.value.messages.takeLast(12)
-        if (relevantMessages.isEmpty()) {
-            return "Noch kein Verlauf."
-        }
 
-        return relevantMessages.joinToString(separator = "\n") { message ->
+        return relevantMessages.map { message ->
             val prefix = if (message.role == AiMessageRole.User) "Nutzer" else "Bot"
             "$prefix: ${message.text}"
         }
@@ -748,21 +768,17 @@ class AiViewModel : ViewModel() {
         }
     }
 
-    private fun userFacingErrorMessage(error: Throwable): String = when (error) {
+    private fun userFacingErrorMessage(error: Throwable): String {
+        if (error is FirebaseFunctionsException) {
+            AiCallableErrorMessage.resourceFor(error.code.name)?.let { return AppTextResolver.string(it) }
+        }
+        return when (error) {
         is FirebaseFunctionsException -> when (error.code) {
             FirebaseFunctionsException.Code.NOT_FOUND,
             FirebaseFunctionsException.Code.UNIMPLEMENTED,
             -> "Dieser Bot-Bereich wird gerade vorbereitet."
-            FirebaseFunctionsException.Code.UNAVAILABLE ->
-                "Der 22kydwn Bot ist gerade kurz nicht erreichbar."
-            FirebaseFunctionsException.Code.DEADLINE_EXCEEDED ->
-                "Die Antwort dauert gerade laenger als gewohnt."
             FirebaseFunctionsException.Code.RESOURCE_EXHAUSTED ->
                 AppTextResolver.string(R.string.ai_level_limit_reached)
-            FirebaseFunctionsException.Code.PERMISSION_DENIED ->
-                AppTextResolver.string(R.string.ai_level_unavailable)
-            FirebaseFunctionsException.Code.UNAUTHENTICATED ->
-                "Bitte melde dich erneut an und versuch es noch einmal."
             FirebaseFunctionsException.Code.FAILED_PRECONDITION ->
                 if (error.localizedMessage?.contains("App Check", ignoreCase = true) == true) {
                     "Der Sicherheitscheck laeuft noch. Bitte kurz erneut versuchen."
@@ -771,13 +787,6 @@ class AiViewModel : ViewModel() {
                 }
             FirebaseFunctionsException.Code.INVALID_ARGUMENT ->
                 "Die Anfrage braucht noch etwas mehr Kontext."
-            FirebaseFunctionsException.Code.INTERNAL ->
-                if (error.localizedMessage?.contains("server responded with an error", ignoreCase = true) == true) {
-                    "Der Visual-Server antwortet gerade unruhig. Bitte kurz erneut versuchen."
-                } else {
-                    error.localizedMessage?.takeIf { it.isNotBlank() }
-                        ?: "Der Visual-Server antwortet gerade unruhig. Bitte kurz erneut versuchen."
-                }
             else ->
                 "Der 22kydwn Bot ist gerade kurz pausiert."
         }
@@ -788,6 +797,7 @@ class AiViewModel : ViewModel() {
             } else {
                 message ?: "Der 22kydwn Bot ist gerade kurz pausiert."
             }
+        }
         }
     }
 

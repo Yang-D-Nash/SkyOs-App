@@ -36,7 +36,7 @@ object AppContainer {
     private val defaultAiImageClient: AiImageClient by lazy { AiImageClient() }
     private val defaultVideoHubService: VideoHubService by lazy { VideoHubService() }
 
-    val aiChatClient: AiChatClient
+    val aiChatClient: AiTextService
         get() = defaultAiChatClient
     val aiImageClient: AiImageClient
         get() = aiImageClientOverride ?: defaultAiImageClient

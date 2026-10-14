@@ -100,6 +100,14 @@ struct SettingsView: View {
     @State private var invoiceTaxRateDraft = ""
     @State private var invoicePrefixDraft = ""
     @State private var invoiceSupportEmailDraft = ""
+    @State private var profitProtectionEnabledDraft = true
+    @State private var requireCostDataDraft = true
+    @State private var paymentFeePercentDraft = ""
+    @State private var paymentFeeFixedDraft = ""
+    @State private var minimumOrderProfitDraft = ""
+    @State private var domesticFulfillmentCostDraft = ""
+    @State private var euFulfillmentCostDraft = ""
+    @State private var internationalFulfillmentCostDraft = ""
     @State private var shopifyStoreDomainDraft = ""
     @State private var shopifyStorefrontAccessTokenDraft = ""
     @State private var shopifyCollectionHandlesDraft = ""
@@ -1083,10 +1091,6 @@ struct SettingsView: View {
         .onReceive(NotificationCenter.default.publisher(for: NSLocale.currentLocaleDidChangeNotification)) { _ in
             systemLanguage = AppLanguageSupport.currentSystemLanguageDisplayName()
         }
-        .task(id: authManager.userSession?.isPlatformOwner == true) {
-            guard authManager.userSession?.isPlatformOwner == true else { return }
-            await shopifyAdminSettingsStore.refreshAvailableCollections()
-        }
         .onChange(of: isOwnerUser) { _, isOwner in
             guard !isOwner else {
                 refreshOwnerWorkspaceObservation(for: activeAdminWorkspace)
@@ -1602,20 +1606,6 @@ struct SettingsView: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .skydownInteractiveFeedback()
 
-                        SkydownBrandActionButton(
-                            title: AppLocalized.text("settings.command_nav_shopify", fallback: "Shopify"),
-                            systemImage: "bag",
-                            accent: AppColors.accentMystic(for: effectiveColorScheme),
-                            colorScheme: effectiveColorScheme,
-                            role: .muted,
-                            font: .caption.weight(.semibold),
-                            cornerRadius: SkydownLayout.denseRadius,
-                            verticalPadding: 9,
-                            expandToFullWidth: true,
-                            action: { presentSheet(.adminWorkspace(.shopify)) }
-                        )
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .skydownInteractiveFeedback()
                     }
                 }
 
@@ -2076,148 +2066,10 @@ struct SettingsView: View {
 
             case .shopify:
                 VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingRelaxed) {
-                    Text(AppLocalized.text("settings.shopify.domain_token_collections_hint", fallback: "Domain, token, and collections are required before Shopify can load."))
-                        .font(.body)
-                        .foregroundColor(AppColors.secondaryText(for: effectiveColorScheme))
-
-                    SettingsInputField(
-                        title: "Store-Domain",
-                        text: $shopifyStoreDomainDraft,
-                        colorScheme: effectiveColorScheme,
-                        placeholder: "k5t1sc-ps.myshopify.com"
-                    )
-
-                    SettingsInputField(
-                        title: "Storefront Access Token",
-                        text: $shopifyStorefrontAccessTokenDraft,
-                        colorScheme: effectiveColorScheme,
-                        placeholder: "shpat_... oder storefront token",
-                        keyboardType: .asciiCapable
-                    )
-
-                    SettingsInputField(
-                        title: "Collection-Handles",
-                        text: $shopifyCollectionHandlesDraft,
-                        colorScheme: effectiveColorScheme,
-                        placeholder: "z. B. spring-drop-2026, hoodies, accessories"
-                    )
-
-                    HStack(spacing: SkydownLayout.stackSpacingPill) {
-                        SkydownBrandActionButton(
-                            title: shopifyAdminSettingsStore.isLoadingCollections ? "Collections laden..." : "Collections abrufen",
-                            systemImage: "arrow.clockwise",
-                            accent: AppColors.accentMystic(for: effectiveColorScheme),
-                            colorScheme: effectiveColorScheme,
-                            role: .muted,
-                            isEnabled: !shopifyAdminSettingsStore.isLoadingCollections,
-                            isLoading: shopifyAdminSettingsStore.isLoadingCollections,
-                            font: .caption.weight(.semibold),
-                            cornerRadius: SkydownLayout.denseRadius,
-                            verticalPadding: 9,
-                            expandToFullWidth: true,
-                            action: {
-                                Task {
-                                    await shopifyAdminSettingsStore.refreshAvailableCollections(force: true)
-                                    if let message = shopifyAdminSettingsStore.collectionsErrorMessage {
-                                        showToastMessage("Shopify-Collections konnten nicht geladen werden: \(message)", style: .error)
-                                    }
-                                }
-                            }
-                        )
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .skydownInteractiveFeedback()
-
-                        if shopifyAdminSettingsStore.availableCollections.isEmpty == false {
-                            SettingsBadge(
-                                text: "\(shopifyAdminSettingsStore.availableCollections.count) gefunden",
-                                colorScheme: effectiveColorScheme
-                            )
-                        }
-                    }
-
-                    if shopifyAdminSettingsStore.availableCollections.isEmpty == false {
-                        Text(AppLocalized.text("settings.shopify.available_collections", fallback: "Available collections"))
-                            .font(.headline)
-                            .foregroundColor(AppColors.text(for: effectiveColorScheme))
-
-                        SettingsInputField(
-                            title: "Collections suchen",
-                            text: $shopifyCollectionSearchDraft,
-                            colorScheme: effectiveColorScheme,
-                            placeholder: "Nach Titel oder Handle filtern"
-                        )
-
-                        if selectedShopifyCollectionHandles.isEmpty == false {
-                            SettingsBadge(
-                                text: "\(selectedShopifyCollectionHandles.count) ausgewaehlt",
-                                colorScheme: effectiveColorScheme
-                            )
-                        }
-
-                        LazyVGrid(
-                            columns: [GridItem(.adaptive(minimum: 190), spacing: SkydownLayout.stackSpacingPill)],
-                            alignment: .leading,
-                            spacing: SkydownLayout.stackSpacingPill
-                        ) {
-                            ForEach(filteredShopifyCollectionOptions) { collection in
-                                ShopifyCollectionToggleCard(
-                                    collection: collection,
-                                    isSelected: selectedShopifyCollectionHandles.contains(collection.handle),
-                                    colorScheme: effectiveColorScheme
-                                ) {
-                                    toggleShopifyCollectionHandle(collection.handle)
-                                }
-                            }
-                        }
-                    } else if let message = shopifyAdminSettingsStore.collectionsErrorMessage {
-                        Text("\(AppLocalized.text("settings.shopify.collections_load_failed", fallback: "Collections could not be loaded")): \(message)")
-                            .font(.footnote)
-                            .foregroundColor(AppColors.secondaryText(for: effectiveColorScheme))
-                    }
-
-                    Text(AppLocalized.text("settings.shopify.handles_hint", fallback: "Tap to select or enter handles. Empty means full store."))
-                        .font(.footnote)
-                        .foregroundColor(AppColors.secondaryText(for: effectiveColorScheme))
-
-                    SettingsBadge(
-                        text: shopifyAdminSettingsStore.settings.hasCollectionFilter
-                            ? "Aktuell: \(shopifyAdminSettingsStore.settings.activeCollectionLabel)"
-                            : "Aktuell: Gesamter Shopify-Store",
-                        colorScheme: effectiveColorScheme
-                    )
-
-                    HStack(spacing: SkydownLayout.stackSpacingPill) {
-                        SkydownBrandActionButton(
-                            title: AppLocalized.text("settings.shopify.save", fallback: "Save Shopify"),
-                            systemImage: "shippingbox.and.arrow.backward",
-                            accent: AppColors.accent(for: effectiveColorScheme),
-                            colorScheme: effectiveColorScheme,
-                            font: .subheadline.weight(.semibold),
-                            cornerRadius: SkydownLayout.denseRadius,
-                            verticalPadding: 11,
-                            expandToFullWidth: true,
-                            action: saveShopifyAdminSettings
-                        )
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .skydownInteractiveFeedback()
-
-                        if let url = shopifyCatalogURL {
-                            SkydownBrandActionButton(
-                                title: AppLocalized.text("common.open_link", fallback: "Open link"),
-                                systemImage: "arrow.up.right.square",
-                                accent: AppColors.accentMystic(for: effectiveColorScheme),
-                                colorScheme: effectiveColorScheme,
-                                role: .muted,
-                                font: .subheadline.weight(.semibold),
-                                cornerRadius: SkydownLayout.denseRadius,
-                                verticalPadding: 11,
-                                expandToFullWidth: true,
-                                action: { openURL(url) }
-                            )
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .skydownInteractiveFeedback()
-                        }
-                    }
+                    Text(AppLocalized.text("shop.retired.title", fallback: "Own catalog"))
+                        .font(AppTypography.sectionHeadline)
+                    Text(AppLocalized.text("shop.retired.body", fallback: "Shopify is retired. Manage pieces and categories in the shop. Direct POD production is not available yet; affected products cannot be ordered."))
+                        .fixedSize(horizontal: false, vertical: true)
                 }
 
             case .payments:
@@ -2444,6 +2296,31 @@ struct SettingsView: View {
                         placeholder: "skydownent@gmail.com",
                         keyboardType: .emailAddress
                     )
+
+                    Divider()
+                        .padding(.vertical, 4)
+
+                    Text("Margenschutz")
+                        .font(.headline)
+                        .foregroundColor(AppColors.text(for: effectiveColorScheme))
+
+                    Text("Der Server berechnet den Deckungsbeitrag aus Bruttopreis minus enthaltener MwSt., Stückkosten, Zahlungsgebühr und realen Fulfillment-Versandkosten. Bei fehlenden Kosten oder zu wenig Gewinn wird der Checkout gestoppt.")
+                        .font(.footnote)
+                        .foregroundColor(AppColors.secondaryText(for: effectiveColorScheme))
+
+                    Toggle("Margenschutz aktiv", isOn: $profitProtectionEnabledDraft)
+                        .toggleStyle(SkydownPremiumToggleStyle(colorScheme: effectiveColorScheme, accent: AppColors.accentHighlight(for: effectiveColorScheme)))
+                    Toggle("Checkout bei fehlenden Stückkosten stoppen", isOn: $requireCostDataDraft)
+                        .toggleStyle(SkydownPremiumToggleStyle(colorScheme: effectiveColorScheme, accent: AppColors.accentHighlight(for: effectiveColorScheme)))
+
+                    HStack(spacing: SkydownLayout.stackSpacingPill) {
+                        SettingsInputField(title: "Max. Payment-Gebühr (%)", text: $paymentFeePercentDraft, colorScheme: effectiveColorScheme, placeholder: "laut Anbieter", keyboardType: .decimalPad)
+                        SettingsInputField(title: "Fixe Gebühr (EUR)", text: $paymentFeeFixedDraft, colorScheme: effectiveColorScheme, placeholder: "laut Anbieter", keyboardType: .decimalPad)
+                    }
+                    SettingsInputField(title: "Mindestgewinn je Bestellung (EUR)", text: $minimumOrderProfitDraft, colorScheme: effectiveColorScheme, placeholder: "z. B. 5.00", keyboardType: .decimalPad)
+                    SettingsInputField(title: "Reale Fulfillment-Versandkosten DE", text: $domesticFulfillmentCostDraft, colorScheme: effectiveColorScheme, placeholder: "z. B. 4.90", keyboardType: .decimalPad)
+                    SettingsInputField(title: "Reale Fulfillment-Versandkosten EU", text: $euFulfillmentCostDraft, colorScheme: effectiveColorScheme, placeholder: "z. B. 6.90", keyboardType: .decimalPad)
+                    SettingsInputField(title: "Reale Fulfillment-Versandkosten International", text: $internationalFulfillmentCostDraft, colorScheme: effectiveColorScheme, placeholder: "z. B. 11.90", keyboardType: .decimalPad)
 
                     SkydownBrandActionButton(
                         title: AppLocalized.text("settings.commerce.save_shipping_invoice", fallback: "Save shipping and invoice"),
@@ -4170,6 +4047,14 @@ struct SettingsView: View {
         invoiceTaxRateDraft = settings.invoice.taxRate.formattedPercentDraft
         invoicePrefixDraft = settings.invoice.invoicePrefix
         invoiceSupportEmailDraft = settings.invoice.supportEmail
+        profitProtectionEnabledDraft = settings.profitProtection.enabled
+        requireCostDataDraft = settings.profitProtection.requireCostData
+        paymentFeePercentDraft = settings.profitProtection.paymentFeePercent.formattedPercentDraft
+        paymentFeeFixedDraft = settings.profitProtection.paymentFeeFixed.formattedCurrencyDraft
+        minimumOrderProfitDraft = settings.profitProtection.minimumOrderProfit.formattedCurrencyDraft
+        domesticFulfillmentCostDraft = settings.profitProtection.domesticFulfillmentShippingCost.formattedCurrencyDraft
+        euFulfillmentCostDraft = settings.profitProtection.euFulfillmentShippingCost.formattedCurrencyDraft
+        internationalFulfillmentCostDraft = settings.profitProtection.internationalFulfillmentShippingCost.formattedCurrencyDraft
     }
 
     private func syncShopifyDrafts(with settings: ShopifyAdminSettings) {
@@ -4545,8 +4430,16 @@ struct SettingsView: View {
         let internationalCost = internationalShippingDraft.parseLocalizedDouble() ?? commerceSettingsStore.settings.shipping.internationalCost
         let freeShippingThreshold = freeShippingThresholdDraft.parseLocalizedDouble() ?? commerceSettingsStore.settings.shipping.freeShippingThreshold
         let taxRate = invoiceTaxRateDraft.parseLocalizedDouble() ?? commerceSettingsStore.settings.invoice.taxRate
+        let paymentFeePercent = paymentFeePercentDraft.parseLocalizedDouble() ?? commerceSettingsStore.settings.profitProtection.paymentFeePercent
+        let paymentFeeFixed = paymentFeeFixedDraft.parseLocalizedDouble() ?? commerceSettingsStore.settings.profitProtection.paymentFeeFixed
+        let minimumOrderProfit = minimumOrderProfitDraft.parseLocalizedDouble() ?? commerceSettingsStore.settings.profitProtection.minimumOrderProfit
+        let domesticFulfillmentCost = domesticFulfillmentCostDraft.parseLocalizedDouble() ?? commerceSettingsStore.settings.profitProtection.domesticFulfillmentShippingCost
+        let euFulfillmentCost = euFulfillmentCostDraft.parseLocalizedDouble() ?? commerceSettingsStore.settings.profitProtection.euFulfillmentShippingCost
+        let internationalFulfillmentCost = internationalFulfillmentCostDraft.parseLocalizedDouble() ?? commerceSettingsStore.settings.profitProtection.internationalFulfillmentShippingCost
 
-        guard domesticCost >= 0, euCost >= 0, internationalCost >= 0, freeShippingThreshold >= 0, taxRate >= 0 else {
+        guard domesticCost >= 0, euCost >= 0, internationalCost >= 0, freeShippingThreshold >= 0, taxRate >= 0,
+              paymentFeePercent >= 0, paymentFeeFixed >= 0, minimumOrderProfit >= 0,
+              domesticFulfillmentCost >= 0, euFulfillmentCost >= 0, internationalFulfillmentCost >= 0 else {
             showToastMessage("Bitte nur positive Werte fuer Versand und MwSt. eintragen.", style: .error)
             return
         }
@@ -4565,6 +4458,14 @@ struct SettingsView: View {
             updated.invoice.taxRate = taxRate
             updated.invoice.invoicePrefix = invoicePrefixDraft.trimmingCharacters(in: .whitespacesAndNewlines)
             updated.invoice.supportEmail = invoiceSupportEmailDraft.trimmingCharacters(in: .whitespacesAndNewlines)
+            updated.profitProtection.enabled = profitProtectionEnabledDraft
+            updated.profitProtection.requireCostData = requireCostDataDraft
+            updated.profitProtection.paymentFeePercent = paymentFeePercent
+            updated.profitProtection.paymentFeeFixed = paymentFeeFixed
+            updated.profitProtection.minimumOrderProfit = minimumOrderProfit
+            updated.profitProtection.domesticFulfillmentShippingCost = domesticFulfillmentCost
+            updated.profitProtection.euFulfillmentShippingCost = euFulfillmentCost
+            updated.profitProtection.internationalFulfillmentShippingCost = internationalFulfillmentCost
 
             do {
                 try await commerceSettingsStore.save(updated)

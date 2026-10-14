@@ -2,12 +2,15 @@ package com.nash.skyos
 
 import android.content.Intent
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.AndroidComposeTestRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextClearance
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.rules.ActivityScenarioRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -19,6 +22,19 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 @OptIn(ExperimentalTestApi::class)
 class MusicHubAppFlowTest {
+    @Test
+    fun artistSearchShowsEmptyStateAndCanBeCleared() {
+        composeRule.waitUntilAtLeastOneExists(hasTestTag("music.hub.songs.open"), timeoutMillis = 15_000)
+        composeRule.onNodeWithTag("music.hub.songs.open").performClick()
+        composeRule.waitUntilAtLeastOneExists(hasTestTag("music.artist.search"), timeoutMillis = 15_000)
+        composeRule.onNodeWithTag("music.artist.search").performTextInput("zzzz-no-artist")
+        composeRule.waitUntilAtLeastOneExists(hasTestTag("music.search.empty"), timeoutMillis = 5_000)
+        composeRule.onNodeWithTag("music.catalog.hero").assertDoesNotExist()
+        composeRule.onNodeWithTag("music.search.empty").assertIsDisplayed()
+        composeRule.onNodeWithTag("music.artist.search").performTextClearance()
+        composeRule.onNodeWithTag("music.search.empty").assertDoesNotExist()
+        composeRule.onNodeWithTag("music.catalog.hero").assertExists()
+    }
     @get:Rule
     val composeRule = AndroidComposeTestRule(
         activityRule = ActivityScenarioRule<MainActivity>(
@@ -48,11 +64,13 @@ class MusicHubAppFlowTest {
         composeRule.onNodeWithTag("music.hub.songs.open").performClick()
 
         composeRule.waitUntilAtLeastOneExists(hasTestTag("music.catalog.root"), timeoutMillis = 15_000)
-        composeRule.waitUntilAtLeastOneExists(hasTestTag("music.artist.open_page.Janno"), timeoutMillis = 15_000)
-        composeRule.onNodeWithTag("music.artist.open_page.Janno").performClick()
-
+        composeRule.waitUntilAtLeastOneExists(hasTestTag("music.artist.open_page.JANNO"), timeoutMillis = 15_000)
+        composeRule.onNodeWithTag("music.artist.open_page.JANNO").performClick()
+        composeRule.waitUntilAtLeastOneExists(hasTestTag("artist.page.screen"), timeoutMillis = 15_000)
+        composeRule.onNodeWithTag("artist.page.back").performClick()
+        composeRule.waitUntilAtLeastOneExists(hasTestTag("music.catalog.root"), timeoutMillis = 15_000)
         assertTrue(semanticsCount("music.catalog.root") > 0)
-        assertTrue(semanticsCount("music.artist.open_page.Janno") > 0)
+        assertTrue(semanticsCount("music.artist.open_page.JANNO") > 0)
     }
 
     private fun semanticsCount(tag: String): Int = composeRule.onAllNodesWithTag(tag).fetchSemanticsNodes().size

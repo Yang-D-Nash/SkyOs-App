@@ -66,6 +66,14 @@ Kurz, bestimmt, elegant. 22kydwn sagt, was passiert, nicht wie clever die Techni
 
 ## Next Premium Iteration
 
+### Musik-Referenz, Oktober 2026 (noch ungeprüft)
+
+Künstlerbilder kommen aus gepflegten Inhalten; fehlen sie, bleibt die Oberfläche mit neutralen Symbolen vollständig bedienbar. Ein Markenakzent führt die Discovery-Karten, Anbieterfarben nur externe Ziele. Künstlerseite ist die primäre Aktion, Spotify ein expliziter externer Weg. Namen und Metadaten haben Platz zum Wachsen; große Schrift stapelt Aktionen. Der Mini-Player zeigt reale Zustände und zur bestehenden Engine passende Stop-/Retry-Aktionen, keine erfundene Zeitachse oder Pausefunktion. Kein Release-/Qualitätsnachweis ohne nachfolgende visuelle und technische Prüfung.
+
+### Startseiten-Referenz, Oktober 2026 (noch ungeprüft)
+
+Interne Bereiche werden als sichtbare Destination-Kacheln statt versteckter horizontaler Chip-Leiste gezeigt. Marken-Typografie, vorhandene Farben/Radien und gemeinsame Mindesthöhen bilden die Basis. Große Schrift wechselt in eine Spalte. Interne Navigation nutzt einen Chevron; externe Links bleiben separat gekennzeichnet. Medien stehen vor Organisation. Druckfeedback bleibt dezent; bei Reduce Motion keine Skalierung der neuen Kacheln. Diese Quelltextiteration ist noch nicht gebaut oder visuell abgenommen und ersetzt keine vollständige Screen-Matrix.
+
 - Settings/Admin in Command-Center-Gruppen schneiden: weniger sichtbare Felder pro Ebene, mehr klare Save-/Review-Zustaende.
 - Restliche lokale `dp`/Alpha/Color-Entscheidungen screenweise abbauen.
 - Motion-Spec als testbare Referenz mit Szenen und Timing dokumentieren.

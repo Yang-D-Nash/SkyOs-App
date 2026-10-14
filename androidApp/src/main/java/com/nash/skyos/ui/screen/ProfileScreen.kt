@@ -18,6 +18,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -36,13 +38,18 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.key
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -52,6 +59,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
@@ -60,6 +69,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil3.compose.AsyncImage
+import coil3.compose.SubcomposeAsyncImage
 import com.nash.skyos.R
 import com.nash.skyos.data.AppContainer
 import com.nash.skyos.ui.component.BrandActionButton
@@ -104,6 +114,7 @@ fun ProfileScreen(
     var feedbackMessage by remember { mutableStateOf<String?>(null) }
     var feedbackType by remember { mutableStateOf(ToastType.Info) }
     var selectedGalleryItem by remember { mutableStateOf<ProfileGalleryItem?>(null) }
+    var pendingGalleryDeletion by remember { mutableStateOf<ProfileGalleryItem?>(null) }
     val avatarPicker = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickVisualMedia(),
     ) { uri ->
@@ -218,8 +229,6 @@ fun ProfileScreen(
                     },
                 )
 
-                ProfileDashboardCard(uiState = uiState)
-
                 ProfileQuickActionsCard(
                     isEditing = uiState.isEditing,
                     canEdit = uiState.canEditCurrentProfile,
@@ -228,46 +237,6 @@ fun ProfileScreen(
                         && !uiState.isUploadingAvatar
                         && !uiState.isUploadingMedia,
                     onToggleEdit = { viewModel.setEditing(!uiState.isEditing) },
-                )
-
-                ProfileHistoryCard(uiState = uiState)
-
-                if (uiState.isUploadingAvatar || uiState.isUploadingMedia) {
-                    ProfileUploadStatusCard(
-                        title = if (uiState.isUploadingAvatar) {
-                            stringResource(R.string.profile_upload_avatar_title)
-                        } else {
-                            stringResource(R.string.profile_upload_gallery_title)
-                        },
-                        detail = if (uiState.isUploadingAvatar) {
-                            stringResource(R.string.profile_upload_avatar_detail)
-                        } else {
-                            stringResource(R.string.profile_upload_gallery_detail)
-                        },
-                    )
-                }
-
-                ProfileGalleryCard(
-                    uiState = uiState,
-                    onPickImage = {
-                        imagePicker.launch(
-                            PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly),
-                        )
-                    },
-                    onOpenItem = { item ->
-                        selectedGalleryItem = item
-                    },
-                    onDeleteItem = if (uiState.canEditCurrentProfile) {
-                        viewModel::deleteGalleryItem
-                    } else {
-                        null
-                    },
-                )
-
-                ProfileTrustCard(
-                    supportEmail = legalSettings.resolvedSupportEmail,
-                    onSupport = onOpenSettings,
-                    onOpenSettings = onOpenSettings,
                 )
 
                 if (uiState.isEditing && uiState.canEditCurrentProfile) {
@@ -337,6 +306,47 @@ fun ProfileScreen(
                         }
                     }
                 }
+
+                if (uiState.isUploadingAvatar || uiState.isUploadingMedia) {
+                    ProfileUploadStatusCard(
+                        title = if (uiState.isUploadingAvatar) {
+                            stringResource(R.string.profile_upload_avatar_title)
+                        } else {
+                            stringResource(R.string.profile_upload_gallery_title)
+                        },
+                        detail = if (uiState.isUploadingAvatar) {
+                            stringResource(R.string.profile_upload_avatar_detail)
+                        } else {
+                            stringResource(R.string.profile_upload_gallery_detail)
+                        },
+                    )
+                }
+
+                ProfileGalleryCard(
+                    uiState = uiState,
+                    onPickImage = {
+                        imagePicker.launch(
+                            PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly),
+                        )
+                    },
+                    onOpenItem = { item ->
+                        selectedGalleryItem = item
+                    },
+                    onDeleteItem = if (uiState.canEditCurrentProfile) {
+                        { item -> pendingGalleryDeletion = item }
+                    } else {
+                        null
+                    },
+                )
+
+                ProfileActivitySection(uiState)
+
+                ProfileTrustCard(
+                    supportEmail = legalSettings.resolvedSupportEmail,
+                    onSupport = onOpenSettings,
+                    onOpenSettings = onOpenSettings,
+                )
+
             }
 
             ToastHost(
@@ -351,6 +361,28 @@ fun ProfileScreen(
                 ProfileImageViewerDialog(
                     item = item,
                     onDismiss = { selectedGalleryItem = null },
+                )
+            }
+            pendingGalleryDeletion?.let { item ->
+                AlertDialog(
+                    modifier = Modifier.testTag("profile.gallery.delete.dialog"),
+                    onDismissRequest = { pendingGalleryDeletion = null },
+                    title = { Text(stringResource(R.string.profile_gallery_delete_confirm)) },
+                    text = { Text(item.title) },
+                    confirmButton = {
+                        TextButton(
+                            modifier = Modifier.testTag("profile.gallery.confirm_delete"),
+                            onClick = {
+                                pendingGalleryDeletion = null
+                                viewModel.deleteGalleryItem(item)
+                            },
+                        ) { Text(stringResource(R.string.common_delete), color = MaterialTheme.colorScheme.error) }
+                    },
+                    dismissButton = {
+                        TextButton(onClick = { pendingGalleryDeletion = null }) {
+                            Text(stringResource(R.string.common_cancel))
+                        }
+                    },
                 )
             }
         }
@@ -584,7 +616,8 @@ private fun ProfileGalleryCard(
                 ProfileGalleryEmptyState(canEdit = uiState.canEditCurrentProfile)
             } else {
                 Column(verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingCompact)) {
-                    uiState.filteredItems.chunked(2).forEach { rowItems ->
+                    val columns = if (LocalDensity.current.fontScale >= 1.5f) 1 else 2
+                    uiState.filteredItems.chunked(columns).forEach { rowItems ->
                         Row(horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingCompact)) {
                             rowItems.forEach { item ->
                                 GalleryTile(
@@ -600,13 +633,31 @@ private fun ProfileGalleryCard(
                                     onOpenItem(item)
                                 }
                             }
-                            repeat(2 - rowItems.size) {
+                            repeat(columns - rowItems.size) {
                                 Spacer(modifier = Modifier.weight(1f))
                             }
                         }
                     }
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun ProfileActivitySection(uiState: com.nash.skyos.ui.viewmodel.ProfileUiState) {
+    var expanded by rememberSaveable { mutableStateOf(false) }
+    Column(verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingCompact)) {
+        BrandActionButton(
+            text = stringResource(if (expanded) R.string.profile_activity_hide else R.string.profile_activity_show),
+            onClick = { expanded = !expanded },
+            accent = MaterialTheme.colorScheme.primary,
+            filled = false,
+            modifier = Modifier.fillMaxWidth().testTag("profile.activity.expand"),
+        )
+        if (expanded) {
+            ProfileDashboardCard(uiState)
+            ProfileHistoryCard(uiState)
         }
     }
 }
@@ -945,75 +996,56 @@ private fun GalleryTile(
     onDelete: (() -> Unit)? = null,
     onOpen: () -> Unit,
 ) {
-    val interactionSource = remember { MutableInteractionSource() }
-
-    Box(
+    val largeText = LocalDensity.current.fontScale >= 1.5f
+    val scheme = MaterialTheme.colorScheme
+    val shape = RoundedCornerShape(SkydownUiTokens.cardCornerRadius)
+    Column(
         modifier = modifier
-            .skydownPressable(interactionSource, pressedScale = 0.986f)
-            .clip(RoundedCornerShape(SkydownUiTokens.messageBubbleRadius))
-            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.84f))
-            .clickable(
-                interactionSource = interactionSource,
-                indication = null,
-                onClick = onOpen,
-            ),
-        contentAlignment = Alignment.BottomStart,
+            .clip(shape)
+            .background(scheme.surface)
+            .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onOpen)
+            .testTag("profile.gallery.item.${item.id}"),
     ) {
-        Box(modifier = Modifier.fillMaxWidth()) {
-            AsyncImage(
-                model = item.thumbnailUrl ?: item.mediaUrl,
-                contentDescription = item.title,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(156.dp),
-            )
-        }
-
         Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(
-                    Brush.verticalGradient(
-                        listOf(
-                            androidx.compose.ui.graphics.Color.Transparent,
-                            androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.58f),
-                        ),
-                    ),
-                )
-                .padding(8.dp),
+            modifier = if (largeText) Modifier.fillMaxWidth().height(200.dp)
+                else Modifier.fillMaxWidth().aspectRatio(1f),
+            contentAlignment = Alignment.Center,
         ) {
-            Column(verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingHairline)) {
-                Text(
-                    text = item.title,
-                    color = androidx.compose.ui.graphics.Color.White,
-                    style = MaterialTheme.typography.labelSmall,
-                    maxLines = 1,
+            Icon(Icons.Default.PermMedia, contentDescription = null,
+                tint = scheme.onSurfaceVariant, modifier = Modifier.size(32.dp))
+            AsyncImage(
+                model = item.thumbnailUrl?.takeIf { it.isNotBlank() } ?: item.mediaUrl,
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize(),
+            )
+            if (canDelete && onDelete != null) {
+                SkydownPremiumIconAction(
+                    icon = Icons.Default.Delete,
+                    contentDescription = stringResource(R.string.common_remove),
+                    onClick = onDelete,
+                    modifier = Modifier.align(Alignment.TopEnd)
+                        .padding(SkydownUiTokens.stackSpacingMicro)
+                        .testTag("profile.gallery.delete.${item.id}"),
+                    accent = scheme.error,
+                    size = 48.dp,
+                    iconSize = SkydownUiTokens.buttonStandardIconSize,
+                    shape = CircleShape,
                 )
-                if (!item.caption.isNullOrBlank()) {
-                    Text(
-                        text = item.caption.orEmpty(),
-                        color = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.74f),
-                        style = MaterialTheme.typography.labelSmall,
-                        maxLines = 1,
-                    )
-                }
             }
         }
-
-        if (canDelete && onDelete != null) {
-            SkydownPremiumIconAction(
-                icon = Icons.Default.Delete,
-                contentDescription = stringResource(R.string.common_remove),
-                onClick = onDelete,
-                modifier = Modifier
-                    .align(Alignment.TopEnd)
-                    .padding(8.dp),
-                accent = Color.White,
-                size = 40.dp,
-                iconSize = 18.dp,
-                shape = CircleShape,
-            )
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(SkydownUiTokens.stackSpacingCompact),
+            verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingDense),
+        ) {
+            Text(item.title, style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.SemiBold, color = scheme.onSurface,
+                maxLines = if (largeText) Int.MAX_VALUE else 2)
+            item.caption?.takeIf { it.isNotBlank() }?.let { caption ->
+                Text(caption, style = MaterialTheme.typography.bodySmall,
+                    color = scheme.onSurfaceVariant,
+                    maxLines = if (largeText) Int.MAX_VALUE else 2)
+            }
         }
     }
 }
@@ -1023,29 +1055,21 @@ private fun ProfileImageViewerDialog(
     item: ProfileGalleryItem,
     onDismiss: () -> Unit,
 ) {
+    var loadAttempt by remember(item.id, item.mediaUrl) { mutableStateOf(0) }
     Dialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false),
     ) {
-        Box(
+        Column(
             modifier = Modifier
                 .fillMaxSize()
-                .background(MaterialTheme.colorScheme.scrim.copy(alpha = 0.94f)),
+                .background(Color.Black)
+                .safeDrawingPadding(),
         ) {
-            AsyncImage(
-                model = item.mediaUrl,
-                contentDescription = item.title,
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(horizontal = 16.dp, vertical = 48.dp),
-                contentScale = ContentScale.Fit,
-            )
-
             Row(
                 modifier = Modifier
-                    .align(Alignment.TopCenter)
                     .fillMaxWidth()
-                    .padding(horizontal = 18.dp, vertical = 18.dp),
+                    .padding(SkydownUiTokens.cardPadding),
                 verticalAlignment = Alignment.Top,
                 horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingComfortable),
             ) {
@@ -1054,26 +1078,61 @@ private fun ProfileImageViewerDialog(
                         text = item.title,
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onPrimary,
+                        color = Color.White,
+                        maxLines = 2,
                     )
                     if (!item.caption.isNullOrBlank()) {
                         Text(
                             text = item.caption.orEmpty(),
                             style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.72f),
-                            maxLines = 1,
+                            color = Color.White.copy(alpha = 0.85f),
+                            maxLines = 2,
                         )
                     }
                 }
 
-                BrandActionButton(
-                    text = stringResource(R.string.common_close),
+                SkydownPremiumIconAction(
+                    contentDescription = stringResource(R.string.common_close),
                     onClick = onDismiss,
-                    accent = MaterialTheme.colorScheme.onPrimary,
+                    accent = Color.White,
                     icon = Icons.Default.Close,
-                    filled = false,
-                    compact = true,
+                    modifier = Modifier.testTag("profile.gallery.viewer.close"),
+                    size = 48.dp,
+                    iconSize = 20.dp,
                 )
+            }
+            Box(Modifier.fillMaxWidth().weight(1f)) {
+            key(item.mediaUrl, loadAttempt) {
+            SubcomposeAsyncImage(
+                model = item.mediaUrl,
+                contentDescription = item.title,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(SkydownUiTokens.cardPadding),
+                contentScale = ContentScale.Fit,
+                loading = {
+                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        CircularProgressIndicator(color = Color.White)
+                    }
+                },
+                error = {
+                    Column(
+                        modifier = Modifier.fillMaxSize().padding(24.dp),
+                        verticalArrangement = Arrangement.Center,
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        Text(stringResource(R.string.profile_gallery_load_failed),
+                            color = Color.White, modifier = Modifier.testTag("profile.gallery.viewer.error"))
+                        if (item.mediaUrl.isNotBlank()) {
+                            TextButton(onClick = { loadAttempt += 1 },
+                                modifier = Modifier.testTag("profile.gallery.viewer.retry")) {
+                                Text(stringResource(R.string.video_library_retry), color = Color.White)
+                            }
+                        }
+                    }
+                },
+            )
+            }
             }
         }
     }

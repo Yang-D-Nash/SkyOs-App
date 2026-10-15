@@ -112,7 +112,7 @@ extension DocumentSnapshot {
             shopifySyncActive: data["shopifySyncActive"] as? Bool ?? true,
             variants: (data["variants"] as? [[String: Any]])?.map { rawVariant in
                 MerchandiseVariant(
-                    id: rawVariant["id"] as? String ?? UUID().uuidString,
+                    id: rawVariant["id"] as? String ?? "",
                     title: rawVariant["title"] as? String ?? "",
                     size: rawVariant["size"] as? String,
                     color: rawVariant["color"] as? String,

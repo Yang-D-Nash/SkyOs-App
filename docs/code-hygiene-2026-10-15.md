@@ -2,6 +2,14 @@
 
 ## Refactoring
 
+### Own-catalog variant resolution
+
+Extracted checkout variant selection from the Functions composition root into injected `functions/src/payments/catalog-variant.js`. Missing/duplicate stored IDs, unavailable variants, stale IDs and supplied ID/option disagreement fail closed. Shopify variant references no longer select a new-order variant; existing import retirement already blocks legacy products. Compatibility option matching remains only when unambiguous. No payment or production request is triggered by this module.
+
+iOS no longer invents a UUID when reading a variant with no stored ID. Selection refuses malformed identities, excludes unavailable/identity-less options, and publication readiness flags missing/duplicate IDs. Android's existing mapper already preserves absent IDs as empty; backend validation is shared by both clients, but Android UX parity remains open. Added static syntax coverage and manual operator scenarios. No automated tests or live deployment.
+
+Final generic-device iOS Debug build succeeded (`/tmp/skyos-iphone-20261015.QGZGEM/catalog-variant-final-build.log`). JavaScript syntax, static boundaries and diff whitespace checks passed. These do not demonstrate runtime checkout correctness; backend changes remain inactive until separately deployed.
+
 ### Optimistic catalog document concurrency
 
 Admin snapshots now attach local SHA-256 document fingerprints to products, private costs and categories. `MerchCatalogVersion` canonicalizes supported Firestore values; unknown formats fail closed. Product saves read both documents in the transaction and compare against the editor's loaded versions before writing. This covers price/text/image/cost edits beyond the existing inventory checks. Private costs appearing after editor load also abort. New product-ID collisions abort instead of merging. Duplication clears original identity tokens.

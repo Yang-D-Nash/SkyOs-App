@@ -21,6 +21,7 @@ for (const name of ["MerchCatalogWriter", "MerchProductWriter", "MerchCatalogRea
 for (const relative of [
   "functions/src/payments/manual-fulfillment.js",
   "functions/src/payments/manual-fulfillment-handler.js",
+  "functions/src/payments/catalog-variant.js",
 ]) {
   const source = readFileSync(path.join(root, relative), "utf8");
   if (source.trimEnd().split(/\r?\n/).length > 250) violations.push(`${relative}: exceeds the 250-line backend module budget.`);

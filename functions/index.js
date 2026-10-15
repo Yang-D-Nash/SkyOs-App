@@ -11304,77 +11304,8 @@ function normalizeOrderItems(items) {
   });
 }
 
-function resolveMatchingVariant(variants, item, itemLabel) {
-  const catalogVariantId = nonEmptyString(item.catalogVariantId);
-  if (catalogVariantId) {
-    const match = Array.isArray(variants) ? variants.find((variant) => nonEmptyString(variant.id) === catalogVariantId) : null;
-    if (!match || match.availableForSale === false) {
-      throw new HttpsError("failed-precondition", `${itemLabel}: Katalogvariante nicht mehr verfuegbar. Warenkorb aktualisieren.`);
-    }
-    return match;
-  }
-  const normalizedVariantId = nonEmptyString(item.shopifyVariantId);
-  const normalizedSize = normalizeComparableString(item.size);
-  const normalizedColor = normalizeComparableString(item.color);
-
-  if (!Array.isArray(variants) || variants.length === 0) {
-    return null;
-  }
-
-  if (normalizedVariantId) {
-    const exactMatch = variants.find((variant) => {
-      return nonEmptyString(variant.shopifyVariantId) === normalizedVariantId ||
-        nonEmptyString(variant.id) === normalizedVariantId;
-    });
-
-    if (!exactMatch) {
-      throw new HttpsError(
-          "failed-precondition",
-          `${itemLabel} ist nicht mehr in der gewaehlten Variante verfuegbar. Bitte aktualisiere den Warenkorb.`,
-      );
-    }
-
-    if (exactMatch.availableForSale === false) {
-      throw new HttpsError(
-          "failed-precondition",
-          `${itemLabel} ist aktuell nicht verfuegbar. Bitte aktualisiere den Warenkorb.`,
-      );
-    }
-
-    return exactMatch;
-  }
-
-  if (normalizedSize || normalizedColor) {
-    const optionMatches = variants.filter((variant) => {
-      const sameSize = !normalizedSize || normalizeComparableString(variant.size) === normalizedSize;
-      const sameColor = !normalizedColor || normalizeComparableString(variant.color) === normalizedColor;
-      return sameSize && sameColor;
-    });
-
-    if (optionMatches.length !== 1) {
-      throw new HttpsError(
-          "failed-precondition",
-          `${itemLabel} ist in dieser Auswahl nicht mehr verfuegbar. Bitte aktualisiere den Warenkorb.`,
-      );
-    }
-
-    const optionMatch = optionMatches[0];
-
-    if (optionMatch.availableForSale === false) {
-      throw new HttpsError(
-          "failed-precondition",
-          `${itemLabel} ist aktuell nicht verfuegbar. Bitte aktualisiere den Warenkorb.`,
-      );
-    }
-
-    return optionMatch;
-  }
-
-  if (variants.length !== 1 || variants[0].availableForSale === false) {
-    throw new HttpsError("failed-precondition", `${itemLabel}: Bitte eine eindeutige verfuegbare Variante waehlen.`);
-  }
-  return variants[0];
-}
+const resolveMatchingVariant = require("./src/payments/catalog-variant")
+    .createCatalogVariantResolver({HttpsError});
 
 async function resolveCanonicalOrderItems(items) {
   const firestore = admin.firestore();

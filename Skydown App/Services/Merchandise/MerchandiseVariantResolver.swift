@@ -3,7 +3,7 @@ import Foundation
 enum MerchandiseVariantResolver {
     static func availableSizes(for item: MerchandiseItem) -> [String] {
         deduplicated(
-            item.variants.compactMap { $0.size?.trimmedNonEmpty }
+            item.variants.filter { $0.availableForSale && !$0.id.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }.compactMap { $0.size?.trimmedNonEmpty }
         )
     }
 
@@ -11,6 +11,7 @@ enum MerchandiseVariantResolver {
         let normalizedSize = size?.normalizedVariantValue
         return deduplicated(
             item.variants.compactMap { variant in
+                guard variant.availableForSale, !variant.id.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return nil }
                 guard normalizedSize == nil || variant.size?.normalizedVariantValue == normalizedSize else {
                     return nil
                 }
@@ -28,8 +29,14 @@ enum MerchandiseVariantResolver {
             throw NSError(
                 domain: "MerchandiseVariantResolver",
                 code: 404,
-                userInfo: [NSLocalizedDescriptionKey: "Für \(item.name) sind keine Shopify-Varianten hinterlegt."]
+                userInfo: [NSLocalizedDescriptionKey: "Für \(item.name) sind keine Katalogvarianten hinterlegt."]
             )
+        }
+
+        let ids = item.variants.map { $0.id.trimmingCharacters(in: .whitespacesAndNewlines) }
+        guard !ids.contains(""), Set(ids).count == ids.count else {
+            throw NSError(domain: "MerchandiseVariantResolver", code: 409,
+                userInfo: [NSLocalizedDescriptionKey: "Varianten sind nicht eindeutig konfiguriert. Bitte Katalog aktualisieren."])
         }
 
         guard let normalizedSize = size.normalizedVariantValue else {
@@ -47,6 +54,10 @@ enum MerchandiseVariantResolver {
         }
 
         if let exactMatch = matches.only {
+            guard exactMatch.availableForSale else {
+                throw NSError(domain: "MerchandiseVariantResolver", code: 409,
+                    userInfo: [NSLocalizedDescriptionKey: "Diese Variante ist aktuell nicht verfügbar."])
+            }
             return exactMatch
         }
 

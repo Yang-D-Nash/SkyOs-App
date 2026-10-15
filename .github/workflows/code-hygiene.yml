@@ -29,3 +29,4 @@ jobs:
           node --check functions/index.js
           node --check functions/src/payments/manual-fulfillment.js
           node --check functions/src/payments/manual-fulfillment-handler.js
+          node --check functions/src/payments/catalog-variant.js

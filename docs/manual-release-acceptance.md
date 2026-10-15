@@ -19,6 +19,7 @@ Diese Schritte sind für den Betreiber vorbereitet, nicht vom Agenten ausgeführ
 2. Veraltete Produkt-/Variantenpreise, doppelte Klicks, Zahlungsabbruch und Netzunterbrechung nachvollziehen. Eine sichtbare Checkout-Rückkehr allein ist keine Zahlungsbestätigung.
 3. Nur verifiziert bestätigte Zahlungen dürfen in den manuellen Bearbeitungsweg. Vor Bank-/Offlinezahlungen fehlt noch ein vollständiger Belegabgleich.
 4. Kundensicht darf keine Lieferantenkosten, privaten PODpartner-Referenzen oder internen Benachrichtigungsfehler lesen können. Nicht-Owner darf keine Adminbearbeitung speichern.
+5. Fehlende/doppelte Varianten-IDs, pausierte Varianten, entfernte Varianten und widersprüchliche ID-/Größen-/Farbauswahl müssen den Kauf blockieren. Varianten dürfen beim erneuten Laden keine neue zufällige Identität erhalten. Alte Shopify-Variantenreferenzen bleiben abgelehnt. Eindeutige vorhandene Optionsauswahl ohne ID bleibt als Kompatibilitätsweg erhalten.
 
 ## Manuelle PODpartner-Abwicklung
 

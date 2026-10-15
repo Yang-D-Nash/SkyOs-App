@@ -51,6 +51,10 @@ extension MerchandiseItem {
         }
         if fulfillmentProvider != "manual" { issues.append("POD-Abwicklung ist noch nicht freigegeben.") }
         let selling = variants.filter(\.availableForSale)
+        let variantIDs = variants.map { $0.id.trimmedAdmin }
+        if variantIDs.contains("") || Set(variantIDs).count != variantIDs.count {
+            issues.append("Varianten brauchen dauerhaft gespeicherte, eindeutige IDs.")
+        }
         if !variants.isEmpty && selling.isEmpty { issues.append("Keine Variante ist verkäuflich.") }
         if selling.contains(where: { $0.title.trimmedAdmin.isEmpty || ($0.sku?.trimmedAdmin ?? "").isEmpty || !$0.price.isFinite || $0.price <= 0 }) {
             issues.append("Verkäufliche Varianten brauchen Titel, SKU und positiven Preis.")

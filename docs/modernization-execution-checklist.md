@@ -56,4 +56,4 @@ Statusdefinition: `[x]` bedeutet im Quelltext umgesetzt, nicht getestet, install
 - [ ] Cloudfunktionen und Rules gemeinsam nach separater Freigabe veröffentlichen.
 - [ ] App-Store-Update erst nach bewusster Betreiberfreigabe; keine unbelegte Fehlerfreiheits-/Gewinnzusage.
 
-Aktuelles nächstes Paket: verbleibende aktive Shopify-Entscheidungen in Warenkorb/Backend abbauen und Datenzugriff der Bestellverwaltung separieren. Keine neue Storeplattform, keine automatische PODpartner-Produktion.
+Aktuelles Paket: verbleibende Release-Risiken schrittweise schließen. Bestell-/Katalogdatenzugriff ist separiert. Variantenauflösung nutzt eigene gespeicherte IDs; fehlende/doppelte IDs und alte Shopify-Referenzen werden abgelehnt. Plattformübergreifende Funktionsabnahme und die offenen Punkte oben bleiben erforderlich. Keine neue Storeplattform, keine automatische PODpartner-Produktion.

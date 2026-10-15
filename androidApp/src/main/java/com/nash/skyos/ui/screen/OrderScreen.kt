@@ -38,6 +38,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -75,6 +78,9 @@ fun OrderScreen(
     viewModel: OrderViewModel = viewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    var fulfillmentOrderID by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(uiState.canManageOrders) { if (!uiState.canManageOrders) fulfillmentOrderID = null }
+    fulfillmentOrderID?.let { id -> ManualFulfillmentDialog(id) { fulfillmentOrderID = null } }
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val completedOrders = uiState.orders.count { it.isCompleted }
     val sectionSpacing = rememberSkydownScreenSectionSpacing()
@@ -227,6 +233,15 @@ fun OrderScreen(
                             order = order,
                             canManageOrders = uiState.canManageOrders,
                         )
+                        if (uiState.canManageOrders && order.fulfillmentProvider == "manual" &&
+                            order.paymentStatus == "confirmed" && !order.id.isNullOrBlank()) {
+                            BrandActionButton(
+                                text = "Manuelle Abwicklung pflegen",
+                                onClick = { fulfillmentOrderID = order.id },
+                                accent = MaterialTheme.colorScheme.primary,
+                                filled = false,
+                            )
+                        }
                     }
                 }
             }

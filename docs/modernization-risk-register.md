@@ -1,6 +1,6 @@
 # Modernisierung · aktiver Risikostand
 
-Stand: 14. Oktober 2026. Dieser Stand unterscheidet bearbeiteten Quelltext von verifizierter Wirkung. Keine nachfolgende Änderung wurde getestet, gebaut oder veröffentlicht. Die produktive Konfiguration ist nicht unabhängig geprüft; kein Eintrag bedeutet einen festgestellten Schaden.
+Stand: aktualisiert am 15. Oktober 2026. Dieser Stand unterscheidet bearbeiteten Quelltext von verifizierter Wirkung. iOS und Android wurden kompiliert; ein signierter iOS-Debugstand wurde auf Yang D. Nashs iPhone installiert, aber nicht gestartet oder funktional abgenommen. Keine Cloud-/Rules-Veröffentlichung. Die produktive Konfiguration ist nicht unabhängig geprüft; kein Eintrag bedeutet einen festgestellten Schaden. Neueste Nachweise: installation-workplan-2026-10-15.md.
 
 | Risiko | Lokaler Stand | Nächster erforderlicher Nachweis / Arbeit |
 | --- | --- | --- |
@@ -11,7 +11,7 @@ Stand: 14. Oktober 2026. Dieser Stand unterscheidet bearbeiteten Quelltext von v
 | Owner schreibt in gesperrte Kontobereiche | Betroffene Owner-Schreibausnahmen an Actor-/Target-Lifecycle gebunden | Positive/negative Ownerfälle, andere noch privilegierte Datenbereiche inventarisieren |
 | Verspäteter Bootstrap-/Rollensync legt User erneut an | Registrierungs-Bootstrap, Auth-Create-/KI-Reparaturbootstrap sowie Firestore-Rollensync transaktional koordiniert | Auth-Claims bleiben separat; Auth-/Datenbank-Teilfehler und Migrationsfälle prüfen |
 | Verspätete/neue Uploads | Slotvergabe samt Zähler transaktional koordiniert; Storage prüft Status; Avatar-Metadaten gemeinsam per Batch, Kontoprüfung vor Clientabschluss | Kein separater Finalize-Trigger in den untersuchten Wegen; akzeptierte Uploads/Orphan-Dateien, Download-Token, Galerieplatzreservierung und Cleanupabgleich offen |
-| KI-Kosten über gewünschtem Budget | Aktiver Direkttextpfad weiterhin nicht durch vorbereitetes Serverbudget geschützt | Routing/Kostenmodell/Budgetreservierung und Betreiberkonfiguration schließen |
+| KI-Kosten über gewünschtem Budget | Native Text-Standardpfade nutzen jetzt Server-Streaming/Autorisierung statt direkten Modellaufruf; auf iOS installiert, nicht funktional abgenommen | Verifizierte EUR-Schätzung, Fallbackkosten, andere Routen, alte direkte Clients und Betreiberkonfiguration schließen; kein Rechnungsdeckel |
 | KI-/Agent-/Aboarbeit nach Löschbeginn | KI-/native Abo-Einstiege gesperrt; Berechtigungen geschützt; Stripe-Reviewansichten; Abozustände/-referenzen stoppen automatischen Lösch-Claim | Direkter Textpfad, externe laufende Käufe, fachlicher Kündigungs-/Aufbewahrungsprozess, Review-Bearbeitung/Alarmierung und Eventreihenfolge offen |
 | Zahlung bestätigt, Versand unvollständig | Eigener Katalog vorhanden; direkte PODpartner-Automatik fehlt | Shopify-Verbraucher ablösen, externe Referenzen/Recovery und Testmodus-Ende-zu-Ende prüfen |
 | Anfrage gespeichert, Benachrichtigung fehlt/doppelt | Anfrage und Outbox atomar vorbereitet; deaktivierter Worker mit Claim/Lease, Konfigurationsaufschub und delivery_unknown statt blindem Retry | Operatorprozess, Message-ID-Domain, Zustellnachweise, Privacytexte und sichtbare Versandintegration fehlen; Versand bleibt gesperrt |
@@ -25,7 +25,7 @@ Quelltextarbeit bleibt möglich, ersetzt aber keine Sicherheitsprüfung. Keine F
 ## Nächste Prioritäten
 
 1. Verbleibende privilegierte Hintergrundschreibwege und Aufbewahrungsentscheidung schließen, insbesondere Upload-Orphans und Abo-/Entitlements.
-2. Aktiven KI-Pfad und Kostenbegrenzung zusammenführen, ohne einen ungeprüften Serveradapter einfach als Standard zu aktivieren.
+2. Aktivierte native Server-Textadapter funktional abnehmen; Kostenschätzungen, alte direkte Zugriffe und übrige KI-Routen schließen. Ohne bestätigte EUR-Schätzung bleibt Ownerzugriff blockiert.
 3. Anfrage-Benachrichtigung und direkte Fulfillmentkette zuverlässig abschließen.
 4. Erst nach Prüffreigabe kritische Gegenfälle nachweisen und dann über Veröffentlichung entscheiden.
 

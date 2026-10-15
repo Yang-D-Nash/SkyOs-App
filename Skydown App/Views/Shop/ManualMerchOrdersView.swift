@@ -9,6 +9,8 @@ struct ManualMerchOrdersView: View {
                 Text("Bestellung und bestätigte Zahlung prüfen, danach selbst bei PODpartner bestellen. Diese Übersicht löst weder Produktion noch Zahlung aus.")
                 Text("Suche gilt nur für geladene Bestellungen. Ältere Bestellungen unten nachladen. Lieferantenreferenz und Kosten sind nur für den Owner sichtbar. Keine automatische Produktion.")
                     .font(.caption).foregroundStyle(.secondary)
+                Label("App-Installation ist kein Backend-Rollout. Speichern und Benachrichtigungen benötigen separat veröffentlichte Funktionen und konfigurierte Dienste.", systemImage: "info.circle")
+                    .font(.caption).foregroundStyle(.secondary)
             }
             if store.isLoading { ProgressView("Bestellungen laden …") }
             if let errorMessage = store.errorMessage {

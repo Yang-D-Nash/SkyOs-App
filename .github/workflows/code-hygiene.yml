@@ -26,6 +26,7 @@ jobs:
         run: |
           node scripts/check_shop_boundaries.mjs
           node scripts/check_ai_boundaries.mjs
+          node scripts/check_android_fulfillment_boundaries.mjs
       - name: Check manual fulfillment JavaScript syntax (no tests)
         run: |
           node --check functions/index.js

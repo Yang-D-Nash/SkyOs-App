@@ -122,6 +122,7 @@ struct MerchCatalogAdminView: View {
                             categoryDraft = MerchandiseCategory(name: "", isVisibleInApp: false)
                         }
                     } label: { Image(systemName: "plus") }
+                    .accessibilityLabel(section == .products ? "Neues Piece anlegen" : "Neue Kategorie anlegen")
                     .disabled(section == .finances || store.isReordering || !store.isCatalogReady)
                 }
             }

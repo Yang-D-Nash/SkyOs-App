@@ -11,6 +11,7 @@ import com.nash.skyos.R
 import com.nash.skyos.data.AppTextResolver
 import com.google.firebase.firestore.ListenerRegistration
 import com.google.firebase.firestore.Query
+import com.google.firebase.firestore.Source
 import com.skydown.shared.model.UserRole
 import com.skydown.shared.model.CartItem
 import com.skydown.shared.model.Order
@@ -47,7 +48,7 @@ class AndroidOrderRepository(
     override suspend fun loadOrders(): Result<List<Order>> {
         return runCatching {
             val currentUser = auth.currentUser ?: error(AppTextResolver.string(R.string.order_error_signin_required_load))
-            ordersQueryFor(currentUser).get().await()
+            ordersQueryFor(currentUser).get(Source.SERVER).await()
                 .documents
                 .mapNotNull(::mapOrder)
                 .sortedByDescending { it.timestampEpochMillis }

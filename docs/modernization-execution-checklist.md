@@ -33,6 +33,8 @@ Statusdefinition: `[x]` bedeutet im Quelltext umgesetzt, nicht getestet, install
 - [x] Letzte 25 Bearbeitungsrevisionen im iOS-Admin anzeigen; Status, Bearbeiter-ID, Zeit und Referenzen, getrennte Ladefehler.
 - [ ] Archivieren/Entfernen, ungespeicherte Änderungen und Upload-Orphans konsistent behandeln.
 - [ ] Android-Adminpflege an iOS angleichen.
+- [x] Android-Editor für manuelle Abwicklung mit privaten Ist-Kosten, Referenz, Tracking, Revision, Historie und Zustellprotokoll ergänzen; funktionale Abnahme offen.
+- [x] Android-Bestellliste bei Konto-/Rollenwechsel leeren und verspätete Antworten aus altem Kontext verwerfen; funktionale Abnahme offen.
 - [x] Alte direkte Abschluss-/Zahlungs-/Löschbuttons aus Bestellkarten entfernen; direkte Repositoryschreibwege sperren und Order-Clientupdates in Rules untersagen.
 - [ ] Separate verifizierte Zahlungsbearbeitung für Bank-/Offlinefälle samt Belegabgleich umsetzen, bevor solche Zahlmethoden freigegeben werden.
 - [ ] Admin-Mail/Push und Kundenbenachrichtigungen mit Zustell-/Fehlerstatus anschließen.
@@ -52,7 +54,7 @@ Statusdefinition: `[x]` bedeutet im Quelltext umgesetzt, nicht getestet, install
 - [ ] Gesamten aktuellen Diff konsolidieren und nächsten nachvollziehbaren Git-Snapshot erstellen.
 - [ ] GitHub-main erst mit bewusstem CI-Verhalten aktualisieren; vorhandene Testjobs bleiben erhalten.
 - [x] Modularen iOS-Debugstand bauen und Android-Kotlinquellen kompilieren (keine Tests); Nachweis in consolidation-2026-10-15.md.
-- [ ] Neuen Stand auf Betreiber-iPhone installieren (separater Schritt); Backendabhängigkeiten bleiben bis Rollout unaktiviert.
+- [x] Signierten iOS-Debugstand auf Betreiber-iPhone installieren (2026-10-15, Yang D. Nash, com.skydown.ios). Nicht gestartet; Backendabhängigkeiten bleiben bis separatem Rollout unaktiviert. Kein Nachweis funktionaler Abnahme.
 - [x] Konkrete Betreiber-Abnahmeliste in manual-release-acceptance.md für CRUD, Zahlungsabbrüche, Doppelklicks, Kontowechsel, Versand und Erstattung vorbereiten; nicht ausgeführt.
 - [ ] Cloudfunktionen und Rules gemeinsam nach separater Freigabe veröffentlichen.
 - [ ] App-Store-Update erst nach bewusster Betreiberfreigabe; keine unbelegte Fehlerfreiheits-/Gewinnzusage.

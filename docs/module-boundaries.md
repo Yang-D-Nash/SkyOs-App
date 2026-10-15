@@ -38,6 +38,7 @@ The guard is targeted text inspection, not whole-repository dependency analysis.
 - Existing stores/adapters remain under Views/Shop to avoid a mass move while consolidating. Relocate them into feature state/Services only with reference/build review.
 - Large Settings/Music/Video surfaces and Functions entry point still need gradual decomposition.
 - Android catalog/fulfillment CRUD parity, refunds, private receipts and true cost reconciliation are not solved by folder structure.
+- Android manual fulfillment now has SDK-free records/contract, a Firebase repository, account-bound ViewModel and Compose dialog with a dedicated ViewModelStore. Full Android catalog CRUD parity remains open. `check_android_fulfillment_boundaries.mjs` enforces these targeted layer/size boundaries; no runtime/security proof is implied.
 - Secret scanning, dependency automation, branch protection and aggregate spending limits need their own verified configuration; no such external account changes were made here.
 
 ## Required feature handoff

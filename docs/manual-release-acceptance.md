@@ -23,6 +23,11 @@ Diese Schritte sind für den Betreiber vorbereitet, nicht vom Agenten ausgeführ
 
 ## Manuelle PODpartner-Abwicklung
 
+Jetzt auf beiden Plattformen im Quelltext verfügbar: iOS unter Shopverwaltung/Bestellbearbeitung;
+Android in der Owner-Bestellliste für bestätigte manuelle Bestellungen. Android-Katalog-CRUD ist
+damit nicht vollständig umgesetzt. Android zusätzlich mit System-Zurück, Dialog-Schließen,
+Kontowechsel und erneuter Öffnung auf frischen Serverstand prüfen.
+
 1. Adresse, Menge, Größe/Farbe und SKU abgleichen. Vor externer Bestellung prüfen, ob bereits eine Produktionsbestellung besteht. Die App löst keine Produktion aus.
 2. Vorbereitung speichern, anschließend extern bestellen und genau diese Referenz als ordered dokumentieren. Referenz darf keiner anderen App-Bestellung zugeordnet werden. Nach Zuordnung ist eine falsche Referenz ein Support-Korrekturfall.
 3. Tatsächliche Lieferantenkosten und deren Währung gemäß Beleg erfassen. Nullwerte nicht als fehlend interpretieren; keine unbestätigte Währungsumrechnung oder Vorsteuerberechnung annehmen.

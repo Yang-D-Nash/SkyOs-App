@@ -2,6 +2,37 @@
 
 ## Refactoring
 
+### Installation package: Android manual fulfillment and account-bound order state
+
+Added separate Android fulfillment records/contract, Firebase repository, ViewModel and full-screen
+Compose dialog. Entry is visible only to owner sessions for confirmed manual orders; backend remains
+the authority for refund/cancel/transition/reference validation. Server reads load revision/history
+and private notification status. Saves require the expected next revision. Exact BigDecimal-to-minor
+conversion rejects invalid precision and preserves unknown versus zero. Local status/reference/
+tracking/currency validation reduces avoidable failed saves; unknown write outcomes disable editing
+until server reload. History/notification failures do not relabel a successful save as failed.
+
+The dialog owns its ViewModelStore and clears it when removed. Account/role changes invalidate and
+clear private state; async responses recheck context. Unsaved edits require discard confirmation.
+No automatic supplier request, payment, mail resend or refund is added. Backend deployment is still
+required and full Android product/category/variant/photo CRUD parity remains open. German owner text
+is currently inline; localization and runtime accessibility acceptance remain outstanding.
+
+Android order state now observes user/role context, clears old lists and rejects old query/load
+responses on UID/generation/role mismatch. Explicit reload is server-only. New static boundaries
+guard model/UI/ViewModel/repository responsibilities. iOS gets disabled editor fields before server
+load, explicit backend prerequisites and an accessible catalog-add button label.
+
+Verification: iOS device Debug build succeeded in `installation-device-build.log`; codesign strict
+verification passed. Android compilation succeeded in `installation-android-handoff.log`. Logs are
+under `/tmp/skyos-iphone-20261015.QGZGEM/`. All three static guard scripts, JS syntax and diff whitespace
+checks passed. No functional tests or real provider actions.
+
+Installation: devicectl confirmed `App installed` for `com.skydown.ios` on Yang D. Nash's device
+`00008140-000A05163E98801C`; subsequent app listing confirms version 1.0.5 / build 10053. No uninstall,
+data reset, automatic launch, cloud deployment or App Store submission. This is an installed interim
+build, not completed overall modernization. See installation-workplan-2026-10-15.md for remaining work.
+
 ### Default native text through authorized server streaming
 
 Replaced direct Firebase AI Logic text generation in the iOS/Android default facades with their existing server streaming adapters. Removed direct model construction, synthetic direct-route metadata and unused client prompt helpers. Default dependency wiring remains unchanged; there is no direct-provider fallback. Existing server entitlements, quota authorization and estimated owner reservation now apply to this source path. Normal-user access behavior changes to the backend's existing plan restrictions; no entitlement exception was added.

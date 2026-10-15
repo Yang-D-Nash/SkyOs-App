@@ -23,6 +23,7 @@ struct ManualMerchFulfillmentEditor: View {
                 Text("Erst die externe Bestellung prüfen und dann dokumentieren. Schritte einzeln speichern; keine Rücksetzung und keine neue Bestellung durch diese Ansicht.")
                     .font(.caption).foregroundStyle(.secondary)
             }
+            .disabled(!store.loaded)
             Section("Tatsächliche Lieferantenkosten") {
                 TextField("Währung, z. B. EUR", text: $store.currency).textInputAutocapitalization(.characters)
                 TextField("Produktion", text: $store.production).keyboardType(.decimalPad)
@@ -31,9 +32,18 @@ struct ManualMerchFulfillmentEditor: View {
                 Text("Leer = unbekannt, 0 = ausdrücklich keine Kosten. Werte gemäß Lieferantenbeleg in dessen Währung. Noch keine Vorsteueraufteilung, Umrechnung oder endgültige Gewinnabrechnung.")
                     .font(.caption).foregroundStyle(.secondary)
             }
+            .disabled(!store.loaded)
             Section("Versand") {
                 TextField("Sendungsnummer", text: $store.trackingNumber)
                 TextField("Tracking-Link (HTTPS)", text: $store.trackingURL).keyboardType(.URL)
+            }
+            .disabled(!store.loaded)
+            if !store.loaded && !store.busy {
+                Section("Serverzugriff erforderlich") {
+                    Label("Bearbeitung noch nicht verfügbar", systemImage: "exclamationmark.shield")
+                    Text("Verbindung, Owner-Berechtigung sowie veröffentlichte Backend-Funktion und Rules prüfen. Eine App-Installation aktiviert diese nicht. Bei unklarer Speicherantwort zuerst neu laden; nicht erneut beim Lieferanten bestellen.")
+                        .font(.caption).foregroundStyle(.secondary)
+                }
             }
             if let message = store.message { Text(message).font(.caption).textSelection(.enabled) }
             Button("Änderungen dokumentieren") { Task { await store.save() } }.disabled(!store.loaded || store.busy)

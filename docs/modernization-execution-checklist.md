@@ -15,6 +15,9 @@ Statusdefinition: `[x]` bedeutet im Quelltext umgesetzt, nicht getestet, install
 - [x] Fulfillment-Editor-Datenzugriff und Zustand in separaten Store auslagern; Kontowechsel invalidiert den Editor.
 - [ ] Weitere Großdateien strukturiert zerlegen und Repository-Schnittstellen für Stores einführen.
 - [x] Bestelllisten-Repository injizierbar machen; Firestore-Abfragen/Mapping aus dem Store entfernen, SDK-freie Page-/Cursor-Modelle ergänzen.
+- [x] Fulfillment-Repository injizieren; Serverzugriff, Historie und Benachrichtigungsabruf aus Editor-Store lösen.
+- [x] Katalog-Schreibzugriffe über injizierbaren Adapter abwickeln; Produkt-/Kosten-Transaktion und Kategorie-/Sortier-/Archivoperationen aus dem Store lösen.
+- [ ] Echtzeit-Katalogleser und Finanz-/Kosten-Mapping aus dem Store lösen; Kontowechsel und veraltete Listenerantworten absichern.
 - [ ] Shopify-bezogene Übersetzungen/Testfixtures/Dokumentation nachziehen.
 - [ ] Secrets und deployte alte Funktionen separat inventarisieren und nach Freigabe stilllegen.
 

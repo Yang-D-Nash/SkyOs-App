@@ -2,6 +2,14 @@
 
 ## Refactoring
 
+### Injectable catalog writes
+
+`MerchCatalogAdminStore` delegates all persistence mutations through `MerchCatalogWriting`. Category, reorder and archive transport live in `MerchCatalogWriter.swift`; product serialization and the atomic merchandise/merchandiseCosts transaction live in `MerchProductWriter.swift`. Validation remains in the store. Existing stock, inventory and archive conflict checks, private-cost separation, null/deletion semantics and manual fulfillment configuration are preserved. No collections or live records were deleted by this refactor.
+
+The targeted guard now rejects direct write/transaction calls in the catalog store and limits both adapter files to 250 lines. Realtime observation and financial/cost mapping still reside in the store; read-side repository extraction, account-bound listener lifecycle and category deletion concurrency remain separate work, not solved by this split.
+
+Generic-device iOS Debug build succeeded: `/tmp/skyos-iphone-20261015.QGZGEM/catalog-writer-build.log`. Static boundaries and whitespace checks pass. No functional tests, Android changes, cloud/Rules changes, installation or deployment.
+
 ### Injectable manual fulfillment repository
 
 Moved fulfillment reads, callable saves, history mapping and notification reads into an injectable Services/Order repository with SDK-independent records under Models/Order. The editor store retains session invalidation, cost text validation and presentation state; no Firestore or Functions import remains there. Unknown costs remain nullable. Save responses must confirm the next expected revision; ambiguous failures require reloading. The saved edit snapshot now captures the submitted values, not potentially newer edits made while awaiting the server.

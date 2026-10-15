@@ -2,6 +2,17 @@
 
 ## Refactoring
 
+### Targeted live shop Rules unblock
+
+After fresh Firebase CLI login, read the active Firestore release and confirmed it still referenced
+the 2026-08-06 ruleset, missing merchCategories/merchandiseCosts/orderFinancials. With explicit owner
+deployment authorization, backed up the live source and inserted only those three collection matches.
+The Rules API accepted the new source; release activation and subsequent full-source readback confirmed
+exact equality. No full local Rules deployment, Storage/Functions/provider changes or data writes.
+Details, exact source snapshots, IDs, hash and rollback constraints live in
+`ops/firebase/2026-10-15-shop-rules/README.md`. No functional tests. Operator must reopen and accept
+the shop flow. This is a narrow live compatibility rollout, not the full backend modernization release.
+
 ### Device feedback: shop read failures and YouTube app identity
 
 Shop listener errors now retain their source and render inline with collection labels and retry,

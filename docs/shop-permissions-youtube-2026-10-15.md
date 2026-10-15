@@ -1,5 +1,11 @@
 # Gerätefeedback: Shop-Berechtigungen und YouTube
 
+Nachtrag: Live-Ursache inzwischen bestätigt und gezielt korrigiert. In den alten Live-Regeln fehlten
+merchCategories, merchandiseCosts und orderFinancials. Nach erneuter Anmeldung und expliziter
+Betreiberfreigabe wurden ausschließlich diese drei Shop-Regeln ergänzt. Aktiver Stand exakt
+zurückgelesen; Nachweise und Vorher-/Nachherquelle: `../ops/firebase/2026-10-15-shop-rules/README.md`.
+Die nachfolgenden Abschnitte dokumentieren die vorherige Diagnose. Handy-Abnahme weiterhin beim Betreiber.
+
 ## Beobachtung des Betreibers
 
 Shopverwaltung zeigt beim Öffnen bereits einen Permissions-Fehler, bevor ein Produkt gespeichert

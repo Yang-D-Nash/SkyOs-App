@@ -26,8 +26,8 @@ for (const name of modules) {
   const lines = source.trimEnd().split(/\r?\n/).length;
   if (lines > 450) violations.push(`${relative}: ${lines} lines exceeds the 450-line module budget; split responsibilities.`);
   const permitsStorage = name === "MerchAdminPhotoUpload";
-  const permitsFirestore = ["MerchCatalogAdminStore", "ManualMerchFulfillmentStore"].includes(name);
-  if (name === "ManualMerchOrdersStore" && /FirebaseFirestore|DocumentSnapshot|\bQuery\b/.test(source)) {
+  const permitsFirestore = name === "MerchCatalogAdminStore";
+  if (["ManualMerchOrdersStore", "ManualMerchFulfillmentStore"].includes(name) && /FirebaseFirestore|FirebaseFunctions|DocumentSnapshot|\bQuery\b/.test(source)) {
     violations.push(`${relative}: order state must use the listing contract, not Firestore SDK types.`);
   }
   const presentation = ["MerchCatalogAdminView", "ManualMerchOrdersView", "ManualMerchFulfillmentEditor",
@@ -40,7 +40,7 @@ for (const name of modules) {
   }
   if (!permitsStorage && /\bStorage\.storage\s*\(/.test(source)) violations.push(`${relative}: storage writes belong in the upload adapter.`);
   if (!permitsFirestore && /\bFirestore\.firestore\s*\(/.test(source)) violations.push(`${relative}: database access belongs in the catalog/order adapters.`);
-  if (name !== "ManualMerchFulfillmentStore" && /\bFunctions\.functions\s*\(/.test(source)) violations.push(`${relative}: callable orchestration belongs in the fulfillment store.`);
+  if (/\bFunctions\.functions\s*\(/.test(source)) violations.push(`${relative}: callable IO belongs in the fulfillment repository.`);
   if (/\bURLSession\b/.test(source) && name !== "MerchAdminPhotoUpload") violations.push(`${relative}: direct HTTP access is not an editor responsibility.`);
 }
 for (const relative of [
@@ -73,6 +73,14 @@ for (const relative of [
   }
 }
 const backendSource = readFileSync(path.join(root, "functions/index.js"), "utf8");
+const fulfillmentModel = readFileSync(path.join(root, "Skydown App/Models/Order/ManualMerchFulfillment.swift"), "utf8");
+if (/^import (Firebase\w+|SwiftUI|UIKit)/m.test(fulfillmentModel)) {
+  violations.push("ManualMerchFulfillment: domain records must remain independent of database/UI SDKs.");
+}
+const fulfillmentRepository = readFileSync(path.join(root, "Skydown App/Services/Order/ManualMerchFulfillmentRepository.swift"), "utf8");
+if (fulfillmentRepository.trimEnd().split(/\r?\n/).length > 250) {
+  violations.push("ManualMerchFulfillmentRepository: exceeds the 250-line adapter budget.");
+}
 const orderPage = readFileSync(path.join(root, "Skydown App/Models/Order/ManualMerchOrderPage.swift"), "utf8");
 if (/^import (Firebase\w+|SwiftUI|UIKit)/m.test(orderPage)) {
   violations.push("ManualMerchOrderPage: order page/cursor models must not import platform database or UI SDKs.");

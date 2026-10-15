@@ -2,6 +2,12 @@
 
 ## Refactoring
 
+### Injectable manual fulfillment repository
+
+Moved fulfillment reads, callable saves, history mapping and notification reads into an injectable Services/Order repository with SDK-independent records under Models/Order. The editor store retains session invalidation, cost text validation and presentation state; no Firestore or Functions import remains there. Unknown costs remain nullable. Save responses must confirm the next expected revision; ambiguous failures require reloading. The saved edit snapshot now captures the submitted values, not potentially newer edits made while awaiting the server.
+
+Static boundaries and whitespace checks pass. Generic-device iOS Debug compilation succeeded (`/tmp/skyos-iphone-20261015.QGZGEM/fulfillment-repository-build.log`). No functional tests, installation or deployment. Backend authorization and data contracts are unchanged; manual PODpartner ordering remains manual. Catalog repository extraction, Android admin parity and accounting acceptance remain open.
+
 ### Injectable order listing repository
 
 Added `ManualMerchOrderListing` and `FirebaseManualMerchOrderRepository` in Services/Order. Server-only Firestore queries and raw document mapping are no longer in ManualMerchOrdersStore. SDK-free entry/page/cursor models live in Models/Order; pagination uses timestamp seconds/nanoseconds plus document ID rather than passing Firestore snapshots through the feature state. Missing/invalid page cursor timestamps surface an explicit data-quality error.

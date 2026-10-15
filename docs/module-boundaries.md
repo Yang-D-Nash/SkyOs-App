@@ -33,7 +33,7 @@ The guard is targeted text inspection, not whole-repository dependency analysis.
 
 ## Remaining architecture work
 
-- Manual order listing now uses an injected `ManualMerchOrderListing` contract. Its Firebase implementation lives under Services/Order; entries and timestamp/document-ID cursors under Models/Order have no database SDK dependency. The store retains account/session orchestration, not query construction or snapshot mapping. Other shop stores still need repository protocols/injection.
+- Manual order listing uses an injected `ManualMerchOrderListing` contract. Manual fulfillment uses an injected `ManualMerchFulfillmentRepository` for server reads, revision-checked saves, history and notification records. Their Firebase implementations live under Services/Order; records under Models/Order have no database SDK dependency. Stores retain account/session orchestration, not query construction or snapshot mapping. The catalog store still needs repository extraction.
 - Existing stores/adapters remain under Views/Shop to avoid a mass move while consolidating. Relocate them into feature state/Services only with reference/build review.
 - Large Settings/Music/Video surfaces and Functions entry point still need gradual decomposition.
 - Android catalog/fulfillment CRUD parity, refunds, private receipts and true cost reconciliation are not solved by folder structure.

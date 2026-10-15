@@ -1,20 +1,10 @@
 import Foundation
 import Combine
 import FirebaseAuth
-import FirebaseFirestore
-import FirebaseFunctions
 
 @MainActor
 final class ManualMerchFulfillmentStore: ObservableObject {
-    struct HistoryEntry: Identifiable {
-        let id: String
-        let revision: Int
-        let status: String
-        let actor: String
-        let date: Date?
-        let reference: String
-        let tracking: String
-    }
+    typealias HistoryEntry = ManualMerchFulfillmentHistoryEntry
     @Published private(set) var history: [HistoryEntry] = []
     @Published private(set) var historyMessage: String?
     @Published private(set) var historyBusy = false
@@ -38,11 +28,13 @@ final class ManualMerchFulfillmentStore: ObservableObject {
     }
     var hasUnsavedChanges: Bool { savedEditSnapshot.map { $0 != editSnapshot } ?? false }
 
+    private let repository: any ManualMerchFulfillmentRepository
     private let sessionUID: String?
     private var authListener: AuthStateDidChangeListenerHandle?
     private var invalidated = false
 
-    init(orderID: String) {
+    init(orderID: String, repository: (any ManualMerchFulfillmentRepository)? = nil) {
+        self.repository = repository ?? FirebaseManualMerchFulfillmentRepository()
         self.orderID = orderID
         sessionUID = Auth.auth().currentUser?.uid
         authListener = Auth.auth().addStateDidChangeListener { [weak self] _, user in
@@ -75,17 +67,16 @@ final class ManualMerchFulfillmentStore: ObservableObject {
         busy = true; loaded = false
         defer { busy = false }
         do {
-            let doc = try await Firestore.firestore().collection("manualMerchFulfillment").document(orderID).getDocument(source: .server)
+            let data = try await repository.load(orderID: orderID)
             guard !invalidated, Auth.auth().currentUser?.uid == uid else { return }
-            let data = doc.data() ?? [:]
-            revision = (data["revision"] as? NSNumber)?.intValue ?? 0
-            status = data["status"] as? String ?? "preparing"
-            supplierReference = data["supplierReference"] as? String ?? ""
-            trackingNumber = data["trackingNumber"] as? String ?? ""
-            trackingURL = data["trackingURL"] as? String ?? ""
-            currency = data["currency"] as? String ?? "EUR"
-            func amount(_ field: String) -> String { (data[field] as? NSNumber).map { ($0.doubleValue / 100).adminDecimal } ?? "" }
-            production = amount("productionMinor"); shipping = amount("shippingMinor"); other = amount("otherMinor")
+            revision = data.revision
+            status = data.status
+            supplierReference = data.supplierReference
+            trackingNumber = data.trackingNumber
+            trackingURL = data.trackingURL
+            currency = data.currency
+            func amount(_ minor: Int?) -> String { minor.map { (Double($0) / 100).adminDecimal } ?? "" }
+            production = amount(data.productionMinor); shipping = amount(data.shippingMinor); other = amount(data.otherMinor)
             savedEditSnapshot = editSnapshot
             loaded = true; message = "Serverstand geladen · Revision \(revision)"
             await refreshHistory()
@@ -95,26 +86,25 @@ final class ManualMerchFulfillmentStore: ObservableObject {
 
     func save() async {
         guard loaded, !busy, !invalidated, let uid = Auth.auth().currentUser?.uid, uid == sessionUID else { return }
-        var payload: [String: Any] = ["orderId": orderID, "expectedRevision": revision, "status": status,
-            "supplierReference": supplierReference, "trackingNumber": trackingNumber, "trackingURL": trackingURL, "currency": currency]
-        for (key, raw) in [("productionMinor", production), ("shippingMinor", shipping), ("otherMinor", other)] {
-            if raw.trimmedAdmin.isEmpty { payload[key] = NSNull(); continue }
+        var costs: [Int?] = []
+        for raw in [production, shipping, other] {
+            if raw.trimmedAdmin.isEmpty { costs.append(nil); continue }
             guard let value = raw.adminDouble, value.isFinite, value >= 0, value <= 1_000_000,
                   abs(value * 100 - (value * 100).rounded()) < 0.00001 else {
                 message = "Kosten bitte mit höchstens zwei Nachkommastellen und ohne negative Beträge angeben."; return
             }
-            payload[key] = Int((value * 100).rounded())
+            costs.append(Int((value * 100).rounded()))
         }
+        let fulfillment = ManualMerchFulfillment(revision: revision, status: status,
+            supplierReference: supplierReference, trackingNumber: trackingNumber, trackingURL: trackingURL,
+            currency: currency, productionMinor: costs[0], shippingMinor: costs[1], otherMinor: costs[2])
+        let submittedSnapshot = editSnapshot
         busy = true
         defer { busy = false }
         do {
-            let result = try await Functions.functions(region: "us-central1").httpsCallable("saveManualMerchFulfillment").call(payload)
+            let next = try await repository.save(orderID: orderID, fulfillment: fulfillment)
             guard !invalidated, Auth.auth().currentUser?.uid == uid else { return }
-            guard let data = result.data as? [String: Any], data["saved"] as? Bool == true,
-                  let next = (data["revision"] as? NSNumber)?.intValue else {
-                loaded = false; message = "Antwort unklar. Vor erneutem Speichern neu laden."; return
-            }
-            savedEditSnapshot = editSnapshot
+            savedEditSnapshot = submittedSnapshot
             revision = next; message = "Dokumentiert · Revision \(next). Keine Produktion oder Zahlung ausgelöst."
             await refreshHistory()
         } catch {
@@ -126,17 +116,16 @@ final class ManualMerchFulfillmentStore: ObservableObject {
     func refreshNotificationStatus() async {
         guard !invalidated, let uid = Auth.auth().currentUser?.uid, uid == sessionUID else { return }
         do {
-            let doc = try await Firestore.firestore().collection("orderAdminNotifications").document(orderID).getDocument(source: .server)
+            let notification = try await repository.notificationStatus(orderID: orderID)
             guard !invalidated, Auth.auth().currentUser?.uid == uid else { return }
-            guard let data = doc.data() else {
+            guard let notification else {
                 notificationSummary = "Keine Benachrichtigung dokumentiert. Backend-/Zustellkonfiguration prüfen; keine automatische Nachsendung."; return
             }
-            let state = data["status"] as? String ?? "unknown"
-            if state == "processing" {
+            if notification.status == "processing" {
                 notificationSummary = "Versand gestartet, Abschluss nicht bestätigt. Bei längerem Stillstand Zustellung manuell prüfen, nicht blind erneut senden."
             } else {
-                let email = data["adminEmailNotificationStatus"] as? String ?? "unknown"
-                let push = data["adminPushNotificationStatus"] as? String ?? "unknown"
+                let email = notification.email
+                let push = notification.push
                 notificationSummary = "E-Mail: \(Self.deliveryLabel(email)) · Push: \(Self.deliveryLabel(push)). Das ist ein Versandprotokoll, keine Lesebestätigung."
             }
         } catch {
@@ -163,20 +152,10 @@ final class ManualMerchFulfillmentStore: ObservableObject {
         historyMessage = nil
         defer { historyBusy = false }
         do {
-            let snapshot = try await Firestore.firestore().collection("manualMerchFulfillment").document(orderID)
-                .collection("history").order(by: "revision", descending: true).limit(to: 25).getDocuments(source: .server)
+            let entries = try await repository.history(orderID: orderID)
             guard !invalidated, Auth.auth().currentUser?.uid == uid else { return }
-            history = snapshot.documents.map { document in
-                let data = document.data()
-                return HistoryEntry(id: document.documentID,
-                    revision: (data["revision"] as? NSNumber)?.intValue ?? 0,
-                    status: data["status"] as? String ?? "unknown",
-                    actor: data["updatedBy"] as? String ?? "Unbekannt",
-                    date: (data["updatedAt"] as? Timestamp)?.dateValue(),
-                    reference: data["supplierReference"] as? String ?? "",
-                    tracking: data["trackingNumber"] as? String ?? "")
-            }
-            if snapshot.documents.count == 25 { historyMessage = "Die letzten 25 Änderungen. Ältere Revisionen bleiben gespeichert." }
+            history = entries
+            if entries.count == 25 { historyMessage = "Die letzten 25 Änderungen. Ältere Revisionen bleiben gespeichert." }
         } catch {
             guard !invalidated, Auth.auth().currentUser?.uid == uid else { return }
             historyMessage = "Historie nicht aktualisiert: \(error.localizedDescription). Angezeigte Einträge können veraltet sein."

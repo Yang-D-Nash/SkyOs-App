@@ -15,6 +15,7 @@ struct MerchOrderFinancialSummary: Identifiable {
 }
 
 struct MerchProductCosts {
+    let version: String?
     let unitCost: Double?
     let minimumProfitAmount: Double?
     let currency: String?

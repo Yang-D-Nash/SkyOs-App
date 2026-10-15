@@ -18,6 +18,8 @@ Statusdefinition: `[x]` bedeutet im Quelltext umgesetzt, nicht getestet, install
 - [x] Fulfillment-Repository injizieren; Serverzugriff, Historie und Benachrichtigungsabruf aus Editor-Store lösen.
 - [x] Katalog-Schreibzugriffe über injizierbaren Adapter abwickeln; Produkt-/Kosten-Transaktion und Kategorie-/Sortier-/Archivoperationen aus dem Store lösen.
 - [x] Echtzeit-Katalogleser und Finanz-/Kosten-Mapping aus dem Store lösen; Kontowechsel und veraltete Listenerantworten im Quelltext absichern. Serverdaten-Vollständigkeit vor Produktbearbeitung prüfen; funktionale Abnahme bleibt offen.
+- [x] Vollständige Dokumentstände von Produkt und privaten Kosten beim Speichern transaktional vergleichen; Kategorieänderung/-löschung und Archivierung gegen veraltete Dokumentstände absichern. Funktionale Konfliktabnahme bleibt offen.
+- [ ] Kategorien-Referenzen serverseitig absichern, damit gleichzeitiges Löschen und neue Produktzuordnung nicht auseinanderlaufen.
 - [ ] Shopify-bezogene Übersetzungen/Testfixtures/Dokumentation nachziehen.
 - [ ] Secrets und deployte alte Funktionen separat inventarisieren und nach Freigabe stilllegen.
 

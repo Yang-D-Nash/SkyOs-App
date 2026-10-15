@@ -4,6 +4,8 @@ extension MerchandiseItem {
     var adminNewDraftCopy: MerchandiseItem {
         var copy = self
         copy.id = nil
+        copy.adminVersion = nil
+        copy.adminCostVersion = nil
         copy.isArchived = false
         copy.name = name + " – Kopie"
         copy.sku = nil

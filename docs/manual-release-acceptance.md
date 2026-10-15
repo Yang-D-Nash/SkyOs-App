@@ -10,6 +10,8 @@ Diese Schritte sind für den Betreiber vorbereitet, nicht vom Agenten ausgeführ
 4. Kategorie/Produktfilter und Reihenfolge prüfen. Featured-Priorität beachten. Ausgeblendete Kategorien dürfen zugehörige Produkte nicht verkaufen.
 5. Piece duplizieren: Identität/SKUs/Kosten/Bestände neu pflegen, Kopie ist kein Liveprodukt. Original bleibt unverändert.
 6. Archivieren: aus Kundenshop entfernen; Wiederherstellen bleibt ausgeblendeter Entwurf. Alter Warenkorb muss serverseitig abgelehnt werden. Bestehende Bestellreferenzen bleiben erhalten.
+7. Dasselbe Piece in zwei Editoren öffnen: Preis/Bilder/Text und private Kosten getrennt verändern. Der ältere Editor muss beim Speichern abbrechen, auch wenn Bestand unverändert ist. Ebenso veraltete Kategorieänderungen und Archivierungsaktionen prüfen. Neue/duplizierte Pieces und neue Kategorien müssen weiterhin anlegbar sein.
+8. Kategorie während eines sichtbaren Produktspeicherns ausblenden/entfernen: Speichern muss bei fehlender/unsichtbarer Kategorie abbrechen. Gleichzeitiges Löschen und neue Produktzuordnung ist noch nicht vollständig serverseitig abgesichert.
 
 ## Bestellung und Zahlung
 

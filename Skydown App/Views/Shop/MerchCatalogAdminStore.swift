@@ -101,7 +101,7 @@ final class MerchCatalogAdminStore: ObservableObject {
                 userInfo: [NSLocalizedDescriptionKey: "Die Kategorie wird noch von Pieces verwendet. Bitte diese zuerst umsortieren."]
             )
         }
-        try await writer.deleteCategory(id: category.id)
+        try await writer.deleteCategory(category: category)
         try requireSession()
     }
 
@@ -218,9 +218,11 @@ final class MerchCatalogAdminStore: ObservableObject {
             // Never fall back to obsolete public cost fields while private costs are unknown.
             product.unitCost = nil
             product.minimumProfitAmount = nil
+            product.adminCostVersion = nil
             for index in product.variants.indices { product.variants[index].unitCost = nil }
             guard let id = product.id, let costs = productCosts[id] else { return product }
             product.unitCost = costs.unitCost
+            product.adminCostVersion = costs.version
             product.minimumProfitAmount = costs.minimumProfitAmount
             product.costCurrency = costs.currency ?? product.currency
             for index in product.variants.indices {

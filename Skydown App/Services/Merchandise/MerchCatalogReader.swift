@@ -22,7 +22,11 @@ final class FirebaseMerchCatalogReader: MerchCatalogReading {
                         continuation.yield(.waitingForServer(.products))
                         return
                     }
-                    continuation.yield(.products((snapshot.documents.compactMap { $0.toMerchandiseItem() }).sorted {
+                    continuation.yield(.products((snapshot.documents.compactMap { document in
+                        guard var product = document.toMerchandiseItem() else { return nil as MerchandiseItem? }
+                        product.adminVersion = MerchCatalogVersion.token(document.data())
+                        return product
+                    }).sorted {
                         if $0.sortOrder != $1.sortOrder { return $0.sortOrder < $1.sortOrder }
                         return $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending
                     }))
@@ -39,6 +43,7 @@ final class FirebaseMerchCatalogReader: MerchCatalogReading {
                     let values = Dictionary(uniqueKeysWithValues: (snapshot.documents).map { document in
                         let data = document.data()
                         return (document.documentID, MerchProductCosts(
+                            version: MerchCatalogVersion.token(data),
                             unitCost: (data["unitCost"] as? NSNumber)?.doubleValue,
                             minimumProfitAmount: (data["minimumProfitAmount"] as? NSNumber)?.doubleValue,
                             currency: data["costCurrency"] as? String,
@@ -59,6 +64,7 @@ final class FirebaseMerchCatalogReader: MerchCatalogReading {
                         let data = document.data()
                         guard let name = data["name"] as? String else { return nil }
                         return MerchandiseCategory(
+                            adminVersion: MerchCatalogVersion.token(data),
                             id: document.documentID,
                             name: name,
                             slug: data["slug"] as? String ?? "",

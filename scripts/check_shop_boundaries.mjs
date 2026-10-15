@@ -12,7 +12,7 @@ const modules = [
   "MerchPublicationReadiness", "MerchAdminPhotoUpload", "MerchAdminFormatting", "MerchEditorDiscardButton",
 ];
 const violations = [];
-for (const name of ["MerchCatalogWriter", "MerchProductWriter", "MerchCatalogReader"]) {
+for (const name of ["MerchCatalogWriter", "MerchProductWriter", "MerchCatalogReader", "MerchCatalogVersion"]) {
   const relative = `Skydown App/Services/Merchandise/${name}.swift`;
   const source = readFileSync(path.join(root, relative), "utf8");
   if (source.trimEnd().split(/\r?\n/).length > 250) violations.push(`${relative}: exceeds the 250-line adapter budget.`);

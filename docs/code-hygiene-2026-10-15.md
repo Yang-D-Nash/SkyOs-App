@@ -2,6 +2,16 @@
 
 ## Refactoring
 
+### Optimistic catalog document concurrency
+
+Admin snapshots now attach local SHA-256 document fingerprints to products, private costs and categories. `MerchCatalogVersion` canonicalizes supported Firestore values; unknown formats fail closed. Product saves read both documents in the transaction and compare against the editor's loaded versions before writing. This covers price/text/image/cost edits beyond the existing inventory checks. Private costs appearing after editor load also abort. New product-ID collisions abort instead of merging. Duplication clears original identity tokens.
+
+Category save/delete and product archive/restore now compare the loaded document in a transaction. New categories cannot overwrite an existing document with no loaded token. Visible-product saves read the assigned category in the same transaction and reject missing/hidden categories. No schema migration, persisted revision counter, public cost token or new Rules privilege is introduced; local tokens are excluded from model encoding.
+
+This is optimistic client workflow protection, not a replacement for Rules or a complete category-reference lock: a category can still be deleted after a product assignment commits. Server-owned reference management and Android parity remain open. Operator conflict scenarios were added to manual-release-acceptance.md; no functional tests were run.
+
+Final generic-device iOS Debug compilation succeeded: `/tmp/skyos-iphone-20261015.QGZGEM/catalog-conflict-handoff-build.log`. Static boundary and diff whitespace checks pass. No installation, cloud writes/deployment or store publication.
+
 ### Account-bound realtime catalog reader
 
 Realtime product/category/private-cost/financial subscriptions and Firestore mapping now live in injected `MerchCatalogReading` (`Services/Merchandise/MerchCatalogReader.swift`). SDK-independent events, cost records and financial summaries live in `Models/MerchCatalogEvent.swift`. Cancellation removes all four Firebase listeners. The admin store contains no Firestore SDK imports or snapshots.

@@ -75,10 +75,25 @@ extension FirebaseMerchCatalogWriter {
             ($0.id, $0.stockQuantity.map { $0 as Any } ?? NSNull())
         }) as NSDictionary
         let savedPayload = payload
+        let categoryReference = product.isVisibleInApp && !product.categoryId.isEmpty
+            ? firestore.collection("merchCategories").document(product.categoryId) : nil
         _ = try await firestore.runTransaction { transaction, errorPointer in
             do {
                 let snapshot = try transaction.getDocument(reference)
+                let currentCosts = try transaction.getDocument(costsReference)
+                if let categoryReference {
+                    let category = try transaction.getDocument(categoryReference)
+                    guard let data = category.data(), (data["isVisibleInApp"] as? Bool ?? true) else {
+                        throw NSError(domain: "MerchCatalog", code: 409, userInfo: [NSLocalizedDescriptionKey: "Die Kategorie fehlt inzwischen oder ist ausgeblendet. Bitte neu laden und das Piece als Entwurf speichern."])
+                    }
+                }
                 if original.id != nil {
+                    try MerchCatalogVersion.requireUnchanged(snapshot.data(), expected: original.adminVersion)
+                    if let expected = original.adminCostVersion {
+                        try MerchCatalogVersion.requireUnchanged(currentCosts.data(), expected: expected)
+                    } else if currentCosts.exists {
+                        throw NSError(domain: "MerchCatalog", code: 409, userInfo: [NSLocalizedDescriptionKey: "Die privaten Kosten wurden inzwischen angelegt oder konnten nicht verifiziert werden. Bitte Piece neu öffnen."])
+                    }
                     guard let current = snapshot.data() else {
                         throw NSError(domain: "MerchCatalog", code: 409, userInfo: [
                             NSLocalizedDescriptionKey: "Dieses Piece wurde inzwischen entfernt. Bitte den Katalog neu öffnen."
@@ -105,6 +120,8 @@ extension FirebaseMerchCatalogWriter {
                             NSLocalizedDescriptionKey: "Der Bestand wurde inzwischen geändert, möglicherweise durch eine Bestellung. Bitte abbrechen und das Piece neu öffnen. Deine Änderungen wurden nicht gespeichert."
                         ])
                     }
+                } else if snapshot.exists || currentCosts.exists {
+                    throw NSError(domain: "MerchCatalog", code: 409, userInfo: [NSLocalizedDescriptionKey: "Diese Produkt-ID wird bereits verwendet. Bitte Katalog neu laden."])
                 }
                 transaction.setData(savedPayload, forDocument: reference, merge: true)
                 transaction.setData(costPayload, forDocument: costsReference, merge: true)

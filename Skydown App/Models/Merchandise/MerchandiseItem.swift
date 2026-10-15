@@ -24,6 +24,7 @@ struct MerchandiseVariant: Codable, Hashable, Identifiable {
 }
 
 struct MerchandiseCategory: Codable, Hashable, Identifiable {
+    var adminVersion: String?
     var id: String = UUID().uuidString
     var name: String
     var slug: String = ""
@@ -31,9 +32,15 @@ struct MerchandiseCategory: Codable, Hashable, Identifiable {
     var imageURL: String = ""
     var isVisibleInApp: Bool = true
     var sortOrder: Int = 0
+
+    enum CodingKeys: String, CodingKey {
+        case id, name, slug, subtitle, imageURL, isVisibleInApp, sortOrder
+    }
 }
 
 struct MerchandiseItem: Codable, Identifiable {
+    var adminVersion: String?
+    var adminCostVersion: String?
     @DocumentID var id: String?
     var name: String
     var price: Double

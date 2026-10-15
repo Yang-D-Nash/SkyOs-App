@@ -14,6 +14,7 @@ Statusdefinition: `[x]` bedeutet im Quelltext umgesetzt, nicht getestet, install
 - [x] Bestelllisten-Datenzugriff in eigenen Observable Store auslagern; Kontowechsel/Stale-Responses im Quelltext absichern.
 - [x] Fulfillment-Editor-Datenzugriff und Zustand in separaten Store auslagern; Kontowechsel invalidiert den Editor.
 - [ ] Weitere Großdateien strukturiert zerlegen und Repository-Schnittstellen für Stores einführen.
+- [x] Bestelllisten-Repository injizierbar machen; Firestore-Abfragen/Mapping aus dem Store entfernen, SDK-freie Page-/Cursor-Modelle ergänzen.
 - [ ] Shopify-bezogene Übersetzungen/Testfixtures/Dokumentation nachziehen.
 - [ ] Secrets und deployte alte Funktionen separat inventarisieren und nach Freigabe stilllegen.
 

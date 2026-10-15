@@ -26,7 +26,10 @@ for (const name of modules) {
   const lines = source.trimEnd().split(/\r?\n/).length;
   if (lines > 450) violations.push(`${relative}: ${lines} lines exceeds the 450-line module budget; split responsibilities.`);
   const permitsStorage = name === "MerchAdminPhotoUpload";
-  const permitsFirestore = ["MerchCatalogAdminStore", "ManualMerchOrdersStore", "ManualMerchFulfillmentStore"].includes(name);
+  const permitsFirestore = ["MerchCatalogAdminStore", "ManualMerchFulfillmentStore"].includes(name);
+  if (name === "ManualMerchOrdersStore" && /FirebaseFirestore|DocumentSnapshot|\bQuery\b/.test(source)) {
+    violations.push(`${relative}: order state must use the listing contract, not Firestore SDK types.`);
+  }
   const presentation = ["MerchCatalogAdminView", "ManualMerchOrdersView", "ManualMerchFulfillmentEditor",
     "MerchFinancialViews", "MerchAdminComponents", "MerchCategoryEditor", "MerchProductEditor", "MerchEditorDiscardButton"];
   if (presentation.includes(name) && /^import Firebase\w+/m.test(source)) {
@@ -70,6 +73,14 @@ for (const relative of [
   }
 }
 const backendSource = readFileSync(path.join(root, "functions/index.js"), "utf8");
+const orderPage = readFileSync(path.join(root, "Skydown App/Models/Order/ManualMerchOrderPage.swift"), "utf8");
+if (/^import (Firebase\w+|SwiftUI|UIKit)/m.test(orderPage)) {
+  violations.push("ManualMerchOrderPage: order page/cursor models must not import platform database or UI SDKs.");
+}
+const orderRepository = readFileSync(path.join(root, "Skydown App/Services/Order/ManualMerchOrderRepository.swift"), "utf8");
+if (orderRepository.trimEnd().split(/\r?\n/).length > 250) {
+  violations.push("ManualMerchOrderRepository: split responsibilities before exceeding 250 lines.");
+}
 for (const retiredSymbol of ["shopifyGraphqlRequest", "shopifyStorefrontGraphqlRequest", "createShopifyOrder",
   "runShopifyMerchSync", "loadShopifyAdminConfig", "loadShopifyAdminToken", "SHOPIFY_ADMIN_ACCESS_TOKEN",
   "SHOPIFY_STOREFRONT_PRODUCTS_QUERY", "requiresShopifySubmission"]) {

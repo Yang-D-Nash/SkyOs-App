@@ -2,6 +2,14 @@
 
 ## Refactoring
 
+### Injectable order listing repository
+
+Added `ManualMerchOrderListing` and `FirebaseManualMerchOrderRepository` in Services/Order. Server-only Firestore queries and raw document mapping are no longer in ManualMerchOrdersStore. SDK-free entry/page/cursor models live in Models/Order; pagination uses timestamp seconds/nanoseconds plus document ID rather than passing Firestore snapshots through the feature state. Missing/invalid page cursor timestamps surface an explicit data-quality error.
+
+Store accepts an injected repository, keeps account-generation guards and deduplication, and retains already loaded rows after next-page failure. Static guard now rejects database SDK types in this store and SDK imports in page models, with a 250-line budget for the repository. Default concrete repository construction happens inside the main-actor store initializer, not in a nonisolated default argument. No database request or functional test was executed by the agent for this refactoring.
+
+Verification for this follow-up: iOS Debug generic-device build succeeded (`/tmp/skyos-iphone-20261015.QGZGEM/order-repository-build-final.log`), static boundary guard and whitespace checks passed. No installation or cloud deployment. Android sources unchanged in this step.
+
 ### Legacy order UI call chains removed
 
 Removed obsolete payment/completion/delete callbacks from both native order card interfaces and their call sites, iOS delete confirmation state/dialog, native ViewModel mutation methods and payment-progress UI state. The newer fulfillment workflow is now the iOS navigation route; Android still lacks editing parity. Repository compatibility methods remain explicit failures where required by existing shared interfaces, not live writes. Static guard prevents the deleted card callback names/dialog state from returning. No functional test/build; no provider endpoint deletion or change to offline payment acceptance is implied.

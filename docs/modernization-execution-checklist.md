@@ -8,7 +8,8 @@ Statusdefinition: `[x]` bedeutet im Quelltext umgesetzt, nicht getestet, install
 - [x] Manuellen Fulfillment-Handler aus Functions-Einstieg auslagern, Infrastruktur injizieren.
 - [x] Shopify-Settings, Listener, Collection-/Sync-Aufrufe und sechs ungenutzte native Providerdateien entfernen.
 - [x] Statische Modulgrenzen, CI-Berechtigungen und Job-Zeitlimits ergänzen.
-- [ ] Backend-Shopify-Helfer anhand verbleibender Aufrufketten entfernen; historische Datenleser von aktiven Provideraufrufen trennen.
+- [x] Nicht mehr aufgerufene Shopify-Netzwerk-/Import-/Bestellerstellungshelfer und Token-/Konfigurationsabrufe entfernen; allgemeine Helfer und historische Datenleser erhalten.
+- [ ] Verbleibende Legacy-Schemafelder, Kompatibilitätsendpunkte und produktive Altinstanzen gesondert inventarisieren/stilllegen.
 - [ ] Produkt-/Warenkorbmodell auf eigene stabile Varianten-IDs prüfen; Legacy-Felder gezielt aus aktiven Entscheidungen lösen.
 - [x] Bestelllisten-Datenzugriff in eigenen Observable Store auslagern; Kontowechsel/Stale-Responses im Quelltext absichern.
 - [x] Fulfillment-Editor-Datenzugriff und Zustand in separaten Store auslagern; Kontowechsel invalidiert den Editor.

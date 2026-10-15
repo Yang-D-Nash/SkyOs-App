@@ -69,6 +69,14 @@ for (const relative of [
     violations.push(`${relative}: retired direct order-mutation UI callbacks must not return.`);
   }
 }
+const backendSource = readFileSync(path.join(root, "functions/index.js"), "utf8");
+for (const retiredSymbol of ["shopifyGraphqlRequest", "shopifyStorefrontGraphqlRequest", "createShopifyOrder",
+  "runShopifyMerchSync", "loadShopifyAdminConfig", "loadShopifyAdminToken", "SHOPIFY_ADMIN_ACCESS_TOKEN",
+  "SHOPIFY_STOREFRONT_PRODUCTS_QUERY", "requiresShopifySubmission"]) {
+  if (backendSource.includes(retiredSymbol)) {
+    violations.push(`functions/index.js: retired integration symbol ${retiredSymbol} must not return.`);
+  }
+}
 if (violations.length) {
   console.error(violations.join("\n"));
   process.exitCode = 1;

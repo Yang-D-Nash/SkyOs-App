@@ -27,6 +27,14 @@ for (const name of modules) {
   if (lines > 450) violations.push(`${relative}: ${lines} lines exceeds the 450-line module budget; split responsibilities.`);
   const permitsStorage = name === "MerchAdminPhotoUpload";
   const permitsFirestore = ["MerchCatalogAdminStore", "ManualMerchOrdersStore", "ManualMerchFulfillmentStore"].includes(name);
+  const presentation = ["MerchCatalogAdminView", "ManualMerchOrdersView", "ManualMerchFulfillmentEditor",
+    "MerchFinancialViews", "MerchAdminComponents", "MerchCategoryEditor", "MerchProductEditor", "MerchEditorDiscardButton"];
+  if (presentation.includes(name) && /^import Firebase\w+/m.test(source)) {
+    violations.push(`${relative}: presentation must not import Firebase; bind feature state instead.`);
+  }
+  if (["MerchPublicationReadiness", "MerchAdminFormatting"].includes(name) && /^import (Firebase\w+|SwiftUI|UIKit|PhotosUI)/m.test(source)) {
+    violations.push(`${relative}: domain/formatting helpers must stay independent of UI and Firebase SDK imports.`);
+  }
   if (!permitsStorage && /\bStorage\.storage\s*\(/.test(source)) violations.push(`${relative}: storage writes belong in the upload adapter.`);
   if (!permitsFirestore && /\bFirestore\.firestore\s*\(/.test(source)) violations.push(`${relative}: database access belongs in the catalog/order adapters.`);
   if (name !== "ManualMerchFulfillmentStore" && /\bFunctions\.functions\s*\(/.test(source)) violations.push(`${relative}: callable orchestration belongs in the fulfillment store.`);

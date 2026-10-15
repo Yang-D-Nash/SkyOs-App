@@ -1,12 +1,15 @@
 # 22kydwn / SkyOS Architecture
 
+For day-to-day dependency direction, feature ownership, static enforcement and the main-only branch
+policy, see [module-boundaries.md](module-boundaries.md). Repository execution rules live in `AGENTS.md`.
+
 22kydwn is a native mobile product system with Firebase as the operational backbone. It is built to
 keep user experience fast and expressive while moving authority for sensitive behavior into backend
 services, rules, and owner-governed runtime controls.
 
-Status boundary as of 2026-08-10: Apple publicly serves version `1.0.4`; this repository prepares
-`1.0.5` (`iOS 10053`, `Android 10046`). The complete versioned dependency inventory is maintained in
-[buyer/technical-due-diligence.md](buyer/technical-due-diligence.md).
+Source architecture updated 2026-10-15. The latest local consolidation compiles on iOS and Android;
+it is not a production deployment or functional acceptance. Store versions are not verified here.
+See [consolidation-2026-10-15.md](consolidation-2026-10-15.md) for evidence and remaining limitations.
 
 ## 1. System Overview
 
@@ -43,7 +46,6 @@ flowchart TB
         Apple["Apple App Store"]
         Google["Google Play"]
         Stripe["Stripe / Klarna"]
-        Shopify["Shopify"]
         Automation["Optional automation providers"]
         Manus["Optional Manus BYOS"]
         AI["Genkit / Gemini runtime"]
@@ -65,7 +67,6 @@ flowchart TB
     Functions --> Apple
     Functions --> Google
     Functions --> Stripe
-    Functions --> Shopify
     Functions --> Automation
     Functions --> Manus
 ```
@@ -111,19 +112,23 @@ freedom.
 
 1. User sends a bot, FAQ, visual, or agent request.
 2. Client includes account context and current entitlement state.
-3. Cloud Functions authorize usage and enforce limits or safeguards.
+3. Backend adapters can authorize usage and enforce limits or safeguards. The active direct text
+   path is not yet fully routed through the prepared owner budget; do not assume a universal cost cap.
 4. Provider execution runs only when allowed.
 5. Usage, history, and operational signals are updated.
 6. Client renders success, blocked, retry, or support-oriented states.
 
 ### Merch and Orders
 
-1. Client loads catalog data, including Shopify-backed products where configured.
+1. Client loads the own Firebase catalog; retired Shopify imports and archived products are excluded.
 2. User updates cart locally.
 3. Order submission and hosted checkout preparation run through Functions.
 4. Order records are stored server-side and scoped to `orderOwnerUid`.
-5. Payment and fulfillment events update order state asynchronously.
-6. Owner/admin can monitor and manage commerce from protected surfaces.
+5. Verified payment events update payment state. The owner manually orders production at PODpartner.
+6. An owner-only callable records supplier reference, actual costs, tracking, revision and history.
+   It does not contact or pay PODpartner. A separate private notification record tracks owner mail/push.
+7. Native Shopify settings/clients are removed; remaining legacy backend helpers and historical schema
+   fields are migration work, not a supported live supplier integration.
 
 ### Membership
 

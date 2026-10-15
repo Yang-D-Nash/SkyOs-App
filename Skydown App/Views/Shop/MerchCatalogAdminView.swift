@@ -1,5 +1,4 @@
 import SwiftUI
-import FirebaseFirestore
 import UniformTypeIdentifiers
 
 struct MerchCatalogAdminView: View {

@@ -325,10 +325,6 @@ fun SettingsScreen(
     var invoiceTaxRateDraft by rememberSaveable { mutableStateOf("") }
     var invoicePrefixDraft by rememberSaveable { mutableStateOf("") }
     var invoiceSupportEmailDraft by rememberSaveable { mutableStateOf("") }
-    var shopifyStoreDomainDraft by rememberSaveable { mutableStateOf("") }
-    var shopifyStorefrontAccessTokenDraft by rememberSaveable { mutableStateOf("") }
-    var shopifyCollectionHandlesDraft by rememberSaveable { mutableStateOf("") }
-    var shopifyCollectionSearchDraft by rememberSaveable { mutableStateOf("") }
     var homeHeaderImageUrlDraft by rememberSaveable { mutableStateOf("") }
     var homeHeaderEyebrowDraft by rememberSaveable { mutableStateOf("") }
     var homeHeaderTitleDraft by rememberSaveable { mutableStateOf("") }
@@ -590,11 +586,6 @@ fun SettingsScreen(
         invoiceSupportEmailDraft = uiState.commerceSettings.invoice.supportEmail
     }
 
-    LaunchedEffect(uiState.shopifyAdminSettings) {
-        shopifyStoreDomainDraft = uiState.shopifyAdminSettings.storeDomain
-        shopifyStorefrontAccessTokenDraft = uiState.shopifyAdminSettings.storefrontAccessToken
-        shopifyCollectionHandlesDraft = uiState.shopifyAdminSettings.collectionHandlesDraft
-    }
 
     LaunchedEffect(screenHeaderSettings) {
         homeHeaderImageUrlDraft = screenHeaderSettings.homeImageUrl
@@ -1457,10 +1448,6 @@ fun SettingsScreen(
                 )
             }
 
-            AdminWorkspaceSection.Shopify -> {
-                Text(stringResource(R.string.shop_retired_title), style = MaterialTheme.typography.titleMedium)
-                Text(stringResource(R.string.shop_retired_body), modifier = Modifier.padding(top = 16.dp))
-            }
 
             AdminWorkspaceSection.Payments -> {
                 Text(
@@ -6347,11 +6334,6 @@ private enum class AdminWorkspaceSection(
         subtitleRes = R.string.settings_admin_ws_headers_subtitle,
         icon = Icons.Default.Palette,
     ),
-    Shopify(
-        titleRes = R.string.settings_admin_ws_shopify_title,
-        subtitleRes = R.string.settings_admin_ws_shopify_subtitle,
-        icon = Icons.Default.ShoppingBag,
-    ),
     Commerce(
         titleRes = R.string.settings_admin_ws_commerce_title,
         subtitleRes = R.string.settings_admin_ws_commerce_subtitle,
@@ -6402,7 +6384,6 @@ private fun adminWorkspaceStatusText(
         AdminWorkspaceSection.Users -> "${uiState.managedUsers.size} Konten"
         AdminWorkspaceSection.Artists -> "${publishedArtistPageCount} Artist-Seiten"
         AdminWorkspaceSection.Headers -> "$configuredScreenHeaderCount Header live"
-        AdminWorkspaceSection.Shopify -> uiState.shopifyAdminSettings.activeCollectionLabel
         AdminWorkspaceSection.Commerce -> uiState.commerceSettings.invoice.supportEmail.ifBlank { "Versand & Rechnung" }
         AdminWorkspaceSection.Visuals -> if (uiState.aiVisualReferenceLibrary.isEnabled) "Visuals aktiv" else "Visuals aus"
         AdminWorkspaceSection.Automation -> when {
@@ -7468,7 +7449,7 @@ private val UserRole.displayTitle: String
 
 private val UserRole.roleSummary: String
     get() = when (this) {
-        UserRole.Owner -> "Festes Hauptkonto der App. Fuer diese App ist ${UserRole.OWNER_EMAIL} immer der Owner. Root-Zugriff auf Shopify, Zahlungen, Rollen, KI-Defaults und Recovery."
+        UserRole.Owner -> "Festes Hauptkonto der App. Fuer diese App ist ${UserRole.OWNER_EMAIL} immer der Owner. Root-Zugriff auf Katalog, Zahlungen, Rollen, KI-Defaults und Recovery."
         UserRole.Admin -> "Teaminterne Leute. Der Owner weist ihnen gezielt Funktionen wie Music, Video oder Profil-Moderation zu. Kein Zugriff auf Owner-Systembereiche."
         UserRole.Subadmin -> "Externe Premium-Konten mit buchbarem Kontingentmodell. Kein Admin-Workspace, keine Owner-Rechte."
         UserRole.User -> "Normales Nutzerkonto mit Free-Kontingent. Nicht eingeloggte Leute sind zusaetzlich Gast-Nutzer ohne gespeichertes Konto."

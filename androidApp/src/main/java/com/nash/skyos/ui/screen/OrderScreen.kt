@@ -223,21 +223,9 @@ fun OrderScreen(
                         items = uiState.orders,
                         key = { index, order -> order.id ?: "order-fallback-$index" },
                     ) { _, order ->
-                        val hasOrderId = !order.id.isNullOrBlank()
                         OrderCard(
                             order = order,
-                            isConfirmingPayment = uiState.confirmingPaymentOrderIds.contains(order.id.orEmpty()),
-                            hasActionableId = hasOrderId,
                             canManageOrders = uiState.canManageOrders,
-                            onConfirmPayment = {
-                                order.id?.let(viewModel::confirmPayment)
-                            },
-                            onToggleCompleted = {
-                                order.id?.let(viewModel::toggleCompleted)
-                            },
-                            onDelete = {
-                                order.id?.let(viewModel::deleteOrder)
-                            },
                         )
                     }
                 }
@@ -367,12 +355,7 @@ private fun OrdersInlineStatusStrip(
 @Composable
 private fun OrderCard(
     order: Order,
-    isConfirmingPayment: Boolean,
-    hasActionableId: Boolean,
     canManageOrders: Boolean,
-    onConfirmPayment: () -> Unit,
-    onToggleCompleted: () -> Unit,
-    onDelete: () -> Unit,
 ) {
     val title = order.customerName?.takeIf { it.isNotBlank() } ?: order.userEmail
     val contactEmail = order.customerEmail?.takeIf { it.isNotBlank() } ?: order.userEmail
@@ -519,6 +502,10 @@ private fun OrderCard(
                     label = stringResource(R.string.order_label_fulfillment_status),
                     value = value,
                 )
+            }
+
+            order.trackingNumber?.takeIf { it.isNotBlank() }?.let { value ->
+                OrderMetaRow(label = stringResource(R.string.order_label_tracking_number), value = value)
             }
 
             shopifyOrderName?.let { value ->
@@ -714,102 +701,12 @@ private fun OrderCard(
         }
 
         if (canManageOrders) {
-            BoxWithConstraints(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 18.dp),
-            ) {
-                val compactActions = maxWidth < 460.dp
-
-                if (compactActions) {
-                    Column(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingPill),
-                    ) {
-                        if (!order.paymentStatus.hasFinalPaymentStatus()) {
-                            BrandActionButton(
-                                text = if (isConfirmingPayment) {
-                                    stringResource(R.string.order_action_confirming)
-                                } else {
-                                    stringResource(R.string.order_action_mark_paid)
-                                },
-                                onClick = onConfirmPayment,
-                                accent = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.fillMaxWidth(),
-                                icon = Icons.Default.CreditCard,
-                                filled = false,
-                                enabled = hasActionableId,
-                                isLoading = isConfirmingPayment,
-                            )
-                        }
-
-                        BrandActionButton(
-                            text = if (order.isCompleted) {
-                                stringResource(R.string.order_action_reopen)
-                            } else {
-                                stringResource(R.string.order_action_complete)
-                            },
-                            onClick = onToggleCompleted,
-                            accent = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.fillMaxWidth(),
-                            icon = if (order.isCompleted) Icons.Default.RadioButtonUnchecked else Icons.Default.CheckCircle,
-                            enabled = hasActionableId,
-                        )
-
-                        BrandActionButton(
-                            text = stringResource(R.string.order_action_remove),
-                            onClick = onDelete,
-                            accent = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.fillMaxWidth(),
-                            filled = false,
-                            enabled = hasActionableId,
-                        )
-                    }
-                } else {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingRelaxed),
-                    ) {
-                        if (!order.paymentStatus.hasFinalPaymentStatus()) {
-                            BrandActionButton(
-                                text = if (isConfirmingPayment) {
-                                    stringResource(R.string.order_action_confirming)
-                                } else {
-                                    stringResource(R.string.order_action_mark_paid)
-                                },
-                                onClick = onConfirmPayment,
-                                accent = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.weight(1f),
-                                icon = Icons.Default.CreditCard,
-                                filled = false,
-                                enabled = hasActionableId,
-                                isLoading = isConfirmingPayment,
-                            )
-                        }
-
-                        BrandActionButton(
-                            text = if (order.isCompleted) {
-                                stringResource(R.string.order_action_reopen)
-                            } else {
-                                stringResource(R.string.order_action_complete)
-                            },
-                            onClick = onToggleCompleted,
-                            accent = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.weight(1f),
-                            icon = if (order.isCompleted) Icons.Default.RadioButtonUnchecked else Icons.Default.CheckCircle,
-                            enabled = hasActionableId,
-                        )
-                        BrandActionButton(
-                            text = stringResource(R.string.order_action_remove),
-                            onClick = onDelete,
-                            accent = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.weight(1f),
-                            filled = false,
-                            enabled = hasActionableId,
-                        )
-                    }
-                }
-            }
+            Text(
+                text = stringResource(R.string.order_admin_protected_flow),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = 16.dp),
+            )
         }
     }
 }
@@ -878,6 +775,10 @@ private fun OrderStatusPill(
 @ReadOnlyComposable
 private fun localOrderStatusLabel(raw: String): String {
     return when (raw.trim().lowercase()) {
+        "manual_preparing" -> stringResource(R.string.order_state_manual_preparing)
+        "manual_ordered" -> stringResource(R.string.order_state_manual_ordered)
+        "manual_shipped" -> stringResource(R.string.order_state_fulfilled)
+        "manual_completed" -> stringResource(R.string.order_state_succeeded)
         "pending" -> stringResource(R.string.order_state_pending)
         "open" -> stringResource(R.string.order_state_open)
         "confirmed" -> stringResource(R.string.order_state_confirmed)

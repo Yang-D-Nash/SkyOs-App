@@ -54,6 +54,7 @@ class CartViewModel: ObservableObject {
         let normalizedColor = color?.trimmingCharacters(in: .whitespacesAndNewlines).takeIfNotBlank()
         if let index = items.firstIndex(where: {
             $0.item.id == item.id &&
+            $0.catalogVariantId == resolvedVariant?.id &&
             $0.size == size &&
             $0.color?.lowercased() == normalizedColor?.lowercased()
         }) {
@@ -67,7 +68,8 @@ class CartViewModel: ObservableObject {
                     quantity: quantity,
                     shopifyVariantId: resolvedVariant?.shopifyVariantId,
                     sku: resolvedVariant?.sku,
-                    unitPrice: resolvedVariant?.price
+                    unitPrice: resolvedVariant?.price,
+                    catalogVariantId: resolvedVariant?.id
                 )
             )
         }
@@ -363,7 +365,7 @@ class CartViewModel: ObservableObject {
     private func resolvedFulfillmentProvider(for item: CartItem) -> String {
         let configured = item.item.fulfillmentProvider.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
         if configured == "podpartner" || configured == "manual" { return configured }
-        return item.shopifyVariantId?.takeIfNotBlank() != nil ? "podpartner" : "manual"
+        return "invalid"
     }
 
     private func shippingAddressCountryName(from shippingAddress: String) -> String {

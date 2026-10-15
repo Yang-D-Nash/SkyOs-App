@@ -35,7 +35,7 @@ import kotlinx.serialization.json.Json
 fun ProjectInquiryDraftDialog(onDismiss: () -> Unit) {
     val context = LocalContext.current.applicationContext
     val currentUser by AppContainer.currentUser.collectAsStateWithLifecycle()
-    val ownerUid = rememberSaveable { currentUser?.id }
+    val ownerUid by rememberSaveable { mutableStateOf<String?>(currentUser?.id) }
     val store = remember(context) { ProjectInquiryDraftStore(context) }
     val draftSaver = remember {
         Saver<ProjectInquiryDraft, String>(

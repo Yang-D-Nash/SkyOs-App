@@ -126,65 +126,43 @@ fun MerchandiseCard(
             vertical = padH,
         ),
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clickable { onTap(item) },
-            horizontalArrangement = Arrangement.spacedBy(if (shelfSettled) SkydownUiTokens.stackSpacingMicro else SkydownUiTokens.stackSpacingCompact),
-            verticalAlignment = Alignment.Top,
-        ) {
-            Box(
-                modifier = Modifier
-                    .width(imageW)
-                    .height(imageH)
-                    .clip(RoundedCornerShape(imageCorner)),
-            ) {
-                HorizontalPager(
-                    state = pagerState,
-                    modifier = Modifier.fillMaxSize(),
-                ) { page ->
-                    AsyncImage(
-                        model = safeImageUrls.getOrNull(page),
-                        contentDescription = item.name,
-                        modifier = Modifier.fillMaxSize(),
-                        contentScale = ContentScale.Crop,
-                    )
-                }
-
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .background(
-                            Brush.verticalGradient(
-                                colors = listOf(
-                                    Color.Transparent,
-                                    Color.Black.copy(alpha = 0.34f),
-                                ),
-                            ),
-                        ),
-                )
-
-                if (safeImageUrls.size > 1) {
         BoxWithConstraints(
             modifier = Modifier.fillMaxWidth().clickable { onTap(item) },
         ) {
             val artwork: @Composable () -> Unit = {
-            Box(
-                                modifier = Modifier
-                                    .size(if (pagerState.currentPage == index) 9.dp else 6.dp)
-                                    .clip(CircleShape)
-                                    .background(
-                                        if (pagerState.currentPage == index) {
-                                            Color.White
-                                        } else {
-                                            Color.White.copy(alpha = 0.40f)
-                                        },
-                                    ),
-                            )
+                Box(
+                    modifier = Modifier.width(imageW).height(imageH).clip(RoundedCornerShape(imageCorner)),
+                ) {
+                    HorizontalPager(state = pagerState, modifier = Modifier.fillMaxSize()) { page ->
+                        AsyncImage(
+                            model = safeImageUrls.getOrNull(page),
+                            contentDescription = item.name,
+                            modifier = Modifier.fillMaxSize(),
+                            contentScale = ContentScale.Crop,
+                        )
+                    }
+                    Box(
+                        modifier = Modifier.fillMaxSize().background(
+                            Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.34f))),
+                        ),
+                    )
+                    if (safeImageUrls.size > 1) {
+                        Row(
+                            modifier = Modifier.align(Alignment.BottomCenter).padding(8.dp),
+                            horizontalArrangement = Arrangement.spacedBy(4.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            repeat(safeImageUrls.size) { index ->
+                                Box(
+                                    modifier = Modifier
+                                        .size(if (pagerState.currentPage == index) 9.dp else 6.dp)
+                                        .clip(CircleShape)
+                                        .background(if (pagerState.currentPage == index) Color.White else Color.White.copy(alpha = 0.40f)),
+                                )
+                            }
                         }
                     }
                 }
-            }
             }
             val metadata: @Composable (Modifier) -> Unit = { metadataModifier ->
             Column(

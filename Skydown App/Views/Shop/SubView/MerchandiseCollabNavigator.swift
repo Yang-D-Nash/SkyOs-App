@@ -136,7 +136,7 @@ extension MerchandiseItem {
 
     func subtitleForLane(id laneID: String) -> String {
         if laneID.hasPrefix("collection:") {
-            return "Shopify Collection"
+            return "Collection"
         }
         return merchCategorySubtitle
     }

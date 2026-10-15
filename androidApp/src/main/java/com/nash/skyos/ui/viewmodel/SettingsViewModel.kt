@@ -13,7 +13,6 @@ import com.nash.skyos.data.CommerceSettings
 import com.nash.skyos.data.LegalContentSettings
 import com.nash.skyos.data.ManusByosPreferences
 import com.nash.skyos.data.PaymentMethodsSettings
-import com.nash.skyos.data.ShopifyAdminSettings
 import com.nash.skyos.data.WorkflowAutomationPreferences
 import com.nash.skyos.data.callWithAppCheckRetry
 import com.nash.skyos.data.toAppCheckVerificationMessage
@@ -40,7 +39,6 @@ class SettingsViewModel : ViewModel() {
     private val legalContentRepository = AppContainer.legalContentRepository
     private val paymentMethodsRepository = AppContainer.paymentMethodsRepository
     private val stripeBackendSecretsRepository = AppContainer.stripeBackendSecretsRepository
-    private val shopifyAdminSettingsRepository = AppContainer.shopifyAdminSettingsRepository
     private val adminUserManagementRepository = AppContainer.adminUserManagementRepository
     private var commerceSettingsListener: ListenerRegistration? = null
     private var paymentMethodsListener: ListenerRegistration? = null
@@ -48,16 +46,12 @@ class SettingsViewModel : ViewModel() {
     private var aiPromptSettingsListener: ListenerRegistration? = null
     private var aiOwnerInspirationListener: ListenerRegistration? = null
     private var aiRuntimeSettingsListener: ListenerRegistration? = null
-    private var shopifyAdminSettingsListener: ListenerRegistration? = null
     private var adminUsersListener: ListenerRegistration? = null
     private val functions = FirebaseFunctions.getInstance("us-central1")
-    private val shopifyCollectionsCacheLifetimeMs = 30_000L
     private val _uiState = MutableStateFlow(
         SettingsUiState(),
     )
     val uiState: StateFlow<SettingsUiState> = _uiState.asStateFlow()
-    private var lastShopifyCollectionsRefreshAtMs: Long? = null
-    private var lastShopifyCollectionsSourceKey: String? = null
 
     init {
         _uiState.update {
@@ -95,17 +89,6 @@ class SettingsViewModel : ViewModel() {
                     )
                 }
 
-                if (isOwner) {
-                    // Shopify is retired; opening settings must not request its collections.
-                } else {
-                    _uiState.update {
-                        it.copy(
-                            availableShopifyCollections = emptyList(),
-                            isLoadingShopifyCollections = false,
-                            shopifyCollectionsErrorMessage = null,
-                        )
-                    }
-                }
 
                 configureStripeBackendSecretsObservation(isEnabled = isOwner)
                 configureAiPromptSettingsObservation(isEnabled = isOwner)
@@ -196,41 +179,6 @@ class SettingsViewModel : ViewModel() {
             }
         }
 
-        shopifyAdminSettingsListener = shopifyAdminSettingsRepository.observeSettings { result ->
-            result.onSuccess { settings ->
-                val nextSourceKey = shopifyCollectionsSourceKey(settings)
-                _uiState.update { current ->
-                    val previousSourceKey = shopifyCollectionsSourceKey(current.shopifyAdminSettings)
-                    current.copy(
-                        shopifyAdminSettings = settings,
-                        availableShopifyCollections = if (previousSourceKey != nextSourceKey) {
-                            emptyList()
-                        } else {
-                            current.availableShopifyCollections
-                        },
-                        isLoadingShopifyCollections = if (previousSourceKey != nextSourceKey) {
-                            false
-                        } else {
-                            current.isLoadingShopifyCollections
-                        },
-                        shopifyCollectionsErrorMessage = if (previousSourceKey != nextSourceKey) {
-                            null
-                        } else {
-                            current.shopifyCollectionsErrorMessage
-                        },
-                    )
-                }
-                if (lastShopifyCollectionsSourceKey != null && lastShopifyCollectionsSourceKey != nextSourceKey) {
-                    lastShopifyCollectionsRefreshAtMs = null
-                    lastShopifyCollectionsSourceKey = null
-                }
-            }.onFailure { error ->
-                showPaymentFeedback(
-                    message = error.message ?: "Shopify-Einstellungen konnten nicht geladen werden.",
-                    isError = true,
-                )
-            }
-        }
     }
 
     fun updateNotifications(enabled: Boolean) {
@@ -632,87 +580,6 @@ class SettingsViewModel : ViewModel() {
         }
     }
 
-    fun saveShopifyAdminSettings(settings: ShopifyAdminSettings) {
-        viewModelScope.launch {
-            if (!_uiState.value.isOwner) {
-                showPaymentFeedback(
-                    message = "Nur der Owner darf Shopify verwalten.",
-                    isError = true,
-                )
-                return@launch
-            }
-            val result = shopifyAdminSettingsRepository.updateSettings(settings)
-            if (result.isSuccess) {
-                _uiState.update { it.copy(shopifyAdminSettings = settings) }
-                refreshShopifyCollections(force = true)
-                showPaymentFeedback(
-                    message = "Shopify-Einstellungen gespeichert. Der naechste Sync nutzt jetzt diesen Store, deinen Storefront Token und die ausgewaehlten Collections.",
-                    isError = false,
-                )
-            } else {
-                showPaymentFeedback(
-                    message = result.exceptionOrNull()?.message ?: "Shopify-Einstellungen konnten nicht gespeichert werden.",
-                    isError = true,
-                )
-            }
-        }
-    }
-
-    fun refreshShopifyCollections(force: Boolean = false) {
-        viewModelScope.launch {
-            if (!_uiState.value.isOwner) {
-                return@launch
-            }
-            if (_uiState.value.isLoadingShopifyCollections) {
-                return@launch
-            }
-            val sourceKey = shopifyCollectionsSourceKey(_uiState.value.shopifyAdminSettings)
-            val cacheIsFresh = lastShopifyCollectionsRefreshAtMs?.let { refreshedAt ->
-                System.currentTimeMillis() - refreshedAt < shopifyCollectionsCacheLifetimeMs
-            } == true
-            if (!force &&
-                _uiState.value.availableShopifyCollections.isNotEmpty() &&
-                _uiState.value.shopifyCollectionsErrorMessage == null &&
-                lastShopifyCollectionsSourceKey == sourceKey &&
-                cacheIsFresh
-            ) {
-                return@launch
-            }
-
-            _uiState.update {
-                it.copy(
-                    isLoadingShopifyCollections = true,
-                    shopifyCollectionsErrorMessage = null,
-                )
-            }
-
-            val result = shopifyAdminSettingsRepository.fetchAvailableCollections()
-            result.onSuccess { collections ->
-                lastShopifyCollectionsRefreshAtMs = System.currentTimeMillis()
-                lastShopifyCollectionsSourceKey = sourceKey
-                _uiState.update {
-                    it.copy(
-                        availableShopifyCollections = collections,
-                        isLoadingShopifyCollections = false,
-                        shopifyCollectionsErrorMessage = null,
-                    )
-                }
-            }.onFailure { error ->
-                _uiState.update {
-                    it.copy(
-                        isLoadingShopifyCollections = false,
-                        shopifyCollectionsErrorMessage = error.toAppCheckVerificationMessage(
-                            "die Shopify-Collections erneut laden",
-                        ) ?: error.message ?: "Shopify-Collections konnten nicht geladen werden.",
-                    )
-                }
-            }
-        }
-    }
-
-    private fun shopifyCollectionsSourceKey(settings: ShopifyAdminSettings): String {
-        return "${settings.storeDomain.trim().lowercase()}|${settings.storefrontAccessToken.trim()}"
-    }
 
     suspend fun saveManagedUser(user: User): Result<String> {
         if (!_uiState.value.isOwner) {
@@ -1102,8 +969,6 @@ class SettingsViewModel : ViewModel() {
         aiOwnerInspirationListener = null
         aiRuntimeSettingsListener?.remove()
         aiRuntimeSettingsListener = null
-        shopifyAdminSettingsListener?.remove()
-        shopifyAdminSettingsListener = null
         adminUsersListener?.remove()
         adminUsersListener = null
         super.onCleared()

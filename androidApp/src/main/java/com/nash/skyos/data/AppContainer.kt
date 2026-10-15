@@ -43,8 +43,6 @@ object AppContainer {
     val aiUsageAuthorizationClient: AiUsageAuthorizationClient by lazy { AiUsageAuthorizationClient() }
     private val pushTokenSyncClient: PushTokenSyncClient by lazy { PushTokenSyncClient() }
     val agentClient: AgentClient by lazy { AgentClient() }
-    val shopifyMerchSyncClient: ShopifyMerchSyncClient by lazy { ShopifyMerchSyncClient() }
-    val shopifyPublicCatalogClient: ShopifyPublicCatalogClient by lazy { ShopifyPublicCatalogClient() }
     val merchOrderPaymentClient: MerchOrderPaymentClient by lazy { MerchOrderPaymentClient() }
     val hostedMerchCheckoutClient: HostedMerchCheckoutClient by lazy { HostedMerchCheckoutClient() }
     val userProfileRepository: UserProfileRepository by lazy { UserProfileRepository() }
@@ -57,7 +55,6 @@ object AppContainer {
     val legalContentRepository: LegalContentRepository by lazy { LegalContentRepository() }
     val editableImageAssetRepository: EditableImageAssetRepository by lazy { EditableImageAssetRepository() }
     val screenHeaderSettingsRepository: ScreenHeaderSettingsRepository by lazy { ScreenHeaderSettingsRepository() }
-    val shopifyAdminSettingsRepository: ShopifyAdminSettingsRepository by lazy { ShopifyAdminSettingsRepository() }
     val adminUserManagementRepository: AdminUserManagementRepository by lazy { AdminUserManagementRepository() }
     val merchStoreStatusRepository: MerchStoreStatusRepository by lazy { MerchStoreStatusRepository() }
     val membershipOpsAdminRepository: MembershipOpsAdminRepository by lazy { MembershipOpsAdminRepository() }

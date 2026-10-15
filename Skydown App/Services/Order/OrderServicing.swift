@@ -127,6 +127,7 @@ final class FirebaseOrderService: OrderServicing {
                 "size": item.size,
                 "color": item.color as Any,
                 "shopifyVariantId": item.shopifyVariantId as Any,
+                "catalogVariantId": item.catalogVariantId as Any,
                 "sku": item.sku as Any,
                 "unitPrice": item.unitPrice ?? item.item.price
             ]
@@ -200,13 +201,11 @@ final class FirebaseOrderService: OrderServicing {
     }
 
     func toggleCompleted(orderID: String, isCompleted: Bool) async throws {
-        try await firestore.collection("orders").document(orderID).updateData([
-            "isCompleted": !isCompleted
-        ])
+        throw NSError(domain: "OrderWorkflow", code: 409, userInfo: [NSLocalizedDescriptionKey: "Bitte den dokumentierten Abwicklungsprozess verwenden."])
     }
 
     func deleteOrder(orderID: String) async throws {
-        try await firestore.collection("orders").document(orderID).delete()
+        throw NSError(domain: "OrderWorkflow", code: 409, userInfo: [NSLocalizedDescriptionKey: "Bestellungen werden nicht gelöscht. Storno oder Erstattung müssen nachvollziehbar bearbeitet werden."])
     }
 
     private func mapOrder(document: QueryDocumentSnapshot) -> Order? {
@@ -266,6 +265,8 @@ final class FirebaseOrderService: OrderServicing {
             totalAmount: data["totalAmount"] as? Double ?? (data["totalAmount"] as? NSNumber)?.doubleValue,
             fulfillmentProvider: data["fulfillmentProvider"] as? String,
             fulfillmentStatus: data["fulfillmentStatus"] as? String,
+            trackingNumber: data["trackingNumber"] as? String,
+            trackingURL: data["trackingURL"] as? String,
             shopifyOrderId: data["shopifyOrderId"] as? String,
             shopifyOrderName: data["shopifyOrderName"] as? String,
             shopifySyncStatus: data["shopifySyncStatus"] as? String,

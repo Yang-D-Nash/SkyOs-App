@@ -1,0 +1,52 @@
+# Modernisierung: verbindliche Umsetzungsliste
+
+Statusdefinition: `[x]` bedeutet im Quelltext umgesetzt, nicht getestet, installiert oder veröffentlicht. Funktionale Abnahme übernimmt der Betreiber; keine automatischen Tests ohne neue Freigabe. Kein Cloud-Rollout aus einer Quelltextfreigabe ableiten.
+
+## A. Architektur und Shopify-Ablösung
+
+- [x] iOS-Shopverwaltung in zwölf Module aufteilen.
+- [x] Manuellen Fulfillment-Handler aus Functions-Einstieg auslagern, Infrastruktur injizieren.
+- [x] Shopify-Settings, Listener, Collection-/Sync-Aufrufe und sechs ungenutzte native Providerdateien entfernen.
+- [x] Statische Modulgrenzen, CI-Berechtigungen und Job-Zeitlimits ergänzen.
+- [ ] Backend-Shopify-Helfer anhand verbleibender Aufrufketten entfernen; historische Datenleser von aktiven Provideraufrufen trennen.
+- [ ] Produkt-/Warenkorbmodell auf eigene stabile Varianten-IDs prüfen; Legacy-Felder gezielt aus aktiven Entscheidungen lösen.
+- [x] Bestelllisten-Datenzugriff in eigenen Observable Store auslagern; Kontowechsel/Stale-Responses im Quelltext absichern.
+- [x] Fulfillment-Editor-Datenzugriff und Zustand in separaten Store auslagern; Kontowechsel invalidiert den Editor.
+- [ ] Weitere Großdateien strukturiert zerlegen und Repository-Schnittstellen für Stores einführen.
+- [ ] Shopify-bezogene Übersetzungen/Testfixtures/Dokumentation nachziehen.
+- [ ] Secrets und deployte alte Funktionen separat inventarisieren und nach Freigabe stilllegen.
+
+## B. Katalog und manuelle Auftragsbearbeitung
+
+- [x] Eigene Pieces/Kategorien, Bilder, Varianten, Entwürfe, Duplizieren, Reihenfolge und Basisprüfungen.
+- [x] Interne deutsche EUR-/19-%-Preisvorschau, ausdrücklich keine endgültige Gewinnberechnung.
+- [x] Bestellliste mit Serverpagination, lokaler Suche und strukturierter Adressdarstellung.
+- [x] Owner-Callable für PODpartner-Referenz, Ist-Kosten, Tracking, Revision und History.
+- [x] Öffentliche Trackingdaten und lokale Kundenstatusanzeige ohne Lieferantenkosten.
+- [x] Letzte 25 Bearbeitungsrevisionen im iOS-Admin anzeigen; Status, Bearbeiter-ID, Zeit und Referenzen, getrennte Ladefehler.
+- [ ] Archivieren/Entfernen, ungespeicherte Änderungen und Upload-Orphans konsistent behandeln.
+- [ ] Android-Adminpflege an iOS angleichen.
+- [x] Alte direkte Abschluss-/Zahlungs-/Löschbuttons aus Bestellkarten entfernen; direkte Repositoryschreibwege sperren und Order-Clientupdates in Rules untersagen.
+- [ ] Separate verifizierte Zahlungsbearbeitung für Bank-/Offlinefälle samt Belegabgleich umsetzen, bevor solche Zahlmethoden freigegeben werden.
+- [ ] Admin-Mail/Push und Kundenbenachrichtigungen mit Zustell-/Fehlerstatus anschließen.
+- [ ] Rechnungen, Lieferantenbelege, Erstattungen, tatsächliche Gebühren und Nachkalkulation verbinden.
+- [ ] Finanzexport um echten Belegabgleich erweitern; keine DATEV-/Steuerkonformitätsbehauptung ohne Nachweis.
+
+## C. Gesamte App und Kosten
+
+- [ ] Home/Music/Video/Galerie/Profile/Settings gegen einheitliche Komponenten- und Accessibilityregeln abschließen.
+- [ ] Aktiven KI-Pfad an das gewünschte Budget anbinden; Limits nicht nur als vorbereiteten Code behandeln.
+- [ ] Security-/Lifecycle-Lücken und Aufbewahrung aus dem Risiko-Register schließen.
+- [ ] CI-Spending/Branch-Schutz und getrennten Releaseprozess auf GitHub konfigurieren (nicht lokal simulierbar).
+
+## D. Sicherung, Geräte und Veröffentlichung
+
+- [ ] Gesamten aktuellen Diff konsolidieren und nächsten nachvollziehbaren Git-Snapshot erstellen.
+- [ ] GitHub-main erst mit bewusstem CI-Verhalten aktualisieren; vorhandene Testjobs bleiben erhalten.
+- [x] Modularen iOS-Debugstand bauen und Android-Kotlinquellen kompilieren (keine Tests); Nachweis in consolidation-2026-10-15.md.
+- [ ] Neuen Stand auf Betreiber-iPhone installieren (separater Schritt); Backendabhängigkeiten bleiben bis Rollout unaktiviert.
+- [x] Konkrete Betreiber-Abnahmeliste in manual-release-acceptance.md für CRUD, Zahlungsabbrüche, Doppelklicks, Kontowechsel, Versand und Erstattung vorbereiten; nicht ausgeführt.
+- [ ] Cloudfunktionen und Rules gemeinsam nach separater Freigabe veröffentlichen.
+- [ ] App-Store-Update erst nach bewusster Betreiberfreigabe; keine unbelegte Fehlerfreiheits-/Gewinnzusage.
+
+Aktuelles nächstes Paket: verbleibende aktive Shopify-Entscheidungen in Warenkorb/Backend abbauen und Datenzugriff der Bestellverwaltung separieren. Keine neue Storeplattform, keine automatische PODpartner-Produktion.

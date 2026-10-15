@@ -1,5 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="order_admin_protected_flow">Payments are verified by the server. Direct completion and deletion are disabled. The new fulfillment editor is currently available in the iOS admin.</string>
+    <string name="order_label_tracking_number">Tracking number</string>
+    <string name="order_state_manual_preparing">Preparing your order</string>
+    <string name="order_state_manual_ordered">Ordered from production partner</string>
     <string name="music_card_artist_page">Artist page</string>
     <string name="music_card_spotify">Open Spotify</string>
     <string name="music_search_artists">Search artists</string>

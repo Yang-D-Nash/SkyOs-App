@@ -1,0 +1,32 @@
+import SwiftUI
+
+/// Shared explicit exit for editors whose swipe dismissal is disabled while dirty.
+struct MerchEditorDiscardButton: View {
+    let hasChanges: Bool
+    let isBusy: Bool
+    let onDiscard: () -> Void
+    var discardMessage = "Die Katalogänderungen werden nicht gespeichert. Bereits hochgeladene Bilder können im Speicher verbleiben."
+    @State private var asksToDiscard = false
+
+    var body: some View {
+        Button("Abbrechen") {
+            if hasChanges { asksToDiscard = true } else { onDiscard() }
+        }
+        .disabled(isBusy)
+        .confirmationDialog("Ungespeicherte Änderungen verwerfen?", isPresented: $asksToDiscard, titleVisibility: .visible) {
+            Button("Änderungen verwerfen", role: .destructive) { onDiscard() }
+            Button("Weiter bearbeiten", role: .cancel) {}
+        } message: {
+            Text(discardMessage)
+        }
+    }
+}
+
+enum MerchEditorSnapshot {
+    static func encoded<Value: Encodable>(_ value: Value) -> String {
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.sortedKeys]
+        guard let data = try? encoder.encode(value) else { return "encoding-unavailable" }
+        return data.base64EncodedString()
+    }
+}

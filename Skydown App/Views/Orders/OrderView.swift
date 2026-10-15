@@ -14,8 +14,6 @@ struct OrderView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @AppStorage("orders.postCheckoutHighlight") private var postCheckoutHighlight = ""
-    @State private var orderToDelete: Order?
-    @State private var showingDeleteAlert = false
     private let sectionSpacing: CGFloat = 14
 
     private var orderContentStateAnimation: Animation {
@@ -137,18 +135,7 @@ struct OrderView: View {
                             OrdersOrderCard(
                                 order: order,
                                 colorScheme: colorScheme,
-                                isConfirmingPayment: viewModel.confirmingPaymentOrderIDs.contains(order.id ?? ""),
-                                canManageOrders: canManageOrders,
-                                onConfirmPayment: {
-                                    Task { await viewModel.confirmPayment(for: order) }
-                                },
-                                onToggleCompleted: {
-                                    Task { await viewModel.toggleCompleted(for: order) }
-                                },
-                                onDelete: {
-                                    orderToDelete = order
-                                    showingDeleteAlert = true
-                                }
+                                canManageOrders: canManageOrders
                             )
                             .transition(orderCardTransition)
                             .animation(orderRowInsertionAnimation(index: index), value: viewModel.orders.count)
@@ -183,17 +170,6 @@ struct OrderView: View {
                     .skydownInteractiveFeedback()
                 }
             }
-            .alert(AppLocalized.text("orders.alert.delete_title", fallback: "Remove order?"), isPresented: $showingDeleteAlert, actions: {
-                Button(AppLocalized.text("common.cancel", fallback: "Cancel"), role: .cancel) {}
-                Button(AppLocalized.text("orders.alert.remove", fallback: "Remove"), role: .destructive) {
-                    if let order = orderToDelete {
-                        Task { await viewModel.deleteOrder(order) }
-                        orderToDelete = nil
-                    }
-                }
-            }, message: {
-                Text(AppLocalized.text("orders.alert.delete_message", fallback: "This order will be removed from your list. This cannot be undone."))
-            })
         }
         .animation(orderContentStateAnimation, value: viewModel.isLoading)
         .animation(orderContentStateAnimation, value: viewModel.errorMessage != nil)
@@ -383,11 +359,7 @@ private struct OrdersPostCheckoutStrip: View {
 private struct OrdersOrderCard: View {
     let order: Order
     let colorScheme: ColorScheme
-    let isConfirmingPayment: Bool
     let canManageOrders: Bool
-    let onConfirmPayment: () -> Void
-    let onToggleCompleted: () -> Void
-    let onDelete: () -> Void
     @State private var showTechnicalDetails = false
 
     private var title: String {
@@ -536,6 +508,16 @@ private struct OrdersOrderCard: View {
                 }
                 if let fulfillmentStatus {
                     OrderMetaBlock(label: AppLocalized.text("orders.meta.fulfillment_status", fallback: "Shipping status"), value: fulfillmentStatus, colorScheme: colorScheme)
+                }
+                if let number = order.trackingNumber?.takeIfNotBlank() {
+                    OrderMetaBlock(label: AppLocalized.text("orders.meta.tracking_number", fallback: "Tracking number"), value: number, colorScheme: colorScheme)
+                    if let raw = order.trackingURL, let url = URL(string: raw),
+                       url.scheme?.lowercased() == "https", url.host != nil,
+                       url.user == nil, url.password == nil {
+                        Link(destination: url) {
+                            Label(AppLocalized.text("orders.track_shipment", fallback: "Track shipment"), systemImage: "arrow.up.right.square")
+                        }
+                    }
                 }
                 if let shippingAddress {
                     OrderMetaBlock(label: AppLocalized.text("orders.meta.address", fallback: "Address"), value: shippingAddress, colorScheme: colorScheme)
@@ -699,107 +681,15 @@ private struct OrdersOrderCard: View {
             }
 
             if canManageOrders {
-                VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingPill) {
-                    SkydownBrandActionButton(
-                        title: order.isCompleted
-                            ? AppLocalized.text("orders.action.reopen", fallback: "Reopen order")
-                            : AppLocalized.text("orders.action.mark_done", fallback: "Mark order complete"),
-                        systemImage: order.isCompleted ? "arrow.uturn.backward.circle" : "checkmark.circle.fill",
-                        accent: AppColors.accent(for: colorScheme),
-                        colorScheme: colorScheme,
-                        font: .subheadline.weight(.semibold),
-                        cornerRadius: SkydownLayout.denseRadius,
-                        verticalPadding: 12,
-                        action: onToggleCompleted
-                    )
-                    .skydownInteractiveFeedback()
-                    .frame(minHeight: 44)
-                    .accessibilityHint(
-                        order.isCompleted
-                            ? AppLocalized.text("orders.a11y.toggle_done_hint_open", fallback: "Marks the order as open again")
-                            : AppLocalized.text("orders.a11y.toggle_done_hint_done", fallback: "Marks the order as completed")
-                    )
-
-                    ViewThatFits(in: .horizontal) {
-                        HStack(spacing: SkydownLayout.stackSpacingPill) {
-                            if !order.hasFinalPaymentStatus {
-                                SkydownBrandActionButton(
-                                    title: isConfirmingPayment
-                                        ? AppLocalized.text("orders.action.confirming_payment", fallback: "Confirming…")
-                                        : AppLocalized.text("orders.action.confirm_payment", fallback: "Mark payment received"),
-                                    systemImage: "creditcard.and.123",
-                                    accent: AppColors.accent(for: colorScheme),
-                                    colorScheme: colorScheme,
-                                    role: .muted,
-                                    isLoading: isConfirmingPayment,
-                                    font: .subheadline.weight(.semibold),
-                                    cornerRadius: SkydownLayout.denseRadius,
-                                    verticalPadding: 12,
-                                    action: onConfirmPayment
-                                )
-                                .skydownInteractiveFeedback()
-                                .frame(minHeight: 44)
-                                .accessibilityHint(AppLocalized.text("orders.a11y.confirm_payment_hint", fallback: "Confirms payment received for this order"))
-                            }
-
-                            SkydownBrandActionButton(
-                                title: AppLocalized.text("orders.action.remove_from_list", fallback: "Remove from list"),
-                                systemImage: "trash",
-                                accent: AppColors.accent(for: colorScheme),
-                                colorScheme: colorScheme,
-                                role: .muted,
-                                font: .caption.weight(.semibold),
-                                cornerRadius: SkydownLayout.denseRadius,
-                                verticalPadding: 10,
-                                expandToFullWidth: true,
-                                action: onDelete
-                            )
-                            .skydownInteractiveFeedback()
-                            .frame(minHeight: 44)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .accessibilityHint(AppLocalized.text("orders.a11y.remove_hint", fallback: "Removes the order from your list"))
-                        }
-
-                        VStack(spacing: SkydownLayout.stackSpacingMicro) {
-                            if !order.hasFinalPaymentStatus {
-                                SkydownBrandActionButton(
-                                    title: isConfirmingPayment
-                                        ? AppLocalized.text("orders.action.confirming_payment", fallback: "Confirming…")
-                                        : AppLocalized.text("orders.action.confirm_payment_compact", fallback: "Confirm payment"),
-                                    systemImage: "creditcard.and.123",
-                                    accent: AppColors.accent(for: colorScheme),
-                                    colorScheme: colorScheme,
-                                    role: .muted,
-                                    isLoading: isConfirmingPayment,
-                                    font: .subheadline.weight(.semibold),
-                                    cornerRadius: SkydownLayout.denseRadius,
-                                    verticalPadding: 12,
-                                    action: onConfirmPayment
-                                )
-                                .skydownInteractiveFeedback()
-                                .frame(minHeight: 44)
-                                .accessibilityHint(AppLocalized.text("orders.a11y.confirm_payment_hint", fallback: "Confirms payment received for this order"))
-                            }
-
-                            SkydownBrandActionButton(
-                                title: AppLocalized.text("orders.action.remove_from_list", fallback: "Remove from list"),
-                                systemImage: "trash",
-                                accent: AppColors.accent(for: colorScheme),
-                                colorScheme: colorScheme,
-                                role: .muted,
-                                font: .caption.weight(.semibold),
-                                cornerRadius: SkydownLayout.denseRadius,
-                                verticalPadding: 10,
-                                expandToFullWidth: true,
-                                action: onDelete
-                            )
-                            .skydownInteractiveFeedback()
-                            .frame(minHeight: 44)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .accessibilityHint(AppLocalized.text("orders.a11y.remove_hint", fallback: "Removes the order from your list"))
-                        }
+                if order.fulfillmentProvider == "manual", order.paymentStatus == "confirmed", let id = order.id {
+                    NavigationLink {
+                        ManualMerchFulfillmentEditor(orderID: id)
+                    } label: {
+                        Label(AppLocalized.text("orders.action.manage_fulfillment", fallback: "Manage fulfillment"), systemImage: "shippingbox")
                     }
                 }
+                Text(AppLocalized.text("orders.admin.protected_flow", fallback: "Payment is verified by the server. Manage fulfillment through the documented workflow; orders cannot be deleted here."))
+                    .font(.caption).foregroundStyle(.secondary)
             }
         }
     }
@@ -864,6 +754,14 @@ private extension String {
 
     var asUserFacingOrderStatus: String {
         switch lowercased() {
+        case "manual_preparing":
+            return AppLocalized.text("orders.status.manual_preparing", fallback: "Preparing your order")
+        case "manual_ordered":
+            return AppLocalized.text("orders.status.manual_ordered", fallback: "Ordered from production partner")
+        case "manual_shipped":
+            return AppLocalized.text("orders.status.fulfilled", fallback: "Shipped")
+        case "manual_completed":
+            return AppLocalized.text("orders.card.completed", fallback: "Completed")
         case "pending":
             return AppLocalized.text("orders.status.pending", fallback: "Pending")
         case "open":

@@ -14,6 +14,7 @@ object CartUseCase {
         color: String? = null,
         quantity: Int,
         shopifyVariantId: String? = null,
+        catalogVariantId: String? = null,
         sku: String? = null,
         unitPrice: Double? = null,
     ): List<CartItem> {
@@ -23,7 +24,8 @@ object CartUseCase {
         val normalizedSize = size.normalizedRequiredValue()
         val normalizedColor = color.normalizedOptionalValue()
         val existingIndex = mutableItems.indexOfFirst {
-            it.matches(itemId = item.id, size = normalizedSize, color = normalizedColor)
+            it.matches(itemId = item.id, size = normalizedSize, color = normalizedColor) &&
+                it.catalogVariantId == catalogVariantId
         }
 
         if (existingIndex >= 0) {
@@ -36,6 +38,7 @@ object CartUseCase {
                 color = normalizedColor,
                 quantity = quantity,
                 shopifyVariantId = shopifyVariantId,
+                catalogVariantId = catalogVariantId,
                 sku = sku,
                 unitPrice = unitPrice,
             )

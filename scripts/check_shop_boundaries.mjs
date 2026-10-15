@@ -1,0 +1,69 @@
+#!/usr/bin/env node
+// Static architecture guard only: no app execution, network, database or test runner.
+import {readFileSync, existsSync} from "node:fs";
+import {fileURLToPath} from "node:url";
+import path from "node:path";
+
+const root = fileURLToPath(new URL("../", import.meta.url));
+const modules = [
+  "MerchCatalogAdminStore", "MerchCatalogAdminView", "ManualMerchOrdersView", "ManualMerchOrdersStore",
+  "ManualMerchFulfillmentEditor", "ManualMerchFulfillmentStore", "MerchFinanceCSV", "MerchFinancialViews",
+  "MerchAdminComponents", "MerchCategoryEditor", "MerchProductEditor",
+  "MerchPublicationReadiness", "MerchAdminPhotoUpload", "MerchAdminFormatting", "MerchEditorDiscardButton",
+];
+const violations = [];
+for (const relative of [
+  "functions/src/payments/manual-fulfillment.js",
+  "functions/src/payments/manual-fulfillment-handler.js",
+]) {
+  const source = readFileSync(path.join(root, relative), "utf8");
+  if (source.trimEnd().split(/\r?\n/).length > 250) violations.push(`${relative}: exceeds the 250-line backend module budget.`);
+  if (/require\(["']firebase-admin["']\)/.test(source)) violations.push(`${relative}: inject database infrastructure rather than initializing global Admin SDK state.`);
+}
+for (const name of modules) {
+  const relative = `Skydown App/Views/Shop/${name}.swift`;
+  const source = readFileSync(path.join(root, relative), "utf8");
+  const lines = source.trimEnd().split(/\r?\n/).length;
+  if (lines > 450) violations.push(`${relative}: ${lines} lines exceeds the 450-line module budget; split responsibilities.`);
+  const permitsStorage = name === "MerchAdminPhotoUpload";
+  const permitsFirestore = ["MerchCatalogAdminStore", "ManualMerchOrdersStore", "ManualMerchFulfillmentStore"].includes(name);
+  if (!permitsStorage && /\bStorage\.storage\s*\(/.test(source)) violations.push(`${relative}: storage writes belong in the upload adapter.`);
+  if (!permitsFirestore && /\bFirestore\.firestore\s*\(/.test(source)) violations.push(`${relative}: database access belongs in the catalog/order adapters.`);
+  if (name !== "ManualMerchFulfillmentStore" && /\bFunctions\.functions\s*\(/.test(source)) violations.push(`${relative}: callable orchestration belongs in the fulfillment store.`);
+  if (/\bURLSession\b/.test(source) && name !== "MerchAdminPhotoUpload") violations.push(`${relative}: direct HTTP access is not an editor responsibility.`);
+}
+for (const relative of [
+  "Skydown App/Services/Merchandise/PublicShopifyCatalogService.swift",
+  "Skydown App/Services/Merchandise/ShopifyAdminSettingsStore.swift",
+  "Skydown App/Services/Merchandise/ShopifyMerchSyncService.swift",
+  "androidApp/src/main/java/com/nash/skyos/data/ShopifyPublicCatalogClient.kt",
+  "androidApp/src/main/java/com/nash/skyos/data/ShopifyAdminSettingsRepository.kt",
+  "androidApp/src/main/java/com/nash/skyos/data/ShopifyMerchSyncClient.kt",
+]) {
+  if (existsSync(path.join(root, relative))) violations.push(`${relative}: retired provider module must not be restored without an explicit architecture decision.`);
+}
+for (const relative of [
+  "Skydown App/Views/Settings/SettingsView.swift",
+  "androidApp/src/main/java/com/nash/skyos/ui/viewmodel/SettingsViewModel.kt",
+  "androidApp/src/main/java/com/nash/skyos/ui/model/SettingsUiState.kt",
+  "androidApp/src/main/java/com/nash/skyos/ui/screen/SettingsScreen.kt",
+  "androidApp/src/main/java/com/nash/skyos/data/AppContainer.kt",
+]) {
+  const source = readFileSync(path.join(root, relative), "utf8");
+  if (/shopify/i.test(source)) violations.push(`${relative}: active app settings/container must not depend on the retired provider.`);
+}
+for (const relative of [
+  "Skydown App/Views/Orders/OrderView.swift",
+  "androidApp/src/main/java/com/nash/skyos/ui/screen/OrderScreen.kt",
+]) {
+  const source = readFileSync(path.join(root, relative), "utf8");
+  if (/onConfirmPayment|onToggleCompleted|onDelete|showingDeleteAlert|orderToDelete/.test(source)) {
+    violations.push(`${relative}: retired direct order-mutation UI callbacks must not return.`);
+  }
+}
+if (violations.length) {
+  console.error(violations.join("\n"));
+  process.exitCode = 1;
+} else {
+  console.log("Shop static boundaries OK: module size, adapter placement, retired catalog network guard. Not a build or functional/security test.");
+}

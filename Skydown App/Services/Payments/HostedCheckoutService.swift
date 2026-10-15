@@ -65,6 +65,7 @@ final class FirebaseHostedCheckoutService: HostedCheckoutServicing {
                 "size": item.size,
                 "color": item.color as Any,
                 "shopifyVariantId": item.shopifyVariantId as Any,
+                "catalogVariantId": item.catalogVariantId as Any,
                 "sku": item.sku as Any,
                 "unitPrice": item.unitPrice ?? item.item.price
             ]

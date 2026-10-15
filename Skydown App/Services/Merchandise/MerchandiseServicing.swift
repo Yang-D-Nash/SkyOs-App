@@ -146,7 +146,8 @@ extension DocumentSnapshot {
             costCurrency: data["costCurrency"] as? String ?? (data["currency"] as? String ?? "EUR"),
             minimumProfitAmount: (data["minimumProfitAmount"] as? NSNumber)?.doubleValue,
             trackInventory: data["trackInventory"] as? Bool ?? false,
-            stockQuantity: (data["stockQuantity"] as? NSNumber)?.intValue
+            stockQuantity: (data["stockQuantity"] as? NSNumber)?.intValue,
+            isArchived: data["isArchived"] as? Bool ?? false
         )
     }
 }

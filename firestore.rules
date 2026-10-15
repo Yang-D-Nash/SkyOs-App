@@ -1284,9 +1284,7 @@ service cloud.firestore {
       allow read: if isOwner()
         || (signedIn() && resource.data.orderOwnerUid == request.auth.uid);
       // Financial/payment state is server-owned, including for administrators.
-      allow update: if isOwner()
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["isCompleted"])
-        && request.resource.data.isCompleted is bool;
+      allow update: if false;
       allow delete: if false;
     }
 
@@ -1312,6 +1310,25 @@ service cloud.firestore {
       // Financial snapshots and payment reconciliation are written by the backend only.
       // This also prevents accidental edits/deletion through an owner-authenticated client.
       allow create, update, delete: if false;
+    }
+
+    match /manualMerchFulfillment/{orderId} {
+      allow read: if isOwner();
+      allow write: if false;
+      match /history/{revision} {
+        allow read: if isOwner();
+        allow write: if false;
+      }
+    }
+
+    // Internal deduplication of supplier references, never a client-editable index.
+    match /manualMerchSupplierRefs/{referenceHash} {
+      allow read, write: if false;
+    }
+
+    match /orderAdminNotifications/{orderId} {
+      allow read: if isOwner();
+      allow write: if false;
     }
 
     match /appConfig/{documentId} {

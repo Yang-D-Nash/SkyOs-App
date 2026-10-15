@@ -28,6 +28,7 @@ class HostedMerchCheckoutClient(
                     "size" to item.size,
                     "color" to item.color,
                     "shopifyVariantId" to item.shopifyVariantId,
+                    "catalogVariantId" to item.catalogVariantId,
                     "sku" to item.sku,
                     "unitPrice" to (item.unitPrice ?: item.item.price),
                 )

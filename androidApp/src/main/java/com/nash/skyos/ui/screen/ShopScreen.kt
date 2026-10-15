@@ -1431,7 +1431,7 @@ private fun MerchandiseItem.titleForLane(laneId: String, laneType: String): Stri
 
 private fun MerchandiseItem.subtitleForLane(laneId: String, laneType: String): String {
     if (laneType == "collection") {
-        return "Shopify Collection"
+        return "Collection"
     }
     return when (laneId) {
         else -> merchCategorySubtitle

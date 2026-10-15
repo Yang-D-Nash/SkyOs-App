@@ -141,7 +141,7 @@ final class MerchandiseViewModel: ObservableObject {
 
     private func filterVisibleItems(_ items: [MerchandiseItem]) -> [MerchandiseItem] {
         let activeItems = items.filter { item in
-            item.source != "shopify" || item.shopifySyncActive
+            !item.isLegacyShopifyImport && !item.isArchived
         }
         let visibleItems = activeItems.filter { item in
             guard !canManageMerchandise else { return true }

@@ -11,4 +11,5 @@ data class CartItem(
     val shopifyVariantId: String? = null,
     val sku: String? = null,
     val unitPrice: Double? = null,
+    val catalogVariantId: String? = null,
 )

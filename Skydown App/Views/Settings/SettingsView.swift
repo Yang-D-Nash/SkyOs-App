@@ -37,7 +37,6 @@ struct SettingsView: View {
     @ObservedObject private var screenHeaderSettingsStore = ScreenHeaderSettingsStore.shared
     @ObservedObject private var stripeBackendSecretsStore = StripeBackendSecretsStore.shared
     @ObservedObject private var artistPagesStore = ArtistPagesStore.shared
-    @ObservedObject private var shopifyAdminSettingsStore = ShopifyAdminSettingsStore.shared
     @ObservedObject private var workflowAutomationSettings = WorkflowAutomationSettingsStore.shared
     @ObservedObject private var manusByosStore = ManusBYOSStore.shared
     @ObservedObject private var legalContentStore = LegalContentStore.shared
@@ -108,10 +107,6 @@ struct SettingsView: View {
     @State private var domesticFulfillmentCostDraft = ""
     @State private var euFulfillmentCostDraft = ""
     @State private var internationalFulfillmentCostDraft = ""
-    @State private var shopifyStoreDomainDraft = ""
-    @State private var shopifyStorefrontAccessTokenDraft = ""
-    @State private var shopifyCollectionHandlesDraft = ""
-    @State private var shopifyCollectionSearchDraft = ""
     @State private var homeHeaderImageURLDraft = ""
     @State private var homeHeaderEyebrowDraft = ""
     @State private var homeHeaderTitleDraft = ""
@@ -260,19 +255,6 @@ struct SettingsView: View {
         return "\(version) (\(build))"
     }
 
-    private var shopifyCatalogURL: URL? {
-        let normalizedDomain = shopifyAdminSettingsStore.settings.storeDomain
-            .trimmingCharacters(in: .whitespacesAndNewlines)
-            .replacingOccurrences(of: "https://", with: "")
-            .replacingOccurrences(of: "http://", with: "")
-            .trimmingCharacters(in: CharacterSet(charactersIn: "/"))
-        guard !normalizedDomain.isEmpty else { return nil }
-
-        let handle = shopifyAdminSettingsStore.settings.primaryCollectionHandle?
-            .trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-        let path = handle.isEmpty ? "" : "/collections/\(handle)"
-        return URL(string: "https://\(normalizedDomain)\(path)")
-    }
 
     private var automationWorkflowNameTrimmed: String {
         automationWorkflowNameDraft.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -1069,7 +1051,6 @@ struct SettingsView: View {
             syncProfileDrafts(with: authManager.userSession)
             syncPaymentDrafts(with: paymentMethodSettingsStore.settings)
             syncCommerceDrafts(with: commerceSettingsStore.settings)
-            syncShopifyDrafts(with: shopifyAdminSettingsStore.settings)
             syncScreenHeaderDrafts(with: screenHeaderSettingsStore.settings)
             syncAutomationDrafts(with: workflowAutomationSettings.settings)
             syncManusBYOSDrafts(with: manusByosStore.settings)
@@ -1127,9 +1108,6 @@ struct SettingsView: View {
         }
         .onReceive(commerceSettingsStore.$settings) { settings in
             syncCommerceDrafts(with: settings)
-        }
-        .onReceive(shopifyAdminSettingsStore.$settings) { settings in
-            syncShopifyDrafts(with: settings)
         }
         .onReceive(screenHeaderSettingsStore.$settings) { settings in
             syncScreenHeaderDrafts(with: settings)
@@ -2064,13 +2042,6 @@ struct SettingsView: View {
                     .skydownInteractiveFeedback()
                 }
 
-            case .shopify:
-                VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingRelaxed) {
-                    Text(AppLocalized.text("shop.retired.title", fallback: "Own catalog"))
-                        .font(AppTypography.sectionHeadline)
-                    Text(AppLocalized.text("shop.retired.body", fallback: "Shopify is retired. Manage pieces and categories in the shop. Direct POD production is not available yet; affected products cannot be ordered."))
-                        .fixedSize(horizontal: false, vertical: true)
-                }
 
             case .payments:
                 VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingRelaxed) {
@@ -3832,8 +3803,6 @@ struct SettingsView: View {
             return "\(publishedArtistPageCount) Artist-Seiten"
         case .headers:
             return "\(configuredScreenHeaderCount) Header live"
-        case .shopify:
-            return shopifyAdminSettingsStore.settings.activeCollectionLabel
         case .commerce:
             return commerceSettingsStore.settings.invoice.supportEmail.takeIfNotBlank() ?? "Versand & Rechnung"
         case .visuals:
@@ -3921,9 +3890,6 @@ struct SettingsView: View {
             await aiSubscriptionStore.prepareStorefront(for: authManager.userSession)
         }
 
-        if isOwnerUser {
-            await shopifyAdminSettingsStore.refreshAvailableCollections(force: true)
-        }
 
         let accountState = authManager.userSession == nil ? "Gast" : "aktiv"
         let notificationState = notificationPermissionStore.notificationsEnabled ? "Push an" : "Push aus"
@@ -4057,11 +4023,6 @@ struct SettingsView: View {
         internationalFulfillmentCostDraft = settings.profitProtection.internationalFulfillmentShippingCost.formattedCurrencyDraft
     }
 
-    private func syncShopifyDrafts(with settings: ShopifyAdminSettings) {
-        shopifyStoreDomainDraft = settings.storeDomain
-        shopifyStorefrontAccessTokenDraft = settings.storefrontAccessToken
-        shopifyCollectionHandlesDraft = settings.collectionHandlesDraft
-    }
 
     private func syncScreenHeaderDrafts(with settings: ScreenHeaderSettings) {
         homeHeaderImageURLDraft = settings.homeImageURL
@@ -4476,59 +4437,6 @@ struct SettingsView: View {
         }
     }
 
-    private func saveShopifyAdminSettings() {
-        Task {
-            var updated = shopifyAdminSettingsStore.settings
-            updated.storeDomain = shopifyStoreDomainDraft.trimmingCharacters(in: .whitespacesAndNewlines)
-            updated.storefrontAccessToken = shopifyStorefrontAccessTokenDraft.trimmingCharacters(in: .whitespacesAndNewlines)
-            updated.collectionHandles = normalizedShopifyCollectionHandles(from: shopifyCollectionHandlesDraft)
-
-            do {
-                try await shopifyAdminSettingsStore.save(updated)
-                await shopifyAdminSettingsStore.refreshAvailableCollections(force: true)
-                showToastMessage(
-                    "Shopify-Einstellungen gespeichert. Der naechste Sync nutzt jetzt diesen Store, deinen Storefront Token und die ausgewaehlten Collections.",
-                    style: .success
-                )
-            } catch {
-                showToastMessage("Shopify-Einstellungen konnten nicht gespeichert werden: \(error.localizedDescription)", style: .error)
-            }
-        }
-    }
-
-    private var selectedShopifyCollectionHandles: [String] {
-        normalizedShopifyCollectionHandles(from: shopifyCollectionHandlesDraft)
-    }
-
-    private var filteredShopifyCollectionOptions: [ShopifyCollectionOption] {
-        let query = shopifyCollectionSearchDraft.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
-        guard query.isEmpty == false else {
-            return shopifyAdminSettingsStore.availableCollections
-        }
-
-        return shopifyAdminSettingsStore.availableCollections.filter { collection in
-            collection.handle.lowercased().contains(query) ||
-                collection.displayTitle.lowercased().contains(query)
-        }
-    }
-
-    private func normalizedShopifyCollectionHandles(from rawValue: String) -> [String] {
-        Array(NSOrderedSet(array: rawValue
-            .split(whereSeparator: \.isNewline)
-            .flatMap { $0.split(separator: ",") }
-            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
-            .filter { !$0.isEmpty })) as? [String] ?? []
-    }
-
-    private func toggleShopifyCollectionHandle(_ handle: String) {
-        var handles = selectedShopifyCollectionHandles
-        if let index = handles.firstIndex(of: handle) {
-            handles.remove(at: index)
-        } else {
-            handles.append(handle)
-        }
-        shopifyCollectionHandlesDraft = handles.joined(separator: ", ")
-    }
 
     private func saveScreenHeaderSettings() {
         Task {
@@ -6810,56 +6718,6 @@ private struct SettingsStatusCard: View {
     }
 }
 
-private struct ShopifyCollectionToggleCard: View {
-    let collection: ShopifyCollectionOption
-    let isSelected: Bool
-    let colorScheme: ColorScheme
-    let action: () -> Void
-
-    var body: some View {
-        Button(action: action) {
-            VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingMicro) {
-                HStack {
-                    Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
-                        .foregroundColor(isSelected ? AppColors.accent(for: colorScheme) : AppColors.secondaryText(for: colorScheme))
-
-                    Spacer(minLength: 8)
-
-                    if let productCount = collection.productCount {
-                        Text("\(productCount)")
-                            .font(.caption.weight(.semibold))
-                            .foregroundColor(AppColors.secondaryText(for: colorScheme))
-                    }
-                }
-
-                Text(collection.displayTitle)
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundColor(AppColors.text(for: colorScheme))
-                    .multilineTextAlignment(.leading)
-
-                Text(collection.handle)
-                    .font(.caption)
-                    .foregroundColor(AppColors.secondaryText(for: colorScheme))
-                    .multilineTextAlignment(.leading)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(12)
-            .background(
-                RoundedRectangle(cornerRadius: SkydownLayout.denseRadius, style: .continuous)
-                    .fill(isSelected ? AppColors.accent(for: colorScheme).opacity(0.18) : AppColors.secondaryBackground(for: colorScheme))
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: SkydownLayout.denseRadius, style: .continuous)
-                    .stroke(
-                        isSelected ? AppColors.accent(for: colorScheme) : AppColors.secondaryText(for: colorScheme).opacity(0.18),
-                        lineWidth: 1
-                    )
-            )
-        }
-        .buttonStyle(.plain)
-        .skydownTactileAction()
-    }
-}
 
 private enum SettingsRootArea: String, CaseIterable, Identifiable {
     case user
@@ -6882,7 +6740,6 @@ private enum SettingsAdminWorkspaceSection: String, CaseIterable, Identifiable, 
     case users = "User"
     case artists = "Artists"
     case headers = "Header"
-    case shopify = "Shopify"
     case commerce = "Versand"
     case visuals = "Visuals"
     case automation = "Automation"
@@ -6901,8 +6758,6 @@ private enum SettingsAdminWorkspaceSection: String, CaseIterable, Identifiable, 
             return "artists"
         case .headers:
             return "headers"
-        case .shopify:
-            return "shopify"
         case .commerce:
             return "commerce"
         case .visuals:
@@ -6926,8 +6781,6 @@ private enum SettingsAdminWorkspaceSection: String, CaseIterable, Identifiable, 
             return "music.mic.circle.fill"
         case .headers:
             return "photo.on.rectangle.angled"
-        case .shopify:
-            return "bag.fill"
         case .commerce:
             return "shippingbox.fill"
         case .visuals:
@@ -6951,8 +6804,6 @@ private enum SettingsAdminWorkspaceSection: String, CaseIterable, Identifiable, 
             return "Artist-Seiten pflegen und Editor-Rechte pro Artist zuteilen."
         case .headers:
             return "Hero-Bilder und Texte fuer Home, Music, Shop und Video pflegen."
-        case .shopify:
-            return "Owner-Quelle fuer Store-Domain, Token und Collection des Merch-Syncs."
         case .commerce:
             return "Versandkosten, MwSt. und Rechnungsdaten an einem Platz pflegen."
         case .visuals:
@@ -7797,7 +7648,7 @@ private struct SettingsAdminUserCard: View {
                 .font(.subheadline.weight(.semibold))
                 .foregroundColor(AppColors.text(for: colorScheme))
 
-            Text(AppLocalized.text("settings.owner_control.subtitle", fallback: "Root controls for Shopify, payments, roles, and AI live here."))
+            Text(AppLocalized.text("settings.owner_control.subtitle", fallback: "Manage payments, roles, AI, and app operations here."))
                 .font(.footnote)
                 .foregroundColor(AppColors.secondaryText(for: colorScheme))
         }
@@ -7902,7 +7753,7 @@ private extension UserRole {
     var roleSummary: String {
         switch self {
         case .owner:
-            return "Festes Hauptkonto der App. Fuer diese App ist nash.lioncorna@gmail.com immer der Owner. Root-Zugriff auf alles, inklusive Shopify, Zahlungen, Rollen, KI-Defaults und Recovery."
+            return "Festes Hauptkonto der App. Fuer diese App ist nash.lioncorna@gmail.com immer der Owner. Root-Zugriff auf Katalog, Zahlungen, Rollen, KI-Defaults und Recovery."
         case .admin:
             return "Staff-Konto mit zuweisbaren Funktionen fuer Music, Video und Profil-Moderation. Kein Zugriff auf Owner-Systembereiche. Fuer bezahlte KI-Plaene bleiben Creator und Studio die vorgesehenen Abo-Stufen."
         case .subadmin:

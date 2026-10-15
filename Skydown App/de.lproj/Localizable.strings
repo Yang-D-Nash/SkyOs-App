@@ -1,4 +1,10 @@
 "offline.banner.title" = "Ohne Verbindung";
+"orders.action.manage_fulfillment" = "Abwicklung bearbeiten";
+"orders.admin.protected_flow" = "Zahlungen werden serverseitig geprüft. Nutze den dokumentierten Abwicklungsprozess; Bestellungen lassen sich hier nicht löschen.";
+"orders.meta.tracking_number" = "Sendungsnummer";
+"orders.track_shipment" = "Sendung verfolgen";
+"orders.status.manual_preparing" = "Bestellung wird vorbereitet";
+"orders.status.manual_ordered" = "Beim Produktionspartner bestellt";
 "music.search.artists" = "Künstler suchen";
 "music.card.artist_page" = "Künstlerseite";
 "music.card.spotify" = "In Spotify";
@@ -784,7 +790,7 @@
 "settings.owner.section_subtitle" = "Steuern Sie Verwaltung, Betrieb und Umsatz an einem Ort.";
 "settings.owner.section_title" = "Arbeitsbereich des Eigentümers";
 "settings.owner_control.assigned_functions" = "Zugewiesene Funktionen";
-"settings.owner_control.subtitle" = "Hier sind Root-Kontrollen für Shopify, Zahlungen, Rollen und KI verfügbar.";
+"settings.owner_control.subtitle" = "Hier verwaltest du Zahlungen, Rollen, KI und den Betrieb deiner App.";
 "settings.owner_control.title" = "Eigentümerkontrolle";
 "settings.payments.provider_hint" = "PayPal und Banküberweisung erfolgen manuell. Stripe ist live. Klarna läuft über Stripe, wenn es aktiviert ist.";
 "settings.profile.save" = "Profil speichern";

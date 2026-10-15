@@ -20,6 +20,7 @@ struct MerchandiseVariant: Codable, Hashable, Identifiable {
     var availableForSale: Bool = true
     var unitCost: Double?
     var stockQuantity: Int?
+
 }
 
 struct MerchandiseCategory: Codable, Hashable, Identifiable {
@@ -62,9 +63,11 @@ struct MerchandiseItem: Codable, Identifiable {
     var minimumProfitAmount: Double?
     var trackInventory: Bool = false
     var stockQuantity: Int?
+    var isArchived: Bool = false
 
     enum CodingKeys: String, CodingKey {
         case name
+        case isArchived
         case price
         case description
         case imageURLs
@@ -127,7 +130,8 @@ struct MerchandiseItem: Codable, Identifiable {
         costCurrency: String = "EUR",
         minimumProfitAmount: Double? = nil,
         trackInventory: Bool = false,
-        stockQuantity: Int? = nil
+        stockQuantity: Int? = nil,
+        isArchived: Bool = false
     ) {
         self.id = id
         self.name = name
@@ -158,10 +162,12 @@ struct MerchandiseItem: Codable, Identifiable {
         self.minimumProfitAmount = minimumProfitAmount
         self.trackInventory = trackInventory
         self.stockQuantity = stockQuantity
+        self.isArchived = isArchived
     }
 
     init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
+        isArchived = try container.decodeIfPresent(Bool.self, forKey: .isArchived) ?? false
         name = try container.decode(String.self, forKey: .name)
         price = try container.decode(Double.self, forKey: .price)
         description = try container.decodeIfPresent(String.self, forKey: .description) ?? ""
@@ -203,6 +209,7 @@ struct MerchandiseItem: Codable, Identifiable {
 
     func encode(to encoder: Encoder) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(isArchived, forKey: .isArchived)
         try container.encode(name, forKey: .name)
         try container.encode(price, forKey: .price)
         try container.encode(description, forKey: .description)
@@ -234,6 +241,12 @@ struct MerchandiseItem: Codable, Identifiable {
         try container.encodeIfPresent(stockQuantity, forKey: .stockQuantity)
     }
 
+    var isLegacyShopifyImport: Bool {
+        source.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() == "shopify"
+            || shopifyProductId?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false
+            || variants.contains { $0.shopifyVariantId?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false }
+    }
+
     var hasCuratedMerchCategory: Bool {
         category.trimmedNonEmpty != nil || collabPartner.trimmedNonEmpty != nil
     }
@@ -262,7 +275,7 @@ struct MerchandiseItem: Codable, Identifiable {
         }
 
         if !shopifyProductId.orEmpty.isEmpty {
-            return "Shopify drop"
+            return "Archive drop"
         }
 
         return "House line"

@@ -1,0 +1,51 @@
+# Shop modularity and CI guardrails
+
+## Refactoring
+
+### Legacy order UI call chains removed
+
+Removed obsolete payment/completion/delete callbacks from both native order card interfaces and their call sites, iOS delete confirmation state/dialog, native ViewModel mutation methods and payment-progress UI state. The newer fulfillment workflow is now the iOS navigation route; Android still lacks editing parity. Repository compatibility methods remain explicit failures where required by existing shared interfaces, not live writes. Static guard prevents the deleted card callback names/dialog state from returning. No functional test/build; no provider endpoint deletion or change to offline payment acceptance is implied.
+
+### Fulfillment editor separated from infrastructure
+
+`ManualMerchFulfillmentStore` now owns editable state, loading, minor-unit validation and callable orchestration; the SwiftUI editor has no Firebase dependencies. The store is bound to its initial account and permanently invalidates when an auth event changes account, clears private editable references/costs, refuses subsequent writes/loads and ignores late responses. A session change requires a new editor instance. Removing the view releases the auth listener. UI asks confirmation before a manual reload discards edits. Static guard moves Firestore/callable permission to the new store and denies callable access from the other shop components. Fourteen native shop modules are now covered. No compiled or runtime verification performed.
+
+### Order listing separated from view
+
+`ManualMerchOrdersStore` owns loaded entries, search, server pagination, loading/errors and account context. `ManualMerchOrdersView` now depends on the observable store rather than Firebase imports/direct reads. Auth listener clears loaded addresses/names, cursor and search on account change; request-generation checks discard stale responses, including a switch away and back to the same UID. Queued old auth callbacks are ignored if not current. Listener removed on deallocation. New store added to the static size/boundary guard; Firestore access removed from the view allowlist. Fulfillment editor still needs its own repository/store extraction. No build, auth simulation or functional test executed.
+
+### Own variant identity through checkout
+
+Cart models now carry `catalogVariantId`, assigned from the selected native catalog variant. Both native direct-order and hosted-checkout serializers submit it. Cart insertion only merges matching product/options plus variant identity. The backend normalizes and resolves the explicit catalog ID before legacy option matching, rejecting missing or unavailable selections. Existing clients without the new field retain the old fallback resolution; no claim that every legacy field is removed.
+
+Backend rejects source/product-/variant-marked Shopify imports before catalog normalization proceeds. This protects stale carts after deployment, unlike client-only hiding. Native cart provider resolution no longer infers POD mode from a Shopify variant ID; invalid mode remains invalid rather than silently becoming manual. Historical IDs remain readable and no live data migration/deployment was performed. Static checks only; cart identity changes require operator verification before release.
+
+### Completed follow-up: active Shopify settings dependency removal
+
+- Removed Shopify section/cases from both native settings workspaces, including the residual iOS system-check collection refresh.
+- Removed Swift state/draft synchronization, collection selection/save helpers and obsolete collection UI component.
+- Removed Android ViewModel configuration listener, state fields, cache, save/refresh functions, UI draft effects and AppContainer registrations.
+- Repository-wide source-reference searches found no remaining consumers for the six obsolete provider clients/settings files; deleted them (recoverable in Git): two public catalog adapters, two settings repositories/stores and two sync clients/services.
+- Updated DE/EN owner-console text and role descriptions to own-catalog terminology. Other locale translations/resource cleanup remains open.
+- Static CI guard now requires deleted provider files to stay absent and active native settings/container files to remain free of Shopify references. Historic order/catalog schema fields are deliberately outside this rule.
+- This does not remove backend GraphQL/import helpers, compatibility callable names, production cloud functions/secrets or historical schema fields. No live data deletion, secret rotation or deployment.
+
+Earlier notes below describe the intermediate refactoring sequence; the six compatibility/client files mentioned there have now been removed, not merely disabled.
+
+Follow-up: manual fulfillment orchestration moved out of `functions/index.js` into `manual-fulfillment-handler.js`, with injected Firestore, server clock, authorization, runtime config and callable error type. Input normalization/transition rules remain in a separate pure module. The entry point now only wires the callable. Static guard adds a 250-line budget and prevents global Admin SDK imports in those two modules. Removed the unused retired public Shopify catalog registration from Android AppContainer; compatibility classes and remaining legacy settings are not claimed removed. Static boundaries and diff whitespace checks pass; no build or test executed.
+
+The previous 1,575-line `MerchCatalogAdminView.swift` is split into twelve focused files: catalog store, navigation/list composition, order listing, fulfillment editor, CSV document, financial views, shared rows/images, category editor, product editor, publication rules, photo upload adapter and formatting helpers. Cross-file types are module-internal, not public. Imports are restricted to the dependencies each file uses. Xcode uses a filesystem-synchronized source group; no manual file-reference duplication was added.
+
+This is structural separation, not a claim of finished clean architecture. Order views still contain their data access and must later be separated into repositories/view models. Product editing remains comparatively large. Global formatting extensions should eventually move to namespaced value types. The monolithic Functions entry point and legacy Shopify configuration/helpers remain further cleanup work.
+
+## Static guard
+
+`node scripts/check_shop_boundaries.mjs` enforces a 450-line budget for the twelve modules, confines direct Storage/Firestore access to designated adapters, and prevents the two retired public Shopify catalog adapters from regaining known network/configuration calls. This targeted textual guard is not a Swift parser, whole-repository complexity limit, secret scanner or functional/security test. Intentional boundary changes require reviewed guard changes.
+
+Added `code-hygiene.yml`: read-only contents permission, Node 22, five-minute timeout, cancellation of obsolete same-ref runs, no cloud credentials, no deployment. Existing CI receives explicit read permissions and 30-minute per-job timeouts. Existing test jobs are preserved, not executed locally; future eligible pushes/PRs can still run those jobs. No GitHub branch protection or spending cap changed remotely.
+
+## Verification and release limit
+
+Static guard and `git diff --check` completed successfully. No tests, app builds, CI runs, installation, push or deployment performed in this step. New Swift file compilation and functional behavior are not verified. A local script success is not evidence of working CI on GitHub.
+
+Timeouts constrain a run, not aggregate billing. Account spending caps, required checks, branch protections, dependency-update policy and a protected manual deployment process still require repository/account configuration and review. KI/Firebase application cost controls remain distinct from CI budgets.

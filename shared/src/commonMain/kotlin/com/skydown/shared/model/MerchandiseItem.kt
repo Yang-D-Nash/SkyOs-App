@@ -44,6 +44,7 @@ data class MerchandiseItem(
     val shopifySyncActive: Boolean = true,
     val variants: List<MerchandiseVariant> = emptyList(),
     val source: String = "manual",
+    val isArchived: Boolean = false,
     val isVisibleInApp: Boolean = true,
     val featured: Boolean = false,
     val sortOrder: Int = 0,
@@ -85,7 +86,7 @@ val MerchandiseItem.merchCategorySubtitle: String
                 normalizedCategory != null &&
                 !normalizedCollab.equals(normalizedCategory, ignoreCase = true) -> normalizedCategory
             normalizedCollab != null -> "Collab lane"
-            !shopifyProductId.isNullOrBlank() -> "Shopify drop"
+            !shopifyProductId.isNullOrBlank() -> "Archive drop"
             else -> "House line"
         }
     }

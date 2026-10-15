@@ -66,6 +66,7 @@ private fun com.google.firebase.firestore.DocumentSnapshot.toSharedMerchandiseIt
         } ?: emptyList(),
         source = data["source"] as? String ?: "manual",
         isVisibleInApp = data["isVisibleInApp"] as? Boolean ?: true,
+        isArchived = data["isArchived"] as? Boolean ?: false,
         featured = data["featured"] as? Boolean ?: false,
         sortOrder = (data["sortOrder"] as? Number)?.toInt() ?: 0,
         customBadge = data["customBadge"] as? String ?: "",

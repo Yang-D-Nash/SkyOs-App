@@ -1,4 +1,10 @@
 "offline.banner.title" = "Offline";
+"orders.action.manage_fulfillment" = "Manage fulfillment";
+"orders.admin.protected_flow" = "Payment is verified by the server. Manage fulfillment through the documented workflow; orders cannot be deleted here.";
+"orders.meta.tracking_number" = "Tracking number";
+"orders.track_shipment" = "Track shipment";
+"orders.status.manual_preparing" = "Preparing your order";
+"orders.status.manual_ordered" = "Ordered from production partner";
 "music.search.artists" = "Search artists";
 "music.card.artist_page" = "Artist page";
 "music.card.spotify" = "Open Spotify";
@@ -784,7 +790,7 @@
 "settings.owner.section_subtitle" = "Control admin, operations, and revenue in one place.";
 "settings.owner.section_title" = "Owner workspace";
 "settings.owner_control.assigned_functions" = "Assigned functions";
-"settings.owner_control.subtitle" = "Root controls for Shopify, payments, roles, and AI live here.";
+"settings.owner_control.subtitle" = "Manage payments, roles, AI, and app operations here.";
 "settings.owner_control.title" = "Owner control";
 "settings.payments.provider_hint" = "PayPal and bank transfer are manual. Stripe is live. Klarna runs via Stripe when enabled.";
 "settings.profile.save" = "Save profile";

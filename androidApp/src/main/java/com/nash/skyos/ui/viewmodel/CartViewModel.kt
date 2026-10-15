@@ -412,7 +412,7 @@ class CartViewModel : ViewModel() {
 
     private fun com.skydown.shared.model.CartItem.resolvedFulfillmentProvider(): String {
         return item.fulfillmentProvider.trim().lowercase().takeIf { it == "podpartner" || it == "manual" }
-            ?: if (!shopifyVariantId.isNullOrBlank()) "podpartner" else "manual"
+            ?: "invalid"
     }
 
     private fun checkoutPreconditionFailure(state: CartUiState): CheckoutPreconditionFailure? {

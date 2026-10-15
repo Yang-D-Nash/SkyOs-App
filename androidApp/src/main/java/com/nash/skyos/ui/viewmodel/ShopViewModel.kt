@@ -126,6 +126,7 @@ class ShopViewModel : ViewModel() {
                     color = color,
                     quantity = quantity,
                     shopifyVariantId = variant?.shopifyVariantId,
+                    catalogVariantId = variant?.id,
                     sku = variant?.sku,
                     unitPrice = variant?.price,
                 )
@@ -201,7 +202,11 @@ class ShopViewModel : ViewModel() {
     }
 
     private fun filterVisibleItems(items: List<MerchandiseItem>, isAdmin: Boolean): List<MerchandiseItem> {
-        val activeItems = items.filter { it.source != "shopify" || it.shopifySyncActive }
+        val activeItems = items.filter { item ->
+            !item.isArchived && !item.source.trim().equals("shopify", ignoreCase = true) &&
+                item.shopifyProductId.isNullOrBlank() &&
+                item.variants.none { !it.shopifyVariantId.isNullOrBlank() }
+        }
         val visibleItems = activeItems.filter { item ->
             isAdmin || (item.isVisibleInApp && (item.categoryId.isBlank() ||
                 (categoryData.containsKey(item.categoryId) && categoryData[item.categoryId]?.get("isVisibleInApp") != false)))

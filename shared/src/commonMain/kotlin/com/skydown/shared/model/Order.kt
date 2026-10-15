@@ -25,6 +25,8 @@ data class Order(
     val totalAmount: Double? = null,
     val fulfillmentProvider: String? = null,
     val fulfillmentStatus: String? = null,
+    val trackingNumber: String? = null,
+    val trackingURL: String? = null,
     val shopifyOrderId: String? = null,
     val shopifyOrderName: String? = null,
     val shopifySyncStatus: String? = null,

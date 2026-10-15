@@ -1,5 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="order_admin_protected_flow">Zahlungen werden serverseitig geprüft. Direktes Abschließen und Löschen sind gesperrt. Der neue Abwicklungseditor ist derzeit im iOS-Admin verfügbar.</string>
+    <string name="order_label_tracking_number">Sendungsnummer</string>
+    <string name="order_state_manual_preparing">Bestellung wird vorbereitet</string>
+    <string name="order_state_manual_ordered">Beim Produktionspartner bestellt</string>
     <string name="music_card_artist_page">Künstlerseite</string>
     <string name="music_card_spotify">In Spotify</string>
     <string name="music_search_artists">Künstler suchen</string>

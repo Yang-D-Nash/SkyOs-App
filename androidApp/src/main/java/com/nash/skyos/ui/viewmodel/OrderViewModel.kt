@@ -17,7 +17,6 @@ import kotlinx.coroutines.launch
 
 class OrderViewModel : ViewModel() {
     private val orderService = AppContainer.orderService
-    private val merchOrderPaymentClient = AppContainer.merchOrderPaymentClient
     private val liveOrderRepository = AppContainer.orderRepository as? AndroidOrderRepository
     private val _uiState = MutableStateFlow(OrderUiState())
     val uiState: StateFlow<OrderUiState> = _uiState.asStateFlow()
@@ -33,69 +32,6 @@ class OrderViewModel : ViewModel() {
         }
     }
 
-    fun toggleCompleted(orderId: String) {
-        viewModelScope.launch {
-            val currentOrder = _uiState.value.orders.firstOrNull { it.id == orderId } ?: return@launch
-            val result = orderService.toggleCompleted(orderId, currentOrder.isCompleted)
-            if (result.isFailure) {
-                postError(result.exceptionOrNull()?.message)
-                return@launch
-            }
-            postSuccess(if (currentOrder.isCompleted) "Markiert als offen" else "Markiert als erledigt")
-            loadOrders()
-        }
-    }
-
-    fun deleteOrder(orderId: String) {
-        viewModelScope.launch {
-            val result = orderService.deleteOrder(orderId)
-            if (result.isFailure) {
-                postError(result.exceptionOrNull()?.message)
-                return@launch
-            }
-            postSuccess("Bestellung geloescht")
-            loadOrders()
-        }
-    }
-
-    fun confirmPayment(orderId: String) {
-        viewModelScope.launch {
-            val currentOrder = _uiState.value.orders.firstOrNull { it.id == orderId } ?: return@launch
-            if (currentOrder.paymentStatus == "confirmed") {
-                postSuccess("Diese Bestellung ist bereits als bezahlt markiert.")
-                return@launch
-            }
-
-            _uiState.update {
-                it.copy(
-                    confirmingPaymentOrderIds = it.confirmingPaymentOrderIds + orderId,
-                    errorMessage = null,
-                    successMessage = null,
-                )
-            }
-
-            val result = merchOrderPaymentClient.confirmPayment(
-                orderId = orderId,
-                paymentMethod = currentOrder.paymentMethod,
-            )
-
-            _uiState.update {
-                it.copy(
-                    confirmingPaymentOrderIds = it.confirmingPaymentOrderIds - orderId,
-                    errorMessage = result.exceptionOrNull()?.message,
-                    successMessage = if (result.isSuccess) {
-                        result.getOrNull()
-                    } else {
-                        null
-                    },
-                )
-            }
-
-            if (result.isSuccess) {
-                loadOrders()
-            }
-        }
-    }
 
     private suspend fun loadOrders() {
         val canManageOrders = AppSessionStore.currentUser.value?.isPlatformOwner == true

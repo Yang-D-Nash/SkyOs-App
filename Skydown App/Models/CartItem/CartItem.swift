@@ -16,6 +16,7 @@ struct CartItem: Identifiable {
     let shopifyVariantId: String?
     let sku: String?
     let unitPrice: Double?
+    var catalogVariantId: String? = nil
 
     var effectiveUnitPrice: Double {
         unitPrice ?? item.price

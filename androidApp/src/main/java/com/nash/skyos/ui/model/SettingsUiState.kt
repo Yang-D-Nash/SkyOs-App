@@ -10,8 +10,6 @@ import com.nash.skyos.data.CommerceSettings
 import com.nash.skyos.data.LegalContentSettings
 import com.nash.skyos.data.ManusByosSettings
 import com.nash.skyos.data.PaymentMethodsSettings
-import com.nash.skyos.data.ShopifyAdminSettings
-import com.nash.skyos.data.ShopifyCollectionOption
 import com.nash.skyos.data.StripeBackendSecretsStatus
 import com.nash.skyos.data.WorkflowAutomationSettings
 import com.nash.skyos.data.AppLanguageSupport
@@ -47,10 +45,6 @@ data class SettingsUiState(
     val manusValidationStatus: String = "unvalidated",
     val manusValidationMessage: String = "Noch nicht geprueft.",
     val commerceSettings: CommerceSettings = CommerceSettings(),
-    val shopifyAdminSettings: ShopifyAdminSettings = ShopifyAdminSettings(),
-    val availableShopifyCollections: List<ShopifyCollectionOption> = emptyList(),
-    val isLoadingShopifyCollections: Boolean = false,
-    val shopifyCollectionsErrorMessage: String? = null,
     val paymentMethods: PaymentMethodsSettings = PaymentMethodsSettings(),
     val stripeBackendSecretsStatus: StripeBackendSecretsStatus = StripeBackendSecretsStatus(),
     val managedUsers: List<User> = emptyList(),

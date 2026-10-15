@@ -13,6 +13,7 @@ const {genkit, z} = require("genkit");
 const {vertexAI} = require("@genkit-ai/google-genai");
 const nodemailer = require("nodemailer");
 const crypto = require("crypto");
+const {createManualFulfillmentHandler} = require("./src/payments/manual-fulfillment-handler");
 const net = require("node:net");
 const {normalizeProjectRequest, formatProjectRequestNotification} = require("./src/requests/project-request");
 const {reserveProjectRequestAllowance} = require("./src/requests/project-request-limits");
@@ -12607,6 +12608,7 @@ function normalizeOrderItems(items) {
       size: nonEmptyString(item.size) || "",
       color: nonEmptyString(item.color) || "",
       shopifyVariantId: nonEmptyString(item.shopifyVariantId) || "",
+      catalogVariantId: nonEmptyString(item.catalogVariantId) || "",
       sku: nonEmptyString(item.sku) || "",
       unitPrice,
     };
@@ -12614,6 +12616,14 @@ function normalizeOrderItems(items) {
 }
 
 function resolveMatchingVariant(variants, item, itemLabel) {
+  const catalogVariantId = nonEmptyString(item.catalogVariantId);
+  if (catalogVariantId) {
+    const match = Array.isArray(variants) ? variants.find((variant) => nonEmptyString(variant.id) === catalogVariantId) : null;
+    if (!match || match.availableForSale === false) {
+      throw new HttpsError("failed-precondition", `${itemLabel}: Katalogvariante nicht mehr verfuegbar. Warenkorb aktualisieren.`);
+    }
+    return match;
+  }
   const normalizedVariantId = nonEmptyString(item.shopifyVariantId);
   const normalizedSize = normalizeComparableString(item.size);
   const normalizedColor = normalizeComparableString(item.color);
@@ -12697,6 +12707,15 @@ async function resolveCanonicalOrderItems(items) {
     }
 
     const productData = productSnapshot.data() || {};
+    if (productData.isArchived === true) {
+      throw new HttpsError("failed-precondition", `${itemLabel} wurde archiviert. Bitte Warenkorb aktualisieren.`);
+    }
+    const legacyImport = nonEmptyString(productData.source)?.toLowerCase() === "shopify" ||
+      nonEmptyString(productData.shopifyProductId) ||
+      (Array.isArray(productData.variants) && productData.variants.some((variant) => nonEmptyString(variant.shopifyVariantId)));
+    if (legacyImport) {
+      throw new HttpsError("failed-precondition", `${itemLabel} ist ein eingestellter Import. Bitte aus dem Warenkorb entfernen.`, {reason: "legacy_catalog_retired"});
+    }
     const categoryId = nonEmptyString(productData.categoryId);
     if (categoryId) {
       const category = await firestore.collection("merchCategories").doc(categoryId).get();
@@ -12743,7 +12762,7 @@ async function resolveCanonicalOrderItems(items) {
     const canonicalUnitCost = hasConfiguredUnitCost ? roundCurrency(rawUnitCost) : null;
     const costCurrency = nonEmptyString(costData.costCurrency) || nonEmptyString(productData.costCurrency) || canonicalCurrency;
     const fulfillmentProvider = normalizeFulfillmentProvider(
-        productData.fulfillmentProvider || (nonEmptyString(productData.shopifyProductId) ? "podpartner" : "manual"),
+        productData.fulfillmentProvider || "manual",
     );
     const rawMinimumProfit = costData.minimumProfitAmount ?? productData.minimumProfitAmount;
     const minimumProfitAmount = rawMinimumProfit == null || rawMinimumProfit === "" ?
@@ -19652,6 +19671,14 @@ exports.skydownAgent = onCall({
   };
 });
 
+exports.saveManualMerchFulfillment = onCall({region: "us-central1", enforceAppCheck: true},
+    createManualFulfillmentHandler({
+      firestore: admin.firestore(),
+      serverTimestamp: () => admin.firestore.FieldValue.serverTimestamp(),
+      HttpsError, assertCallableSecurity, assertOwner, getRuntimeConfig,
+      readAccountWriteLifecycle, recordAccountWriteLifecycle,
+    }));
+
 exports.syncShopifyMerch = onCall({
   region: "us-central1",
   timeoutSeconds: 120,
@@ -20522,7 +20549,9 @@ function formatOrderItems(items) {
     const name = item?.name || "Unbekannter Artikel";
     const quantity = item?.quantity || 0;
     const size = item?.size || "Nicht angegeben";
-    return `- ${name} | Groesse: ${size} | Menge: ${quantity}`;
+    const color = item?.color || "Nicht angegeben";
+    const sku = item?.sku || "Nicht angegeben";
+    return `- ${name} | Groesse: ${size} | Farbe: ${color} | SKU: ${sku} | Menge: ${quantity}`;
   }).join("\n");
 }
 
@@ -20544,7 +20573,7 @@ function formatOrderNotification(orderId, data, financialData = {}) {
   const text = `
 Hallo 22kydwn-Team,
 
-eine Bestellung wurde serverseitig als bezahlt bestaetigt und fuer die Abwicklung freigegeben.
+eine Bestellung wurde serverseitig als bezahlt bestaetigt. Bitte Adresse, Variante und externe Uebergabe vor manueller Bestellung bei PODpartner pruefen.
 
 Bestell-ID: ${orderId}
 Erstellt am: ${createdAt}
@@ -20583,6 +20612,19 @@ exports.notifyConfirmedOrder = onDocumentWritten({
   }
 
   const orderId = event.params.orderId;
+  const notificationRef = admin.firestore().collection("orderAdminNotifications").doc(orderId);
+  // Firestore events may repeat. Never send twice after an ambiguous delivery/crash.
+  const claimed = await admin.firestore().runTransaction(async (transaction) => {
+    const current = await transaction.get(notificationRef);
+    if (current.exists) return false;
+    transaction.create(notificationRef, {
+      orderId, status: "processing", eventId: String(event.id || ""),
+      createdAt: admin.firestore.FieldValue.serverTimestamp(),
+      updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+    });
+    return true;
+  });
+  if (!claimed) return;
   const financialSnapshot = await admin.firestore().collection("orderFinancials").doc(orderId).get();
   const financialData = financialSnapshot.data() || {};
   const recipient = process.env.ORDER_NOTIFICATION_TO || DEFAULT_SUPPORT_EMAIL;
@@ -20597,7 +20639,7 @@ exports.notifyConfirmedOrder = onDocumentWritten({
   const connectionUrl = smtpConnectionUrl.value();
   if (connectionUrl) {
     try {
-      const transporter = nodemailer.createTransport(connectionUrl);
+      const transporter = nodemailer.createTransport(projectSmtpOptions(connectionUrl));
       await transporter.sendMail({
         from,
         to: recipient,
@@ -20609,7 +20651,7 @@ exports.notifyConfirmedOrder = onDocumentWritten({
     } catch (error) {
       emailStatus = "failed";
       emailError = error instanceof Error ? error.message : `${error}`;
-      logger.error("Paid order email notification failed.", {orderId, error: emailError});
+      logger.error("Paid order email notification failed.", {orderId, reason: "email_delivery_failed"});
     }
   } else {
     logger.error("SMTP_CONNECTION_URL is not configured. Cannot send paid order email.");
@@ -20631,18 +20673,29 @@ exports.notifyConfirmedOrder = onDocumentWritten({
   } catch (error) {
     pushStatus = "failed";
     pushError = error instanceof Error ? error.message : `${error}`;
-    logger.error("Paid order push notification failed.", {orderId, error: pushError});
+    logger.error("Paid order push notification failed.", {orderId, reason: "push_delivery_failed"});
   }
 
-  await snapshot.ref.set({
+  await notificationRef.set({
+    status: emailStatus === "sent" && pushStatus === "sent" ? "sent" : "attention_required",
     adminNotificationStatus: emailStatus === "sent" && pushStatus === "sent" ?
       "sent" : "attention_required",
     adminEmailNotificationStatus: emailStatus,
     adminPushNotificationStatus: pushStatus,
-    adminNotificationError: trimTextMax([emailError, pushError].filter(Boolean).join(" | "), 1000) ||
-      admin.firestore.FieldValue.delete(),
+    // Do not persist raw SMTP/provider exception text or expose it in customer-readable orders.
+    emailErrorCode: emailError ? "email_delivery_failed" : null,
+    pushErrorCode: pushError ? "push_delivery_failed" : null,
     adminNotificationUpdatedAt: admin.firestore.FieldValue.serverTimestamp(),
+    updatedAt: admin.firestore.FieldValue.serverTimestamp(),
   }, {merge: true});
+
+  await snapshot.ref.update({
+    adminNotificationStatus: admin.firestore.FieldValue.delete(),
+    adminEmailNotificationStatus: admin.firestore.FieldValue.delete(),
+    adminPushNotificationStatus: admin.firestore.FieldValue.delete(),
+    adminNotificationError: admin.firestore.FieldValue.delete(),
+    adminNotificationUpdatedAt: admin.firestore.FieldValue.delete(),
+  });
 
   logger.info("Paid order admin notification processed.", {
     orderId,

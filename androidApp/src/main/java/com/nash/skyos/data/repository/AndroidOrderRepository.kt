@@ -64,6 +64,7 @@ class AndroidOrderRepository(
                     "size" to item.size,
                     "color" to item.color,
                     "shopifyVariantId" to item.shopifyVariantId,
+                    "catalogVariantId" to item.catalogVariantId,
                     "sku" to item.sku,
                     "unitPrice" to (item.unitPrice ?: item.item.price),
                 )
@@ -111,17 +112,11 @@ class AndroidOrderRepository(
     }
 
     override suspend fun toggleCompleted(orderId: String, isCompleted: Boolean): Result<Unit> {
-        return runCatching {
-            firestore.collection("orders").document(orderId)
-                .update("isCompleted", !isCompleted)
-                .await()
-        }
+        return Result.failure(IllegalStateException("Bitte den dokumentierten Abwicklungsprozess verwenden."))
     }
 
     override suspend fun deleteOrder(orderId: String): Result<Unit> {
-        return runCatching {
-            firestore.collection("orders").document(orderId).delete().await()
-        }
+        return Result.failure(IllegalStateException("Bestellungen werden nicht gelöscht. Storno oder Erstattung müssen nachvollziehbar bearbeitet werden."))
     }
 
     private fun ordersQueryFor(currentUser: FirebaseUser): Query {
@@ -161,6 +156,8 @@ class AndroidOrderRepository(
             totalAmount = (data["totalAmount"] as? Number)?.toDouble(),
             fulfillmentProvider = data["fulfillmentProvider"] as? String,
             fulfillmentStatus = data["fulfillmentStatus"] as? String,
+            trackingNumber = data["trackingNumber"] as? String,
+            trackingURL = data["trackingURL"] as? String,
             shopifyOrderId = data["shopifyOrderId"] as? String,
             shopifyOrderName = data["shopifyOrderName"] as? String,
             shopifySyncStatus = data["shopifySyncStatus"] as? String,

@@ -8,5 +8,4 @@ data class OrderUiState(
     val canManageOrders: Boolean = false,
     val errorMessage: String? = null,
     val successMessage: String? = null,
-    val confirmingPaymentOrderIds: Set<String> = emptySet(),
 )

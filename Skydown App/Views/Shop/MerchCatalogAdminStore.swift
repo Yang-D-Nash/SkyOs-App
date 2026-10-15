@@ -1,22 +1,10 @@
 import Foundation
 import Combine
-import FirebaseFirestore
+import FirebaseAuth
 
 @MainActor
 final class MerchCatalogAdminStore: ObservableObject {
-    struct OrderFinancialSummary: Identifiable {
-        let id: String
-        let grossRevenue: Double
-        let includedTax: Double
-        let productCost: Double
-        let paymentFee: Double
-        let fulfillmentShippingCost: Double
-        let contributionMargin: Double
-        let currency: String
-        let status: String
-        let paymentStatus: String
-        let createdAt: Date
-    }
+    typealias OrderFinancialSummary = MerchOrderFinancialSummary
 
     @Published private(set) var products: [MerchandiseItem] = []
     @Published private(set) var categories: [MerchandiseCategory] = []
@@ -25,23 +13,57 @@ final class MerchCatalogAdminStore: ObservableObject {
     @Published var errorMessage: String?
     @Published private(set) var isReordering = false
     @Published private(set) var reorderNotice: String?
+    @Published private(set) var isCatalogReady = false
+    @Published private(set) var invalidated = false
 
     private let writer: any MerchCatalogWriting
-    private let firestore: Firestore
-    private var productListener: ListenerRegistration?
-    private var categoryListener: ListenerRegistration?
-    private var financialListener: ListenerRegistration?
-    private var costListener: ListenerRegistration?
-    private var productCosts: [String: [String: Any]] = [:]
+    private let reader: any MerchCatalogReading
+    private var observationTask: Task<Void, Never>?
+    private var authListener: AuthStateDidChangeListenerHandle?
+    private let sessionUID: String?
+    private var productsReady = false
+    private var costsReady = false
+    private var categoriesReady = false
+    private var productCosts: [String: MerchProductCosts] = [:]
     private var catalogProducts: [MerchandiseItem] = []
 
-    init(firestore: Firestore = Firestore.firestore(), writer: (any MerchCatalogWriting)? = nil) {
-        self.writer = writer ?? FirebaseMerchCatalogWriter(firestore: firestore)
-        self.firestore = firestore
-        observe()
+    init(reader: (any MerchCatalogReading)? = nil, writer: (any MerchCatalogWriting)? = nil) {
+        self.reader = reader ?? FirebaseMerchCatalogReader()
+        self.writer = writer ?? FirebaseMerchCatalogWriter()
+        sessionUID = Auth.auth().currentUser?.uid
+        authListener = Auth.auth().addStateDidChangeListener { [weak self] _, user in
+            let uid = user?.uid
+            Task { @MainActor [weak self] in
+                guard let self, uid != self.sessionUID else { return }
+                self.invalidateSession()
+            }
+        }
+        if sessionUID != nil { observe() } else { invalidateSession() }
+    }
+
+    private func requireSession() throws {
+        guard !invalidated, let sessionUID, Auth.auth().currentUser?.uid == sessionUID else {
+            invalidateSession()
+            throw NSError(domain: "MerchCatalog", code: 401,
+                userInfo: [NSLocalizedDescriptionKey: "Konto geändert. Shopverwaltung schließen und neu öffnen."])
+        }
+    }
+
+    private func invalidateSession() {
+        invalidated = true
+        observationTask?.cancel()
+        observationTask = nil
+        products = []; catalogProducts = []; productCosts = [:]
+        categories = []; financials = []
+        productsReady = false; costsReady = false; categoriesReady = false
+        isCatalogReady = false
+        isLoading = false
+        reorderNotice = nil
+        errorMessage = "Konto geändert. Shopverwaltung schließen und neu öffnen."
     }
 
     func reorder(collection: String, orderedIDs: [String], expectedPositions: [String: Int]) async {
+        do { try requireSession() } catch { errorMessage = error.localizedDescription; return }
         guard !isReordering else { return }
         guard ["merchandise", "merchCategories"].contains(collection),
               !orderedIDs.isEmpty, orderedIDs.count <= 400,
@@ -55,18 +77,23 @@ final class MerchCatalogAdminStore: ObservableObject {
         defer { isReordering = false }
         do {
             try await writer.reorder(collection: collection, orderedIDs: orderedIDs, expectedPositions: expectedPositions)
+            try requireSession()
             reorderNotice = "Reihenfolge gespeichert. Featured-Pieces bleiben im Kundenshop bevorzugt."
-        } catch { errorMessage = error.localizedDescription }
+        } catch { if !invalidated { errorMessage = error.localizedDescription } }
     }
 
     func save(category: MerchandiseCategory) async throws {
+        try requireSession()
         guard !category.name.trimmedAdmin.isEmpty, (0...10_000).contains(category.sortOrder) else {
             throw NSError(domain: "MerchCatalog", code: 400, userInfo: [NSLocalizedDescriptionKey: "Bitte Kategoriename und Position zwischen 0 und 10000 angeben."])
         }
         try await writer.save(category: category)
+        try requireSession()
     }
 
     func delete(category: MerchandiseCategory) async throws {
+        try requireSession()
+        try requireCatalogData()
         guard !products.contains(where: { $0.categoryId == category.id }) else {
             throw NSError(
                 domain: "MerchCatalogAdmin",
@@ -75,9 +102,12 @@ final class MerchCatalogAdminStore: ObservableObject {
             )
         }
         try await writer.deleteCategory(id: category.id)
+        try requireSession()
     }
 
     func save(product: MerchandiseItem, original: MerchandiseItem) async throws {
+        try requireSession()
+        try requireCatalogData()
         guard !product.isArchived || (!product.isVisibleInApp && !product.availableForSale) else {
             throw NSError(domain: "MerchCatalog", code: 400, userInfo: [NSLocalizedDescriptionKey: "Archivierte Pieces zuerst als Entwurf wiederherstellen."])
         }
@@ -123,79 +153,61 @@ final class MerchCatalogAdminStore: ObservableObject {
             ])
         }
         try await writer.save(product: product, original: original)
+        try requireSession()
     }
 
     func archive(product: MerchandiseItem, restore: Bool = false) async throws {
+        try requireSession()
         try await writer.archive(product: product, restore: restore)
+        try requireSession()
+    }
+
+    private func requireCatalogData() throws {
+        guard isCatalogReady else {
+            throw NSError(domain: "MerchCatalog", code: 409,
+                userInfo: [NSLocalizedDescriptionKey: "Katalog, Kategorien und private Kosten sind noch nicht vollständig vom Server geladen. Bitte Verbindung prüfen und Shopverwaltung gegebenenfalls neu öffnen."])
+        }
     }
 
     private func observe() {
-        productListener = firestore.collection("merchandise").addSnapshotListener { [weak self] snapshot, error in
-            Task { @MainActor in
-                guard let self else { return }
-                self.isLoading = false
-                if let error { self.errorMessage = error.localizedDescription; return }
-                self.catalogProducts = (snapshot?.documents.compactMap { $0.toMerchandiseItem() } ?? []).sorted {
-                    if $0.sortOrder != $1.sortOrder { return $0.sortOrder < $1.sortOrder }
-                    return $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending
+        let events = reader.events()
+        observationTask = Task { @MainActor [weak self] in
+            for await event in events {
+                guard !Task.isCancelled, let self else { return }
+                guard !self.invalidated, Auth.auth().currentUser?.uid == self.sessionUID else {
+                    self.invalidateSession()
+                    return
                 }
-                self.applyCosts()
-            }
-        }
-        costListener = firestore.collection("merchandiseCosts").addSnapshotListener { [weak self] snapshot, error in
-            Task { @MainActor in
-                guard let self else { return }
-                if let error { self.errorMessage = error.localizedDescription; return }
-                self.productCosts = Dictionary(uniqueKeysWithValues: (snapshot?.documents ?? []).map { ($0.documentID, $0.data()) })
-                self.applyCosts()
-            }
-        }
-        categoryListener = firestore.collection("merchCategories").addSnapshotListener { [weak self] snapshot, error in
-            Task { @MainActor in
-                guard let self else { return }
-                if let error { self.errorMessage = error.localizedDescription; return }
-                self.categories = (snapshot?.documents.compactMap { document in
-                    let data = document.data()
-                    guard let name = data["name"] as? String else { return nil }
-                    return MerchandiseCategory(
-                        id: document.documentID,
-                        name: name,
-                        slug: data["slug"] as? String ?? "",
-                        subtitle: data["subtitle"] as? String ?? "",
-                        imageURL: data["imageURL"] as? String ?? "",
-                        isVisibleInApp: data["isVisibleInApp"] as? Bool ?? true,
-                        sortOrder: (data["sortOrder"] as? NSNumber)?.intValue ?? 0
-                    )
-                } ?? []).sorted {
-                    if $0.sortOrder != $1.sortOrder { return $0.sortOrder < $1.sortOrder }
-                    return $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending
+                switch event {
+                case .products(let values):
+                    self.productsReady = true
+                    self.catalogProducts = values
+                    self.isLoading = false
+                    self.applyCosts()
+                case .costs(let values):
+                    self.costsReady = true
+                    self.productCosts = values
+                    self.applyCosts()
+                case .categories(let values): self.categoriesReady = true; self.categories = values
+                case .financials(let values): self.financials = values
+                case .waitingForServer(let source):
+                    switch source {
+                    case .products: self.productsReady = false
+                    case .costs: self.costsReady = false
+                    case .categories: self.categoriesReady = false
+                    case .financials: self.financials = []
+                    }
+                case .failure(let source, let message):
+                    self.errorMessage = message
+                    self.isLoading = false
+                    switch source {
+                    case .products: self.productsReady = false; self.catalogProducts = []; self.products = []; self.isLoading = false
+                    case .costs: self.costsReady = false; self.productCosts = [:]; self.applyCosts()
+                    case .categories: self.categoriesReady = false; self.categories = []
+                    case .financials: self.financials = []
+                    }
                 }
-            }
-        }
-        financialListener = firestore.collection("orderFinancials").addSnapshotListener { [weak self] snapshot, error in
-            Task { @MainActor in
-                guard let self else { return }
-                if let error { self.errorMessage = error.localizedDescription; return }
-                self.financials = (snapshot?.documents.map { document in
-                    let data = document.data()
-                    let requiredAmounts = ["grossRevenueAmount", "includedTaxAmount", "productCostAmount", "paymentFeeEstimateAmount", "fulfillmentShippingCostEstimateAmount", "contributionMarginAmount"]
-                    let complete = requiredAmounts.allSatisfy { key in
-                        (data[key] as? NSNumber)?.doubleValue.isFinite == true
-                    } && !(data["currency"] as? String ?? "").isEmpty
-                    return OrderFinancialSummary(
-                        id: document.documentID,
-                        grossRevenue: (data["grossRevenueAmount"] as? NSNumber)?.doubleValue ?? 0,
-                        includedTax: (data["includedTaxAmount"] as? NSNumber)?.doubleValue ?? 0,
-                        productCost: (data["productCostAmount"] as? NSNumber)?.doubleValue ?? 0,
-                        paymentFee: (data["paymentFeeEstimateAmount"] as? NSNumber)?.doubleValue ?? 0,
-                        fulfillmentShippingCost: (data["fulfillmentShippingCostEstimateAmount"] as? NSNumber)?.doubleValue ?? 0,
-                        contributionMargin: (data["contributionMarginAmount"] as? NSNumber)?.doubleValue ?? 0,
-                        currency: data["currency"] as? String ?? "EUR",
-                        status: complete ? (data["calculationStatus"] as? String ?? "unknown") : "cost_data_missing",
-                        paymentStatus: data["paymentStatus"] as? String ?? "pending",
-                        createdAt: (data["createdAt"] as? Timestamp)?.dateValue() ?? .distantPast
-                    )
-                } ?? []).sorted { $0.createdAt > $1.createdAt }
+                self.isCatalogReady = self.productsReady && self.costsReady && self.categoriesReady
             }
         }
     }
@@ -203,22 +215,23 @@ final class MerchCatalogAdminStore: ObservableObject {
     private func applyCosts() {
         products = catalogProducts.map { original in
             var product = original
+            // Never fall back to obsolete public cost fields while private costs are unknown.
+            product.unitCost = nil
+            product.minimumProfitAmount = nil
+            for index in product.variants.indices { product.variants[index].unitCost = nil }
             guard let id = product.id, let costs = productCosts[id] else { return product }
-            product.unitCost = (costs["unitCost"] as? NSNumber)?.doubleValue
-            product.minimumProfitAmount = (costs["minimumProfitAmount"] as? NSNumber)?.doubleValue
-            product.costCurrency = costs["costCurrency"] as? String ?? product.currency
-            let variants = costs["variantCosts"] as? [String: NSNumber] ?? [:]
+            product.unitCost = costs.unitCost
+            product.minimumProfitAmount = costs.minimumProfitAmount
+            product.costCurrency = costs.currency ?? product.currency
             for index in product.variants.indices {
-                product.variants[index].unitCost = variants[product.variants[index].id]?.doubleValue
+                product.variants[index].unitCost = costs.variants[product.variants[index].id]
             }
             return product
         }
     }
 
     deinit {
-        productListener?.remove()
-        categoryListener?.remove()
-        financialListener?.remove()
-        costListener?.remove()
+        observationTask?.cancel()
+        if let authListener { Auth.auth().removeStateDidChangeListener(authListener) }
     }
 }

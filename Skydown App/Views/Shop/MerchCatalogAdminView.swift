@@ -52,9 +52,14 @@ struct MerchCatalogAdminView: View {
         NavigationStack {
             Group {
                 if store.isLoading {
-                    ProgressView("Katalog wird geladen …")
+                    ProgressView("Serverdaten werden geladen … Internetverbindung erforderlich.")
                 } else {
                     List {
+                        if !store.isCatalogReady {
+                            Label("Bearbeitung pausiert – vollständige Serverdaten fehlen.", systemImage: "wifi.exclamationmark")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
                         Picker("Bereich", selection: $section) {
                             ForEach(Section.allCases) { Text($0.rawValue).tag($0) }
                         }
@@ -74,6 +79,7 @@ struct MerchCatalogAdminView: View {
                             financeRows
                         }
                     }
+                    .disabled(!store.isCatalogReady)
                 }
             }
             .navigationTitle("Shop verwalten")
@@ -83,6 +89,15 @@ struct MerchCatalogAdminView: View {
             }
             .searchable(text: $search, prompt: section == .finances ? "Bestell-ID suchen" : "Name, Kategorie oder SKU suchen")
             .onChange(of: section) { _, _ in search = "" }
+            .onChange(of: store.invalidated) { _, invalidated in
+                guard invalidated else { return }
+                productDraft = nil
+                categoryDraft = nil
+                pendingProducts = []
+                pendingCategories = []
+                exportDocument = nil
+                isExportPresented = false
+            }
             .navigationBarTitleDisplayMode(.inline)
             .interactiveDismissDisabled(store.isReordering)
             .disabled(store.isReordering)
@@ -91,7 +106,7 @@ struct MerchCatalogAdminView: View {
             }
             .toolbar {
                 ToolbarItem(placement: .bottomBar) {
-                    if section != .finances { EditButton().disabled(store.isReordering) }
+                    if section != .finances { EditButton().disabled(store.isReordering || !store.isCatalogReady) }
                 }
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Schließen") { dismiss() }.disabled(store.isReordering)
@@ -107,7 +122,7 @@ struct MerchCatalogAdminView: View {
                             categoryDraft = MerchandiseCategory(name: "", isVisibleInApp: false)
                         }
                     } label: { Image(systemName: "plus") }
-                    .disabled(section == .finances || store.isReordering)
+                    .disabled(section == .finances || store.isReordering || !store.isCatalogReady)
                 }
             }
             .sheet(item: $productDraft) { product in

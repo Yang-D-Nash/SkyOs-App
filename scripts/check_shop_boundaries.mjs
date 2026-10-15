@@ -12,7 +12,7 @@ const modules = [
   "MerchPublicationReadiness", "MerchAdminPhotoUpload", "MerchAdminFormatting", "MerchEditorDiscardButton",
 ];
 const violations = [];
-for (const name of ["MerchCatalogWriter", "MerchProductWriter"]) {
+for (const name of ["MerchCatalogWriter", "MerchProductWriter", "MerchCatalogReader"]) {
   const relative = `Skydown App/Services/Merchandise/${name}.swift`;
   const source = readFileSync(path.join(root, relative), "utf8");
   if (source.trimEnd().split(/\r?\n/).length > 250) violations.push(`${relative}: exceeds the 250-line adapter budget.`);
@@ -32,11 +32,11 @@ for (const name of modules) {
   const lines = source.trimEnd().split(/\r?\n/).length;
   if (lines > 450) violations.push(`${relative}: ${lines} lines exceeds the 450-line module budget; split responsibilities.`);
   const permitsStorage = name === "MerchAdminPhotoUpload";
-  const permitsFirestore = name === "MerchCatalogAdminStore";
+  const permitsFirestore = false;
   if (name === "MerchCatalogAdminStore" && /\b(setData|updateData|runTransaction|delete)\s*\(/.test(source.replace(/func delete\(/g, "func removeCategory("))) {
     violations.push(`${relative}: catalog writes belong in the injected writer, not the observable store.`);
   }
-  if (["ManualMerchOrdersStore", "ManualMerchFulfillmentStore"].includes(name) && /FirebaseFirestore|FirebaseFunctions|DocumentSnapshot|\bQuery\b/.test(source)) {
+  if (["MerchCatalogAdminStore", "ManualMerchOrdersStore", "ManualMerchFulfillmentStore"].includes(name) && /FirebaseFirestore|FirebaseFunctions|DocumentSnapshot|ListenerRegistration|\bQuery\b/.test(source)) {
     violations.push(`${relative}: order state must use the listing contract, not Firestore SDK types.`);
   }
   const presentation = ["MerchCatalogAdminView", "ManualMerchOrdersView", "ManualMerchFulfillmentEditor",
@@ -82,6 +82,10 @@ for (const relative of [
   }
 }
 const backendSource = readFileSync(path.join(root, "functions/index.js"), "utf8");
+const catalogModel = readFileSync(path.join(root, "Skydown App/Models/MerchCatalogEvent.swift"), "utf8");
+if (/^import (Firebase\w+|SwiftUI|UIKit)/m.test(catalogModel)) {
+  violations.push("MerchCatalogEvent: catalog events and private cost records must remain SDK-independent.");
+}
 const fulfillmentModel = readFileSync(path.join(root, "Skydown App/Models/Order/ManualMerchFulfillment.swift"), "utf8");
 if (/^import (Firebase\w+|SwiftUI|UIKit)/m.test(fulfillmentModel)) {
   violations.push("ManualMerchFulfillment: domain records must remain independent of database/UI SDKs.");

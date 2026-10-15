@@ -2,6 +2,16 @@
 
 ## Refactoring
 
+### Account-bound realtime catalog reader
+
+Realtime product/category/private-cost/financial subscriptions and Firestore mapping now live in injected `MerchCatalogReading` (`Services/Merchandise/MerchCatalogReader.swift`). SDK-independent events, cost records and financial summaries live in `Models/MerchCatalogEvent.swift`. Cancellation removes all four Firebase listeners. The admin store contains no Firestore SDK imports or snapshots.
+
+The store binds to the opening UID. Account change or logout permanently invalidates it, cancels observation and clears catalog/cost/financial state; event consumption and mutation entry/return check the session. The view closes editor drafts, pending delete/archive dialogs and export state on invalidation. Already dispatched writes cannot be undone by client invalidation; server Rules remain authoritative.
+
+Only server-confirmed, non-pending snapshots mark data ready. Cached/pending events revoke readiness; product editing and category deletion cannot proceed before product/category/private-cost data is complete. Read failures clear affected data. Public legacy cost fields are never a fallback for missing private costs. The UI explains paused editing and leaves the close action available. This prevents initial partial loading from opening an editor with unknown costs that could later overwrite known values.
+
+Generic-device iOS Debug compilation succeeded (`/tmp/skyos-iphone-20261015.QGZGEM/catalog-session-build.log`); static boundary and whitespace checks pass. No functional tests, live reads/writes, installation, Rules deployment or store release. Runtime account-switch/offline acceptance remains for the operator. Category-delete concurrency, all-field product revisions, Android parity and accounting are still separate open work.
+
 ### Injectable catalog writes
 
 `MerchCatalogAdminStore` delegates all persistence mutations through `MerchCatalogWriting`. Category, reorder and archive transport live in `MerchCatalogWriter.swift`; product serialization and the atomic merchandise/merchandiseCosts transaction live in `MerchProductWriter.swift`. Validation remains in the store. Existing stock, inventory and archive conflict checks, private-cost separation, null/deletion semantics and manual fulfillment configuration are preserved. No collections or live records were deleted by this refactor.

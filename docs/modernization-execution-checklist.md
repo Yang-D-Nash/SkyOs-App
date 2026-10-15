@@ -17,7 +17,7 @@ Statusdefinition: `[x]` bedeutet im Quelltext umgesetzt, nicht getestet, install
 - [x] Bestelllisten-Repository injizierbar machen; Firestore-Abfragen/Mapping aus dem Store entfernen, SDK-freie Page-/Cursor-Modelle ergänzen.
 - [x] Fulfillment-Repository injizieren; Serverzugriff, Historie und Benachrichtigungsabruf aus Editor-Store lösen.
 - [x] Katalog-Schreibzugriffe über injizierbaren Adapter abwickeln; Produkt-/Kosten-Transaktion und Kategorie-/Sortier-/Archivoperationen aus dem Store lösen.
-- [ ] Echtzeit-Katalogleser und Finanz-/Kosten-Mapping aus dem Store lösen; Kontowechsel und veraltete Listenerantworten absichern.
+- [x] Echtzeit-Katalogleser und Finanz-/Kosten-Mapping aus dem Store lösen; Kontowechsel und veraltete Listenerantworten im Quelltext absichern. Serverdaten-Vollständigkeit vor Produktbearbeitung prüfen; funktionale Abnahme bleibt offen.
 - [ ] Shopify-bezogene Übersetzungen/Testfixtures/Dokumentation nachziehen.
 - [ ] Secrets und deployte alte Funktionen separat inventarisieren und nach Freigabe stilllegen.
 

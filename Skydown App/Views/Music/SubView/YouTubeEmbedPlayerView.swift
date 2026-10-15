@@ -2,6 +2,8 @@ import SwiftUI
 
 struct YouTubeEmbedPlayerView: View {
     let item: SkydownYouTubeVideoItem
+    @State private var loadError: String?
+    @State private var reloadID = UUID()
 
     @Environment(\.dismiss) private var dismiss
     @Environment(\.colorScheme) private var colorScheme
@@ -20,9 +22,11 @@ struct YouTubeEmbedPlayerView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingRelaxed) {
                     if let embedURL {
-                        ExternalVideoEmbedSurface(urlString: embedURL.absoluteString)
+                        ExternalVideoEmbedSurface(urlString: embedURL.absoluteString, onLoadError: { loadError = $0 })
+                            .id(reloadID)
                             .frame(maxWidth: .infinity)
                             .aspectRatio(16 / 9, contentMode: .fit)
+                            .frame(minHeight: 200)
                             .clipShape(
                                 RoundedRectangle(
                                     cornerRadius: SkydownLayout.elevatedPanelRadius,
@@ -41,6 +45,20 @@ struct YouTubeEmbedPlayerView: View {
                             )
                         )
                         .frame(maxWidth: .infinity, minHeight: 220)
+                    }
+
+                    if let loadError {
+                        Label(loadError, systemImage: "exclamationmark.triangle")
+                            .font(.subheadline)
+                            .accessibilityElement(children: .combine)
+                    }
+                    if embedURL != nil {
+                        Text("Falls YouTube die Wiedergabe hier einschränkt, kannst du das Video direkt in YouTube öffnen. Einbettungs-, Alters- oder Regionsbeschränkungen kann die App nicht aufheben.")
+                            .font(.caption).foregroundStyle(.secondary)
+                        Button("Player neu laden", systemImage: "arrow.clockwise") {
+                            loadError = nil
+                            reloadID = UUID()
+                        }
                     }
 
                     VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingMicro) {

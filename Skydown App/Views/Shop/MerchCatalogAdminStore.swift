@@ -11,6 +11,7 @@ final class MerchCatalogAdminStore: ObservableObject {
     @Published private(set) var financials: [OrderFinancialSummary] = []
     @Published private(set) var isLoading = true
     @Published var errorMessage: String?
+    @Published private(set) var readErrors: [MerchCatalogSource: String] = [:]
     @Published private(set) var isReordering = false
     @Published private(set) var reorderNotice: String?
     @Published private(set) var isCatalogReady = false
@@ -55,6 +56,7 @@ final class MerchCatalogAdminStore: ObservableObject {
         observationTask = nil
         products = []; catalogProducts = []; productCosts = [:]
         categories = []; financials = []
+        readErrors = [:]
         productsReady = false; costsReady = false; categoriesReady = false
         isCatalogReady = false
         isLoading = false
@@ -169,6 +171,16 @@ final class MerchCatalogAdminStore: ObservableObject {
         }
     }
 
+    func reloadCatalog() {
+        guard !invalidated, !isReordering else { return }
+        do { try requireSession() } catch { return }
+        observationTask?.cancel()
+        productsReady = false; costsReady = false; categoriesReady = false
+        isCatalogReady = false
+        readErrors = [:]
+        observe()
+    }
+
     private func observe() {
         let events = reader.events()
         observationTask = Task { @MainActor [weak self] in
@@ -180,16 +192,18 @@ final class MerchCatalogAdminStore: ObservableObject {
                 }
                 switch event {
                 case .products(let values):
+                    self.readErrors[.products] = nil
                     self.productsReady = true
                     self.catalogProducts = values
                     self.isLoading = false
                     self.applyCosts()
                 case .costs(let values):
+                    self.readErrors[.costs] = nil
                     self.costsReady = true
                     self.productCosts = values
                     self.applyCosts()
-                case .categories(let values): self.categoriesReady = true; self.categories = values
-                case .financials(let values): self.financials = values
+                case .categories(let values): self.readErrors[.categories] = nil; self.categoriesReady = true; self.categories = values
+                case .financials(let values): self.readErrors[.financials] = nil; self.financials = values
                 case .waitingForServer(let source):
                     switch source {
                     case .products: self.productsReady = false
@@ -198,7 +212,7 @@ final class MerchCatalogAdminStore: ObservableObject {
                     case .financials: self.financials = []
                     }
                 case .failure(let source, let message):
-                    self.errorMessage = message
+                    self.readErrors[source] = message
                     self.isLoading = false
                     switch source {
                     case .products: self.productsReady = false; self.catalogProducts = []; self.products = []; self.isLoading = false

@@ -55,6 +55,19 @@ struct MerchCatalogAdminView: View {
                     ProgressView("Serverdaten werden geladen … Internetverbindung erforderlich.")
                 } else {
                     List {
+                        ForEach(MerchCatalogSource.allCases, id: \.self) { source in
+                            if let message = store.readErrors[source] {
+                                VStack(alignment: .leading, spacing: 6) {
+                                    Label(source.title, systemImage: "exclamationmark.shield")
+                                        .font(.subheadline.weight(.semibold))
+                                    Text(message).font(.caption).textSelection(.enabled)
+                                }
+                                .accessibilityElement(children: .combine)
+                            }
+                        }
+                        if !store.readErrors.isEmpty {
+                            Button("Serverzugriffe erneut laden") { store.reloadCatalog() }
+                        }
                         if !store.isCatalogReady {
                             Label("Bearbeitung pausiert – vollständige Serverdaten fehlen.", systemImage: "wifi.exclamationmark")
                                 .font(.caption)
@@ -73,13 +86,14 @@ struct MerchCatalogAdminView: View {
 
                         if section == .products {
                             productRows
+                                .disabled(!store.isCatalogReady)
                         } else if section == .categories {
                             categoryRows
+                                .disabled(!store.isCatalogReady)
                         } else {
                             financeRows
                         }
                     }
-                    .disabled(!store.isCatalogReady)
                 }
             }
             .navigationTitle("Shop verwalten")

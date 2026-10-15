@@ -2,6 +2,28 @@
 
 ## Refactoring
 
+### Device feedback: shop read failures and YouTube app identity
+
+Shop listener errors now retain their source and render inline with collection labels and retry,
+instead of the same generic permission popup for all four streams. Permission text distinguishes
+server authorization from local installation; editing still fails closed without complete private
+cost/catalog data. Financial read failure no longer disables section navigation. Live Rules read
+attempt returned HTTP 401 (expired CLI access); live permission diagnosis and correction remain open.
+
+YouTube WKWebView now identifies the real bundle ID in Referer rather than spoofing youtube.com as
+Referer/Origin, following Google's embedded-client identity documentation. Extracted shared surface
+from VideoHubView, added request identity tracking, teardown, navigation/process-error callback and
+explicit user-play requirement. Dedicated YouTube sheet adds reload and fallback guidance outside
+the player. No claim that restricted/private/age-gated videos can be forced to play. See
+shop-permissions-youtube-2026-10-15.md for source attribution and diagnostic limits.
+
+iOS device Debug build and signature verification succeeded; all three static guards and whitespace
+checks passed. No functional tests, auto playback, cloud writes or deployment. Device installation
+initially failed with CoreDeviceError 3002 / remote connection failure; outcome of retry recorded below.
+
+Retry succeeded: devicectl confirmed `App installed` for com.skydown.ios on Yang D. Nash's target
+iPhone. No automatic launch or playback. Shop live permissions remain unresolved, not claimed fixed.
+
 ### Installation package: Android manual fulfillment and account-bound order state
 
 Added separate Android fulfillment records/contract, Firebase repository, ViewModel and full-screen

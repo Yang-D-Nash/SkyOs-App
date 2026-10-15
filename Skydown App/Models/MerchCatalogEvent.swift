@@ -31,4 +31,15 @@ enum MerchCatalogEvent {
     case failure(MerchCatalogSource, String)
 }
 
-enum MerchCatalogSource { case products, costs, categories, financials }
+enum MerchCatalogSource: Hashable, CaseIterable {
+    case products, costs, categories, financials
+
+    var title: String {
+        switch self {
+        case .products: return "Produkte (merchandise)"
+        case .costs: return "Private Kosten (merchandiseCosts)"
+        case .categories: return "Kategorien (merchCategories)"
+        case .financials: return "Finanzübersicht (orderFinancials)"
+        }
+    }
+}

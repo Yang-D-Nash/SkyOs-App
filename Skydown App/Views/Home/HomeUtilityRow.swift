@@ -1,50 +1,5 @@
 import SwiftUI
 
-/// Business offerings are informational; navigation stays explicit and separate.
-struct HomeServicesOverview: View {
-    let colorScheme: ColorScheme
-    @State private var showsProjectDraft = false
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingCompact) {
-            Text(AppLocalized.text("home.services.title", fallback: "What we create"))
-                .font(AppTypography.sectionHeadline)
-                .foregroundStyle(AppColors.text(for: colorScheme))
-            service("video", title: "Video", fallback: "Video production and creative projects.")
-            service("studio", title: "Studio", fallback: "Recording, mixing and mastering.")
-            service("development", title: "Apps & AI", fallback: "App development and AI expertise for your project.")
-            service("merch", title: "Merch", fallback: "Clothing and pieces from our brand.")
-            Button { showsProjectDraft = true } label: {
-                Label(AppLocalized.text("project.draft.title", fallback: "Prepare a project"), systemImage: "square.and.pencil")
-                    .font(AppTypography.sectionHeadline)
-                    .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-            }
-            .accessibilityIdentifier("home.services.prepare_project")
-        }
-        .padding(SkydownLayout.panelPadding)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .skydownPanelSurface(colorScheme: colorScheme, accent: AppColors.accent(for: colorScheme))
-        .accessibilityIdentifier("home.services")
-        .sheet(isPresented: $showsProjectDraft) { ProjectInquiryDraftSheet() }
-    }
-
-    private func service(_ id: String, title: String, fallback: String) -> some View {
-        DisclosureGroup {
-            Text(AppLocalized.text("home.services.\(id).detail", fallback: fallback))
-                .font(AppTypography.bodyCaption)
-                .foregroundStyle(AppColors.secondaryText(for: colorScheme))
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.vertical, 8)
-        } label: {
-            Text(AppLocalized.text("home.services.\(id).title", fallback: title))
-                .font(AppTypography.sectionHeadline)
-                .foregroundStyle(AppColors.text(for: colorScheme))
-                .frame(minHeight: 44, alignment: .leading)
-        }
-        .tint(AppColors.accent(for: colorScheme))
-        .accessibilityIdentifier("home.services.\(id)")
-    }
-}
 
 struct HomeUtilityRow: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize

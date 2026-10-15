@@ -2,6 +2,29 @@
 
 ## Refactoring
 
+### Research-led brand interaction: first Home implementation
+
+Researched official Apple HIG materials/disclosure/picker/accessibility guidance, SwiftUI scroll
+alignment, Android Compose carousel patterns and Figma prototyping. Product-specific recommendations,
+source links, per-surface component matrix and remaining roadmap are recorded in
+brand-interaction-research-2026-10-15.md. No speculative 2027 framework or paid dependency introduced.
+
+Extracted HomeServicesOverview from the utility-row file into a dedicated component. Added branded
+chapter hierarchy with persistent benefit previews, one expanded detail section and real project/shop
+actions, using existing typography/colors and localized DE/EN copy. Added native snapping Music/Video
+cards with direct selection buttons and large-accessibility-text linear fallback. Selection changes
+stop the other native player; inactive embedded video is removed. Reduce Motion is respected.
+
+Figma plugin availability/account confirmed; no Figma design created or modified, no subscription
+upgrade. The connection reports a View seat; concrete file edit access remains to be established.
+Plugin-management skill guided discovery/connection verification only, not a claim of a Figma deliverable.
+
+iOS generic-device Debug build succeeded in
+`/tmp/skyos-iphone-20261015.QGZGEM/home-design-research-final-build.log`; DE/EN string files pass plutil
+and diff whitespace checks pass. No functional tests, simulator/app launch, visual screenshot review,
+device installation, Android changes, Backend deployment or Store release in this package. Home and
+other surfaces are not claimed fully redesigned or visually accepted.
+
 ### Targeted live shop Rules unblock
 
 After fresh Firebase CLI login, read the active Firestore release and confirmed it still referenced

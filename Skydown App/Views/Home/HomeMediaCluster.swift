@@ -8,16 +8,76 @@ struct HomeMediaCluster: View {
     @ObservedObject var videoPlaybackManager: HomeInlineVideoPlaybackManager
     let onOpenVideoHub: (FeaturedHomeVideo) -> Void
     let onOpenOriginal: (FeaturedHomeVideo) -> Void
+    @State private var selectedMedia: String? = "release"
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        VStack(alignment: .leading, spacing: SkydownLayout.tightRadius) {
-            HomeLatestReleaseCard(viewModel: viewModel, playbackManager: playbackManager, colorScheme: colorScheme) { track in
+        VStack(alignment: .leading, spacing: 14) {
+            HStack {
+                Text(AppLocalized.text("home.media.editorial", fallback: "Aktuell aus dem Studio"))
+                    .font(AppTypography.sectionTitle)
+                Spacer()
+                if !dynamicTypeSize.isAccessibilitySize { Text(selectedMedia == "video" ? "02 / 02" : "01 / 02")
+                    .font(.caption.monospaced())
+                    .foregroundStyle(.secondary)
+                    .accessibilityHidden(true)
+                }
+            }
+            if !dynamicTypeSize.isAccessibilitySize { HStack(spacing: 10) {
+                mediaTab("release", title: AppLocalized.text("home.media.music.title", fallback: "Music"), icon: "waveform")
+                mediaTab("video", title: AppLocalized.text("home.media.video.title", fallback: "Videos"), icon: "play.rectangle")
+            }
+            }
+            if dynamicTypeSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: 16) { releaseCard; videoCard }
+            } else {
+                ScrollView(.horizontal) {
+                    HStack(alignment: .top, spacing: 16) {
+                        releaseCard.containerRelativeFrame(.horizontal)
+                        videoCard.containerRelativeFrame(.horizontal)
+                    }
+                    .scrollTargetLayout()
+                }
+                .scrollIndicators(.hidden)
+                .scrollTargetBehavior(.viewAligned)
+                .scrollPosition(id: $selectedMedia)
+            }
+        }
+        .onChange(of: selectedMedia) { _, selection in
+            if selection == "video" { playbackManager.stop() }
+            else { videoPlaybackManager.stop() }
+        }
+    }
+
+    private func mediaTab(_ id: String, title: String, icon: String) -> some View {
+        Button {
+            withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.24)) { selectedMedia = id }
+        } label: {
+            Label(title, systemImage: icon)
+                .font(AppTypography.buttonLabel)
+                .padding(.horizontal, 16).padding(.vertical, 12)
+                .frame(maxWidth: .infinity)
+                .background(AppColors.accent(for: colorScheme).opacity(selectedMedia == id ? 0.18 : 0.04),
+                            in: RoundedRectangle(cornerRadius: 14))
+                .foregroundStyle(AppColors.text(for: colorScheme))
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(selectedMedia == id ? .isSelected : [])
+        .disabled(dynamicTypeSize.isAccessibilitySize)
+    }
+
+    private var releaseCard: some View {
+        HomeLatestReleaseCard(viewModel: viewModel, playbackManager: playbackManager, colorScheme: colorScheme) { track in
                 videoPlaybackManager.stop()
                 playbackManager.playPreview(for: track)
             }
             .id("release")
+    }
 
-            HomeLatestVideoCard(viewModel: viewModel, playbackManager: videoPlaybackManager, colorScheme: colorScheme) { video in
+    private var videoCard: some View {
+        HomeLatestVideoCard(viewModel: viewModel, playbackManager: videoPlaybackManager, colorScheme: colorScheme,
+                            isActive: dynamicTypeSize.isAccessibilitySize || selectedMedia == "video") { video in
                 playbackManager.stop()
                 videoPlaybackManager.togglePlayback(for: video)
             } onOpenVideoHub: { video in
@@ -30,7 +90,6 @@ struct HomeMediaCluster: View {
                 onOpenOriginal(video)
             }
             .id("video")
-        }
     }
 }
 
@@ -107,6 +166,7 @@ private struct HomeLatestVideoCard: View {
     @ObservedObject var viewModel: HomeViewModel
     @ObservedObject var playbackManager: HomeInlineVideoPlaybackManager
     let colorScheme: ColorScheme
+    var isActive = true
     let onPlayToggle: (FeaturedHomeVideo) -> Void
     let onOpenVideoHub: (FeaturedHomeVideo) -> Void
     let onOpenOriginal: (FeaturedHomeVideo) -> Void
@@ -122,7 +182,7 @@ private struct HomeLatestVideoCard: View {
             )
             if let video = viewModel.featuredVideo {
                 Text(video.title).font(.headline).foregroundColor(AppColors.text(for: colorScheme))
-                if video.usesEmbeddedPreview {
+                if video.usesEmbeddedPreview && isActive {
                     ExternalVideoEmbedSurface(urlString: video.embedURL)
                         .frame(height: 220)
                         .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.cardCornerRadius, style: .continuous))

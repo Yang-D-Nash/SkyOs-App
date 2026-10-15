@@ -161,7 +161,7 @@ struct HomeViewContent: View {
                                 .homeReveal(0)
 
                                 if !AppleReviewCompliance.hidesThirdPartyMediaSurfaces {
-                                    HomeServicesOverview(colorScheme: colorScheme)
+                                    HomeServicesOverview(colorScheme: colorScheme, onOpenMerch: onOpenShop ?? onOpenCart)
                                 }
 
                                 HomeUtilityRow(

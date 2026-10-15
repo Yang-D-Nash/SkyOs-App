@@ -38,4 +38,6 @@ Diese Schritte sind für den Betreiber vorbereitet, nicht vom Agenten ausgeführ
 
 ## Releasegrenze
 
+KI: Owner-Anfragen müssen vor Generierung die Serverautorisierung passieren. Fehlende verifizierte EUR-Schätzung, Budgetüberschreitung, fehlende Berechtigung und fehlendes Backend dürfen keinen direkten Modell-Fallback auslösen. Normale Nutzer gegen bestehende Server-Planbeschränkungen prüfen. Streaming-Abbruch und unklare Antworten nicht automatisch erneut senden. Direkte API-Zugriffe alter Clients separat absichern; geschätztes Anfragebudget ist kein Rechnungsdeckel.
+
 Offene Storno-/Erstattungsabläufe, Android-Editor-Parität, Belegdateien/Nachkalkulation, aktive KI-Budgetabsicherung und automatische Benachrichtigungs-Recovery sind keine erledigten Punkte. Ohne bewusste Klärung keinen uneingeschränkten Liveverkauf freigeben. Backend/Rules müssen gemeinsam und separat freigegeben ausgerollt werden; das Installieren einer App aktiviert sie nicht.

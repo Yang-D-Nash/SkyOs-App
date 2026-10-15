@@ -42,7 +42,8 @@ Statusdefinition: `[x]` bedeutet im Quelltext umgesetzt, nicht getestet, install
 ## C. Gesamte App und Kosten
 
 - [ ] Home/Music/Video/Galerie/Profile/Settings gegen einheitliche Komponenten- und Accessibilityregeln abschließen.
-- [ ] Aktiven KI-Pfad an das gewünschte Budget anbinden; Limits nicht nur als vorbereiteten Code behandeln.
+- [x] Native Standard-Textpfade an Server-Streaming mit Autorisierung vor Generierung anbinden; direkten Modell-Fallback entfernen.
+- [ ] Verifizierte EUR-Kostenschätzungen, Modell-/Fallbackkosten, übrige KI-Routen und tatsächliche Abrechnung gegen das 15-EUR-Owner-Budget abnehmen. Kein garantierter Rechnungsdeckel.
 - [ ] Security-/Lifecycle-Lücken und Aufbewahrung aus dem Risiko-Register schließen.
 - [ ] CI-Spending/Branch-Schutz und getrennten Releaseprozess auf GitHub konfigurieren (nicht lokal simulierbar).
 

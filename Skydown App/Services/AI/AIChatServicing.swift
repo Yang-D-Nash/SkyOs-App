@@ -1,6 +1,5 @@
 import Foundation
 import CoreFoundation
-import FirebaseAI
 import FirebaseFunctions
 
 struct AITextResponse {
@@ -129,26 +128,12 @@ enum AIChatServiceError: LocalizedError {
 
 struct FirebaseFunctionsAIChatService: AIChatServicing {
     var textDelivery: AITextDelivery { .streaming }
-    private static let freeTextModelName = "gemini-3.5-flash-lite"
-    private static let maximumPromptCharacters = 12_000
-
     private let functions: Functions
-    private let textModel: GenerativeModel
+    private let textService: ServerStreamingAITextService
 
-    init(
-        functions: Functions = Functions.functions(region: "us-central1"),
-        textModel: GenerativeModel? = nil
-    ) {
+    init(functions: Functions = Functions.functions(region: "us-central1")) {
         self.functions = functions
-        self.textModel = textModel ?? FirebaseAI
-            .firebaseAI(backend: .googleAI())
-            .generativeModel(
-                modelName: Self.freeTextModelName,
-                generationConfig: GenerationConfig(
-                    temperature: 0.65,
-                    maxOutputTokens: 1_024
-                )
-            )
+        self.textService = ServerStreamingAITextService(functions: functions)
     }
 
     func generateText(prompt: String, mode: String, aiLevel: String) async throws -> AITextResponse {
@@ -157,50 +142,8 @@ struct FirebaseFunctionsAIChatService: AIChatServicing {
 
     func generateText(prompt: String, mode: String, aiLevel: String,
                       onPartial: @escaping @MainActor (String) -> Void) async throws -> AITextResponse {
-        guard prompt.count <= Self.maximumPromptCharacters else { throw AIChatServiceError.promptTooLong }
         try await ensureConnectivity()
-        try Task.checkCancellation()
-        let request = Self.directTextPrompt(
-            prompt: prompt,
-            mode: mode,
-            aiLevel: aiLevel
-        )
-
-        let reply: String
-        do {
-            var accumulated = ""
-            var lastPublishedAt = 0.0
-            for try await response in try textModel.generateContentStream(request) {
-                try Task.checkCancellation()
-                guard let delta = response.text, !delta.isEmpty else { continue }
-                accumulated += delta
-                let now = ProcessInfo.processInfo.systemUptime
-                if now - lastPublishedAt >= 0.06 {
-                    await onPartial(accumulated)
-                    lastPublishedAt = now
-                }
-            }
-            try Task.checkCancellation()
-            guard let generatedText = accumulated.trimmedNilIfEmpty else {
-                throw AIChatServiceError.invalidResponse
-            }
-            reply = generatedText
-        } catch is CancellationError {
-            throw CancellationError()
-        } catch let serviceError as AIChatServiceError {
-            throw serviceError
-        } catch {
-            if Task.isCancelled { throw CancellationError() }
-            skydownDebugLog("Firebase AI Logic text request failed: \(error.localizedDescription)")
-            throw AIChatServiceError.textServiceUnavailable
-        }
-
-        return AITextResponse(
-            text: reply,
-            historyRetentionDays: UserRole.user.defaultAIHistoryRetentionDays,
-            usage: nil,
-            decision: Self.directTextDecision(mode: mode)
-        )
+        return try await textService.generateText(prompt: prompt, mode: mode, aiLevel: aiLevel, onPartial: onPartial)
     }
 
     func generateVisual(prompt: String, aiLevel: String) async throws -> AIGeneratedVisual {
@@ -269,49 +212,6 @@ struct FirebaseFunctionsAIChatService: AIChatServicing {
             resetHint: (hints?["resetHint"] as? String) ?? "",
             retryAfterSeconds: (hints?["retryAfterSeconds"] as? NSNumber)?.intValue ?? 0,
             lowerCostOption: (hints?["lowerCostOption"] as? String) ?? ""
-        )
-    }
-
-    private static func directTextPrompt(prompt: String, mode: String, aiLevel: String) -> String {
-        let boundedPrompt = prompt
-        return """
-        Du bist der 22kydwn Bot, ein klarer und hilfreicher Assistent fuer Creator, Musik, Content, Planung und Alltag.
-        Antworte in der Sprache der Nutzeranfrage. Bleibe konkret, ehrlich und kompakt. Erfinde keine angeblichen App-Aktionen, Uploads, Bestellungen oder externen Ergebnisse. Weise bei rechtlichen, medizinischen oder finanziellen Themen knapp darauf hin, dass deine Antwort keine Fachberatung ersetzt.
-
-        Gewaehlter Textmodus: \(mode)
-        Gewaehltes KI-Level: \(aiLevel)
-
-        Anfrage und freigegebener Chat-Kontext:
-        \(boundedPrompt)
-        """
-    }
-
-    private static func directTextDecision(mode: String) -> AIBotDecision {
-        AIBotDecision(
-            state: "complete",
-            route: "assistant",
-            topic: "",
-            summary: "Antwort ueber Firebase AI Logic.",
-            promptVersion: "spark-direct-v1",
-            qualityMode: mode,
-            faqMode: "",
-            ownerMode: "",
-            answerLength: "standard",
-            personalityStyle: "clear_creator_assistant",
-            loggingLevel: "minimal",
-            diagnosticsMode: "",
-            ownerDiagnosticActive: false,
-            selectedModel: freeTextModelName,
-            selectedProvider: "firebase_ai_logic_google_ai",
-            fallbackActivated: false,
-            fallbackReason: "",
-            responseLimited: false,
-            responseLimitReason: "",
-            blocked: false,
-            blockReason: "",
-            retryable: false,
-            retryReason: "",
-            trace: ["spark_direct_text"]
         )
     }
 
@@ -454,7 +354,7 @@ struct ServerBackedAITextService: AIChatServicing {
     }
 }
 
-/// Explicit opt-in only; the active direct-provider service is unchanged.
+/// Server-authorized streaming transport used by the default app service.
 struct ServerStreamingAITextService: AIChatServicing {
     enum Event { case delta(String), result([String: Any]) }
     typealias Transport = ([String: String]) throws -> AsyncThrowingStream<Event, Error>

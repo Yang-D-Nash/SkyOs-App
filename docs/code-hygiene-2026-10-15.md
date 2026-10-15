@@ -2,6 +2,14 @@
 
 ## Refactoring
 
+### Default native text through authorized server streaming
+
+Replaced direct Firebase AI Logic text generation in the iOS/Android default facades with their existing server streaming adapters. Removed direct model construction, synthetic direct-route metadata and unused client prompt helpers. Default dependency wiring remains unchanged; there is no direct-provider fallback. Existing server entitlements, quota authorization and estimated owner reservation now apply to this source path. Normal-user access behavior changes to the backend's existing plan restrictions; no entitlement exception was added.
+
+Added `scripts/check_ai_boundaries.mjs` and static CI wiring against reintroducing direct-provider bypasses in those facades. See ai-server-routing-2026-10-15.md for release/configuration limitations: accurate EUR estimates, model/fallback costs and old-client direct access remain unresolved; no universal 15 EUR invoice cap is claimed.
+
+iOS generic-device Debug build succeeded (`/tmp/skyos-iphone-20261015.QGZGEM/ai-server-routing-ios.log`) and Android Kotlin compilation succeeded (`/tmp/skyos-iphone-20261015.QGZGEM/ai-server-routing-android.log`). Static AI/shop guards and diff whitespace checks passed. No tests, paid AI calls, cloud configuration, installation or deployment.
+
 ### Own-catalog variant resolution
 
 Extracted checkout variant selection from the Functions composition root into injected `functions/src/payments/catalog-variant.js`. Missing/duplicate stored IDs, unavailable variants, stale IDs and supplied ID/option disagreement fail closed. Shopify variant references no longer select a new-order variant; existing import retirement already blocks legacy products. Compatibility option matching remains only when unambiguous. No payment or production request is triggered by this module.

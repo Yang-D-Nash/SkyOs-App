@@ -12,7 +12,7 @@ import kotlinx.coroutines.flow.buffer
 import org.reactivestreams.Subscriber
 import org.reactivestreams.Subscription
 
-/** Explicit opt-in. No automatic retry, fallback, or change to AppContainer. */
+/** Default text transport via AiChatClient. No automatic retry or direct-provider fallback. */
 class ServerStreamingAiTextClient(
     private val transport: (Map<String, Any>) -> Flow<Event>,
 ) : AiTextService {

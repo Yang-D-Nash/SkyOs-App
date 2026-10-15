@@ -112,8 +112,10 @@ freedom.
 
 1. User sends a bot, FAQ, visual, or agent request.
 2. Client includes account context and current entitlement state.
-3. Backend adapters can authorize usage and enforce limits or safeguards. The active direct text
-   path is not yet fully routed through the prepared owner budget; do not assume a universal cost cap.
+3. Default native text services now delegate to the server streaming callable before generation.
+   Backend entitlement/quota checks and the estimated owner budget therefore apply to that source path.
+   This is not deployed or runtime-verified; confirmed EUR estimation configuration is required, and
+   the 15 EUR reservation budget is not a universal provider/Firebase invoice cap.
 4. Provider execution runs only when allowed.
 5. Usage, history, and operational signals are updated.
 6. Client renders success, blocked, retry, or support-oriented states.

@@ -13,6 +13,8 @@ Identifikation/Kleinbetragsbehandlung bleiben zu klären; keine Rechnung live er
 
 ## A. Architektur und Shopify-Ablösung
 
+- [x] Auf ausdrücklichen Auftrag alle aktuell öffentlichen Inhalte der Owner-Kanäle Skydown und ZweiZwei als YouTube-Verweise live in `videographyHub` ergänzen: 37 neue Einträge (9/28, davon 35 Shorts), fünf bestehende unverändert, öffentliche Readbacks verifiziert. Originaltitel/Publikationsdatum, keine Videodatei-Uploads oder neue App-Builds, kein automatischer Folgesync: youtube-channel-import-2026-10-16.md.
+
 - [x] Nach Betreiber-Vertragsfreigabe Apple Business Free/Paid Apps als Active bestätigen; iOS-Updateentwurf 1.0.5 mit Build 10053, deutschen Updatehinweisen und ergänztem Reviewhinweis zum geschlossenen Shop speichern. Veröffentlichung auf MANUAL umgestellt. Keine Review-Einreichung, Veröffentlichung, Preis-/Tester-/Bankänderung: release/ios-update-preparation-2026-10-16.md.
 
 - [x] App Store Connect read-only prüfen: TestFlight 1.0.5 (10053) zeigt `Ready to Submit`, Verarbeitung abgeschlossen. Blocker: aktualisierten Paid Applications Schedule muss Account Holder prüfen/akzeptieren; keine Verträge angenommen, keine Review-Einreichung/Veröffentlichung oder Testeränderung vorgenommen. Details: release/ios-update-preparation-2026-10-16.md.

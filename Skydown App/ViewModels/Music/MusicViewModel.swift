@@ -928,6 +928,7 @@ struct SkydownSelectedVideoFile: Identifiable {
 }
 
 struct SkydownVideoHubItem: Identifiable {
+    var catalogMetadata = VideoCatalogMetadata()
     let id: String
     let title: String
     let projectName: String
@@ -1032,6 +1033,7 @@ struct SkydownVideoUploadRequest {
 }
 
 struct SkydownExternalVideoRequest {
+    var catalogMetadata = VideoCatalogMetadata()
     let title: String
     let projectName: String
     let email: String
@@ -1041,6 +1043,7 @@ struct SkydownExternalVideoRequest {
 }
 
 struct SkydownVideoUpdateRequest {
+    var catalogMetadata = VideoCatalogMetadata()
     let title: String
     let projectName: String
     let notes: String
@@ -1178,7 +1181,9 @@ final class FirebaseSkydownVideoHubService: SkydownVideoHubServicing {
             "createdAt": Timestamp()
         ]
 
-        try await firestore.collection(collectionName).addDocument(data: payload)
+        var catalogPayload = payload
+        catalogPayload.merge(VideoCatalogFirestore.fields(request.catalogMetadata)) { _, new in new }
+        try await firestore.collection(collectionName).addDocument(data: catalogPayload)
     }
 
     func updateVideo(
@@ -1212,6 +1217,8 @@ final class FirebaseSkydownVideoHubService: SkydownVideoHubServicing {
         if !request.isPublic {
             updates["isHomeFeatured"] = false
         }
+
+        updates.merge(VideoCatalogFirestore.fields(request.catalogMetadata)) { _, new in new }
 
         try await firestore.collection(collectionName)
             .document(video.id)
@@ -1410,6 +1417,7 @@ final class FirebaseSkydownVideoHubService: SkydownVideoHubServicing {
         }
 
         return SkydownVideoHubItem(
+            catalogMetadata: VideoCatalogFirestore.metadata(from: data),
             id: document.documentID,
             title: title,
             projectName: projectName,
@@ -1599,6 +1607,7 @@ private func stageSecurityScopedUploadFile(
 
 @MainActor
 final class SkydownVideoHubViewModel: ObservableObject {
+    @Published var newVideoCatalogMetadata = VideoCatalogMetadata()
     @Published var videoTitle = ""
     @Published var projectName = ""
     @Published var email = ""
@@ -1661,6 +1670,9 @@ final class SkydownVideoHubViewModel: ObservableObject {
     }
 
     func configure(currentUser: User?) {
+        if self.currentUser?.id != currentUser?.id {
+            newVideoCatalogMetadata = .init()
+        }
         self.currentUser = currentUser
         let nextIsAdmin = currentUser?.canManageVideos == true
         isAdmin = nextIsAdmin
@@ -1797,6 +1809,7 @@ final class SkydownVideoHubViewModel: ObservableObject {
         do {
             try await service.addExternalVideo(
                 SkydownExternalVideoRequest(
+                    catalogMetadata: newVideoCatalogMetadata.normalized,
                     title: trimmedTitle,
                     projectName: trimmedProject,
                     email: trimmedEmail,
@@ -1809,6 +1822,7 @@ final class SkydownVideoHubViewModel: ObservableObject {
             videoTitle = ""
             notes = ""
             externalVideoURL = ""
+            newVideoCatalogMetadata = .init()
             isNewVideoPublic = true
             showUserToast("YouTube-Link wurde gespeichert.", style: .success)
         } catch {
@@ -1829,7 +1843,8 @@ final class SkydownVideoHubViewModel: ObservableObject {
         projectName: String,
         notes: String,
         externalURL: String,
-        isPublic: Bool
+        isPublic: Bool,
+        catalogMetadata: VideoCatalogMetadata? = nil
     ) async -> Bool {
         guard isAdmin else { return false }
 
@@ -1860,6 +1875,7 @@ final class SkydownVideoHubViewModel: ObservableObject {
             try await service.updateVideo(
                 video,
                 request: SkydownVideoUpdateRequest(
+                    catalogMetadata: (catalogMetadata ?? video.catalogMetadata).normalized,
                     title: trimmedTitle,
                     projectName: trimmedProject,
                     notes: trimmedNotes,

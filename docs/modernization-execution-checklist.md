@@ -13,6 +13,8 @@ Identifikation/Kleinbetragsbehandlung bleiben zu klären; keine Rechnung live er
 
 ## A. Architektur und Shopify-Ablösung
 
+- [x] Ersten nativen iOS-Katalogschritt umsetzen: Suche, kombinierte Kanal-/Format-/Artistfilter, paginierte Kunden-/Adminlisten, pflegbare Kategorie-/Artist-/Song-Metadaten, DE/EN und accountbezogener UI-Reset. Signierter Debug-Build erfolgreich; keine Tests/Geräteabnahme/Installation oder Live-Datenänderung. Nicht im eingereichten Build 10053; Android, echte Artist-/Songverknüpfung und serverseitige Skalierung offen: video-catalog-navigation-2026-10-16.md.
+
 - [x] Auf ausdrücklichen Auftrag alle aktuell öffentlichen Inhalte der Owner-Kanäle Skydown und ZweiZwei als YouTube-Verweise live in `videographyHub` ergänzen: 37 neue Einträge (9/28, davon 35 Shorts), fünf bestehende unverändert, öffentliche Readbacks verifiziert. Originaltitel/Publikationsdatum, keine Videodatei-Uploads oder neue App-Builds, kein automatischer Folgesync: youtube-channel-import-2026-10-16.md.
 
 - [x] Nach Betreiber-Vertragsfreigabe Apple Business Free/Paid Apps als Active bestätigen; iOS-Updateentwurf 1.0.5 mit Build 10053, deutschen Updatehinweisen und ergänztem Reviewhinweis zum geschlossenen Shop speichern. Veröffentlichung auf MANUAL umgestellt. Keine Review-Einreichung, Veröffentlichung, Preis-/Tester-/Bankänderung: release/ios-update-preparation-2026-10-16.md.

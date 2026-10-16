@@ -35,6 +35,9 @@ struct VideoHubView: View {
     @State private var showsEquipment = false
     @State private var showsClipSelection = false
     @State private var clipPage = 0
+    @State private var catalogQuery = VideoCatalogQuery()
+    @State private var catalogAccountID: String?
+    @State private var adminCatalogPage = 0
     @State private var showsCollaborations = false
     @State private var originalViewerTarget: VideoOriginalViewerTarget?
     let onBack: (() -> Void)?
@@ -60,7 +63,8 @@ struct VideoHubView: View {
         return viewModel.videos.firstIndex { $0.id == selectedVideo.id } ?? 0
     }
 
-    private var clipPageCount: Int { max(1, (viewModel.videos.count + 5) / 6) }
+    private var catalogResults: [SkydownVideoHubItem] { catalogQuery.results(in: viewModel.videos) }
+    private var clipPageCount: Int { max(1, (catalogResults.count + 5) / 6) }
     private var currentClipPage: Int { min(clipPage, clipPageCount - 1) }
 
     var body: some View {
@@ -86,6 +90,10 @@ struct VideoHubView: View {
                             }
                         }
                     )
+                    if !viewModel.videos.isEmpty {
+                        VideoCatalogControls(query: $catalogQuery, videos: viewModel.videos,
+                            resultCount: catalogResults.count, colorScheme: colorScheme)
+                    }
                     playerCard
                         .id(VideoHubSectionAnchor.player.rawValue)
                     if !viewModel.videos.isEmpty {
@@ -96,9 +104,16 @@ struct VideoHubView: View {
                             summary: selectedVideo?.title
                         ) {
                             LazyVStack(alignment: .leading, spacing: 0) {
-                                ForEach(Array(viewModel.videos.dropFirst(currentClipPage * 6).prefix(6))) { video in
+                                if catalogResults.isEmpty {
+                                    SkydownStatePanel(title: AppLocalized.text("video.catalog.empty", fallback: "Keine passenden Videos"),
+                                        message: AppLocalized.text("video.catalog.empty_hint", fallback: "Ändere deine Suche oder setze die Filter zurück."),
+                                        colorScheme: colorScheme, systemImage: "magnifyingglass",
+                                        actionTitle: AppLocalized.text("video.catalog.reset", fallback: "Filter zurücksetzen"),
+                                        action: { catalogQuery = .init() })
+                                }
+                                ForEach(Array(catalogResults.dropFirst(currentClipPage * 6).prefix(6))) { video in
                                     VideoClipSelectionRow(
-                                        title: video.title, project: video.projectName,
+                                        title: video.title, project: video.catalogChannel.isEmpty ? video.projectName : video.catalogChannel,
                                         isSelected: selectedVideo?.id == video.id,
                                         colorScheme: colorScheme,
                                         onSelect: {
@@ -230,10 +245,32 @@ struct VideoHubView: View {
             viewModel.configure(currentUser: authManager.userSession)
         }
         .onReceive(authManager.$userSession) { user in
+            if catalogAccountID != user?.id {
+                catalogAccountID = user?.id
+                catalogQuery = .init()
+                showingAdminEditor = false
+                showingUploadComposer = false
+                editingVideoID = nil
+            }
             viewModel.configure(currentUser: user)
+        }
+        .onChange(of: viewModel.isAdmin) { _, isAdmin in
+            if !isAdmin {
+                catalogQuery = .init()
+                showingAdminEditor = false
+                editingVideoID = nil
+            }
         }
         .onReceive(viewModel.$videos) { videos in
             activateInitialSelectionIfNeeded(with: videos)
+            let pages = max(1, (catalogQuery.results(in: videos).count + 5) / 6)
+            clipPage = min(clipPage, pages - 1)
+            adminCatalogPage = min(adminCatalogPage, pages - 1)
+        }
+        .onChange(of: catalogQuery) { _, _ in
+            clipPage = 0
+            adminCatalogPage = 0
+            showsClipSelection = true
         }
         .onDisappear {
             playbackManager.stop()
@@ -668,6 +705,8 @@ struct VideoHubView: View {
                     )
             }
 
+            VideoCatalogEditor(metadata: $viewModel.newVideoCatalogMetadata, colorScheme: colorScheme)
+
             Toggle(isOn: $viewModel.isNewVideoPublic) {
                 Label(
                     viewModel.isNewVideoPublic
@@ -959,7 +998,14 @@ struct VideoHubView: View {
                     colorScheme: colorScheme, systemImage: "play.rectangle"
                 )
             } else {
-                ForEach(Array(viewModel.videos.enumerated()), id: \.element.id) { index, video in
+                VideoCatalogControls(query: $catalogQuery, videos: viewModel.videos,
+                    resultCount: catalogResults.count, colorScheme: colorScheme)
+                    .disabled(editingVideoID != nil)
+                if catalogResults.isEmpty {
+                    Text(AppLocalized.text("video.catalog.empty", fallback: "Keine passenden Videos"))
+                        .foregroundStyle(AppColors.secondaryText(for: colorScheme))
+                }
+                ForEach(Array(catalogResults.dropFirst(min(adminCatalogPage, clipPageCount - 1) * 6).prefix(6).enumerated()), id: \.element.id) { index, video in
                     VideoHubLibraryRow(
                         video: video,
                         isAdmin: viewModel.isAdmin,
@@ -1013,7 +1059,7 @@ struct VideoHubView: View {
                                     editingVideoID = nil
                                 }
                             },
-                            onSave: { title, projectName, notes, externalURL, isPublic in
+                            onSave: { title, projectName, notes, externalURL, isPublic, metadata in
                                 Task {
                                     let didSave = await viewModel.updateVideo(
                                         video,
@@ -1021,7 +1067,8 @@ struct VideoHubView: View {
                                         projectName: projectName,
                                         notes: notes,
                                         externalURL: externalURL,
-                                        isPublic: isPublic
+                                        isPublic: isPublic,
+                                        catalogMetadata: metadata
                                     )
                                     if didSave {
                                         withAnimation(SkydownMotion.preferredScreenTransition(accessibilityReduceMotion: reduceMotion)) {
@@ -1037,6 +1084,10 @@ struct VideoHubView: View {
                                 : .move(edge: .top).combined(with: .opacity)
                         )
                     }
+                }
+                if clipPageCount > 1 {
+                    SkydownPageControls(page: $adminCatalogPage, pageCount: clipPageCount)
+                        .disabled(editingVideoID != nil)
                 }
             }
         }
@@ -1535,7 +1586,7 @@ private struct VideoHubLibraryRow: View {
         let actionLayout = dynamicTypeSize.isAccessibilitySize
             ? AnyLayout(VStackLayout(spacing: SkydownLayout.stackSpacingPill))
             : AnyLayout(HStackLayout(spacing: SkydownLayout.stackSpacingPill))
-        return VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingCompact) {
+        VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingCompact) {
             metadataLayout {
                 listThumb
                 VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingNano) {
@@ -1744,13 +1795,14 @@ private struct VideoOwnerEditPanel: View {
     let video: SkydownVideoHubItem
     let colorScheme: ColorScheme
     let onCancel: () -> Void
-    let onSave: (String, String, String, String, Bool) -> Void
+    let onSave: (String, String, String, String, Bool, VideoCatalogMetadata) -> Void
 
     @State private var title: String
     @State private var projectName: String
     @State private var notes: String
     @State private var externalURL: String
     @State private var isPublic: Bool
+    @State private var catalogMetadata: VideoCatalogMetadata
 
     private var sourceLabel: String {
         let fileName = video.fileName.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -1767,7 +1819,7 @@ private struct VideoOwnerEditPanel: View {
         video: SkydownVideoHubItem,
         colorScheme: ColorScheme,
         onCancel: @escaping () -> Void,
-        onSave: @escaping (String, String, String, String, Bool) -> Void
+        onSave: @escaping (String, String, String, String, Bool, VideoCatalogMetadata) -> Void
     ) {
         self.video = video
         self.colorScheme = colorScheme
@@ -1778,6 +1830,7 @@ private struct VideoOwnerEditPanel: View {
         _notes = State(initialValue: video.notes)
         _externalURL = State(initialValue: video.openURLString)
         _isPublic = State(initialValue: video.isPublic)
+        _catalogMetadata = State(initialValue: video.catalogMetadata)
     }
 
     var body: some View {
@@ -1847,6 +1900,8 @@ private struct VideoOwnerEditPanel: View {
                     )
             }
 
+            VideoCatalogEditor(metadata: $catalogMetadata, colorScheme: colorScheme)
+
             Toggle(isOn: $isPublic) {
                 Label(
                     isPublic
@@ -1884,7 +1939,7 @@ private struct VideoOwnerEditPanel: View {
                     cornerRadius: SkydownLayout.denseRadius,
                     verticalPadding: 11,
                     expandToFullWidth: true,
-                    action: { onSave(title, projectName, notes, externalURL, isPublic) }
+                    action: { onSave(title, projectName, notes, externalURL, isPublic, catalogMetadata.normalized) }
                 )
                 .frame(maxWidth: .infinity, alignment: .leading)
             }

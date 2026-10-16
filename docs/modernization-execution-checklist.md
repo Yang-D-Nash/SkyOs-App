@@ -13,6 +13,8 @@ Identifikation/Kleinbetragsbehandlung bleiben zu klären; keine Rechnung live er
 
 ## A. Architektur und Shopify-Ablösung
 
+- [x] Tangajoe007 als dritten freigegebenen YouTube-Kanal ergänzen: 44 eindeutige Inhalte live importiert (2 Videos, 17 Shorts, 26 Release-Zuordnungen mit einer Überschneidung), 42 bestehende Einträge unverändert; öffentlicher Readback 86 insgesamt. Verifizierte Release-Credits und tatsächliche Topic-/Kollaborations-Herausgeber berücksichtigen; keine Konto-/Artist-Seitenrechte vergeben, keine Videodateien oder Store-Reviewänderung: tangajoe-youtube-import-2026-10-16.md.
+
 - [x] Ersten nativen iOS-Katalogschritt umsetzen: Suche, kombinierte Kanal-/Format-/Artistfilter, paginierte Kunden-/Adminlisten, pflegbare Kategorie-/Artist-/Song-Metadaten, DE/EN und accountbezogener UI-Reset. Signierter Debug-Build erfolgreich; keine Tests/Geräteabnahme/Installation oder Live-Datenänderung. Nicht im eingereichten Build 10053; Android, echte Artist-/Songverknüpfung und serverseitige Skalierung offen: video-catalog-navigation-2026-10-16.md.
 
 - [x] Auf ausdrücklichen Auftrag alle aktuell öffentlichen Inhalte der Owner-Kanäle Skydown und ZweiZwei als YouTube-Verweise live in `videographyHub` ergänzen: 37 neue Einträge (9/28, davon 35 Shorts), fünf bestehende unverändert, öffentliche Readbacks verifiziert. Originaltitel/Publikationsdatum, keine Videodatei-Uploads oder neue App-Builds, kein automatischer Folgesync: youtube-channel-import-2026-10-16.md.

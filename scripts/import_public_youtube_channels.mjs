@@ -4,7 +4,10 @@ import path from 'node:path';
 import {approvedChannels, discoverPublicChannel} from './lib/public-youtube-channel-inventory.mjs';
 
 const inventory = [];
-for (const channel of approvedChannels) inventory.push(await discoverPublicChannel(channel));
+const handle = process.argv.find(arg => arg.startsWith('--channel='))?.slice('--channel='.length);
+const channels = handle ? approvedChannels.filter(channel => channel.handle === handle) : approvedChannels;
+if (!channels.length) throw new Error('Channel is not in the owner-approved allowlist.');
+for (const channel of channels) inventory.push(await discoverPublicChannel(channel));
 if (process.argv.includes('--inventory')) {
   console.log(JSON.stringify({schemaVersion: 1, inventory}, null, 2));
 } else {
@@ -56,6 +59,10 @@ if (process.argv.includes('--inventory')) {
     if (additions.length > 450) throw new Error('Import exceeds atomic batch bound.');
     const writes = additions.map(item => ({update: {name: `${root}/videographyHub/youtube-${item.id}`, fields: {
       title: value(item.title), projectName: value(item.channelName),
+      catalogChannel: value(item.channelName),
+      ...(item.releaseTitle ? {catalogCategory: value('music'), catalogSongTitle: value(item.releaseSongTitle),
+        catalogArtistNames: {arrayValue: {values: item.releaseArtistNames.map(value)}},
+        sourceReleasePlaylistID: value(item.releasePlaylistId)} : {}),
       notes: value(`${item.channelName} · YouTube${item.kind === 'shorts' ? ' Short' : item.kind === 'streams' ? ' Livestream' : ''}`),
       fileName: value(`source-${item.id}`), mimeType: value('video/youtube'),
       externalURL: value(item.url), embedURL: value(`https://www.youtube.com/embed/${item.id}`),
@@ -64,6 +71,7 @@ if (process.argv.includes('--inventory')) {
       isPublic: {booleanValue: true}, isHomeFeatured: {booleanValue: false},
       sourceProvider: value('youtube'), sourceFileID: value(item.id),
       sourceChannelID: value(item.channelId), sourceChannelHandle: value(item.channelHandle),
+      sourceCatalogChannelID: value(item.catalogChannelId),
       sourceContentKind: value(item.kind), importSource: value('owner-approved-public-channels-2026-10-16'),
       createdAt: {timestampValue: item.publishedAt}, sourcePublishedAt: {timestampValue: item.publishedAt},
       embeddingAllowed: {booleanValue: item.embeddingAllowed},

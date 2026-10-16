@@ -1,6 +1,6 @@
 # Store Console Submission Worksheet
 
-Last documentation audit: 2026-08-10 CEST. Candidate-wide release audit still pending.
+Last documentation audit: 2026-10-16 CEST. Candidate-wide device/release acceptance still pending.
 
 Use this worksheet while filling App Store Connect and Google Play Console. It is intentionally
 practical: copy the relevant wording, then confirm the account-specific fields in the consoles.
@@ -13,7 +13,7 @@ practical: copy the relevant wording, then confirm the account-specific fields i
 4. Map screenshots; confirm first frame shows `22kydwn`
 5. Set privacy/terms/support/imprint URLs (below)
 6. Sandbox purchase + restore smoke
-7. Activate Firebase AI Logic with the Gemini Developer API and pass a production Bot prompt smoke
+7. Verify the current server-streaming AI endpoints, consent and account/budget configuration; operator prompt smoke before release (no test execution authorized here)
 8. Submit for review / promote internal draft only when QA and documented release blockers are green
 
 ## Current Build Identity
@@ -23,8 +23,11 @@ practical: copy the relevant wording, then confirm the account-specific fields i
 | iOS | `com.skydown.ios` | App Store: `Skydown x 22`; launcher: `22kydwn` | `1.0.5` build `10053` |
 | Android | `com.nash.skyos` | `22kydwn` | `1.0.5` versionCode `10046` |
 
-Apple publicly serves version `1.0.4` since 2026-08-08. Version `1.0.5` is a new source candidate;
-no 1.0.5 archive, upload, review submission or rollout has been performed.
+Apple publicly serves version `1.0.4` since 2026-08-08. Version `1.0.5` is the update candidate.
+On 2026-10-16 its signed Release build, local archive and authorized Xcode binary upload succeeded
+(`EXPORT SUCCEEDED`); three gRPC-family dSYM warnings remain. Apple processing/selectability is
+not yet verified; details in `ios-update-preparation-2026-10-16.md`. No review submission or
+public rollout was performed.
 
 Android versionCode `10046` is source identity for the next shared candidate. Do not describe it as
 publicly available until a Play production rollout has actually completed.
@@ -55,14 +58,18 @@ these URLs in App Store Connect and Play Console.
 
 ## App Review Notes
 
+Draft only: confirm actual account access, enabled subscription products, endpoint availability,
+privacy disclosures and device behavior before copying into App Store Connect. The closed merch shop
+is intentional, not a promise of working live checkout in this release.
+
 ```text
 Core review path: launch the app, sign in or create an account, then review AI, Music, Video, Shop, Orders, Profile, and Settings. Legal, support, privacy, account deletion, and restore/subscription surfaces are available in Settings.
 
-The backend for Firebase Auth, Firestore, Storage, Cloud Functions, App Check, AI, commerce, and membership state is live for review. If subscription products are attached, use Apple sandbox test users / Google license testing for purchase and restore verification.
+The merchandise shop is intentionally paused in this update. The collection can be browsed, but customer orders and checkout are not available while the shop is closed. Invoice automation is not part of this release. The existing app and bundle identifier are unchanged.
 
 Skydown x 22 is the App Store product name. 22kydwn is the in-app platform and launcher identity. Skydown is the operator context. Video: Skydown Entertainment. Music: ZweiZwei. Merch: existing line identities in Shop.
 
-Version 1.0.5 keeps JANNO, MAVE040, Tangajoe007, Dangu, Yang D. Nash and ThaDude visible even when Firestore contains incomplete or duplicate Artist documents. Owner video management uses YouTube links only and supports creating, validating, editing, publishing or hiding, featuring and deleting entries without Firebase video-file uploads. YouTube cards, thumbnails and playback/browser fallbacks were refined. The temporary Shop closure screen, replayable intro and consent-gated Firebase AI Logic text bot remain available.
+Version 1.0.5 modernizes navigation, branded presentation and reusable interface components across Home, Music, Video, Shop, Profile and Settings. Music entry and track selection, product color/size/quantity selection, and account-bound checkout handling have been revised. Administrative content controls are restricted to authorized accounts. AI text uses server-backed streaming rather than the historical direct-client Spark path.
 ```
 
 ## EU DSA Trader Information

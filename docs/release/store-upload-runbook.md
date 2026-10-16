@@ -1,6 +1,6 @@
 # 22kydwn Store Upload Runbook
 
-Last updated: 2026-08-10 CEST (1.0.4 is live; 1.0.5 source candidate improves YouTube presentation and admin UX.)
+Last updated: 2026-10-16 CEST (existing-app update preparation; shop intentionally paused).
 Owner: Release Engineering
 
 Single source of truth for current release state: this file.
@@ -23,6 +23,31 @@ If any other release note conflicts with this runbook, follow this runbook.
 - Play Billing Library: `8.3.0`
 
 ## Current Release Status
+
+### 2026-10-16 update preparation
+
+- Existing listing, not a new app: public Apple lookup reports **Skydown x 22 1.0.4**, bundle
+  `com.skydown.ios`. Source is **1.0.5 (10053)**; App Store Connect build availability is not yet checked.
+- Modernization checkpoint `a1386c0fa3b301e5812c90f257298b0d2511ca96` is on GitHub `main`.
+  Local static guards passed. CI/tests were explicitly skipped; no fresh functional acceptance implied.
+- **2026-10-16: Release build and archive 1.0.5 (10053) succeeded; Xcode binary upload completed
+  with `Uploaded Skydown App / EXPORT SUCCEEDED`.** Apple processing/selectability is not yet verified.
+  Three missing gRPC-family dSYM warnings remain; review details in the preparation handoff.
+  No review submission or public rollout was performed. Public version remains 1.0.4 as last observed.
+- Shop config was read-only verified as `isOpen: false`. Owner intentionally defers selling and
+  invoice automation. Customers can browse the collection; source checkout UI is paused for normal
+  customers. This is source/config inspection, not a complete on-device purchase-block verification.
+- Invoice/outbox modules are unfinished backend drafts, not deployed. Do not include them in a broad
+  Functions rollout or promise automatic invoice delivery in review notes/release copy.
+- Current native AI text source uses server streaming. The old Spark/direct-client architecture below
+  is historical, not the update's routing contract. Blaze is owner-reported enabled. Endpoint/config
+  compatibility, account authorization, consent and budget behavior require current release acceptance.
+- The owner subsequently requested continuation using the signed-in Apple account: a binary upload
+  via Xcode is authorized after archive validation. This does not authorize cloud deployment, shop
+  opening, review submission or public release. Fresh Release compilation and identity evidence are recorded
+  in `docs/release/ios-update-preparation-2026-10-16.md` when available.
+
+### Historical observations (through August; revalidate rather than assume current)
 
 - Live Apple storefront: **Skydown x 22 1.0.4**, publicly reported by Apple since 2026-08-08. The accepted submission history associates it with build `10052`; the installed app uses **22kydwn** as its platform and launcher identity.
 - Current source candidate: iOS **1.0.5 (10053)** and Android **1.0.5 (10046)**. It improves YouTube URL normalization, card/thumbnail presentation and playback/browser fallbacks, and refines the complete owner/admin create/edit/publish/hide/feature/delete flow. It is **not archived, uploaded, submitted or public** yet.

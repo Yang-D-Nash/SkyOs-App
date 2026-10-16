@@ -6,6 +6,21 @@ Single source of truth for live release state is `docs/release/store-upload-runb
 
 ## Current RC Snapshot
 
+### Update preparation — 2026-10-16
+
+Existing Apple app update: public 1.0.4 → source 1.0.5 (10053), same `com.skydown.ios`.
+The shop remains closed by owner decision; invoice automation is deferred. Release build/archive
+and authorized Apple binary upload succeeded on 2026-10-16; processing/selectability still needs
+confirmation. Three third-party gRPC-family dSYM upload warnings remain. No cloud rollout or review
+submission/public release was performed. GitHub checkpoint
+`a1386c0f` includes unwired backend drafts and is not a release approval. See the updated runbook
+and `docs/release/ios-update-preparation-2026-10-16.md` for actual build evidence and remaining gates.
+
+The August snapshot below is historical. In particular its direct-client Spark AI description,
+old device acceptance and old remote configuration checks do not certify the October candidate.
+
+### Historical snapshot
+
 Status as of 2026-08-11 CEST:
 
 - Umbrella rebrand to **22kydwn** is in code, legal, store copy, and README.

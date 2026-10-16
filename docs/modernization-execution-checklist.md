@@ -13,6 +13,8 @@ Identifikation/Kleinbetragsbehandlung bleiben zu klären; keine Rechnung live er
 
 ## A. Architektur und Shopify-Ablösung
 
+- [x] Bestehendes iOS-App-Update 1.0.5 (10053) vorbereiten: Release-Identitätsprüfung, signierter Release-Build und Archiv erfolgreich; nach ausdrücklicher Fortsetzungsfreigabe Xcode-Upload nach App Store Connect erfolgreich (`EXPORT SUCCEEDED`). Drei gRPC-dSYM-Warnungen offen; Apple-Verarbeitung, Geräteabnahme und Review-Einreichung nicht bestätigt/ausgeführt. Shop live read-only geschlossen bestätigt, keine Cloudänderung: release/ios-update-preparation-2026-10-16.md.
+
 - [x] Separaten Kundenmail-Handler nach bestätigter Zahlung ergänzen: Artikel/Farbe/Größe/Menge, abgeglichene Bruttobeträge und Lieferhinweis; private Versandstatus ohne interne Kalkulation. Syntax/Boundary/Whitespace geprüft, keine Tests oder Cloud-Veröffentlichung. Rechnungs-PDF, Versandwiederherstellung und Versandnachweis weiterhin offen: customer-order-communication-2026-10-16.md.
 
 - [x] Aktuellen Build mit entfernter Home-Fußnote und X-only-Settingsschließen auf iPhone von Yang D. Nash installieren; devicectl bestätigt `com.skydown.ios`, Sequenz 3916. Buildlog `/tmp/skyos-settings-close-icon-20261016.log` erfolgreich. Keine Deinstallation/Datenlöschung oder Cloud-/Storeänderung; funktionale Geräteabnahme offen.

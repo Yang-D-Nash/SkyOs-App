@@ -31,9 +31,13 @@ If any other release note conflicts with this runbook, follow this runbook.
 - Modernization checkpoint `a1386c0fa3b301e5812c90f257298b0d2511ca96` is on GitHub `main`.
   Local static guards passed. CI/tests were explicitly skipped; no fresh functional acceptance implied.
 - **2026-10-16: Release build and archive 1.0.5 (10053) succeeded; Xcode binary upload completed
-  with `Uploaded Skydown App / EXPORT SUCCEEDED`.** Apple processing/selectability is not yet verified.
+  with `Uploaded Skydown App / EXPORT SUCCEEDED`.** Signed-in TestFlight readback subsequently
+  confirms 1.0.5 (10053) **Ready to Submit**. App Store distribution-version selection is still open.
   Three missing gRPC-family dSYM warnings remain; review details in the preparation handoff.
   No review submission or public rollout was performed. Public version remains 1.0.4 as last observed.
+- **Owner action required:** App Store Connect requests Account Holder/Legal acceptance of the
+  updated Paid Applications Schedule (and current Developer Program License Agreement if needed).
+  No agreement was accepted, no new distribution version saved and no submission performed.
 - Shop config was read-only verified as `isOpen: false`. Owner intentionally defers selling and
   invoice automation. Customers can browse the collection; source checkout UI is paused for normal
   customers. This is source/config inspection, not a complete on-device purchase-block verification.

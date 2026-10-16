@@ -13,6 +13,8 @@ Identifikation/Kleinbetragsbehandlung bleiben zu klären; keine Rechnung live er
 
 ## A. Architektur und Shopify-Ablösung
 
+- [x] App Store Connect read-only prüfen: TestFlight 1.0.5 (10053) zeigt `Ready to Submit`, Verarbeitung abgeschlossen. Blocker: aktualisierten Paid Applications Schedule muss Account Holder prüfen/akzeptieren; keine Verträge angenommen, keine Review-Einreichung/Veröffentlichung oder Testeränderung vorgenommen. Details: release/ios-update-preparation-2026-10-16.md.
+
 - [x] Bestehendes iOS-App-Update 1.0.5 (10053) vorbereiten: Release-Identitätsprüfung, signierter Release-Build und Archiv erfolgreich; nach ausdrücklicher Fortsetzungsfreigabe Xcode-Upload nach App Store Connect erfolgreich (`EXPORT SUCCEEDED`). Drei gRPC-dSYM-Warnungen offen; Apple-Verarbeitung, Geräteabnahme und Review-Einreichung nicht bestätigt/ausgeführt. Shop live read-only geschlossen bestätigt, keine Cloudänderung: release/ios-update-preparation-2026-10-16.md.
 
 - [x] Separaten Kundenmail-Handler nach bestätigter Zahlung ergänzen: Artikel/Farbe/Größe/Menge, abgeglichene Bruttobeträge und Lieferhinweis; private Versandstatus ohne interne Kalkulation. Syntax/Boundary/Whitespace geprüft, keine Tests oder Cloud-Veröffentlichung. Rechnungs-PDF, Versandwiederherstellung und Versandnachweis weiterhin offen: customer-order-communication-2026-10-16.md.

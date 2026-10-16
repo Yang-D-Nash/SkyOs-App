@@ -48,6 +48,19 @@ Xcode export/upload completed using the existing account and `-allowProvisioning
 Log `/tmp/skyos-ios-app-store-upload-20261016.log`. The uploaded archive is 1.0.5 (10053).
 This is transport success, not App Store processing completion, review acceptance or publication.
 
+### App Store Connect readback
+
+The signed-in Chrome session was inspected on 2026-10-16. TestFlight shows version **1.0.5**,
+build **10053**, status **Ready to Submit**, expiring in 90 days. Processing is therefore no longer
+pending. The existing internal group Main is displayed (12 invites); no tester/group assignment
+or invitation was changed during inspection. This TestFlight status is not App Store review approval.
+
+The Apps page also displays a blocking notice: the Account Holder/Legal role must review and accept
+the updated Paid Applications Schedule in Business, after accepting the latest Developer Program
+License Agreement if required. No agreement was accepted on the owner's behalf. Distribution still
+lists iOS 1.0.4 Ready for Distribution; no new 1.0.5 distribution-version form was created or saved.
+Owner contract acceptance is required before continuing update submission preparation.
+
 Three upload-symbol warnings remain: missing matching dSYMs for `grpc.framework`, `grpcpp.framework`
 and `openssl_grpc.framework`. The binary upload succeeded despite these warnings. Crash symbolication
 inside those third-party libraries may be incomplete; do not describe the symbol upload as clean.
@@ -55,8 +68,9 @@ No automatic repeat upload, dependency upgrade or fabricated dSYM was attempted.
 
 ## Remaining release gates
 
-1. Confirm the uploaded build finishes processing and is selectable in App Store Connect.
-   Review symbol warnings separately; preserve the successful archive and matching app dSYMs.
+1. Account Holder reviews/accepts the required Apple agreements, then recheck the notice and create
+   or open the 1.0.5 distribution version and confirm build selection. Processing is confirmed via
+   TestFlight Ready to Submit. Review symbol warnings separately; preserve the successful archive.
 2. Operator acceptance on the actual candidate: launch/login, Home, Music/video playback, AI/consent,
    Profile/Settings/legal/account deletion, membership/restore if enabled, closed-Shop customer flow.
    Automated test suites remain unexecuted under the current owner instruction.

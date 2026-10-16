@@ -38,6 +38,10 @@ If any other release note conflicts with this runbook, follow this runbook.
 - **Owner action required:** App Store Connect requests Account Holder/Legal acceptance of the
   updated Paid Applications Schedule (and current Developer Program License Agreement if needed).
   No agreement was accepted, no new distribution version saved and no submission performed.
+- **Subsequent resolution on 2026-10-16:** owner reported accepting the agreements; Business readback
+  confirmed Free/Paid Apps agreements Active. Created/saved 1.0.5 distribution draft with build 10053,
+  German update notes and a closed-shop clarification appended to existing review notes. Manual
+  release selected; no automatic publication. Status Prepare for Submission; Add for Review not clicked.
 - Shop config was read-only verified as `isOpen: false`. Owner intentionally defers selling and
   invoice automation. Customers can browse the collection; source checkout UI is paused for normal
   customers. This is source/config inspection, not a complete on-device purchase-block verification.

@@ -61,6 +61,27 @@ License Agreement if required. No agreement was accepted on the owner's behalf. 
 lists iOS 1.0.4 Ready for Distribution; no new 1.0.5 distribution-version form was created or saved.
 Owner contract acceptance is required before continuing update submission preparation.
 
+### Agreement resolved and update draft saved
+
+After the owner reported acceptance, signed-in Business readback showed both Free Apps Agreement
+and Paid Apps Agreement **Active** on 2026-10-16. No agreement was accepted by the assistant.
+
+The 1.0.5 iOS distribution-version draft was created and build **10053** selected through Apple's
+visible form. Release type was changed from Apple's automatic default to **MANUAL** before saving.
+Existing rating was retained; no tester groups, sales availability, screenshots, pricing, bank/tax
+forms or existing app description were changed. Only German is currently localized; no additional
+localization was silently created.
+
+German What's New saved:
+
+> Überarbeitete Oberfläche und Navigation in Home, Musik, Video, Shop, Profil und Einstellungen. Verbesserte Musikdarstellung, Produktdetails und Auswahl von Farben, Größen und Mengen. Die Kollektion kann bereits angesehen werden. Bestellungen sind derzeit pausiert.
+
+Existing review notes were preserved, with a clarification appended for update 1.0.5 (10053):
+closed shop, browse-only customers, no invoice automation, server-backed AI streaming superseding
+historical direct-client routing. Existing reviewer credentials were not printed or changed.
+The saved page shows **Prepare for Submission**; **Add for Review was not clicked**.
+Source/device/backend acceptance and review metadata gates below remain open.
+
 Three upload-symbol warnings remain: missing matching dSYMs for `grpc.framework`, `grpcpp.framework`
 and `openssl_grpc.framework`. The binary upload succeeded despite these warnings. Crash symbolication
 inside those third-party libraries may be incomplete; do not describe the symbol upload as clean.
@@ -68,9 +89,8 @@ No automatic repeat upload, dependency upgrade or fabricated dSYM was attempted.
 
 ## Remaining release gates
 
-1. Account Holder reviews/accepts the required Apple agreements, then recheck the notice and create
-   or open the 1.0.5 distribution version and confirm build selection. Processing is confirmed via
-   TestFlight Ready to Submit. Review symbol warnings separately; preserve the successful archive.
+1. Agreements and draft/build assignment are now confirmed. Preserve the successful archive and
+   assess the symbol warnings separately. No need to accept the same contracts again or re-upload.
 2. Operator acceptance on the actual candidate: launch/login, Home, Music/video playback, AI/consent,
    Profile/Settings/legal/account deletion, membership/restore if enabled, closed-Shop customer flow.
    Automated test suites remain unexecuted under the current owner instruction.

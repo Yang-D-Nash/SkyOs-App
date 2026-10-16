@@ -3,6 +3,23 @@ import SwiftUI
 struct VideoCatalogEditor: View {
     @Binding var metadata: VideoCatalogMetadata
     let colorScheme: ColorScheme
+    var catalogVideos: [SkydownVideoHubItem] = []
+
+    private var linkedSongs: [VideoCatalogMetadata] {
+        Dictionary(grouping: catalogVideos.map(\.catalogMetadata).filter { !$0.songID.isEmpty },
+                   by: \.songID).compactMap { $0.value.first }
+            .sorted { $0.songTitle.localizedStandardCompare($1.songTitle) == .orderedAscending }
+    }
+
+    private var selectedSong: Binding<String> {
+        Binding(get: { metadata.songID }, set: { id in
+            metadata.songID = id
+            if let song = linkedSongs.first(where: { $0.songID == id }) {
+                metadata.songTitle = song.songTitle
+                metadata.artists = song.artists
+            }
+        })
+    }
 
     private var artistText: Binding<String> {
         Binding(get: { metadata.artists.joined(separator: ", ") },
@@ -12,6 +29,15 @@ struct VideoCatalogEditor: View {
     var body: some View {
         DisclosureGroup(AppLocalized.text("video.catalog.organize", fallback: "Katalog-Zuordnung")) {
             VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingCompact) {
+                if !linkedSongs.isEmpty {
+                    Picker(AppLocalized.text("video.catalog.song_filter", fallback: "Song"), selection: selectedSong) {
+                        Text(AppLocalized.text("video.catalog.unspecified", fallback: "Nicht zugeordnet")).tag("")
+                        ForEach(linkedSongs, id: \.songID) { song in Text(song.songTitle).tag(song.songID) }
+                        if !metadata.songID.isEmpty && !linkedSongs.contains(where: { $0.songID == metadata.songID }) {
+                            Text(metadata.songTitle).tag(metadata.songID)
+                        }
+                    }.frame(minHeight: 44)
+                }
                 SkydownTextInput(title: AppLocalized.text("video.catalog.channel", fallback: "Kanal"),
                     text: $metadata.channel, colorScheme: colorScheme, placeholder: "Skydown / ZweiZwei")
                 Picker(AppLocalized.text("video.catalog.format", fallback: "Format"), selection: $metadata.format) {

@@ -705,7 +705,8 @@ struct VideoHubView: View {
                     )
             }
 
-            VideoCatalogEditor(metadata: $viewModel.newVideoCatalogMetadata, colorScheme: colorScheme)
+            VideoCatalogEditor(metadata: $viewModel.newVideoCatalogMetadata, colorScheme: colorScheme,
+                               catalogVideos: viewModel.videos)
 
             Toggle(isOn: $viewModel.isNewVideoPublic) {
                 Label(
@@ -1054,6 +1055,7 @@ struct VideoHubView: View {
                         VideoOwnerEditPanel(
                             video: video,
                             colorScheme: colorScheme,
+                            catalogVideos: viewModel.videos,
                             onCancel: {
                                 withAnimation(SkydownMotion.preferredScreenTransition(accessibilityReduceMotion: reduceMotion)) {
                                     editingVideoID = nil
@@ -1794,6 +1796,7 @@ private struct VideoHubLibraryRow: View {
 private struct VideoOwnerEditPanel: View {
     let video: SkydownVideoHubItem
     let colorScheme: ColorScheme
+    let catalogVideos: [SkydownVideoHubItem]
     let onCancel: () -> Void
     let onSave: (String, String, String, String, Bool, VideoCatalogMetadata) -> Void
 
@@ -1818,11 +1821,13 @@ private struct VideoOwnerEditPanel: View {
     init(
         video: SkydownVideoHubItem,
         colorScheme: ColorScheme,
+        catalogVideos: [SkydownVideoHubItem],
         onCancel: @escaping () -> Void,
         onSave: @escaping (String, String, String, String, Bool, VideoCatalogMetadata) -> Void
     ) {
         self.video = video
         self.colorScheme = colorScheme
+        self.catalogVideos = catalogVideos
         self.onCancel = onCancel
         self.onSave = onSave
         _title = State(initialValue: video.title)
@@ -1900,7 +1905,7 @@ private struct VideoOwnerEditPanel: View {
                     )
             }
 
-            VideoCatalogEditor(metadata: $catalogMetadata, colorScheme: colorScheme)
+            VideoCatalogEditor(metadata: $catalogMetadata, colorScheme: colorScheme, catalogVideos: catalogVideos)
 
             Toggle(isOn: $isPublic) {
                 Label(

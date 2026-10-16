@@ -6,13 +6,14 @@ enum VideoCatalogFirestore {
             format: data["sourceContentKind"] as? String ?? "",
             category: data["catalogCategory"] as? String ?? "",
             artists: data["catalogArtistNames"] as? [String] ?? [],
-            songTitle: data["catalogSongTitle"] as? String ?? "").normalized
+            songTitle: data["catalogSongTitle"] as? String ?? "",
+            songID: data["catalogSongID"] as? String ?? data["sourceReleasePlaylistID"] as? String ?? "").normalized
     }
 
     static func fields(_ value: VideoCatalogMetadata) -> [String: Any] {
         let metadata = value.normalized
         return ["catalogChannel": metadata.channel, "sourceContentKind": metadata.format,
                 "catalogCategory": metadata.category, "catalogArtistNames": metadata.artists,
-                "catalogSongTitle": metadata.songTitle]
+                "catalogSongTitle": metadata.songTitle, "catalogSongID": metadata.songID]
     }
 }

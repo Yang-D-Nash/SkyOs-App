@@ -274,6 +274,7 @@ struct ArtistPageView: View {
                     } else {
                         heroCard
                         spotlightCard
+                        ArtistVideoCatalogSection(artistPageID: page.id)
                         topTracksCard
                         linksCard
                     }

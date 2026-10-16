@@ -4,6 +4,17 @@ Statusdefinition: `[x]` bedeutet im Quelltext umgesetzt, nicht getestet, install
 
 ## Pausenstand 2026-10-16
 
+### Anschlussarbeit: öffentlicher Artist-/Song-/Videokatalog
+
+- [x] 36 vorhandene Medieneinträge über stabile Song-IDs zuordnen und Firebase-Readback prüfen; keine Rollen-/Artist-Seitenänderungen.
+- [x] iOS-Artist-Seiten um aufklappbaren Song-/Videokatalog, begrenzte sichtbare Gruppen, Lade-/Fehlerzustände und YouTube-Wiedergabe ergänzen.
+- [x] Songfilter und bestehende Song-Auswahl in der Owner-Metadatenpflege implementieren; signierter Debugbuild erfolgreich, keine Funktionstests.
+- [x] Source-Regeln um importierte YouTube-Metadaten ergänzen; bestehende Admin-/Owner-Grenzen beibehalten.
+- [ ] Regelkorrektur separat prüfen und gezielt veröffentlichen, native Owner-Bearbeitung und Wiedergabe vom Betreiber abnehmen lassen.
+- [ ] Anschließenden Store-Build erstellen/hochladen; bereits eingereichtes 1.0.5 (10053) unverändert lassen.
+
+Details: [artist-song-video-links-2026-10-16.md](artist-song-video-links-2026-10-16.md).
+
 Übergabe: [pause-handoff-2026-10-16.md](pause-handoff-2026-10-16.md).
 Rechnungs-/Outboxmodule sind noch nicht verdrahtete Entwürfe. Keine neue Installation,
 kein Cloud-Rollout beim Pausenabschluss. GitHub-Checkpoint auf `main` anschließend ausdrücklich

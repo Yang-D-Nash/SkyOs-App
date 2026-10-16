@@ -6,6 +6,7 @@ struct VideoCatalogMetadata: Equatable {
     var category = ""
     var artists: [String] = []
     var songTitle = ""
+    var songID = ""
 
     var normalized: Self {
         func clean(_ value: String, limit: Int = 100) -> String {
@@ -14,7 +15,7 @@ struct VideoCatalogMetadata: Equatable {
         return Self(channel: clean(channel), format: ["videos", "shorts", "streams"].contains(format) ? format : "",
                     category: VideoCatalogCategory(rawValue: category)?.rawValue ?? "",
                     artists: Array(Set(artists.map { clean($0) }.filter { !$0.isEmpty })).sorted().prefix(20).map { $0 },
-                    songTitle: clean(songTitle, limit: 180))
+                    songTitle: clean(songTitle, limit: 180), songID: clean(songID, limit: 256))
     }
 }
 
@@ -37,7 +38,8 @@ struct VideoCatalogQuery: Equatable {
     var format = ""
     var category = ""
     var artist = ""
-    var isActive: Bool { !text.isEmpty || !channel.isEmpty || !format.isEmpty || !category.isEmpty || !artist.isEmpty }
+    var songID = ""
+    var isActive: Bool { !text.isEmpty || !channel.isEmpty || !format.isEmpty || !category.isEmpty || !artist.isEmpty || !songID.isEmpty }
 
     func results(in videos: [SkydownVideoHubItem]) -> [SkydownVideoHubItem] {
         let tokens = text.split(whereSeparator: { $0.isWhitespace }).map { Self.fold(String($0)) }
@@ -49,6 +51,7 @@ struct VideoCatalogQuery: Equatable {
                 (format.isEmpty || metadata.format == format) &&
                 (category.isEmpty || metadata.category == category) &&
                 (artist.isEmpty || video.catalogArtistLabels.contains(artist)) &&
+                (songID.isEmpty || metadata.songID == songID) &&
                 tokens.allSatisfy { haystack.contains($0) }
         }
     }

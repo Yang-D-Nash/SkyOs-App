@@ -32,6 +32,14 @@ struct VideoCatalogControls: View {
                 if !artists.isEmpty {
                     selector("Artist", selection: $query.artist, values: artists.map { ($0, $0) })
                 }
+                let songs = Dictionary(grouping: videos.filter { !$0.catalogMetadata.songID.isEmpty },
+                                       by: { $0.catalogMetadata.songID })
+                if !songs.isEmpty {
+                    selector(AppLocalized.text("video.catalog.song_filter", fallback: "Song"), selection: $query.songID,
+                             values: songs.map { id, media in
+                                 (id, media.first?.catalogMetadata.songTitle ?? id)
+                             }.sorted { $0.1.localizedStandardCompare($1.1) == .orderedAscending })
+                }
                 if !categories.isEmpty {
                     selector(AppLocalized.text("video.catalog.category", fallback: "Kategorie"), selection: $query.category,
                              values: categories.map { ($0.rawValue, $0.title) })

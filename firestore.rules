@@ -417,11 +417,16 @@ service cloud.firestore {
         "updatedAt",
         "updatedBy",
         "sourceProvider",
-        "sourceFileID"
+        "sourceFileID",
+        "catalogChannel", "sourceContentKind", "catalogCategory", "catalogArtistNames",
+        "catalogSongTitle", "catalogSongID", "sourceChannelID", "sourceChannelHandle",
+        "sourceCatalogChannelID", "sourceReleasePlaylistID", "importSource",
+        "sourcePublishedAt", "importedAt", "embeddingAllowed"
       ])
       && requiredString(request.resource.data.title, 1, 120)
       && requiredString(request.resource.data.projectName, 1, 80)
-      && requiredString(request.resource.data.email, 5, 160)
+      && (requiredString(request.resource.data.email, 5, 160)
+        || (request.resource.data.sourceProvider == "youtube" && request.resource.data.email == ""))
       && requiredString(request.resource.data.fileName, 1, 256)
       && requiredString(request.resource.data.mimeType, 3, 160)
       && optionalMapString(request.resource.data, "notes", 1000)
@@ -430,7 +435,8 @@ service cloud.firestore {
       && optionalMapShortUrlOrBlank(request.resource.data, "embedURL")
       && optionalMapString(request.resource.data, "storagePath", 512)
       && requiredString(request.resource.data.uploaderName, 1, 80)
-      && requiredString(request.resource.data.uploaderEmail, 5, 160)
+      && (requiredString(request.resource.data.uploaderEmail, 5, 160)
+        || (request.resource.data.sourceProvider == "youtube" && request.resource.data.uploaderEmail == ""))
       && optionalMapString(request.resource.data, "uploaderID", 128)
       && request.resource.data.isPublic is bool
       && request.resource.data.isHomeFeatured is bool
@@ -439,6 +445,23 @@ service cloud.firestore {
       && optionalMapString(request.resource.data, "updatedBy", 128)
       && validMediaProvider(request.resource.data.sourceProvider)
       && optionalMapString(request.resource.data, "sourceFileID", 256)
+      && optionalMapString(request.resource.data, "catalogChannel", 100)
+      && optionalMapString(request.resource.data, "catalogSongTitle", 180)
+      && optionalMapString(request.resource.data, "catalogSongID", 256)
+      && (!('sourceContentKind' in request.resource.data)
+        || request.resource.data.sourceContentKind in ["", "videos", "shorts", "streams"])
+      && (!('catalogCategory' in request.resource.data)
+        || request.resource.data.catalogCategory in ["", "music", "performance", "backstage", "film"])
+      && (!('catalogArtistNames' in request.resource.data)
+        || (request.resource.data.catalogArtistNames is list && request.resource.data.catalogArtistNames.size() <= 20))
+      && optionalMapString(request.resource.data, "sourceChannelID", 128)
+      && optionalMapString(request.resource.data, "sourceChannelHandle", 100)
+      && optionalMapString(request.resource.data, "sourceCatalogChannelID", 128)
+      && optionalMapString(request.resource.data, "sourceReleasePlaylistID", 256)
+      && optionalMapString(request.resource.data, "importSource", 160)
+      && optionalMapTimestamp(request.resource.data, "sourcePublishedAt")
+      && optionalMapTimestamp(request.resource.data, "importedAt")
+      && (!('embeddingAllowed' in request.resource.data) || request.resource.data.embeddingAllowed is bool)
       && hasVideoSource(request.resource.data);
     }
 

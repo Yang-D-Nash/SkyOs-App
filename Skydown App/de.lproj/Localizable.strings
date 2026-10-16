@@ -1716,3 +1716,9 @@
 "video.catalog.editor_hint" = "Namen dienen der Katalogsuche. Sie vergeben keine Artist-Seiten oder Kontorechte.";
 "video.catalog.empty" = "Keine passenden Videos";
 "video.catalog.empty_hint" = "Ändere deine Suche oder setze die Filter zurück.";
+"video.catalog.song_filter" = "Song";
+"artist.catalog.title" = "Songs & Videos";
+"artist.catalog.error" = "Katalog konnte nicht geladen werden.";
+"artist.catalog.retry" = "Erneut laden";
+"artist.catalog.empty" = "Noch keine verknüpften Videos.";
+"artist.catalog.more" = "Weitere Songs & Videos";

@@ -91,6 +91,8 @@ struct AIConversationSessionStrip: View {
 }
 
 struct AIConversationSessionsSheet: View {
+    @State private var search = ""
+    @State private var page = 0
     let title: String
     let accent: Color
     let colorScheme: ColorScheme
@@ -108,6 +110,13 @@ struct AIConversationSessionsSheet: View {
         sessions.first { $0.id == activeSessionID }
     }
 
+    private var matchingSessions: [AIScriptHistorySessionSummary] {
+        let query = search.trimmingCharacters(in: .whitespacesAndNewlines)
+        return sessions.filter { query.isEmpty || $0.title.localizedStandardContains(query) }
+    }
+    private var pageCount: Int { max(1, (matchingSessions.count + 7) / 8) }
+    private var currentPage: Int { min(max(0, page), pageCount - 1) }
+
     var body: some View {
         NavigationStack {
             ScrollView {
@@ -115,16 +124,16 @@ struct AIConversationSessionsSheet: View {
                     if let activeSession {
                         VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingPill) {
                             Text(AppLocalized.text("ai.sessions.active_chat", fallback: "Active chat"))
-                                .font(.caption2.weight(.black))
+                                .font(AppTypography.sectionEyebrow)
                                 .foregroundColor(accent)
 
-                            TextField(activeSession.title, text: $renameDraft)
-                                .textInputAutocapitalization(.sentences)
-                                .disableAutocorrection(true)
-                                .padding(.horizontal, 14)
-                                .padding(.vertical, 12)
-                                .background(AppColors.secondaryBackground(for: colorScheme))
-                                .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.elevatedPanelRadius, style: .continuous))
+                            SkydownTextInput(
+                                title: AppLocalized.text("ai.sessions.active_chat", fallback: "Active chat"),
+                                text: $renameDraft,
+                                colorScheme: colorScheme,
+                                placeholder: activeSession.title
+                            )
+                            .disabled(isBusy)
 
                             HStack(spacing: SkydownLayout.stackSpacingPill) {
                                 SkydownPremiumIconAction(
@@ -159,15 +168,19 @@ struct AIConversationSessionsSheet: View {
 
                     VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingPill) {
                         Text(AppLocalized.text("ai.sessions.list_title", fallback: "Chats"))
-                            .font(.caption2.weight(.black))
+                            .font(AppTypography.cardTitle)
+                            .accessibilityAddTraits(.isHeader)
                             .foregroundColor(accent)
 
-                        if sessions.isEmpty {
-                            Text(AppLocalized.text("ai.sessions.empty", fallback: "No history yet."))
-                                .font(.subheadline.weight(.semibold))
-                                .foregroundColor(AppColors.secondaryText(for: colorScheme))
+                        if matchingSessions.isEmpty {
+                            SkydownStatePanel(
+                                title: AppLocalized.text("ai.sessions.list_title", fallback: "Chats"),
+                                message: search.isEmpty ? AppLocalized.text("ai.sessions.empty", fallback: "No history yet.") : AppLocalized.text("ai.sessions.no_match", fallback: "No matching chats. Try another title."),
+                                colorScheme: colorScheme,
+                                systemImage: "bubble.left.and.bubble.right"
+                            )
                         } else {
-                            ForEach(sessions) { session in
+                            ForEach(Array(matchingSessions.dropFirst(currentPage * 8).prefix(8))) { session in
                                 Button(action: { onSelectSession(session.id) }) {
                                     AIConversationSessionRow(
                                         session: session,
@@ -179,6 +192,9 @@ struct AIConversationSessionsSheet: View {
                                 .buttonStyle(.plain)
                                 .disabled(isBusy)
                             }
+                            if pageCount > 1 {
+                                SkydownPageControls(page: $page, pageCount: pageCount).disabled(isBusy)
+                            }
                         }
                     }
                 }
@@ -186,8 +202,11 @@ struct AIConversationSessionsSheet: View {
                 .padding(.top, 18)
                 .padding(.bottom, 28)
             }
-            .background(AppColors.primaryBackground(for: colorScheme).ignoresSafeArea())
+            .background(SkydownScreenBackground(colorScheme: colorScheme, world: .intelligence))
             .navigationTitle(title)
+            .searchable(text: $search, prompt: AppLocalized.text("ai.sessions.search", fallback: "Find a chat"))
+            .onChange(of: search) { _, _ in page = 0 }
+            .onChange(of: sessions.map(\.id)) { _, _ in page = 0 }
             .navigationBarTitleDisplayMode(.inline)
             .skydownNavigationChrome(colorScheme: colorScheme)
             .toolbar {

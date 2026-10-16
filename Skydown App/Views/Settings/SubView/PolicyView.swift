@@ -30,10 +30,7 @@ struct PolicyView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingSection) {
-                    Text(title)
-                        .font(.title2.bold())
-                        .foregroundStyle(AppColors.text(for: colorScheme))
-                        .frame(maxWidth: .infinity, alignment: .leading)
+                    SkydownScreenHeading(title: title, colorScheme: colorScheme)
 
                     if let lastUpdated, !lastUpdated.isEmpty {
                         Text(
@@ -54,14 +51,11 @@ struct PolicyView: View {
                                 fallback: "This information is provided for transparency and is updated on an ongoing basis."
                             )
                         )
-                        .font(.caption)
+                        .font(AppTypography.bodyCaption)
                         .foregroundStyle(AppColors.secondaryText(for: colorScheme))
                         .padding(12)
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        .background(
-                            RoundedRectangle(cornerRadius: SkydownLayout.tightRadius, style: .continuous)
-                                .fill(AppColors.secondaryBackground(for: colorScheme).opacity(0.65))
-                        )
+                        .skydownPanelSurface(colorScheme: colorScheme, cornerRadius: SkydownLayout.tightRadius, appearance: .quiet)
                         .accessibilityLabel(
                             AppLocalized.text("legal.ui.transparency_a11y", fallback: "Transparency notice before policy text")
                         )
@@ -71,7 +65,7 @@ struct PolicyView: View {
                         VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingRelaxed) {
                             ForEach(Array(parsedParagraphs.enumerated()), id: \.offset) { _, paragraph in
                                 Text(paragraph)
-                                    .font(.body)
+                                    .font(AppTypography.body)
                                     .foregroundStyle(AppColors.text(for: colorScheme))
                                     .lineSpacing(3)
                                     .textSelection(.enabled)
@@ -80,7 +74,7 @@ struct PolicyView: View {
                         }
                     } else {
                         Text(text)
-                            .font(.body)
+                            .font(AppTypography.body)
                             .foregroundStyle(AppColors.text(for: colorScheme))
                             .lineSpacing(3)
                             .textSelection(.enabled)
@@ -100,7 +94,7 @@ struct PolicyView: View {
                         .padding(.top, 4)
                     }
                 }
-                .padding(20)
+                .padding(SkydownLayout.screenHorizontalPadding)
             }
             .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
@@ -121,7 +115,13 @@ struct PolicyView: View {
                     .skydownInteractiveFeedback()
                 }
             }
-            .background(AppColors.primaryBackground(for: colorScheme).ignoresSafeArea())
+            .background {
+                ZStack {
+                    AppColors.primaryBackground(for: colorScheme)
+                    SkydownAtmosphereBackdrop(colorScheme: colorScheme, world: .administration, showsBrandMark: false)
+                }
+                .ignoresSafeArea()
+            }
         }
     }
 }

@@ -52,12 +52,11 @@ struct MerchandiseDetailView: View {
     }
 
     private var availableSizes: [String] {
-        let resolved = MerchandiseVariantResolver.availableSizes(for: item)
-        return resolved.isEmpty ? ["XS", "S", "M", "L", "XL"] : resolved
+        MerchandiseVariantResolver.availableSizes(for: item, includeUnavailable: true)
     }
 
     private var availableColors: [String] {
-        MerchandiseVariantResolver.availableColors(for: item, size: selectedSize)
+        MerchandiseVariantResolver.availableColors(for: item, size: selectedSize, includeUnavailable: true)
     }
 
     private var resolvedVariant: MerchandiseVariant? {
@@ -69,22 +68,31 @@ struct MerchandiseDetailView: View {
         )
     }
 
+    // Browsing a prepared colorway must not imply that it can be purchased.
+    private var previewVariant: MerchandiseVariant? {
+        try? MerchandiseVariantResolver.resolveVariant(
+            for: item, size: selectedSize, color: selectedColor.trimmedNonEmpty,
+            requiresAvailability: false
+        )
+    }
+
     private var isSelectionValid: Bool {
         !selectedSize.isEmpty &&
         selectedQuantity > 0 &&
-        selectedUnitPrice.isFinite && selectedUnitPrice >= 0 &&
+        selectedUnitPrice.isFinite && selectedUnitPrice > 0 &&
         selectedCurrency == item.currency.trimmingCharacters(in: .whitespacesAndNewlines).uppercased() &&
         (item.variants.isEmpty || resolvedVariant != nil)
     }
 
-    private var selectedUnitPrice: Double { resolvedVariant?.price ?? item.price }
+    private var selectedUnitPrice: Double { previewVariant?.price ?? item.price }
 
     private var selectedCurrency: String {
-        (resolvedVariant?.currency ?? item.currency).trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
+        (previewVariant?.currency ?? item.currency).trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
     }
 
     private var canOrder: Bool {
         isSelectionValid && authManager.userSession != nil && storeIsOpen && item.available
+            && item.availableForSale && !item.isArchived
     }
 
     private var selectionSummary: String {
@@ -122,7 +130,7 @@ struct MerchandiseDetailView: View {
     }
 
     private var shippingTrustLine: String {
-        "Versandstatus und finale Kosten siehst du vor dem Absenden klar im Checkout."
+        "Bestellung bei unserem Produktionspartner nach bestätigtem Zahlungseingang. Lieferzeit bis zu 6 Wochen ab Zahlungseingang. Versandkosten siehst du vor dem Kauf."
     }
 
     private var supportTrustLine: String {
@@ -149,7 +157,17 @@ struct MerchandiseDetailView: View {
         "Skydown Original mit sauberer Variantenzuordnung."
     }
 
+    private var selectedVariantImageURLs: [String] {
+        (previewVariant?.imageURLs ?? []).compactMap { value -> String? in
+            let trimmed = value.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard let url = URL(string: trimmed), url.scheme?.lowercased() == "https",
+                  url.host != nil, url.user == nil, url.password == nil else { return nil }
+            return trimmed
+        }
+    }
+
     private var heroImageURLs: [String] {
+        if !selectedVariantImageURLs.isEmpty { return Array(selectedVariantImageURLs.prefix(8)) }
         let customOverride = item.customImageOverride.trimmedNonEmpty
         let ordered = item.imageURLs.filter { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
         guard let customOverride else {
@@ -236,6 +254,19 @@ struct MerchandiseDetailView: View {
                     }
                 )
 
+                MerchBuyerSelection(
+                    sizes: availableSizes, colors: availableColors,
+                    size: $selectedSize, color: $selectedColor,
+                    quantity: $selectedQuantity, colorScheme: colorScheme
+                )
+
+                if !selectedColor.isEmpty && selectedVariantImageURLs.isEmpty {
+                    Label("Allgemeine Produktansicht · Für \(selectedColor) ist noch kein eigenes Farbbild hinterlegt.", systemImage: "photo")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+
                 MerchDetailReadinessStrip(
                     colorScheme: colorScheme,
                     readinessTitle: readinessTitle,
@@ -262,6 +293,11 @@ struct MerchandiseDetailView: View {
                 .tint(AppColors.accent(for: colorScheme))
                 .accessibilityIdentifier("shop.detail.purchase_info.expand")
 
+                if let guide = item.sizeGuide {
+                    MerchSizeGuideView(guide: guide)
+                        .tint(AppColors.accent(for: colorScheme))
+                }
+
                 if let story = item.description.trimmedNonEmpty {
                     MerchDetailSectionCard(title: AppLocalized.text("shop.detail.section.story", fallback: "Story"), colorScheme: colorScheme) {
                         Text(story)
@@ -282,95 +318,6 @@ struct MerchandiseDetailView: View {
                                 colorScheme: colorScheme
                             )
                         }
-                    }
-                }
-
-                MerchDetailSectionCard(title: AppLocalized.text("shop.detail.section.size", fallback: "Groesse"), colorScheme: colorScheme) {
-                    ScrollView(.horizontal, showsIndicators: false) {
-                        HStack(spacing: SkydownLayout.stackSpacingMicro) {
-                            ForEach(availableSizes, id: \.self) { size in
-                                Button {
-                                    selectedSize = size
-                                    SkydownHaptics.selection()
-                                } label: {
-                                    MerchVariantPill(
-                                        text: size,
-                                        isSelected: selectedSize == size,
-                                        selectedTint: AppColors.accent(for: colorScheme),
-                                        colorScheme: colorScheme
-                                    )
-                                }
-                                .buttonStyle(.plain)
-                                .skydownTactileAction()
-                                .animation(merchVariantAnimation, value: selectedSize)
-                            }
-                        }
-                    }
-                }
-
-                if !availableColors.isEmpty {
-                    MerchDetailSectionCard(title: AppLocalized.text("shop.detail.section.color", fallback: "Farbe"), colorScheme: colorScheme) {
-                        ScrollView(.horizontal, showsIndicators: false) {
-                            HStack(spacing: SkydownLayout.stackSpacingMicro) {
-                                ForEach(availableColors, id: \.self) { color in
-                                    Button {
-                                        selectedColor = color
-                                        SkydownHaptics.selection()
-                                    } label: {
-                                        MerchVariantPill(
-                                            text: color,
-                                            isSelected: selectedColor == color,
-                                            selectedTint: AppColors.accentMystic(for: colorScheme),
-                                            colorScheme: colorScheme
-                                        )
-                                    }
-                                    .buttonStyle(.plain)
-                                    .skydownTactileAction()
-                                    .animation(merchVariantAnimation, value: selectedColor)
-                                }
-                            }
-                        }
-                    }
-                }
-
-                MerchDetailSectionCard(title: AppLocalized.text("shop.detail.section.quantity", fallback: "Quantity"), colorScheme: colorScheme) {
-                    HStack(spacing: SkydownLayout.stackSpacingRelaxed) {
-                        Button {
-                            if selectedQuantity > 1 { selectedQuantity -= 1 }
-                            SkydownHaptics.selection()
-                        } label: {
-                            Image(systemName: "minus")
-                                .font(.headline)
-                                .frame(width: 44, height: 44)
-                        }
-                        .buttonStyle(.plain)
-                        .skydownTactileAction()
-                        .background(AppColors.secondaryBackground(for: colorScheme))
-                        .clipShape(Circle())
-
-                        VStack(spacing: SkydownLayout.stackSpacingNano) {
-                            Text("\(selectedQuantity)")
-                                .font(.title2.weight(.bold))
-                                .foregroundColor(AppColors.text(for: colorScheme))
-
-                            Text(AppLocalized.text("shop.detail.quantity.unit", fallback: "pcs"))
-                                .font(.caption)
-                                .foregroundColor(AppColors.secondaryText(for: colorScheme))
-                        }
-                        .frame(maxWidth: .infinity)
-
-                        Button {
-                            if selectedQuantity < availableQuantities.count { selectedQuantity += 1 }
-                            SkydownHaptics.selection()
-                        } label: {
-                            Image(systemName: "plus")
-                                .font(.headline)
-                                .frame(width: 44, height: 44)
-                        }
-                        .buttonStyle(.plain)
-                        .skydownTactileAction()
-                        .background(AppColors.secondaryBackground(for: colorScheme))
-                        .clipShape(Circle())
                     }
                 }
 
@@ -441,7 +388,7 @@ struct MerchandiseDetailView: View {
                             .font(.caption2.weight(.bold))
                             .foregroundColor(AppColors.secondaryText(for: colorScheme))
                         Text(selectionSummary)
-                            .font(.caption.weight(.semibold))
+                            .font(.subheadline.weight(.semibold))
                             .foregroundColor(AppColors.text(for: colorScheme))
                             .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 2)
                             .fixedSize(horizontal: false, vertical: true)
@@ -453,6 +400,7 @@ struct MerchandiseDetailView: View {
                             .foregroundColor(AppColors.secondaryText(for: colorScheme))
                         Text(totalPriceLabel)
                             .font(.subheadline.weight(.bold))
+                            .monospacedDigit()
                             .foregroundColor(AppColors.accent(for: colorScheme))
                     }
                 }
@@ -473,23 +421,13 @@ struct MerchandiseDetailView: View {
 
                 Text(
                     canOrder
-                        ? AppLocalized.text("shop.detail.footer.secure_buy", fallback: "Secure buy · %@").replacingOccurrences(of: "%@", with: selectionSummary)
+                        ? AppLocalized.text("shop.detail.footer.review", fallback: "Review your selection before continuing.")
                         : AppLocalized.text("shop.detail.footer.prebuy_check", fallback: "Before purchase: check selection and status")
                 )
                     .font(.caption.weight(.semibold))
                     .foregroundColor(AppColors.secondaryText(for: colorScheme))
                     .frame(maxWidth: .infinity, alignment: .center)
                     .padding(.horizontal, 20)
-
-                MerchCheckoutConfidenceStrip(
-                    colorScheme: colorScheme,
-                    shippingLine: shippingConfidenceLine,
-                    secureLine: secureCheckoutLine,
-                    supportLine: supportConfidenceLine,
-                    qualityLine: qualityConfidenceLine
-                )
-                .padding(.horizontal, 20)
-                .padding(.top, 2)
 
                 .padding(.bottom, 14)
             }
@@ -519,13 +457,16 @@ struct MerchandiseDetailView: View {
             .presentationCornerRadius(28)
         }
         .onAppear {
-            selectedSize = availableSizes.first ?? "M"
+            selectedSize = availableSizes.first ?? ""
             selectedColor = availableColors.first ?? ""
         }
         .onChange(of: selectedSize) {
             if !availableColors.contains(selectedColor) {
                 selectedColor = availableColors.first ?? ""
             }
+        }
+        .onChange(of: heroImageURLs) {
+            selectedHeroImageIndex = 0
         }
         .onDisappear {
             guard pendingRouteToCart else { return }
@@ -1255,20 +1196,9 @@ private struct MerchDetailSectionCard<Content: View>: View {
     @ViewBuilder let content: Content
 
     var body: some View {
-        VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingComfortable) {
-            Text(title)
-                .font(.headline)
-                .foregroundColor(AppColors.text(for: colorScheme))
-
+        SkydownSectionCard(title: title, colorScheme: colorScheme) {
             content
         }
-        .padding(20)
-        .background(AppColors.cardBackground(for: colorScheme))
-        .overlay(
-            RoundedRectangle(cornerRadius: SkydownLayout.elevatedPanelRadius, style: .continuous)
-                .stroke(AppColors.accent(for: colorScheme).opacity(0.14), lineWidth: 1)
-        )
-        .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.elevatedPanelRadius, style: .continuous))
     }
 }
 

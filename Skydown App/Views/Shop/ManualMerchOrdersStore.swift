@@ -10,6 +10,7 @@ final class ManualMerchOrdersStore: ObservableObject {
     @Published private(set) var hasMore = false
     @Published private(set) var isLoading = false
     @Published private(set) var errorMessage: String?
+    @Published private(set) var failedRequestWasAppend = false
     private var lastDocument: ManualMerchOrderCursor?
     private let repository: any ManualMerchOrderListing
     private var authListener: AuthStateDidChangeListenerHandle?
@@ -31,6 +32,7 @@ final class ManualMerchOrdersStore: ObservableObject {
                 self.isLoading = false
                 self.search = ""
                 self.errorMessage = "Konto geändert. Bestellungen neu laden."
+                self.failedRequestWasAppend = false
             }
         }
     }
@@ -47,6 +49,7 @@ final class ManualMerchOrdersStore: ObservableObject {
         guard !isLoading else { return }
         guard let uid = Auth.auth().currentUser?.uid else {
             generation = UUID(); entries = []; lastDocument = nil; hasMore = false
+            failedRequestWasAppend = false
             errorMessage = "Bitte anmelden."; return
         }
         if accountID != uid {
@@ -55,6 +58,7 @@ final class ManualMerchOrdersStore: ObservableObject {
         let requestGeneration = generation
         isLoading = true
         errorMessage = nil
+        failedRequestWasAppend = false
         defer { if generation == requestGeneration { isLoading = false } }
         do {
             let page = try await repository.fetchPage(after: append ? lastDocument : nil)
@@ -68,6 +72,11 @@ final class ManualMerchOrdersStore: ObservableObject {
             guard generation == requestGeneration, Auth.auth().currentUser?.uid == uid else { return }
             if !append { entries = []; lastDocument = nil; hasMore = false }
             errorMessage = error.localizedDescription
+            failedRequestWasAppend = append
         }
+    }
+
+    func retryLastLoad() async {
+        await load(append: failedRequestWasAppend)
     }
 }

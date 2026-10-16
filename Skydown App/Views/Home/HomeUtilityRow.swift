@@ -80,6 +80,7 @@ struct HomeUtilityRow: View {
     private func utilityButton(_ utility: UtilityItem) -> some View {
         SkydownDestinationCard(title: utility.title, systemImage: utility.icon,
                                tint: utilityTint(for: utility.kind), colorScheme: colorScheme,
+                               subtitle: utilitySubtitle(for: utility.kind),
                                action: utility.action)
         .accessibilityIdentifier("home.utility.\(utility.kind.rawValue)")
     }
@@ -94,6 +95,19 @@ struct HomeUtilityRow: View {
             return AppColors.accentMystic(for: colorScheme).opacity(0.94)
         case .settings:
             return AppColors.text(for: colorScheme).opacity(0.76)
+        }
+    }
+
+    private func utilitySubtitle(for kind: UtilityKind) -> String {
+        switch kind {
+        case .music:
+            return AppLocalized.text("home.explore.music.detail", fallback: "Artists & releases")
+        case .video:
+            return AppLocalized.text("home.explore.video.detail", fallback: "Films & projects")
+        case .merch:
+            return AppLocalized.text("home.explore.shop.detail", fallback: "Collections & pieces")
+        case .settings:
+            return AppLocalized.text("home.explore.settings.detail", fallback: "Account & app")
         }
     }
 }

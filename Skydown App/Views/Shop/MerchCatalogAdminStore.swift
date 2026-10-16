@@ -16,9 +16,12 @@ final class MerchCatalogAdminStore: ObservableObject {
     @Published private(set) var reorderNotice: String?
     @Published private(set) var isCatalogReady = false
     @Published private(set) var invalidated = false
+    @Published private(set) var isImporting = false
+    @Published private(set) var importNotice: String?
 
     private let writer: any MerchCatalogWriting
     private let reader: any MerchCatalogReading
+    private let imageImporter: any MerchCollectionImageImporting
     private var observationTask: Task<Void, Never>?
     private var authListener: AuthStateDidChangeListenerHandle?
     private let sessionUID: String?
@@ -27,10 +30,19 @@ final class MerchCatalogAdminStore: ObservableObject {
     private var categoriesReady = false
     private var productCosts: [String: MerchProductCosts] = [:]
     private var catalogProducts: [MerchandiseItem] = []
+    var legacyImportCleanupCount: Int { legacyImportCleanupCandidates.count }
+    private var legacyImportCleanupCandidates: [MerchandiseItem] {
+        products.filter {
+            $0.isLegacyShopifyImport && (!$0.isArchived || $0.isVisibleInApp ||
+                $0.available || $0.availableForSale || $0.shopifySyncActive)
+        }
+    }
 
-    init(reader: (any MerchCatalogReading)? = nil, writer: (any MerchCatalogWriting)? = nil) {
+    init(reader: (any MerchCatalogReading)? = nil, writer: (any MerchCatalogWriting)? = nil,
+         imageImporter: (any MerchCollectionImageImporting)? = nil) {
         self.reader = reader ?? FirebaseMerchCatalogReader()
         self.writer = writer ?? FirebaseMerchCatalogWriter()
+        self.imageImporter = imageImporter ?? FirebaseMerchCollectionImageImporter()
         sessionUID = Auth.auth().currentUser?.uid
         authListener = Auth.auth().addStateDidChangeListener { [weak self] _, user in
             let uid = user?.uid
@@ -50,6 +62,37 @@ final class MerchCatalogAdminStore: ObservableObject {
         }
     }
 
+    func importReviewedCollectionDrafts() async {
+        guard !isImporting, !isReordering else { return }
+        errorMessage = nil
+        do {
+            try requireSession()
+            try requireCatalogData()
+            // Avoid duplicating manually created equivalents with different IDs.
+            let conflicts = products.contains { product in
+                !product.isLegacyShopifyImport && MerchCollectionSeed.pieces.contains { piece in
+                    product.id != piece.id && (product.sku?.uppercased() == piece.sku ||
+                        product.name.localizedStandardCompare(piece.title) == .orderedSame)
+                }
+            }
+            guard !conflicts else {
+                throw NSError(domain: "MerchImport", code: 409, userInfo: [NSLocalizedDescriptionKey: "Ein gleichnamiges Piece oder eine Import-SKU existiert bereits unter anderer ID. Bitte zuerst zuordnen; nichts wurde importiert."])
+            }
+            isImporting = true
+            importNotice = nil
+            defer { isImporting = false }
+            let missing = MerchCollectionSeed.pieces.filter { piece in
+                !products.contains(where: { $0.id == piece.id })
+            }
+            let legacyProducts = legacyImportCleanupCandidates
+            let images = try await imageImporter.uploadPreviews(for: missing)
+            try requireSession()
+            let result = try await writer.importReviewedCollectionDrafts(imagesByID: images, legacyProducts: legacyProducts)
+            try requireSession()
+            importNotice = "\(result.createdCount) neue Entwürfe gespeichert, \(result.archivedCount) alte Shopify-Testimporte archiviert und deaktiviert. Bestehende neue Pieces bleiben unverändert. Bestand und Kalkulation bleiben zu prüfen."
+        } catch { if !invalidated { errorMessage = error.localizedDescription } }
+    }
+
     private func invalidateSession() {
         invalidated = true
         observationTask?.cancel()
@@ -61,6 +104,7 @@ final class MerchCatalogAdminStore: ObservableObject {
         isCatalogReady = false
         isLoading = false
         reorderNotice = nil
+        importNotice = nil
         errorMessage = "Konto geändert. Shopverwaltung schließen und neu öffnen."
     }
 
@@ -110,6 +154,12 @@ final class MerchCatalogAdminStore: ObservableObject {
     func save(product: MerchandiseItem, original: MerchandiseItem) async throws {
         try requireSession()
         try requireCatalogData()
+        guard product.pricingPlan?.isSafeToStore != false else {
+            throw NSError(domain: "MerchCatalog", code: 400, userInfo: [NSLocalizedDescriptionKey: "Die private Preisplanung ist ungültig oder zu groß."])
+        }
+        guard product.sizeGuide?.isValid != false else {
+            throw NSError(domain: "MerchCatalog", code: 400, userInfo: [NSLocalizedDescriptionKey: "Die Größentabelle ist unvollständig oder enthält ungültige Zentimeterwerte."])
+        }
         guard !product.isArchived || (!product.isVisibleInApp && !product.availableForSale) else {
             throw NSError(domain: "MerchCatalog", code: 400, userInfo: [NSLocalizedDescriptionKey: "Archivierte Pieces zuerst als Entwurf wiederherstellen."])
         }
@@ -131,6 +181,16 @@ final class MerchCatalogAdminStore: ObservableObject {
         }
         let amounts = [product.price] + [product.unitCost, product.minimumProfitAmount].compactMap { $0 }
             + product.variants.flatMap { [$0.price] + [$0.unitCost].compactMap { $0 } }
+        guard product.variants.allSatisfy({ variant in
+            let images = (variant.imageURLs ?? []).filter { !$0.trimmedAdmin.isEmpty }
+            return images.count <= 8 && images.allSatisfy { value in
+                guard let url = URL(string: value.trimmedAdmin) else { return false }
+                return url.scheme?.lowercased() == "https" && url.host != nil
+                    && url.user == nil && url.password == nil
+            }
+        }) else {
+            throw NSError(domain: "MerchCatalog", code: 400, userInfo: [NSLocalizedDescriptionKey: "Pro Variante sind höchstens acht gültige HTTPS-Bildadressen ohne Zugangsdaten erlaubt."])
+        }
         let variantSKUs = product.variants.compactMap { $0.sku?.trimmedAdmin.uppercased() }.filter { !$0.isEmpty }
         guard Set(variantSKUs).count == variantSKUs.count else {
             throw NSError(domain: "MerchCatalog", code: 400, userInfo: [NSLocalizedDescriptionKey: "Varianten dürfen innerhalb eines Pieces keine doppelte SKU haben."])
@@ -233,9 +293,13 @@ final class MerchCatalogAdminStore: ObservableObject {
             product.unitCost = nil
             product.minimumProfitAmount = nil
             product.adminCostVersion = nil
+            product.pricingPlan = nil
+            product.costReference = nil
             for index in product.variants.indices { product.variants[index].unitCost = nil }
             guard let id = product.id, let costs = productCosts[id] else { return product }
             product.unitCost = costs.unitCost
+            product.pricingPlan = costs.pricingPlan
+            product.costReference = costs.reference
             product.adminCostVersion = costs.version
             product.minimumProfitAmount = costs.minimumProfitAmount
             product.costCurrency = costs.currency ?? product.currency

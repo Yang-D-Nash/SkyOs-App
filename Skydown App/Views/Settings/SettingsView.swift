@@ -9,7 +9,6 @@
 // swiftlint:disable multiple_closures_with_trailing_closure
 
 import SwiftUI
-import FirebaseFunctions
 #if canImport(UIKit)
 import UIKit
 #endif
@@ -49,8 +48,10 @@ struct SettingsView: View {
     init(
         colorScheme: Binding<String>,
         initialAdminWorkspaceRawValue: String? = nil,
-        onOpenAgentWithPrompt: ((String) -> Void)? = nil
+        onOpenAgentWithPrompt: ((String) -> Void)? = nil,
+        manusKeyValidator: any ManusKeyValidating = FirebaseManusKeyValidator()
     ) {
+        _manusValidation = StateObject(wrappedValue: ManusKeyValidationStore(validator: manusKeyValidator))
         _colorScheme = colorScheme
         self.initialAdminWorkspaceRawValue = initialAdminWorkspaceRawValue
         self.onOpenAgentWithPrompt = onOpenAgentWithPrompt
@@ -104,6 +105,7 @@ struct SettingsView: View {
     @State private var paymentFeePercentDraft = ""
     @State private var paymentFeeFixedDraft = ""
     @State private var minimumOrderProfitDraft = ""
+    @State private var commerceArea: SettingsCommerceArea = .shipping
     @State private var domesticFulfillmentCostDraft = ""
     @State private var euFulfillmentCostDraft = ""
     @State private var internationalFulfillmentCostDraft = ""
@@ -144,9 +146,7 @@ struct SettingsView: View {
     @State private var automationInlineFeedbackTimestamp: Date?
     @State private var manusByosEnabledDraft = false
     @State private var manusByosAPIKeyDraft = ""
-    @State private var isValidatingManusKey = false
-    @State private var manusValidationStatus = "unvalidated"
-    @State private var manusValidationMessage = "Noch nicht geprueft."
+    @StateObject private var manusValidation: ManusKeyValidationStore
     @State private var aiTextInstructionDraft = ""
     @State private var aiVisualInstructionDraft = ""
     @State private var aiAgentSystemInstructionDraft = ""
@@ -526,21 +526,6 @@ struct SettingsView: View {
                         .accessibilityIdentifier("settings.open_owner_hub")
                     }
 
-                    VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingMicro) {
-                        SettingsFieldTitle(
-                            title: AppLocalized.text("settings.experience_layer.title", fallback: "Experience Layer"),
-                            colorScheme: effectiveColorScheme
-                        )
-                        SkydownPremiumSegmentedPicker(
-                            title: AppLocalized.text("settings.experience_layer.title", fallback: "Experience Layer"),
-                            selection: $activeSettingsRootArea,
-                            options: [(SettingsRootArea.user, AppLocalized.text("settings.root.personal", fallback: "Personal"))]
-                                + (authManager.userSession != nil ? [(SettingsRootArea.creatorOps, AppLocalized.text("settings.root.studio", fallback: "Studio"))] : [])
-                                + (isOwnerUser ? [(SettingsRootArea.ownerConsole, AppLocalized.text("settings.root.command", fallback: "Command"))] : []),
-                            colorScheme: effectiveColorScheme
-                        )
-                    }
-
                     if activeSettingsRootArea == .creatorOps {
                         controlCenterSectionCard
                     }
@@ -856,28 +841,28 @@ struct SettingsView: View {
                                         .font(.footnote)
                                         .foregroundColor(AppColors.secondaryText(for: effectiveColorScheme))
 
-                                    SettingsInputField(
+                                    SettingsFormInputField(
                                         title: AppLocalized.text("settings.legal.field.brand_name", fallback: "Brand name"),
                                         text: $legalBrandNameDraft,
                                         colorScheme: effectiveColorScheme,
                                         placeholder: AppLocalized.text("settings.legal.field.brand_name_placeholder", fallback: "e.g. 22kydwn")
                                     )
 
-                                    SettingsInputField(
+                                    SettingsFormInputField(
                                         title: AppLocalized.text("settings.legal.field.operator_name", fallback: "Operator / contracting party"),
                                         text: $legalOperatorNameDraft,
                                         colorScheme: effectiveColorScheme,
                                         placeholder: AppLocalized.text("settings.legal.field.operator_name_placeholder", fallback: "e.g. Nguyen Phuong Ngoc Anh (Yang D. Nash - Skydown)")
                                     )
 
-                                    SettingsInputField(
+                                    SettingsFormInputField(
                                         title: AppLocalized.text("settings.legal.field.rights_holder", fallback: "Rights holder"),
                                         text: $legalRightsHolderNameDraft,
                                         colorScheme: effectiveColorScheme,
                                         placeholder: AppLocalized.text("settings.legal.field.rights_holder_placeholder", fallback: "e.g. Nguyen Phuong Ngoc Anh / Yang D. Nash - Skydown")
                                     )
 
-                                    SettingsInputField(
+                                    SettingsFormInputField(
                                         title: AppLocalized.text("settings.legal.field.support_email", fallback: "Support email"),
                                         text: $legalSupportEmailDraft,
                                         colorScheme: effectiveColorScheme,
@@ -887,7 +872,7 @@ struct SettingsView: View {
                                         )
                                     )
 
-                                    SettingsInputField(
+                                    SettingsFormInputField(
                                         title: AppLocalized.text("settings.legal.field.last_updated", fallback: "Last updated"),
                                         text: $legalLastUpdatedLabelDraft,
                                         colorScheme: effectiveColorScheme,
@@ -918,14 +903,14 @@ struct SettingsView: View {
                                         minHeight: 160
                                     )
 
-                                    SettingsInputField(
+                                    SettingsFormInputField(
                                         title: AppLocalized.text("settings.legal.field.symbolic_numeric_code", fallback: "Symbolic code (numeric)"),
                                         text: $legalSymbolicNumericCodeDraft,
                                         colorScheme: effectiveColorScheme,
                                         placeholder: AppLocalized.text("settings.legal.field.symbolic_numeric_code_placeholder", fallback: "e.g. 1337-514-731")
                                     )
 
-                                    SettingsInputField(
+                                    SettingsFormInputField(
                                         title: AppLocalized.text("settings.legal.field.symbolic_leet_code", fallback: "Leet code"),
                                         text: $legalSymbolicLeetCodeDraft,
                                         colorScheme: effectiveColorScheme,
@@ -967,6 +952,13 @@ struct SettingsView: View {
                     .padding(.bottom, SkydownLayout.screenBottomPadding)
                     .frame(maxWidth: .infinity)
                 }
+                .safeAreaInset(edge: .top, spacing: 0) {
+                    SettingsRootNavigation(
+                        selection: $activeSettingsRootArea,
+                        isSignedIn: authManager.userSession != nil,
+                        isOwner: isOwnerUser
+                    )
+                }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
             .scrollIndicators(.hidden)
@@ -979,16 +971,10 @@ struct SettingsView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
-                    SkydownBrandActionButton(
+                    SkydownToolbarAction(
                         title: AppLocalized.text("common.close", fallback: "Close"),
                         systemImage: "xmark",
-                        accent: AppColors.accent(for: effectiveColorScheme),
-                        colorScheme: effectiveColorScheme,
-                        role: .muted,
-                        font: .subheadline.weight(.semibold),
-                        cornerRadius: SkydownLayout.denseRadius,
-                        verticalPadding: 8,
-                        expandToFullWidth: false,
+                        prefersIconOnly: true,
                         action: { dismiss() }
                     )
                     .skydownInteractiveFeedback()
@@ -1041,6 +1027,7 @@ struct SettingsView: View {
         }
         .fancyToast(isPresented: $showToast, message: toastMessage, style: toastStyle)
         .onAppear {
+            manusValidation.activate()
             // Keep Settings cognitively light on entry: always reopen in Personal first.
             if activeSettingsRootArea != .user {
                 activeSettingsRootArea = .user
@@ -1085,7 +1072,14 @@ struct SettingsView: View {
             aiRuntimeSettingsStore.setObservationEnabled(false)
             refreshOwnerWorkspaceObservation(for: activeAdminWorkspace)
         }
+        .onChange(of: manusByosAPIKeyDraft) { _, _ in
+            manusValidation.invalidate()
+        }
+        .onDisappear {
+            manusValidation.deactivate()
+        }
         .onChange(of: authManager.userSession?.id) { _, userID in
+            manusValidation.invalidate()
             manusByosStore.setUserMode(userID: userID)
             syncManusBYOSDrafts(with: manusByosStore.settings)
             manusByosAPIKeyDraft = ""
@@ -1481,6 +1475,7 @@ struct SettingsView: View {
                         NativeAISubscriptionStatusCard(
                             colorScheme: effectiveColorScheme,
                             user: user,
+                            planTitle: { $0.displayTitle },
                             products: aiSubscriptionStore.products,
                             isStorefrontReady: aiSubscriptionStore.isStorefrontReady,
                             isLoadingProducts: aiSubscriptionStore.isLoadingProducts,
@@ -1867,14 +1862,14 @@ struct SettingsView: View {
                         onRemoveImage: { removeEditableImage(for: .homeHeader) }
                     )
 
-                    SettingsInputField(
+                    SettingsFormInputField(
                         title: AppLocalized.text("settings.admin.headers.home_eyebrow", fallback: "Home eyebrow"),
                         text: $homeHeaderEyebrowDraft,
                         colorScheme: effectiveColorScheme,
                         placeholder: AppLocalized.text("settings.admin.headers.home_eyebrow.placeholder", fallback: "e.g. Welcome to 22kydwn")
                     )
 
-                    SettingsInputField(
+                    SettingsFormInputField(
                         title: AppLocalized.text("settings.admin.headers.home_title", fallback: "Home title"),
                         text: $homeHeaderTitleDraft,
                         colorScheme: effectiveColorScheme,
@@ -1907,14 +1902,14 @@ struct SettingsView: View {
                         onRemoveImage: { removeEditableImage(for: .musicHubHeader) }
                     )
 
-                    SettingsInputField(
+                    SettingsFormInputField(
                         title: AppLocalized.text("settings.admin.headers.music_eyebrow", fallback: "Music hub eyebrow"),
                         text: $musicHubHeaderEyebrowDraft,
                         colorScheme: effectiveColorScheme,
                         placeholder: AppLocalized.text("settings.admin.headers.music_eyebrow.placeholder", fallback: "e.g. Music")
                     )
 
-                    SettingsInputField(
+                    SettingsFormInputField(
                         title: AppLocalized.text("settings.admin.headers.music_title", fallback: "Music hub title"),
                         text: $musicHubHeaderTitleDraft,
                         colorScheme: effectiveColorScheme,
@@ -1947,14 +1942,14 @@ struct SettingsView: View {
                         onRemoveImage: { removeEditableImage(for: .shopHeader) }
                     )
 
-                    SettingsInputField(
+                    SettingsFormInputField(
                         title: AppLocalized.text("settings.admin.headers.shop_eyebrow", fallback: "Shop eyebrow"),
                         text: $shopHeaderEyebrowDraft,
                         colorScheme: effectiveColorScheme,
                         placeholder: AppLocalized.text("settings.admin.headers.shop_eyebrow.placeholder", fallback: "e.g. Store")
                     )
 
-                    SettingsInputField(
+                    SettingsFormInputField(
                         title: AppLocalized.text("settings.admin.headers.shop_title", fallback: "Shop title"),
                         text: $shopHeaderTitleDraft,
                         colorScheme: effectiveColorScheme,
@@ -1987,7 +1982,7 @@ struct SettingsView: View {
                         onRemoveImage: { removeEditableImage(for: .videoHeader) }
                     )
 
-                    SettingsInputField(
+                    SettingsFormInputField(
                         title: AppLocalized.text("settings.admin.headers.video_hero_video_url", fallback: "Video hub hero video URL"),
                         text: $videoHeaderHeroVideoURLDraft,
                         colorScheme: effectiveColorScheme,
@@ -1995,14 +1990,14 @@ struct SettingsView: View {
                         keyboardType: .URL
                     )
 
-                    SettingsInputField(
+                    SettingsFormInputField(
                         title: AppLocalized.text("settings.admin.headers.video_eyebrow", fallback: "Video eyebrow"),
                         text: $videoHeaderEyebrowDraft,
                         colorScheme: effectiveColorScheme,
                         placeholder: AppLocalized.text("settings.admin.headers.video_eyebrow.placeholder", fallback: "e.g. Video")
                     )
 
-                    SettingsInputField(
+                    SettingsFormInputField(
                         title: AppLocalized.text("settings.admin.headers.video_title", fallback: "Video title"),
                         text: $videoHeaderTitleDraft,
                         colorScheme: effectiveColorScheme,
@@ -2165,11 +2160,12 @@ struct SettingsView: View {
                         )
                     }
 
+                    if commerceArea == .shipping {
                     Text(AppLocalized.text("settings.commerce.shipping_title", fallback: "Shipping"))
                         .font(.headline)
                         .foregroundColor(AppColors.text(for: effectiveColorScheme))
 
-                    SettingsInputField(
+                    SettingsFormInputField(
                         title: "Versand Deutschland (EUR)",
                         text: $domesticShippingDraft,
                         colorScheme: effectiveColorScheme,
@@ -2177,7 +2173,7 @@ struct SettingsView: View {
                         keyboardType: .decimalPad
                     )
 
-                    SettingsInputField(
+                    SettingsFormInputField(
                         title: "Versand EU (EUR)",
                         text: $euShippingDraft,
                         colorScheme: effectiveColorScheme,
@@ -2185,7 +2181,7 @@ struct SettingsView: View {
                         keyboardType: .decimalPad
                     )
 
-                    SettingsInputField(
+                    SettingsFormInputField(
                         title: "Versand International (EUR)",
                         text: $internationalShippingDraft,
                         colorScheme: effectiveColorScheme,
@@ -2193,7 +2189,7 @@ struct SettingsView: View {
                         keyboardType: .decimalPad
                     )
 
-                    SettingsInputField(
+                    SettingsFormInputField(
                         title: "Versand frei ab (EUR)",
                         text: $freeShippingThresholdDraft,
                         colorScheme: effectiveColorScheme,
@@ -2201,42 +2197,41 @@ struct SettingsView: View {
                         keyboardType: .decimalPad
                     )
 
-                    SettingsInputField(
+                    SettingsFormInputField(
                         title: "Versandhinweis",
                         text: $shippingNotesDraft,
                         colorScheme: effectiveColorScheme,
                         placeholder: "z. B. Versand innerhalb von 3-5 Werktagen"
                     )
 
-                    Divider()
-                        .padding(.vertical, 4)
-
+                    }
+                    if commerceArea == .invoice {
                     Text(AppLocalized.text("settings.commerce.invoice_title", fallback: "Invoice"))
                         .font(.headline)
                         .foregroundColor(AppColors.text(for: effectiveColorScheme))
 
-                    SettingsInputField(
+                    SettingsFormInputField(
                         title: "Firmenname",
                         text: $invoiceCompanyNameDraft,
                         colorScheme: effectiveColorScheme,
                         placeholder: "Skydown"
                     )
 
-                    SettingsInputField(
+                    SettingsFormInputField(
                         title: "Firmenadresse",
                         text: $invoiceCompanyAddressDraft,
                         colorScheme: effectiveColorScheme,
                         placeholder: "Strasse, PLZ Ort"
                     )
 
-                    SettingsInputField(
+                    SettingsFormInputField(
                         title: "Steuernummer",
                         text: $invoiceTaxNumberDraft,
                         colorScheme: effectiveColorScheme,
                         placeholder: "optional"
                     )
 
-                    SettingsInputField(
+                    SettingsFormInputField(
                         title: "USt-IdNr.",
                         text: $invoiceVatIdDraft,
                         colorScheme: effectiveColorScheme,
@@ -2244,7 +2239,7 @@ struct SettingsView: View {
                     )
 
                     HStack(spacing: SkydownLayout.stackSpacingPill) {
-                        SettingsInputField(
+                        SettingsFormInputField(
                             title: "MwSt. Satz (%)",
                             text: $invoiceTaxRateDraft,
                             colorScheme: effectiveColorScheme,
@@ -2252,7 +2247,7 @@ struct SettingsView: View {
                             keyboardType: .decimalPad
                         )
 
-                        SettingsInputField(
+                        SettingsFormInputField(
                             title: "Rechnungs-Praefix",
                             text: $invoicePrefixDraft,
                             colorScheme: effectiveColorScheme,
@@ -2260,7 +2255,7 @@ struct SettingsView: View {
                         )
                     }
 
-                    SettingsInputField(
+                    SettingsFormInputField(
                         title: "Support / Rechnungs-Mail",
                         text: $invoiceSupportEmailDraft,
                         colorScheme: effectiveColorScheme,
@@ -2268,9 +2263,8 @@ struct SettingsView: View {
                         keyboardType: .emailAddress
                     )
 
-                    Divider()
-                        .padding(.vertical, 4)
-
+                    }
+                    if commerceArea == .protection {
                     Text("Margenschutz")
                         .font(.headline)
                         .foregroundColor(AppColors.text(for: effectiveColorScheme))
@@ -2285,13 +2279,14 @@ struct SettingsView: View {
                         .toggleStyle(SkydownPremiumToggleStyle(colorScheme: effectiveColorScheme, accent: AppColors.accentHighlight(for: effectiveColorScheme)))
 
                     HStack(spacing: SkydownLayout.stackSpacingPill) {
-                        SettingsInputField(title: "Max. Payment-Gebühr (%)", text: $paymentFeePercentDraft, colorScheme: effectiveColorScheme, placeholder: "laut Anbieter", keyboardType: .decimalPad)
-                        SettingsInputField(title: "Fixe Gebühr (EUR)", text: $paymentFeeFixedDraft, colorScheme: effectiveColorScheme, placeholder: "laut Anbieter", keyboardType: .decimalPad)
+                        SettingsFormInputField(title: "Max. Payment-Gebühr (%)", text: $paymentFeePercentDraft, colorScheme: effectiveColorScheme, placeholder: "laut Anbieter", keyboardType: .decimalPad)
+                        SettingsFormInputField(title: "Fixe Gebühr (EUR)", text: $paymentFeeFixedDraft, colorScheme: effectiveColorScheme, placeholder: "laut Anbieter", keyboardType: .decimalPad)
                     }
-                    SettingsInputField(title: "Mindestgewinn je Bestellung (EUR)", text: $minimumOrderProfitDraft, colorScheme: effectiveColorScheme, placeholder: "z. B. 5.00", keyboardType: .decimalPad)
-                    SettingsInputField(title: "Reale Fulfillment-Versandkosten DE", text: $domesticFulfillmentCostDraft, colorScheme: effectiveColorScheme, placeholder: "z. B. 4.90", keyboardType: .decimalPad)
-                    SettingsInputField(title: "Reale Fulfillment-Versandkosten EU", text: $euFulfillmentCostDraft, colorScheme: effectiveColorScheme, placeholder: "z. B. 6.90", keyboardType: .decimalPad)
-                    SettingsInputField(title: "Reale Fulfillment-Versandkosten International", text: $internationalFulfillmentCostDraft, colorScheme: effectiveColorScheme, placeholder: "z. B. 11.90", keyboardType: .decimalPad)
+                    SettingsFormInputField(title: "Mindestgewinn je Bestellung (EUR)", text: $minimumOrderProfitDraft, colorScheme: effectiveColorScheme, placeholder: "z. B. 5.00", keyboardType: .decimalPad)
+                    SettingsFormInputField(title: "Reale Fulfillment-Versandkosten DE", text: $domesticFulfillmentCostDraft, colorScheme: effectiveColorScheme, placeholder: "z. B. 4.90", keyboardType: .decimalPad)
+                    SettingsFormInputField(title: "Reale Fulfillment-Versandkosten EU", text: $euFulfillmentCostDraft, colorScheme: effectiveColorScheme, placeholder: "z. B. 6.90", keyboardType: .decimalPad)
+                    SettingsFormInputField(title: "Reale Fulfillment-Versandkosten International", text: $internationalFulfillmentCostDraft, colorScheme: effectiveColorScheme, placeholder: "z. B. 11.90", keyboardType: .decimalPad)
+                    }
 
                     SkydownBrandActionButton(
                         title: AppLocalized.text("settings.commerce.save_shipping_invoice", fallback: "Save shipping and invoice"),
@@ -2322,7 +2317,7 @@ struct SettingsView: View {
                         .font(.footnote)
                         .foregroundColor(AppColors.secondaryText(for: effectiveColorScheme))
 
-                    SettingsInputField(
+                    SettingsFormInputField(
                         title: "Drive- oder Asset-Link",
                         text: Binding(
                             get: { aiVisualReferenceLibrary.settings.storageLink },
@@ -2336,7 +2331,7 @@ struct SettingsView: View {
                         placeholder: "https://drive.google.com/..."
                     )
 
-                    SettingsInputField(
+                    SettingsFormInputField(
                         title: "Benennungs-Praefix",
                         text: Binding(
                             get: { aiVisualReferenceLibrary.settings.namingPrefix },
@@ -2360,7 +2355,7 @@ struct SettingsView: View {
                             .foregroundColor(AppColors.secondaryText(for: effectiveColorScheme))
 
                         ForEach(Array(aiVisualReferenceLibrary.settings.referenceHints.indices), id: \.self) { index in
-                            SettingsInputField(
+                            SettingsFormInputField(
                                 title: "Referenz \(index + 1)",
                                 text: Binding(
                                     get: { aiVisualReferenceLibrary.settings.referenceHints[index] },
@@ -2404,14 +2399,14 @@ struct SettingsView: View {
                         )
                     }
 
-                    SettingsInputField(
+                    SettingsFormInputField(
                         title: "Workflow Name",
                         text: $automationWorkflowNameDraft,
                         colorScheme: effectiveColorScheme,
                         placeholder: "z. B. 22kydwn Owner Flow"
                     )
 
-                    SettingsInputField(
+                    SettingsFormInputField(
                         title: "Activepieces Base URL",
                         text: $automationBaseURLDraft,
                         colorScheme: effectiveColorScheme,
@@ -2419,14 +2414,14 @@ struct SettingsView: View {
                         keyboardType: .URL
                     )
 
-                    SettingsInputField(
+                    SettingsFormInputField(
                         title: "Webhook Path",
                         text: $automationWebhookPathDraft,
                         colorScheme: effectiveColorScheme,
                         placeholder: "webhook/skydown-app"
                     )
 
-                    SettingsInputField(
+                    SettingsFormInputField(
                         title: "Auth Header Name",
                         text: $automationAuthHeaderNameDraft,
                         colorScheme: effectiveColorScheme,
@@ -2434,7 +2429,7 @@ struct SettingsView: View {
                         keyboardType: .asciiCapable
                     )
 
-                    SettingsInputField(
+                    SettingsFormInputField(
                         title: "Auth Header Value",
                         text: $automationAuthHeaderValueDraft,
                         colorScheme: effectiveColorScheme,
@@ -2546,7 +2541,7 @@ struct SettingsView: View {
                         colorScheme: effectiveColorScheme
                     )
 
-                    Text(manusValidationMessage)
+                    Text(manusValidation.message)
                         .font(.footnote)
                         .foregroundColor(AppColors.secondaryText(for: effectiveColorScheme))
 
@@ -2575,13 +2570,13 @@ struct SettingsView: View {
                     }
 
                     SkydownBrandActionButton(
-                        title: isValidatingManusKey ? "Prueft..." : "Validate Manus Key",
+                        title: manusValidation.isValidating ? "Prueft..." : "Validate Manus Key",
                         systemImage: "checkmark.shield",
                         accent: AppColors.accent(for: effectiveColorScheme),
                         colorScheme: effectiveColorScheme,
                         role: .muted,
-                        isEnabled: !isValidatingManusKey && !resolveEffectiveManusKey().isEmpty,
-                        isLoading: isValidatingManusKey,
+                        isEnabled: !manusValidation.isValidating && !resolveEffectiveManusKey().isEmpty,
+                        isLoading: manusValidation.isValidating,
                         action: validateManusBYOSKey
                     )
                     .skydownInteractiveFeedback()
@@ -2761,6 +2756,7 @@ struct SettingsView: View {
                         }
 
                         ForEach($aiStudioFAQEntriesDraft) { $entry in
+                            DisclosureGroup(entry.question.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? AppLocalized.text("settings.faq.new", fallback: "New FAQ") : String(entry.question.prefix(100))) {
                             VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingDense) {
                                 HStack(spacing: SkydownLayout.stackSpacingMicro) {
                                     SettingsBadge(
@@ -2775,7 +2771,7 @@ struct SettingsView: View {
                                         .lineLimit(1)
                                 }
 
-                                SettingsInputField(
+                                SettingsFormInputField(
                                     title: AppLocalized.text("settings.ai_studio.faq_base.field_question", fallback: "Question"),
                                     text: $entry.question,
                                     colorScheme: effectiveColorScheme,
@@ -2806,7 +2802,7 @@ struct SettingsView: View {
                                     .font(.caption2)
                                     .foregroundColor(AppColors.secondaryText(for: effectiveColorScheme))
 
-                                SettingsInputField(
+                                SettingsFormInputField(
                                     title: AppLocalized.text("settings.ai_studio.faq_base.field_tags", fallback: "Tags (comma separated)"),
                                     text: Binding(
                                         get: { entry.tags.joined(separator: ", ") },
@@ -2848,6 +2844,7 @@ struct SettingsView: View {
                                     ? .opacity
                                     : .opacity.combined(with: .move(edge: .top))
                             )
+                            }
                         }
                         .animation(
                             SkydownMotion.preferredStatusTransition(
@@ -2959,6 +2956,7 @@ struct SettingsView: View {
                         }
 
                         ForEach($aiOwnerInspirationEntriesDraft) { $entry in
+                            DisclosureGroup(entry.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? AppLocalized.text("settings.inspiration.new", fallback: "New inspiration") : String(entry.title.prefix(100))) {
                             VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingDense) {
                                 HStack(spacing: SkydownLayout.stackSpacingMicro) {
                                     SettingsBadge(
@@ -2973,7 +2971,7 @@ struct SettingsView: View {
                                         .lineLimit(1)
                                 }
 
-                                SettingsInputField(
+                                SettingsFormInputField(
                                     title: AppLocalized.text("settings.ai_studio.owner_inspiration.field_title", fallback: "Title"),
                                     text: $entry.title,
                                     colorScheme: effectiveColorScheme,
@@ -2988,7 +2986,7 @@ struct SettingsView: View {
                                     minHeight: 110
                                 )
 
-                                SettingsInputField(
+                                SettingsFormInputField(
                                     title: AppLocalized.text("settings.ai_studio.owner_inspiration.field_tags", fallback: "Tags (comma separated)"),
                                     text: Binding(
                                         get: { entry.tags.joined(separator: ", ") },
@@ -3022,6 +3020,7 @@ struct SettingsView: View {
                                 RoundedRectangle(cornerRadius: SkydownLayout.compactRadius, style: .continuous)
                                     .stroke(AppColors.accent(for: effectiveColorScheme).opacity(0.12), lineWidth: 1)
                             )
+                            }
                         }
                         .animation(
                             SkydownMotion.preferredStatusTransition(
@@ -3054,7 +3053,7 @@ struct SettingsView: View {
                         }
                     }
 
-                    SettingsInputField(
+                    SettingsFormInputField(
                         title: AppLocalized.text("settings.ai_studio.asset_library.title", fallback: "Asset / reference library"),
                         text: $aiAssetLibraryLinkDraft,
                         colorScheme: effectiveColorScheme,
@@ -3360,21 +3359,21 @@ struct SettingsView: View {
                         .font(.subheadline.weight(.semibold))
                         .foregroundColor(AppColors.text(for: effectiveColorScheme))
 
-                    SettingsInputField(
+                    SettingsFormInputField(
                         title: AppLocalized.text("settings.ai_runtime.bot_field.prompt_version", fallback: "Prompt version"),
                         text: $aiBotPromptVersionDraft,
                         colorScheme: effectiveColorScheme,
                         placeholder: "bot-max-v1"
                     )
 
-                    SettingsInputField(
+                    SettingsFormInputField(
                         title: AppLocalized.text("settings.ai_runtime.bot_field.personality_style", fallback: "AI personality style"),
                         text: $aiBotPersonalityStyleDraft,
                         colorScheme: effectiveColorScheme,
                         placeholder: AppLocalized.text("settings.ai_runtime.bot_field.personality_style_placeholder", fallback: "e.g. calm_precise")
                     )
 
-                    SettingsInputField(
+                    SettingsFormInputField(
                         title: AppLocalized.text("settings.ai_runtime.bot_field.logging_level", fallback: "Logging level"),
                         text: $aiBotLoggingLevelDraft,
                         colorScheme: effectiveColorScheme,
@@ -3501,7 +3500,7 @@ struct SettingsView: View {
                     Toggle(AppLocalized.text("settings.ai_runtime.bot_toggle.trigger_usage_based_upgrade", fallback: "Trigger: usage-based upgrade"), isOn: $aiBotTriggerUsageBasedUpgradeEnabledDraft)
                         .toggleStyle(SkydownPremiumToggleStyle(colorScheme: effectiveColorScheme, accent: AppColors.accentHighlight(for: effectiveColorScheme)))
 
-                    SettingsInputField(
+                    SettingsFormInputField(
                         title: AppLocalized.text("settings.ai_runtime.bot_field.warning_threshold", fallback: "Proactive warning threshold (%)"),
                         text: $aiBotWarningThresholdPercentDraft,
                         colorScheme: effectiveColorScheme,
@@ -3509,7 +3508,7 @@ struct SettingsView: View {
                         keyboardType: .numberPad
                     )
 
-                    SettingsInputField(
+                    SettingsFormInputField(
                         title: AppLocalized.text("settings.ai_runtime.bot_field.critical_threshold", fallback: "Proactive critical threshold (%)"),
                         text: $aiBotCriticalThresholdPercentDraft,
                         colorScheme: effectiveColorScheme,
@@ -3517,21 +3516,21 @@ struct SettingsView: View {
                         keyboardType: .numberPad
                     )
 
-                    SettingsInputField(
+                    SettingsFormInputField(
                         title: AppLocalized.text("settings.ai_runtime.bot_field.upgrade_hint_free_to_pro", fallback: "Upgrade hint Free -> Pro"),
                         text: $aiBotUpgradeHintFreeToProTextDraft,
                         colorScheme: effectiveColorScheme,
                         placeholder: AppLocalized.text("settings.ai_runtime.bot_field.upgrade_hint_free_to_pro_placeholder", fallback: "Hint for high Free usage")
                     )
 
-                    SettingsInputField(
+                    SettingsFormInputField(
                         title: AppLocalized.text("settings.ai_runtime.bot_field.upgrade_hint_pro_to_creator", fallback: "Upgrade hint Pro -> Creator"),
                         text: $aiBotUpgradeHintProToCreatorTextDraft,
                         colorScheme: effectiveColorScheme,
                         placeholder: AppLocalized.text("settings.ai_runtime.bot_field.upgrade_hint_pro_to_creator_placeholder", fallback: "Hint for high Pro usage")
                     )
 
-                    SettingsInputField(
+                    SettingsFormInputField(
                         title: AppLocalized.text("settings.ai_runtime.bot_field.prompt_version_alias", fallback: "Prompt version alias"),
                         text: $aiBotPromptVersionAliasDraft,
                         colorScheme: effectiveColorScheme,
@@ -3555,35 +3554,35 @@ struct SettingsView: View {
                         )
                     }
 
-                    SettingsInputField(
+                    SettingsFormInputField(
                         title: AppLocalized.text("settings.ai_runtime.bot_field.text_primary_model", fallback: "Text primary model"),
                         text: $aiBotTextPrimaryModelDraft,
                         colorScheme: effectiveColorScheme,
                         placeholder: "gemini-2.5-flash-lite"
                     )
 
-                    SettingsInputField(
+                    SettingsFormInputField(
                         title: AppLocalized.text("settings.ai_runtime.bot_field.text_fallback_model", fallback: "Text fallback model"),
                         text: $aiBotTextFallbackModelDraft,
                         colorScheme: effectiveColorScheme,
                         placeholder: "gemini-2.5-flash-lite"
                     )
 
-                    SettingsInputField(
+                    SettingsFormInputField(
                         title: AppLocalized.text("settings.ai_runtime.bot_field.visual_primary_model", fallback: "Visual primary model"),
                         text: $aiBotVisualPrimaryModelDraft,
                         colorScheme: effectiveColorScheme,
                         placeholder: "gemini-2.5-flash-image"
                     )
 
-                    SettingsInputField(
+                    SettingsFormInputField(
                         title: AppLocalized.text("settings.ai_runtime.bot_field.visual_fallback_model", fallback: "Visual fallback model"),
                         text: $aiBotVisualFallbackModelDraft,
                         colorScheme: effectiveColorScheme,
                         placeholder: "imagen-3.0-generate-002"
                     )
 
-                    SettingsInputField(
+                    SettingsFormInputField(
                         title: AppLocalized.text("settings.ai_runtime.bot_field.short_answer_max_tokens", fallback: "Short answer max tokens"),
                         text: $aiBotShortAnswerMaxTokensDraft,
                         colorScheme: effectiveColorScheme,
@@ -3591,7 +3590,7 @@ struct SettingsView: View {
                         keyboardType: .numberPad
                     )
 
-                    SettingsInputField(
+                    SettingsFormInputField(
                         title: AppLocalized.text("settings.ai_runtime.bot_field.standard_answer_max_tokens", fallback: "Standard answer max tokens"),
                         text: $aiBotStandardAnswerMaxTokensDraft,
                         colorScheme: effectiveColorScheme,
@@ -3644,42 +3643,42 @@ struct SettingsView: View {
                         .font(.footnote)
                         .foregroundColor(AppColors.secondaryText(for: effectiveColorScheme))
 
-                    SettingsInputField(
+                    SettingsFormInputField(
                         title: AppLocalized.text("settings.ai_runtime.manus.request_timeout_ms", fallback: "Request timeout (ms)"),
                         text: $aiManusRequestTimeoutMsDraft,
                         colorScheme: effectiveColorScheme,
                         placeholder: "12000",
                         keyboardType: .numberPad
                     )
-                    SettingsInputField(
+                    SettingsFormInputField(
                         title: AppLocalized.text("settings.ai_runtime.manus.poll_interval_ms", fallback: "Poll interval (ms)"),
                         text: $aiManusPollIntervalMsDraft,
                         colorScheme: effectiveColorScheme,
                         placeholder: "1500",
                         keyboardType: .numberPad
                     )
-                    SettingsInputField(
+                    SettingsFormInputField(
                         title: AppLocalized.text("settings.ai_runtime.manus.max_poll_attempts", fallback: "Max poll attempts"),
                         text: $aiManusMaxPollAttemptsDraft,
                         colorScheme: effectiveColorScheme,
                         placeholder: "18",
                         keyboardType: .numberPad
                     )
-                    SettingsInputField(
+                    SettingsFormInputField(
                         title: AppLocalized.text("settings.ai_runtime.manus.list_messages_limit", fallback: "List messages limit"),
                         text: $aiManusListMessagesLimitDraft,
                         colorScheme: effectiveColorScheme,
                         placeholder: "30",
                         keyboardType: .numberPad
                     )
-                    SettingsInputField(
+                    SettingsFormInputField(
                         title: AppLocalized.text("settings.ai_runtime.manus.max_prompt_chars", fallback: "Max prompt chars"),
                         text: $aiManusMaxPromptCharsDraft,
                         colorScheme: effectiveColorScheme,
                         placeholder: "2400",
                         keyboardType: .numberPad
                     )
-                    SettingsInputField(
+                    SettingsFormInputField(
                         title: AppLocalized.text("settings.ai_runtime.manus.max_history_turns", fallback: "Max history turns"),
                         text: $aiManusMaxHistoryTurnsDraft,
                         colorScheme: effectiveColorScheme,
@@ -3727,21 +3726,21 @@ struct SettingsView: View {
                     Divider()
                         .padding(.vertical, 4)
 
-                    SettingsInputField(
+                    SettingsFormInputField(
                         title: AppLocalized.text("settings.ai_runtime.limits.hard_text", fallback: "Hard cap text / tag"),
                         text: $aiHardTextLimitDraft,
                         colorScheme: effectiveColorScheme,
                         placeholder: "120",
                         keyboardType: .numberPad
                     )
-                    SettingsInputField(
+                    SettingsFormInputField(
                         title: AppLocalized.text("settings.ai_runtime.limits.hard_visual", fallback: "Hard cap visual / tag"),
                         text: $aiHardVisualLimitDraft,
                         colorScheme: effectiveColorScheme,
                         placeholder: "20",
                         keyboardType: .numberPad
                     )
-                    SettingsInputField(
+                    SettingsFormInputField(
                         title: AppLocalized.text("settings.ai_runtime.limits.hard_agent", fallback: "Hard cap agent / tag"),
                         text: $aiHardAgentLimitDraft,
                         colorScheme: effectiveColorScheme,
@@ -3749,21 +3748,21 @@ struct SettingsView: View {
                         keyboardType: .numberPad
                     )
 
-                    SettingsInputField(
+                    SettingsFormInputField(
                         title: AppLocalized.text("settings.ai_runtime.limits.global_text", fallback: "Global cap text / tag"),
                         text: $aiGlobalTextLimitDraft,
                         colorScheme: effectiveColorScheme,
                         placeholder: "1500",
                         keyboardType: .numberPad
                     )
-                    SettingsInputField(
+                    SettingsFormInputField(
                         title: AppLocalized.text("settings.ai_runtime.limits.global_visual", fallback: "Global cap visual / tag"),
                         text: $aiGlobalVisualLimitDraft,
                         colorScheme: effectiveColorScheme,
                         placeholder: "180",
                         keyboardType: .numberPad
                     )
-                    SettingsInputField(
+                    SettingsFormInputField(
                         title: AppLocalized.text("settings.ai_runtime.limits.global_agent", fallback: "Global cap agent / tag"),
                         text: $aiGlobalAgentLimitDraft,
                         colorScheme: effectiveColorScheme,
@@ -4114,16 +4113,7 @@ struct SettingsView: View {
 
     private func syncManusBYOSDrafts(with settings: ManusBYOSSettings) {
         manusByosEnabledDraft = settings.isEnabled
-        if settings.isEnabled && settings.hasAPIKey && manusValidationStatus == "unvalidated" {
-            manusValidationStatus = "fallback_internal"
-            manusValidationMessage = "Noch nicht validiert. Agent nutzt aktuell BYOS oder faellt intern zurueck."
-        } else if !settings.hasAPIKey {
-            manusValidationStatus = "awaiting_external_auth"
-            manusValidationMessage = "Kein Key gespeichert. Externer Lauf wartet auf Auth."
-        } else if !settings.isEnabled {
-            manusValidationStatus = "fallback_internal"
-            manusValidationMessage = "BYOS pausiert. Agent nutzt internen Fallback."
-        }
+        manusValidation.syncConfiguration(hasStoredKey: settings.hasAPIKey, isEnabled: settings.isEnabled)
     }
 
     private func syncAIPromptDrafts(with settings: AIPromptSettings) {
@@ -4349,28 +4339,19 @@ struct SettingsView: View {
                         .padding(.bottom, SkydownLayout.screenBottomPadding)
                 }
                 .scrollIndicators(.hidden)
-                .background(
-                    AppColors.screenGradient(
-                        for: effectiveColorScheme,
-                        secondaryAccent: AppColors.accentHighlight(for: effectiveColorScheme)
-                    )
-                    .ignoresSafeArea()
-                )
+                .safeAreaInset(edge: .top, spacing: 0) {
+                    if section == .commerce { SettingsCommerceAreaPicker(selection: $commerceArea) }
+                }
+                .background(SkydownScreenBackground(colorScheme: effectiveColorScheme, world: .administration))
                 .navigationTitle(section.rawValue)
                 .navigationBarTitleDisplayMode(.inline)
                 .skydownNavigationChrome(colorScheme: effectiveColorScheme)
                 .toolbar {
                     ToolbarItem(placement: .topBarLeading) {
-                        SkydownBrandActionButton(
+                        SkydownToolbarAction(
                             title: AppLocalized.text("common.close", fallback: "Close"),
                             systemImage: "xmark",
-                            accent: AppColors.accent(for: effectiveColorScheme),
-                            colorScheme: effectiveColorScheme,
-                            role: .muted,
-                            font: .subheadline.weight(.semibold),
-                            cornerRadius: SkydownLayout.denseRadius,
-                            verticalPadding: 8,
-                            expandToFullWidth: false,
+                            prefersIconOnly: true,
                             action: { activePresentedSheetBinding.wrappedValue = nil }
                         )
                         .skydownInteractiveFeedback()
@@ -4931,44 +4912,27 @@ struct SettingsView: View {
     private func clearManusBYOSAPIKey() {
         manusByosStore.clearAPIKey()
         manusByosAPIKeyDraft = ""
-        manusValidationStatus = "awaiting_external_auth"
-        manusValidationMessage = "Key entfernt. Externer Manus-Run wartet auf Auth oder nutzt internen Fallback."
+        manusValidation.invalidate()
+        syncManusBYOSDrafts(with: manusByosStore.settings)
         showToastMessage("Manus API Key lokal entfernt. BYOS ist fuer dieses Konto aus.", style: .success)
     }
 
     private func validateManusBYOSKey() {
         let key = resolveEffectiveManusKey()
-        guard !key.isEmpty else {
-            manusValidationStatus = "awaiting_external_auth"
-            manusValidationMessage = "Kein Manus-Key vorhanden. Externer Lauf wartet auf Auth oder faellt intern zurueck."
-            showToastMessage("Bitte hinterlege zuerst einen Manus API Key.", style: .warning)
-            return
-        }
-
-        isValidatingManusKey = true
+        let userID = authManager.userSession?.id
         Task {
-            do {
-                let result = try await Functions.functions(region: "us-central1").invokeCallable(
-                    "validateManusApiKey",
-                    payload: ["apiKey": key]
-                )
-                let payload = result.data as? [String: Any]
-                let valid = payload?["valid"] as? Bool ?? false
-                let message = (payload?["message"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines)
-                await MainActor.run {
-                    isValidatingManusKey = false
-                    manusValidationStatus = valid ? "key_valid" : "key_invalid"
-                    manusValidationMessage = message?.isEmpty == false ? message! :
-                        (valid ? "Manus-Key ist gueltig." : "Manus-Key ist ungueltig oder nicht erreichbar.")
-                    showToastMessage(manusValidationMessage, style: valid ? .success : .error)
+            guard let feedback = await manusValidation.validate(
+                apiKey: key,
+                userID: userID,
+                contextIsCurrent: {
+                    authManager.userSession?.id == userID &&
+                    resolveEffectiveManusKey() == key
                 }
-            } catch {
-                await MainActor.run {
-                    isValidatingManusKey = false
-                    manusValidationStatus = "external_failed"
-                    manusValidationMessage = "Validierung fehlgeschlagen: \(error.localizedDescription)"
-                    showToastMessage(manusValidationMessage, style: .error)
-                }
+            ) else { return }
+            switch feedback.kind {
+            case .success: showToastMessage(feedback.message, style: .success)
+            case .warning: showToastMessage(feedback.message, style: .warning)
+            case .error: showToastMessage(feedback.message, style: .error)
             }
         }
     }
@@ -4978,20 +4942,20 @@ struct SettingsView: View {
         if !draft.isEmpty {
             return draft
         }
-        return ManusBYOSStore.shared.currentAPIKeyOrNil() ?? ""
+        return manusByosStore.currentAPIKeyOrNil() ?? ""
     }
 
     private func manusValidationLabel() -> String {
-        switch manusValidationStatus {
-        case "key_valid":
+        switch manusValidation.status {
+        case .keyValid:
             return "key valid"
-        case "key_invalid":
+        case .keyInvalid:
             return "key invalid"
-        case "awaiting_external_auth":
+        case .awaitingExternalAuth:
             return "awaiting external auth"
-        case "fallback_internal":
+        case .fallbackInternal:
             return "fallback internal"
-        case "external_failed":
+        case .externalFailed:
             return "external failed"
         default:
             return manusByosStore.settings.hasAPIKey ? "fallback internal" : "awaiting external auth"
@@ -5287,735 +5251,15 @@ struct SettingsView: View {
     }
 }
 
-private struct SettingsInputField: View {
-    let title: String
-    @Binding var text: String
-    let colorScheme: ColorScheme
-    let placeholder: String
-    var keyboardType: UIKeyboardType = .default
-    @FocusState private var isFocused: Bool
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingMicro) {
-            SettingsFieldTitle(title: title, colorScheme: colorScheme)
-
-            TextField(placeholder, text: $text)
-                .keyboardType(keyboardType)
-                .submitLabel(.done)
-                .focused($isFocused)
-                .textInputAutocapitalization(
-                    keyboardType == .emailAddress || keyboardType == .asciiCapable || keyboardType == .URL
-                        ? .never
-                        : .sentences
-                )
-                .settingsFieldChrome(colorScheme: colorScheme)
-                .toolbar {
-                    ToolbarItemGroup(placement: .keyboard) {
-                        Spacer()
-                        SkydownBrandActionButton(
-                            title: AppLocalized.text("common.done", fallback: "Done"),
-                            accent: AppColors.accent(for: colorScheme),
-                            colorScheme: colorScheme,
-                            role: .muted,
-                            font: .subheadline.weight(.semibold),
-                            cornerRadius: SkydownLayout.denseRadius,
-                            verticalPadding: 8,
-                            expandToFullWidth: false,
-                            action: { isFocused = false }
-                        )
-                        .skydownInteractiveFeedback()
-                    }
-                }
-        }
-    }
-}
-
-private struct SettingsSecureInputField: View {
-    let title: String
-    @Binding var text: String
-    let colorScheme: ColorScheme
-    let placeholder: String
-    @FocusState private var isFocused: Bool
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingMicro) {
-            SettingsFieldTitle(title: title, colorScheme: colorScheme)
-
-            SecureField(placeholder, text: $text)
-                .submitLabel(.done)
-                .focused($isFocused)
-                .textInputAutocapitalization(.never)
-                .settingsFieldChrome(colorScheme: colorScheme)
-                .toolbar {
-                    ToolbarItemGroup(placement: .keyboard) {
-                        Spacer()
-                        SkydownBrandActionButton(
-                            title: AppLocalized.text("common.done", fallback: "Done"),
-                            accent: AppColors.accent(for: colorScheme),
-                            colorScheme: colorScheme,
-                            role: .muted,
-                            font: .subheadline.weight(.semibold),
-                            cornerRadius: SkydownLayout.denseRadius,
-                            verticalPadding: 8,
-                            expandToFullWidth: false,
-                            action: { isFocused = false }
-                        )
-                        .skydownInteractiveFeedback()
-                    }
-                }
-        }
-    }
-}
-
-private struct SettingsMultilineInputField: View {
-    let title: String
-    @Binding var text: String
-    let colorScheme: ColorScheme
-    let placeholder: String
-    var minHeight: CGFloat = 110
-    @FocusState private var isFocused: Bool
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingMicro) {
-            SettingsFieldTitle(title: title, colorScheme: colorScheme)
-
-            ZStack(alignment: .topLeading) {
-                if text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                    Text(placeholder)
-                        .font(.body)
-                        .foregroundColor(AppColors.secondaryText(for: colorScheme))
-                        .padding(.horizontal, 18)
-                        .padding(.vertical, SkydownLayout.cardPadding)
-                }
-
-                TextEditor(text: $text)
-                    .scrollContentBackground(.hidden)
-                    .frame(minHeight: minHeight)
-                    .focused($isFocused)
-                    .settingsFieldChrome(colorScheme: colorScheme, horizontalPadding: 14, verticalPadding: 10)
-                    .toolbar {
-                        ToolbarItemGroup(placement: .keyboard) {
-                            Spacer()
-                            SkydownBrandActionButton(
-                                title: AppLocalized.text("common.done", fallback: "Done"),
-                                accent: AppColors.accent(for: colorScheme),
-                                colorScheme: colorScheme,
-                                role: .muted,
-                                font: .subheadline.weight(.semibold),
-                                cornerRadius: SkydownLayout.denseRadius,
-                                verticalPadding: 8,
-                                expandToFullWidth: false,
-                                action: { isFocused = false }
-                            )
-                            .skydownInteractiveFeedback()
-                        }
-                    }
-            }
-        }
-    }
-}
-
-private struct SettingsFieldTitle: View {
-    let title: String
-    let colorScheme: ColorScheme
-
-    var body: some View {
-        Text(title)
-            .font(.subheadline.weight(.semibold))
-            .foregroundColor(AppColors.text(for: colorScheme))
-    }
-}
-
-private extension View {
-    func settingsFieldChrome(
-        colorScheme: ColorScheme,
-        horizontalPadding: CGFloat = 14,
-        verticalPadding: CGFloat = 14
-    ) -> some View {
-        self
-            .padding(.horizontal, horizontalPadding)
-            .padding(.vertical, verticalPadding)
-            .background(AppColors.secondaryBackground(for: colorScheme))
-            .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.denseRadius, style: .continuous))
-            .overlay(
-                RoundedRectangle(cornerRadius: SkydownLayout.denseRadius, style: .continuous)
-                    .stroke(AppColors.accent(for: colorScheme).opacity(0.14), lineWidth: 1)
-            )
-    }
-}
-
 private func dismissSystemKeyboard() {
     #if canImport(UIKit)
     UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
     #endif
 }
 
-private struct SettingsProfileEditorCard: View {
-    let colorScheme: ColorScheme
-    @Binding var username: String
-    @Binding var whatsApp: String
-    @Binding var tagline: String
-    @Binding var bio: String
-    @Binding var instagramHandle: String
-    let isSaving: Bool
-    let onSave: () -> Void
 
-    private var initials: String {
-        let trimmed = username.trimmingCharacters(in: .whitespacesAndNewlines)
-        return String(trimmed.prefix(1)).uppercased()
-    }
 
-    var body: some View {
-        VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingRelaxed) {
-            HStack(spacing: SkydownLayout.stackSpacingCompact) {
-                ZStack {
-                    Circle()
-                        .fill(AppColors.accent(for: colorScheme).opacity(0.14))
-                        .frame(width: 48, height: 48)
 
-                    Text(initials.isEmpty ? "U" : initials)
-                        .font(.headline.weight(.bold))
-                        .foregroundColor(AppColors.accent(for: colorScheme))
-                }
-
-                VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingNano) {
-                    Text(AppLocalized.text("settings.profile.title", fallback: "Profile"))
-                        .font(.headline)
-                        .foregroundColor(AppColors.text(for: colorScheme))
-
-                    Text(AppLocalized.text("settings.profile.subtitle", fallback: "Username, tagline, and links."))
-                        .font(.subheadline)
-                        .foregroundColor(AppColors.secondaryText(for: colorScheme))
-                }
-            }
-
-            SettingsInputField(
-                title: "Benutzername",
-                text: $username,
-                colorScheme: colorScheme,
-                placeholder: "Dein Name"
-            )
-
-            SettingsInputField(
-                title: "Kurzinfo",
-                text: $tagline,
-                colorScheme: colorScheme,
-                placeholder: "Kurz und praegnant"
-            )
-
-            SettingsMultilineInputField(
-                title: "Bio",
-                text: $bio,
-                colorScheme: colorScheme,
-                placeholder: "Worum geht es bei dir?"
-            )
-
-            SettingsInputField(
-                title: "Instagram",
-                text: $instagramHandle,
-                colorScheme: colorScheme,
-                placeholder: "@handle",
-                keyboardType: .asciiCapable
-            )
-
-            SettingsInputField(
-                title: "WhatsApp",
-                text: $whatsApp,
-                colorScheme: colorScheme,
-                placeholder: "+49 ..."
-            )
-
-            SkydownBrandActionButton(
-                title: AppLocalized.text("settings.profile.save", fallback: "Save profile"),
-                systemImage: "checkmark.circle.fill",
-                accent: AppColors.accent(for: colorScheme),
-                colorScheme: colorScheme,
-                isEnabled: !isSaving,
-                isLoading: isSaving,
-                action: onSave
-            )
-            .skydownInteractiveFeedback()
-        }
-    }
-}
-
-private struct PaymentProviderSettingsCard: View {
-    let colorScheme: ColorScheme
-    let title: String
-    let statusText: String
-    let checkoutVisible: Bool
-    let accountHintTitle: String
-    let accountHintPlaceholder: String
-    @Binding var accountHint: String
-    let actionTitle: String
-    let secondaryActionTitle: String?
-    let onPrimaryAction: () -> Void
-    let onSecondaryAction: (() -> Void)?
-    let onToggleCheckoutVisible: (Bool) -> Void
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingCompact) {
-            HStack(alignment: .top) {
-                VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingNano) {
-                    Text(title)
-                        .font(.headline)
-                        .foregroundColor(AppColors.text(for: colorScheme))
-
-                    Text(statusText)
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundColor(
-                            statusText == "Verbunden"
-                            ? AppColors.accent(for: colorScheme)
-                            : AppColors.secondaryText(for: colorScheme)
-                        )
-                }
-
-                Spacer()
-
-                SettingsBadge(
-                    text: checkoutVisible ? "Im Checkout sichtbar" : "Ausgeblendet",
-                    colorScheme: colorScheme
-                )
-            }
-
-            SettingsInputField(
-                title: accountHintTitle,
-                text: $accountHint,
-                colorScheme: colorScheme,
-                placeholder: accountHintPlaceholder
-            )
-
-            SettingsToggleCard(
-                colorScheme: colorScheme,
-                title: "Fuer Kunden im Checkout anzeigen",
-                subtitle: "Erst nach der Verbindung sichtbar schalten.",
-                isOn: Binding(
-                    get: { checkoutVisible },
-                    set: { onToggleCheckoutVisible($0) }
-                ),
-                isEnabled: statusText == "Verbunden"
-            )
-
-            HStack(spacing: SkydownLayout.stackSpacingPill) {
-                SkydownBrandActionButton(
-                    title: actionTitle,
-                    accent: AppColors.accent(for: colorScheme),
-                    colorScheme: colorScheme,
-                    font: .subheadline.weight(.semibold),
-                    cornerRadius: SkydownLayout.denseRadius,
-                    verticalPadding: 11,
-                    expandToFullWidth: true,
-                    action: onPrimaryAction
-                )
-                .skydownInteractiveFeedback()
-                .frame(maxWidth: .infinity, alignment: .leading)
-
-                if let secondaryActionTitle, let onSecondaryAction {
-                    SkydownBrandActionButton(
-                        title: secondaryActionTitle,
-                        accent: AppColors.accent(for: colorScheme),
-                        colorScheme: colorScheme,
-                        role: .muted,
-                        font: .subheadline.weight(.semibold),
-                        cornerRadius: SkydownLayout.denseRadius,
-                        verticalPadding: 11,
-                        expandToFullWidth: true,
-                        action: onSecondaryAction
-                    )
-                    .skydownInteractiveFeedback()
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                }
-            }
-        }
-        .padding(SkydownLayout.cardPadding)
-        .background(AppColors.secondaryBackground(for: colorScheme))
-        .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.cardCornerRadius, style: .continuous))
-    }
-}
-
-private struct StripeBackendSecretsCard: View {
-    let colorScheme: ColorScheme
-    let status: StripeBackendSecretsStatus
-    @Binding var stripeSecretKey: String
-    @Binding var stripeWebhookSecret: String
-    let onSave: () -> Void
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingCompact) {
-            HStack(alignment: .top) {
-                VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingNano) {
-                    Text(AppLocalized.text("settings.stripe_backend.title", fallback: "Secure Stripe backend"))
-                        .font(.headline)
-                        .foregroundColor(AppColors.text(for: colorScheme))
-
-                    Text(status.isReady ? "Backend bereit" : "Backend noch unvollstaendig")
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundColor(
-                            status.isReady
-                            ? AppColors.accent(for: colorScheme)
-                            : AppColors.secondaryText(for: colorScheme)
-                        )
-                }
-
-                Spacer()
-
-                SettingsBadge(
-                    text: status.isReady ? "Backend bereit" : "Setup fehlt",
-                    colorScheme: colorScheme
-                )
-            }
-
-            HStack(spacing: SkydownLayout.stackSpacingMicro) {
-                SettingsBadge(
-                    text: status.hasSecretKey ? "Secret Key gesetzt" : "Secret Key fehlt",
-                    colorScheme: colorScheme
-                )
-                SettingsBadge(
-                    text: status.hasWebhookSecret ? "Webhook Secret gesetzt" : "Webhook Secret fehlt",
-                    colorScheme: colorScheme
-                )
-            }
-
-            Text(AppLocalized.text("settings.stripe_backend.hint", fallback: "Values are only submitted on save, not stored in Firestore. Live or test keys are supported. Empty keeps previous values."))
-                .font(.footnote)
-                .foregroundColor(AppColors.secondaryText(for: colorScheme))
-
-            SettingsSecureInputField(
-                title: "Stripe Secret Key",
-                text: $stripeSecretKey,
-                colorScheme: colorScheme,
-                placeholder: "sk_live_..., rk_live_..., sk_test_... oder rk_test_..."
-            )
-
-            SettingsSecureInputField(
-                title: "Stripe Webhook Secret",
-                text: $stripeWebhookSecret,
-                colorScheme: colorScheme,
-                placeholder: "whsec_..."
-            )
-
-            SkydownBrandActionButton(
-                title: AppLocalized.text("settings.stripe_backend.save_securely", fallback: "Save securely"),
-                accent: AppColors.accent(for: colorScheme),
-                colorScheme: colorScheme,
-                font: .subheadline.weight(.semibold),
-                cornerRadius: SkydownLayout.denseRadius,
-                verticalPadding: 11,
-                action: onSave
-            )
-            .skydownInteractiveFeedback()
-        }
-        .padding(SkydownLayout.cardPadding)
-        .background(AppColors.secondaryBackground(for: colorScheme))
-        .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.cardCornerRadius, style: .continuous))
-    }
-}
-
-private struct NativeAISubscriptionStatusCard: View {
-    let colorScheme: ColorScheme
-    let user: User
-    let products: [NativeAISubscriptionProduct]
-    let isStorefrontReady: Bool
-    let isLoadingProducts: Bool
-    let isSyncing: Bool
-    let activePurchasePlan: UserQuotaPlan?
-    let lastErrorMessage: String?
-    let statusLine: String?
-    let detailLine: String?
-    let purchaseDisabledReason: String?
-    let onPurchase: (UserQuotaPlan) -> Void
-    let onRestore: () -> Void
-    let onManage: () -> Void
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingCompact) {
-            HStack(alignment: .top, spacing: SkydownLayout.stackSpacingPill) {
-                VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingNano) {
-                    Text(AppLocalized.text("settings.ai_plan.title", fallback: "AI plan"))
-                        .font(.headline)
-                        .foregroundColor(AppColors.text(for: colorScheme))
-
-                    Text(AppLocalized.text("settings.ai_plan.subtitle", fallback: "Creator and Studio via App Store with account sync."))
-                        .font(.footnote)
-                        .foregroundColor(AppColors.secondaryText(for: colorScheme))
-                }
-
-                Spacer()
-
-                SettingsBadge(
-                    text: isStorefrontReady ? "StoreKit bereit" : "StoreKit in Vorbereitung",
-                    colorScheme: colorScheme
-                )
-            }
-
-            Text("\(AppLocalized.text("settings.ai_plan.current_quota_plan_prefix", fallback: "Current quota plan")): \(user.resolvedQuotaPlan.displayTitle)")
-                .font(.footnote)
-                .foregroundColor(AppColors.secondaryText(for: colorScheme))
-
-            if let statusLine {
-                Text(statusLine)
-                    .font(.footnote.weight(.semibold))
-                    .foregroundColor(AppColors.text(for: colorScheme))
-            }
-
-            if let detailLine {
-                Text(detailLine)
-                    .font(.footnote)
-                    .foregroundColor(AppColors.secondaryText(for: colorScheme))
-            }
-
-            if let purchaseDisabledReason {
-                Text(purchaseDisabledReason)
-                    .font(.footnote)
-                    .foregroundColor(AppColors.error(for: colorScheme))
-            }
-
-            if isLoadingProducts || isSyncing {
-                HStack(spacing: SkydownLayout.stackSpacingPill) {
-                    SkydownPremiumCircularProgress(
-                        tint: AppColors.accent(for: colorScheme),
-                        colorScheme: colorScheme,
-                        scale: 0.76
-                    )
-                    Text(isLoadingProducts ? "StoreKit-Produkte werden geladen..." : "KI-Abo wird synchronisiert...")
-                        .font(.footnote)
-                        .foregroundColor(AppColors.secondaryText(for: colorScheme))
-                }
-            } else if isStorefrontReady && !products.isEmpty {
-                VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingPill) {
-                    ForEach(products) { product in
-                        VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingMicro) {
-                            HStack(alignment: .center, spacing: SkydownLayout.stackSpacingPill) {
-                                VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingHairline) {
-                                    Text(product.plan.displayTitle)
-                                        .font(.subheadline.weight(.semibold))
-                                        .foregroundColor(AppColors.text(for: colorScheme))
-
-                                    Text(product.displayPrice)
-                                        .font(.footnote.weight(.semibold))
-                                        .foregroundColor(AppColors.accent(for: colorScheme))
-                                }
-
-                                Spacer()
-
-                                if user.hasActiveAISubscription && user.resolvedAISubscriptionPlan == product.plan {
-                                    SettingsBadge(text: "Aktiv", colorScheme: colorScheme)
-                                }
-                            }
-
-                            if !product.description.isEmpty {
-                                Text(product.description)
-                                    .font(.footnote)
-                                    .foregroundColor(AppColors.secondaryText(for: colorScheme))
-                            }
-
-                            SkydownBrandActionButton(
-                                title: activePurchasePlan == product.plan
-                                    ? "Wird gestartet..."
-                                    : "\(product.plan.displayTitle) im App Store aktivieren",
-                                accent: AppColors.accent(for: colorScheme),
-                                colorScheme: colorScheme,
-                                isEnabled: activePurchasePlan == nil && purchaseDisabledReason == nil,
-                                isLoading: activePurchasePlan == product.plan,
-                                font: .subheadline.weight(.semibold),
-                                cornerRadius: SkydownLayout.denseRadius,
-                                verticalPadding: 11,
-                                action: { onPurchase(product.plan) }
-                            )
-                            .skydownInteractiveFeedback()
-                        }
-                        .padding(12)
-                        .background(AppColors.cardBackground(for: colorScheme))
-                        .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.denseRadius, style: .continuous))
-                    }
-                }
-            } else if isStorefrontReady {
-                Text(AppLocalized.text("settings.ai_subscriptions.storekit_active_no_products", fallback: "StoreKit is active, but this build has no AI products."))
-                    .font(.footnote)
-                    .foregroundColor(AppColors.error(for: colorScheme))
-            } else {
-                Text(AppLocalized.text("settings.ai_subscriptions.coming_soon_ids_pending", fallback: "Subscriptions are in preparation. IDs are pending."))
-                    .font(.footnote)
-                    .foregroundColor(AppColors.error(for: colorScheme))
-            }
-
-            if let lastErrorMessage, !lastErrorMessage.isEmpty {
-                Text(lastErrorMessage)
-                    .font(.footnote)
-                    .foregroundColor(AppColors.error(for: colorScheme))
-            }
-
-            HStack(spacing: SkydownLayout.stackSpacingPill) {
-                SkydownBrandActionButton(
-                    title: AppLocalized.text("settings.ai_subscriptions.restore_purchases", fallback: "Restore purchases"),
-                    accent: AppColors.accent(for: colorScheme),
-                    colorScheme: colorScheme,
-                    role: .muted,
-                    font: .subheadline.weight(.semibold),
-                    cornerRadius: SkydownLayout.denseRadius,
-                    verticalPadding: 11,
-                    expandToFullWidth: true,
-                    action: onRestore
-                )
-                .skydownInteractiveFeedback()
-                .frame(maxWidth: .infinity, alignment: .leading)
-
-                SkydownBrandActionButton(
-                    title: AppLocalized.text("settings.ai_subscriptions.manage_subscription", fallback: "Manage subscription"),
-                    accent: AppColors.accent(for: colorScheme),
-                    colorScheme: colorScheme,
-                    role: .muted,
-                    isEnabled: isStorefrontReady,
-                    font: .subheadline.weight(.semibold),
-                    cornerRadius: SkydownLayout.denseRadius,
-                    verticalPadding: 11,
-                    expandToFullWidth: true,
-                    action: onManage
-                )
-                .skydownInteractiveFeedback()
-                .frame(maxWidth: .infinity, alignment: .leading)
-            }
-        }
-        .padding(12)
-        .background(AppColors.secondaryBackground(for: colorScheme))
-        .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.denseRadius, style: .continuous))
-    }
-}
-
-private struct AISubscriptionPricingCard: View {
-    let colorScheme: ColorScheme
-    @Binding var isEnabled: Bool
-    @Binding var creatorPriceID: String
-    @Binding var studioPriceID: String
-    @Binding var iosCreatorProductID: String
-    @Binding var iosStudioProductID: String
-    @Binding var iosAppAppleID: String
-    @Binding var androidCreatorProductID: String
-    @Binding var androidStudioProductID: String
-    let onSave: () -> Void
-
-    private var hasStripePricing: Bool {
-        !creatorPriceID.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty &&
-        !studioPriceID.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-    }
-
-    private var hasIOSProducts: Bool {
-        !iosCreatorProductID.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty &&
-        !iosStudioProductID.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty &&
-        !iosAppAppleID.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-    }
-
-    private var hasAndroidProducts: Bool {
-        !androidCreatorProductID.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty &&
-        !androidStudioProductID.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-    }
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingCompact) {
-            HStack(alignment: .top) {
-                VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingNano) {
-                    Text(AppLocalized.text("settings.ai_subscriptions.title", fallback: "AI subscriptions"))
-                        .font(.headline)
-                        .foregroundColor(AppColors.text(for: colorScheme))
-
-                    Text(isEnabled ? "Native Vorbereitung aktiv" : "Vorbereitung pausiert")
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundColor(
-                            isEnabled
-                                ? AppColors.accent(for: colorScheme)
-                                : AppColors.secondaryText(for: colorScheme)
-                        )
-                }
-
-                Spacer()
-
-                VStack(alignment: .trailing, spacing: SkydownLayout.stackSpacingDense) {
-                    SettingsBadge(text: hasStripePricing ? "Stripe ok" : "Stripe fehlt", colorScheme: colorScheme)
-                    SettingsBadge(text: hasIOSProducts ? "iOS ok" : "iOS fehlt", colorScheme: colorScheme)
-                    if !AppleReviewCompliance.hidesThirdPartyMediaSurfaces {
-                        SettingsBadge(text: hasAndroidProducts ? "Secondary ok" : "Secondary offen", colorScheme: colorScheme)
-                    }
-                }
-            }
-
-            Text(AppLocalized.text("settings.ai_subscriptions.detail_hint", fallback: "Native App Store product IDs power iOS memberships for this app."))
-                .font(.footnote)
-                .foregroundColor(AppColors.secondaryText(for: colorScheme))
-
-            SettingsToggleCard(
-                colorScheme: colorScheme,
-                title: "KI-Abo live schalten",
-                subtitle: "Nur aktivieren, wenn Stripe, StoreKit und die serverseitige Pruefung fertig sind.",
-                isOn: $isEnabled
-            )
-
-            SettingsInputField(
-                title: "Creator Price ID",
-                text: $creatorPriceID,
-                colorScheme: colorScheme,
-                placeholder: "price_..."
-            )
-
-            SettingsInputField(
-                title: "Studio Price ID",
-                text: $studioPriceID,
-                colorScheme: colorScheme,
-                placeholder: "price_..."
-            )
-
-            SettingsInputField(
-                title: "iOS Creator Product ID",
-                text: $iosCreatorProductID,
-                colorScheme: colorScheme,
-                placeholder: "com.skydown.ai.creator"
-            )
-
-            SettingsInputField(
-                title: "iOS Studio Product ID",
-                text: $iosStudioProductID,
-                colorScheme: colorScheme,
-                placeholder: "com.skydown.ai.studio"
-            )
-
-            SettingsInputField(
-                title: "Apple App ID",
-                text: $iosAppAppleID,
-                colorScheme: colorScheme,
-                placeholder: "1234567890"
-            )
-
-            if !AppleReviewCompliance.hidesThirdPartyMediaSurfaces {
-                SettingsInputField(
-                    title: "Secondary Creator Product ID",
-                    text: $androidCreatorProductID,
-                    colorScheme: colorScheme,
-                    placeholder: "skydown_ai_creator"
-                )
-
-                SettingsInputField(
-                    title: "Secondary Studio Product ID",
-                    text: $androidStudioProductID,
-                    colorScheme: colorScheme,
-                    placeholder: "skydown_ai_studio"
-                )
-            }
-
-            SkydownBrandActionButton(
-                title: AppLocalized.text("settings.ai_subscriptions.save", fallback: "Save AI subscription"),
-                accent: AppColors.accent(for: colorScheme),
-                colorScheme: colorScheme,
-                font: .subheadline.weight(.semibold),
-                cornerRadius: SkydownLayout.denseRadius,
-                verticalPadding: 11,
-                action: onSave
-            )
-            .skydownInteractiveFeedback()
-        }
-        .padding(SkydownLayout.cardPadding)
-        .background(AppColors.secondaryBackground(for: colorScheme))
-        .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.cardCornerRadius, style: .continuous))
-    }
-}
 
 private extension Double {
     var formattedCurrencyDraft: String {
@@ -6034,697 +5278,12 @@ private extension String {
     }
 }
 
-private struct BankTransferSettingsCard: View {
-    let colorScheme: ColorScheme
-    let isConfigured: Bool
-    let checkoutVisible: Bool
-    @Binding var accountHolder: String
-    @Binding var iban: String
-    @Binding var bic: String
-    @Binding var bankName: String
-    @Binding var paymentInstructions: String
-    let onSave: () -> Void
-    let onToggleCheckoutVisible: (Bool) -> Void
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingCompact) {
-            HStack(alignment: .top) {
-                VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingNano) {
-                    Text(AppLocalized.text("settings.bank_transfer.title", fallback: "Bank transfer"))
-                        .font(.headline)
-                        .foregroundColor(AppColors.text(for: colorScheme))
-
-                    Text(isConfigured ? "Bankdaten hinterlegt" : "Noch nicht hinterlegt")
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundColor(
-                            isConfigured
-                            ? AppColors.accent(for: colorScheme)
-                            : AppColors.secondaryText(for: colorScheme)
-                        )
-                }
-
-                Spacer()
-
-                SettingsBadge(
-                    text: checkoutVisible ? "Im Checkout sichtbar" : "Ausgeblendet",
-                    colorScheme: colorScheme
-                )
-            }
-
-            SettingsInputField(
-                title: "Kontoinhaber",
-                text: $accountHolder,
-                colorScheme: colorScheme,
-                placeholder: "Vor- und Nachname oder Firmenname"
-            )
-            SettingsInputField(
-                title: "IBAN",
-                text: $iban,
-                colorScheme: colorScheme,
-                placeholder: "DE00 0000 0000 0000 0000 00"
-            )
-            SettingsInputField(
-                title: "BIC",
-                text: $bic,
-                colorScheme: colorScheme,
-                placeholder: "Optional"
-            )
-            SettingsInputField(
-                title: "Bankname",
-                text: $bankName,
-                colorScheme: colorScheme,
-                placeholder: "z. B. Deutsche Bank"
-            )
-            SettingsInputField(
-                title: "Zahlungsanweisung",
-                text: $paymentInstructions,
-                colorScheme: colorScheme,
-                placeholder: "z. B. Bitte Bestellnummer im Verwendungszweck angeben."
-            )
-
-            SettingsToggleCard(
-                colorScheme: colorScheme,
-                title: "Fuer Kunden im Checkout anzeigen",
-                subtitle: "Erst aktivieren, wenn die Bankdaten vollstaendig sind.",
-                isOn: Binding(
-                    get: { checkoutVisible },
-                    set: { onToggleCheckoutVisible($0) }
-                ),
-                isEnabled: isConfigured
-            )
-
-            SkydownBrandActionButton(
-                title: isConfigured ? "Bankdaten aktualisieren" : "Bankdaten hinterlegen",
-                accent: AppColors.accentMystic(for: colorScheme),
-                colorScheme: colorScheme,
-                font: .subheadline.weight(.semibold),
-                cornerRadius: SkydownLayout.denseRadius,
-                verticalPadding: 11,
-                action: onSave
-            )
-            .skydownInteractiveFeedback()
-        }
-        .padding(SkydownLayout.cardPadding)
-        .background(AppColors.secondaryBackground(for: colorScheme))
-        .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.cardCornerRadius, style: .continuous))
-    }
-}
 
 private extension String {
     func takeIfNotBlank() -> String? {
         let trimmed = trimmingCharacters(in: .whitespacesAndNewlines)
         return trimmed.isEmpty ? nil : trimmed
     }
-}
-
-private struct SettingsHeroCard: View {
-    let colorScheme: ColorScheme
-    let username: String?
-    let isLoggedIn: Bool
-    let isOwner: Bool
-    let notificationsEnabled: Bool
-    let appearance: String
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingComfortable) {
-            HStack(alignment: .top, spacing: SkydownLayout.stackSpacingComfortable) {
-                VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingPill) {
-                    Text(username ?? "22kydwn Einstellungen")
-                        .font(.largeTitle)
-                        .fontWeight(.bold)
-                        .foregroundColor(AppColors.text(for: colorScheme))
-                        .fixedSize(horizontal: false, vertical: true)
-
-                    Text(AppLocalized.text("settings.account_management.subtitle", fallback: "Account, visibility, and support in one place."))
-                        .font(.body)
-                        .foregroundColor(AppColors.secondaryText(for: colorScheme))
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-
-                Spacer(minLength: 0)
-
-                ZStack {
-                    RoundedRectangle(cornerRadius: SkydownLayout.messageBubbleRadius, style: .continuous)
-                        .fill(AppColors.accentMystic(for: colorScheme).opacity(0.16))
-                        .frame(width: 58, height: 58)
-
-                    Image(systemName: "slider.horizontal.3")
-                        .font(.title2)
-                        .foregroundColor(AppColors.accentMystic(for: colorScheme))
-                }
-            }
-
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: SkydownLayout.stackSpacingPill) {
-                    SettingsBadge(text: isLoggedIn ? "Konto aktiv" : "Gast", colorScheme: colorScheme)
-                    SettingsBadge(text: notificationsEnabled ? "Hinweise an" : "Hinweise aus", colorScheme: colorScheme)
-                    SettingsBadge(text: appearance, colorScheme: colorScheme)
-                    if isOwner {
-                        SettingsBadge(text: "Owner aktiv", colorScheme: colorScheme)
-                    }
-                }
-
-                VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingPill) {
-                    HStack(spacing: SkydownLayout.stackSpacingPill) {
-                        SettingsBadge(text: isLoggedIn ? "Konto aktiv" : "Gast", colorScheme: colorScheme)
-                        SettingsBadge(text: notificationsEnabled ? "Hinweise an" : "Hinweise aus", colorScheme: colorScheme)
-                    }
-
-                    HStack(spacing: SkydownLayout.stackSpacingPill) {
-                        SettingsBadge(text: appearance, colorScheme: colorScheme)
-                        if isOwner {
-                            SettingsBadge(text: "Owner aktiv", colorScheme: colorScheme)
-                        }
-                    }
-                }
-            }
-        }
-        .padding(20)
-        .background(cardBackground)
-        .overlay(
-            RoundedRectangle(cornerRadius: SkydownLayout.sheetHeroRadius, style: .continuous)
-                .stroke(AppColors.accentMystic(for: colorScheme).opacity(0.18), lineWidth: 1)
-        )
-        .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.sheetHeroRadius, style: .continuous))
-        .shadow(color: .black.opacity(colorScheme == .dark ? 0.24 : 0.08), radius: 18, y: 8)
-    }
-
-    private var cardBackground: some View {
-        LinearGradient(
-            colors: [
-                AppColors.cardBackground(for: colorScheme),
-                AppColors.secondaryBackground(for: colorScheme).opacity(0.92)
-            ],
-            startPoint: .topLeading,
-            endPoint: .bottomTrailing
-        )
-    }
-}
-
-private struct OwnerCommandCenterCard: View {
-    let colorScheme: ColorScheme
-    let isOwner: Bool
-    let paymentStatus: String
-    let userStatus: String
-    let headerStatus: String
-    let membershipStatus: String
-    let aiStatus: String
-    let onOpenUsers: () -> Void
-    let onOpenPayments: () -> Void
-    let onOpenHeaders: () -> Void
-    let onOpenMembershipOps: () -> Void
-    let onOpenAI: () -> Void
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingRelaxed) {
-            HStack(alignment: .top, spacing: SkydownLayout.stackSpacingCompact) {
-                VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingDense) {
-                    Text(isOwner ? "Owner-Steuerung" : "Owner-Steuerung gesperrt")
-                        .font(.headline.weight(.semibold))
-                        .foregroundColor(AppColors.text(for: colorScheme))
-
-                    Text(isOwner ? "Direkte Kontrollpunkte fuer Release, Commerce und KI-Kosten." : "Nur das feste Owner-Konto kann diese Live-Systeme veraendern.")
-                        .font(.footnote)
-                        .foregroundColor(AppColors.secondaryText(for: colorScheme))
-                }
-
-                Spacer()
-
-                SettingsBadge(
-                    text: isOwner ? "Aktiv" : "Gesperrt",
-                    colorScheme: colorScheme
-                )
-            }
-
-            VStack(spacing: SkydownLayout.stackSpacingPill) {
-                HStack(spacing: SkydownLayout.stackSpacingPill) {
-                    OwnerCommandSignalButton(
-                        colorScheme: colorScheme,
-                        title: "Membership-Steuerung",
-                        detail: membershipStatus,
-                        iconName: "chart.xyaxis.line",
-                        isEnabled: isOwner,
-                        accessibilityIdentifier: "settings.owner.command.membershipOps",
-                        action: onOpenMembershipOps
-                    )
-                    OwnerCommandSignalButton(
-                        colorScheme: colorScheme,
-                        title: "Rollen",
-                        detail: userStatus,
-                        iconName: "person.2.badge.key",
-                        isEnabled: isOwner,
-                        accessibilityIdentifier: "settings.owner.command.users",
-                        action: onOpenUsers
-                    )
-                }
-
-                HStack(spacing: SkydownLayout.stackSpacingPill) {
-                    OwnerCommandSignalButton(
-                        colorScheme: colorScheme,
-                        title: "Zahlungen",
-                        detail: paymentStatus,
-                        iconName: "creditcard",
-                        isEnabled: isOwner,
-                        accessibilityIdentifier: "settings.owner.command.payments",
-                        action: onOpenPayments
-                    )
-                    OwnerCommandSignalButton(
-                        colorScheme: colorScheme,
-                        title: "Header",
-                        detail: headerStatus,
-                        iconName: "photo.on.rectangle.angled",
-                        isEnabled: isOwner,
-                        accessibilityIdentifier: "settings.owner.command.headers",
-                        action: onOpenHeaders
-                    )
-                }
-
-                OwnerCommandSignalButton(
-                    colorScheme: colorScheme,
-                    title: "KI Schutz",
-                    detail: aiStatus,
-                    iconName: "bolt.shield",
-                    isEnabled: isOwner,
-                    accessibilityIdentifier: "settings.owner.command.aiPrompts",
-                    action: onOpenAI
-                )
-            }
-        }
-        .padding(SkydownLayout.cardPadding)
-        .background(
-            LinearGradient(
-                colors: [
-                    AppColors.cardBackground(for: colorScheme),
-                    AppColors.accent(for: colorScheme).opacity(colorScheme == .dark ? 0.18 : 0.1),
-                    AppColors.secondaryBackground(for: colorScheme)
-                ],
-                startPoint: .topLeading,
-                endPoint: .bottomTrailing
-            )
-        )
-        .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.elevatedPanelRadius, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: SkydownLayout.elevatedPanelRadius, style: .continuous)
-                .stroke(AppColors.accent(for: colorScheme).opacity(0.16), lineWidth: 1)
-        )
-    }
-}
-
-private struct OwnerCommandSignalButton: View {
-    let colorScheme: ColorScheme
-    let title: String
-    let detail: String
-    let iconName: String
-    let isEnabled: Bool
-    let accessibilityIdentifier: String?
-    let action: () -> Void
-
-    init(
-        colorScheme: ColorScheme,
-        title: String,
-        detail: String,
-        iconName: String,
-        isEnabled: Bool,
-        accessibilityIdentifier: String? = nil,
-        action: @escaping () -> Void
-    ) {
-        self.colorScheme = colorScheme
-        self.title = title
-        self.detail = detail
-        self.iconName = iconName
-        self.isEnabled = isEnabled
-        self.accessibilityIdentifier = accessibilityIdentifier
-        self.action = action
-    }
-
-    var body: some View {
-        let button = Button(action: action) {
-            VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingPill) {
-                HStack {
-                    Image(systemName: iconName)
-                        .font(.subheadline.weight(.bold))
-                        .foregroundColor(AppColors.accent(for: colorScheme))
-
-                    Spacer()
-
-                    Image(systemName: "arrow.up.right")
-                        .font(.caption.weight(.bold))
-                        .foregroundColor(AppColors.secondaryText(for: colorScheme))
-                        .opacity(isEnabled ? 1 : 0.35)
-                }
-
-                Text(title)
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundColor(AppColors.text(for: colorScheme))
-
-                Text(detail)
-                    .font(.caption)
-                    .foregroundColor(AppColors.secondaryText(for: colorScheme))
-                    .lineLimit(2)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(14)
-            .background(AppColors.cardBackground(for: colorScheme).opacity(isEnabled ? 0.95 : 0.45))
-            .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.messageBubbleRadius, style: .continuous))
-            .overlay(
-                RoundedRectangle(cornerRadius: SkydownLayout.messageBubbleRadius, style: .continuous)
-                    .stroke(AppColors.accent(for: colorScheme).opacity(isEnabled ? 0.14 : 0.06), lineWidth: 1)
-            )
-        }
-        .buttonStyle(.plain)
-        .skydownInteractiveFeedback()
-        .disabled(!isEnabled)
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel(title)
-        .accessibilityValue(detail)
-
-        if let accessibilityIdentifier, !accessibilityIdentifier.isEmpty {
-            button.accessibilityIdentifier(accessibilityIdentifier)
-        } else {
-            button
-        }
-    }
-}
-
-private struct SettingsSectionCard<Content: View>: View {
-    let title: String
-    let colorScheme: ColorScheme
-    @ViewBuilder let content: Content
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingRelaxed) {
-            Text(title)
-                .font(.headline)
-                .foregroundColor(AppColors.text(for: colorScheme))
-
-            content
-        }
-        .padding(SkydownLayout.panelPadding)
-        .background(AppColors.cardBackground(for: colorScheme))
-        .overlay(
-            RoundedRectangle(cornerRadius: SkydownLayout.elevatedPanelRadius, style: .continuous)
-                .stroke(AppColors.accent(for: colorScheme).opacity(0.14), lineWidth: 1)
-        )
-        .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.elevatedPanelRadius, style: .continuous))
-    }
-}
-
-private struct SettingsToggleCard: View {
-    let colorScheme: ColorScheme
-    let title: String
-    let subtitle: String
-    @Binding var isOn: Bool
-    var isEnabled: Bool = true
-
-    var body: some View {
-        HStack(spacing: SkydownLayout.stackSpacingCompact) {
-            VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingNano) {
-                Text(title)
-                    .font(.headline)
-                    .foregroundColor(AppColors.text(for: colorScheme))
-
-                Text(subtitle)
-                    .font(.footnote)
-                    .foregroundColor(AppColors.secondaryText(for: colorScheme))
-            }
-
-            Spacer()
-
-            Toggle("", isOn: $isOn)
-                .labelsHidden()
-                .disabled(!isEnabled)
-                .toggleStyle(SkydownPremiumToggleStyle(colorScheme: colorScheme))
-        }
-        .padding(14)
-        .background(AppColors.secondaryBackground(for: colorScheme))
-        .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.messageBubbleRadius, style: .continuous))
-        .opacity(isEnabled ? 1 : 0.6)
-    }
-}
-
-private struct AppearanceChoiceCard: View {
-    let colorScheme: ColorScheme
-    let title: String
-    let isSelected: Bool
-    let onTap: () -> Void
-
-    var body: some View {
-        Button(action: onTap) {
-            HStack {
-                VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingHairline) {
-                    Text(title)
-                        .font(.headline)
-                    Text(isSelected ? "Aktiv" : "Tippen zum Wechseln")
-                        .font(.caption)
-                        .foregroundColor(
-                            isSelected
-                            ? Color.white.opacity(0.82)
-                            : AppColors.secondaryText(for: colorScheme)
-                        )
-                }
-
-                Spacer()
-
-                Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
-            }
-            .padding(.horizontal, 14)
-            .padding(.vertical, 12)
-            .frame(maxWidth: .infinity)
-            .background(
-                RoundedRectangle(cornerRadius: SkydownLayout.messageBubbleRadius, style: .continuous)
-                    .fill(
-                        isSelected
-                        ? AppColors.accent(for: colorScheme)
-                        : AppColors.secondaryBackground(for: colorScheme)
-                    )
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: SkydownLayout.messageBubbleRadius, style: .continuous)
-                    .stroke(AppColors.accent(for: colorScheme).opacity(isSelected ? 1 : 0.18), lineWidth: 1)
-            )
-            .foregroundColor(isSelected ? .white : AppColors.text(for: colorScheme))
-        }
-        .skydownTactileAction()
-    }
-}
-
-private struct SettingsBadge: View {
-    let text: String
-    let colorScheme: ColorScheme
-    var onTap: () -> Void = {}
-
-    var body: some View {
-        Button(action: onTap) {
-            badgeContent
-        }
-        .buttonStyle(.plain)
-        .skydownTactileAction()
-    }
-
-    private var badgeContent: some View {
-        HStack(spacing: SkydownLayout.stackSpacingSubtle) {
-            Text(text)
-                .font(.caption.weight(.semibold))
-            Image(systemName: "arrow.right")
-                .font(.caption2.weight(.bold))
-        }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 6)
-        .background(AppColors.accentMystic(for: colorScheme).opacity(0.12))
-        .foregroundColor(AppColors.accentMystic(for: colorScheme))
-        .clipShape(Capsule())
-    }
-}
-
-private struct SettingsLockedHintCard: View {
-    let colorScheme: ColorScheme
-    let text: String
-
-    var body: some View {
-        HStack(alignment: .top, spacing: SkydownLayout.stackSpacingMicro) {
-            Image(systemName: "lock.fill")
-                .font(.caption.weight(.bold))
-                .foregroundColor(.white)
-                .padding(.top, 2)
-
-            Text(text)
-                .font(.footnote)
-                .foregroundColor(.white)
-                .multilineTextAlignment(.leading)
-        }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 10)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(
-            RoundedRectangle(cornerRadius: SkydownLayout.compactRadius, style: .continuous)
-                .fill(AppColors.error(for: colorScheme).opacity(colorScheme == .dark ? 0.34 : 0.76))
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: SkydownLayout.compactRadius, style: .continuous)
-                .stroke(Color.white.opacity(0.24), lineWidth: 1)
-        )
-    }
-}
-
-private struct SettingsInlineStatusStrip: View {
-    let icon: String
-    let title: String
-    let message: String
-    let detail: String?
-    let accent: Color
-    let colorScheme: ColorScheme
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingChrome) {
-            HStack(spacing: SkydownLayout.stackSpacingMicro) {
-                Image(systemName: icon)
-                    .font(.caption.weight(.bold))
-                    .foregroundColor(accent)
-                Text(title)
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundColor(AppColors.text(for: colorScheme))
-                Spacer(minLength: 0)
-            }
-
-            Text(message)
-                .font(.caption.weight(.medium))
-                .foregroundColor(AppColors.secondaryText(for: colorScheme))
-
-            if let detail, !detail.isEmpty {
-                HStack(spacing: SkydownLayout.stackSpacingDense) {
-                    Image(systemName: "circle.fill")
-                        .font(.system(size: 5))
-                    Text(detail)
-                        .lineLimit(1)
-                }
-                .font(.caption.weight(.semibold))
-                .foregroundColor(accent.opacity(0.88))
-                .padding(.top, 1)
-            }
-        }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 10)
-        .background(
-            RoundedRectangle(cornerRadius: SkydownLayout.denseRadius, style: .continuous)
-                .fill(AppColors.secondaryBackground(for: colorScheme))
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: SkydownLayout.denseRadius, style: .continuous)
-                .stroke(accent.opacity(0.12), lineWidth: 1)
-        )
-    }
-}
-
-private struct SettingsUtilityAction {
-    let title: String
-    let systemImage: String
-    let accent: Color
-    let action: () -> Void
-}
-
-private struct SettingsUtilityRow: View {
-    @Environment(\.accessibilityReduceMotion) private var accessibilityReduceMotion
-    let colorScheme: ColorScheme
-    let actions: [SettingsUtilityAction]
-
-    var body: some View {
-        HStack(spacing: SkydownLayout.stackSpacingMicro) {
-            ForEach(Array(actions.enumerated()), id: \.offset) { _, item in
-                Button(action: item.action) {
-                    HStack(spacing: SkydownLayout.stackSpacingDense) {
-                        Image(systemName: item.systemImage)
-                            .font(.caption2.weight(.bold))
-                        Text(item.title)
-                            .font(.caption.weight(.semibold))
-                            .lineLimit(1)
-                    }
-                    .foregroundColor(item.accent)
-                    .frame(maxWidth: .infinity)
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 8)
-                    .background(
-                        Capsule(style: .continuous)
-                            .fill(item.accent.opacity(colorScheme == .dark ? 0.16 : 0.12))
-                    )
-                    .overlay(
-                        Capsule(style: .continuous)
-                            .stroke(item.accent.opacity(0.22), lineWidth: 1)
-                    )
-                }
-                .buttonStyle(.plain)
-                .skydownInteractiveFeedback()
-            }
-        }
-        .padding(.top, 2)
-        .transition(
-            accessibilityReduceMotion
-                ? .opacity
-                : .opacity.combined(with: .move(edge: .top))
-        )
-    }
-}
-
-private struct SettingsStatusCard: View {
-    let style: ToastStyle
-    let title: String
-    let message: String
-    let details: [String]
-    let colorScheme: ColorScheme
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingPill) {
-            HStack(spacing: SkydownLayout.stackSpacingMicro) {
-                Image(systemName: style.icon)
-                    .foregroundColor(style.color)
-                    .font(.subheadline.weight(.semibold))
-
-                Text(title)
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundColor(AppColors.text(for: colorScheme))
-
-                Spacer()
-            }
-
-            Text(message)
-                .font(.footnote)
-                .foregroundColor(AppColors.secondaryText(for: colorScheme))
-
-            if !details.isEmpty {
-                VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingNano) {
-                    ForEach(Array(details.enumerated()), id: \.offset) { _, detail in
-                        HStack(alignment: .top, spacing: SkydownLayout.stackSpacingDense) {
-                            Image(systemName: "circle.fill")
-                                .font(.system(size: 5))
-                                .foregroundColor(style.color.opacity(0.9))
-                                .padding(.top, 6)
-
-                            Text(detail)
-                                .font(.caption)
-                                .foregroundColor(AppColors.secondaryText(for: colorScheme))
-                        }
-                    }
-                }
-            }
-        }
-        .padding(12)
-        .background(
-            RoundedRectangle(cornerRadius: SkydownLayout.denseRadius, style: .continuous)
-                .fill(AppColors.secondaryBackground(for: colorScheme))
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: SkydownLayout.denseRadius, style: .continuous)
-                .stroke(style.color.opacity(0.35), lineWidth: 1)
-        )
-    }
-}
-
-
-private enum SettingsRootArea: String, CaseIterable, Identifiable {
-    case user
-    case creatorOps
-    case ownerConsole
-
-    var id: String { rawValue }
 }
 
 private enum OwnerConsoleArea: String, CaseIterable, Identifiable {
@@ -6735,275 +5294,19 @@ private enum OwnerConsoleArea: String, CaseIterable, Identifiable {
     var id: String { rawValue }
 }
 
-private enum SettingsAdminWorkspaceSection: String, CaseIterable, Identifiable, Equatable {
-    case payments = "Zahlungen"
-    case users = "User"
-    case artists = "Artists"
-    case headers = "Header"
-    case commerce = "Versand"
-    case visuals = "Visuals"
-    case automation = "Automation"
-    case aiPrompts = "KI Prompts"
-    case membershipOps = "Membership Ops"
-
-    var id: String { rawValue }
-
-    var accessibilityKey: String {
-        switch self {
-        case .payments:
-            return "payments"
-        case .users:
-            return "users"
-        case .artists:
-            return "artists"
-        case .headers:
-            return "headers"
-        case .commerce:
-            return "commerce"
-        case .visuals:
-            return "visuals"
-        case .automation:
-            return "automation"
-        case .aiPrompts:
-            return "aiPrompts"
-        case .membershipOps:
-            return "membershipOps"
-        }
-    }
-
-    var iconName: String {
-        switch self {
-        case .payments:
-            return "creditcard.fill"
-        case .users:
-            return "person.2.fill"
-        case .artists:
-            return "music.mic.circle.fill"
-        case .headers:
-            return "photo.on.rectangle.angled"
-        case .commerce:
-            return "shippingbox.fill"
-        case .visuals:
-            return "photo.stack.fill"
-        case .automation:
-            return "bolt.fill"
-        case .aiPrompts:
-            return "sparkles"
-        case .membershipOps:
-            return "chart.xyaxis.line"
-        }
-    }
-
-    var subtitle: String {
-        switch self {
-        case .payments:
-            return "Provider verbinden, pruefen und fuer den Checkout sichtbar schalten."
-        case .users:
-            return "Rollen, KI-Zugriff, Tageslimits und History pro Konto steuern."
-        case .artists:
-            return "Artist-Seiten pflegen und Editor-Rechte pro Artist zuteilen."
-        case .headers:
-            return "Hero-Bilder und Texte fuer Home, Music, Shop und Video pflegen."
-        case .commerce:
-            return "Versandkosten, MwSt. und Rechnungsdaten an einem Platz pflegen."
-        case .visuals:
-            return "Drive-Link, Namensschema und Referenzhinweise fuer Visual-Prompts pflegen."
-        case .automation:
-            return "Owner-Flow global oder eigenen Activepieces/n8n-Flow pro Konto sauber anbinden."
-        case .aiPrompts:
-            return "Serverseitige Anweisungen fuer Bot, Visuals und Agent zentral pflegen."
-        case .membershipOps:
-            return "KPI, Trends, Recommendations und Experiments fuer Revenue Operations steuern."
-        }
-    }
-}
-
-private struct SettingsAdminWorkspaceChip: View {
-    let section: SettingsAdminWorkspaceSection
-    let isSelected: Bool
-    let colorScheme: ColorScheme
-    let onTap: () -> Void
-
-    var body: some View {
-        Button(action: onTap) {
-            HStack(spacing: SkydownLayout.stackSpacingMicro) {
-                Image(systemName: section.iconName)
-                    .font(.caption.weight(.bold))
-                Text(section.rawValue)
-                    .font(.subheadline.weight(.semibold))
-            }
-            .foregroundColor(isSelected ? .white : AppColors.text(for: colorScheme))
-            .padding(.horizontal, 14)
-            .padding(.vertical, 10)
-            .background(
-                Capsule()
-                    .fill(
-                        isSelected
-                        ? AppColors.accent(for: colorScheme)
-                        : AppColors.secondaryBackground(for: colorScheme)
-                    )
-            )
-            .overlay(
-                Capsule()
-                    .stroke(
-                        AppColors.accent(for: colorScheme).opacity(isSelected ? 1 : 0.14),
-                        lineWidth: 1
-                    )
-            )
-        }
-        .buttonStyle(.plain)
-        .skydownTactileAction()
-    }
-}
-
-private struct SettingsAdminWorkspaceListRow: View {
-    let section: SettingsAdminWorkspaceSection
-    let colorScheme: ColorScheme
-    let detailText: String
-    let accessibilityIdentifier: String
-    let onTap: () -> Void
-
-    var body: some View {
-        Button(action: onTap) {
-            HStack(spacing: SkydownLayout.stackSpacingCompact) {
-                ZStack {
-                    RoundedRectangle(cornerRadius: SkydownLayout.denseRadius, style: .continuous)
-                        .fill(AppColors.accent(for: colorScheme).opacity(0.12))
-                        .frame(width: 44, height: 44)
-
-                    Image(systemName: section.iconName)
-                        .font(.subheadline.weight(.bold))
-                        .foregroundColor(AppColors.accent(for: colorScheme))
-                }
-
-                VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingNano) {
-                    Text(section.rawValue)
-                        .font(.headline)
-                        .foregroundColor(AppColors.text(for: colorScheme))
-
-                    Text(section.subtitle)
-                        .font(.footnote)
-                        .foregroundColor(AppColors.secondaryText(for: colorScheme))
-                        .multilineTextAlignment(.leading)
-                }
-
-                Spacer(minLength: 0)
-
-                VStack(alignment: .trailing, spacing: SkydownLayout.stackSpacingDense) {
-                    Text(detailText)
-                        .font(.caption.weight(.semibold))
-                        .foregroundColor(AppColors.accentMystic(for: colorScheme))
-                        .multilineTextAlignment(.trailing)
-
-                    Image(systemName: "chevron.right")
-                        .font(.caption.weight(.bold))
-                        .foregroundColor(AppColors.secondaryText(for: colorScheme))
-                }
-            }
-            .padding(14)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(AppColors.secondaryBackground(for: colorScheme))
-            .overlay(
-                RoundedRectangle(cornerRadius: SkydownLayout.cardCornerRadius, style: .continuous)
-                    .stroke(AppColors.accent(for: colorScheme).opacity(0.12), lineWidth: 1)
-            )
-            .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.cardCornerRadius, style: .continuous))
-        }
-        .accessibilityIdentifier(accessibilityIdentifier)
-        .buttonStyle(.plain)
-        .skydownTactileAction()
-    }
-}
-
-private struct SettingsAdminWorkspaceSidebarButton: View {
-    let section: SettingsAdminWorkspaceSection
-    let isSelected: Bool
-    let colorScheme: ColorScheme
-    let onTap: () -> Void
-
-    var body: some View {
-        Button(action: onTap) {
-            HStack(spacing: SkydownLayout.stackSpacingPill) {
-                Image(systemName: section.iconName)
-                    .font(.subheadline.weight(.bold))
-                    .frame(width: 20)
-
-                Text(section.rawValue)
-                    .font(.subheadline.weight(.semibold))
-                    .multilineTextAlignment(.leading)
-
-                Spacer(minLength: 0)
-            }
-            .foregroundColor(isSelected ? .white : AppColors.text(for: colorScheme))
-            .padding(.horizontal, 14)
-            .padding(.vertical, 12)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(
-                RoundedRectangle(cornerRadius: SkydownLayout.messageBubbleRadius, style: .continuous)
-                    .fill(
-                        isSelected
-                        ? AppColors.accent(for: colorScheme)
-                        : AppColors.secondaryBackground(for: colorScheme)
-                    )
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: SkydownLayout.messageBubbleRadius, style: .continuous)
-                    .stroke(
-                        AppColors.accent(for: colorScheme).opacity(isSelected ? 1 : 0.14),
-                        lineWidth: 1
-                    )
-            )
-        }
-        .buttonStyle(.plain)
-        .skydownTactileAction()
-    }
-}
-
-private struct SettingsAdminWorkspaceSummaryCard: View {
-    let section: SettingsAdminWorkspaceSection
-    let colorScheme: ColorScheme
-
-    var body: some View {
-        HStack(alignment: .top, spacing: SkydownLayout.stackSpacingCompact) {
-            ZStack {
-                Circle()
-                    .fill(AppColors.accent(for: colorScheme).opacity(0.12))
-                    .frame(width: 34, height: 34)
-
-                Image(systemName: section.iconName)
-                    .font(.subheadline.weight(.bold))
-                    .foregroundColor(AppColors.accent(for: colorScheme))
-            }
-
-            VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingDense) {
-                Text(section.rawValue)
-                    .font(.headline)
-                    .foregroundColor(AppColors.text(for: colorScheme))
-
-                Text(section.subtitle)
-                    .font(.footnote)
-                    .foregroundColor(AppColors.secondaryText(for: colorScheme))
-            }
-        }
-        .padding(14)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(AppColors.secondaryBackground(for: colorScheme))
-        .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.messageBubbleRadius, style: .continuous))
-    }
-}
-
 private struct SettingsAdminRoleGuideCard: View {
     let colorScheme: ColorScheme
 
     var body: some View {
         VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingCompact) {
             Text(AppLocalized.text("settings.roles.title", fallback: "Roles in system"))
-                .font(.headline)
+                .font(AppTypography.cardTitle)
+                .accessibilityAddTraits(.isHeader)
                 .foregroundColor(AppColors.text(for: colorScheme))
 
             VStack(spacing: SkydownLayout.stackSpacingPill) {
                 ForEach(UserRole.allCases, id: \.self) { role in
-                    HStack(alignment: .top, spacing: SkydownLayout.stackSpacingPill) {
+                    SkydownActionGroup {
                         SettingsBadge(text: role.displayTitle, colorScheme: colorScheme)
 
                         Text(role.roleSummary)
@@ -7020,241 +5323,7 @@ private struct SettingsAdminRoleGuideCard: View {
     }
 }
 
-private struct SettingsArtistPageCard: View {
-    let page: ArtistPage
-    let users: [User]
-    let colorScheme: ColorScheme
-    let canDelete: Bool
-    let onSave: (ArtistPage) -> Void
-    let onDelete: () -> Void
 
-    @State private var artistNameDraft: String
-    @State private var selectedEditorUids: Set<String>
-
-    init(
-        page: ArtistPage,
-        users: [User],
-        colorScheme: ColorScheme,
-        canDelete: Bool = false,
-        onSave: @escaping (ArtistPage) -> Void,
-        onDelete: @escaping () -> Void = {}
-    ) {
-        self.page = page
-        self.users = users
-        self.colorScheme = colorScheme
-        self.canDelete = canDelete
-        self.onSave = onSave
-        self.onDelete = onDelete
-        _artistNameDraft = State(initialValue: page.artistName)
-        let initialEditors = page.brand == .nicma ? Array(page.editorUids.prefix(1)) : page.editorUids
-        _selectedEditorUids = State(initialValue: Set(initialEditors))
-    }
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingRelaxed) {
-            HStack(alignment: .top, spacing: SkydownLayout.stackSpacingCompact) {
-                VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingSubtle) {
-                    Text(page.artistName)
-                        .font(.headline)
-                        .foregroundColor(AppColors.text(for: colorScheme))
-
-                    Text(page.hasCustomPresentation ? "Seite hat schon Inhalt." : "Noch als Platzhalter. Nach dem ersten Speichern ist die Artist-Seite live.")
-                        .font(.footnote)
-                        .foregroundColor(AppColors.secondaryText(for: colorScheme))
-                }
-
-                Spacer()
-
-                VStack(alignment: .trailing, spacing: SkydownLayout.stackSpacingDense) {
-                    SettingsBadge(text: page.hasCustomPresentation ? "Live" : "Platzhalter", colorScheme: colorScheme)
-                    SettingsBadge(
-                        text: page.brand == .nicma
-                            ? (selectedEditorUids.isEmpty ? "Kein Editor" : "1 Editor")
-                            : "\(selectedEditorUids.count) Editoren",
-                        colorScheme: colorScheme
-                    )
-                }
-            }
-
-            TextField("Artist-Name", text: $artistNameDraft)
-                .textInputAutocapitalization(.words)
-                .disableAutocorrection(true)
-                .foregroundColor(AppColors.text(for: colorScheme))
-                .padding(.horizontal, 12)
-                .padding(.vertical, 10)
-                .background(AppColors.cardBackground(for: colorScheme))
-                .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.denseRadius, style: .continuous))
-                .onChange(of: artistNameDraft) { _, newValue in
-                    if newValue.count > 64 {
-                        artistNameDraft = String(newValue.prefix(64)).trimmingCharacters(in: .whitespacesAndNewlines)
-                    }
-                }
-
-            if users.isEmpty {
-                Text(AppLocalized.text("settings.roles.more_accounts_more_editors", fallback: "More accounts means more editors here."))
-                    .font(.footnote)
-                    .foregroundColor(AppColors.secondaryText(for: colorScheme))
-            } else {
-                Text(page.brand == .nicma ? "Editor" : "Editoren")
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundColor(AppColors.text(for: colorScheme))
-
-                LazyVGrid(
-                    columns: [GridItem(.adaptive(minimum: 132), spacing: SkydownLayout.stackSpacingMicro)],
-                    alignment: .leading,
-                    spacing: SkydownLayout.stackSpacingMicro
-                ) {
-                    ForEach(users) { user in
-                        let isSelected = selectedEditorUids.contains(user.id ?? "")
-
-                        Button {
-                            guard let userId = user.id, !userId.isEmpty else { return }
-                            if page.brand == .nicma {
-                                selectedEditorUids = isSelected ? [] : [userId]
-                            } else {
-                                if isSelected {
-                                    selectedEditorUids.remove(userId)
-                                } else {
-                                    selectedEditorUids.insert(userId)
-                                }
-                            }
-                        } label: {
-                            HStack(spacing: SkydownLayout.stackSpacingDense) {
-                                Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
-                                    .font(.caption.weight(.bold))
-                                Text(user.username)
-                                    .font(.footnote.weight(.semibold))
-                                    .lineLimit(1)
-                            }
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .foregroundColor(isSelected ? .white : AppColors.text(for: colorScheme))
-                            .padding(.horizontal, 12)
-                            .padding(.vertical, 9)
-                            .background(
-                                Capsule()
-                                    .fill(
-                                        isSelected
-                                        ? AppColors.accent(for: colorScheme)
-                                        : AppColors.cardBackground(for: colorScheme)
-                                    )
-                            )
-                        }
-                        .buttonStyle(.plain)
-                        .skydownTactileAction()
-                    }
-                }
-            }
-
-            SkydownBrandActionButton(
-                title: AppLocalized.text("settings.roles.save_artist", fallback: "Save artist"),
-                systemImage: "person.crop.circle.badge.checkmark",
-                accent: AppColors.accent(for: colorScheme),
-                colorScheme: colorScheme,
-                font: .subheadline.weight(.semibold),
-                cornerRadius: SkydownLayout.denseRadius,
-                verticalPadding: 11,
-                action: {
-                    let normalizedArtistName = String(
-                        artistNameDraft
-                            .trimmingCharacters(in: .whitespacesAndNewlines)
-                            .prefix(64)
-                    )
-                        .trimmingCharacters(in: .whitespacesAndNewlines)
-                    guard !normalizedArtistName.isEmpty else { return }
-                    onSave(
-                        ArtistPage(
-                            id: artistPageDocumentID(brand: page.brand, artistName: String(normalizedArtistName)),
-                            brand: page.brand,
-                            artistName: String(normalizedArtistName),
-                            tagline: page.tagline,
-                            bio: page.bio,
-                            profileImageURL: page.profileImageURL,
-                            heroImageURL: page.heroImageURL,
-                            heroVideoURL: page.heroVideoURL,
-                            instagramURL: page.instagramURL,
-                            spotifyURL: page.spotifyURL,
-                            youtubeURL: page.youtubeURL,
-                            studioPriceList: page.studioPriceList,
-                            editorUids: page.brand == .nicma
-                                ? Array(selectedEditorUids.prefix(1))
-                                : Array(selectedEditorUids).sorted(),
-                            createdAt: page.createdAt,
-                            updatedAt: .now,
-                            isPlaceholder: false
-                        )
-                    )
-                }
-            )
-            .skydownInteractiveFeedback()
-
-            if canDelete {
-                SkydownBrandActionButton(
-                    title: "Artist loeschen",
-                    systemImage: "trash",
-                    accent: AppColors.error(for: colorScheme),
-                    colorScheme: colorScheme,
-                    role: .muted,
-                    font: .subheadline.weight(.semibold),
-                    cornerRadius: SkydownLayout.denseRadius,
-                    verticalPadding: 11,
-                    action: onDelete
-                )
-                .skydownInteractiveFeedback()
-            }
-        }
-        .padding(SkydownLayout.cardPadding)
-        .background(AppColors.secondaryBackground(for: colorScheme))
-        .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.cardCornerRadius, style: .continuous))
-    }
-}
-
-private struct SettingsArtistPageCreateCard: View {
-    let colorScheme: ColorScheme
-    let onCreate: (ArtistPage) -> Void
-
-    @State private var artistNameDraft = ""
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingRelaxed) {
-            Text(AppLocalized.text("settings.artist_page.create.title", fallback: "New artist page"))
-                .font(.headline)
-                .foregroundColor(AppColors.text(for: colorScheme))
-
-            TextField(AppLocalized.text("settings.artist_page.create.name_placeholder", fallback: "Artist name (22)"), text: $artistNameDraft)
-                .textInputAutocapitalization(.words)
-                .disableAutocorrection(true)
-                .foregroundColor(AppColors.text(for: colorScheme))
-                .padding(.horizontal, 12)
-                .padding(.vertical, 10)
-                .background(AppColors.cardBackground(for: colorScheme))
-                .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.denseRadius, style: .continuous))
-
-            Text(AppLocalized.text("settings.artist_page.create.visibility_hint", fallback: "Visible directly in Music Hub."))
-                .font(.caption)
-                .foregroundColor(AppColors.secondaryText(for: colorScheme))
-
-            SkydownBrandActionButton(
-                title: AppLocalized.text("settings.artist_page.create.add", fallback: "Add artist"),
-                systemImage: "plus",
-                accent: AppColors.accentMystic(for: colorScheme),
-                colorScheme: colorScheme,
-                font: .subheadline.weight(.semibold),
-                cornerRadius: SkydownLayout.denseRadius,
-                verticalPadding: 11,
-                action: {
-                    let normalized = String(artistNameDraft.trimmingCharacters(in: .whitespacesAndNewlines).prefix(64))
-                    guard !normalized.isEmpty else { return }
-                    onCreate(.draft(brand: .zweizwei, artistName: normalized))
-                    artistNameDraft = ""
-                }
-            )
-            .skydownInteractiveFeedback()
-        }
-        .padding(SkydownLayout.cardPadding)
-        .background(AppColors.secondaryBackground(for: colorScheme))
-        .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.cardCornerRadius, style: .continuous))
-    }
-}
 
 private struct SettingsAdminUserCard: View {
     let user: User
@@ -7331,33 +5400,12 @@ private struct SettingsAdminUserCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingRelaxed) {
-            HStack(alignment: .top, spacing: SkydownLayout.stackSpacingPill) {
-                VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingNano) {
-                    Text(user.username)
-                        .font(.headline)
-                        .foregroundColor(AppColors.text(for: colorScheme))
-
-                    Text(user.email)
-                        .font(.footnote)
-                        .foregroundColor(AppColors.secondaryText(for: colorScheme))
-                }
-
-                Spacer()
-
-                VStack(alignment: .trailing, spacing: SkydownLayout.stackSpacingDense) {
-                    SettingsBadge(text: draftRole.displayTitle, colorScheme: colorScheme)
-                    if isCurrentUser {
-                        SettingsBadge(text: "Du", colorScheme: colorScheme)
-                    }
-                    if isSaving {
-                        SettingsBadge(text: "Speichert...", colorScheme: colorScheme)
-                    } else if hasPendingChanges {
-                        SettingsBadge(text: "Entwurf", colorScheme: colorScheme)
-                    } else if saveSuccessCount > 0 {
-                        SettingsBadge(text: "Gespeichert", colorScheme: colorScheme)
-                    }
-                }
-            }
+            SettingsAdminAccountHeader(
+                username: user.username, email: user.email, roleTitle: draftRole.displayTitle,
+                isCurrentUser: isCurrentUser, isSaving: isSaving,
+                hasPendingChanges: hasPendingChanges, hasSaved: saveSuccessCount > 0,
+                colorScheme: colorScheme
+            )
 
             VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingMicro) {
                 Text(AppLocalized.text("settings.user.role_label", fallback: "Role"))
@@ -7426,22 +5474,22 @@ private struct SettingsAdminUserCard: View {
                     .font(.subheadline.weight(.semibold))
                     .foregroundColor(AppColors.text(for: colorScheme))
 
-                HStack(spacing: SkydownLayout.stackSpacingPill) {
-                    SettingsInputField(
+                SkydownActionGroup {
+                    SettingsFormInputField(
                         title: "Bot",
                         text: $textLimitDraft,
                         colorScheme: colorScheme,
                         placeholder: "\(draftRole.defaultAITextRequestsPerDay)",
                         keyboardType: .numberPad
                     )
-                    SettingsInputField(
+                    SettingsFormInputField(
                         title: "Visuals",
                         text: $visualLimitDraft,
                         colorScheme: colorScheme,
                         placeholder: "\(draftRole.defaultAIVisualRequestsPerDay)",
                         keyboardType: .numberPad
                     )
-                    SettingsInputField(
+                    SettingsFormInputField(
                         title: "Agent",
                         text: $agentLimitDraft,
                         colorScheme: colorScheme,
@@ -7505,9 +5553,9 @@ private struct SettingsAdminUserCard: View {
             .skydownInteractiveFeedback()
 
             if let saveErrorMessage {
-                Text(saveErrorMessage)
-                    .font(.footnote.weight(.semibold))
-                    .foregroundColor(AppColors.error(for: colorScheme))
+                SkydownStatusCard(title: "Konto speichern", message: saveErrorMessage,
+                    systemImage: "exclamationmark.triangle",
+                    accent: AppColors.error(for: colorScheme), colorScheme: colorScheme)
             } else if isSaving {
                 Text(AppLocalized.text("settings.user.syncing_role_rights_limits", fallback: "Role, permissions, and AI limits are syncing server-side."))
                     .font(.footnote)

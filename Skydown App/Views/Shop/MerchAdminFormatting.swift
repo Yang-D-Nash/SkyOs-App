@@ -9,6 +9,21 @@ extension String {
             .trimmingCharacters(in: CharacterSet(charactersIn: "-"))
     }
     var adminDouble: Double? { Double(replacingOccurrences(of: ",", with: ".").trimmedAdmin) }
+    /// Mirrors existing editor guards; empty optional values remain unknown, not zero.
+    var adminMoneyInputError: String? {
+        guard !trimmedAdmin.isEmpty else { return nil }
+        guard let value = adminDouble, value.isFinite, value >= 0 else {
+            return AppLocalized.text("shop.admin.input.money_error", fallback: "Enter a non-negative amount, for example 19.99.")
+        }
+        return nil
+    }
+    var adminStockInputError: String? {
+        guard !trimmedAdmin.isEmpty else { return nil }
+        guard let value = Int(trimmedAdmin), value >= 0 else {
+            return AppLocalized.text("shop.admin.input.stock_error", fallback: "Enter a non-negative whole number.")
+        }
+        return nil
+    }
 }
 
 extension Double {

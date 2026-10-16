@@ -4,7 +4,8 @@ import SwiftUI
 struct HomeServicesOverview: View {
     let colorScheme: ColorScheme
     var onOpenMerch: (() -> Void)? = nil
-    @State private var expanded: Chapter? = .video
+    var onOpenStudio: (() -> Void)? = nil
+    @State private var expanded: Chapter? = nil
     @State private var showsProjectDraft = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -128,12 +129,15 @@ struct HomeServicesOverview: View {
                     if chapter != .merch || onOpenMerch != nil {
                         Button {
                             if chapter == .merch { onOpenMerch?() }
+                            else if chapter == .studio, let onOpenStudio { onOpenStudio() }
                             else { showsProjectDraft = true }
                         } label: {
                             HStack(spacing: 10) {
                                 Text(chapter == .merch
                                     ? AppLocalized.text("home.chapter.shop", fallback: "Kollektion entdecken")
-                                    : AppLocalized.text("home.chapter.project", fallback: "Projekt vorbereiten"))
+                                    : (chapter == .studio && onOpenStudio != nil
+                                       ? "Studio & Leistungen entdecken"
+                                       : AppLocalized.text("home.chapter.project", fallback: "Projekt vorbereiten")))
                                     .font(.subheadline.weight(.semibold))
                                 Spacer(minLength: 8)
                                 Image(systemName: "arrow.up.right")
@@ -144,6 +148,12 @@ struct HomeServicesOverview: View {
                         }
                         .buttonStyle(.plain)
                         .accessibilityIdentifier(chapter == .merch ? "home.services.open_merch" : "home.services.prepare_project.\(chapter.rawValue)")
+                    }
+                    if chapter == .studio, onOpenStudio != nil {
+                        Button("Eigenes Projekt vorbereiten") { showsProjectDraft = true }
+                            .font(.subheadline)
+                            .frame(minHeight: SkydownLayout.minimumTouchTarget)
+                            .accessibilityIdentifier("home.services.prepare_studio_project")
                     }
                 }
                 .padding(.horizontal, dynamicTypeSize.isAccessibilitySize ? 18 : 24)

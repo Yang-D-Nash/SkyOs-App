@@ -20,6 +20,7 @@ struct MerchandiseVariant: Codable, Hashable, Identifiable {
     var availableForSale: Bool = true
     var unitCost: Double?
     var stockQuantity: Int?
+    var imageURLs: [String]?
 
 }
 
@@ -52,7 +53,7 @@ struct MerchandiseItem: Codable, Identifiable {
     var shopifyProductId: String?
     var shopifyHandle: String?
     var availableForSale: Bool = true
-    var shopifySyncActive: Bool = true
+    var shopifySyncActive: Bool = false
     var variants: [MerchandiseVariant] = []
     var source: String = "manual"
     var isVisibleInApp: Bool = true
@@ -71,10 +72,16 @@ struct MerchandiseItem: Codable, Identifiable {
     var trackInventory: Bool = false
     var stockQuantity: Int?
     var isArchived: Bool = false
+    var sizeGuide: MerchSizeGuide?
+    // Joined exclusively from owner-only merchandiseCosts; omitted from CodingKeys.
+    var pricingPlan: MerchPricingPlan?
+    // Private provenance, joined from merchandiseCosts, never customer Codable.
+    var costReference: String?
 
     enum CodingKeys: String, CodingKey {
         case name
         case isArchived
+        case sizeGuide
         case price
         case description
         case imageURLs
@@ -120,7 +127,7 @@ struct MerchandiseItem: Codable, Identifiable {
         shopifyProductId: String? = nil,
         shopifyHandle: String? = nil,
         availableForSale: Bool = true,
-        shopifySyncActive: Bool = true,
+        shopifySyncActive: Bool = false,
         variants: [MerchandiseVariant] = [],
         source: String = "manual",
         isVisibleInApp: Bool = true,
@@ -138,9 +145,11 @@ struct MerchandiseItem: Codable, Identifiable {
         minimumProfitAmount: Double? = nil,
         trackInventory: Bool = false,
         stockQuantity: Int? = nil,
-        isArchived: Bool = false
+        isArchived: Bool = false,
+        sizeGuide: MerchSizeGuide? = nil
     ) {
         self.id = id
+        self.sizeGuide = sizeGuide
         self.name = name
         self.price = price
         self.description = description
@@ -175,6 +184,7 @@ struct MerchandiseItem: Codable, Identifiable {
     init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         isArchived = try container.decodeIfPresent(Bool.self, forKey: .isArchived) ?? false
+        sizeGuide = try container.decodeIfPresent(MerchSizeGuide.self, forKey: .sizeGuide)
         name = try container.decode(String.self, forKey: .name)
         price = try container.decode(Double.self, forKey: .price)
         description = try container.decodeIfPresent(String.self, forKey: .description) ?? ""
@@ -187,7 +197,7 @@ struct MerchandiseItem: Codable, Identifiable {
         shopifyProductId = try container.decodeIfPresent(String.self, forKey: .shopifyProductId)
         shopifyHandle = try container.decodeIfPresent(String.self, forKey: .shopifyHandle)
         availableForSale = try container.decodeIfPresent(Bool.self, forKey: .availableForSale) ?? available
-        shopifySyncActive = try container.decodeIfPresent(Bool.self, forKey: .shopifySyncActive) ?? true
+        shopifySyncActive = try container.decodeIfPresent(Bool.self, forKey: .shopifySyncActive) ?? false
         variants = try container.decodeIfPresent([MerchandiseVariant].self, forKey: .variants) ?? []
         source = try container.decodeIfPresent(String.self, forKey: .source) ?? "manual"
         isVisibleInApp = try container.decodeIfPresent(Bool.self, forKey: .isVisibleInApp) ?? true
@@ -217,6 +227,7 @@ struct MerchandiseItem: Codable, Identifiable {
     func encode(to encoder: Encoder) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)
         try container.encode(isArchived, forKey: .isArchived)
+        try container.encodeIfPresent(sizeGuide, forKey: .sizeGuide)
         try container.encode(name, forKey: .name)
         try container.encode(price, forKey: .price)
         try container.encode(description, forKey: .description)

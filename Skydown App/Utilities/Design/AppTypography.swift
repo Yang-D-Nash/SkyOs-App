@@ -73,19 +73,6 @@ enum AppTypography {
         case semibold
         case bold
 
-        var displayWeight: DisplayWeight {
-            switch self {
-            case .regular:
-                return .regular
-            case .medium:
-                return .medium
-            case .semibold:
-                return .semibold
-            case .bold:
-                return .bold
-            }
-        }
-
         var uiKitWeight: UIFont.Weight {
             switch self {
             case .regular:
@@ -161,7 +148,7 @@ enum AppTypography {
     }
 
     static var body: Font {
-        interfaceFont(size: 16.0, relativeTo: .body, weight: .regular)
+        interfaceFont(size: 17.0, relativeTo: .body, weight: .regular)
     }
 
     static var bodyCaption: Font {
@@ -228,12 +215,9 @@ enum AppTypography {
         relativeTo textStyle: Font.TextStyle,
         weight: InterfaceWeight = .regular
     ) -> Font {
-        let displayWeight = weight.displayWeight
-        if UIFont(name: displayWeight.postScriptName, size: size) != nil {
-            return .custom(displayWeight.postScriptName, size: size, relativeTo: textStyle)
-        }
-
-        return .system(size: size, weight: weight.swiftUIWeight, design: .default)
+        // Keep expressive typography in displayFont/brushFont. Interface text
+        // follows the platform's readable, accessible semantic text styles.
+        return Font.system(textStyle, design: .default).weight(weight.swiftUIWeight)
     }
 
     private static func interfaceUIFont(
@@ -241,11 +225,6 @@ enum AppTypography {
         textStyle: UIFont.TextStyle,
         weight: InterfaceWeight = .regular
     ) -> UIFont {
-        let displayWeight = weight.displayWeight
-        if let font = UIFont(name: displayWeight.postScriptName, size: size) {
-            return UIFontMetrics(forTextStyle: textStyle).scaledFont(for: font)
-        }
-
         let baseFont = UIFont.systemFont(ofSize: size, weight: weight.uiKitWeight)
         return UIFontMetrics(forTextStyle: textStyle).scaledFont(for: baseFont)
     }
@@ -286,13 +265,13 @@ enum AppTypography {
     ) -> Font {
         switch textStyle {
         case .largeTitle:
-            return .system(size: size, weight: .bold, design: .rounded)
+            return .system(textStyle, design: .rounded).weight(.bold)
         case .title, .title2, .title3, .headline:
-            return .system(size: size, weight: weight.fallbackSwiftUIWeight, design: .rounded)
+            return .system(textStyle, design: .rounded).weight(weight.fallbackSwiftUIWeight)
         case .caption, .caption2, .footnote:
-            return .system(size: size, weight: .medium, design: .rounded)
+            return .system(textStyle, design: .rounded).weight(.medium)
         default:
-            return .system(size: size, weight: .regular, design: .rounded)
+            return .system(textStyle, design: .rounded).weight(.regular)
         }
     }
 }

@@ -45,13 +45,23 @@ struct LoginView: View {
     @Environment(\.colorScheme) private var colorScheme
 
     var entryContext: AuthEntryContext
+    var onAuthenticated: (() -> Void)?
+    @State private var completedAuthentication = false
 
     private func localized(_ key: String, _ fallback: String) -> String {
         AppLocalized.text(key, fallback: fallback)
     }
 
-    init(entryContext: AuthEntryContext = .standard) {
+    init(entryContext: AuthEntryContext = .standard, onAuthenticated: (() -> Void)? = nil) {
         self.entryContext = entryContext
+        self.onAuthenticated = onAuthenticated
+    }
+
+    private func finishAuthentication() {
+        guard !completedAuthentication, authManager.userSession?.id != nil else { return }
+        completedAuthentication = true
+        onAuthenticated?()
+        dismiss()
     }
 
     var body: some View {
@@ -192,7 +202,7 @@ struct LoginView: View {
                 Spacer()
             }
             .padding()
-            .background(AppColors.primaryBackground(for: colorScheme).ignoresSafeArea())
+            .background(SkydownScreenBackground(colorScheme: colorScheme))
             .contentShape(Rectangle())
             .skydownDismissKeyboardOnTap()
             .navigationTitle(localized("auth.login.title", "Sign in"))
@@ -216,7 +226,10 @@ struct LoginView: View {
             }
             .skydownKeyboardDismissToolbar()
             .onChange(of: viewModel.isAuthenticated) { _, newValue in
-                if newValue { dismiss() }
+                if newValue { finishAuthentication() }
+            }
+            .onChange(of: authManager.userSession?.id) { _, userID in
+                if userID != nil { finishAuthentication() }
             }
         }
         .fancyToast(isPresented: $viewModel.showToast,
@@ -306,7 +319,7 @@ private struct SocialSignInConsentSheet: View {
                 VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingRelaxed) {
                     VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingMicro) {
                         Text(localized("auth.social_consent.title", "Before continuing"))
-                            .font(.title2.weight(.bold))
+                            .font(AppTypography.sectionTitle)
                             .foregroundColor(AppColors.text(for: colorScheme))
 
                         Text(localized("auth.social_consent.subtitle", "Apple and Google sign-in can create a new 22kydwn account. Review these choices before the account is connected."))
@@ -386,7 +399,7 @@ private struct SocialSignInConsentSheet: View {
                 .padding(.horizontal, SkydownLayout.screenHorizontalPadding)
                 .padding(.vertical, SkydownLayout.sectionSpacing)
             }
-            .background(AppColors.primaryBackground(for: colorScheme).ignoresSafeArea())
+            .background(SkydownScreenBackground(colorScheme: colorScheme))
             .navigationTitle(provider.title)
             .navigationBarTitleDisplayMode(.inline)
             .skydownNavigationChrome(colorScheme: colorScheme)

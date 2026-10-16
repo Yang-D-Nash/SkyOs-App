@@ -56,7 +56,10 @@ final class FirebaseMerchCatalogReader: MerchCatalogReading {
                             unitCost: (data["unitCost"] as? NSNumber)?.doubleValue,
                             minimumProfitAmount: (data["minimumProfitAmount"] as? NSNumber)?.doubleValue,
                             currency: data["costCurrency"] as? String,
-                            variants: (data["variantCosts"] as? [String: NSNumber] ?? [:]).mapValues { $0.doubleValue }))
+                            variants: (data["variantCosts"] as? [String: NSNumber] ?? [:]).mapValues { $0.doubleValue },
+                            pricingPlan: (data["pricingPlan"] as? [String: Any]).flatMap {
+                                try? Firestore.Decoder().decode(MerchPricingPlan.self, from: $0)
+                            }, reference: data["costReference"] as? String))
                     })
                     continuation.yield(.costs(values))
                 }

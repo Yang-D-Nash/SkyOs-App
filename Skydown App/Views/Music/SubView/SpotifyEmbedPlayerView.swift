@@ -15,13 +15,17 @@ struct SpotifyEmbedPlayerView: View {
                     SpotifyEmbedWebView(url: embedURL)
                         .background(Color.black)
                 } else {
-                    ContentUnavailableView(
-                        "Spotify Player nicht verfuegbar",
+                    SkydownStatePanel(
+                        title: AppLocalized.text("music.player.unavailable", fallback: "Player unavailable"),
+                        message: AppLocalized.text("music.player.unavailable_hint", fallback: "This track has no supported Spotify embed. You can close the player or use the external link when available."),
+                        colorScheme: colorScheme,
                         systemImage: "music.note"
                     )
+                    .padding(SkydownLayout.screenHorizontalPadding)
                 }
             }
             .navigationTitle(track.trackName)
+            .background(SkydownScreenBackground(colorScheme: colorScheme, world: .music))
             .navigationBarTitleDisplayMode(.inline)
             .skydownNavigationChrome(colorScheme: colorScheme)
             .toolbar {

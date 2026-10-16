@@ -459,6 +459,7 @@ fun VideoHubScreen(
                 .imePadding()
                 .dismissKeyboardOnTap(onDismissKeyboard = dismissKeyboard)
                 .skydownAtmosphereBackground(
+                    world = com.nash.skyos.ui.component.SkydownAtmosphereWorld.Video,
                     primaryColor = videoAccent,
                     secondaryColor = videoMysticAccent,
                     primaryAlpha = 0.022f,

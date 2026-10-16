@@ -4,11 +4,13 @@ import FirebaseAuth
 
 @MainActor
 final class ManualMerchFulfillmentStore: ObservableObject {
+    enum FeedbackKind { case information, success, error }
     typealias HistoryEntry = ManualMerchFulfillmentHistoryEntry
     @Published private(set) var history: [HistoryEntry] = []
     @Published private(set) var historyMessage: String?
     @Published private(set) var historyBusy = false
     @Published private(set) var notificationSummary = "Benachrichtigungsstatus noch nicht geladen."
+    @Published private(set) var notificationBusy = false
     let orderID: String
     @Published var revision = 0
     @Published var status = "preparing"
@@ -22,6 +24,7 @@ final class ManualMerchFulfillmentStore: ObservableObject {
     @Published var busy = false
     @Published var loaded = false
     @Published var message: String?
+    @Published private(set) var feedbackKind: FeedbackKind = .information
     @Published private(set) var savedEditSnapshot: [String]?
     private var editSnapshot: [String] {
         [status, supplierReference, trackingNumber, trackingURL, currency, production, shipping, other]
@@ -54,6 +57,7 @@ final class ManualMerchFulfillmentStore: ObservableObject {
                 self.notificationSummary = "Konto geändert."
                 self.savedEditSnapshot = nil
                 self.message = "Konto geändert. Ansicht schließen und neu öffnen."
+                self.feedbackKind = .information
             }
         }
     }
@@ -79,22 +83,17 @@ final class ManualMerchFulfillmentStore: ObservableObject {
             production = amount(data.productionMinor); shipping = amount(data.shippingMinor); other = amount(data.otherMinor)
             savedEditSnapshot = editSnapshot
             loaded = true; message = "Serverstand geladen · Revision \(revision)"
+            feedbackKind = .information
             await refreshHistory()
             await refreshNotificationStatus()
-        } catch { if !invalidated { message = error.localizedDescription } }
+        } catch { if !invalidated { message = error.localizedDescription; feedbackKind = .error } }
     }
 
     func save() async {
         guard loaded, !busy, !invalidated, let uid = Auth.auth().currentUser?.uid, uid == sessionUID else { return }
-        var costs: [Int?] = []
-        for raw in [production, shipping, other] {
-            if raw.trimmedAdmin.isEmpty { costs.append(nil); continue }
-            guard let value = raw.adminDouble, value.isFinite, value >= 0, value <= 1_000_000,
-                  abs(value * 100 - (value * 100).rounded()) < 0.00001 else {
-                message = "Kosten bitte mit höchstens zwei Nachkommastellen und ohne negative Beträge angeben."; return
-            }
-            costs.append(Int((value * 100).rounded()))
-        }
+        let costs: [Int?]
+        do { costs = try [production, shipping, other].map(ManualFulfillmentCostInput.minorUnits) }
+        catch { message = error.localizedDescription; feedbackKind = .error; return }
         let fulfillment = ManualMerchFulfillment(revision: revision, status: status,
             supplierReference: supplierReference, trackingNumber: trackingNumber, trackingURL: trackingURL,
             currency: currency, productionMinor: costs[0], shippingMinor: costs[1], otherMinor: costs[2])
@@ -106,15 +105,18 @@ final class ManualMerchFulfillmentStore: ObservableObject {
             guard !invalidated, Auth.auth().currentUser?.uid == uid else { return }
             savedEditSnapshot = submittedSnapshot
             revision = next; message = "Dokumentiert · Revision \(next). Keine Produktion oder Zahlung ausgelöst."
+            feedbackKind = .success
             await refreshHistory()
         } catch {
             loaded = false
-            if !invalidated { message = "Nicht bestätigt: \(error.localizedDescription) Bitte zuerst neu laden." }
+            if !invalidated { message = "Nicht bestätigt: \(error.localizedDescription) Bitte zuerst neu laden."; feedbackKind = .error }
         }
     }
 
     func refreshNotificationStatus() async {
-        guard !invalidated, let uid = Auth.auth().currentUser?.uid, uid == sessionUID else { return }
+        guard !notificationBusy, !invalidated, let uid = Auth.auth().currentUser?.uid, uid == sessionUID else { return }
+        notificationBusy = true
+        defer { notificationBusy = false }
         do {
             let notification = try await repository.notificationStatus(orderID: orderID)
             guard !invalidated, Auth.auth().currentUser?.uid == uid else { return }

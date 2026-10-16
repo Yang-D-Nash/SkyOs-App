@@ -71,6 +71,7 @@ private final class SubscriptionReviewReader: ObservableObject {
 /// Uses the same bounded server reader, but never offers SMTP retry or financial mutation.
 @MainActor
 struct ProjectNotificationAdminView: View {
+    @Environment(\.colorScheme) private var colorScheme
     @EnvironmentObject private var authManager: AuthManager
     @StateObject private var reader = SubscriptionReviewReader(collection: "projectInquiryOutbox", dateField: "createdAt")
     @State private var search = ""
@@ -87,6 +88,7 @@ struct ProjectNotificationAdminView: View {
             if let uid = ownerUID {
                 List {
                     Section {
+                        SkydownScreenHeading(title: copy("title", "Project notifications"), colorScheme: colorScheme)
                         Text(copy("notice", "Read-only notification queue. SMTP acceptance is not proof of inbox delivery. Unknown outcomes require review, not blind resending."))
                             .font(AppTypography.bodyCaption)
                         Button(AppLocalized.text("billing.review.refresh", fallback: "Reload")) {
@@ -136,7 +138,10 @@ struct ProjectNotificationAdminView: View {
             }
         }
         .navigationTitle(copy("title", "Project notifications"))
+        .scrollContentBackground(.hidden)
+        .background(SkydownScreenBackground(colorScheme: colorScheme, world: .administration))
         .navigationBarTitleDisplayMode(.inline)
+        .skydownNavigationChrome(colorScheme: colorScheme)
         .task(id: ownerUID) {
             reader.reset()
             search = ""
@@ -161,6 +166,7 @@ struct ProjectNotificationAdminView: View {
 /// Read-only, owner-gated inspection; no financial changes or provider links/actions.
 @MainActor
 struct SubscriptionReviewAdminView: View {
+    @Environment(\.colorScheme) private var colorScheme
     @EnvironmentObject private var authManager: AuthManager
     @StateObject private var reader = SubscriptionReviewReader()
     @State private var search = ""
@@ -178,6 +184,7 @@ struct SubscriptionReviewAdminView: View {
             if let uid = ownerUID {
                 List {
                     Section {
+                        SkydownScreenHeading(title: copy("title", "Payment review"), colorScheme: colorScheme)
                         Picker(copy("filter.title", "Payment environment"), selection: $modeFilter) {
                             Text(copy("filter.all", "All environments")).tag("all")
                             Text(copy("filter.live", "Live only")).tag("live")
@@ -240,7 +247,10 @@ struct SubscriptionReviewAdminView: View {
             }
         }
         .navigationTitle(copy("title", "Payment review"))
+        .scrollContentBackground(.hidden)
+        .background(SkydownScreenBackground(colorScheme: colorScheme, world: .administration))
         .navigationBarTitleDisplayMode(.inline)
+        .skydownNavigationChrome(colorScheme: colorScheme)
         .task(id: ownerUID) {
             reader.reset()
             search = ""

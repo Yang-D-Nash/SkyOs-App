@@ -1,18 +1,93 @@
 import SwiftUI
 
+enum SkydownAtmosphereWorld: Equatable {
+    case home, music, video, shop, intelligence, administration
+
+    fileprivate var light: Color {
+        switch self {
+        case .home: return Color(red: 0.60, green: 0.73, blue: 0.87)
+        case .music: return Color(red: 0.57, green: 0.60, blue: 0.83)
+        case .video: return Color(red: 0.62, green: 0.72, blue: 0.76)
+        case .shop: return Color(red: 0.84, green: 0.73, blue: 0.59)
+        case .intelligence: return Color(red: 0.48, green: 0.75, blue: 0.79)
+        case .administration: return Color(red: 0.63, green: 0.70, blue: 0.78)
+        }
+    }
+
+    fileprivate var horizon: CGFloat {
+        switch self {
+        case .home: return 0.36
+        case .music: return 0.56
+        case .video: return 0.28
+        case .shop: return 0.66
+        case .intelligence: return 0.44
+        case .administration: return 0.60
+        }
+    }
+}
+
+enum SkydownAtmosphereState: Equatable {
+    case idle, loading, success, failure, offline
+}
+
 struct SkydownAtmosphereBackdrop: View {
     let colorScheme: ColorScheme
+    var world: SkydownAtmosphereWorld = .home
+    var state: SkydownAtmosphereState = .idle
+    var showsBrandMark = true
     /// Extra luminance scrim on top of the image (other screens). Landing uses `false` — base + image only.
     var showsLuminanceScrim: Bool = true
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+
+    private var light: Color {
+        switch state {
+        case .idle, .loading: return world.light
+        case .success: return Color(red: 0.55, green: 0.76, blue: 0.70)
+        case .failure: return Color(red: 0.77, green: 0.58, blue: 0.57)
+        case .offline: return Color(red: 0.62, green: 0.66, blue: 0.71)
+        }
+    }
 
     var body: some View {
-        Image("SkylineAtmosphereBackground")
-            .resizable()
-            .scaledToFill()
-            .saturation(colorScheme == .dark ? 0.96 : 0.78)
-            .contrast(colorScheme == .dark ? 1.04 : 0.90)
-            .opacity(colorScheme == .dark ? 0.18 : 0.08)
-            .blendMode(colorScheme == .dark ? .screen : .multiply)
+        GeometryReader { geometry in
+            // The original has an opaque black background despite its filename.
+            // Use luminance as alpha rather than displaying its rectangular canvas.
+            let width = min(geometry.size.width * 0.94, geometry.size.height * 0.72)
+            ZStack {
+                if !reduceTransparency {
+                    // Procedural light fields, without timers, blur or network media.
+                    Canvas { context, size in
+                        for index in 0..<4 {
+                            let center = CGPoint(
+                                x: size.width * (index.isMultiple(of: 2) ? 0.12 : 0.88),
+                                y: size.height * (world.horizon + (CGFloat(index) - 1.5) * 0.15)
+                            )
+                            let radius = max(size.width * 0.85, 1)
+                            let rect = CGRect(x: center.x - radius, y: center.y - radius * 0.34,
+                                              width: radius * 2, height: radius * 0.68)
+                            context.fill(Path(ellipseIn: rect), with: .radialGradient(
+                                Gradient(colors: [light.opacity(colorScheme == .dark ? 0.12 : 0.16), .clear]),
+                                center: center, startRadius: 0, endRadius: radius
+                            ))
+                        }
+                    }
+                    .opacity(state == .offline ? 0.45 : (state == .loading ? 0.7 : 1))
+                }
+                if showsBrandMark {
+                AppColors.accent(for: colorScheme)
+                .frame(width: width, height: width * 1024 / 868)
+                .mask {
+                    Image("SkydownBrandLogo")
+                        .resizable()
+                        .scaledToFit()
+                        .luminanceToAlpha()
+                }
+                .opacity(colorScheme == .dark ? 0.48 : 0.24)
+                .frame(width: geometry.size.width, height: geometry.size.height)
+                }
+            }
+        }
             .overlay {
                 if showsLuminanceScrim {
                     LinearGradient(
@@ -29,5 +104,7 @@ struct SkydownAtmosphereBackdrop: View {
             .ignoresSafeArea()
             .allowsHitTesting(false)
             .accessibilityHidden(true)
+            .animation(reduceMotion ? nil : .easeInOut(duration: 0.35), value: world)
+            .animation(reduceMotion ? nil : .easeInOut(duration: 0.25), value: state)
     }
 }

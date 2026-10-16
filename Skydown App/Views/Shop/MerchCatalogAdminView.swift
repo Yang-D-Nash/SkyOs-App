@@ -10,6 +10,8 @@ struct MerchCatalogAdminView: View {
     }
 
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @StateObject private var store = MerchCatalogAdminStore()
     @State private var section: Section = .products
     @State private var productDraft: MerchandiseItem?
@@ -21,6 +23,7 @@ struct MerchCatalogAdminView: View {
     @State private var selectedStatus = "all"
     @State private var exportDocument: MerchFinanceCSV?
     @State private var isExportPresented = false
+    @State private var isImportPresented = false
     @State private var pendingProducts: [MerchandiseItem] = []
     @State private var pendingCategories: [MerchandiseCategory] = []
 
@@ -52,7 +55,10 @@ struct MerchCatalogAdminView: View {
         NavigationStack {
             Group {
                 if store.isLoading {
-                    ProgressView("Serverdaten werden geladen … Internetverbindung erforderlich.")
+                    SkydownStatePanel(title: "Katalog wird geladen",
+                        message: "Vollständige Serverdaten werden benötigt, bevor du den Katalog bearbeiten kannst.",
+                        colorScheme: colorScheme, isLoading: true)
+                        .padding()
                 } else {
                     List {
                         ForEach(MerchCatalogSource.allCases, id: \.self) { source in
@@ -60,7 +66,7 @@ struct MerchCatalogAdminView: View {
                                 VStack(alignment: .leading, spacing: 6) {
                                     Label(source.title, systemImage: "exclamationmark.shield")
                                         .font(.subheadline.weight(.semibold))
-                                    Text(message).font(.caption).textSelection(.enabled)
+                                    Text(message).font(.body).textSelection(.enabled)
                                 }
                                 .accessibilityElement(children: .combine)
                             }
@@ -73,11 +79,17 @@ struct MerchCatalogAdminView: View {
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
                         }
-                        Picker("Bereich", selection: $section) {
-                            ForEach(Section.allCases) { Text($0.rawValue).tag($0) }
+                        if dynamicTypeSize.isAccessibilitySize {
+                            Picker("Bereich", selection: $section) {
+                                ForEach(Section.allCases) { Text($0.rawValue).tag($0) }
+                            }
+                            .pickerStyle(.menu)
+                        } else {
+                            Picker("Bereich", selection: $section) {
+                                ForEach(Section.allCases) { Text($0.rawValue).tag($0) }
+                            }
+                            .pickerStyle(.segmented)
                         }
-                        .pickerStyle(.segmented)
-                        .listRowBackground(Color.clear)
 
                         if section != .finances, let notice = store.reorderNotice {
                             Label(notice, systemImage: "checkmark.circle")
@@ -97,6 +109,9 @@ struct MerchCatalogAdminView: View {
                 }
             }
             .navigationTitle("Shop verwalten")
+            .scrollContentBackground(.hidden)
+            .background(SkydownScreenBackground(colorScheme: colorScheme, world: .shop))
+            .skydownNavigationChrome(colorScheme: colorScheme)
             .fileExporter(isPresented: $isExportPresented, document: exportDocument,
                           contentType: .commaSeparatedText, defaultFilename: "merch-kalkulationen") { result in
                 if case .failure(let error) = result { store.errorMessage = error.localizedDescription }
@@ -111,14 +126,22 @@ struct MerchCatalogAdminView: View {
                 pendingCategories = []
                 exportDocument = nil
                 isExportPresented = false
+                isImportPresented = false
             }
             .navigationBarTitleDisplayMode(.inline)
-            .interactiveDismissDisabled(store.isReordering)
-            .disabled(store.isReordering)
+            .interactiveDismissDisabled(store.isReordering || store.isImporting)
+            .disabled(store.isReordering || store.isImporting)
             .overlay {
                 if store.isReordering { ProgressView("Reihenfolge wird gespeichert …").padding().background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12)) }
             }
             .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button { isImportPresented = true } label: {
+                        Image(systemName: "square.and.arrow.down")
+                    }
+                    .accessibilityLabel("Geprüfte Kollektion importieren")
+                    .disabled(!store.isCatalogReady || store.isReordering || store.isImporting)
+                }
                 ToolbarItem(placement: .bottomBar) {
                     if section != .finances { EditButton().disabled(store.isReordering || !store.isCatalogReady) }
                 }
@@ -144,6 +167,9 @@ struct MerchCatalogAdminView: View {
                 MerchProductEditor(product: product, categories: store.categories) { updated in
                     try await store.save(product: updated, original: product)
                 }
+            }
+            .sheet(isPresented: $isImportPresented) {
+                MerchCollectionImportView(store: store)
             }
             .sheet(item: $categoryDraft) { category in
                 MerchCategoryEditor(category: category) { updated in
@@ -188,8 +214,8 @@ struct MerchCatalogAdminView: View {
             Text("Sichtbar").tag("visible")
             Text("Ausgeblendet").tag("hidden")
         }
-        Toggle("Alte Importe anzeigen", isOn: $showLegacyImports)
-        Toggle("Archiv anzeigen", isOn: $showArchived)
+        SkydownToggleRow(title: "Alte Importe anzeigen", isOn: $showLegacyImports, colorScheme: colorScheme)
+        SkydownToggleRow(title: "Archiv anzeigen", isOn: $showArchived, colorScheme: colorScheme)
         if showArchived {
             Text("Archivierte Pieces bleiben gespeichert, sind aber nicht im Verkauf. Per Langdruck als ausgeblendeten Entwurf wiederherstellen.")
                 .font(.caption).foregroundStyle(.secondary)

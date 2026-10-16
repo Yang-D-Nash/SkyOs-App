@@ -12,6 +12,7 @@ struct AIView: View {
     @State private var showingConversationSessions = false
     @State private var showingDeleteConversationDialog = false
     @State private var renameDraft = ""
+    @State private var followsLatestMessage = true
     private let showsNavigation: Bool
     @State private var autoPresentedUpgradeHint = false
     @State private var promptComposerAwaitingResult = false
@@ -120,6 +121,7 @@ struct AIView: View {
         }
         .onChange(of: viewModel.activeSessionID) { _, _ in
             renameDraft = viewModel.activeSessionTitle
+            followsLatestMessage = true
         }
         .onChange(of: viewModel.activeSessionTitle) { _, title in
             renameDraft = title
@@ -223,6 +225,24 @@ struct AIView: View {
                             .frame(maxWidth: .infinity, maxHeight: .infinity)
                             .scrollIndicators(.hidden)
                             .scrollDismissesKeyboard(.interactively)
+                            .onScrollGeometryChange(for: Bool.self) { geometry in
+                                geometry.contentSize.height - geometry.visibleRect.maxY < 120
+                            } action: { _, nearBottom in
+                                followsLatestMessage = nearBottom
+                            }
+                            .overlay(alignment: .bottomTrailing) {
+                                if !followsLatestMessage {
+                                    Button {
+                                        followsLatestMessage = true
+                                        proxy.scrollTo("chat-end", anchor: .bottom)
+                                    } label: {
+                                        Label(AppLocalized.text("ai.chat.latest", fallback: "Latest message"), systemImage: "arrow.down")
+                                            .font(.subheadline.weight(.semibold))
+                                            .padding(12).background(.regularMaterial, in: Capsule())
+                                    }
+                                    .padding()
+                                }
+                            }
                             .onAppear {
                                 DispatchQueue.main.async {
                                     if reduceMotion {
@@ -237,6 +257,7 @@ struct AIView: View {
                                 }
                             }
                             .onChange(of: scrollToken) { _, _ in
+                                guard followsLatestMessage else { return }
                                 DispatchQueue.main.async {
                                     if reduceMotion {
                                         var transaction = Transaction()
@@ -476,15 +497,15 @@ private struct AIRevenueUsageCard: View {
             }
 
             if !usage.userFacingReason.isEmpty {
-                CalmUpgradeCard(reason: usage.userFacingReason, colorScheme: colorScheme)
+                AIUsageReasonCard(reason: usage.userFacingReason, colorScheme: colorScheme)
             }
 
             if !usage.lowerCostOption.isEmpty {
-                LowerCostOptionCard(option: usage.lowerCostOption, colorScheme: colorScheme)
+                AILowerCostNotice(option: usage.lowerCostOption, colorScheme: colorScheme)
             }
 
             if usage.retryAfterSeconds > 0 {
-                RetryLaterCard(retryAfterSeconds: usage.retryAfterSeconds, colorScheme: colorScheme)
+                AIRetryNotice(retryAfterSeconds: usage.retryAfterSeconds, colorScheme: colorScheme)
             }
 
             if !usage.suggestedUpgrade.isEmpty {
@@ -610,250 +631,6 @@ private struct AIDecisionTransparencyCard: View {
     }
 }
 
-private struct CalmUpgradeCard: View {
-    let reason: String
-    let colorScheme: ColorScheme
-
-    var body: some View {
-        Text(reason)
-            .font(.caption2.weight(.semibold))
-            .foregroundColor(AppColors.secondaryText(for: colorScheme))
-            .padding(.horizontal, 9)
-            .padding(.vertical, 7)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(AppColors.accent(for: colorScheme).opacity(0.06))
-            .overlay(
-                RoundedRectangle(cornerRadius: SkydownLayout.cardCornerRadius, style: .continuous)
-                    .stroke(AppColors.accent(for: colorScheme).opacity(0.12), lineWidth: 1)
-            )
-            .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.cardCornerRadius, style: .continuous))
-    }
-}
-
-private struct LowerCostOptionCard: View {
-    let option: String
-    let colorScheme: ColorScheme
-
-    var body: some View {
-        Text(option)
-            .font(.caption2)
-            .foregroundColor(AppColors.secondaryText(for: colorScheme))
-            .padding(.horizontal, 9)
-            .padding(.vertical, 7)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(AppColors.accentMystic(for: colorScheme).opacity(0.08))
-            .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.cardCornerRadius, style: .continuous))
-    }
-}
-
-private struct RetryLaterCard: View {
-    let retryAfterSeconds: Int
-    let colorScheme: ColorScheme
-
-    var body: some View {
-        Text("\(AppLocalized.text("ai.retry_in", fallback: "Please retry in about")) \(retryAfterSeconds)s.")
-            .font(.caption2)
-            .foregroundColor(AppColors.secondaryText(for: colorScheme))
-            .padding(.horizontal, 9)
-            .padding(.vertical, 7)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(AppColors.secondaryBackground(for: colorScheme).opacity(0.72))
-            .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.cardCornerRadius, style: .continuous))
-    }
-}
-
-struct AIMembershipSheet: View {
-    let colorScheme: ColorScheme
-    let isLoadingProducts: Bool
-    let isSyncing: Bool
-    let activePurchasePlan: UserQuotaPlan?
-    let creatorProduct: NativeAISubscriptionProduct?
-    let studioProduct: NativeAISubscriptionProduct?
-    let productLoadError: String?
-    let onSelectPlan: (UserQuotaPlan) -> Void
-    let onRestore: () -> Void
-    let onManage: () -> Void
-
-    @Environment(\.dismiss) private var dismiss
-
-    private var planActionsEnabled: Bool {
-        !(isLoadingProducts || isSyncing)
-    }
-
-    private var productStatusText: String? {
-        if isLoadingProducts {
-            return AppLocalized.text("membership.products.loading", fallback: "Loading App Store membership prices...")
-        }
-        if let productLoadError, !productLoadError.isEmpty {
-            return productLoadError
-        }
-        if creatorProduct == nil || studioProduct == nil {
-            return AppLocalized.text("membership.products.unavailable", fallback: "Membership prices are not available yet. Please try again shortly.")
-        }
-        return nil
-    }
-
-    private func product(for plan: UserQuotaPlan) -> NativeAISubscriptionProduct? {
-        switch plan {
-        case .creator:
-            return creatorProduct
-        case .studio:
-            return studioProduct
-        default:
-            return nil
-        }
-    }
-
-    private func priceText(for plan: UserQuotaPlan) -> String {
-        if let product = product(for: plan) {
-            return product.displayPrice
-        }
-        if isLoadingProducts {
-            return AppLocalized.text("membership.price.loading", fallback: "Loading price")
-        }
-        return AppLocalized.text("membership.price.unavailable", fallback: "Price unavailable")
-    }
-
-    private func actionTitle(
-        for plan: UserQuotaPlan,
-        activeKey: String,
-        activeFallback: String,
-        idleKey: String,
-        idleFallback: String
-    ) -> String {
-        if activePurchasePlan == plan {
-            return AppLocalized.text(activeKey, fallback: activeFallback)
-        }
-        return "\(AppLocalized.text(idleKey, fallback: idleFallback)) · \(priceText(for: plan))"
-    }
-
-    var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingCompact) {
-                    Text(AppLocalized.text("ai.membership.sheet.subtitle", fallback: "Capability-first. No credit shop."))
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundColor(AppColors.secondaryText(for: colorScheme))
-
-                    if let productStatusText {
-                        Text(productStatusText)
-                            .font(.caption.weight(.semibold))
-                            .foregroundColor(AppColors.secondaryText(for: colorScheme))
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .padding(10)
-                            .background(AppColors.secondaryBackground(for: colorScheme))
-                            .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.denseRadius, style: .continuous))
-                    }
-
-                    AIPlanTile(
-                        title: AppLocalized.text("membership.plan.free", fallback: "Free"),
-                        detail: AppLocalized.text("ai.membership.free_detail", fallback: "Core bot, fewer images, light agent"),
-                        price: nil,
-                        colorScheme: colorScheme
-                    )
-                    AIPlanTile(
-                        title: AppLocalized.text("membership.plan.creator", fallback: "Creator"),
-                        detail: AppLocalized.text("ai.membership.creator_detail", fallback: "Workflow depth, premium outputs, priority"),
-                        price: priceText(for: .creator),
-                        colorScheme: colorScheme
-                    )
-                    AIPlanTile(
-                        title: AppLocalized.text("membership.plan.studio", fallback: "Studio"),
-                        detail: AppLocalized.text("ai.membership.pro_detail", fallback: "Advanced AI workflows and studio productivity tools"),
-                        price: priceText(for: .studio),
-                        colorScheme: colorScheme
-                    )
-                    Text(AppLocalized.text("ai.membership.manage_subscriptions_note", fallback: "Monthly plans are managed through App Store subscriptions."))
-                        .font(.caption)
-                        .foregroundColor(AppColors.secondaryText(for: colorScheme))
-
-                    SkydownBrandActionButton(
-                        title: actionTitle(
-                            for: .creator,
-                            activeKey: "membership.creator.starting",
-                            activeFallback: "Starting Creator...",
-                            idleKey: "membership.creator.activate",
-                            idleFallback: "Activate Creator"
-                        ),
-                        accent: AppColors.accent(for: colorScheme),
-                        colorScheme: colorScheme,
-                        role: .muted,
-                        isEnabled: planActionsEnabled && creatorProduct != nil,
-                        font: .subheadline.weight(.semibold),
-                        cornerRadius: SkydownLayout.denseRadius,
-                        verticalPadding: 11,
-                        action: { onSelectPlan(.creator) }
-                    )
-                    SkydownBrandActionButton(
-                        title: actionTitle(
-                            for: .studio,
-                            activeKey: "membership.studio.starting",
-                            activeFallback: "Starting Studio...",
-                            idleKey: "membership.studio.activate",
-                            idleFallback: "Activate Studio"
-                        ),
-                        accent: AppColors.accent(for: colorScheme),
-                        colorScheme: colorScheme,
-                        isEnabled: planActionsEnabled && studioProduct != nil,
-                        font: .subheadline.weight(.semibold),
-                        cornerRadius: SkydownLayout.denseRadius,
-                        verticalPadding: 11,
-                        action: { onSelectPlan(.studio) }
-                    )
-
-                    VStack(spacing: SkydownLayout.stackSpacingMicro) {
-                        SkydownBrandActionButton(
-                            title: AppLocalized.text("membership.restore", fallback: "Restore purchases"),
-                            accent: AppColors.accentMystic(for: colorScheme),
-                            colorScheme: colorScheme,
-                            role: .muted,
-                            font: .caption.weight(.semibold),
-                            cornerRadius: SkydownLayout.denseRadius,
-                            verticalPadding: 8,
-                            expandToFullWidth: true,
-                            action: onRestore
-                        )
-                        SkydownBrandActionButton(
-                            title: AppLocalized.text("membership.manage", fallback: "Manage subscription"),
-                            accent: AppColors.accentMystic(for: colorScheme),
-                            colorScheme: colorScheme,
-                            role: .muted,
-                            font: .caption.weight(.semibold),
-                            cornerRadius: SkydownLayout.denseRadius,
-                            verticalPadding: 8,
-                            expandToFullWidth: true,
-                            action: onManage
-                        )
-                    }
-                }
-                .padding(20)
-                .frame(maxWidth: 640, alignment: .leading)
-                .frame(maxWidth: .infinity)
-            }
-            .background(AppColors.primaryBackground(for: colorScheme).ignoresSafeArea())
-            .navigationTitle(AppLocalized.text("ai.membership.sheet.title", fallback: "22kydwn AI Membership"))
-            .navigationBarTitleDisplayMode(.inline)
-            .skydownNavigationChrome(colorScheme: colorScheme)
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    SkydownBrandActionButton(
-                        title: AppLocalized.text("common.done", fallback: "Done"),
-                        accent: AppColors.accent(for: colorScheme),
-                        colorScheme: colorScheme,
-                        role: .muted,
-                        font: .subheadline.weight(.semibold),
-                        cornerRadius: SkydownLayout.denseRadius,
-                        verticalPadding: 8,
-                        expandToFullWidth: false,
-                        action: { dismiss() }
-                    )
-                    .skydownInteractiveFeedback()
-                }
-            }
-        }
-    }
-}
-
 private extension AIView {
     var navigationContent: some View {
         NavigationStack {
@@ -864,50 +641,20 @@ private extension AIView {
     }
 }
 
-private struct AIPlanTile: View {
-    let title: String
-    let detail: String
-    let price: String?
-    let colorScheme: ColorScheme
-
-    var body: some View {
-        HStack(alignment: .top, spacing: SkydownLayout.stackSpacingCompact) {
-            VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingNano) {
-                Text(title)
-                    .font(.subheadline.weight(.bold))
-                    .foregroundColor(AppColors.text(for: colorScheme))
-                Text(detail)
-                    .font(.caption)
-                    .foregroundColor(AppColors.secondaryText(for: colorScheme))
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-
-            if let price {
-                Text(price)
-                    .font(.caption.weight(.bold))
-                    .foregroundColor(AppColors.accent(for: colorScheme))
-                    .multilineTextAlignment(.trailing)
-                    .lineLimit(2)
-                    .minimumScaleFactor(0.85)
-            }
-        }
-        .padding(SkydownLayout.stackSpacingPill)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(AppColors.secondaryBackground(for: colorScheme))
-        .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.cardCornerRadius, style: .continuous))
-    }
-}
-
 private struct AIEmptyStateHeader: View {
     let colorScheme: ColorScheme
     var isCompact: Bool = false
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
         let accent = AppColors.accent(for: colorScheme)
         let mystic = AppColors.accentMystic(for: colorScheme)
 
         VStack(alignment: .leading, spacing: isCompact ? SkydownLayout.stackSpacingCompact : SkydownLayout.stackSpacingRelaxed) {
-            HStack(alignment: .top, spacing: SkydownLayout.stackSpacingCompact) {
+            let headerLayout = dynamicTypeSize.isAccessibilitySize
+                ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12))
+                : AnyLayout(HStackLayout(alignment: .top, spacing: 12))
+            headerLayout {
                 ZStack {
                     RoundedRectangle(cornerRadius: SkydownLayout.cardCornerRadius, style: .continuous)
                         .fill(
@@ -930,11 +677,8 @@ private struct AIEmptyStateHeader: View {
 
                 VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingSubtle) {
                     Text(AppLocalized.text("ai.bot.hero.title", fallback: "22kydwn AI"))
-                        .font(
-                            isCompact
-                                ? .system(size: 25, weight: .black, design: .rounded)
-                                : .system(size: 30, weight: .black, design: .rounded)
-                        )
+                        .font(isCompact ? .title2.bold() : .title.bold())
+                        .accessibilityAddTraits(.isHeader)
                         .foregroundColor(AppColors.text(for: colorScheme))
 
                     Text(AppLocalized.text("ai.bot.hero.subtitle", fallback: "Copy, release ideas, and visual prompts in one calm flow."))
@@ -943,16 +687,12 @@ private struct AIEmptyStateHeader: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
 
-                Spacer(minLength: 0)
-
-                AIStatusChip(
-                    text: AppLocalized.text("ai.bot.chip.live", fallback: "Live"),
-                    accent: accent,
-                    colorScheme: colorScheme
-                )
             }
 
-            HStack(spacing: SkydownLayout.stackSpacingMicro) {
+            let modeLayout = dynamicTypeSize.isAccessibilitySize
+                ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8))
+                : AnyLayout(HStackLayout(spacing: 8))
+            modeLayout {
                 AIStatusChip(text: AppLocalized.text("ai.bot.chip.text_mode", fallback: "Text"), accent: accent, colorScheme: colorScheme)
                 AIStatusChip(text: AppLocalized.text("ai.bot.chip.visual_mode", fallback: "Visual"), accent: mystic, colorScheme: colorScheme)
                 AIStatusChip(text: AppLocalized.text("ai.bot.chip.memory", fallback: "Memory"), accent: AppColors.spotify(for: colorScheme), colorScheme: colorScheme)
@@ -999,8 +739,8 @@ private struct AIStatusChip: View {
         Text(text)
             .font(.caption2.weight(.black))
             .foregroundColor(accent)
-            .lineLimit(1)
-            .minimumScaleFactor(0.82)
+            .fixedSize(horizontal: false, vertical: true)
+            .multilineTextAlignment(.center)
             .padding(.horizontal, 9)
             .padding(.vertical, 6)
             .background(
@@ -1015,50 +755,12 @@ private struct AIStatusChip: View {
 }
 
 private struct AIDisabledCard: View {
-    @Environment(\.accessibilityReduceMotion) private var accessibilityReduceMotion
     let colorScheme: ColorScheme
-
     var body: some View {
-        VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingPill) {
-            HStack(spacing: SkydownLayout.stackSpacingMicro) {
-                Image(systemName: "lock.fill")
-                    .font(.caption.weight(.bold))
-                    .foregroundColor(AppColors.accent(for: colorScheme))
-                Text(AppLocalized.text("ai.bot.paused", fallback: "22kydwn Bot paused"))
-                    .font(.subheadline.weight(.bold))
-                    .foregroundColor(AppColors.text(for: colorScheme))
-                Spacer(minLength: 0)
-                Text(AppLocalized.text("common.status.idle", fallback: "Idle"))
-                    .font(.caption2.weight(.bold))
-                    .foregroundColor(AppColors.accent(for: colorScheme))
-                    .padding(.horizontal, 8)
-                    .padding(.vertical, 5)
-                    .background(
-                        Capsule(style: .continuous)
-                            .fill(AppColors.accent(for: colorScheme).opacity(0.12))
-                    )
-            }
-
-            Text(AppLocalized.text("ai.bot.paused.detail", fallback: "The rest of the app stays available. The bot continues once re-enabled."))
-                .font(.caption.weight(.semibold))
-                .foregroundColor(AppColors.secondaryText(for: colorScheme))
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .padding(12)
-        .background(AppColors.secondaryBackground(for: colorScheme))
-        .overlay(
-            RoundedRectangle(cornerRadius: SkydownLayout.elevatedPanelRadius, style: .continuous)
-                .stroke(AppColors.accent(for: colorScheme).opacity(0.12), lineWidth: 1)
-        )
-        .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.elevatedPanelRadius, style: .continuous))
-        .transition(
-            accessibilityReduceMotion
-                ? .opacity
-                : .opacity.combined(with: .move(edge: .top))
-        )
-        .animation(
-            SkydownMotion.preferredStatusTransition(accessibilityReduceMotion: accessibilityReduceMotion),
-            value: colorScheme
+        SkydownStatePanel(
+            title: AppLocalized.text("ai.bot.paused", fallback: "22kydwn Bot paused"),
+            message: AppLocalized.text("ai.bot.paused.detail", fallback: "The rest of the app stays available. The bot continues once re-enabled."),
+            colorScheme: colorScheme, systemImage: "lock"
         )
     }
 }
@@ -1348,8 +1050,7 @@ private struct AIGeneratedVisualViewer: View {
                     Text(AppLocalized.text("ai.visual.fullscreen.title", fallback: "Generated visual"))
                         .font(.headline.weight(.bold))
                         .foregroundColor(.white)
-                        .lineLimit(2)
-                        .minimumScaleFactor(0.85)
+                        .fixedSize(horizontal: false, vertical: true)
 
                     Spacer(minLength: 12)
 
@@ -1676,9 +1377,8 @@ private struct AIPromptComposerSheet: View {
                 .disabled(interactionPhase.isBusy)
             }
             Text(selectedLevel.subtitle)
-                .font(.caption2)
+                .font(.subheadline)
                 .foregroundColor(AppColors.secondaryText(for: colorScheme))
-                .lineLimit(3)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .padding(.horizontal, 12)

@@ -227,7 +227,7 @@ struct RegistrationSheet: View {
             .skydownKeyboardDismissToolbar()
             .scrollDismissesKeyboard(.interactively)
             .skydownDismissKeyboardOnTap()
-            .background(AppColors.primaryBackground(for: colorScheme).ignoresSafeArea())
+            .background(SkydownScreenBackground(colorScheme: colorScheme))
         }
         .onChange(of: legalContentStore.settings.resolvedLastUpdatedLabel) { _, newValue in
             viewModel.legalVersionLabel = newValue
@@ -303,7 +303,8 @@ private struct SkydownRegistrationPanel<Content: View>: View {
         VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingCompact) {
             if let title, !title.isEmpty {
                 Text(title)
-                    .font(AppTypography.sectionHeadline)
+                    .font(AppTypography.cardTitle)
+                    .accessibilityAddTraits(.isHeader)
                     .foregroundColor(AppColors.text(for: colorScheme))
             }
 

@@ -3,6 +3,7 @@ import FirebaseFirestore
 
 @MainActor
 protocol MerchCatalogWriting {
+    func importReviewedCollectionDrafts(imagesByID: [String: [String]], legacyProducts: [MerchandiseItem]) async throws -> MerchCollectionSeed.ImportResult
     func reorder(collection: String, orderedIDs: [String], expectedPositions: [String: Int]) async throws
     func save(category: MerchandiseCategory) async throws
     func deleteCategory(category: MerchandiseCategory) async throws

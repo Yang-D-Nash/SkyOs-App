@@ -19,6 +19,10 @@ struct ArtistPageView: View {
     let onNicmaProfileChange: ((String) -> Void)?
 
     @State private var isEditing = false
+    @State private var confirmsDiscard = false
+    @State private var leavesAfterDiscard = false
+    @State private var showsArtistStory = false
+    @State private var showsAllTracks = false
     @State private var artistNameDraft = ""
     @State private var taglineDraft = ""
     @State private var bioDraft = ""
@@ -162,11 +166,29 @@ struct ArtistPageView: View {
         store.canEdit(page, user: authManager.userSession)
     }
 
-    private var topTracks: [Track] {
-        Array(tracksViewModel.tracks.prefix(3))
+    private var isEditorBusy: Bool {
+        isSaving || isUploadingHeroVideo || activeImageUploadTarget != nil
     }
 
-    /// Leer, wenn der Banner allein reicht (Tag zeigt N LIVE).
+    private func leavePage() {
+        if let onBack { onBack() } else { dismiss() }
+    }
+
+    private func requestLeave() {
+        guard !isEditorBusy else { return }
+        if isEditing {
+            leavesAfterDiscard = true
+            confirmsDiscard = true
+        } else {
+            leavePage()
+        }
+    }
+
+    private var topTracks: [Track] {
+        showsAllTracks ? tracksViewModel.tracks : Array(tracksViewModel.tracks.prefix(3))
+    }
+
+    /// No duplicate subtitle when the track-count banner already describes the list.
     private var topSongsBannerSubtitle: String? {
         if tracksViewModel.isLoading { return "Lade …" }
         if !topTracks.isEmpty { return nil }
@@ -264,7 +286,7 @@ struct ArtistPageView: View {
                 .padding(.top, SkydownLayout.screenTopPadding)
                 .padding(.bottom, SkydownLayout.screenBottomPadding)
             }
-            .background(AppColors.screenGradient(for: colorScheme).ignoresSafeArea())
+            .background(SkydownScreenBackground(colorScheme: colorScheme, world: .music))
             .accessibilityIdentifier("artist.page.screen")
             .safeAreaInset(edge: .bottom) {
                 if let miniBarTrack {
@@ -282,7 +304,7 @@ struct ArtistPageView: View {
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     Button {
-                        if let onBack { onBack() } else { dismiss() }
+                        requestLeave()
                     } label: {
                         Image(systemName: onBack == nil ? "xmark" : "chevron.backward")
                             .frame(minWidth: SkydownLayout.minimumTouchTarget,
@@ -292,6 +314,7 @@ struct ArtistPageView: View {
                         ? AppLocalized.text("common.close", fallback: "Schließen")
                         : AppLocalized.text("common.back", fallback: "Zurück"))
                     .accessibilityIdentifier("artist.page.back")
+                    .disabled(isEditorBusy)
                     .skydownInteractiveFeedback()
                 }
 
@@ -299,56 +322,50 @@ struct ArtistPageView: View {
                     ToolbarItem(placement: .topBarTrailing) {
                         if isEditing {
                             HStack(spacing: SkydownLayout.stackSpacingMicro) {
-                                SkydownBrandActionButton(
+                                SkydownToolbarAction(
                                     title: AppLocalized.text("common.cancel", fallback: "Abbrechen"),
-                                    accent: AppColors.accent(for: colorScheme),
-                                    colorScheme: colorScheme,
-                                    role: .muted,
-                                    isEnabled: !isSaving && !isUploadingHeroVideo && activeImageUploadTarget == nil,
-                                    font: .caption.weight(.semibold),
-                                    cornerRadius: SkydownLayout.denseRadius,
-                                    verticalPadding: 8,
-                                    expandToFullWidth: false,
-                                    action: discardEditing
-                                )
-                                .skydownInteractiveFeedback()
+                                    systemImage: "xmark",
+                                    isEnabled: !isEditorBusy,
+                                    prefersIconOnly: true
+                                ) {
+                                    leavesAfterDiscard = false
+                                    confirmsDiscard = true
+                                }
                                 .accessibilityIdentifier("artist.page.edit.cancel")
-
-                                SkydownBrandActionButton(
-                                    title: isSaving ? "Speichert..." : AppLocalized.text("common.save", fallback: "Speichern"),
-                                    accent: AppColors.accent(for: colorScheme),
-                                    colorScheme: colorScheme,
-                                    isEnabled: !isSaving && !isUploadingHeroVideo && activeImageUploadTarget == nil,
+                                SkydownToolbarAction(
+                                    title: AppLocalized.text("common.save", fallback: "Speichern"),
+                                    systemImage: "checkmark",
+                                    isEnabled: !isEditorBusy,
                                     isLoading: isSaving,
-                                    font: .caption.weight(.semibold),
-                                    cornerRadius: SkydownLayout.denseRadius,
-                                    verticalPadding: 8,
-                                    expandToFullWidth: false,
-                                    action: { Task { await savePage() } }
-                                )
-                                .skydownInteractiveFeedback()
+                                    prefersIconOnly: true
+                                ) { Task { await savePage() } }
                                 .accessibilityIdentifier("artist.page.edit.save")
                             }
                         } else {
-                            SkydownBrandActionButton(
+                            SkydownToolbarAction(
                                 title: AppLocalized.text("common.edit", fallback: "Bearbeiten"),
                                 systemImage: "pencil",
-                                accent: AppColors.accent(for: colorScheme),
-                                colorScheme: colorScheme,
-                                role: .muted,
-                                font: .caption.weight(.semibold),
-                                cornerRadius: SkydownLayout.denseRadius,
-                                verticalPadding: 8,
-                                expandToFullWidth: false,
+                                prefersIconOnly: true,
                                 action: beginEditing
                             )
-                            .skydownInteractiveFeedback()
-                            .accessibilityLabel("Bearbeiten")
                             .accessibilityIdentifier("artist.page.edit.open")
                         }
                     }
                 }
             }
+        }
+        .interactiveDismissDisabled(isEditing || isEditorBusy)
+        .confirmationDialog("Änderungen verwerfen?", isPresented: $confirmsDiscard, titleVisibility: .visible) {
+            Button("Änderungen verwerfen", role: .destructive) {
+                guard !isEditorBusy else { return }
+                let shouldLeave = leavesAfterDiscard
+                leavesAfterDiscard = false
+                discardEditing()
+                if shouldLeave { leavePage() }
+            }
+            Button("Weiter bearbeiten", role: .cancel) { leavesAfterDiscard = false }
+        } message: {
+            Text("Deine nicht gespeicherten Änderungen an dieser Artist-Seite gehen verloren. Bereits veröffentlichte Inhalte bleiben unverändert.")
         }
         .fancyToast(
             isPresented: $showToast,
@@ -360,6 +377,8 @@ struct ArtistPageView: View {
             configureHeroVideoPlayer(for: displayPage.heroVideoURL)
         }
         .task(id: artistName) {
+            showsArtistStory = false
+            showsAllTracks = false
             await tracksViewModel.loadTracks(for: artistName)
         }
         .onChange(of: page) { _, _ in
@@ -497,12 +516,7 @@ struct ArtistPageView: View {
             }
         }
         .padding(SkydownLayout.inlineSurfacePadding)
-        .background(AppColors.cardBackground(for: colorScheme),
-                    in: RoundedRectangle(cornerRadius: SkydownLayout.cardCornerRadius, style: .continuous))
-        .overlay {
-            RoundedRectangle(cornerRadius: SkydownLayout.cardCornerRadius, style: .continuous)
-                .stroke(accent.opacity(0.18), lineWidth: 1)
-        }
+        .skydownPanelSurface(colorScheme: colorScheme, accent: accent, appearance: .quiet)
     }
 
     private struct ArtistEqualizerPulse: View {
@@ -538,47 +552,12 @@ struct ArtistPageView: View {
     }
 
     private var nicmaProfileSelector: some View {
-        HStack(spacing: SkydownLayout.stackSpacingPill) {
-            ForEach(["NICMA MUSIC", "NICMA STUDIO"], id: \.self) { profile in
-                let selected = routeArtistName.caseInsensitiveCompare(profile) == .orderedSame
-                Button {
-                    onNicmaProfileChange?(profile)
-                } label: {
-                    VStack(spacing: 4) {
-                        Text(profile)
-                            .font(.caption.weight(.semibold))
-                            .lineLimit(1)
-                        if selected {
-                            Circle()
-                                .fill(AppColors.spotify(for: colorScheme))
-                                .frame(width: 5, height: 5)
-                        }
-                    }
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 10)
-                }
-                .buttonStyle(.plain)
-                .foregroundColor(AppColors.text(for: colorScheme))
-                .background(
-                    RoundedRectangle(cornerRadius: SkydownLayout.buttonCornerRadius, style: .continuous)
-                        .fill(
-                            selected
-                            ? AppColors.secondaryBackground(for: colorScheme).opacity(0.88)
-                            : AppColors.cardBackground(for: colorScheme)
-                        )
-                )
-                .overlay(
-                    RoundedRectangle(cornerRadius: SkydownLayout.buttonCornerRadius, style: .continuous)
-                        .stroke(
-                            (selected ? AppColors.spotify(for: colorScheme) : AppColors.accentMystic(for: colorScheme))
-                                .opacity(selected ? 0.42 : 0.16),
-                            lineWidth: selected ? 1.4 : 1
-                        )
-                )
-                .skydownTactileAction()
-                .accessibilityIdentifier("nicma.profile.\(profile.replacingOccurrences(of: " ", with: "_").lowercased())")
-            }
-        }
+        NicmaProfileSwitcher(
+            selectedProfile: routeArtistName,
+            isEditing: isEditing,
+            colorScheme: colorScheme,
+            onSelect: { onNicmaProfileChange?($0) }
+        )
     }
 
     private var studioHeroCard: some View {
@@ -588,58 +567,28 @@ struct ArtistPageView: View {
                 eyebrow: "NICMA",
                 title: displayPage.artistName,
                 subtitle: displayPage.tagline ?? "Studio",
-                detail: displayPage.bio ?? studioFallbackBio,
+                detail: nil,
                 backgroundImageURL: displayPage.heroImageURL,
                 accent: AppColors.accentMystic(for: colorScheme),
                 secondaryAccent: AppColors.spotify(for: colorScheme),
                 marks: [.zweizwei],
                 edgeToEdge: true
             ) {
-                HStack(spacing: SkydownLayout.stackSpacingMicro) {
-                    MusicBadge(text: "Mix", isAccent: true)
-                    MusicBadge(text: "Master", isAccent: false)
-                    MusicBadge(text: "Rec", isAccent: false)
-                }
+                Text("Record · Mix · Master")
+                    .font(AppTypography.bodyCaption)
+                    .foregroundStyle(AppColors.text(for: colorScheme))
             }
 
             Text(displayPage.bio ?? studioFallbackBio)
                 .font(.body)
                 .foregroundColor(AppColors.secondaryText(for: colorScheme))
-                .padding(SkydownLayout.panelPadding)
+                .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .background(AppColors.cardBackground(for: colorScheme))
-                .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.cardCornerRadius, style: .continuous))
-                .overlay(
-                    RoundedRectangle(cornerRadius: SkydownLayout.cardCornerRadius, style: .continuous)
-                        .stroke(AppColors.accentMystic(for: colorScheme).opacity(0.12), lineWidth: 1)
-                )
         }
     }
 
     private var studioPriceListCard: some View {
-        VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingRelaxed) {
-            ArtistSectionBanner(
-                title: "Preisliste",
-                subtitle: "Production, Recording, Mixing",
-                icon: "slider.horizontal.3",
-                colorScheme: colorScheme,
-                accent: AppColors.accentMystic(for: colorScheme),
-                tag: "\(resolvedStudioPackages.count) ITEMS"
-            )
-
-            ForEach(resolvedStudioPackages) { package in
-                NicmaProducerPriceCard(
-                    package: package,
-                    colorScheme: colorScheme
-                )
-            }
-        }
-        .padding(SkydownLayout.cardPadding)
-        .skydownPanelSurface(
-            colorScheme: colorScheme,
-            accent: AppColors.accentMystic(for: colorScheme),
-            cornerRadius: SkydownLayout.cardCornerRadius
-        )
+        StudioServiceMenu(packages: resolvedStudioPackages, colorScheme: colorScheme)
     }
 
     private var activePresentedSheetBinding: Binding<ArtistPagePresentedSheet?> {
@@ -654,6 +603,7 @@ struct ArtistPageView: View {
     }
 
     private func beginEditing() {
+        guard canEdit, !isEditorBusy, !isEditing else { return }
         editingBaseProfileImageURL = page.profileImageURL ?? ""
         editingBaseHeroImageURL = page.heroImageURL ?? ""
         editingBaseHeroVideoURL = page.heroVideoURL ?? ""
@@ -908,9 +858,17 @@ struct ArtistPageView: View {
 
             VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingRelaxed) {
                 if let bio = displayPage.bio?.trimmedNilIfEmpty {
-                    Text(bio)
-                        .font(.body)
-                        .foregroundColor(AppColors.secondaryText(for: colorScheme))
+                    SkydownDisclosureSection(
+                        title: AppLocalized.text("artist.story.title", fallback: "Behind the sound"),
+                        systemImage: "text.alignleft", colorScheme: colorScheme,
+                        isExpanded: $showsArtistStory
+                    ) {
+                        Text(bio)
+                            .font(AppTypography.body)
+                            .foregroundColor(AppColors.secondaryText(for: colorScheme))
+                            .fixedSize(horizontal: false, vertical: true)
+                            .textSelection(.enabled)
+                    }
                 }
 
                 // The hero already shows the image; only a distinct video adds content here.
@@ -920,7 +878,7 @@ struct ArtistPageView: View {
 
                 artistSessionDeck
 
-                if !displayPage.editorUids.isEmpty {
+                if canEdit && !displayPage.editorUids.isEmpty {
                     Text(
                         "\(displayPage.editorUids.count) Editor\(displayPage.editorUids.count == 1 ? "" : "en")"
                     )
@@ -1024,20 +982,26 @@ struct ArtistPageView: View {
         VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingRelaxed) {
             ArtistSectionBanner(
                 title: "Spotlight",
-                subtitle: spotlightTrack == nil
+                subtitle: spotlightTrack?.previewUrl?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty != false
                     ? AppLocalized.text("artist.spotlight.feed", fallback: "Folgt dem Feed")
                     : AppLocalized.text("artist.spotlight.preview", fallback: "Tippen startet die Preview"),
                 icon: "sparkles",
                 colorScheme: colorScheme,
                 accent: artistAccent,
-                tag: spotlightTrack == nil ? "PROFILE" : "LIVE"
+                tag: spotlightTrack?.previewUrl?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false ? "PREVIEW" : "PROFILE"
             )
 
             Text(displayPage.tagline ?? String(format: AppLocalized.text("artist.spotlight.discover", fallback: "%@ auf %@ entdecken."), displayPage.artistName, brand.displayTitle))
-                .font(.title3.weight(.semibold))
+                .font(AppTypography.cardTitle)
                 .foregroundColor(AppColors.text(for: colorScheme))
 
             if let spotlightTrack {
+                let hasPreview = spotlightTrack.previewUrl?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false
+                Button {
+                    isMiniBarDismissed = false
+                    selectedTrackID = spotlightTrack.trackId
+                    audioManager.playPreview(for: spotlightTrack)
+                } label: {
                 HStack(alignment: .top, spacing: SkydownLayout.stackSpacingCompact) {
                     AsyncImage(url: URL(string: spotlightTrack.artworkUrl100 ?? "")) { image in
                         image
@@ -1059,14 +1023,23 @@ struct ArtistPageView: View {
                             .font(.subheadline)
                             .foregroundColor(AppColors.secondaryText(for: colorScheme))
                     }
+                    Spacer(minLength: 0)
+                    Image(systemName: hasPreview ? "play.circle.fill" : "music.note")
+                        .font(.title)
+                        .foregroundStyle(artistAccent)
+                        .accessibilityHidden(true)
                 }
-                .contentShape(Rectangle())
-                .onTapGesture {
-                    isMiniBarDismissed = false
-                    selectedTrackID = spotlightTrack.trackId
-                    withAnimation(SkydownMotion.preferredStatusTransition(accessibilityReduceMotion: reduceMotion)) {
-                        audioManager.playPreview(for: spotlightTrack)
-                    }
+                .frame(minHeight: SkydownLayout.minimumTouchTarget)
+                }
+                .buttonStyle(.plain)
+                .disabled(!hasPreview)
+                .accessibilityLabel(spotlightTrack.trackName)
+                .accessibilityHint(AppLocalized.text(hasPreview ? "artist.spotlight.preview" : "music.preview.unavailable", fallback: hasPreview ? "Tap to start the preview" : "No audio preview available"))
+                .accessibilityIdentifier("artist.spotlight.preview")
+                if !hasPreview {
+                    Text(AppLocalized.text("music.preview.unavailable", fallback: "No audio preview available"))
+                        .font(AppTypography.bodyCaption)
+                        .foregroundStyle(AppColors.secondaryText(for: colorScheme))
                 }
             } else {
                 Text(
@@ -1093,7 +1066,7 @@ struct ArtistPageView: View {
                 icon: "waveform",
                 colorScheme: colorScheme,
                 accent: AppColors.spotify(for: colorScheme),
-                tag: tracksViewModel.isLoading ? "SYNC" : topTracks.isEmpty ? "EMPTY" : "\(topTracks.count) LIVE"
+                tag: tracksViewModel.isLoading ? "SYNC" : topTracks.isEmpty ? "EMPTY" : "\(topTracks.count) TRACKS"
             )
 
             if tracksViewModel.isLoading {
@@ -1122,6 +1095,15 @@ struct ArtistPageView: View {
                             .overlay(AppColors.secondaryText(for: colorScheme).opacity(0.16))
                     }
                 }
+                if tracksViewModel.tracks.count > 3 {
+                    SkydownBrandActionButton(
+                        title: AppLocalized.text(showsAllTracks ? "artist.tracks.less" : "artist.tracks.more", fallback: showsAllTracks ? "Show fewer tracks" : "Show all tracks"),
+                        systemImage: showsAllTracks ? "chevron.up" : "chevron.down",
+                        accent: artistAccent, colorScheme: colorScheme, role: .muted,
+                        action: { showsAllTracks.toggle() }
+                    )
+                    .accessibilityIdentifier("artist.tracks.expand")
+                }
             }
         }
         .padding(SkydownLayout.cardPadding)
@@ -1136,42 +1118,18 @@ struct ArtistPageView: View {
         let hasActiveRequest = audioManager.currentlyPlayingId == track.trackId && !audioManager.playbackFailed
         let needsRetry = audioManager.currentlyPlayingId == track.trackId && audioManager.playbackFailed
         let hasPreview = track.previewUrl?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false
-        return Button {
-            isMiniBarDismissed = false
-            selectedTrackID = track.trackId
-            audioManager.playPreview(for: track)
-        } label: {
-            HStack(spacing: SkydownLayout.stackSpacingCompact) {
-                MusicArtworkThumbnail(imageURL: track.artworkUrl100, size: SkydownLayout.minimumTouchTarget,
-                                      fallbackSymbol: "music.note", colorScheme: colorScheme)
-
-                VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingHairline) {
-                    Text(track.trackName)
-                        .font(AppTypography.listTitle)
-                        .foregroundColor(AppColors.text(for: colorScheme))
-                        .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 2)
-                        .fixedSize(horizontal: false, vertical: true)
-                    Text(track.collectionName ?? displayPage.artistName)
-                        .font(AppTypography.listMeta)
-                        .foregroundColor(AppColors.secondaryText(for: colorScheme))
-                        .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                Spacer(minLength: 0)
-                Image(systemName: needsRetry ? "arrow.clockwise" : (hasActiveRequest ? "stop.fill" : "play.fill"))
-                    .font(.caption.weight(.semibold))
-                    .foregroundColor(AppColors.accent(for: colorScheme))
-                    .accessibilityHidden(true)
+        return MusicPreviewTrackRow(
+            title: track.trackName, collection: track.collectionName ?? displayPage.artistName,
+            imageURL: track.artworkUrl100, hasPreview: hasPreview,
+            isRequested: hasActiveRequest, isPlaying: hasActiveRequest && audioManager.isPlaying,
+            needsRetry: needsRetry, colorScheme: colorScheme,
+            onActivate: {
+                isMiniBarDismissed = false
+                selectedTrackID = track.trackId
+                audioManager.playPreview(for: track)
             }
-            .padding(.vertical, 4)
-        }
-        .buttonStyle(.plain)
-        .disabled(!hasPreview)
-        .opacity(hasPreview ? 1 : 0.55)
-        .accessibilityLabel(track.trackName)
-        .accessibilityHint(AppLocalized.text(needsRetry ? "music.player.retry" :
-                                            (hasActiveRequest ? "music.player.stop" : "music.player.play"),
-                                            fallback: "Preview abspielen"))
+        )
+        .accessibilityIdentifier("artist.track.preview.\(track.trackId)")
     }
 
     private var linksCard: some View {
@@ -1185,7 +1143,7 @@ struct ArtistPageView: View {
                 icon: "arrow.up.forward.square",
                 colorScheme: colorScheme,
                 accent: artistSecondaryAccent,
-                tag: socialLinks.isEmpty ? "OFFLINE" : "\(socialLinks.count) LIVE"
+                tag: socialLinks.isEmpty ? "—" : "\(socialLinks.count) LINKS"
             )
 
             if socialLinks.isEmpty {
@@ -1196,7 +1154,7 @@ struct ArtistPageView: View {
                 )
             } else {
                 if !primaryConnectLinks.isEmpty {
-                    HStack(spacing: SkydownLayout.stackSpacingPill) {
+                    SkydownActionGroup {
                         ForEach(primaryConnectLinks) { link in
                             SkydownPremiumLinkSurface(
                                 title: link.title,
@@ -1271,7 +1229,7 @@ struct ArtistPageView: View {
                 icon: "slider.horizontal.3",
                 colorScheme: colorScheme,
                 accent: artistSecondaryAccent,
-                tag: "ADMIN"
+                tag: authManager.userSession?.isPlatformOwner == true ? "VERWALTUNG" : "DEINE ARTIST-SEITE"
             )
 
             ArtistPageInputField(
@@ -1281,7 +1239,7 @@ struct ArtistPageView: View {
                 colorScheme: colorScheme
             )
 
-            if brand == .zweizwei {
+            if brand == .zweizwei && authManager.userSession?.isPlatformOwner == true {
                 ArtistPageInputField(
                     title: "Artist-Name (22)",
                     text: $artistNameDraft,
@@ -1493,7 +1451,12 @@ struct ArtistPageView: View {
     }
 
     private func savePage() async {
-        guard canEdit else { return }
+        guard canEdit, isEditing, !isEditorBusy else { return }
+        guard authManager.userSession?.isPlatformOwner == true ||
+                artistNameDraft.trimmingCharacters(in: .whitespacesAndNewlines) == page.artistName else {
+            showToast("Nur der Owner kann den Namen und die Adresse der Artist-Seite ändern.", style: .error)
+            return
+        }
         isSaving = true
         defer { isSaving = false }
 
@@ -1709,7 +1672,9 @@ private struct ArtistSectionBanner: View {
 
             VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingNano) {
                 Text(title)
-                    .font(.title3.weight(.black))
+                    .font(AppTypography.cardTitle)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityAddTraits(.isHeader)
                     .foregroundColor(AppColors.text(for: colorScheme))
 
                 if let subtitle, !subtitle.isEmpty {
@@ -1746,14 +1711,10 @@ private struct ArtistSupportMessage: View {
                 )
 
             VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingSubtle) {
-                Text("In Arbeit")
-                    .font(.caption.weight(.bold))
-                    .foregroundColor(accent)
-                    .tracking(0.5)
-
                 Text(message)
-                    .font(.footnote)
+                    .font(AppTypography.body)
                     .foregroundColor(AppColors.secondaryText(for: colorScheme))
+                    .fixedSize(horizontal: false, vertical: true)
                     .lineSpacing(2)
             }
 
@@ -1889,37 +1850,4 @@ private enum ArtistPageUITestFixtures {
     static let sampleMP4: Data = Data(
         base64Encoded: "AAAAHGZ0eXBpc29tAAAAAGlzb21pc28yYXZjMW1wNDEAAAAIZnJlZQAAABxtZGF0AAAAAA=="
     ) ?? Data([0x00])
-}
-
-@MainActor
-private final class ArtistPageTracksViewModel: ObservableObject {
-    @Published private(set) var tracks: [Track] = []
-    @Published private(set) var isLoading = false
-    @Published private(set) var errorMessage: String?
-
-    private let service: MusicServicing
-
-    init(service: MusicServicing = SpotifyMusicService()) {
-        self.service = service
-    }
-
-    func loadTracks(for artist: String) async {
-        let trimmedArtist = artist.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmedArtist.isEmpty else {
-            tracks = []
-            errorMessage = nil
-            return
-        }
-
-        isLoading = true
-        errorMessage = nil
-        defer { isLoading = false }
-
-        do {
-            tracks = try await service.fetchTracks(for: trimmedArtist)
-        } catch {
-            tracks = []
-            errorMessage = "Songs fuer \(trimmedArtist) konnten gerade nicht geladen werden."
-        }
-    }
 }

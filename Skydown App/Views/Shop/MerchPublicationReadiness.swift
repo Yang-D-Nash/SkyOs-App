@@ -1,6 +1,31 @@
 import Foundation
 
 extension MerchandiseItem {
+    var adminVariantReleaseIssues: [String] {
+        var issues: [String] = []
+        if isArchived || isLegacyShopifyImport { issues.append("Archivierte oder alte Import-Pieces nicht freigeben.") }
+        if variants.isEmpty { issues.append("Zuerst Größen und Farben anlegen.") }
+        if unitCost.map({ $0.isFinite && $0 >= 0 }) != true { issues.append("Basis-Stückkosten fehlen.") }
+        if currency.trimmedAdmin.uppercased() != costCurrency.trimmedAdmin.uppercased() {
+            issues.append("Verkaufs- und Kostenwährung stimmen nicht überein.")
+        }
+        let ids = variants.map(\.id)
+        let skus = variants.map { $0.sku?.trimmedAdmin.uppercased() ?? "" }
+        if ids.contains("") || Set(ids).count != ids.count || skus.contains("") || Set(skus).count != skus.count {
+            issues.append("Varianten brauchen eindeutige IDs und SKUs.")
+        }
+        if variants.contains(where: { $0.title.trimmedAdmin.isEmpty || !$0.price.isFinite || $0.price <= 0 }) {
+            issues.append("Alle Varianten brauchen Titel und positiven Bruttopreis.")
+        }
+        if variants.contains(where: { $0.unitCost.map { !$0.isFinite || $0 < 0 } == true }) {
+            issues.append("Variantenkosten sind ungültig.")
+        }
+        if trackInventory && variants.contains(where: { ($0.stockQuantity ?? 0) <= 0 }) {
+            issues.append("Nicht alle Varianten haben positiven Bestand. Diese einzeln freigeben.")
+        }
+        return issues
+    }
+
     var adminNewDraftCopy: MerchandiseItem {
         var copy = self
         copy.id = nil
@@ -13,7 +38,7 @@ extension MerchandiseItem {
         copy.shopifyProductId = nil
         copy.shopifyHandle = nil
         copy.shopifyCollectionHandles = []
-        copy.shopifySyncActive = true
+        copy.shopifySyncActive = false
         copy.isVisibleInApp = false
         copy.availableForSale = false
         copy.available = false
@@ -21,6 +46,8 @@ extension MerchandiseItem {
         copy.stockQuantity = nil
         copy.trackInventory = false
         copy.unitCost = nil
+        copy.pricingPlan = nil
+        copy.costReference = nil
         copy.minimumProfitAmount = nil
         copy.variants = variants.map { original in
             var variant = original

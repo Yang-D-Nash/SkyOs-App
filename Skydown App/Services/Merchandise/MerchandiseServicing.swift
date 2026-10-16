@@ -109,7 +109,7 @@ extension DocumentSnapshot {
             shopifyProductId: data["shopifyProductId"] as? String,
             shopifyHandle: data["shopifyHandle"] as? String,
             availableForSale: data["availableForSale"] as? Bool ?? (data["available"] as? Bool ?? true),
-            shopifySyncActive: data["shopifySyncActive"] as? Bool ?? true,
+            shopifySyncActive: data["shopifySyncActive"] as? Bool ?? false,
             variants: (data["variants"] as? [[String: Any]])?.map { rawVariant in
                 MerchandiseVariant(
                     id: rawVariant["id"] as? String ?? "",
@@ -122,7 +122,8 @@ extension DocumentSnapshot {
                     currency: rawVariant["currency"] as? String ?? "EUR",
                     availableForSale: rawVariant["availableForSale"] as? Bool ?? true,
                     unitCost: (rawVariant["unitCost"] as? NSNumber)?.doubleValue,
-                    stockQuantity: (rawVariant["stockQuantity"] as? NSNumber)?.intValue
+                    stockQuantity: (rawVariant["stockQuantity"] as? NSNumber)?.intValue,
+                    imageURLs: rawVariant["imageURLs"] as? [String]
                 )
             } ?? [],
             source: data["source"] as? String ?? "manual",
@@ -147,7 +148,10 @@ extension DocumentSnapshot {
             minimumProfitAmount: (data["minimumProfitAmount"] as? NSNumber)?.doubleValue,
             trackInventory: data["trackInventory"] as? Bool ?? false,
             stockQuantity: (data["stockQuantity"] as? NSNumber)?.intValue,
-            isArchived: data["isArchived"] as? Bool ?? false
+            isArchived: data["isArchived"] as? Bool ?? false,
+            sizeGuide: (data["sizeGuide"] as? [String: Any]).flatMap {
+                try? Firestore.Decoder().decode(MerchSizeGuide.self, from: $0)
+            }
         )
     }
 }

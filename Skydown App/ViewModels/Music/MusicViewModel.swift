@@ -52,11 +52,16 @@ class MusicViewModel: ObservableObject {
     }
 
     func fetchTracks(for artist: String) async {
+        let identity = UUID()
+        tracksRequestID = identity
         isSpotifyConnected = musicService.isConnected
         isLoadingTracks = true
+        tracks = []
+        defer { if tracksRequestID == identity { isLoadingTracks = false } }
 
         do {
             let filteredTracks = try await musicService.fetchTracks(for: artist)
+            guard tracksRequestID == identity, !Task.isCancelled else { return }
             tracks = filteredTracks
 
             if filteredTracks.isEmpty {
@@ -66,12 +71,14 @@ class MusicViewModel: ObservableObject {
             }
 
         } catch {
+            guard tracksRequestID == identity, !Task.isCancelled else { return }
             showUserToast("Tracks sind gerade nicht erreichbar. Versuche es in einem Moment erneut.", style: .error)
             tracks = []
         }
 
-        isLoadingTracks = false
     }
+
+    private var tracksRequestID = UUID()
 
     private func showUserToast(_ message: String, style: ToastStyle) {
         toastMessage = message

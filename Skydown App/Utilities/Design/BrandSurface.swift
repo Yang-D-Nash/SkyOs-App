@@ -71,6 +71,18 @@ enum BrandMark: String, Identifiable {
     }
 }
 
+enum BrandHeroTitleRole {
+    case editorial
+    case signature
+
+    var font: Font {
+        switch self {
+        case .editorial: return AppTypography.sectionTitle
+        case .signature: return AppTypography.heroTitle
+        }
+    }
+}
+
 struct BrandHeroSurface<Footer: View>: View {
     let colorScheme: ColorScheme
     let eyebrow: String
@@ -87,6 +99,7 @@ struct BrandHeroSurface<Footer: View>: View {
     var edgeToEdge: Bool
     /// Tap auf Titel- und Textbereich (nicht den Footer) — vermeidet verschachtelte Buttons in den Pills.
     var onSurfaceTap: (() -> Void)?
+    let titleRole: BrandHeroTitleRole
     let footer: Footer
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -104,6 +117,7 @@ struct BrandHeroSurface<Footer: View>: View {
         immersive: Bool = false,
         edgeToEdge: Bool = false,
         onSurfaceTap: (() -> Void)? = nil,
+        titleRole: BrandHeroTitleRole = .editorial,
         @ViewBuilder footer: () -> Footer
     ) {
         self.colorScheme = colorScheme
@@ -118,6 +132,7 @@ struct BrandHeroSurface<Footer: View>: View {
         self.immersive = immersive
         self.edgeToEdge = edgeToEdge
         self.onSurfaceTap = onSurfaceTap
+        self.titleRole = titleRole
         self.footer = footer()
     }
 
@@ -164,7 +179,9 @@ struct BrandHeroSurface<Footer: View>: View {
                     }
 
                     Text(title)
-                        .font(AppTypography.heroTitle)
+                        .font(titleRole.font)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityAddTraits(.isHeader)
                         .lineSpacing(2)
                         .foregroundColor(titleColor)
                         .multilineTextAlignment(.leading)
@@ -175,18 +192,15 @@ struct BrandHeroSurface<Footer: View>: View {
                         .lineSpacing(3)
                         .foregroundColor(subtitleColor)
                         .shadow(color: subtitleShadowColor, radius: 5, y: 2)
-                        .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : (isCompactHero ? 1 : 2))
-                        .fixedSize(horizontal: false, vertical: dynamicTypeSize.isAccessibilitySize)
+                        .fixedSize(horizontal: false, vertical: true)
 
                     if let detail, shouldShowDetail {
                         Text(detail)
                             .font(AppTypography.editorialCaption)
-                            .tracking(0.42)
                             .foregroundColor(detailColor)
                             .padding(.top, 1)
                             .shadow(color: subtitleShadowColor.opacity(0.45), radius: 4, y: 2)
-                            .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : (isCompactHero ? 1 : 2))
-                            .fixedSize(horizontal: false, vertical: dynamicTypeSize.isAccessibilitySize)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                 }
 
@@ -407,7 +421,9 @@ private struct SkydownOptionalHeroHeaderTapModifier: ViewModifier {
         if let onSurfaceTap {
             content
                 .onTapGesture(perform: onSurfaceTap)
+                .accessibilityElement(children: .combine)
                 .accessibilityAddTraits(.isButton)
+                .accessibilityAction { onSurfaceTap() }
         } else {
             content
         }

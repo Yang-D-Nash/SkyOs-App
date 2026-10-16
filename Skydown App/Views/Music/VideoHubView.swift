@@ -13,6 +13,7 @@ import UIKit
 import WebKit
 
 private enum VideoHubSectionAnchor: String {
+    case player
     case equipment
     case collaborations
 }
@@ -31,6 +32,10 @@ struct VideoHubView: View {
     @State private var showingAdminEditor = false
     @State private var editingVideoID: String?
     @State private var selectedEquipmentItem: SkydownVideoEquipmentItem?
+    @State private var showsEquipment = false
+    @State private var showsClipSelection = false
+    @State private var clipPage = 0
+    @State private var showsCollaborations = false
     @State private var originalViewerTarget: VideoOriginalViewerTarget?
     let onBack: (() -> Void)?
     private let initialSelectedVideoID: String?
@@ -55,6 +60,9 @@ struct VideoHubView: View {
         return viewModel.videos.firstIndex { $0.id == selectedVideo.id } ?? 0
     }
 
+    private var clipPageCount: Int { max(1, (viewModel.videos.count + 5) / 6) }
+    private var currentClipPage: Int { min(clipPage, clipPageCount - 1) }
+
     var body: some View {
         ScrollViewReader { scrollProxy in
             ScrollView {
@@ -64,12 +72,14 @@ struct VideoHubView: View {
                             openVideoPlayer()
                         },
                         onOpenEquipment: {
+                            showsEquipment = true
                             let scrollAnimation = SkydownMotion.preferredSmoothScroll(accessibilityReduceMotion: reduceMotion)
                             withAnimation(scrollAnimation) {
                                 scrollProxy.scrollTo(VideoHubSectionAnchor.equipment.rawValue, anchor: .top)
                             }
                         },
                         onOpenCollaborations: {
+                            showsCollaborations = true
                             let scrollAnimation = SkydownMotion.preferredSmoothScroll(accessibilityReduceMotion: reduceMotion)
                             withAnimation(scrollAnimation) {
                                 scrollProxy.scrollTo(VideoHubSectionAnchor.collaborations.rawValue, anchor: .top)
@@ -77,6 +87,37 @@ struct VideoHubView: View {
                         }
                     )
                     playerCard
+                        .id(VideoHubSectionAnchor.player.rawValue)
+                    if !viewModel.videos.isEmpty {
+                        SkydownDisclosureSection(
+                            title: AppLocalized.text("video.selection.title", fallback: "Choose a film"),
+                            systemImage: "film.stack", colorScheme: colorScheme,
+                            isExpanded: $showsClipSelection,
+                            summary: selectedVideo?.title
+                        ) {
+                            LazyVStack(alignment: .leading, spacing: 0) {
+                                ForEach(Array(viewModel.videos.dropFirst(currentClipPage * 6).prefix(6))) { video in
+                                    VideoClipSelectionRow(
+                                        title: video.title, project: video.projectName,
+                                        isSelected: selectedVideo?.id == video.id,
+                                        colorScheme: colorScheme,
+                                        onSelect: {
+                                            playbackManager.load(video: video)
+                                            showsClipSelection = false
+                                            withAnimation(SkydownMotion.preferredSmoothScroll(accessibilityReduceMotion: reduceMotion)) {
+                                                scrollProxy.scrollTo(VideoHubSectionAnchor.player.rawValue, anchor: .top)
+                                            }
+                                        }
+                                    )
+                                    .accessibilityIdentifier("video.clip.select.\(video.id)")
+                                }
+                                if clipPageCount > 1 {
+                                    SkydownPageControls(page: $clipPage, pageCount: clipPageCount)
+                                }
+                            }
+                        }
+                        .accessibilityIdentifier("video.clip.selection")
+                    }
                     NavigationLink {
                         ProductionCalculatorView()
                     } label: {
@@ -86,16 +127,30 @@ struct VideoHubView: View {
                     .accessibilityIdentifier("video.production.open")
                     .skydownTactileAction()
 
-                    VideoEquipmentCard(
+                    SkydownDisclosureSection(
+                        title: AppLocalized.text("video.compact.equipment", fallback: "Equipment & setup"),
+                        systemImage: "camera",
                         colorScheme: colorScheme,
-                        items: viewModel.publicConfig.equipmentItems,
-                        onSelectItem: { item in
-                            selectedEquipmentItem = item
-                        }
-                    )
+                        isExpanded: $showsEquipment
+                    ) {
+                        VideoEquipmentCard(
+                            colorScheme: colorScheme,
+                            items: viewModel.publicConfig.equipmentItems,
+                            onSelectItem: { item in
+                                selectedEquipmentItem = item
+                            }
+                        )
+                    }
                     .id(VideoHubSectionAnchor.equipment.rawValue)
-                    collaborationsCard
-                        .id(VideoHubSectionAnchor.collaborations.rawValue)
+                    SkydownDisclosureSection(
+                        title: AppLocalized.text("video.compact.collaborations", fallback: "Collaborations & projects"),
+                        systemImage: "person.2",
+                        colorScheme: colorScheme,
+                        isExpanded: $showsCollaborations
+                    ) {
+                        collaborationsCard
+                    }
+                    .id(VideoHubSectionAnchor.collaborations.rawValue)
 
                     if viewModel.isAdmin {
                         adminToolsCard
@@ -128,6 +183,9 @@ struct VideoHubView: View {
                 for: colorScheme,
                 secondaryAccent: AppColors.accentMystic(for: colorScheme)
             )
+            .overlay {
+                SkydownAtmosphereBackdrop(colorScheme: colorScheme, world: .video)
+            }
             .ignoresSafeArea()
         )
         .navigationTitle(AppLocalized.text("videohub.nav.title", fallback: "Video"))
@@ -136,16 +194,9 @@ struct VideoHubView: View {
         .toolbar {
             if let onBack {
                 ToolbarItem(placement: .topBarLeading) {
-                    SkydownBrandActionButton(
-                        title: AppLocalized.text("common.back", fallback: "Zurueck"),
-                        systemImage: "chevron.backward",
-                        accent: AppColors.accent(for: colorScheme),
-                        colorScheme: colorScheme,
-                        role: .muted,
-                        font: .subheadline.weight(.semibold),
-                        cornerRadius: SkydownLayout.denseRadius,
-                        verticalPadding: 8,
-                        expandToFullWidth: false,
+                    SkydownToolbarAction(
+                        title: AppLocalized.text("common.back", fallback: "Zurück"),
+                        systemImage: "chevron.backward", prefersIconOnly: true,
                         action: onBack
                     )
                     .skydownInteractiveFeedback()
@@ -162,16 +213,9 @@ struct VideoHubView: View {
                 }
 
                 if viewModel.isAdmin {
-                    SkydownBrandActionButton(
-                        title: AppLocalized.text("videohub.dock.upload", fallback: "YouTube-Link"),
-                        systemImage: "play.rectangle.fill",
-                        accent: AppColors.youtube(for: colorScheme),
-                        colorScheme: colorScheme,
-                        role: .muted,
-                        font: .subheadline.weight(.semibold),
-                        cornerRadius: SkydownLayout.denseRadius,
-                        verticalPadding: 8,
-                        expandToFullWidth: false,
+                    SkydownToolbarAction(
+                        title: "Video hinzufügen",
+                        systemImage: "plus", isEnabled: !viewModel.isUploading, prefersIconOnly: true,
                         action: {
                             editingVideoID = nil
                             showingUploadComposer = true
@@ -332,13 +376,11 @@ struct VideoHubView: View {
     private var collaborationsCard: some View {
         let collaborationItems = viewModel.publicConfig.collaborationItems
         VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingRelaxed) {
-            Text(AppLocalized.text("videohub.collabs.title", fallback: "Empfohlene Kollaborationen"))
-                .font(.headline)
-                .foregroundColor(AppColors.text(for: colorScheme))
-
-            Text(AppLocalized.text("videohub.collabs.subtitle", fallback: "Kreative hinter den Visuals."))
-                .font(.subheadline)
-                .foregroundColor(AppColors.secondaryText(for: colorScheme))
+            SkydownScreenHeading(
+                title: AppLocalized.text("videohub.collabs.title", fallback: "Empfohlene Kollaborationen"),
+                colorScheme: colorScheme,
+                subtitle: AppLocalized.text("videohub.collabs.subtitle", fallback: "Kreative hinter den Visuals.")
+            )
 
             if collaborationItems.isEmpty {
                 VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingCompact) {
@@ -437,14 +479,10 @@ struct VideoHubView: View {
                 ?? AppLocalized.text("videohub.hero.fallback_title", fallback: "Video"),
             subtitle: settings.resolvedVideoHubSubtitle
                 ?? AppLocalized.text(
-                    "videohub.hero.fallback_subtitle",
-                    fallback: "Einstiegspunkt — der Hauptfokus liegt im Player und in der Clip-Liste darunter."
+                    "video.experience.subtitle",
+                    fallback: "Stories. Frames. Perspective."
                 ),
-            detail: settings.resolvedVideoHubDetail
-                ?? AppLocalized.text(
-                    "videohub.hero.fallback_detail",
-                    fallback: "Hier den Ueberblick waehlen, unten fokussieren — ohne Feed-Rauschen."
-                ),
+            detail: settings.resolvedVideoHubDetail,
             backgroundImageURL: settings.resolvedVideoHubImageURL,
             accent: AppColors.accentMystic(for: colorScheme),
             secondaryAccent: AppColors.accentHighlight(for: colorScheme),
@@ -690,8 +728,12 @@ struct VideoHubView: View {
         VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingRelaxed) {
             if viewModel.videoLoadFailed {
                 VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingCompact) {
-                    Text(AppLocalized.text("videohub.library.load_error", fallback: "Videos konnten nicht geladen werden. Versuche es erneut."))
-                        .font(.subheadline)
+                    SkydownStatePanel(
+                        title: AppLocalized.text("video.player.unavailable", fallback: "Video unavailable"),
+                        message: AppLocalized.text("videohub.library.load_error", fallback: "Videos konnten nicht geladen werden. Versuche es erneut."),
+                        colorScheme: colorScheme,
+                        systemImage: "play.slash"
+                    )
                     Button(AppLocalized.text("videohub.library.retry", fallback: "Erneut versuchen")) {
                         viewModel.retryLoadingVideos()
                     }
@@ -699,15 +741,6 @@ struct VideoHubView: View {
                     .accessibilityIdentifier("video.player.retry")
                 }
             }
-            if !viewModel.videoLoadFailed && selectedVideo != nil {
-            Text(AppLocalized.text(
-                "videohub.player.focus_hint",
-                fallback: "Der ausgewaehlte Clip bleibt im Fokus und oeffnet sich im passenden Format."
-            ))
-                .font(.subheadline)
-                .foregroundColor(AppColors.secondaryText(for: colorScheme))
-            }
-
             if let selectedVideo {
                 ZStack(alignment: .bottomLeading) {
                     Group {
@@ -760,12 +793,12 @@ struct VideoHubView: View {
                                 VStack(spacing: SkydownLayout.stackSpacingCompact) {
                                     Image(systemName: "link")
                                         .font(.system(size: 34, weight: .bold))
-                                        .foregroundColor(.white.opacity(0.86))
+                                        .foregroundColor(AppColors.text(for: colorScheme))
 
                                     Text(selectedVideo.originalDestinationDescription)
                                         .font(.subheadline.weight(.semibold))
                                         .multilineTextAlignment(.center)
-                                        .foregroundColor(.white.opacity(0.86))
+                                        .foregroundColor(AppColors.text(for: colorScheme))
                                         .padding(.horizontal, 28)
                                 }
                             }
@@ -776,37 +809,12 @@ struct VideoHubView: View {
                     .frame(height: selectedVideo.youTubeItem == nil ? 560 : nil)
                     .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.elevatedPanelRadius, style: .continuous))
 
-                    LinearGradient(
-                        colors: [
-                            .clear,
-                            Color.black.opacity(0.24),
-                            Color.black.opacity(0.78)
-                        ],
-                        startPoint: .top,
-                        endPoint: .bottom
-                    )
-                    .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.elevatedPanelRadius, style: .continuous))
-
-                    VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingSubtle) {
-                        Text(selectedVideo.title)
-                            .font(.title3.weight(.semibold))
-                            .foregroundColor(.white)
-                            .lineLimit(2)
-
-                        Text("\(selectedVideo.projectName) · \(selectedVideo.provider.badgeLabel)")
-                            .font(.caption.weight(.semibold))
-                            .foregroundColor(.white.opacity(0.78))
-                            .lineLimit(1)
-
-                        if !selectedVideo.notes.isEmpty {
-                            Text(selectedVideo.notes)
-                                .font(.caption)
-                                .foregroundColor(.white.opacity(0.72))
-                                .lineLimit(2)
-                        }
-                    }
-                    .padding(SkydownLayout.cardPadding)
                 }
+                VideoFocusDetails(
+                    title: selectedVideo.title, project: selectedVideo.projectName,
+                    notes: selectedVideo.notes, colorScheme: colorScheme
+                )
+                .id(selectedVideo.id)
 
                 if selectedVideo.supportsInlinePlayback && selectedVideo.youTubeItem == nil {
                     SkydownBrandActionButton(
@@ -847,15 +855,18 @@ struct VideoHubView: View {
                     )
                 }
 
-                if !selectedVideo.notes.isEmpty {
-                    Text(selectedVideo.notes)
-                        .font(.subheadline)
-                        .foregroundColor(AppColors.secondaryText(for: colorScheme))
-                }
+            } else if viewModel.isLoadingVideos {
+                SkydownStatePanel(
+                    title: AppLocalized.text("videohub.library.loading", fallback: "Preparing videos…"),
+                    message: AppLocalized.text("state.video.loading.detail", fallback: "Loading the video library. Playback will not start automatically."),
+                    colorScheme: colorScheme, isLoading: true
+                )
             } else if !viewModel.videoLoadFailed {
-                Text(AppLocalized.text("videohub.player.no_focus", fallback: "Noch kein Fokus-Video. Sobald ein Clip veroeffentlicht ist, erscheint er hier."))
-                    .font(.subheadline)
-                    .foregroundColor(AppColors.secondaryText(for: colorScheme))
+                SkydownStatePanel(
+                    title: AppLocalized.text("state.video.empty.title", fallback: "No videos yet"),
+                    message: AppLocalized.text("videohub.player.no_focus", fallback: "Noch kein Fokus-Video. Sobald ein Clip veroeffentlicht ist, erscheint er hier."),
+                    colorScheme: colorScheme, systemImage: "film"
+                )
             }
         }
         .padding(SkydownLayout.panelPadding)
@@ -923,34 +934,30 @@ struct VideoHubView: View {
             .accessibilityIdentifier("video.hub.library.header")
 
             if viewModel.isLoadingVideos {
-                HStack(spacing: SkydownLayout.stackSpacingPill) {
-                    SkydownPremiumCircularProgress(
-                        tint: AppColors.accent(for: colorScheme),
-                        colorScheme: colorScheme,
-                        scale: 0.72
-                    )
-                    Text(AppLocalized.text("videohub.library.loading", fallback: "Videos werden vorbereitet…"))
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundColor(AppColors.secondaryText(for: colorScheme))
-                }
-            } else if viewModel.videoLoadFailed {
-                VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingCompact) {
-                    Text(AppLocalized.text("videohub.library.load_error", fallback: "Videos konnten nicht geladen werden. Versuche es erneut."))
-                        .font(.subheadline)
-                    Button(AppLocalized.text("videohub.library.retry", fallback: "Erneut versuchen")) {
-                        viewModel.retryLoadingVideos()
-                    }
-                    .frame(minHeight: SkydownLayout.minimumTouchTarget)
-                    .accessibilityIdentifier("video.library.retry")
-                }
-            } else if viewModel.videos.isEmpty {
-                Text(
-                    viewModel.isAdmin
-                    ? AppLocalized.text("videohub.library.empty_admin", fallback: "Noch keine Videos im Hub. Neue Uploads erscheinen hier automatisch.")
-                    : AppLocalized.text("videohub.library.empty_guest", fallback: "Noch keine Videos veroeffentlicht. Schau spaeter nochmal vorbei.")
+                SkydownStatePanel(
+                    title: AppLocalized.text("videohub.library.loading", fallback: "Videos werden vorbereitet…"),
+                    message: AppLocalized.text("state.video.loading.detail", fallback: "Loading the video library. Playback will not start automatically."),
+                    colorScheme: colorScheme,
+                    isLoading: true
                 )
-                .font(.subheadline)
-                .foregroundColor(AppColors.secondaryText(for: colorScheme))
+            } else if viewModel.videoLoadFailed {
+                SkydownStatePanel(
+                    title: AppLocalized.text("state.video.error.title", fallback: "Videos unavailable"),
+                    message: AppLocalized.text("videohub.library.load_error", fallback: "Videos konnten nicht geladen werden. Versuche es erneut."),
+                    colorScheme: colorScheme,
+                    systemImage: "exclamationmark.triangle",
+                    actionTitle: AppLocalized.text("videohub.library.retry", fallback: "Erneut versuchen"),
+                    action: { viewModel.retryLoadingVideos() }
+                )
+                .accessibilityIdentifier("video.library.retry")
+            } else if viewModel.videos.isEmpty {
+                SkydownStatePanel(
+                    title: AppLocalized.text("state.video.empty.title", fallback: "No videos yet"),
+                    message: viewModel.isAdmin
+                    ? AppLocalized.text("videohub.library.empty_admin", fallback: "Noch keine Videos im Hub. Neue Uploads erscheinen hier automatisch.")
+                    : AppLocalized.text("videohub.library.empty_guest", fallback: "Noch keine Videos veroeffentlicht. Schau spaeter nochmal vorbei."),
+                    colorScheme: colorScheme, systemImage: "play.rectangle"
+                )
             } else {
                 ForEach(Array(viewModel.videos.enumerated()), id: \.element.id) { index, video in
                     VideoHubLibraryRow(
@@ -1382,7 +1389,7 @@ private struct VideoHubLibraryRow: View {
                 }
                 HStack(alignment: .lastTextBaseline, spacing: SkydownLayout.stackSpacingCompact) {
                     Text(video.title)
-                        .font(.title2.weight(.semibold))
+                        .font(AppTypography.cardTitle)
                         .foregroundColor(.white)
                         .lineLimit(2)
                         .multilineTextAlignment(.leading)
@@ -1972,7 +1979,7 @@ private struct VideoReelViewer: View {
                                     .foregroundColor(.white.opacity(0.68))
 
                                 Text(video.title)
-                                    .font(.title3.weight(.semibold))
+                                    .font(AppTypography.cardTitle)
                                     .foregroundColor(.white)
                                     .lineLimit(2)
 
@@ -2241,10 +2248,11 @@ struct VideoEquipmentCard: View {
                 .foregroundColor(AppColors.secondaryText(for: colorScheme))
 
             if items.isEmpty {
-                Text(AppLocalized.text("videohub.equipment.empty", fallback: "Equipment wird vorbereitet und erscheint hier in Kuerze."))
-                    .font(.subheadline)
-                    .foregroundColor(AppColors.secondaryText(for: colorScheme))
-                    .padding(.top, 4)
+                SkydownStatePanel(
+                    title: AppLocalized.text("videohub.equipment.section_title", fallback: "Equipment & Software"),
+                    message: AppLocalized.text("videohub.equipment.empty", fallback: "Equipment wird vorbereitet und erscheint hier in Kuerze."),
+                    colorScheme: colorScheme, systemImage: "camera"
+                )
             } else {
                 VStack(spacing: SkydownLayout.stackSpacingPill) {
                     ForEach(items) { item in
@@ -2296,6 +2304,7 @@ private struct VideoHubQuickActionDock: View {
 }
 
 struct VideoEquipmentRow: View {
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     let item: SkydownVideoEquipmentItem
     let colorScheme: ColorScheme
     var onTap: () -> Void = {}
@@ -2314,18 +2323,22 @@ struct VideoEquipmentRow: View {
     }
 
     private var rowContent: some View {
-        HStack(alignment: .top, spacing: SkydownLayout.stackSpacingCompact) {
+        let layout = dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: SkydownLayout.stackSpacingCompact))
+            : AnyLayout(HStackLayout(alignment: .top, spacing: SkydownLayout.stackSpacingCompact))
+        return layout {
             equipmentArtwork
 
             VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingNano) {
                 Text(item.title)
-                    .font(.subheadline.weight(.bold))
+                    .font(AppTypography.cardTitle)
                     .foregroundColor(AppColors.text(for: colorScheme))
 
                 Text(item.detail)
                     .font(.subheadline)
                     .foregroundColor(AppColors.secondaryText(for: colorScheme))
-                    .lineLimit(3)
+                    .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 3)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
@@ -2380,366 +2393,8 @@ struct VideoEquipmentRow: View {
     }
 }
 
-struct VideoEquipmentDetailSheet: View {
-    let item: SkydownVideoEquipmentItem
-    let colorScheme: ColorScheme
-    @Environment(\.dismiss) private var dismiss
 
-    private var imageURL: URL? {
-        guard let value = item.imageURLString, !value.isEmpty else { return nil }
-        return URL(string: value)
-    }
 
-    var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingRelaxed) {
-                    Text(item.title)
-                        .font(.title2.weight(.bold))
-                        .foregroundColor(AppColors.text(for: colorScheme))
-
-                    Text(item.detail)
-                        .font(.body)
-                        .foregroundColor(AppColors.secondaryText(for: colorScheme))
-
-                    if let imageURL {
-                        AsyncImage(url: imageURL) { phase in
-                            switch phase {
-                            case .success(let image):
-                                image
-                                    .resizable()
-                                    .scaledToFill()
-                            default:
-                                Rectangle()
-                                    .fill(AppColors.secondaryBackground(for: colorScheme))
-                                    .overlay {
-                                        Image(systemName: "camera.metering.spot")
-                                            .font(.title2.weight(.bold))
-                                            .foregroundColor(AppColors.accent(for: colorScheme))
-                                    }
-                            }
-                        }
-                        .frame(height: 220)
-                        .frame(maxWidth: .infinity)
-                        .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.messageBubbleRadius, style: .continuous))
-                    }
-                }
-                .padding(.horizontal, 20)
-                .padding(.top, SkydownLayout.cardPadding)
-                .padding(.bottom, 28)
-            }
-            .background(AppColors.screenGradient(for: colorScheme).ignoresSafeArea())
-            .navigationTitle(AppLocalized.text("videohub.equipment.nav_title", fallback: "Equipment"))
-            .navigationBarTitleDisplayMode(.inline)
-            .skydownNavigationChrome(colorScheme: colorScheme)
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    SkydownBrandActionButton(
-                        title: AppLocalized.text("common.done", fallback: "Fertig"),
-                        accent: AppColors.accent(for: colorScheme),
-                        colorScheme: colorScheme,
-                        role: .muted,
-                        font: .subheadline.weight(.semibold),
-                        cornerRadius: SkydownLayout.denseRadius,
-                        verticalPadding: 8,
-                        expandToFullWidth: false,
-                        action: { dismiss() }
-                    )
-                    .skydownInteractiveFeedback()
-                }
-            }
-        }
-    }
-}
-
-struct ProducedWithArtistRow: View {
-    let artist: SkydownProducedWithArtist
-    let colorScheme: ColorScheme
-    let onOpenYouTube: (String) -> Void
-
-    private var roleLabel: String {
-        let trimmedRole = artist.role.trimmingCharacters(in: .whitespacesAndNewlines)
-        if trimmedRole.isEmpty {
-            return AppLocalized.text("videohub.label.collab_default", fallback: "Kollaboration")
-        }
-        return trimmedRole
-    }
-
-    private var imageURL: URL? {
-        guard let imageURLString = artist.imageURLString, !imageURLString.isEmpty else {
-            return nil
-        }
-
-        return URL(string: imageURLString)
-    }
-
-    private var spotifyURL: URL? {
-        guard let spotifyArtistID = artist.spotifyArtistID, !spotifyArtistID.isEmpty else {
-            return nil
-        }
-
-        return URL(string: "https://open.spotify.com/artist/\(spotifyArtistID)")
-    }
-
-    private var instagramURL: URL? {
-        guard let instagramURLString = artist.instagramURLString, !instagramURLString.isEmpty else {
-            return nil
-        }
-
-        return URL(string: instagramURLString)
-    }
-
-    private var youtubeURL: URL? {
-        guard let youtubeURLString = artist.youtubeURLString, !youtubeURLString.isEmpty else {
-            return nil
-        }
-
-        return URL(string: youtubeURLString)
-    }
-
-    private var hasAnySocialLink: Bool {
-        spotifyURL != nil || instagramURL != nil || youtubeURL != nil
-    }
-
-    var body: some View {
-        HStack(alignment: .top, spacing: SkydownLayout.stackSpacingCompact) {
-            previewArtwork
-                .frame(width: 56, height: 56)
-                .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.denseRadius, style: .continuous))
-
-            VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingMicro) {
-                Text(
-                    artist.vibe.isEmpty
-                        ? roleLabel
-                        : "\(roleLabel) · \(artist.vibe)"
-                )
-                .font(.caption2.weight(.semibold))
-                .foregroundColor(AppColors.secondaryText(for: colorScheme).opacity(0.92))
-                .lineLimit(1)
-
-                Text(artist.name)
-                    .font(.subheadline.weight(.bold))
-                    .foregroundColor(AppColors.text(for: colorScheme))
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.84)
-
-                if !artist.highlight.isEmpty {
-                    Text(artist.highlight)
-                        .font(.caption.weight(.semibold))
-                        .foregroundColor(AppColors.secondaryText(for: colorScheme))
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.84)
-                } else {
-                    Text(AppLocalized.text("videohub.collab.highlight.pending", fallback: "Profil wird erweitert."))
-                        .font(.caption.weight(.semibold))
-                        .foregroundColor(AppColors.secondaryText(for: colorScheme).opacity(0.82))
-                        .lineLimit(1)
-                }
-
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: SkydownLayout.stackSpacingMicro) {
-                        if let spotifyURL {
-                            SocialLinkButton(
-                                accessibilityTitle: AppLocalized.text("videohub.social.spotify", fallback: "Spotify"),
-                                systemImage: "music.note",
-                                foregroundColor: .white,
-                                background: LinearGradient(
-                                    colors: [
-                                        AppColors.spotify(for: colorScheme),
-                                        AppColors.spotify(for: colorScheme).opacity(0.72)
-                                    ],
-                                    startPoint: .topLeading,
-                                    endPoint: .bottomTrailing
-                                ),
-                                destination: spotifyURL
-                            )
-                        }
-
-                        if let instagramURL {
-                            SocialLinkButton(
-                                accessibilityTitle: AppLocalized.text("videohub.social.instagram", fallback: "Instagram"),
-                                systemImage: "camera.fill",
-                                foregroundColor: .white,
-                                background: LinearGradient(
-                                    colors: [
-                                        AppColors.instagramStart(for: colorScheme),
-                                        AppColors.instagramEnd(for: colorScheme)
-                                    ],
-                                    startPoint: .topLeading,
-                                    endPoint: .bottomTrailing
-                                ),
-                                destination: instagramURL
-                            )
-                        }
-
-                        if let youtubeURL {
-                            SocialLinkButton(
-                                accessibilityTitle: AppLocalized.text("videohub.social.youtube", fallback: "YouTube"),
-                                systemImage: "play.rectangle.fill",
-                                foregroundColor: .white,
-                                background: LinearGradient(
-                                    colors: [
-                                        Color(red: 0.78, green: 0.14, blue: 0.12),
-                                        Color(red: 0.55, green: 0.07, blue: 0.08)
-                                    ],
-                                    startPoint: .topLeading,
-                                    endPoint: .bottomTrailing
-                                ),
-                                destination: youtubeURL
-                            ) {
-                                onOpenYouTube(youtubeURL.absoluteString)
-                            }
-                        }
-
-                        if !hasAnySocialLink {
-                            Text(AppLocalized.text("videohub.social.pending", fallback: "Social-Links folgen"))
-                                .font(.caption2.weight(.semibold))
-                                .foregroundColor(AppColors.secondaryText(for: colorScheme))
-                                .padding(.horizontal, 9)
-                                .padding(.vertical, 6)
-                                .background(AppColors.secondaryBackground(for: colorScheme))
-                                .clipShape(Capsule())
-                        }
-                    }
-                    .padding(.trailing, 2)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-        }
-        .padding(.horizontal, 10)
-        .padding(.vertical, 8)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(
-            LinearGradient(
-                colors: [
-                    AppColors.cardBackground(for: colorScheme).opacity(colorScheme == .dark ? 0.97 : 0.99),
-                    AppColors.secondaryBackground(for: colorScheme).opacity(colorScheme == .dark ? 0.58 : 0.54)
-                ],
-                startPoint: .topLeading,
-                endPoint: .bottomTrailing
-            )
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: SkydownLayout.messageBubbleRadius, style: .continuous)
-                .stroke(AppColors.accentMystic(for: colorScheme).opacity(0.09), lineWidth: 0.8)
-        )
-        .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.messageBubbleRadius, style: .continuous))
-    }
-
-    private var previewArtwork: some View {
-        Group {
-            if let imageURL {
-                AsyncImage(url: imageURL) { phase in
-                    switch phase {
-                    case .success(let image):
-                        image
-                            .resizable()
-                            .scaledToFill()
-                    default:
-                        fallbackArtwork
-                    }
-                }
-            } else {
-                fallbackArtwork
-            }
-        }
-    }
-
-    private var fallbackArtwork: some View {
-        ZStack {
-            LinearGradient(
-                colors: [
-                    AppColors.accentMystic(for: colorScheme).opacity(0.82),
-                    AppColors.accent(for: colorScheme).opacity(0.70)
-                ],
-                startPoint: .topLeading,
-                endPoint: .bottomTrailing
-            )
-            Text(String(artist.name.prefix(1)).uppercased())
-                .font(.title2.weight(.bold))
-                .foregroundColor(.white)
-        }
-    }
-}
-
-private struct SocialLinkButton<Background: View>: View {
-    let accessibilityTitle: String
-    let systemImage: String
-    let foregroundColor: Color
-    let background: Background
-    let destination: URL
-    let action: (() -> Void)?
-
-    init(
-        accessibilityTitle: String,
-        systemImage: String,
-        foregroundColor: Color,
-        background: Background,
-        destination: URL,
-        action: (() -> Void)? = nil
-    ) {
-        self.accessibilityTitle = accessibilityTitle
-        self.systemImage = systemImage
-        self.foregroundColor = foregroundColor
-        self.background = background
-        self.destination = destination
-        self.action = action
-    }
-
-    var body: some View {
-        Group {
-            if let action {
-                Button(action: action) {
-                    buttonBody
-                }
-            } else {
-                Link(destination: destination) {
-                    buttonBody
-                }
-            }
-        }
-        .accessibilityLabel(accessibilityTitle)
-        .accessibilityHint(AppLocalized.text("videohub.social.open_hint", fallback: "Oeffnet das Profil in der App oder im Browser."))
-        .buttonStyle(.plain)
-        .skydownTactileAction()
-    }
-
-    private var buttonBody: some View {
-        HStack(spacing: 5) {
-            Image(systemName: systemImage)
-                .font(.system(size: 10, weight: .bold))
-            Text(accessibilityTitle)
-                .font(.caption2.weight(.semibold))
-                .lineLimit(1)
-        }
-        .foregroundColor(foregroundColor)
-        .padding(.horizontal, 9)
-        .padding(.vertical, 6)
-        .frame(minHeight: 28)
-        .background(background)
-        .clipShape(Capsule())
-        .overlay(
-            Capsule()
-                .stroke(Color.white.opacity(0.10), lineWidth: 1)
-        )
-        .overlay(
-            Capsule()
-                .fill(
-                    LinearGradient(
-                        colors: [
-                            Color.white.opacity(0.20),
-                            Color.white.opacity(0)
-                        ],
-                        startPoint: .topLeading,
-                        endPoint: .bottomTrailing
-                    )
-                )
-                .scaleEffect(0.94)
-        )
-        .shadow(color: .black.opacity(0.10), radius: 6, y: 3)
-    }
-}
 
 struct VideoYouTubeRow: View {
     let item: SkydownYouTubeVideoItem

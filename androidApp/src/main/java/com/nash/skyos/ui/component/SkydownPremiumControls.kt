@@ -49,6 +49,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -274,11 +275,12 @@ fun SkydownPremiumStatePanel(
                     text = title,
                     style = SkydownCardTitleTextStyle,
                     color = colorScheme.skydownText(),
+                    modifier = Modifier.semantics { heading() },
                 )
                 Text(
                     text = body,
-                    style = SkydownBodyCaptionTextStyle,
-                    color = colorScheme.skydownSecondaryText().copy(alpha = 0.86f),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = colorScheme.skydownSecondaryText(),
                 )
                 if (actionLabel != null && onAction != null) {
                     BrandActionButton(
@@ -287,6 +289,7 @@ fun SkydownPremiumStatePanel(
                         accent = accent,
                         filled = false,
                         compact = true,
+                        enabled = !loading,
                         modifier = Modifier.padding(top = SkydownUiTokens.stackSpacingNano),
                     )
                 }

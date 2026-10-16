@@ -1,5 +1,7 @@
 package com.nash.skyos.ui.screen
 
+import com.nash.skyos.ui.component.MerchSizeGuideCard
+
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
@@ -230,6 +232,7 @@ fun ShopScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .skydownAtmosphereBackground(
+                    world = com.nash.skyos.ui.component.SkydownAtmosphereWorld.Shop,
                     primaryColor = MaterialTheme.colorScheme.primary,
                     secondaryColor = MaterialTheme.colorScheme.skydownAccentMystic(),
                     primaryAlpha = 0.028f,
@@ -2143,6 +2146,8 @@ private fun MerchandiseDetailSheet(
                         color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.76f),
                     )
                 }
+
+                item.sizeGuide?.let { MerchSizeGuideCard(it) }
 
                 BoxWithConstraints {
                     val wideCards = maxWidth >= 520.dp

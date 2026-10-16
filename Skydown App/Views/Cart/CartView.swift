@@ -544,6 +544,7 @@ struct CartView: View {
             }
             .onChange(of: hostedCheckoutRedirectStore.latestEvent) { _, event in
                 guard let event else { return }
+                guard cartVM.hasPendingCheckoutForCurrentAccount else { return }
                 let restoredCart = cartVM.handleHostedCheckoutRedirect(status: event.status)
 
                 switch event.status {
@@ -845,6 +846,7 @@ struct CartView: View {
 }
 
 private struct PricingSummaryCard: View {
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     let colorScheme: ColorScheme
     let summary: CartPricingSummary
     let shippingNote: String
@@ -891,12 +893,17 @@ private struct PricingSummaryCard: View {
 
     @ViewBuilder
     private func pricingLine(_ title: String, _ value: Double, isEmphasized: Bool = false) -> some View {
-        HStack {
+        let layout = dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
+            : AnyLayout(HStackLayout(alignment: .firstTextBaseline))
+        layout {
             Text(title)
                 .font(isEmphasized ? .headline : .subheadline)
                 .foregroundColor(AppColors.text(for: colorScheme))
-            Spacer()
+            if !dynamicTypeSize.isAccessibilitySize { Spacer() }
             Text(String(format: "EUR %.2f", value))
+                .monospacedDigit()
+                .fixedSize(horizontal: false, vertical: true)
                 .font(isEmphasized ? .headline.weight(.bold) : .subheadline.weight(.semibold))
                 .foregroundColor(isEmphasized ? AppColors.accent(for: colorScheme) : AppColors.text(for: colorScheme))
         }
@@ -904,11 +911,14 @@ private struct PricingSummaryCard: View {
 
     @ViewBuilder
     private func pricingTextLine(_ title: String, _ value: String) -> some View {
-        HStack {
+        let layout = dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
+            : AnyLayout(HStackLayout(alignment: .firstTextBaseline))
+        layout {
             Text(title)
                 .font(.subheadline)
                 .foregroundColor(AppColors.text(for: colorScheme))
-            Spacer()
+            if !dynamicTypeSize.isAccessibilitySize { Spacer() }
             Text(value)
                 .font(.subheadline.weight(.semibold))
                 .foregroundColor(AppColors.text(for: colorScheme))
@@ -918,6 +928,7 @@ private struct PricingSummaryCard: View {
 
 private struct PaymentMethodSelectionCard: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     let colorScheme: ColorScheme
     let methods: [String]
     @Binding var selectedMethod: String
@@ -943,7 +954,9 @@ private struct PaymentMethodSelectionCard: View {
             }
 
             LazyVGrid(
-                columns: [GridItem(.adaptive(minimum: 132), spacing: SkydownLayout.stackSpacingCompact, alignment: .leading)],
+                columns: dynamicTypeSize.isAccessibilitySize
+                    ? [GridItem(.flexible())]
+                    : [GridItem(.adaptive(minimum: 132), spacing: SkydownLayout.stackSpacingCompact, alignment: .leading)],
                 alignment: .leading,
                 spacing: SkydownLayout.stackSpacingCompact
             ) {
@@ -962,9 +975,9 @@ private struct PaymentMethodSelectionCard: View {
                                     .foregroundColor(isSelected ? AppColors.accent(for: colorScheme) : AppColors.secondaryText(for: colorScheme))
                                 Text(method)
                                     .font(.subheadline.weight(.semibold))
-                                    .lineLimit(2)
+                                    .fixedSize(horizontal: false, vertical: true)
                                 Spacer(minLength: 0)
-                                if isSelected {
+                                if isSelected && !dynamicTypeSize.isAccessibilitySize {
                                     Text(AppLocalized.text("common.selected", fallback: "Selected"))
                                         .font(.caption2.weight(.bold))
                                         .foregroundColor(AppColors.accent(for: colorScheme))
@@ -972,9 +985,9 @@ private struct PaymentMethodSelectionCard: View {
                             }
 
                             Text(paymentRouteDetail(for: method))
-                                .font(.caption.weight(.medium))
+                                .font(.subheadline)
                                 .foregroundColor(AppColors.secondaryText(for: colorScheme))
-                                .lineLimit(2)
+                                .fixedSize(horizontal: false, vertical: true)
                         }
                         .foregroundColor(
                             isSelected
@@ -1005,6 +1018,7 @@ private struct PaymentMethodSelectionCard: View {
                     .buttonStyle(.plain)
                     .skydownTactileAction()
                     .animation(paymentSelectionAnimation, value: selectedMethod)
+                    .accessibilityAddTraits(selectedMethod == method ? .isSelected : [])
                 }
             }
 
@@ -1351,6 +1365,7 @@ private struct CartInlineStatusStrip<Content: View>: View {
 }
 
 private struct CartItemCard: View {
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     let cartItem: CartItem
     let colorScheme: ColorScheme
     let onQuantityChange: (Int) -> Void
@@ -1358,14 +1373,21 @@ private struct CartItemCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingPill) {
-            HStack(alignment: .top, spacing: SkydownLayout.stackSpacingCompact) {
+            let summaryLayout = dynamicTypeSize.isAccessibilitySize
+                ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12))
+                : AnyLayout(HStackLayout(alignment: .top, spacing: 12))
+            summaryLayout {
                 VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingDense) {
                     Text(cartItem.item.name)
                         .font(.subheadline.weight(.semibold))
                         .foregroundColor(AppColors.text(for: colorScheme))
-                        .lineLimit(2)
+                        .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 2)
+                        .fixedSize(horizontal: false, vertical: true)
 
-                    HStack(spacing: SkydownLayout.stackSpacingMicro) {
+                    let badgeLayout = dynamicTypeSize.isAccessibilitySize
+                        ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6))
+                        : AnyLayout(HStackLayout(spacing: 8))
+                    badgeLayout {
                         CartBadge(text: cartItem.size, colorScheme: colorScheme)
                         if let color = cartItem.color?.takeIfNotBlank() {
                             CartBadge(text: color, colorScheme: colorScheme)
@@ -1374,7 +1396,7 @@ private struct CartItemCard: View {
                     }
                 }
 
-                Spacer()
+                if !dynamicTypeSize.isAccessibilitySize { Spacer() }
 
                 VStack(alignment: .trailing, spacing: SkydownLayout.stackSpacingNano) {
                     Text(String(format: "EUR %.2f", cartItem.effectiveUnitPrice * Double(cartItem.quantity)))
@@ -1386,7 +1408,11 @@ private struct CartItemCard: View {
                 }
             }
 
-            HStack(spacing: SkydownLayout.stackSpacingPill) {
+            let quantityLayout = dynamicTypeSize.isAccessibilitySize
+                ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10))
+                : AnyLayout(HStackLayout(spacing: 10))
+            quantityLayout {
+                HStack(spacing: 10) {
                 quantityStepperButton(systemName: "minus") {
                     onQuantityChange(-1)
                 }
@@ -1397,7 +1423,8 @@ private struct CartItemCard: View {
                 quantityStepperButton(systemName: "plus") {
                     onQuantityChange(1)
                 }
-                Spacer()
+                }
+                if !dynamicTypeSize.isAccessibilitySize { Spacer() }
                 SkydownBrandActionButton(
                     title: AppLocalized.text("cart.line_item.remove", fallback: "Entfernen"),
                     systemImage: "trash",
@@ -1501,6 +1528,7 @@ private struct CartOptionalRevealButton: View {
 }
 
 private struct CartCheckoutConfirmSheet: View {
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     let colorScheme: ColorScheme
     let items: [CartItem]
     let totalPrice: Double
@@ -1520,6 +1548,7 @@ private struct CartCheckoutConfirmSheet: View {
 
     var body: some View {
         NavigationStack {
+            ScrollView {
             VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingComfortable) {
             VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingDense) {
                 Text(
@@ -1541,12 +1570,16 @@ private struct CartCheckoutConfirmSheet: View {
                 .foregroundColor(AppColors.secondaryText(for: colorScheme))
 
                 ForEach(summaryItems) { item in
-                    HStack(alignment: .top, spacing: SkydownLayout.stackSpacingMicro) {
+                    let itemLayout = dynamicTypeSize.isAccessibilitySize
+                        ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6))
+                        : AnyLayout(HStackLayout(alignment: .top, spacing: 8))
+                    itemLayout {
                         Text(item.item.name)
                             .font(.subheadline.weight(.semibold))
                             .foregroundColor(AppColors.text(for: colorScheme))
-                            .lineLimit(2)
-                        Spacer(minLength: 8)
+                            .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 2)
+                            .fixedSize(horizontal: false, vertical: true)
+                        if !dynamicTypeSize.isAccessibilitySize { Spacer(minLength: 8) }
                         Text("x\(item.quantity) · \(String(format: "EUR %.2f", item.effectiveUnitPrice * Double(item.quantity)))")
                             .font(.caption.weight(.semibold))
                             .foregroundColor(AppColors.secondaryText(for: colorScheme))
@@ -1584,7 +1617,10 @@ private struct CartCheckoutConfirmSheet: View {
                 .font(.caption.weight(.medium))
                 .foregroundColor(AppColors.secondaryText(for: colorScheme))
 
-            HStack(spacing: SkydownLayout.stackSpacingPill) {
+            let actionLayout = dynamicTypeSize.isAccessibilitySize
+                ? AnyLayout(VStackLayout(spacing: 12))
+                : AnyLayout(HStackLayout(spacing: 12))
+            actionLayout {
                 SkydownBrandActionButton(
                     title: AppLocalized.text("common.cancel", fallback: "Cancel"),
                     accent: AppColors.accent(for: colorScheme),
@@ -1620,6 +1656,7 @@ private struct CartCheckoutConfirmSheet: View {
             .padding(.horizontal, 20)
             .padding(.top, 20)
             .padding(.bottom, SkydownLayout.cardPadding)
+            }
             .background(AppColors.cardBackground(for: colorScheme))
             .navigationTitle(AppLocalized.text("cart.confirm.title", fallback: "Confirm order"))
             .navigationBarTitleDisplayMode(.inline)

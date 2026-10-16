@@ -52,7 +52,7 @@ val SkydownCompactHeroTitleTextStyle = TextStyle(
 )
 
 val SkydownHeroSubtitleTextStyle = TextStyle(
-    fontFamily = SyneTitleFontFamily,
+    fontFamily = FontFamily.Default,
     fontWeight = FontWeight.Medium,
     fontSize = 17.sp,
     lineHeight = 23.sp,
@@ -61,7 +61,7 @@ val SkydownHeroSubtitleTextStyle = TextStyle(
 )
 
 val SkydownEditorialCaptionTextStyle = TextStyle(
-    fontFamily = SyneTitleFontFamily,
+    fontFamily = FontFamily.Default,
     fontWeight = FontWeight.Medium,
     fontSize = 13.4.sp,
     lineHeight = 18.sp,
@@ -70,7 +70,7 @@ val SkydownEditorialCaptionTextStyle = TextStyle(
 )
 
 val SkydownBodyCaptionTextStyle = TextStyle(
-    fontFamily = SyneTitleFontFamily,
+    fontFamily = FontFamily.Default,
     fontWeight = FontWeight.Medium,
     fontSize = 13.4.sp,
     lineHeight = 18.sp,
@@ -151,7 +151,7 @@ val Typography = Typography(
         platformStyle = TightPlatformStyle,
     ),
     titleMedium = TextStyle(
-        fontFamily = SyneTitleFontFamily,
+        fontFamily = FontFamily.Default,
         fontWeight = FontWeight.SemiBold,
         fontSize = 16.sp,
         lineHeight = 20.sp,
@@ -159,35 +159,35 @@ val Typography = Typography(
         platformStyle = TightPlatformStyle,
     ),
     titleSmall = TextStyle(
-        fontFamily = SyneTitleFontFamily,
+        fontFamily = FontFamily.Default,
         fontWeight = FontWeight.Medium,
         fontSize = 15.sp,
         lineHeight = 19.sp,
         platformStyle = TightPlatformStyle,
     ),
     bodyLarge = TextStyle(
-        fontFamily = SyneTitleFontFamily,
+        fontFamily = FontFamily.Default,
         fontWeight = FontWeight.Normal,
         fontSize = 16.sp,
         lineHeight = 24.sp,
         platformStyle = TightPlatformStyle,
     ),
     bodyMedium = TextStyle(
-        fontFamily = SyneTitleFontFamily,
+        fontFamily = FontFamily.Default,
         fontWeight = FontWeight.Normal,
         fontSize = 15.sp,
         lineHeight = 22.sp,
         platformStyle = TightPlatformStyle,
     ),
     bodySmall = TextStyle(
-        fontFamily = SyneTitleFontFamily,
+        fontFamily = FontFamily.Default,
         fontWeight = FontWeight.Medium,
         fontSize = 13.sp,
         lineHeight = 19.sp,
         platformStyle = TightPlatformStyle,
     ),
     labelLarge = TextStyle(
-        fontFamily = SyneTitleFontFamily,
+        fontFamily = FontFamily.Default,
         fontWeight = FontWeight.SemiBold,
         fontSize = 14.2.sp,
         lineHeight = 18.sp,
@@ -195,7 +195,7 @@ val Typography = Typography(
         platformStyle = TightPlatformStyle,
     ),
     labelMedium = TextStyle(
-        fontFamily = SyneTitleFontFamily,
+        fontFamily = FontFamily.Default,
         fontWeight = FontWeight.Medium,
         fontSize = 11.5.sp,
         lineHeight = 16.sp,
@@ -203,7 +203,7 @@ val Typography = Typography(
         platformStyle = TightPlatformStyle,
     ),
     labelSmall = TextStyle(
-        fontFamily = SyneTitleFontFamily,
+        fontFamily = FontFamily.Default,
         fontWeight = FontWeight.SemiBold,
         fontSize = 10.5.sp,
         lineHeight = 14.sp,

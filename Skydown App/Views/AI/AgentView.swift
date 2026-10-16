@@ -27,6 +27,7 @@ struct AgentView: View {
     @State private var showingNoteSurface = false
     @State private var renameDraft = ""
     @State private var inputAttachments: [AgentInputAttachment] = []
+    @State private var noteEditorSession = UUID()
     @State private var selectedNote: NoteItem?
     let prefilledPrompt: String?
     let onConsumePrefilledPrompt: (() -> Void)?
@@ -347,25 +348,35 @@ struct AgentView: View {
             .presentationDragIndicator(.visible)
         }
         .sheet(item: $selectedNote) { note in
+            let editorUserID = authManager.userSession?.id
+            let editorSession = noteEditorSession
             AgentNoteDetailSheet(
                 colorScheme: colorScheme,
                 note: note,
                 onSave: { updatedTitle, updatedContent in
-                    try await noteStore.update(noteID: note.id, title: updatedTitle, content: updatedContent)
+                    guard let editorUserID, authManager.userSession?.id == editorUserID,
+                          noteEditorSession == editorSession else { throw CocoaError(.userCancelled) }
+                    try await noteStore.update(noteID: note.id, title: updatedTitle, content: updatedContent, expectedUserID: editorUserID)
+                    guard authManager.userSession?.id == editorUserID,
+                          noteEditorSession == editorSession else { throw CocoaError(.userCancelled) }
                     viewModel.showToastMessage(
                         AppLocalized.text("notes.saved", fallback: "Notiz gespeichert"),
                         style: .success
                     )
                 },
                 onDelete: {
-                    try await noteStore.delete(noteID: note.id)
+                    guard let editorUserID, authManager.userSession?.id == editorUserID,
+                          noteEditorSession == editorSession else { throw CocoaError(.userCancelled) }
+                    try await noteStore.delete(noteID: note.id, expectedUserID: editorUserID)
+                    guard authManager.userSession?.id == editorUserID,
+                          noteEditorSession == editorSession else { throw CocoaError(.userCancelled) }
                     viewModel.showToastMessage(
-                        AppLocalized.text("notes.saved", fallback: "Notiz gespeichert"),
+                        AppLocalized.text("notes.deleted", fallback: "Note deleted"),
                         style: .success
                     )
-                    selectedNote = nil
                 }
             )
+            .id(note.id)
             .presentationDetents([.medium, .large])
             .presentationDragIndicator(.visible)
         }
@@ -389,6 +400,8 @@ struct AgentView: View {
             noteStore.observeNotes(for: authManager.userSession?.id)
         }
         .onChange(of: authManager.userSession?.id) { _, userID in
+            noteEditorSession = UUID()
+            selectedNote = nil
             taskStore.observeTasks(for: userID)
             noteStore.observeNotes(for: userID)
         }
@@ -809,13 +822,13 @@ private struct AgentRevenueUsageCard: View {
                     .foregroundColor(AppColors.secondaryText(for: colorScheme))
             }
             if !usage.userFacingReason.isEmpty {
-                CalmUpgradeCard(reason: usage.userFacingReason, colorScheme: colorScheme)
+                AIUsageReasonCard(reason: usage.userFacingReason, colorScheme: colorScheme)
             }
             if !usage.lowerCostOption.isEmpty {
-                LowerCostOptionCard(option: usage.lowerCostOption, colorScheme: colorScheme)
+                AILowerCostNotice(option: usage.lowerCostOption, colorScheme: colorScheme)
             }
             if usage.retryAfterSeconds > 0 {
-                RetryLaterCard(retryAfterSeconds: usage.retryAfterSeconds, colorScheme: colorScheme)
+                AIRetryNotice(retryAfterSeconds: usage.retryAfterSeconds, colorScheme: colorScheme)
             }
             if !usage.suggestedUpgrade.isEmpty {
                 Text("\(AppLocalized.text("ai.membership.next_step", fallback: "Naechster Schritt")): \(usage.suggestedUpgrade.uppercased())")
@@ -838,284 +851,6 @@ private struct AgentRevenueUsageCard: View {
     }
 }
 
-private struct CalmUpgradeCard: View {
-    let reason: String
-    let colorScheme: ColorScheme
-
-    var body: some View {
-        Text(reason)
-            .font(.caption2.weight(.semibold))
-            .foregroundColor(AppColors.secondaryText(for: colorScheme))
-            .padding(.horizontal, 9)
-            .padding(.vertical, 7)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(AppColors.accent(for: colorScheme).opacity(0.06))
-            .overlay(
-                RoundedRectangle(cornerRadius: SkydownLayout.cardCornerRadius, style: .continuous)
-                    .stroke(AppColors.accent(for: colorScheme).opacity(0.12), lineWidth: 1)
-            )
-            .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.cardCornerRadius, style: .continuous))
-    }
-}
-
-private struct LowerCostOptionCard: View {
-    let option: String
-    let colorScheme: ColorScheme
-
-    var body: some View {
-        Text(option)
-            .font(.caption2)
-            .foregroundColor(AppColors.secondaryText(for: colorScheme))
-            .padding(.horizontal, 9)
-            .padding(.vertical, 7)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(AppColors.accentHighlight(for: colorScheme).opacity(0.08))
-            .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.cardCornerRadius, style: .continuous))
-    }
-}
-
-private struct RetryLaterCard: View {
-    let retryAfterSeconds: Int
-    let colorScheme: ColorScheme
-
-    var body: some View {
-        Text("\(AppLocalized.text("ai.retry_in", fallback: "Bitte versuche es in etwa erneut in")) \(retryAfterSeconds)s.")
-            .font(.caption2)
-            .foregroundColor(AppColors.secondaryText(for: colorScheme))
-            .padding(.horizontal, 9)
-            .padding(.vertical, 7)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(AppColors.secondaryBackground(for: colorScheme).opacity(0.72))
-            .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.cardCornerRadius, style: .continuous))
-    }
-}
-
-struct AgentMembershipSheet: View {
-    let colorScheme: ColorScheme
-    let isLoadingProducts: Bool
-    let isSyncing: Bool
-    let activePurchasePlan: UserQuotaPlan?
-    let creatorProduct: NativeAISubscriptionProduct?
-    let studioProduct: NativeAISubscriptionProduct?
-    let productLoadError: String?
-    let onSelectPlan: (UserQuotaPlan) -> Void
-    let onRestore: () -> Void
-    let onManage: () -> Void
-
-    @Environment(\.dismiss) private var dismiss
-
-    private var planActionsEnabled: Bool {
-        !(isLoadingProducts || isSyncing)
-    }
-
-    private var productStatusText: String? {
-        if isLoadingProducts {
-            return AppLocalized.text("membership.products.loading", fallback: "App-Store-Preise werden geladen...")
-        }
-        if let productLoadError, !productLoadError.isEmpty {
-            return productLoadError
-        }
-        if creatorProduct == nil || studioProduct == nil {
-            return AppLocalized.text("membership.products.unavailable", fallback: "Abo-Preise sind gerade nicht verfuegbar. Bitte gleich erneut versuchen.")
-        }
-        return nil
-    }
-
-    private func product(for plan: UserQuotaPlan) -> NativeAISubscriptionProduct? {
-        switch plan {
-        case .creator:
-            return creatorProduct
-        case .studio:
-            return studioProduct
-        default:
-            return nil
-        }
-    }
-
-    private func priceText(for plan: UserQuotaPlan) -> String {
-        if let product = product(for: plan) {
-            return product.displayPrice
-        }
-        if isLoadingProducts {
-            return AppLocalized.text("membership.price.loading", fallback: "Preis wird geladen")
-        }
-        return AppLocalized.text("membership.price.unavailable", fallback: "Preis nicht verfuegbar")
-    }
-
-    private func actionTitle(
-        for plan: UserQuotaPlan,
-        activeKey: String,
-        activeFallback: String,
-        idleKey: String,
-        idleFallback: String
-    ) -> String {
-        if activePurchasePlan == plan {
-            return AppLocalized.text(activeKey, fallback: activeFallback)
-        }
-        return "\(AppLocalized.text(idleKey, fallback: idleFallback)) · \(priceText(for: plan))"
-    }
-
-    var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingCompact) {
-                    Text(AppLocalized.text("agent.membership.sheet.subtitle", fallback: "Upgrade als Fortschritt, nie als Druck."))
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundColor(AppColors.secondaryText(for: colorScheme))
-
-                    if let productStatusText {
-                        Text(productStatusText)
-                            .font(.caption.weight(.semibold))
-                            .foregroundColor(AppColors.secondaryText(for: colorScheme))
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .padding(10)
-                            .background(AppColors.secondaryBackground(for: colorScheme))
-                            .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.denseRadius, style: .continuous))
-                    }
-
-                    AgentPlanTile(
-                        title: AppLocalized.text("membership.plan.free", fallback: "Free"),
-                        detail: AppLocalized.text("ai.membership.free_detail", fallback: "Kern-Bot, weniger Bilder, leichter Agent"),
-                        price: nil,
-                        colorScheme: colorScheme
-                    )
-                    AgentPlanTile(
-                        title: AppLocalized.text("membership.plan.creator", fallback: "Creator"),
-                        detail: AppLocalized.text("ai.membership.creator_detail", fallback: "Workflow-Tiefe, Premium-Outputs, Prioritaet"),
-                        price: priceText(for: .creator),
-                        colorScheme: colorScheme
-                    )
-                    AgentPlanTile(
-                        title: AppLocalized.text("membership.plan.studio", fallback: "Studio"),
-                        detail: AppLocalized.text("ai.membership.pro_detail", fallback: "Mehr Reichweite, staerkerer Agent und Studio-Produktivitaet"),
-                        price: priceText(for: .studio),
-                        colorScheme: colorScheme
-                    )
-                    Text(AppLocalized.text("ai.membership.manage_subscriptions_note", fallback: "Monatliche Plaene werden ueber App-Store-Abos verwaltet."))
-                        .font(.caption)
-                        .foregroundColor(AppColors.secondaryText(for: colorScheme))
-
-                    SkydownBrandActionButton(
-                        title: actionTitle(
-                            for: .creator,
-                            activeKey: "membership.creator.starting",
-                            activeFallback: "Creator wird gestartet...",
-                            idleKey: "membership.creator.activate",
-                            idleFallback: "Creator aktivieren"
-                        ),
-                        accent: AppColors.accent(for: colorScheme),
-                        colorScheme: colorScheme,
-                        role: .muted,
-                        isEnabled: planActionsEnabled && creatorProduct != nil,
-                        font: .subheadline.weight(.semibold),
-                        cornerRadius: SkydownLayout.denseRadius,
-                        verticalPadding: 11,
-                        action: { onSelectPlan(.creator) }
-                    )
-                    SkydownBrandActionButton(
-                        title: actionTitle(
-                            for: .studio,
-                            activeKey: "membership.studio.starting",
-                            activeFallback: "Studio wird gestartet...",
-                            idleKey: "membership.studio.activate",
-                            idleFallback: "Studio aktivieren"
-                        ),
-                        accent: AppColors.accent(for: colorScheme),
-                        colorScheme: colorScheme,
-                        isEnabled: planActionsEnabled && studioProduct != nil,
-                        font: .subheadline.weight(.semibold),
-                        cornerRadius: SkydownLayout.denseRadius,
-                        verticalPadding: 11,
-                        action: { onSelectPlan(.studio) }
-                    )
-
-                    VStack(spacing: SkydownLayout.stackSpacingMicro) {
-                        SkydownBrandActionButton(
-                            title: AppLocalized.text("membership.restore", fallback: "Kaeufe wiederherstellen"),
-                            accent: AppColors.accentMystic(for: colorScheme),
-                            colorScheme: colorScheme,
-                            role: .muted,
-                            font: .caption.weight(.semibold),
-                            cornerRadius: SkydownLayout.denseRadius,
-                            verticalPadding: 8,
-                            expandToFullWidth: true,
-                            action: onRestore
-                        )
-                        SkydownBrandActionButton(
-                            title: AppLocalized.text("membership.manage", fallback: "Mitgliedschaft verwalten"),
-                            accent: AppColors.accentMystic(for: colorScheme),
-                            colorScheme: colorScheme,
-                            role: .muted,
-                            font: .caption.weight(.semibold),
-                            cornerRadius: SkydownLayout.denseRadius,
-                            verticalPadding: 8,
-                            expandToFullWidth: true,
-                            action: onManage
-                        )
-                    }
-                }
-                .padding(20)
-                .frame(maxWidth: 640, alignment: .leading)
-                .frame(maxWidth: .infinity)
-            }
-            .background(AppColors.primaryBackground(for: colorScheme).ignoresSafeArea())
-            .navigationTitle(AppLocalized.text("ai.membership.sheet.title", fallback: "22kydwn AI-Mitgliedschaft"))
-            .navigationBarTitleDisplayMode(.inline)
-            .skydownNavigationChrome(colorScheme: colorScheme)
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    SkydownBrandActionButton(
-                        title: AppLocalized.text("common.done", fallback: "Done"),
-                        accent: AppColors.accentMystic(for: colorScheme),
-                        colorScheme: colorScheme,
-                        role: .muted,
-                        font: .subheadline.weight(.semibold),
-                        cornerRadius: SkydownLayout.denseRadius,
-                        verticalPadding: 8,
-                        expandToFullWidth: false,
-                        action: { dismiss() }
-                    )
-                    .skydownInteractiveFeedback()
-                }
-            }
-        }
-    }
-}
-
-private struct AgentPlanTile: View {
-    let title: String
-    let detail: String
-    let price: String?
-    let colorScheme: ColorScheme
-
-    var body: some View {
-        HStack(alignment: .top, spacing: SkydownLayout.stackSpacingCompact) {
-            VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingNano) {
-                Text(title)
-                    .font(.subheadline.weight(.bold))
-                    .foregroundColor(AppColors.text(for: colorScheme))
-                Text(detail)
-                    .font(.caption)
-                    .foregroundColor(AppColors.secondaryText(for: colorScheme))
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-
-            if let price {
-                Text(price)
-                    .font(.caption.weight(.bold))
-                    .foregroundColor(AppColors.accent(for: colorScheme))
-                    .multilineTextAlignment(.trailing)
-                    .lineLimit(2)
-                    .minimumScaleFactor(0.85)
-            }
-        }
-        .padding(10)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(AppColors.secondaryBackground(for: colorScheme))
-        .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.cardCornerRadius, style: .continuous))
-    }
-}
-
 private struct AgentEmptyStateHeader: View {
     let colorScheme: ColorScheme
     var isCompact: Bool = false
@@ -1123,11 +858,8 @@ private struct AgentEmptyStateHeader: View {
     var body: some View {
         VStack(alignment: .leading, spacing: isCompact ? 6 : 8) {
             Text(AppLocalized.text("agent.empty.header.title", fallback: "Answers in the chat. Saves beside them."))
-                .font(
-                    isCompact
-                        ? .system(size: 24, weight: .black, design: .rounded)
-                        : .system(size: 28, weight: .black, design: .rounded)
-                )
+                .font(isCompact ? .title2.bold() : .title.bold())
+                .accessibilityAddTraits(.isHeader)
                 .foregroundColor(AppColors.text(for: colorScheme))
 
             Text(AppLocalized.text("agent.empty.header.subtitle", fallback: "Store follow-ups in Tasks or Notes from the productivity dock. Reminders with push work from the agent or Home quick actions."))
@@ -1165,8 +897,8 @@ private struct AgentStatusChip: View {
         Text(text)
             .font(.caption2.weight(.black))
             .foregroundColor(accent)
-            .lineLimit(1)
-            .minimumScaleFactor(0.82)
+            .fixedSize(horizontal: false, vertical: true)
+            .multilineTextAlignment(.center)
             .padding(.horizontal, 9)
             .padding(.vertical, 6)
             .background(
@@ -1352,7 +1084,8 @@ private struct AgentTaskSectionCard: View {
         VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingMicro) {
             HStack {
                 Text(AppLocalized.text("tasks.title", fallback: "Aufgaben"))
-                    .font(.subheadline.weight(.bold))
+                    .font(AppTypography.cardTitle)
+                    .accessibilityAddTraits(.isHeader)
                     .foregroundColor(AppColors.text(for: colorScheme))
                 Spacer()
                 Button {
@@ -1525,7 +1258,8 @@ private struct AgentNoteSectionCard: View {
         VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingMicro) {
             HStack {
                 Text(AppLocalized.text("notes.title", fallback: "Notizen"))
-                    .font(.subheadline.weight(.bold))
+                    .font(AppTypography.cardTitle)
+                    .accessibilityAddTraits(.isHeader)
                     .foregroundColor(AppColors.text(for: colorScheme))
                 Spacer()
                 Button {
@@ -1649,141 +1383,13 @@ private struct AgentNoteSectionCard: View {
     }
 }
 
-private struct AgentNoteDetailSheet: View {
-    let colorScheme: ColorScheme
-    let note: NoteItem
-    let onSave: (_ title: String, _ content: String) async throws -> Void
-    let onDelete: () async throws -> Void
-    @Environment(\.dismiss) private var dismiss
-    @State private var titleText: String = ""
-    @State private var contentText: String = ""
-
-    var body: some View {
-        NavigationStack {
-            VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingCompact) {
-                TextField(AppLocalized.text("notes.field.title", fallback: "Titel"), text: $titleText)
-                    .padding(10)
-                    .background(AppColors.cardBackground(for: colorScheme))
-                    .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.pillSoftRadius, style: .continuous))
-                TextField(AppLocalized.text("notes.field.content", fallback: "Inhalt"), text: $contentText, axis: .vertical)
-                    .lineLimit(6...12)
-                    .padding(10)
-                    .background(AppColors.cardBackground(for: colorScheme))
-                    .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.pillSoftRadius, style: .continuous))
-                HStack {
-                    SkydownBrandActionButton(
-                        title: AppLocalized.text("common.delete", fallback: "Loeschen"),
-                        systemImage: "trash",
-                        accent: AppColors.error(for: colorScheme),
-                        colorScheme: colorScheme,
-                        role: .muted,
-                        font: .subheadline.weight(.semibold),
-                        cornerRadius: SkydownLayout.denseRadius,
-                        verticalPadding: 10,
-                        expandToFullWidth: false,
-                        action: {
-                            Task {
-                                try? await onDelete()
-                                dismiss()
-                            }
-                        }
-                    )
-                    .skydownInteractiveFeedback()
-                    Spacer()
-                    SkydownBrandActionButton(
-                        title: AppLocalized.text("common.save", fallback: "Speichern"),
-                        systemImage: "checkmark.circle.fill",
-                        accent: AppColors.accent(for: colorScheme),
-                        colorScheme: colorScheme,
-                        font: .subheadline.weight(.semibold),
-                        cornerRadius: SkydownLayout.denseRadius,
-                        verticalPadding: 10,
-                        expandToFullWidth: false,
-                        action: {
-                            Task {
-                                try? await onSave(titleText, contentText)
-                                dismiss()
-                            }
-                        }
-                    )
-                    .skydownInteractiveFeedback()
-                }
-            }
-            .padding()
-            .onAppear {
-                titleText = note.title
-                contentText = note.content
-            }
-            .navigationTitle(AppLocalized.text("notes.title", fallback: "Notizen"))
-            .navigationBarTitleDisplayMode(.inline)
-            .skydownNavigationChrome(colorScheme: colorScheme)
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    SkydownBrandActionButton(
-                        title: AppLocalized.text("common.done", fallback: "Done"),
-                        accent: AppColors.accentMystic(for: colorScheme),
-                        colorScheme: colorScheme,
-                        role: .muted,
-                        font: .subheadline.weight(.semibold),
-                        cornerRadius: SkydownLayout.denseRadius,
-                        verticalPadding: 8,
-                        expandToFullWidth: false,
-                        action: { dismiss() }
-                    )
-                    .skydownInteractiveFeedback()
-                }
-            }
-            .scrollDismissesKeyboard(.interactively)
-            .skydownPremiumInputSurface()
-        }
-    }
-}
-
 private struct AgentDisabledCard: View {
-    @Environment(\.accessibilityReduceMotion) private var accessibilityReduceMotion
     let colorScheme: ColorScheme
-
     var body: some View {
-        VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingPill) {
-            HStack(spacing: SkydownLayout.stackSpacingMicro) {
-                Image(systemName: "lock.fill")
-                    .font(.caption.weight(.bold))
-                    .foregroundColor(AppColors.accentMystic(for: colorScheme))
-                Text(AppLocalized.text("agent.paused", fallback: "22kydwn Agent pausiert"))
-                    .font(.subheadline.weight(.bold))
-                    .foregroundColor(AppColors.text(for: colorScheme))
-                Spacer(minLength: 0)
-                Text(AppLocalized.text("common.status.idle", fallback: "Leerlauf"))
-                    .font(.caption2.weight(.bold))
-                    .foregroundColor(AppColors.accentMystic(for: colorScheme))
-                    .padding(.horizontal, 8)
-                    .padding(.vertical, 5)
-                    .background(
-                        Capsule(style: .continuous)
-                            .fill(AppColors.accentMystic(for: colorScheme).opacity(0.12))
-                    )
-            }
-
-            Text(AppLocalized.text("agent.paused.detail", fallback: "Der Rest der App bleibt verfuegbar. Der Agent laeuft weiter, sobald er wieder aktiviert ist."))
-                .font(.caption.weight(.semibold))
-                .foregroundColor(AppColors.secondaryText(for: colorScheme))
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .padding(12)
-        .background(AppColors.secondaryBackground(for: colorScheme))
-        .overlay(
-            RoundedRectangle(cornerRadius: SkydownLayout.elevatedPanelRadius, style: .continuous)
-                .stroke(AppColors.accentMystic(for: colorScheme).opacity(0.12), lineWidth: 1)
-        )
-        .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.elevatedPanelRadius, style: .continuous))
-        .transition(
-            accessibilityReduceMotion
-                ? .opacity
-                : .opacity.combined(with: .move(edge: .top))
-        )
-        .animation(
-            SkydownMotion.preferredStatusTransition(accessibilityReduceMotion: accessibilityReduceMotion),
-            value: colorScheme
+        SkydownStatePanel(
+            title: AppLocalized.text("agent.paused", fallback: "22kydwn Agent paused"),
+            message: AppLocalized.text("agent.paused.detail", fallback: "The rest of the app stays available. The agent continues once re-enabled."),
+            colorScheme: colorScheme, systemImage: "lock"
         )
     }
 }
@@ -1963,15 +1569,15 @@ private struct SocialHandleTextField: View {
     @Binding var text: String
 
     var body: some View {
-        TextField(
-            "",
+        SkydownPremiumTextInput(
+            title: accessibilityLabel,
             text: $text,
-            prompt: Text(placeholder)
-                .foregroundColor(AppColors.secondaryText(for: colorScheme).opacity(0.75))
+            colorScheme: colorScheme,
+            placeholder: placeholder,
+            accent: AppColors.accent(for: colorScheme),
+            autocapitalization: .never,
+            autocorrectionDisabled: true
         )
-        .textInputAutocapitalization(.never)
-        .autocorrectionDisabled()
-        .accessibilityLabel(accessibilityLabel)
     }
 }
 
@@ -2498,60 +2104,16 @@ private struct AgentInlineErrorCard: View {
     let onUpgrade: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingDense) {
-            HStack(spacing: SkydownLayout.stackSpacingMicro) {
-                Image(systemName: "exclamationmark.triangle.fill")
-                    .font(.caption.weight(.bold))
-                    .foregroundColor(AppColors.accentHighlight(for: colorScheme))
-                Text(AppLocalized.text("agent.error.title", fallback: "Agent needs attention"))
-                    .font(.caption.weight(.bold))
-                    .foregroundColor(AppColors.text(for: colorScheme))
-                Spacer(minLength: 0)
-            }
-
-            Text(message)
-                .font(.caption)
-                .foregroundColor(AppColors.secondaryText(for: colorScheme))
-                .lineLimit(3)
-
-            HStack(spacing: SkydownLayout.stackSpacingMicro) {
-                SkydownBrandActionButton(
-                    title: AppLocalized.text("agent.error.retry", fallback: "Retry"),
-                    systemImage: "arrow.clockwise",
-                    accent: AppColors.accentHighlight(for: colorScheme),
-                    colorScheme: colorScheme,
-                    font: .caption.weight(.semibold),
-                    cornerRadius: SkydownLayout.denseRadius,
-                    verticalPadding: 8,
-                    expandToFullWidth: showUpgradeAction,
-                    action: onRetry
-                )
-                .frame(maxWidth: showUpgradeAction ? .infinity : nil, alignment: .leading)
-
-                if showUpgradeAction {
-                    SkydownBrandActionButton(
-                        title: AppLocalized.text("agent.error.upgrade", fallback: "Upgrade"),
-                        accent: AppColors.accentMystic(for: colorScheme),
-                        colorScheme: colorScheme,
-                        role: .muted,
-                        font: .caption.weight(.semibold),
-                        cornerRadius: SkydownLayout.denseRadius,
-                        verticalPadding: 8,
-                        expandToFullWidth: false,
-                        action: onUpgrade
-                    )
-                }
-            }
-        }
-        .padding(10)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(
-            RoundedRectangle(cornerRadius: SkydownLayout.cardCornerRadius, style: .continuous)
-                .fill(AppColors.secondaryBackground(for: colorScheme).opacity(0.9))
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: SkydownLayout.cardCornerRadius, style: .continuous)
-                .stroke(AppColors.accentHighlight(for: colorScheme).opacity(0.25), lineWidth: 1)
+        SkydownStatePanel(
+            title: AppLocalized.text("agent.error.title", fallback: "Agent needs attention"),
+            message: message,
+            colorScheme: colorScheme,
+            systemImage: "exclamationmark.triangle",
+            actionTitle: AppLocalized.text("agent.error.retry", fallback: "Retry"),
+            action: onRetry,
+            secondaryActionTitle: showUpgradeAction
+                ? AppLocalized.text("agent.error.upgrade", fallback: "Upgrade") : nil,
+            secondaryAction: showUpgradeAction ? onUpgrade : nil
         )
     }
 }

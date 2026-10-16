@@ -11,6 +11,7 @@ struct MerchandiseItemView: View {
     let item: MerchandiseItem
     var shelfSpotlight: Bool = false
     var shelfSettled: Bool = false
+    var onOpenSelection: (() -> Void)? = nil
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var selectedImageIndex = 0
@@ -73,6 +74,15 @@ struct MerchandiseItemView: View {
                         .font(AppTypography.bodyCaption)
                         .foregroundColor(AppColors.secondaryText(for: colorScheme))
                         .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 2)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+
+                let colors = Set(item.variants.compactMap { $0.color?.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() }.filter { !$0.isEmpty })
+                let sizes = MerchandiseVariantResolver.availableSizes(for: item, includeUnavailable: true)
+                if !colors.isEmpty || !sizes.isEmpty {
+                    Text("\(colors.count) \(colors.count == 1 ? "Farbe" : "Farben") · \(sizes.count) \(sizes.count == 1 ? "Größe" : "Größen")")
+                        .font(AppTypography.bodyCaption)
+                        .foregroundColor(AppColors.secondaryText(for: colorScheme))
                         .fixedSize(horizontal: false, vertical: true)
                 }
 
@@ -171,9 +181,10 @@ struct MerchandiseItemView: View {
             }
 
             Button {
-                showingFullscreenGallery = true
+                if let onOpenSelection { onOpenSelection() }
+                else { showingFullscreenGallery = true }
             } label: {
-                Image(systemName: "arrow.up.left.and.arrow.down.right")
+                Image(systemName: onOpenSelection == nil ? "arrow.up.left.and.arrow.down.right" : "slider.horizontal.3")
                     .font(.caption2.weight(.bold))
                     .foregroundColor(.white)
                     .frame(minWidth: SkydownLayout.minimumTouchTarget, minHeight: SkydownLayout.minimumTouchTarget)
@@ -182,7 +193,7 @@ struct MerchandiseItemView: View {
             }
             .buttonStyle(.plain)
             .skydownTactileAction()
-            .accessibilityLabel(AppLocalized.text("ai.visual.fullscreen.open", fallback: "Open large"))
+            .accessibilityLabel(onOpenSelection == nil ? AppLocalized.text("ai.visual.fullscreen.open", fallback: "Open large") : "Farbe, Größe und Anzahl wählen")
             .accessibilityIdentifier("shop.merch.fullscreen.open")
             .frame(width: imageWidth, height: imageHeight, alignment: .topTrailing)
             .padding(7)

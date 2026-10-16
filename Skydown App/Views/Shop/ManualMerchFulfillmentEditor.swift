@@ -2,6 +2,7 @@ import SwiftUI
 
 struct ManualMerchFulfillmentEditor: View {
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.colorScheme) private var colorScheme
     @StateObject private var store: ManualMerchFulfillmentStore
     @State private var confirmReload = false
 
@@ -19,68 +20,90 @@ struct ManualMerchFulfillmentEditor: View {
                     Text("Versendet").tag("shipped")
                     Text("Abgeschlossen").tag("completed")
                 }
-                TextField("PODpartner-Bestellnummer", text: $store.supplierReference)
+                SkydownTextInput(title: "PODpartner-Bestellnummer", text: $store.supplierReference, colorScheme: colorScheme, placeholder: "PODpartner-Bestellnummer", keyboardType: .asciiCapable, showsKeyboardDone: false)
                 Text("Erst die externe Bestellung prüfen und dann dokumentieren. Schritte einzeln speichern; keine Rücksetzung und keine neue Bestellung durch diese Ansicht.")
                     .font(.caption).foregroundStyle(.secondary)
             }
             .disabled(!store.loaded)
             Section("Tatsächliche Lieferantenkosten") {
-                TextField("Währung, z. B. EUR", text: $store.currency).textInputAutocapitalization(.characters)
-                TextField("Produktion", text: $store.production).keyboardType(.decimalPad)
-                TextField("Lieferantenversand", text: $store.shipping).keyboardType(.decimalPad)
-                TextField("Weitere Kosten / Abgaben", text: $store.other).keyboardType(.decimalPad)
+                SkydownTextInput(title: "Währung, z. B. EUR", text: $store.currency, colorScheme: colorScheme, placeholder: "Währung, z. B. EUR", keyboardType: .asciiCapable, capitalization: .characters, showsKeyboardDone: false)
+                SkydownTextInput(title: "Produktion", text: $store.production, colorScheme: colorScheme, placeholder: "Unbekannt", keyboardType: .decimalPad, errorMessage: ManualFulfillmentCostInput.errorMessage(for: store.production), showsKeyboardDone: false)
+                SkydownTextInput(title: "Lieferantenversand", text: $store.shipping, colorScheme: colorScheme, placeholder: "Unbekannt", keyboardType: .decimalPad, errorMessage: ManualFulfillmentCostInput.errorMessage(for: store.shipping), showsKeyboardDone: false)
+                SkydownTextInput(title: "Weitere Kosten / Abgaben", text: $store.other, colorScheme: colorScheme, placeholder: "Unbekannt", keyboardType: .decimalPad, errorMessage: ManualFulfillmentCostInput.errorMessage(for: store.other), showsKeyboardDone: false)
                 Text("Leer = unbekannt, 0 = ausdrücklich keine Kosten. Werte gemäß Lieferantenbeleg in dessen Währung. Noch keine Vorsteueraufteilung, Umrechnung oder endgültige Gewinnabrechnung.")
                     .font(.caption).foregroundStyle(.secondary)
             }
             .disabled(!store.loaded)
             Section("Versand") {
-                TextField("Sendungsnummer", text: $store.trackingNumber)
-                TextField("Tracking-Link (HTTPS)", text: $store.trackingURL).keyboardType(.URL)
+                SkydownTextInput(title: "Sendungsnummer", text: $store.trackingNumber, colorScheme: colorScheme, placeholder: "Sendungsnummer", keyboardType: .asciiCapable, showsKeyboardDone: false)
+                SkydownTextInput(title: "Tracking-Link (HTTPS)", text: $store.trackingURL, colorScheme: colorScheme, placeholder: "Tracking-Link (HTTPS)", keyboardType: .URL, showsKeyboardDone: false)
             }
             .disabled(!store.loaded)
             if !store.loaded && !store.busy {
                 Section("Serverzugriff erforderlich") {
-                    Label("Bearbeitung noch nicht verfügbar", systemImage: "exclamationmark.shield")
-                    Text("Verbindung, Owner-Berechtigung sowie veröffentlichte Backend-Funktion und Rules prüfen. Eine App-Installation aktiviert diese nicht. Bei unklarer Speicherantwort zuerst neu laden; nicht erneut beim Lieferanten bestellen.")
-                        .font(.caption).foregroundStyle(.secondary)
+                    SkydownStatusCard(
+                        title: "Bearbeitung noch nicht verfügbar",
+                        message: "Verbindung, Owner-Berechtigung sowie veröffentlichte Backend-Funktion und Rules prüfen. Eine App-Installation aktiviert diese nicht. Bei unklarer Speicherantwort zuerst neu laden; nicht erneut beim Lieferanten bestellen.",
+                        systemImage: "exclamationmark.shield",
+                        accent: AppColors.error(for: colorScheme), colorScheme: colorScheme
+                    )
                 }
             }
-            if let message = store.message { Text(message).font(.caption).textSelection(.enabled) }
-            Button("Änderungen dokumentieren") { Task { await store.save() } }.disabled(!store.loaded || store.busy)
-            Button("Gespeicherten Stand neu laden") { confirmReload = true }.disabled(store.busy)
+            if let message = store.message {
+                SkydownStatusCard(
+                    title: feedbackTitle, message: message, systemImage: feedbackIcon,
+                    accent: store.feedbackKind == .error ? AppColors.error(for: colorScheme) : AppColors.accent(for: colorScheme),
+                    colorScheme: colorScheme
+                )
+                .textSelection(.enabled)
+            }
+            SkydownActionGroup {
+                SkydownBrandActionButton(
+                    title: "Änderungen dokumentieren", accent: AppColors.accent(for: colorScheme),
+                    colorScheme: colorScheme, isEnabled: store.loaded && !store.busy,
+                    action: { Task { await store.save() } }
+                )
+                SkydownBrandActionButton(
+                    title: "Gespeicherten Stand neu laden", accent: AppColors.accent(for: colorScheme),
+                    colorScheme: colorScheme, role: .muted, isEnabled: !store.busy,
+                    action: { confirmReload = true }
+                )
+            }
             Text("Neu laden verwirft nicht gespeicherte Eingaben. Bei unklarer Netzwerkantwort zuerst neu laden. Zahlungs- und Steuerdaten werden hier nicht geändert.")
                 .font(.caption).foregroundStyle(.secondary)
-            Section("Bearbeitungshistorie") {
-                if store.historyBusy { ProgressView("Historie laden …") }
-                if let message = store.historyMessage { Text(message).font(.caption).foregroundStyle(.secondary) }
-                if store.history.isEmpty && !store.historyBusy && store.historyMessage == nil {
-                    Text("Noch keine dokumentierte Bearbeitung.").foregroundStyle(.secondary)
-                }
-                ForEach(store.history) { entry in
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text("Revision \(entry.revision) · \(historyStatus(entry.status))").font(.subheadline)
-                        if let date = entry.date {
-                            Text(date, format: .dateTime.day().month().year().hour().minute()).font(.caption)
-                        } else { Text("Zeitpunkt unbekannt").font(.caption) }
-                        Text("Bearbeiter-ID: \(entry.actor)").font(.caption2).textSelection(.enabled)
-                        if !entry.reference.isEmpty { Text("PODpartner: \(entry.reference)").font(.caption).textSelection(.enabled) }
-                        if !entry.tracking.isEmpty { Text("Sendung: \(entry.tracking)").font(.caption).textSelection(.enabled) }
-                    }
-                }
-                Button("Historie aktualisieren") { Task { await store.refreshHistory() } }
-                    .disabled(store.historyBusy)
-                Text("Dokumentiert Eingaben in der App, nicht die tatsächliche Ausführung beim Lieferanten. Änderungen im gleichen Status bleiben ebenfalls nachvollziehbar.")
-                    .font(.caption).foregroundStyle(.secondary)
-            }
+            ManualMerchFulfillmentHistorySection(
+                entries: store.history, isLoading: store.historyBusy,
+                message: store.historyMessage,
+                onRefresh: { Task { await store.refreshHistory() } }
+            )
             Section("Admin-Benachrichtigung") {
-                Text(store.notificationSummary).font(.caption).foregroundStyle(.secondary)
+                SkydownStatusCard(
+                    title: "Zustellprotokoll", message: store.notificationSummary,
+                    systemImage: "envelope", accent: AppColors.accent(for: colorScheme),
+                    colorScheme: colorScheme
+                )
                 Button("Zustellstatus prüfen") { Task { await store.refreshNotificationStatus() } }
+                    .disabled(store.notificationBusy)
+                if store.notificationBusy { ProgressView("Zustellstatus laden …") }
                 Text("Bei Problemen die Bestellung trotzdem kontrolliert bearbeiten. Diese Aktion sendet keine Nachricht erneut.")
                     .font(.caption).foregroundStyle(.secondary)
             }
         }
         .disabled(store.busy)
+        .scrollDismissesKeyboard(.interactively)
+        .skydownKeyboardDismissToolbar()
+        .safeAreaInset(edge: .bottom) {
+            if store.busy {
+                SkydownStatePanel(title: "Serverabgleich läuft",
+                    message: "Bitte warte auf die Rückmeldung. Diese Ansicht löst keine neue PODpartner-Bestellung aus.",
+                    colorScheme: colorScheme, isLoading: true)
+                    .padding(.horizontal)
+            }
+        }
         .navigationTitle("Abwicklung pflegen")
+        .scrollContentBackground(.hidden)
+        .background(SkydownScreenBackground(colorScheme: colorScheme, world: .shop))
+        .skydownNavigationChrome(colorScheme: colorScheme)
         .task { await store.load() }
         .interactiveDismissDisabled(store.busy || store.hasUnsavedChanges)
         .navigationBarBackButtonHidden(store.busy || store.hasUnsavedChanges)
@@ -97,14 +120,21 @@ struct ManualMerchFulfillmentEditor: View {
         }
     }
 
-    private func historyStatus(_ value: String) -> String {
-        switch value {
-        case "preparing": return "Vorbereitung"
-        case "ordered": return "Bei PODpartner bestellt"
-        case "shipped": return "Versendet"
-        case "completed": return "Abgeschlossen"
-        default: return "Unbekannter Zustand"
+    private var feedbackTitle: String {
+        switch store.feedbackKind {
+        case .information: return "Serverstand"
+        case .success: return "Änderungen dokumentiert"
+        case .error: return "Bearbeitung prüfen"
         }
     }
+
+    private var feedbackIcon: String {
+        switch store.feedbackKind {
+        case .information: return "info.circle"
+        case .success: return "checkmark.circle"
+        case .error: return "exclamationmark.triangle"
+        }
+    }
+
 
 }

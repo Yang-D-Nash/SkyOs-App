@@ -314,7 +314,10 @@ async function loadFounderBriefingEnrichment(firestore, {uid, businessDate}) {
     const sortedDocs = [...mSnap.docs].sort((a, b) => tsMillis(b) - tsMillis(a));
     for (const doc of sortedDocs) {
       const p = doc.data() || {};
-      if (p.shopifySyncActive === false) {
+      const legacyImport = nonEmptyString(p.source)?.toLowerCase() === "shopify" ||
+        nonEmptyString(p.shopifyProductId) ||
+        (Array.isArray(p.variants) && p.variants.some((variant) => nonEmptyString(variant?.shopifyVariantId)));
+      if (legacyImport || p.isArchived === true || p.isVisibleInApp === false) {
         continue;
       }
       const forSale = p.availableForSale !== false && p.available !== false;

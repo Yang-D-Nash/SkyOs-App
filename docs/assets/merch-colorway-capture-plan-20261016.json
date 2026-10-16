@@ -1,0 +1,19 @@
+{
+  "catalog-main-crop-top": {"templateID": "790869", "colors": ["Black", "White", "Light Gray"]},
+  "catalog-main-t-shirt": {"templateID": "790863", "colors": ["Black", "Off White", "Heather Gray"]},
+  "catalog-main-hoodie": {"templateID": "771009", "colors": ["Black", "Rice Apricot", "Charcoal Grey"]},
+  "catalog-main-full-zip": {"templateID": "770456", "colors": ["Light Gray", "Grey Blue", "Red"]},
+  "catalog-main-sweatshirt": {"templateID": "769816", "colors": ["Faded Black"]},
+  "catalog-main-snapback": {"templateID": "769813", "colors": ["Black", "Navy", "Black/White"]},
+  "catalog-main-pants": {"templateID": "769804", "colors": ["Black", "Rice Apricot", "Heather Gray"]},
+  "catalog-main-shorts": {"templateID": "769803", "colors": ["Black", "Beige", "Charcoal Gray"]},
+  "catalog-horizon-balloon-zip": {"templateID": "787859", "colors": ["Black"]},
+  "catalog-horizon-bomber": {"templateID": "787842", "colors": ["Black"]},
+  "catalog-horizon-pants": {"templateID": "787738", "colors": ["Black"]},
+  "catalog-horizon-tank": {"templateID": "787731", "colors": ["Black"]},
+  "catalog-horizon-sweatshirt": {"templateID": "787727", "colors": ["Faded Black"]},
+  "catalog-horizon-hoodie": {"templateID": "787702", "colors": ["Black"]},
+  "catalog-horizon-t-shirt": {"templateID": "787651", "colors": ["Black"]},
+  "catalog-hentai-t-shirt": {"templateID": "788419", "colors": ["Off White", "Black"]},
+  "catalog-hentai-hoodie": {"templateID": "788396", "colors": ["White", "Black"]}
+}

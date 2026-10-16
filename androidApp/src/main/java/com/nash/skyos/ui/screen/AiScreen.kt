@@ -344,6 +344,7 @@ fun AiScreen(
                 .fillMaxSize()
                 .testTag("ai.screen.root")
                 .skydownAtmosphereBackground(
+                    world = com.nash.skyos.ui.component.SkydownAtmosphereWorld.Intelligence,
                     primaryColor = MaterialTheme.colorScheme.primary,
                     secondaryColor = MaterialTheme.colorScheme.tertiary,
                     primaryAlpha = 0.016f,

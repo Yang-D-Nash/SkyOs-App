@@ -1,0 +1,71 @@
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { resolve } from 'node:path';
+
+const root = fileURLToPath(new URL('../', import.meta.url));
+const components = new Map([
+  ['SettingsAdminAccountHeader.swift', 80],
+  ['NativeAISubscriptionStatusCard.swift', 210],
+  ['AISubscriptionPricingCard.swift', 170],
+  ['PaymentProviderSettingsCard.swift', 130],
+  ['StripeBackendSecretsCard.swift', 120],
+  ['BankTransferSettingsCard.swift', 130],
+  ['SettingsArtistPageCard.swift', 220],
+  ['SettingsArtistPageCreateCard.swift', 80],
+  ['SettingsInputFields.swift', 180],
+  ['SettingsProfileEditorCard.swift', 120],
+  ['SettingsHeroCard.swift', 110],
+  ['OwnerCommandCenterCard.swift', 230],
+  ['SettingsSurfaceComponents.swift', 210],
+  ['SettingsStatusComponents.swift', 190],
+  ['SettingsAdminWorkspaceNavigation.swift', 300],
+]);
+const errors = [];
+const fieldWrappers = readFileSync(resolve(root, 'Skydown App/Views/Settings/SettingsInputFields.swift'), 'utf8');
+if (/\b(TextField|SecureField|TextEditor)\s*\(/.test(fieldWrappers)) {
+  errors.push('SettingsInputFields: delegate actual controls to shared input components');
+}
+for (const [file, budget] of components) {
+  const source = readFileSync(resolve(root, 'Skydown App/Views/Settings', file), 'utf8');
+  if (source.split('\n').length > budget) errors.push(`${file}: exceeds focused UI budget ${budget}`);
+  // Require member access followed by a call/member chain: prose such as
+  // "not stored in Firestore. Live or test keys..." is not infrastructure code.
+  if (/^import Firebase\w*/m.test(source) || /\b(Firestore|Functions|URLSession)\s*\.\s*[A-Za-z_]\w*\s*(?:\(|\.)/.test(source)) {
+    errors.push(`${file}: infrastructure belongs outside presentation components`);
+  }
+  if (/\b(invokeCallable|addSnapshotListener)\s*\(/.test(source) || /\b\w+Store\.shared\b/.test(source)) {
+    errors.push(`${file}: use explicit values, bindings and action callbacks`);
+  }
+}
+// Ratchet only: this legacy root still contains orchestration to migrate.
+const settings = readFileSync(resolve(root, 'Skydown App/Views/Settings/SettingsView.swift'), 'utf8');
+if (/^import FirebaseFunctions\b/m.test(settings) || /\b(invokeCallable|Functions\.functions)\b/.test(settings)) {
+  errors.push('SettingsView: callable transport must stay in an injected adapter');
+}
+for (const [path, budget] of [
+  ['Skydown App/Models/Settings/ManusKeyValidating.swift', 80],
+  ['Skydown App/ViewModels/Settings/ManusKeyValidationStore.swift', 130],
+]) {
+  const source = readFileSync(resolve(root, path), 'utf8');
+  if (source.split('\n').length > budget || /^import (Firebase\w*|SwiftUI|UIKit)\b/m.test(source)) {
+    errors.push(`${path}: keep contract/state focused and SDK/UI independent`);
+  }
+}
+for (const file of ['SkydownChoiceTokens.swift', 'SkydownChoiceCard.swift', 'SkydownStatusTokens.swift', 'SkydownStatusCard.swift', 'SkydownStatusBadge.swift', 'SkydownFieldTokens.swift', 'SkydownFieldSurface.swift', 'SkydownFieldAccessories.swift', 'SkydownTextInput.swift', 'SkydownSecureInput.swift', 'SkydownTextEditor.swift', 'SkydownDisclosureTokens.swift', 'SkydownDisclosureSection.swift', 'SkydownPanelTokens.swift', 'SkydownPanelSurface.swift', 'SkydownSectionCard.swift', 'SkydownToggleTokens.swift', 'SkydownToggleRow.swift', 'SkydownPremiumToggleStyle.swift', 'SkydownActionGroup.swift']) {
+  const source = readFileSync(resolve(root, 'Skydown App/Utilities/Design', file), 'utf8');
+  if (source.split('\n').length > 120 || /^import Firebase\w*/m.test(source) || /\b(invokeCallable|addSnapshotListener)\s*\(/.test(source)) {
+    errors.push(`${file}: keep reusable design components focused and free of infrastructure`);
+  }
+  if (/\bSettings\w+\b/.test(source)) errors.push(`${file}: shared design must not depend on Settings components`);
+}
+const validator = readFileSync(resolve(root, 'Skydown App/Services/App/FirebaseManusKeyValidator.swift'), 'utf8');
+if (validator.split('\n').length > 80 || /^import (SwiftUI|UIKit)\b/m.test(validator)) {
+  errors.push('FirebaseManusKeyValidator: keep transport focused and UI independent');
+}
+if (settings.split('\n').length > 6000) errors.push('SettingsView: legacy root must not grow beyond 6000 lines');
+if (errors.length) {
+  process.stderr.write(`${errors.join('\n')}\n`);
+  process.exitCode = 1;
+} else {
+  process.stdout.write('Settings component boundaries OK (static only; legacy root migration remains open).\n');
+}

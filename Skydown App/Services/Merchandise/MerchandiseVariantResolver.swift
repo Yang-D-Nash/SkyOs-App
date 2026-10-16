@@ -1,17 +1,18 @@
 import Foundation
 
 enum MerchandiseVariantResolver {
-    static func availableSizes(for item: MerchandiseItem) -> [String] {
+    static func availableSizes(for item: MerchandiseItem, includeUnavailable: Bool = false) -> [String] {
         deduplicated(
-            item.variants.filter { $0.availableForSale && !$0.id.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }.compactMap { $0.size?.trimmedNonEmpty }
+            item.variants.filter { (includeUnavailable || $0.availableForSale) && !$0.id.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }.compactMap { $0.size?.trimmedNonEmpty }
         )
     }
 
-    static func availableColors(for item: MerchandiseItem, size: String?) -> [String] {
+    static func availableColors(for item: MerchandiseItem, size: String?, includeUnavailable: Bool = false) -> [String] {
         let normalizedSize = size?.normalizedVariantValue
         return deduplicated(
             item.variants.compactMap { variant in
-                guard variant.availableForSale, !variant.id.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return nil }
+                guard includeUnavailable || variant.availableForSale else { return nil }
+                guard !variant.id.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return nil }
                 guard normalizedSize == nil || variant.size?.normalizedVariantValue == normalizedSize else {
                     return nil
                 }
@@ -23,7 +24,8 @@ enum MerchandiseVariantResolver {
     static func resolveVariant(
         for item: MerchandiseItem,
         size: String,
-        color: String?
+        color: String?,
+        requiresAvailability: Bool = true
     ) throws -> MerchandiseVariant {
         guard !item.variants.isEmpty else {
             throw NSError(
@@ -54,7 +56,7 @@ enum MerchandiseVariantResolver {
         }
 
         if let exactMatch = matches.only {
-            guard exactMatch.availableForSale else {
+            guard !requiresAvailability || exactMatch.availableForSale else {
                 throw NSError(domain: "MerchandiseVariantResolver", code: 409,
                     userInfo: [NSLocalizedDescriptionKey: "Diese Variante ist aktuell nicht verfügbar."])
             }

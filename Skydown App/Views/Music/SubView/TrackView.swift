@@ -28,6 +28,7 @@ struct TrackView: View {
     @Environment(\.openURL) private var openURL
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     private var isPlaying: Bool {
         allowsInAppPreview && (audioManager.currentlyPlayingId == track.trackId)
@@ -64,7 +65,10 @@ struct TrackView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: catalog ? SkydownLayout.stackSpacingSnug : SkydownLayout.stackSpacingCompact) {
-            HStack(alignment: .top, spacing: catalog ? SkydownLayout.stackSpacingPill : SkydownLayout.stackSpacingCompact) {
+            let contentLayout = dynamicTypeSize.isAccessibilitySize
+                ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12))
+                : AnyLayout(HStackLayout(alignment: .top, spacing: catalog ? SkydownLayout.stackSpacingPill : SkydownLayout.stackSpacingCompact))
+            contentLayout {
                 AsyncImage(url: URL(string: track.artworkUrl100 ?? "")) { image in
                     image
                         .resizable()
@@ -128,7 +132,8 @@ struct TrackView: View {
                             : (isSecondary ? .headline.weight(.semibold) : AppTypography.listTitle)
                         )
                         .foregroundColor(catalog ? AppColors.text(for: colorScheme).opacity(0.9) : AppColors.text(for: colorScheme))
-                        .lineLimit(2)
+                        .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 2)
+                        .fixedSize(horizontal: false, vertical: true)
 
                     if !catalog, !isSecondary, let artist = track.artistName, !artist.isEmpty {
                         Text("Von \(artist)")
@@ -161,7 +166,10 @@ struct TrackView: View {
                 }
             }
 
-            HStack(spacing: SkydownLayout.stackSpacingPill) {
+            let actionLayout = dynamicTypeSize.isAccessibilitySize
+                ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10))
+                : AnyLayout(HStackLayout(spacing: 10))
+            actionLayout {
                 if allowsInAppPreview, track.previewUrl != nil {
                     SkydownBrandActionButton(
                         title: isPlaying ? "Preview pausieren" : "Preview anhoeren",
@@ -192,6 +200,7 @@ struct TrackView: View {
                             .font(AppTypography.buttonLabel)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 10)
+                            .frame(minHeight: SkydownLayout.minimumTouchTarget)
                             .background(AppColors.spotifySurface(for: colorScheme))
                             .foregroundColor(AppColors.spotify(for: colorScheme))
                             .overlay(
@@ -212,6 +221,7 @@ struct TrackView: View {
                             .font(AppTypography.buttonLabel)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 10)
+                            .frame(minHeight: SkydownLayout.minimumTouchTarget)
                             .background(AppColors.spotifySurface(for: colorScheme))
                             .foregroundColor(AppColors.spotify(for: colorScheme))
                             .overlay(

@@ -3,6 +3,7 @@ import PhotosUI
 
 struct MerchProductEditor: View {
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.colorScheme) private var colorScheme
     @State private var draft: MerchandiseItem
     @State private var imageURLsText: String
     @State private var priceText: String
@@ -17,6 +18,7 @@ struct MerchProductEditor: View {
     @State private var isSaving = false
     @State private var errorMessage: String?
     @State private var initialSnapshot: [String]?
+    @State private var editorArea: MerchEditorArea = .piece
     let categories: [MerchandiseCategory]
     let onSave: (MerchandiseItem) async throws -> Void
 
@@ -34,28 +36,44 @@ struct MerchProductEditor: View {
     var body: some View {
         NavigationStack {
             Form {
+                if editorArea == .piece {
                 Section("Piece") {
-                    TextField("Name", text: $draft.name)
-                    TextField("Beschreibung", text: $draft.description, axis: .vertical).lineLimit(3...8)
-                    TextField("Kundenpreis brutto (inkl. MwSt.)", text: $priceText).keyboardType(.decimalPad)
-                    TextField("Währung", text: $draft.currency).textInputAutocapitalization(.characters)
-                    TextField("SKU", text: Binding(get: { draft.sku ?? "" }, set: { draft.sku = $0 }))
-                    TextField("Badge", text: $draft.customBadge)
+                    SkydownTextInput(title: "Name", text: $draft.name, colorScheme: colorScheme, placeholder: "Name", showsKeyboardDone: false)
+                    SkydownTextInput(title: "Beschreibung", text: $draft.description, colorScheme: colorScheme, placeholder: "Beschreibung", axis: .vertical, visibleLines: 3...8, showsKeyboardDone: false)
+                    SkydownTextInput(title: "Kundenpreis brutto (inkl. MwSt.)", text: $priceText, colorScheme: colorScheme, placeholder: "0,00", keyboardType: .decimalPad, errorMessage: priceText.adminMoneyInputError, showsKeyboardDone: false)
+                    SkydownTextInput(title: "Währung", text: $draft.currency, colorScheme: colorScheme, placeholder: "EUR", keyboardType: .asciiCapable, capitalization: .characters, showsKeyboardDone: false)
+                    SkydownTextInput(title: "SKU", text: Binding(get: { draft.sku ?? "" }, set: { draft.sku = $0 }), colorScheme: colorScheme, placeholder: "SKU", keyboardType: .asciiCapable, showsKeyboardDone: false)
+                    SkydownTextInput(title: "Badge", text: $draft.customBadge, colorScheme: colorScheme, placeholder: "Badge", showsKeyboardDone: false)
                     Stepper("Sortierung: \(draft.sortOrder)", value: $draft.sortOrder, in: 0...10_000)
                     TextField("Position", value: $draft.sortOrder, format: .number)
                         .keyboardType(.numberPad)
                     Text("Kleine Zahl = weiter vorne. Featured-Pieces stehen vor anderen Pieces.")
                         .font(.caption).foregroundStyle(.secondary)
                 }
+                }
 
+                if editorArea == .pricing, let proposal = retailPriceProposal {
+                    MerchRetailPriceProposalSection(proposal: proposal, variantCount: draft.variants.count) {
+                        guard retailPriceProposal == proposal else { return }
+                        priceText = proposal.amountText
+                        for variant in draft.variants {
+                            variantPriceTexts[variant.id] = proposal.amountText
+                        }
+                        if draft.pricingPlan != nil { draft.pricingPlan?.assumptionsReviewed = false }
+                    }
+                }
+
+                if editorArea == .piece {
                 Section("Kategorie") {
                     Picker("Kategorie", selection: $draft.categoryId) {
                         Text("Ohne Kategorie").tag("")
                         ForEach(categories) { Text($0.name).tag($0.id) }
                     }
-                    TextField("Collab-Partner", text: $draft.collabPartner)
+                    SkydownTextInput(title: "Collab-Partner", text: $draft.collabPartner, colorScheme: colorScheme, placeholder: "Collab-Partner", showsKeyboardDone: false)
+                }
                 }
 
+                if editorArea == .images {
                 Section("Bilder") {
                     PhotosPicker(selection: $selectedPhoto, matching: .images) {
                         Label(isUploadingImage ? "Bild wird hochgeladen …" : "Bild aus Fotos hinzufügen", systemImage: "photo.badge.plus")
@@ -94,22 +112,22 @@ struct MerchProductEditor: View {
                     if let firstImage = imageURLsText.components(separatedBy: .newlines).map(\.trimmedAdmin).first(where: { !$0.isEmpty }) {
                         MerchAdminImage(urlString: firstImage).frame(height: 220)
                     }
-                    TextField("Eine URL pro Zeile", text: $imageURLsText, axis: .vertical).lineLimit(3...10)
-                        .textInputAutocapitalization(.never).autocorrectionDisabled()
+                    SkydownTextInput(title: "Bild-URLs", text: $imageURLsText, colorScheme: colorScheme, placeholder: "Eine URL pro Zeile", keyboardType: .URL, axis: .vertical, visibleLines: 3...10, showsKeyboardDone: false)
                     Text("Die erste URL ist das Titelbild. Weitere URLs erscheinen als zusätzliche Produktbilder.")
                         .font(.caption).foregroundStyle(.secondary)
                 }
+                }
 
+                if editorArea == .publication {
                 Section("Veröffentlichung") {
-                    if publicationDraft.adminPublicationIssues.isEmpty {
-                        Label("Lokale Basisangaben vollständig", systemImage: "checkmark.circle")
-                            .foregroundStyle(.green)
-                    } else {
-                        ForEach(publicationDraft.adminPublicationIssues, id: \.self) { issue in
-                            Label(issue, systemImage: "exclamationmark.circle")
-                                .font(.caption).foregroundStyle(.orange)
-                        }
-                    }
+                    SkydownStatusCard(
+                        title: publicationDraft.adminPublicationIssues.isEmpty ? "Lokale Basisangaben vollständig" : "Angaben vor Veröffentlichung prüfen",
+                        message: "Diese Prüfung bestätigt weder Lieferfähigkeit noch Zahlung, Steuerkonfiguration oder fertige POD-Anbindung.",
+                        systemImage: publicationDraft.adminPublicationIssues.isEmpty ? "checkmark.circle" : "exclamationmark.circle",
+                        accent: AppColors.accent(for: colorScheme),
+                        colorScheme: colorScheme,
+                        details: publicationDraft.adminPublicationIssues
+                    )
                     if !draft.categoryId.isEmpty {
                         if let category = categories.first(where: { $0.id == draft.categoryId }) {
                             if !category.isVisibleInApp {
@@ -121,17 +139,21 @@ struct MerchProductEditor: View {
                                 .font(.caption).foregroundStyle(.orange)
                         }
                     }
-                    Text("Diese Prüfung bestätigt weder Lieferfähigkeit noch Zahlung, Steuerkonfiguration oder fertige POD-Anbindung.")
-                        .font(.caption).foregroundStyle(.secondary)
                     Text("Ausgeblendet = Entwurf. Sichtbar und verkäuflich = Verkaufsangebot. Speichern wirkt direkt auf den Katalog; die POD-Automatisierung ist noch nicht verfügbar.")
                         .font(.caption).foregroundStyle(.secondary)
-                    Toggle("In der App sichtbar", isOn: $draft.isVisibleInApp)
-                    Toggle("Verkäuflich", isOn: $draft.availableForSale)
-                    Toggle("Verfügbar", isOn: $draft.available)
-                    Toggle("Featured", isOn: $draft.featured)
+                    SkydownToggleRow(title: "In der App sichtbar", isOn: $draft.isVisibleInApp, colorScheme: colorScheme)
+                    SkydownToggleRow(title: "Verkäuflich", isOn: $draft.availableForSale, colorScheme: colorScheme)
+                    SkydownToggleRow(title: "Verfügbar", isOn: $draft.available, colorScheme: colorScheme)
+                    SkydownToggleRow(title: "Featured", isOn: $draft.featured, colorScheme: colorScheme)
+                }
                 }
 
+                if editorArea == .pricing {
                 Section("Fulfillment & Kalkulation") {
+                    if let reference = draft.costReference, !reference.isEmpty {
+                        Text(reference).font(.caption).foregroundStyle(.secondary)
+                            .textSelection(.enabled)
+                    }
                     Picker("Abwicklung", selection: $draft.fulfillmentProvider) {
                         Text("Manuell").tag("manual")
                         Text("POD – noch nicht verfügbar").tag("podpartner")
@@ -140,12 +162,12 @@ struct MerchProductEditor: View {
                         Text("Die direkte Lieferantenanbindung ist noch nicht freigegeben. Dieses Piece nicht zum Verkauf veröffentlichen.")
                             .font(.caption).foregroundStyle(.orange)
                     }
-                    TextField("Stückkosten (netto)", text: $costText).keyboardType(.decimalPad)
-                    TextField("Mindest-Deckungsbeitrag je Stück", text: $minimumProfitText).keyboardType(.decimalPad)
-                    TextField("Kostenwährung", text: $draft.costCurrency).textInputAutocapitalization(.characters)
-                    Toggle("Bestand überwachen", isOn: $draft.trackInventory)
+                    SkydownTextInput(title: "Stückkosten (netto)", text: $costText, colorScheme: colorScheme, placeholder: "Unbekannt", keyboardType: .decimalPad, errorMessage: costText.adminMoneyInputError, showsKeyboardDone: false)
+                    SkydownTextInput(title: "Mindest-Deckungsbeitrag je Stück", text: $minimumProfitText, colorScheme: colorScheme, placeholder: "Unbekannt", keyboardType: .decimalPad, errorMessage: minimumProfitText.adminMoneyInputError, showsKeyboardDone: false)
+                    SkydownTextInput(title: "Kostenwährung", text: $draft.costCurrency, colorScheme: colorScheme, placeholder: "EUR", keyboardType: .asciiCapable, capitalization: .characters, showsKeyboardDone: false)
+                    SkydownToggleRow(title: "Bestand überwachen", isOn: $draft.trackInventory, colorScheme: colorScheme)
                     if draft.trackInventory {
-                        TextField("Bestand", text: $stockText).keyboardType(.numberPad)
+                        SkydownTextInput(title: "Bestand", text: $stockText, colorScheme: colorScheme, placeholder: "Bestand", keyboardType: .numberPad, errorMessage: stockText.adminStockInputError, showsKeyboardDone: false)
                     }
                     if parsedCost == nil {
                         Label("Ohne Stückkosten kann der Margenschutz nicht sicher rechnen.", systemImage: "exclamationmark.triangle.fill")
@@ -181,35 +203,75 @@ struct MerchProductEditor: View {
                         .font(.caption).foregroundStyle(.secondary)
                 }
 
+                MerchPricingPlanner(plan: $draft.pricingPlan,
+                                    isEuro: draft.currency.uppercased() == "EUR" && draft.costCurrency.uppercased() == "EUR") { price, cost, minimum in
+                    priceText = MerchPricingPlan.text(minor: price)
+                    costText = MerchPricingPlan.text(minor: cost)
+                    minimumProfitText = MerchPricingPlan.text(minor: minimum)
+                    for variant in draft.variants {
+                        variantPriceTexts[variant.id] = MerchPricingPlan.text(minor: price)
+                        variantCostTexts[variant.id] = MerchPricingPlan.text(minor: cost)
+                    }
+                }
+                .disabled(isSaving || draft.isLegacyShopifyImport)
+                }
+
+                if editorArea == .sizes {
+                MerchSizeGuideEditor(guide: $draft.sizeGuide)
+                    .disabled(isSaving || draft.isLegacyShopifyImport)
+                }
+
+                if editorArea == .variants {
+                MerchVariantReleaseSection(product: publicationDraft, onEnable: {
+                    for index in draft.variants.indices { draft.variants[index].availableForSale = true }
+                }, onDisable: {
+                    for index in draft.variants.indices { draft.variants[index].availableForSale = false }
+                })
+                if draft.id == "catalog-main-full-zip", draft.variants.isEmpty,
+                   draft.currency.trimmedAdmin.uppercased() == "EUR",
+                   !draft.isVisibleInApp, !draft.available, !draft.availableForSale, !draft.isArchived,
+                   let guide = draft.sizeGuide, guide.isValid {
+                    Section("Full-Zip vervollständigen") {
+                        Text("Hellgrau, Graublau und Rot · Größen aus der hinterlegten Tabelle · 89,90 € brutto. Neue Varianten bleiben bis zur Verkaufsfreigabe gesperrt.")
+                            .font(.caption).foregroundStyle(.secondary)
+                        Button("Drei Colorways und Größen vorbereiten") {
+                            guard let piece = MerchCollectionSeed.pieces.first(where: { $0.id == draft.id }),
+                                  draft.variants.isEmpty else { return }
+                            draft.variants = piece.draftVariants(sizeGuide: guide)
+                            priceText = "89.90"
+                            for variant in draft.variants { variantPriceTexts[variant.id] = "89.90" }
+                        }
+                    }
+                }
                 Section("Varianten") {
                     ForEach($draft.variants) { $variant in
-                        VStack(alignment: .leading, spacing: 8) {
-                            TextField("Titel", text: $variant.title)
-                            HStack {
-                                TextField("Größe", text: Binding(get: { variant.size ?? "" }, set: { variant.size = $0 }))
-                                TextField("Farbe", text: Binding(get: { variant.color ?? "" }, set: { variant.color = $0 }))
+                        DisclosureGroup {
+                        MerchVariantEditor(
+                            variant: $variant,
+                            priceText: Binding(
+                                get: { variantPriceTexts[variant.id] ?? variant.price.adminDecimal },
+                                set: { variantPriceTexts[variant.id] = $0 }
+                            ),
+                            costText: Binding(
+                                get: { variantCostTexts[variant.id] ?? variant.unitCost?.adminDecimal ?? "" },
+                                set: { variantCostTexts[variant.id] = $0 }
+                            ),
+                            stockText: Binding(
+                                get: { variantStockTexts[variant.id] ?? variant.stockQuantity.map(String.init) ?? "" },
+                                set: { variantStockTexts[variant.id] = $0 }
+                            ),
+                            tracksInventory: draft.trackInventory,
+                            colorScheme: colorScheme,
+                            onRemove: { draft.variants.removeAll { $0.id == variant.id } }
+                        )
+                        } label: {
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text(variant.title.isEmpty ? "Neue Variante" : variant.title)
+                                    .font(.body.weight(.semibold))
+                                Text(variant.availableForSale ? "Verkäuflich" : "Gesperrt")
+                                    .font(.caption).foregroundStyle(.secondary)
                             }
-                            HStack {
-                                TextField("Bruttopreis", text: Binding(
-                                    get: { variantPriceTexts[variant.id] ?? variant.price.adminDecimal },
-                                    set: { variantPriceTexts[variant.id] = $0 }
-                                )).keyboardType(.decimalPad)
-                                TextField("Stückkosten", text: Binding(
-                                    get: { variantCostTexts[variant.id] ?? variant.unitCost?.adminDecimal ?? "" },
-                                    set: { variantCostTexts[variant.id] = $0 }
-                                )).keyboardType(.decimalPad)
-                            }
-                            if draft.trackInventory {
-                                TextField("Variantenbestand", text: Binding(
-                                    get: { variantStockTexts[variant.id] ?? variant.stockQuantity.map(String.init) ?? "" },
-                                    set: { variantStockTexts[variant.id] = $0 }
-                                )).keyboardType(.numberPad)
-                            }
-                            TextField("SKU", text: Binding(get: { variant.sku ?? "" }, set: { variant.sku = $0 }))
-                            Toggle("Verkäuflich", isOn: $variant.availableForSale)
-                            Button("Variante entfernen", role: .destructive) {
-                                draft.variants.removeAll { $0.id == variant.id }
-                            }
+                            .padding(.vertical, 6)
                         }
                     }
                     Button("Variante hinzufügen") {
@@ -218,16 +280,40 @@ struct MerchProductEditor: View {
                     Text("Jede Größe/Farbe erhält eine eigene Variante und SKU. Neue Varianten starten nicht verkäuflich. Leere Variantenkosten verwenden bei der Kalkulation die Basis-Stückkosten. Bei Bestandsüberwachung muss jeder Variantenbestand ausdrücklich angegeben werden; 0 bedeutet ausverkauft.")
                         .font(.caption).foregroundStyle(.secondary)
                 }
+                }
+            }
+            .id(editorArea)
+            .disabled(isSaving || isUploadingImage)
+            .safeAreaInset(edge: .top, spacing: 0) {
+                MerchEditorAreaPicker(selection: $editorArea, variantCount: draft.variants.count)
+                    .disabled(isSaving || isUploadingImage)
+            }
+            .scrollDismissesKeyboard(.interactively)
+            .skydownKeyboardDismissToolbar()
+            .safeAreaInset(edge: .bottom) {
+                if isSaving || isUploadingImage {
+                    SkydownStatePanel(title: isSaving ? "Piece wird gespeichert" : "Bild wird hochgeladen",
+                        message: "Bitte warte auf die Rückmeldung. Der Entwurf bleibt bis dahin geöffnet.",
+                        colorScheme: colorScheme, isLoading: true)
+                        .padding(.horizontal)
+                }
             }
             .navigationTitle(draft.name.isEmpty ? "Neues Piece" : draft.name)
+            .scrollContentBackground(.hidden)
+            .background(SkydownScreenBackground(colorScheme: colorScheme, world: .shop))
+            .skydownNavigationChrome(colorScheme: colorScheme)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     MerchEditorDiscardButton(hasChanges: hasUnsavedChanges, isBusy: isUploadingImage || isSaving) { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(isSaving ? "Speichert …" : "Speichern") { save() }
-                        .disabled(isSaving || isUploadingImage || draft.name.trimmedAdmin.isEmpty || parsedPrice == nil)
+                    SkydownToolbarAction(
+                        title: "Speichern", systemImage: "checkmark",
+                        isEnabled: !isSaving && !isUploadingImage && !draft.name.trimmedAdmin.isEmpty && parsedPrice != nil,
+                        isLoading: isSaving, prefersIconOnly: true,
+                        action: save
+                    )
                 }
             }
             .alert("Speichern fehlgeschlagen", isPresented: Binding(get: { errorMessage != nil }, set: { if !$0 { errorMessage = nil } })) {
@@ -242,12 +328,19 @@ struct MerchProductEditor: View {
         }
     }
 
+    private var retailPriceProposal: MerchRetailPriceProposal? {
+        guard !draft.isLegacyShopifyImport, !draft.isArchived,
+              !draft.isVisibleInApp, !draft.available, !draft.availableForSale,
+              draft.variants.allSatisfy({ !$0.availableForSale }) else { return nil }
+        return MerchRetailPriceProposal.catalog(productID: draft.id, currency: draft.currency)
+    }
+
     private var editorImageURLs: [String] {
         imageURLsText.components(separatedBy: .newlines).map(\.trimmedAdmin).filter { !$0.isEmpty }
     }
 
     private var editSnapshot: [String] {
-        [MerchEditorSnapshot.encoded(draft), imageURLsText, priceText, costText,
+        [MerchEditorSnapshot.encoded(draft), MerchEditorSnapshot.encoded(draft.pricingPlan), imageURLsText, priceText, costText,
          minimumProfitText, stockText, MerchEditorSnapshot.encoded(variantPriceTexts),
          MerchEditorSnapshot.encoded(variantCostTexts), MerchEditorSnapshot.encoded(variantStockTexts)]
     }
@@ -260,6 +353,7 @@ struct MerchProductEditor: View {
         var product = draft
         product.price = parsedPrice ?? .nan
         product.unitCost = parsedCost
+        product.minimumProfitAmount = minimumProfitText.adminDouble
         product.imageURLs = editorImageURLs
         product.stockQuantity = Int(stockText.trimmedAdmin)
         product.variants = draft.variants.map { original in
@@ -290,7 +384,7 @@ struct MerchProductEditor: View {
     private var parsedCost: Double? { costText.adminDouble.flatMap { $0.isFinite && $0 >= 0 ? $0 : nil } }
 
     private func save() {
-        guard let price = parsedPrice else { return }
+        guard !isSaving, !isUploadingImage, let price = parsedPrice else { return }
         let optionalMoney = [costText, minimumProfitText]
         guard optionalMoney.allSatisfy({ $0.trimmedAdmin.isEmpty || ($0.adminDouble.map { $0.isFinite && $0 >= 0 } == true) }),
               stockText.trimmedAdmin.isEmpty || (Int(stockText.trimmedAdmin).map { $0 >= 0 } == true) else {

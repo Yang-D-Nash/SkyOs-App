@@ -379,6 +379,7 @@ fun AgentScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .skydownAtmosphereBackground(
+                    world = com.nash.skyos.ui.component.SkydownAtmosphereWorld.Intelligence,
                     primaryColor = MaterialTheme.colorScheme.primary,
                     secondaryColor = MaterialTheme.colorScheme.skydownAccentMystic(),
                     primaryAlpha = 0.016f,

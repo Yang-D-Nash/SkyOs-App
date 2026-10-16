@@ -16,7 +16,7 @@ final class MerchandiseViewModel: ObservableObject {
     @Published var merchandiseItems: [MerchandiseItem] = []
     @Published var isLoading = false
     @Published var errorMessage: String?
-    @Published var isStoreOpen = true
+    @Published var isStoreOpen = false
     @Published var isUpdatingStoreState = false
     var isSyncingCatalog: Bool { isLoading }
 
@@ -93,7 +93,18 @@ final class MerchandiseViewModel: ObservableObject {
         }
     }
 
+    func confirmLaunchCostReview() async {
+        guard canManageMerchandise, !isUpdatingStoreState else { return }
+        isUpdatingStoreState = true
+        defer { isUpdatingStoreState = false }
+        do {
+            try await merchStoreStatusService.confirmLaunchCostReview()
+            showUserToast("Kostenfreigabe gespeichert. Der Shop wurde dadurch nicht geöffnet.", style: .success)
+        } catch { showUserToast(error.localizedDescription, style: .error) }
+    }
+
     func toggleStoreOpen() async {
+        guard !isUpdatingStoreState else { return }
         guard canManageMerchandise else {
             showUserToast("Nur der Owner darf den Merch Store schalten.", style: .error)
             return
@@ -104,11 +115,19 @@ final class MerchandiseViewModel: ObservableObject {
 
         do {
             let nextState = !isStoreOpen
+            if nextState && !merchandiseItems.contains(where: { item in
+                item.isVisibleInApp && item.available && item.availableForSale && !item.isArchived &&
+                !item.isLegacyShopifyImport && item.price.isFinite && item.price > 0 &&
+                (item.variants.isEmpty || item.variants.contains { $0.availableForSale && $0.price.isFinite && $0.price > 0 })
+            }) {
+                showUserToast("Noch kein Piece ist vollständig veröffentlicht und verkäuflich. Bitte zuerst ein Piece samt Varianten freigeben.", style: .error)
+                return
+            }
             try await merchStoreStatusService.updateStoreOpen(nextState)
             showUserToast(nextState ? "Merch Store geoeffnet." : "Merch Store geschlossen.", style: .success)
         } catch {
             showUserToast(
-                "Store-Status konnte nicht aktualisiert werden. Bitte später erneut.",
+                "Store-Status nicht geändert: \(error.localizedDescription)",
                 style: .error
             )
         }
@@ -130,9 +149,10 @@ final class MerchandiseViewModel: ObservableObject {
             case .success(let status):
                 self.isStoreOpen = status.isOpen
             case .failure(let error):
+                self.isStoreOpen = false
                 skydownDebugLog("Merch store status observe:", error.localizedDescription)
                 self.showUserToast(
-                    "Store-Status konnte nicht geladen werden. Shop bleibt sichtbar.",
+                    "Store-Status unbekannt. Der Shop bleibt vorsichtshalber geschlossen.",
                     style: .error
                 )
             }

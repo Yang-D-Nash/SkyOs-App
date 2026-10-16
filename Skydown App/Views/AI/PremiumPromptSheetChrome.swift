@@ -55,7 +55,7 @@ struct PremiumPromptSheetHeader: View {
 
                 VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingTick) {
                     Text(title)
-                        .font(.title2.weight(.bold))
+                        .font(AppTypography.sectionTitle)
                         .foregroundColor(AppColors.text(for: colorScheme))
                         .fixedSize(horizontal: false, vertical: true)
                     Text(subtitle)
@@ -80,7 +80,8 @@ struct PremiumPromptSectionHeader: View {
     var body: some View {
         VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingNano) {
             Text(title.uppercased())
-                .font(.caption2.weight(.bold))
+                .font(AppTypography.sectionEyebrow)
+                .accessibilityAddTraits(.isHeader)
                 .tracking(0.6)
                 .foregroundColor(accent.opacity(0.95))
             if let footnote, !footnote.isEmpty {
@@ -110,13 +111,11 @@ struct PremiumPromptProgressBanner: View {
                 Text(title)
                     .font(.subheadline.weight(.semibold))
                     .foregroundColor(AppColors.text(for: colorScheme))
-                    .lineLimit(2)
-                    .minimumScaleFactor(0.9)
+                    .fixedSize(horizontal: false, vertical: true)
                 Text(AppLocalized.text("prompt.progress.detail", fallback: "Bitte kurz warten. Der Lauf wird verarbeitet."))
                     .font(.caption)
                     .foregroundColor(AppColors.secondaryText(for: colorScheme))
-                    .lineLimit(2)
-                    .minimumScaleFactor(0.9)
+                    .fixedSize(horizontal: false, vertical: true)
             }
 
             Spacer(minLength: 0)
@@ -151,22 +150,7 @@ struct PremiumPromptCard<Content: View>: View {
         content()
             .padding(SkydownLayout.cardPadding)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(
-                RoundedRectangle(cornerRadius: SkydownLayout.elevatedPanelRadius, style: .continuous)
-                    .fill(AppColors.cardBackground(for: colorScheme).opacity(0.92))
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: SkydownLayout.elevatedPanelRadius, style: .continuous)
-                    .stroke(
-                        (emphasisAccent ?? AppColors.secondaryText(for: colorScheme)).opacity(0.1),
-                        lineWidth: 1
-                    )
-            )
-            .shadow(
-                color: AppColors.text(for: colorScheme).opacity(colorScheme == .dark ? 0.12 : 0.04),
-                radius: 12,
-                y: 4
-            )
+            .skydownPanelSurface(colorScheme: colorScheme, accent: emphasisAccent, cornerRadius: SkydownLayout.elevatedPanelRadius, appearance: .quiet)
     }
 }
 
@@ -216,16 +200,6 @@ struct PremiumPromptSettingsDropdownCard<Content: View>: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.vertical, 4)
         .padding(.horizontal, SkydownLayout.tightRadius)
-        .background(
-            RoundedRectangle(cornerRadius: SkydownLayout.elevatedPanelRadius, style: .continuous)
-                .fill(AppColors.cardBackground(for: colorScheme).opacity(0.92))
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: SkydownLayout.elevatedPanelRadius, style: .continuous)
-                .stroke(
-                    (emphasisAccent ?? AppColors.secondaryText(for: colorScheme)).opacity(0.1),
-                    lineWidth: 1
-                )
-        )
+        .skydownPanelSurface(colorScheme: colorScheme, accent: emphasisAccent, cornerRadius: SkydownLayout.elevatedPanelRadius, appearance: .quiet)
     }
 }

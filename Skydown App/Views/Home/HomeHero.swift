@@ -92,7 +92,8 @@ struct HomeHeroIntroCard: View {
             marks: [.skyos, .skydown],
             immersive: true,
             edgeToEdge: true,
-            onSurfaceTap: onOpenProfile
+            onSurfaceTap: onOpenProfile,
+            titleRole: .signature
         ) {
             if !hidesThirdPartyMediaSurfaces {
                 HStack(alignment: .top, spacing: SkydownLayout.stackSpacingPill) {

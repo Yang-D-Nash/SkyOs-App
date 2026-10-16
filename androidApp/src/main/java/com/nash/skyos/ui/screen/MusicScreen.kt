@@ -223,6 +223,7 @@ fun MusicScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .skydownAtmosphereBackground(
+                    world = com.nash.skyos.ui.component.SkydownAtmosphereWorld.Music,
                     primaryColor = colorScheme.skydownAccent(),
                     secondaryColor = colorScheme.skydownSpotify(),
                     primaryAlpha = 0.022f,

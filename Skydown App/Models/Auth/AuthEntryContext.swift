@@ -26,7 +26,7 @@ extension AuthEntryContext {
         case .settings:
             return ("auth.entry.subtitle.settings", "Connect an account for personalized settings and support.")
         case .music:
-            return ("auth.entry.subtitle.music", "Keep saves and listening history with your library.")
+            return ("auth.entry.subtitle.music.account", "Sign in to access your account. You can also explore music as a guest.")
         }
     }
 }

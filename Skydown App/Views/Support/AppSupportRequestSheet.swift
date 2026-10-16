@@ -36,6 +36,7 @@ struct AppSupportRequestSheet: View {
                 VStack(alignment: .leading, spacing: SkydownLayout.sectionSpacing) {
                     header
                     form
+                        .disabled(isSubmitting)
                     submitButton
                 }
                 .padding(.horizontal, SkydownLayout.screenHorizontalPadding)
@@ -51,6 +52,7 @@ struct AppSupportRequestSheet: View {
                 .ignoresSafeArea()
             )
             .navigationTitle("Support")
+            .background(SkydownScreenBackground(colorScheme: colorScheme))
             .navigationBarTitleDisplayMode(.inline)
             .skydownNavigationChrome(colorScheme: colorScheme)
             .toolbar {
@@ -61,6 +63,7 @@ struct AppSupportRequestSheet: View {
                         accent: AppColors.accent(for: colorScheme),
                         colorScheme: colorScheme,
                         role: .muted,
+                        isEnabled: !isSubmitting,
                         font: .caption.weight(.semibold),
                         cornerRadius: SkydownLayout.denseRadius,
                         verticalPadding: 8,
@@ -74,6 +77,7 @@ struct AppSupportRequestSheet: View {
             }
         }
         .presentationDetents([.large])
+        .interactiveDismissDisabled(isSubmitting)
         .presentationDragIndicator(.visible)
     }
 
@@ -200,10 +204,11 @@ struct AppSupportRequestSheet: View {
         validationMessage = nil
         submissionError = nil
         isSubmitting = true
+        let submittedDraft = draft
 
         Task {
             do {
-                let receipt = try await requestService.submitSupportRequest(draft)
+                let receipt = try await requestService.submitSupportRequest(submittedDraft)
                 isSubmitting = false
                 SkydownHaptics.notification(.success)
                 onComplete(receipt)
@@ -226,28 +231,11 @@ private struct AppSupportField: View {
     var autocorrectionDisabled = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingMicro) {
-            Text(title)
-                .font(AppTypography.bodyCaption)
-                .foregroundColor(AppColors.text(for: colorScheme))
-
-            TextField("", text: $text)
-                .font(AppTypography.body)
-                .foregroundColor(AppColors.text(for: colorScheme))
-                .keyboardType(keyboard)
-                .textContentType(textContentType)
-                .textInputAutocapitalization(autocapitalization)
-                .autocorrectionDisabled(autocorrectionDisabled)
-                .padding(.horizontal, 14)
-                .padding(.vertical, 13)
-                .background(AppColors.secondaryBackground(for: colorScheme))
-                .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.compactRadius, style: .continuous))
-                .overlay(
-                    RoundedRectangle(cornerRadius: SkydownLayout.compactRadius, style: .continuous)
-                        .stroke(AppColors.accent(for: colorScheme).opacity(0.12), lineWidth: 1)
-                )
-                .accessibilityLabel(title)
-        }
+        SkydownPremiumTextInput(
+            title: title, text: $text, colorScheme: colorScheme,
+            keyboardType: keyboard, autocapitalization: autocapitalization,
+            autocorrectionDisabled: autocorrectionDisabled, textContentType: textContentType
+        )
     }
 }
 
@@ -257,25 +245,7 @@ private struct AppSupportMessageField: View {
     let colorScheme: ColorScheme
 
     var body: some View {
-        VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingMicro) {
-            Text(title)
-                .font(AppTypography.bodyCaption)
-                .foregroundColor(AppColors.text(for: colorScheme))
-
-            TextEditor(text: $text)
-                .font(AppTypography.body)
-                .foregroundColor(AppColors.text(for: colorScheme))
-                .frame(minHeight: 138)
-                .scrollContentBackground(.hidden)
-                .padding(10)
-                .background(AppColors.secondaryBackground(for: colorScheme))
-                .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.compactRadius, style: .continuous))
-                .overlay(
-                    RoundedRectangle(cornerRadius: SkydownLayout.compactRadius, style: .continuous)
-                        .stroke(AppColors.accent(for: colorScheme).opacity(0.12), lineWidth: 1)
-                )
-                .accessibilityLabel(title)
-        }
+        SkydownTextEditor(title: title, text: $text, colorScheme: colorScheme, placeholder: title, minHeight: 138)
     }
 }
 
@@ -286,25 +256,9 @@ private struct AppSupportInlineMessage: View {
     let colorScheme: ColorScheme
 
     var body: some View {
-        HStack(alignment: .top, spacing: SkydownLayout.stackSpacingMicro) {
-            Image(systemName: systemImage)
-                .font(.footnote.weight(.bold))
-                .foregroundColor(tint)
-                .padding(.top, 1)
-
-            Text(text)
-                .font(AppTypography.listMeta)
-                .foregroundColor(AppColors.text(for: colorScheme))
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 10)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(AppColors.secondaryBackground(for: colorScheme).opacity(colorScheme == .dark ? 0.44 : 0.68))
-        .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.compactRadius, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: SkydownLayout.compactRadius, style: .continuous)
-                .stroke(tint.opacity(0.18), lineWidth: 1)
+        SkydownStatusCard(
+            title: AppLocalized.text("support.notice.review", fallback: "Check your request"),
+            message: text, systemImage: systemImage, accent: tint, colorScheme: colorScheme
         )
     }
 }

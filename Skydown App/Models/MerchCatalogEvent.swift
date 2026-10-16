@@ -20,6 +20,8 @@ struct MerchProductCosts {
     let minimumProfitAmount: Double?
     let currency: String?
     let variants: [String: Double]
+    var pricingPlan: MerchPricingPlan? = nil
+    var reference: String? = nil
 }
 
 enum MerchCatalogEvent {

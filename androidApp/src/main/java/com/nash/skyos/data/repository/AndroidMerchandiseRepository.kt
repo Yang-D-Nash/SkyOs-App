@@ -6,6 +6,8 @@ import com.nash.skyos.R
 import com.nash.skyos.data.AppTextResolver
 import com.skydown.shared.model.MerchandiseItem
 import com.skydown.shared.model.MerchandiseVariant
+import com.skydown.shared.model.MerchSizeGuide
+import com.skydown.shared.model.MerchSizeGuideRow
 import com.skydown.shared.repository.MerchandiseRepository
 import kotlinx.coroutines.tasks.await
 
@@ -47,7 +49,7 @@ private fun com.google.firebase.firestore.DocumentSnapshot.toSharedMerchandiseIt
         shopifyProductId = data["shopifyProductId"] as? String,
         shopifyHandle = data["shopifyHandle"] as? String,
         availableForSale = data["availableForSale"] as? Boolean ?: (data["available"] as? Boolean ?: true),
-        shopifySyncActive = data["shopifySyncActive"] as? Boolean ?: true,
+        shopifySyncActive = data["shopifySyncActive"] as? Boolean ?: false,
         variants = (data["variants"] as? List<*>)?.mapNotNull { rawVariant ->
             val variant = rawVariant as? Map<*, *> ?: return@mapNotNull null
             MerchandiseVariant(
@@ -87,5 +89,24 @@ private fun com.google.firebase.firestore.DocumentSnapshot.toSharedMerchandiseIt
         minimumProfitAmount = (data["minimumProfitAmount"] as? Number)?.toDouble(),
         trackInventory = data["trackInventory"] as? Boolean ?: false,
         stockQuantity = (data["stockQuantity"] as? Number)?.toInt(),
+        sizeGuide = data["sizeGuide"].toSizeGuide(),
     )
+}
+
+private fun Any?.toSizeGuide(): MerchSizeGuide? {
+    val raw = this as? Map<*, *> ?: return null
+    val sizes = (raw["sizes"] as? List<*>)?.map { it as? String ?: return null } ?: return null
+    val rows = (raw["rows"] as? List<*>)?.map { item ->
+        val row = item as? Map<*, *> ?: return null
+        val label = row["label"] as? String ?: return null
+        val values = (row["values"] as? List<*>)?.map { it as? String ?: return null } ?: return null
+        MerchSizeGuideRow(label, values)
+    } ?: return null
+    return MerchSizeGuide(
+        unit = raw["unit"] as? String ?: return null,
+        sizes = sizes,
+        rows = rows,
+        note = raw["note"] as? String ?: return null,
+        verifiedOn = raw["verifiedOn"] as? String ?: return null,
+    ).takeIf { it.isValid }
 }

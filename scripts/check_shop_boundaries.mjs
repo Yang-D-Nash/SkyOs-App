@@ -6,13 +6,88 @@ import path from "node:path";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const modules = [
-  "MerchCatalogAdminStore", "MerchCatalogAdminView", "ManualMerchOrdersView", "ManualMerchOrdersStore",
-  "ManualMerchFulfillmentEditor", "ManualMerchFulfillmentStore", "MerchFinanceCSV", "MerchFinancialViews",
-  "MerchAdminComponents", "MerchCategoryEditor", "MerchProductEditor",
-  "MerchPublicationReadiness", "MerchAdminPhotoUpload", "MerchAdminFormatting", "MerchEditorDiscardButton",
+  "MerchCatalogAdminStore", "MerchCatalogAdminView", "ManualMerchOrdersView", "ManualMerchOrdersStore", "ManualMerchOrderCard",
+  "ManualMerchFulfillmentEditor", "ManualMerchFulfillmentStore", "ManualMerchFulfillmentHistorySection", "MerchFinanceCSV", "MerchFinancialViews",
+  "MerchAdminComponents", "MerchCategoryEditor", "MerchProductEditor", "MerchVariantEditor", "MerchEditorAreaPicker", "MerchVariantReleaseSection", "MerchStoreApprovalSection",
+  "MerchPublicationReadiness", "MerchAdminPhotoUpload", "MerchAdminFormatting", "MerchEditorDiscardButton", "MerchCollectionImportView", "MerchSizeGuideView", "MerchSizeGuideEditor", "MerchPricingPlanner", "MerchRetailPriceProposalSection",
 ];
 const violations = [];
-for (const name of ["MerchCatalogWriter", "MerchProductWriter", "MerchCatalogReader", "MerchCatalogVersion"]) {
+const productWriter = readFileSync(path.join(root, "Skydown App/Services/Merchandise/MerchProductWriter.swift"), "utf8");
+if (/\b(payload|savedPayload)\["(?:pricingPlan|costReference)"\]/.test(productWriter)) {
+  violations.push("Merch pricing: private cost planning must never enter public merchandise payloads.");
+}
+const productModel = readFileSync(path.join(root, "Skydown App/Models/Merchandise/MerchandiseItem.swift"), "utf8");
+const itemStart = productModel.indexOf("struct MerchandiseItem:");
+const keysStart = productModel.indexOf("enum CodingKeys", itemStart);
+if (/\b(pricingPlan|costReference)\b/.test(productModel.slice(keysStart, productModel.indexOf("    init(", keysStart)))) {
+  violations.push("Merch pricing: private plan must not be included in customer Codable keys.");
+}
+for (const name of ["MerchCollectionSeed", "MerchColorwayPlan", "MerchSizeGuide", "MerchCollectionVariantDraft", "MerchPricingPlan", "MerchPriceCalculation", "MerchRetailPriceProposal"]) {
+  const source = readFileSync(path.join(root, `Skydown App/Models/Merchandise/${name}.swift`), "utf8");
+  if (source.split('\n').length > 150 || /^import (Firebase\w+|SwiftUI|UIKit)/m.test(source)) {
+    violations.push(`${name}: keep the reviewed inventory independent of UI/database SDKs.`);
+  }
+}
+// Static import-asset lint: no Firebase calls or application/test execution.
+const seedSource = readFileSync(path.join(root, "Skydown App/Models/Merchandise/MerchCollectionSeed.swift"), "utf8");
+const seedIDs = [...seedSource.matchAll(/\.init\(collectionID: "([a-z-]+)", key: "([a-z-]+)"/g)]
+  .map((match) => `catalog-${match[1]}-${match[2]}`);
+const retailSource = readFileSync(path.join(root, "Skydown App/Models/Merchandise/MerchRetailPriceProposal.swift"), "utf8");
+const retailIDs = [...retailSource.matchAll(/case "(catalog-[a-z-]+)": grossMinor = ([0-9]+)/g)].map(match => match[1]);
+if (retailIDs.length !== seedIDs.length || new Set(retailIDs).size !== retailIDs.length ||
+    retailIDs.some(id => !seedIDs.includes(id))) {
+  violations.push("Merch retail proposals: cover the complete own collection exactly once, without excluded templates.");
+}
+const manifest = JSON.parse(readFileSync(path.join(root, "Skydown App/Resources/merch-collection-mockups-20261016.json"), "utf8"));
+const imageIDs = manifest.images.map((item) => item.pieceID);
+if (manifest.schemaVersion !== 1 || new Set(imageIDs).size !== imageIDs.length ||
+    imageIDs.length !== seedIDs.length || imageIDs.some((id) => !seedIDs.includes(id)) ||
+    imageIDs.some((id) => id.includes("tangajoe"))) {
+  violations.push("Merch import: preview coverage must match the current approved collection, without TANGAJOE.");
+}
+let importImageBytes = 0;
+for (const item of manifest.images) {
+  for (const side of ["front", "back"]) {
+    const data = Buffer.from(item[side], "base64");
+    importImageBytes += data.length;
+    if (data.length > 250_000 || data[0] !== 0xff || data[1] !== 0xd8 ||
+        data[data.length - 2] !== 0xff || data[data.length - 1] !== 0xd9) {
+      violations.push(`Merch import: invalid or oversized JPEG ${item.pieceID}/${side}.`);
+    }
+  }
+}
+if (importImageBytes > 1_000_000) violations.push("Merch import: reviewed JPEG bundle exceeds its 1 MB budget.");
+const guideManifest = JSON.parse(readFileSync(path.join(root, "Skydown App/Resources/merch-size-guides-20261016.json"), "utf8"));
+const guideIDs = Object.keys(guideManifest.guides);
+if (guideManifest.schemaVersion !== 1 || guideIDs.length !== seedIDs.length || guideIDs.some((id) => !seedIDs.includes(id))) {
+  violations.push("Merch size guides: every approved Piece needs an explicit model chart.");
+}
+for (const [id, guide] of Object.entries(guideManifest.guides)) {
+  if (guide.unit !== "cm" || !guide.sizes.length || !guide.rows.length ||
+      new Set(guide.sizes).size !== guide.sizes.length ||
+      guide.rows.some((row) => row.values.length !== guide.sizes.length ||
+        row.values.some((value) => !/^[0-9]{1,3}([.,][0-9]{1,2})?(\s*[-–]\s*[0-9]{1,3}([.,][0-9]{1,2})?)?$/.test(value)))) {
+    violations.push(`Merch size guides: malformed metric chart ${id}.`);
+  }
+}
+for (const [file, budget] of [
+  ['OrderView.swift', 220], ['OrdersOrderCard.swift', 400],
+  ['OrdersOverviewComponents.swift', 150], ['OrdersDetailComponents.swift', 100],
+]) {
+  const source = readFileSync(path.join(root, 'Skydown App/Views/Orders', file), 'utf8');
+  if (source.split('\n').length > budget || /^import Firebase\w+/m.test(source) || /\b(Firestore|Functions|URLSession)\s*\./.test(source)) {
+    violations.push(`${file}: customer order presentation must stay focused and free of direct IO.`);
+  }
+}
+const orderPresentation = readFileSync(path.join(root, 'Skydown App/Models/Order/OrderStatusPresentation.swift'), 'utf8');
+if (orderPresentation.split('\n').length > 100 || /^import (Firebase\w+|SwiftUI|UIKit)/m.test(orderPresentation)) {
+  violations.push('OrderStatusPresentation: keep display formatting SDK/UI independent.');
+}
+const costInput = readFileSync(path.join(root, 'Skydown App/Models/Order/ManualFulfillmentCostInput.swift'), 'utf8');
+if (costInput.split('\n').length > 100 || /^import (Firebase\w+|SwiftUI|UIKit)/m.test(costInput)) {
+  violations.push('ManualFulfillmentCostInput: keep amount validation focused and independent of UI/database SDKs.');
+}
+for (const name of ["MerchCatalogWriter", "MerchProductWriter", "MerchCatalogReader", "MerchCatalogVersion", "MerchCollectionSeedWriter", "MerchCollectionImageImporter", "MerchSizeGuideCatalog"]) {
   const relative = `Skydown App/Services/Merchandise/${name}.swift`;
   const source = readFileSync(path.join(root, relative), "utf8");
   if (source.trimEnd().split(/\r?\n/).length > 250) violations.push(`${relative}: exceeds the 250-line adapter budget.`);
@@ -22,6 +97,9 @@ for (const relative of [
   "functions/src/payments/manual-fulfillment.js",
   "functions/src/payments/manual-fulfillment-handler.js",
   "functions/src/payments/catalog-variant.js",
+  "functions/src/payments/profit-protection-readiness.js",
+  "functions/src/payments/merch-launch-policy.js",
+  "functions/src/payments/fulfillment-shipping-estimate.js",
 ]) {
   const source = readFileSync(path.join(root, relative), "utf8");
   if (source.trimEnd().split(/\r?\n/).length > 250) violations.push(`${relative}: exceeds the 250-line backend module budget.`);
@@ -40,8 +118,8 @@ for (const name of modules) {
   if (["MerchCatalogAdminStore", "ManualMerchOrdersStore", "ManualMerchFulfillmentStore"].includes(name) && /FirebaseFirestore|FirebaseFunctions|DocumentSnapshot|ListenerRegistration|\bQuery\b/.test(source)) {
     violations.push(`${relative}: order state must use the listing contract, not Firestore SDK types.`);
   }
-  const presentation = ["MerchCatalogAdminView", "ManualMerchOrdersView", "ManualMerchFulfillmentEditor",
-    "MerchFinancialViews", "MerchAdminComponents", "MerchCategoryEditor", "MerchProductEditor", "MerchEditorDiscardButton"];
+  const presentation = ["MerchCatalogAdminView", "ManualMerchOrdersView", "ManualMerchOrderCard", "ManualMerchFulfillmentEditor", "ManualMerchFulfillmentHistorySection",
+    "MerchFinancialViews", "MerchAdminComponents", "MerchCategoryEditor", "MerchProductEditor", "MerchVariantEditor", "MerchEditorAreaPicker", "MerchEditorDiscardButton", "MerchCollectionImportView", "MerchSizeGuideView", "MerchSizeGuideEditor", "MerchPricingPlanner", "MerchRetailPriceProposalSection"];
   if (presentation.includes(name) && /^import Firebase\w+/m.test(source)) {
     violations.push(`${relative}: presentation must not import Firebase; bind feature state instead.`);
   }
@@ -75,6 +153,7 @@ for (const relative of [
 }
 for (const relative of [
   "Skydown App/Views/Orders/OrderView.swift",
+  "Skydown App/Views/Orders/OrdersOrderCard.swift",
   "androidApp/src/main/java/com/nash/skyos/ui/screen/OrderScreen.kt",
 ]) {
   const source = readFileSync(path.join(root, relative), "utf8");

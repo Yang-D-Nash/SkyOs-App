@@ -2,8 +2,107 @@
 
 Statusdefinition: `[x]` bedeutet im Quelltext umgesetzt, nicht getestet, installiert oder veröffentlicht. Funktionale Abnahme übernimmt der Betreiber; keine automatischen Tests ohne neue Freigabe. Kein Cloud-Rollout aus einer Quelltextfreigabe ableiten.
 
+## Pausenstand 2026-10-16
+
+Übergabe: [pause-handoff-2026-10-16.md](pause-handoff-2026-10-16.md).
+Rechnungs-/Outboxmodule sind noch nicht verdrahtete Entwürfe. Keine neue Installation,
+kein Cloud-Rollout beim Pausenabschluss. GitHub-Checkpoint auf `main` anschließend ausdrücklich
+beauftragt; tatsächlichen Push über Remote-Commit prüfen, CI für diesen Sicherungsstand übersprungen.
+Firmenanschrift und steuerliche
+Identifikation/Kleinbetragsbehandlung bleiben zu klären; keine Rechnung live erzeugt oder versendet.
+
 ## A. Architektur und Shopify-Ablösung
 
+- [x] Separaten Kundenmail-Handler nach bestätigter Zahlung ergänzen: Artikel/Farbe/Größe/Menge, abgeglichene Bruttobeträge und Lieferhinweis; private Versandstatus ohne interne Kalkulation. Syntax/Boundary/Whitespace geprüft, keine Tests oder Cloud-Veröffentlichung. Rechnungs-PDF, Versandwiederherstellung und Versandnachweis weiterhin offen: customer-order-communication-2026-10-16.md.
+
+- [x] Aktuellen Build mit entfernter Home-Fußnote und X-only-Settingsschließen auf iPhone von Yang D. Nash installieren; devicectl bestätigt `com.skydown.ios`, Sequenz 3916. Buildlog `/tmp/skyos-settings-close-icon-20261016.log` erfolgreich. Keine Deinstallation/Datenlöschung oder Cloud-/Storeänderung; funktionale Geräteabnahme offen.
+
+- [x] Settings-Hauptansicht und Verwaltungs-Sheet: Schließen auf gemeinsames X-only-Toolbaricon umstellen, lokalisierte VoiceOver-Beschriftung/44pt-Touchfläche erhalten. Keine Rechte-/Datenänderung; Installation/Geräteabnahme offen.
+
+- [x] Funktionslose Home-Fußnote `home.hero.tagline` („Öffnen und abspielen.“) am Ende der Seite entfernen; vorhandene Musik-/Videoaktionen unverändert. Quellstelle eindeutig bestätigt, keine neue Interaktion oder Datenänderung. Geräteabnahme/Installation dieses Fixes offen.
+
+- [x] Ausdrücklich im Gespräch bestätigte Ownerabnahme für bestehenden Kauf-/Zahlungs-/Benachrichtigungsweg und manuelle POD-Beschaffung nach Zahlung speichern; sechs Wochen Lieferziel hinterlegen. Firebase-Readback: Freigabe true, Store weiterhin false. Owner-Freigabe-/Liefertexte aktualisieren, signierter Build erfolgreich. Kein eigener Kauf-/Open-/Close-Test: owner-manual-shop-release-2026-10-16.md.
+
+- [x] Nach Betreiberbefund Käuferauswahl auffindbar machen: expliziter Produktbutton und Listenbildaktion führen zur Auswahl, native Größen-/Farbpicker und Mengenstepper direkt unter Hero, alten späten Auswahlblock/überlange fixe Confidenceleiste entfernen. Verkaufsfreigabe unverändert; Geräteabnahme offen: buyer-selection-entry-fix-2026-10-16.md.
+
+- [x] Aktuellen Käufer-Katalogstand read-only abgleichen (17 Pieces/33 Colorways/149 Varianten, errors leer), aktuellen Build erfolgreich erstellen und auf iPhone von Yang D. Nash installieren, Sequenz 3892. Käufer-Auswahl im Quelltext vorhanden, funktionale Geräteabnahme offen; Shop bleibt geschlossen: customer-catalog-device-install-2026-10-16.md.
+
+- [x] Gemeinsamen Loginabschluss mit optionalem einmaligem Callback und tatsächlicher Sitzungsänderung ergänzen; zentralen Login aus Warenkorb korrekt kontextualisieren und nach erfolgreichem Schließen zum vorherigen Aufgabenmodal zurückführen. Neutraler Musik-Logintext DE/EN statt unbelegtem Libraryversprechen. Abbruch-/Formresume-/Social-/Geräteabnahme offen: auth-task-return-2026-10-16.md.
+
+- [x] Bereichsübergreifende Hierarchie über gemeinsame Hero-, SectionCard-, StatePanel- und Aktionskomponenten umsetzen: Home-Signature vs. fachliche Redaktion, lesbare Hero-Beschreibungen, ruhigere Funktionsüberschriften, klare erste Zustandsaktion und stabile Iconladegeometrie. Betroffenheitsliste für Home/Musik/Studio/Video/Shop/KI/Profil/Settings/Bestellungen dokumentiert. Kein vollständiger Screenredesign-/Abnahmenachweis: cross-app-hierarchy-2026-10-16.md.
+
+- [x] Musikbühne nach Urban Cinema/Clear Control trennen: fotografischer Fokus oben, ruhige themengerechte Aktionen unten; redaktioneller Künstlername statt konkurrierendem Brush-Hero, Disc-Dekoration entfernen. Artistselektion klarer umranden und nur bei Wechsel auslösen. Visuelle Geräte-/Kontrastabnahme offen: urban-cinema-music-stage-2026-10-16.md.
+
+- [x] Bestell-/Checkoutantworten an UID und lokale Sitzung binden, parallele Vorbereitung/Warenkorbmethoden sperren und kontofremde Checkout-Rückkehr in Kundenansicht ignorieren. Hinzufügen 1–10 pro Variante begrenzen und Varianten-ID für Mengenänderung berücksichtigen. Backend-/Zahlungs-/Geräteabnahme offen: checkout-account-context-2026-10-16.md.
+
+- [x] Home-Projektentwurf um lesbare Textvorschau und nutzerbestimmte native Weitergabe ergänzen; keine Versand-/Buchungsbestätigung suggerieren. Account-/Locked-/Feldgrenzengates erhalten, deutsche Texte und statischen Bausteinguard ergänzen. Automatischer Anfrage-/Empfangsabschluss und bestätigte Kontaktziele bleiben offen: project-inquiry-user-handoff-2026-10-16.md.
+
+- [x] Appweiten evidenzbasierten Audit mit Primärquellen, Rollen-/Nutzerwegmatrix, 16 priorisierten Befunden, eigenständiger Designrichtung und IA-Alternativen erstellen. Quellenindex: 117 Viewdateien / 68 Präsentationsstellen, keine Runtimevollständigkeit. Artist-/Musikkatalogantworten requestgebunden absichern und Typografie-Fallback dynamisch machen. Signierter Build/statische Prüfungen erfolgreich; visuelle und funktionale Abnahme offen: global-product-design-audit-2026-10-16.md.
+
+- [x] Settingsbereichsauswahl in reinen Präsentationsbaustein mit erklärten Zielen auslagern; Rechte unverändert. Avatarzuschnitt explizit begrenzen, lange Profilnamen/Kurzzeilen umbrechen lassen und Socialaktionen mit Text-/Iconfallback versehen. Geräte-/Kontoflowabnahme offen: profile-settings-orientation-2026-10-16.md.
+
+- [x] Gemeinsame iPhone-Kopfleiste vereinfachen: direkter Warenkorb statt doppelter Settingsaktion, Menü/Konto bleibt erreichbar; 44pt-Touchflächen und zugängliche Badges ergänzen. Video-Rückweg/Hinzufügen auf kompakte Toolbaraktion umstellen, Clipauswahl reaktiv machen ohne erneuten Auswahlaufruf auf aktivem Clip. Geräte-/Providerabnahme offen: video-session-toolbar-2026-10-16.md.
+
+- [x] Wiederverwendbare zugänglich benannte Toolbaraktion mit 44pt-Touchfläche/Text-Icon-Fallback ergänzen; Artist- und Katalogeditoraktionen platzsparend integrieren. Bot-/Agentstatus und KI-Bildtitel nicht mehr schrumpfen. Neue Komponenten statisch auf Schicht/Größe begrenzen. Gesamt-Screen-/Geräteabnahme offen: compact-actions-typography-2026-10-16.md.
+
+- [x] Artist-Editor gegen unbeabsichtigtes Verlassen absichern: Verwerfbestätigung, interaktives Schließen während Editieren sperren, Zurück bei Speichern/Uploads sperren, Mehrfachsave verhindern. Identitätsänderung nur Owner auch in UI/Save-Vorbedingung; Artist-Editor verständlich benennen. Geräte-/Kontowechselabnahme bleibt offen: artist-edit-exit-role-2026-10-16.md.
+
+- [x] Home-Studioeinstieg mit bestehendem NICMA-Angebot verbinden und Projektentwurf als Nebenaktion erhalten; Musikrouter erkennt NICMA STUDIO. NICMA-Profilwechsel in erklärenden Präsentationsbaustein auslagern, während Bearbeitung sperren, lokale Viewzustände je Profil trennen. Deutsche Settings-Bereiche verständlich benennen. Funktionale Abnahme und Übersetzungen offen: home-nicma-connected-flow-2026-10-16.md.
+
+- [x] Appweites iOS-Einstiegs-/Rolleninventar mit priorisierten vollständigen Nutzerwegen erstellen; belegte Befunde und offene Abnahme trennen. Musik-Shell/Präsentation aus MainTabView herauslösen und Artist-Rückweg zum normalen Katalog vereinheitlichen. Gesamtinventar/Android/Runtime bleiben offen: app-experience-inventory-2026-10-16.md.
+
+- [x] Konkreten Kunden-Shopblocker im Quelltext beheben: geschlossener Store verdeckt nicht mehr den gesamten veröffentlichten Katalog; Pausenhinweis oben. Admin-Browse nicht mehr als geöffneter Shop behandeln. Appweiten UX-/Rollen-/Modularisierungsplan neu auf funktionale Wege ausrichten; keine Gesamtfertigquote. Geräteabnahme offen: product-experience-reset-2026-10-16.md.
+
+- [x] Finalen 17-Piece-/Colorway-Build auf iPhone von Yang D. Nash installieren; `devicectl` bestätigt Bundle `com.skydown.ios`, Sequenz 3844. Keine Deinstallation/kein Datenreset. Funktionale Geräte-/Zahlungsabnahme und Storeöffnung bleiben offen: full-merch-collection-2026-10-16.md.
+
+- [x] Gesamte vereinbarte 17-Piece-Kollektion fotografisch vervollständigen: 33 Colorways, 66 echte PODpartner-Ansichten, alle 149 Varianten mit Bildern. Import/Download-Hashes und Readback erfolgreich; öffentlicher Katalogaudit ohne Befunde. Alle Pieces sichtbar konfiguriert, 15 verkaufsfreigegeben, Full-Zip/Tank nur Vorschau. iOS-Farb-/Größenanzahlen und nicht kaufbare Vorschau ergänzen, finaler Build erfolgreich. Neue Installation, Geräte-/Checkoutabnahme und Storeöffnung offen: full-merch-collection-2026-10-16.md.
+
+- [x] MAIN-T-Shirt im offenen PODpartner-Designer ohne Vorlagenspeicherung erfassen: sechs echte Front-/Back-Renderings in Black, Off White, Heather Gray. 270.424 Bytes in Firebase Storage ergänzen, Download-Hashes prüfen, allen 18 bestehenden Varianten passend zuordnen und zurücklesen. Keine Preis-/Storeänderung. Andere Pieces und neue Geräteinstallation offen: main-t-shirt-colorway-import-2026-10-16.md.
+
+- [x] Optionale echte Variantenbilder durch Modell, Firebase-Lesen/-Schreiben und Admineditor führen; Detailgalerie auf exakte Variante abstimmen, Bildindex zurücksetzen und fehlende Farbaufnahme ausdrücklich kennzeichnen. Maximal acht HTTPS-Bildadressen pro Variante. Echte weitere Mockups, gebündelte Farbpflege, Android und Geräteabnahme offen: merch-variant-images-2026-10-16.md.
+
+- [x] 15 vorbereitete Start-Pieces, drei Kategorien und 127 Varianten in Firebase freigeben und zurücklesen; Store geschlossen und Owner-Kostenfreigabe unverändert lassen. Farbauswahl lokal als adaptives Raster, keine erfundenen Ersatzgrößen und positiver Detailpreis. Farbbezogene Mockups und Geräteabnahme offen: merch-catalog-publication-2026-10-16.md.
+
+- [x] Geladenen leeren Shop als eigenen Markenraum ohne leere Filter/Null-Kennzahlen gestalten; direkter Musikweg mit Reviewgate, Owner-Shopsteuerung und Refresh erhalten. Geschlossen/Laden/Fehler getrennt. shop-waiting-experience-2026-10-16.md.
+
+- [x] Gesamterlebnis-/Flowplan mit explizitem Nutzerchat (nicht KI), Navigationszielbild und Abnahmematrix festhalten; normalen doppelten Musik-Einstieg durch direkten Katalogstart plus Studioaktion ersetzen. Chat und Shop-Leerraum im Plan, noch nicht umgesetzt. integrated-product-experience-plan-2026-10-16.md.
+
+- [x] Kuratierten Shop-Einstieg auslagern und Textzettel-Leiste durch visuelle Piece-Auswahl mit Katalogbildern ersetzen; adaptive Überschrift, lesbare Produktnamen und neutrale Bildfallbacks ergänzen. Preise/Detailnavigation unverändert. shop-editorial-experience-2026-10-16.md.
+
+- [x] Kollaborationszeile/Socialaktionen aus VideoHub auslagern; horizontale 28pt-Linkkapseln durch klar benannte, vertikal erreichbare Aktionen mit 44pt-Mindesthöhe ersetzen und ungenutzten Altbutton entfernen. Link-/Geräteabnahme offen. collaboration-social-2026-10-16.md.
+
+- [x] Equipment-Detailansicht aus VideoHub auslagern und mit Bild-vor-Text-Hierarchie/Video-Lichtwelt versehen; Equipment-/Kollaborationszeilen für große Schrift adaptieren, Namens-/Highlightschrumpfung entfernen. Geräte-/Linkabnahme offen. video-context-details-2026-10-16.md.
+
+- [x] Video-Fokusdetails aus Playeroverlay in lesbaren separaten Baustein verschieben; Beschreibung nur einmal aufklappbar, Lade-/Leerzustände unterscheiden. Provider-/Geräteabnahme offen. video-focus-details-2026-10-16.md.
+
+- [x] Öffentliche Videoseite um kompakte aufklappbare Clip-Auswahl unter dem Fokusplayer ergänzen; Auswahl von Wiedergabestart trennen und redaktionellen Einstieg vereinfachen. Provider-/Scroll-/Geräteabnahme offen. video-selection-experience-2026-10-16.md.
+
+- [x] Studio-Angebot als offene nummerierte Leistungsliste statt verschachtelter Preiskarten gestalten; doppelte Bio entfernen und Music-/Studio-Wechsel adaptiv machen. Preise/Callbacks unverändert, keine Buchung ergänzt. studio-service-experience-2026-10-16.md.
+
+- [x] Künstler-Trackzeilen in SDK-freie MusicPreviewTrackRow auslagern; fehlende Hörprobe, wartende Wiedergabe, laufendes Audio und Retry sichtbar unterscheiden. Mini-Player auf gemeinsame Paneloberfläche umstellen. Keine Pause-/Resume-Implementierung; funktionale Audioabnahme offen. music-preview-row-2026-10-16.md.
+
+- [x] Künstlerdetailfluss verdichten: Bio als natives Disclosure, drei Songs mit Erweiterung auf geladene Liste, adaptive externe Links und Editorinfos nur für Bearbeiter. Aufklappzustand bei Künstlerwechsel zurücksetzen; Geräteabnahme offen. artist-experience-followup-2026-10-16.md.
+
+- [x] Künstlerseiten an Musik-Lichtwelt und Markentitel anbinden; Spotlight als nativen Preview-Button mit sichtbarem fehlender-Hörprobe-Zustand statt Tippgeste darstellen. LIVE-/In-Arbeit-Pauschallabels korrigieren; Audio-/Geräteabnahme offen. artist-experience-followup-2026-10-16.md.
+
+- [x] Musik-Einstieg kompositorisch überarbeiten: sichtbarer Masthead, fotografische Künstlerbühne, horizontale Auswahl statt wiederholter Aktionskarten; direkte Suchergebnisse erhalten. Zwei SDK-freie Präsentationsmodule ergänzen und alte lokale Kartendarstellung entfernen. Visuelle/Funktionsabnahme und neue Installation offen; music-editorial-experience-2026-10-16.md.
+
+- [x] Settings-Aboübersicht/-Produktkonfiguration und Accountheader modularisieren und branden; adaptive Aktions-/Statusgruppen, technische ID-Felder und gemeinsame Fehlerkarten ergänzen. Kauf-/Restore-/Rollenlogik unverändert. Settings-Rootgrenze auf 6.000 Zeilen senken; Geräte-/Storeabnahme offen. membership-account-branding-2026-10-16.md.
+
+- [x] Fünf Settings-Detailkomponenten für Zahlungsanbieter, Backend-Secrets, Bankdaten und Artistpflege auslagern und branden; adaptive Status-/Aktionsgruppen, gemeinsame Namensfelder und lesbare Editorauswahl ergänzen. Admin-Workspace-Lichtwelt und Locked-Hinweise vereinheitlichen. Settings-Rootgrenze auf 6.300 Zeilen senken; funktionale/visuelle Abnahme offen. settings-detail-branding-2026-10-16.md.
+
+- [x] Breiten iOS-Markenpass über Auth/Profil/Settings, Owner-Hub, KI-Hub/Composer/Chatverwaltung, Musik-/Videodetails, Produkt-/Bestelldetails, Shopverwaltung sowie Anfrage-/Erfassungssheets integrieren. Gemeinsame lokale Screen-Lichtwelt ergänzen; native Mengen-/Preisdarstellung und Zugriffsgates erhalten. Detailabnahme und Android-Parität offen; screen-branding-coverage-2026-10-16.md.
+
+- [x] Screenübergreifende Markenhierarchie um wiederverwendbare Screenüberschrift erweitern; SectionCard/StatePanel auf Markentypografie und kontrastfähige Flächen abstimmen. Rechtliches, Video-Kollaborationen/-Ladefehler und Shop-Featured konkret integrieren. Gesamtabdeckung bleibt offen: screen-branding-coverage-2026-10-16.md.
+
+- [x] Agent-Notizeditor in fokussierte View und SDK-freien Draft-Store zerlegen: Schreibfehler sichtbar, Schließen erst nach Erfolg, Mehrfachaufrufsperre, Lösch-/Verwerfbestätigung. Kontogebundene Editoraktionen und veraltete NoteStore-Leseantworten absichern. Funktionale Offline-/Kontowechselabnahme bleibt offen; siehe agent-note-editor-2026-10-16.md.
+
+- [x] Manus-Key-Validierung in SDK-freien Vertrag, injizierbaren Firebase-Adapter und MainActor-Store trennen. Direkten Callable-Zugriff aus Settings entfernen; laufende Ergebnisse bei Konto-/Keywechsel und Verlassen invalidieren, Provider-Rohmeldungen nicht anzeigen. Funktionale Abnahme offen; settings-manus-modularity-2026-10-15.md.
+- [x] Sieben Settings-Präsentationsmodule aus der Großdatei lösen: Eingaben, Profil, Hero, Owner-Kommandos, Oberflächen, Status/Aktionen und Admin-Navigation. Passive Badges von echten Buttons unterscheiden; VoiceOver-Namen und große Schrift verbessern. Statischen Settings-Guard in Hygiene-CI ergänzen; Restdatei mit ca. 6.800 Zeilen bleibt Migrationsarbeit. settings-component-modularity-2026-10-15.md.
+- [x] Home-UI nach Verantwortung zerlegen: Produktivitätsübersicht/-zeilen/-aktionen, Owner-Bereich, Mediensektionen, Vollbildvideo sowie Erfassungs-/Verwaltungssheets. Home-Einstieg unter 650 Zeilen; Budget-/Layerguard in Hygiene-CI verdrahtet. Sheet-Mutationszustand getrennt, Speicherfehler sichtbar statt stillschweigendem Schließen; funktionale Abnahme offen. Siehe home-component-modularity-2026-10-15.md.
+- [x] Home-Briefing-Zustand in injizierbaren MainActor-Store auslagern: Request-Token, Claims-Retry, Ergebnis/Fehler und Invalidierung bei Konto-/Ownerwechsel. Home bindet Zustand und delegiert Aktionen. Funktionale Sitzungs-/Retryabnahme bleibt offen; briefing-state-modularity-2026-10-15.md.
+- [x] Home-Briefing-Transport/Claims-Retryklassifizierung in injizierbaren Firebase-Adapter, Antwortauswertung in SDK-freien Parser und typisierten Vertrag auslagern; direkte FirebaseFunctions-/JSON-Auswertung aus Home entfernen. Stateholder anschließend umgesetzt; funktionale Responseabnahme offen; briefing-service-modularity-2026-10-15.md.
+- [x] Launch-Altimplementierung entfernen, Intro-UIKit-Brücke separieren und Home-Briefing-Wertmodell/Ergebnisdarstellung herauslösen; fokussierten statischen Boundaryguard ergänzen. Home-Orchestrierung/weitere Großdateien bleiben offen; code-modularity-research-2026-10-15.md.
 - [x] iOS-Shopverwaltung in zwölf Module aufteilen.
 - [x] Manuellen Fulfillment-Handler aus Functions-Einstieg auslagern, Infrastruktur injizieren.
 - [x] Shopify-Settings, Listener, Collection-/Sync-Aufrufe und sechs ungenutzte native Providerdateien entfernen.
@@ -43,6 +142,38 @@ Statusdefinition: `[x]` bedeutet im Quelltext umgesetzt, nicht getestet, install
 
 ## C. Gesamte App und Kosten
 
+- [x] Screenübergreifendes Paket für Profil/Galerie, Musik-/Video-Leerzustände, Bot/Agent-Nutzungshinweise/Membership, Support und Produktionsanfrage integrieren; Premium-Eingabefelder in Login/Registrierung/Checkout/Profil erben gemeinsame Field-Tokens. Vier Profilmodule, Lead-Sheet/Formmodule und gemeinsames Abo-Sheet getrennt. Sechster statischer Screen-Guard in Hygiene-CI. Detail-/Composer-/Adminzustände, Android und gesamte Geräte-/Funktionsabnahme offen; remaining-screens-integration-2026-10-16.md.
+- [x] Kundenbestellansicht in Root/Karte/Overview-/Metabausteine und SDK-freie Statusformatierung zerlegen; gemeinsame StatePanel-/Section-/Badge-/Disclosurelayouts integrieren. Checkout-Rückkehr neutral statt pauschalem Erfolgssymbol, mit explizitem Zahlungsprüfungshinweis. Status-/Währungs-/Listener-/Geräteabnahme offen; customer-orders-design-integration-2026-10-16.md.
+- [x] Bestellübersicht in wertbasierte Orderkarte und Listenkomposition trennen, gemeinsame Disclosure-/Status-/Aktionskomponenten nutzen. Leere Suche erklärt und löschbar; Retry nach Folgeseitenfehler erhält Cursor/geladene Einträge statt Initialreload. Geräte-/Pagination-/Kontowechselabnahme offen; order-list-design-integration-2026-10-16.md.
+- [x] Manuelle Abwicklung auf gemeinsame Felder, Statuskarten und adaptive Aktionen integrieren; Historie separiert, Kostenparser zwischen Feldhinweisen/Store geteilt, Feedback explizit typisiert und parallele Zustellstatusabfragen gesperrt. Keine Preis-/Zahlungs-/öffentliche Datenvertragsänderung. Geräte-/Server-/Konfliktabnahme offen; fulfillment-design-integration-2026-10-16.md.
+- [x] Shop-Produkt-/Kategoriepflege auf gemeinsame Felder/Schalter/Statuskarte integrieren, Variantendarstellung mit Bindings separieren, direkte numerische Feldhinweise ergänzen und lokale Save-Mehrfachaufrufe sperren. Preis-/Steuer-/Persistenzlogik unverändert; Geräte-/CRUD-/Konfliktabnahme offen. shop-admin-design-integration-2026-10-16.md.
+- [x] Gemeinsame adaptive Aktionsgruppe in Home-Erfassen/Kennzahlen/Ownerbriefing und Settings-Shortcuts/Owner-Kommandos einsetzen. Home-Schnellaktionsbutton auf vorhandenen Markenbutton konsolidiert; Kennzahlenchips mit Mindesttouchhöhe/Textumbruch. Aktions-/Geräte-/Lokalisierungsabnahme offen; design-system-component-plan.md.
+- [x] Gemeinsame Toggle-Zeile/-Tokens mit großer Schrift, Disabled-Umgebung und nativer Accessibility-Repräsentation ergänzen. Settings, Home-Fälligkeit und Katalogfilter migriert; bestehenden PremiumToggleStyle modularisiert und Reduce-Motion-konforme Mikroanimation integriert. Funktions-/VoiceOver-/Geräteabnahme offen; design-system-component-plan.md.
+- [x] Vorhandene Panel-Oberfläche modularisieren und um quiet/Accessibility-Fallback erweitern; Panel-Tokens und generische SectionCard ergänzen, Settings-Sektionen und Musik-/Video-Disclosure migriert. Keine zweite globale Oberflächenimplementation. Appweite visuelle Kontrast-/Reduce-Transparency-Abnahme offen; design-system-component-plan.md.
+- [x] Gemeinsame Disclosure-Komponente mit semantischen Tokens, nativer Aufklappsemantik, Kontrastrand und Reduce-Motion-Verhalten ergänzen; drei Musik-/Videoabschnitte migriert, Bindings und Scrollanker erhalten. Geräte-/VoiceOver-/Medienabnahme offen; design-system-component-plan.md.
+- [x] Echte gemeinsame Text-/Secure-/Editor-Komponenten auf Feld-Tokens aufbauen; Settings-Kompatibilitätshüllen und fünf Home-Erfassungsfelder anbinden. Fokus-/Keyboardaktionen zentral, technische Eingaben ohne Autokorrektur. Keine Fach-/Persistenzlogik im Designsystem; statische Guard-Erweiterung. Geräte-/Keyboard-/VoiceOver-Abnahme offen; design-system-component-plan.md.
+- [x] Gemeinsame Feld-Tokens/-Oberfläche für Fokus/Fehler/Disabled und Kontrast ergänzen; alle drei Settings-Eingabetypen migriert, optionale Feature-Fehlermeldung und Reduce-Motion-konforme Fokusanimation. Feldvalidierung je Feature und visuelle/VoiceOver-Abnahme offen; design-system-component-plan.md.
+- [x] Wiederverwendbare Statuskarte/-Badge mit semantischen Tokens auf vorhandenen Grundlagen ergänzen; beide Settings-Statuskarten und Badge migriert. Skalierende Texte, Heading-/Icon-Semantik und erhöhter Kontrastrand; keine automatische Animation. Statischer Designguard ergänzt. Visuelle/VoiceOver-/Kontrastabnahme und weitere Featuremigration offen; design-system-component-plan.md.
+- [x] Gemeinsame Auswahlkarte mit semantischen Komponenten-Tokens auf bestehenden Farb-/Layout-/Motiongrundlagen beginnen; Settings-Erscheinungsauswahl migriert. Zustandsanimation mit Reduce-Motion-Fallback, Kontrastrand und Selected-Semantik. Appweite Migration/Android/visuelle Kontrastabnahme offen; design-system-component-plan.md.
+- [x] iOS-Start-Landing modernisieren: lokale Logomaske, Hell/Dunkel nach Einstellung, ein Home-CTA und klare Bereichsziele, scrollbar/große Schrift, Intro freiwillig statt automatischem Tonstart. OS-Launchscreen/Android und Geräte-/Analyticsabnahme offen; launch-modernization-2026-10-15.md.
+- [x] Zusammenhängendes iOS-Admin-UI-Paket: adaptive Katalogzeilen/-Bereichswahl, lesbare Quellenfehler, Lade-/Fehler-/Leerzustände in Bestellungen, Upload-/Speicherfeedback und Tastaturbedienung in Piece/Kategorie/Abwicklung. Datenlogik unverändert; Geräte-/Lokalisierungs-/Androidabnahme offen. Siehe admin-ui-workflow-2026-10-15.md.
+- [x] iOS Profil/Settings: adaptive Identitäts-/Meta-/Linklayouts, skalierender Profilname, lesbare Bio/Uploadanzeige, korrekte Linkzählung und adaptive Settings-Shortcuts. Headeroverlays, Editierflows/Adminlisten, Android und visuelle Abnahme offen.
+- [x] iOS-Checkoutlayout fortsetzen: Zahlmethoden einspaltig bei großer Schrift mit ausgewählter Semantik und ungekürzten Erklärungen; Variantbadges/Mengenaktionen und Bestätigungszeilen adaptiv. Zahlungs-/Mengenlogik unverändert, Geräte-/Funktionsabnahme offen.
+- [x] iOS-Produktfooter/Warenkorb: adaptive Summen-/Artikelübersicht, ungekappter Titel bei großer Schrift, scrollbare Bestellbestätigung und gestapelte Aktionen. Finanzlogik unverändert; übrige Checkoutlayouts/visuelle Abnahme offen.
+- [x] Inhaltsflächenpaket iOS: Tracklayout/-aktionen bei großer Schrift stapeln, Videothek-Laden/Fehler auf StatePanel, Produktvarianten mit Touch-/Auswahlsemantik und Mengenbuttons mit Grenzsperren/Labels. Weitere Player-/Detail-/Checkoutzustände und visuelle Abnahme offen; media-product-quality-2026-10-15.md.
+- [x] iOS-KI-/Agent-Einstiege mit semantischen skalierenden Titeln; KI-Header bei großer Schrift stapeln, unbelegtes Live-Badge entfernen und Composer-Tiefenerklärung ungekürzt anzeigen. Restliche Chips/Composer/Android und Geräteabnahme offen.
+- [x] iOS-Agentfehler auf gemeinsamen StatePanel migrieren (Retry/Upgrade erhalten, keine Textkappung); Shop-Statuskarten mit Body-Schrift und Mindestaktionshöhe verbessern. Visuelle/Action-Abnahme offen, keine Zahlungslogikänderung.
+- [x] Gemeinsame Zustandsanzeigen beginnen: iOS-StatePanel in Shopladen/Profilgalerie integrieren; vorhandenes Android-StatePanel mit Body-Schrift, Heading-Semantik und Ladesperre verbessern. Vollständige Fehler-/Offline-/KI-Migration und visuelle Abnahme offen.
+- [x] Plattformübergreifendes Grundlagenpaket: Android-Lichtwelten für Musik/Video/Shop/KI/Agent anschließen und Interface-Metadaten auf Systemschrift bringen; iOS-Videoatmosphäre explizit integrieren. Zustands-/Accessibilityparität und visuelle Abnahme offen; siehe app-wide-foundations-2026-10-15.md.
+- [x] iOS-Entdecken-Karten mit lokalisierten Zielbeschreibungen, umbrechendem Untertitel und Screenreader-Hinweis ergänzen; kompakte Portal-Chips auf Mindest-Touchfläche bringen. Geräte-/Layoutabnahme und Android offen.
+- [x] Briefing-UI bereinigen: doppelte Root-Exportwege entfernen, Kopierfeedback, semantische Überschriften, zusätzliche Listenformate und eigener Hinweis für wartende Runs. Kein Polling, keine Geräte-/Funktionsabnahme.
+- [x] iOS-Ownerbriefing mit UUID-Anfragegeneration und Invalidierung bei Konto-/Ownerwechsel absichern; alte Ergebnisse, Retrypfade und Completion-Status verwerfen, vorbereitete Exportdaten leeren. Keine serverseitige Run-Stornierung, Funktionsabnahme offen.
+- [x] Serverquelltext: direkte Privat-zu-Team-Kopien in Webhook-Parsing und Fallbackwegen entfernt; iOS prüft Konto/Ownerstatus erneut vor Briefingdarstellung. Nicht deployt, keine Run-/Inhaltsabnahme; Sessiongeneration und explizite Inhaltsfreigabe bleiben offen.
+- [x] iOS-Briefing-Lesbarkeit und Export überarbeiten: Body-Schrift/Textauswahl, adaptives Aktionslayout, privater Export mit Bestätigung, lokale Share-Sheet-Präsentation und kodierte WhatsApp-URL/Fallback. Backend-Privat-/Gruppenfallback und Geräteabnahme ausdrücklich offen; siehe briefing-sharing-handoff-2026-10-15.md.
+- [x] Erstes iOS-Wolkenlicht-Fundament mit semantischen Bereichs-/Zustandsrollen, Hell/Dunkel-Intensitäten und Accessibility-Fallbacks. Home/Music/Shop und Hauptnavigation angebunden; übrige Zustandsintegration, visuelle Abnahme und Android offen. Details in atmosphere-worlds-2026-10-15.md.
+- [x] Produktive Home-Entdecken-/Hero-Aktionen für Musik/Video an Hauptnavigation anbinden statt nicht mehr vorhandene Scrollanker anzusteuern; Video-Nebenbereiche und Musik-Einleitung aufklappbar machen. Funktions-/Geräteabnahme noch offen; Android unverändert.
+- [x] iOS-Atmosphärenlogo proportional innerhalb der verfügbaren Fläche zentrieren und schwarzen Assetgrund per Helligkeitsmaske entfernen. Betrifft gemeinsame Hintergründe; separate Hero-Markenkacheln und Android noch offen. Vollständiger iOS-Debugbuild am 15.10.2026 erfolgreich, keine visuelle Geräteabnahme/Installation dieses Pakets.
+- [x] Erste Typografie-Trennung im Quelltext: iOS-Interface nutzt semantische Systemschrift, Android-Body/Labels und kompakte Titel nutzen Default-Familie; Marken-Displayrollen bleiben erhalten. Swift-Syntax und statische Shopgrenzen geprüft, kein vollständiger Build/keine Geräteabnahme dieses Pakets. Individuelle Font-Overrides noch inventarisieren.
 - [ ] Home/Music/Video/Galerie/Profile/Settings gegen einheitliche Komponenten- und Accessibilityregeln abschließen.
 - [x] Native Standard-Textpfade an Server-Streaming mit Autorisierung vor Generierung anbinden; direkten Modell-Fallback entfernen.
 - [ ] Verifizierte EUR-Kostenschätzungen, Modell-/Fallbackkosten, übrige KI-Routen und tatsächliche Abrechnung gegen das 15-EUR-Owner-Budget abnehmen. Kein garantierter Rechnungsdeckel.
@@ -50,6 +181,62 @@ Statusdefinition: `[x]` bedeutet im Quelltext umgesetzt, nicht getestet, install
 - [ ] CI-Spending/Branch-Schutz und getrennten Releaseprozess auf GitHub konfigurieren (nicht lokal simulierbar).
 
 ## D. Sicherung, Geräte und Veröffentlichung
+
+- [x] Full-Zip auf ausdrücklichen Wunsch tatsächlich in Firebase vervollständigen: 18 eigene SKU-/Größen-/Farbvarianten und 89,90 EUR per updateTime-geschütztem Commit; keine Verkaufsflags geändert. Gesamtkatalog 149 SKUs ohne fehlende/globale Duplikate geprüft; signiert gebaut und auf Yangs iPhone installiert. Full-Zip-Budget/Checkout-Scope weiterhin getrennt offen; main-fullzip-three-colorways-2026-10-16.md.
+
+- [x] Owner-Freigabeweg ergänzen: Varianten gesammelt nach lokaler Prüfung/Bestätigung im Entwurf schalten, getrennte ausdrückliche Owner-Kosten-/Liefer-/Zahlungsprüfbestätigung in Shopsteuerung, danach bestehender Öffnungsschalter mit Configprüfung. Signierter Build/Shopguard bestanden, keine Funktionsabnahme/Livefreigabe; owner-variant-release-flow-2026-10-16.md.
+
+- [x] iOS-Owner-Schalter absichern: unbekannter Status geschlossen, parallele Toggleaktionen verhindern; Öffnen mit veröffentlichtem Piece und transaktionaler Config-/Stripe-/Kostenfreigabeprüfung, konkrete Fehlermeldungen; Schließen ohne Freigabehürden. Nur lokaler Quelltext, keine Liveöffnung oder Widerruf bestehender Stripe-Sessions; owner-store-switch-2026-10-16.md.
+
+- [x] MAIN Full-Zip auf Owner-bestätigte Light Gray/Grey Blue/Red planen; einmalige Editoraktion für 18 gesperrte Größen-/Farbvarianten und 89,90-EUR-Basis/Variantenpreis ergänzen. Signiert gebaut und auf Yangs iPhone installiert. Speicherung durch Owner im Editor noch auszuführen; keine Livevarianten-/Startscopefreigabe. main-fullzip-three-colorways-2026-10-16.md.
+
+- [x] Konsolidierten neuesten iOS-UI-Stand auf ausdrücklichen Wunsch signiert bauen und auf iPhone von Yang D. Nash installieren: BUILD SUCCEEDED, devicectl bestätigt com.skydown.ios. Keine Datenrücksetzung, kein automatischer Appstart/Shopöffnung/Kauf; manuelle Gesamt-Abnahme weiterhin offen. yang-iphone-installation-2026-10-16.md.
+
+- [x] Fünftes lokales Doomscrolling-Paket: Shopkonfiguration in drei Aufgaben mit gepinntem Picker, FAQ-/Inspirationspflege kompakt aufklappbar bei erhaltenen Parent-Entwürfen; keine Autosaves/Cloudänderung. Statische Shop-/Settingsgrenzen bestanden, manuelle Geräteabnahme/Android und weitere Ownerbereiche offen; bounded-app-navigation-2026-10-16.md.
+
+- [x] Viertes lokales Doomscrolling-Paket: Einstellungen-Bereichsmenü gepinnt, KI-Sessionauswahl mit Suche/acht Einträgen pro Seite, Streaming folgt nur nahe dem unteren Rand; manuelle Neueste-Nachricht-Aktion. Vorhandener KI-Chat, kein Nutzerchat. Statische Shop-/Settingsgrenzen bestanden, Funktions-/Geräteabnahme und Android offen; bounded-app-navigation-2026-10-16.md.
+
+- [x] Drittes lokales Doomscrolling-Paket: Shop sechs Pieces/Seite plus Suche/keine-Treffer-Zustand und optionale kuratierte Auswahl; Profilgalerie acht Bilder/Seite; Bestellungen sechs/Seite. Gemeinsame Seitensteuerung, Reset bei Inhalts-/Filterwechsel; keine Checkout-/Cloudänderung. Android, übrige Screens und Geräteabnahme offen; bounded-app-navigation-2026-10-16.md.
+
+- [x] Zweites lokales Doomscrolling-Paket: Musik-Suche/Künstlerrail auf sechs Einträge pro Seite, bewusste gemeinsame Seitensteuerung mit Video, Reset bei Suche/Katalogänderung; Home-Servicekapitel standardmäßig geschlossen. Keine Daten-/Abfragebegrenzung behauptet, keine Funktions-/Geräteabnahme, Installation oder Cloudänderung; bounded-app-navigation-2026-10-16.md.
+
+- [x] Erstes Doomscrolling-UI-Paket lokal umsetzen: Piece-Editor in sechs gezielt anwählbare Bereiche mit gepinntem Picker trennen, Varianten kompakt aufklappen; Video-Filmauswahl auf sechs Clips pro Seite begrenzen. Keine Zoom-/Accessibilitysperre, keine Cloudänderung; appweite/Android-Fortsetzung und Geräteabnahme offen. bounded-app-navigation-2026-10-16.md.
+
+- [x] Betreiberfreigegebene DE-/Stripe-Planbudgets live übernehmen: sieben Schutzfelder maskiert zurückgelesen, 15 private Stückkostenbudgets und 10-EUR-Mindestbeitrag je Piece gespeichert. Originalreferenzen/Annahmen erhalten; Tank und MAIN Full-Zip zurückgestellt. 15er-Policy erfolgreich deployt und Scope de-stripe-15-v1 live; Shop/Kostenfreigabe weiterhin false. merch-approved-budget-15-2026-10-16.md.
+
+- [x] DE-Standardversand im angemeldeten PODpartner-Konto erneut lesen und aktuelle öffentliche Stripe-Kartenpreise recherchieren; konkrete 16-Piece-Planung mit 5,5%+0,35 EUR Payment, 7,50/4,50 EUR POD-Versandbudgets und getrennten Reserven rechnen. Nur Vorschlag, kein bestätigter Vertragstarif; Tank unterschreitet 5-EUR-Ziel nach Reserven knapp. Keine Livekonfiguration/Verkaufsfreigabe; merch-launch-cost-envelope-2026-10-16.md.
+
+- [x] Mehrstück-Margenschutz ergänzen und gezielt in submitMerchOrder/startMerchCheckout erfolgreich deployen (beide Updates/Deploy complete bestätigt): echte Stückzahl und ausdrückliche POD-Zusatzversandkosten je Lieferzone; fehlender Ansatz sperrt bei aktiviertem Schutz. Centarithmetik/Safe-Integer-Prüfung, Syntax/Shopguard bestanden, keine Funktionstests; merch-multi-shipping-2026-10-16.md.
+
+- [x] Gezielter Backendrollout nur submitMerchOrder/startMerchCheckout (us-central1, Node22) erfolgreich, Firebase CLI bestätigt beide Updates und Deploy complete. Startpolicy / Kostenkonfigurationsprüfung / falsche Shopify-Sync-Sperre in diesen Routen veröffentlicht. launchScope DE/Stripe/16 live, isOpen=false und launchCostsReviewed=false bestätigt. Kein Rules-/Webhook-/KI-Rollout, keine Variantenfreigabe/Zahlungsabnahme. merch-germany-launch-2026-10-16.md.
+
+- [x] Betreiberentscheidung DE / Stripe / 16 Pieces ohne MAIN Full-Zip in fokussierter serverseitiger Startpolicy vorbereiten; exakte IDs und ausdrückliches Kostenfreigabe-Gate. Syntax/Shopguard bestanden. Noch nicht deployt/konfiguriert; fehlender CLI-Deploymentzugang und vollständige Gebühren-/Mehrstückversandkalkulation verhindern seriöse Verkaufsfreigabe. merch-germany-launch-2026-10-16.md.
+
+- [x] Restliche drei private Kostendokumente MAIN Full-Zip / HORIZON Tank / Sweatshirt mit datierter Angebotsquelle und EUR-Basiskosten über Firebase Console anlegen; damit 17/17 Basis-Stückkosten vorhanden. Keine öffentlichen Kosten, Preis-/Verkaufsflags oder Tarife geändert. Vollständige Kalkulation und Release bleiben offen.
+
+- [x] Fehlende private Basiskosten als Ursache der Adminmeldung identifizieren und 14 von 17 über angemeldete Firebase Console ergänzen, inklusive privater Quellenhinweise. Nach Verbindungsfehler vier Einträge erfolgreich erneut durchgeführt. Drei fehlende Kostendokumente/volle Preispläne offen. Quellenhinweis im iOS-Editor anbinden, Build/statische Grenzen bestanden; nicht installiert. private-cost-backfill-2026-10-16.md.
+
+- [x] Aktuellen iOS-Stand mit privatem Preisplaner und Preisvorschlägen für alle 17 Pieces signiert bauen und auf iPhone von Yang D. Nash installieren (devicectl bestätigt). Keine Appdatenrücksetzung, kein Start/Funktionstest, keine automatische Firebasepreisänderung oder Verkaufsfreigabe; yang-iphone-installation-2026-10-16.md.
+
+- [x] Preisvorschläge von vier auf sämtliche 17 eigenen Pieces ausdehnen (MAIN 8 / HORIZON 7 / HENTAI 2); bestehende vier Owner-Bestätigungen von 13 neuen Planungsvorschlägen unterscheiden. Statische ID-Abdeckung, getrennte interne Kostenbasis und Versand-/Gebührenannahmen dokumentiert; keine Livepreis-/Verkaufsfreigabe. collection-price-proposals-2026-10-16.md.
+
+- [x] Vier freigegebene HORIZON-Kundenpreise in den iOS-Piece-Editor integrieren: exakte Katalog-IDs, EUR, nur gesperrte Entwürfe; bestätigte Übernahme auf Basis/Varianten mit normalem Speichern. Keine privaten Einkaufskosten eingebettet, keine Verkaufsflags/Versandtarife geändert. Noch nicht installiert oder in Firebase übernommen.
+
+- [x] Auf Betreiber-bestätigten Original-Stückpreisen eine unveröffentlichte HORIZON-Preisstaffel für vier belegte Modelle rechnen; Gebühren-/FX-/Beschaffungs-/Retourenannahmen und Szenario-Deckungsbeiträge getrennt dokumentieren. Keine Garantie oder Liveübernahme; horizon-price-proposal-2026-10-16.md.
+
+- [x] Drei vorhandene PODpartner-Bestellungen nur lesend als Kostenreferenz prüfen; aktuelle HORIZON-Variantenpreise und historische separate Brandingkosten dokumentieren. EUR-Anzeige nach USD-Vergleich wiederhergestellt. Widersprüchliche 0%-Differenzzeile in allen drei Bestellungen ungeklärt; keine Preis-/Kostenübernahme oder Verkaufsfreigabe daraus. Siehe podpartner-order-cost-audit-2026-10-16.md.
+
+- [x] Private iOS-Preisplanung mit vollständigen Kostenansätzen, DE/EUR/19%-Einzelstückrechnung, konservativer Preisuntergrenze und rundem Vorschlag implementieren; nur in merchandiseCosts speichern, keine automatische Verkaufsfreigabe. Siehe merch-pricing-readiness-2026-10-16.md. Neue Preisplanung noch nicht installiert; reale Kosten/Gebühren und Server-Margenschutz offen.
+- [x] Backend-Quelltext: bei aktiviertem Margenschutz fehlende explizite Payment-/Lieferkostenkonfiguration ablehnen statt Defaults als verifiziert zu verwenden. Syntax/statische Prüfung bestanden; nicht deployt, keine Funktionsabnahme. Liveconfig und Anbietergebühren noch einzutragen.
+
+- [x] Owner-Sammelimport auf dem iPhone am 16.10.2026 tatsächlich ausgeführt und serverseitig lesend bestätigt: 17 neue ausgeblendete Produktentwürfe, 34 Bilder, 17 cm-Größentabellen, 131 gesperrte Varianten; alle 58 Shopify-Altimporte archiviert. Keine Löschung/Verkaufsfreigabe. Kalkulation, Lieferfreigabe und Backendrollout weiterhin offen.
+
+- [x] Aktuellen signierten iOS-Importstand am 16.10.2026 auf „iPhone von Yang D. Nash“ installieren (`com.skydown.ios`, Installer bestätigt). Kein Appdaten-Reset, Start oder Funktionstest. Tatsächlicher Owner-Sammelimport und Backendrollout bleiben offen.
+
+- [x] Lokaler iOS-Sammelimport für den geprüften PODpartner-Bestand: 17 ausgeblendete Piece-Entwürfe / drei Kollektionen, 34 echte Front-/Rückvorschauen mit wiederverwendbaren Storage-Uploads, atomare Create-only-Katalogübernahme mit stabilen IDs. TANGAJOE bis Designkorrektur ausgeschlossen; keine Provider-API oder Veröffentlichung. Siehe podpartner-app-draft-import-2026-10-16.md.
+- [x] 11 modellbezogene Zentimeter-Größentabellen für 17 Pieces übernehmen, persistieren, in iOS/Android-Produktdetails anzeigen und bestehende Tabellen im iOS-Admineditor bearbeitbar machen. 131 gesperrte Größen-/Farbkandidaten vorbereiten; keine Lieferbestätigung. Quellen: podpartner-size-guides-2026-10-16.md. Geräte-/Funktionsabnahme offen.
+- [x] Alten Shopify-Testkatalog im Owner-Sammelimport zur revisionsgeprüften, wiederherstellbaren Archivierung vorsehen; Sichtbarkeit/Verkauf/Sync deaktivieren, Bestellungen/Kosten erhalten. Tatsächliche Cloudbereinigung nicht ausgeführt. Unzulässige Abhängigkeit des manuellen Checkouts/Owner-Briefings vom alten Sync-Schalter im Quelltext entfernt; Backendrollout offen.
+- [ ] Nach tatsächlich erfolgtem Owner-Import weitere Colorway-Fotos / reale Varianten / private Lieferantenzuordnung und vollständige Preiskalkulation ergänzen; HORIZON schwarz mit blauem Motiv, HENTAI hell/dunkel, Rest maximal drei verfügbare Farben abnehmen. MAIN-Full-Zip-Farbwahl offen; Sweatshirts nur Faded Black.
 
 - [ ] Gesamten aktuellen Diff konsolidieren und nächsten nachvollziehbaren Git-Snapshot erstellen.
 - [ ] GitHub-main erst mit bewusstem CI-Verhalten aktualisieren; vorhandene Testjobs bleiben erhalten.

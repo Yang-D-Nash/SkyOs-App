@@ -26,6 +26,15 @@ class CartViewModel: ObservableObject {
     private let orderService: OrderServicing
     private let hostedCheckoutService: HostedCheckoutServicing
     private var pendingHostedCheckoutItems: [CartItem]?
+    private var pendingCheckoutUID: String?
+    private var sessionIdentity = UUID()
+    private var observedUID: String?
+    private var checkoutRequestID: UUID?
+
+    var hasPendingCheckoutForCurrentAccount: Bool {
+        guard let uid = authManager.userSession?.id else { return false }
+        return pendingCheckoutUID == uid && pendingHostedCheckoutItems != nil
+    }
 
     init(
         authManager: AuthManager,
@@ -36,9 +45,16 @@ class CartViewModel: ObservableObject {
         self.orderService = orderService
         self.hostedCheckoutService = hostedCheckoutService
         self.userEmail = authManager.userSession?.email ?? ""
+        self.observedUID = authManager.userSession?.id
 
         Task { [weak self] in
             for await user in authManager.$userSession.values {
+                if self?.observedUID != user?.id {
+                    self?.observedUID = user?.id
+                    self?.sessionIdentity = UUID()
+                    self?.pendingHostedCheckoutItems = nil
+                    self?.pendingCheckoutUID = nil
+                }
                 self?.userEmail = user?.email ?? ""
             }
         }
@@ -51,6 +67,14 @@ class CartViewModel: ObservableObject {
         quantity: Int,
         resolvedVariant: MerchandiseVariant? = nil
     ) {
+        guard checkoutRequestID == nil else {
+            showUserToast("Bitte warte, bis die laufende Bestellung beantwortet wurde.", style: .info)
+            return
+        }
+        guard (1...10).contains(quantity) else {
+            showUserToast("Bitte wähle zwischen 1 und 10 Stück je Variante.", style: .error)
+            return
+        }
         let normalizedColor = color?.trimmingCharacters(in: .whitespacesAndNewlines).takeIfNotBlank()
         if let index = items.firstIndex(where: {
             $0.item.id == item.id &&
@@ -58,6 +82,10 @@ class CartViewModel: ObservableObject {
             $0.size == size &&
             $0.color?.lowercased() == normalizedColor?.lowercased()
         }) {
+            guard items[index].quantity <= 10 - quantity else {
+                showUserToast("Maximal 10 Stück je Variante. Deine bisherige Auswahl bleibt unverändert.", style: .info)
+                return
+            }
             items[index].quantity += quantity
         } else {
             items.append(
@@ -85,13 +113,16 @@ class CartViewModel: ObservableObject {
     }
 
     func removeItem(_ cartItem: CartItem) {
+        guard checkoutRequestID == nil else { return }
         items.removeAll { $0.id == cartItem.id }
     }
 
     func updateQuantity(for cartItem: CartItem, delta: Int) {
+        guard checkoutRequestID == nil else { return }
         guard delta != 0 else { return }
         guard let index = items.firstIndex(where: {
             $0.item.id == cartItem.item.id &&
+            $0.catalogVariantId == cartItem.catalogVariantId &&
             $0.size == cartItem.size &&
             $0.color?.lowercased() == cartItem.color?.lowercased()
         }) else {
@@ -104,6 +135,7 @@ class CartViewModel: ObservableObject {
     }
 
     func clearCart() {
+        guard checkoutRequestID == nil else { return }
         items.removeAll()
     }
 
@@ -121,6 +153,15 @@ class CartViewModel: ObservableObject {
         totalAmount: Double,
         isCheckoutAvailable: Bool,
     ) async -> Bool {
+        guard checkoutRequestID == nil else { return false }
+        guard let uid = authManager.userSession?.id, !uid.isEmpty else {
+            showUserToast("Bitte melde dich vor der Bestellung an.", style: .error)
+            return false
+        }
+        let requestID = UUID()
+        let accountIdentity = sessionIdentity
+        checkoutRequestID = requestID
+        defer { if checkoutRequestID == requestID { checkoutRequestID = nil } }
         guard !items.isEmpty else {
             showUserToast("Dein Warenkorb ist leer. Fuege zuerst einen Artikel hinzu.", style: .error)
             return false
@@ -204,7 +245,8 @@ class CartViewModel: ObservableObject {
                 totalAmount: subtotal + shippingQuote.price,
                 fulfillmentProvider: deriveFulfillmentProvider()
             )
-            clearCart()
+            guard authManager.userSession?.id == uid, sessionIdentity == accountIdentity else { return false }
+            items.removeAll()
             showUserToast(
                 isZeroCostOrder
                     ? "Bestellung ist bestaetigt. Wir aktualisieren jetzt den Status."
@@ -214,6 +256,7 @@ class CartViewModel: ObservableObject {
             return true
         } catch {
             skydownDebugLog("Dev Fehler submitCartAsOrder:", error.localizedDescription)
+            guard authManager.userSession?.id == uid, sessionIdentity == accountIdentity else { return false }
             showUserToast("Absenden war gerade nicht moeglich. Bitte in einem Moment erneut versuchen.", style: .error)
             return false
         }
@@ -234,6 +277,15 @@ class CartViewModel: ObservableObject {
         isCheckoutAvailable: Bool,
         platform: String = "ios"
     ) async -> HostedCheckoutSession? {
+        guard checkoutRequestID == nil else { return nil }
+        guard let uid = authManager.userSession?.id, !uid.isEmpty else {
+            showUserToast("Bitte melde dich vor dem Checkout an.", style: .error)
+            return nil
+        }
+        let requestID = UUID()
+        let accountIdentity = sessionIdentity
+        checkoutRequestID = requestID
+        defer { if checkoutRequestID == requestID { checkoutRequestID = nil } }
         guard !items.isEmpty else {
             showUserToast("Dein Warenkorb ist leer. Fuege zuerst einen Artikel hinzu.", style: .error)
             return nil
@@ -318,8 +370,10 @@ class CartViewModel: ObservableObject {
                 fulfillmentProvider: deriveFulfillmentProvider(),
                 platform: platform
             )
+            guard authManager.userSession?.id == uid, sessionIdentity == accountIdentity else { return nil }
             pendingHostedCheckoutItems = items
-            clearCart()
+            pendingCheckoutUID = uid
+            items.removeAll()
             showUserToast(
                 isZeroCostOrder
                     ? "Bestellung ist bestaetigt. Wir aktualisieren jetzt den Status."
@@ -329,6 +383,7 @@ class CartViewModel: ObservableObject {
             return session
         } catch {
             skydownDebugLog("Dev Fehler startHostedCheckout:", error.localizedDescription)
+            guard authManager.userSession?.id == uid, sessionIdentity == accountIdentity else { return nil }
             showUserToast("Checkout startet gerade nicht. Bitte in einem Moment erneut versuchen.", style: .error)
             return nil
         }
@@ -336,6 +391,7 @@ class CartViewModel: ObservableObject {
 
     @discardableResult
     func handleHostedCheckoutRedirect(status: HostedCheckoutRedirectStatus) -> Bool {
+        guard hasPendingCheckoutForCurrentAccount else { return false }
         let canRestorePendingCheckout = status == .cancel &&
             items.isEmpty &&
             !(pendingHostedCheckoutItems ?? []).isEmpty
@@ -345,6 +401,7 @@ class CartViewModel: ObservableObject {
         }
 
         pendingHostedCheckoutItems = nil
+        pendingCheckoutUID = nil
         return canRestorePendingCheckout
     }
 

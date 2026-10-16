@@ -2388,4 +2388,7 @@ Message:
     <string name="shop_detail_add_to_cart">Add to cart</string>
     <string name="shop_detail_info_show">Show purchase information</string>
     <string name="shop_detail_info_hide">Hide purchase information</string>
+    <string name="shop_size_guide_show">Show size guide · cm</string>
+    <string name="shop_size_guide_hide">Hide size guide · cm</string>
+    <string name="shop_size_guide_verified">Manufacturer measurements · checked %1$s</string>
 </resources>

@@ -1326,6 +1326,11 @@ service cloud.firestore {
       allow read, write: if false;
     }
 
+    match /orderCustomerNotifications/{orderId} {
+      allow read: if isOwner();
+      allow write: if false;
+    }
+
     match /orderAdminNotifications/{orderId} {
       allow read: if isOwner();
       allow write: if false;

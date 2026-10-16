@@ -2354,4 +2354,7 @@ Nachricht:
     <string name="shop_detail_add_to_cart">In den Warenkorb</string>
     <string name="shop_detail_info_show">Kaufhinweise anzeigen</string>
     <string name="shop_detail_info_hide">Kaufhinweise ausblenden</string>
+    <string name="shop_size_guide_show">Größentabelle anzeigen · cm</string>
+    <string name="shop_size_guide_hide">Größentabelle ausblenden · cm</string>
+    <string name="shop_size_guide_verified">Herstellermaße · geprüft am %1$s</string>
 </resources>

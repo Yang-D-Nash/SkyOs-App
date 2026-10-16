@@ -6,6 +6,7 @@ struct SkydownDestinationCard: View {
     let systemImage: String
     let tint: Color
     let colorScheme: ColorScheme
+    var subtitle: String? = nil
     let action: () -> Void
 
     var body: some View {
@@ -19,10 +20,18 @@ struct SkydownDestinationCard: View {
                     .foregroundStyle(tint)
                     .frame(width: SkydownLayout.destinationCardIconWidth)
                     .accessibilityHidden(true)
-                Text(title)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(title)
                     .font(AppTypography.buttonLabel)
                     .foregroundStyle(AppColors.text(for: colorScheme))
                     .fixedSize(horizontal: false, vertical: true)
+                    if let subtitle, !subtitle.isEmpty {
+                        Text(subtitle)
+                            .font(.subheadline)
+                            .foregroundStyle(AppColors.secondaryText(for: colorScheme))
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
                 Spacer(minLength: 0)
                 Image(systemName: "chevron.right")
                     .font(.caption.weight(.medium))
@@ -41,6 +50,7 @@ struct SkydownDestinationCard: View {
         }
         .buttonStyle(SkydownDestinationCardStyle())
         .accessibilityLabel(title)
+        .accessibilityHint(subtitle ?? "")
     }
 }
 
@@ -77,6 +87,8 @@ struct SkydownPortalChip: View {
             }
             .padding(.horizontal, 13)
             .padding(.vertical, 10)
+            .frame(minWidth: SkydownLayout.minimumTouchTarget,
+                   minHeight: SkydownLayout.minimumTouchTarget)
             .background(
                 RoundedRectangle(cornerRadius: SkydownLayout.tightRadius, style: .continuous)
                     .fill(AppColors.secondaryBackground(for: colorScheme).opacity(0.58))

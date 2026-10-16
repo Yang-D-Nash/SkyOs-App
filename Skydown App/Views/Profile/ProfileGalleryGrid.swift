@@ -1,0 +1,102 @@
+import SwiftUI
+
+struct ProfileGalleryEmptyState: View {
+    let canEdit: Bool
+    let colorScheme: ColorScheme
+
+    var body: some View {
+        SkydownStatePanel(
+            title: AppLocalized.text("state.gallery.empty.title", fallback: "No images yet"),
+            message: canEdit
+                ? AppLocalized.text("state.gallery.empty.owner", fallback: "Use the upload action above to add your first images.")
+                : AppLocalized.text("state.gallery.empty.visitor", fallback: "Images will appear here once added to this profile."),
+            colorScheme: colorScheme,
+            systemImage: "photo.on.rectangle"
+        )
+    }
+}
+
+struct ProfileMediaGridTile: View {
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    let item: ProfileGalleryItem
+    let colorScheme: ColorScheme
+    var canDelete: Bool = false
+    let onOpen: () -> Void
+    var onDelete: (() -> Void)?
+
+    private var thumbnailURL: URL? {
+        let candidate = item.thumbnailURL?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        let raw = candidate.isEmpty ? item.mediaURL : candidate
+        return raw.isEmpty ? nil : URL(string: raw)
+    }
+
+    private var thumbnail: some View {
+        GeometryReader { proxy in
+            ZStack {
+                AppColors.secondaryBackground(for: colorScheme)
+                Image(systemName: item.mediaType.systemImage)
+                    .font(.title2.weight(.medium))
+                    .foregroundStyle(AppColors.secondaryText(for: colorScheme))
+                if item.mediaType == .image,
+                   let url = thumbnailURL {
+                    AsyncImage(url: url) { phase in
+                        if let image = phase.image { image.resizable().scaledToFill() }
+                    }
+                }
+            }
+            .frame(width: proxy.size.width, height: proxy.size.height)
+            .clipped()
+        }
+        .accessibilityHidden(true)
+    }
+
+    var body: some View {
+        ZStack(alignment: .topTrailing) {
+            Button(action: onOpen) {
+                VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingNone) {
+                    if dynamicTypeSize.isAccessibilitySize {
+                        thumbnail.frame(height: 200)
+                    } else {
+                        thumbnail.aspectRatio(1, contentMode: .fit)
+                    }
+                    VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingDense) {
+                        Text(item.title)
+                            .font(AppTypography.cardTitle)
+                            .foregroundStyle(AppColors.text(for: colorScheme))
+                            .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 2)
+                            .fixedSize(horizontal: false, vertical: true)
+                        if let caption = item.caption, !caption.isEmpty {
+                            Text(caption)
+                                .font(AppTypography.bodyCaption)
+                                .foregroundStyle(AppColors.secondaryText(for: colorScheme))
+                                .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 2)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+                    .padding(SkydownLayout.inlineSurfacePadding)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .background(AppColors.cardBackground(for: colorScheme))
+                .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.cardCornerRadius, style: .continuous))
+                .overlay {
+                    RoundedRectangle(cornerRadius: SkydownLayout.cardCornerRadius, style: .continuous)
+                        .stroke(AppColors.secondaryText(for: colorScheme).opacity(0.14), lineWidth: 1)
+                }
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(item.title)
+            .accessibilityIdentifier("profile.gallery.item.\(item.id ?? "unknown")")
+
+            if canDelete, let onDelete {
+                SkydownPremiumIconAction(
+                    systemImage: "trash.fill", tint: AppColors.error(for: colorScheme),
+                    colorScheme: colorScheme, size: SkydownLayout.minimumTouchTarget,
+                    accessibilityLabel: AppLocalized.text("profile.gallery.delete", fallback: "Delete media"),
+                    action: onDelete
+                )
+                .padding(SkydownLayout.stackSpacingMicro)
+                .accessibilityIdentifier("profile.gallery.delete.\(item.id ?? "unknown")")
+            }
+        }
+    }
+}

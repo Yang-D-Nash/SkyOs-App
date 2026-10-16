@@ -1,8 +1,9 @@
 import SwiftUI
 
-/// Local-only briefing editor. Deliberately contains no network client or send action.
+/// Local briefing editor with explicit user-controlled sharing; no server send action.
 @MainActor
 struct ProjectInquiryDraftSheet: View {
+    @Environment(\.colorScheme) private var colorScheme
     @Environment(\.dismiss) private var dismiss
     @EnvironmentObject private var authManager: AuthManager
     @State private var draft = ProjectInquiryDraft()
@@ -68,6 +69,11 @@ struct ProjectInquiryDraftSheet: View {
                     draftField("email", "Email", value: $draft.email, limit: 254)
                 }
                 .disabled(!loaded || locked)
+                ProjectInquiryHandoffSection(
+                    draft: draft, serviceTitle: serviceTitle(draft.service),
+                    canShare: loaded && !locked && withinLimits && !draft.description.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                        && ownerUID == authManager.userSession?.id
+                )
                 Section {
                     Button(copy("save", "Save on this device")) { save() }
                         .disabled(!loaded || locked || !changed || !withinLimits)
@@ -85,6 +91,9 @@ struct ProjectInquiryDraftSheet: View {
                 }
             }
             .navigationTitle(copy("title", "Prepare a project"))
+            .scrollContentBackground(.hidden)
+            .background(SkydownScreenBackground(colorScheme: colorScheme))
+            .skydownNavigationChrome(colorScheme: colorScheme)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {

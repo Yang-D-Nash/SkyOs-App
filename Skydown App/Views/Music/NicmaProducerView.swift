@@ -27,5 +27,6 @@ struct NicmaProducerView: View {
             onBack: onBack,
             onNicmaProfileChange: { selectedProfile = $0 }
         )
+        .id(selectedProfile)
     }
 }

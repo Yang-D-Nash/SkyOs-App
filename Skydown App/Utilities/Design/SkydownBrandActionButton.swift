@@ -27,7 +27,7 @@ struct SkydownBrandActionButton: View {
 
     /// Symbol-only toolbar CTAs (empty title + `systemImage`) size like a compact chip.
     private var isIconOnly: Bool {
-        !isLoading && trimmedTitle.isEmpty && systemImage != nil
+        trimmedTitle.isEmpty && systemImage != nil
     }
 
     var body: some View {
@@ -353,132 +353,6 @@ struct SkydownPremiumInlineSurface<Content: View>: View {
     }
 }
 
-struct SkydownPremiumTextInput: View {
-    let title: String
-    @Binding var text: String
-    let colorScheme: ColorScheme
-    var placeholder: String? = nil
-    var systemImage: String? = nil
-    var accent: Color? = nil
-    var isSecure: Bool = false
-    var keyboardType: UIKeyboardType = .default
-    var autocapitalization: TextInputAutocapitalization = .sentences
-    var autocorrectionDisabled: Bool = false
-    var minLines: Int = 1
-    var maxLines: Int = 1
-    var accessibilityIdentifier: String? = nil
-
-    private var resolvedAccent: Color {
-        accent ?? AppColors.accent(for: colorScheme)
-    }
-
-    private var resolvedPlaceholder: String {
-        placeholder ?? title
-    }
-
-    private var isMultiline: Bool {
-        maxLines > 1
-    }
-
-    private var disablesAutocorrection: Bool {
-        autocorrectionDisabled || isSecure || keyboardType == .emailAddress || keyboardType == .URL
-    }
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingMicro) {
-            Text(title)
-                .font(AppTypography.editorialFootnote)
-                .tracking(0.18)
-                .foregroundColor(AppColors.secondaryText(for: colorScheme))
-
-            HStack(alignment: isMultiline ? .top : .center, spacing: SkydownLayout.stackSpacingSnug) {
-                if let systemImage {
-                    Image(systemName: systemImage)
-                        .font(.system(size: 15, weight: .semibold))
-                        .foregroundColor(resolvedAccent.opacity(0.88))
-                        .frame(width: 20, height: 24)
-                        .padding(.top, isMultiline ? 2 : 0)
-                }
-
-                inputField
-                    .font(AppTypography.body)
-                    .foregroundColor(AppColors.text(for: colorScheme))
-                    .textInputAutocapitalization(autocapitalization)
-                    .keyboardType(keyboardType)
-                    .autocorrectionDisabled(disablesAutocorrection)
-                    .textFieldStyle(.plain)
-                    .submitLabel(.done)
-                    .modifier(SkydownOptionalAccessibilityIdentifier(identifier: accessibilityIdentifier))
-            }
-            .padding(.horizontal, 14)
-            .padding(.vertical, isMultiline ? 12 : 13)
-            .background(surfaceFill)
-            .overlay(surfaceStroke)
-            .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.denseRadius, style: .continuous))
-            .shadow(
-                color: AppColors.cinematicShadow(for: colorScheme).opacity(colorScheme == .dark ? 0.08 : 0.045),
-                radius: 7,
-                y: 3
-            )
-        }
-    }
-
-    @ViewBuilder
-    private var inputField: some View {
-        if isSecure {
-            SecureField(resolvedPlaceholder, text: $text)
-        } else if isMultiline {
-            TextField(resolvedPlaceholder, text: $text, axis: .vertical)
-                .lineLimit(minLines...maxLines)
-        } else {
-            TextField(resolvedPlaceholder, text: $text)
-        }
-    }
-
-    private var surfaceFill: some View {
-        RoundedRectangle(cornerRadius: SkydownLayout.denseRadius, style: .continuous)
-            .fill(
-                LinearGradient(
-                    colors: [
-                        AppColors.luminanceLift(for: colorScheme).opacity(colorScheme == .dark ? 0.06 : 0.16),
-                        AppColors.cardBackground(for: colorScheme).opacity(colorScheme == .dark ? 0.94 : 0.98),
-                        AppColors.secondaryBackground(for: colorScheme).opacity(colorScheme == .dark ? 0.48 : 0.56),
-                        resolvedAccent.opacity(colorScheme == .dark ? 0.035 : 0.025)
-                    ],
-                    startPoint: .topLeading,
-                    endPoint: .bottomTrailing
-                )
-            )
-    }
-
-    private var surfaceStroke: some View {
-        RoundedRectangle(cornerRadius: SkydownLayout.denseRadius, style: .continuous)
-            .stroke(
-                LinearGradient(
-                    colors: [
-                        AppColors.luminanceLift(for: colorScheme).opacity(colorScheme == .dark ? 0.14 : 0.32),
-                        resolvedAccent.opacity(colorScheme == .dark ? 0.18 : 0.15),
-                        AppColors.cinematicShadow(for: colorScheme).opacity(colorScheme == .dark ? 0.04 : 0.035)
-                    ],
-                    startPoint: .topLeading,
-                    endPoint: .bottomTrailing
-                ),
-                lineWidth: 0.8
-            )
-    }
-}
-
-private struct SkydownOptionalAccessibilityIdentifier: ViewModifier {
-    let identifier: String?
-
-    func body(content: Content) -> some View {
-        if let identifier, !identifier.isEmpty {
-            content.accessibilityIdentifier(identifier)
-        } else {
-            content
-        }
-    }
-}
 
 struct SkydownPremiumCircularProgress: View {
     let tint: Color
@@ -522,61 +396,6 @@ struct SkydownPremiumLinearProgress: View {
     }
 }
 
-struct SkydownPremiumToggleStyle: ToggleStyle {
-    let colorScheme: ColorScheme
-    var accent: Color? = nil
-
-    func makeBody(configuration: Configuration) -> some View {
-        Button {
-            SkydownHaptics.selection()
-            withAnimation(.spring(response: 0.28, dampingFraction: 0.82)) {
-                configuration.isOn.toggle()
-            }
-        } label: {
-            HStack(spacing: SkydownLayout.stackSpacingCompact) {
-                configuration.label
-                    .foregroundColor(AppColors.text(for: colorScheme))
-
-                Spacer(minLength: SkydownLayout.stackSpacingPill)
-
-                ZStack(alignment: configuration.isOn ? .trailing : .leading) {
-                    Capsule(style: .continuous)
-                        .fill(trackColor(isOn: configuration.isOn))
-                        .overlay(
-                            Capsule(style: .continuous)
-                                .stroke(activeAccent.opacity(configuration.isOn ? 0.32 : 0.16), lineWidth: 1)
-                        )
-                        .shadow(
-                            color: configuration.isOn ? activeAccent.opacity(0.18) : .clear,
-                            radius: 10,
-                            y: 4
-                        )
-
-                    Circle()
-                        .fill(configuration.isOn ? AppColors.primaryBackground(for: colorScheme) : AppColors.text(for: colorScheme).opacity(0.88))
-                        .frame(width: 24, height: 24)
-                        .padding(3)
-                }
-                .frame(width: 50, height: 30)
-                .accessibilityHidden(true)
-            }
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityValue(configuration.isOn ? Text("On") : Text("Off"))
-    }
-
-    private var activeAccent: Color {
-        accent ?? AppColors.accent(for: colorScheme)
-    }
-
-    private func trackColor(isOn: Bool) -> Color {
-        if isOn {
-            return activeAccent.opacity(colorScheme == .dark ? 0.86 : 0.78)
-        }
-        return AppColors.secondaryBackground(for: colorScheme).opacity(colorScheme == .dark ? 0.74 : 0.58)
-    }
-}
 
 struct SkydownPremiumSegmentedPicker<Value: Equatable>: View {
     let title: String

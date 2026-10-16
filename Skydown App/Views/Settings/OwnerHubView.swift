@@ -3,23 +3,20 @@ import SwiftUI
 /// Phase 1: Owner-facing overview + Daily Briefing entry (metrics are placeholders until backend wiring).
 struct OwnerHubView: View {
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     let onOpenAgentWithPrompt: ((String) -> Void)?
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: SkydownLayout.sectionSpacing) {
-                VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingDense) {
-                    Text(AppLocalized.text("owner.hub.title", fallback: "Owner hub"))
-                        .font(.title2.weight(.bold))
-                        .foregroundColor(AppColors.text(for: colorScheme))
-                    Text(AppLocalized.text("owner.hub.subtitle", fallback: "Health, growth, quality, and release at a glance."))
-                        .font(.subheadline)
-                        .foregroundColor(AppColors.secondaryText(for: colorScheme))
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
+                SkydownScreenHeading(
+                    title: AppLocalized.text("owner.hub.title", fallback: "Owner hub"),
+                    colorScheme: colorScheme,
+                    subtitle: AppLocalized.text("owner.hub.subtitle", fallback: "Health, growth, quality, and release at a glance.")
+                )
 
                 LazyVGrid(
-                    columns: [
+                    columns: dynamicTypeSize.isAccessibilitySize ? [GridItem(.flexible())] : [
                         GridItem(.flexible(), spacing: SkydownLayout.stackSpacingPill),
                         GridItem(.flexible(), spacing: SkydownLayout.stackSpacingPill),
                     ],

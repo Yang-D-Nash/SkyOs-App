@@ -1,26 +1,31 @@
 import SwiftUI
 
 struct MerchAdminProductRow: View {
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     let product: MerchandiseItem
     var body: some View {
-        HStack(spacing: 12) {
+        let layout = dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12))
+            : AnyLayout(HStackLayout(spacing: 12))
+        layout {
             MerchAdminImage(urlString: product.customImageOverride.trimmedAdmin.isEmpty
                             ? (product.imageURLs.first ?? "") : product.customImageOverride)
                 .frame(width: 64, height: 76)
             VStack(alignment: .leading, spacing: 3) {
-                Text(product.name.isEmpty ? "Neues Piece" : product.name).font(.headline)
+                Text(product.name.isEmpty ? "Neues Piece" : product.name).font(AppTypography.cardTitle)
                 Text(product.isVisibleInApp ? "Sichtbar · Position \(product.sortOrder)" : "Ausgeblendet · Position \(product.sortOrder)")
-                    .font(.caption2).foregroundStyle(.secondary)
+                    .font(.subheadline).foregroundStyle(.secondary)
                 Text("\(product.category.isEmpty ? "Ohne Kategorie" : product.category) · \(product.price, format: .currency(code: product.currency))")
-                    .font(.caption).foregroundStyle(.secondary)
+                    .font(.subheadline).foregroundStyle(.secondary)
                 if product.unitCost == nil {
-                    Text("Kosten fehlen").font(.caption2.weight(.semibold)).foregroundStyle(.orange)
+                    Label("Kosten fehlen", systemImage: "exclamationmark.circle")
+                        .font(.subheadline).foregroundStyle(.orange)
                 }
                 if !product.isLegacyShopifyImport, let issue = product.adminPublicationIssues.first {
-                    Text(issue).font(.caption2).foregroundStyle(.orange)
+                    Text(issue).font(.subheadline).foregroundStyle(.orange)
                 }
             }
-            Spacer()
+            if !dynamicTypeSize.isAccessibilitySize { Spacer() }
             Text(product.isArchived ? "Archiv" : (product.isLegacyShopifyImport ? "Altbestand" : (!product.isVisibleInApp ? "Entwurf" : (!product.adminPublicationIssues.isEmpty ? "Prüfen" : (product.availableForSale && product.available ? "Angebot" : "Pause")))))
                 .font(.caption).foregroundStyle(.secondary)
         }
@@ -47,15 +52,19 @@ struct MerchAdminImage: View {
 }
 
 struct MerchAdminCategoryRow: View {
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     let category: MerchandiseCategory
     let ownPieceCount: Int
     let legacyPieceCount: Int
     var body: some View {
-        HStack {
+        let layout = dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12))
+            : AnyLayout(HStackLayout(spacing: 12))
+        layout {
             MerchAdminImage(urlString: category.imageURL).frame(width: 56, height: 64)
             VStack(alignment: .leading, spacing: 3) {
                 Text(category.name).font(.headline)
-                Text(category.subtitle.isEmpty ? category.slug : category.subtitle).font(.caption).foregroundStyle(.secondary)
+                Text(category.subtitle.isEmpty ? category.slug : category.subtitle).font(.subheadline).foregroundStyle(.secondary)
                 Text("\(ownPieceCount) eigene Pieces · Position \(category.sortOrder)")
                     .font(.caption2).foregroundStyle(.secondary)
                 if legacyPieceCount > 0 {
@@ -63,7 +72,7 @@ struct MerchAdminCategoryRow: View {
                         .font(.caption2).foregroundStyle(.secondary)
                 }
             }
-            Spacer()
+            if !dynamicTypeSize.isAccessibilitySize { Spacer() }
             Label(category.isVisibleInApp ? "Sichtbar" : "Entwurf", systemImage: category.isVisibleInApp ? "eye.fill" : "eye.slash")
                 .font(.caption).foregroundStyle(.secondary)
         }

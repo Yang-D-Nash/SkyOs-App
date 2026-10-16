@@ -8,6 +8,8 @@ struct ProfileView: View {
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.openURL) private var openURL
+    @State private var showsActivity = false
+    @State private var galleryPage = 0
     @State private var pendingImagePickerTarget: ProfileImagePickerTarget?
     @State private var galleryPreviewTarget: ProfileGalleryPreviewTarget?
     @State private var pendingGalleryDeletion: ProfileGalleryItem?
@@ -19,6 +21,9 @@ struct ProfileView: View {
     private let isUITestMode = false
     #endif
     private let onOpenSettings: (() -> Void)?
+
+    private var galleryPageCount: Int { max(1, (viewModel.filteredItems.count + 7) / 8) }
+    private var currentGalleryPage: Int { min(max(0, galleryPage), galleryPageCount - 1) }
 
     init(
         authManager: AuthManager,
@@ -55,15 +60,16 @@ struct ProfileView: View {
                     }
 
                     mediaSection
-                    DisclosureGroup(localized("profile.activity.title", "Activity")) {
+                    SkydownDisclosureSection(
+                        title: localized("profile.activity.title", "Activity"),
+                        systemImage: "chart.bar", colorScheme: colorScheme,
+                        isExpanded: $showsActivity
+                    ) {
                         VStack(spacing: SkydownLayout.stackSpacingComfortable) {
                             personalDashboardSection
                             personalHistorySection
                         }
-                        .padding(.top, SkydownLayout.stackSpacingCompact)
                     }
-                    .font(AppTypography.sectionHeadline)
-                    .tint(AppColors.accent(for: colorScheme))
                     .accessibilityIdentifier("profile.activity.expand")
                     trustSection
 
@@ -76,6 +82,7 @@ struct ProfileView: View {
                 .padding(.bottom, SkydownLayout.screenBottomPadding)
             }
             .scrollDismissesKeyboard(.interactively)
+            .onChange(of: viewModel.filteredItems.map(\.id)) { _, _ in galleryPage = 0 }
             .skydownDismissKeyboardOnTap()
             .background(AppColors.screenGradient(for: colorScheme).ignoresSafeArea())
             .navigationTitle(localized("profile.nav.title", "Profile"))
@@ -342,7 +349,10 @@ struct ProfileView: View {
                 )
 
             VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingSection) {
-                HStack(spacing: SkydownLayout.stackSpacingPill) {
+                let metaLayout = dynamicTypeSize.isAccessibilitySize
+                    ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10))
+                    : AnyLayout(HStackLayout(spacing: 10))
+                metaLayout {
                     ProfileMetaPill(title: localized("profile.role", "Role"), value: roleTitle)
                         .accessibilityIdentifier("profile.role_pill")
                     ProfileMetaPill(title: localized("profile.plan", "Plan"), value: planTitle)
@@ -351,7 +361,10 @@ struct ProfileView: View {
 
                 Spacer(minLength: 44)
 
-                HStack(alignment: .bottom, spacing: SkydownLayout.stackSpacingComfortable) {
+                let identityLayout = dynamicTypeSize.isAccessibilitySize
+                    ? AnyLayout(VStackLayout(alignment: .leading, spacing: 16))
+                    : AnyLayout(HStackLayout(alignment: .bottom, spacing: 16))
+                identityLayout {
                     ProfileAvatarView(
                         imageURL: viewModel.currentUser?.profileImageURL,
                         fallbackText: viewModel.currentUser?.username ?? "G",
@@ -361,23 +374,30 @@ struct ProfileView: View {
 
                     VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingMicro) {
                         Text(viewModel.currentUser?.username ?? "Profil")
-                            .font(.system(size: 28, weight: .bold, design: .rounded))
+                            .font(AppTypography.sectionTitle)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .accessibilityAddTraits(.isHeader)
                             .foregroundColor(.white)
 
                         if let tagline = viewModel.currentUser?.profileTagline, !tagline.isEmpty {
                             Text(tagline)
                                 .font(.subheadline.weight(.bold))
+                                .fixedSize(horizontal: false, vertical: true)
                                 .foregroundColor(.white.opacity(0.88))
                         }
 
                         if let bio = viewModel.currentUser?.profileBio, !bio.isEmpty {
                             Text(bio)
-                                .font(.footnote.weight(.medium))
+                                .font(.body)
                                 .foregroundColor(.white.opacity(0.72))
-                                .lineLimit(2)
+                                .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 2)
+                                .fixedSize(horizontal: false, vertical: true)
                         }
 
-                        HStack(spacing: SkydownLayout.stackSpacingMicro) {
+                        let linkLayout = dynamicTypeSize.isAccessibilitySize
+                            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8))
+                            : AnyLayout(HStackLayout(spacing: 8))
+                        linkLayout {
                             if let instagramURL {
                                 ProfileLinkPill(
                                     title: "Instagram",
@@ -402,7 +422,7 @@ struct ProfileView: View {
 
                 HStack(spacing: SkydownLayout.stackSpacingPill) {
                     ProfileMetaPill(title: "Bilder", value: "\(viewModel.imageCount)")
-                    ProfileMetaPill(title: "Links", value: "\(instagramURL == nil ? 0 : 1 + (whatsAppURL == nil ? 0 : 1))")
+                    ProfileMetaPill(title: "Links", value: "\((instagramURL == nil ? 0 : 1) + (whatsAppURL == nil ? 0 : 1))")
                 }
             }
             .padding(22)
@@ -521,7 +541,7 @@ struct ProfileView: View {
                     columns: Array(repeating: GridItem(.flexible(), spacing: SkydownLayout.stackSpacingCompact), count: dynamicTypeSize.isAccessibilitySize ? 1 : 2),
                     spacing: SkydownLayout.stackSpacingCompact
                 ) {
-                    ForEach(viewModel.filteredItems) { item in
+                    ForEach(Array(viewModel.filteredItems.dropFirst(currentGalleryPage * 8).prefix(8))) { item in
                         ProfileMediaGridTile(
                             item: item,
                             colorScheme: colorScheme,
@@ -533,6 +553,9 @@ struct ProfileView: View {
                             pendingGalleryDeletion = item
                         }
                     }
+                }
+                if galleryPageCount > 1 {
+                    SkydownPageControls(page: $galleryPage, pageCount: galleryPageCount)
                 }
             }
         }
@@ -555,11 +578,11 @@ struct ProfileView: View {
                 .font(.footnote.weight(.medium))
                 .foregroundColor(AppColors.secondaryText(for: colorScheme))
 
-            HStack(spacing: SkydownLayout.stackSpacingPill) {
+            SkydownActionGroup(spacing: SkydownLayout.stackSpacingPill) {
                 ProfileMetricCard(title: localized("profile.dashboard.membership", "Membership"), value: membershipStatusTitle, colorScheme: colorScheme)
                 ProfileMetricCard(title: localized("profile.dashboard.ai", "AI"), value: aiSystemStatusTitle, colorScheme: colorScheme)
             }
-            HStack(spacing: SkydownLayout.stackSpacingPill) {
+            SkydownActionGroup(spacing: SkydownLayout.stackSpacingPill) {
                 ProfileMetricCard(title: localized("profile.dashboard.gallery", "Gallery"), value: "\(viewModel.imageCount) \(localized("profile.images", "images"))", colorScheme: colorScheme)
                 ProfileMetricCard(title: localized("profile.dashboard.role", "Role"), value: roleTitle, colorScheme: colorScheme)
             }
@@ -764,20 +787,13 @@ struct ProfileView: View {
                     maxLines: 6
                 )
 
-                Toggle(isOn: $viewModel.aiAccessEnabledDraft) {
-                    VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingNano) {
-                        Text(localized("profile.ai_toggle.title", "Allow AI data sharing"))
-                            .font(.subheadline.weight(.semibold))
-                        Text(localized("profile.ai_toggle.subtitle", "On sends AI prompts, optional attachments, recent context, account ID, usage metadata and outputs to Google Gemini through Firebase AI Logic or Vertex AI. Off blocks Bot, Visuals and Agent."))
-                            .font(.caption)
-                            .foregroundColor(AppColors.secondaryText(for: colorScheme))
-                    }
-                }
-                .toggleStyle(SkydownPremiumToggleStyle(colorScheme: colorScheme))
-                .padding(14)
-                .background(AppColors.cardBackground(for: colorScheme))
-                .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.denseRadius, style: .continuous))
+                SkydownToggleRow(
+                    title: localized("profile.ai_toggle.title", "Allow AI data sharing"),
+                    isOn: $viewModel.aiAccessEnabledDraft, colorScheme: colorScheme,
+                    subtitle: localized("profile.ai_toggle.subtitle", "On sends AI prompts, optional attachments, recent context, account ID, usage metadata and outputs to Google Gemini through Firebase AI Logic or Vertex AI. Off blocks Bot, Visuals and Agent.")
+                )
             }
+            .disabled(viewModel.isSavingProfile)
 
             SkydownBrandActionButton(
                 title: localized("common.save", "Save"),
@@ -864,400 +880,9 @@ private enum ProfileImagePickerTarget: String, Identifiable {
     var id: String { rawValue }
 }
 
-private struct ProfileUploadStatusCard: View {
-    let title: String
-    let detail: String
-    let colorScheme: ColorScheme
-
-    var body: some View {
-        HStack(alignment: .center, spacing: SkydownLayout.stackSpacingRelaxed) {
-            SkydownPremiumCircularProgress(
-                tint: AppColors.accent(for: colorScheme),
-                colorScheme: colorScheme,
-                scale: 0.76
-            )
-
-            VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingNano) {
-                Text(title)
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundColor(AppColors.text(for: colorScheme))
-                Text(detail)
-                    .font(.footnote)
-                    .foregroundColor(AppColors.secondaryText(for: colorScheme))
-            }
-
-            Spacer(minLength: 0)
-        }
-        .padding(SkydownLayout.cardPadding)
-        .skydownPanelSurface(
-            colorScheme: colorScheme,
-            accent: AppColors.accentHighlight(for: colorScheme),
-            cornerRadius: SkydownLayout.cardCornerRadius,
-            shadowRadius: 10,
-            shadowYOffset: 6
-        )
-    }
-}
-
-private struct ProfileMetricCard: View {
-    let title: String
-    let value: String
-    let colorScheme: ColorScheme
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingNano) {
-            Text(title)
-                .font(.caption.weight(.semibold))
-                .foregroundColor(AppColors.secondaryText(for: colorScheme))
-            Text(value)
-                .font(.subheadline.weight(.bold))
-                .foregroundColor(AppColors.text(for: colorScheme))
-                .lineLimit(2)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(12)
-        .background(AppColors.cardBackground(for: colorScheme))
-        .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.compactRadius, style: .continuous))
-    }
-}
-
-private struct ProfileHistoryRow: View {
-    let title: String
-    let value: String
-    let colorScheme: ColorScheme
-
-    var body: some View {
-        HStack {
-            Text(title)
-                .font(.footnote.weight(.semibold))
-                .foregroundColor(AppColors.secondaryText(for: colorScheme))
-            Spacer()
-            Text(value)
-                .font(.footnote.weight(.bold))
-                .foregroundColor(AppColors.text(for: colorScheme))
-        }
-        .padding(.vertical, 4)
-    }
-}
 
 private extension String {
     func trimmingPrefix(_ prefix: String) -> String {
         hasPrefix(prefix) ? String(dropFirst(prefix.count)) : self
-    }
-}
-
-private struct ProfileAvatarView: View {
-    let imageURL: String?
-    let fallbackText: String
-    let size: CGFloat
-    let colorScheme: ColorScheme
-
-    var body: some View {
-        ZStack {
-            Circle()
-                .fill(
-                    LinearGradient(
-                        colors: [
-                            AppColors.accent(for: colorScheme).opacity(0.24),
-                            AppColors.accentMystic(for: colorScheme).opacity(0.20)
-                        ],
-                        startPoint: .topLeading,
-                        endPoint: .bottomTrailing
-                    )
-                )
-
-            if let imageURL, let url = URL(string: imageURL) {
-                AsyncImage(url: url) { image in
-                    image
-                        .resizable()
-                        .scaledToFill()
-                } placeholder: {
-                    Text(String(fallbackText.prefix(1)).uppercased())
-                        .font(.system(size: size * 0.34, weight: .black, design: .rounded))
-                        .foregroundColor(AppColors.text(for: colorScheme))
-                }
-                .clipShape(Circle())
-            } else {
-                Text(String(fallbackText.prefix(1)).uppercased())
-                    .font(.system(size: size * 0.34, weight: .black, design: .rounded))
-                    .foregroundColor(AppColors.text(for: colorScheme))
-            }
-        }
-        .frame(width: size, height: size)
-        .overlay(
-            Circle()
-                .stroke(AppColors.accent(for: colorScheme).opacity(0.22), lineWidth: 1)
-        )
-    }
-}
-
-private struct ProfileMetaPill: View {
-    let title: String
-    let value: String
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingNano) {
-            Text(value)
-                .font(.headline.weight(.bold))
-                .foregroundColor(.white)
-            Text(title)
-                .font(.caption.weight(.semibold))
-                .foregroundColor(.white.opacity(0.68))
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, 12)
-        .padding(.vertical, 10)
-        .background(Color.white.opacity(0.07))
-        .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.denseRadius, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: SkydownLayout.denseRadius, style: .continuous)
-                .stroke(Color.white.opacity(0.12), lineWidth: 1)
-        )
-    }
-}
-
-private struct ProfileLinkPill: View {
-    let title: String
-    let systemImage: String
-    let action: () -> Void
-
-    var body: some View {
-        Button(action: action) {
-            Label(title, systemImage: systemImage)
-                .font(.footnote.weight(.semibold))
-                .foregroundColor(.white)
-                .padding(.horizontal, 12)
-                .padding(.vertical, 8)
-                .background(
-                    RoundedRectangle(cornerRadius: SkydownLayout.compactRadius, style: .continuous)
-                        .fill(Color.white.opacity(0.12))
-                )
-                .overlay(
-                    RoundedRectangle(cornerRadius: SkydownLayout.compactRadius, style: .continuous)
-                        .stroke(Color.white.opacity(0.24), lineWidth: 1)
-                )
-        }
-        .buttonStyle(.plain)
-        .skydownTactileAction()
-    }
-}
-
-private struct ProfileCompactActionPill: View {
-    let title: String
-    let systemImage: String
-    let colorScheme: ColorScheme
-
-    var body: some View {
-        Label(title, systemImage: systemImage)
-            .font(.footnote.weight(.bold))
-            .foregroundColor(.white)
-            .padding(.horizontal, 14)
-            .padding(.vertical, 10)
-            .background(
-                RoundedRectangle(cornerRadius: SkydownLayout.compactRadius, style: .continuous)
-                    .fill(AppColors.accent(for: colorScheme).opacity(0.92))
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: SkydownLayout.compactRadius, style: .continuous)
-                    .stroke(Color.white.opacity(0.14), lineWidth: 1)
-            )
-    }
-}
-
-private struct ProfileGalleryEmptyState: View {
-    let canEdit: Bool
-    let colorScheme: ColorScheme
-
-    var body: some View {
-        VStack(spacing: SkydownLayout.stackSpacingPill) {
-            Image(systemName: "sparkles.rectangle.stack")
-                .font(.system(size: 26, weight: .bold))
-                .foregroundColor(AppColors.accent(for: colorScheme))
-            Text(canEdit ? "Deine ersten Bilder machen das Profil direkt lebendig." : "Hier erscheinen Bilder aus dem Profil.")
-                .font(.subheadline.weight(.semibold))
-                .foregroundColor(AppColors.text(for: colorScheme))
-                .multilineTextAlignment(.center)
-            Text(canEdit ? "Nutze den Upload oben rechts und fuelle dein Profil mit echten Eindruecken." : "Sobald Bilder hinterlegt sind, wird die Galerie hier sichtbar.")
-                .font(.footnote)
-                .foregroundColor(AppColors.secondaryText(for: colorScheme))
-                .multilineTextAlignment(.center)
-        }
-        .frame(maxWidth: .infinity)
-        .padding(.horizontal, SkydownLayout.cardPadding)
-        .padding(.vertical, 22)
-        .background(AppColors.secondaryBackground(for: colorScheme))
-        .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.messageBubbleRadius, style: .continuous))
-    }
-}
-
-private struct ProfileMediaGridTile: View {
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    let item: ProfileGalleryItem
-    let colorScheme: ColorScheme
-    var canDelete: Bool = false
-    let onOpen: () -> Void
-    var onDelete: (() -> Void)?
-
-    private var thumbnailURL: URL? {
-        let candidate = item.thumbnailURL?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-        let raw = candidate.isEmpty ? item.mediaURL : candidate
-        return raw.isEmpty ? nil : URL(string: raw)
-    }
-
-    private var thumbnail: some View {
-        GeometryReader { proxy in
-            ZStack {
-                AppColors.secondaryBackground(for: colorScheme)
-                Image(systemName: item.mediaType.systemImage)
-                    .font(.title2.weight(.medium))
-                    .foregroundStyle(AppColors.secondaryText(for: colorScheme))
-                if item.mediaType == .image,
-                   let url = thumbnailURL {
-                    AsyncImage(url: url) { phase in
-                        if let image = phase.image { image.resizable().scaledToFill() }
-                    }
-                }
-            }
-            .frame(width: proxy.size.width, height: proxy.size.height)
-            .clipped()
-        }
-        .accessibilityHidden(true)
-    }
-
-    var body: some View {
-        ZStack(alignment: .topTrailing) {
-            Button(action: onOpen) {
-                VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingNone) {
-                    if dynamicTypeSize.isAccessibilitySize {
-                        thumbnail.frame(height: 200)
-                    } else {
-                        thumbnail.aspectRatio(1, contentMode: .fit)
-                    }
-                    VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingDense) {
-                        Text(item.title)
-                            .font(AppTypography.cardTitle)
-                            .foregroundStyle(AppColors.text(for: colorScheme))
-                            .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 2)
-                            .fixedSize(horizontal: false, vertical: true)
-                        if let caption = item.caption, !caption.isEmpty {
-                            Text(caption)
-                                .font(AppTypography.bodyCaption)
-                                .foregroundStyle(AppColors.secondaryText(for: colorScheme))
-                                .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 2)
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
-                    }
-                    .padding(SkydownLayout.inlineSurfacePadding)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                }
-                .background(AppColors.cardBackground(for: colorScheme))
-                .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.cardCornerRadius, style: .continuous))
-                .overlay {
-                    RoundedRectangle(cornerRadius: SkydownLayout.cardCornerRadius, style: .continuous)
-                        .stroke(AppColors.secondaryText(for: colorScheme).opacity(0.14), lineWidth: 1)
-                }
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(item.title)
-            .accessibilityIdentifier("profile.gallery.item.\(item.id ?? "unknown")")
-
-            if canDelete, let onDelete {
-                SkydownPremiumIconAction(
-                    systemImage: "trash.fill", tint: AppColors.error(for: colorScheme),
-                    colorScheme: colorScheme, size: SkydownLayout.minimumTouchTarget,
-                    accessibilityLabel: AppLocalized.text("profile.gallery.delete", fallback: "Delete media"),
-                    action: onDelete
-                )
-                .padding(SkydownLayout.stackSpacingMicro)
-                .accessibilityIdentifier("profile.gallery.delete.\(item.id ?? "unknown")")
-            }
-        }
-    }
-}
-
-private struct ProfileGalleryPreviewTarget: Identifiable {
-    let id = UUID()
-    let item: ProfileGalleryItem
-}
-
-private struct ProfileGalleryMediaViewerSheet: View {
-    let item: ProfileGalleryItem
-    @Environment(\.dismiss) private var dismiss
-    @State private var loadAttempt = 0
-
-    private var imageURL: URL? {
-        guard !item.mediaURL.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return nil }
-        return URL(string: item.mediaURL)
-    }
-
-    var body: some View {
-        ZStack {
-            Color.black.ignoresSafeArea()
-            if let imageURL {
-                AsyncImage(url: imageURL) { phase in
-                    if let image = phase.image {
-                        image.resizable().scaledToFit()
-                            .frame(maxWidth: .infinity, maxHeight: .infinity)
-                            .padding(SkydownLayout.cardPadding)
-                    } else if phase.error != nil {
-                        imageLoadError
-                    } else {
-                        SkydownPremiumCircularProgress(tint: .white, colorScheme: .dark, scale: 0.82)
-                    }
-                }
-                .id(loadAttempt)
-            } else {
-                imageLoadError
-            }
-        }
-        .safeAreaInset(edge: .top, spacing: SkydownLayout.stackSpacingNone) {
-            HStack(alignment: .top, spacing: SkydownLayout.stackSpacingCompact) {
-                VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingDense) {
-                    Text(item.title)
-                        .font(AppTypography.sectionHeadline)
-                        .foregroundStyle(.white)
-                        .lineLimit(2)
-                        .fixedSize(horizontal: false, vertical: true)
-                    if let caption = item.caption, !caption.isEmpty {
-                        Text(caption)
-                            .font(AppTypography.bodyCaption)
-                            .foregroundStyle(.white.opacity(0.85))
-                            .lineLimit(2)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                SkydownPremiumIconAction(
-                    systemImage: "xmark", tint: .white, colorScheme: .dark,
-                    size: SkydownLayout.minimumTouchTarget,
-                    accessibilityLabel: AppLocalized.text("common.close", fallback: "Close"),
-                    action: { dismiss() }
-                )
-                .accessibilityIdentifier("profile.gallery.viewer.close")
-            }
-            .padding(SkydownLayout.cardPadding)
-            .background(Color.black)
-        }
-    }
-
-    private var imageLoadError: some View {
-        VStack(spacing: SkydownLayout.stackSpacingPill) {
-            Image(systemName: "photo")
-                .font(.system(size: 44, weight: .bold))
-            Text(AppLocalized.text("profile.gallery.load_failed", fallback: "Image could not be loaded."))
-                .font(.headline)
-                .multilineTextAlignment(.center)
-                .accessibilityIdentifier("profile.gallery.viewer.error")
-            if imageURL != nil {
-                Button(AppLocalized.text("videohub.library.retry", fallback: "Try again")) {
-                    loadAttempt += 1
-                }
-                .frame(minHeight: SkydownLayout.minimumTouchTarget)
-                .accessibilityIdentifier("profile.gallery.viewer.retry")
-            }
-        }
-        .foregroundColor(.white)
-        .padding(SkydownLayout.cardPadding)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }

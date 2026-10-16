@@ -12,8 +12,12 @@ const {defineSecret} = require("firebase-functions/params");
 const {genkit, z} = require("genkit");
 const {vertexAI} = require("@genkit-ai/google-genai");
 const nodemailer = require("nodemailer");
+const {createCustomerConfirmationHandler} = require("./src/payments/customer-order-confirmation");
 const crypto = require("crypto");
 const {createManualFulfillmentHandler} = require("./src/payments/manual-fulfillment-handler");
+const {profitConfigurationIssuesByZone, assertProfitConfigurationReady} = require("./src/payments/profit-protection-readiness");
+const {assertMerchLaunchPolicy} = require("./src/payments/merch-launch-policy");
+const {estimateFulfillmentShipping} = require("./src/payments/fulfillment-shipping-estimate");
 const net = require("node:net");
 const {normalizeProjectRequest, formatProjectRequestNotification} = require("./src/requests/project-request");
 const {reserveProjectRequestAllowance} = require("./src/requests/project-request-limits");
@@ -4445,9 +4449,7 @@ async function buildFounderBriefingAutomationFallback({
 
   let privateOut = typeof fr.private === "string" ? fr.private : "";
   let groupOut = typeof fr.group === "string" ? fr.group : "";
-  if (privateOut && !groupOut) {
-    groupOut = privateOut;
-  }
+  // Missing team output must remain missing; private text is not a substitute.
   if (groupOut && !privateOut) {
     privateOut = groupOut;
   }
@@ -4980,9 +4982,6 @@ async function triggerWorkflowAutomationWebhook({
       "group", "team", "shared", "channel",
     ]);
   }
-  if (!groupOut) {
-    groupOut = privateOut;
-  }
   if (!privateOut) {
     privateOut = groupOut;
   }
@@ -5010,9 +5009,6 @@ async function triggerWorkflowAutomationWebhook({
       }
       if (!privateOut) {
         privateOut = groupOut;
-      }
-      if (!groupOut) {
-        groupOut = privateOut;
       }
       if (!resultsOut.length && Array.isArray(rescue.results) && rescue.results.length) {
         const merged = {...(parsedResponseBody && typeof parsedResponseBody === "object" ?
@@ -5047,9 +5043,6 @@ async function triggerWorkflowAutomationWebhook({
   if (!privateOut) {
     privateOut = groupOut;
   }
-  if (!groupOut) {
-    groupOut = privateOut;
-  }
   if (!resultsOut.length) {
     const deepR = deepExtractFirstNonEmptyArrayByKey(responseBody, "results");
     if (Array.isArray(deepR) && deepR.length) {
@@ -5066,9 +5059,6 @@ async function triggerWorkflowAutomationWebhook({
           automationResultOptions,
       );
     }
-  }
-  if (privateOut && privateOut.length > 0 && (groupOut == null || groupOut === "")) {
-    groupOut = privateOut;
   }
   if (groupOut && groupOut.length > 0 && !privateOut) {
     privateOut = groupOut;
@@ -5106,9 +5096,6 @@ async function triggerWorkflowAutomationWebhook({
           }
           if (fsg.length > (groupOut || "").length) {
             groupOut = fsg;
-          }
-          if (privateOut && privateOut.length > 0 && (groupOut == null || groupOut === "")) {
-            groupOut = privateOut;
           }
           if (groupOut && groupOut.length > 0 && !privateOut) {
             privateOut = groupOut;
@@ -10004,6 +9991,10 @@ async function loadCommerceSettings() {
     },
     profitProtection: {
       enabled: profitProtection.enabled !== false,
+      domesticFulfillmentAdditionalShippingCost: profitProtection.domesticFulfillmentAdditionalShippingCost,
+      euFulfillmentAdditionalShippingCost: profitProtection.euFulfillmentAdditionalShippingCost,
+      internationalFulfillmentAdditionalShippingCost: profitProtection.internationalFulfillmentAdditionalShippingCost,
+      configurationIssuesByZone: profitConfigurationIssuesByZone(profitProtection),
       requireCostData: profitProtection.requireCostData !== false,
       paymentFeePercent: Math.max(0, parsePrice(
           profitProtection.paymentFeePercent ?? DEFAULT_COMMERCE_SETTINGS.profitProtection.paymentFeePercent,
@@ -11350,7 +11341,7 @@ async function resolveCanonicalOrderItems(items) {
       );
     }
 
-    if (productData.available === false || productData.availableForSale === false || productData.shopifySyncActive === false) {
+    if (productData.available === false || productData.availableForSale === false) {
       throw new HttpsError(
           "failed-precondition",
           `${itemLabel} ist aktuell nicht verfuegbar. Bitte aktualisiere den Warenkorb.`,
@@ -11445,6 +11436,7 @@ function calculateOrderFinancialSnapshot({
   commerceSettings,
 }) {
   const protection = commerceSettings.profitProtection || DEFAULT_COMMERCE_SETTINGS.profitProtection;
+  assertProfitConfigurationReady(protection, shippingZone, HttpsError);
   const missingCostProductIds = items
       .filter((item) => item.unitCost === null || item.unitCost === undefined || item.costCurrency !== currency)
       .map((item) => item.productId);
@@ -11454,7 +11446,8 @@ function calculateOrderFinancialSnapshot({
   const paymentFeeAmount = roundCurrency(
       totalAmount * (parsePrice(protection.paymentFeePercent) / 100) + parsePrice(protection.paymentFeeFixed),
   );
-  const fulfillmentShippingCost = fulfillmentShippingCostForZone(protection, shippingZone);
+  const fulfillmentShippingCost = estimateFulfillmentShipping({items, protection, shippingZone,
+    firstShippingCost: fulfillmentShippingCostForZone(protection, shippingZone)}, HttpsError);
   const netRevenueAfterTax = roundCurrency(totalAmount - taxAmount);
   const contributionMarginAmount = roundCurrency(
       netRevenueAfterTax - productCostAmount - paymentFeeAmount - fulfillmentShippingCost,
@@ -11648,6 +11641,9 @@ async function normalizeOrderSubmissionPayload(data, auth) {
   if (shippingCountryCode !== shippingAddressData.countryCode.toUpperCase()) {
     throw new HttpsError("invalid-argument", "Lieferland und Lieferadresse passen nicht zusammen.");
   }
+
+  assertMerchLaunchPolicy({store: storeSnapshot.data(), items,
+    countryCode: shippingCountryCode, paymentMethod}, HttpsError);
 
   const commerceSettings = await loadCommerceSettings();
   const subtotalAmount = roundCurrency(
@@ -18993,6 +18989,28 @@ ${message}
 
   return {subject, text};
 }
+
+exports.notifyPaidOrderCustomer = onDocumentWritten({
+  document: "orders/{orderId}",
+  region: "us-central1",
+  secrets: [smtpConnectionUrl],
+  retry: true,
+}, createCustomerConfirmationHandler({
+  firestore: admin.firestore(),
+  timestamp: () => admin.firestore.FieldValue.serverTimestamp(),
+  supportEmail: DEFAULT_SUPPORT_EMAIL,
+  send: async (mail) => {
+    const connection = smtpConnectionUrl.value();
+    if (!connection) return false;
+    const result = await nodemailer.createTransport(projectSmtpOptions(connection)).sendMail({
+      ...mail,
+      from: process.env.ORDER_NOTIFICATION_FROM || `Skydown Orders <${DEFAULT_SUPPORT_EMAIL}>`,
+      replyTo: DEFAULT_SUPPORT_EMAIL,
+    });
+    if (!result.accepted?.length) throw new Error("smtp_not_accepted");
+    return true;
+  },
+}));
 
 exports.notifyConfirmedOrder = onDocumentWritten({
   document: "orders/{orderId}",

@@ -16,6 +16,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.paint
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
@@ -266,6 +269,15 @@ fun skydownScreenBrush(
     )
 }
 
+enum class SkydownAtmosphereWorld(val light: Color, val horizon: Float) {
+    Home(Color(0xFF99BADD), 0.36f),
+    Music(Color(0xFF9199D4), 0.56f),
+    Video(Color(0xFF9EB8C2), 0.28f),
+    Shop(Color(0xFFD6BA96), 0.66f),
+    Intelligence(Color(0xFF7ABFC9), 0.44f),
+    Administration(Color(0xFFA1B3C7), 0.60f),
+}
+
 @Composable
 fun Modifier.skydownAtmosphereBackground(
     primaryColor: Color = MaterialTheme.colorScheme.primary,
@@ -274,6 +286,7 @@ fun Modifier.skydownAtmosphereBackground(
     secondaryAlpha: Float = 0.024f,
     /** `false` = solid app background + skyline only (e.g. launch landing); avoids stacking [skydownScreenBrush] on top of the photo. */
     includeScreenGradient: Boolean = true,
+    world: SkydownAtmosphereWorld = SkydownAtmosphereWorld.Home,
 ): Modifier {
     val isDarkPalette = MaterialTheme.colorScheme.skydownIsDarkPalette()
     val colorScheme = MaterialTheme.colorScheme
@@ -289,7 +302,29 @@ fun Modifier.skydownAtmosphereBackground(
     } else {
         this.background(colorScheme.skydownPrimaryBackground())
     }
-    return withBase.paint(
+    return withBase.drawWithCache {
+        val radius = maxOf(size.width * 0.85f, 1f)
+        val fields = (0..3).map { index ->
+            val center = Offset(
+                size.width * if (index % 2 == 0) 0.12f else 0.88f,
+                size.height * (world.horizon + (index - 1.5f) * 0.15f),
+            )
+            center to Brush.radialGradient(
+                listOf(world.light.copy(alpha = if (isDarkPalette) 0.12f else 0.16f), Color.Transparent),
+                center = center,
+                radius = radius,
+            )
+        }
+        onDrawBehind {
+            fields.forEach { (center, brush) ->
+                drawOval(
+                    brush = brush,
+                    topLeft = Offset(center.x - radius, center.y - radius * 0.34f),
+                    size = Size(radius * 2, radius * 0.68f),
+                )
+            }
+        }
+    }.paint(
         painter = painterResource(id = R.drawable.skyline_atmosphere_background),
         contentScale = ContentScale.Crop,
         alpha = if (isDarkPalette) 0.16f else 0.08f,

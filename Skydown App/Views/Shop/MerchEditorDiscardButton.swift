@@ -9,7 +9,7 @@ struct MerchEditorDiscardButton: View {
     @State private var asksToDiscard = false
 
     var body: some View {
-        Button("Abbrechen") {
+        SkydownToolbarAction(title: "Abbrechen", systemImage: "xmark", isEnabled: !isBusy, prefersIconOnly: true) {
             if hasChanges { asksToDiscard = true } else { onDiscard() }
         }
         .disabled(isBusy)

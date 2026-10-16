@@ -17,6 +17,7 @@ extension FirebaseMerchCatalogWriter {
                 "price": variant.price,
                 "currency": variant.currency,
                 "availableForSale": variant.availableForSale,
+                "imageURLs": (variant.imageURLs ?? []).map(\.trimmedAdmin).filter { !$0.isEmpty },
             ]
             if let unitCost = variant.unitCost { payload["unitCost"] = unitCost }
             if let stockQuantity = variant.stockQuantity { payload["stockQuantity"] = stockQuantity }
@@ -53,6 +54,11 @@ extension FirebaseMerchCatalogWriter {
             "updatedAt": FieldValue.serverTimestamp(),
         ]
         payload["unitCost"] = FieldValue.delete()
+        if let guide = product.sizeGuide {
+            payload["sizeGuide"] = try Firestore.Encoder().encode(guide)
+        } else {
+            payload["sizeGuide"] = FieldValue.delete()
+        }
         payload["minimumProfitAmount"] = FieldValue.delete()
         payload["costCurrency"] = FieldValue.delete()
         payload["variants"] = variants.map { variant in
@@ -60,7 +66,7 @@ extension FirebaseMerchCatalogWriter {
         }
         payload["stockQuantity"] = product.stockQuantity.map { $0 as Any } ?? FieldValue.delete()
         if product.id == nil { payload["createdAt"] = FieldValue.serverTimestamp() }
-        let costPayload: [String: Any] = [
+        var costPayload: [String: Any] = [
             "unitCost": product.unitCost.map { $0 as Any } ?? FieldValue.delete(),
             "minimumProfitAmount": product.minimumProfitAmount.map { $0 as Any } ?? FieldValue.delete(),
             "costCurrency": product.costCurrency.uppercased(),
@@ -69,12 +75,18 @@ extension FirebaseMerchCatalogWriter {
             }),
             "updatedAt": FieldValue.serverTimestamp(),
         ]
+        if let plan = product.pricingPlan {
+            costPayload["pricingPlan"] = try Firestore.Encoder().encode(plan)
+        } else {
+            costPayload["pricingPlan"] = FieldValue.delete()
+        }
         let costsReference = firestore.collection("merchandiseCosts").document(reference.documentID)
         let expectedStock = original.stockQuantity
         let expectedVariants = Dictionary(uniqueKeysWithValues: original.variants.map {
             ($0.id, $0.stockQuantity.map { $0 as Any } ?? NSNull())
         }) as NSDictionary
         let savedPayload = payload
+        let savedCostPayload = costPayload
         let categoryReference = product.isVisibleInApp && !product.categoryId.isEmpty
             ? firestore.collection("merchCategories").document(product.categoryId) : nil
         _ = try await firestore.runTransaction { transaction, errorPointer in
@@ -124,7 +136,7 @@ extension FirebaseMerchCatalogWriter {
                     throw NSError(domain: "MerchCatalog", code: 409, userInfo: [NSLocalizedDescriptionKey: "Diese Produkt-ID wird bereits verwendet. Bitte Katalog neu laden."])
                 }
                 transaction.setData(savedPayload, forDocument: reference, merge: true)
-                transaction.setData(costPayload, forDocument: costsReference, merge: true)
+                transaction.setData(savedCostPayload, forDocument: costsReference, merge: true)
                 return nil
             } catch {
                 errorPointer?.pointee = error as NSError

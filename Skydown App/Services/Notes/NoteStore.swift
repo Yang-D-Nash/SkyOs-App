@@ -1,5 +1,6 @@
 import Foundation
 import FirebaseFirestore
+import FirebaseAuth
 
 @MainActor
 final class NoteStore: ObservableObject {
@@ -11,6 +12,7 @@ final class NoteStore: ObservableObject {
     private let firestore: Firestore
     private var listener: ListenerRegistration?
     private var observedUID: String?
+    private var observationGeneration = UUID()
 
     init(firestore: Firestore = Firestore.firestore()) {
         self.firestore = firestore
@@ -27,6 +29,8 @@ final class NoteStore: ObservableObject {
         listener?.remove()
         listener = nil
         observedUID = normalizedUID
+        observationGeneration = UUID()
+        let generation = observationGeneration
         notes = []
         lastErrorMessage = nil
 
@@ -39,6 +43,9 @@ final class NoteStore: ObservableObject {
             .addSnapshotListener { [weak self] snapshot, error in
                 guard let self else { return }
                 Task { @MainActor in
+                    guard self.observedUID == normalizedUID,
+                          self.observationGeneration == generation,
+                          Auth.auth().currentUser?.uid == normalizedUID else { return }
                     if let error {
                         self.lastErrorMessage = error.localizedDescription
                         return
@@ -51,22 +58,25 @@ final class NoteStore: ObservableObject {
     }
 
     func refresh() async {
-        guard let uid = observedUID, !uid.isEmpty else { return }
+        guard let uid = observedUID, !uid.isEmpty, Auth.auth().currentUser?.uid == uid else { return }
+        let generation = observationGeneration
         do {
             let snapshot = try await firestore
                 .collection("users")
                 .document(uid)
                 .collection("notes")
                 .getDocuments()
+            guard observationGeneration == generation, observedUID == uid, Auth.auth().currentUser?.uid == uid else { return }
             notes = Self.sortedNotes(snapshot.documents.compactMap(NoteItem.from(document:)))
             lastErrorMessage = nil
         } catch {
+            guard observationGeneration == generation, observedUID == uid, Auth.auth().currentUser?.uid == uid else { return }
             lastErrorMessage = error.localizedDescription
         }
     }
 
-    func update(noteID: String, title: String, content: String) async throws {
-        guard let uid = observedUID, !uid.isEmpty else { return }
+    func update(noteID: String, title: String, content: String, expectedUserID: String? = nil) async throws {
+        let uid = try validatedUserID(expected: expectedUserID)
         let normalizedTitle = title.trimmingCharacters(in: .whitespacesAndNewlines)
         let normalizedContent = content.trimmingCharacters(in: .whitespacesAndNewlines)
         let safeTitle = normalizedTitle.isEmpty ? "Untitled" : normalizedTitle
@@ -82,8 +92,8 @@ final class NoteStore: ObservableObject {
             ], merge: true)
     }
 
-    func delete(noteID: String) async throws {
-        guard let uid = observedUID, !uid.isEmpty else { return }
+    func delete(noteID: String, expectedUserID: String? = nil) async throws {
+        let uid = try validatedUserID(expected: expectedUserID)
         try await firestore
             .collection("users")
             .document(uid)
@@ -93,7 +103,7 @@ final class NoteStore: ObservableObject {
     }
 
     func create(title: String, content: String) async throws {
-        guard let uid = observedUID, !uid.isEmpty else { return }
+        let uid = try validatedUserID(expected: nil)
         let normalizedTitle = title.trimmingCharacters(in: .whitespacesAndNewlines)
         let normalizedContent = content.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !normalizedTitle.isEmpty || !normalizedContent.isEmpty else { return }
@@ -110,6 +120,17 @@ final class NoteStore: ObservableObject {
                 "createdAt": FieldValue.serverTimestamp(),
                 "updatedAt": FieldValue.serverTimestamp()
             ])
+    }
+
+    private func validatedUserID(expected: String?) throws -> String {
+        guard let uid = observedUID, !uid.isEmpty,
+              Auth.auth().currentUser?.uid == uid,
+              expected == nil || expected == uid else {
+            throw NSError(domain: "SkyOS.NoteStore", code: 401, userInfo: [
+                NSLocalizedDescriptionKey: AppLocalized.text("notes.context.changed", fallback: "Account context changed. Close the note and reopen it after signing in.")
+            ])
+        }
+        return uid
     }
 
     private static func sortedNotes(_ notes: [NoteItem]) -> [NoteItem] {

@@ -63,7 +63,7 @@ struct YouTubeEmbedPlayerView: View {
 
                     VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingMicro) {
                         Text(item.title.isEmpty ? "YouTube" : item.title)
-                            .font(.title3.weight(.bold))
+                            .font(AppTypography.cardTitle)
                             .foregroundColor(AppColors.text(for: colorScheme))
 
                         if !item.subtitle.isEmpty {

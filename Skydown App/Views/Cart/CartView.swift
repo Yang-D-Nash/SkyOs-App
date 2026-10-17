@@ -97,6 +97,9 @@ struct CartView: View {
     }
 
     private var canSubmitOrder: Bool {
+        !cartVM.needsCheckoutCartRecovery &&
+        authManager.userSession != nil &&
+        !cartVM.items.isEmpty &&
         isCheckoutAvailable &&
         isFormValid &&
         (availableCheckoutMethods.isEmpty || !selectedPaymentMethod.isEmpty)
@@ -164,6 +167,7 @@ struct CartView: View {
         if authManager.userSession == nil {
             return AppLocalized.text("auth.cart.readiness.missing_account", fallback: "Account needed")
         }
+        if cartVM.needsCheckoutCartRecovery { return "Früheren Checkout prüfen" }
         if !isCheckoutAvailable { return AppLocalized.text("cart.readiness.paused", fallback: "Pausiert") }
         if !isFormValid { return AppLocalized.text("cart.readiness.fields_open", fallback: "Angaben offen") }
         if !availableCheckoutMethods.isEmpty && selectedPaymentMethod.isEmpty { return AppLocalized.text("cart.readiness.payment_open", fallback: "Zahlart offen") }
@@ -175,6 +179,7 @@ struct CartView: View {
         if authManager.userSession == nil {
             return AppLocalized.text("auth.cart.readiness.detail_unsigned", fallback: "Sign in to align checkout and order updates with your profile.")
         }
+        if cartVM.needsCheckoutCartRecovery { return cartVM.checkoutResume.message ?? "Bitte zuerst den Zahlungsstatus prüfen." }
         if !isCheckoutAvailable { return AppLocalized.text("cart.readiness.detail.paused", fallback: "Der Checkout startet wieder, sobald der Store geoeffnet ist.") }
         if !isFormValid { return AppLocalized.text("cart.readiness.detail.fields_open", fallback: "Bitte fehlende Pflichtfelder ergaenzen.") }
         if !availableCheckoutMethods.isEmpty && selectedPaymentMethod.isEmpty { return AppLocalized.text("cart.readiness.detail.payment_open", fallback: "Bitte eine Zahlart waehlen.") }
@@ -185,14 +190,14 @@ struct CartView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingComfortable) {
-                    if cartVM.needsCheckoutCartRecovery {
-                        CartCheckoutRecoveryCard(colorScheme: colorScheme) {
+                    if cartVM.needsCheckoutCartRecovery || cartVM.checkoutResume.message != nil {
+                        CartCheckoutRecoveryCard(colorScheme: colorScheme, store: cartVM.checkoutResume, onRestore: {
                             let restored = cartVM.restorePendingCheckoutCart()
                             cartVM.showUserToast(AppLocalized.text(
                                 restored ? "cart.recovery.restored" : "cart.recovery.conflict",
                                 fallback: restored ? "Deine Auswahl ist wieder im Warenkorb." : "Bitte prüfe Mengen und Varianten. Beide Auswahlen bleiben erhalten."),
                                 style: restored ? .info : .warning)
-                        }
+                        }, onOpenOrders: { presentSheet(.orders) })
                     }
                     CartHeroCard(
                         colorScheme: colorScheme,
@@ -551,43 +556,19 @@ struct CartView: View {
             .onReceive(paymentMethodSettingsStore.$settings) { settings in
                 syncSelectedPaymentMethod(with: settings.checkoutMethodLabels)
             }
+            .task(id: authManager.userSession?.id) {
+                if cartVM.hasPendingCheckoutForCurrentAccount { await cartVM.checkoutResume.refresh() }
+            }
             .onChange(of: hostedCheckoutRedirectStore.latestEvent) { _, event in
                 guard let event else { return }
                 guard cartVM.acceptsHostedCheckoutRedirect(event) else {
                     hostedCheckoutRedirectStore.clear()
                     return
                 }
-                let restoredCart = cartVM.handleHostedCheckoutRedirect(event)
-
-                switch event.status {
-                case .success:
-                    cartVM.showUserToast(
-                        AppLocalized.text("cart.toast.checkout_completed", fallback: "Checkout completed. We are now verifying payment confirmation and updating status here."),
-                        style: .info
-                    )
-                    postCheckoutHighlight = AppLocalized.text(
-                        "cart.highlight.checkout_completed",
-                        fallback: "Checkout completed. We keep you updated here on payment and shipping status."
-                    )
-                case .cancel:
-                    if restoredCart {
-                        cartVM.showUserToast(
-                            AppLocalized.text("cart.toast.checkout_cancelled_restored", fallback: "Checkout cancelled. Your cart has been restored."),
-                            style: .info
-                        )
-                        postCheckoutHighlight = AppLocalized.text(
-                            "cart.highlight.checkout_cancelled_restored",
-                            fallback: "Checkout cancelled. Your selection is back in the cart."
-                        )
-                    } else if !cartVM.needsCheckoutCartRecovery {
-                        cartVM.showUserToast(
-                            AppLocalized.text("cart.toast.checkout_cancelled_unpaid", fallback: "Checkout cancelled. The order remains unpaid."),
-                            style: .info
-                        )
-                    }
-                }
-
                 hostedCheckoutRedirectStore.clear()
+                Task {
+                    await cartVM.handleHostedCheckoutRedirect(event)
+                }
             }
         }
         .animation(cartLayoutSyncAnimation, value: isCheckoutAvailable)
@@ -595,6 +576,8 @@ struct CartView: View {
         .animation(cartLayoutSyncAnimation, value: cartVM.handoverContext)
         .sheet(item: activePresentedSheetBinding) { sheet in
             switch sheet {
+            case .orders:
+                OrderView()
             case .login(let context):
                 LoginView(entryContext: context)
             case .mail(let draft):
@@ -1169,11 +1152,13 @@ private struct OrderMailDraft: Identifiable, Equatable {
 }
 
 private enum CartPresentedSheet: Identifiable, Equatable {
+    case orders
     case login(AuthEntryContext)
     case mail(OrderMailDraft)
 
     var id: String {
         switch self {
+        case .orders: return "orders"
         case .login(let context):
             return "login-\(context.rawValue)"
         case .mail(let draft):

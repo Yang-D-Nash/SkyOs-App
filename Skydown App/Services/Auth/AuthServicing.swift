@@ -474,6 +474,7 @@ final class FirebaseAuthService: AuthServicing {
             throw readableAccountDeletionError(error)
         }
 
+        NotificationCenter.default.post(name: .skydownAccountDeletionConfirmed, object: deletingUID)
         // Never sign out a different account that became active during the request.
         if auth.currentUser?.uid == deletingUID {
             GIDSignIn.sharedInstance.signOut()

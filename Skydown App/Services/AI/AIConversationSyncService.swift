@@ -73,8 +73,8 @@ final class FirestoreAIConversationSyncService: AIConversationSyncServicing {
 
         let sessionListener = sessionsCollection(for: userID)
             .order(by: "updatedAt", descending: true)
-            .addSnapshotListener { [weak self, weak accumulator] snapshot, error in
-                guard let self, let accumulator else { return }
+            .addSnapshotListener { [weak self, accumulator] snapshot, error in
+                guard let self else { return }
                 if let error {
                     onChange(.failure(error))
                     return
@@ -93,8 +93,8 @@ final class FirestoreAIConversationSyncService: AIConversationSyncServicing {
 
         let entryListener = entriesCollection(for: userID)
             .order(by: "createdAt", descending: true)
-            .addSnapshotListener { [weak self, weak accumulator] snapshot, error in
-                guard let self, let accumulator else { return }
+            .addSnapshotListener { [weak self, accumulator] snapshot, error in
+                guard let self else { return }
                 if let error {
                     onChange(.failure(error))
                     return

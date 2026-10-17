@@ -18,7 +18,7 @@
 "cart.recovery.title" = "Frühere Auswahl behalten";
 "cart.recovery.message" = "Deine frühere Auswahl ist noch vorhanden. Prüfe Mengen und Varianten im aktuellen Warenkorb und hole die Auswahl dann zurück. Es wurde nichts zusammengeführt oder gelöscht.";
 "cart.recovery.restore" = "Auswahl zurückholen";
-"cart.recovery.required" = "Bitte hole zuerst deine frühere Auswahl zurück.";
+"cart.recovery.required" = "Bitte prüfe zuerst deinen früheren Checkout und seinen Zahlungsstatus.";
 "cart.recovery.restored" = "Deine Auswahl ist wieder im Warenkorb.";
 "cart.recovery.conflict" = "Bitte prüfe Mengen und Varianten. Beide Auswahlen bleiben erhalten.";
 "music.catalog.open_player" = "YouTube-Player öffnen";

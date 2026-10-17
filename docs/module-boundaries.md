@@ -33,6 +33,8 @@ The guard is targeted text inspection, not whole-repository dependency analysis.
 
 ## Remaining architecture work
 
+- Checkout-Wiederaufnahme trennt versionierte Auswahl/Verträge, Keychain-Persistenz, serverlesende Zahlungsprüfung und accountgebundenen Resume-Store. CartView komponiert die Status-/Recoverykarte, CartViewModel delegiert Persistenz/Reconciliation. `check_reliability_boundaries.mjs` bewacht diese gezielten Grenzen und die KI-Accumulator-Lebensdauer. Keine neue Zahlungsautorität im Client; serverweite Checkout-Idempotenz und vollständige Funktionsabnahme bleiben offen. Siehe core-reliability-2026-10-17.md.
+
 - Nutzerchat besitzt eigene SDK-freie Verträge, accountgebundene iOS-Services/Stores und native Präsentation; separate Backendmodule für Nachrichten, reportbegrenzte Owner-Moderation und operationsgebundene Löschbereinigung. `check_chat_boundaries.mjs` prüft gezielte Schichtgrenzen und standardmäßig geschlossene Freischaltung. Keine allgemeine Owner-Nachrichtenlesefunktion. Android, Push/Ungelesen, Support-/Aufbewahrungsentscheidung und funktionale Sicherheitsabnahme bleiben offen; siehe direct-chat-2026-10-17.md. Keine Liveaktivierung.
 
 - Manual order listing uses an injected `ManualMerchOrderListing` contract. Manual fulfillment uses an injected `ManualMerchFulfillmentRepository` for server reads, revision-checked saves, history and notification records. Their Firebase implementations live under Services/Order; records under Models/Order have no database SDK dependency. Stores retain account/session orchestration, not query construction or snapshot mapping.

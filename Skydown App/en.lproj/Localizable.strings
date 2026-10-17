@@ -18,7 +18,7 @@
 "cart.recovery.title" = "Keep your previous selection";
 "cart.recovery.message" = "Your previous selection is still available. Check quantities and variants in your current cart, then restore it. Nothing has been merged or deleted.";
 "cart.recovery.restore" = "Restore selection";
-"cart.recovery.required" = "Please restore your previous selection first.";
+"cart.recovery.required" = "Please check your earlier checkout and its payment status first.";
 "cart.recovery.restored" = "Your selection is back in the cart.";
 "cart.recovery.conflict" = "Please check quantities and variants. Both selections are retained.";
 "music.catalog.open_player" = "Open YouTube player";

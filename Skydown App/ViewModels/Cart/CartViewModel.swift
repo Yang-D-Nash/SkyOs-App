@@ -6,6 +6,7 @@
 //
 
 import Foundation
+import Combine
 
 @MainActor
 class CartViewModel: ObservableObject {
@@ -14,10 +15,16 @@ class CartViewModel: ObservableObject {
         let variantSummary: String
     }
 
-    @Published var items: [CartItem] = []
+    @Published var items: [CartItem] = [] {
+        didSet {
+            if !loadingSavedCart, observedUID == authManager.userSession?.id {
+                checkoutResume.saveCart(items)
+            }
+        }
+    }
     @Published var userEmail: String = ""
     @Published var handoverContext: CartHandoverContext?
-    @Published private(set) var needsCheckoutCartRecovery = false
+    var needsCheckoutCartRecovery: Bool { checkoutResume.pending || checkoutResume.storageBlocked }
 
     @Published var toastMessage = ""
     @Published var showToast = false
@@ -26,38 +33,46 @@ class CartViewModel: ObservableObject {
     private let authManager: AuthManager
     private let orderService: OrderServicing
     private let hostedCheckoutService: HostedCheckoutServicing
-    private var pendingHostedCheckoutItems: [CartItem]?
-    private var pendingCheckoutUID: String?
-    private var pendingReturnContext: HostedCheckoutReturnContext?
+    let checkoutResume: CheckoutResumeStore
+    private var recoveryObservation: AnyCancellable?
+    private var loadingSavedCart = false
     private var sessionIdentity = UUID()
     private var observedUID: String?
     private var checkoutRequestID: UUID?
 
     var hasPendingCheckoutForCurrentAccount: Bool {
         guard let uid = authManager.userSession?.id else { return false }
-        return pendingCheckoutUID == uid && pendingHostedCheckoutItems != nil
+        return checkoutResume.uid == uid && checkoutResume.pending
     }
 
     init(
         authManager: AuthManager,
         orderService: OrderServicing = FirebaseOrderService(),
-        hostedCheckoutService: HostedCheckoutServicing = FirebaseHostedCheckoutService()
+        hostedCheckoutService: HostedCheckoutServicing = FirebaseHostedCheckoutService(),
+        checkoutResume: CheckoutResumeStore? = nil
     ) {
         self.authManager = authManager
         self.orderService = orderService
         self.hostedCheckoutService = hostedCheckoutService
+        let resumeStore = checkoutResume ?? CheckoutResumeStore()
+        self.checkoutResume = resumeStore
         self.userEmail = authManager.userSession?.email ?? ""
         self.observedUID = authManager.userSession?.id
+        loadingSavedCart = true
+        self.items = resumeStore.activate(uid: observedUID)
+        loadingSavedCart = false
+        recoveryObservation = resumeStore.objectWillChange.sink { [weak self] in self?.objectWillChange.send() }
 
         Task { [weak self] in
             for await user in authManager.$userSession.values {
                 if self?.observedUID != user?.id {
                     self?.observedUID = user?.id
                     self?.sessionIdentity = UUID()
-                    self?.pendingHostedCheckoutItems = nil
-                    self?.pendingCheckoutUID = nil
-                    self?.pendingReturnContext = nil
-                    self?.needsCheckoutCartRecovery = false
+                    if let self {
+                        self.loadingSavedCart = true
+                        self.items = self.checkoutResume.activate(uid: user?.id)
+                        self.loadingSavedCart = false
+                    }
                 }
                 self?.userEmail = user?.email ?? ""
             }
@@ -93,6 +108,10 @@ class CartViewModel: ObservableObject {
             }
             items[index].quantity += quantity
         } else {
+            guard items.count < 100 else {
+                showUserToast("Maximal 100 Varianten im Warenkorb. Bitte prüfe zuerst deine Auswahl.", style: .info)
+                return false
+            }
             items.append(
                 CartItem(
                     item: item,
@@ -361,6 +380,8 @@ class CartViewModel: ObservableObject {
                 return nil
             }
 
+            let checkoutItems = items
+            try checkoutResume.reserve(checkoutItems)
             let session = try await hostedCheckoutService.startCheckout(
                 userEmail: email,
                 customerName: customerName,
@@ -371,22 +392,23 @@ class CartViewModel: ObservableObject {
                 shippingZone: shippingQuote.zone.rawValue,
                 shippingCountryCode: countryCode,
                 message: paymentLine + message,
-                items: items,
+                items: checkoutItems,
                 paymentMethod: paymentMethod,
                 subtotalAmount: subtotal,
                 shippingAmount: shippingQuote.price,
                 taxRate: taxRate,
                 taxAmount: taxAmount,
                 totalAmount: subtotal + shippingQuote.price,
-                fulfillmentProvider: deriveFulfillmentProvider(),
+                fulfillmentProvider: checkoutItems.first.map { resolvedFulfillmentProvider(for: $0) } ?? "manual",
                 platform: platform
             )
             guard authManager.userSession?.id == uid, sessionIdentity == accountIdentity else { return nil }
-            pendingHostedCheckoutItems = items
-            pendingCheckoutUID = uid
-            pendingReturnContext = HostedCheckoutReturnContext(orderID: session.orderID, sessionID: session.sessionID)
-            needsCheckoutCartRecovery = false
+            checkoutResume.attach(session)
             items.removeAll()
+            guard !checkoutResume.storageBlocked else {
+                showUserToast("Der Checkout wurde vorbereitet, konnte aber nicht dauerhaft zugeordnet werden. Bitte zuerst deine Bestellungen prüfen.", style: .warning)
+                return nil
+            }
             showUserToast(
                 isZeroCostOrder
                     ? "Bestellung ist bestaetigt. Wir aktualisieren jetzt den Status."
@@ -397,43 +419,33 @@ class CartViewModel: ObservableObject {
         } catch {
             skydownDebugLog("Dev Fehler startHostedCheckout:", error.localizedDescription)
             guard authManager.userSession?.id == uid, sessionIdentity == accountIdentity else { return nil }
-            showUserToast("Checkout startet gerade nicht. Bitte in einem Moment erneut versuchen.", style: .error)
+            if checkoutResume.pending { items.removeAll() }
+            showUserToast(checkoutResume.pending
+                ? "Der Ausgang der Checkout-Anfrage ist unklar. Bitte zuerst deine Bestellungen prüfen. Deine Auswahl bleibt gespeichert."
+                : "Checkout startet gerade nicht. Bitte in einem Moment erneut versuchen.", style: .error)
             return nil
         }
     }
 
     @discardableResult
     func acceptsHostedCheckoutRedirect(_ event: HostedCheckoutRedirectEvent) -> Bool {
-        hasPendingCheckoutForCurrentAccount && pendingReturnContext?.accepts(event) == true
+        hasPendingCheckoutForCurrentAccount && checkoutResume.accepts(event)
     }
 
-    @discardableResult
-    func handleHostedCheckoutRedirect(_ event: HostedCheckoutRedirectEvent) -> Bool {
-        guard acceptsHostedCheckoutRedirect(event) else { return false }
-        if event.status == .cancel { return restorePendingCheckoutCart() }
-        clearPendingCheckout()
-        return false
+    func handleHostedCheckoutRedirect(_ event: HostedCheckoutRedirectEvent) async {
+        guard acceptsHostedCheckoutRedirect(event) else { return }
+        await checkoutResume.refresh()
     }
 
     @discardableResult
     func restorePendingCheckoutCart() -> Bool {
-        guard hasPendingCheckoutForCurrentAccount, let pendingHostedCheckoutItems else { return false }
+        guard hasPendingCheckoutForCurrentAccount else { return false }
         do {
-            let recovered = try CartCheckoutRecovery.restore(pending: pendingHostedCheckoutItems, alongside: items)
-            items = recovered
-            clearPendingCheckout()
+            items = try checkoutResume.restored(alongside: items)
             return true
         } catch {
-            needsCheckoutCartRecovery = true
             return false
         }
-    }
-
-    private func clearPendingCheckout() {
-        pendingHostedCheckoutItems = nil
-        pendingCheckoutUID = nil
-        pendingReturnContext = nil
-        needsCheckoutCartRecovery = false
     }
 
     func showUserToast(_ message: String, style: ToastStyle) {

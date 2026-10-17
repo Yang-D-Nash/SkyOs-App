@@ -4,6 +4,16 @@ Statusdefinition: `[x]` bedeutet im Quelltext umgesetzt, nicht getestet, install
 
 ## Pausenstand 2026-10-16
 
+### Gesamtapp: Verlässlichkeitsblock 2026-10-17
+
+- [x] KI-History-Listener: gemeinsamen Accumulator für beide Listener stark halten, statt ihn nach Methodenrückkehr zu verlieren; Live-Sync weiterhin nicht funktional abgenommen.
+- [x] Kontoindividuelle Warenkorb-/Checkout-Sicherung in separatem Keychain-Adapter und Resume-Store ergänzen; minimales versioniertes Auswahlformat, Intent vor Netzwerkrequest, kein lokaler Zahlungsnachweis.
+- [x] Server-Order-/UID-/Session-Abgleich, bestehende Session wiederöffnen, explizite Wiederherstellung erst nach expired/failed und direkten Bestelleinstieg implementieren. Browser-Abbruch ist keine Stornierung.
+- [x] Betroffenen Checkout-Button und Bereitschaftstexte an offene/unklare Vorgänge anbinden; gezielten Reliability-Guard in lokalen/CI-Statik-Einstieg aufnehmen.
+- [ ] Serverweite Request-ID/Idempotenz bei verlorener Checkout-Antwort, begrenzte KI-History-Abfragen samt Index-/Wartungsvertrag, funktionale Sicherheits-/Zahlungsabnahme, Übersetzungen und Android-Parität.
+
+Verhalten und wesentliche Restgrenzen: [core-reliability-2026-10-17.md](core-reliability-2026-10-17.md).
+
 ### Nutzerchat-Erstfassung 2026-10-17 — nicht freigeschaltet
 
 - [x] Messenger-Vorbilder recherchieren und native iOS-Inbox mit Home-Icon, exakten Chatnamen, Kontaktanfragen, Textunterhaltung, Blockieren/Melden und begrenzter Pagination implementieren.

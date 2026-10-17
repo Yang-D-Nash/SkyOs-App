@@ -1,0 +1,162 @@
+import Foundation
+import Combine
+
+/// Owns local persistence and server reconciliation; no contact/address data stored.
+@MainActor
+final class CheckoutResumeStore: ObservableObject {
+    @Published private(set) var pending = false
+    @Published private(set) var canRestore = false
+    @Published private(set) var checking = false
+    @Published private(set) var message: String?
+    @Published private(set) var storageBlocked = false
+    @Published private(set) var resumeURL: URL?
+    private var record: CheckoutResumeRecord?
+    private(set) var uid: String?
+    private let persistence: any CheckoutResumePersisting
+    private let verification: any CheckoutResumeVerifying
+    private var generation = UUID()
+    private var deletionObservation: AnyCancellable?
+
+    init(persistence: (any CheckoutResumePersisting)? = nil,
+         verification: (any CheckoutResumeVerifying)? = nil) {
+        self.persistence = persistence ?? KeychainCheckoutResumePersistence()
+        self.verification = verification ?? FirebaseCheckoutResumeVerification()
+        deletionObservation = NotificationCenter.default.publisher(for: .skydownAccountDeletionConfirmed)
+            .sink { [weak self] notification in
+                guard let uid = notification.object as? String else { return }
+                self?.removeDeletedAccount(uid)
+            }
+    }
+
+    func activate(uid: String?) -> [CartItem] {
+        generation = UUID()
+        self.uid = uid
+        record = nil
+        pending = false
+        canRestore = false
+        checking = false
+        storageBlocked = false
+        message = nil
+        resumeURL = nil
+        guard let uid else { return [] }
+        do {
+            record = try persistence.load(uid: uid)
+            let cart = try (record?.cart ?? []).map { try $0.selection() }
+            _ = try record?.pending?.map { try $0.selection() }
+            pending = record?.pending != nil
+            if pending { message = "Ein früherer Checkout ist noch offen. Prüfe zuerst seinen Zahlungsstatus." }
+            return cart
+        } catch { blockStorage(error); return [] }
+    }
+
+    func saveCart(_ items: [CartItem]) {
+        guard let uid, !storageBlocked else { return }
+        guard items.count <= 100 else { blockStorage(CheckoutResumeFailure.invalidRecord); return }
+        var updated = record ?? CheckoutResumeRecord(ownerUID: uid, cart: [])
+        updated.cart = items.map(CheckoutResumeLine.init)
+        record = updated
+        do { try persistence.save(updated) } catch { blockStorage(error) }
+    }
+
+    /// Persist intent BEFORE the network request: unknown outcomes cannot silently be resubmitted.
+    func reserve(_ items: [CartItem]) throws {
+        guard let uid, !pending, !storageBlocked, !items.isEmpty, items.count <= 100 else { throw CheckoutResumeFailure.unverified }
+        var updated = CheckoutResumeRecord(ownerUID: uid, cart: [])
+        updated.pending = items.map(CheckoutResumeLine.init)
+        try persistence.save(updated)
+        record = updated
+        pending = true
+        message = "Checkout wird vorbereitet. Bei unklarem Ausgang bitte zuerst deine Bestellungen prüfen."
+    }
+
+    func attach(_ session: HostedCheckoutSession) {
+        guard var record else { return }
+        record.orderID = session.orderID
+        record.sessionID = session.sessionID
+        record.checkoutURL = session.checkoutURL.absoluteString
+        self.record = record
+        do { try persistence.save(record) } catch { blockStorage(error) }
+        resumeURL = validatedURL(record.checkoutURL)
+        message = "Dein Checkout ist gespeichert. Prüfe den Status, bevor du erneut bestellst."
+    }
+
+    func accepts(_ event: HostedCheckoutRedirectEvent) -> Bool {
+        guard let id = record?.orderID else { return false }
+        return HostedCheckoutReturnContext(orderID: id, sessionID: record?.sessionID).accepts(event)
+    }
+
+    func refresh() async {
+        guard !checking, pending, let uid else { return }
+        guard let id = record?.orderID else {
+            message = "Der Ausgang der Anfrage ist unklar. Bitte prüfe deine Bestellungen oder kontaktiere den Support."
+            return
+        }
+        let identity = generation
+        checking = true
+        defer { if generation == identity { checking = false } }
+        do {
+            let state = try await verification.verify(uid: uid, orderID: id, sessionID: record?.sessionID)
+            guard generation == identity else { return }
+            switch state {
+            case .paid:
+                try finish()
+                message = "Die Zahlung wurde serverseitig bestätigt. Deine Bestellung findest du unter Bestellungen."
+            case .terminalUnpaid:
+                resumeURL = nil
+                canRestore = true
+                message = "Der Server meldet den Checkout als abgelaufen oder fehlgeschlagen. Du kannst deine Auswahl zurückholen."
+            case .unresolved:
+                canRestore = false
+                resumeURL = validatedURL(record?.checkoutURL)
+                message = "Die Zahlung ist noch offen oder wird geprüft. Bitte keine zweite Bestellung aufgeben."
+            }
+        } catch {
+            guard generation == identity else { return }
+            canRestore = false
+            resumeURL = nil
+            message = "Der Zahlungsstatus konnte nicht bestätigt werden. Deine Auswahl bleibt gesichert. Bitte erneut prüfen."
+        }
+    }
+
+    func restored(alongside cart: [CartItem]) throws -> [CartItem] {
+        guard canRestore, let pending = record?.pending else { throw CheckoutResumeFailure.unverified }
+        let result = try CartCheckoutRecovery.restore(pending: pending.map { try $0.selection() }, alongside: cart)
+        try finish(cart: result)
+        return result
+    }
+
+    private func finish(cart: [CartItem]? = nil) throws {
+        guard var record else { throw CheckoutResumeFailure.invalidRecord }
+        record.pending = nil
+        record.orderID = nil
+        record.sessionID = nil
+        record.checkoutURL = nil
+        if let cart { record.cart = cart.map(CheckoutResumeLine.init) }
+        try persistence.save(record)
+        self.record = record
+        pending = false
+        canRestore = false
+        storageBlocked = false
+        resumeURL = nil
+    }
+
+    private func blockStorage(_ error: Error) {
+        storageBlocked = true
+        message = "Die sichere Gerätespeicherung benötigt eine Prüfung. Bitte keine neue Bestellung starten und den Support kontaktieren."
+    }
+
+    private func validatedURL(_ raw: String?) -> URL? {
+        guard let raw, let url = URL(string: raw), url.scheme == "https", url.host == "checkout.stripe.com",
+              url.user == nil, url.password == nil, url.port == nil || url.port == 443 else { return nil }
+        return url
+    }
+
+    private func removeDeletedAccount(_ deletedUID: String) {
+        do {
+            try persistence.remove(uid: deletedUID)
+        } catch {
+            skydownDebugLog("Checkout local deletion cleanup could not complete.")
+        }
+        if uid == deletedUID { _ = activate(uid: nil) }
+    }
+}

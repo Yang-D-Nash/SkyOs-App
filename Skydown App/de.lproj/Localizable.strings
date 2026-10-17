@@ -1,4 +1,8 @@
 "offline.banner.title" = "Ohne Verbindung";
+"music.catalog.open_player" = "YouTube-Player öffnen";
+"music.catalog.related" = "Weitere Videos";
+"music.catalog.search" = "Songs durchsuchen";
+"music.catalog.search_hint" = "Song oder Videotitel";
 "videohub.youtube.restrictions" = "Falls YouTube die Wiedergabe hier einschränkt, kannst du das Video direkt in YouTube öffnen. Einbettungs-, Alters- oder Regionsbeschränkungen kann die App nicht aufheben.";
 "videohub.youtube.reload" = "Player neu laden";
 "orders.action.manage_fulfillment" = "Abwicklung bearbeiten";

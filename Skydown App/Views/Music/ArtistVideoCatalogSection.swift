@@ -3,15 +3,22 @@ import SwiftUI
 struct ArtistVideoCatalogSection: View {
     let artistPageID: String
     var onOpenVideo: (() -> Void)? = nil
+    var isActive = true
     @StateObject private var model = ArtistVideoCatalogViewModel()
     @State private var visibleCount = 6
     @State private var selectedVideo: SkydownYouTubeVideoItem?
+    @State private var search = ""
+    @State private var format = ArtistVideoCatalog.Format.all
+
+    private var results: [ArtistVideoCatalog.Song] {
+        ArtistVideoCatalog.filteredSongs(model.songs, search: search, format: format)
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text(AppLocalized.text("artist.catalog.title", fallback: "Songs & Videos"))
                 .font(.headline)
-            if model.isLoading {
+            if model.isLoading || model.artistPageID != artistPageID {
                 ProgressView()
             } else if model.failed {
                 Text(AppLocalized.text("artist.catalog.error", fallback: "Katalog konnte nicht geladen werden."))
@@ -22,45 +29,40 @@ struct ArtistVideoCatalogSection: View {
                 Text(AppLocalized.text("artist.catalog.empty", fallback: "Noch keine verknüpften Videos."))
                     .font(.subheadline).foregroundStyle(.secondary)
             } else {
-                ForEach(model.songs.prefix(visibleCount)) { song in
-                    DisclosureGroup {
-                        ForEach(song.videos) { video in
-                            if let item = video.youTubeItem {
-                                Button {
-                                    onOpenVideo?()
-                                    selectedVideo = item
-                                } label: {
-                                    HStack(alignment: .top, spacing: 12) {
-                                        Image(systemName: "play.circle.fill").accessibilityHidden(true)
-                                        VStack(alignment: .leading, spacing: 4) {
-                                            Text(video.title).multilineTextAlignment(.leading)
-                                            Text(video.catalogMetadata.format == "shorts" ? "Shorts" : "YouTube")
-                                                .font(.caption).foregroundStyle(.secondary)
-                                        }
-                                        Spacer(minLength: 0)
-                                    }.frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-                                }.buttonStyle(.plain)
-                            }
-                        }
-                    } label: {
-                        Text(song.title).font(.subheadline.weight(.semibold))
-                            .frame(minHeight: 44, alignment: .leading)
+                MusicCatalogControls(search: $search, format: $format, resultCount: results.count)
+                if results.isEmpty {
+                    Text(AppLocalized.text("video.catalog.empty", fallback: "Keine passenden Videos"))
+                    Button(AppLocalized.text("video.catalog.reset", fallback: "Filter zurücksetzen")) {
+                        search = ""
+                        format = .all
+                    }.frame(minHeight: 44)
+                }
+                ForEach(results.prefix(visibleCount)) { song in
+                    MusicCatalogSongRow(song: song) { item in
+                        onOpenVideo?()
+                        selectedVideo = item
                     }
                 }
-                if model.songs.count > visibleCount {
+                if results.count > visibleCount {
                     Button(AppLocalized.text("artist.catalog.more", fallback: "Weitere Songs & Videos")) {
                         visibleCount += 6
                     }.frame(minHeight: 44)
                 }
             }
         }
-        .padding()
-        .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 20))
-        .task(id: artistPageID) {
+        .padding(.vertical, SkydownLayout.stackSpacingCompact)
+        .task(id: "\(artistPageID):\(isActive)") {
+            if isActive { model.load(artistPageID: artistPageID) }
+            else { model.cancel() }
+        }
+        .onChange(of: artistPageID) { _, _ in
             visibleCount = 6
             selectedVideo = nil
-            model.load(artistPageID: artistPageID)
+            search = ""
+            format = .all
         }
+        .onChange(of: search) { _, _ in visibleCount = 6 }
+        .onChange(of: format) { _, _ in visibleCount = 6 }
         .onDisappear { model.cancel() }
         .sheet(item: $selectedVideo) { YouTubeEmbedPlayerView(item: $0) }
     }

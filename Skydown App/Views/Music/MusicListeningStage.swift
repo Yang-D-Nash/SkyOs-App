@@ -8,6 +8,7 @@ struct MusicListeningStage: View {
     let colorScheme: ColorScheme
     let onOpenArtist: (() -> Void)?
     let onOpenSpotify: (() -> Void)?
+    var compact = false
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
@@ -51,7 +52,7 @@ struct MusicListeningStage: View {
             }
             .foregroundStyle(.white.opacity(0.8))
 
-            Spacer(minLength: typeSize.isAccessibilitySize ? 32 : 128)
+            Spacer(minLength: typeSize.isAccessibilitySize || compact ? 32 : 128)
 
             VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingCompact) {
                 Text(artist)
@@ -70,7 +71,7 @@ struct MusicListeningStage: View {
 
         }
         .padding(SkydownLayout.cardPadding)
-        .frame(maxWidth: .infinity, minHeight: typeSize.isAccessibilitySize ? 240 : 300, alignment: .leading)
+        .frame(maxWidth: .infinity, minHeight: typeSize.isAccessibilitySize ? 240 : (compact ? 180 : 300), alignment: .leading)
         .background {
             GeometryReader { geometry in
                 ZStack {

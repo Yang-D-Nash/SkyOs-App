@@ -4,6 +4,15 @@ Statusdefinition: `[x]` bedeutet im Quelltext umgesetzt, nicht getestet, install
 
 ## Pausenstand 2026-10-16
 
+### Musikeinstieg 2026-10-17
+
+- [x] Artist-Auswahl vorziehen, Fokusdarstellung kompakter machen und zugeordneten Katalog direkt im Musikeinstieg anbieten.
+- [x] Direkte Playeraktion mit echten Vorschauen, aufklappbaren Begleitclips, Song-/Clipsuche und Formatfilter als wiederverwendbare Komponenten umsetzen.
+- [x] Öffentlichen Kataloglistener beim Artistwechsel wiederverwenden; Artistkontext vor Anzeige prüfen und Hintergrundbeobachtung bei Artist-Sheet pausieren.
+- [ ] Visuelle/funktionale Betreiberabnahme; serverseitige Katalogpagination, globale Songsuche, Playback-Koordination und Android-Parität bleiben offen.
+
+Details: [music-entry-experience-2026-10-17.md](music-entry-experience-2026-10-17.md).
+
 ### Musik-/Medien-Recovery 2026-10-17
 
 - [x] Wiederholen bei Songlistenfehler und beschriftete Spotify-Alternative ohne Hörprobe ergänzen.

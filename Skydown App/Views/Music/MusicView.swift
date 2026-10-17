@@ -12,12 +12,7 @@ enum MusicExperienceBrand {
     case zweizwei
 
     var navigationTitle: String {
-        switch self {
-        case .skydown:
-            return "Music"
-        case .zweizwei:
-            return "Music"
-        }
+        AppLocalized.text("home.utility.music", fallback: "Musik")
     }
 
     var heroTitle: String {
@@ -160,7 +155,15 @@ struct MusicView: View {
                     VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingSection) {
                         if artistSearch.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                             musicMasthead
+                        }
+                        discoveryShelf
+                        if artistSearch.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                             listeningStage
+                            if !AppleReviewCompliance.hidesThirdPartyMediaSurfaces,
+                               let catalogArtistID = ArtistVideoCatalog.artistPageID(for: selectedArtist) {
+                                ArtistVideoCatalogSection(artistPageID: catalogArtistID,
+                                    isActive: sheetPresentation.activeItem == nil)
+                            }
                             if let onOpenStudio {
                                 SkydownBrandActionButton(
                                     title: AppLocalized.text("music.studio.entry", fallback: "Studio · Record, mix & master"),
@@ -171,7 +174,6 @@ struct MusicView: View {
                                 .accessibilityIdentifier("music.studio.open")
                             }
                         }
-                        discoveryShelf
                     }
                     .frame(maxWidth: contentWidth, alignment: .leading)
                     .padding(.horizontal, layout.horizontalPadding)
@@ -300,7 +302,7 @@ struct MusicView: View {
             artist: selectedArtist, tagline: page.tagline, imageURL: image,
             colorScheme: colorScheme,
             onOpenArtist: brand.showsArtistPages ? { presentSheet(.artistPage) } : nil,
-            onOpenSpotify: spotifyURL.map { url in { openURL(url) } }
+            onOpenSpotify: spotifyURL.map { url in { openURL(url) } }, compact: true
         )
         .animation(SkydownMotion.preferredStatusTransition(accessibilityReduceMotion: reduceMotion), value: selectedArtist)
     }

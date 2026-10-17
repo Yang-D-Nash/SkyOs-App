@@ -22,9 +22,24 @@ enum ArtistVideoCatalog {
         let videos: [SkydownVideoHubItem]
     }
 
+    enum Format: String, CaseIterable { case all, videos, shorts }
+
+    static func filteredSongs(_ songs: [Song], search: String, format: Format) -> [Song] {
+        let words = search.split(whereSeparator: { $0.isWhitespace }).map { VideoCatalogQuery.fold(String($0)) }
+        return songs.compactMap { song in
+            let media = song.videos.filter { video in
+                let matchesFormat = format == .all || video.catalogMetadata.format == format.rawValue
+                let text = VideoCatalogQuery.fold(([song.title, video.title] + video.catalogArtistLabels).joined(separator: " "))
+                return matchesFormat && words.allSatisfy { text.contains($0) }
+            }
+            return media.isEmpty ? nil : Song(id: song.id, title: song.title, videos: media)
+        }
+    }
+
     static func songs(for artistPageID: String, in videos: [SkydownVideoHubItem]) -> [Song] {
         let credited = videos.filter {
-            $0.isPublic && $0.catalogMetadata.artists.compactMap(Self.artistPageID).contains(artistPageID)
+            $0.isPublic && $0.youTubeItem != nil &&
+                $0.catalogMetadata.artists.compactMap(Self.artistPageID).contains(artistPageID)
         }
         // Release identity, never a guessed title match. Unlinked media remain separate.
         let groups = Dictionary(grouping: credited) { video in

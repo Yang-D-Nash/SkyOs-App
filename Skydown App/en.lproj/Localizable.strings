@@ -1,4 +1,8 @@
 "offline.banner.title" = "Offline";
+"music.catalog.open_player" = "Open YouTube player";
+"music.catalog.related" = "More videos";
+"music.catalog.search" = "Search songs";
+"music.catalog.search_hint" = "Song or video title";
 "videohub.youtube.restrictions" = "If YouTube restricts playback here, you can open the video directly on YouTube. The app cannot override embedding, age or regional restrictions.";
 "videohub.youtube.reload" = "Reload player";
 "settings.appearance.system" = "System";

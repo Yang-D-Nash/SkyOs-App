@@ -24,6 +24,20 @@ If any other release note conflicts with this runbook, follow this runbook.
 
 ## Current Release Status
 
+### 2026-10-17 media-coordination update
+
+- `main` at `bc8d172f` is pushed to GitHub and is the source of the current iOS candidate.
+- iOS `1.0.5 (10054)` archived successfully for App Store distribution with the Apple Distribution
+  certificate for team `F3BNLG6L7P`.
+- The App Store Connect upload completed successfully at 18:10 CEST. Apple reports the package is
+  **processing**; it is not yet evidence that the build can be selected, submitted, or released.
+- The only upload diagnostics are missing dSYMs for prebuilt FirebaseFirestoreInternal, absl, gRPC,
+  grpcpp and openssl_grpc frameworks. The IPA upload itself succeeded.
+- When processing finishes, select build `10054` for the existing 1.0.5 version. If that version is
+  already in Apple review, reject the submission first, select `10054`, then submit the revised
+  version again. Do not make the app publicly available automatically without an explicit release
+  decision.
+
 ### 2026-10-16 update preparation
 
 - Existing listing, not a new app: public Apple lookup reports **Skydown x 22 1.0.4**, bundle

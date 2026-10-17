@@ -127,14 +127,16 @@ function buildDeepLink({platform, status, orderId, sessionId}) {
   return url.toString();
 }
 
-async function stripeApiRequest({path, secretKey, params}) {
+async function stripeApiRequest({path, secretKey, params, idempotencyKey}) {
   const response = await fetch(`${STRIPE_API_BASE}/${path}`, {
     method: "POST",
     headers: {
       "Authorization": `Bearer ${secretKey}`,
       "Content-Type": "application/x-www-form-urlencoded",
+      ...(idempotencyKey ? {"Idempotency-Key": idempotencyKey} : {}),
     },
     body: params.toString(),
+    ...(idempotencyKey ? {signal: AbortSignal.timeout(20000)} : {}),
   });
 
   const payload = await response.json().catch(async () => ({
@@ -158,6 +160,7 @@ async function createHostedCheckoutSession({
   orderData,
   paymentMethod,
   platform,
+  idempotencyKey,
 }) {
   const normalizedMethod = normalizeHostedCheckoutMethod(paymentMethod);
   if (!normalizedMethod) {
@@ -215,6 +218,7 @@ async function createHostedCheckoutSession({
     path: "checkout/sessions",
     secretKey,
     params,
+    idempotencyKey,
   });
 
   const checkoutUrl = nonEmptyString(session?.url);

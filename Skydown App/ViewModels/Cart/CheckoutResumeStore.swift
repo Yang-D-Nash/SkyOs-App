@@ -14,13 +14,16 @@ final class CheckoutResumeStore: ObservableObject {
     private(set) var uid: String?
     private let persistence: any CheckoutResumePersisting
     private let verification: any CheckoutResumeVerifying
+    private let requestRecovery: any CheckoutRequestRecovering
     private var generation = UUID()
     private var deletionObservation: AnyCancellable?
 
     init(persistence: (any CheckoutResumePersisting)? = nil,
-         verification: (any CheckoutResumeVerifying)? = nil) {
+         verification: (any CheckoutResumeVerifying)? = nil,
+         requestRecovery: (any CheckoutRequestRecovering)? = nil) {
         self.persistence = persistence ?? KeychainCheckoutResumePersistence()
         self.verification = verification ?? FirebaseCheckoutResumeVerification()
+        self.requestRecovery = requestRecovery ?? FirebaseCheckoutRequestRecovery()
         deletionObservation = NotificationCenter.default.publisher(for: .skydownAccountDeletionConfirmed)
             .sink { [weak self] notification in
                 guard let uid = notification.object as? String else { return }
@@ -59,14 +62,18 @@ final class CheckoutResumeStore: ObservableObject {
     }
 
     /// Persist intent BEFORE the network request: unknown outcomes cannot silently be resubmitted.
-    func reserve(_ items: [CartItem]) throws {
+    @discardableResult
+    func reserve(_ items: [CartItem]) throws -> String {
         guard let uid, !pending, !storageBlocked, !items.isEmpty, items.count <= 100 else { throw CheckoutResumeFailure.unverified }
         var updated = CheckoutResumeRecord(ownerUID: uid, cart: [])
         updated.pending = items.map(CheckoutResumeLine.init)
+        let requestID = UUID().uuidString
+        updated.checkoutRequestID = requestID
         try persistence.save(updated)
         record = updated
         pending = true
         message = "Checkout wird vorbereitet. Bei unklarem Ausgang bitte zuerst deine Bestellungen prüfen."
+        return requestID
     }
 
     func attach(_ session: HostedCheckoutSession) {
@@ -87,14 +94,20 @@ final class CheckoutResumeStore: ObservableObject {
 
     func refresh() async {
         guard !checking, pending, let uid else { return }
-        guard let id = record?.orderID else {
-            message = "Der Ausgang der Anfrage ist unklar. Bitte prüfe deine Bestellungen oder kontaktiere den Support."
-            return
-        }
         let identity = generation
         checking = true
         defer { if generation == identity { checking = false } }
         do {
+            if record?.orderID == nil, let requestID = record?.checkoutRequestID {
+                guard let session = try await requestRecovery.recover(uid: uid, requestID: requestID) else {
+                    guard generation == identity else { return }
+                    message = "Die Anfrage wurde noch nicht zugeordnet. Bitte später erneut prüfen oder den Support kontaktieren."
+                    return // Not found is not proof that the first network request cannot still commit.
+                }
+                guard generation == identity else { return }
+                attach(session)
+            }
+            guard let id = record?.orderID else { throw CheckoutResumeFailure.unverified }
             let state = try await verification.verify(uid: uid, orderID: id, sessionID: record?.sessionID)
             guard generation == identity else { return }
             switch state {
@@ -131,6 +144,7 @@ final class CheckoutResumeStore: ObservableObject {
         record.orderID = nil
         record.sessionID = nil
         record.checkoutURL = nil
+        record.checkoutRequestID = nil
         if let cart { record.cart = cart.map(CheckoutResumeLine.init) }
         try persistence.save(record)
         self.record = record

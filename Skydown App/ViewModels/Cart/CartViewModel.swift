@@ -381,7 +381,7 @@ class CartViewModel: ObservableObject {
             }
 
             let checkoutItems = items
-            try checkoutResume.reserve(checkoutItems)
+            let checkoutRequestToken = try checkoutResume.reserve(checkoutItems)
             let session = try await hostedCheckoutService.startCheckout(
                 userEmail: email,
                 customerName: customerName,
@@ -400,7 +400,8 @@ class CartViewModel: ObservableObject {
                 taxAmount: taxAmount,
                 totalAmount: subtotal + shippingQuote.price,
                 fulfillmentProvider: checkoutItems.first.map { resolvedFulfillmentProvider(for: $0) } ?? "manual",
-                platform: platform
+                platform: platform,
+                checkoutRequestID: checkoutRequestToken
             )
             guard authManager.userSession?.id == uid, sessionIdentity == accountIdentity else { return nil }
             checkoutResume.attach(session)

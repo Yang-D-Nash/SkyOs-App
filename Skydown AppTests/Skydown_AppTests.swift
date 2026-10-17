@@ -403,7 +403,8 @@ private struct TestHostedCheckoutService: HostedCheckoutServicing {
         taxAmount: Double,
         totalAmount: Double,
         fulfillmentProvider: String,
-        platform: String
+        platform: String,
+        checkoutRequestID: String
     ) async throws -> HostedCheckoutSession {
         HostedCheckoutSession(
             orderID: "qa-order",

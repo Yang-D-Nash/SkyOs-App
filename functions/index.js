@@ -15,6 +15,8 @@ const nodemailer = require("nodemailer");
 const {createCustomerConfirmationHandler} = require("./src/payments/customer-order-confirmation");
 const crypto = require("crypto");
 const {createManualFulfillmentHandler} = require("./src/payments/manual-fulfillment-handler");
+const {createMerchOrderPersistence, createMerchCheckoutRequestCleanup} = require("./src/payments/merch-order-persistence");
+const {createMerchCheckoutHandlers} = require("./src/payments/merch-checkout-handlers");
 const {profitConfigurationIssuesByZone, assertProfitConfigurationReady} = require("./src/payments/profit-protection-readiness");
 const {assertMerchLaunchPolicy} = require("./src/payments/merch-launch-policy");
 const {estimateFulfillmentShipping} = require("./src/payments/fulfillment-shipping-estimate");
@@ -64,9 +66,7 @@ const {
   fetchGooglePlaySubscriptionPurchase,
 } = require("./src/payments/google-play-subscriptions");
 const {
-  buildReturnPageUrl,
   createAiSubscriptionCheckoutSession,
-  createHostedCheckoutSession,
   deriveStripeCheckoutStatus,
   extractStripeCheckoutIdentifiers,
   formatStripeShippingAddress,
@@ -11509,40 +11509,9 @@ function calculateOrderFinancialSnapshot({
   };
 }
 
-async function persistOrderWithFinancialSnapshot(orderRef, orderData, financialSnapshot) {
-  const financialRef = admin.firestore().collection("orderFinancials").doc(orderRef.id);
-  const firestore = admin.firestore();
-  await firestore.runTransaction(async (transaction) => {
-    const lifecycle = await readOrderLifecycle(transaction, firestore, orderData.orderOwnerUid);
-    const ids = [...new Set(orderData.items.map((item) => item.productId))];
-    const products = new Map();
-    for (const id of ids) {
-      const snapshot = await transaction.get(firestore.collection("merchandise").doc(id));
-      products.set(id, snapshot.data());
-    }
-    let plan;
-    try {
-      plan = require("./src/payments/merch-inventory").planInventoryReservation(orderData.items, products);
-    } catch (error) {
-      throw new HttpsError("failed-precondition", "Der Bestand hat sich geaendert. Bitte Warenkorb aktualisieren.");
-    }
-    recordOrderLifecycle(transaction, lifecycle, orderRef.id);
-    for (const [id, product] of plan.updates) {
-      transaction.update(firestore.collection("merchandise").doc(id), {
-        stockQuantity: product.stockQuantity ?? null,
-        variants: product.variants || [],
-      });
-    }
-    transaction.set(orderRef, {...orderData, inventoryReservations: plan.reservations,
-      inventoryReservationStatus: orderData.paymentStatus === "confirmed" ? "consumed" : "reserved"});
-    transaction.set(financialRef, {
-    ...financialSnapshot,
-    orderId: orderRef.id,
-    orderOwnerUid: orderData.orderOwnerUid,
-    paymentStatus: orderData.paymentStatus,
-  });
-  });
-}
+const persistOrderWithFinancialSnapshot = createMerchOrderPersistence({
+  firestore: admin.firestore(), HttpsError, readOrderLifecycle, recordOrderLifecycle,
+});
 
 async function releaseMerchInventory(transaction, orderData) {
   if (orderData.inventoryReservationStatus !== "reserved") return false;
@@ -12718,105 +12687,22 @@ exports.processProjectInquiryNotifications = onSchedule({
   }
 });
 
-exports.startMerchCheckout = onCall({
-  region: "us-central1",
-  timeoutSeconds: 60,
-  secrets: [stripeSecretKey],
-}, async (request) => {
-  await assertCallableSecurity(request, "startMerchCheckout");
-  const runtimeConfig = await getRuntimeConfig();
-  if (runtimeConfig.lockdown === true || runtimeConfig.userWritesEnabled === false) {
-    throw new HttpsError("failed-precondition", "Bestellungen sind derzeit pausiert.");
-  }
-
-  const paymentMethod = normalizeHostedCheckoutMethod(request.data?.paymentMethod);
-  if (!paymentMethod || !isHostedCheckoutMethod(paymentMethod)) {
-    throw new HttpsError("invalid-argument", "Hosted Checkout ist nur fuer Karte/Wallets, Klarna oder PayPal verfuegbar.");
-  }
-
-  const paymentSettings = await loadPaymentMethodSettings();
-  if (!isHostedPaymentMethodEnabled(paymentSettings, paymentMethod)) {
-    throw new HttpsError("failed-precondition", `${paymentMethod} ist aktuell nicht live fuer den Checkout freigeschaltet.`);
-  }
-
-  const secretKey = loadStripeSecretKey();
-  if (!secretKey) {
-    throw new HttpsError("failed-precondition", "Stripe ist serverseitig noch nicht vollstaendig konfiguriert.");
-  }
-
-  const projectId = resolveProjectId();
-  if (!projectId) {
-    throw new HttpsError("internal", "Firebase-Projekt konnte fuer den Checkout nicht aufgeloest werden.");
-  }
-
-  const platform = normalizeCheckoutPlatform(request.data?.platform);
-  const {orderData, financialSnapshot} = await normalizeOrderSubmissionPayload({
-    ...request.data,
-    paymentMethod,
-  }, request.auth);
-  const orderRef = admin.firestore().collection("orders").doc();
-
-  if (isZeroCostOrder(orderData)) {
-    const finalOrderData = applyZeroCostOrderState(orderData);
-    await persistOrderWithFinancialSnapshot(orderRef, finalOrderData, {
-      ...financialSnapshot,
-      paymentStatus: finalOrderData.paymentStatus,
-    });
-
-    logger.info("Zero-cost merch order confirmed without hosted payment.", {
-      orderId: orderRef.id,
-      platform,
-      fulfillmentProvider: finalOrderData.fulfillmentProvider,
-    });
-
-    return {
-      orderId: orderRef.id,
-      checkoutUrl: buildReturnPageUrl({
-        projectId,
-        platform,
-        status: "success",
-        orderId: orderRef.id,
-      }),
-      sessionId: null,
-    };
-  }
-
-  // Persist before contacting Stripe: a fast webhook must never race a missing order.
-  await persistOrderWithFinancialSnapshot(orderRef, {
-    ...orderData,
-    paymentMethod,
-    paymentProvider: "stripe",
-    stripeCheckoutStatus: "creating",
-  }, financialSnapshot);
-
-  const checkoutSession = await createHostedCheckoutSession({
-    secretKey,
-    projectId,
-    orderId: orderRef.id,
-    orderData,
-    paymentMethod,
-    platform,
-  });
-
-  await orderRef.set({
-    stripeCheckoutSessionId: checkoutSession.sessionId,
-    stripeCheckoutStatus: checkoutSession.stripeCheckoutStatus,
-    stripeCheckoutExpiresAtEpochSeconds: checkoutSession.expiresAtEpochSeconds,
-  }, {merge: true});
-
-  logger.info("Hosted merch checkout created.", {
-    orderId: orderRef.id,
-    paymentMethod,
-    platform,
-    sessionId: checkoutSession.sessionId,
-  });
-
-  return {
-    orderId: orderRef.id,
-    checkoutUrl: checkoutSession.checkoutUrl,
-    sessionId: checkoutSession.sessionId,
-  };
+const merchCheckoutHandlers = createMerchCheckoutHandlers({
+  firestore: admin.firestore(), HttpsError, assertCallableSecurity, assertAccountWritesAllowed,
+  getRuntimeConfig, loadPaymentMethodSettings, isHostedPaymentMethodEnabled, loadStripeSecretKey,
+  resolveProjectId, normalizeOrderSubmissionPayload, isZeroCostOrder, applyZeroCostOrderState,
+  persistOrderWithFinancialSnapshot, readOrderLifecycle, recordOrderLifecycle,
 });
+
+exports.startMerchCheckout = onCall({
+  region: "us-central1", timeoutSeconds: 60, enforceAppCheck: true,
+  maxInstances: 3, secrets: [stripeSecretKey],
+}, merchCheckoutHandlers.start);
+
+exports.recoverMerchCheckoutRequest = onCall({
+  region: "us-central1", timeoutSeconds: 60, enforceAppCheck: true,
+  maxInstances: 3, secrets: [stripeSecretKey],
+}, merchCheckoutHandlers.recover);
 
 exports.startAiSubscriptionCheckout = onCall({
   region: "us-central1",
@@ -18134,6 +18020,7 @@ exports.deleteCurrentUserAccount = onCall({
   let deletionSummary;
   try {
     await createDirectChatPurger({firestore, HttpsError})({uid, operationId: operation.operationId});
+    await createMerchCheckoutRequestCleanup({firestore, HttpsError})({uid, operationId: operation.operationId});
     deletionSummary = await purgeCurrentUserAccountData(uid, email);
     try {
       await admin.auth().deleteUser(uid);

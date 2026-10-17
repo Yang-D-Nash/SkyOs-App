@@ -1,12 +1,6 @@
 import Foundation
 import FirebaseFunctions
 
-struct HostedCheckoutSession {
-    let orderID: String
-    let checkoutURL: URL
-    let sessionID: String?
-}
-
 protocol HostedCheckoutServicing {
     func startCheckout(
         userEmail: String,
@@ -26,7 +20,8 @@ protocol HostedCheckoutServicing {
         taxAmount: Double,
         totalAmount: Double,
         fulfillmentProvider: String,
-        platform: String
+        platform: String,
+        checkoutRequestID: String
     ) async throws -> HostedCheckoutSession
 }
 
@@ -55,7 +50,8 @@ final class FirebaseHostedCheckoutService: HostedCheckoutServicing {
         taxAmount: Double,
         totalAmount: Double,
         fulfillmentProvider: String,
-        platform: String
+        platform: String,
+        checkoutRequestID: String
     ) async throws -> HostedCheckoutSession {
         let orderItems = items.map { item in
             [
@@ -97,7 +93,8 @@ final class FirebaseHostedCheckoutService: HostedCheckoutServicing {
             "fulfillmentProvider": fulfillmentProvider,
             "message": message,
             "items": orderItems,
-            "platform": platform
+            "platform": platform,
+            "checkoutRequestID": checkoutRequestID
         ]
 
         let result = try await functions.invokeCallable("startMerchCheckout", payload: payload)

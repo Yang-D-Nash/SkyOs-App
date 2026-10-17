@@ -37,5 +37,33 @@ const store = read('Skydown App/ViewModels/Cart/CheckoutResumeStore.swift');
 if (!store.includes('guard canRestore') || !store.includes('guard generation == identity') || !store.includes('skydownAccountDeletionConfirmed')) {
   violations.push('Checkout: retain terminal-state restore guard, stale-response and local deletion cleanup.');
 }
+const handlers = read('functions/src/payments/merch-checkout-handlers.js');
+const persistence = read('functions/src/payments/merch-order-persistence.js');
+const policy = read('functions/src/payments/merch-checkout-request-policy.js');
+const stripe = read('functions/src/payments/stripe-checkout.js');
+for (const name of ['merch-checkout-handlers', 'merch-order-persistence', 'merch-checkout-request-policy']) {
+  if (read(`functions/src/payments/${name}.js`).split('\n').length > 250) {
+    violations.push(`${name}: keep checkout modules focused.`);
+  }
+}
+if (!store.includes('updated.checkoutRequestID = requestID') ||
+    !store.includes('requestRecovery.recover(uid: uid, requestID: requestID)') ||
+    !read('Skydown App/Services/Payments/HostedCheckoutService.swift').includes('"checkoutRequestID": checkoutRequestID')) {
+  violations.push('Checkout: persistent request ID must cross the native adapter and recovery boundary.');
+}
+if (!handlers.includes('policy.RETRY_WINDOW_MS') || !handlers.includes('policy.PROVIDER_VERSION') ||
+    !handlers.includes('policy.hash(secretKey) !== data.providerKeyFingerprint') ||
+    !policy.includes('20 * 60 * 60 * 1000') || !stripe.includes('"Idempotency-Key": idempotencyKey')) {
+  violations.push('Checkout: retain provider replay window, parameter version, key binding and Stripe header.');
+}
+if (!persistence.includes('tx.create(request.ref, request.data)') ||
+    !persistence.includes('data.fingerprint !== request.data.fingerprint') ||
+    persistence.indexOf('return false;') > persistence.indexOf('plan = planInventoryReservation(')) {
+  violations.push('Checkout: request mapping and first reservation must remain atomic, duplicates must exit before inventory mutation.');
+}
+if (!handlers.includes('return {found: false}') || !handlers.includes('ownerUID !== uid') ||
+    !read('functions/index.js').includes('exports.recoverMerchCheckoutRequest = onCall(')) {
+  violations.push('Checkout recovery must remain authenticated, account-scoped and non-creating when absent.');
+}
 if (violations.length) { process.stderr.write(violations.join('\n') + '\n'); process.exitCode = 1; }
 else process.stdout.write('Reliability boundaries OK (source inspection only; no functional/payment/security proof).\n');

@@ -1,5 +1,11 @@
 import Foundation
 
+struct HostedCheckoutSession {
+    let orderID: String
+    let checkoutURL: URL
+    let sessionID: String?
+}
+
 /// Selection only, never authority for prices, inventory, payment or fulfillment.
 struct CheckoutResumeRecord: Codable {
     let schema: Int
@@ -9,6 +15,7 @@ struct CheckoutResumeRecord: Codable {
     var orderID: String?
     var sessionID: String?
     var checkoutURL: String?
+    var checkoutRequestID: String?
 
     init(ownerUID: String, cart: [CartItem]) {
         schema = 1
@@ -99,4 +106,9 @@ protocol CheckoutResumePersisting {
 @MainActor
 protocol CheckoutResumeVerifying {
     func verify(uid: String, orderID: String, sessionID: String?) async throws -> CheckoutResumePaymentState
+}
+
+@MainActor
+protocol CheckoutRequestRecovering {
+    func recover(uid: String, requestID: String) async throws -> HostedCheckoutSession?
 }

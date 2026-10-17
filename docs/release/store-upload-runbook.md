@@ -1,6 +1,6 @@
 # 22kydwn Store Upload Runbook
 
-Last updated: 2026-10-16 CEST (existing-app update preparation; shop intentionally paused).
+Last updated: 2026-10-17 CEST (existing-app update in App Review; shop intentionally paused).
 Owner: Release Engineering
 
 Single source of truth for current release state: this file.
@@ -12,7 +12,7 @@ If any other release note conflicts with this runbook, follow this runbook.
 - Bundle ID: `com.skydown.ios`
 - Display Name: `22kydwn` (from `SkydownApp-Info.plist`)
 - Version: `1.0.5`
-- Build: `10053` (current source candidate; not uploaded)
+- Build: `10054` (current App Review candidate)
 - Team ID: `F3BNLG6L7P`
 
 ### Android
@@ -26,17 +26,16 @@ If any other release note conflicts with this runbook, follow this runbook.
 
 ### 2026-10-17 media-coordination update
 
-- `main` at `bc8d172f` is pushed to GitHub and is the source of the current iOS candidate.
+- `main` at `e8529163` is pushed to GitHub and is the source of the current iOS candidate.
 - iOS `1.0.5 (10054)` archived successfully for App Store distribution with the Apple Distribution
   certificate for team `F3BNLG6L7P`.
-- The App Store Connect upload completed successfully at 18:10 CEST. Apple reports the package is
-  **processing**; it is not yet evidence that the build can be selected, submitted, or released.
+- The App Store Connect upload completed successfully at 18:10 CEST. Apple processed build `10054`
+  to Ready to Submit in TestFlight.
 - The only upload diagnostics are missing dSYMs for prebuilt FirebaseFirestoreInternal, absl, gRPC,
   grpcpp and openssl_grpc frameworks. The IPA upload itself succeeded.
-- When processing finishes, select build `10054` for the existing 1.0.5 version. If that version is
-  already in Apple review, reject the submission first, select `10054`, then submit the revised
-  version again. Do not make the app publicly available automatically without an explicit release
-  decision.
+- The previous 1.0.5 submission using build `10053` was removed from review. Build `10054` was
+  selected as the only version build and submitted at 18:29 CEST; App Store Connect reports
+  **Waiting for Review**. Manual release remains selected, so approval does not publish it.
 
 ### 2026-10-16 update preparation
 

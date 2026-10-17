@@ -4,6 +4,9 @@ import { resolve } from 'node:path';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const files = new Map([
+  ['Skydown App/Views/Shop/MerchFinalConfirmSheet.swift', 240],
+  ['Skydown App/Views/Cart/SubView/CartSubmitBar.swift', 110],
+  ['Skydown App/Views/Cart/SubView/CartCheckoutRecoveryCard.swift', 80],
   ['Skydown App/Views/Music/MusicCatalogSongRow.swift', 100],
   ['Skydown App/Views/Music/MusicCatalogControls.swift', 70],
   ['Skydown App/Utilities/Design/SkydownDestinationCard.swift', 100],
@@ -54,6 +57,7 @@ for (const [file, budget] of files) {
 }
 // Legacy roots retain orchestration; these are migration ceilings, not clean-layer assertions.
 for (const [file, budget] of [
+  ['Views/Cart/CartView.swift', 1800],
   ['Views/Profile/ProfileView.swift', 900], ['Views/AI/AIView.swift', 1750],
   ['Views/AI/AgentView.swift', 3500], ['Views/Support/AppSupportRequestSheet.swift', 320],
 ]) {

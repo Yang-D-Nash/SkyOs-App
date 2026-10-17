@@ -17,6 +17,7 @@ class CartViewModel: ObservableObject {
     @Published var items: [CartItem] = []
     @Published var userEmail: String = ""
     @Published var handoverContext: CartHandoverContext?
+    @Published private(set) var needsCheckoutCartRecovery = false
 
     @Published var toastMessage = ""
     @Published var showToast = false
@@ -27,6 +28,7 @@ class CartViewModel: ObservableObject {
     private let hostedCheckoutService: HostedCheckoutServicing
     private var pendingHostedCheckoutItems: [CartItem]?
     private var pendingCheckoutUID: String?
+    private var pendingReturnContext: HostedCheckoutReturnContext?
     private var sessionIdentity = UUID()
     private var observedUID: String?
     private var checkoutRequestID: UUID?
@@ -54,26 +56,29 @@ class CartViewModel: ObservableObject {
                     self?.sessionIdentity = UUID()
                     self?.pendingHostedCheckoutItems = nil
                     self?.pendingCheckoutUID = nil
+                    self?.pendingReturnContext = nil
+                    self?.needsCheckoutCartRecovery = false
                 }
                 self?.userEmail = user?.email ?? ""
             }
         }
     }
 
+    @discardableResult
     func addItem(
         _ item: MerchandiseItem,
         size: String,
         color: String? = nil,
         quantity: Int,
         resolvedVariant: MerchandiseVariant? = nil
-    ) {
+    ) -> Bool {
         guard checkoutRequestID == nil else {
             showUserToast("Bitte warte, bis die laufende Bestellung beantwortet wurde.", style: .info)
-            return
+            return false
         }
         guard (1...10).contains(quantity) else {
             showUserToast("Bitte wähle zwischen 1 und 10 Stück je Variante.", style: .error)
-            return
+            return false
         }
         let normalizedColor = color?.trimmingCharacters(in: .whitespacesAndNewlines).takeIfNotBlank()
         if let index = items.firstIndex(where: {
@@ -84,7 +89,7 @@ class CartViewModel: ObservableObject {
         }) {
             guard items[index].quantity <= 10 - quantity else {
                 showUserToast("Maximal 10 Stück je Variante. Deine bisherige Auswahl bleibt unverändert.", style: .info)
-                return
+                return false
             }
             items[index].quantity += quantity
         } else {
@@ -110,6 +115,7 @@ class CartViewModel: ObservableObject {
             variantSummary: variantSummary
         )
         showUserToast("\(item.name) \(size)\(colorSuffix) x\(quantity) in Warenkorb gelegt", style: .success)
+        return true
     }
 
     func removeItem(_ cartItem: CartItem) {
@@ -120,16 +126,13 @@ class CartViewModel: ObservableObject {
     func updateQuantity(for cartItem: CartItem, delta: Int) {
         guard checkoutRequestID == nil else { return }
         guard delta != 0 else { return }
-        guard let index = items.firstIndex(where: {
-            $0.item.id == cartItem.item.id &&
-            $0.catalogVariantId == cartItem.catalogVariantId &&
-            $0.size == cartItem.size &&
-            $0.color?.lowercased() == cartItem.color?.lowercased()
-        }) else {
+        guard let index = items.firstIndex(where: { $0.id == cartItem.id }) else {
             return
         }
 
-        let nextQuantity = max(1, min(10, items[index].quantity + delta))
+        let safeDelta = min(10, max(-10, delta))
+        let boundedQuantity = max(1, min(10, items[index].quantity))
+        let nextQuantity = max(1, min(10, boundedQuantity + safeDelta))
         guard nextQuantity != items[index].quantity else { return }
         items[index].quantity = nextQuantity
     }
@@ -153,6 +156,10 @@ class CartViewModel: ObservableObject {
         totalAmount: Double,
         isCheckoutAvailable: Bool,
     ) async -> Bool {
+        guard !needsCheckoutCartRecovery else {
+            showUserToast(AppLocalized.text("cart.recovery.required", fallback: "Bitte hole zuerst deine frühere Auswahl zurück."), style: .warning)
+            return false
+        }
         guard checkoutRequestID == nil else { return false }
         guard let uid = authManager.userSession?.id, !uid.isEmpty else {
             showUserToast("Bitte melde dich vor der Bestellung an.", style: .error)
@@ -277,6 +284,10 @@ class CartViewModel: ObservableObject {
         isCheckoutAvailable: Bool,
         platform: String = "ios"
     ) async -> HostedCheckoutSession? {
+        guard !needsCheckoutCartRecovery else {
+            showUserToast(AppLocalized.text("cart.recovery.required", fallback: "Bitte hole zuerst deine frühere Auswahl zurück."), style: .warning)
+            return nil
+        }
         guard checkoutRequestID == nil else { return nil }
         guard let uid = authManager.userSession?.id, !uid.isEmpty else {
             showUserToast("Bitte melde dich vor dem Checkout an.", style: .error)
@@ -373,6 +384,8 @@ class CartViewModel: ObservableObject {
             guard authManager.userSession?.id == uid, sessionIdentity == accountIdentity else { return nil }
             pendingHostedCheckoutItems = items
             pendingCheckoutUID = uid
+            pendingReturnContext = HostedCheckoutReturnContext(orderID: session.orderID, sessionID: session.sessionID)
+            needsCheckoutCartRecovery = false
             items.removeAll()
             showUserToast(
                 isZeroCostOrder
@@ -390,19 +403,37 @@ class CartViewModel: ObservableObject {
     }
 
     @discardableResult
-    func handleHostedCheckoutRedirect(status: HostedCheckoutRedirectStatus) -> Bool {
-        guard hasPendingCheckoutForCurrentAccount else { return false }
-        let canRestorePendingCheckout = status == .cancel &&
-            items.isEmpty &&
-            !(pendingHostedCheckoutItems ?? []).isEmpty
+    func acceptsHostedCheckoutRedirect(_ event: HostedCheckoutRedirectEvent) -> Bool {
+        hasPendingCheckoutForCurrentAccount && pendingReturnContext?.accepts(event) == true
+    }
 
-        if canRestorePendingCheckout, let pendingHostedCheckoutItems {
-            items = pendingHostedCheckoutItems
+    @discardableResult
+    func handleHostedCheckoutRedirect(_ event: HostedCheckoutRedirectEvent) -> Bool {
+        guard acceptsHostedCheckoutRedirect(event) else { return false }
+        if event.status == .cancel { return restorePendingCheckoutCart() }
+        clearPendingCheckout()
+        return false
+    }
+
+    @discardableResult
+    func restorePendingCheckoutCart() -> Bool {
+        guard hasPendingCheckoutForCurrentAccount, let pendingHostedCheckoutItems else { return false }
+        do {
+            let recovered = try CartCheckoutRecovery.restore(pending: pendingHostedCheckoutItems, alongside: items)
+            items = recovered
+            clearPendingCheckout()
+            return true
+        } catch {
+            needsCheckoutCartRecovery = true
+            return false
         }
+    }
 
+    private func clearPendingCheckout() {
         pendingHostedCheckoutItems = nil
         pendingCheckoutUID = nil
-        return canRestorePendingCheckout
+        pendingReturnContext = nil
+        needsCheckoutCartRecovery = false
     }
 
     func showUserToast(_ message: String, style: ToastStyle) {

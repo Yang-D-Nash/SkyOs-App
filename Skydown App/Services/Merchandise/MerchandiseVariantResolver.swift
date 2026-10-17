@@ -1,10 +1,14 @@
 import Foundation
 
 enum MerchandiseVariantResolver {
-    static func availableSizes(for item: MerchandiseItem, includeUnavailable: Bool = false) -> [String] {
-        deduplicated(
-            item.variants.filter { (includeUnavailable || $0.availableForSale) && !$0.id.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }.compactMap { $0.size?.trimmedNonEmpty }
-        )
+    static func availableSizes(for item: MerchandiseItem, color: String? = nil, includeUnavailable: Bool = false) -> [String] {
+        let normalizedColor = color?.normalizedVariantValue
+        return deduplicated(item.variants.compactMap { variant in
+            guard includeUnavailable || variant.availableForSale,
+                  !variant.id.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+                  normalizedColor == nil || variant.color?.normalizedVariantValue == normalizedColor else { return nil }
+            return variant.size?.trimmedNonEmpty
+        })
     }
 
     static func availableColors(for item: MerchandiseItem, size: String?, includeUnavailable: Bool = false) -> [String] {

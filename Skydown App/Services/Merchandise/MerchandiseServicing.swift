@@ -19,25 +19,21 @@ final class UITestMerchandiseService: MerchandiseServicing {
                         "https://example.com/ui-test-merch-2.jpg",
                     ],
                     available: true,
-                    shopifyProductId: "gid://shopify/Product/ui-test-merch",
-                    shopifyHandle: "skydown-atelier-hoodie",
                     variants: [
                         MerchandiseVariant(
                             id: "ui-test-variant-black-m",
                             title: "Black / M",
                             size: "M",
                             color: "Black",
-                            shopifyVariantId: "gid://shopify/ProductVariant/ui-test-merch-black-m",
                             sku: "SKY-ATELIER-HOODIE-BLK-M",
                             price: 79.0
                         ),
                     ],
-                    source: "shopify",
+                    source: "manual",
                     featured: true,
                     customBadge: "Atelier",
                     category: "Signature Drop",
-                    collabPartner: "Skydown",
-                    shopifyCollectionHandles: ["signature"]
+                    collabPartner: "Skydown"
                 ),
             ]))
         }

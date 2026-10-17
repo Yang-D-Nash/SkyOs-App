@@ -1,16 +1,5 @@
 import Foundation
 
-enum HostedCheckoutRedirectStatus: Equatable {
-    case success
-    case cancel
-}
-
-struct HostedCheckoutRedirectEvent: Equatable {
-    let status: HostedCheckoutRedirectStatus
-    let orderID: String?
-    let sessionID: String?
-}
-
 @MainActor
 final class HostedCheckoutRedirectStore: ObservableObject {
     @Published private(set) var latestEvent: HostedCheckoutRedirectEvent?
@@ -31,6 +20,13 @@ final class HostedCheckoutRedirectStore: ObservableObject {
         }
 
         let components = URLComponents(url: url, resolvingAgainstBaseURL: false)
+        let query = components?.queryItems ?? []
+        guard url.user == nil, url.password == nil, url.port == nil,
+              url.path.isEmpty || url.path == "/",
+              ["orderId", "sessionId"].allSatisfy({ key in
+                  let values = query.filter { $0.name == key }
+                  return values.count <= 1 && (values.first?.value?.count ?? 0) <= 256
+              }) else { return false }
         let orderID = components?.queryItems?.first { $0.name == "orderId" }?.value?.trimmedNonEmpty
         let sessionID = components?.queryItems?.first { $0.name == "sessionId" }?.value?.trimmedNonEmpty
 

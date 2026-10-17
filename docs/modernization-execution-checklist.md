@@ -4,6 +4,20 @@ Statusdefinition: `[x]` bedeutet im Quelltext umgesetzt, nicht getestet, install
 
 ## Pausenstand 2026-10-16
 
+### Gerätefreier Qualitätsdurchgang 2026-10-17
+
+- [x] Sechs Modul-/UI-Guards, alle 39 produktiven Backend-JS-Dateien, zehn Strings-Dateien, Privacy-Manifest und Brand-Microcopy statisch prüfen.
+- [x] Integrierten signierten iOS-Debugstand und unveränderte Android-/Shared-Kotlinquellen kompilieren; keine Funktionstests.
+- [x] Checkout-Rückkehr mit gestarteter Bestellung korrelieren und konfliktfreie lokale Warenkorbwiederherstellung ergänzen.
+- [x] Alle hinterlegten Farben zeigen, passende Größen nach Farbe anbieten und explizite Größenwahl verlangen.
+- [x] Falsche Erfolgsmeldung vor Warenkorbmutation beseitigen; Bestätigung und Checkout-Leiste modularisieren und für große Schrift vorbereiten.
+- [x] Einheitlichen statischen Prüf-Einstieg und erweitertes Backend-Syntaxparsing in Hygiene-CI hinterlegen; keinen CI-Erfolg daraus ableiten.
+- [ ] Persistente Checkout-Wiederaufnahme, Nutzerchat, weitere Modularisierung, Android-Parität und serverseitige Katalogpagination.
+- [ ] Funktionale/Sicherheits-/Sandboxprüfungen nach Testfreigabe sowie gezielte Cloud-/Store-Schritte und Betreiberabnahme.
+
+Aktueller Nachweis und Grenzen: [device-free-quality-2026-10-17.md](device-free-quality-2026-10-17.md).
+Ältere Pausen-/Sicherungsnotizen darunter sind zeitgebundene Historie, keine aktuelle Releasefreigabe.
+
 ### Musikeinstieg 2026-10-17
 
 - [x] Artist-Auswahl vorziehen, Fokusdarstellung kompakter machen und zugeordneten Katalog direkt im Musikeinstieg anbieten.

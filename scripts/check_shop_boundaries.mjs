@@ -80,6 +80,12 @@ for (const [file, budget] of [
   }
 }
 const orderPresentation = readFileSync(path.join(root, 'Skydown App/Models/Order/OrderStatusPresentation.swift'), 'utf8');
+for (const file of ['CartCheckoutRecovery.swift', 'HostedCheckoutReturnContext.swift']) {
+  const source = readFileSync(path.join(root, 'Skydown App/Models/CartItem', file), 'utf8');
+  if (source.split('\n').length > 100 || /^import (Firebase\w*|SwiftUI|UIKit)/m.test(source)) {
+    violations.push(`${file}: keep checkout correlation/recovery independent of UI/database SDKs.`);
+  }
+}
 if (orderPresentation.split('\n').length > 100 || /^import (Firebase\w+|SwiftUI|UIKit)/m.test(orderPresentation)) {
   violations.push('OrderStatusPresentation: keep display formatting SDK/UI independent.');
 }

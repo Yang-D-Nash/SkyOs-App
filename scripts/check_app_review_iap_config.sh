@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Read-only App Review preflight for the remote iOS IAP config used by build 10043.
+# Read-only preflight for the public remote iOS IAP product mapping; not a StoreKit purchase test.
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -8,7 +8,7 @@ IOS_FIREBASE_PLIST="$ROOT_DIR/Skydown App/GoogleService-Info.plist"
 PROJECT_ID="$(/usr/libexec/PlistBuddy -c 'Print :PROJECT_ID' "$IOS_FIREBASE_PLIST")"
 API_KEY="$(/usr/libexec/PlistBuddy -c 'Print :API_KEY' "$IOS_FIREBASE_PLIST")"
 DOCUMENT_URL="https://firestore.googleapis.com/v1/projects/${PROJECT_ID}/databases/(default)/documents/appConfig/paymentMethods?key=${API_KEY}"
-DOCUMENT_JSON="$(curl -fsS "$DOCUMENT_URL")"
+DOCUMENT_JSON="$(curl -fsS --connect-timeout 10 --max-time 30 "$DOCUMENT_URL")"
 
 DOCUMENT_JSON="$DOCUMENT_JSON" node <<'NODE'
 {

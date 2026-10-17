@@ -10,32 +10,33 @@ struct MerchBuyerSelection: View {
     let colorScheme: ColorScheme
 
     var body: some View {
-        SkydownSectionCard(title: "Deine Auswahl", colorScheme: colorScheme) {
-            if sizes.isEmpty {
-                Text("Für dieses Piece fehlen noch Größenangaben.")
-                    .foregroundStyle(.secondary)
-            } else {
-                Picker("Größe", selection: $size) {
-                    ForEach(sizes, id: \.self) { Text($0).tag($0) }
-                }
-                .pickerStyle(.menu)
-                .frame(minHeight: SkydownLayout.minimumTouchTarget)
-                .accessibilityIdentifier("shop.detail.size_picker")
-            }
+        SkydownSectionCard(title: AppLocalized.text("shop.selection.title", fallback: "Deine Auswahl"), colorScheme: colorScheme) {
             if !colors.isEmpty {
-                Picker("Farbe", selection: $color) {
+                Picker(AppLocalized.text("shop.selection.color", fallback: "Farbe"), selection: $color) {
                     ForEach(colors, id: \.self) { Text($0).tag($0) }
                 }
                 .pickerStyle(.menu)
                 .frame(minHeight: SkydownLayout.minimumTouchTarget)
                 .accessibilityIdentifier("shop.detail.color_picker")
                 if colors.count == 1 {
-                    Text("Dieses Piece ist in einer Farbe vorgesehen.")
+                    Text(AppLocalized.text("shop.selection.one_color", fallback: "Aktuell ist eine Farbe hinterlegt."))
                         .font(AppTypography.bodyCaption).foregroundStyle(.secondary)
                 }
             }
+            if sizes.isEmpty {
+                Text(AppLocalized.text("shop.selection.no_sizes", fallback: "Für diese Auswahl sind noch keine Größen hinterlegt."))
+                    .foregroundStyle(.secondary)
+            } else {
+                Picker(AppLocalized.text("shop.selection.size", fallback: "Größe"), selection: $size) {
+                    Text(AppLocalized.text("shop.selection.choose_size", fallback: "Größe wählen")).tag("")
+                    ForEach(sizes, id: \.self) { Text($0).tag($0) }
+                }
+                .pickerStyle(.menu)
+                .frame(minHeight: SkydownLayout.minimumTouchTarget)
+                .accessibilityIdentifier("shop.detail.size_picker")
+            }
             Stepper(value: $quantity, in: 1...10) {
-                Text("Anzahl: \(quantity)").monospacedDigit()
+                Text(AppLocalized.text("shop.selection.quantity", fallback: "Anzahl") + ": \(quantity)").monospacedDigit()
             }
             .frame(minHeight: SkydownLayout.minimumTouchTarget)
             .accessibilityIdentifier("shop.detail.quantity_stepper")

@@ -185,6 +185,15 @@ struct CartView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingComfortable) {
+                    if cartVM.needsCheckoutCartRecovery {
+                        CartCheckoutRecoveryCard(colorScheme: colorScheme) {
+                            let restored = cartVM.restorePendingCheckoutCart()
+                            cartVM.showUserToast(AppLocalized.text(
+                                restored ? "cart.recovery.restored" : "cart.recovery.conflict",
+                                fallback: restored ? "Deine Auswahl ist wieder im Warenkorb." : "Bitte prüfe Mengen und Varianten. Beide Auswahlen bleiben erhalten."),
+                                style: restored ? .info : .warning)
+                        }
+                    }
                     CartHeroCard(
                         colorScheme: colorScheme,
                         itemCount: cartVM.items.count,
@@ -544,14 +553,17 @@ struct CartView: View {
             }
             .onChange(of: hostedCheckoutRedirectStore.latestEvent) { _, event in
                 guard let event else { return }
-                guard cartVM.hasPendingCheckoutForCurrentAccount else { return }
-                let restoredCart = cartVM.handleHostedCheckoutRedirect(status: event.status)
+                guard cartVM.acceptsHostedCheckoutRedirect(event) else {
+                    hostedCheckoutRedirectStore.clear()
+                    return
+                }
+                let restoredCart = cartVM.handleHostedCheckoutRedirect(event)
 
                 switch event.status {
                 case .success:
                     cartVM.showUserToast(
                         AppLocalized.text("cart.toast.checkout_completed", fallback: "Checkout completed. We are now verifying payment confirmation and updating status here."),
-                        style: .success
+                        style: .info
                     )
                     postCheckoutHighlight = AppLocalized.text(
                         "cart.highlight.checkout_completed",
@@ -567,7 +579,7 @@ struct CartView: View {
                             "cart.highlight.checkout_cancelled_restored",
                             fallback: "Checkout cancelled. Your selection is back in the cart."
                         )
-                    } else {
+                    } else if !cartVM.needsCheckoutCartRecovery {
                         cartVM.showUserToast(
                             AppLocalized.text("cart.toast.checkout_cancelled_unpaid", fallback: "Checkout cancelled. The order remains unpaid."),
                             style: .info
@@ -1733,79 +1745,6 @@ private struct CartCheckoutSafetyZone: View {
                 .foregroundColor(AppColors.secondaryText(for: colorScheme))
                 .fixedSize(horizontal: false, vertical: true)
         }
-    }
-}
-
-private struct CartSubmitBar: View {
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    let colorScheme: ColorScheme
-    let itemCount: Int
-    let totalPrice: Double
-    let readinessTitle: String
-    let readinessDetail: String
-    let buttonTitle: String
-    let trustHint: String
-    let isReady: Bool
-    let isSubmitting: Bool
-    let onSubmit: () -> Void
-
-    var body: some View {
-        VStack(spacing: SkydownLayout.stackSpacingCompact) {
-            Divider()
-                .overlay(AppColors.accent(for: colorScheme).opacity(0.12))
-
-            HStack(alignment: .top, spacing: SkydownLayout.stackSpacingPill) {
-                VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingSubtle) {
-                    Text("Checkout")
-                        .font(.caption2.weight(.bold))
-                        .foregroundColor(AppColors.secondaryText(for: colorScheme))
-                    Text(itemCount > 0 ? String(format: "EUR %.2f", totalPrice) : "Noch leer")
-                        .font(.title3.weight(.bold))
-                        .foregroundColor(AppColors.accent(for: colorScheme))
-                    Text(itemCount > 0 ? "\(itemCount) Artikel · \(readinessTitle)" : readinessTitle)
-                        .font(.caption.weight(.semibold))
-                        .foregroundColor(AppColors.text(for: colorScheme))
-                    Text(readinessDetail)
-                        .font(.caption2)
-                        .foregroundColor(AppColors.secondaryText(for: colorScheme))
-                }
-
-                Spacer()
-
-                SkydownBrandActionButton(
-                    title: isSubmitting ? "Wird vorbereitet" : buttonTitle,
-                    accent: AppColors.accent(for: colorScheme),
-                    colorScheme: colorScheme,
-                    isEnabled: isReady,
-                    isLoading: isSubmitting,
-                    font: .subheadline.weight(.semibold),
-                    cornerRadius: SkydownLayout.denseRadius,
-                    verticalPadding: 10,
-                    action: onSubmit
-                )
-                .frame(minWidth: 132, minHeight: 44)
-                .animation(SkydownMotion.preferredStatusTransition(accessibilityReduceMotion: reduceMotion), value: isSubmitting)
-                .accessibilityLabel(isSubmitting ? "Checkout wird vorbereitet" : buttonTitle)
-                .accessibilityHint(isSubmitting ? "Bitte kurz warten" : "Oeffnet die finale Bestaetigung")
-            }
-            .padding(.horizontal, 20)
-
-            HStack(spacing: SkydownLayout.stackSpacingDense) {
-                Image(systemName: "checkmark.shield.fill")
-                    .font(.caption2.weight(.bold))
-                    .foregroundColor(AppColors.accent(for: colorScheme))
-                Text(isSubmitting ? "Wir pruefen jetzt sicher die Daten und den naechsten Schritt." : trustHint)
-                    .font(.caption2.weight(.medium))
-                    .foregroundColor(AppColors.secondaryText(for: colorScheme))
-                    .lineLimit(2)
-                Spacer(minLength: 0)
-            }
-            .padding(.horizontal, 20)
-            .padding(.bottom, 14)
-            .transition(.opacity)
-        }
-        .background(AppColors.cardBackground(for: colorScheme).opacity(0.98))
-        .animation(SkydownMotion.preferredStatusTransition(accessibilityReduceMotion: reduceMotion), value: isSubmitting)
     }
 }
 

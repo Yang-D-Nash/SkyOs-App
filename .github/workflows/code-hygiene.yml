@@ -22,22 +22,5 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Check module limits and adapter boundaries
-        run: |
-          node scripts/check_shop_boundaries.mjs
-          node scripts/check_ai_boundaries.mjs
-          node scripts/check_android_fulfillment_boundaries.mjs
-          node scripts/check_launch_briefing_boundaries.mjs
-          node scripts/check_settings_boundaries.mjs
-          node scripts/check_screen_components.mjs
-      - name: Check commerce JavaScript syntax (no tests)
-        run: |
-          node --check functions/index.js
-          node --check functions/src/payments/manual-fulfillment.js
-          node --check functions/src/payments/manual-fulfillment-handler.js
-          node --check functions/src/payments/catalog-variant.js
-          node --check functions/src/payments/customer-order-confirmation.js
-          node --check functions/src/payments/customer-order-outbox.js
-          node --check functions/src/payments/paid-order-invoice.js
-          node --check functions/src/payments/paid-order-invoice-pdf.js
-          node --check functions/src/payments/paid-order-invoice-repository.js
+      - name: Check device-free source quality (static, no tests)
+        run: node scripts/check_device_free_quality.mjs

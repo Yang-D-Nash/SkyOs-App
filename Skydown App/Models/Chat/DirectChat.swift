@@ -1,0 +1,37 @@
+import Foundation
+
+struct DirectChatProfile {
+    let handle: String
+    let name: String
+}
+
+struct DirectChatSummary: Identifiable {
+    let id: String
+    let peer: DirectChatProfile
+    let status: String
+    let incoming: Bool
+    let updatedAt: Date
+}
+
+struct DirectChatMessage: Identifiable {
+    let id: String
+    let text: String
+    let own: Bool
+    let sentAt: Date
+}
+
+struct DirectChatPage<Item> {
+    let items: [Item]
+    let cursor: String?
+}
+
+@MainActor
+protocol DirectChatServing {
+    func profile() async throws -> DirectChatProfile?
+    func setup(handle: String, name: String) async throws
+    func inbox(cursor: String?) async throws -> DirectChatPage<DirectChatSummary>
+    func request(handle: String) async throws
+    func messages(chatID: String, cursor: String?) async throws -> DirectChatPage<DirectChatMessage>
+    func send(chatID: String, text: String, messageID: String) async throws
+    func act(_ action: String, chatID: String, reason: String?) async throws
+}

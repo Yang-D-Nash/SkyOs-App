@@ -46,6 +46,7 @@ const {
   syncClaimsForCurrentUser,
 } = require("./src/security/roles");
 const {bootstrapRegisteredUser} = require("./src/security/bootstrap-registered-user");
+const {createDirectChatHandler} = require("./src/chat/direct-chat-handler");
 const {
   areRegistrationsBlocked,
   getRuntimeConfig,
@@ -19133,6 +19134,17 @@ exports.syncFounderDailyKpis = onSchedule({
     auth: admin.auth(),
   });
 });
+
+exports.directChat = onCall({
+  region: "us-central1",
+  enforceAppCheck: true,
+  timeoutSeconds: 30,
+  memory: "256MiB",
+  maxInstances: 3,
+}, createDirectChatHandler({
+  firestore: admin.firestore(), HttpsError, getRuntimeConfig,
+  readAccountWriteLifecycle, recordAccountWriteLifecycle,
+}));
 
 exports.refreshFounderDailyKpis = onCall({
   region: "us-central1",

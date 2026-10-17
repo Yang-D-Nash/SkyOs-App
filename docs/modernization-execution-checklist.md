@@ -4,6 +4,15 @@ Statusdefinition: `[x]` bedeutet im Quelltext umgesetzt, nicht getestet, install
 
 ## Pausenstand 2026-10-16
 
+### Nutzerchat-Erstfassung 2026-10-17 — nicht freigeschaltet
+
+- [x] Messenger-Vorbilder recherchieren und native iOS-Inbox mit Home-Icon, exakten Chatnamen, Kontaktanfragen, Textunterhaltung, Blockieren/Melden und begrenzter Pagination implementieren.
+- [x] Modularen App-Check-erzwungenen Backend-Callable mit Teilnahmeprüfung, Quoten, Idempotenz und Kontolösch-Barrieren verdrahten. Keine Client-Firestore-Freigaben.
+- [ ] Owner-Moderation und tatsächliche Chat-Kontolöschung ergänzen; alle drei Runtime-Freischaltungsflags bleiben bis dahin aus.
+- [ ] Ungelesen, Push, automatische Aktualisierung, Übersetzungen, Android-Parität und funktionale/Sicherheits-/UI-Abnahme. Keine Livezustellung/E2EE behaupten.
+
+Vertrag, Quellen und Rolloutgrenzen: [direct-chat-2026-10-17.md](direct-chat-2026-10-17.md).
+
 ### Gerätefreier Qualitätsdurchgang 2026-10-17
 
 - [x] Sechs Modul-/UI-Guards, alle 39 produktiven Backend-JS-Dateien, zehn Strings-Dateien, Privacy-Manifest und Brand-Microcopy statisch prüfen.

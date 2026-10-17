@@ -54,6 +54,7 @@ private enum AIHubMode: String, CaseIterable, Identifiable {
 }
 
 private enum MainTabModal: Identifiable, Equatable {
+    case chats
     case settings
     case profile
     case cart
@@ -61,6 +62,7 @@ private enum MainTabModal: Identifiable, Equatable {
 
     var id: String {
         switch self {
+        case .chats: return "chats"
         case .settings: return "settings"
         case .profile: return "profile"
         case .cart: return "cart"
@@ -240,6 +242,7 @@ struct MainTabView: View {
 
                 DeferredView {
                     HomeView(
+                        onOpenChats: { presentModal(.chats) },
                         onOpenCart: { presentModal(.cart) },
                         onOpenShop: { selectedTab = .merch },
                         onOpenProfile: { presentModal(.profile) },
@@ -390,6 +393,20 @@ struct MainTabView: View {
     @ViewBuilder
     private func modalContent(for modal: MainTabModal) -> some View {
         switch modal {
+        case .chats:
+            if let uid = authManager.userSession?.id {
+                DirectChatView(uid: uid).id(uid)
+            } else {
+                NavigationStack {
+                    ContentUnavailableView {
+                        Label("Persönliche Chats", systemImage: "bubble.left.and.bubble.right")
+                    } description: {
+                        Text("Melde dich an, um Kontaktanfragen und Gespräche zu verwalten.")
+                    } actions: {
+                        Button("Anmelden") { presentLogin(.standard) }
+                    }
+                }
+            }
         case .settings:
             DeferredSettingsPresentation(
                 colorScheme: $colorScheme,
@@ -436,6 +453,7 @@ struct MainTabView: View {
     private func presentLogin(_ context: AuthEntryContext) {
         resumesAfterLogin = false
         switch modalPresentation.activeItem {
+        case .chats: loginReturnModal = .chats
         case .cart: loginReturnModal = .cart
         case .profile: loginReturnModal = .profile
         case .settings: loginReturnModal = .settings

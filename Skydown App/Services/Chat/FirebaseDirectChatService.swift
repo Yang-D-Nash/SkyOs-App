@@ -1,0 +1,87 @@
+import Foundation
+import FirebaseAuth
+import FirebaseFunctions
+
+/// Account-bound transport. No document listeners, directory enumeration or message cache.
+@MainActor
+final class FirebaseDirectChatService: DirectChatServing {
+    private let uid: String
+    private let functions: Functions
+
+    init(uid: String, functions: Functions = Functions.functions(region: "us-central1")) {
+        self.uid = uid
+        self.functions = functions
+    }
+
+    private func call(_ action: String, _ values: [String: Any] = [:]) async throws -> [String: Any] {
+        guard Auth.auth().currentUser?.uid == uid else { throw CancellationError() }
+        var payload = values
+        payload["action"] = action
+        let result = try await functions.httpsCallable("directChat").call(payload)
+        guard Auth.auth().currentUser?.uid == uid, !Task.isCancelled else { throw CancellationError() }
+        guard let data = result.data as? [String: Any] else { throw URLError(.cannotParseResponse) }
+        return data
+    }
+
+    private func profile(_ data: [String: Any]) throws -> DirectChatProfile {
+        guard let handle = data["handle"] as? String, let name = data["name"] as? String else {
+            throw URLError(.cannotParseResponse)
+        }
+        return DirectChatProfile(handle: handle, name: name)
+    }
+
+    func profile() async throws -> DirectChatProfile? {
+        let result = try await call("profile")
+        guard let data = result["profile"] as? [String: Any] else { return nil }
+        return try profile(data)
+    }
+
+    func setup(handle: String, name: String) async throws {
+        _ = try await call("setup", ["handle": handle, "name": name])
+    }
+
+    func inbox(cursor: String?) async throws -> DirectChatPage<DirectChatSummary> {
+        var payload: [String: Any] = [:]
+        if let cursor { payload["cursor"] = cursor }
+        let result = try await call("inbox", payload)
+        guard let rows = result["items"] as? [[String: Any]] else { throw URLError(.cannotParseResponse) }
+        let items = try rows.map { row -> DirectChatSummary in
+            guard let id = row["id"] as? String, let peer = row["peer"] as? [String: Any],
+                  let status = row["status"] as? String, let date = row["updatedAt"] as? Double else {
+                throw URLError(.cannotParseResponse)
+            }
+            return DirectChatSummary(id: id, peer: try profile(peer), status: status,
+                                     incoming: row["incoming"] as? Bool ?? false,
+                                     updatedAt: Date(timeIntervalSince1970: date / 1000))
+        }
+        return DirectChatPage(items: items, cursor: result["cursor"] as? String)
+    }
+
+    func request(handle: String) async throws { _ = try await call("request", ["handle": handle]) }
+
+    func messages(chatID: String, cursor: String?) async throws -> DirectChatPage<DirectChatMessage> {
+        var payload: [String: Any] = ["chatID": chatID]
+        if let cursor, let value = Int(cursor) { payload["cursor"] = value }
+        let result = try await call("messages", payload)
+        guard let rows = result["items"] as? [[String: Any]] else { throw URLError(.cannotParseResponse) }
+        let items = try rows.map { row -> DirectChatMessage in
+            guard let id = row["id"] as? String, let text = row["text"] as? String,
+                  let own = row["own"] as? Bool, let date = row["sentAt"] as? Double else {
+                throw URLError(.cannotParseResponse)
+            }
+            return DirectChatMessage(id: id, text: text, own: own, sentAt: Date(timeIntervalSince1970: date / 1000))
+        }
+        let next = (result["cursor"] as? NSNumber).map { $0.stringValue }
+        return DirectChatPage(items: items.reversed(), cursor: next)
+    }
+
+    func send(chatID: String, text: String, messageID: String) async throws {
+        _ = try await call("send", ["chatID": chatID, "text": text, "messageID": messageID])
+    }
+
+    func act(_ action: String, chatID: String, reason: String?) async throws {
+        var payload: [String: Any] = ["chatID": chatID]
+        if let reason { payload["reason"] = reason }
+        _ = try await call(action, payload)
+    }
+}

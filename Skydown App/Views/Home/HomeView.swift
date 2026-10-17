@@ -7,6 +7,7 @@ extension Notification.Name {
 
 /// Dedicated Home entry surface for clearer ownership and faster iteration.
 struct HomeView: View {
+    var onOpenChats: (() -> Void)?
     let briefingService: any FounderBriefingServing
     var onOpenMedia: ((Bool) -> Void)?
     let onOpenCart: () -> Void
@@ -19,6 +20,7 @@ struct HomeView: View {
     let onOpenArtistPage: ((String) -> Void)?
 
     init(
+        onOpenChats: (() -> Void)? = nil,
         onOpenCart: @escaping () -> Void = {},
         onOpenShop: (() -> Void)? = nil,
         onOpenProfile: @escaping () -> Void = {},
@@ -31,6 +33,7 @@ struct HomeView: View {
         briefingService: any FounderBriefingServing = FirebaseFounderBriefingService()
     ) {
         self.onOpenCart = onOpenCart
+        self.onOpenChats = onOpenChats
         self.onOpenShop = onOpenShop
         self.onOpenProfile = onOpenProfile
         self.onOpenSettings = onOpenSettings
@@ -44,6 +47,7 @@ struct HomeView: View {
 
     var body: some View {
         HomeViewContent(
+            onOpenChats: onOpenChats,
             onOpenCart: onOpenCart,
             onOpenShop: onOpenShop,
             onOpenProfile: onOpenProfile,
@@ -65,6 +69,7 @@ private enum HomeSectionAnchor: String {
 
 
 struct HomeViewContent: View {
+    var onOpenChats: (() -> Void)?
     @StateObject private var briefingStore: HomeFounderBriefingStore
     var onOpenMedia: ((Bool) -> Void)?
     @StateObject private var viewModel = HomeViewModel()
@@ -88,6 +93,7 @@ struct HomeViewContent: View {
     let onOpenArtistPage: ((String) -> Void)?
 
     init(
+        onOpenChats: (() -> Void)? = nil,
         onOpenCart: @escaping () -> Void = {},
         onOpenShop: (() -> Void)? = nil,
         onOpenProfile: @escaping () -> Void = {},
@@ -100,6 +106,7 @@ struct HomeViewContent: View {
         briefingService: any FounderBriefingServing = FirebaseFounderBriefingService()
     ) {
         self.onOpenCart = onOpenCart
+        self.onOpenChats = onOpenChats
         self.onOpenShop = onOpenShop
         self.onOpenProfile = onOpenProfile
         self.onOpenSettings = onOpenSettings
@@ -302,6 +309,14 @@ struct HomeViewContent: View {
             .skydownNavigationChrome(colorScheme: colorScheme)
             .toolbar {
                 ToolbarItemGroup(placement: .topBarTrailing) {
+                    if let onOpenChats {
+                        Button("Chats", systemImage: "bubble.left.and.bubble.right") {
+                            onOpenChats()
+                        }
+                        .labelStyle(.iconOnly)
+                        .frame(minWidth: 44, minHeight: 44)
+                        .accessibilityHint("Öffnet deine persönlichen Gespräche und Kontaktanfragen")
+                    }
                     if let onOpenWorkflow {
                         SkydownBrandActionButton(
                             title: "",

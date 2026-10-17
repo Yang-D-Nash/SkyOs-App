@@ -12,11 +12,11 @@ stark fest, während der Service weiterhin schwach referenziert wird. Die besteh
 Listener-Remove-Closures bleiben erhalten. Das adressiert den statischen Lebensdauerfehler für
 Bot und Agent, ersetzt aber keinen Nachweis von Live-Sync, Thread-Sicherheit oder Kontowechseln.
 
-**Weiter offen:** Die bisherigen History-Abfragen sind nicht serverseitig begrenzt. Blindes
-Einfügen eines Limits würde bei der nachträglichen Source-Filterung Ergebnisse unterschlagen
-und den auch für Migration/Pruning verwendeten Snapshotvertrag verändern. Dafür braucht es
-einen separaten paginierten Lesevertrag und abgestimmte Source-/Zeit-Indexes, keine beiläufige
-Änderung der Wartungs-/Löschabfragen.
+**Anschluss umgesetzt:** Ein separater seitenweiser Präsentationsvertrag ersetzt die unbegrenzten
+Anzeige-Listener für Bot und Agent. Source-Filter vor Limit, konto-/auswahlgebundene Cursor,
+explizites Nachladen und eigene Source-/Zeit-/Session-Indexes im Quelltext. Vollständige Wartung
+bleibt getrennt; keine Löschentscheidung aus Teilseiten. Details, Kostengrenzen und verbleibende
+Lücken: [ai-history-window-2026-10-17.md](ai-history-window-2026-10-17.md).
 
 ## 2. Warenkorb und Hosted Checkout: getrennte Module
 
@@ -100,8 +100,7 @@ Adaptererzeugung innerhalb des MainActor-Initializers korrigiert. Keine Tests, K
 Providerstornos, Backend-/Rules-Deploys oder Installation daraus ableiten. Der neue
 Reliability-Guard ist Quelltextinspektion, kein Laufzeitbeweis.
 
-Weiter in Reihenfolge: implementierte Checkout-Idempotenz/Abschluss funktional abnehmen und
-begrenzte KI-History-Leseverträge umsetzen;
-appweite Mediensteuerung und Zustandswiederherstellung; dann screenweise UI-Abnahme für Home,
+Weiter in Reihenfolge: implementierte Checkout-Idempotenz/Abschluss sowie KI-Leseverträge
+funktional abnehmen; appweite Mediensteuerung und Zustandswiederherstellung; dann screenweise UI-Abnahme für Home,
 Musik/Video, Shop, Studio/Angebote, KI, Chat und Einstellungen mit derselben Zustandsmatrix.
 Keine pauschale Frameworkmigration und keine Prozentbehauptung zur Gesamtfertigstellung.

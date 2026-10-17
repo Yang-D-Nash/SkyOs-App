@@ -15,7 +15,7 @@ for (const [file, limit] of [
   if (/^import (Firebase\w*|Security)/m.test(source) || /\b(Firestore|Functions|URLSession|SecItem\w*)\s*[.(]/.test(source) ||
       source.split('\n').length > limit) violations.push(`${file}: preserve focused adapter-free feature layers.`);
 }
-const sync = read('Skydown App/Services/AI/AIConversationSyncService.swift');
+const sync = read('Skydown App/Services/AI/FirestoreAIConversationHistoryReader.swift');
 if (sync.includes('weak accumulator') || (sync.match(/\[weak self, accumulator\]/g) || []).length !== 2) {
   violations.push('AI history: both listeners must retain their shared accumulator.');
 }

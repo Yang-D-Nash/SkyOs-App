@@ -1774,3 +1774,16 @@
 "artist.catalog.retry" = "Erneut laden";
 "artist.catalog.empty" = "Noch keine verknüpften Videos.";
 "artist.catalog.more" = "Weitere Songs & Videos";
+"ai.history.load_error" = "Der Verlauf konnte nicht geladen werden. Dein lokaler Verlauf bleibt verfügbar.";
+"ai.history.delete_error" = "Die Chatlöschung konnte nicht bestätigt werden. Bitte den Verlauf neu laden.";
+"ai.history.thread_error" = "Die Nachrichten konnten nicht geladen werden. Bitte erneut versuchen.";
+"ai.history.scope" = "Die Suche umfasst geladene Chats. Ältere Nachrichten werden beim Öffnen eines Chats geladen.";
+"ai.history.cached" = "Lokaler Verlauf wird angezeigt. Weitere Seiten benötigen eine Verbindung.";
+"ai.history.loading" = "Verlauf wird geladen …";
+"ai.history.older_messages" = "Ältere Nachrichten laden";
+"ai.history.more_chats" = "Weiteren Verlauf laden";
+"ai.history.refresh" = "Verlauf neu laden";
+"ai.history.not_loaded" = "Nachrichten beim Öffnen laden";
+"ai.history.one_loaded" = "1 geladene Anfrage";
+"ai.history.n_loaded" = "%d geladene Anfragen";
+"ai.history.preview" = "Chat öffnen, um die Nachrichten zu laden.";

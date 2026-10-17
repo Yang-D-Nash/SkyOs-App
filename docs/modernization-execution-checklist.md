@@ -6,6 +6,9 @@ Statusdefinition: `[x]` bedeutet im Quelltext umgesetzt, nicht getestet, install
 
 ### Gesamtapp: Verlässlichkeitsblock 2026-10-17
 
+- [x] KI-History-Präsentation auf Source-gefilterte 12-/60-Fenster und explizite Cursorseiten umstellen; ausgewählten Chat gezielt in 30er-Seiten lesen, Konten-/Auswahlgenerationen und serverbestätigte Cursor. Bot/Agent teilen Window/Ladekomponente, partielle Cache-Merges statt Löschannahmen; drei Indexdefinitionen nur lokal ergänzt.
+- [x] Codec, SDK-freie Verträge, Anzeigeadapter und Wartung separieren; Migration mit zwei begrenzten Existenzprüfungen und vollständige Pruning-Scans pro Adapter/Konto/Quelle/Retention für 15 Minuten zusammenfassen. Keine globale Firebase-Kostenobergrenze.
+- [ ] KI-Cursor-/Offline-/Kontowechsel-/Mehrgeräte-Abnahme, Indexrollout vor Clientfreigabe, paginierte konfliktfeste Wartung, Lösch-Tombstones und Android-Parität. Details: ai-history-window-2026-10-17.md.
 - [x] Anschlussblock: persistente iOS-UUID bis Backend, atomare Request-/Order-/Finanz-/Bestandszuordnung, unveränderliche Stripe-Eingaben und stabiler Provider-Wiederholungsschlüssel, separater Recovery-Callable im Quelltext. Kein Deploy oder Zahlungsnachweis.
 - [x] Alte Clients ohne Anfrage-ID kompatibel behandeln, Account-Cleanup für private Zuordnungen verdrahten und neue Module statisch schützen. Android erhält dadurch noch keine persistente Request-ID.
 - [x] V2-Checkout mit eigenem Endpunkt ohne Legacy-Fallback und ausdrücklichem terminalem Abschluss noch nicht angenommener Anfragen ergänzen; gleiche Request-Transaktion sperrt verspätete Starts. Native Freigabe nur nach gebundenem Servernachweis, keine Stornierung vorhandener Bestellungen. Nur Quelltext, kein Deploy.
@@ -18,7 +21,7 @@ Anschlussdetails: [checkout-request-recovery-2026-10-17.md](checkout-request-rec
 - [x] Kontoindividuelle Warenkorb-/Checkout-Sicherung in separatem Keychain-Adapter und Resume-Store ergänzen; minimales versioniertes Auswahlformat, Intent vor Netzwerkrequest, kein lokaler Zahlungsnachweis.
 - [x] Server-Order-/UID-/Session-Abgleich, bestehende Session wiederöffnen, explizite Wiederherstellung erst nach expired/failed und direkten Bestelleinstieg implementieren. Browser-Abbruch ist keine Stornierung.
 - [x] Betroffenen Checkout-Button und Bereitschaftstexte an offene/unklare Vorgänge anbinden; gezielten Reliability-Guard in lokalen/CI-Statik-Einstieg aufnehmen.
-- [ ] Implementierte Request-ID/Idempotenz funktional abnehmen; begrenzte KI-History-Abfragen samt Index-/Wartungsvertrag, weitere Sicherheits-/Zahlungsabnahme, Übersetzungen und Android-Parität.
+- [ ] Implementierte Request-ID/Idempotenz sowie KI-History-Lese-/Indexvertrag funktional abnehmen; weitere Sicherheits-/Zahlungsabnahme, Wartungskonflikte, Übersetzungen und Android-Parität.
 
 Verhalten und wesentliche Restgrenzen: [core-reliability-2026-10-17.md](core-reliability-2026-10-17.md).
 

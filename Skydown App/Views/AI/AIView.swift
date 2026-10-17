@@ -69,6 +69,7 @@ struct AIView: View {
         }
         .sheet(isPresented: $showingConversationSessions) {
             AIConversationSessionsSheet(
+                history: viewModel.historyWindow,
                 title: AppLocalized.text("ai.sessions.list_title", fallback: "Chats"),
                 accent: AppColors.accent(for: colorScheme),
                 colorScheme: colorScheme,
@@ -183,6 +184,10 @@ struct AIView: View {
                         .padding(.bottom, 10)
                         .background(.ultraThinMaterial)
                         .zIndex(2)
+
+                    AIHistoryLoadingControls(history: viewModel.historyWindow, colorScheme: colorScheme,
+                                             isBusy: viewModel.phase.isBusy, thread: true)
+                        .padding(.horizontal, SkydownLayout.screenHorizontalPadding)
 
                     if viewModel.messages.isEmpty {
                         ScrollView {

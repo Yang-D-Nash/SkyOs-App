@@ -1,0 +1,52 @@
+import SwiftUI
+
+/// Shared, explicit paging controls; no network or mutation logic in presentation.
+struct AIHistoryLoadingControls: View {
+    @ObservedObject var history: AIConversationHistoryWindow
+    let colorScheme: ColorScheme
+    let isBusy: Bool
+    var thread = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            if !thread {
+                Text(AppLocalized.text("ai.history.scope", fallback: "Search covers loaded chats only. Older messages load when you open a chat."))
+                    .font(.caption)
+                    .foregroundStyle(AppColors.secondaryText(for: colorScheme))
+                if history.isCached {
+                    Text(AppLocalized.text("ai.history.cached", fallback: "Showing local history. More pages need a connection."))
+                        .font(.caption)
+                        .foregroundStyle(AppColors.secondaryText(for: colorScheme))
+                }
+            }
+            if let error = thread ? history.threadError : history.errorMessage {
+                Text(error).font(.caption).foregroundStyle(AppColors.error(for: colorScheme))
+            }
+            if thread ? history.isLoadingThread : history.isLoading {
+                ProgressView(AppLocalized.text("ai.history.loading", fallback: "Loading history …"))
+                    .font(.caption).frame(minHeight: SkydownLayout.minimumTouchTarget)
+            } else if thread ? history.canLoadOlderMessages : history.canLoadMore {
+                Button {
+                    Task {
+                        if thread { await history.loadOlderMessages() }
+                        else { await history.loadMore() }
+                    }
+                } label: {
+                    Label(AppLocalized.text(thread ? "ai.history.older_messages" : "ai.history.more_chats",
+                                            fallback: thread ? "Load older messages" : "Load more history"),
+                          systemImage: "clock.arrow.circlepath")
+                        .font(.subheadline.weight(.semibold))
+                }
+                .frame(minHeight: SkydownLayout.minimumTouchTarget)
+                .disabled(isBusy)
+            }
+            if !thread {
+                Button(AppLocalized.text("ai.history.refresh", fallback: "Reload history"), systemImage: "arrow.clockwise") { history.reload() }
+                    .font(.caption.weight(.semibold))
+                    .frame(minHeight: SkydownLayout.minimumTouchTarget)
+                    .disabled(isBusy || history.isLoading || history.isLoadingThread)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}

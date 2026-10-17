@@ -91,6 +91,7 @@ struct AIConversationSessionStrip: View {
 }
 
 struct AIConversationSessionsSheet: View {
+    @ObservedObject var history: AIConversationHistoryWindow
     @State private var search = ""
     @State private var page = 0
     let title: String
@@ -196,6 +197,7 @@ struct AIConversationSessionsSheet: View {
                                 SkydownPageControls(page: $page, pageCount: pageCount).disabled(isBusy)
                             }
                         }
+                        AIHistoryLoadingControls(history: history, colorScheme: colorScheme, isBusy: isBusy)
                     }
                 }
                 .padding(.horizontal, 18)
@@ -206,7 +208,7 @@ struct AIConversationSessionsSheet: View {
             .navigationTitle(title)
             .searchable(text: $search, prompt: AppLocalized.text("ai.sessions.search", fallback: "Find a chat"))
             .onChange(of: search) { _, _ in page = 0 }
-            .onChange(of: sessions.map(\.id)) { _, _ in page = 0 }
+            .onChange(of: sessions.map(\.id)) { _, _ in page = min(page, pageCount - 1) }
             .navigationBarTitleDisplayMode(.inline)
             .skydownNavigationChrome(colorScheme: colorScheme)
             .toolbar {
@@ -238,12 +240,12 @@ private struct AIConversationSessionRow: View {
     private var countLabel: String {
         switch session.promptCount {
         case 0:
-            return AppLocalized.text("ai.sessions.status.new", fallback: "New")
+            return AppLocalized.text("ai.history.not_loaded", fallback: "Messages load when opened")
         case 1:
-            return AppLocalized.text("ai.sessions.status.one_request", fallback: "1 request")
+            return AppLocalized.text("ai.history.one_loaded", fallback: "1 loaded request")
         default:
             return String(
-                format: AppLocalized.text("ai.sessions.status.n_requests", fallback: "%d requests"),
+                format: AppLocalized.text("ai.history.n_loaded", fallback: "%d loaded requests"),
                 session.promptCount
             )
         }
@@ -258,7 +260,7 @@ private struct AIConversationSessionRow: View {
 
             Text(
                 session.preview.isEmpty
-                    ? AppLocalized.text("ai.sessions.preview.empty", fallback: "No reply in this chat yet.")
+                    ? AppLocalized.text("ai.history.preview", fallback: "Open chat to load its messages.")
                     : session.preview
             )
                 .font(.caption.weight(.semibold))

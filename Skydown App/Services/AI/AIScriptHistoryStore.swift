@@ -397,7 +397,33 @@ final class AIScriptHistoryStore: ObservableObject {
         return try? Data(contentsOf: imageURL)
     }
 
-    func replaceRemoteState(
+    /// A limited read is additive. Absence from a page must never delete unseen local history/images.
+    func mergeRemotePage(userKey: String?, source: AIScriptHistorySource,
+                         sessions remoteSessions: [AIScriptHistorySession], entries remoteEntries: [AIScriptHistoryEntry]) {
+        let key = normalizeUserKey(userKey)
+        var sessionMap: [UUID: AIScriptHistorySession] = [:]
+        var entryMap: [UUID: AIScriptHistoryEntry] = [:]
+        for session in sessions where session.userKey == key && session.source == source { sessionMap[session.id] = session }
+        for entry in entries where entry.userKey == key && entry.source == source { entryMap[entry.id] = entry }
+        for session in remoteSessions where session.userKey == key && session.source == source {
+            if let local = sessionMap[session.id], local.updatedAt > session.updatedAt { continue }
+            sessionMap[session.id] = session
+        }
+        for entry in remoteEntries where entry.userKey == key && entry.source == source { entryMap[entry.id] = entry }
+        let cutoff = Calendar.current.date(byAdding: .day, value: -retention.rawValue, to: .now) ?? .distantPast
+        let keptEntries = entryMap.values.filter { $0.createdAt >= cutoff }
+        for entry in keptEntries {
+            guard let id = entry.sessionID, sessionMap[id] == nil else { continue }
+            sessionMap[id] = AIScriptHistorySession(id: id, userKey: key, source: source,
+                title: suggestedSessionTitle(from: entry.prompt), createdAt: entry.createdAt, updatedAt: entry.createdAt)
+        }
+        let idsWithEntries = Set(keptEntries.compactMap(\.sessionID))
+        replaceRemoteState(userKey: userKey, source: source,
+            sessions: sessionMap.values.filter { $0.updatedAt >= cutoff || idsWithEntries.contains($0.id) },
+            entries: keptEntries)
+    }
+
+    private func replaceRemoteState(
         userKey: String?,
         source: AIScriptHistorySource,
         sessions remoteSessions: [AIScriptHistorySession],

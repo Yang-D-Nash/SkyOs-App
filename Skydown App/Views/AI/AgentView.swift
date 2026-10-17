@@ -128,6 +128,7 @@ struct AgentView: View {
         }
         .sheet(isPresented: $showingConversationSessions) {
             AIConversationSessionsSheet(
+                history: viewModel.historyWindow,
                 title: AppLocalized.text("agent.chats.sheet.title", fallback: "Agent-Chats"),
                 accent: AppColors.accentMystic(for: colorScheme),
                 colorScheme: colorScheme,
@@ -567,6 +568,10 @@ struct AgentView: View {
                         .padding(.horizontal, SkydownLayout.screenHorizontalPadding)
                         .padding(.bottom, 8)
                     }
+
+                    AIHistoryLoadingControls(history: viewModel.historyWindow, colorScheme: colorScheme,
+                                             isBusy: viewModel.phase.shouldBlockComposerChrome, thread: true)
+                        .padding(.horizontal, SkydownLayout.screenHorizontalPadding)
 
                     if viewModel.messages.isEmpty {
                         Spacer(minLength: 0)

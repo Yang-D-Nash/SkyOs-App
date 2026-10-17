@@ -1761,3 +1761,16 @@
 "artist.catalog.retry" = "Try again";
 "artist.catalog.empty" = "No linked videos yet.";
 "artist.catalog.more" = "More songs & videos";
+"ai.history.load_error" = "History could not be loaded. Your local history remains available.";
+"ai.history.delete_error" = "Chat deletion could not be confirmed. Please reload your history.";
+"ai.history.thread_error" = "Messages could not be loaded. Please try again.";
+"ai.history.scope" = "Search covers loaded chats only. Older messages load when you open a chat.";
+"ai.history.cached" = "Showing local history. More pages need a connection.";
+"ai.history.loading" = "Loading history …";
+"ai.history.older_messages" = "Load older messages";
+"ai.history.more_chats" = "Load more history";
+"ai.history.refresh" = "Reload history";
+"ai.history.not_loaded" = "Messages load when opened";
+"ai.history.one_loaded" = "1 loaded request";
+"ai.history.n_loaded" = "%d loaded requests";
+"ai.history.preview" = "Open chat to load its messages.";

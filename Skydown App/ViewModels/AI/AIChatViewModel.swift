@@ -300,7 +300,7 @@ final class AIChatViewModel: ObservableObject {
     private var conversationRevision = 0
     private var activeRequestTask: Task<Void, Never>?
     private var remoteHydrationTask: Task<Void, Never>?
-    private var stopRemoteHistoryObservation: (() -> Void)?
+    let historyWindow: AIConversationHistoryWindow
     private var activeRequestContext: InFlightRequestContext?
     private var currentQuotaPlan: UserQuotaPlan = .free
 
@@ -314,17 +314,18 @@ final class AIChatViewModel: ObservableObject {
 
     init(
         service: AIChatServicing = FirebaseFunctionsAIChatService(),
-        syncService: AIConversationSyncServicing = FirestoreAIConversationSyncService()
+        syncService: AIConversationSyncServicing = FirestoreAIConversationSyncService(),
+        historyReader: (any AIConversationHistoryReading)? = nil
     ) {
         self.service = service
         self.syncService = syncService
+        self.historyWindow = AIConversationHistoryWindow(reader: historyReader)
         self.historyStore = AIScriptHistoryStore.shared
     }
 
     deinit {
         activeRequestTask?.cancel()
         remoteHydrationTask?.cancel()
-        stopRemoteHistoryObservation?()
     }
 
     func configureUser(user: User?) {
@@ -355,13 +356,12 @@ final class AIChatViewModel: ObservableObject {
             return
         }
         invalidateConversation(cancelActiveRequest: true)
-        stopRemoteHistoryObservation?()
-        stopRemoteHistoryObservation = nil
+        remoteHydrationTask?.cancel()
         currentUserID = normalizedUserID
         currentUserKey = normalizedUserKey
-        restoreConversationState()
-        hydrateRemoteHistoryIfNeeded(preferredSessionID: currentSessionID)
         startRemoteHistoryObservation()
+        restoreConversationState()
+        prepareRemoteHistoryIfNeeded()
         if normalizedUserID != nil {
             startNewConversation()
         }
@@ -609,6 +609,7 @@ final class AIChatViewModel: ObservableObject {
             title: AIScriptHistoryStore.defaultSessionTitle
         )
         currentSessionID = newSession.id
+        historyWindow.selectSession(newSession.id)
         refreshConversationMetadata(preferredSessionID: newSession.id)
         syncSessionToRemote(newSession)
         phase = draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? .idle : .typing
@@ -626,7 +627,7 @@ final class AIChatViewModel: ObservableObject {
         invalidateConversation(cancelActiveRequest: true)
         lastDecision = nil
         restoreConversationState(preferredSessionID: currentSessionID)
-        showUserToast("Chat aktualisiert.", style: .success)
+        historyWindow.reload()
     }
 
     func renameActiveConversation(_ title: String) {
@@ -646,6 +647,7 @@ final class AIChatViewModel: ObservableObject {
     func deleteActiveConversation() {
         guard let currentSessionID else { return }
         invalidateConversation(cancelActiveRequest: true)
+        historyWindow.excludeSession(currentSessionID)
         historyStore.deleteSession(
             userKey: currentUserKey,
             source: .bot,
@@ -692,8 +694,6 @@ final class AIChatViewModel: ObservableObject {
         if cancelActiveRequest {
             activeRequestTask?.cancel()
             activeRequestTask = nil
-            remoteHydrationTask?.cancel()
-            remoteHydrationTask = nil
             activeRequestContext = nil
         }
         conversationRevision += 1
@@ -710,6 +710,7 @@ final class AIChatViewModel: ObservableObject {
             preferredSessionID: preferredSessionID
         )
         currentSessionID = session.id
+        historyWindow.selectSession(session.id)
         refreshConversationMetadata(preferredSessionID: session.id)
         let restoredEntries = historyStore.entries(
             for: currentUserKey,
@@ -718,8 +719,9 @@ final class AIChatViewModel: ObservableObject {
         ).reversed()
         messages = restoredEntries.flatMap { entry in
             [
-                AIChatMessage(role: .user, text: entry.prompt),
+                AIChatMessage(id: entry.id, role: .user, text: entry.prompt),
                 AIChatMessage(
+                    id: AIHistoryMessageID.assistant(for: entry.id),
                     role: .assistant,
                     text: entry.response,
                     imageData: historyStore.imageData(for: entry)
@@ -777,7 +779,7 @@ final class AIChatViewModel: ObservableObject {
         showToast = true
     }
 
-    private func hydrateRemoteHistoryIfNeeded(preferredSessionID: UUID?) {
+    private func prepareRemoteHistoryIfNeeded() {
         remoteHydrationTask?.cancel()
         guard let currentUserID else { return }
 
@@ -792,7 +794,7 @@ final class AIChatViewModel: ObservableObject {
         remoteHydrationTask = Task { @MainActor [weak self] in
             guard let self else { return }
             do {
-                _ = try await syncService.migrateLocalHistoryIfRemoteEmpty(
+                try await syncService.migrateLocalHistoryIfRemoteEmpty(
                     userID: userID,
                     source: source,
                     localSessions: localSessions,
@@ -803,16 +805,7 @@ final class AIChatViewModel: ObservableObject {
                     source: source,
                     retentionDays: retentionDays
                 )
-                let refreshedSnapshot = try await syncService.fetchSnapshot(userID: userID, source: source)
-                guard Task.isCancelled == false else { return }
-                guard self.currentUserID == userID, self.currentUserKey == userKey else { return }
-                self.historyStore.replaceRemoteState(
-                    userKey: userKey,
-                    source: source,
-                    sessions: refreshedSnapshot.sessions,
-                    entries: refreshedSnapshot.entries
-                )
-                self.restoreConversationState(preferredSessionID: preferredSessionID)
+                // Bounded listeners already observe migration writes. Do not restart them after maintenance.
             } catch {
                 // Keep local history as fallback when remote sync is unavailable.
             }
@@ -820,32 +813,16 @@ final class AIChatViewModel: ObservableObject {
     }
 
     private func startRemoteHistoryObservation() {
-        guard let currentUserID else { return }
         let userID = currentUserID
         let userKey = currentUserKey
-        stopRemoteHistoryObservation = syncService.observeSnapshot(
-            userID: userID,
-            source: .bot
-        ) { [weak self] result in
-            Task { @MainActor [weak self] in
-                guard let self,
-                      self.currentUserID == userID,
-                      self.currentUserKey == userKey else {
-                    return
-                }
-
-                switch result {
-                case .success(let snapshot):
-                    self.applyRemoteSnapshot(snapshot, userKey: userKey)
-                case .failure:
-                    break
-                }
-            }
+        historyWindow.activate(userID: userID, source: .bot) { [weak self] snapshot in
+            guard let self, self.currentUserID == userID, self.currentUserKey == userKey else { return }
+            self.applyRemoteSnapshot(snapshot, userKey: userKey)
         }
     }
 
     private func applyRemoteSnapshot(_ snapshot: AIScriptHistoryRemoteSnapshot, userKey: String?) {
-        historyStore.replaceRemoteState(
+        historyStore.mergeRemotePage(
             userKey: userKey,
             source: .bot,
             sessions: snapshot.sessions,
@@ -888,11 +865,16 @@ final class AIChatViewModel: ObservableObject {
 
     private func deleteSessionFromRemote(_ sessionID: UUID) {
         guard let currentUserID else { return }
-        Task { @MainActor in
+        let userKey = currentUserKey
+        Task { @MainActor [weak self] in
+            guard let self else { return }
             do {
                 try await syncService.deleteSession(userID: currentUserID, sessionID: sessionID)
             } catch {
-                // Ignore and let the next hydration pull the remote truth again.
+                guard self.currentUserID == currentUserID, self.currentUserKey == userKey else { return }
+                historyWindow.allowSession(sessionID)
+                historyWindow.reload()
+                showUserToast(AppLocalized.text("ai.history.delete_error", fallback: "Chat deletion could not be confirmed. Please reload your history."), style: .error)
             }
         }
     }

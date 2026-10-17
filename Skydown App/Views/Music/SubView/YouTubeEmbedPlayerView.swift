@@ -50,15 +50,21 @@ struct YouTubeEmbedPlayerView: View {
                     if let loadError {
                         Label(loadError, systemImage: "exclamationmark.triangle")
                             .font(.subheadline)
+                            .foregroundStyle(AppColors.error(for: colorScheme))
+                            .fixedSize(horizontal: false, vertical: true)
                             .accessibilityElement(children: .combine)
                     }
                     if embedURL != nil {
-                        Text("Falls YouTube die Wiedergabe hier einschränkt, kannst du das Video direkt in YouTube öffnen. Einbettungs-, Alters- oder Regionsbeschränkungen kann die App nicht aufheben.")
+                        Text(AppLocalized.text("videohub.youtube.restrictions",
+                            fallback: "Falls YouTube die Wiedergabe hier einschränkt, kannst du das Video direkt in YouTube öffnen. Einbettungs-, Alters- oder Regionsbeschränkungen kann die App nicht aufheben."))
                             .font(.caption).foregroundStyle(.secondary)
-                        Button("Player neu laden", systemImage: "arrow.clockwise") {
+                            .fixedSize(horizontal: false, vertical: true)
+                        Button(AppLocalized.text("videohub.youtube.reload", fallback: "Player neu laden"), systemImage: "arrow.clockwise") {
                             loadError = nil
                             reloadID = UUID()
                         }
+                        .frame(minHeight: SkydownLayout.minimumTouchTarget)
+                        .accessibilityIdentifier("video.player.reload")
                     }
 
                     VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingMicro) {

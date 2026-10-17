@@ -11,10 +11,14 @@ struct MusicPreviewTrackRow: View {
     let needsRetry: Bool
     let colorScheme: ColorScheme
     let onActivate: () -> Void
+    var onOpenOriginal: (() -> Void)? = nil
     @Environment(\.dynamicTypeSize) private var typeSize
 
     private var status: String? {
-        if !hasPreview { return AppLocalized.text("music.preview.unavailable", fallback: "No audio preview available") }
+        if !hasPreview {
+            let unavailable = AppLocalized.text("music.preview.unavailable", fallback: "No audio preview available")
+            return onOpenOriginal == nil ? unavailable : unavailable + " · " + actionTitle
+        }
         if needsRetry { return AppLocalized.text("music.player.failed", fallback: "Preview unavailable · Try again") }
         if isRequested {
             return AppLocalized.text(isPlaying ? "music.player.playing" : "music.player.waiting", fallback: "Preview")
@@ -23,11 +27,16 @@ struct MusicPreviewTrackRow: View {
     }
 
     private var actionTitle: String {
-        AppLocalized.text(needsRetry ? "music.player.retry" : (isRequested ? "music.player.stop" : "music.player.play"), fallback: "Play preview")
+        if !hasPreview {
+            return onOpenOriginal != nil
+                ? AppLocalized.text("music.player.open_spotify", fallback: "Spotify öffnen")
+                : AppLocalized.text("music.preview.unavailable", fallback: "No audio preview available")
+        }
+        return AppLocalized.text(needsRetry ? "music.player.retry" : (isRequested ? "music.player.stop" : "music.player.play"), fallback: "Play preview")
     }
 
     var body: some View {
-        Button(action: onActivate) {
+        Button(action: { if hasPreview { onActivate() } else { onOpenOriginal?() } }) {
             HStack(alignment: .center, spacing: SkydownLayout.stackSpacingCompact) {
                 MusicArtworkThumbnail(imageURL: imageURL, size: SkydownLayout.minimumTouchTarget,
                                       fallbackSymbol: "music.note", colorScheme: colorScheme)
@@ -52,7 +61,7 @@ struct MusicPreviewTrackRow: View {
                     if isRequested && !isPlaying && !needsRetry {
                         ProgressView()
                     } else {
-                        Image(systemName: !hasPreview ? "music.note" : (needsRetry ? "arrow.clockwise" : (isRequested ? "stop.fill" : "play.fill")))
+                        Image(systemName: !hasPreview ? (onOpenOriginal == nil ? "music.note" : "arrow.up.right.square") : (needsRetry ? "arrow.clockwise" : (isRequested ? "stop.fill" : "play.fill")))
                             .font(.subheadline.weight(.semibold))
                     }
                 }
@@ -64,9 +73,9 @@ struct MusicPreviewTrackRow: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .disabled(!hasPreview)
+        .disabled(!hasPreview && onOpenOriginal == nil)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel([title, collection, status].compactMap { $0 }.joined(separator: ", "))
-        .accessibilityHint(hasPreview ? actionTitle : AppLocalized.text("music.preview.unavailable", fallback: "No audio preview available"))
+        .accessibilityHint(actionTitle)
     }
 }

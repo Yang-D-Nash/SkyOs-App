@@ -2,6 +2,7 @@ import SwiftUI
 
 struct ArtistVideoCatalogSection: View {
     let artistPageID: String
+    var onOpenVideo: (() -> Void)? = nil
     @StateObject private var model = ArtistVideoCatalogViewModel()
     @State private var visibleCount = 6
     @State private var selectedVideo: SkydownYouTubeVideoItem?
@@ -25,7 +26,10 @@ struct ArtistVideoCatalogSection: View {
                     DisclosureGroup {
                         ForEach(song.videos) { video in
                             if let item = video.youTubeItem {
-                                Button { selectedVideo = item } label: {
+                                Button {
+                                    onOpenVideo?()
+                                    selectedVideo = item
+                                } label: {
                                     HStack(alignment: .top, spacing: 12) {
                                         Image(systemName: "play.circle.fill").accessibilityHidden(true)
                                         VStack(alignment: .leading, spacing: 4) {

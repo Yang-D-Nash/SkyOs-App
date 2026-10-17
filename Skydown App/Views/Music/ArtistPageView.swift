@@ -274,7 +274,10 @@ struct ArtistPageView: View {
                     } else {
                         heroCard
                         spotlightCard
-                        ArtistVideoCatalogSection(artistPageID: page.id)
+                        ArtistVideoCatalogSection(artistPageID: page.id, onOpenVideo: {
+                            audioManager.stop()
+                            heroVideoPlayer.pause()
+                        })
                         topTracksCard
                         linksCard
                     }
@@ -1082,6 +1085,11 @@ struct ArtistPageView: View {
                     colorScheme: colorScheme,
                     accent: AppColors.youtube(for: colorScheme)
                 )
+                Button(AppLocalized.text("artist.catalog.retry", fallback: "Erneut laden")) {
+                    Task { await tracksViewModel.loadTracks(for: artistName) }
+                }
+                .frame(minHeight: SkydownLayout.minimumTouchTarget)
+                .accessibilityIdentifier("artist.tracks.retry")
             } else if topTracks.isEmpty {
                 ArtistSupportMessage(
                     message: "Noch keine Songs.",
@@ -1118,7 +1126,7 @@ struct ArtistPageView: View {
     private func minimalTrackRow(track: Track) -> some View {
         let hasActiveRequest = audioManager.currentlyPlayingId == track.trackId && !audioManager.playbackFailed
         let needsRetry = audioManager.currentlyPlayingId == track.trackId && audioManager.playbackFailed
-        let hasPreview = track.previewUrl?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false
+        let hasPreview = track.audioPreviewURL != nil
         return MusicPreviewTrackRow(
             title: track.trackName, collection: track.collectionName ?? displayPage.artistName,
             imageURL: track.artworkUrl100, hasPreview: hasPreview,
@@ -1128,6 +1136,12 @@ struct ArtistPageView: View {
                 isMiniBarDismissed = false
                 selectedTrackID = track.trackId
                 audioManager.playPreview(for: track)
+            },
+            onOpenOriginal: spotifyURL(for: track).map { url in
+                {
+                    audioManager.stop()
+                    openURL(url)
+                }
             }
         )
         .accessibilityIdentifier("artist.track.preview.\(track.trackId)")

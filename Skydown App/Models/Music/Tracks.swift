@@ -21,6 +21,11 @@ struct Track: Identifiable, Decodable {
     let releaseDate: String?
 
     var id: Int { trackId }
+    var audioPreviewURL: URL? {
+        guard let previewUrl, let url = URL(string: previewUrl),
+              url.scheme?.lowercased() == "https", url.host != nil else { return nil }
+        return url
+    }
 }
 
 struct SearchResult: Decodable {

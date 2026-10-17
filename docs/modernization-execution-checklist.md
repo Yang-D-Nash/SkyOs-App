@@ -4,6 +4,15 @@ Statusdefinition: `[x]` bedeutet im Quelltext umgesetzt, nicht getestet, install
 
 ## Pausenstand 2026-10-16
 
+### Musik-/Medien-Recovery 2026-10-17
+
+- [x] Wiederholen bei Songlistenfehler und beschriftete Spotify-Alternative ohne Hörprobe ergänzen.
+- [x] Preview-URL-Prüfung zentralisieren, Start-Timeout und Schutz vor alten Player-Ende-Callbacks ergänzen.
+- [x] Artist-Hörprobe beim Öffnen verknüpfter Katalogvideos stoppen; YouTube-Hinweise/Reload DE/EN verbessern.
+- [ ] Betreiberabnahme von Titelwechsel, schlechter Verbindung, Videowechsel und großen Schriftgrößen; appweiter Player-Koordinator weiterhin offen.
+
+Details: [media-flow-quality-2026-10-17.md](media-flow-quality-2026-10-17.md).
+
 ### Forschungsbasierte UI-Arbeit 2026-10-17
 
 - [x] Aktuelle Google-/CHI-2026-, Apple-, W3C- und ergänzende Verlagsquellen recherchieren; Aussagekraft und Grenzen getrennt dokumentieren.

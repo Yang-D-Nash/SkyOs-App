@@ -1,4 +1,6 @@
 "offline.banner.title" = "Offline";
+"videohub.youtube.restrictions" = "If YouTube restricts playback here, you can open the video directly on YouTube. The app cannot override embedding, age or regional restrictions.";
+"videohub.youtube.reload" = "Reload player";
 "settings.appearance.system" = "System";
 "settings.appearance.light" = "Light";
 "settings.appearance.dark" = "Dark";

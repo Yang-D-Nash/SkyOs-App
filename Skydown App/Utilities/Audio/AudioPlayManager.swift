@@ -16,10 +16,10 @@ class AudioPlayerManager: ObservableObject {
     private var itemStatusObservation: NSKeyValueObservation?
     private var player: AVPlayer?
     private var playbackObserver: NSObjectProtocol?
+    private var startupTimeout: DispatchWorkItem?
 
     func playPreview(for track: Track) {
-        guard let urlString = track.previewUrl,
-              let url = URL(string: urlString) else { return }
+        guard let url = track.audioPreviewURL else { return }
 
         if currentlyPlayingId == track.trackId && !playbackFailed {
             stop()
@@ -35,6 +35,10 @@ class AudioPlayerManager: ObservableObject {
                 DispatchQueue.main.async { [weak self, weak observed] in
                     guard let self, let observed, self.player === observed else { return }
                     self.isPlaying = observed.timeControlStatus == .playing
+                    if self.isPlaying {
+                        self.startupTimeout?.cancel()
+                        self.startupTimeout = nil
+                    }
                 }
             }
             itemStatusObservation = activePlayer.currentItem?.observe(\.status, options: [.initial, .new]) { [weak self, weak activePlayer] item, _ in
@@ -44,15 +48,28 @@ class AudioPlayerManager: ObservableObject {
                     if failed {
                         self.playbackFailed = true
                         self.isPlaying = false
+                        self.startupTimeout?.cancel()
+                        self.startupTimeout = nil
+                        activePlayer.pause()
                     }
                 }
             }
         }
         observePlaybackFinished()
+        let requestedPlayer = player
+        let timeout = DispatchWorkItem { [weak self, weak requestedPlayer] in
+            guard let self, let requestedPlayer, self.player === requestedPlayer, !self.isPlaying else { return }
+            requestedPlayer.pause()
+            self.playbackFailed = true
+        }
+        startupTimeout = timeout
+        DispatchQueue.main.asyncAfter(deadline: .now() + 15, execute: timeout)
         player?.play()
     }
 
     func stop() {
+        startupTimeout?.cancel()
+        startupTimeout = nil
         timeControlObservation?.invalidate()
         itemStatusObservation?.invalidate()
         timeControlObservation = nil
@@ -84,8 +101,17 @@ class AudioPlayerManager: ObservableObject {
             forName: .AVPlayerItemDidPlayToEndTime,
             object: currentItem,
             queue: .main
-        ) { [weak self] _ in
-            self?.stop()
+        ) { [weak self, weak currentItem] _ in
+            guard let self, let currentItem, self.player?.currentItem === currentItem else { return }
+            self.stop()
         }
+    }
+
+    deinit {
+        startupTimeout?.cancel()
+        timeControlObservation?.invalidate()
+        itemStatusObservation?.invalidate()
+        if let playbackObserver { NotificationCenter.default.removeObserver(playbackObserver) }
+        player?.pause()
     }
 }

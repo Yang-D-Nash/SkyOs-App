@@ -20,6 +20,7 @@ struct ExternalVideoEmbedSurface: UIViewRepresentable {
         view.scrollView.backgroundColor = .black
         view.scrollView.isScrollEnabled = false
         view.scrollView.contentInsetAdjustmentBehavior = .never
+        context.coordinator.attach(to: view)
         return view
     }
 
@@ -41,6 +42,7 @@ struct ExternalVideoEmbedSurface: UIViewRepresentable {
 
     static func dismantleUIView(_ webView: WKWebView, coordinator: Coordinator) {
         coordinator.onLoadError = nil
+        coordinator.pause()
         webView.stopLoading()
         webView.navigationDelegate = nil
     }
@@ -48,6 +50,19 @@ struct ExternalVideoEmbedSurface: UIViewRepresentable {
     final class Coordinator: NSObject, WKNavigationDelegate {
         var requestedURL: URL?
         var onLoadError: ((String?) -> Void)?
+        private weak var webView: WKWebView?
+        private lazy var playbackRegistration = SkydownMediaPlaybackCoordinator.shared.makeRegistration { [weak self] in
+            self?.pause()
+        }
+
+        func attach(to webView: WKWebView) {
+            self.webView = webView
+        }
+
+        func pause() {
+            webView?.pauseAllMediaPlayback(completionHandler: {})
+            playbackRegistration.deactivate()
+        }
 
         func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction,
                      decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
@@ -57,6 +72,9 @@ struct ExternalVideoEmbedSurface: UIViewRepresentable {
 
         func webView(_ webView: WKWebView, didStartProvisionalNavigation navigation: WKNavigation!) {
             onLoadError?(nil)
+            // Embedded platforms do not expose their play button to SwiftUI. Treat a
+            // newly presented embed as the active media surface and silence previews.
+            playbackRegistration.activate()
         }
 
         func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) { failed(error) }

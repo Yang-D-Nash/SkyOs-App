@@ -17,6 +17,9 @@ class AudioPlayerManager: ObservableObject {
     private var player: AVPlayer?
     private var playbackObserver: NSObjectProtocol?
     private var startupTimeout: DispatchWorkItem?
+    private lazy var playbackRegistration = SkydownMediaPlaybackCoordinator.shared.makeRegistration { [weak self] in
+        self?.stopFromCoordinator()
+    }
 
     func playPreview(for track: Track) {
         guard let url = track.audioPreviewURL else { return }
@@ -64,10 +67,20 @@ class AudioPlayerManager: ObservableObject {
         }
         startupTimeout = timeout
         DispatchQueue.main.asyncAfter(deadline: .now() + 15, execute: timeout)
+        playbackRegistration.activate()
         player?.play()
     }
 
     func stop() {
+        playbackRegistration.deactivate()
+        stopPlayback(resetFailure: true)
+    }
+
+    private func stopFromCoordinator() {
+        stopPlayback(resetFailure: true)
+    }
+
+    private func stopPlayback(resetFailure: Bool) {
         startupTimeout?.cancel()
         startupTimeout = nil
         timeControlObservation?.invalidate()
@@ -82,7 +95,9 @@ class AudioPlayerManager: ObservableObject {
         player = nil
         currentlyPlayingId = nil
         isPlaying = false
-        playbackFailed = false
+        if resetFailure {
+            playbackFailed = false
+        }
     }
 
     private func configureAudioSession() {

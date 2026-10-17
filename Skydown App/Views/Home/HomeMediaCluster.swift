@@ -296,6 +296,9 @@ final class HomeInlineVideoPlaybackManager: ObservableObject {
     @Published var isPlaying = false
     let player = AVPlayer()
     private var playbackObserver: NSObjectProtocol?
+    private lazy var playbackRegistration = SkydownMediaPlaybackCoordinator.shared.makeRegistration { [weak self] in
+        self?.stopFromCoordinator()
+    }
 
     deinit {
         clearPlaybackObserver()
@@ -327,12 +330,18 @@ final class HomeInlineVideoPlaybackManager: ObservableObject {
         if isPlaying {
             stop()
         } else {
+            playbackRegistration.activate()
             player.play()
             isPlaying = true
         }
     }
 
     func stop() {
+        playbackRegistration.deactivate()
+        stopFromCoordinator()
+    }
+
+    private func stopFromCoordinator() {
         player.pause()
         player.seek(to: .zero)
         isPlaying = false

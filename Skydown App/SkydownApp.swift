@@ -55,6 +55,7 @@ struct SkydownApp: App {
 private struct SkydownLaunchShell: View {
     @EnvironmentObject private var services: AppServices
     @Environment(\.accessibilityReduceMotion) private var accessibilityReduceMotion
+    @Environment(\.scenePhase) private var scenePhase
     @State private var didTrackAppOpen = false
     private let growthTracker = MembershipAnalyticsTracker()
 
@@ -100,6 +101,10 @@ private struct SkydownLaunchShell: View {
         }
         .task {
             await services.notificationPermissionStore.requestAuthorizationIfNeededOnLaunch()
+        }
+        .onChange(of: scenePhase) { _, phase in
+            guard phase != .active else { return }
+            SkydownMediaPlaybackCoordinator.shared.stopAll()
         }
     }
 }

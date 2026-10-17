@@ -107,6 +107,7 @@ private struct SpotifyEmbedWebView: UIViewRepresentable {
         webView.isOpaque = false
         webView.backgroundColor = .black
         webView.scrollView.backgroundColor = .black
+        context.coordinator.attach(to: webView)
         return webView
     }
 
@@ -117,13 +118,37 @@ private struct SpotifyEmbedWebView: UIViewRepresentable {
         }
     }
 
+    static func dismantleUIView(_ webView: WKWebView, coordinator: Coordinator) {
+        coordinator.pause()
+        webView.stopLoading()
+        webView.navigationDelegate = nil
+    }
+
     final class Coordinator: NSObject, WKNavigationDelegate {
+        private weak var webView: WKWebView?
+        private lazy var playbackRegistration = SkydownMediaPlaybackCoordinator.shared.makeRegistration { [weak self] in
+            self?.pause()
+        }
+
+        func attach(to webView: WKWebView) {
+            self.webView = webView
+        }
+
+        func pause() {
+            webView?.pauseAllMediaPlayback(completionHandler: {})
+            playbackRegistration.deactivate()
+        }
+
         func webView(
             _ webView: WKWebView,
             decidePolicyFor navigationAction: WKNavigationAction,
             decisionHandler: @escaping (WKNavigationActionPolicy) -> Void
         ) {
             decisionHandler(spotifyAllowsEmbeddedWebNavigation(navigationAction.request.url) ? .allow : .cancel)
+        }
+
+        func webView(_ webView: WKWebView, didStartProvisionalNavigation navigation: WKNavigation!) {
+            playbackRegistration.activate()
         }
     }
 }

@@ -2897,6 +2897,9 @@ final class VideoPlaybackManager: ObservableObject {
     @Published var playingVideoID: String?
     let player = AVPlayer()
     private var playbackObserver: NSObjectProtocol?
+    private lazy var playbackRegistration = SkydownMediaPlaybackCoordinator.shared.makeRegistration { [weak self] in
+        self?.stopFromCoordinator()
+    }
 
     deinit {
         stop()
@@ -2940,8 +2943,10 @@ final class VideoPlaybackManager: ObservableObject {
         if playingVideoID == video.id {
             player.pause()
             playingVideoID = nil
+            playbackRegistration.deactivate()
         } else {
             observePlaybackFinished()
+            playbackRegistration.activate()
             player.play()
             playingVideoID = video.id
         }
@@ -2951,11 +2956,17 @@ final class VideoPlaybackManager: ObservableObject {
         guard video.isPlayable else { return }
         load(video: video)
         observePlaybackFinished()
+        playbackRegistration.activate()
         player.play()
         playingVideoID = video.id
     }
 
     func stop() {
+        playbackRegistration.deactivate()
+        stopFromCoordinator()
+    }
+
+    private func stopFromCoordinator() {
         player.pause()
         player.replaceCurrentItem(with: nil)
         clearPlaybackObserver()

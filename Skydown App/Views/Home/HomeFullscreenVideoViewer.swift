@@ -17,6 +17,7 @@ struct HomeFullscreenVideoViewer: View {
     @Environment(\.dismiss) private var dismiss
     @State private var player = AVPlayer()
     @State private var isPlaying = false
+    @State private var playbackRegistration: SkydownMediaPlaybackRegistration?
 
     var body: some View {
         GeometryReader { proxy in
@@ -30,7 +31,9 @@ struct HomeFullscreenVideoViewer: View {
                     VideoPlayer(player: player)
                         .ignoresSafeArea()
                         .onAppear {
+                            registerPlayback()
                             player.replaceCurrentItem(with: AVPlayerItem(url: url))
+                            playbackRegistration?.activate()
                             player.play()
                             isPlaying = true
                         }
@@ -89,6 +92,8 @@ struct HomeFullscreenVideoViewer: View {
             .ignoresSafeArea()
         }
         .onDisappear {
+            playbackRegistration?.deactivate()
+            playbackRegistration = nil
             player.pause()
             player.replaceCurrentItem(with: nil)
             isPlaying = false
@@ -104,9 +109,19 @@ struct HomeFullscreenVideoViewer: View {
         if isPlaying {
             player.pause()
             isPlaying = false
+            playbackRegistration?.deactivate()
         } else {
+            registerPlayback()
+            playbackRegistration?.activate()
             player.play()
             isPlaying = true
+        }
+    }
+
+    private func registerPlayback() {
+        guard playbackRegistration == nil else { return }
+        playbackRegistration = SkydownMediaPlaybackCoordinator.shared.makeRegistration { [player] in
+            player.pause()
         }
     }
 

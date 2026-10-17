@@ -12691,13 +12691,18 @@ const merchCheckoutHandlers = createMerchCheckoutHandlers({
   firestore: admin.firestore(), HttpsError, assertCallableSecurity, assertAccountWritesAllowed,
   getRuntimeConfig, loadPaymentMethodSettings, isHostedPaymentMethodEnabled, loadStripeSecretKey,
   resolveProjectId, normalizeOrderSubmissionPayload, isZeroCostOrder, applyZeroCostOrderState,
-  persistOrderWithFinancialSnapshot, readOrderLifecycle, recordOrderLifecycle,
+  persistOrderWithFinancialSnapshot, readOrderLifecycle, recordOrderLifecycle, recordAccountWriteLifecycle,
 });
 
 exports.startMerchCheckout = onCall({
   region: "us-central1", timeoutSeconds: 60, enforceAppCheck: true,
   maxInstances: 3, secrets: [stripeSecretKey],
 }, merchCheckoutHandlers.start);
+
+exports.startMerchCheckoutV2 = onCall({
+  region: "us-central1", timeoutSeconds: 60, enforceAppCheck: true,
+  maxInstances: 3, secrets: [stripeSecretKey],
+}, merchCheckoutHandlers.startV2);
 
 exports.recoverMerchCheckoutRequest = onCall({
   region: "us-central1", timeoutSeconds: 60, enforceAppCheck: true,

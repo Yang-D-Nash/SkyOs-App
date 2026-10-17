@@ -7,7 +7,8 @@ const read = name => readFileSync(resolve(root, name), 'utf8');
 const violations = [];
 for (const [file, limit] of [
   ['Models/CartItem/CheckoutResumeRecord.swift', 150],
-  ['ViewModels/Cart/CheckoutResumeStore.swift', 200],
+  // One account-bound recovery state machine, now including explicit unaccepted-request closure.
+  ['ViewModels/Cart/CheckoutResumeStore.swift', 240],
   ['Views/Cart/SubView/CartCheckoutRecoveryCard.swift', 100],
 ]) {
   const source = read(`Skydown App/${file}`);
@@ -41,7 +42,7 @@ const handlers = read('functions/src/payments/merch-checkout-handlers.js');
 const persistence = read('functions/src/payments/merch-order-persistence.js');
 const policy = read('functions/src/payments/merch-checkout-request-policy.js');
 const stripe = read('functions/src/payments/stripe-checkout.js');
-for (const name of ['merch-checkout-handlers', 'merch-order-persistence', 'merch-checkout-request-policy']) {
+for (const name of ['merch-checkout-handlers', 'merch-order-persistence', 'merch-checkout-request-policy', 'merch-checkout-request-closure']) {
   if (read(`functions/src/payments/${name}.js`).split('\n').length > 250) {
     violations.push(`${name}: keep checkout modules focused.`);
   }
@@ -64,6 +65,31 @@ if (!persistence.includes('tx.create(request.ref, request.data)') ||
 if (!handlers.includes('return {found: false}') || !handlers.includes('ownerUID !== uid') ||
     !read('functions/index.js').includes('exports.recoverMerchCheckoutRequest = onCall(')) {
   violations.push('Checkout recovery must remain authenticated, account-scoped and non-creating when absent.');
+}
+const closure = read('functions/src/payments/merch-checkout-request-closure.js');
+const recovery = read('Skydown App/Services/Payments/CheckoutRequestRecovery.swift');
+const hosted = read('Skydown App/Services/Payments/HostedCheckoutService.swift');
+if (!hosted.includes('invokeCallable("startMerchCheckoutV2"') ||
+    hosted.includes('invokeCallable("startMerchCheckout"') ||
+    !read('functions/index.js').includes('exports.startMerchCheckoutV2 = onCall(') ||
+    !store.includes('updated.requestProtocolVersion = 2') || !store.includes('!starting')) {
+  violations.push('Checkout closure: versioned starts must never fall back to an endpoint that may ignore the request ID.');
+}
+if (!closure.includes('tx.get(ref)') || !closure.includes('tx.get(orderRef)') ||
+    !closure.includes('tx.get(financialRef)') || !closure.includes('order.exists || financials.exists') ||
+    !closure.includes('tx.create(ref, closed)') || !closure.includes('recordAccountWriteLifecycle(tx, barrier)') ||
+    closure.includes('createHostedCheckoutSession') ||
+    persistence.indexOf('data.state === CLOSED_STATE') < 0 ||
+    persistence.indexOf('data.state === CLOSED_STATE') > persistence.indexOf('plan = planInventoryReservation(')) {
+  violations.push('Checkout closure: retain atomic same-key no-order marker, lifecycle barrier and rejection before inventory/provider IO.');
+}
+if (!recovery.includes('data["checkoutRequestID"] as? String == requestID.lowercased()') ||
+    !recovery.includes('data["closureVersion"] as? Int == 1') ||
+    !recovery.includes('data["checkoutRequestProtocolVersion"] as? Int == 2') ||
+    !recovery.includes('guard !closing') || !recovery.includes('guard found else { return .notFound }') ||
+    !store.includes('record?.requestProtocolVersion == 2') ||
+    !store.includes('requestRecovery.closeWithoutOrder(uid: uid, requestID: requestID)')) {
+  violations.push('Checkout closure: an absent lookup is not release proof; require an account/request/version-bound server receipt.');
 }
 if (violations.length) { process.stderr.write(violations.join('\n') + '\n'); process.exitCode = 1; }
 else process.stdout.write('Reliability boundaries OK (source inspection only; no functional/payment/security proof).\n');

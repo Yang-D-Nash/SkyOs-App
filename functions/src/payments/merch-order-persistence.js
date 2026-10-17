@@ -1,6 +1,7 @@
 "use strict";
 
 const {planInventoryReservation} = require("./merch-inventory");
+const {CLOSED_STATE} = require("./merch-checkout-request-policy");
 
 /** Atomic order, inventory, private financials and optional request mapping. No provider IO here. */
 function createMerchOrderPersistence({firestore, HttpsError, readOrderLifecycle, recordOrderLifecycle}) {
@@ -12,6 +13,10 @@ function createMerchOrderPersistence({firestore, HttpsError, readOrderLifecycle,
         const existing = await tx.get(request.ref);
         if (existing.exists) {
           const data = existing.data();
+          if (data.ownerUID === orderData.orderOwnerUid && data.state === CLOSED_STATE) {
+            throw new HttpsError("failed-precondition", "Diese Checkout-Anfrage wurde ohne Bestellung geschlossen.",
+              {reason: "checkout_request_closed"});
+          }
           if (data.ownerUID !== orderData.orderOwnerUid || data.fingerprint !== request.data.fingerprint || data.orderID !== orderRef.id) {
             throw new HttpsError("already-exists", "Diese Anfrage-ID gehört bereits zu einer anderen Checkout-Auswahl.");
           }

@@ -421,6 +421,7 @@ class CartViewModel: ObservableObject {
             skydownDebugLog("Dev Fehler startHostedCheckout:", error.localizedDescription)
             guard authManager.userSession?.id == uid, sessionIdentity == accountIdentity else { return nil }
             if checkoutResume.pending { items.removeAll() }
+            checkoutResume.markStartReturned()
             showUserToast(checkoutResume.pending
                 ? "Der Ausgang der Checkout-Anfrage ist unklar. Bitte zuerst deine Bestellungen prüfen. Deine Auswahl bleibt gespeichert."
                 : "Checkout startet gerade nicht. Bitte in einem Moment erneut versuchen.", style: .error)

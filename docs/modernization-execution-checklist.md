@@ -8,6 +8,8 @@ Statusdefinition: `[x]` bedeutet im Quelltext umgesetzt, nicht getestet, install
 
 - [x] Anschlussblock: persistente iOS-UUID bis Backend, atomare Request-/Order-/Finanz-/Bestandszuordnung, unveränderliche Stripe-Eingaben und stabiler Provider-Wiederholungsschlüssel, separater Recovery-Callable im Quelltext. Kein Deploy oder Zahlungsnachweis.
 - [x] Alte Clients ohne Anfrage-ID kompatibel behandeln, Account-Cleanup für private Zuordnungen verdrahten und neue Module statisch schützen. Android erhält dadurch noch keine persistente Request-ID.
+- [x] V2-Checkout mit eigenem Endpunkt ohne Legacy-Fallback und ausdrücklichem terminalem Abschluss noch nicht angenommener Anfragen ergänzen; gleiche Request-Transaktion sperrt verspätete Starts. Native Freigabe nur nach gebundenem Servernachweis, keine Stornierung vorhandener Bestellungen. Nur Quelltext, kein Deploy.
+- [ ] Abschluss-/Start-Transaktionsrennen, Antwortverlust, Altversion/Backend-Rollback und vorhandene Bestell-/Finanzdaten funktional abnehmen; V2 vor Clientfreigabe separat deployen.
 - [ ] Parallel-/Crash-/Webhook-/App-Check-/20h-/Schlüsselwechsel-Abnahme und gezielter Backendrollout; alte/unbekannte Vorgänge und gecachte Providerfehler können weiterhin Support brauchen.
 
 Anschlussdetails: [checkout-request-recovery-2026-10-17.md](checkout-request-recovery-2026-10-17.md).

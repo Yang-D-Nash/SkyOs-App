@@ -16,6 +16,7 @@ struct CheckoutResumeRecord: Codable {
     var sessionID: String?
     var checkoutURL: String?
     var checkoutRequestID: String?
+    var requestProtocolVersion: Int?
 
     init(ownerUID: String, cart: [CartItem]) {
         schema = 1
@@ -96,6 +97,13 @@ enum CheckoutResumeFailure: LocalizedError {
 
 enum CheckoutResumePaymentState { case paid, terminalUnpaid, unresolved }
 
+enum CheckoutRequestOutcome {
+    case notFound
+    case session(HostedCheckoutSession)
+    case closedWithoutOrder
+    case orderExists
+}
+
 @MainActor
 protocol CheckoutResumePersisting {
     func load(uid: String) throws -> CheckoutResumeRecord?
@@ -110,5 +118,6 @@ protocol CheckoutResumeVerifying {
 
 @MainActor
 protocol CheckoutRequestRecovering {
-    func recover(uid: String, requestID: String) async throws -> HostedCheckoutSession?
+    func recover(uid: String, requestID: String) async throws -> CheckoutRequestOutcome
+    func closeWithoutOrder(uid: String, requestID: String) async throws -> CheckoutRequestOutcome
 }

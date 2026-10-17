@@ -2,17 +2,20 @@
 
 const crypto = require("node:crypto");
 const policy = require("./merch-checkout-request-policy");
+const {createMerchCheckoutRequestClosure} = require("./merch-checkout-request-closure");
 const {createHostedCheckoutSession, buildReturnPageUrl, normalizeCheckoutPlatform,
   normalizeHostedCheckoutMethod, isHostedCheckoutMethod} = require("./stripe-checkout");
 
 function createMerchCheckoutHandlers({firestore, HttpsError, assertCallableSecurity,
   assertAccountWritesAllowed, getRuntimeConfig, loadPaymentMethodSettings, isHostedPaymentMethodEnabled,
   loadStripeSecretKey, resolveProjectId, normalizeOrderSubmissionPayload, isZeroCostOrder,
-  applyZeroCostOrderState, persistOrderWithFinancialSnapshot, readOrderLifecycle, recordOrderLifecycle,
+  applyZeroCostOrderState, persistOrderWithFinancialSnapshot, readOrderLifecycle, recordOrderLifecycle, recordAccountWriteLifecycle,
   now = Date.now}) {
   const fail = (code, message) => { throw new HttpsError(code, message); };
   const requests = firestore.collection(policy.COLLECTION);
   const allowed = (config) => config.lockdown !== true && config.userWritesEnabled !== false;
+  const closeRequest = createMerchCheckoutRequestClosure({firestore, HttpsError,
+    readOrderLifecycle, recordAccountWriteLifecycle, now});
 
   async function authenticate(request, operation) {
     await assertCallableSecurity(request, operation);
@@ -79,6 +82,9 @@ function createMerchCheckoutHandlers({firestore, HttpsError, assertCallableSecur
     const fingerprint = policy.fingerprint(request.data || {}, HttpsError);
     const existing = await ref.get();
     if (existing.exists) {
+      if (existing.data().ownerUID === uid && existing.data().state === policy.CLOSED_STATE) {
+        fail("failed-precondition", "Diese Checkout-Anfrage ist endgültig geschlossen. Bitte die Auswahl neu prüfen.");
+      }
       if (existing.data().ownerUID !== uid || existing.data().fingerprint !== fingerprint) {
         fail("already-exists", "Anfrage-ID wurde mit anderen Checkout-Daten verwendet.");
       }
@@ -105,6 +111,8 @@ function createMerchCheckoutHandlers({firestore, HttpsError, assertCallableSecur
     await persistOrderWithFinancialSnapshot(orderRef, orderData,
       {...normalized.financialSnapshot, paymentStatus: orderData.paymentStatus}, {ref, data: {
         ownerUID: uid, orderID: orderRef.id, fingerprint, startedAtMillis: now(), response,
+        requestProtocolVersion: request.data?.checkoutRequestProtocolVersion === policy.REQUEST_PROTOCOL_VERSION
+          ? policy.REQUEST_PROTOCOL_VERSION : 1,
         providerVersion: policy.PROVIDER_VERSION, providerKeyFingerprint: policy.hash(secretKey),
         providerInput: policy.providerInput({projectId, platform, orderId: orderRef.id, orderData, paymentMethod}),
       }});
@@ -113,12 +121,29 @@ function createMerchCheckoutHandlers({firestore, HttpsError, assertCallableSecur
 
   async function recover(request) {
     const uid = await authenticate(request, "recoverMerchCheckoutRequest");
-    const ref = requests.doc(policy.requestKey(uid, request.data?.checkoutRequestID, HttpsError));
-    if (!(await ref.get()).exists) return {found: false}; // Never create an order from recovery alone.
+    const requestID = request.data?.checkoutRequestID;
+    const ref = requests.doc(policy.requestKey(uid, requestID, HttpsError));
+    if (request.data?.action === "close_without_order") {
+      return closeRequest({uid, requestID, protocolVersion: request.data?.checkoutRequestProtocolVersion});
+    }
+    if (request.data?.action != null && request.data.action !== "recover") fail("invalid-argument", "Unbekannte Wiederaufnahmeaktion.");
+    const snapshot = await ref.get();
+    if (!snapshot.exists) return {found: false}; // Not found alone does NOT authorize a second order.
+    const closed = policy.closureReceipt(snapshot.data(), uid, requestID, HttpsError);
+    // Recheck order/financial absence in one transaction before issuing closure proof again.
+    if (closed) return closeRequest({uid, requestID, protocolVersion: policy.REQUEST_PROTOCOL_VERSION});
     return {found: true, ...await complete(ref, uid)};
   }
 
-  return {start, recover};
+  async function startV2(request) {
+    if (request.data?.checkoutRequestProtocolVersion !== policy.REQUEST_PROTOCOL_VERSION) {
+      fail("invalid-argument", "Checkout-Protokollversion fehlt.");
+    }
+    policy.requestKey(request.auth?.uid, request.data?.checkoutRequestID, HttpsError);
+    return start(request);
+  }
+
+  return {start, startV2, recover};
 }
 
 module.exports = {createMerchCheckoutHandlers};

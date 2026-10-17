@@ -94,10 +94,12 @@ final class FirebaseHostedCheckoutService: HostedCheckoutServicing {
             "message": message,
             "items": orderItems,
             "platform": platform,
-            "checkoutRequestID": checkoutRequestID
+            "checkoutRequestID": checkoutRequestID,
+            "checkoutRequestProtocolVersion": 2
         ]
 
-        let result = try await functions.invokeCallable("startMerchCheckout", payload: payload)
+        // No fallback to the legacy endpoint: it may ignore the request ID after a backend rollback.
+        let result = try await functions.invokeCallable("startMerchCheckoutV2", payload: payload)
 
         guard
             let data = result.data as? [String: Any],

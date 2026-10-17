@@ -7,6 +7,7 @@ final class CheckoutResumeStore: ObservableObject {
     @Published private(set) var pending = false
     @Published private(set) var canRestore = false
     @Published private(set) var checking = false
+    @Published private(set) var starting = false
     @Published private(set) var message: String?
     @Published private(set) var storageBlocked = false
     @Published private(set) var resumeURL: URL?
@@ -17,6 +18,11 @@ final class CheckoutResumeStore: ObservableObject {
     private let requestRecovery: any CheckoutRequestRecovering
     private var generation = UUID()
     private var deletionObservation: AnyCancellable?
+
+    var canCloseUnknownRequest: Bool {
+        pending && !checking && !starting && !storageBlocked && !canRestore &&
+        record?.orderID == nil && record?.checkoutRequestID != nil && record?.requestProtocolVersion == 2
+    }
 
     init(persistence: (any CheckoutResumePersisting)? = nil,
          verification: (any CheckoutResumeVerifying)? = nil,
@@ -38,6 +44,7 @@ final class CheckoutResumeStore: ObservableObject {
         pending = false
         canRestore = false
         checking = false
+        starting = false
         storageBlocked = false
         message = nil
         resumeURL = nil
@@ -69,9 +76,11 @@ final class CheckoutResumeStore: ObservableObject {
         updated.pending = items.map(CheckoutResumeLine.init)
         let requestID = UUID().uuidString
         updated.checkoutRequestID = requestID
+        updated.requestProtocolVersion = 2
         try persistence.save(updated)
         record = updated
         pending = true
+        starting = true
         message = "Checkout wird vorbereitet. Bei unklarem Ausgang bitte zuerst deine Bestellungen prüfen."
         return requestID
     }
@@ -82,6 +91,7 @@ final class CheckoutResumeStore: ObservableObject {
         record.sessionID = session.sessionID
         record.checkoutURL = session.checkoutURL.absoluteString
         self.record = record
+        starting = false
         do { try persistence.save(record) } catch { blockStorage(error) }
         resumeURL = validatedURL(record.checkoutURL)
         message = "Dein Checkout ist gespeichert. Prüfe den Status, bevor du erneut bestellst."
@@ -93,19 +103,27 @@ final class CheckoutResumeStore: ObservableObject {
     }
 
     func refresh() async {
-        guard !checking, pending, let uid else { return }
+        guard !checking, !starting, pending, let uid else { return }
         let identity = generation
         checking = true
         defer { if generation == identity { checking = false } }
         do {
             if record?.orderID == nil, let requestID = record?.checkoutRequestID {
-                guard let session = try await requestRecovery.recover(uid: uid, requestID: requestID) else {
-                    guard generation == identity else { return }
-                    message = "Die Anfrage wurde noch nicht zugeordnet. Bitte später erneut prüfen oder den Support kontaktieren."
-                    return // Not found is not proof that the first network request cannot still commit.
-                }
+                let result = try await requestRecovery.recover(uid: uid, requestID: requestID)
                 guard generation == identity else { return }
-                attach(session)
+                switch result {
+                case .session(let session): attach(session)
+                case .closedWithoutOrder:
+                    guard record?.requestProtocolVersion == 2 else { throw CheckoutResumeFailure.unverified }
+                    offerClosedSelection()
+                    return
+                case .notFound:
+                    message = record?.requestProtocolVersion == 2
+                        ? "Noch keine Bestellung zugeordnet. Schließe die ungeklärte Anfrage zuerst sicher ab, bevor du neu beginnst."
+                        : "Die frühere Anfrage ist nicht eindeutig zugeordnet. Bitte Bestellungen oder Support prüfen."
+                    return // Absence is not a terminal state. Explicit closure serializes against a late start.
+                case .orderExists: throw CheckoutResumeFailure.unverified
+                }
             }
             guard let id = record?.orderID else { throw CheckoutResumeFailure.unverified }
             let state = try await verification.verify(uid: uid, orderID: id, sessionID: record?.sessionID)
@@ -131,8 +149,38 @@ final class CheckoutResumeStore: ObservableObject {
         }
     }
 
+    func markStartReturned() { starting = false }
+
+    func closeUnknownRequest() async {
+        guard canCloseUnknownRequest, let uid, let requestID = record?.checkoutRequestID else { return }
+        let identity = generation
+        checking = true
+        defer { if generation == identity { checking = false } }
+        do {
+            let result = try await requestRecovery.closeWithoutOrder(uid: uid, requestID: requestID)
+            guard generation == identity, record?.checkoutRequestID == requestID, record?.orderID == nil else { return }
+            switch result {
+            case .closedWithoutOrder: offerClosedSelection()
+            case .orderExists:
+                message = "Die Anfrage wurde bereits als Bestellung angenommen. Bitte Zahlungsstatus prüfen; es wurde nichts storniert."
+            default: throw CheckoutResumeFailure.unverified
+            }
+        } catch {
+            guard generation == identity else { return }
+            canRestore = false
+            message = "Der Anfrageabschluss ist nicht bestätigt. Bitte erneut prüfen. Deine Auswahl bleibt gesichert."
+        }
+    }
+
+    private func offerClosedSelection() {
+        resumeURL = nil
+        canRestore = true
+        message = "Der Server hat diese Anfrage ohne Bestellung geschlossen. Du kannst deine Auswahl zurückholen und erneut prüfen."
+    }
+
     func restored(alongside cart: [CartItem]) throws -> [CartItem] {
-        guard canRestore, let pending = record?.pending else { throw CheckoutResumeFailure.unverified }
+        guard canRestore, !checking, !starting, !storageBlocked,
+              let pending = record?.pending else { throw CheckoutResumeFailure.unverified }
         let result = try CartCheckoutRecovery.restore(pending: pending.map { try $0.selection() }, alongside: cart)
         try finish(cart: result)
         return result
@@ -145,6 +193,7 @@ final class CheckoutResumeStore: ObservableObject {
         record.sessionID = nil
         record.checkoutURL = nil
         record.checkoutRequestID = nil
+        record.requestProtocolVersion = nil
         if let cart { record.cart = cart.map(CheckoutResumeLine.init) }
         try persistence.save(record)
         self.record = record

@@ -4,6 +4,9 @@ const crypto = require("node:crypto");
 const RETRY_WINDOW_MS = 20 * 60 * 60 * 1000; // Deliberately below Stripe's minimum 24 h retention.
 const COLLECTION = "merchCheckoutRequests";
 const PROVIDER_VERSION = 1; // Bump when provider parameter construction changes; old unknown attempts must stop.
+const REQUEST_PROTOCOL_VERSION = 2; // Distinct callable; never infer this contract from an older start endpoint.
+const CLOSED_STATE = "closed_without_order";
+const CLOSURE_VERSION = 1;
 
 function hash(value) { return crypto.createHash("sha256").update(value).digest("hex"); }
 
@@ -38,4 +41,14 @@ function providerInput({projectId, orderId, orderData, paymentMethod, platform})
     orderData: Object.fromEntries(keys.map((key) => [key, orderData[key] ?? null]))};
 }
 
-module.exports = {COLLECTION, PROVIDER_VERSION, RETRY_WINDOW_MS, hash, requestKey, fingerprint, providerInput};
+function closureReceipt(data, uid, requestID, HttpsError) {
+  if (data?.state !== CLOSED_STATE) return null;
+  if (data.ownerUID !== uid || data.closureVersion !== CLOSURE_VERSION || data.requestProtocolVersion !== REQUEST_PROTOCOL_VERSION) {
+    throw new HttpsError("failed-precondition", "Anfrageabschluss benötigt Prüfung.");
+  }
+  return {found: true, state: CLOSED_STATE, closureVersion: CLOSURE_VERSION,
+    checkoutRequestID: requestID.toLowerCase(), checkoutRequestProtocolVersion: REQUEST_PROTOCOL_VERSION};
+}
+
+module.exports = {COLLECTION, PROVIDER_VERSION, REQUEST_PROTOCOL_VERSION, CLOSED_STATE, CLOSURE_VERSION,
+  RETRY_WINDOW_MS, hash, requestKey, fingerprint, providerInput, closureReceipt};

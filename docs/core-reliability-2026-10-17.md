@@ -58,6 +58,7 @@ ist nicht automatisch sicherheitszertifiziert oder funktional abgenommen.
 | Server bestätigt Zahlung | Pending-Auswahl und Checkout-Link entfernen, neuen Warenkorb erhalten; auf Bestellungen verweisen |
 | Server meldet expired/failed | Wiederherstellung als ausdrückliche Aktion anbieten; Mengen-/Variantenkonflikte verändern keine der beiden Auswahlen |
 | Server meldet pending/unklar | Keine zweite Bestellung; bestehende Session statt neuer Session anbieten, soweit zugeordnet |
+| Neue V2-Anfrage ist noch keiner Bestellung zugeordnet | Explizit bestätigter serverseitiger Abschluss mit terminalem Marker, erst danach Auswahl zurückholen; niemals nur aufgrund `found: false` |
 | Konto wechselt | Sichtbaren Zustand zurücksetzen, anderes Konto separat laden; alte Antworten verwerfen |
 | Kontolöschung serverbestätigt | Generische UID-Mitteilung aus dem Auth-Adapter; lokale Checkout-Daten für genau diese UID best-effort entfernen |
 
@@ -67,10 +68,12 @@ Keine Änderung an Livepreisen, Gewinnberechnung, Zahlartenfreigaben oder Stores
 
 ## 4. Wichtige Grenzen – nicht als abgeschlossen darstellen
 
-1. Geht die Antwort nach dem serverseitigen Anlegen verloren, fehlt ggf. die Order-ID. Die lokale
-   Absicht verhindert eine stille zweite Bestellung; automatische Zuordnung fehlt. Bestellungen/
-   Support ist der aktuelle Ausweg. Ein durchgehender serverseitiger Idempotenz-/Request-ID-Vertrag
-   ist der nächste Baustein. Nicht durch zeit-/namensbasierte Bestellheuristiken ersetzen.
+1. Der Anschlussblock ergänzt persistente Request-ID, atomare serverseitige Zuordnung,
+   Provider-Idempotenz und Wiederaufnahme derselben Session. Neue V2-Intents können ohne
+   angenommene Bestellung ausdrücklich terminal geschlossen werden; spätere Starts derselben
+   ID werden transaktional abgelehnt. Alte/inkonsistente Vorgänge, Providerfehler und zu alte
+   Versuche können weiterhin Support brauchen. Noch nicht deployt oder funktional abgenommen;
+   Vertrag und Grenzen siehe checkout-request-recovery-2026-10-17.md.
 2. Ein Browserabbruch beendet die Stripe-Session nicht. Sofortiges Neubestellen bleibt daher
    gesperrt, bis der Server terminal-unbezahlt meldet; der gleiche Checkout kann erneut geöffnet
    werden. Kein Provider-Cancel/Expire-Aufruf wurde implementiert oder ausgeführt.
@@ -97,7 +100,8 @@ Adaptererzeugung innerhalb des MainActor-Initializers korrigiert. Keine Tests, K
 Providerstornos, Backend-/Rules-Deploys oder Installation daraus ableiten. Der neue
 Reliability-Guard ist Quelltextinspektion, kein Laufzeitbeweis.
 
-Weiter in Reihenfolge: serverseitige Checkout-Idempotenz und begrenzte KI-History-Leseverträge;
+Weiter in Reihenfolge: implementierte Checkout-Idempotenz/Abschluss funktional abnehmen und
+begrenzte KI-History-Leseverträge umsetzen;
 appweite Mediensteuerung und Zustandswiederherstellung; dann screenweise UI-Abnahme für Home,
 Musik/Video, Shop, Studio/Angebote, KI, Chat und Einstellungen mit derselben Zustandsmatrix.
 Keine pauschale Frameworkmigration und keine Prozentbehauptung zur Gesamtfertigstellung.

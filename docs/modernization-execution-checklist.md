@@ -4,6 +4,16 @@ Statusdefinition: `[x]` bedeutet im Quelltext umgesetzt, nicht getestet, install
 
 ## Pausenstand 2026-10-16
 
+### Forschungsbasierte UI-Arbeit 2026-10-17
+
+- [x] Aktuelle Google-/CHI-2026-, Apple-, W3C- und ergänzende Verlagsquellen recherchieren; Aussagekraft und Grenzen getrennt dokumentieren.
+- [x] Home-Schnellnavigation vor Leistungsübersicht platzieren und verzögerte Navigationseinblendung entfernen.
+- [x] Gemeinsame Zielkarten in eigene Komponente/Tokens modularisieren, erhöhten Kontrast/deaktivierte Darstellung ergänzen.
+- [x] Druckeffekte bei Reduce Motion ohne Skalierung und Verschiebung darstellen; statische Komponentenprüfungen erweitern.
+- [ ] Betreiberabnahme der Navigation und Barrierefreiheitszustände; nachfolgende Musik-/Shop-/Chat-Flows anhand expliziter Kriterien prüfen.
+
+Recherche, Entscheidungen und Abnahmekriterien: [ux-research-and-implementation-2026-10-17.md](ux-research-and-implementation-2026-10-17.md).
+
 ### Qualitätsdurchgang 2026-10-17: Einstellungen
 
 - [x] Irreführenden Push-Schalter durch differenzierten iOS-Berechtigungsstatus und explizite Aktionen ersetzen.

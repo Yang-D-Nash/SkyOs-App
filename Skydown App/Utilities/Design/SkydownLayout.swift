@@ -340,11 +340,11 @@ private struct SkydownPressFeedbackModifier: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .scaleEffect(isPressed ? pressedScale : 1)
+            .scaleEffect(!accessibilityReduceMotion && isPressed ? pressedScale : 1)
             .opacity(isPressed ? 0.985 : 1)
             .saturation(isPressed ? 1.03 : 1)
             .brightness(isPressed ? -0.01 : 0)
-            .offset(y: isPressed ? pressedOffsetY : 0)
+            .offset(y: !accessibilityReduceMotion && isPressed ? pressedOffsetY : 0)
             .shadow(
                 color: Color.black.opacity(isPressed ? 0.08 : 0.055),
                 radius: isPressed ? 5 : 11,

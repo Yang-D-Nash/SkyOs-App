@@ -160,14 +160,6 @@ struct HomeViewContent: View {
                                 .padding(.vertical, 4)
                                 .homeReveal(0)
 
-                                if !AppleReviewCompliance.hidesThirdPartyMediaSurfaces {
-                                    HomeServicesOverview(
-                                        colorScheme: colorScheme,
-                                        onOpenMerch: onOpenShop ?? onOpenCart,
-                                        onOpenStudio: onOpenArtistPage.map { open in { open("NICMA STUDIO") } }
-                                    )
-                                }
-
                                 HomeUtilityRow(
                                     colorScheme: colorScheme,
                                     onOpenMusic: openReleaseSection,
@@ -176,7 +168,14 @@ struct HomeViewContent: View {
                                     onOpenSettings: onOpenSettings,
                                     hidesThirdPartyMediaSurfaces: AppleReviewCompliance.hidesThirdPartyMediaSurfaces
                                 )
-                                .homeReveal(2)
+
+                                if !AppleReviewCompliance.hidesThirdPartyMediaSurfaces {
+                                    HomeServicesOverview(
+                                        colorScheme: colorScheme,
+                                        onOpenMerch: onOpenShop ?? onOpenCart,
+                                        onOpenStudio: onOpenArtistPage.map { open in { open("NICMA STUDIO") } }
+                                    )
+                                }
 
                                 if !AppleReviewCompliance.hidesThirdPartyMediaSurfaces {
                                     HomeMediaClusterSection(

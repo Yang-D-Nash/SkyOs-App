@@ -4,6 +4,8 @@ import { resolve } from 'node:path';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const files = new Map([
+  ['Skydown App/Utilities/Design/SkydownDestinationCard.swift', 100],
+  ['Skydown App/Utilities/Design/SkydownDestinationTokens.swift', 60],
   ['Skydown App/Views/Music/VideoCatalogControls.swift', 120],
   ['Skydown App/Views/Music/ArtistVideoCatalogSection.swift', 110],
   ['Skydown App/Views/Music/VideoCatalogEditor.swift', 100],

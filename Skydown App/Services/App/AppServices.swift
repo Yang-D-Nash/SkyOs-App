@@ -1,7 +1,6 @@
 import Foundation
 import Network
 import UIKit
-import UserNotifications
 import FirebaseAuth
 import FirebaseFunctions
 import FirebaseMessaging
@@ -94,71 +93,6 @@ final class NetworkStatusMonitor: ObservableObject {
 
     deinit {
         monitor.cancel()
-    }
-}
-
-@MainActor
-final class NotificationPermissionStore: ObservableObject {
-    static let shared = NotificationPermissionStore()
-
-    @Published private(set) var authorizationStatus: UNAuthorizationStatus = .notDetermined
-
-    private let center: UNUserNotificationCenter
-
-    init(
-        center: UNUserNotificationCenter = .current()
-    ) {
-        self.center = center
-        Task {
-            await refresh()
-        }
-    }
-
-    var notificationsEnabled: Bool {
-        switch authorizationStatus {
-        case .authorized, .provisional, .ephemeral:
-            return true
-        case .notDetermined, .denied:
-            return false
-        @unknown default:
-            return false
-        }
-    }
-
-    func refresh() async {
-        let settings = await center.notificationSettings()
-        authorizationStatus = settings.authorizationStatus
-    }
-
-    func requestAuthorizationIfNeededOnLaunch() async {
-        await refresh()
-        if notificationsEnabled {
-            await MainActor.run {
-                UIApplication.shared.registerForRemoteNotifications()
-            }
-        }
-    }
-
-    @discardableResult
-    func requestAuthorization() async -> Bool {
-        do {
-            let granted = try await center.requestAuthorization(options: [.alert, .badge, .sound])
-            await refresh()
-            if granted {
-                await MainActor.run {
-                    UIApplication.shared.registerForRemoteNotifications()
-                }
-            }
-            return granted
-        } catch {
-            await refresh()
-            return false
-        }
-    }
-
-    func openSystemSettings() {
-        guard let url = URL(string: UIApplication.openSettingsURLString) else { return }
-        UIApplication.shared.open(url)
     }
 }
 

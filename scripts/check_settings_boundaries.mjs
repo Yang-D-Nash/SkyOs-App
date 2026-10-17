@@ -4,6 +4,7 @@ import { resolve } from 'node:path';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const components = new Map([
+  ['SettingsNotificationCard.swift', 100],
   ['SettingsAdminAccountHeader.swift', 80],
   ['NativeAISubscriptionStatusCard.swift', 210],
   ['AISubscriptionPricingCard.swift', 170],
@@ -44,6 +45,7 @@ if (/^import FirebaseFunctions\b/m.test(settings) || /\b(invokeCallable|Function
 }
 for (const [path, budget] of [
   ['Skydown App/Models/Settings/ManusKeyValidating.swift', 80],
+  ['Skydown App/Models/Settings/NotificationPermissionState.swift', 40],
   ['Skydown App/ViewModels/Settings/ManusKeyValidationStore.swift', 130],
 ]) {
   const source = readFileSync(resolve(root, path), 'utf8');
@@ -59,6 +61,13 @@ for (const file of ['SkydownChoiceTokens.swift', 'SkydownChoiceCard.swift', 'Sky
   if (/\bSettings\w+\b/.test(source)) errors.push(`${file}: shared design must not depend on Settings components`);
 }
 const validator = readFileSync(resolve(root, 'Skydown App/Services/App/FirebaseManusKeyValidator.swift'), 'utf8');
+const notifications = readFileSync(resolve(root, 'Skydown App/Services/App/NotificationPermissionStore.swift'), 'utf8');
+if (notifications.split('\n').length > 120 || /^import (SwiftUI|Firebase\w*)\b/m.test(notifications)) {
+  errors.push('NotificationPermissionStore: keep device permission adapter focused and independent of Firebase/UI');
+}
+if (/notificationsToggleBinding/.test(settings)) {
+  errors.push('SettingsView: do not model iOS authorization as a local on/off preference');
+}
 if (validator.split('\n').length > 80 || /^import (SwiftUI|UIKit)\b/m.test(validator)) {
   errors.push('FirebaseManusKeyValidator: keep transport focused and UI independent');
 }

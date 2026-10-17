@@ -19,6 +19,7 @@ struct SettingsView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.colorScheme) private var environmentColorScheme
     @Environment(\.openURL) private var openURL
+    @Environment(\.scenePhase) private var scenePhase
     @Environment(\.accessibilityReduceMotion) private var accessibilityReduceMotion
 
 
@@ -479,7 +480,6 @@ struct SettingsView: View {
                         username: authManager.userSession?.username,
                         isLoggedIn: authManager.userSession != nil,
                         isOwner: authManager.userSession?.isPlatformOwner == true,
-                        notificationsEnabled: notificationPermissionStore.notificationsEnabled,
                         appearance: currentAppearanceLabel
                     )
 
@@ -654,30 +654,17 @@ struct SettingsView: View {
                     if activeSettingsRootArea == .user {
                     SettingsSectionCard(title: AppLocalized.text("settings.section.system", fallback: "System"), colorScheme: effectiveColorScheme) {
                         VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingCompact) {
-                            HStack {
-                                Text(
-                                    AppLocalized.text(
-                                        "settings.system_language",
-                                        fallback: "System language"
-                                    )
-                                )
-                                    .foregroundColor(AppColors.text(for: effectiveColorScheme))
-                                Spacer()
-                                Text(systemLanguage)
-                                    .foregroundColor(AppColors.secondaryText(for: effectiveColorScheme))
-                            }
+                            SettingsInfoRow(
+                                title: AppLocalized.text("settings.system_language", fallback: "System language"),
+                                value: systemLanguage, colorScheme: effectiveColorScheme
+                            )
 
-                            SettingsToggleCard(
+                            SettingsNotificationCard(
+                                state: notificationPermissionStore.permissionState,
+                                isBusy: notificationPermissionStore.isRequestingAuthorization,
+                                requestFailed: notificationPermissionStore.authorizationRequestFailed,
                                 colorScheme: effectiveColorScheme,
-                                title: AppLocalized.text(
-                                    "settings.notifications.title",
-                                    fallback: "Notifications"
-                                ),
-                                subtitle: AppLocalized.text(
-                                    "settings.notifications.subtitle",
-                                    fallback: "Push for important actions."
-                                ),
-                                isOn: notificationsToggleBinding
+                                onAction: handleNotificationPermissionAction
                             )
                         }
                     }
@@ -689,7 +676,7 @@ struct SettingsView: View {
                             ForEach(Appearance.allCases) { appearance in
                                 AppearanceChoiceCard(
                                     colorScheme: effectiveColorScheme,
-                                    title: appearance.rawValue.capitalized,
+                                    title: appearance.title,
                                     isSelected: colorScheme == appearance.rawValue
                                 ) {
                                     colorScheme = appearance.rawValue
@@ -1052,6 +1039,10 @@ struct SettingsView: View {
         .task {
             await notificationPermissionStore.refresh()
         }
+        .onChange(of: scenePhase) { _, phase in
+            guard phase == .active else { return }
+            Task { await notificationPermissionStore.refresh() }
+        }
         .task(id: authManager.userSession?.id) {
             guard canUseAISelfPaySubscription else { return }
             await aiSubscriptionStore.prepareStorefront(for: authManager.userSession)
@@ -1147,48 +1138,19 @@ struct SettingsView: View {
     }
 
     private var currentAppearanceLabel: String {
-        Appearance(rawValue: colorScheme)?.rawValue.capitalized ?? "System"
+        (Appearance(rawValue: colorScheme) ?? .system).title
     }
 
-    private var notificationsToggleBinding: Binding<Bool> {
-        Binding(
-            get: { notificationPermissionStore.notificationsEnabled },
-            set: { isEnabled in
-                Task {
-                    if isEnabled {
-                        let granted = await notificationPermissionStore.requestAuthorization()
-                        if granted {
-                            showToastMessage(
-                                AppLocalized.text(
-                                    "settings.notifications.toast.enabled",
-                                    fallback: "Notifications are enabled."
-                                ),
-                                style: .success
-                            )
-                        } else {
-                            showToastMessage(
-                                AppLocalized.text(
-                                    "settings.notifications.toast.disabled",
-                                    fallback: "Notifications are off. You can enable them in iOS Settings."
-                                ),
-                                style: .warning
-                            )
-                            notificationPermissionStore.openSystemSettings()
-                        }
-                    } else {
-                        showToastMessage(
-                            AppLocalized.text(
-                                "settings.notifications.toast.manage_in_settings",
-                                fallback: "Manage notifications in iOS Settings."
-                            ),
-                            style: .info
-                        )
-                        notificationPermissionStore.openSystemSettings()
-                        await notificationPermissionStore.refresh()
-                    }
-                }
+    private func handleNotificationPermissionAction() {
+        guard !notificationPermissionStore.isRequestingAuthorization else { return }
+        Task {
+            await notificationPermissionStore.refresh()
+            if notificationPermissionStore.permissionState == .notRequested {
+                _ = await notificationPermissionStore.requestAuthorization()
+            } else {
+                notificationPermissionStore.openSystemSettings()
             }
-        )
+        }
     }
 
     private func handleEditableImageProvider(

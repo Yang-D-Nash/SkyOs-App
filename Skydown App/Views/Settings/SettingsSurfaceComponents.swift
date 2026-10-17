@@ -1,5 +1,46 @@
 import SwiftUI
 
+struct SettingsInfoRow: View {
+    let title: String
+    let value: String
+    let colorScheme: ColorScheme
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    var body: some View {
+        Group {
+            if dynamicTypeSize.isAccessibilitySize {
+                stacked
+            } else {
+                ViewThatFits(in: .horizontal) {
+                    HStack(alignment: .firstTextBaseline, spacing: 16) {
+                        titleText.fixedSize()
+                        Spacer(minLength: 8)
+                        valueText.fixedSize()
+                    }
+                    stacked
+                }
+            }
+        }.frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityElement(children: .combine)
+    }
+
+    private var stacked: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            titleText
+            valueText
+        }
+    }
+
+    private var titleText: some View {
+        Text(title).foregroundStyle(AppColors.text(for: colorScheme))
+            .fixedSize(horizontal: false, vertical: true)
+    }
+    private var valueText: some View {
+        Text(value).foregroundStyle(AppColors.secondaryText(for: colorScheme))
+            .fixedSize(horizontal: false, vertical: true)
+    }
+}
+
 struct SettingsSectionCard<Content: View>: View {
     let title: String
     let colorScheme: ColorScheme

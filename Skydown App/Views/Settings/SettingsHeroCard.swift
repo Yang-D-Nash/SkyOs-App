@@ -5,14 +5,13 @@ struct SettingsHeroCard: View {
     let username: String?
     let isLoggedIn: Bool
     let isOwner: Bool
-    let notificationsEnabled: Bool
     let appearance: String
 
     var body: some View {
         VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingComfortable) {
             HStack(alignment: .top, spacing: SkydownLayout.stackSpacingComfortable) {
                 VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingPill) {
-                    Text(username ?? "22kydwn Einstellungen")
+                    Text(username ?? AppLocalized.text("settings.hero.title", fallback: "22kydwn Einstellungen"))
                         .font(AppTypography.sectionTitle)
                         .accessibilityAddTraits(.isHeader)
                         .foregroundColor(AppColors.text(for: colorScheme))
@@ -39,24 +38,22 @@ struct SettingsHeroCard: View {
 
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: SkydownLayout.stackSpacingPill) {
-                    SettingsBadge(text: isLoggedIn ? "Konto aktiv" : "Gast", colorScheme: colorScheme)
-                    SettingsBadge(text: notificationsEnabled ? "Hinweise an" : "Hinweise aus", colorScheme: colorScheme)
+                    SettingsBadge(text: accountLabel, colorScheme: colorScheme)
                     SettingsBadge(text: appearance, colorScheme: colorScheme)
                     if isOwner {
-                        SettingsBadge(text: "Owner aktiv", colorScheme: colorScheme)
+                        SettingsBadge(text: ownerLabel, colorScheme: colorScheme)
                     }
                 }
 
                 VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingPill) {
                     HStack(spacing: SkydownLayout.stackSpacingPill) {
-                        SettingsBadge(text: isLoggedIn ? "Konto aktiv" : "Gast", colorScheme: colorScheme)
-                        SettingsBadge(text: notificationsEnabled ? "Hinweise an" : "Hinweise aus", colorScheme: colorScheme)
+                        SettingsBadge(text: accountLabel, colorScheme: colorScheme)
                     }
 
                     HStack(spacing: SkydownLayout.stackSpacingPill) {
                         SettingsBadge(text: appearance, colorScheme: colorScheme)
                         if isOwner {
-                            SettingsBadge(text: "Owner aktiv", colorScheme: colorScheme)
+                            SettingsBadge(text: ownerLabel, colorScheme: colorScheme)
                         }
                     }
                 }
@@ -81,5 +78,12 @@ struct SettingsHeroCard: View {
             startPoint: .topLeading,
             endPoint: .bottomTrailing
         )
+    }
+    private var accountLabel: String {
+        AppLocalized.text(isLoggedIn ? "settings.hero.account_active" : "settings.hero.guest",
+                          fallback: isLoggedIn ? "Konto aktiv" : "Gast")
+    }
+    private var ownerLabel: String {
+        AppLocalized.text("settings.hero.owner", fallback: "Owner aktiv")
     }
 }

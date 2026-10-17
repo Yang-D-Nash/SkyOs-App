@@ -4,6 +4,15 @@ Statusdefinition: `[x]` bedeutet im Quelltext umgesetzt, nicht getestet, install
 
 ## Pausenstand 2026-10-16
 
+### Qualitätsdurchgang 2026-10-17: Einstellungen
+
+- [x] Irreführenden Push-Schalter durch differenzierten iOS-Berechtigungsstatus und explizite Aktionen ersetzen.
+- [x] Berechtigungsadapter aus AppServices ausgliedern; Anfragesperre, Fehlerdarstellung, Refresh bei Rückkehr und Schutz vor veralteten Antworten ergänzen.
+- [x] Redundantes Push-Badge entfernen, Design-/Konto-Beschriftungen DE/EN lokalisieren und responsive Infozeile für große Schrift ergänzen.
+- [ ] Visuelle und funktionale Geräteabnahme einschließlich iOS-Rückkehr und tatsächlicher Pushzustellung durch Betreiber.
+
+Details und anschließende Screen-Prüfbereiche: [settings-quality-pass-2026-10-17.md](settings-quality-pass-2026-10-17.md).
+
 ### Anschlussarbeit: öffentlicher Artist-/Song-/Videokatalog
 
 - [x] 36 vorhandene Medieneinträge über stabile Song-IDs zuordnen und Firebase-Readback prüfen; keine Rollen-/Artist-Seitenänderungen.

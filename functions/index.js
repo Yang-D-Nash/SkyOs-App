@@ -47,6 +47,8 @@ const {
 } = require("./src/security/roles");
 const {bootstrapRegisteredUser} = require("./src/security/bootstrap-registered-user");
 const {createDirectChatHandler} = require("./src/chat/direct-chat-handler");
+const {createDirectChatModerationHandler} = require("./src/chat/direct-chat-moderation");
+const {createDirectChatPurger} = require("./src/chat/direct-chat-cleanup");
 const {
   areRegistrationsBlocked,
   getRuntimeConfig,
@@ -18131,6 +18133,7 @@ exports.deleteCurrentUserAccount = onCall({
   if (operation.completed) return {deleted: true, alreadyDeleted: true};
   let deletionSummary;
   try {
+    await createDirectChatPurger({firestore, HttpsError})({uid, operationId: operation.operationId});
     deletionSummary = await purgeCurrentUserAccountData(uid, email);
     try {
       await admin.auth().deleteUser(uid);
@@ -19134,6 +19137,17 @@ exports.syncFounderDailyKpis = onSchedule({
     auth: admin.auth(),
   });
 });
+
+exports.directChatModeration = onCall({
+  region: "us-central1",
+  enforceAppCheck: true,
+  timeoutSeconds: 30,
+  memory: "256MiB",
+  maxInstances: 2,
+}, createDirectChatModerationHandler({
+  firestore: admin.firestore(), HttpsError, assertOwner,
+  readAccountWriteLifecycle, recordAccountWriteLifecycle,
+}));
 
 exports.directChat = onCall({
   region: "us-central1",

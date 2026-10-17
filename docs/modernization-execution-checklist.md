@@ -8,7 +8,10 @@ Statusdefinition: `[x]` bedeutet im Quelltext umgesetzt, nicht getestet, install
 
 - [x] Messenger-Vorbilder recherchieren und native iOS-Inbox mit Home-Icon, exakten Chatnamen, Kontaktanfragen, Textunterhaltung, Blockieren/Melden und begrenzter Pagination implementieren.
 - [x] Modularen App-Check-erzwungenen Backend-Callable mit Teilnahmeprüfung, Quoten, Idempotenz und Kontolösch-Barrieren verdrahten. Keine Client-Firestore-Freigaben.
-- [ ] Owner-Moderation und tatsächliche Chat-Kontolöschung ergänzen; alle drei Runtime-Freischaltungsflags bleiben bis dahin aus.
+- [x] Owner-Moderationsliste/-Detail mit begründeter, revisionsgeprüfter Entscheidung und Chatkontosperre im Quelltext ergänzen; keine allgemeine private Inbox für Owner.
+- [x] Chatdatenbereinigung mit begrenzten Transaktionspaketen in serverseitige Kontolöschung verdrahten; Chatkopf zuletzt, Operationsbindung und Lease-Erneuerung, keine tatsächliche Löschung ausgeführt.
+- [x] Chat-Modulguard in statischen lokalen/CI-Prüfeinstieg aufnehmen und signierten iOS-Debugstand kompilieren. Kein Funktions-/Sicherheitsnachweis.
+- [ ] Moderation/Löschung funktional abnehmen, Support-/Entsperr- und Aufbewahrungsprozess einschließlich gemeinsamer Verlaufslöschung bestätigen; alle drei Freischaltungsflags bleiben aus.
 - [ ] Ungelesen, Push, automatische Aktualisierung, Übersetzungen, Android-Parität und funktionale/Sicherheits-/UI-Abnahme. Keine Livezustellung/E2EE behaupten.
 
 Vertrag, Quellen und Rolloutgrenzen: [direct-chat-2026-10-17.md](direct-chat-2026-10-17.md).

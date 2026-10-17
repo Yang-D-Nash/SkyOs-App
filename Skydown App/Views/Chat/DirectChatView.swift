@@ -9,8 +9,13 @@ struct DirectChatView: View {
     @State private var recipient = ""
     @State private var search = ""
     @State private var composing = false
+    @State private var moderating = false
+    private let uid: String
+    private let isOwner: Bool
 
-    init(uid: String) {
+    init(uid: String, isOwner: Bool = false) {
+        self.uid = uid
+        self.isOwner = isOwner
         _store = StateObject(wrappedValue: DirectChatStore(service: FirebaseDirectChatService(uid: uid)))
     }
 
@@ -52,6 +57,10 @@ struct DirectChatView: View {
                     }
                 } else {
                     if let profile = store.profile {
+                        if profile.disabled {
+                            Label("Dein Chatkonto ist gesperrt. Bitte kontaktiere den Support.", systemImage: "hand.raised")
+                                .foregroundStyle(.secondary)
+                        }
                         Section {
                             ShareLink(item: profile.handle) {
                                 Label("@\(profile.handle)", systemImage: "square.and.arrow.up")
@@ -90,13 +99,20 @@ struct DirectChatView: View {
                 ToolbarItem(placement: .primaryAction) {
                     Button("Neuer Chat", systemImage: "square.and.pencil") { composing = true }
                         .labelStyle(.iconOnly).frame(minWidth: 44, minHeight: 44)
-                        .disabled(store.profile == nil)
+                        .disabled(store.profile == nil || store.profile?.disabled == true)
+                }
+                if isOwner {
+                    ToolbarItem(placement: .primaryAction) {
+                        Button("Chat-Meldungen", systemImage: "flag") { moderating = true }
+                            .labelStyle(.iconOnly).frame(minWidth: 44, minHeight: 44)
+                    }
                 }
             }
             .refreshable { await store.load() }
             .overlay { if store.busy { ProgressView().padding().background(.regularMaterial, in: Capsule()) } }
             .disabled(store.busy)
             .task { await store.load() }
+            .sheet(isPresented: $moderating) { ChatModerationView(uid: uid).id(uid) }
             .sheet(isPresented: $composing) {
                 NavigationStack {
                     Form {
@@ -161,6 +177,7 @@ private struct DirectChatConversationView: View {
                     Text(chat.incoming ? "Möchtest du mit dieser Person schreiben?" : "Deine Anfrage wartet auf Annahme.")
                     if chat.incoming {
                         Button("Anfrage annehmen") { Task { _ = await store.act("accept", chat: chat); await store.open(chat) } }
+                            .disabled(store.busy || store.profile?.disabled == true)
                     }
                     Button("Kontakt blockieren", role: .destructive) { confirmingBlock = true }
                 }
@@ -195,7 +212,7 @@ private struct DirectChatConversationView: View {
         .refreshable { await store.open(chat) }
         .task(id: chat.id) { await store.open(chat) }
         .safeAreaInset(edge: .bottom) {
-            if chat.status == "active" {
+            if chat.status == "active" && store.profile?.disabled != true {
                 HStack(alignment: .bottom) {
                     TextField("Nachricht", text: $draft, axis: .vertical).lineLimit(1...5)
                         .padding(12).background(.quaternary, in: RoundedRectangle(cornerRadius: 18))

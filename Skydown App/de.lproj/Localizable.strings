@@ -201,7 +201,7 @@
 "settings.logout.confirm" = "Moechtest du dich wirklich abmelden?";
 "settings.switch_account" = "Anderes Konto";
 "settings.delete_account" = "Konto loeschen";
-"settings.delete_account.confirm" = "Moechtest du dein Konto dauerhaft loeschen?";
+"settings.delete_account.confirm" = "Möchtest du dein Konto dauerhaft löschen? Persönliche Chatdaten und gemeinsame Chatverläufe werden dabei auch für deine Kontakte entfernt. Zugehörige Meldungen und Ausschnitte werden gelöscht. Bei Bestell- oder Finanzdaten kann eine Supportprüfung erforderlich sein.";
 "settings.signin_prompt" = "Anmelden fuer Bestellungen und Profil.";
 "settings.section.system" = "Systembereich";
 "settings.system.subtitle" = "Sprache, Benachrichtigungen und Systemverhalten.";

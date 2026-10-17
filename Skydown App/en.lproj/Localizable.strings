@@ -201,7 +201,7 @@
 "settings.logout.confirm" = "Do you really want to log out?";
 "settings.switch_account" = "Switch account";
 "settings.delete_account" = "Delete account";
-"settings.delete_account.confirm" = "Do you want to permanently delete your account?";
+"settings.delete_account.confirm" = "Permanently delete your account? Personal chat data and shared conversation histories will also be removed for your contacts. Related reports and excerpts will be deleted. Orders or financial records may require a support review.";
 "settings.signin_prompt" = "Sign in for orders and profile.";
 "settings.section.system" = "System";
 "settings.system.subtitle" = "Language, notifications and system behavior.";

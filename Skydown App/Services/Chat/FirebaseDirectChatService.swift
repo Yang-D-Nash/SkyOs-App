@@ -27,7 +27,7 @@ final class FirebaseDirectChatService: DirectChatServing {
         guard let handle = data["handle"] as? String, let name = data["name"] as? String else {
             throw URLError(.cannotParseResponse)
         }
-        return DirectChatProfile(handle: handle, name: name)
+        return DirectChatProfile(handle: handle, name: name, disabled: data["disabled"] as? Bool ?? false)
     }
 
     func profile() async throws -> DirectChatProfile? {

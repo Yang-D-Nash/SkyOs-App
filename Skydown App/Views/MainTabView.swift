@@ -395,7 +395,7 @@ struct MainTabView: View {
         switch modal {
         case .chats:
             if let uid = authManager.userSession?.id {
-                DirectChatView(uid: uid).id(uid)
+                DirectChatView(uid: uid, isOwner: isOwner).id(uid)
             } else {
                 NavigationStack {
                     ContentUnavailableView {

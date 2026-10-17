@@ -3,6 +3,7 @@ import Foundation
 struct DirectChatProfile {
     let handle: String
     let name: String
+    var disabled: Bool = false
 }
 
 struct DirectChatSummary: Identifiable {

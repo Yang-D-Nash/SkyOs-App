@@ -50,7 +50,7 @@ function createDirectChatHandler({firestore, HttpsError, getRuntimeConfig,
 
     if (action === "profile") {
       const own = await accountRef(uid).get();
-      return {profile: own.exists ? publicAccount(own.data()) : null};
+      return {profile: own.exists ? {...publicAccount(own.data()), disabled: own.data().disabled === true} : null};
     }
     if (action === "setup") {
       const handle = policy.handle(data.handle, HttpsError);
@@ -60,10 +60,11 @@ function createDirectChatHandler({firestore, HttpsError, getRuntimeConfig,
         const own = await tx.get(accountRef(uid));
         const aliasRef = firestore.collection("directChatHandles").doc(handle);
         const alias = await tx.get(aliasRef);
+        if (own.data()?.disabled === true) fail("permission-denied", "Dein Chatkonto ist gesperrt. Bitte kontaktiere den Support.");
         if (own.exists && own.data().handle !== handle) fail("failed-precondition", "Der Chatname kann hier nicht geändert werden.");
         if (alias.exists && alias.data().uid !== uid) fail("already-exists", "Dieser Chatname ist bereits vergeben.");
         recordAccountWriteLifecycle(tx, barrier);
-        tx.set(accountRef(uid), {handle, name});
+        tx.set(accountRef(uid), {handle, name}, {merge: true});
         tx.set(aliasRef, {uid});
       });
       return {profile: {handle, name}};
@@ -90,6 +91,7 @@ function createDirectChatHandler({firestore, HttpsError, getRuntimeConfig,
         const other = await tx.get(accountRef(peer));
         const existing = await tx.get(chatRef(id));
         if (!own.exists || !other.exists) fail("failed-precondition", "Chatprofil fehlt.");
+        if (own.data().disabled === true || other.data().disabled === true) fail("permission-denied", "Kontakt nicht verfügbar.");
         if (existing.exists) {
           if (existing.data().status === "blocked") fail("permission-denied", "Kontakt nicht verfügbar.");
           return;
@@ -129,6 +131,13 @@ function createDirectChatHandler({firestore, HttpsError, getRuntimeConfig,
       if (!chat || !chat.members.includes(uid)) fail("permission-denied", "Chat nicht verfügbar.");
       const peer = chat.members.find((member) => member !== uid);
       const peerBarrier = await readAccountWriteLifecycle(tx, firestore, peer);
+      if (action === "send" || action === "accept") {
+        const ownAccount = await tx.get(accountRef(uid));
+        const peerAccount = await tx.get(accountRef(peer));
+        if (!ownAccount.exists || !peerAccount.exists || ownAccount.data().disabled === true || peerAccount.data().disabled === true) {
+          fail("permission-denied", "Für diesen Kontakt sind Nachrichten gesperrt.");
+        }
+      }
       const timestamp = now();
       if (action === "send") {
         if (chat.status !== "active") fail("failed-precondition", "Die Anfrage muss zuerst angenommen werden.");
@@ -152,8 +161,12 @@ function createDirectChatHandler({firestore, HttpsError, getRuntimeConfig,
           // Explicit report sends only a bounded excerpt into the private moderation queue.
           const recent = await tx.get(chatRef(id).collection("messages").orderBy("sequence", "desc").limit(5));
           const reportID = policy.pairID(uid, id);
-          tx.set(firestore.collection("directChatReports").doc(reportID), {
+          const reportRef = firestore.collection("directChatReports").doc(reportID);
+          const previous = await tx.get(reportRef);
+          if (previous.exists) fail("already-exists", "Du hast diesen Chat bereits gemeldet.");
+          tx.set(reportRef, {
             reporter: uid, reported: peer, chatID: id, reason, status: "open", createdAt: timestamp,
+            revision: 0,
             excerpt: recent.docs.map((doc) => ({id: doc.id, ...doc.data()})),
           });
         }

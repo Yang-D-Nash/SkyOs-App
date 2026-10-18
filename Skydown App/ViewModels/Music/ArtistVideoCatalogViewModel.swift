@@ -52,5 +52,9 @@ final class ArtistVideoCatalogViewModel: ObservableObject {
         isLoading = false
     }
 
+    func videos(matchingTrackTitle trackTitle: String) -> [SkydownVideoHubItem] {
+        ArtistVideoCatalog.videos(matchingTrackTitle: trackTitle, in: songs)
+    }
+
     deinit { stop?() }
 }

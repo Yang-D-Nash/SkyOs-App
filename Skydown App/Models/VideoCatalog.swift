@@ -8,14 +8,38 @@ struct VideoCatalogMetadata: Equatable {
     var songTitle = ""
     var songID = ""
 
+    /// A predictable identity makes a song-to-video relationship survive title edits,
+    /// new clips and Firestore reads.  It is intentionally based on public catalogue
+    /// data only – never on an artist account or permission identifier.
+    static func inferredSongID(title: String, artists: [String]) -> String {
+        let cleanTitle = songKey(title)
+        guard !cleanTitle.isEmpty else { return "" }
+        let cleanArtists = artists.map(songKey).filter { !$0.isEmpty }.sorted().joined(separator: "-")
+        return "song:" + (cleanArtists.isEmpty ? cleanTitle : cleanArtists + "-" + cleanTitle)
+    }
+
+    static func songKey(_ value: String) -> String {
+        value.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: Locale(identifier: "de_DE"))
+            .lowercased()
+            .components(separatedBy: CharacterSet.alphanumerics.inverted)
+            .filter { !$0.isEmpty }
+            .joined(separator: "-")
+    }
+
     var normalized: Self {
         func clean(_ value: String, limit: Int = 100) -> String {
             String(value.trimmingCharacters(in: .whitespacesAndNewlines).prefix(limit))
         }
+        let normalizedArtists = Array(Set(artists.map { clean($0) }.filter { !$0.isEmpty })).sorted().prefix(20).map { $0 }
+        let normalizedSongTitle = clean(songTitle, limit: 180)
+        let providedSongID = clean(songID, limit: 256)
+        let stableSongID = providedSongID.isEmpty
+            ? Self.inferredSongID(title: normalizedSongTitle, artists: normalizedArtists)
+            : providedSongID
         return Self(channel: clean(channel), format: ["videos", "shorts", "streams"].contains(format) ? format : "",
                     category: VideoCatalogCategory(rawValue: category)?.rawValue ?? "",
-                    artists: Array(Set(artists.map { clean($0) }.filter { !$0.isEmpty })).sorted().prefix(20).map { $0 },
-                    songTitle: clean(songTitle, limit: 180), songID: clean(songID, limit: 256))
+                    artists: normalizedArtists,
+                    songTitle: normalizedSongTitle, songID: stableSongID)
     }
 }
 

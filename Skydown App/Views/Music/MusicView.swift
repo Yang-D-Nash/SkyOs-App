@@ -85,6 +85,8 @@ enum MusicExperienceBrand {
 
 struct MusicView: View {
     @StateObject private var viewModel = MusicViewModel()
+    @StateObject private var audioManager = AudioPlayerManager()
+    @StateObject private var videoCatalogViewModel = ArtistVideoCatalogViewModel()
     @ObservedObject private var artistPagesStore = ArtistPagesStore.shared
     @ObservedObject private var screenHeaderSettingsStore = ScreenHeaderSettingsStore.shared
     @State private var selectedArtist: String
@@ -159,6 +161,7 @@ struct MusicView: View {
                         discoveryShelf
                         if artistSearch.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                             listeningStage
+                            trackShelf
                             if !AppleReviewCompliance.hidesThirdPartyMediaSurfaces,
                                let catalogArtistID = ArtistVideoCatalog.artistPageID(for: selectedArtist) {
                                 ArtistVideoCatalogSection(artistPageID: catalogArtistID,
@@ -241,6 +244,18 @@ struct MusicView: View {
                 .onAppear {
                     stageMotionTrigger += 1
                 }
+                .task(id: selectedArtist) {
+                    if let catalogArtistID = ArtistVideoCatalog.artistPageID(for: selectedArtist) {
+                        videoCatalogViewModel.load(artistPageID: catalogArtistID)
+                    } else {
+                        videoCatalogViewModel.cancel()
+                    }
+                    await viewModel.fetchTracks(for: selectedArtist)
+                }
+                .onDisappear {
+                    audioManager.stop()
+                    videoCatalogViewModel.cancel()
+                }
             }
         }
         .fancyToast(
@@ -257,6 +272,8 @@ struct MusicView: View {
                     brand: brand.artistPageBrand,
                     artistName: selectedArtist
                 )
+            case .youTube(let item):
+                YouTubeEmbedPlayerView(item: item)
             }
         }
     }
@@ -305,6 +322,76 @@ struct MusicView: View {
             onOpenSpotify: spotifyURL.map { url in { openURL(url) } }, compact: true
         )
         .animation(SkydownMotion.preferredStatusTransition(accessibilityReduceMotion: reduceMotion), value: selectedArtist)
+    }
+
+    /// The hub is a complete music entry point, not only a route to videos or an
+    /// artist profile.  A related video appears on the row once the public video
+    /// catalogue has an explicit matching release title.
+    private var trackShelf: some View {
+        VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingCompact) {
+            HStack(alignment: .firstTextBaseline) {
+                VStack(alignment: .leading, spacing: 3) {
+                    Text("Songs")
+                        .font(.headline.weight(.semibold))
+                        .foregroundStyle(AppColors.text(for: colorScheme))
+                    Text(viewModel.isLoadingTracks ? "Wird geladen …" : "Direkt hören oder auf Spotify öffnen")
+                        .font(AppTypography.bodyCaption)
+                        .foregroundStyle(AppColors.secondaryText(for: colorScheme))
+                }
+                Spacer(minLength: 0)
+                if brand.showsArtistPages {
+                    Button("Alle") { presentSheet(.artistPage) }
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(AppColors.spotify(for: colorScheme))
+                        .frame(minHeight: 44)
+                }
+            }
+
+            if viewModel.isLoadingTracks {
+                HStack(spacing: SkydownLayout.stackSpacingPill) {
+                    ProgressView()
+                    Text("Songs werden vorbereitet")
+                        .font(AppTypography.bodyCaption)
+                        .foregroundStyle(AppColors.secondaryText(for: colorScheme))
+                }
+                .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
+            } else if !viewModel.tracks.isEmpty {
+                ForEach(Array(viewModel.tracks.prefix(4))) { track in
+                    let relatedVideos = videoCatalogViewModel.videos(matchingTrackTitle: track.trackName)
+                    MusicPreviewTrackRow(
+                        title: track.trackName,
+                        collection: track.collectionName ?? selectedArtist,
+                        imageURL: track.artworkUrl100,
+                        hasPreview: track.audioPreviewURL != nil,
+                        isRequested: audioManager.currentlyPlayingId == track.trackId && !audioManager.playbackFailed,
+                        isPlaying: audioManager.currentlyPlayingId == track.trackId && audioManager.isPlaying,
+                        needsRetry: audioManager.currentlyPlayingId == track.trackId && audioManager.playbackFailed,
+                        colorScheme: colorScheme,
+                        onActivate: {
+                            audioManager.playPreview(for: track)
+                        },
+                        onOpenOriginal: track.externalURL.flatMap(URL.init(string:)).map { url in { openURL(url) } },
+                        relatedVideoCount: relatedVideos.count,
+                        onOpenRelatedVideo: relatedVideos.first?.youTubeItem.map { item in
+                            { presentVideo(item) }
+                        }
+                    )
+                    if track.trackId != viewModel.tracks.prefix(4).last?.trackId {
+                        Divider().overlay(AppColors.secondaryText(for: colorScheme).opacity(0.14))
+                    }
+                }
+            } else {
+                Text("Für diesen Artist sind noch keine Songs im Feed.")
+                    .font(AppTypography.bodyCaption)
+                    .foregroundStyle(AppColors.secondaryText(for: colorScheme))
+                    .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
+            }
+        }
+        .padding(SkydownLayout.cardPadding)
+        .skydownPanelSurface(colorScheme: colorScheme,
+                             accent: AppColors.spotify(for: colorScheme),
+                             cornerRadius: SkydownLayout.cardCornerRadius)
+        .accessibilityIdentifier("music.tracks.shelf")
     }
 
     private var filteredArtists: [String] {
@@ -399,6 +486,12 @@ struct MusicView: View {
         .ignoresSafeArea()
     }
 
+    private func presentVideo(_ item: SkydownYouTubeVideoItem) {
+        // A video is presented in-app so music context remains intact when the
+        // listener returns to their current artist and track.
+        sheetPresentation.request(.youTube(item))
+    }
+
 
     private func spotifyURLForArtist(_ artist: String) -> String? {
         let page = artistPagesStore.page(for: brand.artistPageBrand, artistName: artist)
@@ -414,10 +507,16 @@ struct MusicView: View {
 
 }
 
-private enum MusicPresentedSheet: String, Identifiable, Equatable {
+private enum MusicPresentedSheet: Identifiable, Equatable {
     case artistPage
+    case youTube(SkydownYouTubeVideoItem)
 
-    var id: String { rawValue }
+    var id: String {
+        switch self {
+        case .artistPage: return "artist-page"
+        case .youTube(let item): return "youtube-\(item.id)"
+        }
+    }
 }
 
 #Preview {

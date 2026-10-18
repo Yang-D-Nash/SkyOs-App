@@ -60,4 +60,16 @@ enum ArtistVideoCatalog {
                         videos: ordered)
         }.sorted { $0.title.localizedStandardCompare($1.title) == .orderedAscending }
     }
+
+    /// A track can expose only media that has the same canonical release title.
+    /// This deliberately avoids fuzzy matching: an unverified clip is safer hidden
+    /// than accidentally attached to the wrong song.
+    static func videos(matchingTrackTitle trackTitle: String, in songs: [Song]) -> [SkydownVideoHubItem] {
+        let identity = VideoCatalogMetadata.songKey(trackTitle)
+        guard !identity.isEmpty else { return [] }
+        return songs
+            .filter { VideoCatalogMetadata.songKey($0.title) == identity }
+            .flatMap(\.videos)
+            .sorted { $0.createdAt > $1.createdAt }
+    }
 }

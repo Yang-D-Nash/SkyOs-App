@@ -12,6 +12,8 @@ struct MusicPreviewTrackRow: View {
     let colorScheme: ColorScheme
     let onActivate: () -> Void
     var onOpenOriginal: (() -> Void)? = nil
+    var relatedVideoCount = 0
+    var onOpenRelatedVideo: (() -> Void)? = nil
     @Environment(\.dynamicTypeSize) private var typeSize
 
     private var status: String? {
@@ -36,8 +38,9 @@ struct MusicPreviewTrackRow: View {
     }
 
     var body: some View {
-        Button(action: { if hasPreview { onActivate() } else { onOpenOriginal?() } }) {
-            HStack(alignment: .center, spacing: SkydownLayout.stackSpacingCompact) {
+        VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingNano) {
+            Button(action: { if hasPreview { onActivate() } else { onOpenOriginal?() } }) {
+                HStack(alignment: .center, spacing: SkydownLayout.stackSpacingCompact) {
                 MusicArtworkThumbnail(imageURL: imageURL, size: SkydownLayout.minimumTouchTarget,
                                       fallbackSymbol: "music.note", colorScheme: colorScheme)
                 VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingHairline) {
@@ -67,15 +70,30 @@ struct MusicPreviewTrackRow: View {
                 }
                 .foregroundStyle(AppColors.accent(for: colorScheme))
                 .accessibilityHidden(true)
+                }
+                .padding(.vertical, 8)
+                .frame(minHeight: SkydownLayout.minimumTouchTarget)
+                .contentShape(Rectangle())
             }
-            .padding(.vertical, 8)
-            .frame(minHeight: SkydownLayout.minimumTouchTarget)
-            .contentShape(Rectangle())
+            .buttonStyle(.plain)
+            .disabled(!hasPreview && onOpenOriginal == nil)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel([title, collection, status].compactMap { $0 }.joined(separator: ", "))
+            .accessibilityHint(actionTitle)
+
+            if relatedVideoCount > 0, let onOpenRelatedVideo {
+                Button(action: onOpenRelatedVideo) {
+                    Label(
+                        relatedVideoCount == 1 ? "Zugehöriges Video" : "(relatedVideoCount) zugehörige Videos",
+                        systemImage: "play.rectangle.fill"
+                    )
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(AppColors.youtube(for: colorScheme))
+                    .frame(minHeight: 36, alignment: .leading)
+                }
+                .buttonStyle(.plain)
+                .accessibilityHint("Öffnet das verknüpfte Musikvideo in der App")
+            }
         }
-        .buttonStyle(.plain)
-        .disabled(!hasPreview && onOpenOriginal == nil)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel([title, collection, status].compactMap { $0 }.joined(separator: ", "))
-        .accessibilityHint(actionTitle)
     }
 }

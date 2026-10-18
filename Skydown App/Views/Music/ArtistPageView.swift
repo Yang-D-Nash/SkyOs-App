@@ -11,6 +11,7 @@ struct ArtistPageView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @StateObject private var tracksViewModel = ArtistPageTracksViewModel()
+    @StateObject private var videoCatalogViewModel = ArtistVideoCatalogViewModel()
     @StateObject private var audioManager = AudioPlayerManager()
 
     let brand: ArtistPageBrand
@@ -384,6 +385,11 @@ struct ArtistPageView: View {
             showsArtistStory = false
             showsAllTracks = false
             await tracksViewModel.loadTracks(for: artistName)
+            if let catalogArtistID = ArtistVideoCatalog.artistPageID(for: artistName) {
+                videoCatalogViewModel.load(artistPageID: catalogArtistID)
+            } else {
+                videoCatalogViewModel.cancel()
+            }
         }
         .onChange(of: page) { _, _ in
             if !isEditing {
@@ -421,6 +427,7 @@ struct ArtistPageView: View {
         .onDisappear {
             audioManager.stop()
             heroVideoPlayer.pause()
+            videoCatalogViewModel.cancel()
         }
         .onReceive(
             NotificationCenter.default.publisher(
@@ -1127,6 +1134,7 @@ struct ArtistPageView: View {
         let hasActiveRequest = audioManager.currentlyPlayingId == track.trackId && !audioManager.playbackFailed
         let needsRetry = audioManager.currentlyPlayingId == track.trackId && audioManager.playbackFailed
         let hasPreview = track.audioPreviewURL != nil
+        let relatedVideos = videoCatalogViewModel.videos(matchingTrackTitle: track.trackName)
         return MusicPreviewTrackRow(
             title: track.trackName, collection: track.collectionName ?? displayPage.artistName,
             imageURL: track.artworkUrl100, hasPreview: hasPreview,
@@ -1142,6 +1150,10 @@ struct ArtistPageView: View {
                     audioManager.stop()
                     openURL(url)
                 }
+            },
+            relatedVideoCount: relatedVideos.count,
+            onOpenRelatedVideo: relatedVideos.first?.youTubeItem.map { item in
+                { presentSheet(.youTube(item)) }
             }
         )
         .accessibilityIdentifier("artist.track.preview.\(track.trackId)")

@@ -12,7 +12,7 @@ If any other release note conflicts with this runbook, follow this runbook.
 - Bundle ID: `com.skydown.ios`
 - Display Name: `22kydwn` (from `SkydownApp-Info.plist`)
 - Version: `1.0.5`
-- Build: `10055` (uploaded; Apple processing; 10054 is the last submitted build)
+- Build: `10055` (current App Review candidate; Waiting for Review)
 - Team ID: `F3BNLG6L7P`
 
 ### Android
@@ -30,9 +30,11 @@ If any other release note conflicts with this runbook, follow this runbook.
 - iOS `1.0.5 (10055)` archived successfully; archive app identity and signature verified.
 - App Store Connect upload succeeded on 2026-10-18 at 10:49 CEST (`EXPORT SUCCEEDED`).
 - Archive: `/Users/yangd.nashblank/.cache/skyos-release-10055/Skydown-App-1.0.5-10055.xcarchive`.
-- Apple processing/selection is pending. Five missing vendor-framework dSYM warnings remain
+- Apple processed build `10055` to Ready to Submit. Five missing vendor-framework dSYM warnings remain
   (FirebaseFirestoreInternal, absl, grpc, grpcpp, openssl_grpc); binary upload succeeded.
-- Build `10054` is the last known App Review submission; it has not been replaced by this source bump.
+- Build `10054` was removed from review and replaced with `10055` on 2026-10-18.
+- Submitted `1.0.5 (10055)` at 10:53 CEST; signed-in App Store Connect readback confirms
+  **Waiting for Review**, build **10055**, and one item submitted. Manual release remains selected.
 - Functional/device tests remain delegated to the owner. No Firebase data migration was performed.
 
 ### 2026-10-17 media-coordination update

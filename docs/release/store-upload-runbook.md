@@ -12,7 +12,7 @@ If any other release note conflicts with this runbook, follow this runbook.
 - Bundle ID: `com.skydown.ios`
 - Display Name: `22kydwn` (from `SkydownApp-Info.plist`)
 - Version: `1.0.5`
-- Build: `10054` (current App Review candidate)
+- Build: `10055` (new source candidate; archive/upload in progress; 10054 is the last submitted build)
 - Team ID: `F3BNLG6L7P`
 
 ### Android
@@ -23,6 +23,13 @@ If any other release note conflicts with this runbook, follow this runbook.
 - Play Billing Library: `8.3.0`
 
 ## Current Release Status
+
+### 2026-10-18 music and video update preparation
+
+- Source includes music hub tracks and song-to-video navigation from commit `12c167d3`.
+- iOS source is now `1.0.5 (10055)`. Archive and upload evidence is pending.
+- Build `10054` is the last known App Review submission; it has not been replaced by this source bump.
+- Functional/device tests remain delegated to the owner. No Firebase data migration was performed.
 
 ### 2026-10-17 media-coordination update
 

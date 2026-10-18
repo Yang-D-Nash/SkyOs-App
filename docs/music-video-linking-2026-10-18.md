@@ -17,5 +17,7 @@ credits remain unassigned; film/event clips are not forced into a music release.
 
 Device Debug compilation and installation on Yang D. Nash's iPhone succeeded.
 This correction follows the uploaded/submitted
-10055 archive and is not included in that App Review artifact. No functional tests
+10055 archive. It is included in successor archive **10056**, uploaded and submitted
+on 2026-10-18; App Store Connect confirms **Waiting for Review**, with manual release.
+No functional tests
 were run; owner acceptance remains separate from compilation and installation.

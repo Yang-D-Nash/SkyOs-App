@@ -12,7 +12,7 @@ If any other release note conflicts with this runbook, follow this runbook.
 - Bundle ID: `com.skydown.ios`
 - Display Name: `22kydwn` (from `SkydownApp-Info.plist`)
 - Version: `1.0.5`
-- Build: `10056` (source candidate; 10055 last submitted)
+- Build: `10056` (current App Review candidate; Waiting for Review)
 - Team ID: `F3BNLG6L7P`
 
 ### Android
@@ -28,7 +28,13 @@ If any other release note conflicts with this runbook, follow this runbook.
 
 - Source `459c04d3` includes selection of every related clip, full-video-first ordering,
   literal artist-credit fallback and the 16 verified Firebase metadata corrections.
-- New candidate: `1.0.5 (10056)`. Archive/upload pending. Build `10055` remains the last submission.
+- New candidate: `1.0.5 (10056)`. Archive/signature verification passed; upload succeeded
+  at 22:19 CEST on 2026-10-18 (`EXPORT SUCCEEDED`). Apple processed the build to Ready to Submit.
+- Archive: `/Users/yangd.nashblank/.cache/skyos-release-10056/Skydown-App-1.0.5-10056.xcarchive`.
+- Known five Firebase/gRPC vendor-framework dSYM warnings remain; binary upload succeeded.
+- Build `10055` was removed from review and replaced with `10056` on 2026-10-18.
+- Final signed-in readback confirms iOS `1.0.5` **Waiting for Review**, selected build **10056**,
+  and **MANUAL** release. No public rollout was performed.
 - Functional tests remain owner-operated; this task performs compilation, signing and release checks.
 
 ### 2026-10-18 music and video update preparation

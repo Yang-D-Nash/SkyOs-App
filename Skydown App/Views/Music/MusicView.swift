@@ -374,7 +374,9 @@ struct MusicView: View {
                         relatedVideoCount: relatedVideos.count,
                         onOpenRelatedVideo: relatedVideos.first?.youTubeItem.map { item in
                             { presentVideo(item) }
-                        }
+                        },
+                        relatedVideoItems: relatedVideos.compactMap(\.youTubeItem),
+                        onSelectRelatedVideo: presentVideo
                     )
                     if track.trackId != viewModel.tracks.prefix(4).last?.trackId {
                         Divider().overlay(AppColors.secondaryText(for: colorScheme).opacity(0.14))

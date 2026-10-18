@@ -39,7 +39,7 @@ enum ArtistVideoCatalog {
     static func songs(for artistPageID: String, in videos: [SkydownVideoHubItem]) -> [Song] {
         let credited = videos.filter {
             $0.isPublic && $0.youTubeItem != nil &&
-                $0.catalogMetadata.artists.compactMap(Self.artistPageID).contains(artistPageID)
+                $0.catalogArtistLabels.compactMap(Self.artistPageID).contains(artistPageID)
         }
         // Release identity, never a guessed title match. Unlinked media remain separate.
         let groups = Dictionary(grouping: credited) { video in
@@ -70,6 +70,12 @@ enum ArtistVideoCatalog {
         return songs
             .filter { VideoCatalogMetadata.songKey($0.title) == identity }
             .flatMap(\.videos)
-            .sorted { $0.createdAt > $1.createdAt }
+            .sorted {
+                if ($0.catalogMetadata.format == "shorts") != ($1.catalogMetadata.format == "shorts") {
+                    return $0.catalogMetadata.format != "shorts"
+                }
+                if $0.createdAt != $1.createdAt { return $0.createdAt > $1.createdAt }
+                return $0.id < $1.id
+            }
     }
 }

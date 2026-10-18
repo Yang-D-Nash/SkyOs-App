@@ -14,6 +14,8 @@ struct MusicPreviewTrackRow: View {
     var onOpenOriginal: (() -> Void)? = nil
     var relatedVideoCount = 0
     var onOpenRelatedVideo: (() -> Void)? = nil
+    var relatedVideoItems: [SkydownYouTubeVideoItem] = []
+    var onSelectRelatedVideo: ((SkydownYouTubeVideoItem) -> Void)? = nil
     @Environment(\.dynamicTypeSize) private var typeSize
 
     private var status: String? {
@@ -82,18 +84,31 @@ struct MusicPreviewTrackRow: View {
             .accessibilityHint(actionTitle)
 
             if relatedVideoCount > 0, let onOpenRelatedVideo {
-                Button(action: onOpenRelatedVideo) {
-                    Label(
-                        relatedVideoCount == 1 ? "Zugehöriges Video" : "(relatedVideoCount) zugehörige Videos",
-                        systemImage: "play.rectangle.fill"
-                    )
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(AppColors.youtube(for: colorScheme))
-                    .frame(minHeight: 36, alignment: .leading)
+                if relatedVideoItems.count > 1, let onSelectRelatedVideo {
+                    Menu {
+                        ForEach(relatedVideoItems) { item in
+                            Button(item.title) { onSelectRelatedVideo(item) }
+                        }
+                    } label: {
+                        relatedVideoLabel
+                    }
+                    .accessibilityHint("Zugehörige Videos auswählen")
+                } else {
+                    Button(action: onOpenRelatedVideo) {
+                        relatedVideoLabel
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityHint("Öffnet das verknüpfte Musikvideo in der App")
                 }
-                .buttonStyle(.plain)
-                .accessibilityHint("Öffnet das verknüpfte Musikvideo in der App")
             }
         }
+    }
+
+    private var relatedVideoLabel: some View {
+        Label(relatedVideoCount == 1 ? "Zugehöriges Video" : "\(relatedVideoCount) zugehörige Videos",
+              systemImage: "play.rectangle.fill")
+            .font(.caption.weight(.semibold))
+            .foregroundStyle(AppColors.youtube(for: colorScheme))
+            .frame(minHeight: SkydownLayout.minimumTouchTarget, alignment: .leading)
     }
 }

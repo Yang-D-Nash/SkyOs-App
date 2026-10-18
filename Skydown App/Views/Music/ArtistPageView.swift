@@ -1154,6 +1154,12 @@ struct ArtistPageView: View {
             relatedVideoCount: relatedVideos.count,
             onOpenRelatedVideo: relatedVideos.first?.youTubeItem.map { item in
                 { presentSheet(.youTube(item)) }
+            },
+            relatedVideoItems: relatedVideos.compactMap(\.youTubeItem),
+            onSelectRelatedVideo: { item in
+                audioManager.stop()
+                heroVideoPlayer.pause()
+                presentSheet(.youTube(item))
             }
         )
         .accessibilityIdentifier("artist.track.preview.\(track.trackId)")

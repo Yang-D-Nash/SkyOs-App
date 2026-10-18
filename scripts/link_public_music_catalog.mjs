@@ -15,6 +15,13 @@ const reviewedVideos = {
   'm8c8o30PrCM': ["Chill’n Bars", ['Yang D. Nash', 'ThaDude']],
   'Xbs7pTSsQek': ['Sandmann', ['Tangajoe007']],
   'KTxfK74Kf-E': ['Schokolade', ['Tangajoe007', 'FiRaBeatz']],
+  '5yufwHfdku4': ['Hyperaktiv', ['MAVE040', 'JANNO', 'NICMA MUSIC']],
+  'Q9z9d-IgRtc': ['Lifestyle', ['Tangajoe007', 'MAVE040']],
+  'f0Wn_TDSR1I': ['NullNullSieben Teneriffa', ['Tangajoe007']],
+  'mRwrUavvicI': ['Kokaina', ['Tangajoe007']],
+  'xO2P0q3crQ8': ['ZweiZwei Cypher 2025', ['Tangajoe007']],
+  'edBSP4f20-g': ['Jungs auf ner Bank', ['Tangajoe007']],
+  'J0VisYvW1G4': ['Interlude Mic check', ['Tangajoe007']],
 };
 const groups = [
   ['gj_g-ulp9OY', ['3ZJETr5N7f0', 'Ix4FPVMRehM', 'Y78uqYtMOag', 'ZnCwznsm_ac', 'BkrR7QXA2Go', 'rk57APF2908', '-ZdZBCIoWWo', '1rbhLlyOZwU']],
@@ -23,6 +30,10 @@ const groups = [
   ['6eN-ZVHV0G4', ['yqnVqvgL0_E', 'X3fy2dlaqJc', 'QbBIOtCIDUU', 'zxO3k5kq8Uo']],
   ['7TtBrXOVLdI', ['_WqJepp24h4', 'R4h1r_LkmNY', 'qauk2ZAtQTo', 'Vsz0bnmIopM', 'pKiD0zmghiY']],
   ['m8c8o30PrCM', []], ['Xbs7pTSsQek', []], ['KTxfK74Kf-E', []],
+  ['5yufwHfdku4', ['DcNglAMOrKM', 'SVAf6TPoMf0', 'XqXI4KK6Wb0', 'q5rtxNIsavk', 'vllVfoOeBrA']],
+  ['Q9z9d-IgRtc', ['WZfi5AQ6htI', 'k8gF5rFX5dA', '4_oeEaoHyMI', 'v7f1dviH7MI']],
+  ['f0Wn_TDSR1I', []], ['mRwrUavvicI', []], ['xO2P0q3crQ8', []],
+  ['edBSP4f20-g', []], ['J0VisYvW1G4', []],
 ];
 const command = new Command('operator:link-public-music-catalog').before(requireAuth).action(async () => {
   const client = new Client({urlPrefix: 'https://firestore.googleapis.com', apiVersion: 'v1'});

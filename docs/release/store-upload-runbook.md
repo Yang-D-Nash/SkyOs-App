@@ -1,6 +1,6 @@
 # 22kydwn Store Upload Runbook
 
-Last updated: 2026-10-17 CEST (existing-app update in App Review; shop intentionally paused).
+Last updated: 2026-10-18 CEST (existing-app update; shop intentionally paused).
 Owner: Release Engineering
 
 Single source of truth for current release state: this file.
@@ -12,7 +12,7 @@ If any other release note conflicts with this runbook, follow this runbook.
 - Bundle ID: `com.skydown.ios`
 - Display Name: `22kydwn` (from `SkydownApp-Info.plist`)
 - Version: `1.0.5`
-- Build: `10055` (current App Review candidate; Waiting for Review)
+- Build: `10056` (source candidate; 10055 last submitted)
 - Team ID: `F3BNLG6L7P`
 
 ### Android
@@ -23,6 +23,13 @@ If any other release note conflicts with this runbook, follow this runbook.
 - Play Billing Library: `8.3.0`
 
 ## Current Release Status
+
+### 2026-10-18 complete related-video selection
+
+- Source `459c04d3` includes selection of every related clip, full-video-first ordering,
+  literal artist-credit fallback and the 16 verified Firebase metadata corrections.
+- New candidate: `1.0.5 (10056)`. Archive/upload pending. Build `10055` remains the last submission.
+- Functional tests remain owner-operated; this task performs compilation, signing and release checks.
 
 ### 2026-10-18 music and video update preparation
 

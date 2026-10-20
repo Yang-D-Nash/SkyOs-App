@@ -22,6 +22,18 @@ parity follows from a successful build or equal tokens.
 
 ## Verification
 
+Android owner workflow continuation: create-only product draft transaction with
+stable UUID-based product/variant IDs, unique generated SKUs, chosen category and
+explicit colour/size matrix (maximum 200 combinations). Product and all variants
+start hidden/unsellable, EUR price zero; no private costs are invented or written.
+Retry with the same draft ID cannot overwrite an existing product. Metadata/image
+editing follows the existing maintenance path. Confirmed original-checked archive
+disables product visibility/sale while preserving order/cost references; no delete.
+Variant image ordering and detachment remain draft operations until save, with no
+Storage deletion. Release Kotlin/static shop checks passed, no actual cloud writes.
+Private pricing, product-level image editing, selective new variants and publication
+readiness remain outstanding; this is not full owner or whole-app parity.
+
 Android existing-variant image upload now uses the same editable-asset upload-slot
 contract as iOS, via the existing image adapter and background preparation. Photo
 picker results bind to product/variant and current account; save remains explicit,

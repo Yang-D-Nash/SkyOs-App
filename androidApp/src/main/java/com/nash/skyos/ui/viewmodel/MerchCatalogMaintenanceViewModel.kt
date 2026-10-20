@@ -109,6 +109,34 @@ class MerchCatalogMaintenanceViewModel : ViewModel() {
             }
         }
     }
+    fun createDraft(id: String, name: String, description: String, colors: List<String>, sizes: List<String>, categoryId: String) {
+        if (!active() || mutable.value.busy || mutable.value.editing != null) return
+        mutable.value = mutable.value.copy(busy = true, message = null)
+        viewModelScope.launch {
+            try {
+                repository.createDraft(requireNotNull(uid), id, name, description, colors, sizes, categoryId)
+                if (active()) reload()
+            } catch (error: Exception) {
+                if (error is CancellationException) throw error
+                if (active()) mutable.value = mutable.value.copy(busy = false, message = error.localizedMessage)
+            }
+        }
+    }
+    fun archive() {
+        val draft = mutable.value
+        val record = draft.editing ?: return
+        if (!active() || draft.busy || record.archived) return
+        mutable.value = draft.copy(busy = true, message = null)
+        viewModelScope.launch {
+            try {
+                repository.archive(requireNotNull(uid), record.id)
+                if (active()) reload()
+            } catch (error: Exception) {
+                if (error is CancellationException) throw error
+                if (active()) mutable.value = mutable.value.copy(busy = false, message = error.localizedMessage)
+            }
+        }
+    }
     fun save() {
         val draft = mutable.value
         val record = draft.editing ?: return

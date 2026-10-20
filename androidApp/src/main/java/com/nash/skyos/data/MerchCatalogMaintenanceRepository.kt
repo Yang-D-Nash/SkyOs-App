@@ -25,6 +25,51 @@ class MerchCatalogMaintenanceRepository {
     private var originals = emptyMap<String, Map<String, Any>>()
     private var originalCategories = emptyMap<String, Map<String, Any>>()
 
+    suspend fun archive(uid: String, id: String) {
+        val expected = originals[id] ?: error("Bitte Bestand neu laden.")
+        val reference = db.collection("merchandise").document(id)
+        db.runTransaction { transaction ->
+            check(auth.currentUser?.uid == uid) { "Konto hat sich geändert." }
+            check(transaction.get(reference).data == expected) { "Piece wurde inzwischen geändert. Bitte neu laden." }
+            transaction.update(reference, mapOf("isArchived" to true, "isVisibleInApp" to false,
+                "available" to false, "availableForSale" to false, "updatedAt" to FieldValue.serverTimestamp()))
+        }.await()
+        check(auth.currentUser?.uid == uid) { "Konto hat sich geändert." }
+    }
+
+    suspend fun createDraft(uid: String, id: String, name: String, description: String,
+        colors: List<String>, sizes: List<String>, categoryId: String) {
+        require(id.matches(Regex("draft-[a-f0-9-]{36}")) && name.trim().isNotEmpty() && name.length <= 200 &&
+            description.length <= 10000) { "Produktangaben ungültig." }
+        require(colors.isNotEmpty() && sizes.isNotEmpty() && colors.size <= 10 && sizes.size <= 20 &&
+            colors.all { it.isNotBlank() && it.length <= 100 } && sizes.all { it.isNotBlank() && it.length <= 100 } &&
+            colors.map { it.lowercase(java.util.Locale.ROOT) }.distinct().size == colors.size &&
+            sizes.map { it.lowercase(java.util.Locale.ROOT) }.distinct().size == sizes.size) { "Farben und Größen müssen eindeutig sein." }
+        require(categoryId.isBlank() || categoryId.matches(Regex("[A-Za-z0-9_-]{1,200}"))) { "Kategorie ungültig." }
+        val variants = colors.flatMapIndexed { colorIndex, color -> sizes.mapIndexed { sizeIndex, size ->
+            val variantId = "$id-c${colorIndex + 1}-s${sizeIndex + 1}"
+            mapOf("id" to variantId, "title" to "$color / $size", "color" to color.trim(), "size" to size.trim(),
+                "sku" to variantId.uppercase(java.util.Locale.ROOT), "price" to 0.0, "currency" to "EUR",
+                "availableForSale" to false, "imageURLs" to emptyList<String>())
+        } }
+        val reference = db.collection("merchandise").document(id)
+        db.runTransaction { transaction ->
+            check(auth.currentUser?.uid == uid) { "Konto hat sich geändert." }
+            check(!transaction.get(reference).exists()) { "Dieser Entwurf wurde bereits angelegt. Bitte Bestand neu laden." }
+            if (categoryId.isNotBlank()) check(transaction.get(db.collection("merchCategories").document(categoryId)).exists()) {
+                "Kategorie wurde entfernt. Bitte neu laden."
+            }
+            transaction.set(reference, mapOf("name" to name.trim(), "description" to description.trim(),
+                "price" to 0.0, "currency" to "EUR", "source" to "manual", "isVisibleInApp" to false,
+                "available" to false, "availableForSale" to false, "isArchived" to false,
+                "featured" to false, "sortOrder" to 0, "categoryId" to categoryId,
+                "imageURLs" to emptyList<String>(), "imageUrls" to emptyList<String>(), "variants" to variants,
+                "fulfillmentProvider" to "manual", "trackInventory" to false,
+                "createdAt" to FieldValue.serverTimestamp(), "updatedAt" to FieldValue.serverTimestamp()))
+        }.await()
+        check(auth.currentUser?.uid == uid) { "Konto hat sich geändert." }
+    }
+
     suspend fun load(uid: String): MerchMaintenanceCatalog {
         check(auth.currentUser?.uid == uid) { "Konto hat sich geändert." }
         val snapshot = db.collection("merchandise").get(Source.SERVER).await()

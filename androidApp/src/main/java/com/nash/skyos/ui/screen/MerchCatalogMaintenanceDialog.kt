@@ -41,9 +41,15 @@ fun MerchCatalogMaintenanceDialog(onClose: () -> Unit) {
     var page by rememberSaveable { mutableIntStateOf(0) }
     var confirmClose by remember { mutableStateOf(false) }
     var returnsToCatalog by remember { mutableStateOf(false) }
+    var confirmArchive by remember { mutableStateOf(false) }
     val dirty = state.editing?.let { it.name != state.name || it.description != state.description ||
         it.options != state.options || it.categoryId != state.categoryId } == true
     val close = { returnsToCatalog = false; if (dirty) confirmClose = true else onClose() }
+    if (confirmArchive && !state.invalidated) AlertDialog(onDismissRequest = { if (!state.busy) confirmArchive = false },
+        title = { Text("Piece archivieren?") },
+        text = { Text("Das Piece wird ausgeblendet und der Verkauf gesperrt. Bestellungen und vorhandene Daten bleiben erhalten.") },
+        confirmButton = { TextButton(onClick = { confirmArchive = false; model.archive() }, enabled = !state.busy) { Text("Archivieren") } },
+        dismissButton = { TextButton(onClick = { confirmArchive = false }, enabled = !state.busy) { Text("Abbrechen") } })
     if (confirmClose) AlertDialog(onDismissRequest = { confirmClose = false },
         title = { Text("Änderungen verwerfen?") }, text = { Text("Ungespeicherte Texte gehen verloren.") },
         confirmButton = { TextButton(onClick = {
@@ -86,6 +92,8 @@ fun MerchCatalogMaintenanceDialog(onClose: () -> Unit) {
                             }
                         }
                         Button(onClick = model::save, enabled = !state.busy && dirty && state.name.isNotBlank()) { Text("Speichern") }
+                        if (state.editing?.archived == false) TextButton(onClick = { confirmArchive = true },
+                            enabled = !state.busy && !dirty) { Text("Piece archivieren") }
                         TextButton(onClick = {
                             returnsToCatalog = true
                             if (dirty) confirmClose = true else model.edit(null)
@@ -124,12 +132,27 @@ fun MerchCatalogMaintenanceDialog(onClose: () -> Unit) {
                                         coil3.compose.AsyncImage(model = image, contentDescription = "Variantenbild ${index + 1}",
                                             modifier = Modifier.fillMaxWidth().height(160.dp),
                                             contentScale = androidx.compose.ui.layout.ContentScale.Fit)
+                                        Row {
+                                            TextButton(onClick = {
+                                                val images = option.images.filter(String::isNotBlank).toMutableList()
+                                                val previous = images[index - 1]; images[index - 1] = images[index]; images[index] = previous
+                                                model.option(option.copy(images = images))
+                                            }, enabled = !state.busy && index > 0) { Text("Nach vorne") }
+                                            TextButton(onClick = {
+                                                model.option(option.copy(images = option.images.filter(String::isNotBlank)
+                                                    .filterIndexed { position, _ -> position != index }))
+                                            }, enabled = !state.busy) { Text("Zuordnung entfernen") }
+                                        }
                                     }
                                 }
                             }
                         }
                     }
                 } else if (!state.invalidated) {
+                    item {
+                        com.nash.skyos.ui.component.MerchDraftCreation(state.categories, state.busy,
+                            state.message, model::createDraft)
+                    }
                     item {
                         com.nash.skyos.ui.component.MerchCategoryMaintenance(state.categories, state.busy,
                             state.message, model::saveCategory)

@@ -6,6 +6,7 @@ import com.google.firebase.auth.FirebaseAuth
 import com.nash.skyos.data.MerchCatalogMaintenanceRepository
 import com.nash.skyos.data.MerchMaintenanceRecord
 import com.nash.skyos.data.MerchMaintenanceOption
+import com.nash.skyos.data.MerchMaintenanceCategory
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
@@ -14,7 +15,8 @@ import kotlinx.coroutines.CancellationException
 data class MerchMaintenanceState(val records: List<MerchMaintenanceRecord> = emptyList(),
     val busy: Boolean = true, val invalidated: Boolean = false, val message: String? = null,
     val editing: MerchMaintenanceRecord? = null, val name: String = "", val description: String = "",
-    val options: List<MerchMaintenanceOption> = emptyList())
+    val options: List<MerchMaintenanceOption> = emptyList(), val categoryId: String = "",
+    val categories: List<MerchMaintenanceCategory> = emptyList())
 
 class MerchCatalogMaintenanceViewModel : ViewModel() {
     private val repository = MerchCatalogMaintenanceRepository()
@@ -37,8 +39,9 @@ class MerchCatalogMaintenanceViewModel : ViewModel() {
         mutable.value = mutable.value.copy(busy = true, editing = null, message = null)
         viewModelScope.launch {
             try {
-                val records = repository.load(requireNotNull(uid))
-                if (active()) mutable.value = MerchMaintenanceState(records = records, busy = false)
+                val catalog = repository.load(requireNotNull(uid))
+                if (active()) mutable.value = MerchMaintenanceState(records = catalog.records,
+                    categories = catalog.categories, busy = false)
             } catch (error: Exception) {
                 if (error is CancellationException) throw error
                 if (active()) mutable.value = mutable.value.copy(busy = false, message = error.localizedMessage)
@@ -48,7 +51,7 @@ class MerchCatalogMaintenanceViewModel : ViewModel() {
     fun edit(record: MerchMaintenanceRecord?) {
         if (!active() || mutable.value.busy) return
         mutable.value = mutable.value.copy(editing = record, name = record?.name.orEmpty(), description = record?.description.orEmpty(),
-            options = record?.options.orEmpty(), message = null)
+            options = record?.options.orEmpty(), categoryId = record?.categoryId.orEmpty(), message = null)
     }
     fun text(name: String, description: String) {
         if (active() && !mutable.value.busy) mutable.value = mutable.value.copy(name = name, description = description)
@@ -57,6 +60,11 @@ class MerchCatalogMaintenanceViewModel : ViewModel() {
         if (active() && !mutable.value.busy) mutable.value = mutable.value.copy(
             options = mutable.value.options.map { if (it.id == value.id) value else it })
     }
+    fun category(id: String) {
+        if (active() && !mutable.value.busy && (id.isEmpty() || mutable.value.categories.any { it.id == id })) {
+            mutable.value = mutable.value.copy(categoryId = id)
+        }
+    }
     fun save() {
         val draft = mutable.value
         val record = draft.editing ?: return
@@ -64,7 +72,7 @@ class MerchCatalogMaintenanceViewModel : ViewModel() {
         mutable.value = draft.copy(busy = true, message = null)
         viewModelScope.launch {
             try {
-                repository.saveText(requireNotNull(uid), record.id, draft.name, draft.description, draft.options)
+                repository.saveText(requireNotNull(uid), record.id, draft.name, draft.description, draft.options, draft.categoryId)
                 if (active()) reload()
             } catch (error: Exception) {
                 if (error is CancellationException) throw error

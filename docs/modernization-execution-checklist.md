@@ -6,6 +6,8 @@ Statusdefinition: `[x]` bedeutet im Quelltext umgesetzt, nicht getestet, install
 
 ### Plattformangleichung 2026-10-20
 
+- [x] Android-Ownerpflege: echte servergelesene Kategorieauswahl und kanonische categoryId-Zuordnung mit Unsaved-Änderungsstatus; Kategorieexistenz und Sichtbarkeit bei sichtbarem Piece in derselben Produkttransaktion lesen. Kategorieanlage/Reihenfolge/Archivierung weiterhin offen; keine Liveänderung.
+
 - [x] Android-Pflege bestehender Varianten ergänzen: einzeln aufklappbare Farbe/Größe/SKU/HTTPS-Bildreferenzen, stabile IDs und unveränderte Preis-/Bestands-/Verkaufsfelder; doppelte Kombinationen/lokale SKUs und Konflikte ablehnen. Kotlin-Release/Shopguard bestanden; keine Liveänderung. Uploads, Variantenanlage, Kategorien und private Kalkulation bleiben offen.
 
 - [x] Android-Katalogpflege beginnen: paginierter durchsuchbarer Serverbestand, Farb-/Varianten-/Bildzahlen, Produktname/Beschreibung mit Transaktionskonfliktschutz bearbeiten. Separater Adapter, kontogebundenes ViewModel und Dialoglebensdauer; Owner-Rules bleiben Autorität. Keine Liveänderung, vollständiges CRUD/Varianten/Bilder/Kategorien/Privatkosten weiterhin offen.

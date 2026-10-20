@@ -34,6 +34,12 @@ and document conflicts. Create/archive, categories, image uploads, new variants
 and private pricing remain outstanding. Release Kotlin compilation/static shop
 guard passed; no live mutation or functional acceptance performed.
 
+Existing-category assignment now reads `merchCategories` from the server and
+edits the canonical `categoryId`, not the legacy display string. The product save
+transaction reads the target category and checks existence and visibility for
+visible products. Empty assignment is explicit. Category create/reorder/archive
+and concurrent category removal reference protocols remain outstanding.
+
 Video flow correction: Android now composes filters, player, collapsible film
 selection, production calculator, collapsible equipment and collaborations in
 iOS order. Hero destinations reveal their target disclosure before scrolling.

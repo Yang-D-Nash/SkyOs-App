@@ -25,7 +25,8 @@ fun MerchCatalogMaintenanceDialog(onClose: () -> Unit) {
     var query by rememberSaveable { mutableStateOf("") }
     var page by rememberSaveable { mutableIntStateOf(0) }
     var confirmClose by remember { mutableStateOf(false) }
-    val dirty = state.editing?.let { it.name != state.name || it.description != state.description || it.options != state.options } == true
+    val dirty = state.editing?.let { it.name != state.name || it.description != state.description ||
+        it.options != state.options || it.categoryId != state.categoryId } == true
     val close = { if (dirty) confirmClose = true else onClose() }
     if (confirmClose) AlertDialog(onDismissRequest = { confirmClose = false },
         title = { Text("Änderungen verwerfen?") }, text = { Text("Ungespeicherte Texte gehen verloren.") },
@@ -49,6 +50,22 @@ fun MerchCatalogMaintenanceDialog(onClose: () -> Unit) {
                             enabled = !state.busy, modifier = Modifier.fillMaxWidth())
                         OutlinedTextField(state.description, { model.text(state.name, it) }, label = { Text("Beschreibung") },
                             enabled = !state.busy, minLines = 3, modifier = Modifier.fillMaxWidth())
+                        var categoryMenu by remember { mutableStateOf(false) }
+                        Box {
+                            OutlinedButton(onClick = { categoryMenu = true }, enabled = !state.busy,
+                                modifier = Modifier.fillMaxWidth()) {
+                                Text("Kategorie: " + (state.categories.firstOrNull { it.id == state.categoryId }?.name
+                                    ?: state.categoryId.ifBlank { "Keine Zuordnung" }))
+                            }
+                            DropdownMenu(expanded = categoryMenu && !state.invalidated, onDismissRequest = { categoryMenu = false }) {
+                                DropdownMenuItem(text = { Text("Keine Zuordnung") }, onClick = { model.category(""); categoryMenu = false })
+                                state.categories.forEach { category ->
+                                    DropdownMenuItem(text = { Text(category.name + if (!category.visible) " · ausgeblendet" else "") },
+                                        enabled = !state.busy && (category.visible || state.editing?.visible != true),
+                                        onClick = { model.category(category.id); categoryMenu = false })
+                                }
+                            }
+                        }
                         Button(onClick = model::save, enabled = !state.busy && dirty && state.name.isNotBlank()) { Text("Speichern") }
                         TextButton(onClick = { if (dirty) confirmClose = true else model.edit(null) }, enabled = !state.busy) { Text("Zurück zum Bestand") }
                     }

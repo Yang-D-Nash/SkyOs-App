@@ -15,11 +15,13 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.Job
 
 class MusicViewModel : ViewModel() {
     private val musicService = AppContainer.musicService
     private val _uiState = MutableStateFlow(MusicUiState())
     val uiState: StateFlow<MusicUiState> = _uiState.asStateFlow()
+    private var tracksJob: Job? = null
 
     init {
         viewModelScope.launch {
@@ -56,7 +58,8 @@ class MusicViewModel : ViewModel() {
     }
 
     fun selectArtist(artist: String) {
-        viewModelScope.launch {
+        tracksJob?.cancel()
+        tracksJob = viewModelScope.launch {
             setArtistLoading(artist)
 
             musicService.fetchTracks(artist)
@@ -97,6 +100,7 @@ class MusicViewModel : ViewModel() {
     }
 
     private fun applyTrackLoadSuccess(artist: String, tracks: List<Track>) {
+        if (_uiState.value.selectedArtist != artist) return
         _uiState.update {
             it.copy(
                 selectedArtist = artist,
@@ -108,6 +112,7 @@ class MusicViewModel : ViewModel() {
     }
 
     private fun applyTrackLoadFailure(artist: String, message: String) {
+        if (_uiState.value.selectedArtist != artist) return
         _uiState.update {
             it.copy(
                 selectedArtist = artist,

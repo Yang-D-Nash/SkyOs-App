@@ -10,6 +10,7 @@ const checks = [
   'check_launch_briefing_boundaries.mjs', 'check_settings_boundaries.mjs',
   'check_screen_components.mjs', 'check_shop_boundaries.mjs', 'check_chat_boundaries.mjs',
   'check_reliability_boundaries.mjs', 'check_media_playback_boundaries.mjs', 'check_backend_syntax.mjs',
+  'check_platform_design_parity.mjs',
 ];
 let failed = false;
 for (const check of checks) {

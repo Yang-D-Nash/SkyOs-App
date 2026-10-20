@@ -377,6 +377,11 @@ open class VideoHubService(
             embedUrl = embedUrl,
             sourceFileId = data["sourceFileID"] as? String ?: "",
             createdAtMillis = createdAtMillis,
+            catalogSongTitle = data["catalogSongTitle"] as? String ?: "",
+            catalogSongId = data["catalogSongID"] as? String
+                ?: data["sourceReleasePlaylistID"] as? String ?: "",
+            catalogArtists = (data["catalogArtistNames"] as? List<*>)?.filterIsInstance<String>().orEmpty(),
+            catalogFormat = data["sourceContentKind"] as? String ?: "",
         )
     }
 

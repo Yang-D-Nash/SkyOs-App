@@ -546,7 +546,6 @@ fun HomeScreen(
                                 }
                             }
                         }
-                        HomeServicesOverview()
                         HomeAnimatedItem(order = 1) {
                             HomeUtilityRow(
                                 onOpenMusic = scrollHomeToMediaCluster,
@@ -555,6 +554,10 @@ fun HomeScreen(
                                 onOpenSettings = onOpenSettings,
                             )
                         }
+                        HomeServicesOverview(
+                            onOpenMerch = onOpenShop ?: onOpenCart,
+                            onOpenStudio = onOpenArtistPage?.let { open -> { open("NICMA STUDIO") } },
+                        )
                     }
                 }
 
@@ -1583,46 +1586,10 @@ private fun HomeReminderCaptureSheet(
 }
 
 @Composable
-private fun HomeServicesOverview() {
+private fun HomeServicesOverview(onOpenMerch: () -> Unit, onOpenStudio: (() -> Unit)?) {
     var showsProjectDraft by rememberSaveable { mutableStateOf(false) }
     if (showsProjectDraft) ProjectInquiryDraftDialog(onDismiss = { showsProjectDraft = false })
-    val offerings = listOf(
-        Triple("video", R.string.home_services_video_title, R.string.home_services_video_detail),
-        Triple("studio", R.string.home_services_studio_title, R.string.home_services_studio_detail),
-        Triple("development", R.string.home_services_development_title, R.string.home_services_development_detail),
-        Triple("merch", R.string.home_services_merch_title, R.string.home_services_merch_detail),
-    )
-    SkydownCard(modifier = Modifier.testTag("home.services")) {
-        Text(stringResource(R.string.home_services_title), style = MaterialTheme.typography.titleMedium)
-        offerings.forEach { (id, title, detail) ->
-            var expanded by rememberSaveable(id) { mutableStateOf(false) }
-            Column {
-                Row(
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
-                        .clickable(
-                            role = androidx.compose.ui.semantics.Role.Button,
-                            onClickLabel = stringResource(if (expanded) R.string.home_services_hide else R.string.home_services_show),
-                        ) { expanded = !expanded }
-                        .testTag("home.services.$id"),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(stringResource(title), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-                    Text(if (expanded) "−" else "+", modifier = Modifier.padding(horizontal = 12.dp))
-                }
-                if (expanded) {
-                    Text(stringResource(detail), style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(bottom = 12.dp))
-                }
-            }
-        }
-        BrandActionButton(
-            text = stringResource(R.string.project_draft_title),
-            onClick = { showsProjectDraft = true },
-            accent = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("home.services.prepare_project"),
-        )
-    }
+    com.nash.skyos.ui.component.HomeBrandChapters(onOpenMerch, onOpenStudio, { showsProjectDraft = true })
 }
 
 @Composable

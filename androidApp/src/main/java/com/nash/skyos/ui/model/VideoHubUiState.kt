@@ -30,6 +30,10 @@ data class VideoHubItem(
     val embedUrl: String = "",
     val sourceFileId: String = "",
     val createdAtMillis: Long,
+    val catalogSongTitle: String = "",
+    val catalogSongId: String = "",
+    val catalogArtists: List<String> = emptyList(),
+    val catalogFormat: String = "",
 ) {
     val provider: ExternalMediaProvider
         get() = ExternalMediaProvider.from(sourceProvider)

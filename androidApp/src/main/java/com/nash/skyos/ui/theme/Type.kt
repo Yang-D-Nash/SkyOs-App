@@ -168,7 +168,7 @@ val Typography = Typography(
     bodyLarge = TextStyle(
         fontFamily = FontFamily.Default,
         fontWeight = FontWeight.Normal,
-        fontSize = 16.sp,
+        fontSize = 17.sp,
         lineHeight = 24.sp,
         platformStyle = TightPlatformStyle,
     ),
@@ -182,7 +182,7 @@ val Typography = Typography(
     bodySmall = TextStyle(
         fontFamily = FontFamily.Default,
         fontWeight = FontWeight.Medium,
-        fontSize = 13.sp,
+        fontSize = 13.4.sp,
         lineHeight = 19.sp,
         platformStyle = TightPlatformStyle,
     ),

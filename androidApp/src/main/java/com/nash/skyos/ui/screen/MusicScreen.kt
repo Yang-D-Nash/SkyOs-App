@@ -265,18 +265,8 @@ fun MusicScreen(
                     verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingSection),
                 ) {
                     if (artistSearch.isBlank()) {
-                        MusicCatalogHero(
-                            uiState = uiState,
-                            compactVisualDensity = compactVisualDensity,
-                            topContentPadding = 0.dp,
-                            onOpenArtistPage = onOpenArtistPage,
-                            modifier = Modifier
-                                .testTag("music.catalog.hero")
-                                .alpha(0.82f + 0.18f * heroNudge)
-                                .graphicsLayer {
-                                    translationY = (1f - heroNudge) * heroLiftPx
-                                },
-                        )
+                        Text("22KYDWN / SOUND", style = MaterialTheme.typography.labelMedium)
+                        Text(stringResource(R.string.tabs_music), style = com.nash.skyos.ui.theme.SkydownHeroTitleTextStyle)
                     }
                     ArtistPagerCard(
                         artists = MusicArtistSearch.filter(uiState.availableArtists, artistSearch),
@@ -284,13 +274,25 @@ fun MusicScreen(
                         onOpenArtist = { name ->
                             haptics.performHapticFeedback(HapticFeedbackType.SegmentFrequentTick)
                             viewModel.selectArtist(name)
-                            onOpenArtistPage?.invoke(name)
                         },
                         listStaggerKey = listStaggerArmed,
                         reduceMotion = reduceMotion,
                         search = artistSearch,
                         onSearchChange = { artistSearch = it },
                     )
+                    if (artistSearch.isBlank()) {
+                        com.nash.skyos.ui.component.MusicListeningStage(
+                            artist = uiState.selectedArtist,
+                            spotifyUrl = musicSpotifyUrlForArtist(uiState.selectedArtist),
+                            onOpenArtist = onOpenArtistPage?.let { open -> { open(uiState.selectedArtist) } },
+                        )
+                        com.nash.skyos.ui.component.ArtistMusicVideoCatalog(
+                            artist = uiState.selectedArtist,
+                            tracks = uiState.tracks,
+                            tracksLoading = uiState.isLoading,
+                            tracksError = uiState.errorMessage,
+                        )
+                    }
                 }
             }
         }
@@ -408,7 +410,9 @@ private fun ArtistPagerCard(
         Text(stringResource(R.string.music_search_empty), color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.testTag("music.search.empty"))
     }
-    ArtistButtonHub(
+    if (search.isBlank()) {
+        com.nash.skyos.ui.component.MusicArtistRail(safeArtists, selectedArtist, onOpenArtist)
+    } else ArtistButtonHub(
         artists = safeArtists,
         selectedArtist = selectedArtist,
         onOpenArtist = onOpenArtist,

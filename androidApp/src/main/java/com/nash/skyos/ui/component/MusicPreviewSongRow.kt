@@ -1,0 +1,58 @@
+package com.nash.skyos.ui.component
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import coil3.compose.AsyncImage
+import com.skydown.shared.model.Track
+
+/** Mirrors the compact iOS MusicPreviewTrackRow, without a nested TrackRow card. */
+@Composable
+fun MusicPreviewSongRow(track: Track, artist: String, requested: Boolean, playing: Boolean,
+    waiting: Boolean, failed: Boolean, onActivate: () -> Unit, onOpenOriginal: () -> Unit) {
+    val preview = track.previewUrl?.startsWith("https://") == true
+    val external = !track.externalUrl.isNullOrBlank()
+    Row(modifier = Modifier.fillMaxWidth()
+        .clickable(enabled = preview || external, onClick = if (preview) onActivate else onOpenOriginal)
+        .padding(vertical = 8.dp).heightIn(min = 44.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Box(modifier = Modifier.size(44.dp).clip(RoundedCornerShape(12.dp)), contentAlignment = Alignment.Center) {
+            Icon(Icons.Default.MusicNote, contentDescription = null)
+            AsyncImage(model = track.artworkUrl100, contentDescription = null,
+                contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+        }
+        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(track.trackName, fontSize = 16.2.sp, fontWeight = FontWeight.SemiBold)
+            Text(track.collectionName ?: artist, fontSize = 12.8.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant)
+            val status = when {
+                failed -> "Hörprobe nicht verfügbar · Erneut versuchen"
+                !preview -> if (external) "Keine Hörprobe verfügbar · Spotify öffnen" else "Keine Hörprobe verfügbar"
+                waiting -> "Hörprobe wird geladen …"
+                requested && playing -> "Hörprobe läuft"
+                else -> null
+            }
+            status?.let { Text(it, fontSize = 13.4.sp, color = if (failed) MaterialTheme.colorScheme.error
+                else MaterialTheme.colorScheme.onSurfaceVariant) }
+        }
+        if (waiting) CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
+        else Icon(when {
+            failed -> Icons.Default.Refresh
+            !preview -> Icons.Default.OpenInNew
+            requested -> Icons.Default.Stop
+            else -> Icons.Default.PlayArrow
+        }, contentDescription = if (preview) "Hörprobe" else "Spotify öffnen",
+            tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
+    }
+}

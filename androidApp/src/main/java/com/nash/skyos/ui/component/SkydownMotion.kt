@@ -34,17 +34,17 @@ import androidx.compose.ui.unit.IntSize
  * no bouncy springs for standard UI.
  */
 object SkydownMotionTokens {
-    const val primaryEnterDurationMillis = 320
+    const val primaryEnterDurationMillis = 280
     const val primaryExitDurationMillis = 240
     const val overlayEnterDurationMillis = 300
     const val overlayExitDurationMillis = 230
-    const val statusEnterDurationMillis = 230
+    const val statusEnterDurationMillis = 200
     const val statusExitDurationMillis = 180
     /// Subtle stagger for first-paint reveals (keep short; no “cascade” feel).
     const val staggerStepMillis = 22
     const val premiumAccentTransitionMillis = 310
     const val premiumLabelTransitionMillis = 260
-    const val dockSelectionDurationMillis = 260
+    const val dockSelectionDurationMillis = 240
     const val microInteractionMillis = 160
     const val priceCountMillis = 620
     const val pressDurationMillis = microInteractionMillis

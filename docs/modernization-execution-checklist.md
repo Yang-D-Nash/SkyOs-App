@@ -4,6 +4,14 @@ Statusdefinition: `[x]` bedeutet im Quelltext umgesetzt, nicht getestet, install
 
 ## Pausenstand 2026-10-16
 
+### Plattformangleichung 2026-10-20
+
+- [x] iOS als verbindliche visuelle/funktionale Referenz festhalten; Screen-/Bereichsledger in platform-parity-2026-10-20.md.
+- [x] 15 gemeinsame Layoutwerte ausrichten und statischen Vertragscheck ergänzen; Android-Eintritts-/Status-/Dockdauer angleichen.
+- [x] Android-Musik-/Artistkatalog mit Firebase-Metadaten, Preview und Clipauswahl ergänzen; doppelte Songliste entfernen und veraltete Artistantworten abfangen.
+- [x] iOS-Artist-Rail, Fokuskarte und kompakte Songzeilen in Compose ergänzen; Home-Reihenfolge und nummerierte Einzelaufklappung mit Studio-/Merchzielen angleichen. Aktueller Kotlin-Releasequelltext kompiliert.
+- [ ] Aktuellen Release-Build, APK-Signatur, visuelle Hell-/Dunkelabnahme und sämtliche weiteren Bereiche abschließen. Keine Gesamtparität behaupten.
+
 ### Gesamtapp: Verlässlichkeitsblock 2026-10-17
 
 - [x] KI-History-Präsentation auf Source-gefilterte 12-/60-Fenster und explizite Cursorseiten umstellen; ausgewählten Chat gezielt in 30er-Seiten lesen, Konten-/Auswahlgenerationen und serverbestätigte Cursor. Bot/Agent teilen Window/Ladekomponente, partielle Cache-Merges statt Löschannahmen; drei Indexdefinitionen nur lokal ergänzt.

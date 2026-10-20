@@ -45,11 +45,11 @@ import com.nash.skyos.ui.theme.skydownText
 
 object SkydownUiTokens {
     val screenHorizontalPadding = 20.dp
-    val screenTopPadding = 18.dp
+    val screenTopPadding = 16.dp
     val screenBottomPadding = 56.dp
-    val cardPadding = 18.dp
+    val cardPadding = 16.dp
     /// Größere Karten/Module (Music, Video, Profil) — iOS `SkydownLayout.panelPadding` Parität.
-    val panelPadding = 22.dp
+    val panelPadding = 20.dp
     val heroPadding = 20.dp
     val heroCompactHorizontalPadding = 16.dp
     val heroCompactVerticalPadding = 15.dp
@@ -68,9 +68,9 @@ object SkydownUiTokens {
     val heroInnerGlowBlur = 16.dp
     val heroSingleArtworkWidth = 118.dp
     val heroStackedArtworkWidth = 96.dp
-    val cardCornerRadius = 20.dp
+    val cardCornerRadius = 22.dp
     val destinationCardMinimumHeight = 64.dp
-    val heroCornerRadius = 28.dp
+    val heroCornerRadius = 32.dp
     val buttonCornerRadius = 14.dp
     val buttonCompactCornerRadius = 15.dp
     val buttonStandardCornerRadius = 16.dp
@@ -79,8 +79,8 @@ object SkydownUiTokens {
     val buttonCompactIconSize = 16.dp
     val buttonStandardIconSize = 18.dp
     val iconActionCompactSurfaceSize = 36.dp
-    val iconActionSurfaceSize = 40.dp
-    val iconActionContentSize = 18.dp
+    val iconActionSurfaceSize = 44.dp
+    val iconActionContentSize = 17.dp
     val stateIconSurfaceSize = 42.dp
     val stateIconContentSize = 20.dp
     val stateIconProgressSize = 18.dp

@@ -785,24 +785,14 @@ fun ArtistPageScreen(
                         )
                     }
                     item {
-                        ArtistPageTracksCard(
-                            artistName = routeArtistName,
-                            tracks = tracks.take(3),
-                            isLoading = isLoadingTracks,
-                            errorMessage = tracksError,
-                            selectedTrackId = selectedTrackId,
-                            currentlyPlayingId = currentlyPlayingId,
-                            onSelectTrack = { selectedTrackId = it },
-                            onPlayToggle = { track ->
-                                if (currentlyPlayingId == track.trackId) {
-                                    currentlyPlayingId = null
-                                    currentPreviewUrl = null
-                                } else {
-                                    selectedTrackId = track.trackId
-                                    isMiniBarDismissed = false
-                                    currentlyPlayingId = track.trackId
-                                    currentPreviewUrl = track.previewUrl
-                                }
+                        com.nash.skyos.ui.component.ArtistMusicVideoCatalog(
+                            artist = routeArtistName,
+                            tracks = tracks,
+                            tracksLoading = isLoadingTracks,
+                            tracksError = tracksError,
+                            onBeforeVideo = {
+                                player.pause()
+                                heroVideoPlayer.pause()
                             },
                         )
                     }

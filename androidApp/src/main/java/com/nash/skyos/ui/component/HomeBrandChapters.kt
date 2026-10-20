@@ -1,0 +1,94 @@
+package com.nash.skyos.ui.component
+
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.dp
+import com.nash.skyos.ui.theme.*
+
+/** iOS HomeServicesOverview: numbered brand chapters, one open section, real destinations. */
+@Composable
+fun HomeBrandChapters(onOpenMerch: () -> Unit, onOpenStudio: (() -> Unit)?, onPrepareProject: () -> Unit) {
+    var expanded by rememberSaveable { mutableStateOf<String?>(null) }
+    val scheme = MaterialTheme.colorScheme
+    val reduceMotion = rememberSkydownReduceMotion()
+    val ids = listOf("video", "studio", "development", "merch")
+    val titles = listOf("Video", "Studio", "Apps & AI", "Merch")
+    val previews = listOf("Konzept. Kamera. Schnitt.", "Dein Sound. Klar ausgearbeitet.",
+        "Aus einer Idee wird ein Produkt.", "Die Marke wird tragbar.")
+    val details = listOf(
+        "Musikvideos, Content und visuelle Projekte – vom ersten Gedanken bis zum fertigen Schnitt. Gemeinsam klären wir Format, Stil und Umfang.",
+        "Recording, Mixing und Mastering. Wir arbeiten an Performance, Klang und einem Ergebnis, das zur Musik passt.",
+        "App-Entwicklung und KI-Expertise für konkrete Aufgaben. Erst das Problem verstehen, dann Funktionen und Umsetzung sinnvoll aufbauen.",
+        "Eigene Pieces und Kollektionen von 22kydwn. Entdecke verfügbare Designs, Varianten und Produktdetails direkt im Shop.")
+    val accents = listOf(scheme.skydownAccentHighlight(), scheme.skydownAccent(), scheme.skydownAccentMystic(), scheme.skydownText())
+    val icons = listOf(Icons.Default.Videocam, Icons.Default.GraphicEq, Icons.Default.Code, Icons.Default.Checkroom)
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.testTag("home.services")) {
+        Text("22KYDWN / CREATIVE STUDIO", style = MaterialTheme.typography.labelSmall, color = scheme.skydownSecondaryText())
+        Text("Eine Idee.\nDeine Handschrift.", style = SkydownHeroTitleTextStyle)
+        Text("Bild, Sound, digitale Produkte und eigene Pieces. Vier Bereiche, eine kreative Richtung.",
+            style = MaterialTheme.typography.bodyMedium, color = scheme.skydownSecondaryText())
+        ids.forEachIndexed { index, id ->
+            val open = expanded == id
+            val accent = accents[index]
+            Surface(shape = RoundedCornerShape(24.dp),
+                color = scheme.skydownSecondaryBackground().copy(alpha = if (scheme.skydownIsDarkPalette()) .65f else .9f),
+                border = BorderStroke(1.dp, accent.copy(alpha = if (open) .36f else .10f))) {
+                Column {
+                    Surface(onClick = { expanded = if (open) null else id }, color = Color.Transparent,
+                        modifier = Modifier.fillMaxWidth().testTag("home.services.$id")) {
+                        Row(Modifier.padding(18.dp), horizontalArrangement = Arrangement.spacedBy(14.dp),
+                            verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.width(40.dp), horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Text("0${index + 1}", style = MaterialTheme.typography.labelSmall, color = accent)
+                                Icon(icons[index], contentDescription = null, tint = accent)
+                            }
+                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                                Text(titles[index], style = SkydownSectionTitleTextStyle)
+                                Text(previews[index], style = MaterialTheme.typography.bodyMedium,
+                                    color = scheme.skydownSecondaryText())
+                            }
+                            Icon(if (open) Icons.Default.Remove else Icons.Default.Add,
+                                contentDescription = if (open) "Zuklappen" else "Aufklappen", tint = accent)
+                        }
+                    }
+                    AnimatedVisibility(visible = open,
+                        enter = androidx.compose.animation.expandVertically(animationSpec = skydownTween(if (reduceMotion) 0 else 240)) +
+                            androidx.compose.animation.fadeIn(animationSpec = skydownTween(if (reduceMotion) 0 else 240)),
+                        exit = androidx.compose.animation.shrinkVertically(animationSpec = skydownTween(if (reduceMotion) 0 else 240))) {
+                        Column(Modifier.padding(start = 24.dp, end = 24.dp, bottom = 20.dp),
+                            verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                            HorizontalDivider(color = accent.copy(alpha = .22f))
+                            Text(details[index], style = MaterialTheme.typography.bodyLarge, color = scheme.skydownSecondaryText())
+                            FilledTonalButton(onClick = when (id) {
+                                "merch" -> onOpenMerch
+                                "studio" -> onOpenStudio ?: onPrepareProject
+                                else -> onPrepareProject
+                            }, shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth()) {
+                                Text(when {
+                                    id == "merch" -> "Kollektion entdecken"
+                                    id == "studio" && onOpenStudio != null -> "Studio & Leistungen entdecken"
+                                    else -> "Projekt vorbereiten"
+                                })
+                            }
+                            if (id == "studio" && onOpenStudio != null) TextButton(onClick = onPrepareProject) {
+                                Text("Eigenes Projekt vorbereiten")
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

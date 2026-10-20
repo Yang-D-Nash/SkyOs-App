@@ -27,7 +27,12 @@ colour/variant/image counts and name/description edits. Dedicated repository,
 account-bound ViewModel and dialog-scoped lifecycle; server-only load and full
 original-document comparison in the save transaction. Firestore owner rules remain
 the write authority. No price/sale/cost mutations and no actual cloud write performed.
-Create/archive, category/variant/image editing and private pricing remain outstanding.
+Existing variant colour/size/SKU and HTTPS image references are now editable in
+individual disclosures. Save preserves IDs and all non-edited variant fields;
+rejects duplicate size/colour pairs, duplicate local SKUs, malformed image URLs
+and document conflicts. Create/archive, categories, image uploads, new variants
+and private pricing remain outstanding. Release Kotlin compilation/static shop
+guard passed; no live mutation or functional acceptance performed.
 
 Video flow correction: Android now composes filters, player, collapsible film
 selection, production calculator, collapsible equipment and collaborations in

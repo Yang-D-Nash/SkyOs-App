@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.google.firebase.auth.FirebaseAuth
 import com.nash.skyos.data.MerchCatalogMaintenanceRepository
 import com.nash.skyos.data.MerchMaintenanceRecord
+import com.nash.skyos.data.MerchMaintenanceOption
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
@@ -12,7 +13,8 @@ import kotlinx.coroutines.CancellationException
 
 data class MerchMaintenanceState(val records: List<MerchMaintenanceRecord> = emptyList(),
     val busy: Boolean = true, val invalidated: Boolean = false, val message: String? = null,
-    val editing: MerchMaintenanceRecord? = null, val name: String = "", val description: String = "")
+    val editing: MerchMaintenanceRecord? = null, val name: String = "", val description: String = "",
+    val options: List<MerchMaintenanceOption> = emptyList())
 
 class MerchCatalogMaintenanceViewModel : ViewModel() {
     private val repository = MerchCatalogMaintenanceRepository()
@@ -45,10 +47,15 @@ class MerchCatalogMaintenanceViewModel : ViewModel() {
     }
     fun edit(record: MerchMaintenanceRecord?) {
         if (!active() || mutable.value.busy) return
-        mutable.value = mutable.value.copy(editing = record, name = record?.name.orEmpty(), description = record?.description.orEmpty(), message = null)
+        mutable.value = mutable.value.copy(editing = record, name = record?.name.orEmpty(), description = record?.description.orEmpty(),
+            options = record?.options.orEmpty(), message = null)
     }
     fun text(name: String, description: String) {
         if (active() && !mutable.value.busy) mutable.value = mutable.value.copy(name = name, description = description)
+    }
+    fun option(value: MerchMaintenanceOption) {
+        if (active() && !mutable.value.busy) mutable.value = mutable.value.copy(
+            options = mutable.value.options.map { if (it.id == value.id) value else it })
     }
     fun save() {
         val draft = mutable.value
@@ -57,7 +64,7 @@ class MerchCatalogMaintenanceViewModel : ViewModel() {
         mutable.value = draft.copy(busy = true, message = null)
         viewModelScope.launch {
             try {
-                repository.saveText(requireNotNull(uid), record.id, draft.name, draft.description)
+                repository.saveText(requireNotNull(uid), record.id, draft.name, draft.description, draft.options)
                 if (active()) reload()
             } catch (error: Exception) {
                 if (error is CancellationException) throw error

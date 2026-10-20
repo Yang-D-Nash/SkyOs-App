@@ -25,7 +25,7 @@ fun MerchCatalogMaintenanceDialog(onClose: () -> Unit) {
     var query by rememberSaveable { mutableStateOf("") }
     var page by rememberSaveable { mutableIntStateOf(0) }
     var confirmClose by remember { mutableStateOf(false) }
-    val dirty = state.editing?.let { it.name != state.name || it.description != state.description } == true
+    val dirty = state.editing?.let { it.name != state.name || it.description != state.description || it.options != state.options } == true
     val close = { if (dirty) confirmClose = true else onClose() }
     if (confirmClose) AlertDialog(onDismissRequest = { confirmClose = false },
         title = { Text("Änderungen verwerfen?") }, text = { Text("Ungespeicherte Texte gehen verloren.") },
@@ -39,7 +39,7 @@ fun MerchCatalogMaintenanceDialog(onClose: () -> Unit) {
                         Text("Katalogpflege", style = MaterialTheme.typography.headlineSmall)
                         TextButton(onClick = close, enabled = !state.busy) { Text("Schließen") }
                     }
-                    Text("Bestand und Produkttexte · Varianten-, Bilder- und Preisbearbeitung folgen separat.")
+                    Text("Bestand, Texte und bestehende Varianten · Preise und Verkaufsfreigaben bleiben unverändert.")
                     if (state.busy) LinearProgressIndicator(Modifier.fillMaxWidth())
                     state.message?.let { Text(it, color = MaterialTheme.colorScheme.error) }
                 }
@@ -51,6 +51,32 @@ fun MerchCatalogMaintenanceDialog(onClose: () -> Unit) {
                             enabled = !state.busy, minLines = 3, modifier = Modifier.fillMaxWidth())
                         Button(onClick = model::save, enabled = !state.busy && dirty && state.name.isNotBlank()) { Text("Speichern") }
                         TextButton(onClick = { if (dirty) confirmClose = true else model.edit(null) }, enabled = !state.busy) { Text("Zurück zum Bestand") }
+                    }
+                    item {
+                        Text("Varianten", style = MaterialTheme.typography.titleLarge)
+                        Text("Variante aufklappen, um Farbe, Größe, SKU und Bildadressen zu pflegen. Neue Uploads und Variantenanlage folgen separat.")
+                    }
+                    items(state.options, key = { it.id }) { option ->
+                        var expanded by rememberSaveable(state.editing?.id, option.id) { mutableStateOf(false) }
+                        OutlinedCard(Modifier.fillMaxWidth()) {
+                            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                                TextButton(onClick = { expanded = !expanded }) {
+                                    Text("${option.color} · ${option.size} · ${option.images.size} Bilder ${if (expanded) "−" else "+"}")
+                                }
+                                if (expanded) {
+                                    OutlinedTextField(option.color, { model.option(option.copy(color = it)) },
+                                        label = { Text("Farbe") }, enabled = !state.busy, modifier = Modifier.fillMaxWidth())
+                                    OutlinedTextField(option.size, { model.option(option.copy(size = it)) },
+                                        label = { Text("Größe") }, enabled = !state.busy, modifier = Modifier.fillMaxWidth())
+                                    OutlinedTextField(option.sku, { model.option(option.copy(sku = it)) },
+                                        label = { Text("SKU") }, enabled = !state.busy, modifier = Modifier.fillMaxWidth())
+                                    OutlinedTextField(option.images.joinToString("\n"), { value ->
+                                        model.option(option.copy(images = value.split('\n').map(String::trim)))
+                                    }, label = { Text("HTTPS-Bildadressen · eine pro Zeile") },
+                                        enabled = !state.busy, minLines = 2, modifier = Modifier.fillMaxWidth())
+                                }
+                            }
+                        }
                     }
                 } else if (!state.invalidated) {
                     item {

@@ -14,7 +14,7 @@ parity follows from a successful build or equal tokens.
 | Artist | Shared song/video catalogue added; duplicate top-song list removed | Spotlight/player coordination, full visual comparison, editor parity |
 | Home / navigation | Utility row moved ahead of services; numbered single-expansion chapters with matching copy and studio/merch actions | Hero, media, workspace, owner actions, navigation and state comparison |
 | Shop / cart / orders | Shared Firebase source; platform implementations differ | Variant UI, checkout recovery, owner CRUD and fulfillment parity |
-| Video | Android catalogue metadata mapping added | Filters, owner metadata editor and playback coordination |
+| Video | Android catalogue metadata mapping/writing; customer filters for song/artist/channel/format/category, six-item pages; owner create/edit catalogue fields and song selector | iOS-matching visual composition, editor async save recovery, account-change/role acceptance and playback coordination |
 | AI | Separate implementations | History pagination, account switching, streaming/errors, budgets and visual parity |
 | User chat | iOS source exists; Android parity still outstanding | Native inbox/thread/moderation contracts and same feature gates |
 | Settings / profile / auth | Existing native screens | Section order, permissions, forms, destructive actions and all role states |

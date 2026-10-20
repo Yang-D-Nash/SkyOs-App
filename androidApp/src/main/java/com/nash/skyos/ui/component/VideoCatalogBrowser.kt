@@ -1,0 +1,72 @@
+package com.nash.skyos.ui.component
+
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import com.nash.skyos.ui.model.VideoHubItem
+
+/** Bounded customer catalogue with the same metadata dimensions as iOS. */
+@Composable
+fun VideoCatalogBrowser(videos: List<VideoHubItem>, selectedId: String?, onSelect: (VideoHubItem) -> Unit) {
+    var query by rememberSaveable { mutableStateOf("") }
+    var format by rememberSaveable { mutableStateOf("") }
+    var artist by rememberSaveable { mutableStateOf("") }
+    var channel by rememberSaveable { mutableStateOf("") }
+    var category by rememberSaveable { mutableStateOf("") }
+    var song by rememberSaveable { mutableStateOf("") }
+    var page by rememberSaveable { mutableIntStateOf(0) }
+    LaunchedEffect(query, format, artist, channel, category, song) { page = 0 }
+    val results = videos.filter { video ->
+        val text = "${video.title} ${video.catalogSongTitle} ${video.catalogArtists.joinToString()} ${video.notes}"
+        query.split(" ").all { text.contains(it, ignoreCase = true) } &&
+            (format.isBlank() || video.catalogFormat == format) &&
+            (artist.isBlank() || artist in video.catalogArtists) &&
+            (channel.isBlank() || video.catalogChannel.ifBlank { video.projectName } == channel) &&
+            (category.isBlank() || video.catalogCategory == category) &&
+            (song.isBlank() || video.catalogSongId == song)
+    }
+    val lastPage = ((results.size - 1).coerceAtLeast(0) / 6)
+    val current = page.coerceIn(0, lastPage)
+    SkydownCard {
+        Text("Videos entdecken", style = MaterialTheme.typography.titleMedium)
+        SkydownPremiumTextField(query, { query = it }, label = "Song, Artist oder Videotitel", modifier = Modifier.fillMaxWidth())
+        androidx.compose.foundation.lazy.LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            item { BrowserChoice("Format", format, listOf("videos" to "Videos", "shorts" to "Shorts", "streams" to "Livestreams")) { format = it } }
+            item { BrowserChoice("Artist", artist, videos.flatMap { it.catalogArtists }.distinct().sorted().map { it to it }) { artist = it } }
+            item { BrowserChoice("Kanal", channel, videos.map { it.catalogChannel.ifBlank { it.projectName } }.filter { it.isNotBlank() }.distinct().sorted().map { it to it }) { channel = it } }
+            item { BrowserChoice("Kategorie", category, listOf("music" to "Musik", "performance" to "Live & Performance", "backstage" to "Behind the Scenes", "film" to "Film & Projekte")) { category = it } }
+            item { BrowserChoice("Song", song, videos.filter { it.catalogSongId.isNotBlank() }.distinctBy { it.catalogSongId }.map { it.catalogSongId to it.catalogSongTitle.ifBlank { it.title } }.sortedBy { it.second }) { song = it } }
+        }
+        results.drop(current * 6).take(6).forEach { video ->
+            TextButton(onClick = { onSelect(video) }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+                Column(Modifier.fillMaxWidth()) {
+                    Text((if (video.id == selectedId) "▶ " else "") + video.title)
+                    if (video.catalogSongTitle.isNotBlank()) Text(video.catalogSongTitle,
+                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+        }
+        if (results.isEmpty()) Text("Keine passenden Videos.")
+        Text("${results.size} / ${videos.size}", style = MaterialTheme.typography.bodySmall)
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            TextButton(onClick = { page = current - 1 }, enabled = current > 0) { Text("Zurück") }
+            TextButton(onClick = { page = current + 1 }, enabled = current < lastPage) { Text("Weiter") }
+            TextButton(onClick = { query = ""; format = ""; artist = ""; channel = ""; category = ""; song = ""; page = 0 }) { Text("Zurücksetzen") }
+        }
+    }
+}
+
+@Composable
+private fun BrowserChoice(title: String, value: String, options: List<Pair<String, String>>, onChange: (String) -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    Box {
+        OutlinedButton(onClick = { open = true }) { Text("$title: ${options.firstOrNull { it.first == value }?.second ?: "Alle"}") }
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            DropdownMenuItem(text = { Text("Alle") }, onClick = { open = false; onChange("") })
+            options.forEach { (id, label) -> DropdownMenuItem(text = { Text(label) }, onClick = { open = false; onChange(id) }) }
+        }
+    }
+}

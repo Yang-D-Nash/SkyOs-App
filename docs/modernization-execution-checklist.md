@@ -10,6 +10,7 @@ Statusdefinition: `[x]` bedeutet im Quelltext umgesetzt, nicht getestet, install
 - [x] 15 gemeinsame Layoutwerte ausrichten und statischen Vertragscheck ergänzen; Android-Eintritts-/Status-/Dockdauer angleichen.
 - [x] Android-Musik-/Artistkatalog mit Firebase-Metadaten, Preview und Clipauswahl ergänzen; doppelte Songliste entfernen und veraltete Artistantworten abfangen.
 - [x] iOS-Artist-Rail, Fokuskarte und kompakte Songzeilen in Compose ergänzen; Home-Reihenfolge und nummerierte Einzelaufklappung mit Studio-/Merchzielen angleichen. Aktueller Kotlin-Releasequelltext kompiliert.
+- [x] Android-Video-Katalogfelder in Create/Edit bis Firestore verdrahten; Songauswahl, sechs Filterdimensionen einschließlich Suche und Sechserseiten für Kundenkatalog, Sechserseiten für Owner-Bibliothek. Visuelle/Funktionsabnahme offen.
 - [ ] Aktuellen Release-Build, APK-Signatur, visuelle Hell-/Dunkelabnahme und sämtliche weiteren Bereiche abschließen. Keine Gesamtparität behaupten.
 
 ### Gesamtapp: Verlässlichkeitsblock 2026-10-17

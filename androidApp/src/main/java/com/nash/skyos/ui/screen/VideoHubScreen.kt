@@ -66,6 +66,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -521,6 +522,16 @@ fun VideoHubScreen(
                 }
 
                 item {
+                    if (uiState.videos.isNotEmpty()) {
+                        com.nash.skyos.ui.component.VideoCatalogBrowser(uiState.videos, selectedVideo?.id) { video ->
+                            player.pause()
+                            selectedVideoId = video.id
+                            openVideoDestination(video)
+                        }
+                    }
+                }
+
+                item {
                     VideoEquipmentCard(
                         items = uiState.publicConfig.equipmentItems,
                         onSelectItem = { item -> selectedEquipmentItem = item },
@@ -633,6 +644,7 @@ fun VideoHubScreen(
                                 onUpdateNotes = viewModel::updateNotes,
                                 onUpdateExternalVideoUrl = viewModel::updateExternalVideoUrl,
                                 onUpdateVisibility = viewModel::updateNewVideoVisibility,
+                                onUpdateCatalogMetadata = viewModel::updateCatalogMetadata,
                                 onAddExternalVideo = {
                                     dismissKeyboard()
                                     viewModel.addExternalVideo()
@@ -1927,6 +1939,7 @@ private fun VideoUploadCard(
     onUpdateNotes: (String) -> Unit,
     onUpdateExternalVideoUrl: (String) -> Unit,
     onUpdateVisibility: (Boolean) -> Unit,
+    onUpdateCatalogMetadata: (com.nash.skyos.ui.model.VideoCatalogMetadata) -> Unit,
     onAddExternalVideo: () -> Unit,
 ) {
     val uploadAccent = YouTubeRed
@@ -1966,6 +1979,7 @@ private fun VideoUploadCard(
             url = uiState.externalVideoUrl,
             modifier = Modifier.padding(top = 10.dp),
         )
+        com.nash.skyos.ui.component.VideoCatalogEditor(uiState.newCatalogMetadata, uiState.videos, onUpdateCatalogMetadata)
         SkydownPremiumTextField(
             value = uiState.videoTitle,
             onValueChange = onUpdateTitle,
@@ -2337,6 +2351,7 @@ private fun VideoLibraryCard(
 ) {
     val colorScheme = MaterialTheme.colorScheme
     var editingVideoId by rememberSaveable { mutableStateOf<String?>(null) }
+    var libraryPage by rememberSaveable { mutableIntStateOf(0) }
     SkydownCard {
         Column(
             modifier = Modifier.testTag("video.hub.library.header"),
@@ -2424,7 +2439,9 @@ private fun VideoLibraryCard(
                     modifier = Modifier.padding(top = 18.dp),
                     verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingPill),
                 ) {
-                    uiState.videos.forEachIndexed { index, video ->
+                    val lastPage = ((uiState.videos.size - 1).coerceAtLeast(0) / 6)
+                    val currentPage = libraryPage.coerceIn(0, lastPage)
+                    uiState.videos.drop(currentPage * 6).take(6).forEachIndexed { index, video ->
                         VideoLibraryRow(
                             video = video,
                             isSelected = video.id == selectedVideoId,
@@ -2442,14 +2459,23 @@ private fun VideoLibraryCard(
                         if (uiState.isAdmin && editingVideoId == video.id) {
                             VideoOwnerEditPanel(
                                 video = video,
+                                catalogVideos = uiState.videos,
                                 onCancel = { editingVideoId = null },
-                                onSave = { title, projectName, notes, externalUrl, isPublic ->
-                                    if (onEditVideo(video, title, projectName, notes, externalUrl, isPublic)) {
+                                onSave = { title, projectName, notes, externalUrl, isPublic, metadata ->
+                                    val edited = video.copy(catalogSongTitle = metadata.songTitle,
+                                        catalogSongId = metadata.songId, catalogArtists = metadata.artists,
+                                        catalogFormat = metadata.format, catalogChannel = metadata.channel,
+                                        catalogCategory = metadata.category)
+                                    if (onEditVideo(edited, title, projectName, notes, externalUrl, isPublic)) {
                                         editingVideoId = null
                                     }
                                 },
                             )
                         }
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        androidx.compose.material3.TextButton(onClick = { libraryPage = currentPage - 1 }, enabled = currentPage > 0 && editingVideoId == null) { Text("Zurück") }
+                        androidx.compose.material3.TextButton(onClick = { libraryPage = currentPage + 1 }, enabled = currentPage < lastPage && editingVideoId == null) { Text("Weiter") }
                     }
                 }
             }
@@ -2460,8 +2486,9 @@ private fun VideoLibraryCard(
 @Composable
 private fun VideoOwnerEditPanel(
     video: VideoHubItem,
+    catalogVideos: List<VideoHubItem>,
     onCancel: () -> Unit,
-    onSave: (String, String, String, String, Boolean) -> Unit,
+    onSave: (String, String, String, String, Boolean, com.nash.skyos.ui.model.VideoCatalogMetadata) -> Unit,
 ) {
     val colorScheme = MaterialTheme.colorScheme
     var title by rememberSaveable(video.id) { mutableStateOf(video.title) }
@@ -2469,6 +2496,9 @@ private fun VideoOwnerEditPanel(
     var notes by rememberSaveable(video.id) { mutableStateOf(video.notes) }
     var externalUrl by rememberSaveable(video.id) { mutableStateOf(video.openUrl) }
     var isPublic by rememberSaveable(video.id) { mutableStateOf(video.isPublic) }
+    var metadata by remember(video.id) { mutableStateOf(com.nash.skyos.ui.model.VideoCatalogMetadata(
+        video.catalogSongTitle, video.catalogSongId, video.catalogArtists, video.catalogFormat,
+        video.catalogChannel, video.catalogCategory)) }
 
     Column(
         modifier = Modifier
@@ -2525,6 +2555,7 @@ private fun VideoOwnerEditPanel(
             minLines = 2,
         )
         YouTubeLinkPreview(url = externalUrl)
+        com.nash.skyos.ui.component.VideoCatalogEditor(metadata, catalogVideos) { metadata = it }
         SkydownPremiumTextField(
             value = notes,
             onValueChange = { notes = it.take(1_000) },
@@ -2550,7 +2581,7 @@ private fun VideoOwnerEditPanel(
             )
             BrandActionButton(
                 text = stringResource(R.string.video_action_save),
-                onClick = { onSave(title, projectName, notes, externalUrl, isPublic) },
+                onClick = { onSave(title, projectName, notes, externalUrl, isPublic, metadata.normalized()) },
                 accent = colorScheme.skydownAccent(),
                 modifier = Modifier.weight(1f),
                 enabled = title.isNotBlank() &&

@@ -28,6 +28,7 @@ data class VideoHubUploadRequest(
 )
 
 data class ExternalVideoHubRequest(
+    val catalogMetadata: com.nash.skyos.ui.model.VideoCatalogMetadata = com.nash.skyos.ui.model.VideoCatalogMetadata(),
     val title: String,
     val projectName: String,
     val email: String,
@@ -37,6 +38,7 @@ data class ExternalVideoHubRequest(
 )
 
 data class VideoHubUpdateRequest(
+    val catalogMetadata: com.nash.skyos.ui.model.VideoCatalogMetadata = com.nash.skyos.ui.model.VideoCatalogMetadata(),
     val title: String,
     val projectName: String,
     val notes: String,
@@ -152,7 +154,7 @@ open class VideoHubService(
                 "embedURL" to source.embedUrl.orEmpty(),
                 "sourceFileID" to source.sourceFileId.orEmpty(),
                 "createdAt" to FieldValue.serverTimestamp(),
-            ),
+            ).apply { putAll(request.catalogMetadata.fields()) },
         ).await()
     }
 
@@ -198,6 +200,7 @@ open class VideoHubService(
         if (!request.isPublic) {
             updates["isHomeFeatured"] = false
         }
+        updates.putAll(request.catalogMetadata.fields())
 
         firestore.collection(collectionName)
             .document(video.id)
@@ -382,6 +385,8 @@ open class VideoHubService(
                 ?: data["sourceReleasePlaylistID"] as? String ?: "",
             catalogArtists = (data["catalogArtistNames"] as? List<*>)?.filterIsInstance<String>().orEmpty(),
             catalogFormat = data["sourceContentKind"] as? String ?: "",
+            catalogChannel = data["catalogChannel"] as? String ?: "",
+            catalogCategory = data["catalogCategory"] as? String ?: "",
         )
     }
 

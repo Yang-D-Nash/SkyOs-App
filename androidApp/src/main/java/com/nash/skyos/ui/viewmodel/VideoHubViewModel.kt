@@ -43,6 +43,9 @@ class VideoHubViewModel(
         observePublicConfig()
         viewModelScope.launch {
             AppContainer.currentUser.collectLatest { user ->
+                if (currentUser?.id != user?.id) {
+                    _uiState.update { it.copy(newCatalogMetadata = com.nash.skyos.ui.model.VideoCatalogMetadata()) }
+                }
                 currentUser = user
                 val nextIsAdmin = user?.canManageVideos == true
                 _uiState.update { state ->
@@ -76,6 +79,10 @@ class VideoHubViewModel(
 
     fun updateTitle(value: String) {
         _uiState.update { it.copy(videoTitle = value) }
+    }
+
+    fun updateCatalogMetadata(value: com.nash.skyos.ui.model.VideoCatalogMetadata) {
+        if (_uiState.value.isAdmin) _uiState.update { it.copy(newCatalogMetadata = value) }
     }
 
     fun updateProjectName(value: String) {
@@ -244,6 +251,7 @@ class VideoHubViewModel(
             runCatching {
                 videoHubService.addExternalVideo(
                     request = ExternalVideoHubRequest(
+                        catalogMetadata = currentState.newCatalogMetadata.normalized(),
                         title = trimmedTitle,
                         projectName = trimmedProject,
                         email = trimmedEmail,
@@ -257,6 +265,7 @@ class VideoHubViewModel(
                 _uiState.update {
                     it.copy(
                         videoTitle = "",
+                        newCatalogMetadata = com.nash.skyos.ui.model.VideoCatalogMetadata(),
                         notes = "",
                         externalVideoUrl = "",
                         isNewVideoPublic = true,
@@ -354,6 +363,9 @@ class VideoHubViewModel(
                 videoHubService.updateVideo(
                     video = video,
                     request = VideoHubUpdateRequest(
+                        catalogMetadata = com.nash.skyos.ui.model.VideoCatalogMetadata(
+                            video.catalogSongTitle, video.catalogSongId, video.catalogArtists,
+                            video.catalogFormat, video.catalogChannel, video.catalogCategory),
                         title = trimmedTitle,
                         projectName = trimmedProject,
                         notes = trimmedNotes,

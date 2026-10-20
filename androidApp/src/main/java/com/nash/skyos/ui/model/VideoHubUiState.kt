@@ -34,6 +34,8 @@ data class VideoHubItem(
     val catalogSongId: String = "",
     val catalogArtists: List<String> = emptyList(),
     val catalogFormat: String = "",
+    val catalogChannel: String = "",
+    val catalogCategory: String = "",
 ) {
     val provider: ExternalMediaProvider
         get() = ExternalMediaProvider.from(sourceProvider)
@@ -109,6 +111,7 @@ private fun isDirectVideoPlaybackUrl(rawValue: String): Boolean {
 }
 
 data class VideoHubUiState(
+    val newCatalogMetadata: VideoCatalogMetadata = VideoCatalogMetadata(),
     val videoTitle: String = "",
     val projectName: String = "",
     val email: String = "",

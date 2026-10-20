@@ -1,4 +1,6 @@
 <resources>
+    <string name="music_discovery_title">Künstler entdecken</string>
+    <string name="music_discovery_hint">Wähle einen Namen. Entdecke seine Welt.</string>
     <string name="music_entry_subtitle">Aus dem Studio. Auf die Straße.</string>
     <string name="music_entry_focus">Im Fokus</string>
     <string name="music_entry_artist">Artist entdecken</string>

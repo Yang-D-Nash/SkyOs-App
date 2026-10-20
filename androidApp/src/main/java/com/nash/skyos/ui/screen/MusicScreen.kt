@@ -269,6 +269,7 @@ fun MusicScreen(
                         Column(verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingCompact)) {
                             Text(screenHeader.musicHubEyebrow.ifBlank { "22KYDWN / SOUND" },
                                 style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Box(Modifier.size(width = 32.dp, height = 3.dp).background(MaterialTheme.colorScheme.primary))
                             Text(screenHeader.musicHubTitle.ifBlank { stringResource(R.string.tabs_music) },
                                 style = com.nash.skyos.ui.theme.SkydownSectionTitleTextStyle)
                             Text(screenHeader.musicHubSubtitle.ifBlank { stringResource(R.string.music_entry_subtitle) },
@@ -302,6 +303,13 @@ fun MusicScreen(
                             tracksLoading = uiState.isLoading,
                             tracksError = uiState.errorMessage,
                         )
+                        onOpenStudio?.let { open ->
+                            com.nash.skyos.ui.component.BrandActionButton(
+                                text = "Studio · Record, mix & master", onClick = open,
+                                accent = MaterialTheme.colorScheme.secondary,
+                                modifier = Modifier.fillMaxWidth().testTag("music.studio.open"), filled = false,
+                            )
+                        }
                     }
                 }
             }
@@ -412,6 +420,10 @@ private fun ArtistPagerCard(
     onSearchChange: (String) -> Unit,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingCompact)) {
+    Box(Modifier.size(width = 32.dp, height = 3.dp).background(MaterialTheme.colorScheme.primary))
+    Text(stringResource(R.string.music_discovery_title), style = com.nash.skyos.ui.theme.SkydownSectionTitleTextStyle)
+    if (search.isBlank()) Text(stringResource(R.string.music_discovery_hint),
+        style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
     SkydownPremiumTextField(value = search, onValueChange = onSearchChange,
         label = stringResource(R.string.music_search_artists), singleLine = true,
         modifier = Modifier.fillMaxWidth().testTag("music.artist.search"))

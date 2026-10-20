@@ -45,7 +45,13 @@ fun MusicListeningStage(artist: String, spotifyUrl: String, onOpenArtist: (() ->
                     page?.tagline?.takeIf { it.isNotBlank() }?.let { Text(it, color = Color.White.copy(alpha = .9f)) }
                 }
             }
-            Column(modifier = Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (LocalDensity.current.fontScale < 1.5f) Row(
+                modifier = Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (onOpenArtist != null) BrandActionButton(stringResource(R.string.music_entry_artist), onOpenArtist,
+                    MaterialTheme.colorScheme.primary, modifier = Modifier.weight(1f))
+                BrandActionButton("In Spotify", { openExternalLink(context, spotifyUrl) }, MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.weight(1f), filled = false)
+            } else Column(modifier = Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (onOpenArtist != null) BrandActionButton(stringResource(R.string.music_entry_artist), onOpenArtist,
                     MaterialTheme.colorScheme.primary, modifier = Modifier.fillMaxWidth())
                 BrandActionButton("In Spotify", { openExternalLink(context, spotifyUrl) }, MaterialTheme.colorScheme.primary,

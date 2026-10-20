@@ -60,10 +60,17 @@ fun ArtistMusicVideoCatalog(
     var limit by rememberSaveable(artist) { mutableIntStateOf(6) }
     var expanded by rememberSaveable(artist) { mutableStateOf(false) }
     var format by rememberSaveable(artist) { mutableStateOf("") }
+    var category by rememberSaveable(artist) { mutableStateOf("") }
+    var categoryMenu by remember { mutableStateOf(false) }
     val credited = remember(videos, artist) { ArtistVideoCatalogViewModel.forArtist(videos, artist) }
+    val categories = credited.map { it.catalogCategory.trim() }.filter { it.isNotEmpty() }.distinct().sorted()
+    LaunchedEffect(categories) { if (category.isNotBlank() && category !in categories) category = "" }
     val groups = credited.groupBy { it.catalogSongId.ifBlank { "video:${it.id}" } }
         .values.sortedBy { it.first().catalogSongTitle.ifBlank { it.first().title }.lowercase() }
-    val results = groups.map { group -> group.filter { format.isBlank() || it.catalogFormat == format } }
+    val results = groups.map { group -> group.filter {
+        (format.isBlank() || it.catalogFormat == format) &&
+            (category.isBlank() || it.catalogCategory.trim() == category)
+    } }
         .filter { group -> group.any {
         "${it.title} ${it.catalogSongTitle} ${it.catalogArtists.joinToString()}".contains(search, ignoreCase = true)
     } }
@@ -128,6 +135,21 @@ fun ArtistMusicVideoCatalog(
                         item { FilterChip(selected = format == "", onClick = { format = ""; limit = 6 }, label = { Text("Alle") }) }
                         item { FilterChip(selected = format == "videos", onClick = { format = "videos"; limit = 6 }, label = { Text("Videos") }) }
                         item { FilterChip(selected = format == "shorts", onClick = { format = "shorts"; limit = 6 }, label = { Text("Shorts") }) }
+                    }
+                    if (categories.isNotEmpty()) Column {
+                        OutlinedButton(onClick = { categoryMenu = true }, modifier = Modifier.fillMaxWidth()) {
+                            Text(category.ifBlank { "Alle Kategorien" })
+                        }
+                        DropdownMenu(expanded = categoryMenu, onDismissRequest = { categoryMenu = false }) {
+                            DropdownMenuItem(text = { Text("Alle Kategorien") }, onClick = {
+                                category = ""; limit = 6; categoryMenu = false
+                            })
+                            categories.forEach { value ->
+                                DropdownMenuItem(text = { Text(value) }, onClick = {
+                                    category = value; limit = 6; categoryMenu = false
+                                })
+                            }
+                        }
                     }
                     results.take(limit).forEach { group ->
                         Text(group.first().catalogSongTitle.ifBlank { group.first().title },

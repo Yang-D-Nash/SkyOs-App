@@ -18,6 +18,7 @@ fun VideoCatalogBrowser(videos: List<VideoHubItem>, selectedId: String?, onSelec
     var category by rememberSaveable { mutableStateOf("") }
     var song by rememberSaveable { mutableStateOf("") }
     var page by rememberSaveable { mutableIntStateOf(0) }
+    var showsClips by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(query, format, artist, channel, category, song) { page = 0 }
     val results = videos.filter { video ->
         val text = "${video.title} ${video.catalogSongTitle} ${video.catalogArtists.joinToString()} ${video.notes}"
@@ -37,9 +38,20 @@ fun VideoCatalogBrowser(videos: List<VideoHubItem>, selectedId: String?, onSelec
             item { BrowserChoice("Format", format, listOf("videos" to "Videos", "shorts" to "Shorts", "streams" to "Livestreams")) { format = it } }
             item { BrowserChoice("Artist", artist, videos.flatMap { it.catalogArtists }.distinct().sorted().map { it to it }) { artist = it } }
             item { BrowserChoice("Kanal", channel, videos.map { it.catalogChannel.ifBlank { it.projectName } }.filter { it.isNotBlank() }.distinct().sorted().map { it to it }) { channel = it } }
-            item { BrowserChoice("Kategorie", category, listOf("music" to "Musik", "performance" to "Live & Performance", "backstage" to "Behind the Scenes", "film" to "Film & Projekte")) { category = it } }
+            item { BrowserChoice("Kategorie", category, videos.map { it.catalogCategory.trim() }.filter { it.isNotEmpty() }.distinct().sorted().map {
+                it to when (it) { "music" -> "Musik"; "performance" -> "Live & Performance"; "backstage" -> "Behind the Scenes"; "film" -> "Film & Projekte"; else -> it }
+            }) { category = it } }
             item { BrowserChoice("Song", song, videos.filter { it.catalogSongId.isNotBlank() }.distinctBy { it.catalogSongId }.map { it.catalogSongId to it.catalogSongTitle.ifBlank { it.title } }.sortedBy { it.second }) { song = it } }
         }
+        TextButton(onClick = { showsClips = !showsClips }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+            Column(Modifier.weight(1f)) {
+                Text("Film auswählen", style = MaterialTheme.typography.titleMedium)
+                videos.firstOrNull { it.id == selectedId }?.let { Text(it.title, style = MaterialTheme.typography.bodySmall) }
+            }
+            Text(if (showsClips) "−" else "+", style = MaterialTheme.typography.titleLarge)
+        }
+        androidx.compose.animation.AnimatedVisibility(visible = showsClips) {
+        Column {
         results.drop(current * 6).take(6).forEach { video ->
             TextButton(onClick = { onSelect(video) }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
                 Column(Modifier.fillMaxWidth()) {
@@ -50,10 +62,15 @@ fun VideoCatalogBrowser(videos: List<VideoHubItem>, selectedId: String?, onSelec
             }
         }
         if (results.isEmpty()) Text("Keine passenden Videos.")
+        if (lastPage > 0) Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            TextButton(onClick = { page = current - 1 }, enabled = current > 0) { Text("Zurück") }
+            Text("${current + 1} / ${lastPage + 1}")
+            TextButton(onClick = { page = current + 1 }, enabled = current < lastPage) { Text("Weiter") }
+        }
+        }
+        }
         Text("${results.size} / ${videos.size}", style = MaterialTheme.typography.bodySmall)
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            TextButton(onClick = { page = current - 1 }, enabled = current > 0) { Text("Zurück") }
-            TextButton(onClick = { page = current + 1 }, enabled = current < lastPage) { Text("Weiter") }
             TextButton(onClick = { query = ""; format = ""; artist = ""; channel = ""; category = ""; song = ""; page = 0 }) { Text("Zurücksetzen") }
         }
     }

@@ -6,6 +6,8 @@ Statusdefinition: `[x]` bedeutet im Quelltext umgesetzt, nicht getestet, install
 
 ### Plattformangleichung 2026-10-20
 
+- [x] Tatsächlich vorgeschalteten Android-Altmusikhub entfernen: Musik öffnet direkt den Katalog, Artist-/Studiorückkehr dorthin, Studioaktion sichtbar. Discoveryüberschrift/Akzent und adaptive Fokusaktionen angleichen; Videofilmliste separat einklappbar mit sichtbaren Filtern und datenbasierten Kategorien. Künstlerkatalog-Kategoriefilter ergänzen. Kotlin-Kompilierung statt Funktions-/Sichtabnahme.
+
 - [x] Android-Arrival aus großem Composition Root als eigene Komponente nach iOS-Hierarchie aufbauen: identische Kerntexte, Logo-Luminanzmaske, Home und drei direkte Ziele, große Schrift/Scroll. Alte Landing-Implementierung entfernen. Musik-Masthead aus Konfiguration, Artistbild-Fallback und markenkonforme Aktionen angleichen. Kotlin-Releasekompilierung; visueller Vergleich und Gesamtparität bleiben offen.
 
 - [x] Vorhandene Firebase-Farbbilder lesend bestätigen und Vorschau von Größen-/Kaufprüfung trennen: iOS sofortige Farbvorschau, Android-Variantenbildmodell/Mapping und Detail-/Vollbildgalerie ergänzen. Swift-Syntax, Release-Kotlin und Shopguard bestanden; iOS-Vollbuild, Geräteabnahme und Veröffentlichung offen. Keine Firebaseänderung.

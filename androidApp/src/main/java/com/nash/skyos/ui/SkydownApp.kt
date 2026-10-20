@@ -1801,10 +1801,10 @@ private fun ZweizweiMusicLaneScreen(
     val useCompactHubVisuals = compactLayout || compactVisualDensity
     val artistPages by ArtistPagesStore.pages.collectAsState()
     val musicHubSocialLinks = remember(artistPages) { resolvedMusicHubSocialLinks() }
-    var destination by rememberSaveable { mutableStateOf(ZweizweiMusicDestination.Hub) }
+    var destination by rememberSaveable { mutableStateOf(ZweizweiMusicDestination.Catalog) }
     var catalogInitialArtist by rememberSaveable { mutableStateOf<String?>(null) }
     var selectedArtistPage by rememberSaveable { mutableStateOf<String?>(null) }
-    var artistPageReturnDestination by rememberSaveable { mutableStateOf(ZweizweiMusicDestination.Hub) }
+    var artistPageReturnDestination by rememberSaveable { mutableStateOf(ZweizweiMusicDestination.Catalog) }
     var highlightedSocialArtist by rememberSaveable { mutableStateOf("JANNO") }
     val hubListState = rememberLazyListState()
     val hubHorizontalPadding = if (useCompactHubVisuals) 15.dp else 16.dp
@@ -1817,7 +1817,7 @@ private fun ZweizweiMusicLaneScreen(
         val requestedArtist = artistPageRequest?.trim().orEmpty()
         if (requestedArtist.isBlank()) return@LaunchedEffect
         selectedArtistPage = requestedArtist
-        artistPageReturnDestination = ZweizweiMusicDestination.Hub
+        artistPageReturnDestination = ZweizweiMusicDestination.Catalog
         destination = ZweizweiMusicDestination.ArtistPage
         onConsumeArtistPageRequest()
     }
@@ -1828,190 +1828,10 @@ private fun ZweizweiMusicLaneScreen(
             .skydownSelectionFeedback(trigger = destination),
     ) {
         when (destination) {
-        ZweizweiMusicDestination.Hub -> Scaffold(
-            containerColor = MaterialTheme.colorScheme.background,
-            contentWindowInsets = WindowInsets(0, 0, 0, 0),
-            topBar = {
-                TopAppBar(
-                    title = {
-                        SkydownTopBarTitle(
-                            title = stringResource(R.string.tabs_music),
-                            subtitle = if (compactLayout) null else stringResource(R.string.music_hub_subtitle),
-                        )
-                    },
-                    navigationIcon = if (onBackToLanding != null) {
-                        {
-                            SkydownPremiumIconAction(
-                                icon = Icons.AutoMirrored.Filled.ArrowBack,
-                                contentDescription = stringResource(R.string.common_back),
-                                onClick = onBackToLanding,
-                                modifier = Modifier.padding(start = 8.dp),
-                                size = SkydownUiTokens.iconActionCompactSurfaceSize,
-                                iconSize = SkydownUiTokens.buttonCompactIconSize,
-                            )
-                        }
-                    } else {
-                        {}
-                    },
-                    actions = {
-                        AppTopBarSessionActions(
-                            onOpenCart = onOpenCart,
-                            onOpenProfile = onOpenProfile,
-                            onOpenSettings = onOpenSettings,
-                            onGuestSignIn = onGuestSignIn,
-                            dense = useCompactHubVisuals,
-                        )
-                    },
-                    colors = skydownTopBarColors(),
-                )
-            },
-        ) { innerPadding ->
-            BoxWithConstraints(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .skydownAtmosphereBackground(
-                        primaryColor = SpotifyGreen,
-                        secondaryColor = MaterialTheme.colorScheme.secondary,
-                        primaryAlpha = 0.095f,
-                        secondaryAlpha = 0.060f,
-                    ),
-            ) {
-                val isWideLayout = maxWidth >= 900.dp
-                val contentMaxWidth = when {
-                    isWideLayout -> maxWidth
-                    maxWidth >= 640.dp -> 620.dp
-                    else -> maxWidth
-                }
-                val isShortHubHeight = !isWideLayout && maxHeight < 760.dp
-                val resolvedHubHorizontalPadding = if (isShortHubHeight) 12.dp else hubHorizontalPadding
-                val resolvedHubTopPadding = if (isShortHubHeight) 8.dp else hubTopPadding
-                val resolvedHubBottomPadding = if (isShortHubHeight) 14.dp else hubBottomPadding
-                val resolvedHubSectionSpacing = if (isShortHubHeight) 7.dp else hubSectionSpacing
-                val songDetailText = if (isShortHubHeight) {
-                    stringResource(R.string.music_hub_song_detail_short)
-                } else {
-                    stringResource(R.string.music_hub_song_detail_long)
-                }
-                val beatDetailText = if (isShortHubHeight) {
-                    stringResource(R.string.music_hub_beat_detail_short)
-                } else {
-                    stringResource(R.string.music_hub_beat_detail_long)
-                }
-                val studioDetailText = if (isShortHubHeight) {
-                    stringResource(R.string.music_hub_studio_detail_short)
-                } else {
-                    stringResource(R.string.music_hub_studio_detail_long)
-                }
-                val useAnchoredHubLayout = !isWideLayout && maxHeight >= 900.dp && maxWidth < 560.dp
-                val hubBottomScrollReserve = when {
-                    useAnchoredHubLayout -> 180.dp
-                    isShortHubHeight -> 104.dp
-                    else -> 144.dp
-                }
-                val screenHeaderSettings by AppContainer.screenHeaderSettingsRepository.settings.collectAsStateWithLifecycle()
-
-                Box(
-                    modifier = Modifier.fillMaxSize(),
-                    contentAlignment = Alignment.TopCenter,
-                ) {
-                    LazyColumn(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .widthIn(max = contentMaxWidth)
-                            .testTag("music.hub.root"),
-                        state = hubListState,
-                        contentPadding = PaddingValues(
-                            start = resolvedHubHorizontalPadding,
-                            top = innerPadding.calculateTopPadding() + resolvedHubTopPadding,
-                            end = resolvedHubHorizontalPadding,
-                            bottom = innerPadding.calculateBottomPadding() + resolvedHubBottomPadding + hubBottomScrollReserve,
-                        ),
-                        verticalArrangement = Arrangement.spacedBy(resolvedHubSectionSpacing),
-                        userScrollEnabled = true,
-                    ) {
-                        item {
-                            BrandHeroCard(
-                                eyebrow = screenHeaderSettings.musicHubEyebrow.ifBlank { stringResource(R.string.brand_system_name) },
-                                title = screenHeaderSettings.musicHubTitle.ifBlank { stringResource(R.string.tabs_music) },
-                                subtitle = screenHeaderSettings.musicHubSubtitle.ifBlank { stringResource(R.string.music_hub_subtitle) },
-                                detail = screenHeaderSettings.musicHubDetail.ifBlank { stringResource(R.string.music_hub_detail) },
-                                modifier = Modifier.heightIn(min = if (useCompactHubHero) 236.dp else 268.dp),
-                                backgroundImageUrl = screenHeaderSettings.musicHubImageUrl.ifBlank { null },
-                                accent = SpotifyGreen,
-                                secondaryAccent = MaterialTheme.colorScheme.secondary,
-                                marks = listOf(BrandArtwork.Zweizwei),
-                                compactVisualDensity = useCompactHubHero,
-                                edgeToEdge = true,
-                                topContentPadding = 0.dp,
-                                onSurfaceClick = {
-                                    catalogInitialArtist = "JANNO"
-                                    destination = ZweizweiMusicDestination.Catalog
-                                },
-                            ) {
-                                Row(horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingMicro)) {
-                                    BrandPill(
-                                        text = stringResource(R.string.music_hub_catalog_title),
-                                        tint = MaterialTheme.colorScheme.primary,
-                                        onClick = {
-                                            catalogInitialArtist = "JANNO"
-                                            destination = ZweizweiMusicDestination.Catalog
-                                        },
-                                    )
-                                    BrandPill(
-                                        text = stringResource(R.string.music_hub_studio_title),
-                                        tint = MaterialTheme.colorScheme.tertiary,
-                                        onClick = { destination = ZweizweiMusicDestination.NicmaProducer },
-                                    )
-                                }
-                            }
-                        }
-
-                        item {
-                            MusicHubQuickActions(
-                                onOpenCatalog = {
-                                    catalogInitialArtist = "JANNO"
-                                    destination = ZweizweiMusicDestination.Catalog
-                                },
-                                onOpenStudio = { destination = ZweizweiMusicDestination.NicmaProducer },
-                                activeSocialTitle = highlightedSocialArtist,
-                                links = musicHubSocialLinks,
-                                onOpenArtistPage = { artistName ->
-                                    selectedArtistPage = artistName
-                                    artistPageReturnDestination = ZweizweiMusicDestination.Hub
-                                    destination = ZweizweiMusicDestination.ArtistPage
-                                },
-                                onOpenSpotify = { spotifyUrl ->
-                                    openExternalLink(context, spotifyUrl)
-                                },
-                                onOpenSocialLink = {
-                                    highlightedSocialArtist = musicHubSocialLinks
-                                        .firstOrNull { link -> link.url == it }
-                                        ?.title
-                                        ?: highlightedSocialArtist
-                                    openExternalLink(context, it)
-                                },
-                            )
-                        }
-
-                        item {
-                            Spacer(
-                                modifier = Modifier
-                                    .height(if (isShortHubHeight) 24.dp else 36.dp)
-                                    .testTag("music.hub.scroll.end"),
-                            )
-                        }
-                    }
-                }
-            }
-        }
-
-        ZweizweiMusicDestination.Catalog -> MusicScreen(
+        ZweizweiMusicDestination.Hub, ZweizweiMusicDestination.Catalog -> MusicScreen(
             initialArtist = catalogInitialArtist,
             onArtistContextChange = { highlightedSocialArtist = it },
-            onBack = {
-                catalogInitialArtist = null
-                destination = ZweizweiMusicDestination.Hub
-            },
+            onBack = onBackToLanding,
             onOpenStudio = { destination = ZweizweiMusicDestination.NicmaProducer },
             onOpenCart = onOpenCart,
             onOpenProfile = onOpenProfile,
@@ -2031,7 +1851,7 @@ private fun ZweizweiMusicLaneScreen(
         )
 
         ZweizweiMusicDestination.NicmaProducer -> NicmaProducerScreen(
-            onBack = { destination = ZweizweiMusicDestination.Hub },
+            onBack = { destination = ZweizweiMusicDestination.Catalog },
         )
         }
     }

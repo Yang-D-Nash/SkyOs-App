@@ -22,6 +22,16 @@ parity follows from a successful build or equal tokens.
 
 ## Verification
 
+Music navigation correction: Android's top-level route still opened a legacy hub
+before the improved catalogue. That hub implementation is removed; Hub/Catalog
+restore values both resolve directly to MusicScreen, without an extra back step.
+Artist and Studio return to the catalogue; Studio remains reachable from Music.
+Discovery headings/accent rules and adaptive focus actions now follow iOS.
+Video catalogue controls stay visible while the six-item film selection is
+collapsed by default; category options come from actual catalogue values.
+Artist music/video catalogue also exposes existing category metadata. These
+changes compile; screenshot/interaction acceptance remains outstanding.
+
 Colour preview correction: live read-only audit confirmed 17 pieces, 33 colourways
 and 149 variants with two image references each; sampled MAIN colour images returned
 HTTP 200. iOS preview no longer requires a size and falls back only within the same

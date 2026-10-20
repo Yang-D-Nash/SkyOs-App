@@ -23,6 +23,18 @@ val detektAll =
     }
 
 subprojects {
+    // AppleDouble sidecars on external macOS volumes can masquerade as .class
+    // files to D8/R8. Cleanup hooks alone race with metadata recreation. Keep
+    // generated artifacts on the internal filesystem, including Studio builds.
+    if (System.getProperty("os.name").startsWith("Mac") && rootDir.absolutePath.startsWith("/Volumes/")) {
+        val checkoutKey = java.security.MessageDigest.getInstance("SHA-256")
+            .digest(rootDir.canonicalPath.toByteArray(Charsets.UTF_8))
+            .take(8).joinToString("") { "%02x".format(it) }
+        val internalBuildRoot = java.io.File(
+            System.getProperty("user.home"), "Library/Caches/SkyOS/gradle-builds/$checkoutKey",
+        )
+        layout.buildDirectory.set(internalBuildRoot.resolve(project.path.trim(':').replace(':', '/')))
+    }
     val cleanupRootPaths =
         listOf(
             layout.buildDirectory.get().asFile.absolutePath,

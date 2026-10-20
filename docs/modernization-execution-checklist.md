@@ -6,6 +6,8 @@ Statusdefinition: `[x]` bedeutet im Quelltext umgesetzt, nicht getestet, install
 
 ### Plattformangleichung 2026-10-20
 
+- [x] Android-Build auf externem macOS-Volume gegen AppleDouble-Klassendateien absichern: generierte Subprojekt-Artefakte liegen unter ~/Library/Caches/SkyOS/gradle-builds mit checkout-spezifischem Schlüssel statt auf /Volumes. Vorhandene Quelldaten/alte Buildordner bleiben unverändert. Gradle-Sync in Studio erforderlich; keine Funktionsabnahme daraus ableiten.
+
 - [x] Android-Benachrichtigungseinstellung wie iOS als echte Systemstatuskarte statt simulierter App-Schalter darstellen; separate wertbasierte Komponente, DE/EN-Texte und mindestens 48-dp-Aktion zu Android-Einstellungen. Bestehender Resume-Abgleich bleibt erhalten; einzelne Kanalzustände werden nicht als geprüft behauptet. Geräteabnahme offen.
 
 - [x] iOS als verbindliche visuelle/funktionale Referenz festhalten; Screen-/Bereichsledger in platform-parity-2026-10-20.md.

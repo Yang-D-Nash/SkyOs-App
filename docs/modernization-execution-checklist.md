@@ -6,6 +6,8 @@ Statusdefinition: `[x]` bedeutet im Quelltext umgesetzt, nicht getestet, install
 
 ### Plattformangleichung 2026-10-20
 
+- [x] Android-Variantenbilder per Systemfotopicker hochladen: vorhandenen serverseitigen Asset-Slot-Adapter wiederverwenden, Vorbereitung auf IO-Dispatcher, Produkt-/Varianten-/Kontobindung, Acht-Bild-Grenze und Vorschau. Explizites Katalogspeichern nötig. Release-Kotlin/Shopguard bestanden; kein echter Upload. Verwaiste Draftdateien/Bildreihenfolge/Produktbilder und Funktionsabnahme offen.
+
 - [x] Android-Kategorieneditor: ausgeblendete Entwürfe anlegen; Name, Untertitel, HTTPS-Bild, Sortierzahl und Entwurfssichtbarkeit pflegen. Create-only-/Originalvergleich, beständige IDs/Slugs, Fehlerversuch behält Entwurf und Verwerfbestätigung. Ausblenden sichtbarer Kategorien/Löschen mangels sicherem Referenzprotokoll gesperrt; keine Liveänderung. Release-Kotlin/Shopguard bestanden.
 
 - [x] Android-Einstellungsnavigation wie iOS als Bereichsmenü mit Erklärung statt drei horizontalen Segmentflächen; konten-/rollenabhängige Optionen und DE/EN. Katalogeditor: „Zurück zum Bestand“ nach Verwerfen schließt nicht mehr die gesamte Pflege. Visuelle und funktionale Abnahme offen.

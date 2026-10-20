@@ -22,6 +22,14 @@ parity follows from a successful build or equal tokens.
 
 ## Verification
 
+Android existing-variant image upload now uses the same editable-asset upload-slot
+contract as iOS, via the existing image adapter and background preparation. Photo
+picker results bind to product/variant and current account; save remains explicit,
+with eight-image limit and previews. No upload was executed. Orphan cleanup for
+uploaded-but-discarded drafts, image ordering/removal, product-level uploads and
+functional upload/permission acceptance remain outstanding. Release Kotlin and
+shop static checks passed; no deployment.
+
 Android category metadata editor now creates hidden drafts and edits name,
 subtitle, image URL, sort order and draft visibility. Category ID remains stable;
 new slug derives from name, existing nonempty slug is preserved. Create-only or

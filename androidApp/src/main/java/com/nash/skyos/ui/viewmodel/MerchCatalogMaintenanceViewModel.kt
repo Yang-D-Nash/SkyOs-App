@@ -11,6 +11,11 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import android.content.ContentResolver
+import android.net.Uri
+import com.nash.skyos.data.EditableImageAssetRepository
 
 data class MerchMaintenanceState(val records: List<MerchMaintenanceRecord> = emptyList(),
     val busy: Boolean = true, val invalidated: Boolean = false, val message: String? = null,
@@ -20,6 +25,7 @@ data class MerchMaintenanceState(val records: List<MerchMaintenanceRecord> = emp
 
 class MerchCatalogMaintenanceViewModel : ViewModel() {
     private val repository = MerchCatalogMaintenanceRepository()
+    private val imageRepository = EditableImageAssetRepository()
     private val auth = FirebaseAuth.getInstance()
     private val uid = auth.currentUser?.uid
     private val mutable = MutableStateFlow(MerchMaintenanceState())
@@ -59,6 +65,31 @@ class MerchCatalogMaintenanceViewModel : ViewModel() {
     fun option(value: MerchMaintenanceOption) {
         if (active() && !mutable.value.busy) mutable.value = mutable.value.copy(
             options = mutable.value.options.map { if (it.id == value.id) value else it })
+    }
+    fun uploadVariantImage(expectedProductId: String, optionId: String, uri: Uri, resolver: ContentResolver) {
+        val draft = mutable.value
+        val productId = draft.editing?.id ?: return
+        if (productId != expectedProductId) return
+        val option = draft.options.singleOrNull { it.id == optionId } ?: return
+        if (!active() || draft.busy || option.images.filter(String::isNotBlank).size >= 8) return
+        mutable.value = draft.copy(busy = true, message = null)
+        viewModelScope.launch {
+            try {
+                val result = withContext(Dispatchers.IO) {
+                    check(active()) { "Konto hat sich geändert." }
+                    imageRepository.uploadImageAsset(uri, resolver).getOrThrow()
+                }
+                if (active() && mutable.value.editing?.id == productId) {
+                    mutable.value = mutable.value.copy(busy = false,
+                        options = mutable.value.options.map {
+                            if (it.id == optionId) it.copy(images = it.images.filter(String::isNotBlank) + result.downloadUrl) else it
+                        }, message = "Bild hochgeladen. Die Zuordnung wird erst mit Speichern veröffentlicht.")
+                }
+            } catch (error: Exception) {
+                if (error is CancellationException) throw error
+                if (active()) mutable.value = mutable.value.copy(busy = false, message = error.localizedMessage)
+            }
+        }
     }
     fun category(id: String) {
         if (active() && !mutable.value.busy && (id.isEmpty() || mutable.value.categories.any { it.id == id })) {

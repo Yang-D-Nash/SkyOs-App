@@ -1,5 +1,10 @@
 package com.nash.skyos.ui.screen
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.ui.platform.LocalContext
+
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -22,6 +27,16 @@ fun MerchCatalogMaintenanceDialog(onClose: () -> Unit) {
     DisposableEffect(owner) { onDispose { owner.viewModelStore.clear() } }
     val model: MerchCatalogMaintenanceViewModel = viewModel(viewModelStoreOwner = owner)
     val state by model.state.collectAsStateWithLifecycle()
+    val resolver = LocalContext.current.applicationContext.contentResolver
+    var pendingImageOption by rememberSaveable { mutableStateOf<String?>(null) }
+    var pendingImageProduct by rememberSaveable { mutableStateOf<String?>(null) }
+    val imagePicker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        val target = pendingImageOption
+        val product = pendingImageProduct
+        pendingImageOption = null
+        pendingImageProduct = null
+        if (uri != null && target != null && product != null) model.uploadVariantImage(product, target, uri, resolver)
+    }
     var query by rememberSaveable { mutableStateOf("") }
     var page by rememberSaveable { mutableIntStateOf(0) }
     var confirmClose by remember { mutableStateOf(false) }
@@ -78,7 +93,7 @@ fun MerchCatalogMaintenanceDialog(onClose: () -> Unit) {
                     }
                     item {
                         Text("Varianten", style = MaterialTheme.typography.titleLarge)
-                        Text("Variante aufklappen, um Farbe, Größe, SKU und Bildadressen zu pflegen. Neue Uploads und Variantenanlage folgen separat.")
+                        Text("Variante aufklappen, um Farbe, Größe, SKU und Bilder zu pflegen. Uploads werden erst nach Speichern zugeordnet.")
                     }
                     items(state.options, key = { it.id }) { option ->
                         var expanded by rememberSaveable(state.editing?.id, option.id) { mutableStateOf(false) }
@@ -98,6 +113,18 @@ fun MerchCatalogMaintenanceDialog(onClose: () -> Unit) {
                                         model.option(option.copy(images = value.split('\n').map(String::trim)))
                                     }, label = { Text("HTTPS-Bildadressen · eine pro Zeile") },
                                         enabled = !state.busy, minLines = 2, modifier = Modifier.fillMaxWidth())
+                                    TextButton(onClick = {
+                                        pendingImageOption = option.id
+                                        pendingImageProduct = state.editing?.id
+                                        imagePicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+                                    }, enabled = !state.busy && option.images.filter(String::isNotBlank).size < 8) {
+                                        Text("Bild aus Mediathek hinzufügen")
+                                    }
+                                    option.images.filter(String::isNotBlank).forEachIndexed { index, image ->
+                                        coil3.compose.AsyncImage(model = image, contentDescription = "Variantenbild ${index + 1}",
+                                            modifier = Modifier.fillMaxWidth().height(160.dp),
+                                            contentScale = androidx.compose.ui.layout.ContentScale.Fit)
+                                    }
                                 }
                             }
                         }

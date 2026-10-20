@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_notifications_system_allowed">In Android erlaubt</string>
+    <string name="settings_notifications_system_disabled">In Android nicht aktiviert</string>
+    <string name="settings_notifications_system_detail">Berechtigung, Töne und Vorschauen verwaltest du in den Android-Einstellungen. Einzelne Benachrichtigungskategorien können eigene Einstellungen haben.</string>
+    <string name="settings_notifications_system_manage">In Android verwalten</string>
+</resources>

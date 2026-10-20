@@ -17,7 +17,7 @@ parity follows from a successful build or equal tokens.
 | Video | Android catalogue metadata mapping/writing; customer filters for song/artist/channel/format/category, six-item pages; owner create/edit catalogue fields and song selector | iOS-matching visual composition, editor async save recovery, account-change/role acceptance and playback coordination |
 | AI | Separate implementations | History pagination, account switching, streaming/errors, budgets and visual parity |
 | User chat | iOS source exists; Android parity still outstanding | Native inbox/thread/moderation contracts and same feature gates |
-| Settings / profile / auth | Existing native screens | Section order, permissions, forms, destructive actions and all role states |
+| Settings / profile / auth | Notification status card replaces misleading Android permission toggle; system settings action, lifecycle refresh, German/English copy, separate value-only component | Remaining section order, forms, destructive actions and all role states; visual acceptance |
 | Launch / legal / studio | Existing native screens | Branding, content, motion and routes |
 
 ## Verification

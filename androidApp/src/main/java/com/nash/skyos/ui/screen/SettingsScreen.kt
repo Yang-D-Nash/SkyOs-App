@@ -1,6 +1,5 @@
 package com.nash.skyos.ui.screen
 
-import android.Manifest
 import androidx.annotation.StringRes
 import android.content.Context
 import android.content.Intent
@@ -547,18 +546,6 @@ fun SettingsScreen(
         uiState.paymentMethods.klarna.connected && uiState.paymentMethods.klarna.enabled,
         uiState.paymentMethods.bankTransfer.isConfigured && uiState.paymentMethods.bankTransfer.enabled,
     ).count { it }
-
-    val notificationPermissionLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.RequestPermission(),
-    ) { granted ->
-        viewModel.updateNotifications(granted && NotificationPermissionCoordinator.areNotificationsEnabled(context))
-        feedbackMessage = if (granted) {
-            resources.getString(R.string.settings_notifications_toast_enabled)
-        } else {
-            resources.getString(R.string.settings_notifications_toast_enable_in_settings)
-        }
-        feedbackType = if (granted) ToastType.Success else ToastType.Warning
-    }
 
     LaunchedEffect(uiState.paymentMethods) {
         stripeAccountHintDraft = uiState.paymentMethods.stripe.accountHint
@@ -4785,35 +4772,11 @@ fun SettingsScreen(
 
                 if (activeSettingsRootArea == SettingsRootArea.User) item {
                     SkydownCard {
-                        val notificationsEnabledToast = stringResource(R.string.settings_notifications_toast_enabled)
-                        val notificationsEnableInSettingsToast = stringResource(R.string.settings_notifications_toast_enable_in_settings)
-                        val notificationsManageInSettingsToast = stringResource(R.string.settings_notifications_toast_manage_in_settings)
-
-                        SectionHeader(stringResource(R.string.settings_section_system))
-                        SettingsToggleRow(
-                            title = stringResource(R.string.settings_notifications_title),
-                            body = stringResource(R.string.settings_notifications_subtitle),
-                            checked = uiState.notificationsEnabled,
-                            onCheckedChange = { enabled ->
-                                if (enabled) {
-                                    if (NotificationPermissionCoordinator.areNotificationsEnabled(context)) {
-                                        viewModel.updateNotifications(true)
-                                        feedbackMessage = notificationsEnabledToast
-                                        feedbackType = ToastType.Success
-                                    } else if (NotificationPermissionCoordinator.requiresRuntimePermission()) {
-                                        notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
-                                    } else {
-                                        NotificationPermissionCoordinator.openNotificationSettings(context)
-                                        feedbackMessage = notificationsEnableInSettingsToast
-                                        feedbackType = ToastType.Info
-                                    }
-                                } else {
-                                    NotificationPermissionCoordinator.openNotificationSettings(context)
-                                    feedbackMessage = notificationsManageInSettingsToast
-                                    feedbackType = ToastType.Info
-                                }
+                        com.nash.skyos.ui.component.SettingsNotificationCard(
+                            enabled = uiState.notificationsEnabled,
+                            onManage = {
+                                NotificationPermissionCoordinator.openNotificationSettings(context)
                             },
-                            modifier = Modifier.padding(top = 12.dp),
                         )
                         Text(
                             text = stringResource(R.string.settings_workflow_status_title),

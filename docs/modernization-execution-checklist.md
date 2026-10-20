@@ -6,6 +6,8 @@ Statusdefinition: `[x]` bedeutet im Quelltext umgesetzt, nicht getestet, install
 
 ### Plattformangleichung 2026-10-20
 
+- [x] Android-Katalogpflege beginnen: paginierter durchsuchbarer Serverbestand, Farb-/Varianten-/Bildzahlen, Produktname/Beschreibung mit Transaktionskonfliktschutz bearbeiten. Separater Adapter, kontogebundenes ViewModel und Dialoglebensdauer; Owner-Rules bleiben Autorität. Keine Liveänderung, vollständiges CRUD/Varianten/Bilder/Kategorien/Privatkosten weiterhin offen.
+
 - [x] Android-Videoseitenreihenfolge an iOS angleichen: Filter/Player/Filmauswahl vor Rechner; Equipment und Kooperationen standardmäßig eingeklappt, Heroaktionen öffnen Zielbereiche. Filmauswahl klappt zu und aktualisiert Player statt direktem externem Ziel. Hero-/Zeilendetails und Wiedergabeabnahme bleiben offen.
 
 - [x] Tatsächlich vorgeschalteten Android-Altmusikhub entfernen: Musik öffnet direkt den Katalog, Artist-/Studiorückkehr dorthin, Studioaktion sichtbar. Discoveryüberschrift/Akzent und adaptive Fokusaktionen angleichen; Videofilmliste separat einklappbar mit sichtbaren Filtern und datenbasierten Kategorien. Künstlerkatalog-Kategoriefilter ergänzen. Kotlin-Kompilierung statt Funktions-/Sichtabnahme.

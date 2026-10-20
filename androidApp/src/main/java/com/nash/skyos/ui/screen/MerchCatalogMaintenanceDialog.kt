@@ -1,0 +1,84 @@
+package com.nash.skyos.ui.screen
+
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import androidx.lifecycle.ViewModelStore
+import androidx.lifecycle.ViewModelStoreOwner
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.nash.skyos.ui.viewmodel.MerchCatalogMaintenanceViewModel
+
+@Composable
+fun MerchCatalogMaintenanceDialog(onClose: () -> Unit) {
+    val owner = remember { object : ViewModelStoreOwner { override val viewModelStore = ViewModelStore() } }
+    DisposableEffect(owner) { onDispose { owner.viewModelStore.clear() } }
+    val model: MerchCatalogMaintenanceViewModel = viewModel(viewModelStoreOwner = owner)
+    val state by model.state.collectAsStateWithLifecycle()
+    var query by rememberSaveable { mutableStateOf("") }
+    var page by rememberSaveable { mutableIntStateOf(0) }
+    var confirmClose by remember { mutableStateOf(false) }
+    val dirty = state.editing?.let { it.name != state.name || it.description != state.description } == true
+    val close = { if (dirty) confirmClose = true else onClose() }
+    if (confirmClose) AlertDialog(onDismissRequest = { confirmClose = false },
+        title = { Text("Änderungen verwerfen?") }, text = { Text("Ungespeicherte Texte gehen verloren.") },
+        confirmButton = { TextButton(onClick = onClose) { Text("Verwerfen") } },
+        dismissButton = { TextButton(onClick = { confirmClose = false }) { Text("Weiter bearbeiten") } })
+    Dialog(onDismissRequest = { if (!state.busy) close() }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+        Surface(Modifier.fillMaxSize()) {
+            LazyColumn(Modifier.fillMaxSize().safeDrawingPadding().padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                item {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                        Text("Katalogpflege", style = MaterialTheme.typography.headlineSmall)
+                        TextButton(onClick = close, enabled = !state.busy) { Text("Schließen") }
+                    }
+                    Text("Bestand und Produkttexte · Varianten-, Bilder- und Preisbearbeitung folgen separat.")
+                    if (state.busy) LinearProgressIndicator(Modifier.fillMaxWidth())
+                    state.message?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+                }
+                if (!state.invalidated && state.editing != null) {
+                    item {
+                        OutlinedTextField(state.name, { model.text(it, state.description) }, label = { Text("Produktname") },
+                            enabled = !state.busy, modifier = Modifier.fillMaxWidth())
+                        OutlinedTextField(state.description, { model.text(state.name, it) }, label = { Text("Beschreibung") },
+                            enabled = !state.busy, minLines = 3, modifier = Modifier.fillMaxWidth())
+                        Button(onClick = model::save, enabled = !state.busy && dirty && state.name.isNotBlank()) { Text("Speichern") }
+                        TextButton(onClick = { if (dirty) confirmClose = true else model.edit(null) }, enabled = !state.busy) { Text("Zurück zum Bestand") }
+                    }
+                } else if (!state.invalidated) {
+                    item {
+                        OutlinedTextField(query, { query = it; page = 0 }, label = { Text("Piece oder Kollektion suchen") }, modifier = Modifier.fillMaxWidth())
+                        TextButton(onClick = model::reload, enabled = !state.busy) { Text("Serverbestand neu laden") }
+                    }
+                    val results = state.records.filter { "${it.name} ${it.category}".contains(query, ignoreCase = true) }
+                    val last = (results.size - 1).coerceAtLeast(0) / 6
+                    val current = page.coerceIn(0, last)
+                    items(results.drop(current * 6).take(6), key = { it.id }) { record ->
+                        OutlinedCard(onClick = { model.edit(record) }, enabled = !state.busy, modifier = Modifier.fillMaxWidth()) {
+                            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                Text(record.name, style = MaterialTheme.typography.titleMedium)
+                                Text("${record.colors} Farben · ${record.variants} Varianten · ${record.images} Variantenbilder")
+                                Text(if (record.archived) "Archiviert" else if (record.visible) "Sichtbar" else "Entwurf")
+                            }
+                        }
+                    }
+                    item {
+                        if (!state.busy && results.isEmpty()) Text("Keine Pieces gefunden.")
+                        Row {
+                            TextButton(onClick = { page = current - 1 }, enabled = current > 0) { Text("Zurück") }
+                            Text("${current + 1} / ${last + 1}")
+                            TextButton(onClick = { page = current + 1 }, enabled = current < last) { Text("Weiter") }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

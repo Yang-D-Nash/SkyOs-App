@@ -954,6 +954,11 @@ private fun ShopAdminControlsCard(
     onToggleStore: () -> Unit,
     onRefreshCatalog: () -> Unit,
 ) {
+    var showsCatalogMaintenance by rememberSaveable { mutableStateOf(false) }
+    if (showsCatalogMaintenance) MerchCatalogMaintenanceDialog(onClose = {
+        showsCatalogMaintenance = false
+        onRefreshCatalog()
+    })
     var showsPaymentReview by rememberSaveable { mutableStateOf(false) }
     if (showsPaymentReview) SubscriptionReviewAdminDialog(onDismiss = { showsPaymentReview = false })
     var showsProjectOutbox by rememberSaveable { mutableStateOf(false) }
@@ -1033,6 +1038,9 @@ private fun ShopAdminControlsCard(
                 filled = false,
                 modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("shop.admin.payment_review"),
             )
+            BrandActionButton(text = "Katalogpflege · Bestand & Texte",
+                onClick = { showsCatalogMaintenance = true }, accent = MaterialTheme.colorScheme.primary,
+                filled = false, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp))
             BrandActionButton(
                 text = stringResource(R.string.project_outbox_title),
                 onClick = { showsProjectOutbox = true },

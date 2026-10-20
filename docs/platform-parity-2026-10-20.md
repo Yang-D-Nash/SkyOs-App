@@ -22,6 +22,13 @@ parity follows from a successful build or equal tokens.
 
 ## Verification
 
+Android owner catalogue maintenance first slice: searchable six-record inventory,
+colour/variant/image counts and name/description edits. Dedicated repository,
+account-bound ViewModel and dialog-scoped lifecycle; server-only load and full
+original-document comparison in the save transaction. Firestore owner rules remain
+the write authority. No price/sale/cost mutations and no actual cloud write performed.
+Create/archive, category/variant/image editing and private pricing remain outstanding.
+
 Video flow correction: Android now composes filters, player, collapsible film
 selection, production calculator, collapsible equipment and collaborations in
 iOS order. Hero destinations reveal their target disclosure before scrolling.

@@ -1,0 +1,69 @@
+package com.nash.skyos.ui.viewmodel
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.google.firebase.auth.FirebaseAuth
+import com.nash.skyos.data.MerchCatalogMaintenanceRepository
+import com.nash.skyos.data.MerchMaintenanceRecord
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.CancellationException
+
+data class MerchMaintenanceState(val records: List<MerchMaintenanceRecord> = emptyList(),
+    val busy: Boolean = true, val invalidated: Boolean = false, val message: String? = null,
+    val editing: MerchMaintenanceRecord? = null, val name: String = "", val description: String = "")
+
+class MerchCatalogMaintenanceViewModel : ViewModel() {
+    private val repository = MerchCatalogMaintenanceRepository()
+    private val auth = FirebaseAuth.getInstance()
+    private val uid = auth.currentUser?.uid
+    private val mutable = MutableStateFlow(MerchMaintenanceState())
+    val state = mutable.asStateFlow()
+    private val listener = FirebaseAuth.AuthStateListener {
+        if (it.currentUser?.uid != uid) mutable.value = MerchMaintenanceState(busy = false, invalidated = true,
+            message = "Konto gewechselt. Pflege bitte neu öffnen.")
+    }
+    init {
+        auth.addAuthStateListener(listener)
+        if (uid == null) mutable.value = MerchMaintenanceState(busy = false, invalidated = true,
+            message = "Bitte mit dem Owner-Konto anmelden.") else reload()
+    }
+    private fun active() = uid != null && auth.currentUser?.uid == uid && !mutable.value.invalidated
+    fun reload() {
+        if (!active()) return
+        mutable.value = mutable.value.copy(busy = true, editing = null, message = null)
+        viewModelScope.launch {
+            try {
+                val records = repository.load(requireNotNull(uid))
+                if (active()) mutable.value = MerchMaintenanceState(records = records, busy = false)
+            } catch (error: Exception) {
+                if (error is CancellationException) throw error
+                if (active()) mutable.value = mutable.value.copy(busy = false, message = error.localizedMessage)
+            }
+        }
+    }
+    fun edit(record: MerchMaintenanceRecord?) {
+        if (!active() || mutable.value.busy) return
+        mutable.value = mutable.value.copy(editing = record, name = record?.name.orEmpty(), description = record?.description.orEmpty(), message = null)
+    }
+    fun text(name: String, description: String) {
+        if (active() && !mutable.value.busy) mutable.value = mutable.value.copy(name = name, description = description)
+    }
+    fun save() {
+        val draft = mutable.value
+        val record = draft.editing ?: return
+        if (!active() || draft.busy) return
+        mutable.value = draft.copy(busy = true, message = null)
+        viewModelScope.launch {
+            try {
+                repository.saveText(requireNotNull(uid), record.id, draft.name, draft.description)
+                if (active()) reload()
+            } catch (error: Exception) {
+                if (error is CancellationException) throw error
+                if (active()) mutable.value = mutable.value.copy(busy = false, message = error.localizedMessage)
+            }
+        }
+    }
+    override fun onCleared() { auth.removeAuthStateListener(listener) }
+}

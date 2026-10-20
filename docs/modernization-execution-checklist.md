@@ -13,6 +13,7 @@ Statusdefinition: `[x]` bedeutet im Quelltext umgesetzt, nicht getestet, install
 - [x] Android-Video-Katalogfelder in Create/Edit bis Firestore verdrahten; Songauswahl, sechs Filterdimensionen einschließlich Suche und Sechserseiten für Kundenkatalog, Sechserseiten für Owner-Bibliothek. Visuelle/Funktionsabnahme offen.
 - [x] Android-Shopauswahl an iOS angleichen: alle Farben vor Größen anzeigen, keine erfundenen Standardgrößen, explizite Größenwahl bei Farbwechsel, Menüfelder statt horizontaler Chiplisten und positiver Preis vor Warenkorbaktion. Kotlin-Releasekompilierung und gezielte statische Guards bestanden; keine Zahlungs-/Geräteabnahme.
 - [ ] Aktuellen Release-Build, APK-Signatur, visuelle Hell-/Dunkelabnahme und sämtliche weiteren Bereiche abschließen. Keine Gesamtparität behaupten.
+- [x] Android-Shop: Suche, Sechserseiten und eingeklappte redaktionelle Auswahl; Katalog auch bei pausiertem Shop sichtbar, Kauf bleibt gesperrt. Galerie als eigene 390-dp-Komponente, Name/Preis darunter und Käuferauswahl direkt anschließend. Bereitschaftsmeldung an dieselbe gültige Auswahl wie Warenkorbaktion binden. Release-Kotlin und statische Shop-/Designguards bestanden; keine visuelle oder funktionale Abnahme.
 
 ### Gesamtapp: Verlässlichkeitsblock 2026-10-17
 

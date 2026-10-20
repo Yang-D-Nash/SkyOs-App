@@ -126,6 +126,7 @@ fun MusicScreen(
     viewModel: MusicViewModel = viewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val screenHeader by AppContainer.screenHeaderSettingsRepository.settings.collectAsStateWithLifecycle()
     val compactVisualDensity = rememberUsesCompactVisualDensity()
     val scroll = rememberScrollState()
     val haptics = LocalHapticFeedback.current
@@ -265,8 +266,16 @@ fun MusicScreen(
                     verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingSection),
                 ) {
                     if (artistSearch.isBlank()) {
-                        Text("22KYDWN / SOUND", style = MaterialTheme.typography.labelMedium)
-                        Text(stringResource(R.string.tabs_music), style = com.nash.skyos.ui.theme.SkydownHeroTitleTextStyle)
+                        Column(verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingCompact)) {
+                            Text(screenHeader.musicHubEyebrow.ifBlank { "22KYDWN / SOUND" },
+                                style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(screenHeader.musicHubTitle.ifBlank { stringResource(R.string.tabs_music) },
+                                style = com.nash.skyos.ui.theme.SkydownSectionTitleTextStyle)
+                            Text(screenHeader.musicHubSubtitle.ifBlank { stringResource(R.string.music_entry_subtitle) },
+                                style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            if (screenHeader.musicHubDetail.isNotBlank()) Text(screenHeader.musicHubDetail,
+                                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
                     }
                     ArtistPagerCard(
                         artists = MusicArtistSearch.filter(uiState.availableArtists, artistSearch),
@@ -285,6 +294,7 @@ fun MusicScreen(
                             artist = uiState.selectedArtist,
                             spotifyUrl = musicSpotifyUrlForArtist(uiState.selectedArtist),
                             onOpenArtist = onOpenArtistPage?.let { open -> { open(uiState.selectedArtist) } },
+                            fallbackImageUrl = screenHeader.musicHubImageUrl,
                         )
                         com.nash.skyos.ui.component.ArtistMusicVideoCatalog(
                             artist = uiState.selectedArtist,

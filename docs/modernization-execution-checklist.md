@@ -6,6 +6,10 @@ Statusdefinition: `[x]` bedeutet im Quelltext umgesetzt, nicht getestet, install
 
 ### Plattformangleichung 2026-10-20
 
+- [x] Android-Arrival aus großem Composition Root als eigene Komponente nach iOS-Hierarchie aufbauen: identische Kerntexte, Logo-Luminanzmaske, Home und drei direkte Ziele, große Schrift/Scroll. Alte Landing-Implementierung entfernen. Musik-Masthead aus Konfiguration, Artistbild-Fallback und markenkonforme Aktionen angleichen. Kotlin-Releasekompilierung; visueller Vergleich und Gesamtparität bleiben offen.
+
+- [x] Vorhandene Firebase-Farbbilder lesend bestätigen und Vorschau von Größen-/Kaufprüfung trennen: iOS sofortige Farbvorschau, Android-Variantenbildmodell/Mapping und Detail-/Vollbildgalerie ergänzen. Swift-Syntax, Release-Kotlin und Shopguard bestanden; iOS-Vollbuild, Geräteabnahme und Veröffentlichung offen. Keine Firebaseänderung.
+
 - [x] Android-Build auf externem macOS-Volume gegen AppleDouble-Klassendateien absichern: generierte Subprojekt-Artefakte liegen unter ~/Library/Caches/SkyOS/gradle-builds mit checkout-spezifischem Schlüssel statt auf /Volumes. Vorhandene Quelldaten/alte Buildordner bleiben unverändert. Gradle-Sync in Studio erforderlich; keine Funktionsabnahme daraus ableiten.
 
 - [x] Android-Benachrichtigungseinstellung wie iOS als echte Systemstatuskarte statt simulierter App-Schalter darstellen; separate wertbasierte Komponente, DE/EN-Texte und mindestens 48-dp-Aktion zu Android-Einstellungen. Bestehender Resume-Abgleich bleibt erhalten; einzelne Kanalzustände werden nicht als geprüft behauptet. Geräteabnahme offen.

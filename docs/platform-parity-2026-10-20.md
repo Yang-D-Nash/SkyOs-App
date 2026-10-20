@@ -18,9 +18,24 @@ parity follows from a successful build or equal tokens.
 | AI | Separate implementations | History pagination, account switching, streaming/errors, budgets and visual parity |
 | User chat | iOS source exists; Android parity still outstanding | Native inbox/thread/moderation contracts and same feature gates |
 | Settings / profile / auth | Notification status card replaces misleading Android permission toggle; system settings action, lifecycle refresh, German/English copy, separate value-only component | Remaining section order, forms, destructive actions and all role states; visual acceptance |
-| Launch / legal / studio | Existing native screens | Branding, content, motion and routes |
+| Launch / legal / studio | Android interactive arrival replaced with dedicated iOS-shaped component: same title/body, 220/140 logo luminance mask, Home action, music/video/merch destinations, 620 max width, scroll/large-text support | OS splash, exact cards/background/typography and visual acceptance; legal/studio routes |
 
 ## Verification
+
+Colour preview correction: live read-only audit confirmed 17 pieces, 33 colourways
+and 149 variants with two image references each; sampled MAIN colour images returned
+HTTP 200. iOS preview no longer requires a size and falls back only within the same
+colour. Android shared model/Firestore mapping now preserves `imageURLs`; detail and
+fullscreen galleries use colour-specific images and reset on image changes. Purchase
+validation is unchanged. Swift syntax parsing, Android Release Kotlin compilation
+and shop static guard passed. Full iOS build, device acceptance and store update remain
+outstanding; no Firebase data was changed.
+
+Android music entry now consumes the configured masthead eyebrow/title/subtitle/detail
+instead of hardcoded heading-only text. Artist artwork uses the iOS fallback order
+(hero, profile, configured hub image); focus has 240 minimum height at large text
+and shared branded actions. Launch and music entry source passed Release Kotlin
+compilation. These are source alignments, not screenshot or runtime acceptance.
 
 Run `node scripts/check_platform_design_parity.mjs` and diff checks. Build a fresh
 Android Release APK from the current source, verify package/version/signature.

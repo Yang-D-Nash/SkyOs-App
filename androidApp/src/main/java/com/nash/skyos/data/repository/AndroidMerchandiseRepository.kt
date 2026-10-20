@@ -64,6 +64,7 @@ private fun com.google.firebase.firestore.DocumentSnapshot.toSharedMerchandiseIt
                 availableForSale = variant["availableForSale"] as? Boolean ?: true,
                 unitCost = (variant["unitCost"] as? Number)?.toDouble(),
                 stockQuantity = (variant["stockQuantity"] as? Number)?.toInt(),
+                imageURLs = (variant["imageURLs"] as? List<*>)?.filterIsInstance<String>().orEmpty(),
             )
         } ?: emptyList(),
         source = data["source"] as? String ?: "manual",

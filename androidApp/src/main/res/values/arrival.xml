@@ -1,0 +1,13 @@
+<resources>
+    <string name="music_entry_subtitle">From the studio. To the street.</string>
+    <string name="music_entry_focus">In focus</string>
+    <string name="music_entry_artist">Explore artist</string>
+    <string name="arrival_intro">Watch intro</string>
+    <string name="arrival_title">Your world.\nYour next chapter.</string>
+    <string name="arrival_body">Film, music, digital ideas and pieces. Discover the world of Skydown.</string>
+    <string name="arrival_home">Open Home</string>
+    <string name="arrival_explore">Or go directly to</string>
+    <string name="arrival_music_detail">Artists &amp; releases</string>
+    <string name="arrival_video_detail">Films &amp; projects</string>
+    <string name="arrival_shop_detail">Collections &amp; pieces</string>
+</resources>

@@ -15,6 +15,7 @@ data class MerchandiseVariant(
     val availableForSale: Boolean = true,
     val unitCost: Double? = null,
     val stockQuantity: Int? = null,
+    val imageURLs: List<String> = emptyList(),
 )
 
 @Serializable

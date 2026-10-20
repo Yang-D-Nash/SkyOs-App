@@ -1912,7 +1912,6 @@ private fun MerchandiseDetailSheet(
     onAddToCart: (String, String?, Int) -> Unit,
 ) {
     val scrollState = rememberScrollState()
-    val pagerState = rememberPagerState(pageCount = { item.imageUrls.size.coerceAtLeast(1) })
     var fullscreenGalleryInitialPage by rememberSaveable { mutableStateOf<Int?>(null) }
     var selectedSize by rememberSaveable(item.id) { mutableStateOf("") }
     val colorOptions = remember(item.id, item.variants) {
@@ -1932,6 +1931,23 @@ private fun MerchandiseDetailSheet(
     val resolvedVariant = remember(item.id, item.variants, selectedSize, selectedColor) {
         if (item.variants.isEmpty()) null else
             MerchandiseVariantResolver.resolveVariant(item, selectedSize, selectedColor.takeIf { it.isNotBlank() }).getOrNull()
+    }
+    val heroImages = remember(item, selectedColor, selectedSize) {
+        val candidates = item.variants.filter { it.color?.trim()?.equals(selectedColor.trim(), ignoreCase = true) == true }
+        val ordered = candidates.filter { it.size == selectedSize } + candidates
+        ordered.asSequence().map { variant ->
+            variant.imageURLs.filter { value ->
+                runCatching {
+                    val uri = java.net.URI(value.trim())
+                    uri.scheme.equals("https", ignoreCase = true) && !uri.host.isNullOrBlank() && uri.userInfo == null
+                }.getOrDefault(false)
+            }.map(String::trim)
+        }.firstOrNull { it.isNotEmpty() }?.take(8) ?: item.imageUrls
+    }
+    val pagerState = rememberPagerState(pageCount = { heroImages.size.coerceAtLeast(1) })
+    LaunchedEffect(heroImages) {
+        pagerState.scrollToPage(0)
+        fullscreenGalleryInitialPage = null
     }
     val selectedUnitPrice = resolvedVariant?.price ?: item.price
     val selectedCurrency = (resolvedVariant?.currency ?: item.currency).trim().uppercase(java.util.Locale.ROOT)
@@ -2023,7 +2039,7 @@ private fun MerchandiseDetailSheet(
             verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingSection),
         ) {
             com.nash.skyos.ui.component.MerchProductHero(
-                name = item.name, price = formattedPrice, images = item.imageUrls, pager = pagerState,
+                name = item.name, price = formattedPrice, images = heroImages, pager = pagerState,
                 onDismiss = onDismiss, onFullscreen = { fullscreenGalleryInitialPage = pagerState.currentPage },
             )
 
@@ -2260,7 +2276,7 @@ private fun MerchandiseDetailSheet(
     fullscreenGalleryInitialPage?.let { page ->
         MerchandiseImageViewerDialog(
             itemName = item.name,
-            imageUrls = item.imageUrls,
+            imageUrls = heroImages,
             initialPage = page,
             onDismiss = { fullscreenGalleryInitialPage = null },
         )

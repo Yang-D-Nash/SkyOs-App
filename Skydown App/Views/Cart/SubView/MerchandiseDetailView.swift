@@ -159,12 +159,24 @@ struct MerchandiseDetailView: View {
     }
 
     private var selectedVariantImageURLs: [String] {
-        (previewVariant?.imageURLs ?? []).compactMap { value -> String? in
+        // Colour previews do not require a purchasable size selection.
+        // Prefer an exact size if selected, then another image-bearing variant
+        // of the same colour. Never borrow artwork from a different colour.
+        let matchingColor = item.variants.filter {
+            $0.color?.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+                == selectedColor.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        }
+        let candidates = [previewVariant].compactMap { $0 } + matchingColor
+        for variant in candidates {
+            let images = (variant.imageURLs ?? []).compactMap { value -> String? in
             let trimmed = value.trimmingCharacters(in: .whitespacesAndNewlines)
             guard let url = URL(string: trimmed), url.scheme?.lowercased() == "https",
                   url.host != nil, url.user == nil, url.password == nil else { return nil }
             return trimmed
+            }
+            if !images.isEmpty { return images }
         }
+        return []
     }
 
     private var heroImageURLs: [String] {

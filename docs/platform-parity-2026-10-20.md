@@ -22,6 +22,12 @@ parity follows from a successful build or equal tokens.
 
 ## Verification
 
+Settings root navigation now follows the iOS menu plus area explanation rather
+than three horizontally competing segments. Guest/signed-in/owner visibility
+remains role-bound; German/English descriptions match iOS. Catalogue dirty-back
+confirmation now returns to inventory instead of dismissing the whole editor.
+Visual acceptance and remaining settings/owner functionality are still open.
+
 Android owner catalogue maintenance first slice: searchable six-record inventory,
 colour/variant/image counts and name/description edits. Dedicated repository,
 account-bound ViewModel and dialog-scoped lifecycle; server-only load and full

@@ -4217,37 +4217,18 @@ fun SettingsScreen(
                 ) {
                 item {
                     SkydownCard {
-                        Text(
-                            text = stringResource(R.string.settings_experience_layer_title),
-                            style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.SemiBold,
+                        com.nash.skyos.ui.component.SettingsAreaNavigation(
+                            selection = when (activeSettingsRootArea) {
+                                SettingsRootArea.User -> 0
+                                SettingsRootArea.CreatorOps -> 1
+                                SettingsRootArea.OwnerConsole -> 2
+                            }, signedIn = uiState.isLoggedIn, owner = uiState.isOwner,
+                            onSelect = { activeSettingsRootArea = when (it) {
+                                1 -> SettingsRootArea.CreatorOps
+                                2 -> SettingsRootArea.OwnerConsole
+                                else -> SettingsRootArea.User
+                            } },
                         )
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(top = 10.dp),
-                            horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingMicro),
-                        ) {
-                            SettingsSegmentSurface(
-                                selected = activeSettingsRootArea == SettingsRootArea.User,
-                                onClick = { activeSettingsRootArea = SettingsRootArea.User },
-                                text = stringResource(R.string.settings_root_personal),
-                            )
-                            if (uiState.isLoggedIn) {
-                                SettingsSegmentSurface(
-                                    selected = activeSettingsRootArea == SettingsRootArea.CreatorOps,
-                                    onClick = { activeSettingsRootArea = SettingsRootArea.CreatorOps },
-                                    text = stringResource(R.string.settings_root_studio),
-                                )
-                            }
-                            if (uiState.isOwner) {
-                                SettingsSegmentSurface(
-                                    selected = activeSettingsRootArea == SettingsRootArea.OwnerConsole,
-                                    onClick = { activeSettingsRootArea = SettingsRootArea.OwnerConsole },
-                                    text = stringResource(R.string.settings_root_command),
-                                )
-                            }
-                        }
                     }
                 }
 

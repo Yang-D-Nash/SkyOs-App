@@ -25,12 +25,16 @@ fun MerchCatalogMaintenanceDialog(onClose: () -> Unit) {
     var query by rememberSaveable { mutableStateOf("") }
     var page by rememberSaveable { mutableIntStateOf(0) }
     var confirmClose by remember { mutableStateOf(false) }
+    var returnsToCatalog by remember { mutableStateOf(false) }
     val dirty = state.editing?.let { it.name != state.name || it.description != state.description ||
         it.options != state.options || it.categoryId != state.categoryId } == true
-    val close = { if (dirty) confirmClose = true else onClose() }
+    val close = { returnsToCatalog = false; if (dirty) confirmClose = true else onClose() }
     if (confirmClose) AlertDialog(onDismissRequest = { confirmClose = false },
         title = { Text("Änderungen verwerfen?") }, text = { Text("Ungespeicherte Texte gehen verloren.") },
-        confirmButton = { TextButton(onClick = onClose) { Text("Verwerfen") } },
+        confirmButton = { TextButton(onClick = {
+            confirmClose = false
+            if (returnsToCatalog) model.edit(null) else onClose()
+        }) { Text("Verwerfen") } },
         dismissButton = { TextButton(onClick = { confirmClose = false }) { Text("Weiter bearbeiten") } })
     Dialog(onDismissRequest = { if (!state.busy) close() }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Surface(Modifier.fillMaxSize()) {
@@ -67,7 +71,10 @@ fun MerchCatalogMaintenanceDialog(onClose: () -> Unit) {
                             }
                         }
                         Button(onClick = model::save, enabled = !state.busy && dirty && state.name.isNotBlank()) { Text("Speichern") }
-                        TextButton(onClick = { if (dirty) confirmClose = true else model.edit(null) }, enabled = !state.busy) { Text("Zurück zum Bestand") }
+                        TextButton(onClick = {
+                            returnsToCatalog = true
+                            if (dirty) confirmClose = true else model.edit(null)
+                        }, enabled = !state.busy) { Text("Zurück zum Bestand") }
                     }
                     item {
                         Text("Varianten", style = MaterialTheme.typography.titleLarge)

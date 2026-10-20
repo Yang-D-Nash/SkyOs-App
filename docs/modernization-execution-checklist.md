@@ -6,6 +6,8 @@ Statusdefinition: `[x]` bedeutet im Quelltext umgesetzt, nicht getestet, install
 
 ### Plattformangleichung 2026-10-20
 
+- [x] Android-Einstellungsnavigation wie iOS als Bereichsmenü mit Erklärung statt drei horizontalen Segmentflächen; konten-/rollenabhängige Optionen und DE/EN. Katalogeditor: „Zurück zum Bestand“ nach Verwerfen schließt nicht mehr die gesamte Pflege. Visuelle und funktionale Abnahme offen.
+
 - [x] Android-Ownerpflege: echte servergelesene Kategorieauswahl und kanonische categoryId-Zuordnung mit Unsaved-Änderungsstatus; Kategorieexistenz und Sichtbarkeit bei sichtbarem Piece in derselben Produkttransaktion lesen. Kategorieanlage/Reihenfolge/Archivierung weiterhin offen; keine Liveänderung.
 
 - [x] Android-Pflege bestehender Varianten ergänzen: einzeln aufklappbare Farbe/Größe/SKU/HTTPS-Bildreferenzen, stabile IDs und unveränderte Preis-/Bestands-/Verkaufsfelder; doppelte Kombinationen/lokale SKUs und Konflikte ablehnen. Kotlin-Release/Shopguard bestanden; keine Liveänderung. Uploads, Variantenanlage, Kategorien und private Kalkulation bleiben offen.

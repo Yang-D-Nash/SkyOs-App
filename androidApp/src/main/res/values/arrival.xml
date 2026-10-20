@@ -1,4 +1,7 @@
 <resources>
+    <string name="settings_area_account_detail">Your profile, account, privacy and help.</string>
+    <string name="settings_area_tools_detail">Personal tools and the areas available to you.</string>
+    <string name="settings_area_owner_detail">Manage content, accounts and global app settings.</string>
     <string name="music_discovery_title">Discover artists</string>
     <string name="music_discovery_hint">Choose a name. Discover their world.</string>
     <string name="music_entry_subtitle">From the studio. To the street.</string>

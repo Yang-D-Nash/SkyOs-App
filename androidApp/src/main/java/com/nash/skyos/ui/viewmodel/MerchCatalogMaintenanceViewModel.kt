@@ -21,7 +21,7 @@ data class MerchMaintenanceState(val records: List<MerchMaintenanceRecord> = emp
     val busy: Boolean = true, val invalidated: Boolean = false, val message: String? = null,
     val editing: MerchMaintenanceRecord? = null, val name: String = "", val description: String = "",
     val options: List<MerchMaintenanceOption> = emptyList(), val categoryId: String = "",
-    val categories: List<MerchMaintenanceCategory> = emptyList())
+    val categories: List<MerchMaintenanceCategory> = emptyList(), val productImages: List<String> = emptyList())
 
 class MerchCatalogMaintenanceViewModel : ViewModel() {
     private val repository = MerchCatalogMaintenanceRepository()
@@ -57,7 +57,8 @@ class MerchCatalogMaintenanceViewModel : ViewModel() {
     fun edit(record: MerchMaintenanceRecord?) {
         if (!active() || mutable.value.busy) return
         mutable.value = mutable.value.copy(editing = record, name = record?.name.orEmpty(), description = record?.description.orEmpty(),
-            options = record?.options.orEmpty(), categoryId = record?.categoryId.orEmpty(), message = null)
+            options = record?.options.orEmpty(), categoryId = record?.categoryId.orEmpty(),
+            productImages = record?.productImages.orEmpty(), message = null)
     }
     fun text(name: String, description: String) {
         if (active() && !mutable.value.busy) mutable.value = mutable.value.copy(name = name, description = description)
@@ -85,6 +86,27 @@ class MerchCatalogMaintenanceViewModel : ViewModel() {
                             if (it.id == optionId) it.copy(images = it.images.filter(String::isNotBlank) + result.downloadUrl) else it
                         }, message = "Bild hochgeladen. Die Zuordnung wird erst mit Speichern veröffentlicht.")
                 }
+            } catch (error: Exception) {
+                if (error is CancellationException) throw error
+                if (active()) mutable.value = mutable.value.copy(busy = false, message = error.localizedMessage)
+            }
+        }
+    }
+    fun images(images: List<String>) {
+        if (active() && !mutable.value.busy && images.size <= 8) mutable.value = mutable.value.copy(productImages = images)
+    }
+    fun uploadProductImage(expectedProductId: String, uri: Uri, resolver: ContentResolver) {
+        if (!active() || mutable.value.busy || mutable.value.editing?.id != expectedProductId || mutable.value.productImages.size >= 8) return
+        mutable.value = mutable.value.copy(busy = true, message = null)
+        viewModelScope.launch {
+            try {
+                val uploaded = withContext(Dispatchers.IO) {
+                    check(active()) { "Konto hat sich geändert." }
+                    imageRepository.uploadImageAsset(uri, resolver).getOrThrow()
+                }
+                if (active() && mutable.value.editing?.id == expectedProductId) mutable.value = mutable.value.copy(
+                    busy = false, productImages = mutable.value.productImages + uploaded.downloadUrl,
+                    message = "Bild hochgeladen. Bitte speichern, um es dem Piece zuzuordnen.")
             } catch (error: Exception) {
                 if (error is CancellationException) throw error
                 if (active()) mutable.value = mutable.value.copy(busy = false, message = error.localizedMessage)
@@ -144,7 +166,7 @@ class MerchCatalogMaintenanceViewModel : ViewModel() {
         mutable.value = draft.copy(busy = true, message = null)
         viewModelScope.launch {
             try {
-                repository.saveText(requireNotNull(uid), record.id, draft.name, draft.description, draft.options, draft.categoryId)
+                repository.saveText(requireNotNull(uid), record.id, draft.name, draft.description, draft.options, draft.categoryId, draft.productImages)
                 if (active()) reload()
             } catch (error: Exception) {
                 if (error is CancellationException) throw error

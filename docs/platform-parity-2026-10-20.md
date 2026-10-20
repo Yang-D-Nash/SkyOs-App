@@ -22,6 +22,12 @@ parity follows from a successful build or equal tokens.
 
 ## Verification
 
+Android product-level gallery now supports photo-picker uploads, previews, ordering
+and detachment, distinct from variant images. Both Firebase image array spellings
+are updated together after original-document conflict checking; custom cover override
+is preserved. Maximum eight images, account/product binding and explicit save remain.
+No cloud uploads/writes were executed; discarded-upload cleanup remains outstanding.
+
 Android owner workflow continuation: create-only product draft transaction with
 stable UUID-based product/variant IDs, unique generated SKUs, chosen category and
 explicit colour/size matrix (maximum 200 combinations). Product and all variants

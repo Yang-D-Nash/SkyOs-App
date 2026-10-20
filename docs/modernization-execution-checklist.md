@@ -6,6 +6,8 @@ Statusdefinition: `[x]` bedeutet im Quelltext umgesetzt, nicht getestet, install
 
 ### Plattformangleichung 2026-10-20
 
+- [x] Android-Produktgalerie zusätzlich zu Variantenbildern: Fotopickerupload, Vorschau, Reihenfolge/Zuordnungsentfernung, Acht-Bild-Limit, ausdrückliches Speichern mit Konfliktprüfung. Beide Firebase-Bildarrayfelder synchron, separates Titelbild bleibt erhalten. Keine Liveänderung; Uploadbereinigung und Funktionsabnahme offen.
+
 - [x] Android-Pieceentwürfe mit Farb-/Größenmatrix, stabilen IDs/SKUs und create-only-Transaktion anlegen; Preis null und sämtliche Verkaufs-/Sichtbarkeitsflags aus. Bestätigte revisionsgeprüfte Archivierung ohne Datenlöschung; Variantenbildreihenfolge und Zuordnungsentfernung im Entwurf. Keine Liveänderung. Private Kalkulation/Produktbilder/Publikationsprüfung und Vollparität offen; Release-Kotlin/Shopguard bestanden.
 
 - [x] Android-Variantenbilder per Systemfotopicker hochladen: vorhandenen serverseitigen Asset-Slot-Adapter wiederverwenden, Vorbereitung auf IO-Dispatcher, Produkt-/Varianten-/Kontobindung, Acht-Bild-Grenze und Vorschau. Explizites Katalogspeichern nötig. Release-Kotlin/Shopguard bestanden; kein echter Upload. Verwaiste Draftdateien/Bildreihenfolge/Produktbilder und Funktionsabnahme offen.

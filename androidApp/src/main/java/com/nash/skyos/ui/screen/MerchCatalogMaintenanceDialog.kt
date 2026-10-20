@@ -35,7 +35,10 @@ fun MerchCatalogMaintenanceDialog(onClose: () -> Unit) {
         val product = pendingImageProduct
         pendingImageOption = null
         pendingImageProduct = null
-        if (uri != null && target != null && product != null) model.uploadVariantImage(product, target, uri, resolver)
+        if (uri != null && product != null) {
+            if (target != null) model.uploadVariantImage(product, target, uri, resolver)
+            else model.uploadProductImage(product, uri, resolver)
+        }
     }
     var query by rememberSaveable { mutableStateOf("") }
     var page by rememberSaveable { mutableIntStateOf(0) }
@@ -43,7 +46,7 @@ fun MerchCatalogMaintenanceDialog(onClose: () -> Unit) {
     var returnsToCatalog by remember { mutableStateOf(false) }
     var confirmArchive by remember { mutableStateOf(false) }
     val dirty = state.editing?.let { it.name != state.name || it.description != state.description ||
-        it.options != state.options || it.categoryId != state.categoryId } == true
+        it.options != state.options || it.categoryId != state.categoryId || it.productImages != state.productImages } == true
     val close = { returnsToCatalog = false; if (dirty) confirmClose = true else onClose() }
     if (confirmArchive && !state.invalidated) AlertDialog(onDismissRequest = { if (!state.busy) confirmArchive = false },
         title = { Text("Piece archivieren?") },
@@ -98,6 +101,28 @@ fun MerchCatalogMaintenanceDialog(onClose: () -> Unit) {
                             returnsToCatalog = true
                             if (dirty) confirmClose = true else model.edit(null)
                         }, enabled = !state.busy) { Text("Zurück zum Bestand") }
+                    }
+                    item {
+                        Text("Produktgalerie", style = MaterialTheme.typography.titleLarge)
+                        Text("Das erste Bild führt die Galerie an. Ein bestehendes separates Titelbild bleibt erhalten. Änderungen werden erst mit Speichern übernommen.")
+                        TextButton(onClick = {
+                            pendingImageProduct = state.editing?.id
+                            pendingImageOption = null
+                            imagePicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+                        }, enabled = !state.busy && state.productImages.size < 8) { Text("Produktbild hinzufügen") }
+                    }
+                    items(state.productImages.indices.toList(), key = { "product-image-$it" }) { index ->
+                        coil3.compose.AsyncImage(model = state.productImages[index], contentDescription = "Produktbild ${index + 1}",
+                            modifier = Modifier.fillMaxWidth().height(160.dp), contentScale = androidx.compose.ui.layout.ContentScale.Fit)
+                        Row {
+                            TextButton(onClick = {
+                                val images = state.productImages.toMutableList()
+                                val previous = images[index - 1]; images[index - 1] = images[index]; images[index] = previous
+                                model.images(images)
+                            }, enabled = !state.busy && index > 0) { Text("Nach vorne") }
+                            TextButton(onClick = { model.images(state.productImages.filterIndexed { position, _ -> position != index }) },
+                                enabled = !state.busy) { Text("Zuordnung entfernen") }
+                        }
                     }
                     item {
                         Text("Varianten", style = MaterialTheme.typography.titleLarge)

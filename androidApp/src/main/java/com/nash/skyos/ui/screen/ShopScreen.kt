@@ -1877,16 +1877,19 @@ private fun MerchandiseDetailSheet(
     val scrollState = rememberScrollState()
     val pagerState = rememberPagerState(pageCount = { item.imageUrls.size.coerceAtLeast(1) })
     var fullscreenGalleryInitialPage by rememberSaveable { mutableStateOf<Int?>(null) }
-    val sizeOptions = remember(item.id, item.variants) {
-        MerchandiseVariantResolver.availableSizes(item).ifEmpty {
-            listOf("XS", "S", "M", "L", "XL")
-        }
-    }
-    var selectedSize by rememberSaveable(item.id) { mutableStateOf(sizeOptions.firstOrNull().orEmpty()) }
-    val colorOptions = remember(item.id, item.variants, selectedSize) {
-        MerchandiseVariantResolver.availableColors(item, selectedSize)
+    var selectedSize by rememberSaveable(item.id) { mutableStateOf("") }
+    val colorOptions = remember(item.id, item.variants) {
+        MerchandiseVariantResolver.availableColors(item, null)
     }
     var selectedColor by rememberSaveable(item.id) { mutableStateOf(colorOptions.firstOrNull().orEmpty()) }
+    val sizeOptions = remember(item.id, item.variants, selectedColor) {
+        item.variants.filter { variant ->
+            selectedColor.isBlank() || variant.color?.trim()?.equals(selectedColor, ignoreCase = true) == true
+        }.mapNotNull { it.size?.trim()?.takeIf(String::isNotBlank) }.distinctBy { it.lowercase() }
+    }
+    LaunchedEffect(sizeOptions) {
+        if (sizeOptions.none { it.equals(selectedSize, ignoreCase = true) }) selectedSize = ""
+    }
     var quantity by rememberSaveable(item.id) { mutableIntStateOf(1) }
     var showsPurchaseInfo by rememberSaveable(item.id) { mutableStateOf(false) }
     val resolvedVariant = remember(item.id, item.variants, selectedSize, selectedColor) {
@@ -1895,7 +1898,7 @@ private fun MerchandiseDetailSheet(
     }
     val selectedUnitPrice = resolvedVariant?.price ?: item.price
     val selectedCurrency = (resolvedVariant?.currency ?: item.currency).trim().uppercase(java.util.Locale.ROOT)
-    val validPriceSelection = selectedUnitPrice.isFinite() && selectedUnitPrice >= 0 &&
+    val validPriceSelection = selectedUnitPrice.isFinite() && selectedUnitPrice > 0 &&
         selectedCurrency == item.currency.trim().uppercase(java.util.Locale.ROOT) &&
         (item.variants.isEmpty() || resolvedVariant != null)
     val formattedPrice = remember(selectedUnitPrice, selectedCurrency) {
@@ -2278,33 +2281,11 @@ private fun MerchandiseDetailSheet(
                         fontWeight = FontWeight.SemiBold,
                     )
 
-                    Row(
-                        modifier = Modifier.horizontalScroll(rememberScrollState()),
-                        horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingMicro),
-                    ) {
-                        sizeOptions.forEach { size ->
-                            FilterPill(
-                                text = size,
-                                selected = selectedSize.equals(size, ignoreCase = true),
-                                onTap = { selectedSize = size },
-                            )
-                        }
-                    }
-
-                    if (colorOptions.isNotEmpty()) {
-                        Row(
-                            modifier = Modifier.horizontalScroll(rememberScrollState()),
-                            horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingMicro),
-                        ) {
-                            colorOptions.forEach { color ->
-                                FilterPill(
-                                    text = color,
-                                    selected = selectedColor.equals(color, ignoreCase = true),
-                                    onTap = { selectedColor = color },
-                                )
-                            }
-                        }
-                    }
+                    com.nash.skyos.ui.component.MerchBuyerPickers(
+                        colors = colorOptions, sizes = sizeOptions, color = selectedColor, size = selectedSize,
+                        onColorChange = { selectedColor = it; selectedSize = "" },
+                        onSizeChange = { selectedSize = it },
+                    )
 
                     Row(
                         modifier = Modifier.fillMaxWidth(),

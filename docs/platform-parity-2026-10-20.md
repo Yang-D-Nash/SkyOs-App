@@ -22,6 +22,14 @@ parity follows from a successful build or equal tokens.
 
 ## Verification
 
+Video flow correction: Android now composes filters, player, collapsible film
+selection, production calculator, collapsible equipment and collaborations in
+iOS order. Hero destinations reveal their target disclosure before scrolling.
+Selecting a film updates the in-page selection, collapses the list and scrolls
+back rather than immediately opening a separate playback destination. Player's
+explicit original/reel actions remain available. Full hero/control/row styling
+and playback acceptance are still outstanding, so this is not visual parity.
+
 Music navigation correction: Android's top-level route still opened a legacy hub
 before the improved catalogue. That hub implementation is removed; Hub/Catalog
 restore values both resolve directly to MusicScreen, without an extra back step.

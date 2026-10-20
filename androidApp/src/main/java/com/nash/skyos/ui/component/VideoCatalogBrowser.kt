@@ -10,7 +10,8 @@ import com.nash.skyos.ui.model.VideoHubItem
 
 /** Bounded customer catalogue with the same metadata dimensions as iOS. */
 @Composable
-fun VideoCatalogBrowser(videos: List<VideoHubItem>, selectedId: String?, onSelect: (VideoHubItem) -> Unit) {
+fun VideoCatalogBrowser(videos: List<VideoHubItem>, selectedId: String?,
+    playerContent: @Composable () -> Unit = {}, onSelect: (VideoHubItem) -> Unit) {
     var query by rememberSaveable { mutableStateOf("") }
     var format by rememberSaveable { mutableStateOf("") }
     var artist by rememberSaveable { mutableStateOf("") }
@@ -43,6 +44,7 @@ fun VideoCatalogBrowser(videos: List<VideoHubItem>, selectedId: String?, onSelec
             }) { category = it } }
             item { BrowserChoice("Song", song, videos.filter { it.catalogSongId.isNotBlank() }.distinctBy { it.catalogSongId }.map { it.catalogSongId to it.catalogSongTitle.ifBlank { it.title } }.sortedBy { it.second }) { song = it } }
         }
+        playerContent()
         TextButton(onClick = { showsClips = !showsClips }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
             Column(Modifier.weight(1f)) {
                 Text("Film auswählen", style = MaterialTheme.typography.titleMedium)
@@ -53,7 +55,7 @@ fun VideoCatalogBrowser(videos: List<VideoHubItem>, selectedId: String?, onSelec
         androidx.compose.animation.AnimatedVisibility(visible = showsClips) {
         Column {
         results.drop(current * 6).take(6).forEach { video ->
-            TextButton(onClick = { onSelect(video) }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+            TextButton(onClick = { showsClips = false; onSelect(video) }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
                 Column(Modifier.fillMaxWidth()) {
                     Text((if (video.id == selectedId) "▶ " else "") + video.title)
                     if (video.catalogSongTitle.isNotBlank()) Text(video.catalogSongTitle,

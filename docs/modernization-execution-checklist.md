@@ -6,6 +6,8 @@ Statusdefinition: `[x]` bedeutet im Quelltext umgesetzt, nicht getestet, install
 
 ### Plattformangleichung 2026-10-20
 
+- [x] Android-Videoseitenreihenfolge an iOS angleichen: Filter/Player/Filmauswahl vor Rechner; Equipment und Kooperationen standardmäßig eingeklappt, Heroaktionen öffnen Zielbereiche. Filmauswahl klappt zu und aktualisiert Player statt direktem externem Ziel. Hero-/Zeilendetails und Wiedergabeabnahme bleiben offen.
+
 - [x] Tatsächlich vorgeschalteten Android-Altmusikhub entfernen: Musik öffnet direkt den Katalog, Artist-/Studiorückkehr dorthin, Studioaktion sichtbar. Discoveryüberschrift/Akzent und adaptive Fokusaktionen angleichen; Videofilmliste separat einklappbar mit sichtbaren Filtern und datenbasierten Kategorien. Künstlerkatalog-Kategoriefilter ergänzen. Kotlin-Kompilierung statt Funktions-/Sichtabnahme.
 
 - [x] Android-Arrival aus großem Composition Root als eigene Komponente nach iOS-Hierarchie aufbauen: identische Kerntexte, Logo-Luminanzmaske, Home und drei direkte Ziele, große Schrift/Scroll. Alte Landing-Implementierung entfernen. Musik-Masthead aus Konfiguration, Artistbild-Fallback und markenkonforme Aktionen angleichen. Kotlin-Releasekompilierung; visueller Vergleich und Gesamtparität bleiben offen.

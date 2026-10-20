@@ -205,6 +205,8 @@ fun VideoHubScreen(
     var showUploadSheet by rememberSaveable { mutableStateOf(false) }
     var showAdminSheet by rememberSaveable { mutableStateOf(false) }
     var showProductionCalculatorSheet by rememberSaveable { mutableStateOf(false) }
+    var showsEquipment by rememberSaveable { mutableStateOf(false) }
+    var showsCollaborations by rememberSaveable { mutableStateOf(false) }
     var selectedEquipmentItem by remember { mutableStateOf<VideoEquipmentItem?>(null) }
     var pendingConfigImageTarget by remember { mutableStateOf<VideoConfigImageTarget?>(null) }
     var activeConfigImageUploadTarget by remember { mutableStateOf<VideoConfigImageTarget?>(null) }
@@ -223,20 +225,22 @@ fun VideoHubScreen(
     val listState = rememberLazyListState()
     val reduceMotion = rememberSkydownReduceMotion()
     val scrollVideoHubToEquipment: () -> Unit = {
-        coroutineScope.launch {
-            if (reduceMotion) {
-                listState.scrollToItem(2)
-            } else {
-                listState.animateScrollToItem(2)
-            }
-        }
-    }
-    val scrollVideoHubToCollaborations: () -> Unit = {
+        showsEquipment = true
         coroutineScope.launch {
             if (reduceMotion) {
                 listState.scrollToItem(3)
             } else {
                 listState.animateScrollToItem(3)
+            }
+        }
+    }
+    val scrollVideoHubToCollaborations: () -> Unit = {
+        showsCollaborations = true
+        coroutineScope.launch {
+            if (reduceMotion) {
+                listState.scrollToItem(4)
+            } else {
+                listState.animateScrollToItem(4)
             }
         }
     }
@@ -491,6 +495,9 @@ fun VideoHubScreen(
                 }
 
                 item {
+                    com.nash.skyos.ui.component.VideoCatalogBrowser(
+                        uiState.videos, selectedVideo?.id,
+                        playerContent = {
                     if (uiState.videoLoadFailed) {
                         SkydownPremiumStatePanel(
                             title = stringResource(R.string.video_library_load_error),
@@ -513,38 +520,37 @@ fun VideoHubScreen(
                             },
                         )
                     }
-                }
-
-                item {
-                    ProductionCalculatorEntryCard(
-                        onOpen = { showProductionCalculatorSheet = true },
-                    )
-                }
-
-                item {
-                    if (uiState.videos.isNotEmpty()) {
-                        com.nash.skyos.ui.component.VideoCatalogBrowser(uiState.videos, selectedVideo?.id) { video ->
-                            player.pause()
-                            selectedVideoId = video.id
-                            openVideoDestination(video)
+                        },
+                    ) { video ->
+                        player.pause()
+                        selectedVideoId = video.id
+                        shouldAutoplaySelection = false
+                        coroutineScope.launch {
+                            if (reduceMotion) listState.scrollToItem(1) else listState.animateScrollToItem(1)
                         }
                     }
                 }
-
                 item {
-                    VideoEquipmentCard(
-                        items = uiState.publicConfig.equipmentItems,
-                        onSelectItem = { item -> selectedEquipmentItem = item },
-                    )
+                    ProductionCalculatorEntryCard(onOpen = { showProductionCalculatorSheet = true })
                 }
-
                 item {
-                    VideoCollaborationsCard(
-                        items = uiState.publicConfig.collaborationItems,
-                        isAdmin = uiState.isAdmin,
-                        onOpenEditor = { showAdminSheet = true },
-                        onOpenLink = { url -> openExternalLink(context, url) },
-                    )
+                    com.nash.skyos.ui.component.VideoDisclosureSection(
+                        title = "Equipment & Setup", expanded = showsEquipment,
+                        onToggle = { showsEquipment = !showsEquipment },
+                    ) {
+                        VideoEquipmentCard(items = uiState.publicConfig.equipmentItems,
+                            onSelectItem = { selectedEquipmentItem = it })
+                    }
+                }
+                item {
+                    com.nash.skyos.ui.component.VideoDisclosureSection(
+                        title = "Kooperationen & Projekte", expanded = showsCollaborations,
+                        onToggle = { showsCollaborations = !showsCollaborations },
+                    ) {
+                        VideoCollaborationsCard(items = uiState.publicConfig.collaborationItems,
+                            isAdmin = uiState.isAdmin, onOpenEditor = { showAdminSheet = true },
+                            onOpenLink = { openExternalLink(context, it) })
+                    }
                 }
 
                 if (uiState.isAdmin) {

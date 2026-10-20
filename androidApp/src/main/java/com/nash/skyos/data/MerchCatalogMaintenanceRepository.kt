@@ -11,7 +11,8 @@ data class MerchMaintenanceRecord(val id: String, val name: String, val descript
     val visible: Boolean, val archived: Boolean, val options: List<MerchMaintenanceOption> = emptyList(),
     val categoryId: String = "")
 
-data class MerchMaintenanceCategory(val id: String, val name: String, val visible: Boolean)
+data class MerchMaintenanceCategory(val id: String, val name: String, val visible: Boolean,
+    val subtitle: String = "", val sortOrder: Int = 0, val imageURL: String = "", val slug: String = "")
 data class MerchMaintenanceCatalog(val records: List<MerchMaintenanceRecord>, val categories: List<MerchMaintenanceCategory>)
 
 data class MerchMaintenanceOption(val id: String, val color: String, val size: String,
@@ -22,6 +23,7 @@ class MerchCatalogMaintenanceRepository {
     private val db = FirebaseFirestore.getInstance()
     private val auth = FirebaseAuth.getInstance()
     private var originals = emptyMap<String, Map<String, Any>>()
+    private var originalCategories = emptyMap<String, Map<String, Any>>()
 
     suspend fun load(uid: String): MerchMaintenanceCatalog {
         check(auth.currentUser?.uid == uid) { "Konto hat sich geändert." }
@@ -31,6 +33,7 @@ class MerchCatalogMaintenanceRepository {
         check(!snapshot.metadata.isFromCache && !snapshot.metadata.hasPendingWrites()) { "Vollständige Serverdaten fehlen." }
         check(!categories.metadata.isFromCache && !categories.metadata.hasPendingWrites()) { "Vollständige Kategorien fehlen." }
         originals = snapshot.documents.associate { it.id to it.data.orEmpty() }
+        originalCategories = categories.documents.associate { it.id to it.data.orEmpty() }
         val records = originals.map { (id, data) ->
             val variants = (data["variants"] as? List<*>)?.filterIsInstance<Map<*, *>>().orEmpty()
             MerchMaintenanceRecord(id, data["name"] as? String ?: "", data["description"] as? String ?: "",
@@ -44,8 +47,45 @@ class MerchCatalogMaintenanceRepository {
                 categoryId = data["categoryId"] as? String ?: "")
         }.sortedBy { it.name.lowercase() }
         return MerchMaintenanceCatalog(records, categories.documents.map {
-            MerchMaintenanceCategory(it.id, it.getString("name") ?: it.id, it.getBoolean("isVisibleInApp") == true)
-        }.sortedBy { it.name.lowercase() })
+            MerchMaintenanceCategory(it.id, it.getString("name") ?: it.id, it.getBoolean("isVisibleInApp") == true,
+                it.getString("subtitle").orEmpty(), (it.getLong("sortOrder") ?: 0).toInt(),
+                it.getString("imageURL").orEmpty(), it.getString("slug").orEmpty())
+        }.sortedWith(compareBy<MerchMaintenanceCategory> { it.sortOrder }.thenBy { it.name.lowercase() }))
+    }
+
+    suspend fun saveCategory(uid: String, category: MerchMaintenanceCategory, creating: Boolean) {
+        require(category.id.matches(Regex("[A-Za-z0-9_-]{1,200}")) && category.name.trim().isNotEmpty() &&
+            category.name.length <= 100 && category.subtitle.length <= 1000 && category.sortOrder in 0..100000) {
+            "Name, Beschreibung oder Sortierung ungültig."
+        }
+        if (category.imageURL.isNotBlank()) {
+            val uri = java.net.URI(category.imageURL.trim())
+            require(uri.scheme.equals("https", true) && !uri.host.isNullOrBlank() && uri.userInfo == null) { "Bild benötigt eine HTTPS-Adresse." }
+        }
+        val expected = originalCategories[category.id]
+        check(creating || expected != null) { "Kategorie bitte neu laden." }
+        val reference = db.collection("merchCategories").document(category.id)
+        db.runTransaction { transaction ->
+            check(auth.currentUser?.uid == uid) { "Konto hat sich geändert." }
+            val current = transaction.get(reference)
+            check(if (creating) !current.exists() else current.exists() && current.data == expected) {
+                "Kategorie wurde inzwischen geändert. Bitte neu laden."
+            }
+            // Do not hide an existing category without a server-owned product-reference
+            // protocol; visible products may have been assigned concurrently.
+            check(creating || expected?.get("isVisibleInApp") != true || category.visible) {
+                "Ausblenden bestehender Kategorien ist hier noch nicht freigegeben."
+            }
+            val payload = mapOf("name" to category.name.trim(), "subtitle" to category.subtitle.trim(),
+                "slug" to category.slug.ifBlank {
+                    category.name.trim().lowercase(java.util.Locale.ROOT).replace(Regex("[^a-z0-9]+"), "-")
+                        .trim('-').ifBlank { category.id }
+                }, "imageURL" to category.imageURL.trim(),
+                "sortOrder" to category.sortOrder, "isVisibleInApp" to category.visible,
+                "updatedAt" to FieldValue.serverTimestamp())
+            if (creating) transaction.set(reference, payload) else transaction.update(reference, payload)
+        }.await()
+        check(auth.currentUser?.uid == uid) { "Konto hat sich geändert." }
     }
 
     suspend fun saveText(uid: String, id: String, name: String, description: String,

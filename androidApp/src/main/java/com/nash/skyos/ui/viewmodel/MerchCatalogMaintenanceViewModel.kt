@@ -65,6 +65,19 @@ class MerchCatalogMaintenanceViewModel : ViewModel() {
             mutable.value = mutable.value.copy(categoryId = id)
         }
     }
+    fun saveCategory(category: MerchMaintenanceCategory, creating: Boolean) {
+        if (!active() || mutable.value.busy || mutable.value.editing != null) return
+        mutable.value = mutable.value.copy(busy = true, message = null)
+        viewModelScope.launch {
+            try {
+                repository.saveCategory(requireNotNull(uid), category, creating)
+                if (active()) reload()
+            } catch (error: Exception) {
+                if (error is CancellationException) throw error
+                if (active()) mutable.value = mutable.value.copy(busy = false, message = error.localizedMessage)
+            }
+        }
+    }
     fun save() {
         val draft = mutable.value
         val record = draft.editing ?: return

@@ -6,6 +6,8 @@ Statusdefinition: `[x]` bedeutet im Quelltext umgesetzt, nicht getestet, install
 
 ### Plattformangleichung 2026-10-20
 
+- [x] Android-Kategorieneditor: ausgeblendete Entwürfe anlegen; Name, Untertitel, HTTPS-Bild, Sortierzahl und Entwurfssichtbarkeit pflegen. Create-only-/Originalvergleich, beständige IDs/Slugs, Fehlerversuch behält Entwurf und Verwerfbestätigung. Ausblenden sichtbarer Kategorien/Löschen mangels sicherem Referenzprotokoll gesperrt; keine Liveänderung. Release-Kotlin/Shopguard bestanden.
+
 - [x] Android-Einstellungsnavigation wie iOS als Bereichsmenü mit Erklärung statt drei horizontalen Segmentflächen; konten-/rollenabhängige Optionen und DE/EN. Katalogeditor: „Zurück zum Bestand“ nach Verwerfen schließt nicht mehr die gesamte Pflege. Visuelle und funktionale Abnahme offen.
 
 - [x] Android-Ownerpflege: echte servergelesene Kategorieauswahl und kanonische categoryId-Zuordnung mit Unsaved-Änderungsstatus; Kategorieexistenz und Sichtbarkeit bei sichtbarem Piece in derselben Produkttransaktion lesen. Kategorieanlage/Reihenfolge/Archivierung weiterhin offen; keine Liveänderung.

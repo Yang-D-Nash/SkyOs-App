@@ -22,6 +22,15 @@ parity follows from a successful build or equal tokens.
 
 ## Verification
 
+Android category metadata editor now creates hidden drafts and edits name,
+subtitle, image URL, sort order and draft visibility. Category ID remains stable;
+new slug derives from name, existing nonempty slug is preserved. Create-only or
+full-original comparison is enforced in transactions; owner Rules remain write
+authority. Existing visible categories cannot be hidden or deleted until a safe
+product-reference protocol is implemented. UI preserves failed drafts and confirms
+discard. Kotlin Release compilation and shop static guard passed; no cloud writes
+or functional acceptance performed.
+
 Settings root navigation now follows the iOS menu plus area explanation rather
 than three horizontally competing segments. Guest/signed-in/owner visibility
 remains role-bound; German/English descriptions match iOS. Catalogue dirty-back

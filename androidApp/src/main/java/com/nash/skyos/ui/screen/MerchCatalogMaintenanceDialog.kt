@@ -104,6 +104,10 @@ fun MerchCatalogMaintenanceDialog(onClose: () -> Unit) {
                     }
                 } else if (!state.invalidated) {
                     item {
+                        com.nash.skyos.ui.component.MerchCategoryMaintenance(state.categories, state.busy,
+                            state.message, model::saveCategory)
+                    }
+                    item {
                         OutlinedTextField(query, { query = it; page = 0 }, label = { Text("Piece oder Kollektion suchen") }, modifier = Modifier.fillMaxWidth())
                         TextButton(onClick = model::reload, enabled = !state.busy) { Text("Serverbestand neu laden") }
                     }

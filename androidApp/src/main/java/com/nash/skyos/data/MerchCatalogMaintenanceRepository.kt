@@ -9,7 +9,7 @@ import kotlinx.coroutines.tasks.await
 data class MerchMaintenanceRecord(val id: String, val name: String, val description: String,
     val category: String, val colors: Int, val variants: Int, val images: Int,
     val visible: Boolean, val archived: Boolean, val options: List<MerchMaintenanceOption> = emptyList(),
-    val categoryId: String = "", val productImages: List<String> = emptyList())
+    val categoryId: String = "", val productImages: List<String> = emptyList(), val coverImage: String = "")
 
 data class MerchMaintenanceCategory(val id: String, val name: String, val visible: Boolean,
     val subtitle: String = "", val sortOrder: Int = 0, val imageURL: String = "", val slug: String = "")
@@ -90,7 +90,8 @@ class MerchCatalogMaintenanceRepository {
                     it["size"] as? String ?: "", it["sku"] as? String ?: "",
                     (it["imageURLs"] as? List<*>)?.filterIsInstance<String>().orEmpty()) },
                 categoryId = data["categoryId"] as? String ?: "",
-                productImages = ((data["imageURLs"] ?: data["imageUrls"]) as? List<*>)?.filterIsInstance<String>().orEmpty())
+                productImages = ((data["imageURLs"] ?: data["imageUrls"]) as? List<*>)?.filterIsInstance<String>().orEmpty(),
+                coverImage = data["customImageOverride"] as? String ?: "")
         }.sortedBy { it.name.lowercase() }
         return MerchMaintenanceCatalog(records, categories.documents.map {
             MerchMaintenanceCategory(it.id, it.getString("name") ?: it.id, it.getBoolean("isVisibleInApp") == true,
@@ -135,11 +136,15 @@ class MerchCatalogMaintenanceRepository {
     }
 
     suspend fun saveText(uid: String, id: String, name: String, description: String,
-        options: List<MerchMaintenanceOption>, categoryId: String, productImages: List<String>) {
+        options: List<MerchMaintenanceOption>, categoryId: String, productImages: List<String>, coverImage: String) {
         require(productImages.size <= 8) { "Maximal acht Produktbilder." }
         productImages.forEach {
             val uri = java.net.URI(it)
             require(uri.scheme.equals("https", true) && !uri.host.isNullOrBlank() && uri.userInfo == null) { "Produktbilder benötigen HTTPS-Adressen." }
+        }
+        if (coverImage.isNotBlank()) {
+            val uri = java.net.URI(coverImage)
+            require(uri.scheme.equals("https", true) && !uri.host.isNullOrBlank() && uri.userInfo == null) { "Titelbild benötigt eine HTTPS-Adresse." }
         }
         require(name.trim().isNotEmpty() && name.length <= 200 && description.length <= 10000) { "Name oder Beschreibung ungültig." }
         val expected = originals[id] ?: error("Bitte Katalog erneut laden.")
@@ -179,6 +184,7 @@ class MerchCatalogMaintenanceRepository {
             transaction.update(reference, mapOf("name" to name.trim(), "description" to description.trim(),
                 "categoryId" to categoryId,
                 "imageURLs" to productImages, "imageUrls" to productImages,
+                "customImageOverride" to coverImage.trim(),
                 "variants" to updatedOptions,
                 "updatedAt" to FieldValue.serverTimestamp()))
         }.await()

@@ -46,7 +46,8 @@ fun MerchCatalogMaintenanceDialog(onClose: () -> Unit) {
     var returnsToCatalog by remember { mutableStateOf(false) }
     var confirmArchive by remember { mutableStateOf(false) }
     val dirty = state.editing?.let { it.name != state.name || it.description != state.description ||
-        it.options != state.options || it.categoryId != state.categoryId || it.productImages != state.productImages } == true
+        it.options != state.options || it.categoryId != state.categoryId || it.productImages != state.productImages ||
+            it.coverImage != state.coverImage } == true
     val close = { returnsToCatalog = false; if (dirty) confirmClose = true else onClose() }
     if (confirmArchive && !state.invalidated) AlertDialog(onDismissRequest = { if (!state.busy) confirmArchive = false },
         title = { Text("Piece archivieren?") },
@@ -105,6 +106,12 @@ fun MerchCatalogMaintenanceDialog(onClose: () -> Unit) {
                     item {
                         Text("Produktgalerie", style = MaterialTheme.typography.titleLarge)
                         Text("Das erste Bild führt die Galerie an. Ein bestehendes separates Titelbild bleibt erhalten. Änderungen werden erst mit Speichern übernommen.")
+                        if (state.coverImage.isNotBlank()) {
+                            Text("Separates Titelbild aktiv")
+                            coil3.compose.AsyncImage(model = state.coverImage, contentDescription = "Aktuelles Titelbild",
+                                modifier = Modifier.fillMaxWidth().height(160.dp))
+                            TextButton(onClick = { model.cover("") }, enabled = !state.busy) { Text("Stattdessen erstes Galeriebild verwenden") }
+                        }
                         TextButton(onClick = {
                             pendingImageProduct = state.editing?.id
                             pendingImageOption = null
@@ -114,7 +121,10 @@ fun MerchCatalogMaintenanceDialog(onClose: () -> Unit) {
                     items(state.productImages.indices.toList(), key = { "product-image-$it" }) { index ->
                         coil3.compose.AsyncImage(model = state.productImages[index], contentDescription = "Produktbild ${index + 1}",
                             modifier = Modifier.fillMaxWidth().height(160.dp), contentScale = androidx.compose.ui.layout.ContentScale.Fit)
-                        Row {
+                        Column {
+                            TextButton(onClick = { model.cover(state.productImages[index]) }, enabled = !state.busy) {
+                                Text(if (state.coverImage == state.productImages[index]) "Titelbild aktiv" else "Als Titelbild")
+                            }
                             TextButton(onClick = {
                                 val images = state.productImages.toMutableList()
                                 val previous = images[index - 1]; images[index - 1] = images[index]; images[index] = previous

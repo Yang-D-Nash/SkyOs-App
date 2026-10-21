@@ -21,7 +21,8 @@ data class MerchMaintenanceState(val records: List<MerchMaintenanceRecord> = emp
     val busy: Boolean = true, val invalidated: Boolean = false, val message: String? = null,
     val editing: MerchMaintenanceRecord? = null, val name: String = "", val description: String = "",
     val options: List<MerchMaintenanceOption> = emptyList(), val categoryId: String = "",
-    val categories: List<MerchMaintenanceCategory> = emptyList(), val productImages: List<String> = emptyList())
+    val categories: List<MerchMaintenanceCategory> = emptyList(), val productImages: List<String> = emptyList(),
+    val coverImage: String = "")
 
 class MerchCatalogMaintenanceViewModel : ViewModel() {
     private val repository = MerchCatalogMaintenanceRepository()
@@ -58,7 +59,7 @@ class MerchCatalogMaintenanceViewModel : ViewModel() {
         if (!active() || mutable.value.busy) return
         mutable.value = mutable.value.copy(editing = record, name = record?.name.orEmpty(), description = record?.description.orEmpty(),
             options = record?.options.orEmpty(), categoryId = record?.categoryId.orEmpty(),
-            productImages = record?.productImages.orEmpty(), message = null)
+            productImages = record?.productImages.orEmpty(), coverImage = record?.coverImage.orEmpty(), message = null)
     }
     fun text(name: String, description: String) {
         if (active() && !mutable.value.busy) mutable.value = mutable.value.copy(name = name, description = description)
@@ -94,6 +95,11 @@ class MerchCatalogMaintenanceViewModel : ViewModel() {
     }
     fun images(images: List<String>) {
         if (active() && !mutable.value.busy && images.size <= 8) mutable.value = mutable.value.copy(productImages = images)
+    }
+    fun cover(image: String) {
+        if (active() && !mutable.value.busy && (image.isBlank() || image in mutable.value.productImages)) {
+            mutable.value = mutable.value.copy(coverImage = image)
+        }
     }
     fun uploadProductImage(expectedProductId: String, uri: Uri, resolver: ContentResolver) {
         if (!active() || mutable.value.busy || mutable.value.editing?.id != expectedProductId || mutable.value.productImages.size >= 8) return
@@ -166,7 +172,7 @@ class MerchCatalogMaintenanceViewModel : ViewModel() {
         mutable.value = draft.copy(busy = true, message = null)
         viewModelScope.launch {
             try {
-                repository.saveText(requireNotNull(uid), record.id, draft.name, draft.description, draft.options, draft.categoryId, draft.productImages)
+                repository.saveText(requireNotNull(uid), record.id, draft.name, draft.description, draft.options, draft.categoryId, draft.productImages, draft.coverImage)
                 if (active()) reload()
             } catch (error: Exception) {
                 if (error is CancellationException) throw error

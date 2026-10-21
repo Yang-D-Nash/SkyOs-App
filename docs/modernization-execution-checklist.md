@@ -6,6 +6,8 @@ Statusdefinition: `[x]` bedeutet im Quelltext umgesetzt, nicht getestet, install
 
 ### Plattformangleichung 2026-10-20
 
+- [x] 21.10.: GitHub-main 50c151cf wegen fehlendem externem Projektlaufwerk in separatem lokalem Checkout wiederherstellen; keine alten Dateien überschrieben. Android-Titelbildübersteuerung in Ownerpflege sichtbar machen, Galeriebild als Titel auswählen oder zum ersten Galeriebild zurückkehren. Explizites Speichern/Konfliktprüfung bleiben; keine Liveänderung.
+
 - [x] Android-Produktgalerie zusätzlich zu Variantenbildern: Fotopickerupload, Vorschau, Reihenfolge/Zuordnungsentfernung, Acht-Bild-Limit, ausdrückliches Speichern mit Konfliktprüfung. Beide Firebase-Bildarrayfelder synchron, separates Titelbild bleibt erhalten. Keine Liveänderung; Uploadbereinigung und Funktionsabnahme offen.
 
 - [x] Android-Pieceentwürfe mit Farb-/Größenmatrix, stabilen IDs/SKUs und create-only-Transaktion anlegen; Preis null und sämtliche Verkaufs-/Sichtbarkeitsflags aus. Bestätigte revisionsgeprüfte Archivierung ohne Datenlöschung; Variantenbildreihenfolge und Zuordnungsentfernung im Entwurf. Keine Liveänderung. Private Kalkulation/Produktbilder/Publikationsprüfung und Vollparität offen; Release-Kotlin/Shopguard bestanden.

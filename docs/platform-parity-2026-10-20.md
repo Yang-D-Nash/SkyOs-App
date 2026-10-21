@@ -22,6 +22,12 @@ parity follows from a successful build or equal tokens.
 
 ## Verification
 
+2026-10-21: recovered GitHub main into a separate internal checkout because the
+external source volume was absent. Owner product gallery now displays the existing
+custom cover override, can select a gallery image as cover, or explicitly clear
+the override. Save validates HTTPS and includes cover in the original-checked
+transaction and dirty state. Existing files and live Firebase data are unchanged.
+
 Android product-level gallery now supports photo-picker uploads, previews, ordering
 and detachment, distinct from variant images. Both Firebase image array spellings
 are updated together after original-document conflict checking; custom cover override

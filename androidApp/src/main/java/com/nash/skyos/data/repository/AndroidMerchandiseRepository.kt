@@ -33,7 +33,7 @@ class AndroidMerchandiseRepository(
 
 }
 
-private fun com.google.firebase.firestore.DocumentSnapshot.toSharedMerchandiseItem(): MerchandiseItem? {
+internal fun com.google.firebase.firestore.DocumentSnapshot.toSharedMerchandiseItem(): MerchandiseItem? {
     val data = data ?: return null
     return MerchandiseItem(
         id = id,

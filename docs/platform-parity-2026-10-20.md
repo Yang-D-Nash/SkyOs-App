@@ -22,6 +22,14 @@ parity follows from a successful build or equal tokens.
 
 ## Verification
 
+Pending checkout selection follow-up: minimal IDs/options/quantity snapshot stored
+atomically with request reference before network. Unpaid terminal recovery reads
+fresh server catalogue, validates identity/price/currency/availability/inventory,
+never overwrites a nonempty cart. Paid outcomes do not restore a rebuy selection.
+Explicit selection discard requires confirmed terminal state. Pre-checkout cart
+persistence and full form/session-generation parity remain open. First shell-route
+inventory is in parity-route-inventory-2026-10-22.md; P0 is not yet complete.
+
 Android checkout continuation (2026-10-22): encrypted per-account pending request/
 order/session references, persist-before-network V2 start, duplicate-start blocker,
 server recovery/order verification, receipt-gated unaccepted-request closure and

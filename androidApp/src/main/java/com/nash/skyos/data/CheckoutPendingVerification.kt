@@ -7,7 +7,7 @@ import com.google.firebase.functions.FirebaseFunctions
 import kotlinx.coroutines.tasks.await
 
 data class CheckoutPendingOutcome(val record: CheckoutPendingRecord, val message: String,
-    val terminal: Boolean = false, val session: HostedCheckoutSession? = null)
+    val terminal: Boolean = false, val session: HostedCheckoutSession? = null, val paid: Boolean = false)
 
 /** Server-only reconciliation; neither return URLs nor cache establish payment. */
 class CheckoutPendingVerification {
@@ -38,6 +38,12 @@ class CheckoutPendingVerification {
             check(auth.currentUser?.uid == uid) { "Konto hat sich geändert." }
             val data = result.data as? Map<*, *> ?: error("Bestellstatus noch unklar.")
             if (data["found"] != true) return CheckoutPendingOutcome(record, "Vorgang noch nicht eindeutig. Keine zweite Bestellung starten; bitte Bestellungen oder Support prüfen.")
+            if (data["state"] == "closed_without_order") {
+                check(data["checkoutRequestID"] == record.requestId.lowercase(java.util.Locale.ROOT) &&
+                    (data["checkoutRequestProtocolVersion"] as? Number)?.toInt() == 2 &&
+                    (data["closureVersion"] as? Number)?.toInt() == 1) { "Abschlussquittung nicht bestätigt." }
+                return CheckoutPendingOutcome(record, "Anfrage serverseitig ohne Bestellung geschlossen.", terminal = true)
+            }
             check(data["state"] == null) { "Der Vorgang benötigt eine weitere Prüfung." }
             val orderId = data["orderId"] as? String ?: error("Bestellreferenz fehlt.")
             check(record.orderId == null || record.orderId == orderId) { "Bestellzuordnung hat sich geändert." }
@@ -56,7 +62,7 @@ class CheckoutPendingVerification {
             snapshot.getString("orderOwnerUid") == uid) { "Bestellstatus noch nicht bestätigt." }
         check(record.sessionId == null || snapshot.getString("stripeCheckoutSessionId") == record.sessionId) { "Checkout-Zuordnung nicht bestätigt." }
         return when (snapshot.getString("paymentStatus")) {
-            "confirmed" -> CheckoutPendingOutcome(record, "Zahlung serverseitig bestätigt. Details stehen in deinen Bestellungen.", true)
+            "confirmed" -> CheckoutPendingOutcome(record, "Zahlung serverseitig bestätigt. Details stehen in deinen Bestellungen.", true, paid = true)
             "expired", "failed" -> CheckoutPendingOutcome(record, "Checkout serverseitig abgelaufen oder fehlgeschlagen. Bitte Auswahl neu prüfen.", true)
             else -> CheckoutPendingOutcome(record, "Zahlung noch nicht bestätigt. Keine zweite Bestellung starten.", session = recovered)
         }

@@ -6,11 +6,13 @@ const storage = read('data/CheckoutPendingStore.kt');
 const verification = read('data/CheckoutPendingVerification.kt');
 const state = read('ui/viewmodel/CartViewModel.kt');
 const client = read('data/HostedMerchCheckoutClient.kt');
+const selection = read('data/CheckoutSelection.kt');
 for (const [source, fragments] of [
   [storage, ['noBackupFilesDir', 'AES/GCM/NoPadding', 'AndroidKeyStore', 'updateAAD(uid.toByteArray())', 'AtomicFile']],
   [verification, ['Source.SERVER', 'orderOwnerUid', 'stripeCheckoutSessionId', 'paymentStatus', 'recoverMerchCheckoutRequest']],
   [client, ['startMerchCheckoutV2', 'checkoutRequestID', 'checkoutRequestProtocolVersion', 'currentUser?.uid == ownerUid']],
   [state, ['hasPendingCheckout', 'CheckoutPendingStore.save(ownerUid', 'CheckoutPendingVerification().verify']],
+  [selection, ['Source.SERVER', 'variant.id == line.variantId', 'line.quantity', 'variant.price > 0']],
 ]) for (const fragment of fragments) if (!source.includes(fragment)) throw new Error(`Missing checkout contract: ${fragment}`);
 if (state.includes('pendingHostedCheckoutItems') || state.includes('R.string.cart_success_checkout_completed')) {
   throw new Error('Browser return must not restore a fresh purchase or claim completed payment');

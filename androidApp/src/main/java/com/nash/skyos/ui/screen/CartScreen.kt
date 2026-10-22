@@ -237,6 +237,15 @@ fun CartScreen(
                 if (uiState.hasPendingCheckout || uiState.checkoutRecoveryMessage != null) item {
                     SkydownCard {
                         var confirmsClosure by rememberSaveable { mutableStateOf(false) }
+                        var confirmsDiscard by rememberSaveable { mutableStateOf(false) }
+                        if (confirmsDiscard) androidx.compose.material3.AlertDialog(
+                            onDismissRequest = { confirmsDiscard = false }, title = { Text("Alte Auswahl verwerfen?") },
+                            text = { Text("Die alte Auswahl wird nur freigegeben, wenn der Server die Zahlung bestätigt oder den Vorgang als abgelaufen, fehlgeschlagen oder ohne Bestellung geschlossen bestätigt. Dein aktueller Warenkorb bleibt unverändert.") },
+                            confirmButton = { androidx.compose.material3.TextButton(onClick = {
+                                confirmsDiscard = false
+                                coroutineScope.launch { viewModel.verifyPendingCheckout(discardSelection = true) }
+                            }) { Text("Server prüfen und alte Auswahl verwerfen") } },
+                            dismissButton = { androidx.compose.material3.TextButton(onClick = { confirmsDiscard = false }) { Text("Abbrechen") } })
                         if (confirmsClosure) androidx.compose.material3.AlertDialog(
                             onDismissRequest = { confirmsClosure = false },
                             title = { Text("Nicht angenommene Anfrage schließen?") },
@@ -258,6 +267,10 @@ fun CartScreen(
                         if (uiState.hasPendingCheckout) androidx.compose.material3.TextButton(
                             onClick = { confirmsClosure = true }, enabled = !uiState.checkoutRecoveryBusy && uiState.isLoggedIn) {
                             Text("Nicht angenommene Anfrage abschließen")
+                        }
+                        if (uiState.hasPendingCheckout) androidx.compose.material3.TextButton(onClick = { confirmsDiscard = true },
+                            enabled = !uiState.checkoutRecoveryBusy && uiState.isLoggedIn) {
+                            Text("Alte Auswahl nach bestätigtem Abschluss verwerfen")
                         }
                     }
                 }

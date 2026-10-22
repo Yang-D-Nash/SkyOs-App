@@ -5,6 +5,7 @@ import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
 import android.util.AtomicFile
 import org.json.JSONObject
+import org.json.JSONArray
 import java.io.File
 import java.security.KeyStore
 import java.security.MessageDigest
@@ -13,7 +14,8 @@ import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
 
-data class CheckoutPendingRecord(val requestId: String, val orderId: String? = null, val sessionId: String? = null)
+data class CheckoutPendingRecord(val requestId: String, val orderId: String? = null, val sessionId: String? = null,
+    val selection: List<CheckoutSelection> = emptyList())
 
 /** Minimal encrypted reference, never a payment receipt. Excluded from Android backup. */
 object CheckoutPendingStore {
@@ -37,7 +39,7 @@ object CheckoutPendingStore {
         val target = file(uid)
         if (!target.baseFile.exists() && !File(target.baseFile.path + ".bak").exists()) return null
         val bytes = target.readFully()
-        require(bytes.size in 29..16384) { "Checkout-Sicherung beschädigt; bitte Bestellung prüfen." }
+        require(bytes.size in 29..262144) { "Checkout-Sicherung beschädigt; bitte Bestellung prüfen." }
         val cipher = Cipher.getInstance("AES/GCM/NoPadding")
         cipher.init(Cipher.DECRYPT_MODE, key(), GCMParameterSpec(128, bytes.copyOfRange(0, 12)))
         cipher.updateAAD(uid.toByteArray())
@@ -45,13 +47,28 @@ object CheckoutPendingStore {
         require(json.getInt("schema") == 1)
         val request = json.getString("request")
         java.util.UUID.fromString(request)
+        val lines = json.optJSONArray("selection") ?: JSONArray()
+        require(lines.length() <= 100)
+        val selection = (0 until lines.length()).map { index ->
+            val line = lines.getJSONObject(index)
+            CheckoutSelection(line.getString("product"), line.getString("variant"), line.getString("size"),
+                line.optString("color").takeIf(String::isNotBlank), line.getInt("quantity")).also { it.validate() }
+        }
         return CheckoutPendingRecord(request, json.optString("order").takeIf(String::isNotBlank),
-            json.optString("session").takeIf(String::isNotBlank))
+            json.optString("session").takeIf(String::isNotBlank), selection)
     }
     @Synchronized fun save(uid: String, record: CheckoutPendingRecord) {
         java.util.UUID.fromString(record.requestId)
+        require(record.selection.size <= 100)
+        val selection = JSONArray()
+        record.selection.forEach { line ->
+            line.validate()
+            selection.put(JSONObject().put("product", line.productId).put("variant", line.variantId)
+                .put("size", line.size).put("color", line.color.orEmpty()).put("quantity", line.quantity))
+        }
         val json = JSONObject().put("schema", 1).put("request", record.requestId)
             .put("order", record.orderId.orEmpty()).put("session", record.sessionId.orEmpty())
+            .put("selection", selection)
         val cipher = Cipher.getInstance("AES/GCM/NoPadding")
         cipher.init(Cipher.ENCRYPT_MODE, key()); cipher.updateAAD(uid.toByteArray())
         val target = file(uid)

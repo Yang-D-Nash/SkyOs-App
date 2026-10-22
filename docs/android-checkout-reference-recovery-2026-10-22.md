@@ -24,9 +24,17 @@
 
 ## Important remaining work / release gate
 
-This persists references, **not the whole cart selection**. Restoring selections
-after process death still differs from iOS. Product/cart revalidation and same-user
-session-generation acceptance remain outstanding. Unknown/corrupted records stay
+Follow-up: the pending checkout now also persists its minimal selection (product,
+variant, size, colour, quantity) atomically with the pre-request reference. Only
+after server-confirmed unpaid closure is it reconstructed from server catalogue
+data with matching IDs, positive current price/currency, visibility/availability
+and inventory checks. Paid outcomes do not restore a rebuy selection. Existing
+nonempty carts are never overwritten. Explicit discard releases the stored
+selection only after authoritative terminal status/closure receipt.
+
+**Ordinary carts that have not started checkout are still not persistently saved.**
+This block does not restore shipping/contact forms or claim full iOS resume parity.
+Same-user session-generation acceptance remains outstanding. Unknown/corrupted records stay
 blocked; no automatic clearing that could create a duplicate order.
 
 The deployed versions/availability of `startMerchCheckoutV2` and

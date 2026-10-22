@@ -32,7 +32,7 @@ class CartViewModel : ViewModel() {
     private var commerceSettingsListener: ListenerRegistration? = null
     private var merchStoreStatusListener: ListenerRegistration? = null
     private var paymentMethodsListener: ListenerRegistration? = null
-    private var pendingHostedCheckoutItems: List<CartItem>? = null
+    private var checkoutOwnerUid: String? = null
     private val _uiState = MutableStateFlow(
         CartUiState(
             isLoggedIn = false,
@@ -43,6 +43,14 @@ class CartViewModel : ViewModel() {
     init {
         viewModelScope.launch {
             AppContainer.currentUser.collect { user ->
+                if (checkoutOwnerUid != user?.id) {
+                    checkoutOwnerUid = user?.id
+                    val persisted = user?.id?.let { uid -> runCatching { com.nash.skyos.data.CheckoutPendingStore.load(uid) } }
+                    _uiState.update { it.copy(hasPendingCheckout = persisted?.isFailure == true || persisted?.getOrNull() != null,
+                        isSubmitting = false, errorMessage = null, successMessage = null,
+                        checkoutRecoveryBusy = false, checkoutRecoveryMessage = if (persisted?.isFailure == true)
+                            "Gespeicherter Checkout muss geprüft werden. Bitte keine zweite Bestellung starten." else null) }
+                }
                 _uiState.update {
                     it.copy(
                         isLoggedIn = user != null,
@@ -175,6 +183,7 @@ class CartViewModel : ViewModel() {
 
     fun isFormValid(): Boolean {
         val state = _uiState.value
+        if (state.hasPendingCheckout || state.isSubmitting) return false
         return CartUseCase.validateContact(
             ContactRequest(
                 name = state.name,
@@ -215,7 +224,6 @@ class CartViewModel : ViewModel() {
         )
         val result = orderService.submitOrder(submission)
         if (result.isSuccess) {
-            pendingHostedCheckoutItems = null
             AppCartStore.clear()
         }
         finalizeCheckoutState(
@@ -230,6 +238,7 @@ class CartViewModel : ViewModel() {
     }
 
     suspend fun startHostedCheckout(): Result<HostedCheckoutSession> {
+        val ownerUid = checkoutOwnerUid ?: return Result.failure(IllegalStateException("Bitte anmelden."))
         val state = _uiState.value
         checkoutPreconditionFailure(state)?.let { failure ->
             return failAndReportPrecondition(failure)
@@ -259,13 +268,27 @@ class CartViewModel : ViewModel() {
             pricing = pricing,
             paymentLine = paymentLine,
         )
+        val requestId = java.util.UUID.randomUUID().toString()
+        try {
+            check(checkoutOwnerUid == ownerUid)
+            check(com.nash.skyos.data.CheckoutPendingStore.load(ownerUid) == null) { "Offener Checkout muss zuerst geprüft werden." }
+            com.nash.skyos.data.CheckoutPendingStore.save(ownerUid, com.nash.skyos.data.CheckoutPendingRecord(requestId))
+            _uiState.update { it.copy(hasPendingCheckout = true) }
+        } catch (error: Exception) { return failAndReportSubmission(error) }
         val result = hostedMerchCheckoutClient.startCheckout(
             submission = submission,
             paymentMethod = paymentMethod,
             platform = "android",
+            requestId = requestId,
+            ownerUid = ownerUid,
         )
+        if (checkoutOwnerUid != ownerUid) return Result.failure(IllegalStateException("Konto hat sich geändert. Bitte den Vorgang im ursprünglichen Konto prüfen."))
         if (result.isSuccess) {
-            pendingHostedCheckoutItems = state.items
+            val session = result.getOrThrow()
+            try {
+                com.nash.skyos.data.CheckoutPendingStore.save(ownerUid,
+                    com.nash.skyos.data.CheckoutPendingRecord(requestId, session.orderId, session.sessionId))
+            } catch (error: Exception) { return failAndReportSubmission(error) }
             AppCartStore.clear()
         }
         finalizeCheckoutState(
@@ -279,33 +302,50 @@ class CartViewModel : ViewModel() {
         return result
     }
 
-    fun handleCheckoutRedirect(status: com.nash.skyos.data.CheckoutRedirectStatus) {
-        val restoredItems = if (status == com.nash.skyos.data.CheckoutRedirectStatus.Cancel) {
-            pendingHostedCheckoutItems
-        } else {
+    fun handleCheckoutRedirect(@Suppress("UNUSED_PARAMETER") status: com.nash.skyos.data.CheckoutRedirectStatus) {
+        viewModelScope.launch { verifyPendingCheckout() }
+    }
+
+    suspend fun verifyPendingCheckout(): HostedCheckoutSession? {
+        val uid = checkoutOwnerUid ?: return null
+        if (_uiState.value.checkoutRecoveryBusy) return null
+        _uiState.update { it.copy(checkoutRecoveryBusy = true) }
+        return try {
+            val pending = com.nash.skyos.data.CheckoutPendingStore.load(uid)
+                ?: error("Keine gesicherte Checkout-Zuordnung. Bitte Bestellungen prüfen.")
+            val outcome = com.nash.skyos.data.CheckoutPendingVerification().verify(uid, pending)
+            check(checkoutOwnerUid == uid) { "Konto hat sich geändert." }
+            if (outcome.terminal) com.nash.skyos.data.CheckoutPendingStore.remove(uid)
+            else com.nash.skyos.data.CheckoutPendingStore.save(uid, outcome.record)
+            _uiState.update { it.copy(hasPendingCheckout = !outcome.terminal, checkoutRecoveryBusy = false,
+                checkoutRecoveryMessage = outcome.message, successMessage = null, errorMessage = null) }
+            outcome.session
+        } catch (error: Exception) {
+            if (error is kotlinx.coroutines.CancellationException) throw error
+            if (checkoutOwnerUid == uid) _uiState.update { it.copy(checkoutRecoveryBusy = false,
+                checkoutRecoveryMessage = "Status nicht bestätigt. Bitte Bestellungen prüfen; keine zweite Bestellung starten.") }
             null
         }
-        if (restoredItems != null && _uiState.value.items.isEmpty()) {
-            AppCartStore.setItems(restoredItems)
+    }
+    fun closeUnacceptedCheckout() {
+        val uid = checkoutOwnerUid ?: return
+        if (_uiState.value.checkoutRecoveryBusy || !_uiState.value.hasPendingCheckout) return
+        _uiState.update { it.copy(checkoutRecoveryBusy = true) }
+        viewModelScope.launch {
+            try {
+                val record = com.nash.skyos.data.CheckoutPendingStore.load(uid) ?: error("Zuordnung fehlt.")
+                val closed = com.nash.skyos.data.CheckoutPendingVerification().closeUnaccepted(uid, record)
+                check(checkoutOwnerUid == uid) { "Konto hat sich geändert." }
+                if (closed) com.nash.skyos.data.CheckoutPendingStore.remove(uid)
+                _uiState.update { it.copy(hasPendingCheckout = !closed, checkoutRecoveryBusy = false,
+                    checkoutRecoveryMessage = if (closed) "Nicht angenommene Anfrage serverseitig geschlossen. Bitte Auswahl neu prüfen."
+                    else "Es existiert bereits eine Bestellung. Bitte den Serverstatus prüfen; die Bestellung wurde nicht storniert.") }
+            } catch (error: Exception) {
+                if (error is kotlinx.coroutines.CancellationException) throw error
+                if (checkoutOwnerUid == uid) _uiState.update { it.copy(checkoutRecoveryBusy = false,
+                    checkoutRecoveryMessage = "Abschluss nicht bestätigt. Vorgang bleibt gesperrt; bitte Bestellungen oder Support prüfen.") }
+            }
         }
-        _uiState.update {
-            it.copy(
-                items = if (restoredItems != null && it.items.isEmpty()) restoredItems else it.items,
-                errorMessage = when (status) {
-                    com.nash.skyos.data.CheckoutRedirectStatus.Cancel -> if (restoredItems != null) {
-                        AppTextResolver.string(R.string.cart_error_checkout_cancelled_restored)
-                    } else {
-                        AppTextResolver.string(R.string.cart_error_checkout_cancelled_unpaid)
-                    }
-                    com.nash.skyos.data.CheckoutRedirectStatus.Success -> null
-                },
-                successMessage = when (status) {
-                    com.nash.skyos.data.CheckoutRedirectStatus.Success -> AppTextResolver.string(R.string.cart_success_checkout_completed)
-                    com.nash.skyos.data.CheckoutRedirectStatus.Cancel -> null
-                },
-            )
-        }
-        pendingHostedCheckoutItems = null
     }
 
     fun clearMessages() {
@@ -416,6 +456,8 @@ class CartViewModel : ViewModel() {
     }
 
     private fun checkoutPreconditionFailure(state: CartUiState): CheckoutPreconditionFailure? {
+        if (state.isSubmitting || state.hasPendingCheckout) return CheckoutPreconditionFailure(
+            uiMessage = "Offener Checkout: zuerst den Bestellstatus prüfen.", throwableMessage = "Checkout bereits offen.")
         if (!state.isStoreOpen && !state.isAdmin) {
             return CheckoutPreconditionFailure(
                 uiMessage = AppTextResolver.string(R.string.cart_error_store_paused),

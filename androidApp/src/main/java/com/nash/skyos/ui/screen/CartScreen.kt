@@ -234,6 +234,33 @@ fun CartScreen(
                 contentPadding = skydownContentPadding(innerPadding),
                 verticalArrangement = Arrangement.spacedBy(sectionSpacing),
             ) {
+                if (uiState.hasPendingCheckout || uiState.checkoutRecoveryMessage != null) item {
+                    SkydownCard {
+                        var confirmsClosure by rememberSaveable { mutableStateOf(false) }
+                        if (confirmsClosure) androidx.compose.material3.AlertDialog(
+                            onDismissRequest = { confirmsClosure = false },
+                            title = { Text("Nicht angenommene Anfrage schließen?") },
+                            text = { Text("Nur der Server kann bestätigen, dass daraus keine Bestellung entstanden ist. Bestehende Bestellungen werden nicht storniert.") },
+                            confirmButton = { androidx.compose.material3.TextButton(onClick = {
+                                confirmsClosure = false; viewModel.closeUnacceptedCheckout()
+                            }) { Text("Serverseitig prüfen und schließen") } },
+                            dismissButton = { androidx.compose.material3.TextButton(onClick = { confirmsClosure = false }) { Text("Abbrechen") } })
+                        Text("Checkout prüfen", style = MaterialTheme.typography.titleMedium)
+                        Text(uiState.checkoutRecoveryMessage ?: "Ein Checkout ist noch offen. Bitte prüfe diesen Vorgang vor einer neuen Bestellung.")
+                        Text("Die Rückkehr aus dem Browser bestätigt weder Zahlung noch Stornierung.")
+                        BrandActionButton(text = if (uiState.checkoutRecoveryBusy) "Status wird geprüft" else "Serverstatus prüfen / Checkout fortsetzen",
+                            onClick = { coroutineScope.launch {
+                                viewModel.verifyPendingCheckout()?.let { openExternalUrl(appContext, it.checkoutUrl) }
+                            } }, accent = MaterialTheme.colorScheme.primary,
+                            enabled = !uiState.checkoutRecoveryBusy && uiState.isLoggedIn,
+                            isLoading = uiState.checkoutRecoveryBusy,
+                            modifier = Modifier.fillMaxWidth())
+                        if (uiState.hasPendingCheckout) androidx.compose.material3.TextButton(
+                            onClick = { confirmsClosure = true }, enabled = !uiState.checkoutRecoveryBusy && uiState.isLoggedIn) {
+                            Text("Nicht angenommene Anfrage abschließen")
+                        }
+                    }
+                }
                 item {
                     CartOverviewCard(
                         itemCount = uiState.items.size,

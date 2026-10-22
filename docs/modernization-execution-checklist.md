@@ -6,6 +6,8 @@ Statusdefinition: `[x]` bedeutet im Quelltext umgesetzt, nicht getestet, install
 
 ### Plattformangleichung 2026-10-20
 
+- [x] 22.10.: Android-Checkoutreferenzen verschlüsselt/kontogebunden und atomar vor V2-Start sichern; offene Vorgänge sperren Neubestellungen, Server-Recovery/Owner-/Session-Abgleich und bestätigter Abschluss nicht angenommener Anfragen. Rücksprünge sind kein Zahlungs-/Stornonachweis. Recoverykarte auch ohne Warenkorb; gezielter Sourceguard. Kein Deploy/Livekauf; vollständige Auswahlpersistenz, Backendkompatibilität und Provider-/Prozessabnahme offen (android-checkout-reference-recovery-2026-10-22.md).
+
 - [x] 22.10. größerer Ownerblock: zusätzliche einzelne Varianten anlegen (stabile Entwurfs-IDs/SKUs, Preis0/Verkauf aus, alte IDs/Finanz-/Bestandswerte erhalten, 200er-Limit, keine persistierten Varianten löschen); fehlende Größentabellen explizit leer strukturieren und Tabellenänderungen separat zurücksetzen. Neuer Wartungsgrenzen-Guard im Gesamtcheck. Gesamte Statik und Release-Kotlin bestanden, keine Liveänderung. Visuellen Betreibercheck von funktionaler/offener versionsbezogener Abnahme trennen; parity-functional-status-2026-10-22.md.
 
 - [x] Musik-Discovery auf Android mit iOS-Sechserseiten für Künstlerleiste und Suche, nativer Einrastbewegung, Positionsreset und Auswahlhäkchen ergänzen; Song-/Videozuordnung unverändert. Kotlin-Release/Designguard bestanden, Sicht-/Bedienabnahme offen.

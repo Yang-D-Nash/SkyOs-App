@@ -18,8 +18,12 @@ class HostedMerchCheckoutClient(
         submission: OrderSubmission,
         paymentMethod: String,
         platform: String = "android",
+        requestId: String,
+        ownerUid: String,
     ): Result<HostedCheckoutSession> {
         return runCatching {
+            check(com.google.firebase.auth.FirebaseAuth.getInstance().currentUser?.uid == ownerUid) { "Konto hat sich geändert." }
+            java.util.UUID.fromString(requestId)
             val orderItems = submission.items.map { item ->
                 mapOf(
                     "productId" to item.item.id,
@@ -35,7 +39,7 @@ class HostedMerchCheckoutClient(
             }
 
             val response = functions
-                .getHttpsCallable("startMerchCheckout")
+                .getHttpsCallable("startMerchCheckoutV2")
                 .call(
                     mapOf(
                         "userEmail" to submission.userEmail,
@@ -63,17 +67,25 @@ class HostedMerchCheckoutClient(
                         "message" to submission.message,
                         "items" to orderItems,
                         "platform" to platform,
+                        "checkoutRequestID" to requestId,
+                        "checkoutRequestProtocolVersion" to 2,
                     ),
                 )
                 .await()
 
             val data = response.data as? Map<*, *>
                 ?: error(AppTextResolver.string(R.string.checkout_error_hosted_prepare_failed))
+            check(com.google.firebase.auth.FirebaseAuth.getInstance().currentUser?.uid == ownerUid) { "Konto hat sich geändert." }
 
             val orderId = (data["orderId"] as? String)?.takeIf { it.isNotBlank() }
                 ?: error(AppTextResolver.string(R.string.checkout_error_hosted_missing_order_id))
             val checkoutUrl = (data["checkoutUrl"] as? String)?.takeIf { it.isNotBlank() }
                 ?: error(AppTextResolver.string(R.string.checkout_error_hosted_missing_url))
+            val destination = java.net.URI(checkoutUrl)
+            require(destination.scheme == "https" && destination.host == "checkout.stripe.com" && destination.userInfo == null) {
+                "Checkout-Adresse nicht bestätigt. Bitte Bestellstatus prüfen."
+            }
+            require('/' !in orderId && orderId.length <= 200)
 
             HostedCheckoutSession(
                 orderId = orderId,

@@ -22,6 +22,13 @@ parity follows from a successful build or equal tokens.
 
 ## Verification
 
+Android checkout continuation (2026-10-22): encrypted per-account pending request/
+order/session references, persist-before-network V2 start, duplicate-start blocker,
+server recovery/order verification, receipt-gated unaccepted-request closure and
+recovery card. Browser returns no longer restore a new purchase or claim completion.
+Full selection persistence, backend deployment verification and functional provider/
+process-death acceptance remain open. See android-checkout-reference-recovery-2026-10-22.md.
+
 2026-10-22 larger owner block: additional individual variants with stable draft
 IDs/SKUs and mandatory zero-price/unavailable defaults; preserve every original
 variant and financial/stock field, no persisted-variant deletion. Missing size

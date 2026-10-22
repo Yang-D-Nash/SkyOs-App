@@ -16,6 +16,7 @@ class SkydownApplication : Application() {
         super.onCreate()
         AppNetworkMonitor.initialize(this)
         AppTextResolver.initialize(this)
+        com.nash.skyos.data.CheckoutPendingStore.initialize(this)
         AgentPendingQueueStore.initialize(this)
         ManusByosPreferences.initialize(this)
         PushTokenRegistry.initialize(this)

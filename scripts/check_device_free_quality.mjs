@@ -12,6 +12,7 @@ const checks = [
   'check_reliability_boundaries.mjs', 'check_media_playback_boundaries.mjs', 'check_backend_syntax.mjs',
   'check_platform_design_parity.mjs',
   'check_merch_maintenance_boundaries.mjs',
+  'check_android_checkout_pending.mjs',
 ];
 let failed = false;
 for (const check of checks) {

@@ -22,6 +22,12 @@ parity follows from a successful build or equal tokens.
 
 ## Verification
 
+Profile follow-up: replaced fixed-height Android hero with content-driven minimum
+286 and background-only match-parent layers; 22 padding, 96 avatar, 44 identity gap.
+Role/plan, identity and social links stack at large text; bio unrestricted there.
+This removes the interim 480-height workaround. Release Kotlin compilation passed;
+actual light/dark/large-text screenshots and remaining profile differences are open.
+
 Android profile gallery now uses the iOS eight-media window with previous/next,
 reset on account/item-list change, and clamped page after removal. Profile hero's
 normal height matches iOS minimum 286; large-text height increased and username

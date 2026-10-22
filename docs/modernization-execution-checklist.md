@@ -6,6 +6,8 @@ Statusdefinition: `[x]` bedeutet im Quelltext umgesetzt, nicht getestet, install
 
 ### Plattformangleichung 2026-10-20
 
+- [x] Android-Profilkopf inhaltsgetrieben statt fester Höhe, Mindesthöhe286/Innenabstand22/Avatar96 und iOS-Identitätsabstand44; Status, Avatar/Identität und soziale Links bei großer Schrift stapeln, Bio ohne Zweizeilengrenze. Kotlin-Release bestanden, Sichtabnahme weiterhin offen.
+
 - [x] 22.10.: Android-Profilgalerie auf acht Medien je Seite wie iOS begrenzen, Konto-/Listenwechsel setzt Seite zurück; Profilkopf Normalhöhe286 und mehr Platz bei großer Schrift, Nutzername nicht mehr einzeilig erzwungen. Adaptive Identity-Anordnung und visuelle Abnahme bleiben offen.
 
 - [x] 22.10.: Bestehende Android-Größentabellen in Ownerpflege bearbeitbar: Maße je Größe, Hinweis/Prüfdatum, gemeinsame cm-Validierung vor Speichern und Adapterprüfung in Konflikttransaktion. Keine erfundenen Maße/automatischen Prüfdatumsänderungen. Release-Kotlin/Shopguard bestanden; Tabellenanlage und Geräteabnahme offen, keine Liveänderung.

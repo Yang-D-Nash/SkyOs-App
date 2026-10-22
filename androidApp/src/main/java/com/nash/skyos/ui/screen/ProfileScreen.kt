@@ -16,6 +16,8 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.aspectRatio
@@ -389,6 +391,7 @@ fun ProfileScreen(
     }
 }
 
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 private fun ProfileHeroCard(
     uiState: com.nash.skyos.ui.viewmodel.ProfileUiState,
@@ -400,13 +403,14 @@ private fun ProfileHeroCard(
     canToggleEditing: Boolean,
     onPickGalleryImage: () -> Unit,
 ) {
+    val largeText = LocalDensity.current.fontScale >= 1.5f
     val isUploadingImageFlow = uiState.isUploadingAvatar || uiState.isUploadingMedia
 
     SkydownCard(contentPadding = PaddingValues(0.dp)) {
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(if (LocalDensity.current.fontScale >= 1.5f) 480.dp else 286.dp)
+                .heightIn(min = 286.dp)
                 .clip(RoundedCornerShape(SkydownUiTokens.spotlightRadius)),
         ) {
             val heroImage = uiState.currentUser?.profileImageURL
@@ -418,12 +422,12 @@ private fun ProfileHeroCard(
                     model = heroImage,
                     contentDescription = stringResource(R.string.profile_header_cd),
                     contentScale = ContentScale.Crop,
-                    modifier = Modifier.fillMaxSize(),
+                    modifier = Modifier.matchParentSize(),
                 )
             } else {
                 Box(
                     modifier = Modifier
-                        .fillMaxSize()
+                        .matchParentSize()
                         .background(
                             Brush.linearGradient(
                                 listOf(
@@ -438,7 +442,7 @@ private fun ProfileHeroCard(
 
             Box(
                 modifier = Modifier
-                    .fillMaxSize()
+                    .matchParentSize()
                     .background(
                         Brush.verticalGradient(
                             listOf(
@@ -452,24 +456,27 @@ private fun ProfileHeroCard(
 
             Column(
                 modifier = Modifier
-                    .fillMaxSize()
-                    .padding(20.dp),
+                    .fillMaxWidth()
+                    .heightIn(min = 286.dp)
+                    .padding(22.dp),
                 verticalArrangement = Arrangement.SpaceBetween,
             ) {
-                Row(horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingMicro)) {
+                FlowRow(maxItemsInEachRow = if (largeText) 1 else 2,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     ProfileHeroInfoPill(title = stringResource(R.string.profile_role), value = profileRoleTitle(uiState.currentUser))
                     ProfileHeroInfoPill(title = stringResource(R.string.membership_current_plan), value = profilePlanTitle(uiState.currentUser))
                 }
 
+                Spacer(Modifier.height(44.dp))
+
                 Column(verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingRelaxed)) {
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingRelaxed),
-                        verticalAlignment = Alignment.Bottom,
-                    ) {
+                    FlowRow(maxItemsInEachRow = if (largeText) 1 else 2,
+                        horizontalArrangement = Arrangement.spacedBy(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(16.dp)) {
                         ProfileAvatar(
                             imageUrl = uiState.currentUser?.profileImageURL,
                             fallbackText = uiState.username.ifBlank { "G" },
-                            size = 98.dp,
+                            size = 96.dp,
                         )
 
                         Column(
@@ -496,11 +503,12 @@ private fun ProfileHeroCard(
                                     text = uiState.profileBio,
                                     style = MaterialTheme.typography.bodySmall,
                                     color = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.72f),
-                                    maxLines = 2,
+                                    maxLines = if (largeText) Int.MAX_VALUE else 2,
                                 )
                             }
 
-                            Row(horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingMicro)) {
+                            FlowRow(maxItemsInEachRow = if (largeText) 1 else 2,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                 if (normalizedInstagramUri(uiState.instagramHandle) != null) {
                                     ProfileSocialButton(
                                         title = stringResource(R.string.settings_profile_instagram),

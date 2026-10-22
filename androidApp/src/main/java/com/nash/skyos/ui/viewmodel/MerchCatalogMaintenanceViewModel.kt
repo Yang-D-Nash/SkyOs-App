@@ -7,6 +7,7 @@ import com.nash.skyos.data.MerchCatalogMaintenanceRepository
 import com.nash.skyos.data.MerchMaintenanceRecord
 import com.nash.skyos.data.MerchMaintenanceOption
 import com.nash.skyos.data.MerchMaintenanceCategory
+import com.skydown.shared.model.MerchSizeGuide
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
@@ -22,7 +23,7 @@ data class MerchMaintenanceState(val records: List<MerchMaintenanceRecord> = emp
     val editing: MerchMaintenanceRecord? = null, val name: String = "", val description: String = "",
     val options: List<MerchMaintenanceOption> = emptyList(), val categoryId: String = "",
     val categories: List<MerchMaintenanceCategory> = emptyList(), val productImages: List<String> = emptyList(),
-    val coverImage: String = "")
+    val coverImage: String = "", val sizeGuide: MerchSizeGuide? = null)
 
 class MerchCatalogMaintenanceViewModel : ViewModel() {
     private val repository = MerchCatalogMaintenanceRepository()
@@ -59,7 +60,8 @@ class MerchCatalogMaintenanceViewModel : ViewModel() {
         if (!active() || mutable.value.busy) return
         mutable.value = mutable.value.copy(editing = record, name = record?.name.orEmpty(), description = record?.description.orEmpty(),
             options = record?.options.orEmpty(), categoryId = record?.categoryId.orEmpty(),
-            productImages = record?.productImages.orEmpty(), coverImage = record?.coverImage.orEmpty(), message = null)
+            productImages = record?.productImages.orEmpty(), coverImage = record?.coverImage.orEmpty(),
+            sizeGuide = record?.sizeGuide, message = null)
     }
     fun text(name: String, description: String) {
         if (active() && !mutable.value.busy) mutable.value = mutable.value.copy(name = name, description = description)
@@ -100,6 +102,9 @@ class MerchCatalogMaintenanceViewModel : ViewModel() {
         if (active() && !mutable.value.busy && (image.isBlank() || image in mutable.value.productImages)) {
             mutable.value = mutable.value.copy(coverImage = image)
         }
+    }
+    fun sizeGuide(guide: MerchSizeGuide) {
+        if (active() && !mutable.value.busy) mutable.value = mutable.value.copy(sizeGuide = guide)
     }
     fun uploadProductImage(expectedProductId: String, uri: Uri, resolver: ContentResolver) {
         if (!active() || mutable.value.busy || mutable.value.editing?.id != expectedProductId || mutable.value.productImages.size >= 8) return
@@ -172,7 +177,7 @@ class MerchCatalogMaintenanceViewModel : ViewModel() {
         mutable.value = draft.copy(busy = true, message = null)
         viewModelScope.launch {
             try {
-                repository.saveText(requireNotNull(uid), record.id, draft.name, draft.description, draft.options, draft.categoryId, draft.productImages, draft.coverImage)
+                repository.saveText(requireNotNull(uid), record.id, draft.name, draft.description, draft.options, draft.categoryId, draft.productImages, draft.coverImage, draft.sizeGuide)
                 if (active()) reload()
             } catch (error: Exception) {
                 if (error is CancellationException) throw error

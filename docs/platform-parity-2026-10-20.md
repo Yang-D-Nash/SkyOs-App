@@ -22,6 +22,13 @@ parity follows from a successful build or equal tokens.
 
 ## Verification
 
+2026-10-22: Android owner can edit existing size-guide measurements, notes and
+verification date in a dedicated disclosure. Shared cm-table validation gates UI
+save and repository mutation, using the same original-checked product transaction.
+No fabricated measurement or automatic verification date; absent guide stays absent.
+Guide creation/structure editing and device acceptance remain open. Kotlin Release
+compilation and shop static guard passed; no live Firebase writes performed.
+
 2026-10-21: recovered GitHub main into a separate internal checkout because the
 external source volume was absent. Owner product gallery now displays the existing
 custom cover override, can select a gallery image as cover, or explicitly clear

@@ -47,7 +47,7 @@ fun MerchCatalogMaintenanceDialog(onClose: () -> Unit) {
     var confirmArchive by remember { mutableStateOf(false) }
     val dirty = state.editing?.let { it.name != state.name || it.description != state.description ||
         it.options != state.options || it.categoryId != state.categoryId || it.productImages != state.productImages ||
-            it.coverImage != state.coverImage } == true
+            it.coverImage != state.coverImage || it.sizeGuide != state.sizeGuide } == true
     val close = { returnsToCatalog = false; if (dirty) confirmClose = true else onClose() }
     if (confirmArchive && !state.invalidated) AlertDialog(onDismissRequest = { if (!state.busy) confirmArchive = false },
         title = { Text("Piece archivieren?") },
@@ -95,13 +95,17 @@ fun MerchCatalogMaintenanceDialog(onClose: () -> Unit) {
                                 }
                             }
                         }
-                        Button(onClick = model::save, enabled = !state.busy && dirty && state.name.isNotBlank()) { Text("Speichern") }
+                        Button(onClick = model::save, enabled = !state.busy && dirty && state.name.isNotBlank() &&
+                            state.sizeGuide?.isValid != false) { Text("Speichern") }
                         if (state.editing?.archived == false) TextButton(onClick = { confirmArchive = true },
                             enabled = !state.busy && !dirty) { Text("Piece archivieren") }
                         TextButton(onClick = {
                             returnsToCatalog = true
                             if (dirty) confirmClose = true else model.edit(null)
                         }, enabled = !state.busy) { Text("Zurück zum Bestand") }
+                    }
+                    item {
+                        com.nash.skyos.ui.component.MerchSizeGuideMaintenance(state.sizeGuide, state.busy, model::sizeGuide)
                     }
                     item {
                         Text("Produktgalerie", style = MaterialTheme.typography.titleLarge)

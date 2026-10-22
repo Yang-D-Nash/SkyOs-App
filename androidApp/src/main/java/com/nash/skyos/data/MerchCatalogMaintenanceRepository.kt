@@ -5,11 +5,14 @@ import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.Source
 import kotlinx.coroutines.tasks.await
+import com.skydown.shared.model.MerchSizeGuide
+import com.skydown.shared.model.MerchSizeGuideRow
 
 data class MerchMaintenanceRecord(val id: String, val name: String, val description: String,
     val category: String, val colors: Int, val variants: Int, val images: Int,
     val visible: Boolean, val archived: Boolean, val options: List<MerchMaintenanceOption> = emptyList(),
-    val categoryId: String = "", val productImages: List<String> = emptyList(), val coverImage: String = "")
+    val categoryId: String = "", val productImages: List<String> = emptyList(), val coverImage: String = "",
+    val sizeGuide: MerchSizeGuide? = null)
 
 data class MerchMaintenanceCategory(val id: String, val name: String, val visible: Boolean,
     val subtitle: String = "", val sortOrder: Int = 0, val imageURL: String = "", val slug: String = "")
@@ -91,7 +94,14 @@ class MerchCatalogMaintenanceRepository {
                     (it["imageURLs"] as? List<*>)?.filterIsInstance<String>().orEmpty()) },
                 categoryId = data["categoryId"] as? String ?: "",
                 productImages = ((data["imageURLs"] ?: data["imageUrls"]) as? List<*>)?.filterIsInstance<String>().orEmpty(),
-                coverImage = data["customImageOverride"] as? String ?: "")
+                coverImage = data["customImageOverride"] as? String ?: "",
+                sizeGuide = (data["sizeGuide"] as? Map<*, *>)?.let { guide ->
+                    MerchSizeGuide(guide["unit"] as? String ?: "",
+                        (guide["sizes"] as? List<*>)?.filterIsInstance<String>().orEmpty(),
+                        (guide["rows"] as? List<*>)?.filterIsInstance<Map<*, *>>()?.map { row ->
+                            MerchSizeGuideRow(row["label"] as? String ?: "", (row["values"] as? List<*>)?.filterIsInstance<String>().orEmpty())
+                        }.orEmpty(), guide["note"] as? String ?: "", guide["verifiedOn"] as? String ?: "")
+                })
         }.sortedBy { it.name.lowercase() }
         return MerchMaintenanceCatalog(records, categories.documents.map {
             MerchMaintenanceCategory(it.id, it.getString("name") ?: it.id, it.getBoolean("isVisibleInApp") == true,
@@ -136,7 +146,9 @@ class MerchCatalogMaintenanceRepository {
     }
 
     suspend fun saveText(uid: String, id: String, name: String, description: String,
-        options: List<MerchMaintenanceOption>, categoryId: String, productImages: List<String>, coverImage: String) {
+        options: List<MerchMaintenanceOption>, categoryId: String, productImages: List<String>, coverImage: String,
+        sizeGuide: MerchSizeGuide?) {
+        require(sizeGuide == null || sizeGuide.isValid) { "Größentabelle ungültig: Maße in cm, vollständige Werte und Hinweis erforderlich." }
         require(productImages.size <= 8) { "Maximal acht Produktbilder." }
         productImages.forEach {
             val uri = java.net.URI(it)
@@ -187,6 +199,10 @@ class MerchCatalogMaintenanceRepository {
                 "customImageOverride" to coverImage.trim(),
                 "variants" to updatedOptions,
                 "updatedAt" to FieldValue.serverTimestamp()))
+            if (sizeGuide != null) transaction.update(reference, "sizeGuide", mapOf(
+                "unit" to sizeGuide.unit, "sizes" to sizeGuide.sizes,
+                "rows" to sizeGuide.rows.map { mapOf("label" to it.label, "values" to it.values) },
+                "note" to sizeGuide.note, "verifiedOn" to sizeGuide.verifiedOn))
         }.await()
         check(auth.currentUser?.uid == uid) { "Konto hat sich geändert." }
     }

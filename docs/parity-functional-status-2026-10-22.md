@@ -34,10 +34,10 @@ authorization, concurrency, payment or upload acceptance.
 
 ## Concrete remaining work
 
-1. Checkout recovery: Android `CartViewModel.pendingHostedCheckoutItems` is
-   in-memory and cleared on redirect; iOS has separate persisted resume,
-   verification and request-recovery modules. Port the complete account/request/
-   session contract before claiming parity. Do not treat redirects as paid state.
+1. Checkout recovery: superseded by the later reference-recovery block. Android
+   now persists encrypted request/order/session references and reconciles server
+   state. Full cart-selection persistence and backend/provider acceptance remain
+   open; see android-checkout-reference-recovery-2026-10-22.md.
 2. Owner pricing/publication: Android maintenance still deliberately excludes
    private cost/pricing-plan editing, customer price changes and sale enablement.
    These need the same private document boundary, monetary validation and

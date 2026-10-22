@@ -1,4 +1,5 @@
 package com.nash.skyos.ui.screen
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.saveable.rememberSaveable
 import com.nash.skyos.ui.component.SkydownPremiumTextField
 import com.nash.skyos.data.MusicArtistSearch
@@ -428,19 +429,34 @@ private fun ArtistPagerCard(
         label = stringResource(R.string.music_search_artists), singleLine = true,
         modifier = Modifier.fillMaxWidth().testTag("music.artist.search"))
     val safeArtists = if (search.isBlank()) artists.ifEmpty { listOf(selectedArtist) } else artists
+    var artistPage by rememberSaveable { mutableStateOf(0) }
+    LaunchedEffect(search, safeArtists) { artistPage = 0 }
+    val lastArtistPage = (safeArtists.size - 1).coerceAtLeast(0) / 6
+    val currentArtistPage = artistPage.coerceIn(0, lastArtistPage)
+    val visibleArtists = safeArtists.drop(currentArtistPage * 6).take(6)
     if (safeArtists.isEmpty()) {
         Text(stringResource(R.string.music_search_empty), color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.testTag("music.search.empty"))
     }
     if (search.isBlank()) {
-        com.nash.skyos.ui.component.MusicArtistRail(safeArtists, selectedArtist, onOpenArtist)
+        com.nash.skyos.ui.component.MusicArtistRail(visibleArtists, selectedArtist, onOpenArtist)
     } else ArtistButtonHub(
-        artists = safeArtists,
+        artists = visibleArtists,
         selectedArtist = selectedArtist,
         onOpenArtist = onOpenArtist,
         listStaggerKey = listStaggerKey,
         reduceMotion = reduceMotion,
     )
+    if (lastArtistPage > 0) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically) {
+        TextButton(onClick = { artistPage = currentArtistPage - 1 }, enabled = currentArtistPage > 0) {
+            Text(stringResource(R.string.profile_gallery_page_previous))
+        }
+        Text("${currentArtistPage + 1} / ${lastArtistPage + 1}", style = MaterialTheme.typography.bodySmall)
+        TextButton(onClick = { artistPage = currentArtistPage + 1 }, enabled = currentArtistPage < lastArtistPage) {
+            Text(stringResource(R.string.profile_gallery_page_next))
+        }
+    }
     }
 }
 

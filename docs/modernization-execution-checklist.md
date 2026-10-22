@@ -6,6 +6,8 @@ Statusdefinition: `[x]` bedeutet im Quelltext umgesetzt, nicht getestet, install
 
 ### Plattformangleichung 2026-10-20
 
+- [x] Musik-Discovery auf Android mit iOS-Sechserseiten für Künstlerleiste und Suche, nativer Einrastbewegung, Positionsreset und Auswahlhäkchen ergänzen; Song-/Videozuordnung unverändert. Kotlin-Release/Designguard bestanden, Sicht-/Bedienabnahme offen.
+
 - [x] Android-Profilkopf inhaltsgetrieben statt fester Höhe, Mindesthöhe286/Innenabstand22/Avatar96 und iOS-Identitätsabstand44; Status, Avatar/Identität und soziale Links bei großer Schrift stapeln, Bio ohne Zweizeilengrenze. Kotlin-Release bestanden, Sichtabnahme weiterhin offen.
 
 - [x] 22.10.: Android-Profilgalerie auf acht Medien je Seite wie iOS begrenzen, Konto-/Listenwechsel setzt Seite zurück; Profilkopf Normalhöhe286 und mehr Platz bei großer Schrift, Nutzername nicht mehr einzeilig erzwungen. Adaptive Identity-Anordnung und visuelle Abnahme bleiben offen.

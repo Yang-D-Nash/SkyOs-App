@@ -22,6 +22,12 @@ parity follows from a successful build or equal tokens.
 
 ## Verification
 
+Music discovery follow-up: six-artist windows for rail and search, matching iOS;
+page reset on query/list change and clamped selection. Rail uses native snap
+fling behavior, resets position for new page, and includes the selected checkmark
+and per-artist accessibility tags. Song/video mappings are unchanged. Kotlin
+Release/static design checks passed; visual/interaction acceptance remains open.
+
 Profile follow-up: replaced fixed-height Android hero with content-driven minimum
 286 and background-only match-parent layers; 22 padding, 96 avatar, 44 identity gap.
 Role/plan, identity and social links stack at large text; bio unrestricted there.

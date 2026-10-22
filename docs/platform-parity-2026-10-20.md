@@ -22,6 +22,15 @@ parity follows from a successful build or equal tokens.
 
 ## Verification
 
+2026-10-22 larger owner block: additional individual variants with stable draft
+IDs/SKUs and mandatory zero-price/unavailable defaults; preserve every original
+variant and financial/stock field, no persisted-variant deletion. Missing size
+guides can be structured explicitly with blank values and reset independently.
+The aggregate static guard and Android Release Kotlin compilation passed. See
+parity-functional-status-2026-10-22.md for fresh evidence and concrete remaining
+checkout/private-pricing/chat/AI/upload work. Owner visual checks are acknowledged
+separately; no recorded checked build/state matrix covers later source changes.
+
 Music discovery follow-up: six-artist windows for rail and search, matching iOS;
 page reset on query/list change and clamped selection. Rail uses native snap
 fling behavior, resets position for new page, and includes the selected checkmark

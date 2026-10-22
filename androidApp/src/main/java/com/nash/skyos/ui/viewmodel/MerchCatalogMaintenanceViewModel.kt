@@ -70,6 +70,29 @@ class MerchCatalogMaintenanceViewModel : ViewModel() {
         if (active() && !mutable.value.busy) mutable.value = mutable.value.copy(
             options = mutable.value.options.map { if (it.id == value.id) value else it })
     }
+    fun addOption(color: String, size: String) {
+        val draft = mutable.value
+        if (!active() || draft.busy || draft.editing == null) return
+        val normalizedColor = color.trim()
+        val normalizedSize = size.trim()
+        if (draft.options.size >= 200 || normalizedSize.isBlank() || normalizedSize.length > 100 || normalizedColor.length > 100) {
+            mutable.value = draft.copy(message = "Maximal 200 Varianten; Größe erforderlich, Farbe/Größe maximal 100 Zeichen.")
+            return
+        }
+        if (draft.options.any { it.color.trim().equals(normalizedColor, true) && it.size.trim().equals(normalizedSize, true) }) {
+            mutable.value = draft.copy(message = "Diese Farbe-/Größenkombination ist bereits vorhanden.")
+            return
+        }
+        val id = "variant-${java.util.UUID.randomUUID()}"
+        mutable.value = draft.copy(options = draft.options + MerchMaintenanceOption(id, normalizedColor, normalizedSize,
+            id.uppercase(java.util.Locale.ROOT), emptyList()), message = "Variante vorbereitet – nach Speichern weiterhin ohne Preis und gesperrt.")
+    }
+    fun removeUnsavedOption(id: String) {
+        val draft = mutable.value
+        if (active() && !draft.busy && draft.editing?.options?.none { it.id == id } == true) {
+            mutable.value = draft.copy(options = draft.options.filterNot { it.id == id })
+        }
+    }
     fun uploadVariantImage(expectedProductId: String, optionId: String, uri: Uri, resolver: ContentResolver) {
         val draft = mutable.value
         val productId = draft.editing?.id ?: return
@@ -105,6 +128,9 @@ class MerchCatalogMaintenanceViewModel : ViewModel() {
     }
     fun sizeGuide(guide: MerchSizeGuide) {
         if (active() && !mutable.value.busy) mutable.value = mutable.value.copy(sizeGuide = guide)
+    }
+    fun resetSizeGuide() {
+        if (active() && !mutable.value.busy) mutable.value = mutable.value.copy(sizeGuide = mutable.value.editing?.sizeGuide)
     }
     fun uploadProductImage(expectedProductId: String, uri: Uri, resolver: ContentResolver) {
         if (!active() || mutable.value.busy || mutable.value.editing?.id != expectedProductId || mutable.value.productImages.size >= 8) return

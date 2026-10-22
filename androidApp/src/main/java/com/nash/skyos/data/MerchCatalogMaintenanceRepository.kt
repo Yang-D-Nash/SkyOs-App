@@ -161,25 +161,34 @@ class MerchCatalogMaintenanceRepository {
         require(name.trim().isNotEmpty() && name.length <= 200 && description.length <= 10000) { "Name oder Beschreibung ungültig." }
         val expected = originals[id] ?: error("Bitte Katalog erneut laden.")
         val originalsOptions = (expected["variants"] as? List<*>)?.filterIsInstance<Map<*, *>>().orEmpty()
-        require(options.size == originalsOptions.size && options.map { it.id }.toSet().size == options.size &&
+        val originalIds = originalsOptions.map { it["id"] as? String ?: "" }
+        require(options.size in originalsOptions.size..200 && originalIds.distinct().size == originalIds.size &&
+            originalIds.none(String::isBlank) && options.map { it.id }.toSet().size == options.size &&
+            originalIds.all { id -> options.any { it.id == id } } &&
             options.none { it.id.isBlank() }) { "Varianten sind nicht eindeutig. Bitte neu laden." }
-        val updatedOptions = originalsOptions.map { original ->
-            val option = options.single { it.id == original["id"] }
+        val updatedOptions = options.map { option ->
+            val original = originalsOptions.singleOrNull { it["id"] == option.id }
+            if (original == null) require(option.id.matches(Regex("variant-[a-f0-9-]{36}"))) { "Neue Varianten-ID ungültig." }
             require(option.color.length <= 100 && option.size.isNotBlank() && option.size.length <= 100 &&
                 option.sku.isNotBlank() && option.sku.length <= 200 && option.images.size <= 8) { "Variantenangaben ungültig." }
             option.images.forEach {
                 val uri = java.net.URI(it)
                 require(uri.scheme.equals("https", true) && !uri.host.isNullOrBlank() && uri.userInfo == null) { "Bilder benötigen gültige HTTPS-Adressen." }
             }
-            original.entries.associate { it.key.toString() to it.value }.toMutableMap().apply {
+            (original?.entries?.associate { it.key.toString() to it.value }.orEmpty()).toMutableMap().apply {
+                if (original == null) {
+                    put("id", option.id); put("title", "${option.color.trim()} / ${option.size.trim()}")
+                    put("price", 0.0); put("currency", expected["currency"] as? String ?: "EUR")
+                    put("availableForSale", false)
+                }
                 put("color", option.color.trim()); put("size", option.size.trim()); put("sku", option.sku.trim())
                 put("imageURLs", option.images)
             }
         }
-        require(options.map { it.color.trim().lowercase() to it.size.trim().lowercase() }.distinct().size == options.size) {
+        require(options.map { it.color.trim().lowercase(java.util.Locale.ROOT) to it.size.trim().lowercase(java.util.Locale.ROOT) }.distinct().size == options.size) {
             "Farbe und Größe dürfen nicht doppelt vorkommen."
         }
-        require(options.map { it.sku.trim().lowercase() }.distinct().size == options.size) { "SKUs müssen innerhalb des Pieces eindeutig sein." }
+        require(options.map { it.sku.trim().lowercase(java.util.Locale.ROOT) }.distinct().size == options.size) { "SKUs müssen innerhalb des Pieces eindeutig sein." }
         val reference = db.collection("merchandise").document(id)
         require(categoryId.isBlank() || (categoryId.length <= 200 && '/' !in categoryId)) { "Kategorie ungültig." }
         db.runTransaction { transaction ->

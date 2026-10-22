@@ -6,6 +6,8 @@ Statusdefinition: `[x]` bedeutet im Quelltext umgesetzt, nicht getestet, install
 
 ### Plattformangleichung 2026-10-20
 
+- [x] 22.10. größerer Ownerblock: zusätzliche einzelne Varianten anlegen (stabile Entwurfs-IDs/SKUs, Preis0/Verkauf aus, alte IDs/Finanz-/Bestandswerte erhalten, 200er-Limit, keine persistierten Varianten löschen); fehlende Größentabellen explizit leer strukturieren und Tabellenänderungen separat zurücksetzen. Neuer Wartungsgrenzen-Guard im Gesamtcheck. Gesamte Statik und Release-Kotlin bestanden, keine Liveänderung. Visuellen Betreibercheck von funktionaler/offener versionsbezogener Abnahme trennen; parity-functional-status-2026-10-22.md.
+
 - [x] Musik-Discovery auf Android mit iOS-Sechserseiten für Künstlerleiste und Suche, nativer Einrastbewegung, Positionsreset und Auswahlhäkchen ergänzen; Song-/Videozuordnung unverändert. Kotlin-Release/Designguard bestanden, Sicht-/Bedienabnahme offen.
 
 - [x] Android-Profilkopf inhaltsgetrieben statt fester Höhe, Mindesthöhe286/Innenabstand22/Avatar96 und iOS-Identitätsabstand44; Status, Avatar/Identität und soziale Links bei großer Schrift stapeln, Bio ohne Zweizeilengrenze. Kotlin-Release bestanden, Sichtabnahme weiterhin offen.

@@ -7,16 +7,36 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.skydown.shared.model.MerchSizeGuide
+import com.skydown.shared.model.MerchSizeGuideRow
 
 /** Existing guide structure is preserved; no invented measurements or verification date. */
 @Composable
-fun MerchSizeGuideMaintenance(guide: MerchSizeGuide?, busy: Boolean, onChange: (MerchSizeGuide) -> Unit) {
+fun MerchSizeGuideMaintenance(guide: MerchSizeGuide?, busy: Boolean, onChange: (MerchSizeGuide) -> Unit,
+    onReset: (() -> Unit)? = null) {
     var expanded by rememberSaveable { mutableStateOf(false) }
     VideoDisclosureSection("Größentabelle · cm", expanded, { expanded = !expanded }) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             if (guide == null) {
-                Text("Keine Größentabelle hinterlegt. Die Tabellenanlage folgt separat; Maße werden nicht automatisch erfunden.")
+                var sizes by rememberSaveable { mutableStateOf("") }
+                var labels by rememberSaveable { mutableStateOf("") }
+                Text("Tabellenstruktur anlegen. Alle Maße bleiben zunächst leer und müssen aus geprüften Herstellerangaben ergänzt werden.")
+                OutlinedTextField(sizes, { sizes = it }, label = { Text("Größen · eine pro Zeile, maximal 10") },
+                    enabled = !busy, minLines = 2, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(labels, { labels = it }, label = { Text("Messpunkte · einer pro Zeile, maximal 12") },
+                    enabled = !busy, minLines = 2, modifier = Modifier.fillMaxWidth())
+                val sizeList = sizes.lines().map(String::trim).filter(String::isNotEmpty)
+                val labelList = labels.lines().map(String::trim).filter(String::isNotEmpty)
+                val valid = sizeList.size in 1..10 && labelList.size in 1..12 &&
+                    sizeList.all { it.length <= 40 } && labelList.all { it.length <= 80 } &&
+                    sizeList.map { it.lowercase(java.util.Locale.ROOT) }.distinct().size == sizeList.size &&
+                    labelList.map { it.lowercase(java.util.Locale.ROOT) }.distinct().size == labelList.size
+                TextButton(onClick = {
+                    onChange(MerchSizeGuide("cm", sizeList, labelList.map {
+                        MerchSizeGuideRow(it, List(sizeList.size) { "" })
+                    }, "", ""))
+                }, enabled = !busy && valid) { Text("Leere Tabelle vorbereiten") }
             } else {
+                onReset?.let { reset -> TextButton(onClick = reset, enabled = !busy) { Text("Ungespeicherte Tabellenänderungen zurücksetzen") } }
                 Text("Vorhandene Größen: ${guide.sizes.joinToString(" · ")}")
                 Text("Nur geprüfte Herstellermaße übernehmen. Das Prüfdatum wird nicht automatisch aktualisiert.")
                 guide.rows.forEachIndexed { rowIndex, row ->

@@ -105,7 +105,8 @@ fun MerchCatalogMaintenanceDialog(onClose: () -> Unit) {
                         }, enabled = !state.busy) { Text("Zurück zum Bestand") }
                     }
                     item {
-                        com.nash.skyos.ui.component.MerchSizeGuideMaintenance(state.sizeGuide, state.busy, model::sizeGuide)
+                        com.nash.skyos.ui.component.MerchSizeGuideMaintenance(state.sizeGuide, state.busy, model::sizeGuide,
+                            onReset = if (state.sizeGuide != state.editing?.sizeGuide) model::resetSizeGuide else null)
                     }
                     item {
                         Text("Produktgalerie", style = MaterialTheme.typography.titleLarge)
@@ -141,6 +142,19 @@ fun MerchCatalogMaintenanceDialog(onClose: () -> Unit) {
                     item {
                         Text("Varianten", style = MaterialTheme.typography.titleLarge)
                         Text("Variante aufklappen, um Farbe, Größe, SKU und Bilder zu pflegen. Uploads werden erst nach Speichern zugeordnet.")
+                        var newColor by rememberSaveable(state.editing?.id) { mutableStateOf("") }
+                        var newSize by rememberSaveable(state.editing?.id) { mutableStateOf("") }
+                        var showVariantCreation by rememberSaveable(state.editing?.id) { mutableStateOf(false) }
+                        TextButton(onClick = { showVariantCreation = !showVariantCreation }) { Text("Weitere Variante vorbereiten") }
+                        if (showVariantCreation) {
+                            OutlinedTextField(newColor, { newColor = it }, label = { Text("Farbe") },
+                                enabled = !state.busy, modifier = Modifier.fillMaxWidth())
+                            OutlinedTextField(newSize, { newSize = it }, label = { Text("Größe") },
+                                enabled = !state.busy, modifier = Modifier.fillMaxWidth())
+                            Text("Nur die eingegebene Kombination wird ergänzt. Sie startet ohne Preis und gesperrt.")
+                            TextButton(onClick = { model.addOption(newColor, newSize) },
+                                enabled = !state.busy && newSize.isNotBlank() && state.options.size < 200) { Text("Zum Entwurf hinzufügen") }
+                        }
                     }
                     items(state.options, key = { it.id }) { option ->
                         var expanded by rememberSaveable(state.editing?.id, option.id) { mutableStateOf(false) }
@@ -150,6 +164,12 @@ fun MerchCatalogMaintenanceDialog(onClose: () -> Unit) {
                                     Text("${option.color} · ${option.size} · ${option.images.size} Bilder ${if (expanded) "−" else "+"}")
                                 }
                                 if (expanded) {
+                                    if (state.editing?.options?.none { it.id == option.id } == true) {
+                                        Text("Neue Variante · Preis fehlt · Verkauf gesperrt")
+                                        TextButton(onClick = { model.removeUnsavedOption(option.id) }, enabled = !state.busy) {
+                                            Text("Ungespeicherte Variante entfernen")
+                                        }
+                                    }
                                     OutlinedTextField(option.color, { model.option(option.copy(color = it)) },
                                         label = { Text("Farbe") }, enabled = !state.busy, modifier = Modifier.fillMaxWidth())
                                     OutlinedTextField(option.size, { model.option(option.copy(size = it)) },

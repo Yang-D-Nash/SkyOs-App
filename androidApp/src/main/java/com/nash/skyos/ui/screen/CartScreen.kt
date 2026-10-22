@@ -234,6 +234,27 @@ fun CartScreen(
                 contentPadding = skydownContentPadding(innerPadding),
                 verticalArrangement = Arrangement.spacedBy(sectionSpacing),
             ) {
+                if (uiState.cartRestoring || uiState.cartPersistenceMessage != null) item {
+                    SkydownCard {
+                        var discardCart by rememberSaveable { mutableStateOf(false) }
+                        if (discardCart) androidx.compose.material3.AlertDialog(
+                            onDismissRequest = { discardCart = false }, title = { Text("Gesicherte Warenkorbauswahl verwerfen?") },
+                            text = { Text("Nur die Warenkorbauswahl wird geleert. Offene Checkouts und bestehende Bestellungen bleiben erhalten.") },
+                            confirmButton = { androidx.compose.material3.TextButton(onClick = {
+                                discardCart = false; viewModel.discardSavedCart()
+                            }) { Text("Auswahl verwerfen") } },
+                            dismissButton = { androidx.compose.material3.TextButton(onClick = { discardCart = false }) { Text("Abbrechen") } })
+                        Text("Warenkorbsicherung", style = MaterialTheme.typography.titleMedium)
+                        Text(if (uiState.cartRestoring) "Gesicherte Auswahl wird mit aktuellen Katalogdaten geprüft."
+                            else uiState.cartPersistenceMessage.orEmpty())
+                        if (uiState.cartRestoring) androidx.compose.material3.LinearProgressIndicator(Modifier.fillMaxWidth())
+                        else {
+                            BrandActionButton(text = "Erneut prüfen / sichern", onClick = viewModel::retryCartPersistence,
+                                accent = MaterialTheme.colorScheme.primary, modifier = Modifier.fillMaxWidth())
+                            androidx.compose.material3.TextButton(onClick = { discardCart = true }) { Text("Gesicherte Auswahl verwerfen") }
+                        }
+                    }
+                }
                 if (uiState.hasPendingCheckout || uiState.checkoutRecoveryMessage != null) item {
                     SkydownCard {
                         var confirmsClosure by rememberSaveable { mutableStateOf(false) }

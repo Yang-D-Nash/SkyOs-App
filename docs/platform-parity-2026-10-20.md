@@ -22,6 +22,13 @@ parity follows from a successful build or equal tokens.
 
 ## Verification
 
+Normal-cart persistence follow-up: separate encrypted guest/account selections,
+server catalogue reconstruction, generation-bound restore, no silent line drops,
+retry/confirmed discard UI and checkout block on persistence uncertainty. Guest
+merge uses max quantity per same identity rather than summing. Does not clear
+pending-checkout records. Release Kotlin and aggregate static guards passed;
+form persistence/runtime acceptance still open. See android-cart-persistence-2026-10-22.md.
+
 Pending checkout selection follow-up: minimal IDs/options/quantity snapshot stored
 atomically with request reference before network. Unpaid terminal recovery reads
 fresh server catalogue, validates identity/price/currency/availability/inventory,

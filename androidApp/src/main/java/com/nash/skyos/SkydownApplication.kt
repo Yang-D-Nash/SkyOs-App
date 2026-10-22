@@ -23,6 +23,7 @@ class SkydownApplication : Application() {
         // App Check installs in [FirebaseAppCheckInitProvider] before FirebaseInitProvider.
 
         configureFirestoreCache()
+        com.nash.skyos.data.AppCartStore.initialize()
     }
 
     private fun configureFirestoreCache() {

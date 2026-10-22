@@ -35,7 +35,7 @@ object CheckoutPendingStore {
                 .setBlockModes(KeyProperties.BLOCK_MODE_GCM).setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE).build())
         }.generateKey()
     }
-    @Synchronized fun load(uid: String): CheckoutPendingRecord? {
+    private fun read(uid: String): JSONObject? {
         val target = file(uid)
         if (!target.baseFile.exists() && !File(target.baseFile.path + ".bak").exists()) return null
         val bytes = target.readFully()
@@ -45,30 +45,49 @@ object CheckoutPendingStore {
         cipher.updateAAD(uid.toByteArray())
         val json = JSONObject(String(cipher.doFinal(bytes.copyOfRange(12, bytes.size)), Charsets.UTF_8))
         require(json.getInt("schema") == 1)
+        return json
+    }
+    @Synchronized fun load(uid: String): CheckoutPendingRecord? {
+        val json = read(uid) ?: return null
         val request = json.getString("request")
         java.util.UUID.fromString(request)
-        val lines = json.optJSONArray("selection") ?: JSONArray()
+        if (!json.has("selection")) json.put("selection", JSONArray()) // Older reference-only records.
+        return CheckoutPendingRecord(request, json.optString("order").takeIf(String::isNotBlank),
+            json.optString("session").takeIf(String::isNotBlank), decodeSelection(json))
+    }
+    private fun decodeSelection(json: JSONObject): List<CheckoutSelection> {
+        val lines = json.getJSONArray("selection")
         require(lines.length() <= 100)
         val selection = (0 until lines.length()).map { index ->
             val line = lines.getJSONObject(index)
             CheckoutSelection(line.getString("product"), line.getString("variant"), line.getString("size"),
                 line.optString("color").takeIf(String::isNotBlank), line.getInt("quantity")).also { it.validate() }
         }
-        return CheckoutPendingRecord(request, json.optString("order").takeIf(String::isNotBlank),
-            json.optString("session").takeIf(String::isNotBlank), selection)
+        return selection
     }
     @Synchronized fun save(uid: String, record: CheckoutPendingRecord) {
         java.util.UUID.fromString(record.requestId)
-        require(record.selection.size <= 100)
+        val selection = encodeSelection(record.selection)
+        val json = JSONObject().put("schema", 1).put("request", record.requestId)
+            .put("order", record.orderId.orEmpty()).put("session", record.sessionId.orEmpty())
+            .put("selection", selection)
+        write(uid, json)
+    }
+    @Synchronized fun loadCart(scope: String): List<CheckoutSelection>? = read("cart-v1/$scope")?.let(::decodeSelection)
+    @Synchronized fun saveCart(scope: String, lines: List<CheckoutSelection>) {
+        write("cart-v1/$scope", JSONObject().put("schema", 1).put("selection", encodeSelection(lines)))
+    }
+    private fun encodeSelection(lines: List<CheckoutSelection>): JSONArray {
+        require(lines.size <= 100)
         val selection = JSONArray()
-        record.selection.forEach { line ->
+        lines.forEach { line ->
             line.validate()
             selection.put(JSONObject().put("product", line.productId).put("variant", line.variantId)
                 .put("size", line.size).put("color", line.color.orEmpty()).put("quantity", line.quantity))
         }
-        val json = JSONObject().put("schema", 1).put("request", record.requestId)
-            .put("order", record.orderId.orEmpty()).put("session", record.sessionId.orEmpty())
-            .put("selection", selection)
+        return selection
+    }
+    private fun write(uid: String, json: JSONObject) {
         val cipher = Cipher.getInstance("AES/GCM/NoPadding")
         cipher.init(Cipher.ENCRYPT_MODE, key()); cipher.updateAAD(uid.toByteArray())
         val target = file(uid)

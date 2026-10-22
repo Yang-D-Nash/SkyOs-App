@@ -23,7 +23,7 @@ data class CheckoutSelection(val productId: String, val variantId: String, val s
 }
 
 class CheckoutSelectionRevalidation {
-    suspend fun restore(uid: String, selection: List<CheckoutSelection>): List<CartItem> {
+    suspend fun restore(uid: String?, selection: List<CheckoutSelection>): List<CartItem> {
         require(selection.size <= 100)
         val restored = mutableListOf<CartItem>()
         val db = FirebaseFirestore.getInstance()

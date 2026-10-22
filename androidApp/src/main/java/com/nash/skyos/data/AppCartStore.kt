@@ -3,21 +3,120 @@ package com.nash.skyos.data
 import com.skydown.shared.model.CartItem
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.update
+import com.google.firebase.auth.FirebaseAuth
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.CancellationException
+
+data class CartPersistenceState(val restoring: Boolean = true, val needsReview: Boolean = false,
+    val message: String? = null)
 
 object AppCartStore {
     private val mutableItems = MutableStateFlow<List<CartItem>>(emptyList())
     val items: StateFlow<List<CartItem>> = mutableItems
+    private val mutablePersistence = MutableStateFlow(CartPersistenceState())
+    val persistence: StateFlow<CartPersistenceState> = mutablePersistence
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    private var auth: FirebaseAuth? = null
+    private var boundUid: String? = null
+    private var bound = false
+    private var generation = 0L
+    private var pendingGuestMerge = false
+    private var restoreJob: Job? = null
+    private fun storageScope() = boundUid?.let { "account/$it" } ?: "guest"
+
+    fun initialize() {
+        if (auth != null) return
+        auth = FirebaseAuth.getInstance()
+        auth?.addAuthStateListener { session ->
+                val uid = session.currentUser?.uid
+                if (!bound || boundUid != uid) {
+                    val carryGuest = bound && boundUid == null && uid != null
+                    val guest = if (carryGuest) mutableItems.value else emptyList()
+                    boundUid = uid; bound = true; generation += 1
+                    pendingGuestMerge = carryGuest
+                    mutableItems.value = emptyList()
+                    restore(guest, carryGuest)
+                }
+            }
+    }
+
+    private fun restore(guest: List<CartItem> = emptyList(), includeGuest: Boolean = false) {
+        restoreJob?.cancel()
+        val epoch = generation
+        val uid = boundUid
+        val storage = storageScope()
+        mutablePersistence.value = CartPersistenceState(restoring = true)
+        restoreJob = scope.launch {
+            try {
+                val saved = CheckoutPendingStore.loadCart(storage).orEmpty()
+                val guestSaved = if (includeGuest) CheckoutPendingStore.loadCart("guest").orEmpty() else emptyList()
+                val merged = (saved + guestSaved + guest.map { CheckoutSelection.from(it) })
+                    .groupBy { it.productId to it.variantId }.values.map { lines ->
+                        val first = lines.first()
+                        check(lines.all { it.size == first.size && it.color == first.color }) { "Auswahl benötigt eine Prüfung." }
+                        first.copy(quantity = lines.maxOf { it.quantity })
+                    }
+                val restored = CheckoutSelectionRevalidation().restore(uid, merged)
+                if (epoch != generation) return@launch
+                check(auth?.currentUser?.uid == uid)
+                CheckoutPendingStore.saveCart(storage, restored.map { CheckoutSelection.from(it) })
+                if (includeGuest) CheckoutPendingStore.saveCart("guest", emptyList())
+                mutableItems.value = restored
+                pendingGuestMerge = false
+                mutablePersistence.value = CartPersistenceState(restoring = false)
+            } catch (error: Exception) {
+                if (error is CancellationException) throw error
+                if (epoch == generation) {
+                    mutableItems.value = guest
+                    mutablePersistence.value = CartPersistenceState(restoring = false, needsReview = true,
+                        message = "Gesicherte Auswahl konnte nicht vollständig geprüft werden. Sie wurde nicht überschrieben. Bitte erneut laden oder ausdrücklich verwerfen.")
+                }
+            }
+        }
+    }
+
+    fun retryPersistence() {
+        if (!bound || mutablePersistence.value.restoring) return
+        if (mutablePersistence.value.needsReview) restore(mutableItems.value, pendingGuestMerge) else setItems(mutableItems.value)
+    }
+
+    fun discardSavedCart() {
+        if (!bound || mutablePersistence.value.restoring || auth?.currentUser?.uid != boundUid) return
+        try {
+            CheckoutPendingStore.saveCart(storageScope(), emptyList())
+            if (pendingGuestMerge) CheckoutPendingStore.saveCart("guest", emptyList())
+            pendingGuestMerge = false
+            mutableItems.value = emptyList()
+            mutablePersistence.value = CartPersistenceState(restoring = false)
+        } catch (error: Exception) {
+            mutablePersistence.value = CartPersistenceState(restoring = false, needsReview = true,
+                message = "Auswahl konnte nicht sicher zurückgesetzt werden. Offene Checkouts bleiben unabhängig davon erhalten.")
+        }
+    }
 
     fun setItems(items: List<CartItem>) {
+        check(bound && auth?.currentUser?.uid == boundUid && !mutablePersistence.value.restoring && !mutablePersistence.value.needsReview) {
+            "Warenkorb wird wiederhergestellt oder benötigt eine Prüfung. Bitte im Warenkorb fortfahren."
+        }
         mutableItems.value = items
+        try {
+            CheckoutPendingStore.saveCart(storageScope(), items.map { CheckoutSelection.from(it) })
+            mutablePersistence.value = CartPersistenceState(restoring = false)
+        } catch (error: Exception) {
+            mutablePersistence.value = CartPersistenceState(restoring = false,
+                message = "Auswahl ist sichtbar, konnte aber nicht dauerhaft gesichert werden. Bitte vor der Bestellung erneut sichern.")
+        }
     }
 
     fun update(transform: (List<CartItem>) -> List<CartItem>) {
-        mutableItems.update(transform)
+        setItems(transform(mutableItems.value))
     }
 
     fun clear() {
-        mutableItems.value = emptyList()
+        setItems(emptyList())
     }
 }

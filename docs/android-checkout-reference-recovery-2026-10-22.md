@@ -32,7 +32,9 @@ and inventory checks. Paid outcomes do not restore a rebuy selection. Existing
 nonempty carts are never overwritten. Explicit discard releases the stored
 selection only after authoritative terminal status/closure receipt.
 
-**Ordinary carts that have not started checkout are still not persistently saved.**
+Follow-up: ordinary carts now also persist minimal selections with separate
+guest/account scope; see android-cart-persistence-2026-10-22.md. Operator acceptance
+for restart, account switching and storage failure is still outstanding.
 This block does not restore shipping/contact forms or claim full iOS resume parity.
 Same-user session-generation acceptance remains outstanding. Unknown/corrupted records stay
 blocked; no automatic clearing that could create a duplicate order.

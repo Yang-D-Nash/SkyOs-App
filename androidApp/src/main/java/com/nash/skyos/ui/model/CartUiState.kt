@@ -20,6 +20,8 @@ data class CartUiState(
     val message: String = "Ich interessiere mich fuer die Artikel in meinem Warenkorb.",
     val selectedPaymentMethod: String = "",
     val isSubmitting: Boolean = false,
+    val cartRestoring: Boolean = true,
+    val cartPersistenceMessage: String? = null,
     val hasPendingCheckout: Boolean = false,
     val checkoutRecoveryBusy: Boolean = false,
     val checkoutRecoveryMessage: String? = null,

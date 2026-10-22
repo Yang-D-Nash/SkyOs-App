@@ -42,6 +42,12 @@ class CartViewModel : ViewModel() {
 
     init {
         viewModelScope.launch {
+            AppCartStore.persistence.collect { persistence ->
+                _uiState.update { it.copy(cartRestoring = persistence.restoring,
+                    cartPersistenceMessage = persistence.message) }
+            }
+        }
+        viewModelScope.launch {
             AppContainer.currentUser.collect { user ->
                 if (checkoutOwnerUid != user?.id) {
                     checkoutOwnerUid = user?.id
@@ -150,6 +156,7 @@ class CartViewModel : ViewModel() {
     }
 
     fun removeItem(itemId: String, size: String, color: String? = null) {
+        if (!cartReadyForMutation()) return
         _uiState.update {
             val updatedItems = CartUseCase.removeItem(
                 currentItems = it.items,
@@ -163,6 +170,7 @@ class CartViewModel : ViewModel() {
     }
 
     fun updateItemQuantity(itemId: String, size: String, color: String? = null, delta: Int) {
+        if (!cartReadyForMutation()) return
         if (delta == 0) return
         _uiState.update { state ->
             val updatedItems = state.items.map { cartItem ->
@@ -183,6 +191,8 @@ class CartViewModel : ViewModel() {
 
     fun isFormValid(): Boolean {
         val state = _uiState.value
+        val persistence = AppCartStore.persistence.value
+        if (persistence.restoring || persistence.needsReview || persistence.message != null) return false
         if (state.hasPendingCheckout || state.isSubmitting) return false
         return CartUseCase.validateContact(
             ContactRequest(
@@ -474,6 +484,9 @@ class CartViewModel : ViewModel() {
     }
 
     private fun checkoutPreconditionFailure(state: CartUiState): CheckoutPreconditionFailure? {
+        val persistence = AppCartStore.persistence.value
+        if (persistence.restoring || persistence.needsReview || persistence.message != null) return CheckoutPreconditionFailure(
+            uiMessage = "Warenkorbsicherung muss zuerst geprüft werden.", throwableMessage = "Warenkorb nicht gesichert.")
         if (state.isSubmitting || state.hasPendingCheckout) return CheckoutPreconditionFailure(
             uiMessage = "Offener Checkout: zuerst den Bestellstatus prüfen.", throwableMessage = "Checkout bereits offen.")
         if (!state.isStoreOpen && !state.isAdmin) {
@@ -491,6 +504,14 @@ class CartViewModel : ViewModel() {
         }
         return null
     }
+    private fun cartReadyForMutation(): Boolean {
+        val persistence = AppCartStore.persistence.value
+        if (!persistence.restoring && !persistence.needsReview) return true
+        _uiState.update { it.copy(errorMessage = "Bitte zuerst die Wiederherstellung des Warenkorbs abschließen.") }
+        return false
+    }
+    fun retryCartPersistence() = AppCartStore.retryPersistence()
+    fun discardSavedCart() = AppCartStore.discardSavedCart()
 
     private fun <T> failAndReportPrecondition(failure: CheckoutPreconditionFailure): Result<T> {
         _uiState.update {

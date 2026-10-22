@@ -22,6 +22,12 @@ parity follows from a successful build or equal tokens.
 
 ## Verification
 
+Android profile gallery now uses the iOS eight-media window with previous/next,
+reset on account/item-list change, and clamped page after removal. Profile hero's
+normal height matches iOS minimum 286; large-text height increased and username
+single-line restriction removed. Large-text identity layout still differs from
+iOS adaptive stacking and needs visual acceptance; not full profile parity.
+
 2026-10-22: Android owner can edit existing size-guide measurements, notes and
 verification date in a dedicated disclosure. Shared cm-table validation gates UI
 save and repository mutation, using the same original-checked product transaction.

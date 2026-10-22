@@ -406,7 +406,7 @@ private fun ProfileHeroCard(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(292.dp)
+                .height(if (LocalDensity.current.fontScale >= 1.5f) 480.dp else 286.dp)
                 .clip(RoundedCornerShape(SkydownUiTokens.spotlightRadius)),
         ) {
             val heroImage = uiState.currentUser?.profileImageURL
@@ -481,7 +481,6 @@ private fun ProfileHeroCard(
                                 style = MaterialTheme.typography.headlineSmall,
                                 fontWeight = FontWeight.Bold,
                                 color = androidx.compose.ui.graphics.Color.White,
-                                maxLines = 1,
                             )
 
                             if (uiState.profileTagline.isNotBlank()) {
@@ -582,6 +581,12 @@ private fun ProfileGalleryCard(
     onOpenItem: (ProfileGalleryItem) -> Unit,
     onDeleteItem: ((ProfileGalleryItem) -> Unit)?,
 ) {
+    var galleryPage by rememberSaveable(uiState.currentUser?.id) { mutableStateOf(0) }
+    val itemIds = uiState.filteredItems.map { it.id }
+    androidx.compose.runtime.LaunchedEffect(itemIds) { galleryPage = 0 }
+    val lastPage = (uiState.filteredItems.size - 1).coerceAtLeast(0) / 8
+    val currentPage = galleryPage.coerceIn(0, lastPage)
+    val visibleItems = uiState.filteredItems.drop(currentPage * 8).take(8)
     SkydownCard {
         Column(verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingRelaxed)) {
             Row(
@@ -617,7 +622,7 @@ private fun ProfileGalleryCard(
             } else {
                 Column(verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingCompact)) {
                     val columns = if (LocalDensity.current.fontScale >= 1.5f) 1 else 2
-                    uiState.filteredItems.chunked(columns).forEach { rowItems ->
+                    visibleItems.chunked(columns).forEach { rowItems ->
                         Row(horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingCompact)) {
                             rowItems.forEach { item ->
                                 GalleryTile(
@@ -636,6 +641,17 @@ private fun ProfileGalleryCard(
                             repeat(columns - rowItems.size) {
                                 Spacer(modifier = Modifier.weight(1f))
                             }
+                        }
+                    }
+                    if (lastPage > 0) Row(modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically) {
+                        TextButton(onClick = { galleryPage = currentPage - 1 }, enabled = currentPage > 0) {
+                            Text(stringResource(R.string.profile_gallery_page_previous))
+                        }
+                        Text("${currentPage + 1} / ${lastPage + 1}", style = MaterialTheme.typography.bodySmall)
+                        TextButton(onClick = { galleryPage = currentPage + 1 }, enabled = currentPage < lastPage) {
+                            Text(stringResource(R.string.profile_gallery_page_next))
                         }
                     }
                 }

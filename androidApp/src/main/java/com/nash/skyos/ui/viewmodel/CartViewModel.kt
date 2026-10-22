@@ -51,6 +51,13 @@ class CartViewModel : ViewModel() {
             AppContainer.currentUser.collect { user ->
                 if (checkoutOwnerUid != user?.id) {
                     checkoutOwnerUid = user?.id
+                    val contact = user?.id?.let { uid -> runCatching { com.nash.skyos.data.CheckoutPendingStore.loadContact(uid) } }
+                    _uiState.update { it.copy(name = user?.username.orEmpty(), email = user?.email.orEmpty(),
+                        whatsApp = user?.whatsApp.orEmpty(), shippingStreet = "", shippingAddressExtra = "",
+                        shippingPostalCode = "", shippingCity = "", shippingCountry = AppTextResolver.string(R.string.cart_default_country),
+                        message = CartUiState().message, selectedPaymentMethod = "",
+                        hasSavedContact = contact?.isFailure == true || contact?.getOrNull() != null,
+                        contactDraftMessage = if (contact?.isFailure == true) "Gesicherte Kontaktdaten konnten nicht gelesen werden. Bitte prüfen oder die lokale Kopie löschen." else null) }
                     val persisted = user?.id?.let { uid -> runCatching { com.nash.skyos.data.CheckoutPendingStore.load(uid) } }
                     _uiState.update { it.copy(hasPendingCheckout = persisted?.isFailure == true || persisted?.getOrNull() != null,
                         isSubmitting = false, errorMessage = null, successMessage = null,
@@ -61,9 +68,6 @@ class CartViewModel : ViewModel() {
                     it.copy(
                         isLoggedIn = user != null,
                         isAdmin = user?.isPlatformOwner == true,
-                        name = user?.username.orEmpty(),
-                        email = user?.email.orEmpty(),
-                        whatsApp = user?.whatsApp.orEmpty(),
                         shippingCountry = if (it.shippingCountry.isBlank()) {
                             AppTextResolver.string(R.string.cart_default_country)
                         } else {
@@ -117,6 +121,44 @@ class CartViewModel : ViewModel() {
 
     fun updateName(value: String) {
         _uiState.update { it.copy(name = value, errorMessage = null, successMessage = null) }
+    }
+    fun saveContactDraft() {
+        val uid = checkoutOwnerUid ?: return
+        if (_uiState.value.isSubmitting) return
+        val draft = _uiState.value
+        try {
+            check(com.google.firebase.auth.FirebaseAuth.getInstance().currentUser?.uid == uid)
+            com.nash.skyos.data.CheckoutPendingStore.saveContact(uid, com.nash.skyos.data.CartContactDraft(
+                draft.name, draft.email, draft.whatsApp, draft.shippingStreet, draft.shippingAddressExtra,
+                draft.shippingPostalCode, draft.shippingCity, draft.shippingCountry))
+            _uiState.update { it.copy(hasSavedContact = true, contactDraftMessage = "Kontakt und Lieferadresse verschlüsselt auf diesem Gerät gespeichert.") }
+        } catch (error: Exception) {
+            _uiState.update { it.copy(contactDraftMessage = "Kontaktdaten konnten nicht sicher gespeichert werden.") }
+        }
+    }
+    fun restoreContactDraft() {
+        val uid = checkoutOwnerUid ?: return
+        if (_uiState.value.isSubmitting) return
+        try {
+            check(com.google.firebase.auth.FirebaseAuth.getInstance().currentUser?.uid == uid)
+            val draft = com.nash.skyos.data.CheckoutPendingStore.loadContact(uid) ?: error("Kein Entwurf.")
+            _uiState.update { it.copy(name = draft.name, email = draft.email, whatsApp = draft.whatsApp,
+                shippingStreet = draft.street, shippingAddressExtra = draft.extra, shippingPostalCode = draft.postalCode,
+                shippingCity = draft.city, shippingCountry = draft.country,
+                contactDraftMessage = "Gesicherte Angaben übernommen. Bitte vor der Bestellung prüfen.") }
+        } catch (error: Exception) {
+            _uiState.update { it.copy(contactDraftMessage = "Gesicherte Angaben konnten nicht übernommen werden. Bestehende Eingaben bleiben erhalten.") }
+        }
+    }
+    fun removeContactDraft() {
+        val uid = checkoutOwnerUid ?: return
+        try {
+            check(com.google.firebase.auth.FirebaseAuth.getInstance().currentUser?.uid == uid)
+            com.nash.skyos.data.CheckoutPendingStore.removeContact(uid)
+            _uiState.update { it.copy(hasSavedContact = false, contactDraftMessage = "Lokale Sicherung gelöscht. Aktuelle Eingaben und Bestellungen bleiben unverändert.") }
+        } catch (error: Exception) {
+            _uiState.update { it.copy(contactDraftMessage = "Lokale Sicherung konnte nicht gelöscht werden.") }
+        }
     }
 
     fun updateEmail(value: String) {

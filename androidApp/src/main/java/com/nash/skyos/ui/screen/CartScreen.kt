@@ -234,6 +234,11 @@ fun CartScreen(
                 contentPadding = skydownContentPadding(innerPadding),
                 verticalArrangement = Arrangement.spacedBy(sectionSpacing),
             ) {
+                if (uiState.isLoggedIn) item {
+                    com.nash.skyos.ui.component.CartContactDraftCard(uiState.hasSavedContact, uiState.isSubmitting,
+                        uiState.contactDraftMessage, viewModel::saveContactDraft, viewModel::restoreContactDraft,
+                        viewModel::removeContactDraft)
+                }
                 if (uiState.cartRestoring || uiState.cartPersistenceMessage != null) item {
                     SkydownCard {
                         var discardCart by rememberSaveable { mutableStateOf(false) }

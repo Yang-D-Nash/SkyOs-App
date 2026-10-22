@@ -1,0 +1,41 @@
+package com.nash.skyos.ui.component
+
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+
+@Composable
+fun CartContactDraftCard(saved: Boolean, busy: Boolean, message: String?, onSave: () -> Unit,
+    onRestore: () -> Unit, onRemove: () -> Unit) {
+    var confirm by remember { mutableStateOf<String?>(null) }
+    var expanded by rememberSaveable { mutableStateOf(false) }
+    val action = confirm
+    if (action != null) AlertDialog(onDismissRequest = { confirm = null },
+        title = { Text(when (action) { "save" -> "Angaben auf diesem Gerät merken?"; "restore" -> "Gesicherte Angaben übernehmen?"; else -> "Lokale Sicherung löschen?" }) },
+        text = { Text(when (action) {
+            "save" -> "Kontakt und Lieferadresse werden verschlüsselt nur für dieses Konto auf diesem Gerät gesichert. Eine vorhandene Kopie wird ersetzt. Keine Zahlungsdaten oder Bestellungen werden gespeichert."
+            "restore" -> "Die aktuellen Kontakt- und Adressfelder werden durch deine gesicherte Auswahl ersetzt. Bitte vor dem Kauf prüfen."
+            else -> "Nur die gespeicherten Kontakt- und Adressdaten auf diesem Gerät werden gelöscht. Aktuelle Eingaben, Warenkorb und Bestellungen bleiben erhalten."
+        }) },
+        confirmButton = { TextButton(onClick = {
+            confirm = null
+            when (action) { "save" -> onSave(); "restore" -> onRestore(); else -> onRemove() }
+        }, enabled = !busy) { Text("Bestätigen") } },
+        dismissButton = { TextButton(onClick = { confirm = null }) { Text("Abbrechen") } })
+    SkydownCard {
+        VideoDisclosureSection("Kontakt & Lieferadresse merken", expanded, { expanded = !expanded }) {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text("Optional, kontogebunden und nur auf diesem Gerät. Keine Zahlungsdaten.")
+            message?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
+            TextButton(onClick = { confirm = "save" }, enabled = !busy, modifier = Modifier.fillMaxWidth()) { Text("Aktuelle Angaben speichern") }
+            if (saved) {
+                TextButton(onClick = { confirm = "restore" }, enabled = !busy, modifier = Modifier.fillMaxWidth()) { Text("Gesicherte Angaben übernehmen") }
+                TextButton(onClick = { confirm = "remove" }, enabled = !busy, modifier = Modifier.fillMaxWidth()) { Text("Lokale Sicherung löschen") }
+            }
+        }
+        }
+    }
+}

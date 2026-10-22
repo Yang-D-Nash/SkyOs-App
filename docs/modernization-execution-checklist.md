@@ -10,6 +10,8 @@ Bestehende Häkchen sind keine Gesamtfreigabe; frühere visuelle Betreiberchecks
 
 ### Plattformangleichung 2026-10-20
 
+- [x] Optionalen verschlüsselten Android-Kontakt-/Adressentwurf mit bestätigtem Speichern/Übernehmen/Löschen, Kontoabgrenzung und eingeklapptem Einstieg ergänzen; Kontoänderung leert Formular, Profilupdates überschreiben keine laufenden Eingaben mehr. Keine Zahlungsdaten/Liveänderung. Release-Kotlin/Gesamtstatik bestanden; iOS-UI-Vertragsabgleich, Lokalisierung und Laufzeitabnahme offen.
+
 - [x] Normalen Android-Warenkorb vor Checkout verschlüsselt je Gast/Konto sichern; serverseitige Katalogrekonstruktion bei Start/Kontowechsel, generationengebundener Restore, keine stille Teilwiederherstellung. Gastmerge ohne Mengensummierung, Retry/Verwerfbestätigung, Bestellstart bei unsicherer Sicherung sperren. Release-Kotlin/Gesamtstatik bestanden; keine Liveänderung, Formularpersistenz und Laufzeitabnahme offen (android-cart-persistence-2026-10-22.md).
 
 - [x] Checkout-Auswahl (Produkt-/Varianten-ID, Farbe/Größe/Menge) atomar mit Anfrage vor Netzstart sichern; nach bestätigt unbezahltem Abschluss aus Serverkatalog mit Preis-/Währungs-/Bestandsprüfung wiederherstellen, gefüllten Warenkorb nicht überschreiben. Explizites Verwerfen nur nach terminalem Servernachweis. Gewöhnlicher Warenkorb vor Checkout/Formulare weiterhin nicht persistent. Erste Shell-Routenaufnahme dokumentiert, vollständiges P0 offen.

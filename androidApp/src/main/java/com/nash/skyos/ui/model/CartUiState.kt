@@ -22,6 +22,8 @@ data class CartUiState(
     val isSubmitting: Boolean = false,
     val cartRestoring: Boolean = true,
     val cartPersistenceMessage: String? = null,
+    val hasSavedContact: Boolean = false,
+    val contactDraftMessage: String? = null,
     val hasPendingCheckout: Boolean = false,
     val checkoutRecoveryBusy: Boolean = false,
     val checkoutRecoveryMessage: String? = null,

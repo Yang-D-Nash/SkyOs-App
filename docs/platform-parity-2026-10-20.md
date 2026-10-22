@@ -22,6 +22,13 @@ parity follows from a successful build or equal tokens.
 
 ## Verification
 
+Optional Android form-draft follow-up: explicit encrypted account-bound contact/
+address save/restore/remove confirmations, separate from carts and pending checkout.
+Account change clears visible address/message/payment choice; same-account profile
+updates preserve current edits. UI collapsed by default. This is not automatic
+restore or full iOS form parity; iOS affordance/localization reconciliation and
+runtime acceptance remain open. See android-cart-contact-draft-2026-10-22.md.
+
 Normal-cart persistence follow-up: separate encrypted guest/account selections,
 server catalogue reconstruction, generation-bound restore, no silent line drops,
 retry/confirmed discard UI and checkout block on persistence uncertainty. Guest

@@ -77,6 +77,19 @@ object CheckoutPendingStore {
     @Synchronized fun saveCart(scope: String, lines: List<CheckoutSelection>) {
         write("cart-v1/$scope", JSONObject().put("schema", 1).put("selection", encodeSelection(lines)))
     }
+    @Synchronized fun saveContact(uid: String, draft: CartContactDraft) {
+        draft.validate()
+        write("contact-v1/$uid", JSONObject().put("schema", 1).put("name", draft.name).put("email", draft.email)
+            .put("whatsApp", draft.whatsApp).put("street", draft.street).put("extra", draft.extra)
+            .put("postalCode", draft.postalCode).put("city", draft.city).put("country", draft.country))
+    }
+    @Synchronized fun loadContact(uid: String): CartContactDraft? {
+        val data = read("contact-v1/$uid") ?: return null
+        return CartContactDraft(data.getString("name"), data.getString("email"), data.getString("whatsApp"),
+            data.getString("street"), data.getString("extra"), data.getString("postalCode"),
+            data.getString("city"), data.getString("country")).also { it.validate() }
+    }
+    @Synchronized fun removeContact(uid: String) { file("contact-v1/$uid").delete() }
     private fun encodeSelection(lines: List<CheckoutSelection>): JSONArray {
         require(lines.size <= 100)
         val selection = JSONArray()

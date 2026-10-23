@@ -422,6 +422,7 @@ Aktuelles Paket: verbleibende Release-Risiken schrittweise schließen. Bestell-/
 
 - [x] Video-Aufklappflächen mit Pfeil-Icons und zugänglichem Aufklappzustand; ausgewählter Clip mit Check-Icon statt Textsymbol. Seitennavigation kann umbrechen. Allgemeine Disclosure-Bewegung berücksichtigt reduzierte Bewegung; Clipauswahl öffnet/schließt unmittelbar.
 - [x] Musik-Fokuskarte mit iOS-Notensymbol und mystischer Kontrast-Farbebene ergänzt; bestehende kompakte Höhe bleibt gemäß iOS-Aufruf `compact: true` erhalten.
+- [x] Videofilter wie iOS als adaptives Raster statt horizontal versteckter Leiste: Kanal, Format, Artist, Song, Kategorie; bei großer Schrift einspaltig. Nur vorhandene Formate und optionale Metadatengruppen anzeigen. Treffer/Reset vor dem Player; Reset nur bei aktiven Filtern. Musik-Katalog nutzt den gemeinsamen Texteingabebaustein, zeigt Treffer/Leerzustand-Reset und verwirft den offenen Videodialog beim Künstlerwechsel.
 - [x] Checkout-Antworten und Wiederaufnahme an Warenkorb-Sitzungsgeneration gebunden, nicht nur UID. Sitzungswechsel setzen Checkout-UI erneut auf den gespeicherten Zustand. Keine neue Zahlungsautorität und keine Backendänderung.
 - [x] Gerätefreie statische Prüfungen und Android `compileReleaseKotlin` erfolgreich; keine funktionalen Tests ausgeführt.
 - [ ] Ab-/Anmelden desselben Kontos während laufender Anfrage sowie visuelle Medienzustände am Gerät abnehmen. Gesamte App weiterhin nicht als 1:1 bestätigt. Keine Installation, Cloudbereitstellung oder Storeeinreichung in diesem Paket.

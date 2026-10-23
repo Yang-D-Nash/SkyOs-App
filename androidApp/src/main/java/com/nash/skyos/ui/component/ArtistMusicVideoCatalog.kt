@@ -55,13 +55,13 @@ fun ArtistMusicVideoCatalog(
         preview.pause(); previewTrack = null
     }
     LaunchedEffect(artist) { preview.pause(); previewTrack = null }
-    var selected by remember { mutableStateOf<VideoHubItem?>(null) }
+    var selected by remember(artist) { mutableStateOf<VideoHubItem?>(null) }
     var search by rememberSaveable(artist) { mutableStateOf("") }
     var limit by rememberSaveable(artist) { mutableIntStateOf(6) }
     var expanded by rememberSaveable(artist) { mutableStateOf(false) }
     var format by rememberSaveable(artist) { mutableStateOf("") }
     var category by rememberSaveable(artist) { mutableStateOf("") }
-    var categoryMenu by remember { mutableStateOf(false) }
+    var categoryMenu by remember(artist) { mutableStateOf(false) }
     val credited = remember(videos, artist) { ArtistVideoCatalogViewModel.forArtist(videos, artist) }
     val categories = credited.map { it.catalogCategory.trim() }.filter { it.isNotEmpty() }.distinct().sorted()
     LaunchedEffect(categories) { if (category.isNotBlank() && category !in categories) category = "" }
@@ -129,8 +129,8 @@ fun ArtistMusicVideoCatalog(
                 }
                 groups.isEmpty() -> Text("Noch keine verknüpften Videos.")
                 else -> {
-                    OutlinedTextField(value = search, onValueChange = { search = it; limit = 6 },
-                        label = { Text("Song oder Video suchen") }, modifier = Modifier.fillMaxWidth())
+                    SkydownPremiumTextField(value = search, onValueChange = { search = it; limit = 6 },
+                        label = "Song oder Video suchen", modifier = Modifier.fillMaxWidth())
                     androidx.compose.foundation.lazy.LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         item { FilterChip(selected = format == "", onClick = { format = ""; limit = 6 }, label = { Text("Alle") }) }
                         item { FilterChip(selected = format == "videos", onClick = { format = "videos"; limit = 6 }, label = { Text("Videos") }) }
@@ -156,7 +156,13 @@ fun ArtistMusicVideoCatalog(
                             style = MaterialTheme.typography.titleSmall)
                         RelatedVideoMenu(group, openVideo)
                     }
-                    if (results.isEmpty()) Text("Keine passenden Videos.")
+                    Text("${results.size} Treffer", style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    if (results.isEmpty()) {
+                        Text("Keine passenden Videos.")
+                        TextButton(onClick = { search = ""; format = ""; category = ""; limit = 6 },
+                            modifier = Modifier.heightIn(min = 48.dp)) { Text("Filter zurücksetzen") }
+                    }
                     if (results.size > limit) TextButton(onClick = { limit += 6 }) { Text("Weitere Songs & Videos") }
                 }
             }

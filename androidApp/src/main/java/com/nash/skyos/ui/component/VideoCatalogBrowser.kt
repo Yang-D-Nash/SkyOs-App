@@ -11,7 +11,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
-import androidx.compose.ui.Alignment
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.stateDescription
@@ -43,14 +43,40 @@ fun VideoCatalogBrowser(videos: List<VideoHubItem>, selectedId: String?,
     SkydownCard {
         Text("Videos entdecken", style = MaterialTheme.typography.titleMedium)
         SkydownPremiumTextField(query, { query = it }, label = "Song, Artist oder Videotitel", modifier = Modifier.fillMaxWidth())
-        androidx.compose.foundation.lazy.LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            item { BrowserChoice("Format", format, listOf("videos" to "Videos", "shorts" to "Shorts", "streams" to "Livestreams")) { format = it } }
-            item { BrowserChoice("Artist", artist, videos.flatMap { it.catalogArtists }.distinct().sorted().map { it to it }) { artist = it } }
-            item { BrowserChoice("Kanal", channel, videos.map { it.catalogChannel.ifBlank { it.projectName } }.filter { it.isNotBlank() }.distinct().sorted().map { it to it }) { channel = it } }
-            item { BrowserChoice("Kategorie", category, videos.map { it.catalogCategory.trim() }.filter { it.isNotEmpty() }.distinct().sorted().map {
-                it to when (it) { "music" -> "Musik"; "performance" -> "Live & Performance"; "backstage" -> "Behind the Scenes"; "film" -> "Film & Projekte"; else -> it }
-            }) { category = it } }
-            item { BrowserChoice("Song", song, videos.filter { it.catalogSongId.isNotBlank() }.distinctBy { it.catalogSongId }.map { it.catalogSongId to it.catalogSongTitle.ifBlank { it.title } }.sortedBy { it.second }) { song = it } }
+        BoxWithConstraints(Modifier.fillMaxWidth()) {
+            val columns = if (LocalDensity.current.fontScale >= 1.5f) 1 else
+                ((maxWidth + 8.dp) / 153.dp).toInt().coerceAtLeast(1)
+            val choices = buildList<Pair<String, @Composable () -> Unit>> {
+                add("channel" to { BrowserChoice("Kanal", channel, videos.map { it.catalogChannel.ifBlank { it.projectName } }
+                    .filter { it.isNotBlank() }.distinct().sorted().map { it to it }) { channel = it } })
+                add("format" to { BrowserChoice("Format", format,
+                    listOf("videos" to "Videos", "shorts" to "Shorts", "streams" to "Livestreams")
+                        .filter { option -> videos.any { it.catalogFormat == option.first } }) { format = it } })
+                val artists = videos.flatMap { it.catalogArtists }.distinct().sorted().map { it to it }
+                if (artists.isNotEmpty()) add("artist" to { BrowserChoice("Artist", artist, artists) { artist = it } })
+                val songs = videos.filter { it.catalogSongId.isNotBlank() }.distinctBy { it.catalogSongId }
+                    .map { it.catalogSongId to it.catalogSongTitle.ifBlank { it.title } }.sortedBy { it.second }
+                if (songs.isNotEmpty()) add("song" to { BrowserChoice("Song", song, songs) { song = it } })
+                val categories = videos.map { it.catalogCategory.trim() }.filter { it.isNotEmpty() }.distinct().sorted().map {
+                    it to when (it) { "music" -> "Musik"; "performance" -> "Live & Performance"; "backstage" -> "Behind the Scenes"; "film" -> "Film & Projekte"; else -> it }
+                }
+                if (categories.isNotEmpty()) add("category" to { BrowserChoice("Kategorie", category, categories) { category = it } })
+            }
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                choices.chunked(columns).forEach { row ->
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        row.forEach { (id, choice) -> key(id) { Box(Modifier.weight(1f)) { choice() } } }
+                        repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
+                    }
+                }
+            }
+        }
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text("${results.size} / ${videos.size}", style = MaterialTheme.typography.bodySmall,
+                modifier = Modifier.semantics { stateDescription = "${results.size} Treffer" })
+            if (listOf(query, format, artist, channel, category, song).any { it.isNotBlank() }) {
+                TextButton(onClick = { query = ""; format = ""; artist = ""; channel = ""; category = ""; song = ""; page = 0 }) { Text("Filter zurücksetzen") }
+            }
         }
         playerContent()
         TextButton(onClick = { showsClips = !showsClips }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
@@ -84,21 +110,23 @@ fun VideoCatalogBrowser(videos: List<VideoHubItem>, selectedId: String?,
         }
         }
         }
-        Text("${results.size} / ${videos.size}", style = MaterialTheme.typography.bodySmall)
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            TextButton(onClick = { query = ""; format = ""; artist = ""; channel = ""; category = ""; song = ""; page = 0 }) { Text("Zurücksetzen") }
-        }
     }
 }
 
 @Composable
 private fun BrowserChoice(title: String, value: String, options: List<Pair<String, String>>, onChange: (String) -> Unit) {
     var open by remember { mutableStateOf(false) }
-    Box {
-        OutlinedButton(onClick = { open = true }) { Text("$title: ${options.firstOrNull { it.first == value }?.second ?: "Alle"}") }
+    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Text(title, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Box {
+        OutlinedButton(onClick = { open = true }, modifier = Modifier.fillMaxWidth().heightIn(min = 44.dp)) {
+            Text(options.firstOrNull { it.first == value }?.second ?: "Alle", modifier = Modifier.weight(1f))
+            Icon(Icons.Default.ExpandMore, contentDescription = null, modifier = Modifier.size(18.dp))
+        }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             DropdownMenuItem(text = { Text("Alle") }, onClick = { open = false; onChange("") })
             options.forEach { (id, label) -> DropdownMenuItem(text = { Text(label) }, onClick = { open = false; onChange(id) }) }
+        }
         }
     }
 }

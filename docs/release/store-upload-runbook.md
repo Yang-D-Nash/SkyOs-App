@@ -1,6 +1,6 @@
 # 22kydwn Store Upload Runbook
 
-Last updated: 2026-10-18 CEST (existing-app update; shop intentionally paused).
+Last updated: 2026-10-23 CEST (1.0.6 candidate preparation; shop status remains owner-controlled).
 Owner: Release Engineering
 
 Single source of truth for current release state: this file.
@@ -11,18 +11,25 @@ If any other release note conflicts with this runbook, follow this runbook.
 ### iOS
 - Bundle ID: `com.skydown.ios`
 - Display Name: `22kydwn` (from `SkydownApp-Info.plist`)
-- Version: `1.0.5`
-- Build: `10056` (current App Review candidate; Waiting for Review)
+- Version: `1.0.6` (local candidate)
+- Build: `10057` (archive/upload not implied; console currently shows 1.0.5 build 10056 Ready for Distribution)
 - Team ID: `F3BNLG6L7P`
 
 ### Android
 - Application ID: `com.nash.skyos`
 - App Label: `22kydwn`
-- versionName: `1.0.5`
-- versionCode: `10046`
+- versionName: `1.0.6` (local candidate)
+- versionCode: `10057`
 - Play Billing Library: `8.3.0`
 
 ## Current Release Status
+
+### 2026-10-23 candidate preparation and direct console check
+
+- Candidate 1.0.6 (10057) on both platforms; see [update-1.0.6-10057.md](update-1.0.6-10057.md) for scope and evidence.
+- Apple console directly read: 1.0.5 (10056), Ready for Distribution. Historical Waiting for Review entries below are superseded.
+- Google dashboard directly read: production inactive; closed test has 1 of 12 required opted-in testers; 14-day prerequisite not satisfied. Existing closed track: Alpha. Pending changes not submitted for review.
+- No automatic public release, no tester/account/legal-data changes, no shop opening or cloud deployment authorized by this preparation.
 
 ### 2026-10-18 complete related-video selection
 

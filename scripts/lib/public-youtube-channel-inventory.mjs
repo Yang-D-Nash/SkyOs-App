@@ -2,6 +2,7 @@
 export const approvedChannels = [
   {handle: 'Skydown-1337', id: 'UC_xjbhg6i1BGUf8KT81n0hw', name: 'Skydown'},
   {handle: 'ZweiZwei-j5g', id: 'UCZvmwF2LfoymceARTsyXSUw', name: 'ZweiZwei'},
+  {handle: 'Adnan39128', id: 'UCHeJwXBz7aMFiwgzCL_nqGQ', name: 'Adnan'},
   {handle: 'Tangajoe007', id: 'UC7CFoMiZa5fOg5tdlNvHGcQ', name: 'Tangajoe007',
     // Public release tab links these recordings; author metadata independently confirms this Topic channel.
     releaseChannelIds: ['UC13xhWmY5hskIRB6Yt694Pw']},

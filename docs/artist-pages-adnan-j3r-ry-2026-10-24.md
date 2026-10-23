@@ -24,9 +24,20 @@ iOS-/Android-Artistkatalog, Spotify-Auflösung und gemeinsame Trackfilter um bei
 
 Neue Daten können vorhandene Clients über ihre ArtistPages-/Collabo-Listener laden. Die zusätzlichen kompilierten Fallbacks, Spotify-ID-Trackfilter und Credit-Aliasse benötigen den nächsten App-Build; sie sind nicht Bestandteil des bereits eingereichten 1.0.6-Artefakts. Darstellung auf einem Gerät nicht geprüft.
 
-## Videos noch offen
+## Ursprüngliche Videosuche vor Erhalt des Kanallinks
 
 Authentifizierte, rein lesende Abfrage des bestehenden Videokatalogs: 86 Einträge; keine expliziten Adnan-/J3rry-/J3r-ry-Treffer in Titel oder Artist-Credits. Frische öffentliche Inventur der bereits freigegebenen Kanäle: Skydown 12, ZweiZwei 31 Einträge; ebenfalls keine eindeutigen Namens-Treffer. Kein Video importiert und keine Credits geraten. Direkte YouTube-Links beim Owner angefragt.
+
+### Nachtrag: Adnans Kanal erhalten
+
+Owner nennt `https://www.youtube.com/@Adnan39128` und bestätigt: J3r-ry hat keinen eigenen YouTube-Kanal. Öffentliche Kanalmetadaten bestätigen Name Adnan, ID `UCHeJwXBz7aMFiwgzCL_nqGQ`.
+
+- Hauptvideo: `M2eyX8VF1rk`, „Jerry X Adnan (Done Enough)“. Beschreibung nennt Adnan und Jerry als Texter, außerdem `j3r_ry.g`. Originaltitel bleibt erhalten; Katalogcredit nutzt den gewünschten Spotify-Namen J3r-ry.
+- Short: `_4jYfRtYIYI`, „Done Enough“, gleicher bestätigter Kanal und Veröffentlichungstag wie das Hauptvideo. Unter derselben Release-ID `youtube:M2eyX8VF1rk` zugeordnet.
+- Beide öffentlich, Wiedergabestatus OK, Einbettung laut YouTube-Metadaten erlaubt. Keine Videodateien heruntergeladen oder in Firebase Storage gespeichert.
+- Kanal nur bei `artistPages/zweizwei-adnan` und Adnans Collabo. Kein YouTube-Kanal bei J3r-ry eingetragen.
+- Operator `scripts/add_adnan_youtube_channel.mjs`: Dry-run zeigt zwei neue Videos und zwei Link-Updates. Create-only-Videos, Update-Time-Vorbedingungen bei vorhandenen Dokumenten, nur YouTube-/Collabo-Felder, atomarer Commit und Rückleseprüfung. `--apply` erfolgreich: beide Videos, gemeinsamer Release-/Artist-Credit und Adnans Kanal-Link nachgelesen; J3r-ry ohne Kanalzuweisung. Bestehende Videos bleiben unangetastet. Gerätesichtprüfung nicht durchgeführt.
+- Die aktuelle native Künstler-ID-Zuordnung für beide neuen Namen bleibt Bestandteil des nächsten App-Builds; Firebase-Inhalte allein ersetzen diesen Code nicht.
 
 ## Verifikation
 

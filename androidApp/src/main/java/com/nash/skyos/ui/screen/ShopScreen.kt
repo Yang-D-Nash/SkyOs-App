@@ -2070,38 +2070,7 @@ private fun MerchandiseDetailSheet(
                         onSizeChange = { selectedSize = it },
                     )
 
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingCompact),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Text(
-                            text = stringResource(R.string.shop_detail_quantity),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.72f),
-                        )
-                        BrandActionButton(
-                            text = "−",
-                            onClick = { if (quantity > 1) quantity -= 1 },
-                            accent = MaterialTheme.colorScheme.tertiary,
-                            filled = false,
-                            compact = true,
-                            enabled = quantity > 1,
-                        )
-                        Text(
-                            text = quantity.toString(),
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
-                        )
-                        BrandActionButton(
-                            text = "+",
-                            onClick = { if (quantity < 10) quantity += 1 },
-                            accent = MaterialTheme.colorScheme.tertiary,
-                            filled = false,
-                            compact = true,
-                            enabled = quantity < 10,
-                        )
-                    }
+                    com.nash.skyos.ui.component.MerchQuantityStepper(quantity = quantity, onChange = { quantity = it })
                 }
 
                 Column(verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingMicro)) {

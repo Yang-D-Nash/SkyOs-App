@@ -420,6 +420,8 @@ Aktuelles Paket: verbleibende Release-Risiken schrittweise schließen. Bestell-/
 
 ## Ergänzung 2026-10-23 – Android Medien und Checkout-Sitzung
 
+- [x] Musik-/Videosuche mit gemeinsamem SDK-freien Suchvertrag: Wörter unabhängig von Reihenfolge, Großschreibung und diakritischen Zeichen. Songgruppen enthalten nach der Suche nur passende Clips statt aller Clips einer teilweise passenden Gruppe. Hörprobenzeilen mit expliziten zugänglichen Aktionen, korrektem Lade-/Fehlersymbol und iOS-ähnlichen Zeilengrenzen außerhalb großer Schrift. Statische Prüfungen/Release-Kotlin-Kompilation separat geprüft; funktionale und visuelle Abnahme offen.
+
 - [x] Video-Aufklappflächen mit Pfeil-Icons und zugänglichem Aufklappzustand; ausgewählter Clip mit Check-Icon statt Textsymbol. Seitennavigation kann umbrechen. Allgemeine Disclosure-Bewegung berücksichtigt reduzierte Bewegung; Clipauswahl öffnet/schließt unmittelbar.
 - [x] Musik-Fokuskarte mit iOS-Notensymbol und mystischer Kontrast-Farbebene ergänzt; bestehende kompakte Höhe bleibt gemäß iOS-Aufruf `compact: true` erhalten.
 - [x] Videofilter wie iOS als adaptives Raster statt horizontal versteckter Leiste: Kanal, Format, Artist, Song, Kategorie; bei großer Schrift einspaltig. Nur vorhandene Formate und optionale Metadatengruppen anzeigen. Treffer/Reset vor dem Player; Reset nur bei aktiven Filtern. Musik-Katalog nutzt den gemeinsamen Texteingabebaustein, zeigt Treffer/Leerzustand-Reset und verwirft den offenen Videodialog beim Künstlerwechsel.

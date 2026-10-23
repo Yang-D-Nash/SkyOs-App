@@ -67,13 +67,12 @@ fun ArtistMusicVideoCatalog(
     LaunchedEffect(categories) { if (category.isNotBlank() && category !in categories) category = "" }
     val groups = credited.groupBy { it.catalogSongId.ifBlank { "video:${it.id}" } }
         .values.sortedBy { it.first().catalogSongTitle.ifBlank { it.first().title }.lowercase() }
-    val results = groups.map { group -> group.filter {
-        (format.isBlank() || it.catalogFormat == format) &&
-            (category.isBlank() || it.catalogCategory.trim() == category)
-    } }
-        .filter { group -> group.any {
-        "${it.title} ${it.catalogSongTitle} ${it.catalogArtists.joinToString()}".contains(search, ignoreCase = true)
-    } }
+    val results = groups.map { group -> group.filter { video ->
+        (format.isBlank() || video.catalogFormat == format) &&
+            (category.isBlank() || video.catalogCategory.trim() == category) &&
+            com.nash.skyos.ui.model.VideoCatalogSearch.matches(search,
+                "${group.first().catalogSongTitle.ifBlank { group.first().title }} ${video.title} ${video.catalogArtists.joinToString()}")
+    } }.filter { it.isNotEmpty() }
     val openVideo: (VideoHubItem) -> Unit = {
         preview.pause(); previewTrack = null; onBeforeVideo(); selected = it
     }

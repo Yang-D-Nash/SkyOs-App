@@ -14,6 +14,9 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.semantics.Role
 import coil3.compose.AsyncImage
 import com.skydown.shared.model.Track
 
@@ -23,8 +26,16 @@ fun MusicPreviewSongRow(track: Track, artist: String, requested: Boolean, playin
     waiting: Boolean, failed: Boolean, onActivate: () -> Unit, onOpenOriginal: () -> Unit) {
     val preview = track.previewUrl?.startsWith("https://") == true
     val external = !track.externalUrl.isNullOrBlank()
+    val largeText = LocalDensity.current.fontScale >= 1.5f
+    val actionTitle = when {
+        !preview -> if (external) "Spotify öffnen" else "Keine Hörprobe verfügbar"
+        failed -> "Hörprobe erneut versuchen"
+        requested -> "Hörprobe stoppen"
+        else -> "Hörprobe abspielen"
+    }
     Row(modifier = Modifier.fillMaxWidth()
-        .clickable(enabled = preview || external, onClick = if (preview) onActivate else onOpenOriginal)
+        .clickable(enabled = preview || external, role = Role.Button, onClickLabel = actionTitle,
+            onClick = if (preview) onActivate else onOpenOriginal)
         .padding(vertical = 8.dp).heightIn(min = 44.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         Box(modifier = Modifier.size(44.dp).clip(RoundedCornerShape(12.dp)), contentAlignment = Alignment.Center) {
@@ -33,9 +44,11 @@ fun MusicPreviewSongRow(track: Track, artist: String, requested: Boolean, playin
                 contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
         }
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(track.trackName, fontSize = 16.2.sp, fontWeight = FontWeight.SemiBold)
+            Text(track.trackName, fontSize = 16.2.sp, fontWeight = FontWeight.SemiBold,
+                maxLines = if (largeText) Int.MAX_VALUE else 2, overflow = TextOverflow.Ellipsis)
             Text(track.collectionName ?: artist, fontSize = 12.8.sp,
-                color = MaterialTheme.colorScheme.onSurfaceVariant)
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = if (largeText) Int.MAX_VALUE else 1, overflow = TextOverflow.Ellipsis)
             val status = when {
                 failed -> "Hörprobe nicht verfügbar · Erneut versuchen"
                 !preview -> if (external) "Keine Hörprobe verfügbar · Spotify öffnen" else "Keine Hörprobe verfügbar"
@@ -46,13 +59,13 @@ fun MusicPreviewSongRow(track: Track, artist: String, requested: Boolean, playin
             status?.let { Text(it, fontSize = 13.4.sp, color = if (failed) MaterialTheme.colorScheme.error
                 else MaterialTheme.colorScheme.onSurfaceVariant) }
         }
-        if (waiting) CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
+        if (requested && waiting && !failed) CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
         else Icon(when {
             failed -> Icons.Default.Refresh
-            !preview -> Icons.Default.OpenInNew
+            !preview -> if (external) Icons.Default.OpenInNew else Icons.Default.MusicNote
             requested -> Icons.Default.Stop
             else -> Icons.Default.PlayArrow
-        }, contentDescription = if (preview) "Hörprobe" else "Spotify öffnen",
+        }, contentDescription = null,
             tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
     }
 }

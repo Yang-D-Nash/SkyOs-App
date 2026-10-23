@@ -31,7 +31,7 @@ fun VideoCatalogBrowser(videos: List<VideoHubItem>, selectedId: String?,
     LaunchedEffect(query, format, artist, channel, category, song) { page = 0 }
     val results = videos.filter { video ->
         val text = "${video.title} ${video.catalogSongTitle} ${video.catalogArtists.joinToString()} ${video.notes}"
-        query.split(" ").all { text.contains(it, ignoreCase = true) } &&
+        com.nash.skyos.ui.model.VideoCatalogSearch.matches(query, text) &&
             (format.isBlank() || video.catalogFormat == format) &&
             (artist.isBlank() || artist in video.catalogArtists) &&
             (channel.isBlank() || video.catalogChannel.ifBlank { video.projectName } == channel) &&

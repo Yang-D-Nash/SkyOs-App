@@ -12,9 +12,10 @@ for (const [source, fragments] of [
   [storage, ['noBackupFilesDir', 'AES/GCM/NoPadding', 'AndroidKeyStore', 'updateAAD(uid.toByteArray())', 'AtomicFile']],
   [verification, ['Source.SERVER', 'orderOwnerUid', 'stripeCheckoutSessionId', 'paymentStatus', 'recoverMerchCheckoutRequest']],
   [client, ['startMerchCheckoutV2', 'checkoutRequestID', 'checkoutRequestProtocolVersion', 'currentUser?.uid == ownerUid']],
-  [state, ['hasPendingCheckout', 'CheckoutPendingStore.save(ownerUid', 'CheckoutPendingVerification().verify']],
+  [state, ['hasPendingCheckout', 'CheckoutPendingStore.save(ownerUid', 'CheckoutPendingVerification().verify',
+    'captureCheckoutSession()', 'AppCartStore.isCurrent(lease)', 'AppCartStore.sessionGeneration']],
   [selection, ['Source.SERVER', 'variant.id == line.variantId', 'line.quantity', 'variant.price > 0']],
-  [cart, ['generation += 1', 'epoch != generation', 'pendingGuestMerge', 'needsReview',
+  [cart, ['generation += 1', 'epoch != generation', 'pendingGuestMerge', 'needsReview', 'SessionLease',
     'CheckoutPendingStore.saveCart', 'CheckoutSelectionRevalidation().restore']],
 ]) for (const fragment of fragments) if (!source.includes(fragment)) throw new Error(`Missing checkout contract: ${fragment}`);
 if (state.includes('pendingHostedCheckoutItems') || state.includes('R.string.cart_success_checkout_completed')) {

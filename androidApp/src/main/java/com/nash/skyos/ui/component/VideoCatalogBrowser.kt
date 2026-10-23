@@ -7,6 +7,14 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.nash.skyos.ui.model.VideoHubItem
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.filled.ExpandMore
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.stateDescription
 
 /** Bounded customer catalogue with the same metadata dimensions as iOS. */
 @Composable
@@ -45,26 +53,31 @@ fun VideoCatalogBrowser(videos: List<VideoHubItem>, selectedId: String?,
             item { BrowserChoice("Song", song, videos.filter { it.catalogSongId.isNotBlank() }.distinctBy { it.catalogSongId }.map { it.catalogSongId to it.catalogSongTitle.ifBlank { it.title } }.sortedBy { it.second }) { song = it } }
         }
         playerContent()
-        TextButton(onClick = { showsClips = !showsClips }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+        TextButton(onClick = { showsClips = !showsClips }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
+            .semantics { stateDescription = if (showsClips) "Ausgeklappt" else "Eingeklappt" }) {
             Column(Modifier.weight(1f)) {
                 Text("Film auswählen", style = MaterialTheme.typography.titleMedium)
                 videos.firstOrNull { it.id == selectedId }?.let { Text(it.title, style = MaterialTheme.typography.bodySmall) }
             }
-            Text(if (showsClips) "−" else "+", style = MaterialTheme.typography.titleLarge)
+            Icon(if (showsClips) Icons.Default.ExpandLess else Icons.Default.ExpandMore, contentDescription = null)
         }
-        androidx.compose.animation.AnimatedVisibility(visible = showsClips) {
+        if (showsClips) {
         Column {
         results.drop(current * 6).take(6).forEach { video ->
-            TextButton(onClick = { showsClips = false; onSelect(video) }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
-                Column(Modifier.fillMaxWidth()) {
-                    Text((if (video.id == selectedId) "▶ " else "") + video.title)
+            TextButton(onClick = { showsClips = false; onSelect(video) }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                .semantics { selected = video.id == selectedId }) {
+                Column(Modifier.weight(1f)) {
+                    Text(video.title)
                     if (video.catalogSongTitle.isNotBlank()) Text(video.catalogSongTitle,
                         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
+                if (video.id == selectedId) Icon(Icons.Default.CheckCircle, contentDescription = null,
+                    modifier = Modifier.padding(start = 8.dp).size(20.dp))
             }
         }
         if (results.isEmpty()) Text("Keine passenden Videos.")
-        if (lastPage > 0) Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        if (lastPage > 0) FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp)) {
             TextButton(onClick = { page = current - 1 }, enabled = current > 0) { Text("Zurück") }
             Text("${current + 1} / ${lastPage + 1}")
             TextButton(onClick = { page = current + 1 }, enabled = current < lastPage) { Text("Weiter") }

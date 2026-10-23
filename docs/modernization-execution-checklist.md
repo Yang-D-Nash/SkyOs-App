@@ -417,3 +417,11 @@ Identifikation/Kleinbetragsbehandlung bleiben zu klären; keine Rechnung live er
 - [ ] App-Store-Update erst nach bewusster Betreiberfreigabe; keine unbelegte Fehlerfreiheits-/Gewinnzusage.
 
 Aktuelles Paket: verbleibende Release-Risiken schrittweise schließen. Bestell-/Katalogdatenzugriff ist separiert. Variantenauflösung nutzt eigene gespeicherte IDs; fehlende/doppelte IDs und alte Shopify-Referenzen werden abgelehnt. Plattformübergreifende Funktionsabnahme und die offenen Punkte oben bleiben erforderlich. Keine neue Storeplattform, keine automatische PODpartner-Produktion.
+
+## Ergänzung 2026-10-23 – Android Medien und Checkout-Sitzung
+
+- [x] Video-Aufklappflächen mit Pfeil-Icons und zugänglichem Aufklappzustand; ausgewählter Clip mit Check-Icon statt Textsymbol. Seitennavigation kann umbrechen. Allgemeine Disclosure-Bewegung berücksichtigt reduzierte Bewegung; Clipauswahl öffnet/schließt unmittelbar.
+- [x] Musik-Fokuskarte mit iOS-Notensymbol und mystischer Kontrast-Farbebene ergänzt; bestehende kompakte Höhe bleibt gemäß iOS-Aufruf `compact: true` erhalten.
+- [x] Checkout-Antworten und Wiederaufnahme an Warenkorb-Sitzungsgeneration gebunden, nicht nur UID. Sitzungswechsel setzen Checkout-UI erneut auf den gespeicherten Zustand. Keine neue Zahlungsautorität und keine Backendänderung.
+- [x] Gerätefreie statische Prüfungen und Android `compileReleaseKotlin` erfolgreich; keine funktionalen Tests ausgeführt.
+- [ ] Ab-/Anmelden desselben Kontos während laufender Anfrage sowie visuelle Medienzustände am Gerät abnehmen. Gesamte App weiterhin nicht als 1:1 bestätigt. Keine Installation, Cloudbereitstellung oder Storeeinreichung in diesem Paket.

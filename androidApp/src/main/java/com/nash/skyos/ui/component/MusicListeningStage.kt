@@ -4,6 +4,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -22,6 +24,7 @@ import com.nash.skyos.data.ArtistPagesStore
 import com.nash.skyos.ui.model.musicArtistKey
 import com.nash.skyos.ui.screen.openExternalLink
 import com.nash.skyos.ui.theme.SkydownSectionTitleTextStyle
+import com.nash.skyos.ui.theme.skydownAccentMystic
 
 /** Selected artist focus, matching iOS artwork height and explicit destination actions. */
 @Composable
@@ -38,8 +41,15 @@ fun MusicListeningStage(artist: String, spotifyUrl: String, onOpenArtist: (() ->
                     contentScale = ContentScale.Crop, modifier = Modifier.matchParentSize())
                 Box(modifier = Modifier.matchParentSize().background(Brush.verticalGradient(
                     listOf(Color.Black.copy(alpha = .2f), Color.Black.copy(alpha = .58f), Color.Black.copy(alpha = .94f)))))
+                Box(modifier = Modifier.matchParentSize().background(Brush.linearGradient(
+                    listOf(MaterialTheme.colorScheme.skydownAccentMystic().copy(alpha = .18f), Color.Transparent))))
                 Column(modifier = Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                    Text(stringResource(R.string.music_entry_focus), color = Color.White.copy(alpha = .8f), style = MaterialTheme.typography.labelSmall)
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Text(stringResource(R.string.music_entry_focus), modifier = Modifier.weight(1f),
+                            color = Color.White.copy(alpha = .8f), style = MaterialTheme.typography.labelSmall)
+                        Icon(Icons.Default.MusicNote, contentDescription = null,
+                            tint = Color.White.copy(alpha = .8f), modifier = Modifier.size(18.dp))
+                    }
                     Spacer(Modifier.height(32.dp))
                     Text(artist, style = SkydownSectionTitleTextStyle, color = Color.White)
                     page?.tagline?.takeIf { it.isNotBlank() }?.let { Text(it, color = Color.White.copy(alpha = .9f)) }

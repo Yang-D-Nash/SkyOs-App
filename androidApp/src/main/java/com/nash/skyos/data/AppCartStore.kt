@@ -24,6 +24,18 @@ object AppCartStore {
     private var boundUid: String? = null
     private var bound = false
     private var generation = 0L
+    private val mutableSessionGeneration = MutableStateFlow(0L)
+    val sessionGeneration: StateFlow<Long> = mutableSessionGeneration
+
+    data class SessionLease internal constructor(val uid: String, internal val generation: Long)
+
+    fun captureSession(uid: String): SessionLease {
+        check(bound && boundUid == uid && auth?.currentUser?.uid == uid) { "Anmeldung wird aktualisiert." }
+        return SessionLease(uid, generation)
+    }
+
+    fun isCurrent(lease: SessionLease): Boolean = bound && boundUid == lease.uid &&
+        auth?.currentUser?.uid == lease.uid && generation == lease.generation
     private var pendingGuestMerge = false
     private var restoreJob: Job? = null
     private fun storageScope() = boundUid?.let { "account/$it" } ?: "guest"
@@ -37,6 +49,7 @@ object AppCartStore {
                     val carryGuest = bound && boundUid == null && uid != null
                     val guest = if (carryGuest) mutableItems.value else emptyList()
                     boundUid = uid; bound = true; generation += 1
+                    mutableSessionGeneration.value = generation
                     pendingGuestMerge = carryGuest
                     mutableItems.value = emptyList()
                     restore(guest, carryGuest)

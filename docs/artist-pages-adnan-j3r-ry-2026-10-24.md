@@ -41,6 +41,16 @@ Owner nennt `https://www.youtube.com/@Adnan39128` und bestätigt: J3r-ry hat kei
 
 ## Verifikation
 
+### Collabo-Korrektur nach Betreiberhinweis
+
+Collabo-YouTube-Aktionen sollen die konkreten Arbeiten öffnen, nicht nur einen Kanal. `scripts/link_reviewed_collaboration_videos.mjs` hat nach Dry-run genau drei Einträge versionsgeprüft aktualisiert und nachgelesen:
+
+- Toprack941 → `https://www.youtube.com/watch?v=TcnT2JK77OQ` (bereits öffentlicher Katalogeintrag „Toprack941 - Mama / Annem“; YouTube-oEmbed bestätigt Toprack als Autor und Mama/Anne als Titel).
+- Adnan → `https://www.youtube.com/watch?v=M2eyX8VF1rk` (Done Enough).
+- J3r-ry → dasselbe gemeinsame Done-Enough-Video. Das weist ihm keinen eigenen Kanal zu.
+
+Dieser Nachtrag ersetzt die frühere Kanalverlinkung **innerhalb des Adnan-Collabos**; die Artist Page behält Adnans eigenen Kanal. Alle übrigen neun Collabos, Artist Pages und Videos unverändert. Nur vorhandene YouTube-Linkfelder verwendet, daher kein neuer Client-Build für diese drei Collabo-Aktionen erforderlich. Funktionales Öffnen am Gerät nicht geprüft. Syntax-/Whitespace-Prüfungen erfolgreich.
+
 - Gerätefreie statische Prüfungen erfolgreich.
 - Android `compileReleaseKotlin` erfolgreich, inklusive geänderter Shared-Quellen.
 - Swift-Frontend-Syntaxprüfung der geänderten Swift-Dateien erfolgreich; kein vollständiger iOS-Build in diesem Paket.

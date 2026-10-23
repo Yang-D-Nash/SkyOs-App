@@ -420,6 +420,8 @@ Aktuelles Paket: verbleibende Release-Risiken schrittweise schließen. Bestell-/
 
 ## Ergänzung 2026-10-23 – Android Medien und Checkout-Sitzung
 
+- [x] 2026-10-24: Collabo-Aktionen direkt mit Arbeiten verknüpft: Toprack941 → Mama/Annem; Adnan und J3r-ry → gemeinsames Done Enough. Firebase versionsgeprüft geändert und vollständig nachgelesen; andere Collabos/Seiten/Videos unverändert. Adnans Artist-Page-Kanal bleibt erhalten, kein Kanal für J3r-ry. Keine App-Neuveröffentlichung nötig für diese vorhandenen Linkfelder; Geräteprüfung offen.
+
 - [x] 2026-10-24: Owner-bestätigten Adnan-Kanal geprüft und verknüpft; „Jerry X Adnan (Done Enough)“ plus zugehörigen Short create-only in Firebase ergänzt. Release-/Artist-Credits Adnan + J3r-ry, Kanal ausschließlich Adnan. Nachgelesen; bestehende Videos/Collabos nicht überschrieben. Keine Medien in Firebase Storage, kein Store-Upload. Geräte-/neue Client-Zuordnungsabnahme offen.
 
 - [x] 2026-10-24: Adnan und J3r-ry als Firebase-Artist-Pages und Collabos ergänzt, bestehende Einträge unverändert nachgelesen. iOS-/Android-/Shared-ID-Auflösung und Credit-Aliasse ergänzt. Android kompiliert, Swift-Syntax und statische Prüfungen erfolgreich. YouTube-Links noch beim Owner angefragt; keine geratenen Videolinks. Details: artist-pages-adnan-j3r-ry-2026-10-24.md. Kein neuer Store-Build/Upload.

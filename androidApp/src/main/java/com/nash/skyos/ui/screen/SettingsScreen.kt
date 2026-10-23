@@ -4753,31 +4753,15 @@ fun SettingsScreen(
 
                 if (activeSettingsRootArea == SettingsRootArea.User) item {
                     SkydownCard {
+                        SectionHeader(stringResource(R.string.settings_section_system))
+                        Text(stringResource(R.string.settings_system_language_value,
+                            context.resources.configuration.locales[0].getDisplayLanguage(context.resources.configuration.locales[0])),
+                            modifier = Modifier.padding(bottom = 12.dp), style = MaterialTheme.typography.bodyMedium)
                         com.nash.skyos.ui.component.SettingsNotificationCard(
                             enabled = uiState.notificationsEnabled,
                             onManage = {
                                 NotificationPermissionCoordinator.openNotificationSettings(context)
                             },
-                        )
-                        Text(
-                            text = stringResource(R.string.settings_workflow_status_title),
-                            modifier = Modifier.padding(top = 14.dp),
-                            style = MaterialTheme.typography.titleMedium,
-                        )
-                        Text(
-                            text = stringResource(R.string.settings_workflow_status_reminder),
-                            modifier = Modifier.padding(top = 8.dp),
-                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.78f),
-                        )
-                        Text(
-                            text = stringResource(R.string.settings_workflow_status_tasks),
-                            modifier = Modifier.padding(top = 4.dp),
-                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.72f),
-                        )
-                        Text(
-                            text = stringResource(R.string.settings_workflow_status_notes),
-                            modifier = Modifier.padding(top = 4.dp),
-                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.72f),
                         )
                     }
                 }

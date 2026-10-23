@@ -420,6 +420,8 @@ Aktuelles Paket: verbleibende Release-Risiken schrittweise schließen. Bestell-/
 
 ## Ergänzung 2026-10-23 – Android Medien und Checkout-Sitzung
 
+- [x] Android-Systembereich wie iOS mit Systemsprache und eigenem Benachrichtigungsstatus gegliedert. Pauschale, nicht belegte „Reminder + Push: fully active“-Anzeige samt Workflow-Behauptungen entfernt. Statusfläche mit erlaubtem/deaktiviertem Icon, zugänglicher Statusänderung und Systemverwaltungsaktion; Bereichsmenü markiert aktuelle Auswahl visuell und semantisch. Keine neue Push-Funktion oder Berechtigung zugesagt; Android-Systemdialog bleibt plattformspezifisch. Geräteabnahme offen.
+
 - [x] Musik-/Videosuche mit gemeinsamem SDK-freien Suchvertrag: Wörter unabhängig von Reihenfolge, Großschreibung und diakritischen Zeichen. Songgruppen enthalten nach der Suche nur passende Clips statt aller Clips einer teilweise passenden Gruppe. Hörprobenzeilen mit expliziten zugänglichen Aktionen, korrektem Lade-/Fehlersymbol und iOS-ähnlichen Zeilengrenzen außerhalb großer Schrift. Statische Prüfungen/Release-Kotlin-Kompilation separat geprüft; funktionale und visuelle Abnahme offen.
 
 - [x] Video-Aufklappflächen mit Pfeil-Icons und zugänglichem Aufklappzustand; ausgewählter Clip mit Check-Icon statt Textsymbol. Seitennavigation kann umbrechen. Allgemeine Disclosure-Bewegung berücksichtigt reduzierte Bewegung; Clipauswahl öffnet/schließt unmittelbar.

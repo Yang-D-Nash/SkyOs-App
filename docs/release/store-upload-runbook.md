@@ -32,6 +32,7 @@ If any other release note conflicts with this runbook, follow this runbook.
 - No automatic public release, no tester/account/legal-data changes, no shop opening or cloud deployment authorized by this preparation.
 - Android 1.0.6 (10057): signed AAB built/verified and accepted in Alpha release preview. Saved in Publishing overview, not submitted for review. Pending unrelated tester email-list removal must be resolved with the owner before batch submission.
 - iOS 1.0.6 (10057): corrected archive identity verified; upload succeeded (`Uploaded Skydown App`, `EXPORT SUCCEEDED`). Third-party dSYM warnings remain. Processing/build attachment and review are separate, not confirmed by upload. Hardcoded old Info.plist build value fixed to use the project setting.
+- Subsequent Apple console confirmation, 2026-10-23: 1.0.6 created, build 10057 attached, German release notes saved, manual release selected. Explicit owner approval to proceed on Apple received; submitted successfully and console shows `Waiting for Review`, `1 Item Submitted`. No automatic/public release. Google remains saved but not submitted because of the unrelated pending tester-list removal.
 
 ### 2026-10-18 complete related-video selection
 

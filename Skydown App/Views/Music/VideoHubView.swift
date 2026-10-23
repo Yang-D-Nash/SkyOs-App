@@ -450,6 +450,13 @@ struct VideoHubView: View {
                             artist: artist,
                             colorScheme: colorScheme
                         ) { urlString in
+                            if let videoID = skydownYouTubeVideoID(from: urlString),
+                               let catalogItem = viewModel.videos.first(where: {
+                                   skydownYouTubeVideoID(from: $0.youTubeItem?.urlString ?? "") == videoID
+                               })?.youTubeItem {
+                                presentSheet(.youTube(catalogItem))
+                                return
+                            }
                             presentSheet(.youTube(SkydownYouTubeVideoItem(
                                 id: "collab-\(artist.id)",
                                 title: artist.name,

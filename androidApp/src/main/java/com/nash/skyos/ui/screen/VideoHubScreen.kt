@@ -549,7 +549,18 @@ fun VideoHubScreen(
                     ) {
                         VideoCollaborationsCard(items = uiState.publicConfig.collaborationItems,
                             isAdmin = uiState.isAdmin, onOpenEditor = { showAdminSheet = true },
-                            onOpenLink = { openExternalLink(context, it) })
+                            onOpenLink = { url ->
+                                val videoId = resolveYouTubeVideoId(url)
+                                if (videoId != null) {
+                                    player.pause()
+                                    val catalogVideo = uiState.videos.firstOrNull {
+                                        it.sourceFileId == videoId || resolveYouTubeVideoId(it.openUrl) == videoId
+                                    }
+                                    if (catalogVideo != null) openVideoDestination(catalogVideo)
+                                    else selectedYouTubeVideo = VideoYouTubeItem(
+                                        id = "collab-$videoId", title = defaultOriginalTitle, subtitle = "", url = url)
+                                } else openExternalLink(context, url)
+                            })
                     }
                 }
 
@@ -1695,7 +1706,8 @@ private fun ProducedWithArtistRow(
     val socialPendingTitle = stringResource(R.string.video_artist_social_pending)
     val highlightPendingTitle = stringResource(R.string.video_collab_highlight_pending)
     val roleLabel = artist.role.ifBlank { collabRoleDefault }
-    val hasSocialLinks = !artist.spotifyArtistId.isNullOrBlank() ||
+    val spotifyDestination = com.nash.skyos.ui.model.canonicalSpotifyArtistUrl(artist.spotifyArtistId)
+    val hasSocialLinks = spotifyDestination != null ||
         !artist.instagramUrl.isNullOrBlank() ||
         !artist.youtubeUrl.isNullOrBlank()
     Row(
@@ -1762,8 +1774,6 @@ private fun ProducedWithArtistRow(
                 style = MaterialTheme.typography.labelSmall,
                 fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.76f),
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
             )
 
             Text(
@@ -1771,23 +1781,19 @@ private fun ProducedWithArtistRow(
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Black,
                 color = MaterialTheme.colorScheme.onSurface,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
             )
 
             Text(
                 text = if (artist.highlight.isNotBlank()) artist.highlight else highlightPendingTitle,
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.78f),
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
             )
 
-            Row(
-                modifier = Modifier.horizontalScroll(rememberScrollState()),
+            androidx.compose.foundation.layout.FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingMicro),
+                verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingMicro),
             ) {
-                artist.spotifyArtistId?.takeIf { it.isNotBlank() }?.let { spotifyArtistId ->
+                spotifyDestination?.let { spotifyUrl ->
                     SocialActionChip(
                         title = spotifyTitle,
                         icon = Icons.Default.PlayArrow,
@@ -1797,7 +1803,7 @@ private fun ProducedWithArtistRow(
                                 SpotifyGreen.copy(alpha = 0.72f),
                             ),
                         ),
-                        onClick = { onOpenLink("https://open.spotify.com/artist/$spotifyArtistId") },
+                        onClick = { onOpenLink(spotifyUrl) },
                     )
                 }
                 artist.instagramUrl?.takeIf { it.isNotBlank() }?.let { instagramUrl ->
@@ -1848,7 +1854,7 @@ private fun SocialActionChip(
         modifier = Modifier
             .clip(RoundedCornerShape(SkydownUiTokens.fullCapsuleRadius))
             .background(gradient)
-            .heightIn(min = 28.dp)
+            .heightIn(min = 44.dp)
             .semantics(mergeDescendants = true) {
                 role = Role.Button
                 contentDescription = title

@@ -23,11 +23,7 @@ struct ProducedWithArtistRow: View {
     }
 
     private var spotifyURL: URL? {
-        guard let spotifyArtistID = artist.spotifyArtistID, !spotifyArtistID.isEmpty else {
-            return nil
-        }
-
-        return URL(string: "https://open.spotify.com/artist/\(spotifyArtistID)")
+        canonicalSpotifyArtistURL(artist.spotifyArtistID)
     }
 
     private var instagramURL: URL? {

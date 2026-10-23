@@ -21,7 +21,10 @@ Android: native Angleichung von Medienkatalog, Such-/Filterzuständen, Einstellu
 ## Nachweise
 
 - Gerätefreie statische Prüfungen erfolgreich nach Versionsanpassung.
-- Store-Builds gestartet; Erfolg, Signaturen und Upload separat nachtragen.
+- Android Store-Build erfolgreich (bundleRelease/assembleRelease, 4m 7s). APK-Metadaten und aapt2 bestätigen 1.0.6 (10057); apksigner-Verifikation erfolgreich. AAB-SHA256: `42f44d2c4fa78e3eff1ac07d3c506806c6af86d15b841b733913186b59fda088`. APK-SHA256: `b925963f91e0c058048cb86c204d48a3873c96003c928658e0394608fb765fb9`.
+- Google: AAB im neuen Alpha-Entwurf hochgeladen, Vorschau erkennt Versionscode 10057. Zwei Warnungen: keine zugeordnete Testergruppe im Track; native Debug-Symbole fehlen. Keine angezeigten blockierenden Fehler. Speichern angefordert; dauerhaften Abschluss-/Reviewstatus separat prüfen, noch nicht als zur Prüfung eingereicht bestätigen.
+- iOS: erster Archiv-/Exportlauf erfolgreich, aber Artefaktprüfung fand festes CFBundleVersion 10056 trotz Projektwert 10057. Uploadprozess beendet; kein erfolgreicher Upload bestätigt. Info.plist nutzt nun `$(CURRENT_PROJECT_VERSION)`. Korrigiertes Archiv unter `~/.cache/skyos-release-10057/Skydown-corrected.xcarchive` gestartet. Erstes IPA nicht verwenden.
+- Korrigiertes iOS-Archiv erfolgreich; Archiv-Info.plist bestätigt 1.0.6 / 10057. Upload dieses Archivs gestartet; Verarbeitungs-/Reviewstatus separat prüfen. Erstellung einer Store-Version 1.0.6 im Browser angefordert, noch nicht bestätigt.
 - Keine funktionalen Tests ausgeführt (Betreiberentscheidung). Keine neue Geräteabnahme.
 - Kein Upload oder Review durch das Starten eines lokalen Builds bestätigt.
 

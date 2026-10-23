@@ -47,7 +47,7 @@ class ArtistVideoCatalogViewModel : ViewModel() {
         fun forArtist(videos: List<VideoHubItem>, artist: String): List<VideoHubItem> = videos
             .filter { video ->
                 val credits = video.catalogArtists.ifEmpty {
-                    listOf("MAVE040", "JANNO", "DANGU", "Tangajoe007", "NICMA MUSIC", "ThaDude", "Yang D.Nash", "Yang D. Nash")
+                    listOf("MAVE040", "JANNO", "DANGU", "Tangajoe007", "NICMA MUSIC", "ThaDude", "Yang D.Nash", "Yang D. Nash", "Adnan", "J3rry", "J3r-ry")
                         .filter { alias -> Regex("(?<![A-Za-z0-9])${Regex.escape(alias)}(?![A-Za-z0-9])",
                             RegexOption.IGNORE_CASE).containsMatchIn(video.title) }
                 }

@@ -981,6 +981,9 @@ class AndroidMusicRepository : MusicRepository {
         "Dangu" to "08rIanUNO6en6coKEafyPO",
         "Yang D. Nash" to "63Sh0kQAWW3ZWn2aKDksbo",
         "ThaDude" to "0Jmb7DXFkKxxRjqD70vi0e",
+        "Adnan" to "4sFriYUii2u4qQo6KWVnMj",
+        "J3rry" to "1i8NrvRczqOFEdQu9il9iO",
+        "J3r-ry" to "1i8NrvRczqOFEdQu9il9iO",
         "NICMA MUSIC" to "0OoRIo7pJjtLgg3qyf1oDS",
         // Legacy aliases kept for compatibility with old data/content.
         "Janno" to "7hpiHzP9aLLb5liDLxtwhM",

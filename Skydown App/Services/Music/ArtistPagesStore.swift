@@ -228,6 +228,8 @@ final class FirebaseArtistPagesService: ArtistPagesServicing {
             case "zweizwei-dangu", "zweizwei-dangu61": return "Dangu"
             case "zweizwei-y-d-nash", "zweizwei-yang-d-nash": return "Yang D. Nash"
             case "zweizwei-thadude": return "ThaDude"
+            case "zweizwei-adnan": return "Adnan"
+            case "zweizwei-j3r-ry", "zweizwei-j3rry": return "J3r-ry"
             default:
                 return canonicalZweizweiArtistName(storedArtistName)
             }

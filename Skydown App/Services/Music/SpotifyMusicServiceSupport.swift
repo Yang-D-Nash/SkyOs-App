@@ -24,6 +24,9 @@ enum SpotifyMusicConstants {
         "Dangu": "08rIanUNO6en6coKEafyPO",
         "Yang D. Nash": "63Sh0kQAWW3ZWn2aKDksbo",
         "ThaDude": "0Jmb7DXFkKxxRjqD70vi0e",
+        "Adnan": "4sFriYUii2u4qQo6KWVnMj",
+        "J3rry": "1i8NrvRczqOFEdQu9il9iO",
+        "J3r-ry": "1i8NrvRczqOFEdQu9il9iO",
         "NICMA MUSIC": "0OoRIo7pJjtLgg3qyf1oDS",
         // Legacy aliases kept for compatibility with old data/content.
         "Janno": "7hpiHzP9aLLb5liDLxtwhM",

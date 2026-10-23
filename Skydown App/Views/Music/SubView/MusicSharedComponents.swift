@@ -122,7 +122,9 @@ let zweizweiCanonicalArtists = [
     "Tangajoe007",
     "Dangu",
     "Yang D. Nash",
-    "ThaDude"
+    "ThaDude",
+    "Adnan",
+    "J3r-ry"
 ]
 
 func musicArtistKey(_ artist: String) -> String {
@@ -148,6 +150,10 @@ func canonicalZweizweiArtistName(_ artist: String) -> String {
         return "Yang D. Nash"
     case "thadude":
         return "ThaDude"
+    case "adnan":
+        return "Adnan"
+    case "j3rry":
+        return "J3r-ry"
     default:
         return artist.trimmingCharacters(in: .whitespacesAndNewlines)
     }

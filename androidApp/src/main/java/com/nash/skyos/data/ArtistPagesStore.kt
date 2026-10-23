@@ -99,6 +99,8 @@ private fun canonicalArtistNameForDocument(
             "zweizwei-dangu", "zweizwei-dangu61" -> "Dangu"
             "zweizwei-y-d-nash", "zweizwei-yang-d-nash" -> "Yang D. Nash"
             "zweizwei-thadude" -> "ThaDude"
+            "zweizwei-adnan" -> "Adnan"
+            "zweizwei-j3r-ry", "zweizwei-j3rry" -> "J3r-ry"
             else -> canonicalZweizweiArtistName(storedArtistName)
         }
     }

@@ -9,6 +9,8 @@ val defaultZweizweiMusicArtists = listOf(
     "Dangu",
     "Yang D. Nash",
     "ThaDude",
+    "Adnan",
+    "J3r-ry",
 )
 
 private val canonicalSpotifyArtistIdsByKey = mapOf(
@@ -19,6 +21,8 @@ private val canonicalSpotifyArtistIdsByKey = mapOf(
     musicArtistKey("DANGU61") to "08rIanUNO6en6coKEafyPO",
     musicArtistKey("Yang D. Nash") to "63Sh0kQAWW3ZWn2aKDksbo",
     musicArtistKey("ThaDude") to "0Jmb7DXFkKxxRjqD70vi0e",
+    musicArtistKey("Adnan") to "4sFriYUii2u4qQo6KWVnMj",
+    musicArtistKey("J3r-ry") to "1i8NrvRczqOFEdQu9il9iO",
 )
 
 fun canonicalSpotifyArtistUrlForMusicArtist(artist: String): String? {
@@ -59,6 +63,8 @@ fun canonicalZweizweiArtistName(artist: String): String {
         "dangu", "dangu61" -> "Dangu"
         "ydnash", "yangdnash" -> "Yang D. Nash"
         "thadude" -> "ThaDude"
+        "adnan" -> "Adnan"
+        "j3rry" -> "J3r-ry"
         else -> artist.trim()
     }
 }

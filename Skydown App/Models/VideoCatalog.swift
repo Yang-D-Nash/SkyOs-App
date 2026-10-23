@@ -95,7 +95,8 @@ extension SkydownVideoHubItem {
         // Discovery labels only: literal credits in existing titles, not artist IDs/account ownership.
         let aliases: [(String, String)] = [("MAVE040", "MAVE040"), ("JANNO", "JANNO"), ("DANGU", "DANGU"),
             ("Tangajoe007", "Tangajoe007"), ("NICMA MUSIC", "NICMA MUSIC"), ("ThaDude", "ThaDude"),
-            ("Yang D.Nash", "Yang D. Nash"), ("Yang D. Nash", "Yang D. Nash")]
+            ("Yang D.Nash", "Yang D. Nash"), ("Yang D. Nash", "Yang D. Nash"),
+            ("Adnan", "Adnan"), ("J3rry", "J3r-ry"), ("J3r-ry", "J3r-ry")]
         let labels = aliases.compactMap { alias, name -> String? in
             let pattern = "(?<![A-Za-z0-9])" + NSRegularExpression.escapedPattern(for: alias) + "(?![A-Za-z0-9])"
             return title.range(of: pattern, options: [.regularExpression, .caseInsensitive]) == nil ? nil : name

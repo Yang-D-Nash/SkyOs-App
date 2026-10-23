@@ -11,6 +11,8 @@ enum ArtistVideoCatalog {
         case "tangajoe", "tangajoe007": return "zweizwei-tangajoe007"
         case "yangdnash", "ydnash": return "zweizwei-yang-d-nash"
         case "thadude": return "zweizwei-thadude"
+        case "adnan": return "zweizwei-adnan"
+        case "j3rry": return "zweizwei-j3r-ry"
         case "nicmamusic": return "nicma-nicma-music"
         default: return nil
         }

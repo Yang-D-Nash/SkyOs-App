@@ -420,6 +420,8 @@ Aktuelles Paket: verbleibende Release-Risiken schrittweise schließen. Bestell-/
 
 ## Ergänzung 2026-10-23 – Android Medien und Checkout-Sitzung
 
+- [x] 2026-10-24: Adnan und J3r-ry als Firebase-Artist-Pages und Collabos ergänzt, bestehende Einträge unverändert nachgelesen. iOS-/Android-/Shared-ID-Auflösung und Credit-Aliasse ergänzt. Android kompiliert, Swift-Syntax und statische Prüfungen erfolgreich. YouTube-Links noch beim Owner angefragt; keine geratenen Videolinks. Details: artist-pages-adnan-j3r-ry-2026-10-24.md. Kein neuer Store-Build/Upload.
+
 - [x] Käuferauswahl: Farbe/Größe mit Menü-Pfeil und markierter aktueller Option; offene Menüs werden bei geändertem Optionssatz geschlossen. Mengenwahl als eigener wertbasierter `MerchQuantityStepper` (1–10) mit 48-dp-Iconaktionen, zugänglichen Aktionsnamen, stabiler Kennung und umbrechendem Layout aus dem Shop-Root extrahiert. Preise, Varianten-/Bildauflösung und Kaufberechtigung unverändert. Statische Prüfungen und Release-Kotlin-Kompilation erfolgreich, Geräte-/Kaufabnahme nicht durchgeführt.
 
 - [x] Android-Systembereich wie iOS mit Systemsprache und eigenem Benachrichtigungsstatus gegliedert. Pauschale, nicht belegte „Reminder + Push: fully active“-Anzeige samt Workflow-Behauptungen entfernt. Statusfläche mit erlaubtem/deaktiviertem Icon, zugänglicher Statusänderung und Systemverwaltungsaktion; Bereichsmenü markiert aktuelle Auswahl visuell und semantisch. Keine neue Push-Funktion oder Berechtigung zugesagt; Android-Systemdialog bleibt plattformspezifisch. Geräteabnahme offen.

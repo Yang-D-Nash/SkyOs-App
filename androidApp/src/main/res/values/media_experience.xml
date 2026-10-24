@@ -48,4 +48,7 @@
         <item quantity="one">%d related video</item>
         <item quantity="other">%d related videos</item>
     </plurals>
+    <string name="music_related_expanded">Expanded</string>
+    <string name="music_related_collapsed">Collapsed</string>
+    <string name="music_related_more">Show more videos</string>
 </resources>

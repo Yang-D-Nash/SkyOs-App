@@ -132,7 +132,7 @@ fun ArtistMusicVideoCatalog(
                         it.catalogSongTitle.isNotBlank() && ArtistVideoCatalogViewModel.key(it.catalogSongTitle) ==
                             ArtistVideoCatalogViewModel.key(track.trackName)
                     }
-                    if (related.isNotEmpty()) RelatedVideoMenu(related, openVideo)
+                    if (related.isNotEmpty()) MusicRelatedVideoPicker(related, openVideo)
                 }
                 if (tracks.size > trackLimit) TextButton(onClick = { trackLimit = (trackLimit + 6).coerceAtMost(tracks.size) },
                     modifier = Modifier.heightIn(min = 48.dp)) {
@@ -176,7 +176,7 @@ fun ArtistMusicVideoCatalog(
                     results.take(limit).forEach { group ->
                         Text(group.first().catalogSongTitle.ifBlank { group.first().title },
                             style = MaterialTheme.typography.titleSmall)
-                        RelatedVideoMenu(group, openVideo)
+                        MusicRelatedVideoPicker(group, openVideo)
                     }
                     Text(pluralStringResource(R.plurals.media_catalog_results, results.size, results.size), style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -194,21 +194,5 @@ fun ArtistMusicVideoCatalog(
         YouTubePlayerDialog(item = VideoYouTubeItem(id = video.id, title = video.title,
             subtitle = video.catalogSongTitle, url = video.openUrl),
             onDismiss = { selected = null }, onOpenExternal = { openExternalLink(context, it) })
-    }
-}
-
-@Composable
-private fun RelatedVideoMenu(videos: List<VideoHubItem>, onSelect: (VideoHubItem) -> Unit) {
-    var expanded by remember(videos.map { it.id }) { mutableStateOf(false) }
-    Column {
-        TextButton(onClick = { if (videos.size == 1) onSelect(videos.first()) else expanded = true },
-            modifier = Modifier.heightIn(min = 48.dp)) {
-            Text(if (videos.size == 1) stringResource(R.string.media_catalog_watch)
-                else pluralStringResource(R.plurals.media_catalog_related, videos.size, videos.size))
-        }
-        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-            videos.forEach { video -> DropdownMenuItem(text = { Text(video.title) },
-                onClick = { expanded = false; onSelect(video) }) }
-        }
     }
 }

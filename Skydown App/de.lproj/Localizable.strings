@@ -23,6 +23,9 @@
 "cart.recovery.conflict" = "Bitte prüfe Mengen und Varianten. Beide Auswahlen bleiben erhalten.";
 "music.catalog.open_player" = "YouTube-Player öffnen";
 "music.catalog.related" = "Weitere Videos";
+"music.related.expanded" = "Ausgeklappt";
+"music.related.collapsed" = "Eingeklappt";
+"music.related.more" = "Weitere Videos anzeigen";
 "music.catalog.search" = "Songs durchsuchen";
 "music.catalog.search_hint" = "Song oder Videotitel";
 "videohub.youtube.restrictions" = "Falls YouTube die Wiedergabe hier einschränkt, kannst du das Video direkt in YouTube öffnen. Einbettungs-, Alters- oder Regionsbeschränkungen kann die App nicht aufheben.";

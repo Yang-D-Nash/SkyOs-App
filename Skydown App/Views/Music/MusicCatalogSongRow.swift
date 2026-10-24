@@ -37,21 +37,7 @@ struct MusicCatalogSongRow: View {
                 .accessibilityHint(AppLocalized.text("music.catalog.open_player", fallback: "YouTube-Player öffnen"))
                 .accessibilityIdentifier("music.catalog.play.\(primary.id)")
                 if playable.count > 1 {
-                    DisclosureGroup {
-                        ForEach(Array(playable.dropFirst())) { video in
-                            if let item = video.youTubeItem {
-                                Button { onSelect(item) } label: {
-                                    Label(video.title, systemImage: video.catalogMetadata.format == "shorts" ? "play.rectangle.on.rectangle" : "play.rectangle")
-                                        .font(.subheadline).multilineTextAlignment(.leading)
-                                        .fixedSize(horizontal: false, vertical: true)
-                                        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-                                }.buttonStyle(.plain)
-                            }
-                        }
-                    } label: {
-                        Text(AppLocalized.text("music.catalog.related", fallback: "Weitere Videos") + " (\(playable.count - 1))")
-                            .font(.subheadline).frame(minHeight: 44)
-                    }
+                    MusicRelatedVideoPicker(items: playable.dropFirst().compactMap(\.youTubeItem), onSelect: onSelect)
                 }
             }
             .padding(14)

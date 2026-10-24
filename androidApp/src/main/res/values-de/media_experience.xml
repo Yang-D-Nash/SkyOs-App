@@ -48,4 +48,7 @@
         <item quantity="one">%d zugehöriges Video</item>
         <item quantity="other">%d zugehörige Videos</item>
     </plurals>
+    <string name="music_related_expanded">Ausgeklappt</string>
+    <string name="music_related_collapsed">Eingeklappt</string>
+    <string name="music_related_more">Weitere Videos anzeigen</string>
 </resources>

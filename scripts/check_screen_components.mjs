@@ -31,6 +31,8 @@ const files = new Map([
   ['Skydown App/Views/Music/VideoClipSelectionRow.swift', 90],
   ['Skydown App/Views/Music/StudioServiceMenu.swift', 100],
   ['Skydown App/Views/Music/MusicPreviewTrackRow.swift', 120],
+  ['Skydown App/Views/Music/MusicRelatedVideoPicker.swift', 100],
+  ['androidApp/src/main/java/com/nash/skyos/ui/component/MusicRelatedVideoPicker.kt', 100],
   ['Skydown App/Views/Music/MusicListeningStage.swift', 150],
   ['Skydown App/Views/Music/MusicArtistSelector.swift', 100],
   ['Skydown App/Utilities/Design/SkydownScreenBackground.swift', 60],

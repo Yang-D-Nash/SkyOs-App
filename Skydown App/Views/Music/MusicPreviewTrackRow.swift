@@ -85,14 +85,7 @@ struct MusicPreviewTrackRow: View {
 
             if relatedVideoCount > 0, let onOpenRelatedVideo {
                 if relatedVideoItems.count > 1, let onSelectRelatedVideo {
-                    Menu {
-                        ForEach(relatedVideoItems) { item in
-                            Button(item.title) { onSelectRelatedVideo(item) }
-                        }
-                    } label: {
-                        relatedVideoLabel
-                    }
-                    .accessibilityHint("Zugehörige Videos auswählen")
+                    MusicRelatedVideoPicker(items: relatedVideoItems, onSelect: onSelectRelatedVideo)
                 } else {
                     Button(action: onOpenRelatedVideo) {
                         relatedVideoLabel

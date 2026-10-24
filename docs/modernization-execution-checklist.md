@@ -6,6 +6,17 @@ Verbindlicher Gesamtplan ab 22.10.2026: [app-parity-master-plan-2026-10-22.md](a
 P0–P7 trennen Routenvertrag, Funktionsparität, Betreiberabnahme und Auslieferung.
 Bestehende Häkchen sind keine Gesamtfreigabe; frühere visuelle Betreiberchecks werden anerkannt.
 
+## Kostenbegrenzte Upload-Freigabe: erste Backend-Schicht 2026-10-24
+
+- [x] Fünf getrennte Syncmodule: SDK-freie Regeln, offizieller begrenzter API-Transport, Vorschauplan, transaktionale Tagesreservierung und private Create-only-Entwürfe. Default aus; ein gemeinsamer Tageslauf, 20 API-Anfragen/30 Entwürfe und separate 30 Freigabeversuche pro UTC-Tag vorgesehen. Keine automatische Veröffentlichung/Archivierung, keine KI oder Videodateien.
+- [x] Kosten-/Freigabevertrag mit Quota-/Operationsszenarien, separaten Firebase-Kosten und ausdrücklich fehlender Euro-Garantie dokumentiert: [youtube-sync-cost-and-approval-2026-10-24.md](youtube-sync-cost-and-approval-2026-10-24.md). Gezielte statische Grenzen ergänzt.
+- [ ] Noch nicht exportiert/aktiv: Ownerendpunkte/Autorisierung, begrenzte persistente Orchestrierung, Freigabe-/Ersetzungstransaktionen, native iOS-/Android-Owneroberflächen, Runtime-/Billing-/Mehrgeräte-Abnahme und realer Tarif-/Kontingentabgleich. Kein Deploy/Installation und keine neuen Provideraufrufe aus den Syncmodulen.
+
+## Rein lesender Videolink-Abgleich 2026-10-24
+
+- [x] Authentifizierter öffentlicher Katalogabgleich: 88 öffentliche Dokumente, 84 YouTube-Verweise. 81 oEmbed-Metadatenantworten erfolgreich; BADMEN Full, BADDEST Part 01 und LIFESTYLE Hook liefern oEmbed 404 und auf der Watch-Seite „Video nicht verfügbar“. Andere BADMEN-Clips/Song-Eintrag nicht gleichgesetzt. Frühere anonyme 403-Auflistung umgangen durch berechtigten CLI-Lesepfad, ohne Rulesänderung.
+- [ ] Reversibles Ausblenden und bestätigter Reupload-Link separat freigeben. Keine Liveänderung/Installation aus dem Check. Bericht: [public-video-link-audit-2026-10-24.md](public-video-link-audit-2026-10-24.md).
+
 ## Gerätefeedback: Main Artists, Markenlink und KI-Löschung 2026-10-24
 
 - [x] Adnan/J3r-ry bleiben Main Artists statt öffentlicher Doppelanzeige unter Kollabos; gespeicherte Informationen/Rollen unverändert. Topracks bestätigten Highlightclip lokal normalisiert. Home-ZweiZwei-Link von JANNOs Artist Page entkoppelt, beide Plattformen.

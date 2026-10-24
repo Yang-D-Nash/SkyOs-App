@@ -1,0 +1,762 @@
+{
+  "readOnly": true,
+  "checkedAt": "2026-10-24T13:21:13.014Z",
+  "publicDocuments": 88,
+  "youtubeDocuments": 84,
+  "metadataChecked": true,
+  "rows": [
+    {
+      "documentId": "JHAd8cyUo18xiJjUXWDn",
+      "title": "Toprack941 - Mama / Annem",
+      "videoId": "TcnT2JK77OQ",
+      "url": "https://www.youtube.com/watch?v=TcnT2JK77OQ",
+      "http": 200,
+      "status": "metadata_available_not_playback_proof",
+      "currentTitle": "Toprack 941 Mama /Anne Videoproducer Y.D.Nash"
+    },
+    {
+      "documentId": "youtube--ZdZBCIoWWo",
+      "title": "Behind The Performance | BADMEN — MAVE040 & Tangajoe007",
+      "videoId": "-ZdZBCIoWWo",
+      "url": "https://www.youtube.com/watch?v=-ZdZBCIoWWo",
+      "http": 200,
+      "status": "metadata_available_not_playback_proof",
+      "currentTitle": "Behind The Performance | BADMEN — MAVE040 & Tangajoe007"
+    },
+    {
+      "documentId": "youtube-1NLPTcnSp5U",
+      "title": "Forrest Gump - Tangajoe007",
+      "videoId": "1NLPTcnSp5U",
+      "url": "https://www.youtube.com/watch?v=1NLPTcnSp5U",
+      "http": 200,
+      "status": "metadata_available_not_playback_proof",
+      "currentTitle": "Forrest Gump - Tangajoe007"
+    },
+    {
+      "documentId": "youtube-1rbhLlyOZwU",
+      "title": "My POV / The Shot | BADMEN — MAVE040 & Tangajoe007",
+      "videoId": "1rbhLlyOZwU",
+      "url": "https://www.youtube.com/watch?v=1rbhLlyOZwU",
+      "http": 200,
+      "status": "metadata_available_not_playback_proof",
+      "currentTitle": "My POV / The Shot | BADMEN — MAVE040 & Tangajoe007"
+    },
+    {
+      "documentId": "youtube-243-2uX5A00",
+      "title": "Angriff",
+      "videoId": "243-2uX5A00",
+      "url": "https://www.youtube.com/watch?v=243-2uX5A00",
+      "http": 200,
+      "status": "metadata_available_not_playback_proof",
+      "currentTitle": "Angriff"
+    },
+    {
+      "documentId": "youtube-3ZJETr5N7f0",
+      "title": "BADMEN — FULL SONG",
+      "videoId": "3ZJETr5N7f0",
+      "url": "https://www.youtube.com/watch?v=3ZJETr5N7f0",
+      "http": 404,
+      "status": "unverified_provider_response"
+    },
+    {
+      "documentId": "youtube-472ISb2CeIY",
+      "title": "Story of Ricky",
+      "videoId": "472ISb2CeIY",
+      "url": "https://www.youtube.com/watch?v=472ISb2CeIY",
+      "http": 200,
+      "status": "metadata_available_not_playback_proof",
+      "currentTitle": "Story of Ricky"
+    },
+    {
+      "documentId": "youtube-4_oeEaoHyMI",
+      "title": "\"Lifestyle\" mit MAVE - Part von Tangajoe007",
+      "videoId": "4_oeEaoHyMI",
+      "url": "https://www.youtube.com/watch?v=4_oeEaoHyMI",
+      "http": 200,
+      "status": "metadata_available_not_playback_proof",
+      "currentTitle": "\"Lifestyle\" mit MAVE - Part von Tangajoe007"
+    },
+    {
+      "documentId": "youtube-4mzWG77LfZU",
+      "title": "Two Views. One Moment | Jojee B2B Directa beim Inlitore",
+      "videoId": "4mzWG77LfZU",
+      "url": "https://www.youtube.com/watch?v=4mzWG77LfZU",
+      "http": 200,
+      "status": "metadata_available_not_playback_proof",
+      "currentTitle": "Two Views. One Moment | Jojee B2B Directa beim Inlitore"
+    },
+    {
+      "documentId": "youtube-5Gqyvh_sNIQ",
+      "title": "Espresso",
+      "videoId": "5Gqyvh_sNIQ",
+      "url": "https://www.youtube.com/watch?v=5Gqyvh_sNIQ",
+      "http": 200,
+      "status": "metadata_available_not_playback_proof",
+      "currentTitle": "Espresso"
+    },
+    {
+      "documentId": "youtube-5yufwHfdku4",
+      "title": "Hyperaktiv - MAVE040, Janno, NICMA MUSIC",
+      "videoId": "5yufwHfdku4",
+      "url": "https://www.youtube.com/watch?v=5yufwHfdku4",
+      "http": 200,
+      "status": "metadata_available_not_playback_proof",
+      "currentTitle": "Hyperaktiv - MAVE040, Janno, NICMA MUSIC"
+    },
+    {
+      "documentId": "youtube-6eN-ZVHV0G4",
+      "title": "Baddest",
+      "videoId": "6eN-ZVHV0G4",
+      "url": "https://www.youtube.com/watch?v=6eN-ZVHV0G4",
+      "http": 200,
+      "status": "metadata_available_not_playback_proof",
+      "currentTitle": "Baddest"
+    },
+    {
+      "documentId": "youtube-7TtBrXOVLdI",
+      "title": "Neckbreaker - MAVE040, JANNO, DANGU",
+      "videoId": "7TtBrXOVLdI",
+      "url": "https://www.youtube.com/watch?v=7TtBrXOVLdI",
+      "http": 200,
+      "status": "metadata_available_not_playback_proof",
+      "currentTitle": "Neckbreaker - MAVE040, JANNO, DANGU"
+    },
+    {
+      "documentId": "youtube-7fLubUkQCcw",
+      "title": "Let's Go",
+      "videoId": "7fLubUkQCcw",
+      "url": "https://www.youtube.com/watch?v=7fLubUkQCcw",
+      "http": 200,
+      "status": "metadata_available_not_playback_proof",
+      "currentTitle": "Let's Go"
+    },
+    {
+      "documentId": "youtube-8QNI0o_BeE0",
+      "title": "Fokus",
+      "videoId": "8QNI0o_BeE0",
+      "url": "https://www.youtube.com/watch?v=8QNI0o_BeE0",
+      "http": 200,
+      "status": "metadata_available_not_playback_proof",
+      "currentTitle": "Fokus"
+    },
+    {
+      "documentId": "youtube-96Au7qvdfXo",
+      "title": "Tanganova",
+      "videoId": "96Au7qvdfXo",
+      "url": "https://www.youtube.com/watch?v=96Au7qvdfXo",
+      "http": 200,
+      "status": "metadata_available_not_playback_proof",
+      "currentTitle": "Tanganova"
+    },
+    {
+      "documentId": "youtube-BjeW5qcrpM8",
+      "title": "Tangajoe007 - Project X",
+      "videoId": "BjeW5qcrpM8",
+      "url": "https://www.youtube.com/watch?v=BjeW5qcrpM8",
+      "http": 200,
+      "status": "metadata_available_not_playback_proof",
+      "currentTitle": "Tangajoe007 - Project X"
+    },
+    {
+      "documentId": "youtube-BkrR7QXA2Go",
+      "title": "Tangajoe007 X MAVE040 - BADMEN #rap #deutschrap #hiphop #rapvideo # #musik",
+      "videoId": "BkrR7QXA2Go",
+      "url": "https://www.youtube.com/watch?v=BkrR7QXA2Go",
+      "http": 200,
+      "status": "metadata_available_not_playback_proof",
+      "currentTitle": "Tangajoe007 X MAVE040 - BADMEN #rap #deutschrap #hiphop #rapvideo # #musik"
+    },
+    {
+      "documentId": "youtube-Cw-01HM0KXA",
+      "title": "Tangajoe007 - nachdem Drehtag mit Y.D.Nash, paar Bars gedropt 🔥 #rap #deutschrap #rapper #liverap",
+      "videoId": "Cw-01HM0KXA",
+      "url": "https://www.youtube.com/watch?v=Cw-01HM0KXA",
+      "http": 200,
+      "status": "metadata_available_not_playback_proof",
+      "currentTitle": "Tangajoe007 - nachdem Drehtag mit Y.D.Nash, paar Bars gedropt 🔥 #rap #deutschrap #rapper #liverap"
+    },
+    {
+      "documentId": "youtube-DMYSkyh-XQ0",
+      "title": "Nonstop",
+      "videoId": "DMYSkyh-XQ0",
+      "url": "https://www.youtube.com/watch?v=DMYSkyh-XQ0",
+      "http": 200,
+      "status": "metadata_available_not_playback_proof",
+      "currentTitle": "Nonstop"
+    },
+    {
+      "documentId": "youtube-DcNglAMOrKM",
+      "title": "Hyperaktiv - Mave, Janno, Nicma Music",
+      "videoId": "DcNglAMOrKM",
+      "url": "https://www.youtube.com/watch?v=DcNglAMOrKM",
+      "http": 200,
+      "status": "metadata_available_not_playback_proof",
+      "currentTitle": "Hyperaktiv - Mave, Janno, Nicma Music"
+    },
+    {
+      "documentId": "youtube-EWn1uf7HtAU",
+      "title": "Kontrollverlust (feat. NikSB)",
+      "videoId": "EWn1uf7HtAU",
+      "url": "https://www.youtube.com/watch?v=EWn1uf7HtAU",
+      "http": 200,
+      "status": "metadata_available_not_playback_proof",
+      "currentTitle": "Kontrollverlust (feat. NikSB)"
+    },
+    {
+      "documentId": "youtube-G0VXtK_ag4U",
+      "title": "Challenger",
+      "videoId": "G0VXtK_ag4U",
+      "url": "https://www.youtube.com/watch?v=G0VXtK_ag4U",
+      "http": 200,
+      "status": "metadata_available_not_playback_proof",
+      "currentTitle": "Challenger"
+    },
+    {
+      "documentId": "youtube-Gfh_QTLz7kQ",
+      "title": "MITTERNACHT — Langfassung",
+      "videoId": "Gfh_QTLz7kQ",
+      "url": "https://www.youtube.com/watch?v=Gfh_QTLz7kQ",
+      "http": 200,
+      "status": "metadata_available_not_playback_proof",
+      "currentTitle": "MITTERNACHT — Langfassung"
+    },
+    {
+      "documentId": "youtube-Ix4FPVMRehM",
+      "title": "BADMEN - MAVE040 (PART)",
+      "videoId": "Ix4FPVMRehM",
+      "url": "https://www.youtube.com/watch?v=Ix4FPVMRehM",
+      "http": 200,
+      "status": "metadata_available_not_playback_proof",
+      "currentTitle": "BADMEN - MAVE040 (PART)"
+    },
+    {
+      "documentId": "youtube-J0VisYvW1G4",
+      "title": "Interlude Mic check -Tangajoe007 beat by Nicma music #deutschrap #rap #newmusic #hiphop #rapper",
+      "videoId": "J0VisYvW1G4",
+      "url": "https://www.youtube.com/watch?v=J0VisYvW1G4",
+      "http": 200,
+      "status": "metadata_available_not_playback_proof",
+      "currentTitle": "Interlude Mic check -Tangajoe007 beat by Nicma music #deutschrap #rap #newmusic #hiphop #rapper"
+    },
+    {
+      "documentId": "youtube-J1e-Dj52NNk",
+      "title": "Don't stop",
+      "videoId": "J1e-Dj52NNk",
+      "url": "https://www.youtube.com/watch?v=J1e-Dj52NNk",
+      "http": 200,
+      "status": "metadata_available_not_playback_proof",
+      "currentTitle": "Don't stop"
+    },
+    {
+      "documentId": "youtube-J2SmuEgNX7A",
+      "title": "Tangajoe007 - Project X",
+      "videoId": "J2SmuEgNX7A",
+      "url": "https://www.youtube.com/watch?v=J2SmuEgNX7A",
+      "http": 200,
+      "status": "metadata_available_not_playback_proof",
+      "currentTitle": "Tangajoe007 - Project X"
+    },
+    {
+      "documentId": "youtube-KTxfK74Kf-E",
+      "title": "Tangajoe007 - Schokolade (Feat. FiRaBeatz)",
+      "videoId": "KTxfK74Kf-E",
+      "url": "https://www.youtube.com/watch?v=KTxfK74Kf-E",
+      "http": 200,
+      "status": "metadata_available_not_playback_proof",
+      "currentTitle": "Tangajoe007 - Schokolade (Feat. FiRaBeatz)"
+    },
+    {
+      "documentId": "youtube-LNPBpS3UJ10",
+      "title": "Tangajoe007 - Forrest Gump 02.10.2026 #rap #deutschrap #hiphop #newmusic #rapvideo",
+      "videoId": "LNPBpS3UJ10",
+      "url": "https://www.youtube.com/watch?v=LNPBpS3UJ10",
+      "http": 200,
+      "status": "metadata_available_not_playback_proof",
+      "currentTitle": "Tangajoe007 - Forrest Gump 02.10.2026 #rap #deutschrap #hiphop #newmusic #rapvideo"
+    },
+    {
+      "documentId": "youtube-M2eyX8VF1rk",
+      "title": "Jerry X Adnan (Done Enough)",
+      "videoId": "M2eyX8VF1rk",
+      "url": "https://www.youtube.com/watch?v=M2eyX8VF1rk",
+      "http": 200,
+      "status": "metadata_available_not_playback_proof",
+      "currentTitle": "Jerry X Adnan (Done Enough) "
+    },
+    {
+      "documentId": "youtube-N4Q6Iofkgf4",
+      "title": "Forrest Gump - Tangajoe007",
+      "videoId": "N4Q6Iofkgf4",
+      "url": "https://www.youtube.com/watch?v=N4Q6Iofkgf4",
+      "http": 200,
+      "status": "metadata_available_not_playback_proof",
+      "currentTitle": "Forrest Gump - Tangajoe007"
+    },
+    {
+      "documentId": "youtube-OTuHpMPTAn8",
+      "title": "Tangajoe007-Project X \"Full\"(skydowm-y.d.nash-NICMA MUSIC #rap #hiphop #newmusic #deutschrap #musik",
+      "videoId": "OTuHpMPTAn8",
+      "url": "https://www.youtube.com/watch?v=OTuHpMPTAn8",
+      "http": 200,
+      "status": "metadata_available_not_playback_proof",
+      "currentTitle": "Tangajoe007-Project X \"Full\"(skydowm-y.d.nash-NICMA MUSIC #rap #hiphop #newmusic #deutschrap #musik"
+    },
+    {
+      "documentId": "youtube-OpRtObFwOrk",
+      "title": "Forrest Gump",
+      "videoId": "OpRtObFwOrk",
+      "url": "https://www.youtube.com/watch?v=OpRtObFwOrk",
+      "http": 200,
+      "status": "metadata_available_not_playback_proof",
+      "currentTitle": "Forrest Gump"
+    },
+    {
+      "documentId": "youtube-PjTaOWazzh0",
+      "title": "Bande bleibt straight",
+      "videoId": "PjTaOWazzh0",
+      "url": "https://www.youtube.com/watch?v=PjTaOWazzh0",
+      "http": 200,
+      "status": "metadata_available_not_playback_proof",
+      "currentTitle": "Bande bleibt straight"
+    },
+    {
+      "documentId": "youtube-Q4gL4wzXo3M",
+      "title": "Tangajoe007 - Project X #rap #deutschrap #hiphop #newmusic #rapvideo",
+      "videoId": "Q4gL4wzXo3M",
+      "url": "https://www.youtube.com/watch?v=Q4gL4wzXo3M",
+      "http": 200,
+      "status": "metadata_available_not_playback_proof",
+      "currentTitle": "Tangajoe007 - Project X #rap #deutschrap #hiphop #newmusic #rapvideo"
+    },
+    {
+      "documentId": "youtube-Q9z9d-IgRtc",
+      "title": "LIFESTYLE — PART 01 — Tangajoe007",
+      "videoId": "Q9z9d-IgRtc",
+      "url": "https://www.youtube.com/watch?v=Q9z9d-IgRtc",
+      "http": 200,
+      "status": "metadata_available_not_playback_proof",
+      "currentTitle": "LIFESTYLE — PART 01 — Tangajoe007"
+    },
+    {
+      "documentId": "youtube-QbBIOtCIDUU",
+      "title": "BADDEST — PART 01",
+      "videoId": "QbBIOtCIDUU",
+      "url": "https://www.youtube.com/watch?v=QbBIOtCIDUU",
+      "http": 404,
+      "status": "unverified_provider_response"
+    },
+    {
+      "documentId": "youtube-QbWjP6OPCHY",
+      "title": "Shoote4nothing!",
+      "videoId": "QbWjP6OPCHY",
+      "url": "https://www.youtube.com/watch?v=QbWjP6OPCHY",
+      "http": 200,
+      "status": "metadata_available_not_playback_proof",
+      "currentTitle": "Shoote4nothing!"
+    },
+    {
+      "documentId": "youtube-R4h1r_LkmNY",
+      "title": "Neckbreaker - Mave040, Dangu, Janno",
+      "videoId": "R4h1r_LkmNY",
+      "url": "https://www.youtube.com/watch?v=R4h1r_LkmNY",
+      "http": 200,
+      "status": "metadata_available_not_playback_proof",
+      "currentTitle": "Neckbreaker - Mave040, Dangu, Janno"
+    },
+    {
+      "documentId": "youtube-SVAf6TPoMf0",
+      "title": "Hyperaktiv - Mave, Janno, Nicma Music",
+      "videoId": "SVAf6TPoMf0",
+      "url": "https://www.youtube.com/watch?v=SVAf6TPoMf0",
+      "http": 200,
+      "status": "metadata_available_not_playback_proof",
+      "currentTitle": "Hyperaktiv - Mave, Janno, Nicma Music"
+    },
+    {
+      "documentId": "youtube-ScRr8Cp3NUo",
+      "title": "Forrest Gump - Tangajoe007",
+      "videoId": "ScRr8Cp3NUo",
+      "url": "https://www.youtube.com/watch?v=ScRr8Cp3NUo",
+      "http": 200,
+      "status": "metadata_available_not_playback_proof",
+      "currentTitle": "Forrest Gump - Tangajoe007"
+    },
+    {
+      "documentId": "youtube-TPTgMkhz6zs",
+      "title": "\"Y.D. Nash\" an der Kamera, Bester Mann! Track - Project X#rap #rapvideo #newmusic #action #rapper 🤝🔥",
+      "videoId": "TPTgMkhz6zs",
+      "url": "https://www.youtube.com/watch?v=TPTgMkhz6zs",
+      "http": 200,
+      "status": "metadata_available_not_playback_proof",
+      "currentTitle": "\"Y.D. Nash\" an der Kamera, Bester Mann! Track - Project X#rap #rapvideo #newmusic #action #rapper 🤝🔥"
+    },
+    {
+      "documentId": "youtube-TQsn1IUuP74",
+      "title": "No Pain",
+      "videoId": "TQsn1IUuP74",
+      "url": "https://www.youtube.com/watch?v=TQsn1IUuP74",
+      "http": 200,
+      "status": "metadata_available_not_playback_proof",
+      "currentTitle": "No Pain"
+    },
+    {
+      "documentId": "youtube-Vsz0bnmIopM",
+      "title": "Neckbreaker - Mave040, Dangu, Janno",
+      "videoId": "Vsz0bnmIopM",
+      "url": "https://www.youtube.com/watch?v=Vsz0bnmIopM",
+      "http": 200,
+      "status": "metadata_available_not_playback_proof",
+      "currentTitle": "Neckbreaker - Mave040, Dangu, Janno"
+    },
+    {
+      "documentId": "youtube-WZfi5AQ6htI",
+      "title": "LIFESTYLE — PART 02 — MAVE040",
+      "videoId": "WZfi5AQ6htI",
+      "url": "https://www.youtube.com/watch?v=WZfi5AQ6htI",
+      "http": 200,
+      "status": "metadata_available_not_playback_proof",
+      "currentTitle": "LIFESTYLE — PART 02 — MAVE040"
+    },
+    {
+      "documentId": "youtube-X3fy2dlaqJc",
+      "title": "BADDEST — PART 02",
+      "videoId": "X3fy2dlaqJc",
+      "url": "https://www.youtube.com/watch?v=X3fy2dlaqJc",
+      "http": 200,
+      "status": "metadata_available_not_playback_proof",
+      "currentTitle": "BADDEST — PART 02"
+    },
+    {
+      "documentId": "youtube-Xbs7pTSsQek",
+      "title": "Tangajoe007 - Sandmann",
+      "videoId": "Xbs7pTSsQek",
+      "url": "https://www.youtube.com/watch?v=Xbs7pTSsQek",
+      "http": 200,
+      "status": "metadata_available_not_playback_proof",
+      "currentTitle": "Tangajoe007 - Sandmann"
+    },
+    {
+      "documentId": "youtube-XqXI4KK6Wb0",
+      "title": "Hyperaktiv - Mave, Janno, Nicma Music",
+      "videoId": "XqXI4KK6Wb0",
+      "url": "https://www.youtube.com/watch?v=XqXI4KK6Wb0",
+      "http": 200,
+      "status": "metadata_available_not_playback_proof",
+      "currentTitle": "Hyperaktiv - Mave, Janno, Nicma Music"
+    },
+    {
+      "documentId": "youtube-Y78uqYtMOag",
+      "title": "BADMEN — MAVE040, TANGAJOE007",
+      "videoId": "Y78uqYtMOag",
+      "url": "https://www.youtube.com/watch?v=Y78uqYtMOag",
+      "http": 200,
+      "status": "metadata_available_not_playback_proof",
+      "currentTitle": "BADMEN — MAVE040, TANGAJOE007"
+    },
+    {
+      "documentId": "youtube-YF_ATapvi_0",
+      "title": "Tangajoe007 - Forrest Gump #rap #deutschrap #hiphop #newmusic #rapvideo",
+      "videoId": "YF_ATapvi_0",
+      "url": "https://www.youtube.com/watch?v=YF_ATapvi_0",
+      "http": 200,
+      "status": "metadata_available_not_playback_proof",
+      "currentTitle": "Tangajoe007 - Forrest Gump #rap #deutschrap #hiphop #newmusic #rapvideo"
+    },
+    {
+      "documentId": "youtube-ZnCwznsm_ac",
+      "title": "BADMEN — MAVE040, TANGAJOE007",
+      "videoId": "ZnCwznsm_ac",
+      "url": "https://www.youtube.com/watch?v=ZnCwznsm_ac",
+      "http": 200,
+      "status": "metadata_available_not_playback_proof",
+      "currentTitle": "BADMEN — MAVE040, TANGAJOE007"
+    },
+    {
+      "documentId": "youtube-_4jYfRtYIYI",
+      "title": "Done Enough",
+      "videoId": "_4jYfRtYIYI",
+      "url": "https://www.youtube.com/watch?v=_4jYfRtYIYI",
+      "http": 200,
+      "status": "metadata_available_not_playback_proof",
+      "currentTitle": "Done Enough"
+    },
+    {
+      "documentId": "youtube-_WqJepp24h4",
+      "title": "Neckbreaker - MAVE040, Dangu, Janno",
+      "videoId": "_WqJepp24h4",
+      "url": "https://www.youtube.com/watch?v=_WqJepp24h4",
+      "http": 200,
+      "status": "metadata_available_not_playback_proof",
+      "currentTitle": "Neckbreaker - MAVE040, Dangu, Janno"
+    },
+    {
+      "documentId": "youtube-aM4etXl6WyA",
+      "title": "Wild West",
+      "videoId": "aM4etXl6WyA",
+      "url": "https://www.youtube.com/watch?v=aM4etXl6WyA",
+      "http": 200,
+      "status": "metadata_available_not_playback_proof",
+      "currentTitle": "Wild West"
+    },
+    {
+      "documentId": "youtube-cU-PO0h2VZk",
+      "title": "Tangajoe007 - Forrest Gump teaser #rap #deutschrap #newmusic #newrap #forrestgump",
+      "videoId": "cU-PO0h2VZk",
+      "url": "https://www.youtube.com/watch?v=cU-PO0h2VZk",
+      "http": 200,
+      "status": "metadata_available_not_playback_proof",
+      "currentTitle": "Tangajoe007 - Forrest Gump teaser #rap #deutschrap #newmusic #newrap #forrestgump"
+    },
+    {
+      "documentId": "youtube-cjQzeHhhjMQ",
+      "title": "Verirrtes Wesen (StellarBeatz)",
+      "videoId": "cjQzeHhhjMQ",
+      "url": "https://www.youtube.com/watch?v=cjQzeHhhjMQ",
+      "http": 200,
+      "status": "metadata_available_not_playback_proof",
+      "currentTitle": "Verirrtes Wesen (StellarBeatz)"
+    },
+    {
+      "documentId": "youtube-dqMKC6M9qkU",
+      "title": "Club. Camera. Action | Grandtheft live im One o Four, Magdeburg",
+      "videoId": "dqMKC6M9qkU",
+      "url": "https://www.youtube.com/watch?v=dqMKC6M9qkU",
+      "http": 200,
+      "status": "metadata_available_not_playback_proof",
+      "currentTitle": "Club. Camera. Action | Grandtheft live im One o Four, Magdeburg"
+    },
+    {
+      "documentId": "youtube-edBSP4f20-g",
+      "title": "ZweiZwei - \"Jungs auf Ner Bank\" Part Tangajoe007",
+      "videoId": "edBSP4f20-g",
+      "url": "https://www.youtube.com/watch?v=edBSP4f20-g",
+      "http": 200,
+      "status": "metadata_available_not_playback_proof",
+      "currentTitle": "ZweiZwei - \"Jungs auf Ner Bank\" Part Tangajoe007"
+    },
+    {
+      "documentId": "youtube-f0Wn_TDSR1I",
+      "title": "Tangajoe007 - NullNullSieben Teneriffa #rap #hiphop #deutschrap #rapvideo",
+      "videoId": "f0Wn_TDSR1I",
+      "url": "https://www.youtube.com/watch?v=f0Wn_TDSR1I",
+      "http": 200,
+      "status": "metadata_available_not_playback_proof",
+      "currentTitle": "Tangajoe007 - NullNullSieben Teneriffa #rap #hiphop #deutschrap #rapvideo"
+    },
+    {
+      "documentId": "youtube-fAx2E67BUYo",
+      "title": "Autoritär",
+      "videoId": "fAx2E67BUYo",
+      "url": "https://www.youtube.com/watch?v=fAx2E67BUYo",
+      "http": 200,
+      "status": "metadata_available_not_playback_proof",
+      "currentTitle": "Autoritär"
+    },
+    {
+      "documentId": "youtube-gj_g-ulp9OY",
+      "title": "BADMEN",
+      "videoId": "gj_g-ulp9OY",
+      "url": "https://www.youtube.com/watch?v=gj_g-ulp9OY",
+      "http": 200,
+      "status": "metadata_available_not_playback_proof",
+      "currentTitle": "BADMEN"
+    },
+    {
+      "documentId": "youtube-k8gF5rFX5dA",
+      "title": "LIFESTYLE — HOOK",
+      "videoId": "k8gF5rFX5dA",
+      "url": "https://www.youtube.com/watch?v=k8gF5rFX5dA",
+      "http": 404,
+      "status": "unverified_provider_response"
+    },
+    {
+      "documentId": "youtube-l9X8H_KIIoA",
+      "title": "So Nah Filme Ich | Jojee B2B Directa beim Inlitore",
+      "videoId": "l9X8H_KIIoA",
+      "url": "https://www.youtube.com/watch?v=l9X8H_KIIoA",
+      "http": 200,
+      "status": "metadata_available_not_playback_proof",
+      "currentTitle": "So Nah Filme Ich | Jojee B2B Directa beim Inlitore"
+    },
+    {
+      "documentId": "youtube-liK0eWxPJQk",
+      "title": "Painkilla",
+      "videoId": "liK0eWxPJQk",
+      "url": "https://www.youtube.com/watch?v=liK0eWxPJQk",
+      "http": 200,
+      "status": "metadata_available_not_playback_proof",
+      "currentTitle": "Painkilla"
+    },
+    {
+      "documentId": "youtube-m8c8o30PrCM",
+      "title": "Yang D.Nash & ThaDude - Chill'n Bars",
+      "videoId": "m8c8o30PrCM",
+      "url": "https://www.youtube.com/watch?v=m8c8o30PrCM",
+      "http": 200,
+      "status": "metadata_available_not_playback_proof",
+      "currentTitle": "Yang D.Nash & ThaDude - Chill'n Bars"
+    },
+    {
+      "documentId": "youtube-mRwrUavvicI",
+      "title": "Tangajoe007 - Kokaina teaser #rap #deutschrap #newrap #kokain",
+      "videoId": "mRwrUavvicI",
+      "url": "https://www.youtube.com/watch?v=mRwrUavvicI",
+      "http": 200,
+      "status": "metadata_available_not_playback_proof",
+      "currentTitle": "Tangajoe007 - Kokaina teaser #rap #deutschrap #newrap #kokain"
+    },
+    {
+      "documentId": "youtube-pKiD0zmghiY",
+      "title": "Neckbreaker - Mave040, Dangu, Janno",
+      "videoId": "pKiD0zmghiY",
+      "url": "https://www.youtube.com/watch?v=pKiD0zmghiY",
+      "http": 200,
+      "status": "metadata_available_not_playback_proof",
+      "currentTitle": "Neckbreaker - Mave040, Dangu, Janno"
+    },
+    {
+      "documentId": "youtube-pnkcsa7OjQg",
+      "title": "Tangajoe007 - Forrest Gump (teaser) #rap #hiphop #deutschrap #newmusic #rapper #newmusic",
+      "videoId": "pnkcsa7OjQg",
+      "url": "https://www.youtube.com/watch?v=pnkcsa7OjQg",
+      "http": 200,
+      "status": "metadata_available_not_playback_proof",
+      "currentTitle": "Tangajoe007 - Forrest Gump (teaser) #rap #hiphop #deutschrap #newmusic #rapper #newmusic"
+    },
+    {
+      "documentId": "youtube-q5rtxNIsavk",
+      "title": "Hyperaktiv - Mave, Janno, Nicma Music",
+      "videoId": "q5rtxNIsavk",
+      "url": "https://www.youtube.com/watch?v=q5rtxNIsavk",
+      "http": 200,
+      "status": "metadata_available_not_playback_proof",
+      "currentTitle": "Hyperaktiv - Mave, Janno, Nicma Music"
+    },
+    {
+      "documentId": "youtube-qauk2ZAtQTo",
+      "title": "Neckbreaker - Mave040, Dangu, Janno",
+      "videoId": "qauk2ZAtQTo",
+      "url": "https://www.youtube.com/watch?v=qauk2ZAtQTo",
+      "http": 200,
+      "status": "metadata_available_not_playback_proof",
+      "currentTitle": "Neckbreaker - Mave040, Dangu, Janno"
+    },
+    {
+      "documentId": "youtube-rk57APF2908",
+      "title": "BADMEN — META BTS 02 | Behind the Scenes",
+      "videoId": "rk57APF2908",
+      "url": "https://www.youtube.com/watch?v=rk57APF2908",
+      "http": 200,
+      "status": "metadata_available_not_playback_proof",
+      "currentTitle": "BADMEN — META BTS 02 | Behind the Scenes"
+    },
+    {
+      "documentId": "youtube-stRv21Ozhno",
+      "title": "My POV / The Shot | Jerry solo live im One o Four, Magdeburg",
+      "videoId": "stRv21Ozhno",
+      "url": "https://www.youtube.com/watch?v=stRv21Ozhno",
+      "http": 200,
+      "status": "metadata_available_not_playback_proof",
+      "currentTitle": "My POV / The Shot | Jerry solo live im One o Four, Magdeburg"
+    },
+    {
+      "documentId": "youtube-v7f1dviH7MI",
+      "title": "\"Lifestyle\" Tangajoe007🤝MAVE040 - Part von Tangajoe007 #rap #deutschrap #hiphop #newmusic #rapper",
+      "videoId": "v7f1dviH7MI",
+      "url": "https://www.youtube.com/watch?v=v7f1dviH7MI",
+      "http": 200,
+      "status": "metadata_available_not_playback_proof",
+      "currentTitle": "\"Lifestyle\" Tangajoe007🤝MAVE040 - Part von Tangajoe007 #rap #deutschrap #hiphop #newmusic #rapper"
+    },
+    {
+      "documentId": "youtube-vllVfoOeBrA",
+      "title": "Hyperaktiv - MAVE040, Janno, NICMA MUSIC",
+      "videoId": "vllVfoOeBrA",
+      "url": "https://www.youtube.com/watch?v=vllVfoOeBrA",
+      "http": 200,
+      "status": "metadata_available_not_playback_proof",
+      "currentTitle": "Hyperaktiv - MAVE040, Janno, NICMA MUSIC"
+    },
+    {
+      "documentId": "youtube-wMK0rEhQoXk",
+      "title": "Safari-joe",
+      "videoId": "wMK0rEhQoXk",
+      "url": "https://www.youtube.com/watch?v=wMK0rEhQoXk",
+      "http": 200,
+      "status": "metadata_available_not_playback_proof",
+      "currentTitle": "Safari-joe"
+    },
+    {
+      "documentId": "youtube-wd-sdedr6_I",
+      "title": "My POV / The Shot | Cop live im One o Four, Magdeburg",
+      "videoId": "wd-sdedr6_I",
+      "url": "https://www.youtube.com/watch?v=wd-sdedr6_I",
+      "http": 200,
+      "status": "metadata_available_not_playback_proof",
+      "currentTitle": "My POV / The Shot | Cop live im One o Four, Magdeburg"
+    },
+    {
+      "documentId": "youtube-xO2P0q3crQ8",
+      "title": "ZweiZwei Cypher 2025 - Part von Tangajoe007",
+      "videoId": "xO2P0q3crQ8",
+      "url": "https://www.youtube.com/watch?v=xO2P0q3crQ8",
+      "http": 200,
+      "status": "metadata_available_not_playback_proof",
+      "currentTitle": "ZweiZwei Cypher 2025 - Part von Tangajoe007"
+    },
+    {
+      "documentId": "youtube-y4xD-LCP-Fw",
+      "title": "Touchdown",
+      "videoId": "y4xD-LCP-Fw",
+      "url": "https://www.youtube.com/watch?v=y4xD-LCP-Fw",
+      "http": 200,
+      "status": "metadata_available_not_playback_proof",
+      "currentTitle": "Touchdown"
+    },
+    {
+      "documentId": "youtube-yQZ4ILBsOjo",
+      "title": "Rebellen",
+      "videoId": "yQZ4ILBsOjo",
+      "url": "https://www.youtube.com/watch?v=yQZ4ILBsOjo",
+      "http": 200,
+      "status": "metadata_available_not_playback_proof",
+      "currentTitle": "Rebellen"
+    },
+    {
+      "documentId": "youtube-ydly14AH3NU",
+      "title": "Frage des Charakters",
+      "videoId": "ydly14AH3NU",
+      "url": "https://www.youtube.com/watch?v=ydly14AH3NU",
+      "http": 200,
+      "status": "metadata_available_not_playback_proof",
+      "currentTitle": "Frage des Charakters"
+    },
+    {
+      "documentId": "youtube-yqnVqvgL0_E",
+      "title": "BADDEST — PART 03",
+      "videoId": "yqnVqvgL0_E",
+      "url": "https://www.youtube.com/watch?v=yqnVqvgL0_E",
+      "http": 200,
+      "status": "metadata_available_not_playback_proof",
+      "currentTitle": "BADDEST — PART 03"
+    },
+    {
+      "documentId": "youtube-zW7bVSl8FxU",
+      "title": "Anlauf",
+      "videoId": "zW7bVSl8FxU",
+      "url": "https://www.youtube.com/watch?v=zW7bVSl8FxU",
+      "http": 200,
+      "status": "metadata_available_not_playback_proof",
+      "currentTitle": "Anlauf"
+    },
+    {
+      "documentId": "youtube-zxO3k5kq8Uo",
+      "title": "\"Baddest\" Part von Tangajoe007 - MAVE, Y.D NASH, THADUDE- ZweiZwei & Skydown",
+      "videoId": "zxO3k5kq8Uo",
+      "url": "https://www.youtube.com/watch?v=zxO3k5kq8Uo",
+      "http": 200,
+      "status": "metadata_available_not_playback_proof",
+      "currentTitle": "\"Baddest\" Part von Tangajoe007 - MAVE, Y.D NASH, THADUDE- ZweiZwei & Skydown"
+    }
+  ]
+}

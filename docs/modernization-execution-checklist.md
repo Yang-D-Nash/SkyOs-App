@@ -9,6 +9,9 @@ Bestehende Häkchen sind keine Gesamtfreigabe; frühere visuelle Betreiberchecks
 
 ## Entfernte Videos und bestätigte Reuploads 2026-10-24
 
+- [x] Erste P0-Schicht: Reminder-Scheduler delegiert an injiziertes Deliverymodul, private transaktionale Versandreservierung, kein automatischer Nutzerabschluss nach Push und kein blindes Replay unklarer Versuche. Syntax und gezielter Quellguard; kein Deploy/Push/Funktionstest.
+- [ ] Reminder-Deliveryqueue, Revision/Neuterminierung, Claim-Recovery, Kontolöschbereinigung und Client-Zustände weiterhin zwingende Rollout-Sperren. Begrenzter Legacy-Scan ist keine skalierbare fertige Queue. Siehe `reminder-delivery-foundation-2026-10-24.md`.
+
 - [x] Owner-Briefing-Sharing: vorhandenes serverseitiges Erstellungsdatum auf iOS/Android anzeigen, von KPI-Quellzeit unterscheiden; WhatsApp-/Copy-/Share-Export mit Titel, Metadaten und Snapshot-Hinweis. Android-Fehler-/Leerantworten nicht teilbar. Keine neue KI, keine Listener, kein Cloud-/Activepieces-Deploy. Kosten-/Realtimevertrag unter `automation/owner-live-data-cost-contract-2026-10-24.md`.
 - [ ] Echter accountgebundener Owner-Livestatus, kanonische deduplizierte KPI-Aggregation, geprüfter Activepieces-Tarif und serverseitig erlaubnisbegrenzte Live-Link-Ansicht bleiben offen; Textnachrichten in WhatsApp aktualisieren sich nicht nachträglich.
 

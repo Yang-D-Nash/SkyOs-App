@@ -14,6 +14,7 @@ const {vertexAI} = require("@genkit-ai/google-genai");
 const nodemailer = require("nodemailer");
 const {createCustomerConfirmationHandler} = require("./src/payments/customer-order-confirmation");
 const crypto = require("crypto");
+const {createReminderDeliveryWorker} = require("./src/reminders/delivery-worker");
 const {createManualFulfillmentHandler} = require("./src/payments/manual-fulfillment-handler");
 const {createMerchOrderPersistence, createMerchCheckoutRequestCleanup} = require("./src/payments/merch-order-persistence");
 const {createMerchCheckoutHandlers} = require("./src/payments/merch-checkout-handlers");
@@ -18658,76 +18659,13 @@ exports.processDueReminders = onSchedule({
   schedule: "every 5 minutes",
   timeZone: "Etc/UTC",
   timeoutSeconds: 120,
-}, async () => {
-  const now = admin.firestore.Timestamp.now();
-  const dueSnapshot = await admin.firestore()
-      .collectionGroup("reminders")
-      .where("status", "==", REMINDER_STATUSES.scheduled)
-      .where("scheduledAt", "<=", now)
-      .limit(200)
-      .get();
-
-  if (dueSnapshot.empty) {
-    logger.info("No due reminders found.");
-    return;
-  }
-
-  for (const doc of dueSnapshot.docs) {
-    const reminder = doc.data() || {};
-    const uid = doc.ref.parent.parent?.id || "";
-    const title = nonEmptyString(reminder.title) || "Erinnerung faellig";
-    const body = nonEmptyString(reminder.body) || `Deine Erinnerung "${title}" ist jetzt faellig.`;
-    if (!uid) {
-      await doc.ref.set({
-        status: REMINDER_STATUSES.completed,
-        notificationStatus: "failed_missing_uid",
-        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
-      }, {merge: true});
-      continue;
-    }
-
-    try {
-      const pushResult = await sendPushToUser({
-        uid,
-        title,
-        body,
-        reminderId: doc.id,
-      });
-      const notificationStatus = pushResult.noTokens ?
-        "failed_no_tokens" :
-        (pushResult.sentCount > 0 ? "sent" : "failed_delivery");
-      await doc.ref.set({
-        status: REMINDER_STATUSES.completed,
-        notificationStatus,
-        notificationSentCount: pushResult.sentCount,
-        notificationFailedCount: pushResult.failedCount,
-        invalidPushTokenCount: pushResult.invalidTokenIds.length,
-        notifiedAt: admin.firestore.FieldValue.serverTimestamp(),
-        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
-      }, {merge: true});
-      logger.info("Processed due reminder notification.", {
-        uid,
-        reminderId: doc.id,
-        notificationStatus,
-        sentCount: pushResult.sentCount,
-        failedCount: pushResult.failedCount,
-        invalidPushTokenCount: pushResult.invalidTokenIds.length,
-      });
-    } catch (error) {
-      await doc.ref.set({
-        status: REMINDER_STATUSES.completed,
-        notificationStatus: "failed_exception",
-        notificationError: trimTextMax(error instanceof Error ? error.message : `${error}`, 500),
-        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
-      }, {merge: true});
-      logger.error("Failed to send reminder push notification.", {
-        uid,
-        reminderId: doc.id,
-        error: error instanceof Error ? error.message : `${error}`,
-      });
-    }
-  }
-});
+  maxInstances: 1,
+  concurrency: 1,
+}, createReminderDeliveryWorker({
+  firestore: admin.firestore(), logger, sendPush: sendPushToUser,
+  timestampNow: () => admin.firestore.Timestamp.now(),
+  serverTimestamp: () => admin.firestore.FieldValue.serverTimestamp(),
+}));
 
 exports.applyBudgetLockdown = onMessagePublished({
   topic: process.env.BILLING_BUDGET_TOPIC || "billing-budget-alerts",

@@ -1,6 +1,7 @@
 "use strict";
 
 const policy = require("./direct-chat-policy");
+const {sanitizeChatCostPolicy, reserveChatDay} = require("./direct-chat-cost-policy");
 
 /** Text-only cloud chat. Not end-to-end encrypted. All documents remain client-denied.
  * Deployment alone does not enable it: moderation and deletion rollout gates default off.
@@ -29,23 +30,42 @@ function createDirectChatHandler({firestore, HttpsError, getRuntimeConfig,
     const action = data.action;
     const allowed = ["profile", "setup", "inbox", "request", "messages", "send", "accept", "block", "report"];
     if (!allowed.includes(action)) fail("invalid-argument", "Unbekannte Chat-Aktion.");
+    const costPolicy = sanitizeChatCostPolicy(config.directChatCostPolicy);
+    if (Object.values(costPolicy).some((value) => value === null)) {
+      fail("unavailable", "Chat ist noch nicht für den begrenzten Betrieb eingerichtet.");
+    }
 
     // Bound read calls too: no unmetered directory scanning or inbox polling.
     await firestore.runTransaction(async (tx) => {
       const barrier = await readAccountWriteLifecycle(tx, firestore, uid);
       const ref = firestore.collection("directChatLimits").doc(uid);
       const snapshot = await tx.get(ref);
+      // Shared admission ledger. Denied requests still have infrastructure costs.
+      const globalRef = firestore.collection("directChatOperations").doc("dailyCapacity");
+      const globalSnapshot = await tx.get(globalRef);
       const previous = snapshot.data() || {};
       const timestamp = now();
       const minute = Math.floor(timestamp / 60000);
       const day = Math.floor(timestamp / 86400000);
+      const counters = [previous.minute === minute ? previous.minuteCount : 0,
+        previous.day === day ? previous.dayCount : 0,
+        previous.day === day ? previous.requestCount ?? 0 : 0,
+        previous.day === day ? previous.sendAttempts ?? 0 : 0];
+      if (counters.some((value) => !Number.isSafeInteger(value) || value < 0)) {
+        fail("unavailable", "Chatkontingent muss geprüft werden.");
+      }
       const minuteCount = previous.minute === minute ? previous.minuteCount + 1 : 1;
       const dayCount = previous.day === day ? previous.dayCount + 1 : 1;
       const requestCount = (previous.day === day ? previous.requestCount || 0 : 0) + (action === "request" ? 1 : 0);
+      const sendAttempts = (previous.day === day ? previous.sendAttempts || 0 : 0) + (action === "send" ? 1 : 0);
       if (requestCount > 10) fail("resource-exhausted", "Heute sind keine weiteren Kontaktanfragen möglich.");
-      if (minuteCount > 120 || dayCount > 2000) fail("resource-exhausted", "Bitte später erneut versuchen.");
+      if (minuteCount > 120 || dayCount > costPolicy.perUserDailyActions ||
+          sendAttempts > costPolicy.perUserDailySendAttempts) fail("resource-exhausted", "Dein heutiges Chatlimit wurde erreicht. Bitte später erneut versuchen.");
+      const reservation = reserveChatDay(costPolicy, globalSnapshot.data(), day, action);
+      if (!reservation.allowed) fail("resource-exhausted", "Die heutige Chatkapazität ist erreicht. Bitte später erneut versuchen.");
       recordAccountWriteLifecycle(tx, barrier);
-      tx.set(ref, {minute, day, minuteCount, dayCount, requestCount});
+      tx.set(ref, {minute, day, minuteCount, dayCount, requestCount, sendAttempts});
+      tx.set(globalRef, reservation.ledger);
     });
 
     if (action === "profile") {

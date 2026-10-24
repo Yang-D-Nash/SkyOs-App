@@ -9,6 +9,9 @@ Bestehende Häkchen sind keine Gesamtfreigabe; frühere visuelle Betreiberchecks
 
 ## Entfernte Videos und bestätigte Reuploads 2026-10-24
 
+- [x] Chat-Kostenadmission im aktiven Backendpfad verdrahtet: explizite runtime-sanitized globale/Konto-Tagesaktions- und Sendeversuchsgrenzen, transaktionales privates Tagesaggregat, ungültige Zähler fail closed. Keine produktiven Limits gewählt/geschrieben, kein Deploy. Betrieb und korrigierte Zugriffsschätzung: `chat-controlled-rollout-2026-10-24.md`.
+- [ ] Chat-Livebereitstellung, Owner-Limitoberfläche, Android, Sicherheitskanal bei erreichtem Kontingent und funktionale Abnahme offen; neue Quoten sind kein Euro-Gesamtdeckel.
+
 - [x] AP-Free-Kostenvertrag und dreistufiges Betriebs-/Kalkulationshandbuch ergänzt. SDK-freie Admission-/Deckungsbeitragsarithmetik lehnt unbekannte Kosten/Währung/Usage ab, berücksichtigt Lauf-/Parallelitäts-/Monatsgrenzen plus Reserve. Keine aktiven Limits verändert; Gateway-/Owner-UI-Anbindung und transaktionale Reservierung weiterhin offen. Siehe `automation/activepieces-operating-and-cost-handbook.md`.
 
 - [x] Erste P0-Schicht: Reminder-Scheduler delegiert an injiziertes Deliverymodul, private transaktionale Versandreservierung, kein automatischer Nutzerabschluss nach Push und kein blindes Replay unklarer Versuche. Syntax und gezielter Quellguard; kein Deploy/Push/Funktionstest.

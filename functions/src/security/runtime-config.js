@@ -8,6 +8,7 @@ const {
   RUNTIME_CONFIG_PATH,
 } = require("./constants");
 const {roleHasOwnerAccess} = require("./roles");
+const {sanitizeChatCostPolicy} = require("../chat/direct-chat-cost-policy");
 
 let runtimeConfigCache = {
   value: DEFAULT_RUNTIME_CONFIG,
@@ -32,6 +33,7 @@ function sanitizeRuntimeConfig(data = {}) {
     directChatEnabled: data.directChatEnabled === true,
     directChatModerationReady: data.directChatModerationReady === true,
     directChatDeletionReady: data.directChatDeletionReady === true,
+    directChatCostPolicy: sanitizeChatCostPolicy(data.directChatCostPolicy),
     appCheckMode,
     appCheckAiSoftFailEnabled,
     budgetLockdownEnabled: data.budgetLockdownEnabled === true,

@@ -21,6 +21,13 @@ const moderation = read('functions/src/chat/direct-chat-moderation.js');
 const cleanup = read('functions/src/chat/direct-chat-cleanup.js');
 const runtime = read('functions/src/security/runtime-config.js');
 const index = read('functions/index.js');
+for (const required of ['sanitizeChatCostPolicy', 'reserveChatDay', 'directChatOperations',
+  'tx.set(globalRef, reservation.ledger)', 'perUserDailySendAttempts']) {
+  if (!handler.includes(required)) violations.push(`Chat admission boundary missing: ${required}`);
+}
+if (!runtime.includes('directChatCostPolicy: sanitizeChatCostPolicy(data.directChatCostPolicy)')) {
+  violations.push('Chat runtime cost policy must be sanitized.');
+}
 for (const flag of ['directChatEnabled', 'directChatModerationReady', 'directChatDeletionReady']) {
   if (!runtime.includes(`${flag}: data.${flag} === true`) || !handler.includes(`config.${flag} !== true`)) {
     violations.push(`${flag}: explicit opt-in gate must remain in sanitizer and handler.`);

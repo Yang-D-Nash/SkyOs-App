@@ -545,6 +545,8 @@ Aktuelles Paket: verbleibende Release-Risiken schrittweise schließen. Bestell-/
 
 ### Fotobasierte Markenflächen 2026-10-24
 
+- [x] Erste native Home-Screenshot-Sichtung im iOS-Simulator: fehlerhafte Wortumbrüche in schmalen Entdecken-Karten erkannt, adaptive Mindestbreite 260 auf beiden Plattformen umgesetzt. Nachher-Screenshot auf iOS angesehen: Titel lesbar, dafür mehr vertikaler Platz. Simulator-Build, Android-Kotlin und Gesamtcheck bestanden. Physisches Gerät, Dunkelmodus, kleine Breiten und Android-Sichtprüfung offen. Siehe `docs/home-native-visual-review-2026-10-24.md`.
+
 - [x] Visuelle Signatur: skalierende Home-Markentypografie auf beiden Plattformen auf 52 angehoben, cinematische Untertitel verstärkt, statische obere Sucher-Ecken für Home-/Film-Fotos. Keine Utility-Titel vergrößert, keine neuen Downloads/Loops. Gesamtcheck, iOS-Debug-Build und Android-Release-Kotlin bestanden (`/tmp/skyos-visual-signature-*.log`). Noch keine native Screenshot-/Geräteabnahme, keine Installation; kein kompletter visueller Relaunch behauptet.
 
 - [x] iOS-KI-Recovery korrigiert: bestätigter Server-Snapshot räumt alten Listener-Fehler auf, Cache nicht; gezieltes Seiten-Retry erhält Cursor/Readlimits, Listenerfehler verbindet explizit neu. Doppelter Reload bei Fehler entfernt. Gesamtcheck und iOS-Build bestanden; Android unverändert, keine Installation/Cloudänderung. Geräteabnahme offen.

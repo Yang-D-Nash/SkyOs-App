@@ -1655,7 +1655,9 @@ private fun HomeUtilityRow(
             fontWeight = FontWeight.Medium,
             color = colorScheme.onSurfaceVariant,
         )
-        val columns = if (LocalDensity.current.fontScale >= 1.5f) 1 else 2
+        BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val columns = if (LocalDensity.current.fontScale >= 1.5f) 1 else ((maxWidth + 10.dp) / 270.dp).toInt().coerceAtLeast(1)
+        Column(verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingPill)) {
         items.chunked(columns).forEach { group ->
             Row(horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingPill)) {
                 group.forEach { item ->
@@ -1664,6 +1666,8 @@ private fun HomeUtilityRow(
                 }
                 if (group.size < columns) Spacer(Modifier.weight(1f))
             }
+        }
+        }
         }
     }
 }

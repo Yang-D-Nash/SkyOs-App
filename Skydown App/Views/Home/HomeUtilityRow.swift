@@ -64,8 +64,8 @@ struct HomeUtilityRow: View {
             .textCase(.uppercase)
             .tracking(1.5)
 
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: SkydownLayout.stackSpacingPill),
-                                     count: dynamicTypeSize.isAccessibilitySize ? 1 : 2),
+            LazyVGrid(columns: dynamicTypeSize.isAccessibilitySize ? [GridItem(.flexible())]
+                      : [GridItem(.adaptive(minimum: 260), spacing: SkydownLayout.stackSpacingPill)],
                       spacing: SkydownLayout.stackSpacingPill) {
                 ForEach(utilities, id: \.kind) { utility in
                     utilityButton(utility)

@@ -1,0 +1,37 @@
+# Yotta: erste kuratierte App-Auswahl
+
+## Ergebnis und Umfang
+
+Sieben Produktions-/Arbeitsordner nach Dateinamen und Erweiterungen inventarisiert, keine komplette qualitative Sichtung sämtlicher Dateien. Neun vorhandene Bilder/Kontaktbögen visuell angesehen: Inlitore-Sheet, Grandtheft-final, 3D-Hero-Übersicht, Project-X-Pilot-Übersicht, Cop-Sheet, Portal-Sheet, CLEAN-V9-Logo, Sampler-Cover, Crowd-Vorschau. Zusätzlich das vorhandene App-Logo zum Vergleich angesehen. Kontaktbögen sind nur Vorauswahl, kein Nachweis vollständiger Filmqualität, Flickerfreiheit oder finaler Freigabe. Keine Personen anhand ihres Aussehens identifiziert.
+
+Dateibestand in den sieben geprüften Ordnern: SKYDOWN PRODUCTIONS 1.315, LONGCUTS 34, INSTAGRAM PIPELINE 113, 22 MAIN 1.692, Inlitore 158, MD Auftritt BTS 36, 2Finger 731. Diese Zahlen enthalten Projekte, Skripte, Dokumente, Vorschauen und mögliche Duplikate, nicht ausschließlich eigenständige Medienwerke. Private NASH/Dari-Fotoarchive nicht qualitativ gesichtet.
+
+## Redaktionelle Entscheidungen
+
+1. Home: ein reales Inlitore-Motiv mit Bühne, Nebel und Licht als erster Kandidat. Der zugehörige Kontaktbogen zeigt unterschiedliche Blickwinkel; sauberen Originalframe auswählen, nicht den beschrifteten Kontaktbogen verwenden. Nicht als einziges dauerhaftes Motiv für die gesamte Marke behandeln.
+2. Musik: J3r-ry-/Adnan-Live-Material für einen werkbezogenen Einstieg. Cop bleibt nach Owner-Bestätigung ein Track von Adnan. Jerrys Solo-Auftritt nicht pauschal Adnan zuordnen. Medienaktion führt zum tatsächlichen Werk und seinen Beteiligten.
+3. Film: Kamera-/BTS-Perspektive als klares Signal eigener Produktion. Showreel ist nur gefunden, noch nicht vollständig angesehen; bis dahin keine Empfehlung bestimmter Sekunden oder Aussage zu dessen Qualität.
+4. Release-Detail: ZweiZwei-Sampler-Cover ist visuell geprüft. Als eigenes Release-Motiv brauchbar, nicht als globaler Hintergrund für Shop, Einstellungen oder Chat. Artwork-/Bildrechte noch offen.
+5. Marke: vorhandenes lesbares App-Logo vorerst behalten. Das Yotta-CLEAN-V9-PNG zeigt in der Vorschau rechteckige Flächen statt lesbarer Markenzeichnung; kein Import. Ursache (Export, Alpha-/Renderingproblem oder Quelldatei) noch nicht diagnostiziert. 3D-Hero nur als Kandidat nach Prüfung der auffälligen Helligkeitsspitzen und Alpha-Komposition.
+6. Shop: farbtreue Produktbilder, keine Clubbilder als Ersatz für ausgewählte Farbvarianten. Kampagnenbilder getrennt von Produktansichten.
+7. Menschen: Angelique, Lisa und Blank gehören in den redaktionellen Zusammenhang. Noch keine eindeutigen freigegebenen Medienquellen für ihre Profile ausgewählt; keine automatische Gesichtserkennung oder Gleichsetzung anhand eines Dateinamens. Blank als bestätigter Anzeigename aus dem Owner-Briefing.
+
+Die Crowd-PNG-Vorschau ist nur 180 px breit und enthält Beschriftung. Als App-Hero verworfen; stattdessen einen ausreichend großen Originalframe verwenden. Bestehende Logoanimationen nicht mit verpflichtender Wartezeit vor Navigation einsetzen.
+
+## Technische Zielbudgets (Vorschläge, noch keine erzeugten Exporte)
+
+- Home-Poster: maximal 240 kB, längste Kante zunächst 1.600 px, bedarfsgerechte kleinere Variante. Sichtbaren Ausschnitt auf Hoch-/Querformat und großer Schrift prüfen.
+- Werk-/Künstlerkarte: maximal 180 kB, angemessene Zielauflösung; kein hochskaliertes Miniaturbild.
+- Optionaler Atmosphärenclip: 3–5 Sekunden, ohne Ton, maximal 2 MB als Startbudget; nur nach realer Encoder-/Qualitätsprüfung. Bei Reduce Motion oder Datensparen Standbild. Keine Animation für Kauf-/Fehlerzustände erforderlich.
+- Keine über 120-MB-Langfassung als Hintergrund laden. Inlitore-Quelle 145,92 MiB, Jerry-Quelle 126,82 MiB; Originale bleiben außerhalb der App und des Git-Repositories.
+- Quellen und Ableitungen trennen; nie Originalpfade in öffentliche Firebase-Dokumente übernehmen. Keine Personen-/Rechtefreigabe aus Besitz einer Datei ableiten.
+- Versionsgebundene Medien-URLs, explizite Pixelmaße, Alt-Text bzw. dekorative Kennzeichnung; Farbe nicht als einziges Zustandssignal. Bildcache und Platzhalter nutzen, keine neuen Firestore-Listener pro Animation.
+- Diese Budgets begrenzen einzelne Assets, nicht die monatliche Firebase-Rechnung. Traffic hängt von Zugriffen, Cacheverhalten und Nutzungsverteilung ab; keine kostenlose Skalierung versprechen.
+
+## Ausführbare Grundlage
+
+`yotta-shortlist-2026-10-24.json` enthält acht konkrete Quellen, Entscheidung, Sichtungsumfang und ungeprüften Rechtestatus. Kein Runtime-Manifest und keine Veröffentlichungserlaubnis. `node scripts/inspect_media_shortlist.mjs` liest nur Dateiverfügbarkeit und Größe. Alle acht Quellen derzeit vorhanden. Nichts kopiert, transkodiert, hochgeladen oder live ersetzt.
+
+## Nächster Umsetzungsschritt
+
+Aus den drei Kandidaten Originalframes bestimmen und als lokale Entwürfe vorbereiten; Filmquellen vollständig sichten. Danach Home-/Musik-/Film-Komponenten mit gleichem Medienvertrag auf iOS und Android anbinden. Vor Veröffentlichung Rechte/Personendarstellung und Zuordnung prüfen. Kein großer Asset-Import vor diesem Schritt. Funktionale Tests bleiben beim Owner; diese Sichtung enthält keine Geräteabnahme.

@@ -1,0 +1,90 @@
+{
+  "version": 1,
+  "reviewDate": "2026-10-24",
+  "purpose": "Local editorial shortlist; not a runtime or upload manifest",
+  "entries": [
+    {
+      "id": "home-inlitore",
+      "screen": "home",
+      "source": "/Volumes/Yotta/SKYDOWN LONGCUTS/INL_3VIEWS_02_JOJEE_DIRECTA_A_1080x1920.mp4",
+      "review": "contact-sheet-only",
+      "decision": "candidate",
+      "reason": "Bühne, Nebel und Kamera zeigen reale Filmproduktion.",
+      "posterMaxBytes": 240000,
+      "publication": "not-approved",
+      "rights": "not-reviewed"
+    },
+    {
+      "id": "music-jerry-live",
+      "screen": "music",
+      "source": "/Volumes/Yotta/SKYDOWN LONGCUTS/MD_L01_JERRY_SOLO_LONG_1080x1920.mp4",
+      "review": "contact-sheet-only",
+      "decision": "candidate",
+      "reason": "Live-Performance als Werkmotiv; keine Kamera über Auswahl oder Text legen.",
+      "posterMaxBytes": 180000,
+      "publication": "not-approved",
+      "rights": "not-reviewed"
+    },
+    {
+      "id": "film-showreel",
+      "screen": "film",
+      "source": "/Volumes/Yotta/SKYDOWN PRODUCTIONS/10_HAUS_KIT/SHOWREEL/SKYDOWN_SIGNATURE_SHOWREEL_10S.mp4",
+      "review": "not-viewed",
+      "decision": "hold",
+      "reason": "Nur nach vollständiger Sichtung; optional auf Nutzeraktion, kein Startzwang.",
+      "publication": "not-approved",
+      "rights": "not-reviewed"
+    },
+    {
+      "id": "brand-3d",
+      "screen": "brand",
+      "source": "/Volumes/Yotta/SKYDOWN PRODUCTIONS/04_DESIGN/3D_HERO_V1/SKYDOWN_HERO_3D_V1_ALPHA_PR.mov",
+      "review": "contact-sheet-only",
+      "decision": "hold",
+      "reason": "Sehr helle Lichtspitzen; Bewegung, Transparenz und kleiner Bildschirm ungeprüft.",
+      "publication": "not-approved",
+      "rights": "not-reviewed"
+    },
+    {
+      "id": "brand-clean-v9",
+      "screen": "brand",
+      "source": "/Volumes/Yotta/SKYDOWN PRODUCTIONS/04_DESIGN/SKYDOWN_LOGO_MASTER/SKYDOWN_ZWEIZWEI_LOGO_V9_2800_CLEAN.png",
+      "review": "image-viewed",
+      "decision": "reject-current-file",
+      "reason": "Vorschau zeigt rechteckige Farbflächen statt lesbarem Logo. Nicht übernehmen.",
+      "publication": "not-approved",
+      "rights": "not-reviewed"
+    },
+    {
+      "id": "music-sampler",
+      "screen": "release-detail",
+      "source": "/Volumes/Yotta/22 MAIN/ZweiZwei Sampler/Cover 22 Sampler3000x3000.jpg",
+      "review": "image-viewed",
+      "decision": "candidate",
+      "reason": "Als konkretes Release-Cover geeignet, nicht als universeller App-Hintergrund. Bildrechte prüfen.",
+      "posterMaxBytes": 180000,
+      "publication": "not-approved",
+      "rights": "not-reviewed"
+    },
+    {
+      "id": "crowd-preview",
+      "screen": "film",
+      "source": "/Volumes/Yotta/SKYDOWN LONGCUTS/_work/crowd.png",
+      "review": "image-viewed",
+      "decision": "reject-current-file",
+      "reason": "Kleine Vorschau mit eingebauter Beschriftung; Originalframe suchen, nicht hochskalieren.",
+      "publication": "not-approved",
+      "rights": "not-reviewed"
+    },
+    {
+      "id": "brand-existing-app",
+      "screen": "brand",
+      "source": "/Users/yangd.nashblank/SkyOs-App-local-20261021/Skydown App/Assets.xcassets/SkydownBrandLogo.imageset/skydown-logo.png",
+      "review": "image-viewed",
+      "decision": "retain",
+      "reason": "Lesbares bestehendes Markenasset beibehalten, bis geprüfter Ersatz vorliegt.",
+      "publication": "not-approved",
+      "rights": "not-reviewed"
+    }
+  ]
+}

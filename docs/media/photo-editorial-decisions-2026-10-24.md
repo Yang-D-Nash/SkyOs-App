@@ -43,3 +43,20 @@ Ergebnis dieses Durchgangs: nachvollziehbare Auswahl abgeschlossen, keine neuen 
 ## Maschinenlesbare Auswahlgrenze
 
 `photo-editorial-registry.json` trennt ausdrücklich ausgeschlossene Quellen, ungeklärte Identitäten, bestätigte Identität ohne Qualitätsfreigabe und ausgewählte Szenen. Der statische Paket-Guard verlangt für jedes gebündelte Foto eine explizite Szenenauswahl. Damit können das Balkonbild und die drei ungeklärten Porträtkandidaten nicht über das bestehende lokale Asset-Manifest unbemerkt als ausgewählt durchgehen. Dies ist kein allgemeiner Firebase-Uploadschutz und ersetzt keine redaktionelle Kontrolle anderer Importpfade.
+
+## Erweiterte Archivsuche und MD-Serie
+
+Der Owner delegiert Suche, Vorauswahl und technische Aufbereitung; keine manuelle Ordnersortierung durch ihn voraussetzen. `scripts/inventory_owner_photos.mjs` inventarisiert fünf explizite Foto-Wurzeln auf Yotta ausschließlich lesend. Ergebnis: 1.050 Dateien in 14 Ordnergruppen, ohne Lesefehler. Darin sind RAW/JPEG-Exporte und weitere Doppelungen enthalten; dies sind weder 1.050 unterschiedliche Motive noch 1.050 visuell geprüfte Fotos. Das Inventar lädt nichts hoch und nimmt keine Identitätszuordnung vor.
+
+Alle 21 eingebetteten JPEG-Vorschauen der RAW-Serie `J3rry Adnan Aufttitt MD 3.10.26/Neuer Ordner` wurden visuell verglichen: DSC01894–DSC01906 sowie DSC01913–DSC01920. Die Vorschauen liegen teilweise seitlich; Originale wurden nicht verändert oder entwickelt.
+
+- DSC01894–DSC01899: stehende Straßengruppe, teilweise verdeckender Vordergrund; keine neue primäre Artist-Fläche ausgewählt.
+- DSC01900–DSC01901: großer Hinterkopf/Rücken im Vordergrund verdeckt das Motiv.
+- DSC01902–DSC01903: weite BTS-Gruppe, viel Pflaster/Vordergrund und Equipment; keine Porträtalternative.
+- DSC01904–DSC01905: Zweieraufnahme mit vorbeifahrender Person im Hintergrund; gegenüber DSC01906 schwächer.
+- DSC01906: ruhigere Zweieraufnahme, bereits als beschriftete Referenz geprüft; bleibt ohne Hero-Auswahl. Keine zusätzliche Personenidentifikation aus Gesichtsähnlichkeit.
+- DSC01913–DSC01920: nächtliche Straßenbahntrasse mit warmen Lichtquellen, mehrere weiche/unscharfe Varianten; keine Artist-Aufnahmen. Kein zusätzlicher Hintergrund allein zum Füllen.
+
+Zusätzlich zehn Container-Shooting-JPEGs aus dem Foto-Hauptordner als Vorschauen verglichen: überwiegend weite Gruppen-/BTS-Szenen, teils Kameramann im Vordergrund. Industrielle Tiefe vorhanden, aber keine neue individuelle Porträtauswahl. Diese Stichprobe ist keine vollständige Sichtung des Hauptordners.
+
+Ergebnis: keine neue Bildveröffentlichung, keine Firebase-Änderung, keine Installation. Die drei zuvor ausgewählten App-Motive bleiben unverändert; hochwertige individuelle Artist-Fotos und die Sichtung des übrigen Archivs sind weiterhin offen.

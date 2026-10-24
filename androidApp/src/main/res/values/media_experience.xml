@@ -51,4 +51,6 @@
     <string name="music_related_expanded">Expanded</string>
     <string name="music_related_collapsed">Collapsed</string>
     <string name="music_related_more">Show more videos</string>
+    <string name="portfolio_work_share">Share: %1$s</string>
+    <string name="portfolio_work_share_failed">Sharing could not be opened.</string>
 </resources>

@@ -51,4 +51,6 @@
     <string name="music_related_expanded">Ausgeklappt</string>
     <string name="music_related_collapsed">Eingeklappt</string>
     <string name="music_related_more">Weitere Videos anzeigen</string>
+    <string name="portfolio_work_share">Teilen: %1$s</string>
+    <string name="portfolio_work_share_failed">Teilen konnte nicht geöffnet werden.</string>
 </resources>

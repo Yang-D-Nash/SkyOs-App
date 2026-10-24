@@ -9,6 +9,13 @@ for (const [name, source] of [['iOS', ios], ['Android', android]]) {
   if (!source.includes('limit = 4') || !source.includes('limit += 4')) throw new Error(`${name}: initial/reveal budget changed`);
 }
 if (!ios.includes('seen.insert(id).inserted') || !android.includes('.distinctBy')) throw new Error('Clip deduplication removed');
+const sharing = read('androidApp/src/main/java/com/nash/skyos/data/PublicWorkSharing.kt');
+const appleRow = read('Skydown App/Views/Music/PortfolioWorkRow.swift');
+if (!sharing.includes('resolveYouTubeExternalUrl(rawUrl)') || !sharing.includes('Intent.createChooser') ||
+    !appleRow.includes('skydownYouTubeWatchURL(from: work.urlString)') || !appleRow.includes('ShareLink(item: url'))
+  throw new Error('Canonical public work sharing boundary removed');
+if (/work\.(notes|subtitle)|userID|accessToken|orderId/.test(sharing + appleRow))
+  throw new Error('Public work sharing must not include private context or notes');
 if (!read('Skydown App/Views/Music/VideoHubView.swift').includes('video.isPublic && video.catalogMetadata.artists.contains') ||
     !android.includes('it.isPublic && resolveYouTubeVideoId')) throw new Error('Public portfolio boundary removed');
 const swiftTokens = read('Skydown App/Utilities/Design/SkydownSpatialDepthTokens.swift');

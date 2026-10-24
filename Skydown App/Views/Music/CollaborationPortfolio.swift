@@ -45,22 +45,8 @@ struct CollaborationPortfolio: View {
                         Text(AppLocalized.text("collaboration.portfolio.no_results", fallback: "No matching works. Try another title."))
                             .font(AppTypography.bodyCaption)
                     }
-                    ForEach(Array(results.prefix(limit).enumerated()), id: \.element.id) { index, work in
-                        Button { onOpen(work.urlString) } label: {
-                            HStack(alignment: .center, spacing: 12) {
-                                Text(String(format: "%02d", index + 1))
-                                    .font(.caption.monospacedDigit().weight(.semibold))
-                                    .foregroundStyle(AppColors.accentMystic(for: colorScheme))
-                                    .accessibilityHidden(true)
-                                Text(work.title).font(AppTypography.buttonLabel)
-                                    .fixedSize(horizontal: false, vertical: true)
-                                Spacer(minLength: 0)
-                                Image(systemName: "play.circle").accessibilityHidden(true)
-                            }
-                            .foregroundStyle(AppColors.text(for: colorScheme))
-                            .padding(12).frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
-                            .skydownPanelSurface(colorScheme: colorScheme, appearance: .quiet)
-                        }.buttonStyle(.plain)
+                    ForEach(results.prefix(limit)) { work in
+                        PortfolioWorkRow(work: work, colorScheme: colorScheme, onOpen: onOpen)
                     }
                     if results.count > limit {
                         Button(AppLocalized.text("collaboration.portfolio.more", fallback: "Show more works")) { limit += 4 }
@@ -76,5 +62,6 @@ struct CollaborationPortfolio: View {
         }
         .onChange(of: query) { _, _ in limit = 4 }
         .onChange(of: works) { _, _ in limit = 4 }
+        .onChange(of: expanded) { _, newValue in if !newValue { limit = 4 } }
     }
 }

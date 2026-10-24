@@ -30,7 +30,7 @@ fun CollaborationPortfolio(artistId: String, works: List<VideoHubItem>, onOpen: 
     LaunchedEffect(works) { limit = 4 }
     VideoDisclosureSection(
         title = "${stringResource(R.string.collaboration_works)} · ${uniqueWorks.size}",
-        expanded = expanded, onToggle = { expanded = !expanded },
+        expanded = expanded, onToggle = { expanded = !expanded; if (!expanded) limit = 4 },
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             if (uniqueWorks.isEmpty()) {
@@ -42,16 +42,8 @@ fun CollaborationPortfolio(artistId: String, works: List<VideoHubItem>, onOpen: 
                 Text("${stringResource(R.string.collaboration_portfolio_results)}: ${results.size}",
                     style = MaterialTheme.typography.bodySmall)
                 if (results.isEmpty()) Text(stringResource(R.string.collaboration_portfolio_no_results))
-                results.take(limit).forEachIndexed { index, work ->
-                    OutlinedButton(onClick = { onOpen(work.openUrl) },
-                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-                        shape = MaterialTheme.shapes.medium) {
-                        Text((index + 1).toString().padStart(2, '0'), style = MaterialTheme.typography.labelSmall)
-                        Spacer(Modifier.width(12.dp))
-                        Text(work.title, modifier = Modifier.weight(1f), style = MaterialTheme.typography.labelLarge)
-                        Spacer(Modifier.width(12.dp))
-                        Icon(Icons.Default.PlayCircle, contentDescription = null)
-                    }
+                results.take(limit).forEach { work ->
+                    PortfolioWorkRow(work, onOpen)
                 }
                 if (results.size > limit) TextButton(onClick = { limit += 4 },
                     modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.collaboration_portfolio_more)) }

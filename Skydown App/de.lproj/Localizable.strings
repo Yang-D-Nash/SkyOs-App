@@ -27,6 +27,9 @@
 "music.related.collapsed" = "Eingeklappt";
 "music.related.more" = "Weitere Videos anzeigen";
 "video.catalog.detail_filters" = "Weitere Filter";
+"settings.area.account_detail" = "Dein Profil, Konto, Datenschutz und Hilfe.";
+"settings.area.tools_detail" = "Persönliche Werkzeuge und die für dich freigegebenen Bereiche.";
+"settings.area.owner_detail" = "Inhalte, Konten und globale App-Einstellungen verwalten.";
 "music.catalog.search" = "Songs durchsuchen";
 "music.catalog.search_hint" = "Song oder Videotitel";
 "videohub.youtube.restrictions" = "Falls YouTube die Wiedergabe hier einschränkt, kannst du das Video direkt in YouTube öffnen. Einbettungs-, Alters- oder Regionsbeschränkungen kann die App nicht aufheben.";

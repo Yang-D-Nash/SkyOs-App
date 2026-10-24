@@ -41,14 +41,13 @@ struct SettingsNotificationCard: View {
                 ProgressView().frame(minHeight: 44).accessibilityLabel(
                     AppLocalized.text("settings.notifications.state.checking", fallback: "Status wird geladen"))
             } else {
-                Button(action: onAction) {
-                    Label(AppLocalized.text(state == .notRequested ? "settings.notifications.allow" : "settings.notifications.manage",
+                SkydownBrandActionButton(
+                    title: AppLocalized.text(state == .notRequested ? "settings.notifications.allow" : "settings.notifications.manage",
                         fallback: state == .notRequested ? "Mitteilungen erlauben" : "In iOS verwalten"),
-                          systemImage: state == .notRequested ? "bell" : "arrow.up.forward.app")
-                        .font(.body.weight(.semibold))
-                        .fixedSize(horizontal: false, vertical: true)
-                        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-                }.accessibilityIdentifier("settings.notifications.action")
+                    systemImage: state == .notRequested ? "bell" : "arrow.up.forward.app",
+                    accent: AppColors.accent(for: colorScheme), colorScheme: colorScheme,
+                    role: state == .notRequested ? .primary : .muted, action: onAction
+                ).accessibilityIdentifier("settings.notifications.action")
             }
         }.accessibilityIdentifier("settings.notifications.status")
     }

@@ -27,6 +27,9 @@
 "music.related.collapsed" = "Collapsed";
 "music.related.more" = "Show more videos";
 "video.catalog.detail_filters" = "More filters";
+"settings.area.account_detail" = "Your profile, account, privacy and help.";
+"settings.area.tools_detail" = "Personal tools and the areas available to you.";
+"settings.area.owner_detail" = "Manage content, accounts and global app settings.";
 "music.catalog.search" = "Search songs";
 "music.catalog.search_hint" = "Song or video title";
 "videohub.youtube.restrictions" = "If YouTube restricts playback here, you can open the video directly on YouTube. The app cannot override embedding, age or regional restrictions.";

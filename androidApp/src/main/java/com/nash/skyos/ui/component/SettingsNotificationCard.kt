@@ -15,7 +15,7 @@ import androidx.compose.material.icons.filled.OpenInNew
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -48,7 +48,7 @@ fun SettingsNotificationCard(enabled: Boolean, onManage: () -> Unit) {
                 }
             }
         }
-        TextButton(onClick = onManage, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
+        OutlinedButton(onClick = onManage, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
             .testTag("settings.notifications.action")) {
             Text(stringResource(R.string.settings_notifications_system_manage), modifier = Modifier.weight(1f))
             Icon(Icons.Default.OpenInNew, contentDescription = null, modifier = Modifier.size(18.dp))

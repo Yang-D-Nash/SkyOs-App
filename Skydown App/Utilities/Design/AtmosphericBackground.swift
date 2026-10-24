@@ -55,7 +55,7 @@ struct SkydownAtmosphereBackdrop: View {
     let colorScheme: ColorScheme
     var world: SkydownAtmosphereWorld = .home
     var state: SkydownAtmosphereState = .idle
-    var showsBrandMark = true
+    var showsBrandMark = false
     /// Extra luminance scrim on top of the image (other screens). Landing uses `false` — base + image only.
     var showsLuminanceScrim: Bool = true
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -78,12 +78,56 @@ struct SkydownAtmosphereBackdrop: View {
             let width = min(geometry.size.width * 0.94, geometry.size.height * 0.72)
             ZStack {
                 if !reduceTransparency && contrast != .increased {
-                    RadialGradient(colors: [light.opacity(colorScheme == .dark ? 0.24 : 0.22), .clear],
+                    RadialGradient(colors: [light.opacity((colorScheme == .dark ? 0.46 : 0.36)
+                        * (world == .administration ? 0.35 : (world == .shop ? 0.60 : 1))), .clear],
                                    center: world.source, startRadius: 0,
                                    endRadius: max(geometry.size.width * world.spread, 1))
                     .animation(reduceMotion ? nil : .easeInOut(duration: 0.35), value: world)
                     // Procedural light fields, without timers, blur or network media.
                     Canvas { context, size in
+                        let w = size.width
+                        let h = size.height
+                        // Each room has its own light architecture, not just a recolored wash.
+                        // No frame loop, image download or blur pass is needed.
+                        var room = Path()
+                        let warm = Color(red: 0.91, green: 0.68, blue: 0.42)
+                        switch world {
+                        case .home:
+                            room.move(to: CGPoint(x: 0, y: h * 0.40))
+                            room.addCurve(to: CGPoint(x: w, y: h * 0.29),
+                                control1: CGPoint(x: w * 0.32, y: h * 0.24),
+                                control2: CGPoint(x: w * 0.62, y: h * 0.45))
+                            room.addLine(to: CGPoint(x: w, y: h * 0.58))
+                            room.addLine(to: CGPoint(x: 0, y: h * 0.58))
+                            room.closeSubpath()
+                            context.fill(room, with: .linearGradient(
+                                Gradient(colors: [warm.opacity(0.34), light.opacity(0.20), .clear]),
+                                startPoint: CGPoint(x: 0, y: h * 0.30), endPoint: CGPoint(x: 0, y: h * 0.58)))
+                        case .music:
+                            room.move(to: CGPoint(x: w, y: h * 0.05))
+                            room.addLine(to: CGPoint(x: w * 0.67, y: h * 0.19))
+                            room.addLine(to: CGPoint(x: w * 0.40, y: h * 0.84))
+                            room.addLine(to: CGPoint(x: w, y: h * 0.68))
+                            room.closeSubpath()
+                            context.fill(room, with: .linearGradient(
+                                Gradient(colors: [.clear, light.opacity(0.38)]),
+                                startPoint: .zero, endPoint: CGPoint(x: w, y: h * 0.22)))
+                        case .video:
+                            room.move(to: CGPoint(x: w * 0.08, y: 0))
+                            room.addLine(to: CGPoint(x: w, y: h * 0.26))
+                            room.addLine(to: CGPoint(x: w, y: h * 0.64))
+                            room.closeSubpath()
+                            context.fill(room, with: .linearGradient(
+                                Gradient(colors: [light.opacity(0.40), .clear]),
+                                startPoint: .zero, endPoint: CGPoint(x: w, y: h * 0.55)))
+                        case .shop, .intelligence, .administration:
+                            let radius = w * (world == .intelligence ? 0.58 : 0.95)
+                            let center = CGPoint(x: w * world.source.x, y: h * world.source.y)
+                            context.fill(Path(ellipseIn: CGRect(x: center.x - radius, y: center.y - radius * 0.6,
+                                width: radius * 2, height: radius * 1.2)), with: .radialGradient(
+                                Gradient(colors: [light.opacity(world == .administration ? 0.12 : 0.28), .clear]),
+                                center: center, startRadius: 0, endRadius: radius))
+                        }
                         for index in 0..<4 {
                             let center = CGPoint(
                                 x: size.width * (index.isMultiple(of: 2) ? 0.12 : 0.88),
@@ -93,7 +137,7 @@ struct SkydownAtmosphereBackdrop: View {
                             let rect = CGRect(x: center.x - radius, y: center.y - radius * 0.34,
                                               width: radius * 2, height: radius * 0.68)
                             context.fill(Path(ellipseIn: rect), with: .radialGradient(
-                                Gradient(colors: [light.opacity(colorScheme == .dark ? 0.12 : 0.16), .clear]),
+                                Gradient(colors: [light.opacity(colorScheme == .dark ? 0.06 : 0.08), .clear]),
                                 center: center, startRadius: 0, endRadius: radius
                             ))
                         }

@@ -1,9 +1,31 @@
 # 22kydwn — Art Direction V2
 
-Status: konkreter Entwurfsauftrag, noch kein Figma-Entwurf und keine native Umsetzung.
+Status: erste native Lichtarchitektur umgesetzt; gesamtes Screen-Redesign nicht abgeschlossen.
 Die bisherigen Gradientänderungen erreichen die gewünschte räumliche Unterscheidung nicht.
-Figma-Plugin am 24.10.2026 als installiert/aktiv bestätigt; Bearbeitungstools in diesem
-Chat nicht verfügbar. Bestehende Studie: Datei I457rXNmFUUIT33cs2pXwP, nicht verändert.
+Figma am 24.10.2026 erreichbar; V2-Board 14:91 in Datei I457rXNmFUUIT33cs2pXwP
+angelegt. Vollständigkeit der Frames wegen anschließend erreichtem Starter-MCP-Limit
+nicht abschließend geprüft. Bestehende Studien erhalten. Lokale interaktive Raumstudie
+zeigt Home/Musik/Film mit eigenen Archivfotos; kein Nachweis der nativen Darstellung.
+
+## Native Lichtarchitektur — 24.10.2026
+
+SwiftUI-Canvas und Compose-Zeichenebene unterscheiden nun die Geometrie:
+Home erhält einen geschwungenen warmen Horizont, Musik ein seitliches violett-blaues
+Lichtfeld, Film einen diagonalen Projektionskegel. Shop und Administration bleiben
+bewusst schwächer beleuchtet. Gemeinsame kühle Grundpalette verbindet die Räume.
+Das globale iOS-Logo ist standardmäßig aus; Android legt kein wiederholtes
+Skyline-Raster über alle Räume. Keine neuen Downloads, Timer oder Partikelschleifen.
+iOS berücksichtigt weiterhin Reduce Motion, Reduce Transparency und erhöhten Kontrast;
+Android weiterhin Reduce Motion. Android-Kontrast-/Transparenzparität bleibt offen.
+Farben und Lichtgeometrie sind Quellstand, keine gemessene Performance-/Kontrastfreigabe.
+Noch kein Release oder Installation auf einem physischen Gerät.
+
+Verifikation dieses Schritts: iOS-Debug-Simulatorbuild und Android-Debug-Kotlin-
+Kompilierung erfolgreich; Swift-Parse, Diff-Whitespace, Shop-Grenzen und Cinema-
+Quellvertrag bestanden. Keine Funktionstests. Lokale HTML-Raumstudie in Chrome
+gerendert, Raumwechsel ausgeführt und drei Dunkel-Screenshots angesehen. Dies ist
+kein nativer visueller Abgleich; Hellmodus, große Schrift und verdeckende native
+Oberflächen müssen noch visuell geprüft werden.
 
 ## Identität
 

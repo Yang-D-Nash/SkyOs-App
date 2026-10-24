@@ -585,6 +585,9 @@ Aktuelles Paket: verbleibende Release-Risiken schrittweise schließen. Bestell-/
 
 ### Instagram-Portfolio-Abgleich 2026-10-24
 
+- [x] Native Lichtarchitektur differenziert: gebogener warmer Home-Horizont, seitliches Musiklicht und diagonaler Film-Projektionskegel; ruhigere Owner-/Shop-Flächen. Standard-Wasserzeichen iOS aus, globale Android-Skyline entfernt. iOS-Debug-Simulatorbuild und Android-Debug-Kotlin-Kompilierung erfolgreich, gezielte statische Guards bestanden. Interaktive lokale Raumstudie gerendert und drei Dunkelansichten gesichtet. Kein nativer visueller Paritätsnachweis, keine Funktionstests/Installation/Cloudänderung. Siehe `docs/universe-art-direction-v2.md`.
+- [ ] Lichtwelt hinter tatsächlichen nativen Inhalten in Hell/Dunkel, großer Schrift und Accessibility-Modi visuell prüfen; Android-Kontrast-/Transparenzparität und vollständiger Screen-Umbau bleiben offen.
+
 - [x] Beide sichtbaren Profilraster geprüft: 24 Nash-/14 Skydown-Positionen, 36 unterschiedliche Beitragsseiten plus ein zusätzliches Reel. Kein vollständiger Archiv-/Story-Audit behauptet.
 - [x] Firebase: Kazzal und Benji7 ergänzt; Adnan-/J3r-ry-Instagram-Links und drei Live-Clip-Credits korrigiert. Cop nach Owner-Bestätigung ausschließlich Adnan zugeordnet. Vier Dokumente atomar geändert und zurückgelesen; erneuter Dry-Run ohne Änderungen.
 - [ ] Weitere Festival-Auftritts-Credits von direkten Partnerschaften unterscheiden; Blank ist inzwischen als Anzeigename vom Owner bestätigt, öffentliche Erfassung noch offen; mehrere Werke pro Collaborator zugänglich machen. Details und Quellen: `docs/instagram-portfolio-audit-2026-10-24.md`.

@@ -331,8 +331,13 @@ fun Modifier.skydownAtmosphereBackground(
     val worldLight by animateColorAsState(world.light,
         if (reduceMotion) snap() else skydownTween(350), label = "light-world-color")
     return withBase.drawWithCache {
+        val roomIntensity = when (world) {
+            SkydownAtmosphereWorld.Administration -> .35f
+            SkydownAtmosphereWorld.Shop -> .60f
+            else -> 1f
+        }
         val keyLight = Brush.radialGradient(
-            listOf(worldLight.copy(alpha = if (isDarkPalette) .24f else .22f), Color.Transparent),
+            listOf(worldLight.copy(alpha = (if (isDarkPalette) .46f else .36f) * roomIntensity), Color.Transparent),
             center = Offset(size.width * sourceX, size.height * sourceY), radius = maxOf(size.width * spread, 1f))
         val radius = maxOf(size.width * 0.85f, 1f)
         val horizonY = size.height * world.horizon
@@ -351,13 +356,56 @@ fun Modifier.skydownAtmosphereBackground(
                 size.height * (world.horizon + (index - 1.5f) * 0.15f),
             )
             center to Brush.radialGradient(
-                listOf(world.light.copy(alpha = if (isDarkPalette) 0.12f else 0.16f), Color.Transparent),
+                listOf(world.light.copy(alpha = if (isDarkPalette) 0.06f else 0.08f), Color.Transparent),
                 center = center,
                 radius = radius,
             )
         }
         onDrawBehind {
             drawRect(keyLight)
+            val w = size.width
+            val h = size.height
+            val room = androidx.compose.ui.graphics.Path()
+            when (world) {
+                SkydownAtmosphereWorld.Home -> {
+                    room.moveTo(0f, h * .40f)
+                    room.cubicTo(w * .32f, h * .24f, w * .62f, h * .45f, w, h * .29f)
+                    room.lineTo(w, h * .58f)
+                    room.lineTo(0f, h * .58f)
+                    room.close()
+                    drawPath(room, Brush.linearGradient(
+                        listOf(Color(0xFFE8AD6B).copy(alpha = .34f), worldLight.copy(alpha = .20f), Color.Transparent),
+                        start = Offset(0f, h * .30f), end = Offset(0f, h * .58f)))
+                }
+                SkydownAtmosphereWorld.Music -> {
+                    room.moveTo(w, h * .05f)
+                    room.lineTo(w * .67f, h * .19f)
+                    room.lineTo(w * .40f, h * .84f)
+                    room.lineTo(w, h * .68f)
+                    room.close()
+                    drawPath(room, Brush.linearGradient(
+                        listOf(Color.Transparent, worldLight.copy(alpha = .38f)),
+                        start = Offset.Zero, end = Offset(w, h * .22f)))
+                }
+                SkydownAtmosphereWorld.Video -> {
+                    room.moveTo(w * .08f, 0f)
+                    room.lineTo(w, h * .26f)
+                    room.lineTo(w, h * .64f)
+                    room.close()
+                    drawPath(room, Brush.linearGradient(
+                        listOf(worldLight.copy(alpha = .40f), Color.Transparent),
+                        start = Offset.Zero, end = Offset(w, h * .55f)))
+                }
+                else -> {
+                    val poolRadius = w * if (world == SkydownAtmosphereWorld.Intelligence) .58f else .95f
+                    val center = Offset(w * sourceX, h * sourceY)
+                    drawOval(Brush.radialGradient(
+                        listOf(worldLight.copy(alpha = if (world == SkydownAtmosphereWorld.Administration) .12f else .28f), Color.Transparent),
+                        center = center, radius = maxOf(poolRadius, 1f)),
+                        topLeft = Offset(center.x - poolRadius, center.y - poolRadius * .6f),
+                        size = Size(poolRadius * 2, poolRadius * 1.2f))
+                }
+            }
             fields.forEach { (center, brush) ->
                 drawOval(
                     brush = brush,
@@ -368,11 +416,7 @@ fun Modifier.skydownAtmosphereBackground(
             drawRect(horizonBrush, topLeft = Offset(0f, horizonY - band), size = Size(size.width, band * 2))
             drawRect(foregroundBrush)
         }
-    }.paint(
-        painter = painterResource(id = R.drawable.skyline_atmosphere_background),
-        contentScale = ContentScale.Crop,
-        alpha = if (isDarkPalette) 0.16f else 0.08f,
-    )
+    }
 }
 
 @Composable

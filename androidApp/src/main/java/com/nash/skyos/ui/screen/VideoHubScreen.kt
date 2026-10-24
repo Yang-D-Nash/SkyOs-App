@@ -857,7 +857,7 @@ private fun VideoHubHeroCard(
             if (isAdmin) heroDetailAdmin else heroDetailUser
         },
         backgroundImageUrl = screenHeaderSettings.videoHubImageUrl.ifBlank { null },
-        backgroundImageRes = R.drawable.skydown_inlitore_arrival,
+        backgroundImageRes = R.drawable.skydown_live_production,
         accent = mysticAccent,
         secondaryAccent = highlightAccent,
         marks = listOf(BrandArtwork.Skydown),

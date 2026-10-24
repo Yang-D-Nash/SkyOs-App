@@ -565,7 +565,7 @@ struct VideoHubView: View {
                 ),
             detail: settings.resolvedVideoHubDetail,
             backgroundImageURL: settings.resolvedVideoHubImageURL,
-            backgroundImageName: "SkydownInlitoreArrival",
+            backgroundImageName: "SkydownLiveProduction",
             accent: AppColors.accentMystic(for: colorScheme),
             secondaryAccent: AppColors.accentHighlight(for: colorScheme),
             marks: [.zweizwei],

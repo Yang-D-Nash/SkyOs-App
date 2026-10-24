@@ -4,15 +4,15 @@
   "maxBytesPerImage": 300000,
   "assets": [
     {
-      "id": "inlitore-film",
-      "sourceRelativeToYotta": "Inlitore/Totale/DJI_20260815213558_0005_D.MP4",
-      "usage": "Film hub fallback; actual production frame, not an artist portrait",
-      "ios": "Skydown App/Assets.xcassets/SkydownInlitoreArrival.imageset/inlitore-arrival.jpg",
-      "android": "androidApp/src/main/res/drawable-nodpi/skydown_inlitore_arrival.jpg",
-      "width": 1600,
-      "height": 899,
-      "bytes": 227271,
-      "sha256": "13a5a2e9cd8785ee523cc042887191f912470c7656a4caf4aa407be617c18850"
+      "id": "live-production",
+      "sourceRelativeToYotta": "22 MAIN/Fotos 22/wetransfer_dsc_0181-jpg_2025-06-01_1755/DSC_0181.jpg",
+      "usage": "Film hub production photograph; no individual artist identity inferred",
+      "ios": "Skydown App/Assets.xcassets/SkydownLiveProduction.imageset/live-production.jpg",
+      "android": "androidApp/src/main/res/drawable-nodpi/skydown_live_production.jpg",
+      "width": 1280,
+      "height": 853,
+      "bytes": 146508,
+      "sha256": "3a145632b58106543ce0eff6b11d80a12d45b885accab6b6d2119ab9ecb2c8fb"
     },
     {
       "id": "collective-home",

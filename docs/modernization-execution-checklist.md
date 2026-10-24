@@ -545,6 +545,10 @@ Aktuelles Paket: verbleibende Release-Risiken schrittweise schließen. Bestell-/
 
 ### Fotobasierte Markenflächen 2026-10-24
 
+- [x] Nicht mehr verwendetes Inlitore-Asset aus beiden App-Paketen entfernt, im lokalen Review-Cache gesichert und über Git wiederherstellbar. Aktiver Paketvertrag: drei Shooting-Fotos, 684.537 Bytes je Plattform. Keine Yotta-Originale gelöscht. Frühere Drei-/Vier-Datei-Zahlen in den Durchgangsnotizen sind historische Zwischenstände.
+
+- [x] Film-Fallback nach erneuter Fotosichtung durch echtes Live-Shooting-Foto DSC_0181 ersetzt (146.508 Bytes, beide Plattformen identisch). Balkonmotiv ausdrücklich ausgeschlossen, Phil-Zuordnung separat von Bildfreigabe dokumentiert. `docs/media/photo-editorial-decisions-2026-10-24.md` nennt tatsächlich gesichtete Bilder und Ausschlussgründe; kein vollständiger 49-Bilder-Audit behauptet.
+
 - [x] Musik-Fokusbild auf beiden Plattformen oben ausgerichtet, mittlere Abdunklung reduziert; Film-Hero mit vorhandenem Inlitore-Produktionsmotiv als lokalem Fallback. Drei Bilddateien zusammen 765.300 Bytes je Plattform im statischen Integritäts-/Budgetvertrag. Individuelle Artist-Fotoauswahl und native Sichtprüfung weiterhin offen.
 
 - [x] Zwei echte Yotta-Shooting-Fotos in bestätigter kühl/warm-Farbrichtung nicht-generativ in Adobe bearbeitet, auf 1.600 px begrenzt und in Home/Einstieg beider nativer Clients als lokale Assets eingebunden. Owner-Home-URL bleibt vorrangig. Keine personenbezogene Zuordnung aus Gesichtern und kein Cloud-Upload.

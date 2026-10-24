@@ -28,6 +28,8 @@ fun VideoCatalogBrowser(videos: List<VideoHubItem>, selectedId: String?,
     var song by rememberSaveable { mutableStateOf("") }
     var page by rememberSaveable { mutableIntStateOf(0) }
     var showsClips by rememberSaveable { mutableStateOf(false) }
+    var showsFilters by rememberSaveable { mutableStateOf(false) }
+    val detailFilterCount = listOf(format, artist, channel, song).count { it.isNotBlank() }
     LaunchedEffect(query, format, artist, channel, category, song) { page = 0 }
     val results = videos.filter { video ->
         val text = "${video.title} ${video.catalogSongTitle} ${video.catalogArtists.joinToString()} ${video.notes}"
@@ -43,6 +45,10 @@ fun VideoCatalogBrowser(videos: List<VideoHubItem>, selectedId: String?,
     SkydownCard {
         Text("Videos entdecken", style = MaterialTheme.typography.titleMedium)
         SkydownPremiumTextField(query, { query = it }, label = "Song, Artist oder Videotitel", modifier = Modifier.fillMaxWidth())
+        VideoCategoryRail(videos, category) { category = it }
+        VideoDisclosureSection(title = androidx.compose.ui.res.stringResource(com.nash.skyos.R.string.video_detail_filters) +
+            (if (detailFilterCount > 0) " ($detailFilterCount)" else ""),
+            expanded = showsFilters, onToggle = { showsFilters = !showsFilters }) {
         BoxWithConstraints(Modifier.fillMaxWidth()) {
             val columns = if (LocalDensity.current.fontScale >= 1.5f) 1 else
                 ((maxWidth + 8.dp) / 153.dp).toInt().coerceAtLeast(1)
@@ -57,10 +63,6 @@ fun VideoCatalogBrowser(videos: List<VideoHubItem>, selectedId: String?,
                 val songs = videos.filter { it.catalogSongId.isNotBlank() }.distinctBy { it.catalogSongId }
                     .map { it.catalogSongId to it.catalogSongTitle.ifBlank { it.title } }.sortedBy { it.second }
                 if (songs.isNotEmpty()) add("song" to { BrowserChoice("Song", song, songs) { song = it } })
-                val categories = videos.map { it.catalogCategory.trim() }.filter { it.isNotEmpty() }.distinct().sorted().map {
-                    it to when (it) { "music" -> "Musik"; "performance" -> "Live & Performance"; "backstage" -> "Behind the Scenes"; "film" -> "Film & Projekte"; else -> it }
-                }
-                if (categories.isNotEmpty()) add("category" to { BrowserChoice("Kategorie", category, categories) { category = it } })
             }
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 choices.chunked(columns).forEach { row ->
@@ -70,6 +72,7 @@ fun VideoCatalogBrowser(videos: List<VideoHubItem>, selectedId: String?,
                     }
                 }
             }
+        }
         }
         FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text("${results.size} / ${videos.size}", style = MaterialTheme.typography.bodySmall,

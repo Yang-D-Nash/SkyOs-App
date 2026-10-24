@@ -26,6 +26,7 @@
 "music.related.expanded" = "Ausgeklappt";
 "music.related.collapsed" = "Eingeklappt";
 "music.related.more" = "Weitere Videos anzeigen";
+"video.catalog.detail_filters" = "Weitere Filter";
 "music.catalog.search" = "Songs durchsuchen";
 "music.catalog.search_hint" = "Song oder Videotitel";
 "videohub.youtube.restrictions" = "Falls YouTube die Wiedergabe hier einschränkt, kannst du das Video direkt in YouTube öffnen. Einbettungs-, Alters- oder Regionsbeschränkungen kann die App nicht aufheben.";

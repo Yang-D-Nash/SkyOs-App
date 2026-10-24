@@ -6,20 +6,20 @@ struct VideoCatalogControls: View {
     let videos: [SkydownVideoHubItem]
     let resultCount: Int
     let colorScheme: ColorScheme
+    @State private var showsFilters = false
+    private var detailFilterCount: Int { [query.channel, query.format, query.artist, query.songID].filter { !$0.isEmpty }.count }
 
     private var channels: [String] { Array(Set(videos.map(\.catalogChannel).filter { !$0.isEmpty })).sorted() }
     private var artists: [String] { Array(Set(videos.flatMap(\.catalogArtistLabels))).sorted() }
-    private var categories: [VideoCatalogCategory] {
-        VideoCatalogCategory.allCases.filter { category in videos.contains { $0.catalogMetadata.category == category.rawValue } }
-    }
-
     var body: some View {
         VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingCompact) {
             SkydownTextInput(title: AppLocalized.text("video.catalog.search", fallback: "Katalog durchsuchen"),
                 text: $query.text, colorScheme: colorScheme,
                 placeholder: AppLocalized.text("video.catalog.placeholder", fallback: "Song, Artist oder Videotitel"),
                 capitalization: .never)
-            LazyVGrid(columns: dynamicTypeSize.isAccessibilitySize
+            VideoCategoryRail(selection: $query.category, videos: videos, colorScheme: colorScheme)
+            DisclosureGroup(isExpanded: $showsFilters) {
+              LazyVGrid(columns: dynamicTypeSize.isAccessibilitySize
                 ? [GridItem(.flexible(), alignment: .leading)]
                 : [GridItem(.adaptive(minimum: 145), alignment: .leading)], alignment: .leading, spacing: 8) {
                 selector(AppLocalized.text("video.catalog.channel", fallback: "Kanal"), selection: $query.channel,
@@ -40,10 +40,11 @@ struct VideoCatalogControls: View {
                                  (id, media.first?.catalogMetadata.songTitle ?? id)
                              }.sorted { $0.1.localizedStandardCompare($1.1) == .orderedAscending })
                 }
-                if !categories.isEmpty {
-                    selector(AppLocalized.text("video.catalog.category", fallback: "Kategorie"), selection: $query.category,
-                             values: categories.map { ($0.rawValue, $0.title) })
-                }
+              }
+            } label: {
+                Text(AppLocalized.text("video.catalog.detail_filters", fallback: "More filters") +
+                     (detailFilterCount > 0 ? " (\(detailFilterCount))" : ""))
+                    .font(AppTypography.buttonLabel).frame(minHeight: SkydownLayout.minimumTouchTarget)
             }
             HStack(alignment: .firstTextBaseline) {
                 Text("\(resultCount) / \(videos.count)")

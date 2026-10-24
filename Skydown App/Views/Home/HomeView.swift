@@ -167,6 +167,10 @@ struct HomeViewContent: View {
                                 .padding(.vertical, 4)
                                 .homeReveal(0)
 
+                                if let onOpenChats {
+                                    HomeChatEntry(colorScheme: colorScheme, action: onOpenChats)
+                                }
+
                                 HomeUtilityRow(
                                     colorScheme: colorScheme,
                                     onOpenMusic: openReleaseSection,

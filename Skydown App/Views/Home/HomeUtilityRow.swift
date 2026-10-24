@@ -1,5 +1,45 @@
 import SwiftUI
 
+/// Discoverable inbox entry; no fabricated unread count or delivery status.
+struct HomeChatEntry: View {
+    let colorScheme: ColorScheme
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            HStack(alignment: .center, spacing: 16) {
+                Image(systemName: "bubble.left.and.bubble.right")
+                    .font(.title2)
+                    .foregroundStyle(AppColors.accent(for: colorScheme))
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(AppLocalized.text("home.chats.title", fallback: "Chats"))
+                        .font(AppTypography.sectionHeadline)
+                        .foregroundStyle(AppColors.text(for: colorScheme))
+                    Text(AppLocalized.text("home.chats.subtitle", fallback: "Gespräche & Kontaktanfragen"))
+                        .font(AppTypography.bodyCaption)
+                        .foregroundStyle(AppColors.secondaryText(for: colorScheme))
+                }
+                .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 0)
+                Image(systemName: "chevron.right")
+                    .font(.body.weight(.semibold))
+                    .foregroundStyle(AppColors.secondaryText(for: colorScheme))
+                    .accessibilityHidden(true)
+            }
+            .padding(.vertical, 18)
+            .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
+            .contentShape(Rectangle())
+            .overlay(alignment: .bottom) {
+                Rectangle().fill(AppColors.secondaryText(for: colorScheme).opacity(0.18)).frame(height: 1)
+            }
+        }
+        .buttonStyle(.plain)
+        .skydownInteractiveFeedback()
+        .accessibilityIdentifier("home.chats.entry")
+    }
+}
+
 
 struct HomeUtilityRow: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize

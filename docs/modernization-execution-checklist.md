@@ -8,6 +8,9 @@ Bestehende Häkchen sind keine Gesamtfreigabe; frühere visuelle Betreiberchecks
 
 ## Entfernte Videos und bestätigte Reuploads 2026-10-24
 
+- [x] iOS-Chat-Einstieg zusätzlich als beschriftete Home-Zeile direkt unter dem Hero eingebunden; vorhandene Inbox-/Loginroute wiederverwendet, keine erfundenen Ungelesen-/Zustellungsanzeigen. Kein Serverflag verändert und keine Cloudfreischaltung. Statischer Chat-Guard und Swift-Parse bestanden; keine Funktionstests.
+- [ ] Nutzerchat bleibt ein eigener Fertigstellungsschritt: Serverrollout/-freigabe samt Moderation/Löschung, Android-Oberfläche, Push und funktionale Abnahme sind nicht durch den sichtbaren Einstieg erledigt. Siehe `direct-chat-2026-10-17.md`.
+
 - [x] SDK-freie Verfügbarkeitspolicy an die Syncvorschau angeschlossen: unbekannte Provider-/Netzfehler, wiederholt nicht auflösbare IDs mit mindestens 24 Stunden Abstand, privat/nicht gelistet, Embed-Sperre und wieder verfügbar unterscheiden. Keine automatische Sichtbarkeitsänderung oder Löschung.
 - [x] Separater Reupload-Plan mit expliziter Alt-ID/Version, frischem Draft-Fingerprint und zu erhaltender Werk-/Song-/Creditidentität. Maximal 30 Statusänderungsvorschläge/Lauf zusätzlich reserviert, gleiche Metadatenabrufe statt neuer Providerkosten. [Vertrag und Grenzen](youtube-removal-and-reupload-lifecycle-2026-10-24.md).
 - [ ] Persistenter versionsgeprüfter Status-/Ersetzungswriter, autorisierte Ownerentscheidungen, Kundenzustände, Runtime-/Kosten-/Mehrgeräteabnahme weiterhin offen. Keine Liveänderung/Installation und keine funktionalen Tests.

@@ -3,7 +3,7 @@
     <string name="settings_area_tools_detail">Personal tools and the areas available to you.</string>
     <string name="settings_area_owner_detail">Manage content, accounts and global app settings.</string>
     <string name="music_discovery_title">Discover artists</string>
-    <string name="music_discovery_hint">Choose a name. Discover their world.</string>
+    <string name="music_discovery_hint">Browse the artists horizontally. Choose a name and discover their world.</string>
     <string name="music_entry_subtitle">From the studio. To the street.</string>
     <string name="music_entry_focus">In focus</string>
     <string name="music_entry_artist">Explore artist</string>

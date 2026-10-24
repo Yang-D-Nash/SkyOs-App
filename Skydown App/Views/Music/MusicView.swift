@@ -92,6 +92,7 @@ struct MusicView: View {
     @State private var selectedArtist: String
     @State private var artistSearch = ""
     @State private var artistPage = 0
+    @State private var artistRailPosition: String?
     @State private var sheetPresentation = SkydownQueuedPresentation<MusicPresentedSheet>()
     @State private var stageMotionTrigger = 0
     @EnvironmentObject private var services: AppServices
@@ -131,6 +132,7 @@ struct MusicView: View {
             brand.artists.first { musicArtistKey($0) == musicArtistKey(requestedArtist) }
         } ?? brand.artists.first ?? "Yang D. Nash"
         _selectedArtist = State(initialValue: resolvedInitialArtist)
+        _artistRailPosition = State(initialValue: resolvedInitialArtist)
     }
 
     private var artists: [String] {
@@ -455,26 +457,33 @@ struct MusicView: View {
             } else {
                 ScrollView(.horizontal, showsIndicators: false) {
                     LazyHStack(alignment: .top, spacing: SkydownLayout.stackSpacingCompact) {
-                        ForEach(visibleArtists, id: \.self) { artist in
+                        ForEach(filteredArtists, id: \.self) { artist in
                             let page = artistPagesStore.page(for: brand.artistPageBrand, artistName: artist)
                             MusicArtistSelector(
                                 artist: artist, imageURL: page.profileImageURL ?? page.heroImageURL,
                                 isSelected: selectedArtist == artist, colorScheme: colorScheme,
                                 onSelect: { selectedArtist = artist }
                             )
+                            .id(artist)
                         }
                     }
                     .scrollTargetLayout()
                 }
                 .scrollTargetBehavior(.viewAligned)
+                .scrollPosition(id: $artistRailPosition, anchor: .center)
                 .accessibilityIdentifier("music.artist.discovery_rail")
             }
-            if artistPageCount > 1 {
+            if !artistSearch.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && artistPageCount > 1 {
                 SkydownPageControls(page: $artistPage, pageCount: artistPageCount)
             }
         }
         .onChange(of: artistSearch) { _, _ in artistPage = 0 }
         .onChange(of: artists) { _, _ in artistPage = 0 }
+        .onChange(of: selectedArtist) { _, artist in
+            withAnimation(SkydownMotion.preferredStatusTransition(accessibilityReduceMotion: reduceMotion)) {
+                artistRailPosition = artist
+            }
+        }
     }
 
     private var musicBackground: some View {

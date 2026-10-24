@@ -1710,7 +1710,7 @@
 "artist.tracks.less" = "Show fewer tracks";
 "music.experience.enter" = "Explore artist";
 "music.experience.subtitle" = "From the studio. To the street.";
-"music.experience.shelf_hint" = "Choose a name. Discover their world.";
+"music.experience.shelf_hint" = "Browse the artists horizontally. Choose a name and discover their world.";
 "music.experience.select_hint" = "Show this artist in focus";
 "music.player.unavailable_hint" = "This track has no supported Spotify embed. Close the player or use the external link when available.";
 "notes.action.working" = "Applying change…";

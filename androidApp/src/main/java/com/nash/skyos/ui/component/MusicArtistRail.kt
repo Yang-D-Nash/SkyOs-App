@@ -30,7 +30,18 @@ import com.nash.skyos.ui.model.musicArtistKey
 fun MusicArtistRail(artists: List<String>, selectedArtist: String, onSelect: (String) -> Unit) {
     val pages by ArtistPagesStore.pages.collectAsState()
     val listState = rememberLazyListState()
-    LaunchedEffect(artists) { listState.scrollToItem(0) }
+    val reduceMotion = rememberSkydownReduceMotion()
+    LaunchedEffect(selectedArtist, artists.isEmpty()) {
+        val index = artists.indexOf(selectedArtist)
+        if (index < 0) return@LaunchedEffect
+        val layout = listState.layoutInfo
+        val visible = layout.visibleItemsInfo.firstOrNull { it.index == index }
+        if (visible == null || visible.offset < layout.viewportStartOffset ||
+            visible.offset + visible.size > layout.viewportEndOffset) {
+            if (reduceMotion || layout.visibleItemsInfo.isEmpty()) listState.scrollToItem(index)
+            else listState.animateScrollToItem(index)
+        }
+    }
     LazyRow(state = listState, flingBehavior = rememberSnapFlingBehavior(listState),
         modifier = Modifier.testTag("music.artist.discovery_rail"),
         horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingCompact)) {

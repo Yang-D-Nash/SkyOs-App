@@ -3,7 +3,7 @@
     <string name="settings_area_tools_detail">Persönliche Werkzeuge und die für dich freigegebenen Bereiche.</string>
     <string name="settings_area_owner_detail">Inhalte, Konten und globale App-Einstellungen verwalten.</string>
     <string name="music_discovery_title">Künstler entdecken</string>
-    <string name="music_discovery_hint">Wähle einen Namen. Entdecke seine Welt.</string>
+    <string name="music_discovery_hint">Wische durch die Künstler. Wähle einen Namen und entdecke seine Welt.</string>
     <string name="music_entry_subtitle">Aus dem Studio. Auf die Straße.</string>
     <string name="music_entry_focus">Im Fokus</string>
     <string name="music_entry_artist">Artist entdecken</string>

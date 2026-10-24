@@ -433,7 +433,7 @@ private fun ArtistPagerCard(
             modifier = Modifier.testTag("music.search.empty"))
     }
     if (search.isBlank()) {
-        com.nash.skyos.ui.component.MusicArtistRail(visibleArtists, selectedArtist, onOpenArtist)
+        com.nash.skyos.ui.component.MusicArtistRail(safeArtists, selectedArtist, onOpenArtist)
     } else ArtistButtonHub(
         artists = visibleArtists,
         selectedArtist = selectedArtist,
@@ -441,7 +441,7 @@ private fun ArtistPagerCard(
         listStaggerKey = listStaggerKey,
         reduceMotion = reduceMotion,
     )
-    if (lastArtistPage > 0) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
+    if (search.isNotBlank() && lastArtistPage > 0) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically) {
         TextButton(onClick = { artistPage = currentArtistPage - 1 }, enabled = currentArtistPage > 0) {
             Text(stringResource(R.string.profile_gallery_page_previous))

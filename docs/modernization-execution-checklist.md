@@ -441,6 +441,12 @@ Aktuelles Paket: verbleibende Release-Risiken schrittweise schließen. Bestell-/
 - [x] Gerätefreie statische Prüfungen und Android `compileReleaseKotlin` erfolgreich; keine funktionalen Tests ausgeführt.
 - [ ] Ab-/Anmelden desselben Kontos während laufender Anfrage sowie visuelle Medienzustände am Gerät abnehmen. Gesamte App weiterhin nicht als 1:1 bestätigt. Keine Installation, Cloudbereitstellung oder Storeeinreichung in diesem Paket.
 
+### Künstler entdecken: durchgehende horizontale Leiste 2026-10-24
+
+- [x] Normale Musik-Discovery auf iOS/Android zeigt alle gefilterten Künstler im bestehenden Lazy-Horizontal-Layout statt zusätzlich auf Sechser-Seiten begrenzt zu sein. Suchergebnisse bleiben paginiert und zugänglich; keine Künstler-/Profil-/Wiedergabefunktion entfernt. DE/EN-Hinweis benennt horizontales Entdecken.
+- [x] iOS-Scrollposition als Künstler-ID im Screen-State, auch bei Auswahl aus Suchergebnissen aktualisiert. Android erhält vorhandenen LazyListState statt bei jeder Liste auf Index 0 zu springen; echte Auswahl außerhalb des sichtbaren Ausschnitts wird eingeblendet, bei Reduce Motion ohne animiertes Scrollen. Kein Autoplay oder automatischer Künstlerwechsel beim Wischen.
+- [ ] Native Abnahme: lange Listen, VoiceOver/TalkBack, große Schrift, Suche öffnen/schließen, Profil öffnen/zurück, Live-Reordering und Screen-Neuerstellung. Keine Zusicherung prozessübergreifender Positionserhaltung oder visuell identischer Zentrierung. Neue Künstler werden weiterhin über bestehende Datenquellen geladen, nicht durch neue Listener pro Karte.
+
 ### Scrollrichtung und Orientierung 2026-10-24
 
 - [x] Bestehende Orientierung geprüft: iPhone Portrait, iPad alle Richtungen, Android ohne Lock. Keine pauschale Querformatfreigabe oder Activity-configChanges-Umgehung. Entscheidungen und offene Zustands-/Gestenabsicherung in `docs/spatial-navigation-and-orientation-2026-10-24.md`.

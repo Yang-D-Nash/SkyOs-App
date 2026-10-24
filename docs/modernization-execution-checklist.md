@@ -9,6 +9,8 @@ Bestehende Häkchen sind keine Gesamtfreigabe; frühere visuelle Betreiberchecks
 
 ## Entfernte Videos und bestätigte Reuploads 2026-10-24
 
+- [x] Kostenloser Textchat erhält Owner-Betriebssteuerung im Quelltext: eigener App-Check-/Ownerclaim-Callable für Status, revisionsgeprüfte Limitänderung und Pausieren mit Audit; iOS-Ansicht über Chatmoderation. Keine Freischaltung/Euro-Kostenzusage/Liveänderung. 17 lokale Tests bestanden; ergänzende Emulator-/Buildresultate unter `chat-owner-controls-2026-10-24.md`.
+
 - [x] Nach ausdrücklicher Freigabe gezielte Chatprüfungen: 12 lokale Tests plus 5 Firestore-Emulatortests bestanden (Deduplizierung, finale Quotenkapazität unter Parallelität, Blockieren/Senden, Löschbarriere/Purger und Clientdeny auch mit Ownerclaim). Blockieren/Melden erhält separaten begrenzten Sicherheitspfad unabhängig vom normalen Tageskontingent. Kein Deploy/Cloudchat; Grenzen unter `chat-local-verification-2026-10-24.md`.
 
 - [x] Rein lesender Live-Updateabgleich: Chatfunctions fehlen; Runtime-Freigaben/Chatlimits fehlen; aktueller Billingbeleg fehlt (vorhandener Snapshot April 2026); externer Musiklookup ist bereits false. Maskierter wiederverwendbarer Readiness-Reader ergänzt. Kein Deploy/Flowstart/Modellaufruf. Siehe `release/chat-briefing-update-readiness-2026-10-24.md`.

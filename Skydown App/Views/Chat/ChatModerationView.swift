@@ -4,8 +4,10 @@ struct ChatModerationView: View {
     @StateObject private var store: ChatModerationStore
     @Environment(\.dismiss) private var dismiss
     @State private var showResolved = false
+    private let uid: String
 
     init(uid: String) {
+        self.uid = uid
         _store = StateObject(wrappedValue: ChatModerationStore(service: FirebaseChatModerationService(uid: uid)))
     }
 
@@ -14,6 +16,13 @@ struct ChatModerationView: View {
     var body: some View {
         NavigationStack {
             List {
+                Section {
+                    NavigationLink {
+                        ChatOperationsView(uid: uid)
+                    } label: {
+                        Label("Chatbetrieb & Tageslimits", systemImage: "slider.horizontal.3")
+                    }
+                }
                 Section {
                     Label("Nur ausdrücklich gemeldete Ausschnitte", systemImage: "hand.raised")
                         .font(.footnote).foregroundStyle(.secondary)

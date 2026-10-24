@@ -33,7 +33,7 @@ for (const flag of ['directChatEnabled', 'directChatModerationReady', 'directCha
     violations.push(`${flag}: explicit opt-in gate must remain in sanitizer and handler.`);
   }
 }
-for (const name of ['directChat', 'directChatModeration']) {
+for (const name of ['directChat', 'directChatModeration', 'directChatOperations']) {
   const block = index.slice(index.indexOf(`exports.${name} = onCall(`));
   if (!block.slice(0, block.indexOf('}));') + 4).includes('enforceAppCheck: true')) {
     violations.push(`${name}: mandatory callable App Check wiring missing.`);

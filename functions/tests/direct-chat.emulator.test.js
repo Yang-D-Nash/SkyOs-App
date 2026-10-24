@@ -11,6 +11,7 @@ const {createDirectChatHandler} = require("../src/chat/direct-chat-handler");
 const {createDirectChatPurger} = require("../src/chat/direct-chat-cleanup");
 const {readAccountWriteLifecycle, recordAccountWriteLifecycle} = require("../src/security/account-commerce-lifecycle");
 const {pairID} = require("../src/chat/direct-chat-policy");
+const {createChatOperationsHandler} = require("../src/chat/direct-chat-operations");
 const projectId = "demo-skydown-chat";
 let db, environment, app;
 const id = pairID("alice", "bob");
@@ -83,10 +84,23 @@ test("Firestore rules deny private chat and quota data to user and owner clients
     const client = environment.authenticatedContext(role === "user" ? "alice" : "owner", {role}).firestore();
     for (const key of [`directChats/${id}`, `directChats/${id}/messages/private`,
       `directChatInboxes/alice/items/${id}`, 'directChatLimits/alice',
-      'directChatOperations/dailyCapacity', 'directChatReports/private']) {
+      'directChatOperations/dailyCapacity', 'directChatReports/private', 'directChatOperationAudit/private']) {
       await assertFails(getDoc(doc(client, key)));
       await assertFails(setDoc(doc(client, key), {bypass: true}));
       await assertFails(deleteDoc(doc(client, key)));
     }
   }
+});
+
+test("parallel owner edits commit only one revision and one audit record", async () => {
+  await db.doc('system/runtimeConfig').set({directChatOperationsRevision: 0, directChatEnabled: false});
+  const control = createChatOperationsHandler({firestore: db, HttpsError,
+    assertOwner: async auth => { assert.equal(auth.token.role, 'owner'); },
+    readAccountWriteLifecycle, recordAccountWriteLifecycle, invalidateRuntimeConfigCache: () => {}, now: () => clock});
+  const change = note => ({auth: {uid: 'owner', token: {role: 'owner'}}, app: {appId: 'local'},
+    data: {action: 'saveLimits', revision: 0, note, policy: config.directChatCostPolicy}});
+  const results = await Promise.allSettled([control(change('first')), control(change('second'))]);
+  assert.equal(results.filter(row => row.status === 'fulfilled').length, 1);
+  assert.equal((await db.doc('system/runtimeConfig').get()).data().directChatOperationsRevision, 1);
+  assert.equal((await db.collection('directChatOperationAudit').get()).size, 1);
 });

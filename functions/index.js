@@ -52,6 +52,7 @@ const {bootstrapRegisteredUser} = require("./src/security/bootstrap-registered-u
 const {createDirectChatHandler} = require("./src/chat/direct-chat-handler");
 const {createDirectChatModerationHandler} = require("./src/chat/direct-chat-moderation");
 const {createDirectChatPurger} = require("./src/chat/direct-chat-cleanup");
+const {createChatOperationsHandler} = require("./src/chat/direct-chat-operations");
 const {
   areRegistrationsBlocked,
   getRuntimeConfig,
@@ -18968,6 +18969,14 @@ exports.directChatModeration = onCall({
 }, createDirectChatModerationHandler({
   firestore: admin.firestore(), HttpsError, assertOwner,
   readAccountWriteLifecycle, recordAccountWriteLifecycle,
+}));
+
+exports.directChatOperations = onCall({
+  region: "us-central1", enforceAppCheck: true, timeoutSeconds: 30,
+  memory: "256MiB", maxInstances: 1,
+}, createChatOperationsHandler({
+  firestore: admin.firestore(), HttpsError, assertOwner,
+  readAccountWriteLifecycle, recordAccountWriteLifecycle, invalidateRuntimeConfigCache,
 }));
 
 exports.directChat = onCall({

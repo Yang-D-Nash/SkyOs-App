@@ -54,4 +54,8 @@
     <string name="portfolio_work_share">Share: %1$s</string>
     <string name="portfolio_work_share_failed">Sharing could not be opened.</string>
     <string name="video_detail_filters">More filters</string>
+    <string name="buyer_color">Colour</string>
+    <string name="buyer_size">Size</string>
+    <string name="buyer_choose_size">Choose size</string>
+    <string name="buyer_choose_color">Choose colour</string>
 </resources>

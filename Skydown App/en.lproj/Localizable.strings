@@ -12,6 +12,7 @@
 "shop.selection.color" = "Color";
 "shop.selection.size" = "Size";
 "shop.selection.choose_size" = "Choose size";
+"shop.selection.choose_color" = "Choose colour";
 "shop.selection.quantity" = "Quantity";
 "shop.selection.one_color" = "One color is currently listed.";
 "shop.selection.no_sizes" = "No sizes are listed for this selection yet.";

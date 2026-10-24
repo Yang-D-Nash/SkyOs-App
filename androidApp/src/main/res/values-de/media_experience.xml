@@ -54,4 +54,8 @@
     <string name="portfolio_work_share">Teilen: %1$s</string>
     <string name="portfolio_work_share_failed">Teilen konnte nicht geöffnet werden.</string>
     <string name="video_detail_filters">Weitere Filter</string>
+    <string name="buyer_color">Farbe</string>
+    <string name="buyer_size">Größe</string>
+    <string name="buyer_choose_size">Größe wählen</string>
+    <string name="buyer_choose_color">Farbe wählen</string>
 </resources>

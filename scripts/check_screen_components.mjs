@@ -18,6 +18,7 @@ const files = new Map([
   ['Skydown App/Views/Music/ArtistVideoCatalogSection.swift', 110],
   ['Skydown App/Views/Music/VideoCatalogEditor.swift', 100],
   ['Skydown App/Views/Shop/MerchBuyerSelection.swift', 100],
+  ['androidApp/src/main/java/com/nash/skyos/ui/component/MerchBuyerPickers.kt', 100],
   ['Skydown App/Views/Home/ProjectInquiryHandoffSection.swift', 100],
   ['Skydown App/Views/Settings/SettingsRootNavigation.swift', 90],
   ['androidApp/src/main/java/com/nash/skyos/ui/component/SettingsAreaNavigation.kt', 100],

@@ -545,6 +545,8 @@ Aktuelles Paket: verbleibende Release-Risiken schrittweise schließen. Bestell-/
 
 ### Fotobasierte Markenflächen 2026-10-24
 
+- [x] Merch-Produktauswahl: vorhandene Farben/Größen als direkt sichtbare benannte Optionen statt Dropdowns, Auswahlhäkchen/Selected-Semantics, bei großer Schrift einspaltig. Mengensteuerung, Variantenauflösung, Preise und Checkout unverändert; keine erfundenen Swatches. Gesamtcheck, iOS-Debug-Build und Android-Release-Kotlin bestanden. Keine Datenänderung/Installation/Kauffreigabe; echte Varianten-/Bildwechsel-Abnahme offen. Siehe `docs/merch-visible-options-2026-10-24.md`.
+
 - [x] Settings-Einstieg: adaptive sichtbare Bereichskarten statt Menü, Icons/volle Titel/Auswahlhäkchen, bei Accessibility-Schrift einspaltig. Rollenbedingungen und Callbacks unverändert, iOS-Bereichserklärungen DE/EN lokalisiert. Benachrichtigungs-Systemaktion klarer gestaltet, keine neue Berechtigungslogik. Gesamtcheck/Modulguard sowie iOS-Debug-Build und Android-Release-Kotlin bestanden. Keine Installation; Geräteabnahme, Zustandsmodell-Parität und übrige Settings offen. Siehe `docs/settings-area-cards-2026-10-24.md`.
 
 - [x] Film-Discovery: Kategorien mit geladenen Kataloganzahlen und Auswahlhäkchen direkt sichtbar; Detailfilter für Kanal/Format/Artist/Song aufklappbar mit Aktivzähler. Bestehende Suche, Reset, Pagination und Player erhalten. Eigene native Kategoriekomponenten, statische Modulgrenzen erweitert. Gesamtcheck, iOS-Debug-Build und Android-Release-Kotlin bestanden. Keine Datenänderung/Installation; Geräteprüfung, unbekannte Kategorie-Parität und restliche Android-Lokalisierung offen. Siehe `docs/video-discovery-categories-2026-10-24.md`.

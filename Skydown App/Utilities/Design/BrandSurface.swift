@@ -453,8 +453,7 @@ struct BrandHeroPill: View {
         Button(action: onTap) {
             pillContent
         }
-        .buttonStyle(.plain)
-        .skydownTactileAction()
+        .buttonStyle(SkydownTactileButtonStyle())
     }
 
     private var pillContent: some View {

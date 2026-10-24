@@ -441,6 +441,12 @@ Aktuelles Paket: verbleibende Release-Risiken schrittweise schließen. Bestell-/
 - [x] Gerätefreie statische Prüfungen und Android `compileReleaseKotlin` erfolgreich; keine funktionalen Tests ausgeführt.
 - [ ] Ab-/Anmelden desselben Kontos während laufender Anfrage sowie visuelle Medienzustände am Gerät abnehmen. Gesamte App weiterhin nicht als 1:1 bestätigt. Keine Installation, Cloudbereitstellung oder Storeeinreichung in diesem Paket.
 
+### Gemeinsame Mikrointeraktion 2026-10-24
+
+- [x] Bestehende Druckreaktion weitergeführt statt neues Animationssystem eingeführt. iOS-Tactile-Style und Android-Pressable unterdrücken Skalierung/Versatz bei Reduce Motion. iOS-Style/Modifier ohne animierte Schatten, Sättigung und Helligkeitsfilter. Android: ein gemeinsamer Fortschritt statt drei unabhängiger Animationszustände; vertikaler Versatz in dp statt geräteabhängigen Pixeln.
+- [x] iOS SkydownBrandActionButton und BrandHeroPill verwenden nativen ButtonStyle statt zusätzlicher Zero-Duration-Long-Press-Geste. Zusätzliche lokale Selection-Haptik im ActionButton entfernt; Press-Haptik bleibt. Keine verzögerte Aktionsausführung, Timer, Netzwerk-/Firebase-Zugriffe oder dauerlaufende Animation ergänzt.
+- [x] Statische Gesamtprüfung, Swift-Parsing und Android compileReleaseKotlin erfolgreich. Keine funktionalen Tests, Performance-/Energie-/Scrollmessung, vollständiger iOS-Build oder Geräteinstallation. Andere Verwendungen des bisherigen Gesture-Modifiers sind noch nicht vollständig umgestellt; Haptik in aufrufenden Aktionen nicht global dedupliziert. Keine pauschale Leistungs- oder 1:1-Zusage.
+
 ### Home: Dramaturgie, Metapher und Fakten 2026-10-24
 
 - [x] Bestehenden Home-Hero statt Fremdentwurf weitergeführt: DE/EN „Zwischen Straße und Horizont“ und verständlicher Einstieg über Musik, Filme, Pieces und Menschen. Owner-Overrides bleiben maßgeblich und können die neuen Fallback-Texte weiterhin ersetzen.

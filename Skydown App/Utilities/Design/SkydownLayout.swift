@@ -304,16 +304,9 @@ private struct SkydownTactileButtonBody: View {
 
     var body: some View {
         configuration.label
-            .scaleEffect(configuration.isPressed ? 0.982 : 1)
+            .scaleEffect(!accessibilityReduceMotion && configuration.isPressed ? 0.982 : 1)
             .opacity(configuration.isPressed ? 0.985 : 1)
-            .saturation(configuration.isPressed ? 1.03 : 1)
-            .brightness(configuration.isPressed ? -0.01 : 0)
-            .offset(y: configuration.isPressed ? 0.8 : 0)
-            .shadow(
-                color: Color.black.opacity(configuration.isPressed ? 0.08 : 0.055),
-                radius: configuration.isPressed ? 5 : 11,
-                y: configuration.isPressed ? 2 : 6
-            )
+            .offset(y: !accessibilityReduceMotion && configuration.isPressed ? 0.8 : 0)
             .animation(
                 SkydownMotion.preferredPressInteraction(accessibilityReduceMotion: accessibilityReduceMotion),
                 value: configuration.isPressed
@@ -342,14 +335,7 @@ private struct SkydownPressFeedbackModifier: ViewModifier {
         content
             .scaleEffect(!accessibilityReduceMotion && isPressed ? pressedScale : 1)
             .opacity(isPressed ? 0.985 : 1)
-            .saturation(isPressed ? 1.03 : 1)
-            .brightness(isPressed ? -0.01 : 0)
             .offset(y: !accessibilityReduceMotion && isPressed ? pressedOffsetY : 0)
-            .shadow(
-                color: Color.black.opacity(isPressed ? 0.08 : 0.055),
-                radius: isPressed ? 5 : 11,
-                y: isPressed ? 2 : 6
-            )
             .animation(
                 SkydownMotion.preferredPressInteraction(accessibilityReduceMotion: accessibilityReduceMotion),
                 value: isPressed

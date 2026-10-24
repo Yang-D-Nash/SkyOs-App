@@ -33,7 +33,6 @@ struct SkydownBrandActionButton: View {
     var body: some View {
         Button {
             guard isEnabled && !isLoading else { return }
-            SkydownHaptics.selection()
             action()
         } label: {
             let row = HStack(spacing: SkydownLayout.stackSpacingMicro) {
@@ -74,12 +73,11 @@ struct SkydownBrandActionButton: View {
             .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
             .shadow(color: shadowColor, radius: shadowRadius, y: shadowY)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(SkydownTactileButtonStyle())
         .disabled(!isEnabled || isLoading)
         .accessibilityElement(children: .combine)
         .accessibilityValue(isLoading ? AppLocalized.text("common.loading", fallback: "Wird geladen") : "")
         .opacity(role == .muted && !isEnabled ? 0.6 : (isEnabled ? 1 : 0.78))
-        .skydownTactileAction()
     }
 
     private var foregroundColor: Color {

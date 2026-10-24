@@ -34,6 +34,7 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.composed
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import com.nash.skyos.ui.theme.skydownAccentHighlight
 import com.nash.skyos.ui.theme.skydownCardBackground
@@ -219,21 +220,12 @@ fun Modifier.skydownPressable(
     } else {
         skydownTween(SkydownMotionTokens.pressDurationMillis)
     }
-    val animatedScale by animateFloatAsState(
-        targetValue = if (isPressed) pressedScale else 1f,
+    val pressProgress by animateFloatAsState(
+        targetValue = if (isPressed) 1f else 0f,
         animationSpec = pressSpec,
-        label = "skydownPressScale",
+        label = "skydownPressProgress",
     )
-    val animatedAlpha by animateFloatAsState(
-        targetValue = if (isPressed) 0.985f else 1f,
-        animationSpec = pressSpec,
-        label = "skydownPressAlpha",
-    )
-    val animatedTranslationY by animateFloatAsState(
-        targetValue = if (isPressed) 0.8f else 0f,
-        animationSpec = pressSpec,
-        label = "skydownPressTranslationY",
-    )
+    val travelPx = with(LocalDensity.current) { 0.8.dp.toPx() }
 
     LaunchedEffect(isPressed) {
         if (isPressed && !emittedPressHaptic) {
@@ -245,10 +237,11 @@ fun Modifier.skydownPressable(
     }
 
     graphicsLayer {
-        scaleX = animatedScale
-        scaleY = animatedScale
-        alpha = animatedAlpha
-        translationY = animatedTranslationY
+        val scale = if (reduceMotion) 1f else 1f + (pressedScale.coerceIn(0.95f, 1f) - 1f) * pressProgress
+        scaleX = scale
+        scaleY = scale
+        alpha = 1f - 0.015f * pressProgress
+        translationY = if (reduceMotion) 0f else travelPx * pressProgress
     }
 }
 

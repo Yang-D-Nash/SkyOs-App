@@ -10,9 +10,16 @@ const requireCLI = createRequire(path.join(cliRoot, 'package.json'));
 const {Command} = requireCLI('./lib/command.js');
 const {requireAuth} = requireCLI('./lib/requireAuth.js');
 const {Client} = requireCLI('./lib/apiv2.js');
-const data = await readFile('/Users/yangd.nashblank/.cache/skyos-benji-profile-preview.jpg');
+const isKazzal = process.argv.includes('--kazzal');
+const artist = isKazzal ? 'kazzal' : 'benji';
+const id = isKazzal ? 'produced-with-kazzal' : 'produced-with-benji7';
+const handle = isKazzal ? 'kazzal_offiziell' : 'benji_4w';
+const source = `https://www.instagram.com/${handle}/`;
+const expectedHash = isKazzal ? '498c3dd3f44a3405e04da2e64f2a55a610a535a547e701689fd6cb6facd75794'
+  : '1b28d10738d513df906e54a7575bd0131aec3c08bf0e70c3743553749e909193';
+const data = await readFile(`/Users/yangd.nashblank/.cache/skyos-${artist}-profile-preview.jpg`);
 const hash = createHash('sha256').update(data).digest('hex');
-if (hash !== '1b28d10738d513df906e54a7575bd0131aec3c08bf0e70c3743553749e909193') throw new Error('Unreviewed image.');
+if (hash !== expectedHash) throw new Error('Unreviewed image.');
 const root = 'projects/skydown-a6add/databases/(default)/documents';
 const bucket = 'skydown-a6add.firebasestorage.app';
 const command = new Command('operator:import-benji-avatar').before(requireAuth).action(async () => {
@@ -20,16 +27,16 @@ const command = new Command('operator:import-benji-avatar').before(requireAuth).
   const storage = new Client({urlPrefix: 'https://storage.googleapis.com'});
   const document = (await firestore.get(`/${root}/videographyHubMeta/publicConfig`)).body;
   const values = structuredClone(document.fields.collaborationItems.arrayValue.values);
-  const matches = values.filter(item => item.mapValue.fields.id?.stringValue === 'produced-with-benji7');
+  const matches = values.filter(item => item.mapValue.fields.id?.stringValue === id);
   if (matches.length !== 1) throw new Error('Ambiguous collaborator.');
   const fields = matches[0].mapValue.fields;
-  if (fields.instagramURLString?.stringValue !== 'https://www.instagram.com/benji_4w/') throw new Error('Account changed.');
+  if (fields.instagramURLString?.stringValue !== source) throw new Error('Account changed.');
   if (fields.imageURLString?.stringValue || fields.imageUrl?.stringValue) {
     console.log(JSON.stringify({unchanged: true, reason: 'Existing image preserved.'})); return;
   }
-  console.log(JSON.stringify({dryRun: !process.argv.includes('--apply'), bytes: data.length, resolution: '100x100', collaborator: 'Benji7'}));
+  console.log(JSON.stringify({dryRun: !process.argv.includes('--apply'), bytes: data.length, resolution: '100x100', collaborator: id}));
   if (!process.argv.includes('--apply')) return;
-  const name = `portfolio/collaborators/benji7/avatar-${hash}.jpg`;
+  const name = `portfolio/collaborators/${isKazzal ? 'kazzal' : 'benji7'}/avatar-${hash}.jpg`;
   const endpoint = `/storage/v1/b/${bucket}/o/${encodeURIComponent(name)}`;
   const existing = await storage.get(endpoint, {resolveOnHTTPError: true});
   let metadata;
@@ -37,7 +44,7 @@ const command = new Command('operator:import-benji-avatar').before(requireAuth).
   else if (existing.status === 404) {
     const boundary = `skyos-${randomUUID()}`;
     const object = {name, contentType: 'image/jpeg', cacheControl: 'public,max-age=31536000,immutable',
-      metadata: {sha256: hash, source: 'https://www.instagram.com/benji_4w/', firebaseStorageDownloadTokens: randomUUID()}};
+      metadata: {sha256: hash, source, firebaseStorageDownloadTokens: randomUUID()}};
     const body = Buffer.concat([Buffer.from(`--${boundary}\r\nContent-Type: application/json\r\n\r\n${JSON.stringify(object)}\r\n--${boundary}\r\nContent-Type: image/jpeg\r\n\r\n`), data, Buffer.from(`\r\n--${boundary}--\r\n`)]);
     metadata = (await storage.request({method: 'POST', path: `/upload/storage/v1/b/${bucket}/o`,
       queryParams: {uploadType: 'multipart', ifGenerationMatch: '0'},

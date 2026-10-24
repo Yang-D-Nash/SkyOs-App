@@ -64,6 +64,12 @@ final class AIConversationHistoryWindow: ObservableObject {
                 case .success(let page):
                     if !self.loadingPage { self.isLoading = false }
                     self.isCached = page.isFromCache
+                    // A cache callback cannot prove recovery. Clear only the listener's
+                    // own error once a confirmed server snapshot arrives.
+                    if !page.isFromCache && self.observationFailed {
+                        self.observationFailed = false
+                        self.errorMessage = nil
+                    }
                     if !page.isFromCache && !self.seeded {
                         self.seeded = true
                         self.sessionReads = page.sessionReadCount
@@ -79,6 +85,14 @@ final class AIConversationHistoryWindow: ObservableObject {
                 }
             }
         }
+    }
+
+    /// Preserve pagination/cursor budgets on a failed older-page request.
+    /// A failed listener needs explicit reattachment instead.
+    func retry() async {
+        guard !isLoading, !isLoadingThread else { return }
+        if observationFailed || !canLoadMore { reload() }
+        else { await loadMore() }
     }
 
     func reload() {

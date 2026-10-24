@@ -37,6 +37,19 @@ Keine Funktionstests ausgeführt.
 
 ## Nachweis
 
+### Nachfolgende Recovery-Korrektur
+
+Bestätigte Server-Snapshots löschen jetzt einen vorherigen Listener-Fehler und setzen
+dessen Failure-Marker zurück. Cache-Snapshots gelten nicht als Recovery; ein separater
+Paginationfehler wird durch einen gewöhnlichen Listener-Snapshot nicht gelöscht.
+Explizites globales Retry wiederholt bei intaktem Listener die ältere Seite über den
+bestehenden Cursor und dieselben Readlimits; bei Listenerfehler wird neu verbunden.
+Während eines Fehlers gibt es nicht zusätzlich einen zweiten Reload-Button.
+Keine automatische Wiederholung, keine erweiterten Datenrechte oder Readbudgets.
+Android bleibt unverändert. Netzwerkwechsel-/Fehlerabnahme am Gerät weiterhin offen.
+Statischer Gesamtcheck bestanden (`/tmp/skyos-history-recovery-quality.log`),
+iOS unsignierter Debug-Build erfolgreich (`/tmp/skyos-history-recovery-ios.log`).
+
 Gerätefreier Gesamtcheck inklusive Chat-/KI-/Komponentengrenzen bestanden
 (`/tmp/skyos-chat-composer-quality.log`), iOS unsignierter Debug-Build `BUILD SUCCEEDED`
 (`/tmp/skyos-chat-composer-ios.log`). Android nicht geändert oder neu gebaut.

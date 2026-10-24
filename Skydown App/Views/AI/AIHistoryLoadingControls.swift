@@ -30,7 +30,7 @@ struct AIHistoryLoadingControls: View {
             } else if (thread ? history.threadError : history.errorMessage) != nil {
                 Button {
                     if thread { Task { await history.loadOlderMessages() } }
-                    else { history.reload() }
+                    else { Task { await history.retry() } }
                 } label: {
                     Label(AppLocalized.text("ai.history.retry", fallback: "Try again"), systemImage: "arrow.clockwise")
                         .font(.subheadline.weight(.semibold))
@@ -51,7 +51,7 @@ struct AIHistoryLoadingControls: View {
                 .frame(minHeight: SkydownLayout.minimumTouchTarget)
                 .disabled(isBusy)
             }
-            if !thread {
+            if !thread && history.errorMessage == nil {
                 Button(AppLocalized.text("ai.history.refresh", fallback: "Reload history"), systemImage: "arrow.clockwise") { history.reload() }
                     .font(.caption.weight(.semibold))
                     .frame(minHeight: SkydownLayout.minimumTouchTarget)

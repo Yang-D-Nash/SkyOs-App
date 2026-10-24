@@ -441,8 +441,14 @@ Aktuelles Paket: verbleibende Release-Risiken schrittweise schließen. Bestell-/
 - [x] Gerätefreie statische Prüfungen und Android `compileReleaseKotlin` erfolgreich; keine funktionalen Tests ausgeführt.
 - [ ] Ab-/Anmelden desselben Kontos während laufender Anfrage sowie visuelle Medienzustände am Gerät abnehmen. Gesamte App weiterhin nicht als 1:1 bestätigt. Keine Installation, Cloudbereitstellung oder Storeeinreichung in diesem Paket.
 
+### Medienwelt: native Hero-Grundlage 2026-10-24
+
+- [x] iOS BrandHeroSurface/Android BrandHeroCard unterstützen optionale lokale Bildquellen als Hintergrund/Fallback. Vorhandene Owner-URL hat Vorrang; bei Laden/Fehler lokales Motiv, andernfalls dunkle Grundfläche. Helle Schrift bleibt nicht mehr auf einer hellen leeren Bildfläche stehen. Bild-Scrim auf beiden Plattformen verstärkt; dekorative Bilder ohne zusätzliche Screenreader-Ausgabe.
+- [ ] Yotta-Entwürfe noch nicht als Standardbilder eingebunden. Rechte-/Motivfreigabe, Ausschnitt, tatsächliche Kontraste, Hell/Dunkel und visuelle Abnahme bleiben offen. Keine Behauptung, eine feste Deckkraft garantiere WCAG-Kontrast für jedes Foto. Keine neuen Downloads, Listener oder Hintergrundvideos durch die optionale lokale API.
+- [x] Statische Gesamtguards und Swift-Frontend-Parsing erfolgreich; Android compileReleaseKotlin erfolgreich. Kein vollständiger iOS-Build, keine funktionalen Tests, keine Installation oder Veröffentlichung.
+
 ### Instagram-Portfolio-Abgleich 2026-10-24
 
 - [x] Beide sichtbaren Profilraster geprüft: 24 Nash-/14 Skydown-Positionen, 36 unterschiedliche Beitragsseiten plus ein zusätzliches Reel. Kein vollständiger Archiv-/Story-Audit behauptet.
 - [x] Firebase: Kazzal und Benji7 ergänzt; Adnan-/J3r-ry-Instagram-Links und drei Live-Clip-Credits korrigiert. Cop nach Owner-Bestätigung ausschließlich Adnan zugeordnet. Vier Dokumente atomar geändert und zurückgelesen; erneuter Dry-Run ohne Änderungen.
-- [ ] Weitere Festival-Auftritts-Credits von direkten Partnerschaften unterscheiden; BL4NK-Anzeigename bestätigen; mehrere Werke pro Collaborator zugänglich machen. Details und Quellen: `docs/instagram-portfolio-audit-2026-10-24.md`.
+- [ ] Weitere Festival-Auftritts-Credits von direkten Partnerschaften unterscheiden; Blank ist inzwischen als Anzeigename vom Owner bestätigt, öffentliche Erfassung noch offen; mehrere Werke pro Collaborator zugänglich machen. Details und Quellen: `docs/instagram-portfolio-audit-2026-10-24.md`.

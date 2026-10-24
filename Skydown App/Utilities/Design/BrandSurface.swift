@@ -90,6 +90,7 @@ struct BrandHeroSurface<Footer: View>: View {
     let subtitle: String
     let detail: String?
     let backgroundImageURL: String?
+    let backgroundImageName: String?
     let accent: Color
     let secondaryAccent: Color
     let marks: [BrandMark]
@@ -111,6 +112,7 @@ struct BrandHeroSurface<Footer: View>: View {
         subtitle: String,
         detail: String? = nil,
         backgroundImageURL: String? = nil,
+        backgroundImageName: String? = nil,
         accent: Color,
         secondaryAccent: Color,
         marks: [BrandMark] = [],
@@ -126,6 +128,7 @@ struct BrandHeroSurface<Footer: View>: View {
         self.subtitle = subtitle
         self.detail = detail
         self.backgroundImageURL = backgroundImageURL
+        self.backgroundImageName = backgroundImageName
         self.accent = accent
         self.secondaryAccent = secondaryAccent
         self.marks = marks
@@ -139,7 +142,9 @@ struct BrandHeroSurface<Footer: View>: View {
     var body: some View {
         let isCompactHero = horizontalSizeClass == .compact
         let capShape = skydownHomeHeroContainerShape(immersive: immersive)
-        let hasBackgroundImage = !(backgroundImageURL?.isEmpty ?? true)
+        let remoteImage = backgroundImageURL?.trimmingCharacters(in: .whitespacesAndNewlines)
+        let localImage = backgroundImageName?.trimmingCharacters(in: .whitespacesAndNewlines)
+        let hasBackgroundImage = !(remoteImage?.isEmpty ?? true) || !(localImage?.isEmpty ?? true)
         let titleColor = hasBackgroundImage ? Color.white : AppColors.text(for: colorScheme)
         let subtitleColor = hasBackgroundImage ? Color.white.opacity(0.84) : AppColors.secondaryText(for: colorScheme).opacity(0.96)
         let detailColor = hasBackgroundImage ? Color.white.opacity(0.86) : AppColors.text(for: colorScheme).opacity(0.86)
@@ -272,20 +277,27 @@ struct BrandHeroSurface<Footer: View>: View {
                         )
                     )
 
-                if let backgroundImageURL, let url = URL(string: backgroundImageURL) {
-                    AsyncImage(url: url) { phase in
-                        switch phase {
-                        case .success(let image):
-                            image
-                                .resizable()
-                                .scaledToFill()
-                                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                                .clipped()
-                        default:
-                            Color.clear
+                if hasBackgroundImage {
+                    // White foreground remains readable while offline/loading or on an invalid URL.
+                    capShape.fill(Color.black)
+                    Group {
+                        if let remoteImage, !remoteImage.isEmpty, let url = URL(string: remoteImage) {
+                            AsyncImage(url: url) { phase in
+                                if case .success(let image) = phase {
+                                    image.resizable().scaledToFill()
+                                } else if let localImage, !localImage.isEmpty {
+                                    Image(localImage).resizable().scaledToFill()
+                                } else {
+                                    Color.clear
+                                }
+                            }
+                        } else if let localImage, !localImage.isEmpty {
+                            Image(localImage).resizable().scaledToFill()
                         }
                     }
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .clipShape(capShape)
+                    .accessibilityHidden(true)
 
                     capShape
                         .fill(
@@ -302,7 +314,7 @@ struct BrandHeroSurface<Footer: View>: View {
                         )
 
                     capShape
-                        .fill(Color.black.opacity(colorScheme == .dark ? 0.10 : 0.08))
+                        .fill(Color.black.opacity(0.45))
 
                     capShape
                         .fill(

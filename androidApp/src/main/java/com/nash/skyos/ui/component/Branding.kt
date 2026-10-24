@@ -103,6 +103,7 @@ fun BrandHeroCard(
     detail: String? = null,
     modifier: Modifier = Modifier,
     backgroundImageUrl: String? = null,
+    @DrawableRes backgroundImageRes: Int? = null,
     accent: Color = MaterialTheme.colorScheme.primary,
     secondaryAccent: Color = MaterialTheme.colorScheme.secondary,
     marks: List<BrandArtwork> = emptyList(),
@@ -125,7 +126,8 @@ fun BrandHeroCard(
         immersive -> RoundedCornerShape(topStart = r, topEnd = r, bottomStart = 0.dp, bottomEnd = 0.dp)
         else -> RoundedCornerShape(r)
     }
-    val hasBackgroundImage = !backgroundImageUrl.isNullOrBlank()
+    val remoteImage = backgroundImageUrl?.trim()?.takeIf { it.isNotEmpty() }
+    val hasBackgroundImage = remoteImage != null || backgroundImageRes != null
     val titleColor = if (hasBackgroundImage) Color.White else colorScheme.skydownText()
     val subtitleColor = if (hasBackgroundImage) {
         Color.White.copy(alpha = 0.84f)
@@ -267,10 +269,13 @@ fun BrandHeroCard(
                 Box(
                     modifier = Modifier
                         .matchParentSize()
-                        .clip(shape),
+                        .clip(shape)
+                        .background(Color.Black),
                 ) {
                     AsyncImage(
-                        model = backgroundImageUrl,
+                        model = remoteImage ?: backgroundImageRes,
+                        placeholder = backgroundImageRes?.let { painterResource(it) },
+                        error = backgroundImageRes?.let { painterResource(it) },
                         contentDescription = null,
                         modifier = Modifier.matchParentSize(),
                         contentScale = ContentScale.Crop,
@@ -297,7 +302,7 @@ fun BrandHeroCard(
             Box(
                 modifier = Modifier
                     .matchParentSize()
-                    .background(Color.Black.copy(alpha = if (isDarkPalette) 0.10f else 0.08f)),
+                    .background(Color.Black.copy(alpha = 0.45f)),
             )
 
             Box(

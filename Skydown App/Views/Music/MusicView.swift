@@ -92,6 +92,7 @@ struct MusicView: View {
     @State private var selectedArtist: String
     @State private var artistSearch = ""
     @State private var artistPage = 0
+    @State private var trackLimit = 4
     @State private var artistRailPosition: String?
     @State private var sheetPresentation = SkydownQueuedPresentation<MusicPresentedSheet>()
     @State private var stageMotionTrigger = 0
@@ -237,6 +238,8 @@ struct MusicView: View {
                     }
                 }
                 .onChange(of: selectedArtist) { _, newArtist in
+                    trackLimit = 4
+                    audioManager.stop()
                     onArtistContextChange?(newArtist)
                 }
                 .onChange(of: artists) { _, updatedArtists in
@@ -358,7 +361,7 @@ struct MusicView: View {
                 }
                 .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
             } else if !viewModel.tracks.isEmpty {
-                ForEach(Array(viewModel.tracks.prefix(4))) { track in
+                ForEach(Array(viewModel.tracks.prefix(trackLimit))) { track in
                     let relatedVideos = videoCatalogViewModel.videos(matchingTrackTitle: track.trackName)
                     MusicPreviewTrackRow(
                         title: track.trackName,
@@ -372,7 +375,10 @@ struct MusicView: View {
                         onActivate: {
                             audioManager.playPreview(for: track)
                         },
-                        onOpenOriginal: track.externalURL.flatMap(URL.init(string:)).map { url in { openURL(url) } },
+                        onOpenOriginal: track.externalURL.flatMap(URL.init(string:)).map { url in {
+                            audioManager.stop()
+                            openURL(url)
+                        } },
                         relatedVideoCount: relatedVideos.count,
                         onOpenRelatedVideo: relatedVideos.first?.youTubeItem.map { item in
                             { presentVideo(item) }
@@ -380,9 +386,21 @@ struct MusicView: View {
                         relatedVideoItems: relatedVideos.compactMap(\.youTubeItem),
                         onSelectRelatedVideo: presentVideo
                     )
-                    if track.trackId != viewModel.tracks.prefix(4).last?.trackId {
+                    if track.trackId != viewModel.tracks.prefix(trackLimit).last?.trackId {
                         Divider().overlay(AppColors.secondaryText(for: colorScheme).opacity(0.14))
                     }
+                }
+                if viewModel.tracks.count > trackLimit {
+                    Button(AppLocalized.text("music.tracks.more", fallback: "More songs")) {
+                        trackLimit = min(trackLimit + 6, viewModel.tracks.count)
+                    }
+                    .frame(minHeight: SkydownLayout.minimumTouchTarget)
+                    .accessibilityIdentifier("music.tracks.more")
+                }
+                if trackLimit > 4 {
+                    Button(AppLocalized.text("music.tracks.less", fallback: "Fewer songs")) { trackLimit = 4 }
+                        .frame(minHeight: SkydownLayout.minimumTouchTarget)
+                        .accessibilityIdentifier("music.tracks.less")
                 }
             } else {
                 Text("Für diesen Artist sind noch keine Songs im Feed.")
@@ -498,6 +516,7 @@ struct MusicView: View {
     }
 
     private func presentVideo(_ item: SkydownYouTubeVideoItem) {
+        audioManager.stop()
         // A video is presented in-app so music context remains intact when the
         // listener returns to their current artist and track.
         sheetPresentation.request(.youTube(item))

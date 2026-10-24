@@ -7,6 +7,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import java.text.Normalizer
 import java.util.Locale
+import java.util.concurrent.atomic.AtomicLong
 
 class ArtistVideoCatalogViewModel : ViewModel() {
     private val items = MutableStateFlow<List<VideoHubItem>>(emptyList())
@@ -17,20 +18,27 @@ class ArtistVideoCatalogViewModel : ViewModel() {
     val isLoading = loading.asStateFlow()
     private val service = VideoHubService()
     private var stop: (() -> Unit)? = null
+    private val generation = AtomicLong()
     init { reload() }
 
     fun reload() {
+        val request = generation.incrementAndGet()
         stop?.invoke()
         loading.value = true
         failed.value = false
         stop = service.observeVideos(isAdmin = false) { result ->
+            if (generation.get() != request) return@observeVideos
             loading.value = false
             failed.value = result.isFailure
             items.value = result.getOrDefault(emptyList()).filter { it.isPublic && it.isYouTubeSource }
         }
     }
 
-    override fun onCleared() { stop?.invoke() }
+    override fun onCleared() {
+        generation.incrementAndGet()
+        stop?.invoke()
+        stop = null
+    }
 
     companion object {
         fun key(value: String): String = Normalizer.normalize(value, Normalizer.Form.NFD)

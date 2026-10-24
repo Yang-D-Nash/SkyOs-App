@@ -1724,6 +1724,8 @@
 "music.experience.enter" = "Künstlerwelt öffnen";
 "music.experience.subtitle" = "Aus dem Studio. Auf die Straße.";
 "music.experience.shelf_hint" = "Wische durch die Künstler. Wähle einen Namen und entdecke seine Welt.";
+"music.tracks.more" = "Weitere Songs";
+"music.tracks.less" = "Weniger Songs";
 "music.experience.select_hint" = "Diesen Künstler auf der Bühne anzeigen";
 "music.player.unavailable_hint" = "Für diesen Track ist keine unterstützte Spotify-Einbettung hinterlegt. Schließe den Player oder nutze den externen Link, falls vorhanden.";
 "notes.action.working" = "Änderung wird übernommen …";

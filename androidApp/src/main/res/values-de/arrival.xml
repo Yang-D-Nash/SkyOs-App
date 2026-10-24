@@ -15,4 +15,6 @@
     <string name="arrival_music_detail">Artists &amp; Releases</string>
     <string name="arrival_video_detail">Filme &amp; Projekte</string>
     <string name="arrival_shop_detail">Kollektionen &amp; Pieces</string>
+    <string name="music_tracks_more">Weitere Songs</string>
+    <string name="music_tracks_less">Weniger Songs</string>
 </resources>

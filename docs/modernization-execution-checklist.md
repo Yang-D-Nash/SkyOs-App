@@ -441,6 +441,12 @@ Aktuelles Paket: verbleibende Release-Risiken schrittweise schließen. Bestell-/
 - [x] Gerätefreie statische Prüfungen und Android `compileReleaseKotlin` erfolgreich; keine funktionalen Tests ausgeführt.
 - [ ] Ab-/Anmelden desselben Kontos während laufender Anfrage sowie visuelle Medienzustände am Gerät abnehmen. Gesamte App weiterhin nicht als 1:1 bestätigt. Keine Installation, Cloudbereitstellung oder Storeeinreichung in diesem Paket.
 
+### Musik-Songkatalog und Medienwechsel 2026-10-24
+
+- [x] iOS-Musikfokus nicht länger auf vier Songs ohne Erweiterung begrenzt: zunächst vier, danach je sechs weitere; separate Rückkehr zu vier. Android ArtistMusicVideoCatalog ersetzt sofortiges Alle-Aufklappen durch denselben schrittweisen Umfang. Neue Aktionen DE/EN lokalisiert. Nur bereits geladene Songs, keine zusätzliche Netzwerkpaginierung behauptet.
+- [x] iOS stoppt Hörprobe ausdrücklich beim Künstlerwechsel, vor zugehörigem Video und vor externem Songoriginal. Android-Menü für zugehörige Videos verwirft offenen Zustand bei geänderter Video-ID-Liste. Android-Video-ViewModel verwirft alte Listenerantworten nach Reload/Cleared über Generation; vorhandener iOS-Generationsschutz bleibt unverändert.
+- [ ] End-to-End-Abnahme: Künstler → Song → mehrere zugehörige Clips → zurück, externe Provider, Hintergrund, Reload während Antwort, Auswahlwechsel während Streaming sowie überarbeitete Layouts. Keine neue Zuordnung aus unbekannten Song-IDs erfunden; vorhandener Titel-Fallback und dessen Grenzen bleiben eigenständiger Restpunkt.
+
 ### Gesamtabschluss und Home-Medienziele 2026-10-24
 
 - [x] Bestehenden Gesamtplan `app-parity-master-plan-2026-10-22.md` um verbindliche Fortschreibung erweitert: High-End-Gestaltung zusätzlich zur Parität, 16 Abnahmebereiche, gemeinsame Qualitätsgates und konkrete bekannte Lücken. Kein Gesamtabschluss behauptet. Quellenindex 142 Swift-/27 Kotlin-Dateien separat; keine Gleichsetzung Datei = Screen oder indexiert = vollständig auditiert.

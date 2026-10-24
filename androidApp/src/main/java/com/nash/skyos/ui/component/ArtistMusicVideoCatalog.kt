@@ -9,6 +9,8 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import com.nash.skyos.R
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -58,7 +60,7 @@ fun ArtistMusicVideoCatalog(
     var selected by remember(artist) { mutableStateOf<VideoHubItem?>(null) }
     var search by rememberSaveable(artist) { mutableStateOf("") }
     var limit by rememberSaveable(artist) { mutableIntStateOf(6) }
-    var expanded by rememberSaveable(artist) { mutableStateOf(false) }
+    var trackLimit by rememberSaveable(artist) { mutableIntStateOf(4) }
     var format by rememberSaveable(artist) { mutableStateOf("") }
     var category by rememberSaveable(artist) { mutableStateOf("") }
     var categoryMenu by remember(artist) { mutableStateOf(false) }
@@ -86,7 +88,7 @@ fun ArtistMusicVideoCatalog(
                 Text(tracksError, color = MaterialTheme.colorScheme.error)
             } else if (tracks.isNotEmpty()) {
                 Text("Songs", style = MaterialTheme.typography.titleMedium)
-                tracks.take(if (expanded) tracks.size else 4).forEach { track ->
+                tracks.take(trackLimit).forEach { track ->
                     MusicPreviewSongRow(track = track, artist = artist,
                         requested = previewTrack == track.trackId,
                         playing = previewTrack == track.trackId && playing,
@@ -115,8 +117,12 @@ fun ArtistMusicVideoCatalog(
                     }
                     if (related.isNotEmpty()) RelatedVideoMenu(related, openVideo)
                 }
-                if (tracks.size > 4) TextButton(onClick = { expanded = !expanded }) {
-                    Text(if (expanded) "Weniger Songs" else "Alle Songs (${tracks.size})")
+                if (tracks.size > trackLimit) TextButton(onClick = { trackLimit = (trackLimit + 6).coerceAtMost(tracks.size) },
+                    modifier = Modifier.heightIn(min = 48.dp)) {
+                    Text(stringResource(R.string.music_tracks_more))
+                }
+                if (trackLimit > 4) TextButton(onClick = { trackLimit = 4 }, modifier = Modifier.heightIn(min = 48.dp)) {
+                    Text(stringResource(R.string.music_tracks_less))
                 }
             }
             Text("Songs & Videos", style = MaterialTheme.typography.titleMedium)
@@ -176,7 +182,7 @@ fun ArtistMusicVideoCatalog(
 
 @Composable
 private fun RelatedVideoMenu(videos: List<VideoHubItem>, onSelect: (VideoHubItem) -> Unit) {
-    var expanded by remember { mutableStateOf(false) }
+    var expanded by remember(videos.map { it.id }) { mutableStateOf(false) }
     Column {
         TextButton(onClick = { if (videos.size == 1) onSelect(videos.first()) else expanded = true },
             modifier = Modifier.heightIn(min = 48.dp)) {

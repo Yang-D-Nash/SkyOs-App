@@ -20,11 +20,22 @@ struct AIHistoryLoadingControls: View {
                 }
             }
             if let error = thread ? history.threadError : history.errorMessage {
-                Text(error).font(.caption).foregroundStyle(AppColors.error(for: colorScheme))
+                Label(error, systemImage: "exclamationmark.bubble")
+                    .font(.subheadline).foregroundStyle(AppColors.error(for: colorScheme))
+                    .fixedSize(horizontal: false, vertical: true)
             }
             if thread ? history.isLoadingThread : history.isLoading {
                 ProgressView(AppLocalized.text("ai.history.loading", fallback: "Loading history …"))
                     .font(.caption).frame(minHeight: SkydownLayout.minimumTouchTarget)
+            } else if (thread ? history.threadError : history.errorMessage) != nil {
+                Button {
+                    if thread { Task { await history.loadOlderMessages() } }
+                    else { history.reload() }
+                } label: {
+                    Label(AppLocalized.text("ai.history.retry", fallback: "Try again"), systemImage: "arrow.clockwise")
+                        .font(.subheadline.weight(.semibold))
+                        .frame(minHeight: SkydownLayout.minimumTouchTarget)
+                }.disabled(isBusy)
             } else if thread ? history.canLoadOlderMessages : history.canLoadMore {
                 Button {
                     Task {

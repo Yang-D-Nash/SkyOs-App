@@ -13,6 +13,11 @@
 "shop.selection.size" = "Size";
 "shop.selection.choose_size" = "Choose size";
 "shop.selection.choose_color" = "Choose colour";
+"chat.composer.message" = "Message";
+"chat.composer.send" = "Send message";
+"chat.composer.sending" = "Processing";
+"chat.composer.too_long" = "Maximum 2,000 characters. Shorten the message before sending.";
+"ai.history.retry" = "Try again";
 "shop.selection.quantity" = "Quantity";
 "shop.selection.one_color" = "One color is currently listed.";
 "shop.selection.no_sizes" = "No sizes are listed for this selection yet.";

@@ -13,6 +13,11 @@
 "shop.selection.size" = "Größe";
 "shop.selection.choose_size" = "Größe wählen";
 "shop.selection.choose_color" = "Farbe wählen";
+"chat.composer.message" = "Nachricht";
+"chat.composer.send" = "Nachricht senden";
+"chat.composer.sending" = "Wird verarbeitet";
+"chat.composer.too_long" = "Maximal 2.000 Zeichen. Kürze die Nachricht vor dem Senden.";
+"ai.history.retry" = "Erneut versuchen";
 "shop.selection.quantity" = "Anzahl";
 "shop.selection.one_color" = "Aktuell ist eine Farbe hinterlegt.";
 "shop.selection.no_sizes" = "Für diese Auswahl sind noch keine Größen hinterlegt.";

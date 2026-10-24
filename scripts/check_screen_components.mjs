@@ -5,6 +5,7 @@ import { resolve } from 'node:path';
 const root = fileURLToPath(new URL('../', import.meta.url));
 const files = new Map([
   ['Skydown App/Views/AI/AIHistoryLoadingControls.swift', 80],
+  ['Skydown App/Views/Chat/DirectChatComposer.swift', 100],
   ['Skydown App/Views/Shop/MerchFinalConfirmSheet.swift', 240],
   ['Skydown App/Views/Cart/SubView/CartSubmitBar.swift', 110],
   ['Skydown App/Views/Cart/SubView/CartCheckoutRecoveryCard.swift', 80],

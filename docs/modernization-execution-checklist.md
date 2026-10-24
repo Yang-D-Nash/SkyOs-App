@@ -545,6 +545,8 @@ Aktuelles Paket: verbleibende Release-Risiken schrittweise schließen. Bestell-/
 
 ### Fotobasierte Markenflächen 2026-10-24
 
+- [x] iOS-Chat-Eingabe modularisiert: Entwurf/Sendecallback getrennt von Präsentation, Zeichenlimit/Zähler/Fehler sichtbar, kein stilles Abschneiden, Busy-Rückmeldung, interaktives Tastaturdismiss. iOS-KI-Verlaufsfehler mit explizitem Retry über bestehende Cursor-/Reload-Pfade. Gesamtcheck und iOS-Debug-Build bestanden. Keine Cloudänderung/Installation. Android-Nutzerchat-Oberfläche und funktionale Abnahme weiterhin offen; keine 1:1-Parität behauptet. Siehe `docs/chat-composer-recovery-2026-10-24.md`.
+
 - [x] Merch-Produktauswahl: vorhandene Farben/Größen als direkt sichtbare benannte Optionen statt Dropdowns, Auswahlhäkchen/Selected-Semantics, bei großer Schrift einspaltig. Mengensteuerung, Variantenauflösung, Preise und Checkout unverändert; keine erfundenen Swatches. Gesamtcheck, iOS-Debug-Build und Android-Release-Kotlin bestanden. Keine Datenänderung/Installation/Kauffreigabe; echte Varianten-/Bildwechsel-Abnahme offen. Siehe `docs/merch-visible-options-2026-10-24.md`.
 
 - [x] Settings-Einstieg: adaptive sichtbare Bereichskarten statt Menü, Icons/volle Titel/Auswahlhäkchen, bei Accessibility-Schrift einspaltig. Rollenbedingungen und Callbacks unverändert, iOS-Bereichserklärungen DE/EN lokalisiert. Benachrichtigungs-Systemaktion klarer gestaltet, keine neue Berechtigungslogik. Gesamtcheck/Modulguard sowie iOS-Debug-Build und Android-Release-Kotlin bestanden. Keine Installation; Geräteabnahme, Zustandsmodell-Parität und übrige Settings offen. Siehe `docs/settings-area-cards-2026-10-24.md`.

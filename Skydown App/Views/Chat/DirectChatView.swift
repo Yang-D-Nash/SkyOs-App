@@ -207,22 +207,17 @@ private struct DirectChatConversationView: View {
             }
         }
         .listStyle(.plain)
+        .scrollDismissesKeyboard(.interactively)
         .navigationTitle(chat.peer.name)
         .navigationBarTitleDisplayMode(.inline)
         .refreshable { await store.open(chat) }
         .task(id: chat.id) { await store.open(chat) }
         .safeAreaInset(edge: .bottom) {
             if chat.status == "active" && store.profile?.disabled != true {
-                HStack(alignment: .bottom) {
-                    TextField("Nachricht", text: $draft, axis: .vertical).lineLimit(1...5)
-                        .padding(12).background(.quaternary, in: RoundedRectangle(cornerRadius: 18))
-                    Button("Senden", systemImage: "arrow.up.circle.fill") {
-                        let text = draft
-                        Task { if await store.send(chat: chat, text: text), draft == text { draft = "" } }
-                    }
-                    .labelStyle(.iconOnly).font(.title).frame(minWidth: 44, minHeight: 44)
-                    .disabled(store.busy || draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || draft.count > 2000)
-                }.padding().background(.regularMaterial)
+                DirectChatComposer(draft: $draft, busy: store.busy) {
+                    let text = draft
+                    Task { if await store.send(chat: chat, text: text), draft == text { draft = "" } }
+                }
             }
         }
         .toolbar {

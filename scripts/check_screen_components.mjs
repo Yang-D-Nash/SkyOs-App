@@ -25,6 +25,7 @@ const files = new Map([
   ['Skydown App/Views/Shop/ShopEditorialArtwork.swift', 80],
   ['Skydown App/Views/Music/ProducedWithArtistRow.swift', 180],
   ['Skydown App/Views/Music/CollaborationSocialActions.swift', 100],
+  ['Skydown App/Views/Music/CollaborationPortfolio.swift', 130],
   ['Skydown App/Views/Music/VideoEquipmentDetailSheet.swift', 110],
   ['Skydown App/Views/Music/VideoFocusDetails.swift', 90],
   ['Skydown App/Views/Music/VideoClipSelectionRow.swift', 90],

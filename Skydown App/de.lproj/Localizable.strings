@@ -1802,3 +1802,10 @@
 "ai.history.n_loaded" = "%d geladene Anfragen";
 "ai.history.preview" = "Chat öffnen, um die Nachrichten zu laden.";
 "collaboration.works" = "Verknüpfte Arbeiten";
+"collaboration.people.search" = "Menschen und Kollabos finden";
+"collaboration.people.no_results" = "Keine passenden Menschen oder Kollabos gefunden.";
+"collaboration.portfolio.pending" = "Hier erscheinen Arbeiten, sobald ihre Credits bestätigt und verknüpft sind.";
+"collaboration.portfolio.search" = "Arbeiten durchsuchen";
+"collaboration.portfolio.no_results" = "Keine passenden Arbeiten. Versuche einen anderen Titel.";
+"collaboration.portfolio.more" = "Weitere Arbeiten zeigen";
+"collaboration.portfolio.reset" = "Suche zurücksetzen";

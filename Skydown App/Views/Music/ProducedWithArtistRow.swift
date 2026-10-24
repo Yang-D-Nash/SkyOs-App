@@ -81,23 +81,7 @@ struct ProducedWithArtistRow: View {
                     spotifyURL: spotifyURL, instagramURL: instagramURL, youtubeURL: youtubeURL,
                     colorScheme: colorScheme, onOpenYouTube: onOpenYouTube
                 )
-                if !works.isEmpty {
-                    DisclosureGroup {
-                        ForEach(works) { work in
-                            SkydownBrandActionButton(
-                                title: work.title, systemImage: "play.rectangle",
-                                accent: AppColors.accentMystic(for: colorScheme),
-                                colorScheme: colorScheme, role: .muted,
-                                action: { onOpenYouTube(work.urlString) }
-                            )
-                        }
-                    } label: {
-                        Text("\(AppLocalized.text("collaboration.works", fallback: "Linked works")) · \(works.count)")
-                            .font(AppTypography.buttonLabel)
-                            .fixedSize(horizontal: false, vertical: true)
-                            .frame(minHeight: SkydownLayout.minimumTouchTarget)
-                    }
-                }
+                CollaborationPortfolio(works: works, colorScheme: colorScheme, onOpen: onOpenYouTube)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }

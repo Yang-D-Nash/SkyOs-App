@@ -1,4 +1,12 @@
 <resources>
+    <string name="collaboration_people_search">Find people and collaborations</string>
+    <string name="collaboration_people_no_results">No matching people or collaborations.</string>
+    <string name="collaboration_portfolio_pending">Linked works will appear here once their credits are confirmed.</string>
+    <string name="collaboration_portfolio_search">Search works</string>
+    <string name="collaboration_portfolio_no_results">No matching works. Try another title.</string>
+    <string name="collaboration_portfolio_more">Show more works</string>
+    <string name="collaboration_portfolio_reset">Clear search</string>
+    <string name="collaboration_portfolio_results">Results</string>
     <string name="collaboration_works">Linked works</string>
     <string name="media_embed_loading">Loading player…</string>
     <string name="media_embed_failed">The player could not load. Check your connection, reload or open YouTube.</string>

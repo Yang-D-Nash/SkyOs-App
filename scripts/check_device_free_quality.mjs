@@ -14,6 +14,7 @@ const checks = [
   'check_merch_maintenance_boundaries.mjs',
   'check_android_checkout_pending.mjs',
   'check_legal_identity_boundaries.mjs',
+  'check_collaboration_portfolio_boundaries.mjs',
 ];
 let failed = false;
 for (const check of checks) {

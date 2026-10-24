@@ -39,6 +39,7 @@ struct SkydownAtmosphereBackdrop: View {
     var showsLuminanceScrim: Bool = true
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+    @Environment(\.colorSchemeContrast) private var contrast
 
     private var light: Color {
         switch state {
@@ -55,7 +56,7 @@ struct SkydownAtmosphereBackdrop: View {
             // Use luminance as alpha rather than displaying its rectangular canvas.
             let width = min(geometry.size.width * 0.94, geometry.size.height * 0.72)
             ZStack {
-                if !reduceTransparency {
+                if !reduceTransparency && contrast != .increased {
                     // Procedural light fields, without timers, blur or network media.
                     Canvas { context, size in
                         for index in 0..<4 {
@@ -71,6 +72,19 @@ struct SkydownAtmosphereBackdrop: View {
                                 center: center, startRadius: 0, endRadius: radius
                             ))
                         }
+                        let horizonY = size.height * world.horizon
+                        let band = size.height * SkydownSpatialDepthTokens.horizonBandFraction
+                        let horizonRect = CGRect(x: 0, y: horizonY - band, width: size.width, height: band * 2)
+                        context.fill(Path(horizonRect), with: .linearGradient(
+                            Gradient(colors: [.clear, light.opacity(colorScheme == .dark
+                                ? SkydownSpatialDepthTokens.darkHorizonAlpha : SkydownSpatialDepthTokens.lightHorizonAlpha), .clear]),
+                            startPoint: CGPoint(x: 0, y: horizonY - band), endPoint: CGPoint(x: 0, y: horizonY + band)
+                        ))
+                        context.fill(Path(CGRect(origin: .zero, size: size)), with: .linearGradient(
+                            Gradient(colors: [.clear, .black.opacity(colorScheme == .dark
+                                ? SkydownSpatialDepthTokens.darkForegroundAlpha : SkydownSpatialDepthTokens.lightForegroundAlpha)]),
+                            startPoint: CGPoint(x: 0, y: horizonY), endPoint: CGPoint(x: 0, y: size.height)
+                        ))
                     }
                     .opacity(state == .offline ? 0.45 : (state == .loading ? 0.7 : 1))
                 }

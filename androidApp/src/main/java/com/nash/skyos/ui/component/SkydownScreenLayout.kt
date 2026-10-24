@@ -304,6 +304,16 @@ fun Modifier.skydownAtmosphereBackground(
     }
     return withBase.drawWithCache {
         val radius = maxOf(size.width * 0.85f, 1f)
+        val horizonY = size.height * world.horizon
+        val band = maxOf(size.height * SkydownSpatialDepthTokens.horizonBandFraction, 1f)
+        val horizonBrush = Brush.verticalGradient(
+            listOf(Color.Transparent, world.light.copy(alpha = if (isDarkPalette)
+                SkydownSpatialDepthTokens.darkHorizonAlpha else SkydownSpatialDepthTokens.lightHorizonAlpha), Color.Transparent),
+            startY = horizonY - band, endY = horizonY + band)
+        val foregroundBrush = Brush.verticalGradient(
+            listOf(Color.Transparent, Color.Black.copy(alpha = if (isDarkPalette)
+                SkydownSpatialDepthTokens.darkForegroundAlpha else SkydownSpatialDepthTokens.lightForegroundAlpha)),
+            startY = horizonY, endY = maxOf(size.height, horizonY + 1f))
         val fields = (0..3).map { index ->
             val center = Offset(
                 size.width * if (index % 2 == 0) 0.12f else 0.88f,
@@ -323,6 +333,8 @@ fun Modifier.skydownAtmosphereBackground(
                     size = Size(radius * 2, radius * 0.68f),
                 )
             }
+            drawRect(horizonBrush, topLeft = Offset(0f, horizonY - band), size = Size(size.width, band * 2))
+            drawRect(foregroundBrush)
         }
     }.paint(
         painter = painterResource(id = R.drawable.skyline_atmosphere_background),

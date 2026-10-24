@@ -1789,3 +1789,10 @@
 "ai.history.n_loaded" = "%d loaded requests";
 "ai.history.preview" = "Open chat to load its messages.";
 "collaboration.works" = "Linked works";
+"collaboration.people.search" = "Find people and collaborations";
+"collaboration.people.no_results" = "No matching people or collaborations.";
+"collaboration.portfolio.pending" = "Linked works will appear here once their credits are confirmed.";
+"collaboration.portfolio.search" = "Search works";
+"collaboration.portfolio.no_results" = "No matching works. Try another title.";
+"collaboration.portfolio.more" = "Show more works";
+"collaboration.portfolio.reset" = "Clear search";

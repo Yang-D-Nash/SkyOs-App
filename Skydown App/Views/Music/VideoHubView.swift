@@ -39,6 +39,7 @@ struct VideoHubView: View {
     @State private var catalogAccountID: String?
     @State private var adminCatalogPage = 0
     @State private var showsCollaborations = false
+    @State private var collaborationSearch = ""
     @State private var originalViewerTarget: VideoOriginalViewerTarget?
     let onBack: (() -> Void)?
     private let initialSelectedVideoID: String?
@@ -412,6 +413,11 @@ struct VideoHubView: View {
     @ViewBuilder
     private var collaborationsCard: some View {
         let collaborationItems = viewModel.publicConfig.collaborationItems
+        let searchTokens = collaborationSearch.split(whereSeparator: \.isWhitespace).map { VideoCatalogQuery.fold(String($0)) }
+        let matchingItems = collaborationItems.filter { artist in
+            let text = VideoCatalogQuery.fold([artist.name, artist.role, artist.highlight, artist.vibe].joined(separator: " "))
+            return searchTokens.allSatisfy { text.contains($0) }
+        }
         VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingRelaxed) {
             SkydownScreenHeading(
                 title: AppLocalized.text("videohub.collabs.title", fallback: "Empfohlene Kollaborationen"),
@@ -445,12 +451,27 @@ struct VideoHubView: View {
                 }
             } else {
                 VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingTick) {
-                    ForEach(collaborationItems) { artist in
+                    SkydownTextInput(title: AppLocalized.text("collaboration.people.search", fallback: "Find people and collaborations"),
+                        text: $collaborationSearch, colorScheme: colorScheme,
+                        placeholder: AppLocalized.text("collaboration.people.search", fallback: "Find people and collaborations"),
+                        capitalization: .never)
+                    Text("\(AppLocalized.text("video.catalog.results", fallback: "Results")): \(matchingItems.count)")
+                        .font(AppTypography.bodyCaption)
+                        .foregroundStyle(AppColors.secondaryText(for: colorScheme))
+                    if matchingItems.isEmpty {
+                        Text(AppLocalized.text("collaboration.people.no_results", fallback: "No matching people or collaborations."))
+                            .font(AppTypography.bodyCaption)
+                    }
+                    if !collaborationSearch.isEmpty {
+                        Button(AppLocalized.text("collaboration.portfolio.reset", fallback: "Clear search")) { collaborationSearch = "" }
+                            .frame(minHeight: 48)
+                    }
+                    ForEach(matchingItems) { artist in
                         ProducedWithArtistRow(
                             artist: artist,
                             colorScheme: colorScheme,
                             works: viewModel.videos.filter { video in
-                                video.catalogMetadata.artists.contains {
+                                video.isPublic && video.catalogMetadata.artists.contains {
                                     $0.trimmingCharacters(in: .whitespacesAndNewlines)
                                         .caseInsensitiveCompare(artist.name.trimmingCharacters(in: .whitespacesAndNewlines)) == .orderedSame
                                 }

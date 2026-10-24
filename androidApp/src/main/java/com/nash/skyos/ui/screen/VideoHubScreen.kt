@@ -1152,6 +1152,11 @@ private fun VideoCollaborationsCard(
     onOpenEditor: () -> Unit,
     onOpenLink: (String) -> Unit,
 ) {
+    var peopleSearch by rememberSaveable { mutableStateOf("") }
+    val matchingItems = remember(items, peopleSearch) {
+        items.filter { artist -> com.nash.skyos.ui.model.VideoCatalogSearch.matches(peopleSearch,
+            listOf(artist.name, artist.role, artist.highlight, artist.vibe).joinToString(" ")) }
+    }
     val accent = MaterialTheme.colorScheme.skydownAccentMystic()
     SkydownCard {
         VideoHubSectionBanner(
@@ -1195,7 +1200,17 @@ private fun VideoCollaborationsCard(
                 modifier = Modifier.padding(top = 14.dp),
                 verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingDense),
             ) {
-                items.forEach { artist ->
+                androidx.compose.material3.OutlinedTextField(value = peopleSearch, onValueChange = { peopleSearch = it },
+                    label = { Text(stringResource(R.string.collaboration_people_search)) },
+                    singleLine = true, modifier = Modifier.fillMaxWidth())
+                Text("${stringResource(R.string.collaboration_portfolio_results)}: ${matchingItems.size}",
+                    style = MaterialTheme.typography.bodySmall)
+                if (matchingItems.isEmpty()) Text(stringResource(R.string.collaboration_people_no_results))
+                if (peopleSearch.isNotEmpty()) androidx.compose.material3.TextButton(
+                    onClick = { peopleSearch = "" }, modifier = Modifier.heightIn(min = 48.dp)) {
+                    Text(stringResource(R.string.collaboration_portfolio_reset))
+                }
+                matchingItems.forEach { artist ->
                     ProducedWithArtistRow(
                         artist = artist,
                         onOpenLink = onOpenLink,
@@ -1204,21 +1219,9 @@ private fun VideoCollaborationsCard(
                         video.catalogArtists.any { it.trim().equals(artist.name.trim(), ignoreCase = true) } &&
                             resolveYouTubeVideoId(video.openUrl) != null
                     }
-                    if (works.isNotEmpty()) {
-                        var expanded by rememberSaveable(artist.id) { mutableStateOf(false) }
-                        com.nash.skyos.ui.component.VideoDisclosureSection(
-                            title = "${stringResource(R.string.collaboration_works)} · ${works.size}",
-                            expanded = expanded, onToggle = { expanded = !expanded },
-                        ) {
-                            Column {
-                                works.forEach { work ->
-                                    androidx.compose.material3.TextButton(onClick = { onOpenLink(work.openUrl) },
-                                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
-                                        Text(work.title, modifier = Modifier.fillMaxWidth())
-                                    }
-                                }
-                            }
-                        }
+                    androidx.compose.runtime.key(artist.id) {
+                        com.nash.skyos.ui.component.CollaborationPortfolio(
+                            artistId = artist.id, works = works, onOpen = onOpenLink)
                     }
                 }
             }

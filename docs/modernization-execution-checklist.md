@@ -6,6 +6,12 @@ Verbindlicher Gesamtplan ab 22.10.2026: [app-parity-master-plan-2026-10-22.md](a
 P0–P7 trennen Routenvertrag, Funktionsparität, Betreiberabnahme und Auslieferung.
 Bestehende Häkchen sind keine Gesamtfreigabe; frühere visuelle Betreiberchecks werden anerkannt.
 
+## Portfolio-Discovery und gemeinsame Raumtiefe 2026-10-24
+
+- [x] Kollabo-Suche sowie extrahierte native Portfolio-Komponenten in iOS/Android: explizite öffentliche Zuordnung, deduplizierte YouTube-IDs, Werksuche, Treffer/Reset, leere Credits separat von leeren Suchtreffern. Vier Clips initial und jeweils vier weitere lokal einblenden; kein neuer Firebase-Abruf. Bestehende Einzel-/Socialaktionen erhalten.
+- [x] Gemeinsame Atmosphären mit fünf abgeglichenen Horizont-/Vordergrund-Tokens ergänzt, ohne zusätzliche Medien/Timer. iOS-Kontrast-/Transparenzfallback; entsprechende Android-Systemanbindung offen. Vollständiger unsignierter iOS-Debug-Build und Android-Release-Kotlin erfolgreich; gezielter Portfolio-/Tokenguard ergänzt.
+- [ ] Vollständige Live-Werkinventur, stabile Personen-/Credit-IDs, appweite visuelle/Performance-/Accessibility-Abnahme und echte Player-Rückkehr offen. Kein Deploy oder Installation. Details: [portfolio-discovery-and-spatial-depth-2026-10-24.md](portfolio-discovery-and-spatial-depth-2026-10-24.md).
+
 ## Betreiberangaben und Credit-/Pseudonymgrenzen 2026-10-24
 
 - [x] Owner-bestätigten Betreibernamen in lokalen Legal-/Rechnungsdefaults und Editor-/Kontakttexten beider Plattformen korrigiert; alte exakte Standardwerte nur zur Migrationserkennung erhalten. Keine bestehenden Rechnungen oder Live-Konfigurationen geändert.

@@ -191,7 +191,7 @@ fun VideoHubScreen(
     val focusManager = LocalFocusManager.current
     val keyboardController = LocalSoftwareKeyboardController.current
     val player = remember(mediaContext) {
-        ExoPlayer.Builder(mediaContext).build().apply {
+        com.nash.skyos.data.createSkydownMediaPlayer(mediaContext, com.nash.skyos.data.SkydownMediaAudio.Video).apply {
             playWhenReady = false
         }
     }
@@ -3106,7 +3106,7 @@ private fun VideoReelViewerDialog(
     val context = LocalContext.current
     val mediaContext = remember(context) { context.mediaAttributionContext() }
     val reelPlayer = remember(mediaContext) {
-        ExoPlayer.Builder(mediaContext).build().apply {
+        com.nash.skyos.data.createSkydownMediaPlayer(mediaContext, com.nash.skyos.data.SkydownMediaAudio.Video).apply {
             playWhenReady = true
         }
     }

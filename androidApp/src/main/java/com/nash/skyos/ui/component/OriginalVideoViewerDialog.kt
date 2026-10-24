@@ -79,7 +79,7 @@ fun OriginalVideoViewerDialog(
     val mediaContext = remember(context) { context.mediaAttributionContext() }
     val directVideoUrl = remember(url) { isLikelyDirectVideoUrl(url) }
     val player = remember(mediaContext, url, directVideoUrl) {
-        ExoPlayer.Builder(mediaContext).build().apply {
+        com.nash.skyos.data.createSkydownMediaPlayer(mediaContext, com.nash.skyos.data.SkydownMediaAudio.Video).apply {
             playWhenReady = directVideoUrl
         }
     }

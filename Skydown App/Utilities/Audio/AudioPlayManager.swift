@@ -16,6 +16,7 @@ class AudioPlayerManager: ObservableObject {
     private var itemStatusObservation: NSKeyValueObservation?
     private var player: AVPlayer?
     private var playbackObserver: NSObjectProtocol?
+    private var audioSessionObservers: [NSObjectProtocol] = []
     private var startupTimeout: DispatchWorkItem?
     private lazy var playbackRegistration = SkydownMediaPlaybackCoordinator.shared.makeRegistration { [weak self] in
         self?.stopFromCoordinator()
@@ -30,7 +31,11 @@ class AudioPlayerManager: ObservableObject {
         }
 
         stop()
-        configureAudioSession()
+        guard configureAudioSession() else {
+            currentlyPlayingId = track.trackId
+            playbackFailed = true
+            return
+        }
         player = AVPlayer(url: url)
         currentlyPlayingId = track.trackId
         if let activePlayer = player {
@@ -59,6 +64,7 @@ class AudioPlayerManager: ObservableObject {
             }
         }
         observePlaybackFinished()
+        observeAudioInterruptions()
         let requestedPlayer = player
         let timeout = DispatchWorkItem { [weak self, weak requestedPlayer] in
             guard let self, let requestedPlayer, self.player === requestedPlayer, !self.isPlaying else { return }
@@ -88,6 +94,8 @@ class AudioPlayerManager: ObservableObject {
         timeControlObservation = nil
         itemStatusObservation = nil
         player?.pause()
+        audioSessionObservers.forEach { NotificationCenter.default.removeObserver($0) }
+        audioSessionObservers.removeAll()
         if let playbackObserver {
             NotificationCenter.default.removeObserver(playbackObserver)
             self.playbackObserver = nil
@@ -100,14 +108,36 @@ class AudioPlayerManager: ObservableObject {
         }
     }
 
-    private func configureAudioSession() {
+    private func configureAudioSession() -> Bool {
         do {
             let session = AVAudioSession.sharedInstance()
-            try session.setCategory(.playback, mode: .default, options: [.mixWithOthers])
+            try session.setCategory(.playback, mode: .default)
             try session.setActive(true)
+            return true
         } catch {
             skydownDebugLog("Dev Fehler AudioSession:", error.localizedDescription)
+            return false
         }
+    }
+
+    private func observeAudioInterruptions() {
+        let observedPlayer = player
+        audioSessionObservers.append(NotificationCenter.default.addObserver(
+            forName: AVAudioSession.interruptionNotification, object: nil, queue: .main
+        ) { [weak self, weak observedPlayer] notification in
+            guard let self, let observedPlayer, self.player === observedPlayer,
+                  let type = notification.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt,
+                  type == AVAudioSession.InterruptionType.began.rawValue else { return }
+            self.stop()
+        })
+        audioSessionObservers.append(NotificationCenter.default.addObserver(
+            forName: AVAudioSession.routeChangeNotification, object: nil, queue: .main
+        ) { [weak self, weak observedPlayer] notification in
+            guard let self, let observedPlayer, self.player === observedPlayer,
+                  let reason = notification.userInfo?[AVAudioSessionRouteChangeReasonKey] as? UInt,
+                  reason == AVAudioSession.RouteChangeReason.oldDeviceUnavailable.rawValue else { return }
+            self.stop()
+        })
     }
 
     private func observePlaybackFinished() {
@@ -123,6 +153,7 @@ class AudioPlayerManager: ObservableObject {
     }
 
     deinit {
+        audioSessionObservers.forEach { NotificationCenter.default.removeObserver($0) }
         startupTimeout?.cancel()
         timeControlObservation?.invalidate()
         itemStatusObservation?.invalidate()

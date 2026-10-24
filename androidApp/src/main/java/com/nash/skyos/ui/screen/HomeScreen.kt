@@ -262,12 +262,12 @@ fun HomeScreen(
     val defaultOriginalVideoTitle = stringResource(R.string.video_label_original)
     var inAppOriginalVideoTitle by rememberSaveable { mutableStateOf(defaultOriginalVideoTitle) }
     val audioPlayer = remember(mediaContext) {
-        ExoPlayer.Builder(mediaContext).build().apply {
+        com.nash.skyos.data.createSkydownMediaPlayer(mediaContext, com.nash.skyos.data.SkydownMediaAudio.Music).apply {
             playWhenReady = true
         }
     }
     val videoPlayer = remember(mediaContext) {
-        ExoPlayer.Builder(mediaContext).build().apply {
+        com.nash.skyos.data.createSkydownMediaPlayer(mediaContext, com.nash.skyos.data.SkydownMediaAudio.Video).apply {
             playWhenReady = false
         }
     }

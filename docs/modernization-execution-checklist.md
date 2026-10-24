@@ -441,6 +441,12 @@ Aktuelles Paket: verbleibende Release-Risiken schrittweise schließen. Bestell-/
 - [x] Gerätefreie statische Prüfungen und Android `compileReleaseKotlin` erfolgreich; keine funktionalen Tests ausgeführt.
 - [ ] Ab-/Anmelden desselben Kontos während laufender Anfrage sowie visuelle Medienzustände am Gerät abnehmen. Gesamte App weiterhin nicht als 1:1 bestätigt. Keine Installation, Cloudbereitstellung oder Storeeinreichung in diesem Paket.
 
+### Medien: Audiofokus und Unterbrechungen 2026-10-24
+
+- [x] Android: gemeinsame Media3-Factory mit explizitem Musik-/Video-/SilentVideo-Vertrag an neun Player-Erzeugungen in Home, Artistprofil, Songkatalog, Video/Reels, Originaldialog und Agent eingesetzt. Hörbare Medien mit Plattform-Audiofokus und Becoming-Noisy-Pause; stummes Hero-Video ohne Fokusübernahme und mit Lautstärke null. Factory startet nicht selbst; bestehende explizite Aufrufoptionen bleiben erhalten. Intro behält eigenen Fokusvertrag und erhält Becoming-Noisy-Schutz.
+- [x] iOS-Hörproben: kein mixWithOthers; fehlgeschlagene Sessionaktivierung startet keinen Player und meldet Fehler. Aktuelle Playerinstanz wird bei beginnender Unterbrechung und oldDeviceUnavailable gestoppt, ohne automatische Wiederaufnahme. Observer beim Stop/Deinit entfernt, verspätete Notifications durch Instanzvergleich abgegrenzt. Nicht pauschal auf alle AVPlayer-/WebView-Komponenten ausgedehnt.
+- [x] Bestehenden statischen Playback-Guard um die neuen Quellverträge erweitert. Android compileReleaseKotlin, Swift-Parsing und Guards erfolgreich. Kein vollständiger iOS-Build, keine funktionalen Tests, Fokus-/Anruf-/Bluetoothmessung, Installation oder Liveänderung. Android-native Fokuswiederaufnahme und iOS-Stop unterscheiden sich; diese Policy ist noch nativ abzustimmen. WebView-Audio bleibt eigener Restpunkt.
+
 ### Musik-Songkatalog und Medienwechsel 2026-10-24
 
 - [x] iOS-Musikfokus nicht länger auf vier Songs ohne Erweiterung begrenzt: zunächst vier, danach je sechs weitere; separate Rückkehr zu vier. Android ArtistMusicVideoCatalog ersetzt sofortiges Alle-Aufklappen durch denselben schrittweisen Umfang. Neue Aktionen DE/EN lokalisiert. Nur bereits geladene Songs, keine zusätzliche Netzwerkpaginierung behauptet.

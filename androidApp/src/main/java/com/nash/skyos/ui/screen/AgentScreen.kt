@@ -2956,7 +2956,7 @@ private fun AgentInlineMediaPlayer(
 ) {
     val context = LocalContext.current
     val player = remember(url) {
-        ExoPlayer.Builder(context).build().apply {
+        com.nash.skyos.data.createSkydownMediaPlayer(context, com.nash.skyos.data.SkydownMediaAudio.Video).apply {
             setMediaItem(MediaItem.fromUri(url))
             prepare()
             playWhenReady = false

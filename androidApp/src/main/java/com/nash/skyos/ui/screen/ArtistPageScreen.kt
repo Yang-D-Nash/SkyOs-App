@@ -137,12 +137,12 @@ fun ArtistPageScreen(
     val mediaContext = remember(context) { context.mediaAttributionContext() }
     val coroutineScope = rememberCoroutineScope()
     val player = remember(mediaContext) {
-        ExoPlayer.Builder(mediaContext).build().apply {
+        com.nash.skyos.data.createSkydownMediaPlayer(mediaContext, com.nash.skyos.data.SkydownMediaAudio.Music).apply {
             playWhenReady = true
         }
     }
     val heroVideoPlayer = remember(mediaContext) {
-        ExoPlayer.Builder(mediaContext).build().apply {
+        com.nash.skyos.data.createSkydownMediaPlayer(mediaContext, com.nash.skyos.data.SkydownMediaAudio.SilentVideo).apply {
             playWhenReady = true
             repeatMode = Player.REPEAT_MODE_ONE
             volume = 0f

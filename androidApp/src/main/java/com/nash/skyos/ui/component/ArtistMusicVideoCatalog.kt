@@ -34,7 +34,9 @@ fun ArtistMusicVideoCatalog(
     val loading by model.isLoading.collectAsStateWithLifecycle()
     val failed by model.loadFailed.collectAsStateWithLifecycle()
     val context = LocalContext.current
-    val preview = remember(context) { androidx.media3.exoplayer.ExoPlayer.Builder(context).build() }
+    val preview = remember(context) {
+        com.nash.skyos.data.createSkydownMediaPlayer(context, com.nash.skyos.data.SkydownMediaAudio.Music)
+    }
     var previewTrack by remember { mutableStateOf<Int?>(null) }
     var playing by remember { mutableStateOf(false) }
     var waiting by remember { mutableStateOf(false) }

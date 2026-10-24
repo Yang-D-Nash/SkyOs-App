@@ -61,6 +61,7 @@ fun IntroScreen(
                 true,
             )
             volume = 1f
+            setHandleAudioBecomingNoisy(true)
             playWhenReady = true
             repeatMode = ExoPlayer.REPEAT_MODE_OFF
             prepare()

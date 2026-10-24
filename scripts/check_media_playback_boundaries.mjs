@@ -32,6 +32,24 @@ for (const file of [
 if (!read('Skydown App/SkydownApp.swift').includes('SkydownMediaPlaybackCoordinator.shared.stopAll()')) {
   violations.push('App lifecycle: inactive/background must stop in-app media.');
 }
+const factory = read('androidApp/src/main/java/com/nash/skyos/data/SkydownMediaPlayerFactory.kt');
+for (const contract of ['setAudioAttributes(', 'setHandleAudioBecomingNoisy(', 'audio != SkydownMediaAudio.SilentVideo',
+  'if (audio == SkydownMediaAudio.SilentVideo) volume = 0f', 'playWhenReady = false']) {
+  if (!factory.includes(contract)) violations.push(`Android media factory: missing ${contract}`);
+}
+for (const file of [
+  'ui/screen/HomeScreen.kt', 'ui/screen/ArtistPageScreen.kt', 'ui/screen/VideoHubScreen.kt',
+  'ui/screen/AgentScreen.kt', 'ui/component/ArtistMusicVideoCatalog.kt', 'ui/component/OriginalVideoViewerDialog.kt',
+]) {
+  const source = read(`androidApp/src/main/java/com/nash/skyos/${file}`);
+  if (!source.includes('createSkydownMediaPlayer(') || source.includes('ExoPlayer.Builder('))
+    violations.push(`${file}: retain the shared focus/noisy media factory.`);
+}
+const preview = read('Skydown App/Utilities/Audio/AudioPlayManager.swift');
+if (preview.includes('.mixWithOthers') || !preview.includes('AVAudioSession.interruptionNotification') ||
+    !preview.includes('AVAudioSession.routeChangeNotification') || !preview.includes('guard configureAudioSession()')) {
+  violations.push('iOS preview: retain exclusive audio, interruption/route handling and activation failure.');
+}
 if (violations.length) {
   process.stderr.write(`${violations.join('\n')}\n`);
   process.exitCode = 1;

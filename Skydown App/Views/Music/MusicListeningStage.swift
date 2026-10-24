@@ -80,13 +80,14 @@ struct MusicListeningStage: View {
                         AsyncImage(url: url) { phase in
                             if let image = phase.image {
                                 image.resizable().scaledToFill()
+                                    .frame(width: geometry.size.width, height: geometry.size.height, alignment: .top)
                             }
                         }
                         .frame(width: geometry.size.width, height: geometry.size.height)
                         .clipped()
                     }
                     // Stable contrast even with bright photographs; no autoplay or blur.
-                    LinearGradient(colors: [.black.opacity(0.2), .black.opacity(0.58), .black.opacity(0.94)],
+                    LinearGradient(colors: [.black.opacity(0.18), .black.opacity(0.38), .black.opacity(0.94)],
                                    startPoint: .top, endPoint: .bottom)
                     LinearGradient(colors: [AppColors.accentMystic(for: colorScheme).opacity(0.18), .clear],
                                    startPoint: .topLeading, endPoint: .bottomTrailing)

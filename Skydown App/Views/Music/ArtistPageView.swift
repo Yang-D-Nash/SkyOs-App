@@ -579,7 +579,7 @@ struct ArtistPageView: View {
                 title: displayPage.artistName,
                 subtitle: displayPage.tagline ?? "Studio",
                 detail: nil,
-                backgroundImageURL: displayPage.heroImageURL,
+                backgroundImageURL: displayPage.heroImageURL ?? displayPage.profileImageURL,
                 accent: AppColors.accentMystic(for: colorScheme),
                 secondaryAccent: AppColors.spotify(for: colorScheme),
                 marks: [.zweizwei],
@@ -910,7 +910,7 @@ struct ArtistPageView: View {
 
     private var heroVisual: some View {
         ZStack {
-            if let heroImageURL = displayPage.heroImageURL, let url = URL(string: heroImageURL) {
+            if let heroImageURL = displayPage.heroImageURL ?? displayPage.profileImageURL, let url = URL(string: heroImageURL) {
                 AsyncImage(url: url) { image in
                     image
                         .resizable()
@@ -931,7 +931,7 @@ struct ArtistPageView: View {
             Group {
                 if hasHeroVideo {
                     ArtistHeroVideoSurface(player: heroVideoPlayer)
-                } else if let heroImageURL = displayPage.heroImageURL?.trimmedNilIfEmpty, let url = URL(string: heroImageURL) {
+                } else if let heroImageURL = displayPage.heroImageURL?.trimmedNilIfEmpty ?? displayPage.profileImageURL?.trimmedNilIfEmpty, let url = URL(string: heroImageURL) {
                     AsyncImage(url: url) { image in
                         image
                             .resizable()

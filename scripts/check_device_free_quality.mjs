@@ -17,6 +17,7 @@ const checks = [
   'check_collaboration_portfolio_boundaries.mjs',
   'check_artist_home_history_regressions.mjs',
   'check_youtube_sync_boundaries.mjs',
+  'check_bundled_photo_assets.mjs',
 ];
 let failed = false;
 for (const check of checks) {

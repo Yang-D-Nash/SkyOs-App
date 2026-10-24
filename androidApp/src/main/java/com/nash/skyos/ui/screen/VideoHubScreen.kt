@@ -857,6 +857,7 @@ private fun VideoHubHeroCard(
             if (isAdmin) heroDetailAdmin else heroDetailUser
         },
         backgroundImageUrl = screenHeaderSettings.videoHubImageUrl.ifBlank { null },
+        backgroundImageRes = R.drawable.skydown_inlitore_arrival,
         accent = mysticAccent,
         secondaryAccent = highlightAccent,
         marks = listOf(BrandArtwork.Skydown),
@@ -1153,9 +1154,12 @@ private fun VideoCollaborationsCard(
     onOpenLink: (String) -> Unit,
 ) {
     var peopleSearch by rememberSaveable { mutableStateOf("") }
-    val matchingItems = remember(items, peopleSearch) {
-        items.filter { artist -> com.nash.skyos.ui.model.VideoCatalogSearch.matches(peopleSearch,
-            listOf(artist.name, artist.role, artist.highlight, artist.vibe).joinToString(" ")) }
+    var disciplineName by rememberSaveable { mutableStateOf<String?>(null) }
+    val discipline = com.nash.skyos.ui.model.CollaborationDiscipline.entries.firstOrNull { it.name == disciplineName }
+    val matchingItems = remember(items, peopleSearch, discipline) {
+        items.filter { artist -> (discipline == null || discipline in com.nash.skyos.ui.model.CollaborationDiscipline.groups(artist.role)) &&
+            com.nash.skyos.ui.model.VideoCatalogSearch.matches(peopleSearch,
+                listOf(artist.name, artist.role, artist.highlight, artist.vibe).joinToString(" ")) }
     }
     val accent = MaterialTheme.colorScheme.skydownAccentMystic()
     SkydownCard {
@@ -1203,12 +1207,14 @@ private fun VideoCollaborationsCard(
                 androidx.compose.material3.OutlinedTextField(value = peopleSearch, onValueChange = { peopleSearch = it },
                     label = { Text(stringResource(R.string.collaboration_people_search)) },
                     singleLine = true, modifier = Modifier.fillMaxWidth())
+                com.nash.skyos.ui.component.CollaborationDisciplinePicker(selected = discipline,
+                    onSelect = { disciplineName = it?.name })
                 Text("${stringResource(R.string.collaboration_portfolio_results)}: ${matchingItems.size}",
                     style = MaterialTheme.typography.bodySmall)
                 if (matchingItems.isEmpty()) Text(stringResource(R.string.collaboration_people_no_results))
-                if (peopleSearch.isNotEmpty()) androidx.compose.material3.TextButton(
-                    onClick = { peopleSearch = "" }, modifier = Modifier.heightIn(min = 48.dp)) {
-                    Text(stringResource(R.string.collaboration_portfolio_reset))
+                if (peopleSearch.isNotEmpty() || discipline != null) androidx.compose.material3.TextButton(
+                    onClick = { peopleSearch = ""; disciplineName = null }, modifier = Modifier.heightIn(min = 48.dp)) {
+                    Text(stringResource(R.string.collaboration_group_reset))
                 }
                 matchingItems.forEach { artist ->
                     ProducedWithArtistRow(

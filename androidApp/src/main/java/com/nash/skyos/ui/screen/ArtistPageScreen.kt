@@ -683,7 +683,7 @@ fun ArtistPageScreen(
                             headline = displayPage.artistName,
                             body = displayPage.bio ?: nicmaProfileFallbackBio(routeArtistName),
                             tagline = nicmaHubTagline(routeArtistName, displayPage.tagline),
-                            heroImageUrl = displayPage.heroImageURL,
+                            heroImageUrl = displayPage.heroImageURL?.takeIf { it.isNotBlank() } ?: displayPage.profileImageURL,
                         )
                     }
                     item {
@@ -1210,7 +1210,7 @@ private fun ArtistPageHeroCard(
         title = page.artistName,
         subtitle = page.tagline ?: stringResource(R.string.artist_profile_fallback, brand.displayTitle),
         detail = page.bio?.takeIf { it.isNotBlank() },
-        backgroundImageUrl = page.heroImageURL?.takeIf { it.isNotBlank() },
+        backgroundImageUrl = page.heroImageURL?.takeIf { it.isNotBlank() } ?: page.profileImageURL,
         accent = visualStyle.accent,
         secondaryAccent = visualStyle.secondaryAccent,
         marks = visualStyle.marks,
@@ -1583,7 +1583,8 @@ private fun ArtistPageHeroMotionStage(
     heroVideoPlayer: ExoPlayer,
 ) {
     val hasHeroVideo = !page.heroVideoURL.isNullOrBlank()
-    val hasHeroImage = !page.heroImageURL.isNullOrBlank()
+    val heroImage = page.heroImageURL?.takeIf { it.isNotBlank() } ?: page.profileImageURL
+    val hasHeroImage = !heroImage.isNullOrBlank()
 
     Box(
         modifier = Modifier
@@ -1610,7 +1611,7 @@ private fun ArtistPageHeroMotionStage(
 
             hasHeroImage -> {
                 AsyncImage(
-                    model = page.heroImageURL,
+                    model = heroImage,
                     contentDescription = null,
                     modifier = Modifier.fillMaxSize(),
                     contentScale = ContentScale.Crop,

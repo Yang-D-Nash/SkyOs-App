@@ -13,6 +13,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ColorMatrix
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
@@ -37,6 +39,15 @@ fun LaunchArrivalScreen(onOpenHome: () -> Unit, onOpenMusic: () -> Unit,
     )))
     Box(Modifier.fillMaxSize().background(scheme.background).skydownAtmosphereBackground()
         .safeDrawingPadding().testTag("launch.arrival"), contentAlignment = Alignment.TopCenter) {
+        // Bundled owner photograph: no startup download, video decoder or extra listener.
+        Box(Modifier.fillMaxWidth().height(360.dp)) {
+            Image(painterResource(R.drawable.skydown_street_arrival), contentDescription = null,
+                contentScale = ContentScale.Crop, alpha = 0.45f,
+                modifier = Modifier.fillMaxSize())
+            Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(
+                scheme.background.copy(alpha = 0.65f),
+                scheme.background.copy(alpha = 0.20f), scheme.background))))
+        }
         Column(Modifier.widthIn(max = 620.dp).fillMaxWidth().verticalScroll(rememberScrollState())
             .padding(horizontal = 20.dp).padding(top = 16.dp, bottom = 32.dp),
             verticalArrangement = Arrangement.spacedBy(28.dp)) {

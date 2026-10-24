@@ -1,5 +1,11 @@
 # Yotta: erste kuratierte App-Auswahl
 
+## Aktualisierte Freigabe des Owners · 24.10.2026
+
+Der Owner bestätigt ausdrücklich, dass sein Material auf Yotta und seine eigenen Uploads für die App verwendet werden dürfen. Zuvor hat er die Zustimmung der Main Artists bestätigt. Für diese Quellen ist eine erneute allgemeine Freigabefrage daher nicht erforderlich. Dies dokumentiert die Erklärung des Owners, keine unabhängige Rechteprüfung und keine Freigabe beliebiger fremder Internetbilder.
+
+Die älteren Angaben „Rechte offen“ und „not-approved“ in dieser Vorauswahl beschreiben den damaligen Stand. Für Yotta-Material gilt jetzt: Nutzung vom Owner freigegeben; technische und redaktionelle Auswahl weiterhin offen. Ungeeignete Ausschnitte, falsche Personen-/Werkzuordnungen und nicht lesbare Exporte bleiben ausgeschlossen. Öffentliche Profile erhalten keine privaten Originalpfade. Eine Inhaltsfreigabe ist keine Store-Einreichung oder Geräteinstallation.
+
 ## Ergebnis und Umfang
 
 Sieben Produktions-/Arbeitsordner nach Dateinamen und Erweiterungen inventarisiert, keine komplette qualitative Sichtung sämtlicher Dateien. Neun vorhandene Bilder/Kontaktbögen visuell angesehen: Inlitore-Sheet, Grandtheft-final, 3D-Hero-Übersicht, Project-X-Pilot-Übersicht, Cop-Sheet, Portal-Sheet, CLEAN-V9-Logo, Sampler-Cover, Crowd-Vorschau. Zusätzlich das vorhandene App-Logo zum Vergleich angesehen. Kontaktbögen sind nur Vorauswahl, kein Nachweis vollständiger Filmqualität, Flickerfreiheit oder finaler Freigabe. Keine Personen anhand ihres Aussehens identifiziert.
@@ -49,3 +55,26 @@ Fünf Frames mit AVFoundation aus Videos extrahiert und visuell angesehen; keine
 | Inlitore/Backstage/C9223.MP4 / 4 s | Menschlicher BTS-Moment, ebenfalls flache Darstellung und unruhiger Vordergrund; noch kein finales Hero |
 
 Zwei lokale, nicht veröffentlichte Ableitungen liegen in `/Users/yangd.nashblank/.cache/skyos-media-review-20261024/`: `inlitore-home-draft.jpg` mit 227.271 Bytes und `music-live-ungraded.jpg` mit 79.897 Bytes, beide 1.600 × 899 px. Das Home-Budget von 240.000 Bytes wird eingehalten. Der kleinere Musikexport ist dadurch nicht automatisch qualitativ freigegeben. Keine Vollvideos vollständig gesichtet, keine Flicker-/HDR-/sRGB-Abnahme; keine Cloudkosten durch Uploads, keine funktionalen Tests oder App-Änderung. Temporäre erste Sichtungsframes zusätzlich unter `/tmp/skyos-media-review.KE3aQV/`.
+
+## Umsetzung nach Owner-Freigabe
+
+### Korrektur der Bildauswahl nach Owner-Feedback
+
+Fotoarchive haben Vorrang vor beliebigen Video-Frames und Spotify-Porträts. Der Owner hat die kühl/warm-cineastische Farbrichtung bestätigt, den verrauschten Live-Probe-Frame jedoch als finales Motiv verworfen. Die generativ entrauschte Vorschau ist ebenfalls kein freigegebenes App-Asset. Zwei GTFU-Performance-Frames wurden in Adobe bearbeitet, nach erneuter Richtungspräzisierung aber nicht eingebaut oder veröffentlicht.
+
+Sechs zusätzliche echte Fotos anhand eingebetteter Kamera-JPEGs aus Sony-RAW-Dateien gesichtet (Originale unverändert):
+
+| Quelle | Redaktionelle Sichtung |
+| --- | --- |
+| NASH/Raw Bewerbung/Fotos/DSC00912.ARW | Urbanes Gruppen-/Drehmotiv; möglicher Projekt-/Crew-Kontext, keine automatische Namenszuordnung |
+| NASH/Raw Bewerbung/Fotos/DSC00865.ARW | Klares seitliches Porträt mit urbaner Tiefe; Zuordnung vor Profileinsatz erforderlich |
+| 22 MAIN/Fotos 22/Fotos/DSC01525.ARW | Tatsächlicher Drehmoment; als BTS möglich, überhelle linke Fläche und Equipment stören Hero-Einsatz |
+| 22 MAIN/Fotos 22/Fotos/DSC01655.ARW | Spontaner Gruppenmoment mit Hund; kein primäres universelles Hero |
+| 22 MAIN/Fotos 22/Joe/Fotos/DSC01843.ARW | Nahes Nachtporträt, negativer Raum rechts; brauchbarer Kandidat, harte Beleuchtung angleichen |
+| Inlitore/Fotos/DSC01069.ARW | Ruhiger Backstage-Gruppenmoment; nicht als Actionmotiv verkaufen |
+
+Das sind sechs Stichproben, keine vollständige Sichtung der Archive. Eingebettete JPEGs liegen lokal im Review-Cache; sie ersetzen keine finale RAW-Entwicklung. `extract_embedded_photo_preview.mjs` kopiert vorhandene JPEG-Vorschauen ohne Überschreiben und ohne Änderung des RAWs. Native RAW-Vorschau über Quick Look/sips war bei diesen Dateien nicht erfolgreich. Keine neuen Foto-Uploads nach dieser Korrektur, keine Live-Ersetzung der zuvor ergänzten Profilbilder.
+
+Das Inlitore-Standbild ist jetzt unverändert als lokales JPEG auf beiden Plattformen eingebunden: iOS `SkydownInlitoreArrival`, Android `skydown_inlitore_arrival`. Der interaktive Einstieg zeigt es als dekorative, ausgeblendete obere Bildebene. Navigation und vorhandene Ziele bleiben bedienbar; kein Autoplay, Netzwerkabruf, zusätzlicher Listener oder Start-Timer. Je Plattform rund 227 kB zusätzliches gebündeltes Material. Kein Firebase-Upload, keine Live-Konfigurationsänderung, Installation oder Store-Einreichung. Die ältere Aussage „keine App-Änderung“ oben bezieht sich auf den zweiten Sichtungsdurchgang, nicht diesen Umsetzungsschritt.
+
+Das ist ein erster tatsächlicher Medienimport, keine vollständig gefüllte App und kein Nachweis der gewünschten räumlichen Gesamtwirkung. Artist-Porträts, Werkzuordnungen und weitere Screen-Motive bleiben separate redaktionelle Schritte. Die neuen nativen Kollaborationsfilter verwenden bestehende Rollenbegriffe; unbekannte Rollen werden nicht erfunden, sondern unter weiteren Mitwirkenden geführt.

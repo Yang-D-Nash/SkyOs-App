@@ -38,9 +38,10 @@ fun MusicListeningStage(artist: String, spotifyUrl: String, onOpenArtist: (() ->
             Box(modifier = Modifier.fillMaxWidth().heightIn(min = if (LocalDensity.current.fontScale >= 1.5f) 240.dp else 180.dp).background(Color(0xFF0E1114))) {
                 val image = listOf(page?.heroImageURL, page?.profileImageURL, fallbackImageUrl).firstOrNull { !it.isNullOrBlank() }
                 if (!image.isNullOrBlank()) AsyncImage(model = image, contentDescription = null,
-                    contentScale = ContentScale.Crop, modifier = Modifier.matchParentSize())
+                    contentScale = ContentScale.Crop, alignment = Alignment.TopCenter,
+                    modifier = Modifier.matchParentSize())
                 Box(modifier = Modifier.matchParentSize().background(Brush.verticalGradient(
-                    listOf(Color.Black.copy(alpha = .2f), Color.Black.copy(alpha = .58f), Color.Black.copy(alpha = .94f)))))
+                    listOf(Color.Black.copy(alpha = .18f), Color.Black.copy(alpha = .38f), Color.Black.copy(alpha = .94f)))))
                 Box(modifier = Modifier.matchParentSize().background(Brush.linearGradient(
                     listOf(MaterialTheme.colorScheme.skydownAccentMystic().copy(alpha = .18f), Color.Transparent))))
                 Column(modifier = Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {

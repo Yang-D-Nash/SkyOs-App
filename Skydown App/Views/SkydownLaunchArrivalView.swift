@@ -94,6 +94,20 @@ struct SkydownLaunchArrivalView: View {
                     .overlay {
                         SkydownAtmosphereBackdrop(colorScheme: scheme, world: .home, showsBrandMark: false)
                     }
+                    .overlay(alignment: .top) {
+                        Image("SkydownStreetArrival")
+                            .resizable()
+                            .scaledToFill()
+                            .frame(width: geometry.size.width, height: 360)
+                            .clipped()
+                            .opacity(scheme == .dark ? 0.55 : 0.30)
+                            .mask {
+                                LinearGradient(colors: [.white.opacity(0.35), .white, .clear],
+                                               startPoint: .top, endPoint: .bottom)
+                            }
+                            .allowsHitTesting(false)
+                            .accessibilityHidden(true)
+                    }
                     .ignoresSafeArea()
             }
         }

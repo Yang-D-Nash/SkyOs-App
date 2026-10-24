@@ -87,6 +87,7 @@ struct HomeHeroIntroCard: View {
             subtitle: screenHeaderSettingsStore.settings.resolvedHomeSubtitle ?? dynamicSubtitle,
             detail: screenHeaderSettingsStore.settings.resolvedHomeDetail ?? dynamicDetail,
             backgroundImageURL: screenHeaderSettingsStore.settings.resolvedHomeImageURL,
+            backgroundImageName: "SkydownCollectiveHome",
             accent: AppColors.accent(for: colorScheme),
             secondaryAccent: AppColors.accentMystic(for: colorScheme),
             marks: [.skyos, .skydown],

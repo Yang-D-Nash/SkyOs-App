@@ -40,6 +40,7 @@ struct VideoHubView: View {
     @State private var adminCatalogPage = 0
     @State private var showsCollaborations = false
     @State private var collaborationSearch = ""
+    @State private var collaborationDiscipline: CollaborationDiscipline?
     @State private var originalViewerTarget: VideoOriginalViewerTarget?
     let onBack: (() -> Void)?
     private let initialSelectedVideoID: String?
@@ -416,7 +417,8 @@ struct VideoHubView: View {
         let searchTokens = collaborationSearch.split(whereSeparator: \.isWhitespace).map { VideoCatalogQuery.fold(String($0)) }
         let matchingItems = collaborationItems.filter { artist in
             let text = VideoCatalogQuery.fold([artist.name, artist.role, artist.highlight, artist.vibe].joined(separator: " "))
-            return searchTokens.allSatisfy { text.contains($0) }
+            return (collaborationDiscipline.map { CollaborationDiscipline.groups(for: artist.role).contains($0) } ?? true)
+                && searchTokens.allSatisfy { text.contains($0) }
         }
         VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingRelaxed) {
             SkydownScreenHeading(
@@ -455,6 +457,12 @@ struct VideoHubView: View {
                         text: $collaborationSearch, colorScheme: colorScheme,
                         placeholder: AppLocalized.text("collaboration.people.search", fallback: "Find people and collaborations"),
                         capitalization: .never)
+                    Picker(AppLocalized.text("collaboration.group.label", fallback: "Discipline"), selection: $collaborationDiscipline) {
+                        Text(AppLocalized.text("collaboration.group.all", fallback: "All disciplines")).tag(nil as CollaborationDiscipline?)
+                        ForEach(CollaborationDiscipline.allCases) { group in
+                            Text(AppLocalized.text(group.titleKey, fallback: group.fallbackTitle)).tag(Optional(group))
+                        }
+                    }.pickerStyle(.menu).frame(minHeight: 48)
                     Text("\(AppLocalized.text("video.catalog.results", fallback: "Results")): \(matchingItems.count)")
                         .font(AppTypography.bodyCaption)
                         .foregroundStyle(AppColors.secondaryText(for: colorScheme))
@@ -462,8 +470,10 @@ struct VideoHubView: View {
                         Text(AppLocalized.text("collaboration.people.no_results", fallback: "No matching people or collaborations."))
                             .font(AppTypography.bodyCaption)
                     }
-                    if !collaborationSearch.isEmpty {
-                        Button(AppLocalized.text("collaboration.portfolio.reset", fallback: "Clear search")) { collaborationSearch = "" }
+                    if !collaborationSearch.isEmpty || collaborationDiscipline != nil {
+                        Button(AppLocalized.text("collaboration.group.reset", fallback: "Reset filters")) {
+                            collaborationSearch = ""; collaborationDiscipline = nil
+                        }
                             .frame(minHeight: 48)
                     }
                     ForEach(matchingItems) { artist in
@@ -555,6 +565,7 @@ struct VideoHubView: View {
                 ),
             detail: settings.resolvedVideoHubDetail,
             backgroundImageURL: settings.resolvedVideoHubImageURL,
+            backgroundImageName: "SkydownInlitoreArrival",
             accent: AppColors.accentMystic(for: colorScheme),
             secondaryAccent: AppColors.accentHighlight(for: colorScheme),
             marks: [.zweizwei],

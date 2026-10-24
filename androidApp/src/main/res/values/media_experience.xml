@@ -1,4 +1,12 @@
 <resources>
+    <string name="collaboration_group_label">Discipline</string>
+    <string name="collaboration_group_all">All disciplines</string>
+    <string name="collaboration_group_artists">Artists</string>
+    <string name="collaboration_group_djs">DJs</string>
+    <string name="collaboration_group_dance">Dance &amp; Performance</string>
+    <string name="collaboration_group_crew">Crew &amp; Partners</string>
+    <string name="collaboration_group_other">More people</string>
+    <string name="collaboration_group_reset">Reset filters</string>
     <string name="collaboration_people_search">Find people and collaborations</string>
     <string name="collaboration_people_no_results">No matching people or collaborations.</string>
     <string name="collaboration_portfolio_pending">Linked works will appear here once their credits are confirmed.</string>

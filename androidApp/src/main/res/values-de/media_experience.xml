@@ -1,4 +1,12 @@
 <resources>
+    <string name="collaboration_group_label">Bereich</string>
+    <string name="collaboration_group_all">Alle Bereiche</string>
+    <string name="collaboration_group_artists">Artists</string>
+    <string name="collaboration_group_djs">DJs</string>
+    <string name="collaboration_group_dance">Dance &amp; Performance</string>
+    <string name="collaboration_group_crew">Crew &amp; Partner</string>
+    <string name="collaboration_group_other">Weitere Mitwirkende</string>
+    <string name="collaboration_group_reset">Filter zurücksetzen</string>
     <string name="collaboration_people_search">Menschen und Kollabos finden</string>
     <string name="collaboration_people_no_results">Keine passenden Menschen oder Kollabos gefunden.</string>
     <string name="collaboration_portfolio_pending">Hier erscheinen Arbeiten, sobald ihre Credits bestätigt und verknüpft sind.</string>

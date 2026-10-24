@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "updated": "2026-10-24",
+  "maxBytesPerImage": 300000,
+  "assets": [
+    {
+      "id": "inlitore-film",
+      "sourceRelativeToYotta": "Inlitore/Totale/DJI_20260815213558_0005_D.MP4",
+      "usage": "Film hub fallback; actual production frame, not an artist portrait",
+      "ios": "Skydown App/Assets.xcassets/SkydownInlitoreArrival.imageset/inlitore-arrival.jpg",
+      "android": "androidApp/src/main/res/drawable-nodpi/skydown_inlitore_arrival.jpg",
+      "width": 1600,
+      "height": 899,
+      "bytes": 227271,
+      "sha256": "13a5a2e9cd8785ee523cc042887191f912470c7656a4caf4aa407be617c18850"
+    },
+    {
+      "id": "collective-home",
+      "sourceRelativeToYotta": "22 MAIN/Fotos 22/wetransfer_dsc_0181-jpg_2025-06-01_1755/DSC_9264.jpg",
+      "usage": "Home fallback; configured owner image has precedence",
+      "ios": "Skydown App/Assets.xcassets/SkydownCollectiveHome.imageset/collective-home.jpg",
+      "android": "androidApp/src/main/res/drawable-nodpi/skydown_collective_home.jpg",
+      "width": 1280,
+      "height": 853,
+      "bytes": 279577,
+      "sha256": "08df05e686e83205e066313a0c84a05e686120c2d57f0a4f9bf17abfb3554929"
+    },
+    {
+      "id": "street-arrival",
+      "sourceRelativeToYotta": "22 MAIN/Fotos 22/wetransfer_teil-1_2025-05-14_1830/DSC_8549.jpg",
+      "usage": "Decorative interactive arrival backdrop",
+      "ios": "Skydown App/Assets.xcassets/SkydownStreetArrival.imageset/street-arrival.jpg",
+      "android": "androidApp/src/main/res/drawable-nodpi/skydown_street_arrival.jpg",
+      "width": 853,
+      "height": 1280,
+      "bytes": 258452,
+      "sha256": "19368cc30c4b8fa7b72c9179f4f35709b8cb260d0e0140e01dfe9dde93485263"
+    }
+  ]
+}

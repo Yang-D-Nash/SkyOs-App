@@ -543,6 +543,14 @@ Aktuelles Paket: verbleibende Release-Risiken schrittweise schließen. Bestell-/
 - [ ] Yotta-Entwürfe noch nicht als Standardbilder eingebunden. Rechte-/Motivfreigabe, Ausschnitt, tatsächliche Kontraste, Hell/Dunkel und visuelle Abnahme bleiben offen. Keine Behauptung, eine feste Deckkraft garantiere WCAG-Kontrast für jedes Foto. Keine neuen Downloads, Listener oder Hintergrundvideos durch die optionale lokale API.
 - [x] Statische Gesamtguards und Swift-Frontend-Parsing erfolgreich; Android compileReleaseKotlin erfolgreich. Kein vollständiger iOS-Build, keine funktionalen Tests, keine Installation oder Veröffentlichung.
 
+### Fotobasierte Markenflächen 2026-10-24
+
+- [x] Musik-Fokusbild auf beiden Plattformen oben ausgerichtet, mittlere Abdunklung reduziert; Film-Hero mit vorhandenem Inlitore-Produktionsmotiv als lokalem Fallback. Drei Bilddateien zusammen 765.300 Bytes je Plattform im statischen Integritäts-/Budgetvertrag. Individuelle Artist-Fotoauswahl und native Sichtprüfung weiterhin offen.
+
+- [x] Zwei echte Yotta-Shooting-Fotos in bestätigter kühl/warm-Farbrichtung nicht-generativ in Adobe bearbeitet, auf 1.600 px begrenzt und in Home/Einstieg beider nativer Clients als lokale Assets eingebunden. Owner-Home-URL bleibt vorrangig. Keine personenbezogene Zuordnung aus Gesichtern und kein Cloud-Upload.
+- [x] Beide eingebundenen Fotos als JPEG auf zusammen 538.029 Bytes je Plattform verkleinert (rund 91 % weniger als PNG-Arbeitsstände), komprimierte Bilder angesehen. Herkunft/Hash/Budget-Manifest und statischer Plattform-/Dateigrößen-Guard in den gerätefreien Gesamtcheck aufgenommen. PNG-Arbeitsstände außerhalb der App gesichert.
+- [ ] Vollständige Fotoarchivsichtung und individuelle Artist-/Musik-/Film-Motive offen, ebenso Geräteabnahme. Siehe `docs/media/photo-selection-2026-10-24.md`. Die frühere Aussage „Yotta-Entwürfe noch nicht als Standardbilder eingebunden“ ist für Home/Einstieg durch diesen Schritt überholt, nicht für alle anderen Screens.
+
 ### Instagram-Portfolio-Abgleich 2026-10-24
 
 - [x] Beide sichtbaren Profilraster geprüft: 24 Nash-/14 Skydown-Positionen, 36 unterschiedliche Beitragsseiten plus ein zusätzliches Reel. Kein vollständiger Archiv-/Story-Audit behauptet.

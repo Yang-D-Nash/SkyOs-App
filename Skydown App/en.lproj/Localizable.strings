@@ -1789,6 +1789,14 @@
 "ai.history.n_loaded" = "%d loaded requests";
 "ai.history.preview" = "Open chat to load its messages.";
 "collaboration.works" = "Linked works";
+"collaboration.group.label" = "Discipline";
+"collaboration.group.all" = "All disciplines";
+"collaboration.group.artists" = "Artists";
+"collaboration.group.djs" = "DJs";
+"collaboration.group.dance" = "Dance & Performance";
+"collaboration.group.crew" = "Crew & Partners";
+"collaboration.group.other" = "More people";
+"collaboration.group.reset" = "Reset filters";
 "collaboration.people.search" = "Find people and collaborations";
 "collaboration.people.no_results" = "No matching people or collaborations.";
 "collaboration.portfolio.pending" = "Linked works will appear here once their credits are confirmed.";

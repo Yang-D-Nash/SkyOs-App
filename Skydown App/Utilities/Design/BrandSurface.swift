@@ -192,7 +192,7 @@ struct BrandHeroSurface<Footer: View>: View {
                     }
 
                     Text(title)
-                        .font(titleRole.font)
+                        .font(cinematic && titleRole == .signature ? AppTypography.cinemaSignature : titleRole.font)
                         .fixedSize(horizontal: false, vertical: true)
                         .accessibilityAddTraits(.isHeader)
                         .lineSpacing(2)
@@ -201,7 +201,7 @@ struct BrandHeroSurface<Footer: View>: View {
                         .shadow(color: titleShadowColor, radius: 7, y: 3)
 
                     Text(subtitle)
-                        .font(AppTypography.heroSubtitle)
+                        .font(cinematic ? AppTypography.sectionHeadline : AppTypography.heroSubtitle)
                         .lineSpacing(3)
                         .foregroundColor(subtitleColor)
                         .shadow(color: subtitleShadowColor, radius: 5, y: 2)
@@ -323,6 +323,7 @@ struct BrandHeroSurface<Footer: View>: View {
 
                     if cinematic {
                         SkydownCinemaScrim(accent: secondaryAccent).clipShape(capShape)
+                        SkydownCinemaFrame(accent: accent).clipShape(capShape)
                     } else {
                         capShape.fill(Color.black.opacity(0.45))
                     }

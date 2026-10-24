@@ -545,6 +545,8 @@ Aktuelles Paket: verbleibende Release-Risiken schrittweise schließen. Bestell-/
 
 ### Fotobasierte Markenflächen 2026-10-24
 
+- [x] Visuelle Signatur: skalierende Home-Markentypografie auf beiden Plattformen auf 52 angehoben, cinematische Untertitel verstärkt, statische obere Sucher-Ecken für Home-/Film-Fotos. Keine Utility-Titel vergrößert, keine neuen Downloads/Loops. Gesamtcheck, iOS-Debug-Build und Android-Release-Kotlin bestanden (`/tmp/skyos-visual-signature-*.log`). Noch keine native Screenshot-/Geräteabnahme, keine Installation; kein kompletter visueller Relaunch behauptet.
+
 - [x] iOS-KI-Recovery korrigiert: bestätigter Server-Snapshot räumt alten Listener-Fehler auf, Cache nicht; gezieltes Seiten-Retry erhält Cursor/Readlimits, Listenerfehler verbindet explizit neu. Doppelter Reload bei Fehler entfernt. Gesamtcheck und iOS-Build bestanden; Android unverändert, keine Installation/Cloudänderung. Geräteabnahme offen.
 
 - [x] iOS-Chat-Eingabe modularisiert: Entwurf/Sendecallback getrennt von Präsentation, Zeichenlimit/Zähler/Fehler sichtbar, kein stilles Abschneiden, Busy-Rückmeldung, interaktives Tastaturdismiss. iOS-KI-Verlaufsfehler mit explizitem Retry über bestehende Cursor-/Reload-Pfade. Gesamtcheck und iOS-Debug-Build bestanden. Keine Cloudänderung/Installation. Android-Nutzerchat-Oberfläche und funktionale Abnahme weiterhin offen; keine 1:1-Parität behauptet. Siehe `docs/chat-composer-recovery-2026-10-24.md`.

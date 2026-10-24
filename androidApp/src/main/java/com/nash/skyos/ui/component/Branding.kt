@@ -48,6 +48,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import com.nash.skyos.R
 import com.nash.skyos.ui.theme.SkydownBodyCaptionTextStyle
@@ -113,6 +114,7 @@ fun BrandHeroCard(
     /** Volle Header-Buehne statt Card im gepolsterten Scroll-Stack. */
     edgeToEdge: Boolean = false,
     cinematic: Boolean = false,
+    signatureTitle: Boolean = false,
     /** Zusaetzlicher Abstand fuer Inhalte, wenn die Buehne hinter eine transparente Topbar laeuft. */
     topContentPadding: Dp = 0.dp,
     /** Tap auf Titelzeile (ohne Footer mit Pills) — gleiche Fläche wie iOS `onSurfaceTap`. */
@@ -144,8 +146,10 @@ fun BrandHeroCard(
     val contentVerticalPadding = if (autoCompactDensity) SkydownUiTokens.heroCompactVerticalPadding else SkydownUiTokens.heroPadding + SkydownUiTokens.stackSpacingSingle
     val contentSpacing = if (autoCompactDensity) SkydownUiTokens.heroCompactContentSpacing else SkydownUiTokens.heroContentSpacing
     val eyebrowStyle = SkydownHeroEyebrowTextStyle
-    val titleStyle = if (autoCompactDensity) SkydownCompactHeroTitleTextStyle else SkydownHeroTitleTextStyle
-    val subtitleStyle = SkydownHeroSubtitleTextStyle
+    val titleStyle = if (cinematic && signatureTitle) SkydownHeroTitleTextStyle.copy(fontSize = 52.sp, lineHeight = 56.sp)
+        else if (autoCompactDensity) SkydownCompactHeroTitleTextStyle else SkydownHeroTitleTextStyle
+    val subtitleStyle = if (cinematic) SkydownHeroSubtitleTextStyle.copy(fontSize = 18.5.sp, lineHeight = 25.sp)
+        else SkydownHeroSubtitleTextStyle
     val detailStyle = SkydownEditorialCaptionTextStyle
     val isDarkPalette = colorScheme.skydownIsDarkPalette()
     val shouldShowEyebrow = eyebrow.isNotBlank() && !title.startsWith(eyebrow, ignoreCase = true)
@@ -302,6 +306,7 @@ fun BrandHeroCard(
 
             if (cinematic) {
                 SkydownCinemaScrim(secondaryAccent, Modifier.matchParentSize())
+                SkydownCinemaFrame(accent, Modifier.matchParentSize())
             } else Box(
                 modifier = Modifier
                     .matchParentSize()

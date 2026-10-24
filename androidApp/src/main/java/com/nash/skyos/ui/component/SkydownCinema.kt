@@ -7,6 +7,8 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.foundation.Canvas
+import androidx.compose.ui.unit.dp
 
 /** Photographic stage contract aligned with SwiftUI. No timer, blur, shader or IO. */
 internal object SkydownCinemaTokens {
@@ -19,6 +21,21 @@ internal object SkydownCinemaTokens {
     const val arrivalLogoHeight = 160f
     const val accessibleLogoHeight = 96f
     const val arrivalTitleInset = 20f
+}
+
+@Composable
+fun SkydownCinemaFrame(accent: Color, modifier: Modifier = Modifier) {
+    Canvas(modifier) {
+        val inset = 14.dp.toPx()
+        val arm = 24.dp.toPx()
+        val right = size.width - inset
+        val tint = accent.copy(alpha = .55f)
+        val stroke = 1.dp.toPx()
+        drawLine(tint, Offset(inset, inset + arm), Offset(inset, inset), stroke)
+        drawLine(tint, Offset(inset, inset), Offset(inset + arm, inset), stroke)
+        drawLine(tint, Offset(right - arm, inset), Offset(right, inset), stroke)
+        drawLine(tint, Offset(right, inset), Offset(right, inset + arm), stroke)
+    }
 }
 
 @Composable

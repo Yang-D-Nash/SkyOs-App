@@ -126,6 +126,10 @@ enum AppTypography {
         brushFont(size: 38, relativeTo: .largeTitle)
     }
 
+    static var cinemaSignature: Font {
+        brushFont(size: 52, relativeTo: .largeTitle)
+    }
+
     static var heroSubtitle: Font {
         interfaceFont(size: 17.0, relativeTo: .body, weight: .medium)
     }

@@ -66,6 +66,18 @@ Keine verlässliche Gesamt-Prozentzahl ohne diese Nachweise.
 
 ## Grenzen und nächste Arbeit
 
+### Nachfolgende visuelle Signatur
+
+Home-Signatur auf beiden Plattformen auf 52 skalierende Punkte/sp angehoben,
+bestehende Awergy-Markenschrift beibehalten. Nur explizite cinematische Home-Signatur;
+keine Vergrößerung sämtlicher Formulartitel. Cinematische Untertitel erhalten mehr
+Gewicht/Größe (18,5), normale Utility-Flächen bleiben unverändert.
+Home-/Film-Fotos erhalten zwei dezente obere Eckmarkierungen als statische
+Viewfinder-Anmutung. Dekorativ, ohne Hit-Targets, Timer oder neue Mediendateien.
+Keine echte 3D-Räumlichkeit, kein gemessener visueller Qualitätsgewinn daraus ableiten.
+Owner-Titel mit Überlänge sowie kleine Breiten/große Schrift müssen nativ geprüft werden.
+Keine Installation oder Screenshotsichtprüfung in diesem Schritt.
+
 Die Änderungen sind eine erste gemeinsame Bild-/Layoutschicht, kein kompletter Relaunch.
 Keine Navigation umgebaut, kein Shop-/Chat-/KI-Vertrag verändert. Kein neuer Download,
 Listener, Autoplay, Timer, Parallaxsensor oder animierter Shader in diesem Durchgang.

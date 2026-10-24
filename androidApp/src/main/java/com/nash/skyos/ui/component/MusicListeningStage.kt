@@ -16,6 +16,8 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.painterResource
+import androidx.compose.foundation.Image
 import com.nash.skyos.R
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
@@ -36,6 +38,8 @@ fun MusicListeningStage(artist: String, spotifyUrl: String, onOpenArtist: (() ->
     Surface(shape = RoundedCornerShape(24.dp), modifier = Modifier.fillMaxWidth()) {
         Column {
             Box(modifier = Modifier.fillMaxWidth().heightIn(min = if (LocalDensity.current.fontScale >= 1.5f) 240.dp else 180.dp).background(Color(0xFF0E1114))) {
+                Image(painterResource(R.drawable.skydown_music_detail), contentDescription = null,
+                    contentScale = ContentScale.Crop, modifier = Modifier.matchParentSize())
                 val image = listOf(page?.heroImageURL, page?.profileImageURL, fallbackImageUrl).firstOrNull { !it.isNullOrBlank() }
                 if (!image.isNullOrBlank()) AsyncImage(model = image, contentDescription = null,
                     contentScale = ContentScale.Crop, alignment = Alignment.TopCenter,

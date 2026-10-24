@@ -76,6 +76,10 @@ struct MusicListeningStage: View {
             GeometryReader { geometry in
                 ZStack {
                     Color(red: 0.055, green: 0.065, blue: 0.08)
+                    Image("SkydownMusicDetail")
+                        .resizable().scaledToFill()
+                        .frame(width: geometry.size.width, height: geometry.size.height)
+                        .clipped()
                     if let imageURL, let url = URL(string: imageURL), url.scheme?.lowercased() == "https" {
                         AsyncImage(url: url) { phase in
                             if let image = phase.image {

@@ -4,6 +4,17 @@
   "maxBytesPerImage": 300000,
   "assets": [
     {
+      "id": "music-detail",
+      "sourceRelativeToYotta": "22 MAIN/Fotos 22/Fotos/11.09_Cinematic_JPG/Sutdio/DSC01739.jpg",
+      "usage": "Music focus fallback during missing, loading or failed remote artwork; remote artwork has precedence",
+      "ios": "Skydown App/Assets.xcassets/SkydownMusicDetail.imageset/music-detail.jpg",
+      "android": "androidApp/src/main/res/drawable-nodpi/skydown_music_detail.jpg",
+      "width": 1280,
+      "height": 847,
+      "bytes": 78231,
+      "sha256": "d95e775e9727faa526cb427adc505e02c60490b0d7ba8639f6e90487a113c0bb"
+    },
+    {
       "id": "live-production",
       "sourceRelativeToYotta": "22 MAIN/Fotos 22/wetransfer_dsc_0181-jpg_2025-06-01_1755/DSC_0181.jpg",
       "usage": "Film hub production photograph; no individual artist identity inferred",

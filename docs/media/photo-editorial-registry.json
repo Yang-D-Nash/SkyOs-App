@@ -2,6 +2,11 @@
   "version": 1,
   "decisions": [
     {
+      "sourceRelativeToYotta": "22 MAIN/Fotos 22/Fotos/11.09_Cinematic_JPG/Sutdio/DSC01739.jpg",
+      "status": "selected-scene",
+      "usage": "Music focus decorative fallback; equipment detail, no artist identity."
+    },
+    {
       "sourceRelativeToYotta": "22 MAIN/Fotos 22/Fotos/DSC00582.ARW",
       "status": "excluded",
       "reason": "Owner explicitly rejected balcony photograph."

@@ -74,3 +74,7 @@ Alle 36 JPEGs in `11.09_Cinematic_JPG/Sutdio` (DSC01728–DSC01763) und alle 62 
 - DSC01813–DSC01825: Couch-/Gesprächs-BTS, keine zusätzliche Übernahme zum Füllen.
 
 Die zwei engeren Kandidaten sind noch keine gebündelten Assets oder Firebase-Inhalte. Keine neue Farbkorrektur durchgeführt; vorhandene fotografische Farbe wurde nur in lokalen Vorschauen betrachtet. Die App ist durch diese Sichtung noch nicht visuell verändert.
+
+### Anschließende Integration
+
+DSC01739 inzwischen als `SkydownMusicDetail` / `skydown_music_detail` in den Musik-Fokus beider Clients eingebunden: dekorativer Plattenspieler, kein Künstlerporträt. Lokale Hintergrundebene unter dem Remote-Bild bleibt bei Laden/Fehler erhalten. Remote-Artwork unverändert vorrangig; vorhandene Kontrastverläufe und Bedienaktionen bleiben bestehen. Mechanischer 1.280×847-JPEG-Export, 78.231 Bytes, keine generative Bearbeitung oder neue Farbkorrektur. Vier aktuelle App-Fotos insgesamt 762.768 Bytes je Plattform. Kein Firebase-Upload, keine Installation oder Veröffentlichung. DSC01736 bleibt nur Kandidat.

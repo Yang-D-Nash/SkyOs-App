@@ -9,6 +9,8 @@ Bestehende Häkchen sind keine Gesamtfreigabe; frühere visuelle Betreiberchecks
 
 ## Entfernte Videos und bestätigte Reuploads 2026-10-24
 
+- [x] FAQ-Helfer: 15 kuratierte Fragen in gemeinsamer Quelle, generierte Swift-/Kotlin-Offlinekataloge, lokale Suche/Aufklappen und E-Mail-Handoff; iOS-Share. Bestehenden KI-FAQ-Default auf gemeinsame Faktenbasis umgestellt statt zweiten bezahlten Bot. Keine Livekonto-/Zahlungszusagen, kein Modell-/Activepieces-Aufruf durch lokale Hilfe. Nicht installiert/deployed; Owner-Live-CRUD und vollständige visuelle/Sprachparität offen. Siehe `faq-helper-2026-10-24.md`.
+
 - [x] Supportunterhaltung im Quelltext: Nachrichten erst nach Übernahme, nur Requester/aktuell zugewiesener Bearbeiter, Reihenfolge/Pagination/Retry-ID/Sendelimits; iOS-Unterhaltung und zugewiesener Support-Arbeitsplatz. Nicht zugewiesener Owner liest keine Transkripte. Löschung entfernt Supportnachrichten vor Ticketkopf. Neun lokale Supportfälle und iOS-Build bestanden, kein Deploy/Installation/Push/echtes Live-Presence-System.
 
 - [x] Erste separate Supportanfrage-/Zuweisungsschicht: iOS-Kontaktentry und Owner-Eingang, SDK-freie Verträge/Store, authgebundener Callableadapter, serverseitige Rollen-/Revisions-/Quotenprüfung, stabile Anfrage-ID, Löschintegration im Quelltext. Sieben Support- plus 17 bestehende lokale Chatfälle bestanden, iOS-Build erfolgreich. Gate aus, kein Deploy/Installation; noch kein Supportnachrichten-/Livekanal. Siehe `support-request-workflow-2026-10-24.md`.

@@ -9,6 +9,7 @@ struct AIView: View {
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var showingPromptComposer = false
+    @State private var showingFAQ = false
     @State private var showingConversationSessions = false
     @State private var showingDeleteConversationDialog = false
     @State private var renameDraft = ""
@@ -39,6 +40,7 @@ struct AIView: View {
                 content
             }
         }
+        .sheet(isPresented: $showingFAQ) { AppFAQView() }
         .sheet(isPresented: $showingPromptComposer) {
             AIPromptComposerSheet(
                 colorScheme: colorScheme,
@@ -177,6 +179,10 @@ struct AIView: View {
 
         return ZStack(alignment: .bottom) {
             VStack(spacing: SkydownLayout.stackSpacingNone) {
+                Button { showingFAQ = true } label: {
+                    Label("App-Hilfe · ohne KI-Verbrauch", systemImage: "questionmark.bubble")
+                        .font(.subheadline).frame(maxWidth: .infinity, minHeight: 44)
+                }
                 if featureFlags.isAIEnabled {
                     pinnedSessionStrip
                         .padding(.horizontal, SkydownLayout.screenHorizontalPadding)

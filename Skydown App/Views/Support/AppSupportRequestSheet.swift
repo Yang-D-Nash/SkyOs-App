@@ -9,6 +9,7 @@ struct AppSupportRequestSheet: View {
     @State private var isSubmitting = false
     @State private var validationMessage: String?
     @State private var submissionError: String?
+    @State private var showingFAQ = false
 
     init(
         initialName: String,
@@ -56,6 +57,9 @@ struct AppSupportRequestSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .skydownNavigationChrome(colorScheme: colorScheme)
             .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button("App-Hilfe", systemImage: "questionmark.circle") { showingFAQ = true }
+                }
                 ToolbarItem(placement: .topBarTrailing) {
                     SkydownBrandActionButton(
                         title: "Schliessen",
@@ -76,6 +80,7 @@ struct AppSupportRequestSheet: View {
                 }
             }
         }
+        .sheet(isPresented: $showingFAQ) { AppFAQView() }
         .presentationDetents([.large])
         .interactiveDismissDisabled(isSubmitting)
         .presentationDragIndicator(.visible)

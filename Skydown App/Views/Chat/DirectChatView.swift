@@ -10,6 +10,7 @@ struct DirectChatView: View {
     @State private var search = ""
     @State private var composing = false
     @State private var moderating = false
+    @State private var showingFAQ = false
     private let uid: String
     private let isOwner: Bool
     private let canSupport: Bool
@@ -32,6 +33,9 @@ struct DirectChatView: View {
         NavigationStack {
             List {
                 Section {
+                    Button { showingFAQ = true } label: {
+                        Label("FAQ-Helfer · sofortige App-Hilfe", systemImage: "questionmark.circle")
+                    }
                     NavigationLink {
                         SupportRequestsView(uid: uid)
                     } label: {
@@ -130,6 +134,7 @@ struct DirectChatView: View {
             .disabled(store.busy)
             .task { await store.load() }
             .sheet(isPresented: $moderating) { ChatModerationView(uid: uid).id(uid) }
+            .sheet(isPresented: $showingFAQ) { AppFAQView() }
             .sheet(isPresented: $composing) {
                 NavigationStack {
                     Form {

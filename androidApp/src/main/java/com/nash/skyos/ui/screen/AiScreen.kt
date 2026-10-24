@@ -175,6 +175,7 @@ fun AiScreen(
     val storageDeniedFeedback = stringResource(R.string.ai_feedback_storage_permission_denied)
     var pendingImageSave by remember { mutableStateOf<Pair<ByteArray, String?>?>(null) }
     var showPromptComposer by rememberSaveable { mutableStateOf(false) }
+    var showAppFAQ by rememberSaveable { mutableStateOf(false) }
     var promptComposerAwaitingResult by rememberSaveable { mutableStateOf(false) }
     var showSessionsSheet by rememberSaveable { mutableStateOf(false) }
     var renameDraft by rememberSaveable { mutableStateOf("") }
@@ -291,6 +292,7 @@ fun AiScreen(
         }
     }
 
+    if (showAppFAQ) com.nash.skyos.ui.help.AppFAQDialog(onDismiss = { showAppFAQ = false })
     Scaffold(
         modifier = if (showTopBar) {
             Modifier
@@ -311,6 +313,9 @@ fun AiScreen(
                         )
                     },
                     colors = skydownTopBarColors(),
+                    actions = {
+                        androidx.compose.material3.TextButton(onClick = { showAppFAQ = true }) { Text("App-Hilfe") }
+                    },
                     scrollBehavior = scrollBehavior,
                 )
             }
@@ -337,7 +342,7 @@ fun AiScreen(
         },
     ) { innerPadding ->
         val sessionHeaderTopPadding = innerPadding.calculateTopPadding() + if (showTopBar) 2.dp else 0.dp
-        val sessionHeaderReservedHeight = 72.dp
+        val sessionHeaderReservedHeight = if (showTopBar) 72.dp else 120.dp
 
         Box(
             modifier = Modifier
@@ -439,6 +444,7 @@ fun AiScreen(
                                 bottom = 10.dp,
                             ),
                     ) {
+                        Column {
                         AiConversationSessionStrip(
                             title = uiState.activeSessionTitle,
                             subtitle = activeSessionSubtitle,
@@ -450,6 +456,10 @@ fun AiScreen(
                             onRefreshChat = viewModel::refreshActiveConversation,
                             onDeleteChat = viewModel::deleteActiveConversation,
                         )
+                        if (!showTopBar) androidx.compose.material3.TextButton(onClick = { showAppFAQ = true }) {
+                            Text("App-Hilfe · ohne KI-Verbrauch")
+                        }
+                        }
                     }
                 }
             }

@@ -1,13 +1,15 @@
 "use strict";
 const {LIMITS, CHANNELS, VIDEO_ID, enabled, draftFromVideo} = require("./youtube-sync-policy");
 const {createYouTubeSyncClient} = require("./youtube-sync-client");
+const {AVAILABILITY_WRITES_PER_RUN, classifyAvailability, nextAvailability} = require("./youtube-availability-policy");
 
 /** No catalog writes. The caller supplies a transactional reservation and bounded inventories. */
-async function buildYouTubeSyncPreview({config, existing = [], pendingDraftIds = [], reserve,
+async function buildYouTubeSyncPreview({config, existing = [], pendingDraftIds = [], availabilityStates = {}, reserve,
   apiKey, fetchImpl, now = Date.now()}) {
   if (!enabled(config)) return {paused: true, requests: 0, drafts: [], availabilityReview: []};
   if (!Array.isArray(existing) || existing.length > LIMITS.existingVideos ||
-      !Array.isArray(pendingDraftIds) || pendingDraftIds.length > 300)
+      !Array.isArray(pendingDraftIds) || pendingDraftIds.length > 300 ||
+      !availabilityStates || typeof availabilityStates !== "object" || Array.isArray(availabilityStates))
     throw new Error("sync_inventory_limit");
   if (existing.some(row => !VIDEO_ID.test(row.videoId || ""))) throw new Error("sync_existing_id_invalid");
   const client = createYouTubeSyncClient({apiKey, fetchImpl});
@@ -47,11 +49,16 @@ async function buildYouTubeSyncPreview({config, existing = [], pendingDraftIds =
     if (drafts.length < LIMITS.draftsPerRun) drafts.push(draft);
     else deferredIds.push(id);
   }
-  const availabilityReview = existing.filter(row => {
-    const detail = details.get(row.videoId);
-    return !detail || detail.status?.privacyStatus !== "public" || detail.status?.embeddable !== true;
-  }).map(row => ({videoId: row.videoId, status: "needs_owner_review", checkedAtMillis: now}));
+  const availabilityProposals = [...known].map(videoId => nextAvailability({videoId,
+    previous: availabilityStates[videoId] || null,
+    observation: classifyAvailability(videoId, details.get(videoId), true), now})).filter(Boolean);
+  // Check every existing ID within the same metadata batches; cap persistence proposals separately.
+  availabilityProposals.sort((a, b) => Number(b.needsOwnerReview) - Number(a.needsOwnerReview) || a.videoId.localeCompare(b.videoId));
+  const availabilityChanges = availabilityProposals.slice(0, AVAILABILITY_WRITES_PER_RUN);
+  const deferredAvailabilityIds = availabilityProposals.slice(AVAILABILITY_WRITES_PER_RUN).map(row => row.videoId);
+  const availabilityReview = availabilityChanges.filter(row => row.needsOwnerReview);
   return {paused: false, requests: client.requests, drafts, deferredIds, incompleteChannels,
-    availabilityReview, automaticallyPublished: false, automaticallyHidden: false};
+    availabilityReview, availabilityChanges, deferredAvailabilityIds,
+    automaticallyPublished: false, automaticallyHidden: false};
 }
 module.exports = {buildYouTubeSyncPreview};

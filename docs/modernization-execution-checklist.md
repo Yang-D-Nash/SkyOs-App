@@ -6,6 +6,12 @@ Verbindlicher Gesamtplan ab 22.10.2026: [app-parity-master-plan-2026-10-22.md](a
 P0–P7 trennen Routenvertrag, Funktionsparität, Betreiberabnahme und Auslieferung.
 Bestehende Häkchen sind keine Gesamtfreigabe; frühere visuelle Betreiberchecks werden anerkannt.
 
+## Entfernte Videos und bestätigte Reuploads 2026-10-24
+
+- [x] SDK-freie Verfügbarkeitspolicy an die Syncvorschau angeschlossen: unbekannte Provider-/Netzfehler, wiederholt nicht auflösbare IDs mit mindestens 24 Stunden Abstand, privat/nicht gelistet, Embed-Sperre und wieder verfügbar unterscheiden. Keine automatische Sichtbarkeitsänderung oder Löschung.
+- [x] Separater Reupload-Plan mit expliziter Alt-ID/Version, frischem Draft-Fingerprint und zu erhaltender Werk-/Song-/Creditidentität. Maximal 30 Statusänderungsvorschläge/Lauf zusätzlich reserviert, gleiche Metadatenabrufe statt neuer Providerkosten. [Vertrag und Grenzen](youtube-removal-and-reupload-lifecycle-2026-10-24.md).
+- [ ] Persistenter versionsgeprüfter Status-/Ersetzungswriter, autorisierte Ownerentscheidungen, Kundenzustände, Runtime-/Kosten-/Mehrgeräteabnahme weiterhin offen. Keine Liveänderung/Installation und keine funktionalen Tests.
+
 ## Kostenbegrenzte Upload-Freigabe: erste Backend-Schicht 2026-10-24
 
 - [x] Fünf getrennte Syncmodule: SDK-freie Regeln, offizieller begrenzter API-Transport, Vorschauplan, transaktionale Tagesreservierung und private Create-only-Entwürfe. Default aus; ein gemeinsamer Tageslauf, 20 API-Anfragen/30 Entwürfe und separate 30 Freigabeversuche pro UTC-Tag vorgesehen. Keine automatische Veröffentlichung/Archivierung, keine KI oder Videodateien.

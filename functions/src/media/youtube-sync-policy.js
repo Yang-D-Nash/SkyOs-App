@@ -2,7 +2,8 @@
 
 const {createHash} = require("node:crypto");
 const LIMITS = Object.freeze({runsPerDay: 1, requestsPerRun: 20, channels: 4,
-  recentPerChannel: 50, existingVideos: 300, draftsPerRun: 30, approvalsPerDay: 30, responseBytes: 1024 * 1024});
+  recentPerChannel: 50, existingVideos: 300, draftsPerRun: 30, availabilityWritesPerRun: 30,
+  approvalsPerDay: 30, responseBytes: 1024 * 1024});
 const CHANNELS = Object.freeze([
   {id: "UC_xjbhg6i1BGUf8KT81n0hw", name: "Skydown"},
   {id: "UCZvmwF2LfoymceARTsyXSUw", name: "ZweiZwei"},
@@ -22,12 +23,14 @@ function reserveDay(previous = {}, now) {
   const approvals = previous.day === day ? previous.approvals ?? 0 : 0;
   if (!Number.isSafeInteger(approvals) || approvals < 0 || approvals > LIMITS.approvalsPerDay)
     throw new Error("sync_budget_invalid");
-  return {day, runs: 1, reservedRequests: LIMITS.requestsPerRun, reservedDraftWrites: LIMITS.draftsPerRun, approvals};
+  return {day, runs: 1, reservedRequests: LIMITS.requestsPerRun, reservedDraftWrites: LIMITS.draftsPerRun,
+    reservedAvailabilityWrites: LIMITS.availabilityWritesPerRun, approvals};
 }
 function reserveApproval(previous = {}, now) {
   if (!Number.isFinite(now)) throw new Error("sync_clock_invalid");
   const day = new Date(now).toISOString().slice(0, 10);
-  const current = previous.day === day ? previous : {day, runs: 0, reservedRequests: 0, reservedDraftWrites: 0, approvals: 0};
+  const current = previous.day === day ? previous : {day, runs: 0, reservedRequests: 0,
+    reservedDraftWrites: 0, reservedAvailabilityWrites: 0, approvals: 0};
   const count = current.approvals ?? 0;
   if (!Number.isSafeInteger(count) || count < 0 || count >= LIMITS.approvalsPerDay)
     throw new Error("sync_approval_daily_limit");

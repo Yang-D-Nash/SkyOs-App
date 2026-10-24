@@ -2,7 +2,7 @@
 
 ## Tatsächlicher Stand
 
-Erste Backend-Schicht implementiert, **noch nicht als Funktion exportiert oder in der App bedienbar**. Fünf fokussierte Module trennen SDK-freie Regeln, offiziellen API-Transport, Vorschauplanung, transaktionale Budgetreservierung und private Create-only-Entwürfe. Keine aktive Zeitplanung, keine API-Aufrufe aus diesen neuen Modulen, kein Deploy, keine neuen Ressourcen oder Credentials angelegt.
+Erste Backend-Schicht implementiert, **noch nicht als Funktion exportiert oder in der App bedienbar**. Fokussierte Module trennen SDK-freie Regeln, offiziellen API-Transport, Vorschauplanung, transaktionale Budgetreservierung und private Create-only-Entwürfe. Verfügbarkeits- und Reupload-Policies sind separat ergänzt: [Lebenszyklusvertrag](youtube-removal-and-reupload-lifecycle-2026-10-24.md). Keine aktive Zeitplanung, keine API-Aufrufe aus diesen neuen Modulen, kein Deploy, keine neuen Ressourcen oder Credentials angelegt.
 
 Der gesamte Zielablauf „Upload → Entwurf in der App → Owner bestätigt → Veröffentlichung“ ist damit noch nicht fertig. Es fehlen autorisierte Serverendpunkte, Verbindung zu Runtime-/Account-Lifecycle-Sperren, persistente Orchestrierung, Freigabe-/Ersetzungstransaktionen und native Owneroberflächen auf beiden Plattformen.
 
@@ -41,6 +41,8 @@ Rechenannahme: 31 Tage, vier Kanäle, alle Tagesversuche aktiv. Synchronisation 
 Vorhandene 84 Videoverweise und maximal 200 entdeckte Referenzen benötigen höchstens sechs 50er-Detailabrufe plus einen Kanalabruf und vier Playlistabrufe, also bis zu elf Syncanfragen bei vollständiger Ausschöpfung dieses Fensters. Beim vorgesehenen Bestandsmaximum 300 und 200 neuen IDs sind es bis zu 15; die reservierten 20 sind bewusst konservativ. Deduplizierung kann die Zahl senken.
 
 Zusätzliche Firebase-Kosten bleiben gesondert: Inventur-/Draft-/Transaktionslesevorgänge, Budget-/Statusschreibvorgänge, Freigabetransaktionen, Realtime-/Listenabrufe in der App, Functions-Ausführung/Netzwerk, Logs, Build-/Artefaktspeicher und gegebenenfalls Secret Manager. Ein abgewiesener oder fehlgeschlagener Funktionsaufruf kann trotzdem Infrastrukturkosten verursachen. Transaktionswiederholungen sind nicht in einem simplen Dokumentzähler vollständig abgebildet.
+
+Für den ergänzten Verfügbarkeits-Lebenszyklus sind maximal 30 Statusänderungsvorschläge pro Tageslauf reserviert: bei 31 Tagen bis zu 930 zusätzliche Status-Schreibvorgänge, sobald deren noch fehlender Writer angeschlossen ist. Unveränderte Zustände werden nicht erneut geschrieben; die YouTube-Prüfung nutzt bereits geladene Video-Metadaten ohne zusätzliche Provideranfragen.
 
 Eine spätere Zeitplanung verursacht ebenfalls eigene Kosten/Kontingente. Firebase nennt derzeit 0,10 USD je Schedulerjob/Monat und drei kostenlose Jobs pro Google-Konto; die tatsächliche Verfügbarkeit dieses Freibetrags ist hier nicht geprüft. Es wurde kein neuer Job angelegt. [Scheduler-Dokumentation](https://firebase.google.com/docs/functions/schedule-functions)
 

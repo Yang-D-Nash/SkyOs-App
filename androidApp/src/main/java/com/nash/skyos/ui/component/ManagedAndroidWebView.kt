@@ -3,13 +3,13 @@ package com.nash.skyos.ui.component
 import android.content.Context
 import android.webkit.WebView
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
+import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
 
 @Composable
 fun ManagedAndroidWebView(
@@ -17,36 +17,25 @@ fun ManagedAndroidWebView(
     factory: (Context) -> WebView,
     update: (WebView) -> Unit = {},
 ) {
-    var webView by remember { mutableStateOf<WebView?>(null) }
-
+    val lifecycleState by LocalLifecycleOwner.current.lifecycle.currentStateFlow.collectAsState()
+    // Do not keep a hidden embed alive. Returning creates a fresh user-activated player.
+    if (!lifecycleState.isAtLeast(Lifecycle.State.STARTED)) {
+        Box(modifier = modifier)
+        return
+    }
     AndroidView(
         modifier = modifier,
-        factory = { context ->
-            factory(context).also { createdView ->
-                webView = createdView
-            }
-        },
-        update = { view ->
-            if (webView !== view) {
-                webView = view
-            }
-            update(view)
-        },
+        factory = factory,
+        update = update,
+        onReset = null,
+        onRelease = { view -> view.disposeSkydownWebView() },
     )
-
-    DisposableEffect(Unit) {
-        onDispose {
-            webView?.disposeSkydownWebView()
-            webView = null
-        }
-    }
 }
 
 fun WebView.disposeSkydownWebView() {
     runCatching { stopLoading() }
     runCatching { loadUrl("about:blank") }
     runCatching { onPause() }
-    runCatching { pauseTimers() }
     runCatching { clearHistory() }
     runCatching { removeAllViews() }
     runCatching { destroy() }

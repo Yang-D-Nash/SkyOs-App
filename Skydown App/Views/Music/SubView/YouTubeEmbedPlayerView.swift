@@ -88,7 +88,10 @@ struct YouTubeEmbedPlayerView: View {
                             font: .headline,
                             cornerRadius: SkydownLayout.denseRadius,
                             verticalPadding: 13,
-                            action: { openURL(watchURL) }
+                            action: {
+                                SkydownMediaPlaybackCoordinator.shared.stopAll()
+                                openURL(watchURL)
+                            }
                         )
                     }
                 }

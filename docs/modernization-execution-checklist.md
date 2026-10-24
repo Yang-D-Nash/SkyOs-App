@@ -441,6 +441,12 @@ Aktuelles Paket: verbleibende Release-Risiken schrittweise schließen. Bestell-/
 - [x] Gerätefreie statische Prüfungen und Android `compileReleaseKotlin` erfolgreich; keine funktionalen Tests ausgeführt.
 - [ ] Ab-/Anmelden desselben Kontos während laufender Anfrage sowie visuelle Medienzustände am Gerät abnehmen. Gesamte App weiterhin nicht als 1:1 bestätigt. Keine Installation, Cloudbereitstellung oder Storeeinreichung in diesem Paket.
 
+### Eingebettete Player und zugänglicher Videodialog 2026-10-24
+
+- [x] Android ManagedAndroidWebView verwendet per-View onRelease für Freigabe und entfernt Hintergrund-WebViews unter STARTED aus der Composition. Globale pauseTimers-Aufrufe entfernt, damit andere WebViews nicht mitpausiert werden. Medien benötigen explizite User Gesture. Nach Rückkehr frischer Embed statt Hintergrundfortsetzung; Playerposition/Browserhistory können dabei verloren gehen und sind nicht als wiederhergestellt zugesichert.
+- [x] Android YouTube-Dialog an verfügbare Höhe gebunden und scrollbar; Aktionen untereinander in voller Breite, Schließen-Icon 48 dp. Externes Öffnen schließt den internen Dialog zuerst. iOS fordert über bestehenden Coordinator Pause vor externer YouTube-Übergabe an.
+- [ ] Native Abnahme für geringe Höhe/Querformat/große Schrift, Appwechsel, mehrere WebViews, Spotify-/YouTube-Provider, Fokus und Wiedergabeposition. Kein vollständiger WebView-Sicherheitsaudit, kein unterbrechungsfreies Resume zugesagt. Providerbeschränkungen nicht umgangen. Statische Guards/Swift-Parsing geprüft, Android-Kompilation separat; keine funktionalen Tests, Installation oder Liveänderung.
+
 ### Medien: Audiofokus und Unterbrechungen 2026-10-24
 
 - [x] Android: gemeinsame Media3-Factory mit explizitem Musik-/Video-/SilentVideo-Vertrag an neun Player-Erzeugungen in Home, Artistprofil, Songkatalog, Video/Reels, Originaldialog und Agent eingesetzt. Hörbare Medien mit Plattform-Audiofokus und Becoming-Noisy-Pause; stummes Hero-Video ohne Fokusübernahme und mit Lautstärke null. Factory startet nicht selbst; bestehende explizite Aufrufoptionen bleiben erhalten. Intro behält eigenen Fokusvertrag und erhält Becoming-Noisy-Schutz.

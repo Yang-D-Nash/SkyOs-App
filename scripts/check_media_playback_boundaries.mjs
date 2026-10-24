@@ -46,6 +46,15 @@ for (const file of [
     violations.push(`${file}: retain the shared focus/noisy media factory.`);
 }
 const preview = read('Skydown App/Utilities/Audio/AudioPlayManager.swift');
+const managedWebView = read('androidApp/src/main/java/com/nash/skyos/ui/component/ManagedAndroidWebView.kt');
+if (managedWebView.includes('pauseTimers(') || !managedWebView.includes('Lifecycle.State.STARTED') ||
+    !managedWebView.includes('onRelease =')) {
+  violations.push('Android embeds: retain per-view lifecycle release without global timer pausing.');
+}
+if (!read('androidApp/src/main/java/com/nash/skyos/ui/component/MediaWebViewSecurity.kt')
+    .includes('mediaPlaybackRequiresUserGesture = true')) {
+  violations.push('Android embeds: media playback requires user activation.');
+}
 if (preview.includes('.mixWithOthers') || !preview.includes('AVAudioSession.interruptionNotification') ||
     !preview.includes('AVAudioSession.routeChangeNotification') || !preview.includes('guard configureAudioSession()')) {
   violations.push('iOS preview: retain exclusive audio, interruption/route handling and activation failure.');

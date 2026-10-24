@@ -20,7 +20,7 @@ internal fun WebView.applySkydownMediaWebViewDefaults() {
 
     settings.apply {
         javaScriptEnabled = true
-        mediaPlaybackRequiresUserGesture = false
+        mediaPlaybackRequiresUserGesture = true
         domStorageEnabled = true
         javaScriptCanOpenWindowsAutomatically = false
         loadsImagesAutomatically = true

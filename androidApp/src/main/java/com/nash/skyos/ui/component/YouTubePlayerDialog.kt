@@ -6,6 +6,10 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
@@ -37,89 +41,95 @@ fun YouTubePlayerDialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false),
     ) {
-        SkydownCard(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = SkydownUiTokens.screenHorizontalPadding),
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Column(
-                    modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingNano),
-                ) {
-                    Text(
-                        text = item.title,
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
-                    )
-                    if (item.highlight.isNotBlank()) {
-                        Text(
-                            text = item.highlight,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.84f),
-                        )
-                    }
-                    if (item.subtitle.isNotBlank()) {
-                        Text(
-                            text = item.subtitle,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.72f),
-                        )
-                    }
-                }
-
-                SkydownPremiumIconAction(
-                    icon = Icons.Default.Close,
-                    contentDescription = stringResource(R.string.common_close),
-                    onClick = onDismiss,
-                    accent = MaterialTheme.colorScheme.onSurface,
-                    size = 40.dp,
-                    iconSize = 19.dp,
-                )
-            }
-
-            if (embedUrl != null) {
-                ExternalVideoWebPlayer(
-                    url = embedUrl,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 12.dp)
-                        .aspectRatio(16f / 9f)
-                        .clip(RoundedCornerShape(SkydownUiTokens.cardCornerRadius)),
-                )
-            } else {
-                Text(
-                    text = stringResource(R.string.youtube_player_unavailable),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.72f),
-                    modifier = Modifier.padding(top = 12.dp),
-                )
-            }
-
-            Row(
+        BoxWithConstraints(Modifier.fillMaxWidth().padding(horizontal = SkydownUiTokens.screenHorizontalPadding, vertical = 16.dp)) {
+            SkydownCard(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(top = 14.dp),
-                horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingPill),
+                    .heightIn(max = maxHeight)
+                    .verticalScroll(rememberScrollState()),
             ) {
-                BrandActionButton(
-                    text = stringResource(R.string.youtube_watch),
-                    onClick = { onOpenExternal(externalUrl) },
-                    accent = MaterialTheme.colorScheme.tertiary,
-                    modifier = Modifier.weight(1f),
-                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingNano),
+                    ) {
+                        Text(
+                            text = item.title,
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
+                        )
+                        if (item.highlight.isNotBlank()) {
+                            Text(
+                                text = item.highlight,
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.84f),
+                            )
+                        }
+                        if (item.subtitle.isNotBlank()) {
+                            Text(
+                                text = item.subtitle,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.72f),
+                            )
+                        }
+                    }
 
-                BrandActionButton(
-                    text = stringResource(R.string.common_close),
-                    onClick = onDismiss,
-                    accent = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.weight(1f),
-                    filled = false,
-                )
+                    SkydownPremiumIconAction(
+                        icon = Icons.Default.Close,
+                        contentDescription = stringResource(R.string.common_close),
+                        onClick = onDismiss,
+                        accent = MaterialTheme.colorScheme.onSurface,
+                        size = 48.dp,
+                        iconSize = 19.dp,
+                    )
+                }
+
+                if (embedUrl != null) {
+                    ExternalVideoWebPlayer(
+                        url = embedUrl,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = 12.dp)
+                            .aspectRatio(16f / 9f)
+                            .clip(RoundedCornerShape(SkydownUiTokens.cardCornerRadius)),
+                    )
+                } else {
+                    Text(
+                        text = stringResource(R.string.youtube_player_unavailable),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.72f),
+                        modifier = Modifier.padding(top = 12.dp),
+                    )
+                }
+
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 14.dp),
+                    verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingPill),
+                ) {
+                    BrandActionButton(
+                        text = stringResource(R.string.youtube_watch),
+                        onClick = {
+                            onDismiss()
+                            onOpenExternal(externalUrl)
+                        },
+                        accent = MaterialTheme.colorScheme.tertiary,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+
+                    BrandActionButton(
+                        text = stringResource(R.string.common_close),
+                        onClick = onDismiss,
+                        accent = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.fillMaxWidth(),
+                        filled = false,
+                    )
+                }
             }
         }
     }

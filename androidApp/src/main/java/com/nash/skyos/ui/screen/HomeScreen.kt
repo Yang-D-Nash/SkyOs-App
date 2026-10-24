@@ -739,6 +739,7 @@ fun HomeScreen(
                                                     founderBriefingTitleGroup
                                                 },
                                                 body = message,
+                                                isShareable = false,
                                             )
                                             return@launch
                                         }
@@ -754,6 +755,7 @@ fun HomeScreen(
                                                     founderBriefingTitleGroup
                                                 },
                                                 body = founderBriefingEmptyBody,
+                                                isShareable = false,
                                             )
                                         } else {
                                             founderBriefingFeedbackMessage = founderBriefingSuccess
@@ -1181,6 +1183,11 @@ fun HomeScreen(
                                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.52f),
                             )
                         }
+                        Text(
+                            "Momentaufnahme, kein Livebericht. Quelldaten können älter sein; spätere Änderungen sind nicht enthalten.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
                         SkydownPremiumInlineSurface(
                             shape = RoundedCornerShape(SkydownUiTokens.compactRadius),
                             accent = MaterialTheme.colorScheme.primary,
@@ -1203,14 +1210,15 @@ fun HomeScreen(
                         ) {
                             BrandActionButton(
                                 text = stringResource(R.string.home_owner_briefing_action_whatsapp),
-                                onClick = { shareFounderBriefingToWhatsApp(context, sheet.body) },
+                                onClick = { shareFounderBriefingToWhatsApp(context, sheet.shareText) },
                                 accent = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.weight(1f),
+                                enabled = sheet.isShareable,
                             )
                             BrandActionButton(
                                 text = stringResource(R.string.agent_action_copy),
                                 onClick = {
-                                    copyAiText(context, founderBriefingCopyLabel, sheet.body)
+                                    copyAiText(context, founderBriefingCopyLabel, sheet.shareText)
                                     Toast.makeText(
                                         context,
                                         agentFeedbackCopied,
@@ -1220,13 +1228,15 @@ fun HomeScreen(
                                 accent = MaterialTheme.colorScheme.tertiary,
                                 modifier = Modifier.weight(1f),
                                 filled = false,
+                                enabled = sheet.isShareable,
                             )
                             BrandActionButton(
                                 text = stringResource(R.string.agent_action_share),
-                                onClick = { shareAiText(context, sheet.title, sheet.body) },
+                                onClick = { shareAiText(context, sheet.title, sheet.shareText) },
                                 accent = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.weight(1f),
                                 filled = false,
+                                enabled = sheet.isShareable,
                             )
                         }
                     }
@@ -3439,7 +3449,12 @@ private data class FounderBriefingSheetState(
     val title: String,
     val body: String,
     val metaLine: String? = null,
-)
+    val isShareable: Boolean = true,
+) {
+    val shareText: String get() = listOfNotNull(title, metaLine, founderBriefingDisplayText(body),
+        "Momentaufnahme, kein Livebericht. Quelldaten können älter sein; spätere Änderungen sind nicht enthalten.")
+        .filter { it.isNotBlank() }.joinToString("\n\n")
+}
 
 @Composable
 private fun FounderBriefingReadableBody(raw: String) {
@@ -3547,6 +3562,13 @@ private fun formatBriefingMetaLine(
     val m = raw as? Map<*, *> ?: return null
     if (m.isEmpty()) return null
     val parts = ArrayList<String>(4)
+    (m["generatedAt"] as? String)?.let { raw ->
+        runCatching { java.time.Instant.parse(raw) }.getOrNull()?.let { timestamp ->
+            val formatted = java.time.format.DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm 'UTC'")
+                .withZone(java.time.ZoneOffset.UTC).format(timestamp)
+            parts.add("Bericht erstellt $formatted")
+        }
+    }
     (m["businessDate"] as? String)?.trim()?.takeIf { it.isNotEmpty() }?.let {
         parts.add(context.getString(R.string.home_owner_briefing_meta_report_day, it))
     }

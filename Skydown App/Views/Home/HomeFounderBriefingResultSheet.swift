@@ -69,6 +69,10 @@ struct FounderBriefingResultSheet: View {
                         .font(.caption2)
                         .foregroundColor(AppColors.secondaryText(for: colorScheme).opacity(0.9))
                 }
+                Text(AppLocalized.text("home.owner.founder.snapshot_notice",
+                    fallback: "Snapshot, not a live report. Source data may be older; changes after creation are not included."))
+                    .font(.caption)
+                    .foregroundColor(AppColors.secondaryText(for: colorScheme))
 
                 ScrollView {
                     FounderBriefingReadableBody(

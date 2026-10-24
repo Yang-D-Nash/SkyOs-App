@@ -138,6 +138,18 @@ enum FounderBriefingResponseParser {
     private static func metadataLine(_ meta: [String: Any]?) -> String? {
         guard let meta, !meta.isEmpty else { return nil }
         var parts: [String] = []
+        if let raw = meta["generatedAt"] as? String {
+            let iso = ISO8601DateFormatter()
+            iso.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+            let date = iso.date(from: raw) ?? ISO8601DateFormatter().date(from: raw)
+            if let date {
+                let formatter = DateFormatter()
+                formatter.dateStyle = .medium
+                formatter.timeStyle = .short
+                formatter.timeZone = TimeZone(secondsFromGMT: 0)
+                parts.append(String(format: AppLocalized.text("home.owner.founder.meta_generated", fallback: "Report created %@ UTC"), formatter.string(from: date)))
+            }
+        }
         if let d = meta["businessDate"] as? String, !d.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
             let day = d.trimmingCharacters(in: .whitespacesAndNewlines)
             parts.append(String(

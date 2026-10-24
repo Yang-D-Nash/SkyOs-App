@@ -8,6 +8,9 @@ Bestehende Häkchen sind keine Gesamtfreigabe; frühere visuelle Betreiberchecks
 
 ## Entfernte Videos und bestätigte Reuploads 2026-10-24
 
+- [x] Owner-Briefing-Sharing: vorhandenes serverseitiges Erstellungsdatum auf iOS/Android anzeigen, von KPI-Quellzeit unterscheiden; WhatsApp-/Copy-/Share-Export mit Titel, Metadaten und Snapshot-Hinweis. Android-Fehler-/Leerantworten nicht teilbar. Keine neue KI, keine Listener, kein Cloud-/Activepieces-Deploy. Kosten-/Realtimevertrag unter `automation/owner-live-data-cost-contract-2026-10-24.md`.
+- [ ] Echter accountgebundener Owner-Livestatus, kanonische deduplizierte KPI-Aggregation, geprüfter Activepieces-Tarif und serverseitig erlaubnisbegrenzte Live-Link-Ansicht bleiben offen; Textnachrichten in WhatsApp aktualisieren sich nicht nachträglich.
+
 - [x] Chat-404 am konfigurierten öffentlichen Endpoint rein lesend bestätigt (24.10.2026). iOS unterscheidet fehlenden Dienst von nicht gefundenem Kontakt und zeigt verständliche Dienst-/Anmelde-/Limit-/Timeoutmeldungen. Initialer Fehler führt nicht in die Profilanlage. Keine Cloudbereitstellung, keine Aktivierungsflags, keine Gesprächsdaten gelesen/geändert. Swift-Parse und statischer Chat-Guard bestanden; funktionale Fehlerpfade nicht getestet.
 
 - [x] iOS-Chat-Einstieg zusätzlich als beschriftete Home-Zeile direkt unter dem Hero eingebunden; vorhandene Inbox-/Loginroute wiederverwendet, keine erfundenen Ungelesen-/Zustellungsanzeigen. Kein Serverflag verändert und keine Cloudfreischaltung. Statischer Chat-Guard und Swift-Parse bestanden; keine Funktionstests.

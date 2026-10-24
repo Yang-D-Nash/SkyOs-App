@@ -738,6 +738,8 @@
 "home.owner.founder.error_login" = "Bitte zuerst anmelden.";
 "home.owner.founder.error_unavailable" = "Briefing derzeit nicht verfuegbar. Bitte gleich erneut versuchen.";
 "home.owner.founder.meta_report_day" = "Berichtstag %@";
+"home.owner.founder.meta_generated" = "Bericht erstellt %@ UTC";
+"home.owner.founder.snapshot_notice" = "Momentaufnahme, kein Livebericht. Quelldaten können älter sein; spätere Änderungen sind nicht enthalten.";
 "home.owner.founder.meta_data_complete" = "Daten vollstaendig";
 "home.owner.founder.meta_data_partial" = "Teildaten";
 "home.owner.founder.meta_kpi_doc_missing" = "KPI-Dokument fehlt";

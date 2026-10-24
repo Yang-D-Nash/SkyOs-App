@@ -738,6 +738,8 @@
 "home.owner.founder.error_login" = "Please sign in first.";
 "home.owner.founder.error_unavailable" = "Briefing is temporarily unavailable. Please try again shortly.";
 "home.owner.founder.meta_report_day" = "Report day %@";
+"home.owner.founder.meta_generated" = "Report created %@ UTC";
+"home.owner.founder.snapshot_notice" = "Snapshot, not a live report. Source data may be older; changes after creation are not included.";
 "home.owner.founder.meta_data_complete" = "Data complete";
 "home.owner.founder.meta_data_partial" = "Partial data";
 "home.owner.founder.meta_kpi_doc_missing" = "KPI document missing";

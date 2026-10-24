@@ -29,7 +29,9 @@ struct FounderBriefingPresentation: Identifiable {
                 of: "^#{1,6}\\s+", with: "", options: .regularExpression
             ))
         }.joined(separator: "\n")
-        return [title, metaLine, content].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: "\n\n")
+        let snapshotNotice = AppLocalized.text("home.owner.founder.snapshot_notice",
+            fallback: "Snapshot, not a live report. Source data may be older; changes after creation are not included.")
+        return [title, metaLine, content, snapshotNotice].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: "\n\n")
     }
 }
 

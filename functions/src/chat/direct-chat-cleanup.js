@@ -76,10 +76,27 @@ function createDirectChatPurger({firestore, HttpsError, now = Date.now}) {
     }
     await eraseQuery(firestore.collection("directChatHandles").where("uid", "==", uid));
     await eraseQuery(firestore.collection("directChatInboxes").doc(uid).collection("items"));
+    // Support is separate from private user conversations. Delete own requests;
+    // release assigned work when a support account is removed.
+    await eraseQuery(firestore.collection("supportRequests").where("requester", "==", uid));
+    while (true) {
+      const count = await firestore.runTransaction(async tx => {
+        await barrier(tx);
+        const assigned = await tx.get(firestore.collection("supportRequests").where("assignedTo", "==", uid).limit(100));
+        renew(tx);
+        for (const item of assigned.docs) {
+          const data = item.data();
+          tx.update(item.ref, {assignedTo: null, status: data.status === "closed" ? "closed" : "requested",
+            revision: (data.revision || 0) + 1});
+        }
+        return assigned.size;
+      });
+      if (count < 100) break;
+    }
     await firestore.runTransaction(async (tx) => {
       await barrier(tx);
       renew(tx);
-      for (const collection of ["directChatAccounts", "directChatLimits", "directChatInboxes"]) {
+      for (const collection of ["directChatAccounts", "directChatLimits", "directChatInboxes", "supportRequestLimits"]) {
         tx.delete(firestore.collection(collection).doc(uid));
       }
     });

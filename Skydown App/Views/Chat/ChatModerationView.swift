@@ -18,6 +18,11 @@ struct ChatModerationView: View {
             List {
                 Section {
                     NavigationLink {
+                        SupportRequestsView(uid: uid, queue: true)
+                    } label: {
+                        Label("Support-Eingang", systemImage: "tray")
+                    }
+                    NavigationLink {
                         ChatOperationsView(uid: uid)
                     } label: {
                         Label("Chatbetrieb & Tageslimits", systemImage: "slider.horizontal.3")

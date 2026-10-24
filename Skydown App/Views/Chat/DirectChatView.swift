@@ -29,6 +29,13 @@ struct DirectChatView: View {
     var body: some View {
         NavigationStack {
             List {
+                Section {
+                    NavigationLink {
+                        SupportRequestsView(uid: uid)
+                    } label: {
+                        Label("Kontakt & Support", systemImage: "questionmark.bubble")
+                    }
+                }
                 if let error = store.error {
                     Section {
                         Label(error, systemImage: "exclamationmark.bubble")

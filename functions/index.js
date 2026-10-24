@@ -53,6 +53,7 @@ const {createDirectChatHandler} = require("./src/chat/direct-chat-handler");
 const {createDirectChatModerationHandler} = require("./src/chat/direct-chat-moderation");
 const {createDirectChatPurger} = require("./src/chat/direct-chat-cleanup");
 const {createChatOperationsHandler} = require("./src/chat/direct-chat-operations");
+const {createSupportRequestHandler} = require("./src/chat/support-request-handler");
 const {
   areRegistrationsBlocked,
   invalidateRuntimeConfigCache,
@@ -18989,6 +18990,18 @@ exports.directChat = onCall({
 }, createDirectChatHandler({
   firestore: admin.firestore(), HttpsError, getRuntimeConfig,
   readAccountWriteLifecycle, recordAccountWriteLifecycle,
+}));
+
+exports.supportRequests = onCall({
+  region: "us-central1", enforceAppCheck: true, timeoutSeconds: 30,
+  memory: "256MiB", maxInstances: 1,
+}, createSupportRequestHandler({
+  firestore: admin.firestore(), HttpsError, assertOwner, getRuntimeConfig,
+  readAccountWriteLifecycle, recordAccountWriteLifecycle,
+  loadSupportAccount: async uid => {
+    const account = await admin.auth().getUser(uid);
+    return {disabled: account.disabled, role: account.customClaims?.role};
+  },
 }));
 
 exports.refreshFounderDailyKpis = onCall({

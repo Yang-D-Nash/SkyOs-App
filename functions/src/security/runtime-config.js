@@ -33,6 +33,7 @@ function sanitizeRuntimeConfig(data = {}) {
     directChatEnabled: data.directChatEnabled === true,
     directChatModerationReady: data.directChatModerationReady === true,
     directChatDeletionReady: data.directChatDeletionReady === true,
+    supportRequestsEnabled: data.supportRequestsEnabled === true,
     directChatCostPolicy: sanitizeChatCostPolicy(data.directChatCostPolicy),
     appCheckMode,
     appCheckAiSoftFailEnabled,

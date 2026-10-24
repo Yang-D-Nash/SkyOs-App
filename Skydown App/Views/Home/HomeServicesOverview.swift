@@ -7,6 +7,7 @@ struct HomeServicesOverview: View {
     var onOpenStudio: (() -> Void)? = nil
     @State private var expanded: Chapter? = nil
     @State private var showsProjectDraft = false
+    @State private var showsBrandStory = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
@@ -63,7 +64,7 @@ struct HomeServicesOverview: View {
                     .tracking(-1)
                     .fixedSize(horizontal: false, vertical: true)
                     .foregroundStyle(AppColors.text(for: colorScheme))
-                Text(AppLocalized.text("home.chapter.intro", fallback: "Bild, Sound, digitale Produkte und eigene Pieces. Vier Bereiche, eine kreative Richtung."))
+                Text(AppLocalized.text("home.chapter.intro", fallback: "22kydwn brings ZweiZwei and Skydown together: music, film, digital ideas and original pieces."))
                     .font(.subheadline)
                     .foregroundStyle(AppColors.secondaryText(for: colorScheme))
                     .fixedSize(horizontal: false, vertical: true)
@@ -74,6 +75,34 @@ struct HomeServicesOverview: View {
                     chapterCard(chapter)
                 }
             }
+            DisclosureGroup(isExpanded: $showsBrandStory) {
+                VStack(alignment: .leading, spacing: 12) {
+                    Text(AppLocalized.text("home.story.metaphor_label", fallback: "Our metaphor"))
+                        .font(.caption.weight(.semibold))
+                    Text(AppLocalized.text("home.story.metaphor", fallback: "When the sky falls, another horizon begins."))
+                        .font(.title3.weight(.medium))
+                        .fixedSize(horizontal: false, vertical: true)
+                    Divider()
+                    Text(AppLocalized.text("home.story.fact_label", fallback: "Another perspective · a real phenomenon"))
+                        .font(.caption.weight(.semibold))
+                    Text(AppLocalized.text("home.story.fact", fallback: "Layers of air at different temperatures can bend light so distant objects appear displaced or distorted. A Fata Morgana is a complex form of superior mirage."))
+                        .font(.body).fixedSize(horizontal: false, vertical: true)
+                    Link(destination: URL(string: "https://cloudatlas.wmo.int/en/mirage.html")!) {
+                        Label(AppLocalized.text("home.story.source", fallback: "Source: WMO · Mirages (English)"), systemImage: "arrow.up.right")
+                            .font(.subheadline)
+                            .frame(minHeight: SkydownLayout.minimumTouchTarget, alignment: .leading)
+                    }
+                }
+                .foregroundStyle(AppColors.text(for: colorScheme))
+                .padding(.top, 12)
+            } label: {
+                Label(AppLocalized.text("home.story.title", fallback: "Beyond the horizon"), systemImage: "sparkles")
+                    .font(.subheadline.weight(.medium))
+                    .frame(minHeight: SkydownLayout.minimumTouchTarget, alignment: .leading)
+            }
+            .tint(AppColors.accent(for: colorScheme))
+            .accessibilityIdentifier("home.brand_story")
+            .animation(reduceMotion ? nil : .easeInOut(duration: 0.24), value: showsBrandStory)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityIdentifier("home.services")

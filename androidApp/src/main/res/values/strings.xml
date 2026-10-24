@@ -479,7 +479,7 @@
     <string name="landing_eyebrow_video">Video</string>
     <string name="landing_eyebrow_store">Store</string>
     <string name="home_hero_title">22kydwn</string>
-    <string name="home_hero_business_subtitle">Video · Studio · Apps &amp; AI</string>
+    <string name="home_hero_business_subtitle">Between the street and the horizon.</string>
     <string name="home_services_title">What we create for your project</string>
     <string name="project_draft_title">Prepare a project</string>
     <string name="project_draft_field_count">%1$d of %2$d text units</string>
@@ -569,7 +569,7 @@
     <string name="home_services_merch_detail">Clothing and pieces from our brand. Find current products, variants and prices in the shop.</string>
     <string name="home_services_show">Show service details</string>
     <string name="home_services_hide">Hide service details</string>
-    <string name="home_hero_business_detail">Video production. Recording, mixing &amp; mastering. App development, AI expertise and merch.</string>
+    <string name="home_hero_business_detail">Music, films and original pieces. Discover the work and the people behind it.</string>
     <string name="home_hero_live_count">%1$d/%2$d live</string>
     <string name="home_hero_detail">Start with a signal: reminder, task, note, AI, music or video.</string>
     <string name="home_productivity_today">Today</string>
@@ -2391,4 +2391,14 @@ Message:
     <string name="shop_size_guide_show">Show size guide · cm</string>
     <string name="shop_size_guide_hide">Hide size guide · cm</string>
     <string name="shop_size_guide_verified">Manufacturer measurements · checked %1$s</string>
+    <string name="home_chapter_intro">22kydwn brings ZweiZwei and Skydown together: music, film, digital ideas and original pieces. Discover what is here – or start something of your own.</string>
+    <string name="home_chapter_headline">One idea.\nYour signature.</string>
+    <string name="home_story_title">Beyond the horizon</string>
+    <string name="home_story_metaphor_label">Our metaphor</string>
+    <string name="home_story_metaphor">When the sky falls, another horizon begins.</string>
+    <string name="home_story_fact_label">Another perspective · a real phenomenon</string>
+    <string name="home_story_fact">Layers of air at different temperatures can bend light so distant objects appear displaced or distorted. A Fata Morgana is a complex form of superior mirage.</string>
+    <string name="home_story_source">Source: WMO · Mirages (English)</string>
+    <string name="home_story_expanded">Expanded</string>
+    <string name="home_story_collapsed">Collapsed</string>
 </resources>

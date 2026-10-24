@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -14,12 +15,20 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import com.nash.skyos.R
 import com.nash.skyos.ui.theme.*
 
 /** iOS HomeServicesOverview: numbered brand chapters, one open section, real destinations. */
 @Composable
 fun HomeBrandChapters(onOpenMerch: () -> Unit, onOpenStudio: (() -> Unit)?, onPrepareProject: () -> Unit) {
     var expanded by rememberSaveable { mutableStateOf<String?>(null) }
+    var showsBrandStory by rememberSaveable { mutableStateOf(false) }
+    val uriHandler = LocalUriHandler.current
+    val storyState = stringResource(if (showsBrandStory) R.string.home_story_expanded else R.string.home_story_collapsed)
     val scheme = MaterialTheme.colorScheme
     val reduceMotion = rememberSkydownReduceMotion()
     val ids = listOf("video", "studio", "development", "merch")
@@ -35,8 +44,8 @@ fun HomeBrandChapters(onOpenMerch: () -> Unit, onOpenStudio: (() -> Unit)?, onPr
     val icons = listOf(Icons.Default.Videocam, Icons.Default.GraphicEq, Icons.Default.Code, Icons.Default.Checkroom)
     Column(verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.testTag("home.services")) {
         Text("22KYDWN / CREATIVE STUDIO", style = MaterialTheme.typography.labelSmall, color = scheme.skydownSecondaryText())
-        Text("Eine Idee.\nDeine Handschrift.", style = SkydownHeroTitleTextStyle)
-        Text("Bild, Sound, digitale Produkte und eigene Pieces. Vier Bereiche, eine kreative Richtung.",
+        Text(stringResource(R.string.home_chapter_headline), style = SkydownHeroTitleTextStyle)
+        Text(stringResource(R.string.home_chapter_intro),
             style = MaterialTheme.typography.bodyMedium, color = scheme.skydownSecondaryText())
         ids.forEachIndexed { index, id ->
             val open = expanded == id
@@ -87,6 +96,29 @@ fun HomeBrandChapters(onOpenMerch: () -> Unit, onOpenStudio: (() -> Unit)?, onPr
                             }
                         }
                     }
+                }
+            }
+        }
+        TextButton(onClick = { showsBrandStory = !showsBrandStory },
+            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("home.brand_story")
+                .semantics { stateDescription = storyState }) {
+            Text(stringResource(R.string.home_story_title), modifier = Modifier.weight(1f))
+            Icon(if (showsBrandStory) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+                contentDescription = null)
+        }
+        AnimatedVisibility(visible = showsBrandStory,
+            enter = androidx.compose.animation.expandVertically(animationSpec = skydownTween(if (reduceMotion) 0 else 240)) +
+                androidx.compose.animation.fadeIn(animationSpec = skydownTween(if (reduceMotion) 0 else 240)),
+            exit = androidx.compose.animation.shrinkVertically(animationSpec = skydownTween(if (reduceMotion) 0 else 240))) {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(stringResource(R.string.home_story_metaphor_label), style = MaterialTheme.typography.labelMedium)
+                Text(stringResource(R.string.home_story_metaphor), style = MaterialTheme.typography.titleLarge)
+                HorizontalDivider()
+                Text(stringResource(R.string.home_story_fact_label), style = MaterialTheme.typography.labelMedium)
+                Text(stringResource(R.string.home_story_fact), style = MaterialTheme.typography.bodyLarge)
+                TextButton(onClick = { uriHandler.openUri("https://cloudatlas.wmo.int/en/mirage.html") }) {
+                    Text(stringResource(R.string.home_story_source), modifier = Modifier.weight(1f, fill = false))
+                    Icon(Icons.AutoMirrored.Filled.OpenInNew, contentDescription = null)
                 }
             }
         }

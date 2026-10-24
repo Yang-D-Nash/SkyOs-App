@@ -593,7 +593,7 @@
 "landing.merch.detail" = "Open merch.";
 
 "home.hero.title" = "22kydwn";
-"home.hero.business.subtitle" = "Video · Studio · Apps & AI";
+"home.hero.business.subtitle" = "Between the street and the horizon.";
 "project.draft.title" = "Prepare a project";
 "project.draft.field_count" = "%d of %d text units";
 "project.draft.field_too_long" = "This field exceeds its limit. Please shorten it; no text is removed automatically.";
@@ -682,7 +682,7 @@
 "home.services.development.detail" = "App development and AI expertise for your project. Start with the goal, audience and problem to solve.";
 "home.services.merch.title" = "Merch";
 "home.services.merch.detail" = "Clothing and pieces from our brand. Find current products, variants and prices in the shop.";
-"home.hero.business.detail" = "Video production. Recording, mixing & mastering. App development, AI expertise and merch.";
+"home.hero.business.detail" = "Music, films and original pieces. Discover the work and the people behind it.";
 "home.hero.live_count" = "%d/%d live";
 "home.hero.detail" = "Start with a signal: reminder, task, note, AI, music or video.";
 "home.productivity.today" = "Today";
@@ -1611,7 +1611,13 @@
 "artist.spotlight.preview" = "Tap to start preview";
 "artist.spotlight.discover" = "Discover %@ on %@.";
 "home.chapter.headline" = "One idea.\nYour signature.";
-"home.chapter.intro" = "Visuals, sound, digital products and original pieces. Four disciplines, one creative direction.";
+"home.chapter.intro" = "22kydwn brings ZweiZwei and Skydown together: music, film, digital ideas and original pieces. Discover what is here – or start something of your own.";
+"home.story.title" = "Beyond the horizon";
+"home.story.metaphor_label" = "Our metaphor";
+"home.story.metaphor" = "When the sky falls, another horizon begins.";
+"home.story.fact_label" = "Another perspective · a real phenomenon";
+"home.story.fact" = "Layers of air at different temperatures can bend light so distant objects appear displaced or distorted. A Fata Morgana is a complex form of superior mirage.";
+"home.story.source" = "Source: WMO · Mirages (English)";
 "home.chapter.video.preview" = "Concept. Camera. Cut.";
 "home.chapter.studio.preview" = "Your sound. Carefully shaped.";
 "home.chapter.development.preview" = "Turn an idea into a product.";

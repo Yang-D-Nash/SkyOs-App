@@ -51,13 +51,13 @@ struct HomeHeroIntroCard: View {
         if hidesThirdPartyMediaSurfaces {
             return AppLocalized.text("home.hero.subtitle.review", fallback: "AI, tasks, notes and merch")
         }
-        return AppLocalized.text("home.hero.business.subtitle", fallback: "Video · Studio · Apps & AI")
+        return AppLocalized.text("home.hero.business.subtitle", fallback: "Between the street and the horizon.")
     }
     private var dynamicDetail: String {
         if hidesThirdPartyMediaSurfaces {
             return AppLocalized.text("home.hero.detail.review", fallback: "Create with AI, organize work, and shop from one calm app.")
         }
-        return AppLocalized.text("home.hero.business.detail", fallback: "Video production. Recording, mixing & mastering. App development, AI expertise and merch.")
+        return AppLocalized.text("home.hero.business.detail", fallback: "Music, films and original pieces. Discover the work and the people behind it.")
     }
     private var heroPriorityTarget: HeroPriorityTarget {
         let hour = Calendar.current.component(.hour, from: Date())

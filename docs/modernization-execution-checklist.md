@@ -441,6 +441,13 @@ Aktuelles Paket: verbleibende Release-Risiken schrittweise schließen. Bestell-/
 - [x] Gerätefreie statische Prüfungen und Android `compileReleaseKotlin` erfolgreich; keine funktionalen Tests ausgeführt.
 - [ ] Ab-/Anmelden desselben Kontos während laufender Anfrage sowie visuelle Medienzustände am Gerät abnehmen. Gesamte App weiterhin nicht als 1:1 bestätigt. Keine Installation, Cloudbereitstellung oder Storeeinreichung in diesem Paket.
 
+### Home: Dramaturgie, Metapher und Fakten 2026-10-24
+
+- [x] Bestehenden Home-Hero statt Fremdentwurf weitergeführt: DE/EN „Zwischen Straße und Horizont“ und verständlicher Einstieg über Musik, Filme, Pieces und Menschen. Owner-Overrides bleiben maßgeblich und können die neuen Fallback-Texte weiterhin ersetzen.
+- [x] Kapitelintro erklärt ZweiZwei/Skydown als gemeinsamen Kontext. Android-Intro/Headline aus direktem deutschen Text in Ressourcen überführt; übrige Kapiteltexte sind noch nicht vollständig lokalisiert.
+- [x] Standardmäßig geschlossene Entdeckung „Hinter dem Horizont“ in beiden bestehenden Kapitelkomponenten: eigener poetischer Entwurf ausdrücklich als Metapher, separat erklärter Luftspiegelungs-Fakt mit externer englischer WMO-Quelle. Keine Behauptung zu viralen China-Clips, numerologischer Wissenschaft oder psychologischer Wirkung. Keine Medienuploads oder neuen Datenlistener. Reduzierte Bewegung und zugängliche Aufklappsteuerung berücksichtigt.
+- [x] Statische Guards und Swift-Parsing erfolgreich; Android Release-Kotlin kompiliert. Kein vollständiger iOS-Build, keine funktionale/visuelle Abnahme, keine Installation oder Veröffentlichung. Diese begrenzte Home-Änderung ist keine vollständige High-End-Überarbeitung von Musik, Film oder Gesamt-App.
+
 ### Medienwelt: native Hero-Grundlage 2026-10-24
 
 - [x] iOS BrandHeroSurface/Android BrandHeroCard unterstützen optionale lokale Bildquellen als Hintergrund/Fallback. Vorhandene Owner-URL hat Vorrang; bei Laden/Fehler lokales Motiv, andernfalls dunkle Grundfläche. Helle Schrift bleibt nicht mehr auf einer hellen leeren Bildfläche stehen. Bild-Scrim auf beiden Plattformen verstärkt; dekorative Bilder ohne zusätzliche Screenreader-Ausgabe.

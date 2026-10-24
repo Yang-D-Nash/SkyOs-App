@@ -593,7 +593,7 @@
 "landing.merch.detail" = "Merch oeffnen.";
 
 "home.hero.title" = "22kydwn";
-"home.hero.business.subtitle" = "Video · Studio · Apps & KI";
+"home.hero.business.subtitle" = "Zwischen Straße und Horizont.";
 "project.draft.title" = "Projekt vorbereiten";
 "project.draft.field_count" = "%d von %d Texteinheiten";
 "project.draft.field_too_long" = "Dieses Feld überschreitet sein Limit. Bitte kürzen; es wird nichts automatisch entfernt.";
@@ -682,7 +682,7 @@
 "home.services.development.detail" = "App-Entwicklung und KI-Kompetenz für dein Vorhaben. Ausgangspunkt sind Ziel, Zielgruppe und die Aufgabe, die gelöst werden soll.";
 "home.services.merch.title" = "Merch";
 "home.services.merch.detail" = "Kleidung und Pieces unserer Marke. Aktuelle Produkte, Varianten und Preise findest du im Shop.";
-"home.hero.business.detail" = "Videoproduktion. Recording, Mixing & Mastering. App-Entwicklung, KI-Kompetenz und Merch.";
+"home.hero.business.detail" = "Musik, Filme und eigene Pieces. Entdecke die Arbeiten und die Menschen dahinter.";
 "home.hero.live_count" = "%d/%d aktiv";
 "home.hero.detail" = "Starte mit einem Signal: Reminder, Aufgabe, Notiz, KI, Musik oder Video.";
 "home.productivity.today" = "Heute";
@@ -1624,7 +1624,13 @@
 "artist.spotlight.preview" = "Tippen startet die Preview";
 "artist.spotlight.discover" = "%@ auf %@ entdecken.";
 "home.chapter.headline" = "Eine Idee.\nDeine Handschrift.";
-"home.chapter.intro" = "Bild, Sound, digitale Produkte und eigene Pieces. Vier Bereiche, eine kreative Richtung.";
+"home.chapter.intro" = "22kydwn verbindet ZweiZwei und Skydown: Musik, Film, digitale Ideen und eigene Pieces. Hier kannst du entdecken – oder selbst etwas beginnen.";
+"home.story.title" = "Hinter dem Horizont";
+"home.story.metaphor_label" = "Unser Bild dafür";
+"home.story.metaphor" = "Wenn der Himmel fällt, beginnt ein anderer Horizont.";
+"home.story.fact_label" = "Ein anderer Blick · ein echter Effekt";
+"home.story.fact" = "Luftschichten unterschiedlicher Temperatur können Licht so brechen, dass ferne Objekte versetzt oder verzerrt erscheinen. Eine Fata Morgana ist eine komplexe Form der oberen Luftspiegelung.";
+"home.story.source" = "Quelle: WMO · Luftspiegelungen (Englisch)";
 "home.chapter.video.preview" = "Konzept. Kamera. Schnitt.";
 "home.chapter.studio.preview" = "Dein Sound. Klar ausgearbeitet.";
 "home.chapter.development.preview" = "Aus einer Idee wird ein Produkt.";

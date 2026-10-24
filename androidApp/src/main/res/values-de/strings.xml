@@ -454,7 +454,7 @@
     <string name="landing_eyebrow_video">Video</string>
     <string name="landing_eyebrow_store">Speichern</string>
     <string name="home_hero_title">22kydwn</string>
-    <string name="home_hero_business_subtitle">Video · Studio · Apps &amp; KI</string>
+    <string name="home_hero_business_subtitle">Zwischen Straße und Horizont.</string>
     <string name="home_services_title">Was wir für dein Projekt machen</string>
     <string name="project_draft_title">Projekt vorbereiten</string>
     <string name="project_draft_field_count">%1$d von %2$d Texteinheiten</string>
@@ -544,7 +544,7 @@
     <string name="home_services_merch_detail">Kleidung und Pieces unserer Marke. Aktuelle Produkte, Varianten und Preise findest du im Shop.</string>
     <string name="home_services_show">Leistungsdetails anzeigen</string>
     <string name="home_services_hide">Leistungsdetails ausblenden</string>
-    <string name="home_hero_business_detail">Videoproduktion. Recording, Mixing &amp; Mastering. App-Entwicklung, KI-Kompetenz und Merch.</string>
+    <string name="home_hero_business_detail">Musik, Filme und eigene Pieces. Entdecke die Arbeiten und die Menschen dahinter.</string>
     <string name="home_hero_live_count">%1$d/%2$d aktiv</string>
     <string name="home_hero_detail">Starte mit einem Signal: Reminder, Aufgabe, Notiz, KI, Musik oder Video.</string>
     <string name="home_productivity_today">Heute</string>
@@ -2357,4 +2357,14 @@ Nachricht:
     <string name="shop_size_guide_show">Größentabelle anzeigen · cm</string>
     <string name="shop_size_guide_hide">Größentabelle ausblenden · cm</string>
     <string name="shop_size_guide_verified">Herstellermaße · geprüft am %1$s</string>
+    <string name="home_chapter_intro">22kydwn verbindet ZweiZwei und Skydown: Musik, Film, digitale Ideen und eigene Pieces. Hier kannst du entdecken – oder selbst etwas beginnen.</string>
+    <string name="home_chapter_headline">Eine Idee.\nDeine Handschrift.</string>
+    <string name="home_story_title">Hinter dem Horizont</string>
+    <string name="home_story_metaphor_label">Unser Bild dafür</string>
+    <string name="home_story_metaphor">Wenn der Himmel fällt, beginnt ein anderer Horizont.</string>
+    <string name="home_story_fact_label">Ein anderer Blick · ein echter Effekt</string>
+    <string name="home_story_fact">Luftschichten unterschiedlicher Temperatur können Licht so brechen, dass ferne Objekte versetzt oder verzerrt erscheinen. Eine Fata Morgana ist eine komplexe Form der oberen Luftspiegelung.</string>
+    <string name="home_story_source">Quelle: WMO · Luftspiegelungen (Englisch)</string>
+    <string name="home_story_expanded">Aufgeklappt</string>
+    <string name="home_story_collapsed">Zugeklappt</string>
 </resources>

@@ -580,6 +580,8 @@ fun SkydownApp(
                     ) {
                         composable("home") {
                             HomeScreen(
+                                onOpenMusic = { navigateToTopLevel("music") },
+                                onOpenVideos = { navigateToTopLevel("video") },
                                 onOpenCart = openCart,
                                 onOpenShop = { navigateToTopLevel("shop") },
                                 onOpenProfile = openProfile,

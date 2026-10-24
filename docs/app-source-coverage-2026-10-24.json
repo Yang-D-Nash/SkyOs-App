@@ -1,0 +1,851 @@
+{
+  "date": "2026-10-24",
+  "kind": "source-files-not-screen-or-route-count",
+  "entries": [
+    {
+      "platform": "ios",
+      "source": "Skydown App/Views/AI/AIConversationSessionViews.swift",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "ios",
+      "source": "Skydown App/Views/AI/AIHistoryLoadingControls.swift",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "ios",
+      "source": "Skydown App/Views/AI/AIMembershipEntrySheets.swift",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "ios",
+      "source": "Skydown App/Views/AI/AIMembershipPlanCard.swift",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "ios",
+      "source": "Skydown App/Views/AI/AIUsageNotices.swift",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "ios",
+      "source": "Skydown App/Views/AI/AIView.swift",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "ios",
+      "source": "Skydown App/Views/AI/AgentNoteDetailSheet.swift",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "ios",
+      "source": "Skydown App/Views/AI/AgentView.swift",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "ios",
+      "source": "Skydown App/Views/AI/NativeAIMembershipSheet.swift",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "ios",
+      "source": "Skydown App/Views/AI/PremiumPromptSheetChrome.swift",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "ios",
+      "source": "Skydown App/Views/Cart/CartView.swift",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "ios",
+      "source": "Skydown App/Views/Cart/SubView/CartCheckoutRecoveryCard.swift",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "ios",
+      "source": "Skydown App/Views/Cart/SubView/CartItemSectionView.swift",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "ios",
+      "source": "Skydown App/Views/Cart/SubView/CartSubmitBar.swift",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "ios",
+      "source": "Skydown App/Views/Cart/SubView/ContactSectionView.swift",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "ios",
+      "source": "Skydown App/Views/Cart/SubView/MerchandiseDetailView.swift",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "ios",
+      "source": "Skydown App/Views/Cart/SubView/SubmitSectionView.swift",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "ios",
+      "source": "Skydown App/Views/Chat/ChatModerationView.swift",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "ios",
+      "source": "Skydown App/Views/Chat/DirectChatView.swift",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "ios",
+      "source": "Skydown App/Views/Home/HomeFounderBriefingPresentation.swift",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "ios",
+      "source": "Skydown App/Views/Home/HomeFounderBriefingResultSheet.swift",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "ios",
+      "source": "Skydown App/Views/Home/HomeFullscreenVideoViewer.swift",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "ios",
+      "source": "Skydown App/Views/Home/HomeHero.swift",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "ios",
+      "source": "Skydown App/Views/Home/HomeMediaCluster.swift",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "ios",
+      "source": "Skydown App/Views/Home/HomeMediaSections.swift",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "ios",
+      "source": "Skydown App/Views/Home/HomeOwnerWorkflowSection.swift",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "ios",
+      "source": "Skydown App/Views/Home/HomeProductivityComposerSheets.swift",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "ios",
+      "source": "Skydown App/Views/Home/HomeProductivityControls.swift",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "ios",
+      "source": "Skydown App/Views/Home/HomeProductivityManagementSheets.swift",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "ios",
+      "source": "Skydown App/Views/Home/HomeProductivityMutationFeedback.swift",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "ios",
+      "source": "Skydown App/Views/Home/HomeProductivityOverviewSection.swift",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "ios",
+      "source": "Skydown App/Views/Home/HomeProductivityRows.swift",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "ios",
+      "source": "Skydown App/Views/Home/HomeServicesOverview.swift",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "ios",
+      "source": "Skydown App/Views/Home/HomeSignals.swift",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "ios",
+      "source": "Skydown App/Views/Home/HomeUtilityRow.swift",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "ios",
+      "source": "Skydown App/Views/Home/HomeView.swift",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "ios",
+      "source": "Skydown App/Views/Home/ProjectInquiryDraftSheet.swift",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "ios",
+      "source": "Skydown App/Views/Home/ProjectInquiryHandoffSection.swift",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "ios",
+      "source": "Skydown App/Views/IntroVideoSurface.swift",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "ios",
+      "source": "Skydown App/Views/LaunchScreenView.swift",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "ios",
+      "source": "Skydown App/Views/LogIn/LogInView.swift",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "ios",
+      "source": "Skydown App/Views/LogIn/SubView/RegistrationSheet.swift",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "ios",
+      "source": "Skydown App/Views/MainTabView.swift",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "ios",
+      "source": "Skydown App/Views/Music/ArtistPageView.swift",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "ios",
+      "source": "Skydown App/Views/Music/ArtistVideoCatalogSection.swift",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "ios",
+      "source": "Skydown App/Views/Music/CollaborationSocialActions.swift",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "ios",
+      "source": "Skydown App/Views/Music/MusicArtistSelector.swift",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "ios",
+      "source": "Skydown App/Views/Music/MusicCatalogControls.swift",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "ios",
+      "source": "Skydown App/Views/Music/MusicCatalogSongRow.swift",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "ios",
+      "source": "Skydown App/Views/Music/MusicHubPresentation.swift",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "ios",
+      "source": "Skydown App/Views/Music/MusicListeningStage.swift",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "ios",
+      "source": "Skydown App/Views/Music/MusicPreviewTrackRow.swift",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "ios",
+      "source": "Skydown App/Views/Music/MusicView.swift",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "ios",
+      "source": "Skydown App/Views/Music/NicmaProducerView.swift",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "ios",
+      "source": "Skydown App/Views/Music/NicmaProfileSwitcher.swift",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "ios",
+      "source": "Skydown App/Views/Music/ProducedWithArtistRow.swift",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "ios",
+      "source": "Skydown App/Views/Music/StudioServiceMenu.swift",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "ios",
+      "source": "Skydown App/Views/Music/SubView/ExternalVideoEmbedSurface.swift",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "ios",
+      "source": "Skydown App/Views/Music/SubView/MusicSharedComponents.swift",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "ios",
+      "source": "Skydown App/Views/Music/SubView/SpotifyEmbedPlayerView.swift",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "ios",
+      "source": "Skydown App/Views/Music/SubView/TrackView.swift",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "ios",
+      "source": "Skydown App/Views/Music/SubView/YouTubeEmbedPlayerView.swift",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "ios",
+      "source": "Skydown App/Views/Music/VideoCatalogControls.swift",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "ios",
+      "source": "Skydown App/Views/Music/VideoCatalogEditor.swift",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "ios",
+      "source": "Skydown App/Views/Music/VideoClipSelectionRow.swift",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "ios",
+      "source": "Skydown App/Views/Music/VideoEquipmentDetailSheet.swift",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "ios",
+      "source": "Skydown App/Views/Music/VideoFocusDetails.swift",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "ios",
+      "source": "Skydown App/Views/Music/VideoHubSupport.swift",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "ios",
+      "source": "Skydown App/Views/Music/VideoHubView.swift",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "ios",
+      "source": "Skydown App/Views/Music/ZweizweiTabView.swift",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "ios",
+      "source": "Skydown App/Views/Orders/OrderView.swift",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "ios",
+      "source": "Skydown App/Views/Orders/OrdersDetailComponents.swift",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "ios",
+      "source": "Skydown App/Views/Orders/OrdersOrderCard.swift",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "ios",
+      "source": "Skydown App/Views/Orders/OrdersOverviewComponents.swift",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "ios",
+      "source": "Skydown App/Views/ProductionCalculator/ProductionCalculatorView.swift",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "ios",
+      "source": "Skydown App/Views/ProductionCalculator/ProductionLeadCaptureSheet.swift",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "ios",
+      "source": "Skydown App/Views/ProductionCalculator/ProductionLeadFormComponents.swift",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "ios",
+      "source": "Skydown App/Views/Profile/ProfileGalleryGrid.swift",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "ios",
+      "source": "Skydown App/Views/Profile/ProfileGalleryViewer.swift",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "ios",
+      "source": "Skydown App/Views/Profile/ProfileIdentityComponents.swift",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "ios",
+      "source": "Skydown App/Views/Profile/ProfileStatusComponents.swift",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "ios",
+      "source": "Skydown App/Views/Profile/ProfileView.swift",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "ios",
+      "source": "Skydown App/Views/Settings/AISubscriptionPricingCard.swift",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "ios",
+      "source": "Skydown App/Views/Settings/BankTransferSettingsCard.swift",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "ios",
+      "source": "Skydown App/Views/Settings/NativeAISubscriptionStatusCard.swift",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "ios",
+      "source": "Skydown App/Views/Settings/OwnerCommandCenterCard.swift",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "ios",
+      "source": "Skydown App/Views/Settings/OwnerHubView.swift",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "ios",
+      "source": "Skydown App/Views/Settings/PaymentProviderSettingsCard.swift",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "ios",
+      "source": "Skydown App/Views/Settings/SettingsAdminAccountHeader.swift",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "ios",
+      "source": "Skydown App/Views/Settings/SettingsAdminWorkspaceNavigation.swift",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "ios",
+      "source": "Skydown App/Views/Settings/SettingsArtistPageCard.swift",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "ios",
+      "source": "Skydown App/Views/Settings/SettingsArtistPageCreateCard.swift",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "ios",
+      "source": "Skydown App/Views/Settings/SettingsHeroCard.swift",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "ios",
+      "source": "Skydown App/Views/Settings/SettingsInputFields.swift",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "ios",
+      "source": "Skydown App/Views/Settings/SettingsNotificationCard.swift",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "ios",
+      "source": "Skydown App/Views/Settings/SettingsProfileEditorCard.swift",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "ios",
+      "source": "Skydown App/Views/Settings/SettingsRootNavigation.swift",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "ios",
+      "source": "Skydown App/Views/Settings/SettingsStatusComponents.swift",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "ios",
+      "source": "Skydown App/Views/Settings/SettingsSurfaceComponents.swift",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "ios",
+      "source": "Skydown App/Views/Settings/SettingsView.swift",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "ios",
+      "source": "Skydown App/Views/Settings/StripeBackendSecretsCard.swift",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "ios",
+      "source": "Skydown App/Views/Settings/SubView/PolicyView.swift",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "ios",
+      "source": "Skydown App/Views/Settings/SubView/SettingsMembershipCommandCenterView.swift",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "ios",
+      "source": "Skydown App/Views/Shop/ManualMerchFulfillmentEditor.swift",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "ios",
+      "source": "Skydown App/Views/Shop/ManualMerchFulfillmentHistorySection.swift",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "ios",
+      "source": "Skydown App/Views/Shop/ManualMerchFulfillmentStore.swift",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "ios",
+      "source": "Skydown App/Views/Shop/ManualMerchOrderCard.swift",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "ios",
+      "source": "Skydown App/Views/Shop/ManualMerchOrdersStore.swift",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "ios",
+      "source": "Skydown App/Views/Shop/ManualMerchOrdersView.swift",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "ios",
+      "source": "Skydown App/Views/Shop/MerchAdminComponents.swift",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "ios",
+      "source": "Skydown App/Views/Shop/MerchAdminFormatting.swift",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "ios",
+      "source": "Skydown App/Views/Shop/MerchAdminPhotoUpload.swift",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "ios",
+      "source": "Skydown App/Views/Shop/MerchBuyerSelection.swift",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "ios",
+      "source": "Skydown App/Views/Shop/MerchCatalogAdminStore.swift",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "ios",
+      "source": "Skydown App/Views/Shop/MerchCatalogAdminView.swift",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "ios",
+      "source": "Skydown App/Views/Shop/MerchCategoryEditor.swift",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "ios",
+      "source": "Skydown App/Views/Shop/MerchCollectionImportView.swift",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "ios",
+      "source": "Skydown App/Views/Shop/MerchEditorAreaPicker.swift",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "ios",
+      "source": "Skydown App/Views/Shop/MerchEditorDiscardButton.swift",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "ios",
+      "source": "Skydown App/Views/Shop/MerchFinalConfirmSheet.swift",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "ios",
+      "source": "Skydown App/Views/Shop/MerchFinanceCSV.swift",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "ios",
+      "source": "Skydown App/Views/Shop/MerchFinancialViews.swift",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "ios",
+      "source": "Skydown App/Views/Shop/MerchPricingPlanner.swift",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "ios",
+      "source": "Skydown App/Views/Shop/MerchProductEditor.swift",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "ios",
+      "source": "Skydown App/Views/Shop/MerchPublicationReadiness.swift",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "ios",
+      "source": "Skydown App/Views/Shop/MerchRetailPriceProposalSection.swift",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "ios",
+      "source": "Skydown App/Views/Shop/MerchSizeGuideEditor.swift",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "ios",
+      "source": "Skydown App/Views/Shop/MerchSizeGuideView.swift",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "ios",
+      "source": "Skydown App/Views/Shop/MerchStoreApprovalSection.swift",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "ios",
+      "source": "Skydown App/Views/Shop/MerchVariantEditor.swift",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "ios",
+      "source": "Skydown App/Views/Shop/MerchVariantReleaseSection.swift",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "ios",
+      "source": "Skydown App/Views/Shop/ShopCollectionWaitingView.swift",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "ios",
+      "source": "Skydown App/Views/Shop/ShopEditorialArtwork.swift",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "ios",
+      "source": "Skydown App/Views/Shop/ShopLandingCuratedModule.swift",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "ios",
+      "source": "Skydown App/Views/Shop/ShopView.swift",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "ios",
+      "source": "Skydown App/Views/Shop/SubView/MerchandiseCollabNavigator.swift",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "ios",
+      "source": "Skydown App/Views/Shop/SubView/MerchandiseItemView.swift",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "ios",
+      "source": "Skydown App/Views/Shop/SubView/MerchandiseRowView.swift",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "ios",
+      "source": "Skydown App/Views/Shop/SubscriptionReviewAdminView.swift",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "ios",
+      "source": "Skydown App/Views/SkydownLaunchArrivalView.swift",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "ios",
+      "source": "Skydown App/Views/Support/AppSupportRequestSheet.swift",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "ios",
+      "source": "Skydown App/Views/Toast/ToastView.swift",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "android",
+      "source": "androidApp/src/main/java/com/nash/skyos/ui/screen/AgentChatLinkText.kt",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "android",
+      "source": "androidApp/src/main/java/com/nash/skyos/ui/screen/AgentScreen.kt",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "android",
+      "source": "androidApp/src/main/java/com/nash/skyos/ui/screen/AiExportActions.kt",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "android",
+      "source": "androidApp/src/main/java/com/nash/skyos/ui/screen/AiHubScreen.kt",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "android",
+      "source": "androidApp/src/main/java/com/nash/skyos/ui/screen/AiScreen.kt",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "android",
+      "source": "androidApp/src/main/java/com/nash/skyos/ui/screen/ArtistPageScreen.kt",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "android",
+      "source": "androidApp/src/main/java/com/nash/skyos/ui/screen/CartScreen.kt",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "android",
+      "source": "androidApp/src/main/java/com/nash/skyos/ui/screen/ExternalLinkOpener.kt",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "android",
+      "source": "androidApp/src/main/java/com/nash/skyos/ui/screen/GoogleSignInSupport.kt",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "android",
+      "source": "androidApp/src/main/java/com/nash/skyos/ui/screen/HomeScreen.kt",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "android",
+      "source": "androidApp/src/main/java/com/nash/skyos/ui/screen/IntroScreen.kt",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "android",
+      "source": "androidApp/src/main/java/com/nash/skyos/ui/screen/LoginScreen.kt",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "android",
+      "source": "androidApp/src/main/java/com/nash/skyos/ui/screen/ManualFulfillmentDialog.kt",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "android",
+      "source": "androidApp/src/main/java/com/nash/skyos/ui/screen/MerchCatalogMaintenanceDialog.kt",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "android",
+      "source": "androidApp/src/main/java/com/nash/skyos/ui/screen/MusicScreen.kt",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "android",
+      "source": "androidApp/src/main/java/com/nash/skyos/ui/screen/NicmaHubUi.kt",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "android",
+      "source": "androidApp/src/main/java/com/nash/skyos/ui/screen/NicmaProducerScreen.kt",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "android",
+      "source": "androidApp/src/main/java/com/nash/skyos/ui/screen/OrderScreen.kt",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "android",
+      "source": "androidApp/src/main/java/com/nash/skyos/ui/screen/OwnerHubScreen.kt",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "android",
+      "source": "androidApp/src/main/java/com/nash/skyos/ui/screen/ProductionCalculatorSheet.kt",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "android",
+      "source": "androidApp/src/main/java/com/nash/skyos/ui/screen/ProfileScreen.kt",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "android",
+      "source": "androidApp/src/main/java/com/nash/skyos/ui/screen/ProjectInquiryDraftDialog.kt",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "android",
+      "source": "androidApp/src/main/java/com/nash/skyos/ui/screen/RegistrationScreen.kt",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "android",
+      "source": "androidApp/src/main/java/com/nash/skyos/ui/screen/SettingsScreen.kt",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "android",
+      "source": "androidApp/src/main/java/com/nash/skyos/ui/screen/ShopScreen.kt",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "android",
+      "source": "androidApp/src/main/java/com/nash/skyos/ui/screen/SubscriptionReviewAdminDialog.kt",
+      "coverage": "source-indexed-only"
+    },
+    {
+      "platform": "android",
+      "source": "androidApp/src/main/java/com/nash/skyos/ui/screen/VideoHubScreen.kt",
+      "coverage": "source-indexed-only"
+    }
+  ]
+}

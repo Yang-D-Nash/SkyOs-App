@@ -441,6 +441,12 @@ Aktuelles Paket: verbleibende Release-Risiken schrittweise schließen. Bestell-/
 - [x] Gerätefreie statische Prüfungen und Android `compileReleaseKotlin` erfolgreich; keine funktionalen Tests ausgeführt.
 - [ ] Ab-/Anmelden desselben Kontos während laufender Anfrage sowie visuelle Medienzustände am Gerät abnehmen. Gesamte App weiterhin nicht als 1:1 bestätigt. Keine Installation, Cloudbereitstellung oder Storeeinreichung in diesem Paket.
 
+### Gesamtabschluss und Home-Medienziele 2026-10-24
+
+- [x] Bestehenden Gesamtplan `app-parity-master-plan-2026-10-22.md` um verbindliche Fortschreibung erweitert: High-End-Gestaltung zusätzlich zur Parität, 16 Abnahmebereiche, gemeinsame Qualitätsgates und konkrete bekannte Lücken. Kein Gesamtabschluss behauptet. Quellenindex 142 Swift-/27 Kotlin-Dateien separat; keine Gleichsetzung Datei = Screen oder indexiert = vollständig auditiert.
+- [x] Android Home-Hero/Utility/People-Fallback öffnet echte music-/video-Shellziele statt bei beiden Aktionen nur denselben Mediencluster anzuscrollen. Beide Home-Player vor Navigation gestoppt, aktive Kennungen zurückgesetzt. Optionaler lokaler Fallback bleibt für nicht verdrahtete Standalone-Verwendungen.
+- [x] Statische Gesamtchecks und Android compileReleaseKotlin erfolgreich. iOS-Referenz nur lesend verglichen, kein neuer iOS-Build. Keine funktionale/visuelle Abnahme, Geräteinstallation, Daten-/Backendänderung oder Veröffentlichung.
+
 ### Künstler entdecken: durchgehende horizontale Leiste 2026-10-24
 
 - [x] Normale Musik-Discovery auf iOS/Android zeigt alle gefilterten Künstler im bestehenden Lazy-Horizontal-Layout statt zusätzlich auf Sechser-Seiten begrenzt zu sein. Suchergebnisse bleiben paginiert und zugänglich; keine Künstler-/Profil-/Wiedergabefunktion entfernt. DE/EN-Hinweis benennt horizontales Entdecken.

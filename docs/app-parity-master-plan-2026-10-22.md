@@ -1,5 +1,55 @@
 # Gesamtplan: iOS und Android auf denselben Produktstand bringen
 
+## Verbindliche Fortschreibung 24.10.2026 – Gesamtüberarbeitung
+
+Der Owner erweitert den Auftrag ausdrücklich um High-End-Art-Direction, Dramaturgie, native Mikrointeraktion und eine visuell zusammenhängende Gesamtwelt. Die frühere Einschränkung „keine weitere allgemeine Modernisierung“ weiter unten wird dadurch aufgehoben; keine Funktionsreduktion und kein Frameworkwechsel ohne begründeten Nutzen. Dieser Plan bleibt der gemeinsame Abschlussplan, nicht ein weiterer unabhängiger Neustart. „100 Prozent“ ist ein Ziel über alle vereinbarten Bereiche, kein bereits gemessener Status.
+
+### Abdeckungsstand und Quellen
+
+- Shell-Routen erneut gelesen: fünf iOS-Tabs plus Chat/Settings/Profil/Cart/Login-Modals; Android neun NavHost-Ziele plus zustandsbasierte Dialoge. Das ist noch keine vollständige Unterseiten-/Rollenaufnahme.
+- `app-source-coverage-2026-10-24.json` indexiert 142 Swift-Dateien unter Views und 27 Kotlin-Dateien unter ui/screen. Dateizahl ist nicht Screenzahl: Unterkomponenten, Hilfsdateien, tote Quellen und mehrere Oberflächen je Datei sind möglich. Andere Komponenten-/Serviceordner werden davon nicht vollständig erfasst. Indexierung ist ausdrücklich kein Audit aller 169 Inhalte.
+- Vorhandene Routenmatrix und Funktionslücken aus `parity-route-inventory-2026-10-22.md` und `parity-functional-status-2026-10-22.md` bleiben offen, bis Quell-/Build-/Abnahmenachweis sie konkret ersetzt.
+- Neue Content-/Brand-/Motion-/Layout-Pakete stehen chronologisch in `modernization-execution-checklist.md`. Sie sind nicht automatisch im Store-Build 10057 enthalten. Der verworfene HTML-Designentwurf ist keine visuelle Produktreferenz.
+
+### Bereichsbezogene Abschlussliste
+
+Alle Bereiche sind **offen**, bis Daten-/Funktionsvertrag, native Darstellung, relevante Builds und versionsbezogene Betreiberabnahme vorliegen. Bestehender Code ist teilweise umfangreich vorhanden; „offen“ bedeutet nicht „neu bauen“.
+
+| Bereich | Vollständiger vertikaler Abnahmeumfang | Bekannter Schwerpunkt |
+| --- | --- | --- |
+| Start/Shell | OS-Splash, Arrival, Gast/Auth, fünf Tabs, Deep Links, Back, Wiederaufnahme | aktuelle installierte Referenz erfassen; keine erdachten Screens |
+| Home/Entdecken | Hero, Medien, Servicekapitel, People, Ownerworkflow, leere/fehlerhafte Daten | Android Musik-/Video-Direktziele in diesem Paket korrigiert; Gesamtabnahme offen |
+| Musik | Künstlerleiste, Suche, Fokus, Songs, Clips, Player und Rückweg | kontinuierliche Leiste neu; Player-/Rückkehrverhalten prüfen |
+| Artist/Mitwirkende | Profil, Credits, Releases, Videos, Kontozuordnung, Bearbeitung | Artist, gefilmte Person und Geschäftspartner nicht gleichsetzen; Blank/Angelique/Lisa korrekt einordnen |
+| Film | Kategorien, Suche, Seiten, Player, Vollbild, Original, Equipment, Kooperation, Ownereditor | alle erreichbaren Unterflächen und Rechte feldgenau vergleichen |
+| Studio | Nicma-Profil, Angebote, Beats, Projektanfrage, Upload, Rückwege | keine zusätzliche Sackgasse oder doppelte Angebotsseite |
+| Käufer-Shop | Kollektion, Detail, Farb-/Größenbild, Menge, Guide, Lieferhinweise | tatsächliche Farbansicht und verkäufliche Auswahl bis Warenkorb abnehmen |
+| Owner-Shop | CRUD, Kategorien, Medien, Varianten, private Kosten, Kalkulation, Readiness, Öffnen/Schließen | Android-Privatkosten und Freigabe nicht vollständig; keine unbekannten Kosten als null |
+| Checkout | Kontakt, Versand, MwSt.-Darstellung, Serverquote, Provider, Abbruch, Recovery | keine doppelte Bestellung, Zahlung nur aus verifiziertem Serverstatus |
+| Bestellungen | Kundendetail, Mail, Belege, Ownerbenachrichtigung, manueller POD-Auftrag, Tracking | Rechnungs-/Steuerangaben und Shopfreigabe weiterhin echte Voraussetzungen |
+| Nutzerchat | Einstieg, Inbox, Empfänger, Thread, Block/Melden, Verlauf, Rechte | Android-Ziel fehlt; Push/Ungelesen und Backendfreigabe separat offen |
+| KI/Agent | Hub, Streaming, Verlauf, Quoten, Anhänge, Export, Retry, Kontowechsel | kein allgemeiner Rechnungskosten-Cap aus 15-EUR-Policy ableiten |
+| Profil | Stammdaten, Links, Avatar, Galerie, Upload, Teilen, Speichern/Verwerfen | Datenschutz, Medienrechte und Uploadreste |
+| Settings | Appearance, Benachrichtigungen, Konto, Tools, Membership/Restore, Legal, Support | nicht nur Root-Seite, jedes Untermenü und jede Rolle erfassen |
+| Owner/Administration | Hub, Rollen, Artistzuordnung, Systemeinstellungen, Reviews, Moderation | serverseitige Rechte und sichere Kontobindung |
+| Systemzustände | Offline, Fehler, leer, Laden, Konflikt, Berechtigungsentzug, Tastatur, große Schrift | pro Flow statt einer generischen globalen Erfolgsmeldung |
+
+### Durchgängige Qualitätsgates
+
+1. **Bedeutung:** Aktionen nennen tatsächliche Ziele; Metapher, belegte Fakten und öffentliche Credits sind getrennt.
+2. **Gestaltung:** vorhandene Skydown-Logos/Wolkenwelt weiterführen; semantische Tokens, Typografie und Ebenen auf beiden Plattformen; echte aktuelle App-Aufnahmen statt Fremdmockup als Nachweis.
+3. **Interaktion:** native kurze Reaktionen, kein Autoplay beim Browsen, kein Warten auf dekorative Animationen; Reduce Motion/Transparency und Screenreader berücksichtigen.
+4. **Layout:** große Schrift, lange Texte, Safe Areas, kurze Fenster und Tastatur; horizontale Artist-/Medienlisten bewusst erhalten; iPhone-Landscape nicht ungeprüft global aktivieren.
+5. **Daten/Sicherheit:** accountgebundener State, Rechte/Backendautorität, bestätigte Geldbeträge, keine privaten Kosten im öffentlichen Katalog; kein automatischer Live-Rollout.
+6. **Leistung:** tatsächliche Bildrate, Speicher, Energie, Listener-/Playerlebensdauer und Medien-Traffic noch zu messen. Statische Vereinfachung ist kein Messergebnis.
+7. **Abnahme:** Source-Commit, beide Buildnachweise, betroffene Backendversion und visuelle/funktionale Owner-Abnahme getrennt protokollieren. Tests bleiben gemäß Owner-Vorgabe beim Owner; Installieren und Veröffentlichen benötigen entsprechenden Auftrag.
+
+### Erstes Ausführungspaket dieser Fortschreibung
+
+Android-Home-Musik-/Videoaktionen hatten gegenüber iOS kein eigenes Bereichsziel: beide scrollten zum selben Mediencluster. Neue optionale Callbacks werden in der Shell auf music/video verdrahtet; Home stoppt beide lokalen Player und setzt ihre aktiven Kennungen vor dem Wechsel zurück. Hero, Utility-Einstieg und Musik-Fallback im People-Bereich verwenden dieselben Ziele. Standalone-Verwendungen ohne Callback behalten den bisherigen lokalen Scrollfallback. Keine neue Route, kein Autoplay, keine Änderung der Kontorechte. Native End-to-End-Abnahme bleibt offen; dieses Paket schließt nicht den gesamten Home-Bereich ab.
+
+Nächste inhaltliche Arbeit: P0-Unterseiten-/Rollenaufnahme weiter vertiefen, P1/P2-Zuverlässigkeitslücken vor Verkaufsfreigabe schließen und P3-Medienfluss vollständig abgleichen. Vorhandene dokumentierte Implementierungen prüfen, nicht blind erneut bauen. Alle übrigen Bereiche bleiben im obigen Umfang verpflichtend.
+
 Stand: 22.10.2026. Referenzcommit vor diesem Plan: `eda43a2` auf `main`.
 Arbeitskopie: `/Users/yangd.nashblank/SkyOs-App-local-20261021`.
 

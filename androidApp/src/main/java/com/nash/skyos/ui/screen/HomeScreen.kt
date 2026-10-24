@@ -211,6 +211,8 @@ fun HomeScreen(
     onOpenWorkflow: (() -> Unit)? = null,
     onOpenWorkflowWithPrompt: ((String) -> Unit)? = null,
     onOpenArtistPage: ((String) -> Unit)? = null,
+    onOpenMusic: (() -> Unit)? = null,
+    onOpenVideos: (() -> Unit)? = null,
 ) {
     val app = LocalContext.current.applicationContext as Application
     val viewModel: HomeViewModel = viewModel(
@@ -282,6 +284,24 @@ fun HomeScreen(
                 listState.animateScrollToItem(homeMediaClusterSectionIndex)
             }
         }
+    }
+    val openMusicDestination: () -> Unit = {
+        if (onOpenMusic != null) {
+            audioPlayer.stop()
+            videoPlayer.stop()
+            currentAudioKey = null
+            currentVideoId = null
+            onOpenMusic()
+        } else scrollHomeToMediaCluster()
+    }
+    val openVideoDestination: () -> Unit = {
+        if (onOpenVideos != null) {
+            audioPlayer.stop()
+            videoPlayer.stop()
+            currentAudioKey = null
+            currentVideoId = null
+            onOpenVideos()
+        } else scrollHomeToMediaCluster()
     }
 
     DisposableEffect(audioPlayer) {
@@ -524,7 +544,7 @@ fun HomeScreen(
                                                     BrandPill(
                                                         text = stringResource(R.string.home_utility_music),
                                                         tint = heroPillTint("track"),
-                                                        onClick = scrollHomeToMediaCluster,
+                                                        onClick = openMusicDestination,
                                                     )
                                                 }
                                                 else -> Box(
@@ -537,7 +557,7 @@ fun HomeScreen(
                                                     BrandPill(
                                                         text = stringResource(R.string.home_utility_videos),
                                                         tint = heroPillTint("video"),
-                                                        onClick = scrollHomeToMediaCluster,
+                                                        onClick = openVideoDestination,
                                                     )
                                                 }
                                             }
@@ -548,8 +568,8 @@ fun HomeScreen(
                         }
                         HomeAnimatedItem(order = 1) {
                             HomeUtilityRow(
-                                onOpenMusic = scrollHomeToMediaCluster,
-                                onOpenVideos = scrollHomeToMediaCluster,
+                                onOpenMusic = openMusicDestination,
+                                onOpenVideos = openVideoDestination,
                                 onOpenMerch = onOpenShop ?: onOpenCart,
                                 onOpenSettings = onOpenSettings,
                             )
@@ -665,7 +685,7 @@ fun HomeScreen(
                                 )
                             if (showsArtistLinks) {
                             HomeArtistSocialLinksRow(
-                                onOpenMusic = scrollHomeToMediaCluster,
+                                onOpenMusic = openMusicDestination,
                                 onOpenArtistPage = onOpenArtistPage,
                             )
                             }

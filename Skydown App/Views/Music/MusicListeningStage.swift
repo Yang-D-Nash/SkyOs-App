@@ -10,6 +10,7 @@ struct MusicListeningStage: View {
     let onOpenSpotify: (() -> Void)?
     var compact = false
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -52,7 +53,8 @@ struct MusicListeningStage: View {
             }
             .foregroundStyle(.white.opacity(0.8))
 
-            Spacer(minLength: typeSize.isAccessibilitySize || compact ? 32 : 128)
+            Spacer(minLength: typeSize.isAccessibilitySize ? SkydownCinemaTokens.accessibleBreathingRoom
+                   : (compact ? SkydownCinemaTokens.imageBreathingRoom : 128))
 
             VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingCompact) {
                 Text(artist)
@@ -91,15 +93,13 @@ struct MusicListeningStage: View {
                         .clipped()
                     }
                     // Stable contrast even with bright photographs; no autoplay or blur.
-                    LinearGradient(colors: [.black.opacity(0.18), .black.opacity(0.38), .black.opacity(0.94)],
-                                   startPoint: .top, endPoint: .bottom)
-                    LinearGradient(colors: [AppColors.accentMystic(for: colorScheme).opacity(0.18), .clear],
-                                   startPoint: .topLeading, endPoint: .bottomTrailing)
+                    SkydownCinemaScrim(accent: AppColors.accentMystic(for: colorScheme))
                 }
             }
             .accessibilityHidden(true)
             .allowsHitTesting(false)
         }
         .clipped()
+        .animation(SkydownMotion.preferredStatusTransition(accessibilityReduceMotion: reduceMotion), value: artist)
     }
 }

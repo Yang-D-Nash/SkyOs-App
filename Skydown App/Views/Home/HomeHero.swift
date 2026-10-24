@@ -93,6 +93,7 @@ struct HomeHeroIntroCard: View {
             marks: [.skyos, .skydown],
             immersive: true,
             edgeToEdge: true,
+            cinematic: true,
             onSurfaceTap: onOpenProfile,
             titleRole: .signature
         ) {

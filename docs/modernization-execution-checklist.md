@@ -545,6 +545,8 @@ Aktuelles Paket: verbleibende Release-Risiken schrittweise schließen. Bestell-/
 
 ### Fotobasierte Markenflächen 2026-10-24
 
+- [x] Gemeinsame Cinema-Präsentationsschicht für Home-/Film-Bühnen und Musik-Fokus auf beiden Plattformen: neun abgeglichene Tokens, gerichteter Textkontrast, zusätzlicher Bildraum mit Accessibility-Reduktion. Android-Cinema-Texte wachsen statt ein-/zweizeilig abzuschneiden; Musik-Crossfade/Inhaltshöhe nutzen Reduce-Motion-Helfer. Ankunft um 80 Punkte/dp reinen Abstand bei Normalschrift verdichtet. Gerätefreier Gesamtcheck, iOS-Debug-Build und Android-Release-Kotlin-Kompilierung erfolgreich. Keine Installation, keine Cloudänderung. Vollständige Screen-/Zustandsmatrix und verbleibende Grenzen: `docs/experience-universe-2026-10-24.md`. Keine Gesamt-App- oder visuelle Abnahme behauptet.
+
 - [x] Nach Sichtung von 98 weiteren Studio-Vorschauen DSC01739 als dekorativen Musik-Fokus-Fallback auf iOS/Android eingebunden. Remote-Artist-Bild bleibt vorrangig; lokale Fläche auch während Laden/Fehler sichtbar. Keine neue individuelle Zuordnung oder Firebase-Änderung. Vier byte-identische Fotos, insgesamt 762.768 Bytes je Plattform. Statische Gesamtprüfung, Android-Release-Kotlin-Kompilierung und unsignierter iOS-Debug-Build erfolgreich; keine Funktionstests, visuelle Geräteabnahme weiterhin offen.
 
 - [x] Vorauswahl aller 49 Fotos in den zwei Shooting-Serien abgeschlossen; drei stärkste bereits eingebundene Flächenmotive beibehalten, keine weiteren fast identischen Gruppenbilder ergänzt. Drei engere Individualkandidaten bleiben mangels Zuordnung unveröffentlicht. Zusätzliche beschriftete Adnan-Referenzen wegen Bildqualität nicht übernommen. Beide Builds des bereinigten Bildpakets erfolgreich; Einzelporträts weiterhin offen.

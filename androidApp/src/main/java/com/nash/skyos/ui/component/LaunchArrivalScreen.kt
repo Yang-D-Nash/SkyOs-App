@@ -60,12 +60,13 @@ fun LaunchArrivalScreen(onOpenHome: () -> Unit, onOpenMusic: () -> Unit,
                     Text(stringResource(R.string.arrival_intro))
                 }
             }
-            Column(Modifier.padding(top = if (largeText) 12.dp else 40.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            Column(Modifier.padding(top = if (largeText) 12.dp else SkydownCinemaTokens.arrivalTitleInset.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 Text(stringResource(R.string.arrival_title), style = SkydownSectionTitleTextStyle)
                 Text(stringResource(R.string.arrival_body), style = MaterialTheme.typography.bodyLarge, color = scheme.onSurfaceVariant)
             }
             Image(painterResource(R.drawable.skydown_brand_logo), contentDescription = null,
-                colorFilter = logoMask, modifier = Modifier.fillMaxWidth().height(if (largeText) 140.dp else 220.dp))
+                colorFilter = logoMask, modifier = Modifier.fillMaxWidth().height(
+                    (if (largeText) SkydownCinemaTokens.accessibleLogoHeight else SkydownCinemaTokens.arrivalLogoHeight).dp))
             BrandActionButton(stringResource(R.string.arrival_home), onOpenHome, accent,
                 modifier = Modifier.fillMaxWidth().testTag("launch.open_home"), icon = Icons.Default.Home)
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {

@@ -858,6 +858,7 @@ private fun VideoHubHeroCard(
         },
         backgroundImageUrl = screenHeaderSettings.videoHubImageUrl.ifBlank { null },
         backgroundImageRes = R.drawable.skydown_live_production,
+        cinematic = true,
         accent = mysticAccent,
         secondaryAccent = highlightAccent,
         marks = listOf(BrandArtwork.Skydown),

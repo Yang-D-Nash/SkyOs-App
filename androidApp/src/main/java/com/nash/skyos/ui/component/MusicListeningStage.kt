@@ -21,6 +21,8 @@ import androidx.compose.foundation.Image
 import com.nash.skyos.R
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.animateContentSize
 import com.nash.skyos.data.ArtistPageBrand
 import com.nash.skyos.data.ArtistPagesStore
 import com.nash.skyos.ui.model.musicArtistKey
@@ -38,24 +40,27 @@ fun MusicListeningStage(artist: String, spotifyUrl: String, onOpenArtist: (() ->
     Surface(shape = RoundedCornerShape(24.dp), modifier = Modifier.fillMaxWidth()) {
         Column {
             Box(modifier = Modifier.fillMaxWidth().heightIn(min = if (LocalDensity.current.fontScale >= 1.5f) 240.dp else 180.dp).background(Color(0xFF0E1114))) {
-                Image(painterResource(R.drawable.skydown_music_detail), contentDescription = null,
-                    contentScale = ContentScale.Crop, modifier = Modifier.matchParentSize())
                 val image = listOf(page?.heroImageURL, page?.profileImageURL, fallbackImageUrl).firstOrNull { !it.isNullOrBlank() }
-                if (!image.isNullOrBlank()) AsyncImage(model = image, contentDescription = null,
-                    contentScale = ContentScale.Crop, alignment = Alignment.TopCenter,
-                    modifier = Modifier.matchParentSize())
-                Box(modifier = Modifier.matchParentSize().background(Brush.verticalGradient(
-                    listOf(Color.Black.copy(alpha = .18f), Color.Black.copy(alpha = .38f), Color.Black.copy(alpha = .94f)))))
-                Box(modifier = Modifier.matchParentSize().background(Brush.linearGradient(
-                    listOf(MaterialTheme.colorScheme.skydownAccentMystic().copy(alpha = .18f), Color.Transparent))))
-                Column(modifier = Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                Crossfade(targetState = image, animationSpec = skydownCrossfadeSpec(),
+                    modifier = Modifier.matchParentSize(), label = "music-focus-artwork") { selectedImage ->
+                    Box(Modifier.fillMaxSize()) {
+                        Image(painterResource(R.drawable.skydown_music_detail), contentDescription = null,
+                            contentScale = ContentScale.Crop, modifier = Modifier.matchParentSize())
+                        if (!selectedImage.isNullOrBlank()) AsyncImage(model = selectedImage, contentDescription = null,
+                            contentScale = ContentScale.Crop, alignment = Alignment.TopCenter,
+                            modifier = Modifier.matchParentSize())
+                    }
+                }
+                SkydownCinemaScrim(MaterialTheme.colorScheme.skydownAccentMystic(), Modifier.matchParentSize())
+                Column(modifier = Modifier.fillMaxWidth().animateContentSize(skydownContentSizeRevealSpec()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         Text(stringResource(R.string.music_entry_focus), modifier = Modifier.weight(1f),
                             color = Color.White.copy(alpha = .8f), style = MaterialTheme.typography.labelSmall)
                         Icon(Icons.Default.MusicNote, contentDescription = null,
                             tint = Color.White.copy(alpha = .8f), modifier = Modifier.size(18.dp))
                     }
-                    Spacer(Modifier.height(32.dp))
+                    Spacer(Modifier.height((if (LocalDensity.current.fontScale >= 1.5f)
+                        SkydownCinemaTokens.accessibleBreathingRoom else SkydownCinemaTokens.imageBreathingRoom).dp))
                     Text(artist, style = SkydownSectionTitleTextStyle, color = Color.White)
                     page?.tagline?.takeIf { it.isNotBlank() }?.let { Text(it, color = Color.White.copy(alpha = .9f)) }
                 }

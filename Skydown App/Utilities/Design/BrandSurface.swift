@@ -98,6 +98,7 @@ struct BrandHeroSurface<Footer: View>: View {
     var immersive: Bool
     /// Primaere Header-Buehne: weniger Card-Rand, ruhigere Tiefe, eigenstaendiger als Standard-Panels.
     var edgeToEdge: Bool
+    var cinematic: Bool
     /// Tap auf Titel- und Textbereich (nicht den Footer) — vermeidet verschachtelte Buttons in den Pills.
     var onSurfaceTap: (() -> Void)?
     let titleRole: BrandHeroTitleRole
@@ -118,6 +119,7 @@ struct BrandHeroSurface<Footer: View>: View {
         marks: [BrandMark] = [],
         immersive: Bool = false,
         edgeToEdge: Bool = false,
+        cinematic: Bool = false,
         onSurfaceTap: (() -> Void)? = nil,
         titleRole: BrandHeroTitleRole = .editorial,
         @ViewBuilder footer: () -> Footer
@@ -134,6 +136,7 @@ struct BrandHeroSurface<Footer: View>: View {
         self.marks = marks
         self.immersive = immersive
         self.edgeToEdge = edgeToEdge
+        self.cinematic = cinematic
         self.onSurfaceTap = onSurfaceTap
         self.titleRole = titleRole
         self.footer = footer()
@@ -157,6 +160,11 @@ struct BrandHeroSurface<Footer: View>: View {
         }()
 
         VStack(alignment: .leading, spacing: isCompactHero ? 11 : 14) {
+            if cinematic && hasBackgroundImage {
+                Color.clear.frame(height: dynamicTypeSize.isAccessibilitySize
+                    ? SkydownCinemaTokens.accessibleBreathingRoom : SkydownCinemaTokens.imageBreathingRoom)
+                    .accessibilityHidden(true)
+            }
             HStack(alignment: .top, spacing: isCompactHero ? 10 : 14) {
                 VStack(alignment: .leading, spacing: isCompactHero ? 6 : 8) {
                     HStack(alignment: .center, spacing: SkydownLayout.stackSpacingMicro) {
@@ -313,8 +321,11 @@ struct BrandHeroSurface<Footer: View>: View {
                             )
                         )
 
-                    capShape
-                        .fill(Color.black.opacity(0.45))
+                    if cinematic {
+                        SkydownCinemaScrim(accent: secondaryAccent).clipShape(capShape)
+                    } else {
+                        capShape.fill(Color.black.opacity(0.45))
+                    }
 
                     capShape
                         .fill(

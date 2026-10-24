@@ -45,7 +45,7 @@ struct SkydownLaunchArrivalView: View {
                             .foregroundStyle(AppColors.secondaryText(for: scheme))
                             .fixedSize(horizontal: false, vertical: true)
                     }
-                    .padding(.top, dynamicTypeSize.isAccessibilitySize ? 12 : 40)
+                    .padding(.top, dynamicTypeSize.isAccessibilitySize ? 12 : SkydownCinemaTokens.arrivalTitleInset)
 
                     // The original is already a local asset. Its luminance mask removes
                     // the opaque black canvas without mutating or downloading the logo.
@@ -56,7 +56,8 @@ struct SkydownLaunchArrivalView: View {
                                 .scaledToFit()
                                 .luminanceToAlpha()
                         }
-                        .frame(height: dynamicTypeSize.isAccessibilitySize ? 140 : 220)
+                        .frame(height: dynamicTypeSize.isAccessibilitySize
+                               ? SkydownCinemaTokens.accessibleLogoHeight : SkydownCinemaTokens.arrivalLogoHeight)
                         .accessibilityHidden(true)
 
                     SkydownBrandActionButton(

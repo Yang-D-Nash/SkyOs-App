@@ -519,6 +519,7 @@ fun HomeScreen(
                                     detail = screenHeaderSettings.homeDetail.ifBlank { homeGreetingDetail },
                                     backgroundImageUrl = screenHeaderSettings.homeImageUrl.ifBlank { null },
                                     backgroundImageRes = R.drawable.skydown_collective_home,
+                                    cinematic = true,
                                     accent = homeAccent,
                                     secondaryAccent = homeMysticAccent,
                                     marks = listOf(BrandArtwork.System, BrandArtwork.Skydown),

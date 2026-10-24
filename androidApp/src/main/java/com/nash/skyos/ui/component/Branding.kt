@@ -112,6 +112,7 @@ fun BrandHeroCard(
     immersive: Boolean = false,
     /** Volle Header-Buehne statt Card im gepolsterten Scroll-Stack. */
     edgeToEdge: Boolean = false,
+    cinematic: Boolean = false,
     /** Zusaetzlicher Abstand fuer Inhalte, wenn die Buehne hinter eine transparente Topbar laeuft. */
     topContentPadding: Dp = 0.dp,
     /** Tap auf Titelzeile (ohne Footer mit Pills) — gleiche Fläche wie iOS `onSurfaceTap`. */
@@ -299,7 +300,9 @@ fun BrandHeroCard(
                     ),
             )
 
-            Box(
+            if (cinematic) {
+                SkydownCinemaScrim(secondaryAccent, Modifier.matchParentSize())
+            } else Box(
                 modifier = Modifier
                     .matchParentSize()
                     .background(Color.Black.copy(alpha = 0.45f)),
@@ -328,6 +331,11 @@ fun BrandHeroCard(
                 .padding(top = contentVerticalPadding + topContentPadding, bottom = contentVerticalPadding),
             verticalArrangement = Arrangement.spacedBy(contentSpacing),
         ) {
+            if (cinematic && hasBackgroundImage) {
+                androidx.compose.foundation.layout.Spacer(Modifier.height(
+                    (if (androidx.compose.ui.platform.LocalDensity.current.fontScale >= 1.5f)
+                        SkydownCinemaTokens.accessibleBreathingRoom else SkydownCinemaTokens.imageBreathingRoom).dp))
+            }
             Box(modifier = Modifier.fillMaxWidth()) {
                 Box(
                     modifier = Modifier
@@ -401,7 +409,7 @@ fun BrandHeroCard(
                             text = title,
                             style = if (heroTextShadow != null) titleStyle.copy(shadow = heroTextShadow) else titleStyle,
                             color = titleColor,
-                            maxLines = 2,
+                            maxLines = if (cinematic) Int.MAX_VALUE else 2,
                             overflow = TextOverflow.Ellipsis,
                         )
                         Text(
@@ -412,7 +420,7 @@ fun BrandHeroCard(
                                 subtitleStyle
                             },
                             color = subtitleColor,
-                            maxLines = if (autoCompactDensity) 1 else 2,
+                            maxLines = if (cinematic) Int.MAX_VALUE else if (autoCompactDensity) 1 else 2,
                             overflow = TextOverflow.Ellipsis,
                         )
                         if (shouldShowDetail) {
@@ -424,7 +432,7 @@ fun BrandHeroCard(
                                     detailStyle
                                 },
                                 color = detailColor,
-                                maxLines = if (autoCompactDensity) 1 else 2,
+                                maxLines = if (cinematic) Int.MAX_VALUE else if (autoCompactDensity) 1 else 2,
                                 overflow = TextOverflow.Ellipsis,
                             )
                         }

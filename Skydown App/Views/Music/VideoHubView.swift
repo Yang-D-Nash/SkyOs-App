@@ -570,6 +570,7 @@ struct VideoHubView: View {
             secondaryAccent: AppColors.accentHighlight(for: colorScheme),
             marks: [.zweizwei],
             edgeToEdge: true,
+            cinematic: true,
             onSurfaceTap: {
                 if let heroVideoURL, !heroVideoURL.isEmpty {
                     playbackManager.player.pause()

@@ -96,6 +96,10 @@ alle drei `CREATING`. Keine Rules, Dokumente oder anderen Indexe geändert. Der 
 `CREATING` ist noch keine Betriebsbereitschaft; Bereitschaft separat rücklesen und den
 Verlauf anschließend am Gerät erneut öffnen. Kein funktionaler Erfolg aus der Erstellung ableiten.
 
+Weitere Live-Rücklesung am 2026-10-24: alle drei Indexe nun `READY`.
+Damit ist die Index-Voraussetzung bestätigt, nicht das Laden unter der konkreten
+Nutzersitzung. Keine neue App-Installation erforderlich; erneutes Öffnen/Retry am Gerät offen.
+
 Ursprünglicher Stand dieses Dokuments: im Quelltext ergänzt, noch nicht deployt:
 
 | Collection-Scope | Indexfelder |

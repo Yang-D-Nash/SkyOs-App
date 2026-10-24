@@ -29,6 +29,9 @@ func skydownYouTubeVideoID(from rawURL: String) -> String? {
     let normalized = URL(string: trimmed)?.scheme == nil ? "https://\(trimmed)" : trimmed
     guard let url = URL(string: normalized),
           let components = URLComponents(url: url, resolvingAgainstBaseURL: false),
+          ["https", "http"].contains(components.scheme?.lowercased() ?? ""),
+          components.user == nil, components.password == nil,
+          components.port == nil || components.port == 443,
           let host = components.host?.lowercased(),
           host == "youtu.be" || host.hasSuffix(".youtu.be") ||
           host == "youtube.com" || host.hasSuffix(".youtube.com") ||
@@ -75,10 +78,10 @@ func skydownYouTubeWatchURL(from rawURL: String) -> URL? {
 private extension String {
     var skydownYouTubeID: String? {
         let candidate = trimmingCharacters(in: .whitespacesAndNewlines)
-        let allowedPunctuation = CharacterSet(charactersIn: "_-")
+        let allowedPunctuation = CharacterSet(charactersIn: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-")
         guard candidate.count == 11,
               candidate.unicodeScalars.allSatisfy({
-                  CharacterSet.alphanumerics.contains($0) || allowedPunctuation.contains($0)
+                  allowedPunctuation.contains($0)
               }) else {
             return nil
         }

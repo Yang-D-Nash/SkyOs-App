@@ -1,0 +1,34 @@
+<resources>
+    <string name="media_embed_loading">Player wird geladen …</string>
+    <string name="media_embed_failed">Der Player konnte nicht geladen werden. Verbindung prüfen, neu laden oder YouTube öffnen.</string>
+    <string name="media_embed_slow">Das Laden dauert länger. Du kannst neu laden oder YouTube öffnen.</string>
+    <string name="media_embed_restrictions">Falls YouTube die Wiedergabe hier einschränkt, kannst du das Video direkt in YouTube öffnen. Einbettungs-, Alters- oder Regionsbeschränkungen kann die App nicht aufheben.</string>
+    <string name="media_embed_reload">Player neu laden</string>
+    <string name="media_catalog_tracks_loading">Songs werden vorbereitet</string>
+    <string name="media_catalog_tracks">Songs</string>
+    <string name="media_catalog_title">Songs &amp; Videos</string>
+    <string name="media_catalog_failed">Der Video-Katalog konnte nicht geladen werden.</string>
+    <string name="media_catalog_retry">Erneut laden</string>
+    <string name="media_catalog_empty">Noch keine verknüpften Videos.</string>
+    <string name="media_catalog_search">Song oder Video suchen</string>
+    <string name="media_catalog_all">Alle</string>
+    <string name="media_catalog_videos">Videos</string>
+    <string name="media_catalog_shorts">Shorts</string>
+    <string name="media_catalog_all_categories">Alle Kategorien</string>
+    <string name="media_catalog_no_results">Keine passenden Videos.</string>
+    <string name="media_catalog_reset">Filter zurücksetzen</string>
+    <string name="media_catalog_more">Weitere Songs &amp; Videos</string>
+    <string name="media_catalog_watch">Video ansehen</string>
+    <string name="media_category_music">Musik</string>
+    <string name="media_category_performance">Live &amp; Performance</string>
+    <string name="media_category_backstage">Behind the Scenes</string>
+    <string name="media_category_film">Film &amp; Projekte</string>
+    <plurals name="media_catalog_results">
+        <item quantity="one">%d Treffer</item>
+        <item quantity="other">%d Treffer</item>
+    </plurals>
+    <plurals name="media_catalog_related">
+        <item quantity="one">%d zugehöriges Video</item>
+        <item quantity="other">%d zugehörige Videos</item>
+    </plurals>
+</resources>

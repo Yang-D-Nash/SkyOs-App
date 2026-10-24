@@ -10,6 +10,10 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import kotlinx.coroutines.delay
 import com.nash.skyos.R
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -21,6 +25,7 @@ import com.nash.skyos.ui.viewmodel.ArtistVideoCatalogViewModel
 import com.skydown.shared.model.Track
 
 /** Shared music/artist catalogue. Firebase reads remain owned by the feature model. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun ArtistMusicVideoCatalog(
     artist: String,
@@ -59,6 +64,16 @@ fun ArtistMusicVideoCatalog(
         preview.pause(); previewTrack = null
     }
     LaunchedEffect(artist) { preview.pause(); previewTrack = null }
+    LaunchedEffect(previewTrack, waiting, playing) {
+        if (previewTrack != null && waiting && !playing) {
+            delay(15_000)
+            if (preview.playbackState == androidx.media3.common.Player.STATE_BUFFERING && !preview.isPlaying) {
+                preview.pause()
+                waiting = false
+                playbackFailed = true
+            }
+        }
+    }
     var selected by remember(artist) { mutableStateOf<VideoHubItem?>(null) }
     var search by rememberSaveable(artist) { mutableStateOf("") }
     var limit by rememberSaveable(artist) { mutableIntStateOf(6) }
@@ -84,12 +99,12 @@ fun ArtistMusicVideoCatalog(
     SkydownCard(modifier = Modifier.fillMaxWidth()) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             if (tracksLoading) {
-                Text("Songs werden vorbereitet")
+                Text(stringResource(R.string.media_catalog_tracks_loading))
                 CircularProgressIndicator()
             } else if (tracksError != null) {
                 Text(tracksError, color = MaterialTheme.colorScheme.error)
             } else if (tracks.isNotEmpty()) {
-                Text("Songs", style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.media_catalog_tracks), style = MaterialTheme.typography.titleMedium)
                 tracks.take(trackLimit).forEach { track ->
                     MusicPreviewSongRow(track = track, artist = artist,
                         requested = previewTrack == track.trackId,
@@ -127,32 +142,32 @@ fun ArtistMusicVideoCatalog(
                     Text(stringResource(R.string.music_tracks_less))
                 }
             }
-            Text("Songs & Videos", style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.media_catalog_title), style = MaterialTheme.typography.titleMedium)
             when {
                 loading -> CircularProgressIndicator()
                 failed -> {
-                    Text("Der Video-Katalog konnte nicht geladen werden.")
-                    TextButton(onClick = model::reload) { Text("Erneut laden") }
+                    Text(stringResource(R.string.media_catalog_failed))
+                    TextButton(onClick = model::reload) { Text(stringResource(R.string.media_catalog_retry)) }
                 }
-                groups.isEmpty() -> Text("Noch keine verknüpften Videos.")
+                groups.isEmpty() -> Text(stringResource(R.string.media_catalog_empty))
                 else -> {
                     SkydownPremiumTextField(value = search, onValueChange = { search = it; limit = 6 },
-                        label = "Song oder Video suchen", modifier = Modifier.fillMaxWidth())
-                    androidx.compose.foundation.lazy.LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        item { FilterChip(selected = format == "", onClick = { format = ""; limit = 6 }, label = { Text("Alle") }) }
-                        item { FilterChip(selected = format == "videos", onClick = { format = "videos"; limit = 6 }, label = { Text("Videos") }) }
-                        item { FilterChip(selected = format == "shorts", onClick = { format = "shorts"; limit = 6 }, label = { Text("Shorts") }) }
+                        label = stringResource(R.string.media_catalog_search), modifier = Modifier.fillMaxWidth())
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        FilterChip(selected = format == "", onClick = { format = ""; limit = 6 }, label = { Text(stringResource(R.string.media_catalog_all)) }, modifier = Modifier.heightIn(min = 48.dp))
+                        FilterChip(selected = format == "videos", onClick = { format = "videos"; limit = 6 }, label = { Text(stringResource(R.string.media_catalog_videos)) }, modifier = Modifier.heightIn(min = 48.dp))
+                        FilterChip(selected = format == "shorts", onClick = { format = "shorts"; limit = 6 }, label = { Text(stringResource(R.string.media_catalog_shorts)) }, modifier = Modifier.heightIn(min = 48.dp))
                     }
                     if (categories.isNotEmpty()) Column {
                         OutlinedButton(onClick = { categoryMenu = true }, modifier = Modifier.fillMaxWidth()) {
-                            Text(category.ifBlank { "Alle Kategorien" })
+                            Text(if (category.isBlank()) stringResource(R.string.media_catalog_all_categories) else mediaCatalogCategoryLabel(category))
                         }
                         DropdownMenu(expanded = categoryMenu, onDismissRequest = { categoryMenu = false }) {
-                            DropdownMenuItem(text = { Text("Alle Kategorien") }, onClick = {
+                            DropdownMenuItem(text = { Text(stringResource(R.string.media_catalog_all_categories)) }, onClick = {
                                 category = ""; limit = 6; categoryMenu = false
                             })
                             categories.forEach { value ->
-                                DropdownMenuItem(text = { Text(value) }, onClick = {
+                                DropdownMenuItem(text = { Text(mediaCatalogCategoryLabel(value)) }, onClick = {
                                     category = value; limit = 6; categoryMenu = false
                                 })
                             }
@@ -163,14 +178,14 @@ fun ArtistMusicVideoCatalog(
                             style = MaterialTheme.typography.titleSmall)
                         RelatedVideoMenu(group, openVideo)
                     }
-                    Text("${results.size} Treffer", style = MaterialTheme.typography.bodySmall,
+                    Text(pluralStringResource(R.plurals.media_catalog_results, results.size, results.size), style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant)
                     if (results.isEmpty()) {
-                        Text("Keine passenden Videos.")
+                        Text(stringResource(R.string.media_catalog_no_results))
                         TextButton(onClick = { search = ""; format = ""; category = ""; limit = 6 },
-                            modifier = Modifier.heightIn(min = 48.dp)) { Text("Filter zurücksetzen") }
+                            modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.media_catalog_reset)) }
                     }
-                    if (results.size > limit) TextButton(onClick = { limit += 6 }) { Text("Weitere Songs & Videos") }
+                    if (results.size > limit) TextButton(onClick = { limit += 6 }) { Text(stringResource(R.string.media_catalog_more)) }
                 }
             }
         }
@@ -188,7 +203,8 @@ private fun RelatedVideoMenu(videos: List<VideoHubItem>, onSelect: (VideoHubItem
     Column {
         TextButton(onClick = { if (videos.size == 1) onSelect(videos.first()) else expanded = true },
             modifier = Modifier.heightIn(min = 48.dp)) {
-            Text(if (videos.size == 1) "Video ansehen" else "${videos.size} zugehörige Videos")
+            Text(if (videos.size == 1) stringResource(R.string.media_catalog_watch)
+                else pluralStringResource(R.plurals.media_catalog_related, videos.size, videos.size))
         }
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
             videos.forEach { video -> DropdownMenuItem(text = { Text(video.title) },

@@ -6,6 +6,12 @@ Verbindlicher Gesamtplan ab 22.10.2026: [app-parity-master-plan-2026-10-22.md](a
 P0–P7 trennen Routenvertrag, Funktionsparität, Betreiberabnahme und Auslieferung.
 Bestehende Häkchen sind keine Gesamtfreigabe; frühere visuelle Betreiberchecks werden anerkannt.
 
+## Medienfluss und Katalogqualität 2026-10-24
+
+- [x] Zusammenhängendes iOS-/Android-Medienpaket: validierte YouTube-Links, tatsächlicher Android-App-Referer, Lade-/Fehler-/Langsamzustände, manuelles Neuladen und Rückmeldungen außerhalb des Players. Android-Katalog deutsch/englisch lokalisiert, Treffer/Videozahlen pluralisiert, Formatfilter umbrechend; horizontale Künstlerleiste erhalten. Hörproben-Buffering auf Android mit begrenztem Wartezustand. Details: [media-flow-quality-2026-10-24.md](media-flow-quality-2026-10-24.md).
+- [x] Android-Release-Kotlin, vollständiger unsignierter iOS-Debug-Build und gerätefreie statische Qualitätsprüfungen erfolgreich. Keine funktionalen Tests, Installation oder Liveänderung.
+- [ ] Echte Wiedergabe, Netzwechsel, Hintergrund/Rückkehr, große Schrift und Anbieterbeschränkungen abnehmen. Webdokument geladen bedeutet nicht Video abspielbar; Android-Positionswiederherstellung und vollständige App-Parität bleiben offen.
+
 ## Pausenstand 2026-10-16
 
 ### Plattformangleichung 2026-10-20

@@ -4,6 +4,8 @@ struct YouTubeEmbedPlayerView: View {
     let item: SkydownYouTubeVideoItem
     @State private var loadError: String?
     @State private var reloadID = UUID()
+    @State private var isLoading = true
+    @State private var loadSlow = false
 
     @Environment(\.dismiss) private var dismiss
     @Environment(\.colorScheme) private var colorScheme
@@ -22,17 +24,15 @@ struct YouTubeEmbedPlayerView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingRelaxed) {
                     if let embedURL {
-                        ExternalVideoEmbedSurface(urlString: embedURL.absoluteString, onLoadError: { loadError = $0 })
+                        ExternalVideoEmbedSurface(urlString: embedURL.absoluteString,
+                            onLoadError: { loadError = $0 }, onLoadingChange: {
+                                isLoading = $0
+                                loadSlow = false
+                            })
                             .id(reloadID)
                             .frame(maxWidth: .infinity)
                             .aspectRatio(16 / 9, contentMode: .fit)
                             .frame(minHeight: 200)
-                            .clipShape(
-                                RoundedRectangle(
-                                    cornerRadius: SkydownLayout.elevatedPanelRadius,
-                                    style: .continuous
-                                )
-                            )
                     } else {
                         ContentUnavailableView(
                             AppLocalized.text("videohub.youtube.unavailable", fallback: "YouTube Player nicht verfuegbar"),
@@ -47,6 +47,15 @@ struct YouTubeEmbedPlayerView: View {
                         .frame(maxWidth: .infinity, minHeight: 220)
                     }
 
+                    if embedURL != nil && isLoading && loadError == nil {
+                        Text(loadSlow
+                            ? AppLocalized.text("videohub.youtube.slow", fallback: "Loading is taking longer. You can reload or open YouTube.")
+                            : AppLocalized.text("videohub.youtube.loading", fallback: "Loading player…"))
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .accessibilityElement(children: .combine)
+                    }
                     if let loadError {
                         Label(loadError, systemImage: "exclamationmark.triangle")
                             .font(.subheadline)
@@ -61,6 +70,8 @@ struct YouTubeEmbedPlayerView: View {
                             .fixedSize(horizontal: false, vertical: true)
                         Button(AppLocalized.text("videohub.youtube.reload", fallback: "Player neu laden"), systemImage: "arrow.clockwise") {
                             loadError = nil
+                            isLoading = true
+                            loadSlow = false
                             reloadID = UUID()
                         }
                         .frame(minHeight: SkydownLayout.minimumTouchTarget)
@@ -107,6 +118,12 @@ struct YouTubeEmbedPlayerView: View {
                 .ignoresSafeArea()
             )
             .navigationTitle(item.title.isEmpty ? "YouTube" : item.title)
+            .task(id: item.urlString + reloadID.uuidString + String(isLoading)) {
+                guard embedURL != nil, isLoading, loadError == nil else { return }
+                do { try await Task.sleep(for: .seconds(20)) } catch { return }
+                guard !Task.isCancelled, isLoading, loadError == nil else { return }
+                loadSlow = true
+            }
             .navigationBarTitleDisplayMode(.inline)
             .skydownNavigationChrome(colorScheme: colorScheme)
             .toolbar {

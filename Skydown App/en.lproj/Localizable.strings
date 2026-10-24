@@ -27,6 +27,10 @@
 "music.catalog.search_hint" = "Song or video title";
 "videohub.youtube.restrictions" = "If YouTube restricts playback here, you can open the video directly on YouTube. The app cannot override embedding, age or regional restrictions.";
 "videohub.youtube.reload" = "Reload player";
+"videohub.youtube.loading" = "Loading player…";
+"videohub.youtube.slow" = "Loading is taking longer. You can reload or open YouTube.";
+"videohub.youtube.load_failed" = "The player could not load. Check your connection, reload or open YouTube.";
+"videohub.youtube.process_ended" = "The player stopped. Reload it or open YouTube.";
 "settings.appearance.system" = "System";
 "settings.appearance.light" = "Light";
 "settings.appearance.dark" = "Dark";
@@ -1712,6 +1716,8 @@
 "music.experience.subtitle" = "From the studio. To the street.";
 "music.experience.shelf_hint" = "Browse the artists horizontally. Choose a name and discover their world.";
 "music.tracks.more" = "More songs";
+"music.tracks.loading" = "Preparing songs";
+"music.tracks.empty" = "No songs are available for this artist yet.";
 "music.tracks.less" = "Fewer songs";
 "music.experience.select_hint" = "Show this artist in focus";
 "music.player.unavailable_hint" = "This track has no supported Spotify embed. Close the player or use the external link when available.";

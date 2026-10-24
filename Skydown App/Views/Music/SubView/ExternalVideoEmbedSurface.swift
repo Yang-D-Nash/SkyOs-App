@@ -4,6 +4,7 @@ import WebKit
 struct ExternalVideoEmbedSurface: UIViewRepresentable {
     let urlString: String
     var onLoadError: ((String?) -> Void)? = nil
+    var onLoadingChange: ((Bool) -> Void)? = nil
 
     func makeCoordinator() -> Coordinator { Coordinator() }
 
@@ -26,6 +27,7 @@ struct ExternalVideoEmbedSurface: UIViewRepresentable {
 
     func updateUIView(_ webView: WKWebView, context: Context) {
         context.coordinator.onLoadError = onLoadError
+        context.coordinator.onLoadingChange = onLoadingChange
         guard let url = URL(string: urlString), ["https", "http"].contains(url.scheme?.lowercased() ?? ""),
               context.coordinator.requestedURL != url else { return }
         context.coordinator.requestedURL = url
@@ -42,6 +44,7 @@ struct ExternalVideoEmbedSurface: UIViewRepresentable {
 
     static func dismantleUIView(_ webView: WKWebView, coordinator: Coordinator) {
         coordinator.onLoadError = nil
+        coordinator.onLoadingChange = nil
         coordinator.pause()
         webView.stopLoading()
         webView.navigationDelegate = nil
@@ -50,6 +53,7 @@ struct ExternalVideoEmbedSurface: UIViewRepresentable {
     final class Coordinator: NSObject, WKNavigationDelegate {
         var requestedURL: URL?
         var onLoadError: ((String?) -> Void)?
+        var onLoadingChange: ((Bool) -> Void)?
         private weak var webView: WKWebView?
         private lazy var playbackRegistration = SkydownMediaPlaybackCoordinator.shared.makeRegistration { [weak self] in
             self?.pause()
@@ -72,20 +76,41 @@ struct ExternalVideoEmbedSurface: UIViewRepresentable {
 
         func webView(_ webView: WKWebView, didStartProvisionalNavigation navigation: WKNavigation!) {
             onLoadError?(nil)
+            onLoadingChange?(true)
             // Embedded platforms do not expose their play button to SwiftUI. Treat a
             // newly presented embed as the active media surface and silence previews.
             playbackRegistration.activate()
         }
 
+        func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+            onLoadingChange?(false)
+        }
+
+        func webView(_ webView: WKWebView, decidePolicyFor response: WKNavigationResponse,
+                     decisionHandler: @escaping (WKNavigationResponsePolicy) -> Void) {
+            if response.isForMainFrame, let http = response.response as? HTTPURLResponse, http.statusCode >= 400 {
+                onLoadingChange?(false)
+                onLoadError?(AppLocalized.text("videohub.youtube.load_failed", fallback: "The player could not load. Check your connection, reload or open YouTube."))
+                pause()
+                decisionHandler(.cancel)
+            } else {
+                decisionHandler(.allow)
+            }
+        }
+
         func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) { failed(error) }
         func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) { failed(error) }
         func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
-            onLoadError?("Der Videoplayer wurde beendet. Bitte neu laden oder direkt in YouTube öffnen.")
+            onLoadingChange?(false)
+            pause()
+            onLoadError?(AppLocalized.text("videohub.youtube.process_ended", fallback: "The player stopped. Reload it or open YouTube."))
         }
 
         private func failed(_ error: Error) {
             guard (error as NSError).code != NSURLErrorCancelled else { return }
-            onLoadError?("Der Videoplayer konnte nicht geladen werden. Verbindung prüfen oder direkt in YouTube öffnen.")
+            onLoadingChange?(false)
+            pause()
+            onLoadError?(AppLocalized.text("videohub.youtube.load_failed", fallback: "The player could not load. Check your connection, reload or open YouTube."))
         }
     }
 }

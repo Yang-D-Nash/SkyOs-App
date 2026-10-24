@@ -46,6 +46,20 @@ for (const file of [
     violations.push(`${file}: retain the shared focus/noisy media factory.`);
 }
 const preview = read('Skydown App/Utilities/Audio/AudioPlayManager.swift');
+const embed = read('androidApp/src/main/java/com/nash/skyos/ui/component/ExternalVideoWebPlayer.kt');
+if (embed.includes('"Origin" to "https://www.youtube.com"') ||
+    !embed.includes('"Referer" to "https://$appID"') || !embed.includes('request?.isForMainFrame == true')) {
+  violations.push('Android video embed: retain app identity and main-frame-only load errors.');
+}
+const androidVideoLinks = read('androidApp/src/main/java/com/nash/skyos/data/YouTubeUrlSupport.kt');
+if (!androidVideoLinks.includes('uri.userInfo == null') || !androidVideoLinks.includes('[A-Za-z0-9_-]{11}')) {
+  violations.push('Android YouTube links: reject credentials and non-ASCII/noncanonical IDs.');
+}
+const dialog = read('androidApp/src/main/java/com/nash/skyos/ui/component/YouTubePlayerDialog.kt');
+if (dialog.includes('resolveYouTubeExternalUrl(item.url) ?: item.url') ||
+    !dialog.includes('reloadGeneration') || !dialog.includes('coerceAtLeast(200.dp)')) {
+  violations.push('Android YouTube dialog: retain canonical external target, retry and minimum player viewport.');
+}
 const managedWebView = read('androidApp/src/main/java/com/nash/skyos/ui/component/ManagedAndroidWebView.kt');
 if (managedWebView.includes('pauseTimers(') || !managedWebView.includes('Lifecycle.State.STARTED') ||
     !managedWebView.includes('onRelease =')) {

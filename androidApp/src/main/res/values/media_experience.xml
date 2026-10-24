@@ -1,0 +1,34 @@
+<resources>
+    <string name="media_embed_loading">Loading player…</string>
+    <string name="media_embed_failed">The player could not load. Check your connection, reload or open YouTube.</string>
+    <string name="media_embed_slow">Loading is taking longer. You can reload or open YouTube.</string>
+    <string name="media_embed_restrictions">If YouTube restricts playback here, you can open the video directly on YouTube. The app cannot override embedding, age or regional restrictions.</string>
+    <string name="media_embed_reload">Reload player</string>
+    <string name="media_catalog_tracks_loading">Preparing songs</string>
+    <string name="media_catalog_tracks">Songs</string>
+    <string name="media_catalog_title">Songs &amp; videos</string>
+    <string name="media_catalog_failed">The video catalogue could not load.</string>
+    <string name="media_catalog_retry">Reload</string>
+    <string name="media_catalog_empty">No linked videos yet.</string>
+    <string name="media_catalog_search">Search songs or videos</string>
+    <string name="media_catalog_all">All</string>
+    <string name="media_catalog_videos">Videos</string>
+    <string name="media_catalog_shorts">Shorts</string>
+    <string name="media_catalog_all_categories">All categories</string>
+    <string name="media_catalog_no_results">No matching videos.</string>
+    <string name="media_catalog_reset">Reset filters</string>
+    <string name="media_catalog_more">More songs &amp; videos</string>
+    <string name="media_catalog_watch">Watch video</string>
+    <string name="media_category_music">Music</string>
+    <string name="media_category_performance">Live &amp; performance</string>
+    <string name="media_category_backstage">Behind the scenes</string>
+    <string name="media_category_film">Film &amp; projects</string>
+    <plurals name="media_catalog_results">
+        <item quantity="one">%d result</item>
+        <item quantity="other">%d results</item>
+    </plurals>
+    <plurals name="media_catalog_related">
+        <item quantity="one">%d related video</item>
+        <item quantity="other">%d related videos</item>
+    </plurals>
+</resources>

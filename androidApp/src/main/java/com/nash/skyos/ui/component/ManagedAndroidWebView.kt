@@ -33,6 +33,8 @@ fun ManagedAndroidWebView(
 }
 
 fun WebView.disposeSkydownWebView() {
+    webViewClient = android.webkit.WebViewClient()
+    webChromeClient = null
     runCatching { stopLoading() }
     runCatching { loadUrl("about:blank") }
     runCatching { onPause() }

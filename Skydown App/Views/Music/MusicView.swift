@@ -355,7 +355,7 @@ struct MusicView: View {
             if viewModel.isLoadingTracks {
                 HStack(spacing: SkydownLayout.stackSpacingPill) {
                     ProgressView()
-                    Text("Songs werden vorbereitet")
+                    Text(AppLocalized.text("music.tracks.loading", fallback: "Preparing songs"))
                         .font(AppTypography.bodyCaption)
                         .foregroundStyle(AppColors.secondaryText(for: colorScheme))
                 }
@@ -403,7 +403,7 @@ struct MusicView: View {
                         .accessibilityIdentifier("music.tracks.less")
                 }
             } else {
-                Text("Für diesen Artist sind noch keine Songs im Feed.")
+                Text(AppLocalized.text("music.tracks.empty", fallback: "No songs are available for this artist yet."))
                     .font(AppTypography.bodyCaption)
                     .foregroundStyle(AppColors.secondaryText(for: colorScheme))
                     .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)

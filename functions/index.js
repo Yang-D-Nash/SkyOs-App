@@ -55,6 +55,7 @@ const {createDirectChatPurger} = require("./src/chat/direct-chat-cleanup");
 const {createChatOperationsHandler} = require("./src/chat/direct-chat-operations");
 const {
   areRegistrationsBlocked,
+  invalidateRuntimeConfigCache,
   getRuntimeConfig,
   mergeRuntimeConfig,
 } = require("./src/security/runtime-config");

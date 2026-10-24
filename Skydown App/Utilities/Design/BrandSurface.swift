@@ -461,6 +461,8 @@ struct BrandHeroPill: View {
             Text(text)
                 .font(AppTypography.editorialCaption)
                 .tracking(0.35)
+                .fixedSize(horizontal: false, vertical: true)
+                .layoutPriority(1)
             Image(systemName: "arrow.up.right")
                 .font(.caption2.weight(.heavy))
                 .padding(5)
@@ -472,6 +474,7 @@ struct BrandHeroPill: View {
         .foregroundColor(tint)
         .padding(.horizontal, 14)
         .padding(.vertical, 9)
+        .frame(minHeight: SkydownLayout.minimumTouchTarget)
         .skydownCapsuleSurface(colorScheme: colorScheme, accent: tint)
         .background(opaqueBackground ? AppColors.secondaryBackground(for: colorScheme) : .clear, in: Capsule())
     }

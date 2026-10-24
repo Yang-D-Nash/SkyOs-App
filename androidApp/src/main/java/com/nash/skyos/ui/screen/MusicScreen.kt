@@ -31,7 +31,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.Logout
@@ -328,7 +327,6 @@ private fun MusicCatalogHero(
 ) {
     val screenHeader by AppContainer.screenHeaderSettingsRepository.settings.collectAsStateWithLifecycle()
     val colorScheme = MaterialTheme.colorScheme
-    val rowScroll = rememberScrollState()
     Box(
         modifier = modifier,
     ) {
@@ -349,11 +347,7 @@ private fun MusicCatalogHero(
                 { open(uiState.selectedArtist) }
             },
         ) {
-            Row(
-                modifier = Modifier
-                    .horizontalScroll(rowScroll),
-                horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingMicro),
-            ) {
+            Box(modifier = Modifier.fillMaxWidth()) {
                 BrandPill(
                     text = uiState.selectedArtist,
                     tint = SpotifyGreen,

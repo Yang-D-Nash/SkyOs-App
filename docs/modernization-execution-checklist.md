@@ -441,6 +441,12 @@ Aktuelles Paket: verbleibende Release-Risiken schrittweise schließen. Bestell-/
 - [x] Gerätefreie statische Prüfungen und Android `compileReleaseKotlin` erfolgreich; keine funktionalen Tests ausgeführt.
 - [ ] Ab-/Anmelden desselben Kontos während laufender Anfrage sowie visuelle Medienzustände am Gerät abnehmen. Gesamte App weiterhin nicht als 1:1 bestätigt. Keine Installation, Cloudbereitstellung oder Storeeinreichung in diesem Paket.
 
+### Scrollrichtung und Orientierung 2026-10-24
+
+- [x] Bestehende Orientierung geprüft: iPhone Portrait, iPad alle Richtungen, Android ohne Lock. Keine pauschale Querformatfreigabe oder Activity-configChanges-Umgehung. Entscheidungen und offene Zustands-/Gestenabsicherung in `docs/spatial-navigation-and-orientation-2026-10-24.md`.
+- [x] Einzelne Künstleraktion im Android-Musik-Hero nicht mehr horizontal versteckt. Gemeinsame BrandPills mit Textumbruch und ausreichender Mindesthöhe (iOS bestehender Touch-Token, Android interaktiv 48 dp). Statische Gesamtchecks, Swift-Parsing und Android compileReleaseKotlin erfolgreich.
+- [ ] Drehung, große Schrift, schmale Fenster, Tastatur und Rückkehrzustände funktional/visuell abnehmen. Kein vollständiger iOS-Build oder Performance-/Sicherheitsnachweis, keine Installation/Veröffentlichung.
+
 ### Gemeinsame Mikrointeraktion 2026-10-24
 
 - [x] Bestehende Druckreaktion weitergeführt statt neues Animationssystem eingeführt. iOS-Tactile-Style und Android-Pressable unterdrücken Skalierung/Versatz bei Reduce Motion. iOS-Style/Modifier ohne animierte Schatten, Sättigung und Helligkeitsfilter. Android: ein gemeinsamer Fortschritt statt drei unabhängiger Animationszustände; vertikaler Versatz in dp statt geräteabhängigen Pixeln.

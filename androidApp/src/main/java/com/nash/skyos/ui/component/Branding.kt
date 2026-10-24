@@ -880,6 +880,7 @@ fun BrandPill(
 
     Box(
         modifier = pillModifier
+            .heightIn(min = if (interactive) 48.dp else 0.dp)
             .clip(RoundedCornerShape(SkydownUiTokens.fullCapsuleRadius))
             .background(
                 Brush.linearGradient(
@@ -930,8 +931,7 @@ fun BrandPill(
                 style = MaterialTheme.typography.labelSmall,
                 color = tint,
                 fontWeight = FontWeight.Bold,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f, fill = false),
             )
         }
     }

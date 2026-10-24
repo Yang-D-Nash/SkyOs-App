@@ -5095,24 +5095,19 @@ async function triggerWorkflowAutomationWebhook({
           }
           const fsp = typeof fr.private === "string" ? fr.private : "";
           const fsg = typeof fr.group === "string" ? fr.group : "";
-          if (fsp.length > (privateOut || "").length) {
-            privateOut = fsp;
-          }
-          if (fsg.length > (groupOut || "").length) {
-            groupOut = fsg;
-          }
-          if (groupOut && groupOut.length > 0 && !privateOut) {
-            privateOut = groupOut;
-          }
-          if (!Array.isArray(resultsOut) || !resultsOut.length) {
+          // Text length is not source authority. Never keep a longer stale AP report.
+          privateOut = fsp;
+          groupOut = fsg;
+          resultsOut = [];
+          {
             if (privateOut || groupOut) {
               const blob = privateOut || groupOut;
               if (blob) {
                 resultsOut = normalizeAgentResultEntries(
                     [{
                       type: "text",
-                      text: blob,
-                      title: "Founder Briefing (Firestore)",
+                      text: fbMode === "group" ? groupOut : blob,
+                      title: fbMode === "group" ? "Team Briefing (Firestore)" : "Private Briefing (Firestore)",
                       id: "firestore_fallback_1",
                     }],
                     automationResultOptions,
@@ -5134,6 +5129,7 @@ async function triggerWorkflowAutomationWebhook({
           requestId,
           err: fbErr instanceof Error ? fbErr.message : String(fbErr),
         });
+        throw new HttpsError("unavailable", "Die verlässliche Briefingquelle konnte nicht geladen werden. Es wird kein ungeprüfter Ersatzbericht angezeigt.");
       }
     } else {
       logger.info("automation.founder_briefing.firestore_merge_skipped_invalid_date", {
@@ -8088,6 +8084,11 @@ function collectMissingField(missing, fieldName) {
 }
 
 function numberOrMissing(value, fieldName, missing) {
+  if ((typeof value !== "number" && typeof value !== "string") ||
+      (typeof value === "string" && !value.trim())) {
+    collectMissingField(missing, fieldName);
+    return null;
+  }
   const parsed = Number(value);
   if (!Number.isFinite(parsed)) {
     collectMissingField(missing, fieldName);
@@ -8132,7 +8133,8 @@ function normalizeRiskSeverity(value) {
 
 function sortTasksForFounderBriefing(tasks) {
   const priorityOrder = {high: 0, normal: 1, medium: 1, low: 2};
-  return [...tasks].sort((left, right) => {
+  return [...tasks].filter((task) => !["completed", "cancelled", "done", "archived"]
+      .includes(nonEmptyString(task?.status)?.toLowerCase())).sort((left, right) => {
     const leftStatus = nonEmptyString(left?.status)?.toLowerCase() || "open";
     const rightStatus = nonEmptyString(right?.status)?.toLowerCase() || "open";
     const leftStatusRank = leftStatus === "open" ? 0 : 1;
@@ -8307,7 +8309,7 @@ function buildFounderEnrichmentPrivateMarkdown(enrichment) {
       out.push("- " + line);
     }
   } else {
-    out.push("- Im Moment keine verkaufsaktiven Eintraege in `merchandise` sichtbar (leer oder Ueber Sync pausiert).");
+    out.push("- Im begrenzten Katalogauszug keine passenden Einträge ermittelt. Daraus folgt nicht, dass die Kollektion leer oder der Shop geschlossen ist.");
   }
 
   const sys = Array.isArray(enrichment.systemLines) ? enrichment.systemLines : [];
@@ -8318,7 +8320,7 @@ function buildFounderEnrichmentPrivateMarkdown(enrichment) {
       out.push("- " + line);
     }
   } else {
-    out.push("- Laut `system/runtimeConfig` keine scharfen Sperrflags (Lockdown, Uploads, Registrierung) — Betrieb ungedrosselt.");
+    out.push("- Aus den gelesenen Runtime-Flags ergibt sich kein zusätzlicher Hinweis. Verfügbarkeit, Pushzustellung, Kostenlimits und Shopöffnung sind damit nicht geprüft.");
   }
 
   const ord = Array.isArray(enrichment.orderLines) ? enrichment.orderLines : [];
@@ -8341,22 +8343,11 @@ function buildFounderEnrichmentPrivateMarkdown(enrichment) {
       .sort(([left], [right]) => left.localeCompare(right, "de", {sensitivity: "base"}))
       .map(([role, count]) => `${role}: ${count}`)
       .join(" · ");
-  const recentUsers = Array.isArray(userSnapshot.recentUsers) ? userSnapshot.recentUsers : [];
   out.push("");
   out.push("## 10) User & Rollen (AI-Kontext)");
   if (Number(userSnapshot.totalUserDocs) > 0) {
-    out.push(`- User-Dokumente im Snapshot: ${Number(userSnapshot.totalUserDocs)}${roleLine ? ` (${roleLine})` : ""}.`);
-    out.push(`- Aktive/zahlungsrelevante AI-Abos: ${Number(userSnapshot.activeAiSubscriptions) || 0}.`);
-    if (recentUsers.length) {
-      out.push("- Letzte User-Signale:");
-      for (const user of recentUsers) {
-        const label = nonEmptyString(user?.label) || "User";
-        const role = nonEmptyString(user?.role) || "user";
-        const plan = nonEmptyString(user?.quotaPlan) || "free";
-        const status = nonEmptyString(user?.aiStatus) || "inactive";
-        out.push(`  - ${label} — Rolle: ${role}; AI: ${plan}/${status}`);
-      }
-    }
+    out.push(`- Gelesener Auszug: ${Number(userSnapshot.totalUserDocs)} Kontodokumente (maximal 200)${roleLine ? `; gespeicherte Rollen: ${roleLine}` : ""}. Keine vollständige Nutzer-/Rollenprüfung.`);
+    out.push("- Aktive bezahlte Abos und Nettoerlöse sind hier nicht gegen Storebelege validiert. Einzelne Namen und Kontodetails werden nicht in das Briefing übernommen.");
   } else {
     out.push("- Keine `users`-Dokumente fuer einen Rollen-Snapshot lesbar.");
   }

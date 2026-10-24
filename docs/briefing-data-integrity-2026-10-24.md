@@ -21,6 +21,26 @@ noch nicht vor. Keine Aussage, dass bereits alle falschen Inhalte identifiziert 
 
 ## Noch offen
 
+### Ergänzung nach Originalbericht des Owners
+
+Originalausgabe bestätigt: fremde MAVE:/Dân Gû-Treffer, null-Umsatz ohne vollständige
+Abrechnungsbasis, Auth-Anmeldung als Aktivität, rohe Einzelkonten sowie „ungedrosselt“
+ohne Zustandsnachweis. Zusätzlich korrigiert:
+- Auth-Anmeldungen separat; active_users_24h wird ohne Analytics gelöscht/als unbekannt behandelt.
+- Umsatzfelder aus begrenztem Orderauszug nicht mehr als voller Tages-/Monatsumsatz.
+- Allgemeines numberOrMissing lehnt null/Leertext/Boolean ab.
+- Offene Aufgaben schließen completed/done/cancelled/archived aus.
+- Rollenanzeige als begrenzter Rohdatenauszug, keine einzelnen Namen/Pläne und keine
+  Behauptung validierter zahlender Abos aus einem Statusfeld.
+- Leerer Merch-Auszug bedeutet nicht leeren Shop; fehlende Runtimehinweise bedeuten
+  nicht verfügbaren oder ungedrosselten Betrieb.
+- Kanonisches Firebase-Briefing überschreibt längeren externen Text: Textlänge darf
+  keine fachliche Quellenpriorität entscheiden. Zugehörige Resultate werden erneuert.
+
+Keine Daten wurden gelöscht; nur die künftige Berechnung/Anzeige geändert.
+Produktiver Bericht bleibt bis gezieltem Deployment unverändert. Flowinterner Alttext
+und Fehlerrückfälle müssen vor vollständiger Freigabe weiterhin geprüft werden.
+
 - Originalbriefing und konkrete Eingangsquellen/veröffentlichte Flowversion lesen.
 - Auth-Anmeldungen sind keine vollständige Appaktivitätsmessung; Abo-Rohstatus ist
   kein validierter Umsatz oder Nachweis einer aktiven Storeberechtigung.

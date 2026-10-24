@@ -304,8 +304,8 @@ async function runSyncFounderDailyKpis({ firestore, auth, options = {} }) {
       if (!t || !Number.isFinite(t.getTime())) {
         continue;
       }
-      const tot = Number(o.totalAmount) || 0;
-      if (tot < 0) {
+      const tot = verifiedAmount(o.totalAmount);
+      if (tot === null || o.currency !== "EUR") {
         continue;
       }
       const bYmd = toBerlinYmdString(t);
@@ -321,7 +321,9 @@ async function runSyncFounderDailyKpis({ firestore, auth, options = {} }) {
   const doc = {
     firebase_cost_today: costTodayEur === null ? admin.firestore.FieldValue.delete() : costTodayEur,
     firebase_cost_mtd: costMtdEur === null ? admin.firestore.FieldValue.delete() : Number(costMtdEur.toFixed(2)),
-    active_users_24h: activeUsers24h,
+    // Auth lastSignInTime is not an app-activity measurement.
+    active_users_24h: admin.firestore.FieldValue.delete(),
+    auth_signins_24h: activeUsers24h,
     new_users_24h: newUsers24h,
     /** Ohne separate Analytics-Quelle nicht ableitbar — Feld weglassen */
     updatedAt: new Date().toISOString(),
@@ -331,8 +333,8 @@ async function runSyncFounderDailyKpis({ firestore, auth, options = {} }) {
     kpiCostNote: costTodayEur === null ?
       "No totalActualCostMicros in systemMetrics for this day. Estimated values are intentionally not shown." :
       admin.firestore.FieldValue.delete(),
-    kpiUserSource: "firebase_admin_listUsers",
-    kpiRevenueSource: "orders_merch_confirmed_recent500",
+    kpiUserSource: "firebase_admin_listUsers_creation_and_signin_not_app_activity",
+    kpiRevenueSource: "unverified_recent500_sample_not_reconciled_revenue",
     project_cost_mtd: projectBilling ? projectBilling.totalCostEur : admin.firestore.FieldValue.delete(),
     project_cost_currency: projectBilling ? projectBilling.currency : admin.firestore.FieldValue.delete(),
     project_cost_services: projectBilling ? projectBilling.services : admin.firestore.FieldValue.delete(),
@@ -349,8 +351,11 @@ async function runSyncFounderDailyKpis({ firestore, auth, options = {} }) {
     doc.firebase_cost_trend_pct = trendPct;
   }
 
-  doc.revenue_today = Number(revenueToday.toFixed(2));
-  doc.revenue_mtd = Number(revenueMtd.toFixed(2));
+  // A bounded sample without currency/refund/coverage reconciliation is not revenue.
+  doc.revenue_today = admin.firestore.FieldValue.delete();
+  doc.revenue_mtd = admin.firestore.FieldValue.delete();
+  doc.sample_confirmed_order_total_today = Number(revenueToday.toFixed(2));
+  doc.sample_confirmed_order_total_mtd = Number(revenueMtd.toFixed(2));
 
   await firestore
       .collection(FOUNDER_DAILY_KPIS)
@@ -372,10 +377,10 @@ async function runSyncFounderDailyKpis({ firestore, auth, options = {} }) {
     firebase_cost_mtd: costMtdEur,
     firebase_cost_trend_pct: trendPct,
     kpiCostStatus: doc.kpiCostStatus,
-    active_users_24h: activeUsers24h,
+    active_users_24h: null,
     new_users_24h: newUsers24h,
-    revenue_today: doc.revenue_today,
-    revenue_mtd: doc.revenue_mtd,
+    revenue_today: null,
+    revenue_mtd: null,
     project_cost_mtd: projectBilling ? projectBilling.totalCostEur : null,
     project_cost_services: projectBilling ? projectBilling.services : [],
     metricUtcDay: utcMetricYmd,

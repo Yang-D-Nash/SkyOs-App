@@ -3,6 +3,7 @@
 Statusdefinition: `[x]` bedeutet im Quelltext umgesetzt, nicht getestet, installiert oder veröffentlicht. Funktionale Abnahme übernimmt der Betreiber; keine automatischen Tests ohne neue Freigabe. Kein Cloud-Rollout aus einer Quelltextfreigabe ableiten.
 
 Verbindlicher Gesamtplan ab 22.10.2026: [app-parity-master-plan-2026-10-22.md](app-parity-master-plan-2026-10-22.md).
+Consumer-KI, Abos, Planung, Erinnerungen und Betrieb: [consumer-workflow-subscription-cost-master-plan.md](consumer-workflow-subscription-cost-master-plan.md). Enthält aktuelle Quelltextbefunde und P0–P4; nicht als bereits implementierte Gesamtintegration lesen.
 P0–P7 trennen Routenvertrag, Funktionsparität, Betreiberabnahme und Auslieferung.
 Bestehende Häkchen sind keine Gesamtfreigabe; frühere visuelle Betreiberchecks werden anerkannt.
 

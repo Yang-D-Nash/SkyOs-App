@@ -9,6 +9,8 @@ Bestehende Häkchen sind keine Gesamtfreigabe; frühere visuelle Betreiberchecks
 
 ## Entfernte Videos und bestätigte Reuploads 2026-10-24
 
+- [x] Rein lesender Live-Updateabgleich: Chatfunctions fehlen; Runtime-Freigaben/Chatlimits fehlen; aktueller Billingbeleg fehlt (vorhandener Snapshot April 2026); externer Musiklookup ist bereits false. Maskierter wiederverwendbarer Readiness-Reader ergänzt. Kein Deploy/Flowstart/Modellaufruf. Siehe `release/chat-briefing-update-readiness-2026-10-24.md`.
+
 - [x] Originalbriefing ausgewertet: Auth-Anmeldungen nicht mehr als Appaktivität, unvollständige Orderstichprobe nicht als voller Umsatz, keine rohen Einzelkontodetails oder unbelegte Abo-/Betriebsfreigaben im Bericht. Korrigierte Firebasequelle hat Vorrang vor längerem Activepieces-Text; Fehler der kanonischen Quelle führt nicht zum ungeprüften Ersatz. Quellstand, kein Deploy; Backendsyntax und Briefing-Grenzen bestanden.
 
 - [x] Nach Ownerbefund Briefing-Integritätskorrekturen im Quelltext: externe Artist-Namenssuche unabhängig von Altconfig deaktiviert, null/leere/Boolean-Billingbeträge nicht als 0, explizite EUR-Währung bei Projektsnapshots; Android-Teamfallback aus privatem/unbeschriftetem Text entfernt und laufende Workflows nicht als fertig dargestellt. Kein Deploy/Installation. Vollständiger Inhaltsaudit offen: `briefing-data-integrity-2026-10-24.md`.

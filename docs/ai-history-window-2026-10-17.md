@@ -89,7 +89,14 @@ Ausgewählte Nachrichten können sowohl im globalen als auch im Threadfenster ge
 
 ## Index-/Rolloutvertrag und verbleibende Grenzen
 
-Im Quelltext ergänzt, **nicht deployt**:
+Rollout-Nachtrag 2026-10-24: Live-Abfrage bestätigte, dass alle drei unten genannten
+History-Indexe fehlten. Nach expliziter Owner-Freigabe ausschließlich diese drei über
+`scripts/ensure_ai_history_indexes.mjs --apply` additiv angefordert. Erste Rücklesung:
+alle drei `CREATING`. Keine Rules, Dokumente oder anderen Indexe geändert. Der Status
+`CREATING` ist noch keine Betriebsbereitschaft; Bereitschaft separat rücklesen und den
+Verlauf anschließend am Gerät erneut öffnen. Kein funktionaler Erfolg aus der Erstellung ableiten.
+
+Ursprünglicher Stand dieses Dokuments: im Quelltext ergänzt, noch nicht deployt:
 
 | Collection-Scope | Indexfelder |
 | --- | --- |

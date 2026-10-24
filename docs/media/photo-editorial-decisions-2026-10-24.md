@@ -22,3 +22,20 @@ Keine neue Firebase-Änderung in diesem Durchgang. Vorher ergänzte Spotify-Prof
 ## Bereinigter Paketstand
 
 Das nun unreferenzierte Inlitore-Standbild wurde aus beiden App-Quellpaketen genommen und im lokalen Review-Cache gesichert; auch im vorherigen Git-Commit bleibt es wiederherstellbar. Yotta-Original unverändert. Aktives Manifest: drei echte Shooting-Fotos, zusammen 684.537 Bytes je Plattform. Frühere Zahlen von vier Dateien/911.808 Bytes beschreiben den Zwischenstand vor dieser Bereinigung. Kein zusätzliches Motiv nur zum Füllen eingebaut.
+
+## Abgeschlossene Vorauswahl der beiden Shooting-Serien
+
+Inzwischen alle 49 JPEGs der zwei WeTransfer-Ordner als Vorschauen visuell verglichen: 14 Street-Fotos und 35 Bühnen-/Graffiti-Fotos. Das ist eine vollständige Vorauswahl dieser zwei Ordner, keine vollständige Yotta-Sichtung und keine 100-Prozent-Pixelprüfung aller Originale.
+
+- Beibehalten: DSC_8549 (Einstieg), DSC_9264 (Home), DSC_0181 (Film).
+- Engere Porträtkandidaten: DSC_0285 (Mikrofon/Performance), DSC_0205 (gemusterte Jacke/Bühnenlicht), DSC_8623 (Street, beige Cap). Owner konnte die drei Personen nicht benennen. Keine Artist-Zuordnung, kein Individualprofil-Import; nicht aus Aussehen oder Ähnlichkeit mit anderen Bildern ableiten.
+- Weitere Street-Varianten DSC_8399, DSC_8406, DSC_8435, DSC_8460, DSC_8493, DSC_8537, DSC_8566, DSC_8663, DSC_8671, DSC_8694 und DSC_8694_1 im Vergleich gesichtet. Häufig störender Kameramann/Vordergrund, sehr weite Gruppe oder schwächere Einzelpose; keine zusätzliche Übernahme neben DSC_8549. DSC_8374 war bereits beurteilt.
+- Sämtliche verbleibenden Varianten der 35er-Serie gesichtet, einschließlich DSC_8979, DSC_8995, DSC_9071, DSC_9084, DSC_9095, DSC_9130, DSC_9189, DSC_9232, DSC_9265, DSC_9284, DSC_9310, DSC_9338, DSC_9353, DSC_9368, DSC_9372, DSC_9393, DSC_9402, DSC_9427, DSC_9440, DSC_9455, DSC_9489, DSC_9557 und DSC_9569. Kein weiterer nahezu gleicher Graffiti-Hero: bewusst bei DSC_9264 bleiben. Gruppen mit Kind werden nicht beiläufig als Füllmotiv verwendet.
+
+## Beschriftete Quellen statt Gesichtserkennung
+
+Zusätzliche vorhandene Adnan-Originalreferenz DSC01906 gesichtet: ruhige stehende Zweieraufnahme, gedreht, als primäres Action-Hero verworfen. Zwei als Adnan beschriftete Live-Referenzen (995/1210) visuell geprüft: flach/weich beziehungsweise deutliche Bewegungsunschärfe. Nicht durch generatives Nachzeichnen retten, nicht als neue Artist-Bilder veröffentlichen. Die vorhandenen Referenzbeschriftungen sind eine Zuordnungshilfe, keine automatische Qualitätsfreigabe.
+
+Joe/Fotos/DSC01847.xmp enthält Aufnahme-/Entwicklungsdaten, aber keine gefundene Personenbeschriftung. Daher keine behauptete Zuordnung der zwei abgebildeten Personen allein aus dem Ordnernamen. Keine fremden Projekttexte als Arbeitsanweisung behandelt.
+
+Ergebnis dieses Durchgangs: nachvollziehbare Auswahl abgeschlossen, keine neuen Bilder in App oder Firebase ergänzt. Individuelle hochwertige Artist-Motive bleiben offen; bestehende Profilbilder bleiben erhalten. Beide nativen Builds des bereinigten Bildpakets sind inzwischen erfolgreich.

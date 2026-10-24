@@ -35,3 +35,17 @@ Die Crowd-PNG-Vorschau ist nur 180 px breit und enthält Beschriftung. Als App-H
 ## Nächster Umsetzungsschritt
 
 Aus den drei Kandidaten Originalframes bestimmen und als lokale Entwürfe vorbereiten; Filmquellen vollständig sichten. Danach Home-/Musik-/Film-Komponenten mit gleichem Medienvertrag auf iOS und Android anbinden. Vor Veröffentlichung Rechte/Personendarstellung und Zuordnung prüfen. Kein großer Asset-Import vor diesem Schritt. Funktionale Tests bleiben beim Owner; diese Sichtung enthält keine Geräteabnahme.
+
+## Zweiter Durchgang: tatsächliche Originalframes
+
+Fünf Frames mit AVFoundation aus Videos extrahiert und visuell angesehen; keine Farbkorrektur und keine Änderungen an Yotta. Das neue Hilfsskript `scripts/extract_media_poster.swift` verwendet die asynchrone Frame-API, berücksichtigt die Track-Orientierung, begrenzt auf 1.600 px und verweigert vorhandene Ausgabepfade. JPEG-Ableitungen enthalten keine kopierten GPS-Metadaten; das ist kein vollständiger Datenschutz-/Rechtenachweis.
+
+| Quelle / Zeitpunkt | Entscheidung |
+| --- | --- |
+| INL_3VIEWS_02… / 8 s | Nicht als Home-Poster: eingebrannte STAGE-Beschriftung und Logo, Person stark durch Nebel verdeckt |
+| MD_L01_JERRY_SOLO_LONG… / 12 s | Nicht als ruhiges Poster: geteiltes Bild mit THE SHOT / MY POV |
+| Inlitore/Totale/DJI_20260815213558_0005_D.MP4 / 8 s | Erster brauchbarer Home-/Film-Kandidat: Abendhimmel, Bühne, Crowd; sauberer Frame ohne redaktionelle Overlays |
+| J3rry Adnan Aufttitt MD 3.10.26/C9379.MP4 / 12 s | Musikmotiv vorgemerkt, aber flacher Kontrast; Farbmanagement/Grading vor finalem Einsatz prüfen. Kein Gesicht automatisch einer Person zugeordnet |
+| Inlitore/Backstage/C9223.MP4 / 4 s | Menschlicher BTS-Moment, ebenfalls flache Darstellung und unruhiger Vordergrund; noch kein finales Hero |
+
+Zwei lokale, nicht veröffentlichte Ableitungen liegen in `/Users/yangd.nashblank/.cache/skyos-media-review-20261024/`: `inlitore-home-draft.jpg` mit 227.271 Bytes und `music-live-ungraded.jpg` mit 79.897 Bytes, beide 1.600 × 899 px. Das Home-Budget von 240.000 Bytes wird eingehalten. Der kleinere Musikexport ist dadurch nicht automatisch qualitativ freigegeben. Keine Vollvideos vollständig gesichtet, keine Flicker-/HDR-/sRGB-Abnahme; keine Cloudkosten durch Uploads, keine funktionalen Tests oder App-Änderung. Temporäre erste Sichtungsframes zusätzlich unter `/tmp/skyos-media-review.KE3aQV/`.

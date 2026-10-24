@@ -60,3 +60,17 @@ Alle 21 eingebetteten JPEG-Vorschauen der RAW-Serie `J3rry Adnan Aufttitt MD 3.1
 Zusätzlich zehn Container-Shooting-JPEGs aus dem Foto-Hauptordner als Vorschauen verglichen: überwiegend weite Gruppen-/BTS-Szenen, teils Kameramann im Vordergrund. Industrielle Tiefe vorhanden, aber keine neue individuelle Porträtauswahl. Diese Stichprobe ist keine vollständige Sichtung des Hauptordners.
 
 Ergebnis: keine neue Bildveröffentlichung, keine Firebase-Änderung, keine Installation. Die drei zuvor ausgewählten App-Motive bleiben unverändert; hochwertige individuelle Artist-Fotos und die Sichtung des übrigen Archivs sind weiterhin offen.
+
+## Studio-Serien: 98 weitere Vorschauen verglichen
+
+Alle 36 JPEGs in `11.09_Cinematic_JPG/Sutdio` (DSC01728–DSC01763) und alle 62 JPEGs in `11.09_Cinematic_JPG/Studio Mave Neu/fotos` (DSC01764–DSC01825) als beschriftete Kontaktbögen visuell verglichen. Wiederverwendbares lokales Werkzeug: `scripts/photo_contact_sheet.swift`; höchstens 24 Bilder pro Bogen, eingebettete Orientierung berücksichtigt, bestehende Ausgaben werden nicht überschrieben. Keine automatische Auswahl oder Veröffentlichung.
+
+- Engere Auswahl DSC01739: Plattenspieler-Detail, blaue Reflexion, natürliche geringe Schärfentiefe. Als Musik-/Studio-Detailmotiv geeignet, nicht als Artist-Porträt. Zusätzlich als 1.280-px-Vorschau geprüft.
+- Engere Auswahl DSC01736: Arbeiten am Mischplatz, blaue räumliche Beleuchtung. Zusätzlich als 1.280-px-Vorschau geprüft. Noch keine individuelle Personenzuordnung und noch kein App-Import.
+- DSC01754–DSC01758: ruhigere Arbeitsplatz-Porträtkandidaten; keine Identität aus dem Aussehen ableiten.
+- DSC01764–DSC01767 sowie DSC01783–DSC01797: private Terrassen-/Gartenposen; für die gewünschte Produktions-/Performance-Richtung nicht ausgewählt.
+- DSC01773–DSC01777 und DSC01809–DSC01812: Gegenlicht beziehungsweise weiche Varianten; kein primärer Hero.
+- DSC01798–DSC01804: warme Aufnahmekabine als Produktionskontext, aber teils unscharf oder verdeckt; gegenüber den engeren Kandidaten nicht bevorzugt.
+- DSC01813–DSC01825: Couch-/Gesprächs-BTS, keine zusätzliche Übernahme zum Füllen.
+
+Die zwei engeren Kandidaten sind noch keine gebündelten Assets oder Firebase-Inhalte. Keine neue Farbkorrektur durchgeführt; vorhandene fotografische Farbe wurde nur in lokalen Vorschauen betrachtet. Die App ist durch diese Sichtung noch nicht visuell verändert.

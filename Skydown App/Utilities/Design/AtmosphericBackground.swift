@@ -24,6 +24,27 @@ enum SkydownAtmosphereWorld: Equatable {
         case .administration: return 0.60
         }
     }
+
+    fileprivate var source: UnitPoint {
+        switch self {
+        case .home: return UnitPoint(x: 0.18, y: 0.26)
+        case .music: return UnitPoint(x: 0.88, y: 0.18)
+        case .video: return UnitPoint(x: 0.12, y: 0.12)
+        case .shop: return UnitPoint(x: 0.50, y: 0.18)
+        case .intelligence: return UnitPoint(x: 0.70, y: 0.42)
+        case .administration: return UnitPoint(x: 0.50, y: 0.08)
+        }
+    }
+    fileprivate var spread: CGFloat {
+        switch self {
+        case .home: return 1.10
+        case .music: return 0.72
+        case .video: return 0.90
+        case .shop: return 1.20
+        case .intelligence: return 0.62
+        case .administration: return 1.30
+        }
+    }
 }
 
 enum SkydownAtmosphereState: Equatable {
@@ -57,6 +78,10 @@ struct SkydownAtmosphereBackdrop: View {
             let width = min(geometry.size.width * 0.94, geometry.size.height * 0.72)
             ZStack {
                 if !reduceTransparency && contrast != .increased {
+                    RadialGradient(colors: [light.opacity(colorScheme == .dark ? 0.24 : 0.22), .clear],
+                                   center: world.source, startRadius: 0,
+                                   endRadius: max(geometry.size.width * world.spread, 1))
+                    .animation(reduceMotion ? nil : .easeInOut(duration: 0.35), value: world)
                     // Procedural light fields, without timers, blur or network media.
                     Canvas { context, size in
                         for index in 0..<4 {

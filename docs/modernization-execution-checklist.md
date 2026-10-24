@@ -545,6 +545,8 @@ Aktuelles Paket: verbleibende Release-Risiken schrittweise schließen. Bestell-/
 
 ### Fotobasierte Markenflächen 2026-10-24
 
+- [x] Lichtwelten erweitert: eigene Hauptlichtquelle/Position/Streuung je Home, Musik, Film, Shop, KI, Verwaltung, je Hell/Dunkel; sechs numerisch gleiche Profile auf beiden Plattformen. Endliche Kontexttransition/Reduce-Motion berücksichtigt, keine Loop/Downloads. Bestehende Screen-Zuordnungen genutzt, keine universelle Status-/Chat-Parität behauptet. Statische Checks, iOS-Simulator-Build und Android-Kotlin bestanden. Neue visuelle Weltenabnahme/Installation offen. Siehe `docs/light-worlds-2026-10-24.md`.
+
 - [x] Home-Markenkomposition: frei gesetzte DE/EN-Horizont-Aussage statt weiterer Karte, doppelte Musik-/Videokarten unter dem Hero entfernt (Ziele in Hero/Tabbar erhalten). Native iOS-Hellmodus-Sichtung durchgeführt; Aussage und vorhandene Wolken-/Logowelt lesbar zusammen. Beide Builds/Checks erfolgreich, Android-/Dunkel-Sichtung offen. Nur Simulator installiert, keine physische Installation oder Cloudänderung.
 
 - [x] Erste native Home-Screenshot-Sichtung im iOS-Simulator: fehlerhafte Wortumbrüche in schmalen Entdecken-Karten erkannt, adaptive Mindestbreite 260 auf beiden Plattformen umgesetzt. Nachher-Screenshot auf iOS angesehen: Titel lesbar, dafür mehr vertikaler Platz. Simulator-Build, Android-Kotlin und Gesamtcheck bestanden. Physisches Gerät, Dunkelmodus, kleine Breiten und Android-Sichtprüfung offen. Siehe `docs/home-native-visual-review-2026-10-24.md`.

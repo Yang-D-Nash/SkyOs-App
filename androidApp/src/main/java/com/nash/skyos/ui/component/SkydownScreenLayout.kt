@@ -13,6 +13,10 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarColors
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.snap
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.paint
@@ -278,6 +282,23 @@ enum class SkydownAtmosphereWorld(val light: Color, val horizon: Float) {
     Administration(Color(0xFFA1B3C7), 0.60f),
 }
 
+private val SkydownAtmosphereWorld.lightSource: Offset get() = when (this) {
+    SkydownAtmosphereWorld.Home -> Offset(.18f, .26f)
+    SkydownAtmosphereWorld.Music -> Offset(.88f, .18f)
+    SkydownAtmosphereWorld.Video -> Offset(.12f, .12f)
+    SkydownAtmosphereWorld.Shop -> Offset(.50f, .18f)
+    SkydownAtmosphereWorld.Intelligence -> Offset(.70f, .42f)
+    SkydownAtmosphereWorld.Administration -> Offset(.50f, .08f)
+}
+private val SkydownAtmosphereWorld.lightSpread: Float get() = when (this) {
+    SkydownAtmosphereWorld.Home -> 1.10f
+    SkydownAtmosphereWorld.Music -> .72f
+    SkydownAtmosphereWorld.Video -> .90f
+    SkydownAtmosphereWorld.Shop -> 1.20f
+    SkydownAtmosphereWorld.Intelligence -> .62f
+    SkydownAtmosphereWorld.Administration -> 1.30f
+}
+
 @Composable
 fun Modifier.skydownAtmosphereBackground(
     primaryColor: Color = MaterialTheme.colorScheme.primary,
@@ -302,7 +323,17 @@ fun Modifier.skydownAtmosphereBackground(
     } else {
         this.background(colorScheme.skydownPrimaryBackground())
     }
+    val reduceMotion = rememberSkydownReduceMotion()
+    val spec = if (reduceMotion) snap<Float>() else skydownTween<Float>(350)
+    val sourceX by animateFloatAsState(world.lightSource.x, spec, label = "light-world-x")
+    val sourceY by animateFloatAsState(world.lightSource.y, spec, label = "light-world-y")
+    val spread by animateFloatAsState(world.lightSpread, spec, label = "light-world-spread")
+    val worldLight by animateColorAsState(world.light,
+        if (reduceMotion) snap() else skydownTween(350), label = "light-world-color")
     return withBase.drawWithCache {
+        val keyLight = Brush.radialGradient(
+            listOf(worldLight.copy(alpha = if (isDarkPalette) .24f else .22f), Color.Transparent),
+            center = Offset(size.width * sourceX, size.height * sourceY), radius = maxOf(size.width * spread, 1f))
         val radius = maxOf(size.width * 0.85f, 1f)
         val horizonY = size.height * world.horizon
         val band = maxOf(size.height * SkydownSpatialDepthTokens.horizonBandFraction, 1f)
@@ -326,6 +357,7 @@ fun Modifier.skydownAtmosphereBackground(
             )
         }
         onDrawBehind {
+            drawRect(keyLight)
             fields.forEach { (center, brush) ->
                 drawOval(
                     brush = brush,

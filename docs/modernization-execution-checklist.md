@@ -9,6 +9,8 @@ Bestehende Häkchen sind keine Gesamtfreigabe; frühere visuelle Betreiberchecks
 
 ## Entfernte Videos und bestätigte Reuploads 2026-10-24
 
+- [x] AP-Free-Kostenvertrag und dreistufiges Betriebs-/Kalkulationshandbuch ergänzt. SDK-freie Admission-/Deckungsbeitragsarithmetik lehnt unbekannte Kosten/Währung/Usage ab, berücksichtigt Lauf-/Parallelitäts-/Monatsgrenzen plus Reserve. Keine aktiven Limits verändert; Gateway-/Owner-UI-Anbindung und transaktionale Reservierung weiterhin offen. Siehe `automation/activepieces-operating-and-cost-handbook.md`.
+
 - [x] Erste P0-Schicht: Reminder-Scheduler delegiert an injiziertes Deliverymodul, private transaktionale Versandreservierung, kein automatischer Nutzerabschluss nach Push und kein blindes Replay unklarer Versuche. Syntax und gezielter Quellguard; kein Deploy/Push/Funktionstest.
 - [ ] Reminder-Deliveryqueue, Revision/Neuterminierung, Claim-Recovery, Kontolöschbereinigung und Client-Zustände weiterhin zwingende Rollout-Sperren. Begrenzter Legacy-Scan ist keine skalierbare fertige Queue. Siehe `reminder-delivery-foundation-2026-10-24.md`.
 

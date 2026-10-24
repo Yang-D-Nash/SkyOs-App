@@ -54,6 +54,12 @@ Moderation laufen über ihre separaten Funktionen, nicht das Chataktionskontinge
 
 ## Rollout-Sperren
 
+Aktualisierung: gezielte lokale Tests inzwischen vom Owner freigegeben, 12 Node-
+und 5 Emulatortests bestanden. Blockieren/Melden nutzt jetzt eigenes begrenztes
+Kontingent unabhängig von normalen/globalen Tagesgrenzen. Die folgenden ursprünglichen
+offenen Punkte gelten insoweit als teilweise überholt; vollständige Betriebsfreigabe
+bleibt ausstehend. Siehe `chat-local-verification-2026-10-24.md`.
+
 - Sicherheits-/Rollen-/Parallelitäts-/Quoten-/Kontolöschabnahme weiterhin offen.
 - Gemeinsame Aufbewahrungs-/Löschentscheidung, Support und Entsperrverfahren fehlen.
 - Blockieren/Melden unterliegt aktuell ebenfalls dem Aktionskontingent: vor größerem

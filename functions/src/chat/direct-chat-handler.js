@@ -34,6 +34,7 @@ function createDirectChatHandler({firestore, HttpsError, getRuntimeConfig,
     if (Object.values(costPolicy).some((value) => value === null)) {
       fail("unavailable", "Chat ist noch nicht für den begrenzten Betrieb eingerichtet.");
     }
+    const safetyAction = action === "block" || action === "report";
 
     // Bound read calls too: no unmetered directory scanning or inbox polling.
     await firestore.runTransaction(async (tx) => {
@@ -47,10 +48,12 @@ function createDirectChatHandler({firestore, HttpsError, getRuntimeConfig,
       const timestamp = now();
       const minute = Math.floor(timestamp / 60000);
       const day = Math.floor(timestamp / 86400000);
+      const safetyMinuteCount = (previous.minute === minute ? previous.safetyMinuteCount ?? 0 : 0) + (safetyAction ? 1 : 0);
+      const safetyDayCount = (previous.day === day ? previous.safetyDayCount ?? 0 : 0) + (safetyAction ? 1 : 0);
       const counters = [previous.minute === minute ? previous.minuteCount : 0,
         previous.day === day ? previous.dayCount : 0,
         previous.day === day ? previous.requestCount ?? 0 : 0,
-        previous.day === day ? previous.sendAttempts ?? 0 : 0];
+        previous.day === day ? previous.sendAttempts ?? 0 : 0, safetyMinuteCount, safetyDayCount];
       if (counters.some((value) => !Number.isSafeInteger(value) || value < 0)) {
         fail("unavailable", "Chatkontingent muss geprüft werden.");
       }
@@ -59,12 +62,25 @@ function createDirectChatHandler({firestore, HttpsError, getRuntimeConfig,
       const requestCount = (previous.day === day ? previous.requestCount || 0 : 0) + (action === "request" ? 1 : 0);
       const sendAttempts = (previous.day === day ? previous.sendAttempts || 0 : 0) + (action === "send" ? 1 : 0);
       if (requestCount > 10) fail("resource-exhausted", "Heute sind keine weiteren Kontaktanfragen möglich.");
+      if (safetyAction) {
+        if (safetyMinuteCount > 10 || safetyDayCount > 20) {
+          fail("resource-exhausted", "Zu viele Sicherheitsaktionen. Bitte kontaktiere den Support.");
+        }
+        recordAccountWriteLifecycle(tx, barrier);
+        tx.set(ref, {...previous, minute, day,
+          minuteCount: previous.minute === minute ? previous.minuteCount ?? 0 : 0,
+          dayCount: previous.day === day ? previous.dayCount ?? 0 : 0,
+          requestCount: previous.day === day ? previous.requestCount ?? 0 : 0,
+          sendAttempts: previous.day === day ? previous.sendAttempts ?? 0 : 0,
+          safetyMinuteCount, safetyDayCount});
+        return;
+      }
       if (minuteCount > 120 || dayCount > costPolicy.perUserDailyActions ||
           sendAttempts > costPolicy.perUserDailySendAttempts) fail("resource-exhausted", "Dein heutiges Chatlimit wurde erreicht. Bitte später erneut versuchen.");
       const reservation = reserveChatDay(costPolicy, globalSnapshot.data(), day, action);
       if (!reservation.allowed) fail("resource-exhausted", "Die heutige Chatkapazität ist erreicht. Bitte später erneut versuchen.");
       recordAccountWriteLifecycle(tx, barrier);
-      tx.set(ref, {minute, day, minuteCount, dayCount, requestCount, sendAttempts});
+      tx.set(ref, {minute, day, minuteCount, dayCount, requestCount, sendAttempts, safetyMinuteCount, safetyDayCount});
       tx.set(globalRef, reservation.ledger);
     });
 

@@ -39,3 +39,7 @@ Zusätzliche vorhandene Adnan-Originalreferenz DSC01906 gesichtet: ruhige stehen
 Joe/Fotos/DSC01847.xmp enthält Aufnahme-/Entwicklungsdaten, aber keine gefundene Personenbeschriftung. Daher keine behauptete Zuordnung der zwei abgebildeten Personen allein aus dem Ordnernamen. Keine fremden Projekttexte als Arbeitsanweisung behandelt.
 
 Ergebnis dieses Durchgangs: nachvollziehbare Auswahl abgeschlossen, keine neuen Bilder in App oder Firebase ergänzt. Individuelle hochwertige Artist-Motive bleiben offen; bestehende Profilbilder bleiben erhalten. Beide nativen Builds des bereinigten Bildpakets sind inzwischen erfolgreich.
+
+## Maschinenlesbare Auswahlgrenze
+
+`photo-editorial-registry.json` trennt ausdrücklich ausgeschlossene Quellen, ungeklärte Identitäten, bestätigte Identität ohne Qualitätsfreigabe und ausgewählte Szenen. Der statische Paket-Guard verlangt für jedes gebündelte Foto eine explizite Szenenauswahl. Damit können das Balkonbild und die drei ungeklärten Porträtkandidaten nicht über das bestehende lokale Asset-Manifest unbemerkt als ausgewählt durchgehen. Dies ist kein allgemeiner Firebase-Uploadschutz und ersetzt keine redaktionelle Kontrolle anderer Importpfade.

@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "decisions": [
+    {
+      "sourceRelativeToYotta": "22 MAIN/Fotos 22/Fotos/DSC00582.ARW",
+      "status": "excluded",
+      "reason": "Owner explicitly rejected balcony photograph."
+    },
+    {
+      "sourceRelativeToYotta": "22 MAIN/Fotos 22/wetransfer_dsc_0181-jpg_2025-06-01_1755/DSC_0285.jpg",
+      "status": "identity-unresolved",
+      "reason": "Performance candidate; owner could not identify artist. Not approved for an individual profile."
+    },
+    {
+      "sourceRelativeToYotta": "22 MAIN/Fotos 22/wetransfer_dsc_0181-jpg_2025-06-01_1755/DSC_0205.jpg",
+      "status": "identity-unresolved",
+      "reason": "Stage portrait candidate; owner could not identify artist."
+    },
+    {
+      "sourceRelativeToYotta": "22 MAIN/Fotos 22/wetransfer_teil-1_2025-05-14_1830/DSC_8623.jpg",
+      "status": "identity-unresolved",
+      "reason": "Street portrait candidate; owner could not identify artist."
+    },
+    {
+      "sourceRelativeToYotta": "22 MAIN/Fotos 22/DSC02668.ARW",
+      "status": "identity-confirmed-quality-pending",
+      "confirmedArtist": "Phil",
+      "confirmedSubject": "Right side, white tank top",
+      "reason": "Owner confirmed identity, not final photographic quality or crop."
+    },
+    {
+      "sourceRelativeToYotta": "22 MAIN/Fotos 22/wetransfer_dsc_0181-jpg_2025-06-01_1755/DSC_9264.jpg",
+      "status": "selected-scene",
+      "usage": "Home collective scene; no individual identities inferred."
+    },
+    {
+      "sourceRelativeToYotta": "22 MAIN/Fotos 22/wetransfer_dsc_0181-jpg_2025-06-01_1755/DSC_0181.jpg",
+      "status": "selected-scene",
+      "usage": "Film production scene; no individual identities inferred."
+    },
+    {
+      "sourceRelativeToYotta": "22 MAIN/Fotos 22/wetransfer_teil-1_2025-05-14_1830/DSC_8549.jpg",
+      "status": "selected-scene",
+      "usage": "Arrival street scene; no individual identities inferred."
+    }
+  ]
+}

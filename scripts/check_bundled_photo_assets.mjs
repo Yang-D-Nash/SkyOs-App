@@ -5,10 +5,20 @@ import {resolve, dirname, basename, sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 const root = fileURLToPath(new URL('../', import.meta.url));
 const manifest = JSON.parse(readFileSync(resolve(root, 'docs/media/app-photo-assets.json')));
+const editorial = JSON.parse(readFileSync(resolve(root, 'docs/media/photo-editorial-registry.json')));
+if (editorial.version !== 1 || !Array.isArray(editorial.decisions)) throw new Error('Invalid editorial registry.');
+const decisions = new Map();
+for (const decision of editorial.decisions) {
+  if (decisions.has(decision.sourceRelativeToYotta)) throw new Error('Duplicate editorial decision.');
+  decisions.set(decision.sourceRelativeToYotta, decision);
+}
 if (manifest.version !== 1 || !manifest.assets?.length) throw new Error('Invalid asset manifest.');
 let bytes = 0;
 const ids = new Set();
 for (const asset of manifest.assets) {
+  const decision = decisions.get(asset.sourceRelativeToYotta);
+  if (!decision || decision.status !== 'selected-scene')
+    throw new Error(`Bundled source lacks explicit scene selection: ${asset.id}`);
   if (ids.has(asset.id)) throw new Error('Duplicate photo ID.');
   ids.add(asset.id);
   for (const relative of [asset.ios, asset.android]) {

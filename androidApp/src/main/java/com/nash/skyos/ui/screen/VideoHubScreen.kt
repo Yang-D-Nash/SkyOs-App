@@ -548,6 +548,7 @@ fun VideoHubScreen(
                         onToggle = { showsCollaborations = !showsCollaborations },
                     ) {
                         VideoCollaborationsCard(items = uiState.publicConfig.collaborationItems,
+                            videos = uiState.videos,
                             isAdmin = uiState.isAdmin, onOpenEditor = { showAdminSheet = true },
                             onOpenLink = { url ->
                                 val videoId = resolveYouTubeVideoId(url)
@@ -1146,6 +1147,7 @@ private fun VideoFormatCard() {
 @Composable
 private fun VideoCollaborationsCard(
     items: List<ProducedWithArtist>,
+    videos: List<VideoHubItem>,
     isAdmin: Boolean,
     onOpenEditor: () -> Unit,
     onOpenLink: (String) -> Unit,
@@ -1198,6 +1200,26 @@ private fun VideoCollaborationsCard(
                         artist = artist,
                         onOpenLink = onOpenLink,
                     )
+                    val works = videos.filter { video ->
+                        video.catalogArtists.any { it.trim().equals(artist.name.trim(), ignoreCase = true) } &&
+                            resolveYouTubeVideoId(video.openUrl) != null
+                    }
+                    if (works.isNotEmpty()) {
+                        var expanded by rememberSaveable(artist.id) { mutableStateOf(false) }
+                        com.nash.skyos.ui.component.VideoDisclosureSection(
+                            title = "${stringResource(R.string.collaboration_works)} · ${works.size}",
+                            expanded = expanded, onToggle = { expanded = !expanded },
+                        ) {
+                            Column {
+                                works.forEach { work ->
+                                    androidx.compose.material3.TextButton(onClick = { onOpenLink(work.openUrl) },
+                                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+                                        Text(work.title, modifier = Modifier.fillMaxWidth())
+                                    }
+                                }
+                            }
+                        }
+                    }
                 }
             }
         }

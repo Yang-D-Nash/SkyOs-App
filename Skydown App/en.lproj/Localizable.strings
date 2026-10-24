@@ -1788,3 +1788,4 @@
 "ai.history.one_loaded" = "1 loaded request";
 "ai.history.n_loaded" = "%d loaded requests";
 "ai.history.preview" = "Open chat to load its messages.";
+"collaboration.works" = "Linked works";

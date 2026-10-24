@@ -4,6 +4,7 @@ struct ProducedWithArtistRow: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     let artist: SkydownProducedWithArtist
     let colorScheme: ColorScheme
+    var works: [SkydownYouTubeVideoItem] = []
     let onOpenYouTube: (String) -> Void
 
     private var roleLabel: String {
@@ -80,6 +81,23 @@ struct ProducedWithArtistRow: View {
                     spotifyURL: spotifyURL, instagramURL: instagramURL, youtubeURL: youtubeURL,
                     colorScheme: colorScheme, onOpenYouTube: onOpenYouTube
                 )
+                if !works.isEmpty {
+                    DisclosureGroup {
+                        ForEach(works) { work in
+                            SkydownBrandActionButton(
+                                title: work.title, systemImage: "play.rectangle",
+                                accent: AppColors.accentMystic(for: colorScheme),
+                                colorScheme: colorScheme, role: .muted,
+                                action: { onOpenYouTube(work.urlString) }
+                            )
+                        }
+                    } label: {
+                        Text("\(AppLocalized.text("collaboration.works", fallback: "Linked works")) · \(works.count)")
+                            .font(AppTypography.buttonLabel)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .frame(minHeight: SkydownLayout.minimumTouchTarget)
+                    }
+                }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }

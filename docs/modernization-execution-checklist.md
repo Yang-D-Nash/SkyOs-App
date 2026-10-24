@@ -6,6 +6,12 @@ Verbindlicher Gesamtplan ab 22.10.2026: [app-parity-master-plan-2026-10-22.md](a
 P0–P7 trennen Routenvertrag, Funktionsparität, Betreiberabnahme und Auslieferung.
 Bestehende Häkchen sind keine Gesamtfreigabe; frühere visuelle Betreiberchecks werden anerkannt.
 
+## Personen, Werke und räumlicher Gesamtvertrag 2026-10-24
+
+- [x] Aufklappbare explizit zugeordnete YouTube-Werkauswahl pro Kollabo in iOS/Android; bestehende Social-/Einzellinkaktionen erhalten. Namenvergleich ist noch kein stabiler Personen-ID-Vertrag. Vollständiger iOS-Debug-Build, Android-Release-Kotlin und statische Guards bestanden.
+- [x] Rein lesendes öffentliches Kollabo-Inventarskript und appweiter Inhalts-/Raumvertrag ergänzt: [universe-content-and-spatial-experience-2026-10-24.md](universe-content-and-spatial-experience-2026-10-24.md).
+- [ ] Vollständige aktuelle Liveinventur: Videoauflistung antwortet HTTP 403. Keine Berechtigungen geändert; fehlende Socials/Produktionscredits nicht erfunden. Stabile Personen-/Rollenbeziehungen, appweite räumliche Umsetzung und visuelle Abnahme bleiben offen. Keine Liveänderung/Installation.
+
 ## Medienfluss und Katalogqualität 2026-10-24
 
 - [x] Zusammenhängendes iOS-/Android-Medienpaket: validierte YouTube-Links, tatsächlicher Android-App-Referer, Lade-/Fehler-/Langsamzustände, manuelles Neuladen und Rückmeldungen außerhalb des Players. Android-Katalog deutsch/englisch lokalisiert, Treffer/Videozahlen pluralisiert, Formatfilter umbrechend; horizontale Künstlerleiste erhalten. Hörproben-Buffering auf Android mit begrenztem Wartezustand. Details: [media-flow-quality-2026-10-24.md](media-flow-quality-2026-10-24.md).

@@ -1,4 +1,5 @@
 <resources>
+    <string name="collaboration_works">Linked works</string>
     <string name="media_embed_loading">Loading player…</string>
     <string name="media_embed_failed">The player could not load. Check your connection, reload or open YouTube.</string>
     <string name="media_embed_slow">Loading is taking longer. You can reload or open YouTube.</string>

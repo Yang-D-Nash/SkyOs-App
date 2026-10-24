@@ -1801,3 +1801,4 @@
 "ai.history.one_loaded" = "1 geladene Anfrage";
 "ai.history.n_loaded" = "%d geladene Anfragen";
 "ai.history.preview" = "Chat öffnen, um die Nachrichten zu laden.";
+"collaboration.works" = "Verknüpfte Arbeiten";

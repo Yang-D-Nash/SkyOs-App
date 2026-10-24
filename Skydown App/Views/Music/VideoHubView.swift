@@ -448,7 +448,13 @@ struct VideoHubView: View {
                     ForEach(collaborationItems) { artist in
                         ProducedWithArtistRow(
                             artist: artist,
-                            colorScheme: colorScheme
+                            colorScheme: colorScheme,
+                            works: viewModel.videos.filter { video in
+                                video.catalogMetadata.artists.contains {
+                                    $0.trimmingCharacters(in: .whitespacesAndNewlines)
+                                        .caseInsensitiveCompare(artist.name.trimmingCharacters(in: .whitespacesAndNewlines)) == .orderedSame
+                                }
+                            }.compactMap(\.youTubeItem)
                         ) { urlString in
                             if let videoID = skydownYouTubeVideoID(from: urlString),
                                let catalogItem = viewModel.videos.first(where: {

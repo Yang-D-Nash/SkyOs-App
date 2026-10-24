@@ -1,0 +1,49 @@
+import Foundation
+import Combine
+
+@MainActor
+final class SupportConversationStore: ObservableObject {
+    @Published private(set) var messages: [DirectChatMessage] = []
+    @Published private(set) var busy = false
+    @Published private(set) var canSend = false
+    @Published private(set) var cursor: Int?
+    @Published private(set) var status = ""
+    @Published private(set) var error: String?
+    private let service: any SupportConversationServing
+    private let id: String
+    private var pending: (id: String, text: String)?
+
+    init(id: String, service: any SupportConversationServing) { self.id = id; self.service = service }
+    private func update(_ page: SupportConversationPage, older: Bool = false) {
+        canSend = page.canSend; status = page.status; cursor = page.cursor
+        if older {
+            let ids = Set(messages.map(\.id))
+            messages = page.messages.filter { !ids.contains($0.id) } + messages
+        } else { messages = page.messages }
+    }
+    func load(older: Bool = false) async {
+        guard !busy, !older || cursor != nil else { return }
+        busy = true; error = nil
+        defer { busy = false }
+        do { update(try await service.messages(id: id, cursor: older ? cursor : nil), older: older) }
+        catch is CancellationError { canSend = false; messages = [] }
+        catch {
+            // A reassignment can revoke access. Never leave an old transcript visible after failure.
+            canSend = false; messages = []; self.error = error.localizedDescription
+        }
+    }
+    func send(text: String) async -> Bool {
+        guard !busy, canSend else { return false }
+        busy = true; error = nil
+        defer { busy = false }
+        if pending?.text != text { pending = (UUID().uuidString, text) }
+        guard let pending else { return false }
+        do {
+            try await service.send(id: id, messageID: pending.id, text: text)
+            update(try await service.messages(id: id, cursor: nil))
+            self.pending = nil
+            return true
+        } catch is CancellationError { canSend = false; messages = []; return false }
+        catch { canSend = false; messages = []; self.error = error.localizedDescription; return false }
+    }
+}

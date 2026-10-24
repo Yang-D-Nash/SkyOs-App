@@ -9,6 +9,8 @@ Bestehende Häkchen sind keine Gesamtfreigabe; frühere visuelle Betreiberchecks
 
 ## Entfernte Videos und bestätigte Reuploads 2026-10-24
 
+- [x] Supportunterhaltung im Quelltext: Nachrichten erst nach Übernahme, nur Requester/aktuell zugewiesener Bearbeiter, Reihenfolge/Pagination/Retry-ID/Sendelimits; iOS-Unterhaltung und zugewiesener Support-Arbeitsplatz. Nicht zugewiesener Owner liest keine Transkripte. Löschung entfernt Supportnachrichten vor Ticketkopf. Neun lokale Supportfälle und iOS-Build bestanden, kein Deploy/Installation/Push/echtes Live-Presence-System.
+
 - [x] Erste separate Supportanfrage-/Zuweisungsschicht: iOS-Kontaktentry und Owner-Eingang, SDK-freie Verträge/Store, authgebundener Callableadapter, serverseitige Rollen-/Revisions-/Quotenprüfung, stabile Anfrage-ID, Löschintegration im Quelltext. Sieben Support- plus 17 bestehende lokale Chatfälle bestanden, iOS-Build erfolgreich. Gate aus, kein Deploy/Installation; noch kein Supportnachrichten-/Livekanal. Siehe `support-request-workflow-2026-10-24.md`.
 
 - [x] Ownerbestätigter erster Chat-Liverollout: directChat/Moderation/Operations neu, deleteCurrentUserAccount gezielt aktualisiert. Freigaben und Limits 3.000/500 appweit, 200/50 je Konto atomar geschrieben und zurückgelesen; Support/Retention bestätigt. Endpunkt antwortet unauthentifiziert 401 statt 404. Keine Messages/Profil-/Löschaktionen ausgeführt, kein Store-/Rules-/Hosting-/Reminder-/Briefingrollout. Details `release/chat-first-rollout-2026-10-24.md`; echte Zwei-Konten-Geräteprüfung und Android weiter offen.

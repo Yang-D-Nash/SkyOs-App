@@ -22,7 +22,20 @@ struct SupportRequestItem: Identifiable {
 
 @MainActor
 protocol SupportRequestServing {
-    func list(queue: Bool) async throws -> [SupportRequestItem]
+    func list(queue: Bool, assigned: Bool) async throws -> [SupportRequestItem]
     func create(id: String, title: String, body: String, live: Bool) async throws
     func change(action: String, item: SupportRequestItem, targetUid: String?) async throws
+}
+
+struct SupportConversationPage {
+    let messages: [DirectChatMessage]
+    let cursor: Int?
+    let status: String
+    let canSend: Bool
+}
+
+@MainActor
+protocol SupportConversationServing {
+    func messages(id: String, cursor: Int?) async throws -> SupportConversationPage
+    func send(id: String, messageID: String, text: String) async throws
 }

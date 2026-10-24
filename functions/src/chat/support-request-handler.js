@@ -1,11 +1,14 @@
 "use strict";
 const policy = require("./direct-chat-policy");
+const {createSupportConversation} = require("./support-conversation");
 
 /** Separate support queue. Owner may assign requests, not read private user chats. */
 function createSupportRequestHandler({firestore, HttpsError, assertOwner, loadSupportAccount,
   getRuntimeConfig, readAccountWriteLifecycle, recordAccountWriteLifecycle, now = Date.now}) {
   const fail = (code, text) => { throw new HttpsError(code, text); };
   const tickets = firestore.collection("supportRequests");
+  const conversation = createSupportConversation({firestore, HttpsError,
+    readAccountWriteLifecycle, recordAccountWriteLifecycle, now});
   const clean = value => ({id: value.id, title: value.data().title, body: value.data().body,
     status: value.data().status, liveRequested: value.data().liveRequested === true,
     createdAt: value.data().createdAt, revision: value.data().revision,
@@ -25,7 +28,7 @@ function createSupportRequestHandler({firestore, HttpsError, assertOwner, loadSu
       await assertOwner(request.auth);
       if (!isOwner) fail("permission-denied", "Bestätigte Ownerrolle erforderlich.");
     };
-    if (!["create", "listMine", "queue", "assigned", "assign", "take", "close"].includes(data.action)) fail("invalid-argument", "Unbekannte Supportaktion.");
+    if (!["create", "listMine", "queue", "assigned", "assign", "take", "close", "messages", "send"].includes(data.action)) fail("invalid-argument", "Unbekannte Supportaktion.");
     if (data.action === "queue" || data.action === "assign") await owner();
     if (data.action === "assigned" && !isStaff) fail("permission-denied", "Supportberechtigung erforderlich.");
 
@@ -50,6 +53,7 @@ function createSupportRequestHandler({firestore, HttpsError, assertOwner, loadSu
     }
     const id = policy.identifier(data.id, HttpsError);
     const ref = tickets.doc(data.action === "create" ? policy.pairID(uid, id) : id);
+    if (data.action === "messages" || data.action === "send") return conversation({request, ref, isStaff});
     if (data.action === "create") {
       const title = policy.text(data.title, 120, HttpsError);
       const body = policy.text(data.body, 2000, HttpsError);

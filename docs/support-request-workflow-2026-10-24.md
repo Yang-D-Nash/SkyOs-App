@@ -4,6 +4,50 @@ Stand 24.10.2026: erste Anfrage-/Zuständigkeitsschicht im Quelltext. Nicht depl
 nicht auf Nash installiert, nicht als fertiger Livechat freigegeben. Vorhandener
 privater Nutzerchat bleibt unabhängig davon live; E-Mail-Support bleibt erhalten.
 
+## Ergänzung: Supportunterhaltung nach Übernahme
+
+Der anschließende Quellstand ergänzt einen ticketgebundenen Nachrichtenkanal und
+iOS-Unterhaltungsansicht. Die unten stehenden Aussagen „noch keine Nachrichten“
+beschreiben die ursprüngliche erste Schicht, nicht diesen ergänzten Stand.
+Support bleibt bis gezieltem gemeinsamem Deployment weiterhin geschlossen.
+
+- messages/send bleiben im bestehenden supportRequests-Callable; keine separate
+  offene Collection/kein privater Chat wird wiederverwendet.
+- Requester sowie aktuell zugewiesener Owner-/Adminbearbeiter sind autorisiert.
+  Auch ein nicht zugewiesener Owner bekommt keinen generellen Nachrichtenzugriff.
+- Schreiben nur in_progress, nach ausdrücklicher Übernahme. Ein closed-Ticket bleibt
+  für berechtigte Teilnehmer lesbar, aber nicht beschreibbar. assigned/requested
+  behauptet keine Verbindung und liefert keine Unterhaltung zur Fortsetzung.
+- Aktuelle Zuordnung/Status werden bei jeder Lese-/Schreibtransaktion geprüft.
+  Nach Neuzuweisung scheitern nächste API-Aufrufe des bisherigen Bearbeiters.
+  Bereits angezeigte Daten sind nicht rückwirkend ungesehen; iOS entfernt den lokalen
+  Verlauf bei Lade-/Sendefehlern. Ohne Echtzeitlistener erfolgt das erst bei Aktualisierung.
+- Nachrichten-ID bleibt bei unklarem Ausgang für identischen Retry erhalten.
+  Backend-ID/Textprüfung verhindert Duplikate. Nachricht und Sequenz/Zähler werden
+  atomar geschrieben; tägliches Supportsendelimit 50 je Konto / 500 appweit, zusätzlich
+  zur 200-Aktionen-Grenze. Das sind separate Supportkontingente, keine Anrechnung
+  auf das private Chatledger und keine garantierte Gesamtkostenobergrenze.
+- 40 Nachrichten pro Seite plus ein Lookahead; alte Nachrichten per Cursor. Keine
+  Listenpollschleifen, keine KI/Activepieces-Aufrufe und keine fingierten Lesebestätigungen.
+- iOS-Support-Arbeitsplatz zeigt zugewiesene Anfragen für Owner-/Adminkonten.
+  Präsentationsrolle öffnet nur den Einstieg; serverseitige Claims/Zuordnung bleiben
+  verbindlich. Texteingabe erst nach positivem Server-canSend.
+- Löschbereinigung entfernt Nachrichten in Paketen bis 100 VOR dem Ticketkopf.
+  Eigene offene und abgeschlossene Tickets gehen in denselben accountgebundenen
+  Löschablauf; gelöschte Supportkonten geben fremde Zuständigkeiten weiter frei.
+
+Verifikation des ergänzten Stands: neun lokale Supportfälle (inklusive 105 gelöschter
+Supportnachrichten, unberechtigtem Owner, Doppelretry und Neuzuweisung) bestanden.
+iOS-Debug-Gerätebuild erfolgreich. Zusätzliche Emulatorresultate unten ergänzen;
+produktive Integration, native Gerätesichtung, Push, automatische Aktualisierung,
+Audit der Bearbeitungsschritte und Android bleiben offen.
+
+Acht Firestore-Emulatortests bestanden: sechs bisherige Chat-/Ownerfälle plus
+Support-Doppelretry mit Zuordnungsentzug und vollständige Löschung von 105
+Supportnachrichten. Rules-Denyprüfung um Supportkopf, Nachrichten und Supportlimits
+erweitert. Emulator beendet, keine Produktionsdaten verwendet. Zusammengesetzte
+Produktivindexe werden dadurch nicht auf tatsächliche Existenz geprüft.
+
 ## Nutzer
 
 iOS: Chats → Kontakt & Support. Kein privater Chatname des Betreibers erforderlich,

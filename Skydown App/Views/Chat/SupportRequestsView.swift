@@ -4,15 +4,16 @@ struct SupportRequestsView: View {
     @StateObject private var store: SupportRequestStore
     private let uid: String
     private let queue: Bool
+    private let assigned: Bool
     @State private var composing = false
     @State private var title = ""
     @State private var details = ""
     @State private var wantsLive = false
     @State private var targetUid = ""
 
-    init(uid: String, queue: Bool = false) {
-        self.uid = uid; self.queue = queue
-        _store = StateObject(wrappedValue: SupportRequestStore(service: FirebaseSupportRequestService(uid: uid), queue: queue))
+    init(uid: String, queue: Bool = false, assigned: Bool = false) {
+        self.uid = uid; self.queue = queue; self.assigned = assigned
+        _store = StateObject(wrappedValue: SupportRequestStore(service: FirebaseSupportRequestService(uid: uid), queue: queue, assigned: assigned))
     }
 
     var body: some View {
@@ -31,6 +32,9 @@ struct SupportRequestsView: View {
                     Label(item.statusLabel, systemImage: item.status == "closed" ? "checkmark.circle" : "clock")
                     if item.liveRequested { Text("Live-Unterstützung angefragt · noch keine Verbindungszusage").font(.caption) }
                     Text(item.createdAt, style: .date).font(.caption).foregroundStyle(.secondary)
+                    NavigationLink {
+                        SupportConversationView(uid: uid, item: item).id(uid + item.id)
+                    } label: { Label("Unterhaltung öffnen", systemImage: "bubble.left.and.bubble.right") }
                     if queue && item.status != "closed" {
                         Button("Mir zuweisen") { Task { await store.change("assign", item: item, targetUid: uid) } }
                         TextField("Supportkonto-ID für gezielte Zuweisung", text: $targetUid)
@@ -38,6 +42,8 @@ struct SupportRequestsView: View {
                         Button("Diesem Supportkonto zuweisen") {
                             Task { await store.change("assign", item: item, targetUid: targetUid.trimmingCharacters(in: .whitespacesAndNewlines)) }
                         }.disabled(targetUid.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                    }
+                    if (queue || assigned) && item.status == "assigned" {
                         Button("Bearbeitung übernehmen") { Task { await store.change("take", item: item) } }
                     }
                     if item.status != "closed" {
@@ -46,15 +52,15 @@ struct SupportRequestsView: View {
                 }
             }
             Section {
-                Text("Letzte 30 Anfragen, manuell aktualisiert. Noch kein Live-Nachrichtenkanal, keine Push- oder Wartezeitgarantie.")
+                Text("Letzte 30 Anfragen, manuell aktualisiert. Nachrichten nach Übernahme; noch keine automatische Aktualisierung, Push- oder Wartezeitgarantie.")
                     .font(.footnote).foregroundStyle(.secondary)
                 Button("Aktualisieren") { Task { await store.load() } }
             }
         }
-        .navigationTitle(queue ? "Support-Eingang" : "Kontakt & Support")
+        .navigationTitle(queue ? "Support-Eingang" : (assigned ? "Mir zugewiesen" : "Kontakt & Support"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            if !queue { ToolbarItem(placement: .primaryAction) { Button("Neue Anfrage", systemImage: "square.and.pencil") { composing = true } } }
+            if !queue && !assigned { ToolbarItem(placement: .primaryAction) { Button("Neue Anfrage", systemImage: "square.and.pencil") { composing = true } } }
         }
         .disabled(store.busy)
         .overlay { if store.busy { ProgressView() } }

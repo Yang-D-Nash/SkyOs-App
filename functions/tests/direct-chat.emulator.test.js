@@ -12,6 +12,7 @@ const {createDirectChatPurger} = require("../src/chat/direct-chat-cleanup");
 const {readAccountWriteLifecycle, recordAccountWriteLifecycle} = require("../src/security/account-commerce-lifecycle");
 const {pairID} = require("../src/chat/direct-chat-policy");
 const {createChatOperationsHandler} = require("../src/chat/direct-chat-operations");
+const {createSupportRequestHandler} = require("../src/chat/support-request-handler");
 const projectId = "demo-skydown-chat";
 let db, environment, app;
 const id = pairID("alice", "bob");
@@ -84,12 +85,43 @@ test("Firestore rules deny private chat and quota data to user and owner clients
     const client = environment.authenticatedContext(role === "user" ? "alice" : "owner", {role}).firestore();
     for (const key of [`directChats/${id}`, `directChats/${id}/messages/private`,
       `directChatInboxes/alice/items/${id}`, 'directChatLimits/alice',
-      'directChatOperations/dailyCapacity', 'directChatReports/private', 'directChatOperationAudit/private']) {
+      'directChatOperations/dailyCapacity', 'directChatReports/private', 'directChatOperationAudit/private',
+      'supportRequests/private', 'supportRequests/private/messages/private', 'supportRequestLimits/alice']) {
       await assertFails(getDoc(doc(client, key)));
       await assertFails(setDoc(doc(client, key), {bypass: true}));
       await assertFails(deleteDoc(doc(client, key)));
     }
   }
+});
+
+test("support parallel retries store one message and reassignment revokes former staff", async () => {
+  const support = createSupportRequestHandler({firestore: db, HttpsError,
+    assertOwner: async auth => { assert.equal(auth.token.role, 'owner'); },
+    loadSupportAccount: async () => ({disabled: false, role: 'admin'}),
+    getRuntimeConfig: async () => ({supportRequestsEnabled: true}),
+    readAccountWriteLifecycle, recordAccountWriteLifecycle, now: () => clock});
+  const call = (action, fields = {}, uid = 'alice', role = 'user') => support({
+    auth: {uid, token: {role}}, app: {appId: 'local'}, data: {action, ...fields}});
+  const ticket = await call('create', {id: 'local1', title: 'Hilfe', body: 'Local only', liveRequested: true});
+  await call('assign', {id: ticket.id, revision: 0, targetUid: 'agent'}, 'owner', 'owner');
+  await call('take', {id: ticket.id, revision: 1}, 'agent', 'admin');
+  const message = {id: ticket.id, messageID: 'retry1', text: 'Local only'};
+  await Promise.all([call('send', message), call('send', message)]);
+  assert.equal((await db.collection(`supportRequests/${ticket.id}/messages`).get()).size, 1);
+  assert.equal((await db.doc('supportRequestOperations/messageCapacity').get()).data().sentCount, 1);
+  await call('assign', {id: ticket.id, revision: 2, targetUid: 'new-agent'}, 'owner', 'owner');
+  await assert.rejects(call('messages', {id: ticket.id}, 'agent', 'admin'), error => error.code === 'permission-denied');
+  await assert.rejects(call('send', {...message, messageID: 'after'}, 'agent', 'admin'), error => error.code === 'permission-denied');
+});
+test("support account purge deletes message subcollections before ticket", async () => {
+  await db.doc('supportRequests/local').set({requester: 'alice', assignedTo: 'agent', status: 'in_progress'});
+  const batch = db.batch();
+  for (let n = 0; n < 105; n++) batch.set(db.doc(`supportRequests/local/messages/m${n}`), {text: 'Local fixture'});
+  await batch.commit();
+  await db.doc('accountCommerceLifecycle/alice').set({status: 'deleting', operationId: 'local-support-delete'});
+  await createDirectChatPurger({firestore: db, HttpsError})({uid: 'alice', operationId: 'local-support-delete'});
+  assert.equal((await db.doc('supportRequests/local').get()).exists, false);
+  assert.equal((await db.collection('supportRequests/local/messages').get()).size, 0);
 });
 
 test("parallel owner edits commit only one revision and one audit record", async () => {

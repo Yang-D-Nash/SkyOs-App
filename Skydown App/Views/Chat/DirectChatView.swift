@@ -12,10 +12,12 @@ struct DirectChatView: View {
     @State private var moderating = false
     private let uid: String
     private let isOwner: Bool
+    private let canSupport: Bool
 
-    init(uid: String, isOwner: Bool = false) {
+    init(uid: String, isOwner: Bool = false, canSupport: Bool = false) {
         self.uid = uid
         self.isOwner = isOwner
+        self.canSupport = isOwner || canSupport
         _store = StateObject(wrappedValue: DirectChatStore(service: FirebaseDirectChatService(uid: uid)))
     }
 
@@ -34,6 +36,11 @@ struct DirectChatView: View {
                         SupportRequestsView(uid: uid)
                     } label: {
                         Label("Kontakt & Support", systemImage: "questionmark.bubble")
+                    }
+                    if canSupport {
+                        NavigationLink {
+                            SupportRequestsView(uid: uid, assigned: true)
+                        } label: { Label("Support-Arbeitsplatz", systemImage: "tray.and.arrow.down") }
                     }
                 }
                 if let error = store.error {

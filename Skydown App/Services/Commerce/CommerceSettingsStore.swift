@@ -1,7 +1,7 @@
 import Foundation
 import FirebaseFirestore
 
-private let defaultInvoiceCompanyName = "Nguyen Phuong Ngoc Anh (Yang D. Nash - Skydown)"
+private let defaultInvoiceCompanyName = "Nguyen Ngoc Anh (Yang D. Nash - Skydown)"
 private let defaultInvoiceCompanyAddress = "Erich-Plate-Weg 44, 22419 Hamburg, Deutschland"
 private let previousInvoiceCompanyNames = [
     "Skydown",

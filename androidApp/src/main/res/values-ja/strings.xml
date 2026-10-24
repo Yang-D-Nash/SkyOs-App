@@ -835,7 +835,7 @@
     <string name="settings_legal_brand_name">Brand name</string>
     <string name="settings_legal_brand_name_placeholder">e.g. 22kydwn</string>
     <string name="settings_legal_operator">Operator / contracting party</string>
-    <string name="settings_legal_operator_placeholder">e.g. Nguyen Phuong Ngoc Anh (Yang D. Nash - Skydown)</string>
+    <string name="settings_legal_operator_placeholder">e.g. Nguyen Ngoc Anh (Yang D. Nash - Skydown)</string>
     <string name="settings_legal_rights_holder">Rights holder</string>
     <string name="settings_legal_support_email_field">Support email</string>
     <string name="settings_legal_last_updated">Last updated</string>
@@ -1319,7 +1319,7 @@ WhatsApp: %3$s
 %12$s</string>
     <string name="cart_checkout_link_open_failed">決済リンクを開けませんでした。</string>
     <string name="cart_invoice_contact_line">請求とフィードバックは %1$s を経由します。</string>
-    <string name="cart_invoice_contact_fallback_company">Nguyen Phuong Ngoc Anh (Yang D. Nash - Skydown)</string>
+    <string name="cart_invoice_contact_fallback_company">Nguyen Ngoc Anh (Yang D. Nash - Skydown)</string>
     <string name="cart_select_payment_title">お支払い方法を選択</string>
     <string name="cart_select_payment_subtitle">この注文のお支払い方法を選んでください。</string>
     <string name="cart_selected">選択中</string>

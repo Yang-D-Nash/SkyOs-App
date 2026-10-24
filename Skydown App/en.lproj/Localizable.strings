@@ -1473,9 +1473,9 @@
 "settings.legal.field.brand_name" = "Brand name";
 "settings.legal.field.brand_name_placeholder" = "e.g. 22kydwn";
 "settings.legal.field.operator_name" = "Operator / contracting party";
-"settings.legal.field.operator_name_placeholder" = "e.g. Nguyen Phuong Ngoc Anh (Yang D. Nash - Skydown)";
+"settings.legal.field.operator_name_placeholder" = "e.g. Nguyen Ngoc Anh (Yang D. Nash - Skydown)";
 "settings.legal.field.rights_holder" = "Rights holder";
-"settings.legal.field.rights_holder_placeholder" = "e.g. Nguyen Phuong Ngoc Anh / Yang D. Nash - Skydown";
+"settings.legal.field.rights_holder_placeholder" = "e.g. Nguyen Ngoc Anh / Yang D. Nash - Skydown";
 "settings.legal.field.support_email" = "Support email";
 "settings.legal.field.last_updated" = "Last updated";
 "settings.legal.field.last_updated_placeholder" = "e.g. 29 April 2026";

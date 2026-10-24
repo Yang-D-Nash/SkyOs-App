@@ -835,7 +835,7 @@
     <string name="settings_legal_brand_name">Brand name</string>
     <string name="settings_legal_brand_name_placeholder">e.g. 22kydwn</string>
     <string name="settings_legal_operator">Operator / contracting party</string>
-    <string name="settings_legal_operator_placeholder">e.g. Nguyen Phuong Ngoc Anh (Yang D. Nash - Skydown)</string>
+    <string name="settings_legal_operator_placeholder">e.g. Nguyen Ngoc Anh (Yang D. Nash - Skydown)</string>
     <string name="settings_legal_rights_holder">Rights holder</string>
     <string name="settings_legal_support_email_field">Support email</string>
     <string name="settings_legal_last_updated">Last updated</string>
@@ -1319,7 +1319,7 @@ Message :
 %12$s</string>
     <string name="cart_checkout_link_open_failed">Impossible d’ouvrir le lien de paiement.</string>
     <string name="cart_invoice_contact_line">Facturation et retours passent par %1$s.</string>
-    <string name="cart_invoice_contact_fallback_company">Nguyen Phuong Ngoc Anh (Yang D. Nash - Skydown)</string>
+    <string name="cart_invoice_contact_fallback_company">Nguyen Ngoc Anh (Yang D. Nash - Skydown)</string>
     <string name="cart_select_payment_title">Choisir un moyen de paiement</string>
     <string name="cart_select_payment_subtitle">Sélectionnez le moyen de paiement pour cette commande.</string>
     <string name="cart_selected">Sélectionné</string>

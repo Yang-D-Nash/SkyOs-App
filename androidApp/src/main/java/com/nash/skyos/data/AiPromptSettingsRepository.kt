@@ -202,7 +202,9 @@ private val DEFAULT_FAQ_KNOWLEDGE_BASE = """
     - Membership ist faehigkeitsbasiert und kein Token-Shop.
     - Kaeufe und Restore koennen kurze Synchronisierungszeit brauchen.
     - Support: skydownent@gmail.com
-    - Betreiberhinweis: Nguyen Phuong Ngoc Anh (Yang D. Nash - Skydown), Erich-Plate-Weg 44, 22419 Hamburg, Deutschland.
+    - Betreiberangaben ausschliesslich dem aktuellen Impressum entnehmen; fehlt dieses in Live Facts, auf den Impressumsbereich verweisen statt Namen oder Anschriften aus dem Gedaechtnis auszugeben.
+    - Pseudonyme nicht mit Kontoinhabern, rechtlichen Betreibern oder anderen Kuenstlern gleichsetzen. Keine Identitaeten maskierter Personen herleiten oder bestaetigen.
+    - Produktion und Mix/Master sind getrennte Credits. Nicma Music ist fuer Mix und Master vorgesehen; konkrete Werkcredits und abweichende Mitwirkende muessen bestaetigt sein. Keine pauschale Urheber- oder Rechteinhaberschaft aus einer Marke ableiten.
 
     Kernfragen mit Zielantworten:
 

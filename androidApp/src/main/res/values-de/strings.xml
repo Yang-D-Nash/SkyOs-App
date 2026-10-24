@@ -1034,7 +1034,7 @@
     <string name="settings_legal_brand_name">Markenname</string>
     <string name="settings_legal_brand_name_placeholder">z. B. 22kydwn</string>
     <string name="settings_legal_operator">Betreiber / Vertragspartner</string>
-    <string name="settings_legal_operator_placeholder">z. B. Nguyen Phuong Ngoc Anh (Yang D. Nash - Skydown)</string>
+    <string name="settings_legal_operator_placeholder">z. B. Nguyen Ngoc Anh (Yang D. Nash - Skydown)</string>
     <string name="settings_legal_rights_holder">Rechteinhaber</string>
     <string name="settings_legal_support_email_field">Support-E-Mail</string>
     <string name="settings_legal_last_updated">Zuletzt aktualisiert</string>
@@ -1502,7 +1502,7 @@ Nachricht:
 %12$s</string>
     <string name="cart_checkout_link_open_failed">Der Checkout-Link konnte nicht geöffnet werden.</string>
     <string name="cart_invoice_contact_line">Rechnung und Rückmeldung laufen über %1$s.</string>
-    <string name="cart_invoice_contact_fallback_company">Nguyen Phuong Ngoc Anh (Yang D. Nash - Skydown)</string>
+    <string name="cart_invoice_contact_fallback_company">Nguyen Ngoc Anh (Yang D. Nash - Skydown)</string>
     <string name="cart_select_payment_title">Zahlungsmethode wählen</string>
     <string name="cart_select_payment_subtitle">Wählen Sie die Zahlungsmethode für diese Bestellung.</string>
     <string name="cart_selected">Ausgewählt</string>

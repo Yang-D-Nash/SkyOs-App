@@ -6,6 +6,12 @@ Verbindlicher Gesamtplan ab 22.10.2026: [app-parity-master-plan-2026-10-22.md](a
 P0–P7 trennen Routenvertrag, Funktionsparität, Betreiberabnahme und Auslieferung.
 Bestehende Häkchen sind keine Gesamtfreigabe; frühere visuelle Betreiberchecks werden anerkannt.
 
+## Betreiberangaben und Credit-/Pseudonymgrenzen 2026-10-24
+
+- [x] Owner-bestätigten Betreibernamen in lokalen Legal-/Rechnungsdefaults und Editor-/Kontakttexten beider Plattformen korrigiert; alte exakte Standardwerte nur zur Migrationserkennung erhalten. Keine bestehenden Rechnungen oder Live-Konfigurationen geändert.
+- [x] Lokale KI-Hilfetexte verweisen für Betreiberangaben auf aktuelles Impressum; keine öffentliche Pseudonymauflösung, Produktion getrennt von Nicma-Mix/Master und Rechtezuordnung. Neue statische Konsistenzprüfung; Android-Release-Kotlin, vollständiger unsignierter iOS-Debug-Build und gerätefreie Prüfungen bestanden.
+- [ ] Rechtliche Livefreigabe, Geschäftsanschrift/Rechtsform, Steuerkennung, werkbezogene Credits/Nutzungsrechte und Anonymitätsprüfung weiterer Datenquellen offen. Keine Zusage „rechtssicher“. Details: [legal-identity-and-production-boundaries-2026-10-24.md](legal-identity-and-production-boundaries-2026-10-24.md).
+
 ## Personen, Werke und räumlicher Gesamtvertrag 2026-10-24
 
 - [x] Aufklappbare explizit zugeordnete YouTube-Werkauswahl pro Kollabo in iOS/Android; bestehende Social-/Einzellinkaktionen erhalten. Namenvergleich ist noch kein stabiler Personen-ID-Vertrag. Vollständiger iOS-Debug-Build, Android-Release-Kotlin und statische Guards bestanden.

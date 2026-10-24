@@ -2,14 +2,14 @@ import Foundation
 import FirebaseFirestore
 
 private let defaultLegalBrandName = "22kydwn"
-private let defaultLegalOperatorName = "Nguyen Phuong Ngoc Anh (Yang D. Nash - Skydown)"
-private let defaultLegalRightsHolderName = "Nguyen Phuong Ngoc Anh / Yang D. Nash - Skydown"
+private let defaultLegalOperatorName = "Nguyen Ngoc Anh (Yang D. Nash - Skydown)"
+private let defaultLegalRightsHolderName = "Nguyen Ngoc Anh / Yang D. Nash - Skydown"
 private let legacyLegalOperatorName = "Skydown"
 private let legacyLegalRightsHolderName = "Skydown"
 private let defaultLegalSupportEmail = PlatformContactEmails.defaultSupportEmail
 private let defaultLegalLastUpdatedLabel = "19. Juli 2026"
 private let defaultLegalImprintReference =
-    "Gewerblicher Diensteanbieter: Nguyen Phuong Ngoc Anh (Yang D. Nash - Skydown), Erich-Plate-Weg 44, 22419 Hamburg, Deutschland. E-Mail: \(PlatformContactEmails.defaultSupportEmail). Telefon: \(PlatformContactEmails.defaultBusinessPhoneDisplay)."
+    "Gewerblicher Diensteanbieter: Nguyen Ngoc Anh (Yang D. Nash - Skydown), Erich-Plate-Weg 44, 22419 Hamburg, Deutschland. E-Mail: \(PlatformContactEmails.defaultSupportEmail). Telefon: \(PlatformContactEmails.defaultBusinessPhoneDisplay)."
 private let legacyLegalImprintReference =
     "Anbieterkennzeichnung: Skydown, Erich-Plate-Weg 44, 22419 Hamburg, Deutschland. Kontakt: \(PlatformContactEmails.defaultSupportEmail)."
 private let previousLegalOperatorNames = [
@@ -26,6 +26,7 @@ private let previousLegalRightsHolderNames = [
 ]
 private let previousLegalImprintReferences = [
     legacyLegalImprintReference,
+    "Gewerblicher Diensteanbieter: Nguyen Phuong Ngoc Anh (Yang D. Nash - Skydown), Erich-Plate-Weg 44, 22419 Hamburg, Deutschland. E-Mail: \(PlatformContactEmails.defaultSupportEmail). Telefon: \(PlatformContactEmails.defaultBusinessPhoneDisplay).",
     "Gewerblicher Diensteanbieter: Nguyen Phuong Ngoc Anh (Yang D. Nash - Skydown), Erich-Plate-Weg 44, 22419 Hamburg, Deutschland. Kontakt: \(PlatformContactEmails.defaultSupportEmail).",
     "Gewerblicher Diensteanbieter: Nguyen Phuong Ngoc Anh (Yang D. Nash - Skydown) · Erich-Plate-Weg 44 · 22419 Hamburg · Deutschland · \(PlatformContactEmails.defaultSupportEmail)",
     "Anbieterkennzeichnung: Skydown (Betreiber), vertreten durch Yang D. Nash, Erich-Plate-Weg 44, 22419 Hamburg, Deutschland. Kontakt: \(PlatformContactEmails.defaultSupportEmail).",

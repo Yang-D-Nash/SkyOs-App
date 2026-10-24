@@ -38,8 +38,11 @@ struct DirectChatView: View {
                 }
                 if !store.ready {
                     Section {
-                        ContentUnavailableView("Deine Gespräche", systemImage: "bubble.left.and.bubble.right",
-                                               description: Text("Persönlicher Austausch. Du entscheidest, welche Anfragen du annimmst."))
+                        ContentUnavailableView(store.error == nil ? "Deine Gespräche" : "Chat momentan nicht erreichbar",
+                                               systemImage: "bubble.left.and.bubble.right",
+                                               description: Text(store.error == nil
+                                                ? "Persönlicher Austausch. Du entscheidest, welche Anfragen du annimmst."
+                                                : "Du musst kein neues Profil erstellen. Versuche es später erneut."))
                     }
                 } else if store.profile == nil {
                     Section("Dein Chatprofil") {

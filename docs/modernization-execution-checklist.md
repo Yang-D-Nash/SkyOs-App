@@ -8,6 +8,8 @@ Bestehende Häkchen sind keine Gesamtfreigabe; frühere visuelle Betreiberchecks
 
 ## Entfernte Videos und bestätigte Reuploads 2026-10-24
 
+- [x] Chat-404 am konfigurierten öffentlichen Endpoint rein lesend bestätigt (24.10.2026). iOS unterscheidet fehlenden Dienst von nicht gefundenem Kontakt und zeigt verständliche Dienst-/Anmelde-/Limit-/Timeoutmeldungen. Initialer Fehler führt nicht in die Profilanlage. Keine Cloudbereitstellung, keine Aktivierungsflags, keine Gesprächsdaten gelesen/geändert. Swift-Parse und statischer Chat-Guard bestanden; funktionale Fehlerpfade nicht getestet.
+
 - [x] iOS-Chat-Einstieg zusätzlich als beschriftete Home-Zeile direkt unter dem Hero eingebunden; vorhandene Inbox-/Loginroute wiederverwendet, keine erfundenen Ungelesen-/Zustellungsanzeigen. Kein Serverflag verändert und keine Cloudfreischaltung. Statischer Chat-Guard und Swift-Parse bestanden; keine Funktionstests.
 - [ ] Nutzerchat bleibt ein eigener Fertigstellungsschritt: Serverrollout/-freigabe samt Moderation/Löschung, Android-Oberfläche, Push und funktionale Abnahme sind nicht durch den sichtbaren Einstieg erledigt. Siehe `direct-chat-2026-10-17.md`.
 

@@ -1634,7 +1634,7 @@ private fun HomeUtilityRow(
         UtilityItem("videos", stringResource(R.string.home_utility_videos), Icons.Default.Movie, onOpenVideos),
         UtilityItem("merch", stringResource(R.string.home_utility_merch), Icons.Default.ShoppingBag, onOpenMerch),
         UtilityItem("settings", stringResource(R.string.home_utility_settings), Icons.Default.Settings, onOpenSettings),
-    )
+    ).filter { it.id != "music" && it.id != "videos" }
     val utilityTint: (String) -> Color = { id ->
         when (id) {
             "music" -> colorScheme.skydownAccent().copy(alpha = 0.94f)
@@ -1649,6 +1649,7 @@ private fun HomeUtilityRow(
             .padding(top = 4.dp),
         verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingMicro),
     ) {
+        com.nash.skyos.ui.component.HomeHorizonStatement()
         Text(
             text = stringResource(R.string.home_explore_title),
             style = MaterialTheme.typography.labelSmall,

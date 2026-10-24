@@ -51,11 +51,13 @@ struct HomeUtilityRow: View {
             items.removeAll { $0.kind == .music || $0.kind == .video }
         }
 
-        return items
+        // Music and film already have explicit hero actions immediately above.
+        return items.filter { $0.kind != .music && $0.kind != .video }
     }
 
     var body: some View {
         VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingDense) {
+            if !hidesThirdPartyMediaSurfaces { HomeHorizonStatement(colorScheme: colorScheme) }
             Text(
                 AppLocalized.text("home.explore.title", fallback: "Portals")
             )

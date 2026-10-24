@@ -58,4 +58,6 @@
     <string name="buyer_size">Size</string>
     <string name="buyer_choose_size">Choose size</string>
     <string name="buyer_choose_color">Choose colour</string>
+    <string name="home_horizon_statement">When the sky falls,\na different horizon begins.</string>
+    <string name="home_horizon_caption">A change of perspective. Through sound, film and what we create.</string>
 </resources>

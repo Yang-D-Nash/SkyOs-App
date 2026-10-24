@@ -58,4 +58,6 @@
     <string name="buyer_size">Größe</string>
     <string name="buyer_choose_size">Größe wählen</string>
     <string name="buyer_choose_color">Farbe wählen</string>
+    <string name="home_horizon_statement">Wenn der Himmel fällt,\nbeginnt ein anderer Horizont.</string>
+    <string name="home_horizon_caption">Ein anderer Blick. Durch Sound, Film und das, was wir erschaffen.</string>
 </resources>

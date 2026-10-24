@@ -18,6 +18,8 @@
 "chat.composer.sending" = "Wird verarbeitet";
 "chat.composer.too_long" = "Maximal 2.000 Zeichen. Kürze die Nachricht vor dem Senden.";
 "ai.history.retry" = "Erneut versuchen";
+"home.horizon.statement" = "Wenn der Himmel fällt,\nbeginnt ein anderer Horizont.";
+"home.horizon.caption" = "Ein anderer Blick. Durch Sound, Film und das, was wir erschaffen.";
 "shop.selection.quantity" = "Anzahl";
 "shop.selection.one_color" = "Aktuell ist eine Farbe hinterlegt.";
 "shop.selection.no_sizes" = "Für diese Auswahl sind noch keine Größen hinterlegt.";

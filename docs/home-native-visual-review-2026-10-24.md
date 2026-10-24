@@ -31,3 +31,21 @@ gerätefreier Gesamtcheck `/tmp/skyos-home-layout-quality.log` bestanden.
 `capture_simulator_visual.sh` sichert Screenshots eines bereits laufenden Simulators,
 ohne Installation/Start/Reset und ohne bestehende Ausgabe zu überschreiben.
 Keine Installation auf dem physischen iPhone, keine Veröffentlichung.
+
+## Anschließende Markenkomposition
+
+Home-Hero und Tabbar behalten Musik-/Film-Ziele. Die unmittelbar darunter doppelten
+Musik-/Videokarten entfallen; Merch und Settings bleiben im Entdecken-Bereich.
+`HomeHorizonStatement` auf beiden Plattformen zeigt frei gesetzte, auswählbare
+DE/EN-Markenpoesie: „Wenn der Himmel fällt, beginnt ein anderer Horizont.“
+Keine faktische Behauptung, kein zufälliger Spruchwechsel, keine neue Hintergrundanimation.
+iOS blendet die Aussage bei ausgeblendeten Drittanbieter-Medienflächen ebenfalls aus.
+Android hat an dieser Stelle kein entsprechendes Review-Flag; keine vollständige
+Review-Mode-Parität daraus ableiten. Es werden keine Funktionen oder Werke gelöscht.
+Der Textblock braucht Platz, spart aber zwei vorher doppelte Zielkarten ein.
+
+Native Nachsicht: `/Users/yangd.nashblank/.cache/skyos-home-horizon-20261024.png`,
+iOS-Hellmodus mit Debug-Auth, tatsächlich angesehen. Aussage ist dreizeilig lesbar,
+vorhandenes Wolken-/Logo-Motiv erscheint dahinter. Noch keine Dunkel-/Android-Sichtung.
+Simulator-Build `/tmp/skyos-horizon-ios.log`, Android-Kotlin `/tmp/skyos-horizon-android.log`
+und Gesamtcheck `/tmp/skyos-horizon-quality.log` erfolgreich; Komponenten-Guard erneut bestanden.

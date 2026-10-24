@@ -545,6 +545,8 @@ Aktuelles Paket: verbleibende Release-Risiken schrittweise schließen. Bestell-/
 
 ### Fotobasierte Markenflächen 2026-10-24
 
+- [x] Home-Markenkomposition: frei gesetzte DE/EN-Horizont-Aussage statt weiterer Karte, doppelte Musik-/Videokarten unter dem Hero entfernt (Ziele in Hero/Tabbar erhalten). Native iOS-Hellmodus-Sichtung durchgeführt; Aussage und vorhandene Wolken-/Logowelt lesbar zusammen. Beide Builds/Checks erfolgreich, Android-/Dunkel-Sichtung offen. Nur Simulator installiert, keine physische Installation oder Cloudänderung.
+
 - [x] Erste native Home-Screenshot-Sichtung im iOS-Simulator: fehlerhafte Wortumbrüche in schmalen Entdecken-Karten erkannt, adaptive Mindestbreite 260 auf beiden Plattformen umgesetzt. Nachher-Screenshot auf iOS angesehen: Titel lesbar, dafür mehr vertikaler Platz. Simulator-Build, Android-Kotlin und Gesamtcheck bestanden. Physisches Gerät, Dunkelmodus, kleine Breiten und Android-Sichtprüfung offen. Siehe `docs/home-native-visual-review-2026-10-24.md`.
 
 - [x] Visuelle Signatur: skalierende Home-Markentypografie auf beiden Plattformen auf 52 angehoben, cinematische Untertitel verstärkt, statische obere Sucher-Ecken für Home-/Film-Fotos. Keine Utility-Titel vergrößert, keine neuen Downloads/Loops. Gesamtcheck, iOS-Debug-Build und Android-Release-Kotlin bestanden (`/tmp/skyos-visual-signature-*.log`). Noch keine native Screenshot-/Geräteabnahme, keine Installation; kein kompletter visueller Relaunch behauptet.

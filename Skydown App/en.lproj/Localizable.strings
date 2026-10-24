@@ -18,6 +18,8 @@
 "chat.composer.sending" = "Processing";
 "chat.composer.too_long" = "Maximum 2,000 characters. Shorten the message before sending.";
 "ai.history.retry" = "Try again";
+"home.horizon.statement" = "When the sky falls,\na different horizon begins.";
+"home.horizon.caption" = "A change of perspective. Through sound, film and what we create.";
 "shop.selection.quantity" = "Quantity";
 "shop.selection.one_color" = "One color is currently listed.";
 "shop.selection.no_sizes" = "No sizes are listed for this selection yet.";

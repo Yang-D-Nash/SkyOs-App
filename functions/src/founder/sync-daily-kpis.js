@@ -103,7 +103,15 @@ function utcYmdAlignedToBerlinNoonForKpiDay(kpiYmd) {
   return localNoon.toISOString().slice(0, 10);
 }
 
+function verifiedAmount(value) {
+  if (typeof value !== "number" && typeof value !== "string") return null;
+  if (typeof value === "string" && !/^\d+(\.\d+)?$/.test(value.trim())) return null;
+  const number = Number(value);
+  return Number.isFinite(number) && number >= 0 ? number : null;
+}
+
 function microsFieldToEur2(value) {
+  if (verifiedAmount(value) === null) return null;
   const n = Number(value);
   if (!Number.isFinite(n) || n < 0) {
     return null;
@@ -112,6 +120,7 @@ function microsFieldToEur2(value) {
 }
 
 function eurFieldToMicros(value) {
+  if (verifiedAmount(value) === null) return null;
   const n = Number(value);
   if (!Number.isFinite(n) || n < 0) {
     return null;
@@ -124,9 +133,9 @@ function normalizeProjectCostServices(value) {
     return value
         .map((entry) => {
           const label = String(entry?.label || entry?.service || entry?.name || "").trim();
-          const micros = Number.isFinite(Number(entry?.actualCostMicros)) ?
+          const micros = verifiedAmount(entry?.actualCostMicros) !== null ?
             Number(entry.actualCostMicros) :
-            Number.isFinite(Number(entry?.costMicros)) ?
+            verifiedAmount(entry?.costMicros) !== null ?
               Number(entry.costMicros) :
               eurFieldToMicros(entry?.costEur);
           if (!label || !Number.isFinite(micros) || micros < 0) {
@@ -146,8 +155,8 @@ function normalizeProjectCostServices(value) {
     return normalizeProjectCostServices(
         Object.entries(value).map(([label, raw]) => ({
           label,
-          actualCostMicros: Number.isFinite(Number(raw)) ? Number(raw) : null,
-          costEur: Number.isFinite(Number(raw)) ? null : raw,
+          actualCostMicros: verifiedAmount(raw),
+          costEur: null,
         })),
     );
   }
@@ -160,14 +169,16 @@ function normalizeProjectBillingSnapshot(data, {source, monthKey} = {}) {
   if (monthKey && snapshotMonth && snapshotMonth !== monthKey) {
     return null;
   }
-  const actualMicros = Number.isFinite(Number(d.totalActualCostMicros)) ?
+  const actualMicros = verifiedAmount(d.totalActualCostMicros) !== null ?
     Number(d.totalActualCostMicros) :
-    Number.isFinite(Number(d.totalCostMicros)) ?
+    verifiedAmount(d.totalCostMicros) !== null ?
       Number(d.totalCostMicros) :
       eurFieldToMicros(d.totalCostEur ?? d.projectCostEur ?? d.costEur);
   if (!Number.isFinite(actualMicros) || actualMicros < 0) {
     return null;
   }
+  // Unknown currency is not EUR; never silently relabel a USD invoice.
+  if (d.currency !== "EUR") return null;
   const services = normalizeProjectCostServices(d.services || d.serviceCosts || d.breakdown || d.byService);
   return {
     monthKey: monthKey || snapshotMonth || null,

@@ -3911,6 +3911,9 @@ private suspend fun requestFounderBriefingFromCallable(
             else message
         )
     }
+    if (workflowStatus in setOf("queued", "running", "pending")) {
+        throw IllegalStateException("Das Briefing wird noch verarbeitet. Bitte nicht sofort erneut starten.")
+    }
 
     val resultEntries: List<*> = when (rawResults) {
         is List<*> -> rawResults
@@ -4002,9 +4005,7 @@ private suspend fun requestFounderBriefingFromCallable(
                         if (privateText.isBlank() && mode == FounderBriefingMode.Private) {
                             privateText = content
                         }
-                        if (groupText.isBlank() && mode == FounderBriefingMode.Group) {
-                            groupText = content
-                        }
+                        // Unlabelled text is not a confirmed team-safe export.
                     }
                 }
             }
@@ -4016,7 +4017,7 @@ private suspend fun requestFounderBriefingFromCallable(
     val text = if (mode == FounderBriefingMode.Private) {
         privateText.ifBlank { fallbackText }.ifBlank { messageFallback }
     } else {
-        groupText.ifBlank { fallbackText }.ifBlank { messageFallback }
+        groupText
     }
     if (text.isBlank()) {
         val errMessage = (data["message"] as? String)?.trim().orEmpty()

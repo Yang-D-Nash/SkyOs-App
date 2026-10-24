@@ -294,7 +294,9 @@ async function loadFounderBriefingEnrichment(firestore, {uid, businessDate}) {
   const musicArtistSource = artistPageArtists.length ?
     "artistPages" :
     (configArtists.length ? "appConfig/founderBriefing" : "none");
-  const externalMusicLookupEnabled = configuredArtistSettings.enableExternalMusicLookup === true;
+  // An exact name is not an identity: different artists can share it.
+  // Legacy config may not re-enable this lookup. Require provider-ID linkage first.
+  const externalMusicLookupEnabled = false;
 
   const [merchSnapshot, runtimeSnapshot, ordersSnapshot, usersSnapshot] = await Promise.all([
     firestore.collection("merchandise").limit(64).get().catch(() => ({empty: true, docs: []})),

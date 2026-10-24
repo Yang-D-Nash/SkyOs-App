@@ -8261,7 +8261,7 @@ function buildFounderEnrichmentPrivateMarkdown(enrichment) {
     out.push("");
     out.push("## 6) Musik & Releases (Katalog)");
     out.push(
-        `Quelle der Kuenstler: ${musicSource}. Katalogtreffer werden nur genutzt, wenn der Artist-Name exakt passt; keine Ersatzkuenstler.`,
+        `Quelle der Kuenstler: ${musicSource}. Externe Releases benötigen eine bestätigte Provider-ID; Namensgleichheit allein genügt nicht.`,
     );
     for (const m of music.slice(0, 8)) {
       const meta = [m.collection, m.releaseDate].filter((x) => nonEmptyString(x));

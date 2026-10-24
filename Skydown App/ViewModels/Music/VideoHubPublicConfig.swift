@@ -24,6 +24,17 @@ struct SkydownProducedWithArtist: Identifiable, Equatable {
     var spotifyArtistID: String?
     var instagramURLString: String?
     var youtubeURLString: String?
+
+    /// Owner-confirmed roster placement. Keep stored social/portfolio records intact.
+    var belongsToMainRoster: Bool {
+        ["produced-with-adnan", "produced-with-j3r-ry"].contains(id)
+            || ["4sFriYUii2u4qQo6KWVnMj", "1i8NrvRczqOFEdQu9il9iO"]
+                .contains(canonicalSpotifyArtistURL(spotifyArtistID)?.lastPathComponent ?? "")
+    }
+
+    var featuredYouTubeURLString: String? {
+        id == "produced-with-toprack941" ? "https://www.youtube.com/watch?v=TcnT2JK77OQ" : youtubeURLString
+    }
 }
 
 struct SkydownVideoHubPublicConfig: Equatable {

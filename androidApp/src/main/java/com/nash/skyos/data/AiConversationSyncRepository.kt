@@ -1,9 +1,14 @@
 package com.nash.skyos.data
 
 import com.google.firebase.Timestamp
+import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.Source
 import com.google.firebase.firestore.ListenerRegistration
 import kotlinx.coroutines.tasks.await
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
+import java.util.UUID
 import java.util.concurrent.TimeUnit
 
 data class AiConversationRemoteSnapshot(
@@ -152,18 +157,35 @@ class AiConversationSyncRepository(
         userId: String,
         sessionId: String,
     ) {
-        val entryDocuments = entriesCollection(userId)
-            .whereEqualTo("sessionId", sessionId)
-            .get()
-            .await()
-            .documents
-
-        val batch = firestore.batch()
-        batch.delete(sessionsCollection(userId).document(sessionId))
-        entryDocuments.forEach { document ->
-            batch.delete(document.reference)
+        require(sessionId.isNotBlank() && !sessionId.contains('/'))
+        assertDeletionAccount(userId)
+        val uuid = runCatching { UUID.fromString(sessionId).toString() }.getOrNull()
+        val identifiers = (listOf(sessionId) + listOfNotNull(uuid, uuid?.uppercase(java.util.Locale.ROOT))).distinct().sorted()
+        for (identifier in identifiers) {
+            var drained = false
+            for (pageIndex in 0 until 50) {
+                assertDeletionAccount(userId)
+                val page = entriesCollection(userId).whereEqualTo("sessionId", identifier)
+                    .limit(200).get(Source.SERVER).await()
+                assertDeletionAccount(userId)
+                if (page.isEmpty) { drained = true; break }
+                val pageBatch = firestore.batch()
+                page.documents.forEach { pageBatch.delete(it.reference) }
+                assertDeletionAccount(userId)
+                pageBatch.commit().await()
+            }
+            check(drained) { "History deletion needs another attempt." }
         }
+        assertDeletionAccount(userId)
+        val batch = firestore.batch()
+        identifiers.forEach { batch.delete(sessionsCollection(userId).document(it)) }
+        assertDeletionAccount(userId)
         batch.commit().await()
+    }
+
+    private suspend fun assertDeletionAccount(userId: String) {
+        currentCoroutineContext().ensureActive()
+        check(FirebaseAuth.getInstance().currentUser?.uid == userId) { "Account changed." }
     }
 
     suspend fun pruneHistory(

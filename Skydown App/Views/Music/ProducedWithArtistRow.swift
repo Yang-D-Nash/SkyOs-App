@@ -36,7 +36,7 @@ struct ProducedWithArtistRow: View {
     }
 
     private var youtubeURL: URL? {
-        guard let youtubeURLString = artist.youtubeURLString, !youtubeURLString.isEmpty else {
+        guard let youtubeURLString = artist.featuredYouTubeURLString, !youtubeURLString.isEmpty else {
             return nil
         }
 

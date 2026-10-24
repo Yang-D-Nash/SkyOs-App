@@ -1720,7 +1720,6 @@ private fun HomeArtistSocialLinksRow(
     )
     val yangPage = remember(artistPages) { ArtistPagesStore.pageFor(ArtistPageBrand.Zweizwei, "Yang D. Nash") }
     val skydownPage = remember(artistPages) { ArtistPagesStore.pageFor(ArtistPageBrand.Skydown, "Skydown") }
-    val zweizweiPage = remember(artistPages) { ArtistPagesStore.pageFor(ArtistPageBrand.Zweizwei, "JANNO") }
     val entries = listOf(
         ArtistSocialEntry(
             title = "Yang D. Nash",
@@ -1744,10 +1743,7 @@ private fun HomeArtistSocialLinksRow(
         ),
         ArtistSocialEntry(
             title = "Zweizwei",
-            instagramUrl = resolvedHomeSocialUrl(
-                zweizweiPage.instagramURL,
-                fallback = "https://www.instagram.com/zweizwei_music/",
-            ),
+            instagramUrl = "https://www.instagram.com/zweizwei_music/",
         ),
     )
     val instagramTint = colorScheme.skydownAccentHighlight().copy(alpha = 0.94f)

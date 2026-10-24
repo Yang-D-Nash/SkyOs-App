@@ -28,7 +28,15 @@ data class ProducedWithArtist(
     val spotifyArtistId: String? = null,
     val instagramUrl: String? = null,
     val youtubeUrl: String? = null,
-)
+) {
+    val belongsToMainRoster: Boolean
+        get() = id in setOf("produced-with-adnan", "produced-with-j3r-ry") ||
+            canonicalSpotifyArtistUrl(spotifyArtistId)?.substringAfterLast('/') in
+                setOf("4sFriYUii2u4qQo6KWVnMj", "1i8NrvRczqOFEdQu9il9iO")
+
+    val featuredYouTubeUrl: String?
+        get() = if (id == "produced-with-toprack941") "https://www.youtube.com/watch?v=TcnT2JK77OQ" else youtubeUrl
+}
 
 data class VideoHubPublicConfig(
     val equipmentItems: List<VideoEquipmentItem>,

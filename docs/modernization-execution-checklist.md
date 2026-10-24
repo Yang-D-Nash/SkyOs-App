@@ -6,6 +6,12 @@ Verbindlicher Gesamtplan ab 22.10.2026: [app-parity-master-plan-2026-10-22.md](a
 P0–P7 trennen Routenvertrag, Funktionsparität, Betreiberabnahme und Auslieferung.
 Bestehende Häkchen sind keine Gesamtfreigabe; frühere visuelle Betreiberchecks werden anerkannt.
 
+## Gerätefeedback: Main Artists, Markenlink und KI-Löschung 2026-10-24
+
+- [x] Adnan/J3r-ry bleiben Main Artists statt öffentlicher Doppelanzeige unter Kollabos; gespeicherte Informationen/Rollen unverändert. Topracks bestätigten Highlightclip lokal normalisiert. Home-ZweiZwei-Link von JANNOs Artist Page entkoppelt, beide Plattformen.
+- [x] KI-Sessionlöschung in servergelesene 200er-Seiten aufgeteilt, Auth-/Abbruchprüfung und alte UUID-Schreibweisen berücksichtigt; Sessionköpfe zuletzt löschen. Keine tatsächlichen Nutzerchats gelöscht. Android-Kotlin und vollständiger unsignierter iOS-Debug-Build erfolgreich; Sourceguard ergänzt.
+- [ ] Konkrete Laufzeitursache der gemeldeten Löschmeldung, mehrgerätefeste Löschmarker, aktuelle Social-/Inhaltsmigration und neue Geräteinstallation offen. Details: [artist-placement-home-and-history-fixes-2026-10-24.md](artist-placement-home-and-history-fixes-2026-10-24.md).
+
 ## Portfolio-Discovery und gemeinsame Raumtiefe 2026-10-24
 
 - [x] Kollabo-Suche sowie extrahierte native Portfolio-Komponenten in iOS/Android: explizite öffentliche Zuordnung, deduplizierte YouTube-IDs, Werksuche, Treffer/Reset, leere Credits separat von leeren Suchtreffern. Vier Clips initial und jeweils vier weitere lokal einblenden; kein neuer Firebase-Abruf. Bestehende Einzel-/Socialaktionen erhalten.

@@ -547,7 +547,7 @@ fun VideoHubScreen(
                         title = "Kooperationen & Projekte", expanded = showsCollaborations,
                         onToggle = { showsCollaborations = !showsCollaborations },
                     ) {
-                        VideoCollaborationsCard(items = uiState.publicConfig.collaborationItems,
+                        VideoCollaborationsCard(items = uiState.publicConfig.collaborationItems.filterNot { it.belongsToMainRoster },
                             videos = uiState.videos,
                             isAdmin = uiState.isAdmin, onOpenEditor = { showAdminSheet = true },
                             onOpenLink = { url ->
@@ -1734,7 +1734,7 @@ private fun ProducedWithArtistRow(
     val spotifyDestination = com.nash.skyos.ui.model.canonicalSpotifyArtistUrl(artist.spotifyArtistId)
     val hasSocialLinks = spotifyDestination != null ||
         !artist.instagramUrl.isNullOrBlank() ||
-        !artist.youtubeUrl.isNullOrBlank()
+        !artist.featuredYouTubeUrl.isNullOrBlank()
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -1845,7 +1845,7 @@ private fun ProducedWithArtistRow(
                         onClick = { onOpenLink(instagramUrl) },
                     )
                 }
-                artist.youtubeUrl?.takeIf { it.isNotBlank() }?.let { youtubeUrl ->
+                artist.featuredYouTubeUrl?.takeIf { it.isNotBlank() }?.let { youtubeUrl ->
                     SocialActionChip(
                         title = youtubeTitle,
                         icon = Icons.Default.PlayArrow,

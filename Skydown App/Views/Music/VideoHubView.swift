@@ -412,7 +412,7 @@ struct VideoHubView: View {
 
     @ViewBuilder
     private var collaborationsCard: some View {
-        let collaborationItems = viewModel.publicConfig.collaborationItems
+        let collaborationItems = viewModel.publicConfig.collaborationItems.filter { !$0.belongsToMainRoster }
         let searchTokens = collaborationSearch.split(whereSeparator: \.isWhitespace).map { VideoCatalogQuery.fold(String($0)) }
         let matchingItems = collaborationItems.filter { artist in
             let text = VideoCatalogQuery.fold([artist.name, artist.role, artist.highlight, artist.vibe].joined(separator: " "))

@@ -99,16 +99,34 @@ final class FirestoreAIConversationSyncService: AIConversationSyncServicing {
 
     func deleteSession(userID: String, sessionID: UUID) async throws {
         try assertAccount(userID)
-        let entryDocuments = try await entriesCollection(for: userID)
-            .whereField("sessionId", isEqualTo: sessionID.uuidString)
-            .getDocuments(source: .server)
-        try assertAccount(userID)
-
-        let batch = firestore.batch()
-        batch.deleteDocument(sessionsCollection(for: userID).document(sessionID.uuidString))
-        entryDocuments.documents.forEach { document in
-            batch.deleteDocument(document.reference)
+        // Legacy clients may have persisted lower-case UUIDs. Query both exact forms,
+        // without reading unrelated conversations or requiring their messages in UI.
+        let identifiers = Array(Set([sessionID.uuidString, sessionID.uuidString.lowercased()])).sorted()
+        for identifier in identifiers {
+            var drained = false
+            for _ in 0..<50 {
+                try assertAccount(userID)
+                let page = try await entriesCollection(for: userID)
+                    .whereField("sessionId", isEqualTo: identifier)
+                    .limit(to: 200)
+                    .getDocuments(source: .server)
+                try assertAccount(userID)
+                if page.isEmpty { drained = true; break }
+                let pageBatch = firestore.batch()
+                page.documents.forEach { pageBatch.deleteDocument($0.reference) }
+                try assertAccount(userID)
+                try await pageBatch.commit()
+            }
+            guard drained else {
+                throw NSError(domain: "AIHistoryDeletion", code: 1,
+                    userInfo: [NSLocalizedDescriptionKey: "History deletion needs another attempt."])
+            }
         }
+        // Keep session headers until all message pages have been confirmed deleted.
+        try assertAccount(userID)
+        let batch = firestore.batch()
+        identifiers.forEach { batch.deleteDocument(sessionsCollection(for: userID).document($0)) }
+        try assertAccount(userID)
         try await batch.commit()
     }
 

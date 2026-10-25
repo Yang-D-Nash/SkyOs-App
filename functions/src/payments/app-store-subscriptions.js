@@ -256,6 +256,8 @@ function resolveAppStoreSubscriptionState(decodedTransactions, nowMs = Date.now(
       transactionId: activeTransaction.transactionId,
       originalTransactionId: activeTransaction.originalTransactionId,
       environment: activeTransaction.environment,
+      currentPeriodStartEpochSeconds: activeTransaction.purchaseDateMs > 0 && activeTransaction.purchaseDateMs <= nowMs ?
+        Math.floor(activeTransaction.purchaseDateMs / 1000) : null,
       currentPeriodEndEpochSeconds: Math.floor(activeTransaction.expiresDateMs / 1000),
       provider: "app_store",
       sourcePlatform: "ios",
@@ -280,6 +282,8 @@ function resolveAppStoreSubscriptionState(decodedTransactions, nowMs = Date.now(
     transactionId: latestTransaction.transactionId,
     originalTransactionId: latestTransaction.originalTransactionId,
     environment: latestTransaction.environment,
+    currentPeriodStartEpochSeconds: latestTransaction.purchaseDateMs > 0 && latestTransaction.purchaseDateMs <= nowMs ?
+      Math.floor(latestTransaction.purchaseDateMs / 1000) : null,
     currentPeriodEndEpochSeconds: latestTransaction.expiresDateMs > 0 ?
       Math.floor(latestTransaction.expiresDateMs / 1000) :
       null,

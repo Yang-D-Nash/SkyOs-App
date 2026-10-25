@@ -34,6 +34,9 @@ const {
 } = require("./src/security/account-commerce-lifecycle");
 const {assertAppCheck} = require("./src/security/app-check");
 const {readOwnerAiBudget, ownerAiBudgetLedger} = require("./src/security/owner-ai-budget");
+const {estimatedAiUnitCost} = require("./src/security/estimated-ai-cost");
+const {preparePaidAiReservation} = require("./src/security/paid-ai-reservation");
+const {paidAiDenial} = require("./src/security/paid-ai-policy");
 const {streamAiText, runAuthorizedAiText, deliverAiTextChunk} = require("./src/security/ai-text-stream");
 const {
   BILLING_LOCKDOWN_REASON_PREFIX,
@@ -5312,10 +5315,6 @@ function resolveEstimatedCostMicros({
   requestWeight,
   estimatedCostMicros,
 }) {
-  const explicit = Number(estimatedCostMicros);
-  if (Number.isFinite(explicit) && explicit >= 0) {
-    return Math.floor(explicit);
-  }
   const estimates = runtimeSettings?.costEstimates || DEFAULT_AI_RUNTIME_SETTINGS.costEstimates;
   const base = Number(estimates.byFeatureClassMicros?.[featureClass]) ||
     Number(DEFAULT_AI_RUNTIME_SETTINGS.costEstimates.byFeatureClassMicros[featureClass]) ||
@@ -5324,8 +5323,8 @@ function resolveEstimatedCostMicros({
   const modelKey = aiMetricKey(model || "", "");
   const providerMultiplier = Number(estimates.providerMultipliers?.[providerKey]) || 100;
   const modelMultiplier = Number(estimates.modelMultipliers?.[modelKey]) || 100;
-  const weight = Number.isFinite(Number(requestWeight)) ? Math.max(1, Math.floor(Number(requestWeight))) : 1;
-  return Math.max(0, Math.floor(base * (providerMultiplier / 100) * (modelMultiplier / 100) * weight));
+  return estimatedAiUnitCost({baseMicros: base, providerPercent: providerMultiplier,
+    modelPercent: modelMultiplier, explicitMicros: estimatedCostMicros});
 }
 
 function buildUsageEventV2(payload = {}) {
@@ -6863,6 +6862,16 @@ async function authorizeAiUsage({
     const currentGlobalData = globalSnapshot.exists ? (globalSnapshot.data() || {}) : {};
     const currentMonthlyData = monthlySnapshot.exists ? (monthlySnapshot.data() || {}) : {};
     const currentBurnData = burnSnapshot.exists ? (burnSnapshot.data() || {}) : {};
+    const paidBudget = await preparePaidAiReservation({transaction,firestore:admin.firestore(),uid:auth.uid,
+      enabled:process.env.AI_PAID_POLICY_V1_ENABLED === "true" && !profile.isStaff,
+      now:Date.now(),request:{kind,requestId:nonEmptyString(requestId) || "",estimatedUnitMicros:normalizedEstimatedCostMicros,
+        estimateCurrency:process.env.AI_ESTIMATE_CURRENCY,weight:normalizedWeight,
+        expectedPlan:effectiveEntitlement.plan,provider:normalizedProvider,model:normalizedModel}});
+    if (!paidBudget.allowed) {
+      denyReasonInTransaction = paidBudget.reason;
+      const denial = paidAiDenial(paidBudget.reason);
+      throw new HttpsError(denial.code,denial.message);
+    }
     let ownerBudget = null;
     if (isOwnerUnlimitedUsage) {
       ownerBudget = await readOwnerAiBudget(transaction, ownerBudgetRef, monthKey, {
@@ -7002,6 +7011,7 @@ async function authorizeAiUsage({
     byModelCostMicros[modelKey] = (Number(byModelCostMicros[modelKey]) || 0) +
       (normalizedEstimatedCostMicros * normalizedWeight);
 
+    paidBudget.commit();
     transaction.set(usageRef, {
       dateKey,
       role: profile.role,
@@ -12790,6 +12800,7 @@ exports.syncIosAiSubscriptionStatus = onCall({
     provider: "app_store",
     source: resolvedState.sourcePlatform || "ios",
     productId: resolvedState.productId || "",
+    periodStartEpochSeconds: resolvedState.currentPeriodStartEpochSeconds || 0,
     periodEndEpochSeconds: resolvedState.currentPeriodEndEpochSeconds || 0,
     environment: resolvedState.environment || "",
     originalTransactionId: resolvedState.originalTransactionId || "",

@@ -13,11 +13,17 @@ const command = new Command('operator:read-catalog-billing-connections').before(
       policyReviewed:data.costPolicyReviewed?.stringValue==='youtube-sync-v1'};
   } catch (e) { results.youtubeSync = {configured:false,status:e.status || e.statusCode || null}; }
   try {
-    const bq = new Client({urlPrefix:'https://bigquery.googleapis.com',apiVersion:'v2'});
+    const bq = new Client({urlPrefix:'https://bigquery.googleapis.com/bigquery',apiVersion:'v2'});
     const response = await bq.get('/projects/skydown-a6add/datasets?maxResults=100');
     results.bigQuery = {datasets:(response.body.datasets || []).map(row=>row.datasetReference?.datasetId),
       complete:!response.body.nextPageToken};
-  } catch (e) { results.bigQuery = {readable:false,status:e.status || e.statusCode || null}; }
+  } catch (e) { results.bigQuery = {readable:false,status:e.status || e.statusCode || null,
+    error:typeof e.message==='string' ? e.message.slice(0,500) : 'unknown'}; }
+  try {
+    const billing = new Client({urlPrefix:'https://cloudbilling.googleapis.com',apiVersion:'v1'});
+    const {body} = await billing.get('/projects/skydown-a6add/billingInfo');
+    results.billing = {enabled:body.billingEnabled===true,account:body.billingAccountName || null};
+  } catch (e) { results.billing = {readable:false,status:e.status || e.statusCode || null}; }
   console.log(JSON.stringify({project:'skydown-a6add',readOnly:true,queryJobsStarted:0,results},null,2));
 });
 await command.runner()({project:'skydown-a6add',nonInteractive:true});

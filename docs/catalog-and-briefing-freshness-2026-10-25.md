@@ -5,7 +5,7 @@
 - YouTube-Sync-Policies, API-Adapter, Entwurfs-/Budgetrepository sind im Quelltext vorhanden. Kein öffentlicher Serverexport dieser Module und keine fertige native Owner-Freigabefläche. Private Livekonfiguration `youtubeCatalogSyncPrivate/config` liefert 404: kein aktivierter Sync nachgewiesen. Bisherige Einmalimporte sind kein laufender Sync.
 - App-Briefing nutzt seit dem gezielten Rollout den kanonischen Firebase-Generator; jeder neue Abruf aktualisiert KPI-/Kataloglesungen. Ein geteilter Text ist eine unveränderliche Momentaufnahme, kein nachträglich aktualisierter WhatsApp-Bericht.
 - Aktueller Billing-Snapshot für Oktober fehlt. Die Firebase-Konsole zeigt Oktoberkosten (zuletzt 0,18 EUR), importiert sie aber nicht automatisch nach Firestore. Das neu erzeugte Briefing allein kann diese fehlende Verbindung nicht ersetzen.
-- BigQuery-Dataset-Metadaten konnten im Projekt über die bestehende CLI-Anmeldung nicht gelesen werden (HTTP 500). Daraus weder „kein Export vorhanden“ noch „BigQuery korrekt eingerichtet“ ableiten. Keine Query gestartet, keine API/Dataset/IAM-/Billingänderung vorgenommen.
+- Der erste BigQuery-Metadatenaufruf verwendete einen unvollständigen API-Pfad und lieferte eine nicht als JSON lesbare Antwort. Nach Korrektur des API-Pfads: keine Datasets im App-Projekt, keine Folgeseite. Zusätzlich zeigt die echte Billingexport-Konsole alle Exporttypen deaktiviert. Keine Query gestartet, keine API/Dataset/IAM-/Billingänderung vorgenommen. Konkrete Preisprüfung: [billing-export-cost-review-2026-10-25.md](billing-export-cost-review-2026-10-25.md).
 
 ## In diesem Schritt ergänzt
 

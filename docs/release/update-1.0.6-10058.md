@@ -19,6 +19,12 @@ Vorbereitung 24./25. Oktober 2026, Europe/Berlin. Keine öffentliche Veröffentl
 
 ## Bewusste Produktgrenzen
 
+### Erneute Konsolenprüfung am 25. Oktober 2026
+
+- Apple: angemeldete Versionsseite leitet auf `/distribution/ios/version/deliverable` weiter und zeigt `1.0.6 Ready for Distribution`; zugeordneter Build **10058**, zweimal nachgelesen. Der vorher dokumentierte offene Zuordnungs-/Reviewstand ist damit überholt. Die zwischenzeitliche Zuordnung, Review und Veröffentlichung wurden in diesem Prüfschritt nicht vom Agenten ausgelöst; aus dem aktuellen Status allein lässt sich der Akteur nicht bestimmen. Store-Auslieferung auf einem Endgerät nicht geprüft.
+- Google: Veröffentlichungsübersicht zeigt unter „Änderungen, die überprüft werden“ den geschlossenen Alpha-Test **10058 (1.0.6)**. Verwaltete Veröffentlichung aktiviert. Die zwischenzeitliche Einreichung wurde in diesem Prüfschritt nicht vom Agenten ausgelöst. Nicht mit einem öffentlichen Produktionsrelease gleichsetzen.
+- GitHub vor dieser Dokumentationsänderung sauber und synchron auf `6609a0d`.
+
 - Neuer nativer, durchsuchbarer Offline-FAQ-Helfer mit kuratierten Antworten; keine kostenpflichtige KI-Abfrage für die lokale FAQ-Suche.
 - Nutzerchat wurde separat begrenzt live bereitgestellt; Aktionsgrenzen sind kein garantierter Euro-Kostendeckel.
 - Vollständige Android-/iOS-Chat- und Owner-Parität ist nicht bestätigt.

@@ -12,14 +12,14 @@ If any other release note conflicts with this runbook, follow this runbook.
 - Bundle ID: `com.skydown.ios`
 - Display Name: `22kydwn` (from `SkydownApp-Info.plist`)
 - Version: `1.0.6` (local candidate)
-- Build: `10057` (archive/upload not implied; console currently shows 1.0.5 build 10056 Ready for Distribution)
+- Build: `10058` (candidate preparation 24.10.2026; upload/review separately verified)
 - Team ID: `F3BNLG6L7P`
 
 ### Android
 - Application ID: `com.nash.skyos`
 - App Label: `22kydwn`
 - versionName: `1.0.6` (local candidate)
-- versionCode: `10057`
+- versionCode: `10058`
 - Play Billing Library: `8.3.0`
 
 ## Current Release Status

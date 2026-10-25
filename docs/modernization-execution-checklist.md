@@ -9,6 +9,8 @@ Bestehende Häkchen sind keine Gesamtfreigabe; frühere visuelle Betreiberchecks
 
 ## Gezielte Livekorrektur 2026-10-25
 
+- [x] Berichtserstellung und Billing-Quellenalter im Quelltext getrennt: Monatsbezug, Quellenzeit, fehlend/unbekannt/veraltet/gemeldet; fehlend ist nicht 0 EUR. Projektkosten und KI-Verbrauch getrennt. YouTube-Privatkonfiguration live nicht vorhanden, bestehender Blueprint nicht als fertige Appautomatik darstellen. Metadatenprüfung ohne BigQuery-Query/Ressourcenaktivierung. Siehe [catalog-and-briefing-freshness-2026-10-25.md](catalog-and-briefing-freshness-2026-10-25.md).
+
 - [x] BADMEN — FULL SONG (`3ZJETr5N7f0`) mit Versionsvorbedingung live reversibel archiviert; öffentliche/Homeflags deaktiviert, aktive Abspiel-URLs unter `retiredSource` gesichert und geleert. Readback bestätigt. Andere BADMEN-Inhalte unverändert. Beide vorhandenen Adapter verwerfen URL-lose Karten auch für Owner. Seitenneuladung/Serverabgleich erforderlich; kein Gerätetest.
 - [x] App-Ownerbriefing über fokussierten kanonischen Router direkt aus Firebase, ohne Activepieces-/KI-Aufruf. Owner-/Konto-/Datum-/Zielprüfung; Teamtext nur aus ausdrücklich freigegebenen Zusammenfassungen. Sechs ausgewählte Briefing-/KPI-/Gateway-Functions erfolgreich live aktualisiert, einschließlich früherer Künstler-/KPI-Datenkorrekturen. Keine pauschale Backendbereitstellung.
 - [ ] Tatsächlichen neuen App-Bericht durch Owner abnehmen; aktuelle Billing-/Analyticsquellen, verifizierte Release-IDs, externe Activepieces-Flowausgaben und automatische Videoprüfung/Reuploadfreigabe weiterhin offen. Details: [briefing-and-badmen-live-fix-2026-10-25.md](briefing-and-badmen-live-fix-2026-10-25.md).

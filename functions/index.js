@@ -87,6 +87,7 @@ const {
 const {runSyncFounderDailyKpis} = require("./src/founder/sync-daily-kpis");
 const {loadFounderBriefingEnrichment} = require("./src/founder/briefing-enrichment");
 const {canonicalBriefing, buildTeamBriefing} = require("./src/founder/canonical-briefing");
+const {projectBillingFreshness} = require("./src/founder/source-freshness");
 const {fetchSpotifyHandleCatalogSummary} = require("./src/agent/spotify-enrichment");
 const {fetchYouTubeHandleCatalogSummary} = require("./src/agent/youtube-enrichment");
 const {resolveInstagramContextForAgent} = require("./src/agent/meta-instagram-enrichment");
@@ -8284,6 +8285,7 @@ function buildFounderPrivateBriefing({
   const projectCostLine = Number.isFinite(projectCostMtd) ?
     `Projektkosten Monat bis dato: ${formatEur(projectCostMtd)}${projectCostBreakdown}.` :
     "Projektkosten Monat bis dato: noch nicht angebunden (Billing-Snapshot fehlt).";
+  const billingFreshness = projectBillingFreshness(kpis || {}, {businessDate: date});
   const monthEndRiskText = Number.isFinite(firebaseCostMtd) ?
     `Monat bis dato echte Kosten: ${formatEur(firebaseCostMtd)}. Keine Hochrechnung ohne echte Billing-/Reconciliation-Werte.` :
     FOUNDER_DISPLAY.gapMonthModel;
@@ -8325,7 +8327,8 @@ function buildFounderPrivateBriefing({
     founderCostBasisText(kpis),
     projectCostLine,
     `AI-/Usage-Reconciliation: ${costTodayLine}`,
-    `AI-/Usage-Monat: ${formatFounderActualCost(firebaseCostMtd)}; aktive Nutzer 24h: ${formatFounderNumber(activeUsers24h)} (rollierend).`,
+    billingFreshness.display,
+    `AI-/Usage-Monat (separat von gesamten Projektkosten): ${formatFounderActualCost(firebaseCostMtd)}; aktive Nutzer 24h: ${formatFounderNumber(activeUsers24h)} (rollierend).`,
     `Status: ${monthEndRiskText}`,
     Number.isFinite(firebaseCostTrendPct) && firebaseCostTrendPct > 0 ?
       "Heute sinnvoll: teure Stellen zuerst eingrenzen, einen Messpunkt setzen." :
@@ -8589,6 +8592,7 @@ async function buildFounderBriefingResponseData({
       kpiCostStatus: nonEmptyString(kpis?.kpiCostStatus) || null,
       kpiProjectCostSource: nonEmptyString(kpis?.kpiProjectCostSource) || null,
       kpiProjectCostStatus: nonEmptyString(kpis?.kpiProjectCostStatus) || null,
+      projectBilling: projectBillingFreshness(kpis || {}, {businessDate: date}),
       liveKpiSync: liveKpiSyncResult || null,
       enrichment: enrichment ? {
         musicCount: Array.isArray(enrichment.music) ? enrichment.music.length : 0,

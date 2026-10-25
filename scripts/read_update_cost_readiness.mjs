@@ -17,6 +17,8 @@ const decode = value => {
   if ('timestampValue' in value) return value.timestampValue;
   return null;
 };
+const berlinDay = new Intl.DateTimeFormat('en-CA', {timeZone: 'Europe/Berlin',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+const month = berlinDay.slice(0, 7);
 const specs = [
   ['system/runtimeConfig', ['lockdown', 'budgetLockdownEnabled', 'directChatEnabled',
     'directChatModerationReady', 'directChatDeletionReady', 'directChatCostPolicy.dailyActions',
@@ -24,6 +26,12 @@ const specs = [
     'directChatCostPolicy.perUserDailySendAttempts']],
   ['adminConfig/projectBillingSnapshot', ['monthKey', 'currency', 'totalActualCostMicros', 'updatedAt']],
   ['appConfig/founderBriefing', ['enableExternalMusicLookup']],
+  [`systemMetrics/projectBilling_${month}`, ['monthKey','currency','totalActualCostMicros','totalCostEur','updatedAt','source']],
+  [`systemMetrics/aiUsageDaily_${berlinDay}`, ['totalActualCostMicros','totalEstimatedCostMicros','currency','updatedAt']],
+  [`systemMetrics/aiUsageMonthly_${month}`, ['totalActualCostMicros','totalEstimatedCostMicros','currency','updatedAt']],
+  [`founder_daily_kpis/${berlinDay}`, ['firebase_cost_today','firebase_cost_mtd','project_cost_mtd',
+    'project_cost_period','project_cost_currency','kpiCostStatus','kpiProjectCostStatus','kpiSource',
+    'updatedAt','revenue_today','revenue_mtd','active_users_24h','new_users_24h']],
 ];
 const command = new Command('operator:read-update-cost-readiness').before(requireAuth).action(async () => {
   const client = new Client({urlPrefix: 'https://firestore.googleapis.com', apiVersion: 'v1'});

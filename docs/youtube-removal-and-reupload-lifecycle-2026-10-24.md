@@ -1,5 +1,7 @@
 # Entfernte Videos, Beschränkungen und Reuploads
 
+Nachtrag 25.10.2026: BADMEN-Full (`3ZJETr5N7f0`) auf ausdrücklichen Ownerauftrag gezielt live reversibel archiviert. Die allgemeine automatische Lebenszyklus-/Reupload-Orchestrierung bleibt nicht live. Nachweis: [briefing-and-badmen-live-fix-2026-10-25.md](briefing-and-badmen-live-fix-2026-10-25.md).
+
 ## In der Backend-Planung ergänzt – nicht live
 
 Die SDK-freie Verfügbarkeitspolicy ist in die bestehende, standardmäßig ausgeschaltete Syncvorschau eingebunden. Sie erzeugt Vorschläge, keine öffentlichen Mutationen. Ein zweites Policy-Modul erzeugt einen separat bestätigten Reupload-Plan. Kein Serverendpunkt, Scheduler, dauerhafter Statuswriter oder nativer Owner-/Kundenzustand wurde dadurch aktiviert.

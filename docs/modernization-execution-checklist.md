@@ -7,6 +7,12 @@ Consumer-KI, Abos, Planung, Erinnerungen und Betrieb: [consumer-workflow-subscri
 P0–P7 trennen Routenvertrag, Funktionsparität, Betreiberabnahme und Auslieferung.
 Bestehende Häkchen sind keine Gesamtfreigabe; frühere visuelle Betreiberchecks werden anerkannt.
 
+## Gezielte Livekorrektur 2026-10-25
+
+- [x] BADMEN — FULL SONG (`3ZJETr5N7f0`) mit Versionsvorbedingung live reversibel archiviert; öffentliche/Homeflags deaktiviert, aktive Abspiel-URLs unter `retiredSource` gesichert und geleert. Readback bestätigt. Andere BADMEN-Inhalte unverändert. Beide vorhandenen Adapter verwerfen URL-lose Karten auch für Owner. Seitenneuladung/Serverabgleich erforderlich; kein Gerätetest.
+- [x] App-Ownerbriefing über fokussierten kanonischen Router direkt aus Firebase, ohne Activepieces-/KI-Aufruf. Owner-/Konto-/Datum-/Zielprüfung; Teamtext nur aus ausdrücklich freigegebenen Zusammenfassungen. Sechs ausgewählte Briefing-/KPI-/Gateway-Functions erfolgreich live aktualisiert, einschließlich früherer Künstler-/KPI-Datenkorrekturen. Keine pauschale Backendbereitstellung.
+- [ ] Tatsächlichen neuen App-Bericht durch Owner abnehmen; aktuelle Billing-/Analyticsquellen, verifizierte Release-IDs, externe Activepieces-Flowausgaben und automatische Videoprüfung/Reuploadfreigabe weiterhin offen. Details: [briefing-and-badmen-live-fix-2026-10-25.md](briefing-and-badmen-live-fix-2026-10-25.md).
+
 ## Entfernte Videos und bestätigte Reuploads 2026-10-24
 
 - [x] FAQ-Helfer: 15 kuratierte Fragen in gemeinsamer Quelle, generierte Swift-/Kotlin-Offlinekataloge, lokale Suche/Aufklappen und E-Mail-Handoff; iOS-Share. Bestehenden KI-FAQ-Default auf gemeinsame Faktenbasis umgestellt statt zweiten bezahlten Bot. Keine Livekonto-/Zahlungszusagen, kein Modell-/Activepieces-Aufruf durch lokale Hilfe. Nicht installiert/deployed; Owner-Live-CRUD und vollständige visuelle/Sprachparität offen. Siehe `faq-helper-2026-10-24.md`.

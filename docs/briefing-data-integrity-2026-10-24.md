@@ -1,5 +1,7 @@
 # Briefing: bestätigte Inhaltsprobleme und begrenzte Korrekturen
 
+Nachtrag 25.10.2026: frühere Datenkorrekturen und neuer kanonischer App-Router gezielt live bereitgestellt. Historische „nicht deployed“-Aussagen unten beschreiben den 24.10.-Stand. Aktueller Nachweis und verbleibende Grenzen: [briefing-and-badmen-live-fix-2026-10-25.md](briefing-and-badmen-live-fix-2026-10-25.md).
+
 Owner meldet am 24.10.2026 insgesamt fehlerhaftes Briefing, darunter Künstler mit
 gleichen Namen, die nicht zum Appkatalog gehören. Originalausgabe/Screenshot liegt
 noch nicht vor. Keine Aussage, dass bereits alle falschen Inhalte identifiziert sind.

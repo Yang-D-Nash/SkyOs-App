@@ -86,6 +86,7 @@ const {
 } = require("./src/payments/secret-manager");
 const {runSyncFounderDailyKpis} = require("./src/founder/sync-daily-kpis");
 const {loadFounderBriefingEnrichment} = require("./src/founder/briefing-enrichment");
+const {canonicalBriefing, buildTeamBriefing} = require("./src/founder/canonical-briefing");
 const {fetchSpotifyHandleCatalogSummary} = require("./src/agent/spotify-enrichment");
 const {fetchYouTubeHandleCatalogSummary} = require("./src/agent/youtube-enrichment");
 const {resolveInstagramContextForAgent} = require("./src/agent/meta-instagram-enrichment");
@@ -4472,6 +4473,13 @@ async function triggerWorkflowAutomationWebhook({
   runtimePolicy = {},
   automationScope = "owner",
 }) {
+  const canonical = await canonicalBriefing({trigger, automationScope, auth, data}, {
+    assertOwner, normalizeMode: normalizeFounderBriefingMode, validDate: isValidIsoDateString,
+    buildResponse: buildFounderBriefingResponseData,
+    error: (code, message) => new HttpsError(code, message),
+    normalizeResults: (rows) => normalizeAgentResultEntries(rows, {stripWorkflowFromAutomation: true}),
+  });
+  if (canonical) return canonical;
   const normalizeSocialPlatforms = (value) => {
     const allowed = new Set(SOCIAL_PLATFORM_ORDER);
     const sourceValue = Array.isArray(value) ?
@@ -8544,7 +8552,7 @@ async function buildFounderBriefingResponseData({
     }) :
     undefined;
   const groupBriefing = mode === "group" || mode === "both" ?
-    buildFounderGroupBriefing({
+    buildTeamBriefing({
       date,
       kpis,
       risks,

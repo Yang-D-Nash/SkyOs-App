@@ -11,6 +11,8 @@
 
 SDK-freies `functions/src/founder/source-freshness.js` trennt Berichtserstellung von Quellenalter. Der private Bericht und `briefingMeta.projectBilling` enthalten Monatsbezug, Quelle, tatsächlichen Billing-Snapshot-Zeitpunkt und Status `missing`, `unknown_age`, `stale` oder `reported`. Über 36 Stunden wird der Snapshot ausdrücklich als veraltet gekennzeichnet; unbekannte/ungültige Zeitstempel gelten nicht als frisch. Ein vorhandener Quellwert ist eine gemeldete Kostenmomentaufnahme, keine endgültige Rechnung oder garantierte Echtzeitmessung. Projekt- und KI-Kosten bleiben getrennt; keine Addition potenziell überlappender Kosten.
 
+Auslieferung dieses Ergänzungsschritts nicht vollständig bestätigt: ein Cloud Build lief nach Warteschlange mit EXPIRED aus, weitere Funktionsoperationen anschließend noch DEPLOYING. Das ist keine abgeschlossene Liveabnahme. Details im oben verlinkten Kostenprüfbericht; keine Wiederholung ungeprüft gestartet.
+
 Für fehlende Monatswerte steht ausdrücklich „keine gültige Billingquelle angebunden; das bedeutet nicht 0 €“. Neue Generierungszeitstempel ändern nicht den Kostenstand. Keine Quelle erfunden und die 0,18 EUR nicht als manueller scheinbar automatischer Istwert gespeichert.
 
 ## Vollständiger Zielablauf und Freigabegrenzen

@@ -37,7 +37,7 @@ Ein täglicher Import plus Google-Nachmeldungsverzögerung ist keine Echtzeitkos
 
 ## Begleitender Rolloutstatus
 
-Die zuvor gestartete Auslieferung der Briefing-Quellenstandsanzeige hängt zum Zeitpunkt dieser Prüfung in Google Cloud Build **QUEUED**; Funktion `createFounderBriefing` wurde noch mit vorherigem ACTIVE-Stand gelesen. Nicht als Fehler des Billingexports oder als erfolgreich veröffentlichte Quellenstandsanzeige behandeln. Keine neue Bereitstellung oder parallele Wiederholung angestoßen. Log: `/Users/yangd.nashblank/.cache/skyos-briefing-freshness-20261025.log`.
+Die zuvor gestartete Auslieferung der Briefing-Quellenstandsanzeige stand in Google Cloud Build **QUEUED** und meldete anschließend für Build `f99cb4da-800f-44ae-8a56-1c22c323b75a` **EXPIRED**. Danach laut Functions-Metadaten: `createFounderBriefingFromWorkflow` ACTIVE, die drei anderen ausgewählten Funktionen noch DEPLOYING. Der Gesamtabschluss/überall identische neue Revision ist nicht bestätigt; keine vollständige erfolgreiche Liveauslieferung behaupten. Nicht mit einem Billingexport-Fehler verwechseln. Keine neue Bereitstellung oder parallele Wiederholung angestoßen. Log: `/Users/yangd.nashblank/.cache/skyos-briefing-freshness-20261025.log`.
 
 ## Quellen
 

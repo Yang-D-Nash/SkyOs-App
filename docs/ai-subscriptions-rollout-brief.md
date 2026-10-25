@@ -1,5 +1,7 @@
 # AI Subscription Rollout Brief
 
+> Historischer Stand Mai 2026, keine aktuelle Verkaufsfreigabe. Native Storeanbindung und genehmigte Apple-Abos existieren inzwischen. Die alten Preis-/Kostenempfehlungen und Limits sind nicht als aktueller wirtschaftlicher Nachweis nutzbar. Maßgeblicher lesender Abgleich: [ai-subscription-price-audit-2026-10-25.md](ai-subscription-price-audit-2026-10-25.md).
+
 Stand: 2026-05-05
 
 ## Ziel

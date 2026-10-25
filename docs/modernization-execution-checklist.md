@@ -9,6 +9,8 @@ Bestehende Häkchen sind keine Gesamtfreigabe; frühere visuelle Betreiberchecks
 
 ## Gezielte Livekorrektur 2026-10-25
 
+- [x] KI-Abo-Preis-/Leistungsprüfung rein lesend: Apple DE Creator 4,99 EUR, Studio 9,99 EUR, angezeigte Erlöse dokumentiert; Google-Händlerkontosperre, leere Android-Produkt-IDs, tägliche statt monatliche Quoten, teilweise gleiche effektive Plangrenzen und veraltete Modell-Defaults als Freigabeblocker erfasst. Reproduzierbare Cent-Kalkulation mit ausdrücklich vorgeschlagenen Kostenannahmen; keine Preis-/Quota-/Storeänderung. Siehe [ai-subscription-price-audit-2026-10-25.md](ai-subscription-price-audit-2026-10-25.md).
+
 - [x] Berichtserstellung und Billing-Quellenalter im Quelltext getrennt: Monatsbezug, Quellenzeit, fehlend/unbekannt/veraltet/gemeldet; fehlend ist nicht 0 EUR. Projektkosten und KI-Verbrauch getrennt. YouTube-Privatkonfiguration live nicht vorhanden, bestehender Blueprint nicht als fertige Appautomatik darstellen. Metadatenprüfung ohne BigQuery-Query/Ressourcenaktivierung. Siehe [catalog-and-briefing-freshness-2026-10-25.md](catalog-and-briefing-freshness-2026-10-25.md).
 
 - [x] BADMEN — FULL SONG (`3ZJETr5N7f0`) mit Versionsvorbedingung live reversibel archiviert; öffentliche/Homeflags deaktiviert, aktive Abspiel-URLs unter `retiredSource` gesichert und geleert. Readback bestätigt. Andere BADMEN-Inhalte unverändert. Beide vorhandenen Adapter verwerfen URL-lose Karten auch für Owner. Seitenneuladung/Serverabgleich erforderlich; kein Gerätetest.

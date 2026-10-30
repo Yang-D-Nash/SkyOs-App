@@ -39,6 +39,7 @@ firebase-debug.*.log
 firestore-debug.log
 functions/firestore-debug.log
 /tmp/pdfs/
+/.local-preserved-artifacts/
 *.xcresult
 *.xcarchive
 .env

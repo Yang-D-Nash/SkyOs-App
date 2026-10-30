@@ -38,9 +38,12 @@ const {
 const {assertAppCheck} = require("./src/security/app-check");
 const {readOwnerAiBudget, ownerAiBudgetLedger} = require("./src/security/owner-ai-budget");
 const {estimatedAiUnitCost} = require("./src/security/estimated-ai-cost");
+const {generateBoundedVertexText} = require("./src/security/vertex-text-transport");
+const {MODEL: CURRENT_TEXT_MODEL, resolveTextRouteModel, boundedTextRequest,
+  reserveTextRoute, presentTextRouteError, RESERVATION_EUR_MICROS: TEXT_ROUTE_RESERVATION} = require("./src/security/vertex-text-route");
 const {preparePaidAiReservation} = require("./src/security/paid-ai-reservation");
 const {paidAiDenial} = require("./src/security/paid-ai-policy");
-const {streamAiText, runAuthorizedAiText, deliverAiTextChunk} = require("./src/security/ai-text-stream");
+const {runAuthorizedAiText, deliverAiTextChunk} = require("./src/security/ai-text-stream");
 const {
   BILLING_LOCKDOWN_REASON_PREFIX,
   DEFAULT_SUPPORT_EMAIL,
@@ -654,8 +657,8 @@ const DEFAULT_AI_RUNTIME_SETTINGS = Object.freeze({
     diagnosticsMode: "owner_only",
     killSwitchEnabled: false,
     modelPolicy: {
-      textPrimaryModel: "gemini-2.5-flash-lite",
-      textFallbackModel: "gemini-2.5-flash-lite",
+      textPrimaryModel: CURRENT_TEXT_MODEL,
+      textFallbackModel: CURRENT_TEXT_MODEL,
       visualPrimaryModel: "gemini-2.5-flash-image",
       visualFallbackModel: "imagen-3.0-generate-002",
     },
@@ -5124,14 +5127,14 @@ function resolveAiTextModelForLevel(level, runtimeSettings) {
   const modelPolicy = runtimeSettings.bot.modelPolicy;
   switch (normalizeAiExperienceLevel(level)) {
     case AI_EXPERIENCE_LEVELS.standard:
-      return nonEmptyString(modelPolicy.textFallbackModel) ||
+      return resolveTextRouteModel(nonEmptyString(modelPolicy.textFallbackModel) ||
         nonEmptyString(modelPolicy.textPrimaryModel) ||
-        DEFAULT_AI_RUNTIME_SETTINGS.bot.modelPolicy.textPrimaryModel;
+        DEFAULT_AI_RUNTIME_SETTINGS.bot.modelPolicy.textPrimaryModel);
     case AI_EXPERIENCE_LEVELS.advanced:
     case AI_EXPERIENCE_LEVELS.pro:
     default:
-      return nonEmptyString(modelPolicy.textPrimaryModel) ||
-        DEFAULT_AI_RUNTIME_SETTINGS.bot.modelPolicy.textPrimaryModel;
+      return resolveTextRouteModel(nonEmptyString(modelPolicy.textPrimaryModel) ||
+        DEFAULT_AI_RUNTIME_SETTINGS.bot.modelPolicy.textPrimaryModel);
   }
 }
 
@@ -6748,6 +6751,7 @@ async function authorizeAiUsage({
   requestId = "",
   resultType = "text",
   allowDegrade = true,
+  estimateCurrency = process.env.AI_ESTIMATE_CURRENCY,
 }) {
   if (!Object.values(AI_USAGE_KINDS).includes(kind)) {
     throw new HttpsError("invalid-argument", "Unbekannte KI-Aktion.");
@@ -6868,7 +6872,7 @@ async function authorizeAiUsage({
     const paidBudget = await preparePaidAiReservation({transaction,firestore:admin.firestore(),uid:auth.uid,
       enabled:process.env.AI_PAID_POLICY_V1_ENABLED === "true" && !profile.isStaff,
       now:Date.now(),request:{kind,requestId:nonEmptyString(requestId) || "",estimatedUnitMicros:normalizedEstimatedCostMicros,
-        estimateCurrency:process.env.AI_ESTIMATE_CURRENCY,weight:normalizedWeight,
+        estimateCurrency,weight:normalizedWeight,
         expectedPlan:effectiveEntitlement.plan,provider:normalizedProvider,model:normalizedModel}});
     if (!paidBudget.allowed) {
       denyReasonInTransaction = paidBudget.reason;
@@ -6880,7 +6884,7 @@ async function authorizeAiUsage({
       ownerBudget = await readOwnerAiBudget(transaction, ownerBudgetRef, monthKey, {
         estimatedCostMicros: normalizedEstimatedCostMicros,
         weight: normalizedWeight,
-        estimateCurrency: process.env.AI_ESTIMATE_CURRENCY,
+        estimateCurrency,
       });
       if (!ownerBudget.allowed) {
         denyReasonInTransaction = ownerBudget.reason;
@@ -9166,21 +9170,14 @@ async function generateTextWithModel({
   maxOutputTokens,
   onChunk = null,
 }) {
-  if (onChunk) {
-    return streamAiText({generateStream: (request) => ai.generateStream(request),
-      request: {model: vertexAI.model(modelName), prompt, config: {temperature, maxOutputTokens}},
-      onChunk});
-  }
-  const response = await ai.generate({
-    model: vertexAI.model(modelName),
-    prompt,
-    config: {
-      temperature,
-      maxOutputTokens,
-    },
+  let bounded;
+  try { bounded = boundedTextRequest({modelName, prompt, maxOutputTokens}); }
+  catch (error) { throw presentTextRouteError(error, HttpsError); }
+  return generateBoundedVertexText({modelName:bounded.modelName,prompt:bounded.prompt,
+    maxOutputTokens:bounded.config.maxOutputTokens,onChunk,
+    projectId:process.env.GCLOUD_PROJECT || admin.app().options.projectId,
+    getAccessToken:()=>admin.app().options.credential.getAccessToken(),
   });
-
-  return nonEmptyString(response.text);
 }
 
 async function generateAiTextReply({
@@ -9249,7 +9246,7 @@ async function generateAiTextReply({
   }
 
   const primaryModel = nonEmptyString(selectedModel) || botRuntime.modelPolicy.textPrimaryModel;
-  const fallbackModel = botRuntime.modelPolicy.textFallbackModel;
+  const fallbackModel = resolveTextRouteModel(botRuntime.modelPolicy.textFallbackModel);
   let reply = "";
   let resolvedSelectedModel = primaryModel;
   let fallbackActivated = false;
@@ -14873,7 +14870,8 @@ exports.generateAiText = onCall({
   const aiLevel = normalizeAiExperienceLevel(input.aiLevel);
   const selectedModel = resolveAiTextModelForLevel(aiLevel, runtimeSettings);
   const {usage, result: textResult} = await runAuthorizedAiText({
-    authorize: () => authorizeAiUsage({
+    authorize: async () => {
+      const usage = await authorizeAiUsage({
       auth: request.auth,
       kind: AI_USAGE_KINDS.text,
       provider: "google_vertex",
@@ -14885,9 +14883,17 @@ exports.generateAiText = onCall({
       resultType: "text",
       requestWeight: aiLevelRequestWeightMultiplier(aiLevel),
       aiLevel,
-      estimatedCostMicros: 12_000,
+      estimatedCostMicros: TEXT_ROUTE_RESERVATION,
+      estimateCurrency: "EUR",
       requestId: nonEmptyString(request.data?.requestId) || "",
-    }),
+      });
+      try {
+        await reserveTextRoute({firestore:admin.firestore(),uid:request.auth.uid,
+          requestId:nonEmptyString(request.data?.requestId) || crypto.randomUUID(),
+          readAccountWriteLifecycle,recordAccountWriteLifecycle});
+      } catch (error) { throw presentTextRouteError(error,HttpsError); }
+      return usage;
+    },
     generate: (usage) => generateAiTextReply({
       prompt: input.prompt,
       mode: input.mode,

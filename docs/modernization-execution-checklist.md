@@ -1,5 +1,9 @@
 # Modernisierung: verbindliche Umsetzungsliste
 
+## Sourcefreeze und Speicherbereinigung
+
+Der [Archiv-/Bereinigungsvertrag](source-freeze-and-cleanup-2026-10-30.md) sichert die zuvor separaten KI-/Kosten-/Versionsdateien als Quellcheckpoint. Ziel sind gleicher main-Stand auf GitHub und lokal, zusätzlich überprüfte externe Source-/Git-Sicherung und ausschließlich regenerierbare Projektcaches. Kein neuer Deploy oder Storeupload, kein Löschen von Medien/Secrets/Finanzdaten. Konkrete Speicher-/Prüfsummenresultate siehe Übergabe, nicht aus diesem Plan ableiten.
+
 ## Handbücher und optionaler Einstieg
 
 - [x] Achtteilige Offline-Tour aus einem gepflegten Hilfekatalog, Einstiege in Einstellungen und App-Hilfe beider Plattformen. Keine neue Hauptfläche oder Zusatzbibliothek; native Builds erfolgreich. Vier visuell geprüfte PDF-Handbücher mit insgesamt 16 Seiten, reproduzierbarer Generator und konkrete Kostenimportplanung ohne Aktivierung. [Umfang, Befunde, Rolloutvertrag](handbooks-and-rollout-2026-10-30.md).

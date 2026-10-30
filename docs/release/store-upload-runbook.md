@@ -1,6 +1,6 @@
 # 22kydwn Store Upload Runbook
 
-Last updated: 2026-10-23 CEST (1.0.6 candidate preparation; shop status remains owner-controlled).
+Last updated: 2026-10-30 Europe/Berlin (local 1.0.7 candidate preparation, not upload/review approval).
 Owner: Release Engineering
 
 Single source of truth for current release state: this file.
@@ -11,18 +11,24 @@ If any other release note conflicts with this runbook, follow this runbook.
 ### iOS
 - Bundle ID: `com.skydown.ios`
 - Display Name: `22kydwn` (from `SkydownApp-Info.plist`)
-- Version: `1.0.6` (local candidate)
-- Build: `10058` (candidate preparation 24.10.2026; upload/review separately verified)
+- Version: `1.0.7` (local candidate; availability in App Store Connect not yet checked)
+- Build: `10059` (local candidate 30.10.2026; no upload/review approval)
 - Team ID: `F3BNLG6L7P`
 
 ### Android
 - Application ID: `com.nash.skyos`
 - App Label: `22kydwn`
-- versionName: `1.0.6` (local candidate)
-- versionCode: `10058`
+- versionName: `1.0.7` (local candidate)
+- versionCode: `10059` (Play availability not yet checked)
 - Play Billing Library: `8.3.0`
 
 ## Current Release Status
+
+### 2026-10-30: 1.0.7 source candidate, not yet releasable
+
+Release preparation evidence: VERSION, Android versionName/versionCode and all Xcode target/configuration versions updated together to 1.0.7/10059. `scripts/release_identity_check.sh` passed for both identities/Firebase mappings. Android `assembleRelease bundleRelease` correctly failed before producing new release artifacts because upload signing is not configured in this checkout. No debug-signing bypass, no outputs deleted, no replacement key created. iOS unsigned Release compilation started; result below when available. Apple Distribution certificate exists locally, but that alone is no signed archive/export evidence. No fresh store version availability check or upload. Operator must supply/restore existing Play upload-key configuration, not invent a replacement key.
+
+Native Messenger-/Support-/Ownerchat modules are prepared on both platforms. The owner handles device acceptance; this is not an automatic visual-parity proof for subsequently added code. Realtime chat Rules and directChatRealtimeEnabled are live. The targeted notification/order/briefing server rollout and narrow owner-read Rules extension have since been completed, including both notification gates and bounded dispatch capacity. See [actual rollout evidence](../handbooks-and-rollout-2026-10-30.md). Native onboarding and notification UI still require the separately authorized app update; no upload or public release is implied. AI text transport was deployed separately and the operator confirmed a working reply; image/agent migration is not implied. Local version selection is not proof of available store version/build numbers. Existing 1.0.6 history below remains historical. Pending source/cost/version files are now consolidated for an archival checkpoint before local cache cleanup, not a new deployment.
 
 ### 2026-10-23 candidate preparation and direct console check
 

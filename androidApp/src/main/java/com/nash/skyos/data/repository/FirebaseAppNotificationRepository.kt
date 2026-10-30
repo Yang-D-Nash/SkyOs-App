@@ -4,19 +4,28 @@ import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.functions.FirebaseFunctions
 import com.google.firebase.functions.FirebaseFunctionsException
 import com.nash.skyos.data.callWithAppCheckRetry
-import com.nash.skyos.model.chat.*
+import com.nash.skyos.model.chat.AppNotificationItem
+import com.nash.skyos.model.chat.AppNotificationPage
+import com.nash.skyos.model.chat.AppNotificationRepository
+import com.nash.skyos.model.chat.AppNotificationTarget
+import com.nash.skyos.model.chat.ChatProfile
+import com.nash.skyos.model.chat.ChatSummary
+import com.nash.skyos.model.chat.SupportTicket
 import kotlinx.coroutines.CancellationException
 
 class FirebaseAppNotificationRepository(private val uid: String) : AppNotificationRepository {
-    private suspend fun call(action: String, values: Map<String, Any> = emptyMap()): Map<*, *> {
+    private fun requireAccountContext() {
         if (FirebaseAuth.getInstance().currentUser?.uid != uid) throw CancellationException()
+    }
+    private suspend fun call(action: String, values: Map<String, Any> = emptyMap()): Map<*, *> {
+        requireAccountContext()
         try {
             val result = FirebaseFunctions.getInstance("us-central1").callWithAppCheckRetry("notificationsV1", values + mapOf("action" to action, "uid" to uid))
-            if (FirebaseAuth.getInstance().currentUser?.uid != uid) throw CancellationException()
+            requireAccountContext()
             return result.data as? Map<*, *> ?: error("Ungültige Antwort.")
         } catch (cancel: CancellationException) { throw cancel }
         catch (error: Exception) {
-            if (FirebaseAuth.getInstance().currentUser?.uid != uid) throw CancellationException()
+            requireAccountContext()
             val message = when ((error as? FirebaseFunctionsException)?.code) {
                 FirebaseFunctionsException.Code.ABORTED -> "Einstellungen wurden inzwischen geändert. Bitte neu laden."
                 FirebaseFunctionsException.Code.RESOURCE_EXHAUSTED -> "Das Nutzungs- oder Gerätelimit ist erreicht. Bitte später erneut versuchen."

@@ -138,6 +138,7 @@ class CartViewModel : ViewModel() {
                 draft.shippingPostalCode, draft.shippingCity, draft.shippingCountry))
             _uiState.update { it.copy(hasSavedContact = true, contactDraftMessage = "Kontakt und Lieferadresse verschlüsselt auf diesem Gerät gespeichert.") }
         } catch (error: Exception) {
+            android.util.Log.w("CartPersistence", "save_contact_failed: ${error.javaClass.simpleName}")
             _uiState.update { it.copy(contactDraftMessage = "Kontaktdaten konnten nicht sicher gespeichert werden.") }
         }
     }
@@ -152,6 +153,7 @@ class CartViewModel : ViewModel() {
                 shippingCity = draft.city, shippingCountry = draft.country,
                 contactDraftMessage = "Gesicherte Angaben übernommen. Bitte vor der Bestellung prüfen.") }
         } catch (error: Exception) {
+            android.util.Log.w("CartPersistence", "restore_contact_failed: ${error.javaClass.simpleName}")
             _uiState.update { it.copy(contactDraftMessage = "Gesicherte Angaben konnten nicht übernommen werden. Bestehende Eingaben bleiben erhalten.") }
         }
     }
@@ -162,6 +164,7 @@ class CartViewModel : ViewModel() {
             com.nash.skyos.data.CheckoutPendingStore.removeContact(uid)
             _uiState.update { it.copy(hasSavedContact = false, contactDraftMessage = "Lokale Sicherung gelöscht. Aktuelle Eingaben und Bestellungen bleiben unverändert.") }
         } catch (error: Exception) {
+            android.util.Log.w("CartPersistence", "remove_contact_failed: ${error.javaClass.simpleName}")
             _uiState.update { it.copy(contactDraftMessage = "Lokale Sicherung konnte nicht gelöscht werden.") }
         }
     }

@@ -4,6 +4,7 @@ import android.util.Base64
 import com.google.firebase.functions.FirebaseFunctions
 import com.google.firebase.functions.FirebaseFunctionsException
 import com.nash.skyos.R
+import com.nash.skyos.util.rethrowCancellation
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.tasks.await
@@ -41,7 +42,7 @@ open class AiImageClient(
                         "aiLevel" to aiLevel,
                     )).await()
         } catch (error: Throwable) {
-            if (error is CancellationException) throw error
+            if (error is CancellationException) rethrowCancellation(error)
             if (error.serverAiIsUnavailable()) {
                 throw IllegalStateException(
                     AppTextResolver.string(R.string.ai_visual_error_server_plan_required),

@@ -2,7 +2,11 @@ package com.nash.skyos.ui.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.nash.skyos.model.chat.*
+import com.nash.skyos.model.chat.ChatMessage
+import com.nash.skyos.model.chat.ChatProfile
+import com.nash.skyos.model.chat.ChatSummary
+import com.nash.skyos.model.chat.DirectChatRecipient
+import com.nash.skyos.model.chat.DirectChatRepository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay

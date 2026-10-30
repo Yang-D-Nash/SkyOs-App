@@ -1,10 +1,29 @@
 package com.nash.skyos.ui.component
 
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -26,7 +45,10 @@ fun MerchDraftCreation(categories: List<MerchMaintenanceCategory>, busy: Boolean
     var submitted by remember { mutableStateOf(false) }
     var discard by remember { mutableStateOf(false) }
     LaunchedEffect(busy, error) {
-        if (submitted && !busy) { if (error == null) open = false; submitted = false }
+        if (submitted && !busy) {
+            if (error == null) { open = false }
+            submitted = false
+        }
     }
     Button(onClick = {
         id = "draft-${UUID.randomUUID()}"; name = ""; description = ""; colors = ""; sizes = ""; categoryId = ""; open = true

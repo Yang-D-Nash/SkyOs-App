@@ -4,6 +4,8 @@
 
 - [x] Achtteilige Offline-Tour aus einem gepflegten Hilfekatalog, Einstiege in Einstellungen und App-Hilfe beider Plattformen. Keine neue Hauptfläche oder Zusatzbibliothek; native Builds erfolgreich. Vier visuell geprüfte PDF-Handbücher mit insgesamt 16 Seiten, reproduzierbarer Generator und konkrete Kostenimportplanung ohne Aktivierung. [Umfang, Befunde, Rolloutvertrag](handbooks-and-rollout-2026-10-30.md).
 - [x] Owner übernimmt Geräteabnahme. Ein alter manueller April-Billing-Snapshot wurde als Grund der aktuellen Kostenlücke identifiziert; neue Diagnose unterscheidet Zeitraumfehler von 0 EUR. Automatischer Billingimport bleibt gesondert einzurichten.
+- [x] Nach ausdrücklicher Freigabe: 15 gezielte Serverexports bereitgestellt; private Ownerleserechte als eng begrenzte Live-Rules-Ergänzung nach 15 Emulatorassertionen veröffentlicht. Geräteindex READY, alle sechs Notificationexports ACTIVE samt Env-/Runtimefreigaben, Startkontingente 500 global/50 je Konto täglich. Keine Installation, Storefreigabe, Testpushs oder Replays. [Tatsächlicher Umfang/Rücknahme](handbooks-and-rollout-2026-10-30.md).
+- [x] GitHub-Hygienepfad auf echte Dateischreibweise korrigiert und erfolgreich gelaufen. 147 Android-Detekt-Befunde vollständig im lokalen Stand beseitigt; Kotlin und Detekt danach erfolgreich, keine Regelabschwächung. Breitere CI bleibt wegen noch zu prüfender Rollen-Testfixtures separat offen; kein pauschales Gesamtgrün.
 
 ## Konsolidierung Chat / Bestellungen / Benachrichtigungen
 

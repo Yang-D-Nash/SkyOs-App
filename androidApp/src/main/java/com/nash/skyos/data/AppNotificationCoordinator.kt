@@ -12,7 +12,10 @@ import com.google.firebase.functions.FirebaseFunctions
 import com.google.firebase.messaging.FirebaseMessaging
 import com.nash.skyos.MainActivity
 import com.nash.skyos.R
-import kotlinx.coroutines.*
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.tasks.await
@@ -36,7 +39,9 @@ object AppNotificationCoordinator {
     @Synchronized private fun installation(): String = prefs().getString("installation", null) ?: UUID.randomUUID().toString().also { prefs().edit().putString("installation", it).apply() }
     @Synchronized private fun nextGeneration(): Long = (prefs().getLong("generation", 0L) + 1L).also { prefs().edit().putLong("generation", it).apply() }
     @Synchronized fun start(appContext: Context) {
-        if (initialized) return; initialized = true; context = appContext.applicationContext
+        if (initialized) { return }
+        initialized = true
+        context = appContext.applicationContext
         val manager = NotificationManagerCompat.from(checkNotNull(context))
         mapOf("chats" to "Chats & Kontaktanfragen", "orders" to "Bestellungen & Zahlungen", "support" to "Support-Antworten").forEach { (key, title) ->
             manager.createNotificationChannel(NotificationChannelCompat.Builder("skyos_$key", NotificationManagerCompat.IMPORTANCE_DEFAULT).setName(title).setShowBadge(false).build())

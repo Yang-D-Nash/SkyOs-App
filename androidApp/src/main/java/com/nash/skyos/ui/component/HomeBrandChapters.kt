@@ -1,14 +1,39 @@
 package com.nash.skyos.ui.component
 
+import com.nash.skyos.ui.theme.SkydownHeroTitleTextStyle
+import com.nash.skyos.ui.theme.SkydownSectionTitleTextStyle
+
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Checkroom
+import androidx.compose.material.icons.filled.Code
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.filled.ExpandMore
+import androidx.compose.material.icons.filled.GraphicEq
+import androidx.compose.material.icons.filled.Remove
+import androidx.compose.material.icons.filled.Videocam
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -20,8 +45,13 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import com.nash.skyos.R
-import com.nash.skyos.ui.theme.*
-
+import com.nash.skyos.ui.theme.skydownAccent
+import com.nash.skyos.ui.theme.skydownAccentHighlight
+import com.nash.skyos.ui.theme.skydownAccentMystic
+import com.nash.skyos.ui.theme.skydownIsDarkPalette
+import com.nash.skyos.ui.theme.skydownSecondaryBackground
+import com.nash.skyos.ui.theme.skydownSecondaryText
+import com.nash.skyos.ui.theme.skydownText
 /** iOS HomeServicesOverview: numbered brand chapters, one open section, real destinations. */
 @Composable
 fun HomeBrandChapters(onOpenMerch: () -> Unit, onOpenStudio: (() -> Unit)?, onPrepareProject: () -> Unit) {

@@ -2,7 +2,9 @@ package com.nash.skyos.ui.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.nash.skyos.model.chat.*
+import com.nash.skyos.model.chat.ChatMessage
+import com.nash.skyos.model.chat.SupportChatRepository
+import com.nash.skyos.model.chat.SupportTicket
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow

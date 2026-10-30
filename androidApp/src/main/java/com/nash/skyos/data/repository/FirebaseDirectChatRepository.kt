@@ -7,7 +7,11 @@ import com.google.firebase.firestore.Query
 import com.google.firebase.firestore.MetadataChanges
 import com.google.firebase.functions.FirebaseFunctions
 import com.nash.skyos.data.callWithAppCheckRetry
-import com.nash.skyos.model.chat.*
+import com.nash.skyos.model.chat.ChatMessage
+import com.nash.skyos.model.chat.ChatPage
+import com.nash.skyos.model.chat.ChatProfile
+import com.nash.skyos.model.chat.ChatSummary
+import com.nash.skyos.model.chat.DirectChatRepository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow

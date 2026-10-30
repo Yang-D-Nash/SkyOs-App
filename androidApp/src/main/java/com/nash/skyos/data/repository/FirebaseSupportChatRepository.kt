@@ -3,7 +3,10 @@ package com.nash.skyos.data.repository
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.functions.FirebaseFunctions
 import com.nash.skyos.data.callWithAppCheckRetry
-import com.nash.skyos.model.chat.*
+import com.nash.skyos.model.chat.ChatMessage
+import com.nash.skyos.model.chat.SupportChatRepository
+import com.nash.skyos.model.chat.SupportMessages
+import com.nash.skyos.model.chat.SupportTicket
 import kotlinx.coroutines.CancellationException
 
 class FirebaseSupportChatRepository(private val uid: String) : SupportChatRepository {

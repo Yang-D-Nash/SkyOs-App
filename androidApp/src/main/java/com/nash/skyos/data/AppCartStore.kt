@@ -27,6 +27,7 @@ object AppCartStore {
     private val mutableSessionGeneration = MutableStateFlow(0L)
     val sessionGeneration: StateFlow<Long> = mutableSessionGeneration
 
+    @ConsistentCopyVisibility
     data class SessionLease internal constructor(val uid: String, internal val generation: Long)
 
     fun captureSession(uid: String): SessionLease {
@@ -106,6 +107,7 @@ object AppCartStore {
             mutableItems.value = emptyList()
             mutablePersistence.value = CartPersistenceState(restoring = false)
         } catch (error: Exception) {
+            android.util.Log.w("CartPersistence", "discard_cart_failed: ${error.javaClass.simpleName}")
             mutablePersistence.value = CartPersistenceState(restoring = false, needsReview = true,
                 message = "Auswahl konnte nicht sicher zurückgesetzt werden. Offene Checkouts bleiben unabhängig davon erhalten.")
         }
@@ -120,6 +122,7 @@ object AppCartStore {
             CheckoutPendingStore.saveCart(storageScope(), items.map { CheckoutSelection.from(it) })
             mutablePersistence.value = CartPersistenceState(restoring = false)
         } catch (error: Exception) {
+            android.util.Log.w("CartPersistence", "save_cart_failed: ${error.javaClass.simpleName}")
             mutablePersistence.value = CartPersistenceState(restoring = false,
                 message = "Auswahl ist sichtbar, konnte aber nicht dauerhaft gesichert werden. Bitte vor der Bestellung erneut sichern.")
         }

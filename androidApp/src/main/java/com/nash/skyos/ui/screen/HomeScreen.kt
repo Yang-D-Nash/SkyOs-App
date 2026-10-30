@@ -4045,7 +4045,7 @@ private suspend fun requestFounderBriefingFromCallable(
             else -> context.getString(R.string.home_owner_briefing_empty_body)
         }
         Log.e("FounderBriefing", "Briefing leer. $debugSummary | callableMessage=$errMessage")
-        throw IllegalStateException(userMessage)
+        error(userMessage)
     }
     val rawBriefingMeta = data["briefingMeta"]
         ?: resolvedRoot["briefingMeta"]

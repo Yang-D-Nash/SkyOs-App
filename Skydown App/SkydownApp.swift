@@ -21,6 +21,10 @@ func skydownDebugLog(_ items: Any..., separator: String = " ", terminator: Strin
 }
 
 final class SkydownApplicationDelegate: NSObject, UIApplicationDelegate {
+    func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
+        AppNotificationCoordinator.shared.start()
+        return true
+    }
     func application(_ application: UIApplication, didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data) {
         PushTokenSyncService.shared.cacheAPNSToken(deviceToken)
     }
@@ -40,6 +44,7 @@ struct SkydownApp: App {
     var body: some Scene {
         WindowGroup {
             SkydownLaunchShell()
+                .modifier(NotificationPresentation())
                 .environmentObject(services)
                 .environmentObject(services.featureFlags)
                 .environmentObject(services.authManager)

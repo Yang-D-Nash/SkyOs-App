@@ -45,6 +45,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.ChatBubbleOutline
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Language
@@ -207,6 +208,7 @@ fun HomeScreen(
     onOpenShop: (() -> Unit)? = null,
     onOpenProfile: () -> Unit = {},
     onOpenSettings: () -> Unit = {},
+    onOpenChats: (() -> Unit)? = null,
     onGuestSignIn: (() -> Unit)? = null,
     onOpenWorkflow: (() -> Unit)? = null,
     onOpenWorkflowWithPrompt: ((String) -> Unit)? = null,
@@ -438,6 +440,14 @@ fun HomeScreen(
                         onOpenSettings = onOpenSettings,
                         onGuestSignIn = onGuestSignIn,
                     ) {
+                        onOpenChats?.let { open ->
+                            SkydownPremiumIconAction(
+                                icon = androidx.compose.material.icons.Icons.Default.ChatBubbleOutline,
+                                contentDescription = "Chats", onClick = open,
+                                accent = MaterialTheme.colorScheme.primary,
+                                shape = RoundedCornerShape(SkydownUiTokens.fullCapsuleRadius),
+                            )
+                        }
                         SkydownPremiumIconAction(
                             icon = if (onOpenWorkflow != null) {
                                 Icons.Default.AutoAwesome
@@ -570,12 +580,17 @@ fun HomeScreen(
                             }
                         }
                         HomeAnimatedItem(order = 1) {
-                            HomeUtilityRow(
-                                onOpenMusic = openMusicDestination,
-                                onOpenVideos = openVideoDestination,
-                                onOpenMerch = onOpenShop ?: onOpenCart,
-                                onOpenSettings = onOpenSettings,
-                            )
+                            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                                onOpenChats?.let { open ->
+                                    com.nash.skyos.ui.component.DirectChatHomeEntry(onOpen = open)
+                                }
+                                HomeUtilityRow(
+                                    onOpenMusic = openMusicDestination,
+                                    onOpenVideos = openVideoDestination,
+                                    onOpenMerch = onOpenShop ?: onOpenCart,
+                                    onOpenSettings = onOpenSettings,
+                                )
+                            }
                         }
                         HomeServicesOverview(
                             onOpenMerch = onOpenShop ?: onOpenCart,

@@ -22,9 +22,11 @@ data class ManualFulfillmentDraft(
     val status: String = "preparing", val reference: String = "", val tracking: String = "",
     val trackingURL: String = "", val currency: String = "EUR", val production: String = "",
     val shipping: String = "", val other: String = "",
+    val carrier: String = "",
 ) {
     fun record(revision: Int): ManualFulfillmentRecord {
         require(status in listOf("preparing", "ordered", "shipped", "completed")) { "Unbekannter Bearbeitungsstatus." }
+        require(carrier in com.nash.skyos.data.ManualFulfillmentPresentation.carriers) { "Unbekannter Versanddienstleister." }
         require(reference.length <= 120 && tracking.length <= 150 && trackingURL.length <= 1000) { "Referenz oder Trackingangabe ist zu lang." }
         require(listOf(reference, tracking, trackingURL).none { raw -> raw.any { it.code < 32 } }) { "Steuerzeichen sind nicht erlaubt." }
         require(status == "preparing" || reference.isNotBlank()) { "PODpartner-Bestellnummer fehlt." }
@@ -38,7 +40,7 @@ data class ManualFulfillmentDraft(
         val code = currency.trim().uppercase(Locale.ROOT)
         require(code in listOf("EUR", "USD", "GBP", "CHF", "CAD", "AUD", "NZD", "SEK", "NOK", "DKK", "PLN", "CZK")) { "Diese Kostenwährung ist nicht freigegeben." }
         return ManualFulfillmentRecord(revision, status, reference.trim(), tracking.trim(), trackingURL.trim(), code,
-            minor(production), minor(shipping), minor(other))
+            minor(production), minor(shipping), minor(other), shippingCarrier = carrier)
     }
 
     private fun minor(raw: String): Long? {
@@ -99,7 +101,7 @@ class ManualFulfillmentViewModel(
                 if (!valid()) { invalidate(); return@launch }
                 fun amount(value: Long?) = value?.let { BigDecimal.valueOf(it, 2).toPlainString() }.orEmpty()
                 val draft = ManualFulfillmentDraft(record.status, record.supplierReference, record.trackingNumber,
-                    record.trackingURL, record.currency, amount(record.productionMinor), amount(record.shippingMinor), amount(record.otherMinor))
+                    record.trackingURL, record.currency, amount(record.productionMinor), amount(record.shippingMinor), amount(record.otherMinor), carrier = record.shippingCarrier)
                 mutable.update { it.copy(draft = draft, saved = draft, revision = record.revision, loaded = true,
                     message = "Serverstand geladen · Revision ${record.revision}") }
                 refreshDetails()

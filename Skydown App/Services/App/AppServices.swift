@@ -143,6 +143,7 @@ final class PushTokenSyncService: NSObject, PushTokenSyncServicing, MessagingDel
         guard !normalizedToken.isEmpty else { return }
         defaults.set(normalizedToken, forKey: tokenDefaultsKey)
         lastSyncedFingerprint = nil
+        Task { @MainActor in await AppNotificationCoordinator.shared.syncDevice() }
         let uid = Auth.auth().currentUser?.uid.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         guard !uid.isEmpty else { return }
         Task {

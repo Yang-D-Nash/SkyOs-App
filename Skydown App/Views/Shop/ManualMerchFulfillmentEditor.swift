@@ -14,31 +14,41 @@ struct ManualMerchFulfillmentEditor: View {
         Form {
             Section("Manuelle PODpartner-Abwicklung") {
                 Text(store.orderID).font(.caption.monospaced()).textSelection(.enabled)
+                Text("Gespeichert: \(ManualFulfillmentPresentation.title(store.savedStatus))").font(.caption).foregroundStyle(.secondary)
                 Picker("Bearbeitung", selection: $store.status) {
-                    Text("Vorbereiten").tag("preparing")
-                    Text("Bei PODpartner bestellt").tag("ordered")
-                    Text("Versendet").tag("shipped")
-                    Text("Abgeschlossen").tag("completed")
+                    ForEach(store.statusChoices, id: \.self) { value in Text(ManualFulfillmentPresentation.title(value)).tag(value) }
                 }
+                .pickerStyle(.menu)
                 SkydownTextInput(title: "PODpartner-Bestellnummer", text: $store.supplierReference, colorScheme: colorScheme, placeholder: "PODpartner-Bestellnummer", keyboardType: .asciiCapable, showsKeyboardDone: false)
                 Text("Erst die externe Bestellung prüfen und dann dokumentieren. Schritte einzeln speichern; keine Rücksetzung und keine neue Bestellung durch diese Ansicht.")
                     .font(.caption).foregroundStyle(.secondary)
             }
             .disabled(!store.loaded)
             Section("Tatsächliche Lieferantenkosten") {
-                SkydownTextInput(title: "Währung, z. B. EUR", text: $store.currency, colorScheme: colorScheme, placeholder: "Währung, z. B. EUR", keyboardType: .asciiCapable, capitalization: .characters, showsKeyboardDone: false)
-                SkydownTextInput(title: "Produktion", text: $store.production, colorScheme: colorScheme, placeholder: "Unbekannt", keyboardType: .decimalPad, errorMessage: ManualFulfillmentCostInput.errorMessage(for: store.production), showsKeyboardDone: false)
-                SkydownTextInput(title: "Lieferantenversand", text: $store.shipping, colorScheme: colorScheme, placeholder: "Unbekannt", keyboardType: .decimalPad, errorMessage: ManualFulfillmentCostInput.errorMessage(for: store.shipping), showsKeyboardDone: false)
-                SkydownTextInput(title: "Weitere Kosten / Abgaben", text: $store.other, colorScheme: colorScheme, placeholder: "Unbekannt", keyboardType: .decimalPad, errorMessage: ManualFulfillmentCostInput.errorMessage(for: store.other), showsKeyboardDone: false)
-                Text("Leer = unbekannt, 0 = ausdrücklich keine Kosten. Werte gemäß Lieferantenbeleg in dessen Währung. Noch keine Vorsteueraufteilung, Umrechnung oder endgültige Gewinnabrechnung.")
-                    .font(.caption).foregroundStyle(.secondary)
+                DisclosureGroup("Private Kosten bearbeiten (optional)") {
+                    SkydownTextInput(title: "Währung, z. B. EUR", text: $store.currency, colorScheme: colorScheme, placeholder: "Währung, z. B. EUR", keyboardType: .asciiCapable, capitalization: .characters, showsKeyboardDone: false)
+                    SkydownTextInput(title: "Produktion", text: $store.production, colorScheme: colorScheme, placeholder: "Unbekannt", keyboardType: .decimalPad, errorMessage: ManualFulfillmentCostInput.errorMessage(for: store.production), showsKeyboardDone: false)
+                    SkydownTextInput(title: "Lieferantenversand", text: $store.shipping, colorScheme: colorScheme, placeholder: "Unbekannt", keyboardType: .decimalPad, errorMessage: ManualFulfillmentCostInput.errorMessage(for: store.shipping), showsKeyboardDone: false)
+                    SkydownTextInput(title: "Weitere Kosten / Abgaben", text: $store.other, colorScheme: colorScheme, placeholder: "Unbekannt", keyboardType: .decimalPad, errorMessage: ManualFulfillmentCostInput.errorMessage(for: store.other), showsKeyboardDone: false)
+                    Text("Leer = unbekannt, 0 = ausdrücklich keine Kosten. Werte gemäß Lieferantenbeleg in dessen Währung. Noch keine Vorsteueraufteilung, Umrechnung oder endgültige Gewinnabrechnung.")
+                        .font(.caption).foregroundStyle(.secondary)
+                }
             }
             .disabled(!store.loaded)
             Section("Versand") {
+                Picker("Versanddienstleister (optional)", selection: $store.shippingCarrier) {
+                    ForEach(ManualFulfillmentPresentation.carriers, id: \.self) { value in Text(ManualFulfillmentPresentation.carrierTitle(value)).tag(value) }
+                }
                 SkydownTextInput(title: "Sendungsnummer", text: $store.trackingNumber, colorScheme: colorScheme, placeholder: "Sendungsnummer", keyboardType: .asciiCapable, showsKeyboardDone: false)
                 SkydownTextInput(title: "Tracking-Link (HTTPS)", text: $store.trackingURL, colorScheme: colorScheme, placeholder: "Tracking-Link (HTTPS)", keyboardType: .URL, showsKeyboardDone: false)
             }
             .disabled(!store.loaded)
+            Section("Vorschau für den Kunden") {
+                Text(ManualFulfillmentPresentation.title(store.status)).font(.headline)
+                if !store.trackingNumber.isEmpty { Text("Sendungsnummer: \(store.trackingNumber)").textSelection(.enabled) }
+                Text("Erst Speichern aktualisiert die Bestellung. Bei freigegebenen Benachrichtigungen kann danach ein Hinweis versendet werden. Der Picker bestellt und bezahlt nichts.")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
             if !store.loaded && !store.busy {
                 Section("Serverzugriff erforderlich") {
                     SkydownStatusCard(
@@ -60,7 +70,7 @@ struct ManualMerchFulfillmentEditor: View {
             SkydownActionGroup {
                 SkydownBrandActionButton(
                     title: "Änderungen dokumentieren", accent: AppColors.accent(for: colorScheme),
-                    colorScheme: colorScheme, isEnabled: store.loaded && !store.busy,
+                    colorScheme: colorScheme, isEnabled: store.loaded && !store.busy && store.hasUnsavedChanges,
                     action: { Task { await store.save() } }
                 )
                 SkydownBrandActionButton(

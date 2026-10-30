@@ -16,6 +16,8 @@ function normalizeManualFulfillment(data) {
   const supplierReference = text(data.supplierReference, 120);
   const trackingNumber = text(data.trackingNumber, 150);
   const trackingURL = text(data.trackingURL, 1000);
+  const shippingCarrier = data.shippingCarrier == null ? null : text(data.shippingCarrier, 30);
+  if (shippingCarrier !== null && !["", "dhl", "hermes", "dpd", "gls", "ups", "fedex", "other"].includes(shippingCarrier)) throw new Error("Ungueltiger Versanddienstleister.");
   if (trackingURL) {
     const url = new URL(trackingURL);
     if (url.protocol !== "https:" || url.username || url.password || !url.hostname) throw new Error("Tracking benoetigt eine HTTPS-Adresse ohne Zugangsdaten.");
@@ -32,7 +34,7 @@ function normalizeManualFulfillment(data) {
     if (value !== null && (!Number.isSafeInteger(value) || value < 0 || value > 100000000)) throw new Error("Kosten muessen bekannte Centbetraege oder null sein.");
     costs[field] = value;
   }
-  return {orderId, expectedRevision: data.expectedRevision, status, supplierReference, trackingNumber, trackingURL, currency, ...costs};
+  return {orderId, expectedRevision: data.expectedRevision, status, supplierReference, trackingNumber, trackingURL, shippingCarrier, currency, ...costs};
 }
 
 function assertManualTransition(previous, next) {

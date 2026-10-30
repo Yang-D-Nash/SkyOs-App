@@ -17,6 +17,9 @@ final class ManualMerchFulfillmentStore: ObservableObject {
     @Published var supplierReference = ""
     @Published var trackingNumber = ""
     @Published var trackingURL = ""
+    @Published var shippingCarrier = ""
+    var savedStatus: String { savedEditSnapshot?.first ?? "preparing" }
+    var statusChoices: [String] { ManualFulfillmentPresentation.choices(after: savedStatus) }
     @Published var currency = "EUR"
     @Published var production = ""
     @Published var shipping = ""
@@ -27,7 +30,7 @@ final class ManualMerchFulfillmentStore: ObservableObject {
     @Published private(set) var feedbackKind: FeedbackKind = .information
     @Published private(set) var savedEditSnapshot: [String]?
     private var editSnapshot: [String] {
-        [status, supplierReference, trackingNumber, trackingURL, currency, production, shipping, other]
+        [status, supplierReference, trackingNumber, trackingURL, currency, production, shipping, other, shippingCarrier]
     }
     var hasUnsavedChanges: Bool { savedEditSnapshot.map { $0 != editSnapshot } ?? false }
 
@@ -49,6 +52,7 @@ final class ManualMerchFulfillmentStore: ObservableObject {
                 self.supplierReference = ""
                 self.trackingNumber = ""
                 self.trackingURL = ""
+                self.shippingCarrier = ""
                 self.production = ""
                 self.shipping = ""
                 self.other = ""
@@ -78,6 +82,7 @@ final class ManualMerchFulfillmentStore: ObservableObject {
             supplierReference = data.supplierReference
             trackingNumber = data.trackingNumber
             trackingURL = data.trackingURL
+            shippingCarrier = data.shippingCarrier
             currency = data.currency
             func amount(_ minor: Int?) -> String { minor.map { (Double($0) / 100).adminDecimal } ?? "" }
             production = amount(data.productionMinor); shipping = amount(data.shippingMinor); other = amount(data.otherMinor)
@@ -95,7 +100,7 @@ final class ManualMerchFulfillmentStore: ObservableObject {
         do { costs = try [production, shipping, other].map(ManualFulfillmentCostInput.minorUnits) }
         catch { message = error.localizedDescription; feedbackKind = .error; return }
         let fulfillment = ManualMerchFulfillment(revision: revision, status: status,
-            supplierReference: supplierReference, trackingNumber: trackingNumber, trackingURL: trackingURL,
+            supplierReference: supplierReference, trackingNumber: trackingNumber, trackingURL: trackingURL, shippingCarrier: shippingCarrier,
             currency: currency, productionMinor: costs[0], shippingMinor: costs[1], otherMinor: costs[2])
         let submittedSnapshot = editSnapshot
         busy = true

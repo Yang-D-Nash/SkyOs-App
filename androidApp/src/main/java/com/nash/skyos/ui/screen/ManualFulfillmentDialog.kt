@@ -48,6 +48,7 @@ fun ManualFulfillmentDialog(orderID: String, onClose: () -> Unit) {
     val model: ManualFulfillmentViewModel = viewModel(viewModelStoreOwner = owner, key = "manual-$orderID", factory = factory)
     val state by model.state.collectAsStateWithLifecycle()
     var confirmation by remember { mutableStateOf<String?>(null) }
+    var showCosts by remember { mutableStateOf(false) }
     fun close() { if (!state.busy) { if (state.dirty) confirmation = "close" else onClose() } }
     Dialog(onDismissRequest = { close() }, properties = DialogProperties(usePlatformDefaultWidth = false, dismissOnBackPress = false)) {
         BackHandler { close() }
@@ -60,25 +61,27 @@ fun ManualFulfillmentDialog(orderID: String, onClose: () -> Unit) {
                 state.message?.let { Text(it, color = MaterialTheme.colorScheme.primary) }
                 if (!state.invalidated) {
                     Text("Bearbeitung · Revision ${state.revision}", style = MaterialTheme.typography.titleMedium)
-                    for ((value, label) in listOf("preparing" to "Vorbereiten", "ordered" to "Bei PODpartner bestellt",
-                        "shipped" to "Versendet", "completed" to "Abgeschlossen")) {
-                        TextButton(onClick = { model.edit { it.copy(status = value) } }, enabled = state.loaded && !state.busy) {
-                            Text(if (state.draft.status == value) "● $label" else label)
-                        }
-                    }
+                    com.nash.skyos.ui.component.ManualFulfillmentStatusPicker(state.draft.status, state.saved?.status ?: "preparing", state.loaded && !state.busy) { value -> model.edit { it.copy(status = value) } }
                     Text("Schritte einzeln speichern. Keine Rücksetzung; falsche externe Referenzen sind ein Supportfall.")
                     @Composable fun field(label: String, value: String, change: (String) -> Unit) {
                         OutlinedTextField(value, change, label = { Text(label) }, modifier = Modifier.fillMaxWidth(),
                             enabled = state.loaded && !state.busy, singleLine = true)
                     }
                     field("PODpartner-Bestellnummer", state.draft.reference) { value -> model.edit { it.copy(reference = value) } }
-                    field("Kostenwährung (z. B. EUR)", state.draft.currency) { value -> model.edit { it.copy(currency = value) } }
-                    field("Produktion", state.draft.production) { value -> model.edit { it.copy(production = value) } }
-                    field("Lieferantenversand", state.draft.shipping) { value -> model.edit { it.copy(shipping = value) } }
-                    field("Weitere Kosten / Abgaben", state.draft.other) { value -> model.edit { it.copy(other = value) } }
-                    Text("Leer = unbekannt, 0 = ausdrücklich keine Kosten. Belegwährung verwenden. Keine Vorsteueraufteilung oder endgültige Gewinnabrechnung.")
+                    TextButton(onClick = { showCosts = !showCosts }) { Text(if (showCosts) "Private Kosten zuklappen" else "Private Kosten bearbeiten (optional)") }
+                    if (showCosts) {
+                        field("Kostenwährung (z. B. EUR)", state.draft.currency) { value -> model.edit { it.copy(currency = value) } }
+                        field("Produktion", state.draft.production) { value -> model.edit { it.copy(production = value) } }
+                        field("Lieferantenversand", state.draft.shipping) { value -> model.edit { it.copy(shipping = value) } }
+                        field("Weitere Kosten / Abgaben", state.draft.other) { value -> model.edit { it.copy(other = value) } }
+                        Text("Leer = unbekannt, 0 = ausdrücklich keine Kosten. Belegwährung verwenden. Keine Vorsteueraufteilung oder endgültige Gewinnabrechnung.")
+                    }
+                    com.nash.skyos.ui.component.ManualFulfillmentCarrierPicker(state.draft.carrier, state.loaded && !state.busy) { value -> model.edit { it.copy(carrier = value) } }
                     field("Sendungsnummer", state.draft.tracking) { value -> model.edit { it.copy(tracking = value) } }
                     field("Tracking-Link (HTTPS)", state.draft.trackingURL) { value -> model.edit { it.copy(trackingURL = value) } }
+                    Text("Vorschau für den Kunden: ${com.nash.skyos.data.ManualFulfillmentPresentation.title(state.draft.status)}", style = MaterialTheme.typography.titleMedium)
+                    if (state.draft.tracking.isNotBlank()) Text("Sendungsnummer: ${state.draft.tracking}")
+                    Text("Erst Speichern aktualisiert die Bestellung. Bei freigegebenen Benachrichtigungen kann danach ein Hinweis versendet werden. Der Picker bestellt und bezahlt nichts.", style = MaterialTheme.typography.bodySmall)
                     Button(onClick = model::save, enabled = state.loaded && !state.busy && state.dirty) { Text("Änderungen dokumentieren") }
                     TextButton(onClick = { if (state.dirty) confirmation = "reload" else model.load() }, enabled = !state.busy) { Text("Serverstand neu laden") }
                     Text("Historie", style = MaterialTheme.typography.titleMedium)

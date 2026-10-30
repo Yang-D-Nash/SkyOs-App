@@ -54,6 +54,7 @@ private enum AIHubMode: String, CaseIterable, Identifiable {
 }
 
 private enum MainTabModal: Identifiable, Equatable {
+    case notifications
     case chats
     case settings
     case profile
@@ -62,6 +63,7 @@ private enum MainTabModal: Identifiable, Equatable {
 
     var id: String {
         switch self {
+        case .notifications: return "notifications"
         case .chats: return "chats"
         case .settings: return "settings"
         case .profile: return "profile"
@@ -173,6 +175,9 @@ struct MainTabView: View {
             }
         }
         .skydownPremiumInputSurface()
+        .onReceive(AppNotificationCoordinator.shared.$showCenter) { show in
+            if show { AppNotificationCoordinator.shared.showCenter = false; presentModal(.notifications) }
+        }
         .accentColor(selectedTabAccent)
         .background {
             AppColors.primaryBackground(for: currentScheme)
@@ -393,6 +398,13 @@ struct MainTabView: View {
     @ViewBuilder
     private func modalContent(for modal: MainTabModal) -> some View {
         switch modal {
+        case .notifications:
+            if let uid = authManager.userSession?.id {
+                AppNotificationCenterView(uid: uid, initialEventID: AppNotificationCoordinator.shared.pendingEventID).id(uid)
+            } else {
+                ContentUnavailableView("Bitte anmelden", systemImage: "person.crop.circle",
+                    description: Text("Deine Benachrichtigungen sind nur in deinem angemeldeten Konto sichtbar."))
+            }
         case .chats:
             if let uid = authManager.userSession?.id {
                 DirectChatView(uid: uid, isOwner: isOwner,
@@ -454,6 +466,7 @@ struct MainTabView: View {
     private func presentLogin(_ context: AuthEntryContext) {
         resumesAfterLogin = false
         switch modalPresentation.activeItem {
+        case .notifications: loginReturnModal = .notifications
         case .chats: loginReturnModal = .chats
         case .cart: loginReturnModal = .cart
         case .profile: loginReturnModal = .profile

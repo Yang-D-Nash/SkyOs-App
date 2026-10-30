@@ -34,6 +34,7 @@ fun SettingsNotificationCard(enabled: Boolean, onManage: () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp),
         modifier = Modifier.testTag("settings.notifications.status")) {
         SectionHeader(stringResource(R.string.settings_notifications_title))
+        com.nash.skyos.ui.screen.AppNotificationSettingsEntry()
         Surface(shape = RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.surfaceContainer,
             modifier = Modifier.fillMaxWidth().semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite }) {
             Row(Modifier.padding(12.dp), verticalAlignment = Alignment.Top,

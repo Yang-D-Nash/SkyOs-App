@@ -37,4 +37,6 @@ data class Order(
     val items: List<OrderItem>,
     val isCompleted: Boolean,
     val timestampEpochMillis: Long,
+    val shippingCarrier: String? = null,
+    val fulfillmentUpdatedAtEpochMillis: Long? = null,
 )

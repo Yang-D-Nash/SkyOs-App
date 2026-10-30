@@ -1,0 +1,61 @@
+import SwiftUI
+
+/// Relationship presentation only; actions remain server-authorized in the feature store.
+struct DirectChatRelationshipCard: View {
+    let chat: DirectChatSummary
+    let busy: Bool
+    let accountDisabled: Bool
+    let onAccept: () -> Void
+    let onBlock: () -> Void
+    @Environment(\.colorScheme) private var scheme
+    private var pending: Bool { chat.status == "pending" }
+    private var title: String {
+        if pending { return chat.incoming ? "Du entscheidest, wer dir schreibt" : "Anfrage gesendet" }
+        return chat.status == "blocked" ? "Kontakt blockiert" : "Gespräch nicht verfügbar"
+    }
+    private var explanation: String {
+        if pending {
+            return chat.incoming ? "\(chat.peer.name) möchte mit dir schreiben. Nachrichten sind erst nach deiner Annahme möglich." :
+                "Sobald \(chat.peer.name) annimmt, könnt ihr hier schreiben. Du musst keine weitere Anfrage senden."
+        }
+        return chat.status == "blocked" ? "Nachrichten sind gesperrt. Entsperren ist derzeit nicht verfügbar." :
+            "Aktualisiere das Gespräch, um den aktuellen Status zu laden."
+    }
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Image(systemName: pending ? "person.crop.circle.badge.questionmark" : "hand.raised")
+                .font(.title2).foregroundStyle(AppColors.accent(for: scheme)).accessibilityHidden(true)
+            Text(title).font(.headline)
+            Text(explanation).font(.subheadline).foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+            if pending {
+                if chat.incoming {
+                    Button("Anfrage annehmen", action: onAccept).buttonStyle(.borderedProminent)
+                        .disabled(busy || accountDisabled)
+                }
+                Button("Kontakt blockieren", role: .destructive, action: onBlock)
+                    .buttonStyle(.bordered).disabled(busy)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading).padding(16)
+        .background(AppColors.secondaryBackground(for: scheme), in: RoundedRectangle(cornerRadius: 18))
+    }
+}
+
+struct DirectChatEmptyConversation: View {
+    let busy: Bool
+    let failed: Bool
+    var body: some View {
+        VStack(alignment: .center, spacing: 12) {
+            if busy { ProgressView() }
+            else { Image(systemName: failed ? "exclamationmark.bubble" : "bubble.left.and.bubble.right").font(.title).accessibilityHidden(true) }
+            Text(busy ? "Nachrichten werden geladen …" : failed ? "Bitte prüfe den Chat-Hinweis" : "Euer Gespräch beginnt hier")
+                .font(.headline)
+            if !busy {
+                Text(failed ? "Oben findest du die Erklärung. Dein Entwurf bleibt erhalten." :
+                    "Sag Hallo. Deine Nachricht wird erst gesendet, wenn du auf den Sendepfeil tippst.")
+                    .font(.subheadline).foregroundStyle(.secondary).multilineTextAlignment(.center)
+            }
+        }.frame(maxWidth: .infinity).padding(24)
+    }
+}

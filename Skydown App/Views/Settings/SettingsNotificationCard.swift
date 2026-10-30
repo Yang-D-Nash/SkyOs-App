@@ -22,6 +22,7 @@ struct SettingsNotificationCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingCompact) {
+            AppNotificationSettingsEntry()
             Text(AppLocalized.text("settings.notifications.title", fallback: "Benachrichtigungen"))
                 .font(.headline).foregroundStyle(AppColors.text(for: colorScheme))
                 .accessibilityAddTraits(.isHeader)

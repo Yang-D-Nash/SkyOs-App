@@ -33,7 +33,7 @@ struct SupportConversationView: View {
                 VStack(alignment: message.own ? .trailing : .leading, spacing: 5) {
                     Text(message.own ? "Du" : "Gesprächspartner").font(.caption).foregroundStyle(.secondary)
                     Text(message.text).textSelection(.enabled)
-                    Text(message.sentAt, style: .time).font(.caption2).foregroundStyle(.secondary)
+                    DirectChatMessageActions(text: message.text, sentAt: message.sentAt)
                 }.frame(maxWidth: .infinity, alignment: message.own ? .trailing : .leading)
             }
         }
@@ -41,7 +41,7 @@ struct SupportConversationView: View {
         .navigationBarTitleDisplayMode(.inline)
         .safeAreaInset(edge: .bottom) {
             if store.canSend {
-                DirectChatComposer(draft: $draft, busy: store.busy) {
+                DirectChatComposer(draft: $draft, busy: store.busy, sending: store.busy) {
                     let submitted = draft
                     Task { if await store.send(text: submitted), draft == submitted { draft = "" } }
                 }

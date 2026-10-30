@@ -1445,6 +1445,47 @@ service cloud.firestore {
       allow create, update, delete: if canManageVideoCatalog() && documentId == "publicConfig";
     }
 
+    // Explicit opt-in. Clients can observe bounded windows, never mutate chat state.
+    function chatRealtimeAccount(uid) {
+      return accountWritesAllowed(uid)
+        && exists(/databases/$(database)/documents/directChatAccounts/$(uid))
+        && get(/databases/$(database)/documents/directChatAccounts/$(uid)).data.get('disabled', false) == false;
+    }
+
+    function chatRealtimeAllowed() {
+      return signedIn()
+        && request.auth.token.firebase.sign_in_provider != 'anonymous'
+        && runtimeConfigExists()
+        && runtimeConfig().get('directChatRealtimeEnabled', false) == true
+        && runtimeConfig().get('directChatEnabled', false) == true
+        && runtimeConfig().get('directChatModerationReady', false) == true
+        && runtimeConfig().get('directChatDeletionReady', false) == true
+        && runtimeConfig().get('lockdown', false) == false
+        && runtimeConfig().get('userWritesEnabled', true) == true
+        && chatRealtimeAccount(request.auth.uid);
+    }
+
+    function chatRealtimeMember(chatId) {
+      let chat = get(/databases/$(database)/documents/directChats/$(chatId)).data;
+      return chat.status == 'active' && chat.members.size() == 2
+        && request.auth.uid in chat.members
+        && chatRealtimeAccount(chat.members[0]) && chatRealtimeAccount(chat.members[1]);
+    }
+
+    match /directChatInboxes/{uid}/items/{itemId} {
+      allow get: if isSelf(uid) && chatRealtimeAllowed();
+      allow list: if isSelf(uid) && chatRealtimeAllowed()
+        && request.query.limit != null && request.query.limit <= 30;
+      allow write: if false;
+    }
+
+    match /directChats/{chatId}/messages/{messageId} {
+      allow get: if chatRealtimeAllowed() && chatRealtimeMember(chatId);
+      allow list: if chatRealtimeAllowed() && chatRealtimeMember(chatId)
+        && request.query.limit != null && request.query.limit <= 40;
+      allow write: if false;
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }

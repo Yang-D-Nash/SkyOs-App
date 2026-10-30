@@ -108,8 +108,9 @@ final class FirebaseDirectChatService: DirectChatServing {
         return DirectChatPage(items: items.reversed(), cursor: next)
     }
 
-    func send(chatID: String, text: String, messageID: String) async throws {
+    func send(chatID: String, text: String, messageID: String) async throws -> String {
         _ = try await call("send", ["chatID": chatID, "text": text, "messageID": messageID])
+        return "\(uid)_\(messageID)"
     }
 
     func act(_ action: String, chatID: String, reason: String?) async throws {

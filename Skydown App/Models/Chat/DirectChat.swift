@@ -33,6 +33,17 @@ protocol DirectChatServing {
     func inbox(cursor: String?) async throws -> DirectChatPage<DirectChatSummary>
     func request(handle: String) async throws
     func messages(chatID: String, cursor: String?) async throws -> DirectChatPage<DirectChatMessage>
-    func send(chatID: String, text: String, messageID: String) async throws
+    func send(chatID: String, text: String, messageID: String) async throws -> String
     func act(_ action: String, chatID: String, reason: String?) async throws
+}
+
+/// SDK-free, account-bound observation. Tokens are explicitly removed on background/navigation.
+@MainActor
+protocol DirectChatObservation: AnyObject { func cancel() }
+
+@MainActor
+protocol DirectChatLiveServing {
+    func watchInbox(_ receive: @escaping (Result<DirectChatPage<DirectChatSummary>, Error>) -> Void) -> any DirectChatObservation
+    func watchMessages(chatID: String,
+        receive: @escaping (Result<DirectChatPage<DirectChatMessage>, Error>) -> Void) -> any DirectChatObservation
 }

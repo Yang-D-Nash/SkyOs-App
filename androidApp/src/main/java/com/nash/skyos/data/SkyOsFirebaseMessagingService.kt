@@ -7,9 +7,15 @@ import com.nash.skyos.productivity.ProductivityReminderNotificationCenter
 class SkyOsFirebaseMessagingService : FirebaseMessagingService() {
     override fun onNewToken(token: String) {
         PushTokenRegistry.cacheToken(token)
+        AppNotificationCoordinator.start(applicationContext)
+        AppNotificationCoordinator.syncDevice()
     }
 
     override fun onMessageReceived(message: RemoteMessage) {
+        if (message.data["type"] == "skyos_notification") {
+            AppNotificationCoordinator.receive(this, message.data)
+            return
+        }
         val reminderId = message.data["reminderId"].orEmpty().ifBlank { message.messageId.orEmpty() }
         if (message.data["type"] != "reminder" || reminderId.isBlank()) {
             return

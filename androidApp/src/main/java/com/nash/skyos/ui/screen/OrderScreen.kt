@@ -28,6 +28,8 @@ import androidx.compose.material.icons.filled.RadioButtonUnchecked
 import androidx.compose.material.icons.filled.ShoppingBag
 import androidx.compose.material.icons.filled.Sync
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.TextButton
+import java.text.DateFormat
 import com.nash.skyos.ui.component.BrandActionButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.MaterialTheme
@@ -76,8 +78,17 @@ import kotlinx.coroutines.delay
 fun OrderScreen(
     onClose: () -> Unit,
     viewModel: OrderViewModel = viewModel(),
+    initialOrderID: String? = null,
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val notificationListState = androidx.compose.foundation.lazy.rememberLazyListState()
+    var notificationFocused by remember(initialOrderID) { mutableStateOf(false) }
+    LaunchedEffect(uiState.orders.map { it.id }, initialOrderID) {
+        val index = uiState.orders.indexOfFirst { it.id == initialOrderID }
+        if (initialOrderID != null && index >= 0 && !notificationFocused) {
+            notificationListState.scrollToItem(index + 1); notificationFocused = true
+        }
+    }
     var fulfillmentOrderID by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(uiState.canManageOrders) { if (!uiState.canManageOrders) fulfillmentOrderID = null }
     fulfillmentOrderID?.let { id -> ManualFulfillmentDialog(id) { fulfillmentOrderID = null } }
@@ -141,6 +152,7 @@ fun OrderScreen(
                 ),
         ) {
             LazyColumn(
+                state = notificationListState,
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = skydownContentPadding(innerPadding),
                 verticalArrangement = Arrangement.spacedBy(sectionSpacing),
@@ -372,6 +384,7 @@ private fun OrderCard(
     order: Order,
     canManageOrders: Boolean,
 ) {
+    val shippingContext = androidx.compose.ui.platform.LocalContext.current
     val title = order.customerName?.takeIf { it.isNotBlank() } ?: order.userEmail
     val contactEmail = order.customerEmail?.takeIf { it.isNotBlank() } ?: order.userEmail
     val whatsApp = order.whatsApp?.takeIf { it.isNotBlank() }
@@ -521,6 +534,15 @@ private fun OrderCard(
 
             order.trackingNumber?.takeIf { it.isNotBlank() }?.let { value ->
                 OrderMetaRow(label = stringResource(R.string.order_label_tracking_number), value = value)
+                order.trackingURL?.takeIf { raw ->
+                    runCatching { java.net.URI(raw.trim()).let { it.scheme.equals("https", true) && !it.host.isNullOrBlank() && it.userInfo == null } }.getOrDefault(false)
+                }?.let { url -> TextButton(onClick = { openExternalLink(shippingContext, url) }) { Text("Sendung verfolgen") } }
+            }
+            order.shippingCarrier?.takeIf { it.isNotBlank() }?.let { carrier ->
+                OrderMetaRow(label = "Versanddienstleister", value = com.nash.skyos.data.ManualFulfillmentPresentation.carrierTitle(carrier))
+            }
+            order.fulfillmentUpdatedAtEpochMillis?.let { updated ->
+                OrderMetaRow(label = "Letzte Aktualisierung", value = DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(Date(updated)))
             }
 
             shopifyOrderName?.let { value ->

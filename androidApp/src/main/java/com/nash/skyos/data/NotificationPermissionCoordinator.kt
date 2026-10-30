@@ -10,6 +10,11 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 
 object NotificationPermissionCoordinator {
+    fun shouldRequestInContext(context: Context): Boolean = requiresRuntimePermission() && !hasRuntimePermission(context) &&
+        !context.getSharedPreferences("notification_permission", Context.MODE_PRIVATE).getBoolean("asked", false)
+    fun markRequested(context: Context) {
+        context.getSharedPreferences("notification_permission", Context.MODE_PRIVATE).edit().putBoolean("asked", true).apply()
+    }
     fun requiresRuntimePermission(): Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
 
     fun hasRuntimePermission(context: Context): Boolean {

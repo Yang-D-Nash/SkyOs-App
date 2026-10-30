@@ -248,6 +248,7 @@ fun SkydownApp(
     var authSheet by rememberSaveable { mutableStateOf<AuthSheet?>(null) }
     var authSheetLocked by rememberSaveable { mutableStateOf(false) }
     var showOrders by rememberSaveable { mutableStateOf(false) }
+    var notificationOrderID by remember { mutableStateOf<String?>(null) }
     var authEntryContext by remember { mutableStateOf(AuthEntryContext.DEFAULT) }
     var hasTrackedOnboardingStarted by rememberSaveable { mutableStateOf(false) }
     var hasTrackedOnboardingCompleted by rememberSaveable { mutableStateOf(false) }
@@ -586,6 +587,7 @@ fun SkydownApp(
                                 onOpenShop = { navigateToTopLevel("shop") },
                                 onOpenProfile = openProfile,
                                 onOpenSettings = openSettings,
+                                onOpenChats = if (currentUser != null) ({ navController.navigate("chats") { launchSingleTop = true } }) else null,
                                 onGuestSignIn = { openAuthLogin(AuthEntryContext.DEFAULT) },
                                 onOpenWorkflow = if (hasAiAccess) {
                                     {
@@ -682,13 +684,59 @@ fun SkydownApp(
                                 onOpenLogin = { openAuthLogin(AuthEntryContext.SETTINGS) },
                                 onOpenRegistration = { authSheet = AuthSheet.Registration },
                                 onOpenProfile = openProfile,
-                                onOpenOrders = { showOrders = true },
+                                onOpenOrders = { notificationOrderID = null; showOrders = true },
+                                onOpenChats = { navController.navigate("chats") { launchSingleTop = true } },
                                 onOpenOwnerHub = {
                                     navController.navigate("ownerHub") {
                                         launchSingleTop = true
                                     }
                                 },
                             )
+                        }
+                        composable("chats") {
+                            val uid = currentUser?.id
+                            if (uid.isNullOrBlank()) {
+                                androidx.compose.material3.TextButton(onClick = { openAuthLogin(AuthEntryContext.SETTINGS) }) {
+                                    androidx.compose.material3.Text("Zum Chat anmelden")
+                                }
+                            } else {
+                                val repository = remember(uid) { com.nash.skyos.data.repository.FirebaseDirectChatRepository(uid) }
+                                val factory = remember(repository) {
+                                    object : androidx.lifecycle.ViewModelProvider.Factory {
+                                        @Suppress("UNCHECKED_CAST")
+                                        override fun <T : androidx.lifecycle.ViewModel> create(modelClass: Class<T>): T =
+                                            com.nash.skyos.ui.viewmodel.DirectChatViewModel(repository) as T
+                                    }
+                                }
+                                val chatModel: com.nash.skyos.ui.viewmodel.DirectChatViewModel =
+                                    androidx.lifecycle.viewmodel.compose.viewModel(key = "direct-chat:$uid", factory = factory)
+                                androidx.compose.runtime.key(uid) {
+                                    com.nash.skyos.ui.screen.DirectChatScreen(chatModel,
+                                        onOpenSupport = { mode -> navController.navigate("support/$mode") },
+                                        canSupport = isOwner || currentUser?.role?.lowercase() == "admin", isOwner = isOwner,
+                                        onModeration = { navController.navigate("chatAdmin/reports") },
+                                    ) { navController.popBackStack() }
+                                }
+                            }
+                        }
+                        composable("support/{mode}") { entry ->
+                            val uid = currentUser?.id
+                            val mode = entry.arguments?.getString("mode")
+                            if (!uid.isNullOrBlank() && mode in listOf("listMine", "assigned", "queue")) {
+                                com.nash.skyos.ui.screen.SupportChatDestination(uid, requireNotNull(mode)) { navController.popBackStack() }
+                            } else {
+                                androidx.compose.material3.Text("Bitte mit deinem Konto anmelden.")
+                            }
+                        }
+                        composable("chatAdmin/{mode}") { entry ->
+                            val uid = currentUser?.id
+                            if (!uid.isNullOrBlank() && isOwner) {
+                                com.nash.skyos.ui.screen.ChatAdministrationDestination(uid,
+                                    operations = entry.arguments?.getString("mode") == "operations",
+                                    onOperations = { navController.navigate("chatAdmin/operations") },
+                                    onSupport = { navController.navigate("support/queue") },
+                                    onClose = { navController.popBackStack() })
+                            } else androidx.compose.material3.Text("Bestätigte Owner-Berechtigung erforderlich.")
                         }
                         composable("ownerHub") {
                             OwnerHubScreen(
@@ -796,9 +844,11 @@ fun SkydownApp(
             }
         }
 
+        com.nash.skyos.ui.screen.AppNotificationFeature(currentUser?.id,
+            onOpenOrders = { id -> notificationOrderID = id; showOrders = true }, onOpenSupport = { navController.navigate("support/listMine") })
         if (showOrders) {
             ModalBottomSheet(
-                onDismissRequest = { showOrders = false },
+                onDismissRequest = { showOrders = false; notificationOrderID = null },
                 sheetState = ordersSheetState,
                 shape = skydownPremiumSheetShape(),
                 containerColor = skydownPremiumSheetContainerColor(),
@@ -808,7 +858,8 @@ fun SkydownApp(
                 dragHandle = { SkydownPremiumSheetDragHandle() },
             ) {
                 OrderScreen(
-                    onClose = { showOrders = false },
+                    onClose = { showOrders = false; notificationOrderID = null },
+                    initialOrderID = notificationOrderID,
                 )
             }
         }
@@ -1181,7 +1232,7 @@ private data class BottomDestination(
 )
 
 private val skydownPrimaryRoutes = listOf("shop", "music", "home", "video", "ai")
-private val skydownOverlayRoutes = setOf("cart", "settings", "profile", "ownerHub")
+private val skydownOverlayRoutes = setOf("cart", "settings", "profile", "ownerHub", "chats", "support/{mode}", "chatAdmin/{mode}")
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable

@@ -148,6 +148,12 @@ struct OrdersOrderCard: View {
                 if let fulfillmentStatus {
                     OrderMetaBlock(label: AppLocalized.text("orders.meta.fulfillment_status", fallback: "Shipping status"), value: fulfillmentStatus, colorScheme: colorScheme)
                 }
+                if let carrier = order.shippingCarrier, !carrier.isEmpty {
+                    OrderMetaBlock(label: "Versanddienstleister", value: ManualFulfillmentPresentation.carrierTitle(carrier), colorScheme: colorScheme)
+                }
+                if let updatedAt = order.fulfillmentUpdatedAt {
+                    OrderMetaBlock(label: "Letzte Aktualisierung", value: updatedAt.formatted(date: .abbreviated, time: .shortened), colorScheme: colorScheme)
+                }
                 if let number = order.trackingNumber?.orderDetailValue() {
                     OrderMetaBlock(label: AppLocalized.text("orders.meta.tracking_number", fallback: "Tracking number"), value: number, colorScheme: colorScheme)
                     if let raw = order.trackingURL, let url = URL(string: raw),

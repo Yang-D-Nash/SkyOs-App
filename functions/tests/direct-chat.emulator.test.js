@@ -4,8 +4,8 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const admin = require("firebase-admin");
-const {initializeTestEnvironment, assertFails} = require("@firebase/rules-unit-testing");
-const {doc, getDoc, setDoc, deleteDoc} = require("firebase/firestore");
+const {initializeTestEnvironment, assertFails, assertSucceeds} = require("@firebase/rules-unit-testing");
+const {doc, getDoc, setDoc, deleteDoc, collection, query, limit, orderBy, getDocs, onSnapshot} = require("firebase/firestore");
 const {HttpsError} = require("firebase-functions/v2/https");
 const {createDirectChatHandler} = require("../src/chat/direct-chat-handler");
 const {createDirectChatPurger} = require("../src/chat/direct-chat-cleanup");
@@ -28,7 +28,7 @@ test.before(async () => {
   assert.match(process.env.FIRESTORE_EMULATOR_HOST || "", /^(127\.0\.0\.1|localhost):\d+$/,
     "Refuse nonlocal or missing emulator; never use production");
   environment = await initializeTestEnvironment({projectId,
-    firestore: {rules: fs.readFileSync(path.resolve(__dirname, "../../firestore.rules"), "utf8")}});
+    firestore: {rules: fs.readFileSync(process.env.CHAT_REALTIME_RULES_FILE || path.resolve(__dirname, "../../firestore.rules"), "utf8")}});
   app = admin.initializeApp({projectId}, "chat-local-tests");
   db = app.firestore();
 });
@@ -92,6 +92,100 @@ test("Firestore rules deny private chat and quota data to user and owner clients
       await assertFails(deleteDoc(doc(client, key)));
     }
   }
+});
+
+async function realtimeFixture(uid = 'alice') {
+  await db.doc('system/runtimeConfig').set({directChatRealtimeEnabled:true, directChatEnabled:true,
+    directChatModerationReady:true, directChatDeletionReady:true});
+  await db.doc(`directChats/${id}/messages/live1`).set({text:'Local fixture', sender:'alice', sequence:1, sentAt:clock});
+  return environment.authenticatedContext(uid, {firebase:{sign_in_provider:'password'}}).firestore();
+}
+test('realtime permits own bounded inbox and active member messages, denies writes and unbounded queries', async()=>{
+  const client = await realtimeFixture();
+  await assertSucceeds(getDocs(query(collection(client, 'directChatInboxes/alice/items'), limit(30))));
+  await assertSucceeds(getDocs(query(collection(client, `directChats/${id}/messages`), orderBy('sequence','desc'), limit(40))));
+  await assertSucceeds(getDoc(doc(client, `directChats/${id}/messages/live1`)));
+  for (const path of ['directChatInboxes/alice/items', `directChats/${id}/messages`]) {
+    await assertFails(getDocs(collection(client, path)));
+    await assertFails(getDocs(query(collection(client, path), limit(41))));
+    await assertFails(setDoc(doc(client, path+'/bypass'), {text:'forged'}));
+  }
+  await assertFails(getDoc(doc(client, `directChats/${id}`)));
+  await assertFails(getDoc(doc(client, 'directChatInboxes/bob/items/'+id)));
+  await assertFails(deleteDoc(doc(client, `directChats/${id}/messages/live1`)));
+});
+test('realtime denies strangers and owner privilege escalation', async()=>{
+  for (const uid of ['eve','owner']) {
+    const client = await realtimeFixture(uid);
+    await assertFails(getDocs(query(collection(client, `directChats/${id}/messages`), limit(40))));
+    await assertFails(getDocs(query(collection(client, 'directChatInboxes/alice/items'), limit(30))));
+  }
+});
+test('realtime gates fail closed and anonymous accounts cannot subscribe', async()=>{
+  const client = await realtimeFixture();
+  for (const field of ['directChatRealtimeEnabled','directChatEnabled','directChatModerationReady','directChatDeletionReady']) {
+    await db.doc('system/runtimeConfig').update({[field]:false});
+    await assertFails(getDocs(query(collection(client, `directChats/${id}/messages`), limit(40))));
+    await db.doc('system/runtimeConfig').update({[field]:true});
+  }
+  const anonymous = environment.authenticatedContext('alice',{firebase:{sign_in_provider:'anonymous'}}).firestore();
+  await assertFails(getDocs(query(collection(anonymous, `directChats/${id}/messages`), limit(40))));
+  await db.doc('system/runtimeConfig').update({lockdown:true});
+  await assertFails(getDocs(query(collection(client, 'directChatInboxes/alice/items'), limit(30))));
+});
+test('realtime denies blocked or pending conversations and either disabled/deleting participant', async()=>{
+  const client = await realtimeFixture();
+  for (const status of ['pending','blocked']) {
+    await db.doc(`directChats/${id}`).update({status});
+    await assertFails(getDocs(query(collection(client, `directChats/${id}/messages`), limit(40))));
+  }
+  await db.doc(`directChats/${id}`).update({status:'active'});
+  for (const uid of ['alice','bob']) {
+    await db.doc(`directChatAccounts/${uid}`).update({disabled:true});
+    await assertFails(getDocs(query(collection(client, `directChats/${id}/messages`), limit(40))));
+    await db.doc(`directChatAccounts/${uid}`).update({disabled:false});
+    await db.doc(`accountCommerceLifecycle/${uid}`).set({status:'deleting'});
+    await assertFails(getDocs(query(collection(client, `directChats/${id}/messages`), limit(40))));
+    await db.doc(`accountCommerceLifecycle/${uid}`).delete();
+  }
+});
+test('two signed-in participants receive a new callable message through realtime without polling', async()=>{
+  const alice = await realtimeFixture('alice');
+  const bob = environment.authenticatedContext('bob',{firebase:{sign_in_provider:'password'}}).firestore();
+  const stops = [];
+  const timers = [];
+  const received = client => new Promise((resolve,reject)=>{
+    timers.push(setTimeout(()=>reject(Error('Realtime delivery timed out')),8000));
+    stops.push(onSnapshot(query(collection(client, `directChats/${id}/messages`), orderBy('sequence','desc'), limit(40)),
+      snapshot=>{if(!snapshot.metadata.fromCache && snapshot.docs.some(row=>row.id==='alice_live-delivery'))resolve();},reject));
+  });
+  try {
+    const deliveries = [received(alice),received(bob)];
+    // Fixture sequence=1; advance parent before using the real send handler.
+    await db.doc(`directChats/${id}`).update({sequence:1});
+    await handler()(request('send',{messageID:'live-delivery',text:'Local realtime only'}));
+    await Promise.all(deliveries);
+  } finally { stops.forEach(stop=>stop()); timers.forEach(clearTimeout); }
+});
+test('active realtime listener cannot deliver new messages after contact is blocked', async()=>{
+  const client = await realtimeFixture();
+  let initialResolve, errorResolve, timer;
+  const initial = new Promise(resolve=>{initialResolve=resolve;});
+  const revoked = new Promise(resolve=>{errorResolve=resolve;});
+  const stop = onSnapshot(query(collection(client, `directChats/${id}/messages`), limit(40)),
+    snapshot=>{if(!snapshot.metadata.fromCache)initialResolve();}, error=>errorResolve(error));
+  const timeout = new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('Listener revocation timed out')),8000);});
+  try {
+    await Promise.race([initial,timeout]);
+    await db.doc(`directChats/${id}`).update({status:'blocked'});
+    await assertFails(getDoc(doc(client, `directChats/${id}/messages/live1`)));
+    // A dependency-only update is not an immediate listener revocation signal in
+    // this emulator. Force a subsequent message event and prove it is denied.
+    // The app separately observes inbox status and cancels its message subscription.
+    await db.doc(`directChats/${id}/messages/after-block`).set({text:'Must not deliver', sender:'bob', sequence:2, sentAt:clock+1});
+    const error = await Promise.race([revoked,timeout]);
+    assert.equal(error.code,'permission-denied');
+  } finally { clearTimeout(timer); stop(); }
 });
 
 test("support parallel retries store one message and reassignment revokes former staff", async () => {

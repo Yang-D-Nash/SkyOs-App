@@ -267,6 +267,7 @@ fun SettingsScreen(
     onOpenRegistration: () -> Unit = {},
     onOpenProfile: () -> Unit = {},
     onOpenOrders: () -> Unit = {},
+    onOpenChats: () -> Unit = {},
     onOpenOwnerHub: () -> Unit = {},
     viewModel: SettingsViewModel = viewModel(),
 ) {
@@ -4234,6 +4235,11 @@ fun SettingsScreen(
 
                 if (activeSettingsRootArea == SettingsRootArea.User) {
                 item {
+                    BrandActionButton(
+                        text = "Chats", onClick = onOpenChats,
+                        accent = MaterialTheme.colorScheme.skydownAccent(),
+                        modifier = Modifier.fillMaxWidth(), filled = false,
+                    )
                     SettingsUtilityRow(
                         isOwner = uiState.isOwner,
                         onOpenPayments = {

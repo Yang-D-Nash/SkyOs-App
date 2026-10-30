@@ -32,6 +32,8 @@ struct Order: Codable, Identifiable {
     var fulfillmentStatus: String?
     var trackingNumber: String? = nil
     var trackingURL: String? = nil
+    var shippingCarrier: String? = nil
+    var fulfillmentUpdatedAt: Date? = nil
     var shopifyOrderId: String?
     var shopifyOrderName: String?
     var shopifySyncStatus: String?

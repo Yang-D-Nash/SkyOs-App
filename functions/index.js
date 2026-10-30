@@ -4,6 +4,9 @@ const admin = require("firebase-admin");
 const logger = require("firebase-functions/logger");
 const functionsV1 = require("firebase-functions/v1");
 const {onDocumentCreated, onDocumentWritten} = require("firebase-functions/v2/firestore");
+const {createNotificationExports} = require("./src/notifications/exports");
+const {createNotificationPurger} = require("./src/notifications/cleanup");
+const {filterLegacyPushEntries} = require("./src/notifications/legacy-token-filter");
 const {onMessagePublished} = require("firebase-functions/v2/pubsub");
 const {onSchedule} = require("firebase-functions/v2/scheduler");
 const {enableFirebaseTelemetry} = require("@genkit-ai/firebase");
@@ -17874,6 +17877,7 @@ exports.deleteCurrentUserAccount = onCall({
   let deletionSummary;
   try {
     await createDirectChatPurger({firestore, HttpsError})({uid, operationId: operation.operationId});
+    await createNotificationPurger({firestore, HttpsError})({uid, operationId: operation.operationId});
     await createMerchCheckoutRequestCleanup({firestore, HttpsError})({uid, operationId: operation.operationId});
     deletionSummary = await purgeCurrentUserAccountData(uid, email);
     try {
@@ -18399,7 +18403,7 @@ async function loadUserPushTokenEntries(uid) {
       .collection("pushTokens")
       .limit(500)
       .get();
-  return snapshot.docs
+  const entries = snapshot.docs
       .map((doc) => {
         const data = doc.data() || {};
         const token = nonEmptyString(data.token);
@@ -18413,6 +18417,7 @@ async function loadUserPushTokenEntries(uid) {
         };
       })
       .filter(Boolean);
+  return filterLegacyPushEntries({firestore: admin.firestore(), uid, entries});
 }
 
 function isInvalidPushTokenError(errorCode = "") {
@@ -18876,3 +18881,6 @@ exports.refreshFounderDailyKpis = onCall({
   });
   return {ok: true, result};
 });
+
+Object.assign(exports, createNotificationExports({admin, onCall, onDocumentCreated, onDocumentWritten, HttpsError,
+  readAccountWriteLifecycle, recordAccountWriteLifecycle}));

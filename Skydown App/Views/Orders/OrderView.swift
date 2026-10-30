@@ -8,6 +8,9 @@
 import SwiftUI
 
 struct OrderView: View {
+    let initialOrderID: String?
+    @State private var initialOrderFocused = false
+    init(initialOrderID: String? = nil) { self.initialOrderID = initialOrderID }
     @StateObject private var viewModel = OrderViewModel()
     @EnvironmentObject private var authManager: AuthManager
     @Environment(\.colorScheme) private var colorScheme
@@ -102,7 +105,11 @@ struct OrderView: View {
             .padding(.top, SkydownLayout.screenTopPadding)
             .padding(.bottom, SkydownLayout.screenBottomPadding)
             .scrollIndicators(.hidden)
-            .onChange(of: viewModel.orders.map(\.id)) { _, _ in orderPage = 0 }
+            .onChange(of: viewModel.orders.map(\.id), initial: true) { _, _ in
+                if let initialOrderID, !initialOrderFocused, let index = viewModel.orders.firstIndex(where: { $0.id == initialOrderID }) {
+                    orderPage = index / 6; initialOrderFocused = true
+                } else if initialOrderID == nil { orderPage = 0 }
+            }
             .refreshable {
                 viewModel.fetchOrders()
             }

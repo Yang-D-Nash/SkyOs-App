@@ -46,7 +46,8 @@ function createManualFulfillmentHandler({firestore, serverTimestamp, HttpsError,
       catch (error) { throw new HttpsError("failed-precondition", error.message); }
       const revision = input.expectedRevision + 1;
       const {orderId, expectedRevision, ...fields} = input;
-      const record = {...fields, revision, updatedBy: request.auth.uid, updatedAt: serverTimestamp()};
+      const shippingCarrier = input.shippingCarrier ?? previous.shippingCarrier ?? "";
+      const record = {...fields, shippingCarrier, revision, updatedBy: request.auth.uid, updatedAt: serverTimestamp()};
       recordAccountWriteLifecycle(transaction, actorBarrier);
       if (supplierRef && !supplierSnapshot.exists) {
         transaction.create(supplierRef, {orderId: input.orderId, createdAt: serverTimestamp()});
@@ -54,8 +55,11 @@ function createManualFulfillmentHandler({firestore, serverTimestamp, HttpsError,
       transaction.set(privateRef, record);
       transaction.create(privateRef.collection("history").doc(String(revision)), record);
       // Public order only receives fulfillment information, never costs or supplier reference.
-      transaction.update(orderRef, {fulfillmentStatus: `manual_${input.status}`, trackingNumber: input.trackingNumber,
-        trackingURL: input.trackingURL, isCompleted: input.status === "completed"});
+      const publicUpdate = {fulfillmentStatus: `manual_${input.status}`, trackingNumber: input.trackingNumber,
+        trackingURL: input.trackingURL, shippingCarrier, isCompleted: input.status === "completed"};
+      if (Object.entries(publicUpdate).some(([key, value]) => (order[key] ?? (key === "isCompleted" ? false : "")) !== value)) {
+        transaction.update(orderRef, {...publicUpdate, fulfillmentUpdatedAt: serverTimestamp()});
+      }
       return {saved: true, revision};
     });
   };

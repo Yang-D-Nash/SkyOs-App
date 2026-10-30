@@ -24,6 +24,7 @@ class FirebaseManualFulfillmentRepository(
             productionMinor = (data["productionMinor"] as? Number)?.toLong(),
             shippingMinor = (data["shippingMinor"] as? Number)?.toLong(),
             otherMinor = (data["otherMinor"] as? Number)?.toLong(),
+            shippingCarrier = data["shippingCarrier"] as? String ?: "",
         )
     }
 
@@ -32,6 +33,7 @@ class FirebaseManualFulfillmentRepository(
             "orderId" to orderID, "expectedRevision" to record.revision, "status" to record.status,
             "supplierReference" to record.supplierReference, "trackingNumber" to record.trackingNumber,
             "trackingURL" to record.trackingURL, "currency" to record.currency,
+            "shippingCarrier" to record.shippingCarrier,
             "productionMinor" to record.productionMinor, "shippingMinor" to record.shippingMinor,
             "otherMinor" to record.otherMinor,
         )).await().data as? Map<*, *> ?: error("Unklare Speicherantwort. Bitte neu laden.")

@@ -38,12 +38,17 @@ function createDirectChatHandler({firestore, HttpsError, getRuntimeConfig,
 
     // Bound read calls too: no unmetered directory scanning or inbox polling.
     await firestore.runTransaction(async (tx) => {
-      const barrier = await readAccountWriteLifecycle(tx, firestore, uid);
       const ref = firestore.collection("directChatLimits").doc(uid);
-      const snapshot = await tx.get(ref);
       // Shared admission ledger. Denied requests still have infrastructure costs.
       const globalRef = firestore.collection("directChatOperations").doc("dailyCapacity");
-      const globalSnapshot = await tx.get(globalRef);
+      // Independent reads share the same transaction/snapshot. Avoid three sequential
+      // network waits on every profile, inbox and message request; all checks still
+      // complete before any writes or response data are released.
+      const [barrier, snapshot, globalSnapshot] = await Promise.all([
+        readAccountWriteLifecycle(tx, firestore, uid),
+        tx.get(ref),
+        tx.get(globalRef),
+      ]);
       const previous = snapshot.data() || {};
       const timestamp = now();
       const minute = Math.floor(timestamp / 60000);
@@ -92,10 +97,12 @@ function createDirectChatHandler({firestore, HttpsError, getRuntimeConfig,
       const handle = policy.handle(data.handle, HttpsError);
       const name = policy.text(data.name, 40, HttpsError);
       await firestore.runTransaction(async (tx) => {
-        const barrier = await readAccountWriteLifecycle(tx, firestore, uid);
-        const own = await tx.get(accountRef(uid));
         const aliasRef = firestore.collection("directChatHandles").doc(handle);
-        const alias = await tx.get(aliasRef);
+        const [barrier, own, alias] = await Promise.all([
+          readAccountWriteLifecycle(tx, firestore, uid),
+          tx.get(accountRef(uid)),
+          tx.get(aliasRef),
+        ]);
         if (own.data()?.disabled === true) fail("permission-denied", "Dein Chatkonto ist gesperrt. Bitte kontaktiere den Support.");
         if (own.exists && own.data().handle !== handle) fail("failed-precondition", "Der Chatname kann hier nicht geändert werden.");
         if (alias.exists && alias.data().uid !== uid) fail("already-exists", "Dieser Chatname ist bereits vergeben.");
@@ -121,11 +128,13 @@ function createDirectChatHandler({firestore, HttpsError, getRuntimeConfig,
       const peer = alias.data().uid;
       const id = policy.pairID(uid, peer);
       await firestore.runTransaction(async (tx) => {
-        const ownBarrier = await readAccountWriteLifecycle(tx, firestore, uid);
-        const peerBarrier = await readAccountWriteLifecycle(tx, firestore, peer);
-        const own = await tx.get(accountRef(uid));
-        const other = await tx.get(accountRef(peer));
-        const existing = await tx.get(chatRef(id));
+        const [ownBarrier, peerBarrier, own, other, existing] = await Promise.all([
+          readAccountWriteLifecycle(tx, firestore, uid),
+          readAccountWriteLifecycle(tx, firestore, peer),
+          tx.get(accountRef(uid)),
+          tx.get(accountRef(peer)),
+          tx.get(chatRef(id)),
+        ]);
         if (!own.exists || !other.exists) fail("failed-precondition", "Chatprofil fehlt.");
         if (own.data().disabled === true || other.data().disabled === true) fail("permission-denied", "Kontakt nicht verfügbar.");
         if (existing.exists) {

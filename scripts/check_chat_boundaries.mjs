@@ -6,6 +6,41 @@ import {resolve} from 'node:path';
 const root = fileURLToPath(new URL('../', import.meta.url));
 const read = path => readFileSync(resolve(root, path), 'utf8');
 const violations = [];
+const androidRoot = 'androidApp/src/main/java/com/nash/skyos';
+for (const file of ['ui/component/DirectChatMessageActions.kt', 'model/chat/DirectChatTimelinePosition.kt', 'model/chat/DirectChatRecipient.kt', 'ui/component/DirectChatRequestDialog.kt', 'ui/component/DirectChatConversationState.kt', 'ui/component/DirectChatNotice.kt', 'ui/component/DirectChatMessageSearch.kt', 'ui/component/DirectChatDaySeparator.kt', 'ui/component/DirectChatComposer.kt', 'ui/component/DirectChatInboxRow.kt', 'model/chat/ChatAdministration.kt', 'ui/viewmodel/ChatAdministrationViewModel.kt',
+  'ui/screen/ChatAdministrationScreen.kt', 'ui/screen/ChatOperationsScreen.kt',
+  'model/chat/SupportChat.kt', 'ui/viewmodel/SupportChatViewModel.kt',
+  'ui/screen/SupportChatScreen.kt', 'model/chat/DirectChat.kt', 'ui/viewmodel/DirectChatViewModel.kt',
+  'ui/screen/DirectChatScreen.kt', 'ui/component/DirectChatMessageBubble.kt', 'ui/component/DirectChatHomeEntry.kt']) {
+  const source = read(`${androidRoot}/${file}`);
+  if (/^import com\.google\.firebase/m.test(source)) violations.push(`${file}: no direct Firebase in Android presentation/state/domain.`);
+  if (source.split('\n').length > 300) violations.push(`${file}: keep Android chat modules focused.`);
+}
+const androidTransport = read(`${androidRoot}/data/repository/FirebaseDirectChatRepository.kt`);
+for (const required of ['checkAccount()', 'awaitClose', 'listener.remove()', 'auth.removeAuthStateListener',
+  'snapshot.metadata.isFromCache', 'callWithAppCheckRetry("directChat"', '.limit(30)', '.limit(40)']) {
+  if (!androidTransport.includes(required)) violations.push(`Android chat transport guard missing: ${required}`);
+}
+if (/\.(set|update|delete)\(/.test(androidTransport)) violations.push('Android chat must not write directly to Firestore.');
+const supportTransport = read(`${androidRoot}/data/repository/FirebaseSupportChatRepository.kt`);
+if (!supportTransport.includes('callWithAppCheckRetry("supportRequests"') ||
+    !supportTransport.includes('checkAccount()') || /\.(set|update|delete)\(/.test(supportTransport)) {
+  violations.push('Android support must remain account-bound and callable-only.');
+}
+const adminTransport = read(`${androidRoot}/data/repository/FirebaseChatAdministrationRepository.kt`);
+if (!adminTransport.includes('"directChatModeration"') || !adminTransport.includes('"directChatOperations"') ||
+    !adminTransport.includes('checkAccount()') || /FirebaseFirestore|\.collection\(/.test(adminTransport)) {
+  violations.push('Android chat administration must remain account-bound and callable-only, not arbitrary chat reads.');
+}
+const iosLiveTransport = read('Skydown App/Services/Chat/FirebaseDirectChatLiveService.swift');
+for (const required of ['addStateDidChangeListener', 'removeStateDidChangeListener', 'registration?.remove()',
+  'includeMetadataChanges: true', 'snapshot.metadata.isFromCache']) {
+  if (!iosLiveTransport.includes(required)) violations.push(`iOS live-chat lifecycle missing: ${required}`);
+}
+const androidErrors = read(`${androidRoot}/data/repository/ChatServiceErrors.kt`);
+if (!androidErrors.includes('catch (cancel: CancellationException)') || !androidErrors.includes('throw cancel')) {
+  violations.push('Chat errors must preserve coroutine cancellation, not turn it into a retry.');
+}
 for (const layer of ['Models', 'ViewModels', 'Views']) {
   const directory = `Skydown App/${layer}/Chat`;
   for (const file of readdirSync(resolve(root, directory)).filter(name => name.endsWith('.swift'))) {

@@ -159,6 +159,8 @@ class AndroidOrderRepository(
             fulfillmentStatus = data["fulfillmentStatus"] as? String,
             trackingNumber = data["trackingNumber"] as? String,
             trackingURL = data["trackingURL"] as? String,
+            shippingCarrier = data["shippingCarrier"] as? String,
+            fulfillmentUpdatedAtEpochMillis = (data["fulfillmentUpdatedAt"] as? Timestamp)?.toDate()?.time,
             shopifyOrderId = data["shopifyOrderId"] as? String,
             shopifyOrderName = data["shopifyOrderName"] as? String,
             shopifySyncStatus = data["shopifySyncStatus"] as? String,

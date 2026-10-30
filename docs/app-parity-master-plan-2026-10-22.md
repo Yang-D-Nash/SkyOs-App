@@ -1,5 +1,11 @@
 # Gesamtplan: iOS und Android auf denselben Produktstand bringen
 
+## Fortschreibung 26.10.2026: Nutzerchatkern
+
+Fortsetzung: Android-Supportqueue und Gespräche sowie Owner-Moderation/Betriebsoberfläche inzwischen ebenfalls lokal implementiert, jeweils erfolgreicher Android-Debug-APK-Build und statische Prüfungen. Keine Geräteabnahme/Installation/Cloudfreigabe. [Supportumfang](android-support-parity-2026-10-26.md), [Ownerumfang](android-chat-owner-parity-2026-10-26.md). Frühere Missing-Listen unten sind historische Befunde, kein Beweis vollständiger oder visueller Gleichheit nach dem Nachziehen.
+
+Das früher fehlende Android-Nutzerchatziel ist jetzt lokal vorhanden: Home-/Settings-Einstieg, Inbox, Profil, Anfrage, Gespräch, Sendebestätigung, Block/Meldung, FAQ und foregroundgebundene Livefenster. Android-Debug-APK und iOS-Debugbuild erfolgreich; keine native Geräte-/Funktionsabnahme oder Auslieferung. Support-Tickets, Owner-Moderation/Operations und Realtime-Kosten-/Rulesrollout bleiben offen. [Feldgenauer Paketumfang und Restpunkte](android-messenger-parity-2026-10-26.md). Die historische Zeile „Android-Ziel fehlt“ weiter unten ist durch diesen begrenzten Nachweis ersetzt, nicht durch eine Gesamtfreigabe.
+
 ## Verbindliche Fortschreibung 24.10.2026 – Gesamtüberarbeitung
 
 Der Owner erweitert den Auftrag ausdrücklich um High-End-Art-Direction, Dramaturgie, native Mikrointeraktion und eine visuell zusammenhängende Gesamtwelt. Die frühere Einschränkung „keine weitere allgemeine Modernisierung“ weiter unten wird dadurch aufgehoben; keine Funktionsreduktion und kein Frameworkwechsel ohne begründeten Nutzen. Dieser Plan bleibt der gemeinsame Abschlussplan, nicht ein weiterer unabhängiger Neustart. „100 Prozent“ ist ein Ziel über alle vereinbarten Bereiche, kein bereits gemessener Status.

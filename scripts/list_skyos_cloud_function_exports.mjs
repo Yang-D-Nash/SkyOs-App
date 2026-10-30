@@ -48,6 +48,18 @@ for (let i = 0; i < lines.length; i++) {
   });
 }
 
+// Focused static support for the notification export factory. Do not require index.js:
+// module initialization has provider/telemetry side effects unrelated to listing.
+const notificationWiringLine = lines.findIndex(line => line.includes("Object.assign(exports, createNotificationExports("));
+if (notificationWiringLine >= 0) {
+  const modulePath = path.resolve(path.dirname(indexPath), "src/notifications/exports.js");
+  const moduleLines = fs.readFileSync(modulePath, "utf8").split(/\r?\n/);
+  moduleLines.forEach((line, index) => {
+    const match = line.match(/^\s+([A-Za-z0-9_]+):\s*(onCall\(|onDocumentCreated\(|onDocumentWritten\()/);
+    if (match) entries.push({name: match[1], line: notificationWiringLine + 1, kind: kindFromRhs(match[2]),
+      module: path.relative(root, modulePath), moduleLine: index + 1});
+  });
+}
 entries.sort((a, b) => a.line - b.line);
 
 if (asJson) {

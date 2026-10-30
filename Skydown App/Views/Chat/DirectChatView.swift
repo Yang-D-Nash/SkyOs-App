@@ -14,12 +14,17 @@ struct DirectChatView: View {
     private let uid: String
     private let isOwner: Bool
     private let canSupport: Bool
+    private let initialChat: DirectChatSummary?
+    @State private var openingInitial = false
+    @State private var consumedInitial = false
 
-    init(uid: String, isOwner: Bool = false, canSupport: Bool = false) {
+    init(uid: String, isOwner: Bool = false, canSupport: Bool = false, initialChat: DirectChatSummary? = nil) {
         self.uid = uid
         self.isOwner = isOwner
         self.canSupport = isOwner || canSupport
-        _store = StateObject(wrappedValue: DirectChatStore(service: FirebaseDirectChatService(uid: uid)))
+        self.initialChat = initialChat
+        _store = StateObject(wrappedValue: DirectChatStore(service: FirebaseDirectChatService(uid: uid),
+            liveService: FirebaseDirectChatLiveService(uid: uid)))
     }
 
     private var filtered: [DirectChatSummary] {
@@ -105,7 +110,7 @@ struct DirectChatView: View {
                     Section {
                         Label("Cloud-Chat · nicht Ende-zu-Ende-verschlüsselt", systemImage: "info.circle")
                             .font(.footnote).foregroundStyle(.secondary)
-                        Text("Nachrichten werden hier beim Öffnen oder Aktualisieren geladen. Push und Lesebestätigungen sind noch nicht verfügbar.")
+                        Text("Live-Aktualisierung bei geöffneter Ansicht. Push und Lesebestätigungen sind noch nicht verfügbar.")
                             .font(.footnote).foregroundStyle(.secondary)
                     }
                 }
@@ -118,9 +123,9 @@ struct DirectChatView: View {
                         .labelStyle(.iconOnly).frame(minWidth: 44, minHeight: 44)
                 }
                 ToolbarItem(placement: .primaryAction) {
-                    Button("Neuer Chat", systemImage: "square.and.pencil") { composing = true }
+                    Button("Neuer Chat", systemImage: "square.and.pencil") { store.prepareRequest(); composing = true }
                         .labelStyle(.iconOnly).frame(minWidth: 44, minHeight: 44)
-                        .disabled(store.profile == nil || store.profile?.disabled == true)
+                        .disabled(store.busy || store.profile == nil || store.profile?.disabled == true)
                 }
                 if isOwner {
                     ToolbarItem(placement: .primaryAction) {
@@ -130,28 +135,23 @@ struct DirectChatView: View {
                 }
             }
             .refreshable { await store.load() }
-            .overlay { if store.busy { ProgressView().padding().background(.regularMaterial, in: Capsule()) } }
-            .disabled(store.busy)
-            .task { await store.load() }
+            .overlay(alignment: .top) {
+                if store.busy && !store.ready {
+                    ProgressView("Chats werden geladen …")
+                        .padding().background(.regularMaterial, in: Capsule())
+                }
+            }
+            .task { await store.load(); if initialChat != nil && !consumedInitial { consumedInitial = true; openingInitial = true } }
+            .navigationDestination(isPresented: $openingInitial) {
+                if let initialChat { DirectChatConversationView(store: store, original: initialChat) }
+            }
+            .modifier(DirectChatLiveLifecycle(store: store))
             .sheet(isPresented: $moderating) { ChatModerationView(uid: uid).id(uid) }
             .sheet(isPresented: $showingFAQ) { AppFAQView() }
             .sheet(isPresented: $composing) {
-                NavigationStack {
-                    Form {
-                        TextField("Exakter Chatname", text: $recipient)
-                            .textInputAutocapitalization(.never).autocorrectionDisabled()
-                        Text("Der Kontakt muss deine Anfrage annehmen, bevor Nachrichten möglich sind.")
-                        if let error = store.error { Text(error).foregroundStyle(.red) }
-                        Button("Anfrage senden") {
-                            Task {
-                                if await store.request(handle: recipient) { recipient = ""; composing = false }
-                            }
-                        }.disabled(store.busy || recipient.count < 4)
-                    }
-                    .navigationTitle("Neuer Chat")
-                    .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Abbrechen") { composing = false } } }
-                }
-                .presentationDetents([.medium, .large])
+                DirectChatRequestSheet(recipient: $recipient, ownHandle: store.profile?.handle, busy: store.busy, error: store.error,
+                    onSend: { Task { if await store.request(handle: recipient) { recipient = ""; composing = false } } },
+                    onClose: { composing = false })
             }
         }
     }
@@ -164,16 +164,7 @@ struct DirectChatView: View {
                     NavigationLink {
                         DirectChatConversationView(store: store, original: chat)
                     } label: {
-                        HStack(spacing: 12) {
-                            Image(systemName: chat.status == "blocked" ? "hand.raised.fill" : "bubble.left.and.bubble.right.fill")
-                                .font(.title3).frame(width: 44, height: 44)
-                                .background(.quaternary, in: RoundedRectangle(cornerRadius: 14))
-                                .accessibilityHidden(true)
-                            VStack(alignment: .leading, spacing: 4) {
-                                Text(chat.peer.name).font(.headline)
-                                Text("@\(chat.peer.handle)").font(.subheadline).foregroundStyle(.secondary)
-                            }
-                        }.padding(.vertical, 4)
+                        DirectChatInboxRow(chat: chat, hasDraft: !(store.drafts[chat.id] ?? "").isEmpty)
                     }
                 }
             }
@@ -181,70 +172,101 @@ struct DirectChatView: View {
     }
 }
 
-private struct DirectChatConversationView: View {
+struct DirectChatConversationView: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @ObservedObject var store: DirectChatStore
     let original: DirectChatSummary
-    @State private var draft = ""
     @State private var reportReason = ""
     @State private var reporting = false
     @State private var confirmingBlock = false
+    @State private var followingLatest = true
+    @State private var selectedSearchID: String?
+    @State private var timelinePosition = DirectChatTimelinePosition()
 
     private var chat: DirectChatSummary { store.chats.first { $0.id == original.id } ?? original }
+    private var draft: String { store.drafts[original.id, default: ""] }
+    private var draftBinding: Binding<String> {
+        Binding(get: { store.drafts[original.id, default: ""] },
+                set: { store.updateDraft(chatID: original.id, text: $0) })
+    }
 
     var body: some View {
+        ScrollViewReader { scroll in
         List {
-            if let error = store.error { Text(error).foregroundStyle(.red) }
-            if chat.status == "pending" {
-                Section {
-                    Text(chat.incoming ? "Möchtest du mit dieser Person schreiben?" : "Deine Anfrage wartet auf Annahme.")
-                    if chat.incoming {
-                        Button("Anfrage annehmen") { Task { _ = await store.act("accept", chat: chat); await store.open(chat) } }
-                            .disabled(store.busy || store.profile?.disabled == true)
-                    }
-                    Button("Kontakt blockieren", role: .destructive) { confirmingBlock = true }
-                }
-            } else if chat.status == "blocked" {
-                Label("Dieser Kontakt ist blockiert. Nachrichten sind gesperrt.", systemImage: "hand.raised")
+            if let error = store.error {
+                DirectChatNotice(message: error).listRowSeparator(.hidden)
+            }
+            if chat.status != "active" {
+                DirectChatRelationshipCard(chat: chat, busy: store.busy, accountDisabled: store.profile?.disabled == true,
+                    onAccept: { Task {
+                        if await store.act("accept", chat: chat), let accepted = store.chats.first(where: { $0.id == chat.id }) {
+                            await store.open(accepted)
+                        }
+                    } }, onBlock: { confirmingBlock = true }).listRowSeparator(.hidden)
             } else {
                 if store.messageCursor != nil {
                     Button("Ältere Nachrichten laden") { Task { await store.open(chat, older: true) } }
+                        .disabled(store.busy)
                 }
-                ForEach(store.messages) { message in
-                    HStack {
-                        if message.own { Spacer(minLength: 32) }
-                        VStack(alignment: .leading, spacing: 6) {
-                            Text(message.text).textSelection(.enabled)
-                            Text(message.sentAt, style: .time).font(.caption2).foregroundStyle(.secondary)
-                        }
-                        .padding(12)
-                        .background(message.own ? Color.accentColor.opacity(0.15) : Color.secondary.opacity(0.1),
-                                    in: RoundedRectangle(cornerRadius: 18))
-                        if !message.own { Spacer(minLength: 32) }
-                    }
+                ForEach(Array(store.messages.enumerated()), id: \.element.id) { index, message in
+                    DirectChatMessageBubble(message: message, peerName: chat.peer.name,
+                        startsDay: index == 0 || !Calendar.current.isDate(store.messages[index - 1].sentAt, inSameDayAs: message.sentAt), highlighted: selectedSearchID == message.id)
                     .listRowSeparator(.hidden)
-                    .accessibilityElement(children: .combine)
-                    .accessibilityLabel("\(message.own ? "Du" : chat.peer.name): \(message.text)")
+                    .id(message.id)
                 }
-                if store.messages.isEmpty && !store.busy { Text("Sag Hallo. Eure Unterhaltung beginnt hier.").foregroundStyle(.secondary) }
+                if store.messages.isEmpty {
+                    DirectChatEmptyConversation(busy: store.busy, failed: store.error != nil).listRowSeparator(.hidden)
+                } else if store.busy && !store.sending {
+                    ProgressView("Aktualisieren …").listRowSeparator(.hidden)
+                }
+                Color.clear.frame(height: 1).id("chat.bottom")
+                    .listRowSeparator(.hidden)
+                    .onAppear { followingLatest = true; timelinePosition.reachedLatest() }
+                    .onDisappear { followingLatest = false }
             }
         }
         .listStyle(.plain)
         .scrollDismissesKeyboard(.interactively)
+        .defaultScrollAnchor(.bottom)
+        .overlay(alignment: .bottomTrailing) {
+            if (!followingLatest || selectedSearchID != nil) && !store.messages.isEmpty {
+                Button {
+                    selectedSearchID = nil; timelinePosition.reachedLatest()
+                    withAnimation(reduceMotion ? nil : .easeOut(duration: 0.2)) { scroll.scrollTo("chat.bottom", anchor: .bottom) }
+                } label: { Label(timelinePosition.hasNewMessages ? "Neue Nachrichten" : "Neueste Nachrichten", systemImage: "arrow.down") }
+                .font(.caption.weight(.semibold)).padding(12)
+                .background(.regularMaterial, in: Capsule()).padding()
+            }
+        }
+        .onChange(of: store.messages.last?.id) { _, _ in
+            guard timelinePosition.update(store.messages, followingLatest: followingLatest, sending: store.sending, searching: selectedSearchID != nil) else { return }
+            withAnimation(reduceMotion ? nil : .easeOut(duration: 0.2)) { scroll.scrollTo("chat.bottom", anchor: .bottom) }
+        }
         .navigationTitle(chat.peer.name)
         .navigationBarTitleDisplayMode(.inline)
         .refreshable { await store.open(chat) }
         .task(id: chat.id) { await store.open(chat) }
+        .modifier(DirectChatLiveLifecycle(store: store, chat: chat))
+        .modifier(DirectChatMessageSearch(messages: store.messages, enabled: chat.status == "active", scroll: scroll, selectedID: $selectedSearchID))
         .safeAreaInset(edge: .bottom) {
             if chat.status == "active" && store.profile?.disabled != true {
-                DirectChatComposer(draft: $draft, busy: store.busy) {
+                DirectChatComposer(draft: draftBinding, busy: store.busy, sending: store.sending) {
                     let text = draft
-                    Task { if await store.send(chat: chat, text: text), draft == text { draft = "" } }
+                    Task { if await store.send(chat: chat, text: text) { store.clearDraft(chatID: original.id, ifMatching: text) } }
                 }
             }
         }
         .toolbar {
+            ToolbarItem(placement: .principal) {
+                VStack(spacing: 2) {
+                    Text(chat.peer.name).font(.headline).lineLimit(1)
+                    Text("@\(chat.peer.handle)").font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                }.accessibilityElement(children: .combine)
+            }
             ToolbarItem(placement: .primaryAction) {
                 Menu("Chataktionen", systemImage: "ellipsis.circle") {
+                    Button("Aktualisieren", systemImage: "arrow.clockwise") { Task { await store.open(chat) } }
+                    Divider()
                     Button("Blockieren", systemImage: "hand.raised", role: .destructive) { confirmingBlock = true }
                     Button("Melden und blockieren", systemImage: "flag", role: .destructive) { reporting = true }
                 }.disabled(store.busy)
@@ -261,6 +283,7 @@ private struct DirectChatConversationView: View {
             Button("Abbrechen", role: .cancel) {}
         } message: {
             Text("Dein Grund und bis zu fünf letzte Nachrichten werden zur Prüfung übermittelt. Der Kontakt wird blockiert.")
+        }
         }
     }
 }

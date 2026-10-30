@@ -9,13 +9,14 @@ for (const [file, max] of [
   ["data/ManualFulfillmentRepository.kt", 250],
   ["ui/viewmodel/ManualFulfillmentViewModel.kt", 250],
   ["ui/screen/ManualFulfillmentDialog.kt", 250],
+  ["ui/component/ManualFulfillmentPickers.kt", 150],
 ]) {
   const source = read(file);
   if (source.trimEnd().split(/\r?\n/).length > max) violations.push(`${file}: exceeds ${max}-line module budget.`);
   if (file.includes("Models") && /import (com.google.firebase|androidx.compose)/.test(source)) {
     violations.push(`${file}: records/contracts must remain independent of Firebase and UI SDKs.`);
   }
-  if (file.includes("screen/") && /import com.google.firebase|httpsCallable|FirebaseFirestore/.test(source)) {
+  if ((file.includes("screen/") || file.includes("component/")) && /import com.google.firebase|httpsCallable|FirebaseFirestore/.test(source)) {
     violations.push(`${file}: presentation must delegate IO to feature state.`);
   }
   if (file.includes("viewmodel/") && /FirebaseFirestore|FirebaseFunctions|httpsCallable/.test(source)) {

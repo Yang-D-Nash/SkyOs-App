@@ -5,8 +5,10 @@ const assert = require("node:assert/strict");
 const Module = require("node:module");
 
 function loadRolesWithMockedAdmin(mockAdmin) {
-  const rolesPath = require.resolve("../src/security/roles");
-  delete require.cache[rolesPath];
+  // These modules capture firebase-admin on import; each fixture needs its own instance.
+  for (const name of ["roles", "account-commerce-lifecycle", "account-subscription-review"]) {
+    delete require.cache[require.resolve(`../src/security/${name}`)];
+  }
 
   const originalLoad = Module._load;
   Module._load = function(request, parent, isMain) {
@@ -32,9 +34,10 @@ function createAdminMock({
   const documents = new Map(Object.entries(initialDocs || {}));
   const claimsWrites = [];
 
-  const firestore = () => ({
+  const database = {
     doc(path) {
       return {
+        path,
         async get() {
           const data = documents.get(path);
           return {
@@ -48,7 +51,26 @@ function createAdminMock({
         },
       };
     },
-  });
+    collection(name) {
+      return {doc: id => database.doc(`${name}/${id}`)};
+    },
+    async runTransaction(body) {
+      const writes = [];
+      const result = await body({
+        async get(ref) {
+          assert.equal(writes.length, 0, "Firestore transaction reads must precede writes");
+          return ref.get();
+        },
+        set(ref, payload, options) {
+          writes.push(() => ref.set(payload, options));
+        },
+      });
+      // A rejected callback must not partially update the fixture.
+      for (const write of writes) await write();
+      return result;
+    },
+  };
+  const firestore = () => database;
 
   firestore.FieldValue = {
     serverTimestamp() {
@@ -116,6 +138,39 @@ async function syncWithMock({
     documents: adminMock._state.documents,
   };
 }
+
+test("Rollen-Fixtures bleiben isoliert und respektieren die Kontolöschsperre", async () => {
+  const blocked = createAdminMock({userByUid:{"isolated-uid":"isolated@example.com"}, initialDocs:{
+    "users/isolated-uid":{role:"user"},
+    "accountCommerceLifecycle/isolated-uid":{status:"deleting"},
+  }});
+  const roles = loadRolesWithMockedAdmin(blocked);
+  await assert.rejects(roles.setUserRoleClaims({uid:"isolated-uid",requestedRole:"admin"}),
+      error => error.code === "failed-precondition");
+  assert.equal(blocked._state.claimsWrites.length, 0);
+  assert.equal(blocked._state.documents.get("users/isolated-uid").role, "user");
+
+  // Same UID, independent fixture: cached imports must not retain the deleting account.
+  const active = createAdminMock({userByUid:{"isolated-uid":"isolated@example.com"}, initialDocs:{
+    "users/isolated-uid":{role:"user"},
+    "accountCommerceLifecycle/isolated-uid":{status:"active"},
+  }});
+  await loadRolesWithMockedAdmin(active).setUserRoleClaims({uid:"isolated-uid",requestedRole:"admin"});
+  assert.equal(active._state.documents.get("users/isolated-uid").role, "admin");
+  assert.equal(blocked._state.documents.get("users/isolated-uid").role, "user");
+});
+
+test("Firestore-Testtransaktion verwirft vorgemerkte Writes bei Abbruch", async () => {
+  const adminMock = createAdminMock({userByUid:{},initialDocs:{"users/test":{role:"user"}}});
+  const db = adminMock.firestore();
+  await assert.rejects(db.runTransaction(async transaction => {
+    const ref = db.collection("users").doc("test");
+    await transaction.get(ref);
+    transaction.set(ref,{role:"admin"});
+    throw new Error("local transaction aborted");
+  }), /local transaction aborted/);
+  assert.equal(adminMock._state.documents.get("users/test").role,"user");
+});
 
 test("syncCurrentUserClaims nimmt Firestore-Rolle statt veraltetem Token", async () => {
   const outcome = await syncWithMock({

@@ -4794,6 +4794,7 @@ fun SettingsScreen(
                 if (activeSettingsRootArea == SettingsRootArea.User) item {
                     SkydownCard {
                         SectionHeader(stringResource(R.string.settings_legal_section_title))
+                        com.nash.skyos.ui.help.AppQuickStartEntry()
                         Text(
                             text = stringResource(R.string.settings_legal_section_subtitle),
                             modifier = Modifier.padding(top = 8.dp),

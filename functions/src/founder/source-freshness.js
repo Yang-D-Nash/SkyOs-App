@@ -12,7 +12,9 @@ function projectBillingFreshness(kpis = {}, {businessDate, now = Date.now()} = {
     period === String(businessDate || "").slice(0, 7) && kpis.kpiProjectCostStatus === "actual";
   if (!valid) return {status: "missing", period: String(businessDate || "").slice(0, 7), source: null,
     sourceUpdatedAt: null, ageHours: null,
-    display: "Kosten-Datenstand: Für diesen Monat ist keine gültige Billingquelle angebunden. Das bedeutet nicht 0 €."};
+    display: kpis.kpiProjectCostStatus === "period_mismatch" && /^\d{4}-\d{2}$/.test(kpis.kpiProjectCostAvailablePeriod || "") ?
+      `Kosten-Datenstand: Vorhandener Snapshot gehört zu ${kpis.kpiProjectCostAvailablePeriod}, nicht zum Berichtsmonat. Für diesen Monat fehlen bestätigte Werte; das bedeutet nicht 0 €. Ein neuer Bericht aktualisiert die Billingquelle nicht.` :
+      "Kosten-Datenstand: Für diesen Monat ist keine gültige Billingquelle angebunden. Das bedeutet nicht 0 €."};
   const age = Number.isFinite(millis) && millis <= now ? (now - millis) / 3600000 : null;
   const status = age === null ? "unknown_age" : age > 36 ? "stale" : "reported";
   const timestamp = age === null ? "Zeitpunkt der Quelldaten unbekannt" :

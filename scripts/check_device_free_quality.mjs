@@ -6,6 +6,7 @@ import {spawnSync} from 'node:child_process';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const checks = [
+  'check_quickstart_boundaries.mjs',
   'check_notification_boundaries.mjs',
   'check_ai_boundaries.mjs', 'check_android_fulfillment_boundaries.mjs',
   'check_launch_briefing_boundaries.mjs', 'check_settings_boundaries.mjs',

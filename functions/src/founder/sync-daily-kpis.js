@@ -196,13 +196,16 @@ async function loadProjectBillingSnapshot(firestore, monthKey) {
     firestore.collection(AI_USAGE_METRICS_COLLECTION).doc(`${PROJECT_BILLING_DOCUMENT_PREFIX}${monthKey}`).get(),
     firestore.collection(ADMIN_CONFIG_COLLECTION).doc(PROJECT_BILLING_SNAPSHOT_DOCUMENT).get(),
   ]);
-  return normalizeProjectBillingSnapshot(metricSnap.data(), {
+  const snapshot = normalizeProjectBillingSnapshot(metricSnap.data(), {
     source: `${AI_USAGE_METRICS_COLLECTION}/${PROJECT_BILLING_DOCUMENT_PREFIX}${monthKey}`,
     monthKey,
   }) || normalizeProjectBillingSnapshot(adminSnap.data(), {
     source: `${ADMIN_CONFIG_COLLECTION}/${PROJECT_BILLING_SNAPSHOT_DOCUMENT}`,
     monthKey,
   });
+  const availablePeriod = [metricSnap.data(), adminSnap.data()].map(row => String(row?.monthKey || row?.billingMonth || row?.period || "").slice(0,7))
+      .find(value => /^\d{4}-\d{2}$/.test(value) && value !== monthKey) || null;
+  return {snapshot, availablePeriod};
 }
 
 function pickActualDailyCostEur(daily) {
@@ -222,12 +225,13 @@ async function runSyncFounderDailyKpis({ firestore, auth, options = {} }) {
   const prevUtcMetricYmd = previousIsoYmd(utcMetricYmd);
   const monthKey = kpiYmd.slice(0, 7);
 
-  const [dailySnap, dailyPrevSnap, monthSnap, projectBilling] = await Promise.all([
+  const [dailySnap, dailyPrevSnap, monthSnap, billingInput] = await Promise.all([
     firestore.collection(AI_USAGE_METRICS_COLLECTION).doc(aiUsageMetricsDocumentId(utcMetricYmd)).get(),
     firestore.collection(AI_USAGE_METRICS_COLLECTION).doc(aiUsageMetricsDocumentId(prevUtcMetricYmd)).get(),
     firestore.collection(AI_USAGE_METRICS_COLLECTION).doc(aiUsageMonthlyMetricsDocumentId(monthKey)).get(),
     loadProjectBillingSnapshot(firestore, monthKey),
   ]);
+  const projectBilling = billingInput.snapshot;
 
   let ordersTotalSnap = {empty: true, docs: []};
   try {
@@ -341,7 +345,8 @@ async function runSyncFounderDailyKpis({ firestore, auth, options = {} }) {
     project_cost_updated_at: projectBilling?.updatedAt || admin.firestore.FieldValue.delete(),
     project_cost_period: projectBilling?.monthKey || admin.firestore.FieldValue.delete(),
     kpiProjectCostSource: projectBilling?.source || admin.firestore.FieldValue.delete(),
-    kpiProjectCostStatus: projectBilling ? "actual" : admin.firestore.FieldValue.delete(),
+    kpiProjectCostStatus: projectBilling ? "actual" : billingInput.availablePeriod ? "period_mismatch" : "actual_missing",
+    kpiProjectCostAvailablePeriod: !projectBilling && billingInput.availablePeriod ? billingInput.availablePeriod : admin.firestore.FieldValue.delete(),
     metricUtcDay: utcMetricYmd,
     source: admin.firestore.FieldValue.delete(),
   };

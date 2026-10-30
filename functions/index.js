@@ -8297,7 +8297,7 @@ function buildFounderPrivateBriefing({
     `Echte Kosten heute: aktuell nicht verfuegbar; ${costTrendText}.`;
   const projectCostLine = Number.isFinite(projectCostMtd) ?
     `Projektkosten Monat bis dato: ${formatEur(projectCostMtd)}${projectCostBreakdown}.` :
-    "Projektkosten Monat bis dato: noch nicht angebunden (Billing-Snapshot fehlt).";
+    "Projektkosten Monat bis dato: kein bestätigter Snapshot für den Berichtsmonat verfügbar.";
   const billingFreshness = projectBillingFreshness(kpis || {}, {businessDate: date});
   const monthEndRiskText = Number.isFinite(firebaseCostMtd) ?
     `Monat bis dato echte Kosten: ${formatEur(firebaseCostMtd)}. Keine Hochrechnung ohne echte Billing-/Reconciliation-Werte.` :

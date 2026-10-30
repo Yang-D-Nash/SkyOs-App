@@ -1,5 +1,10 @@
 # Modernisierung: verbindliche Umsetzungsliste
 
+## Handbücher und optionaler Einstieg
+
+- [x] Achtteilige Offline-Tour aus einem gepflegten Hilfekatalog, Einstiege in Einstellungen und App-Hilfe beider Plattformen. Keine neue Hauptfläche oder Zusatzbibliothek; native Builds erfolgreich. Vier visuell geprüfte PDF-Handbücher mit insgesamt 16 Seiten, reproduzierbarer Generator und konkrete Kostenimportplanung ohne Aktivierung. [Umfang, Befunde, Rolloutvertrag](handbooks-and-rollout-2026-10-30.md).
+- [x] Owner übernimmt Geräteabnahme. Ein alter manueller April-Billing-Snapshot wurde als Grund der aktuellen Kostenlücke identifiziert; neue Diagnose unterscheidet Zeitraumfehler von 0 EUR. Automatischer Billingimport bleibt gesondert einzurichten.
+
 ## Konsolidierung Chat / Bestellungen / Benachrichtigungen
 
 Der [Checkpoint mit Nutzer-, Entwickler- und Ownerperspektive](notification-commerce-checkpoint-2026-10-30.md) verknüpft Implementierung, Prüfbelege, Grenzen und geordnete Folgeziele. Alte „nicht committed“-Angaben sind historische Prüfstände, keine aktuelle Gitabfrage. Lokaler Commit ist weder Cloudfreigabe noch Storeupdate. Ältere KI-/Kosten-/Versionsänderungen bleiben separat.

@@ -11,6 +11,7 @@ struct AppFAQView: View {
         NavigationStack {
             List {
                 Section {
+                    AppQuickStartEntry()
                     Label("App-Hilfe · ohne KI-Verbrauch", systemImage: "questionmark.bubble")
                     Text("Wähle eine passende Frage. Antworten stammen aus dem geprüften Fragenkatalog, nicht aus deinem Konto. Deine Suche bleibt auf dem Gerät.")
                         .font(.footnote).foregroundStyle(.secondary)

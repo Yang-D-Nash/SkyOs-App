@@ -31,6 +31,7 @@ fun AppFAQDialog(onDismiss: () -> Unit) {
                 }
                 Text("App-Hilfe ohne KI-Verbrauch. Deine Suche bleibt auf dem Gerät; keine Einsicht in persönliche Kontodaten.",
                     style = MaterialTheme.typography.bodySmall)
+                AppQuickStartEntry()
                 OutlinedTextField(value = query, onValueChange = { query = it }, label = { Text("Frage oder Stichwort") }, modifier = Modifier.fillMaxWidth())
                 LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     if (results.isEmpty()) item { Text("Keine passende Hilfe gefunden. Versuche Chat, Abo, Erinnerung oder Bestellung.") }

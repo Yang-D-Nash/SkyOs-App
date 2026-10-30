@@ -34,6 +34,7 @@ struct SettingsRootNavigation: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
+            AppQuickStartEntry()
             LazyVGrid(columns: typeSize.isAccessibilitySize ? [GridItem(.flexible())]
                       : [GridItem(.adaptive(minimum: 145))], spacing: 8) {
                 ForEach(areas) { area in

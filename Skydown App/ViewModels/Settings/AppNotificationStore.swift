@@ -36,18 +36,18 @@ final class AppNotificationStore: ObservableObject {
         await perform { revision = try await service.save(preferences: preferences, revision: revision); savedPreferences = preferences; feedback = "Einstellungen gespeichert." }
     }
     func markRead(id: String) async {
-        await perform {
-            try await service.markRead(id: id)
-            if let index = items.firstIndex(where: { $0.id == id }) { items[index].read = true }
-        }
+        await perform { try await acknowledge(id: id) }
+    }
+    private func acknowledge(id: String) async throws {
+        try await service.markRead(id: id)
+        if let index = items.firstIndex(where: { $0.id == id }) { items[index].read = true }
     }
     func open(id: String) async -> AppNotificationTarget? {
         var target: AppNotificationTarget?
         await perform {
             let resolved = try await service.resolve(id: id)
-            try await service.markRead(id: id)
+            try await acknowledge(id: id)
             target = resolved
-            if let index = items.firstIndex(where: { $0.id == id }) { items[index].read = true }
         }
         return target
     }

@@ -1,5 +1,6 @@
 // Read-only, allowlisted metadata. Never print login objects, environment maps or tokens.
 import {createRequire} from 'node:module';
+import {createHash} from 'node:crypto';
 const requireCLI = createRequire(new URL('../functions/node_modules/firebase-tools/package.json', import.meta.url));
 const {Command} = requireCLI('./lib/command.js');
 const {requireAuth} = requireCLI('./lib/requireAuth.js');
@@ -21,9 +22,14 @@ const command = new Command('operator:inspect-notifications').before(requireAuth
   }
   const functions = new Client({urlPrefix:'https://cloudfunctions.googleapis.com',apiVersion:'v2'});
   const rows = (await functions.get(`/projects/${project}/locations/us-central1/functions?pageSize=1000`)).body.functions || [];
+  const rules = new Client({urlPrefix:'https://firebaserules.googleapis.com',apiVersion:'v1'});
+  const release = (await rules.get(`/projects/${project}/releases/cloud.firestore`)).body;
+  const source = (await rules.get('/'+release.rulesetName)).body.source.files.map(row=>row.content).join('\n');
+  const ruleMetadata = {ruleset:release.rulesetName,sha256:createHash('sha256').update(source).digest('hex'),
+    manualFulfillmentBlockPresent:source.includes('match /manualMerchFulfillment/'),notificationSpecificBlockPresent:source.includes('match /notificationInbox/')};
   const names = ['notificationsV1','notificationChatMessage','notificationChatState','notificationOrderState','notificationSupportMessage','notificationDispatch','saveManualMerchFulfillment','deleteCurrentUserAccount','processDueReminders','directChat'];
   console.log(JSON.stringify({project,readOnly:true,flags:Object.fromEntries(flags.map(k=>[k,fields[k]?.booleanValue ?? null])),
-    notificationConfig:fields.notificationsV1?.mapValue?.fields || null, billingSnapshots:snapshots,
+    notificationConfig:fields.notificationsV1?.mapValue?.fields || null, billingSnapshots:snapshots,rules:ruleMetadata,
     functions:names.map(name=>{const row=rows.find(r=>r.name.endsWith('/'+name));return {name,exists:!!row,state:row?.state || null,gate:row?.serviceConfig?.environmentVariables?.NOTIFICATIONS_V1_ENABLED || null};})},null,2));
 });
 await command.runner()({project,nonInteractive:true});

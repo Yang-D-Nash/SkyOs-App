@@ -47,14 +47,14 @@ class AppNotificationViewModel(private val repository: AppNotificationRepository
         mutable.update { it.copy(revision = revision, savedPreferences = it.preferences, feedback = "Einstellungen gespeichert.") }
     }
     fun discardPreferences() { if (!mutable.value.busy) mutable.update { it.copy(preferences = it.savedPreferences, error = null, feedback = null) } }
-    fun markRead(id: String) = operation {
+    private suspend fun acknowledge(id: String) {
         repository.markRead(id)
         mutable.update { it.copy(items = it.items.map { item -> if (item.id == id) item.copy(read = true) else item }) }
     }
+    fun markRead(id: String) = operation { acknowledge(id) }
     fun open(id: String, completed: (AppNotificationTarget) -> Unit) = operation {
         val target = repository.resolve(id)
-        repository.markRead(id)
-        mutable.update { it.copy(items = it.items.map { item -> if (item.id == id) item.copy(read = true) else item }) }
+        acknowledge(id)
         completed(target)
     }
 }

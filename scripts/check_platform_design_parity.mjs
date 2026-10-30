@@ -16,7 +16,7 @@ for (const name of names) {
 }
 console.log(`Platform design contract: ${names.length} layout tokens aligned (not a visual acceptance).`);
 
-const iosColors = readFileSync('Skydown App/Utilities/Design/AppColors.swift', 'utf8');
+const iosColors = readFileSync('Skydown App/Utilities/Design/Appcolors.swift', 'utf8');
 const androidColors = readFileSync('androidApp/src/main/java/com/nash/skyos/ui/theme/Color.kt', 'utf8');
 const roles = {accent: 'Sky', accentMystic: 'Mystic', accentHighlight: 'Aurora', error: 'Error',
   primaryBackground: 'Background', secondaryBackground: 'SurfaceVariant', cardBackground: 'Surface',

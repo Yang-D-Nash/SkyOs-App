@@ -41,7 +41,7 @@ const command = new Command('operator:notification-rollout').before(requireAuth)
   }));
   const group = `projects/${project}/databases/(default)/collectionGroups/notificationDevices/indexes`;
   let indexes = (await db.get('/'+group)).body.indexes || [];
-  const isIndex = row => row.queryScope === 'COLLECTION' && row.fields?.[0]?.fieldPath === 'uid' && row.fields[0].order === 'ASCENDING' && row.fields?.[1]?.fieldPath === 'expiresAt' && row.fields[1].order === 'ASCENDING';
+  const isIndex = row => row.name?.includes('/collectionGroups/notificationDevices/indexes/') && row.queryScope === 'COLLECTION' && row.fields?.[0]?.fieldPath === 'uid' && row.fields[0].order === 'ASCENDING' && row.fields?.[1]?.fieldPath === 'expiresAt' && row.fields[1].order === 'ASCENDING';
   if (!indexes.some(isIndex)) {
     const operation = (await db.post('/'+group,{queryScope:'COLLECTION',fields:[{fieldPath:'uid',order:'ASCENDING'},{fieldPath:'expiresAt',order:'ASCENDING'}]})).body;
     console.log('Creating only the required notification device index.');

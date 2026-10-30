@@ -7,21 +7,34 @@ const vm = require("node:vm");
 const {planInventoryReservation} = require("../src/payments/merch-inventory");
 const {normalizeHostedCheckoutMethod, shouldConfirmPaymentFromStripeEvent} =
   require("../src/payments/stripe-checkout");
+const {assertProfitConfigurationReady, profitConfigurationIssuesByZone} = require("../src/payments/profit-protection-readiness");
+const {estimateFulfillmentShipping} = require("../src/payments/fulfillment-shipping-estimate");
 
 const source = fs.readFileSync(require.resolve("../index.js"), "utf8");
 const start = source.indexOf("function fulfillmentShippingCostForZone(");
-const end = source.indexOf("async function persistOrderWithFinancialSnapshot(", start);
+const end = source.indexOf("const persistOrderWithFinancialSnapshot =", start);
+assert.ok(start >= 0 && end > start, "financial calculation source boundaries must exist");
 const context = {
+  assertProfitConfigurationReady,
+  estimateFulfillmentShipping,
   DEFAULT_COMMERCE_SETTINGS: {},
   parsePrice: (value) => Number(value) || 0,
   roundCurrency: (value) => Math.round(Number(value) * 100) / 100,
-  HttpsError: class extends Error { constructor(code, message) { super(message); this.code = code; } },
+  HttpsError: class extends Error {
+    constructor(code, message, details) { super(message); this.code = code; this.details = details; }
+  },
   admin: {firestore: {FieldValue: {serverTimestamp: () => "timestamp"}}},
 };
 vm.createContext(context);
 vm.runInContext(source.slice(start, end), context);
 
 function quote(overrides = {}) {
+  const protection = {
+    enabled: true, requireCostData: true,
+    paymentFeePercent: 3, paymentFeeFixed: 0.3, minimumOrderProfit: 5,
+    domesticFulfillmentShippingCost: 5, euFulfillmentShippingCost: 8,
+    internationalFulfillmentShippingCost: 15,
+  };
   return {
     items: [{productId: "hoodie", unitPrice: 59.5, quantity: 1, unitCost: 20, costCurrency: "EUR"}],
     subtotalAmount: 59.5,
@@ -30,12 +43,8 @@ function quote(overrides = {}) {
     totalAmount: 59.5,
     currency: "EUR",
     shippingZone: "DE",
-    commerceSettings: {profitProtection: {
-      enabled: true, requireCostData: true,
-      paymentFeePercent: 3, paymentFeeFixed: 0.3, minimumOrderProfit: 5,
-      domesticFulfillmentShippingCost: 5, euFulfillmentShippingCost: 8,
-      internationalFulfillmentShippingCost: 15,
-    }},
+    commerceSettings: {profitProtection: {...protection,
+      configurationIssuesByZone: profitConfigurationIssuesByZone(protection)}},
     ...overrides,
   };
 }
@@ -55,6 +64,26 @@ test("missing or foreign-currency cost data blocks checkout", () => {
     assert.throws(() => context.calculateOrderFinancialSnapshot(quote({items: [item]})),
         (error) => error.code === "failed-precondition");
   }
+});
+
+test("missing confirmed fee readiness cannot silently use apparent default values", () => {
+  const input = quote();
+  delete input.commerceSettings.profitProtection.configurationIssuesByZone;
+  assert.throws(() => context.calculateOrderFinancialSnapshot(input),
+      (error) => error.details?.reason === "profit_configuration_incomplete");
+});
+
+test("multi-piece margin requires and deducts additional supplier shipping", () => {
+  const input = quote({
+    items: [{productId: "hoodie", unitPrice: 59.5, quantity: 2, unitCost: 20, costCurrency: "EUR"}],
+    subtotalAmount: 119, totalAmount: 119, taxAmount: 19,
+  });
+  assert.throws(() => context.calculateOrderFinancialSnapshot(input),
+      (error) => error.details?.reason === "additional_supplier_shipping_missing");
+  input.commerceSettings.profitProtection.domesticFulfillmentAdditionalShippingCost = 1.5;
+  const result = context.calculateOrderFinancialSnapshot(input);
+  assert.equal(result.fulfillmentShippingCostEstimateAmount, 6.5);
+  assert.equal(result.contributionMarginAmount, 49.63);
 });
 
 test("loss-making purchases and per-piece minimum margins are rejected", () => {

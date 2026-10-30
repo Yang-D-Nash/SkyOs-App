@@ -1,5 +1,13 @@
 # Modernisierung: verbindliche Umsetzungsliste
 
+## CI-Aufarbeitung auf Yotta — 30.10.2026
+
+- [x] Drei Android-Lintfehler ohne Suppression behoben: SecurityException beim Pushposten und reaktive Sprachdarstellung in Settings. Vollständige lokale Android-CI-Aufgaben erfolgreich; null Lintfehler, 286 Warnungen und fünf Hinweise bleiben. Metadatenaufgabe war von Gradle übersprungen, keine vollständige Shared-Testabnahme.
+- [x] Backendprüfungen an tatsächliche modulare Guards, Shopify-Stilllegung, acht genehmigte Artists und aktuelle Kalkulations-/Persistenzverträge angepasst: 74 Nodeprüfungen sowie vier zugehörige Emulatorfälle bestanden. Echte Emulatortransaktionen lassen nur eine von zwei letzten-Stück-Bestellungen zu; keine Aufweichung produktiver Rules/Finanzautorität.
+- [x] CI-Summary propagiert fehlgeschlagene/abgebrochene Voraussetzungen; ausschließlich der Diagnosearchiv-Upload ist bei Quotenfehlern nichtblockierend, mit sichtbarer Warnung und sieben Tagen Aufbewahrung. Kein Artefakt gelöscht oder kostenpflichtiger Speicher aktiviert.
+- [x] Veraltete interne Buildumleitung auf nicht-native externe Dateisysteme begrenzt; APFS-Buildausgaben tatsächlich auf Yotta nachgewiesen. Eigene Zwischenprodukte des ersten fehlgeleiteten Laufs bereinigt, Diagnose erhalten; vorhandenes JDK 21 statt erneuter Provisionierung verwendet.
+- [ ] Commit/Push auf main und Beobachtung der tatsächlichen neuen GitHub-Gesamt-CI sind im Folgeschritt ausdrücklich freigegeben; Ergebnis erst nach dem abgeschlossenen Lauf bestätigen. Keine Installation, Store-/Serverfreigabe oder vollständige Emulator-/Geräteabnahme aus lokalen Ergebnissen ableiten. [Prüfstand und Grenzen](ci.md#yotta-repair-checkpoint--2026-10-30).
+
 ## Sourcefreeze und Speicherbereinigung
 
 Der [Archiv-/Bereinigungsvertrag](source-freeze-and-cleanup-2026-10-30.md) sichert die zuvor separaten KI-/Kosten-/Versionsdateien als Quellcheckpoint. Ziel sind gleicher main-Stand auf GitHub und lokal, zusätzlich überprüfte externe Source-/Git-Sicherung und ausschließlich regenerierbare Projektcaches. Kein neuer Deploy oder Storeupload, kein Löschen von Medien/Secrets/Finanzdaten. Konkrete Speicher-/Prüfsummenresultate siehe Übergabe, nicht aus diesem Plan ableiten.

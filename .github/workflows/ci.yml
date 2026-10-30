@@ -127,11 +127,22 @@ jobs:
             --no-daemon
 
       - name: Upload Android lint report
+        id: lint-artifact
         if: always()
+        # Diagnostic archive only: lint itself remains a required failing gate.
+        # Account artifact quota must not turn an otherwise valid build red.
+        continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
           name: android-lint-report
           path: androidApp/build/reports/lint-results-debug.*
+          retention-days: 7
+
+      - name: Explain unavailable lint archive
+        if: always() && steps.lint-artifact.outcome == 'failure'
+        run: |
+          echo "::warning::Lint report archive unavailable. Check artifact quota; lint findings remain in the job log."
+          echo "Lint diagnostic archive could not be stored. Quality-check failures remain blocking." >> "$GITHUB_STEP_SUMMARY"
 
   # Compiles the iOS app + SPM deps when Swift / Xcode project paths change (no simulator runtime required).
   ios-build:
@@ -224,3 +235,21 @@ jobs:
             echo "- ios-build: \`${{ needs.ios-build.result }}\`"
             echo "- functions-tests: \`${{ needs.functions-tests.result }}\`"
           } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Require successful quality gates
+        if: always()
+        run: |
+          if [[ "${{ needs.changes.result }}" != "success" ]]; then
+            echo "::error::Change detection did not succeed."
+            exit 1
+          fi
+          for result in \
+            "${{ needs.shared-tests.result }}" \
+            "${{ needs.android-lint.result }}" \
+            "${{ needs.ios-build.result }}" \
+            "${{ needs.functions-tests.result }}"; do
+            case "$result" in
+              success|skipped) ;;
+              *) echo "::error::A required quality gate failed or was cancelled."; exit 1 ;;
+            esac
+          done

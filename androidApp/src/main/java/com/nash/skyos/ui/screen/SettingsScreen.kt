@@ -79,6 +79,7 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
@@ -4760,8 +4761,9 @@ fun SettingsScreen(
                 if (activeSettingsRootArea == SettingsRootArea.User) item {
                     SkydownCard {
                         SectionHeader(stringResource(R.string.settings_section_system))
+                        val systemLocale = LocalConfiguration.current.locales[0] ?: Locale.getDefault()
                         Text(stringResource(R.string.settings_system_language_value,
-                            context.resources.configuration.locales[0].getDisplayLanguage(context.resources.configuration.locales[0])),
+                            systemLocale.getDisplayLanguage(systemLocale)),
                             modifier = Modifier.padding(bottom = 12.dp), style = MaterialTheme.typography.bodyMedium)
                         com.nash.skyos.ui.component.SettingsNotificationCard(
                             enabled = uiState.notificationsEnabled,

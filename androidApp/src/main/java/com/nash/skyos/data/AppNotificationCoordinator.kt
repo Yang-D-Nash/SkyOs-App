@@ -4,6 +4,7 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.util.Log
 import androidx.core.app.NotificationChannelCompat
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
@@ -126,6 +127,12 @@ object AppNotificationCoordinator {
         val notification = NotificationCompat.Builder(appContext, "skyos_$category").setSmallIcon(R.drawable.ic_notification_skyos)
             .setContentTitle("22kydwn").setContentText("Es gibt Neuigkeiten in deiner App.").setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
             .setContentIntent(pending).setAutoCancel(true).setOnlyAlertOnce(true).build()
-        NotificationManagerCompat.from(appContext).notify(data["group"] ?: data.getValue("eventId"), 0, notification)
+        try {
+            NotificationManagerCompat.from(appContext).notify(data["group"] ?: data.getValue("eventId"), 0, notification)
+        } catch (error: SecurityException) {
+            // The OS permission can be revoked after the earlier permission check.
+            // Do not log payloads, account identifiers or exception messages.
+            Log.w("AppNotifications", "Notification permission unavailable (${error.javaClass.simpleName})")
+        }
     }
 }

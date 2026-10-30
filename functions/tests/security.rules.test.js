@@ -20,7 +20,6 @@ const {
   query,
   Timestamp,
   where,
-  runTransaction,
 } = require("firebase/firestore");
 const {
   deleteObject,
@@ -583,7 +582,7 @@ test("user darf eigene Orders lesen, aber nicht verwalten", async () => {
   )));
 });
 
-test("owner darf Orders lesen und abschliessen, aber keine Zahlung manipulieren oder Belege loeschen", async () => {
+test("owner darf Orders lesen, aber Status und Zahlung nur serverseitig aendern", async () => {
   await seedUser("owner", {
     email: "nash.lioncorna@gmail.com",
     isAdmin: true,
@@ -608,10 +607,10 @@ test("owner darf Orders lesen und abschliessen, aber keine Zahlung manipulieren 
   }).firestore();
 
   await assertSucceeds(getDoc(doc(ownerDb, "orders", "order_alice")));
-  await assertSucceeds(updateDoc(doc(ownerDb, "orders", "order_alice"), {
-    isCompleted: true,
-  }));
-  for (const update of [{paymentStatus: "confirmed"}, {totalAmount: 0}, {paymentProvider: "manual"}]) {
+  for (const update of [
+    {isCompleted: true}, {paymentStatus: "confirmed"}, {totalAmount: 0}, {paymentProvider: "manual"},
+    {fulfillmentStatus: "manual_completed"}, {trackingNumber: "test-tracking"},
+  ]) {
     await assertFails(updateDoc(doc(ownerDb, "orders", "order_alice"), update));
   }
   await assertFails(deleteDoc(doc(ownerDb, "orders", "order_alice")));
@@ -629,36 +628,34 @@ test("Kunden koennen private Einkaufskosten und Finanzdaten nicht lesen", async 
 });
 
 test("gleichzeitige Bestellungen koennen das letzte Stueck nur einmal reservieren", async () => {
-  const vm = require("node:vm");
-  const {createRequire} = require("node:module");
-  const entryPath = path.resolve(__dirname, "../index.js");
-  const source = await fs.readFile(entryPath, "utf8");
-  const start = source.indexOf("async function persistOrderWithFinancialSnapshot(");
-  const end = source.indexOf("async function releaseMerchInventory(", start);
-  await testEnv.withSecurityRulesDisabled(async (context) => {
-    const db = context.firestore();
-    await setDoc(doc(db, "merchandise", "last_piece"), {trackInventory: true, stockQuantity: 1});
-    const database = {
-      collection: (name) => ({doc: (id) => doc(db, name, id)}),
-      // The source executes in a VM realm; normalize plain payloads for the client SDK.
-      runTransaction: (callback) => runTransaction(db, (transaction) => callback({
-        get: (reference) => transaction.get(reference),
-        set: (reference, value) => transaction.set(reference, JSON.parse(JSON.stringify(value))),
-        update: (reference, value) => transaction.update(reference, JSON.parse(JSON.stringify(value))),
-      })),
-    };
-    const sandbox = {admin: {firestore: () => database}, require: createRequire(entryPath),
-      HttpsError: class extends Error { constructor(code, message) { super(message); this.code = code; } }};
-    vm.createContext(sandbox);
-    vm.runInContext(source.slice(start, end), sandbox);
+  // Exercise the real server module and Firestore retries, not an obsolete
+  // index.js substring or a client-SDK imitation of Admin transaction snapshots.
+  assert.match(process.env.FIRESTORE_EMULATOR_HOST || "", /^(127\.0\.0\.1|localhost):\d+$/);
+  const {initializeApp, deleteApp} = require("firebase-admin/app");
+  const {getFirestore} = require("firebase-admin/firestore");
+  const {HttpsError} = require("firebase-functions/v2/https");
+  const {createMerchOrderPersistence} = require("../src/payments/merch-order-persistence");
+  const {readOrderLifecycle, recordOrderLifecycle} = require("../src/security/account-commerce-lifecycle");
+  const app = initializeApp({projectId: PROJECT_ID}, "inventory-ci-emulator");
+  try {
+    const db = getFirestore(app);
+    await db.doc("merchandise/last_piece").set({trackInventory: true, stockQuantity: 1});
+    const persistOrder = createMerchOrderPersistence({firestore: db, HttpsError,
+      readOrderLifecycle, recordOrderLifecycle});
     const order = {items: [{productId: "last_piece", quantity: 1}], orderOwnerUid: "alice", paymentStatus: "pending"};
     const results = await Promise.allSettled(["one", "two"].map((id) =>
-      sandbox.persistOrderWithFinancialSnapshot(doc(db, "orders", id), order, {})));
+      persistOrder(db.doc(`orders/${id}`), order, {})));
     assert.equal(results.filter((result) => result.status === "fulfilled").length, 1,
         results.filter((result) => result.status === "rejected").map((result) => result.reason?.stack).join("\n"));
     assert.equal(results.filter((result) => result.status === "rejected").length, 1);
-    assert.equal((await getDoc(doc(db, "merchandise", "last_piece"))).data().stockQuantity, 0);
-  });
+    assert.equal((await db.doc("merchandise/last_piece").get()).data().stockQuantity, 0);
+    assert.equal((await db.collection("orders").get()).size, 1);
+    assert.equal((await db.collection("orderFinancials").get()).size, 1);
+    const rejection = results.find((result) => result.status === "rejected");
+    assert.equal(rejection.reason.code, "failed-precondition");
+  } finally {
+    await deleteApp(app);
+  }
 });
 
 test("lockdown blockiert User-Schreibzugriffe", async () => {

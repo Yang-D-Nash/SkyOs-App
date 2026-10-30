@@ -22,11 +22,19 @@ val detektAll =
         description = "Runs detekt on :androidApp and :shared (unused members, style, complexity)"
     }
 
+// Native Apple filesystems support metadata without AppleDouble sidecars.
+// APFS disk images on external SSDs must not be redirected back onto the Mac.
+val externalCheckoutNeedsSidecarIsolation =
+    System.getProperty("os.name").startsWith("Mac") &&
+        rootDir.canonicalPath.startsWith("/Volumes/") &&
+        java.nio.file.Files.getFileStore(rootDir.toPath()).type().lowercase() !in setOf("apfs", "hfs", "hfsplus")
+
 subprojects {
     // AppleDouble sidecars on external macOS volumes can masquerade as .class
     // files to D8/R8. Cleanup hooks alone race with metadata recreation. Keep
-    // generated artifacts on the internal filesystem, including Studio builds.
-    if (System.getProperty("os.name").startsWith("Mac") && rootDir.absolutePath.startsWith("/Volumes/")) {
+    // generated artifacts on the internal filesystem only for non-native
+    // external filesystems. APFS/HFS projects keep build outputs beside source.
+    if (externalCheckoutNeedsSidecarIsolation) {
         val checkoutKey = java.security.MessageDigest.getInstance("SHA-256")
             .digest(rootDir.canonicalPath.toByteArray(Charsets.UTF_8))
             .take(8).joinToString("") { "%02x".format(it) }

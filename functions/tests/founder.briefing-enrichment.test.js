@@ -137,7 +137,7 @@ test("founder briefing keeps external catalog lookup disabled by default", async
   assert.equal(fetchCount, 0);
 });
 
-test("founder briefing uses registered artistPages when external lookup is explicitly enabled", async (t) => {
+test("legacy external lookup opt-in cannot bypass artist identity protection", async (t) => {
   const originalFetch = global.fetch;
   const fetchQueries = [];
   t.after(() => {
@@ -145,33 +145,8 @@ test("founder briefing uses registered artistPages when external lookup is expli
   });
 
   global.fetch = async (url) => {
-    const parsed = new URL(url);
-    const term = parsed.searchParams.get("term");
-    fetchQueries.push(term);
-    return {
-      ok: true,
-      async json() {
-        if (term === "JANNO") {
-          return {
-            results: [{
-              artistName: "JANNO",
-              trackName: "Focus",
-              collectionName: "Focus",
-              releaseDate: "2026-01-01T00:00:00Z",
-              trackViewUrl: "https://example.com/janno",
-            }],
-          };
-        }
-        return {
-          results: [{
-            artistName: "Random Artist",
-            trackName: "Wrong Match",
-            collectionName: "Wrong",
-            releaseDate: "2026-01-02T00:00:00Z",
-          }],
-        };
-      },
-    };
+    fetchQueries.push(new URL(url).searchParams.get("term"));
+    throw new Error("Legacy opt-in must not trigger external catalog IO");
   };
 
   const enrichment = await loadFounderBriefingEnrichment(fakeFirestore({
@@ -188,8 +163,7 @@ test("founder briefing uses registered artistPages when external lookup is expli
 
   assert.deepEqual(enrichment.musicArtists, ["JANNO", "Yang D. Nash"]);
   assert.equal(enrichment.musicArtistSource, "artistPages");
-  assert.deepEqual(fetchQueries.sort(), ["JANNO", "Yang D. Nash"].sort());
-  assert.equal(enrichment.music.length, 1);
-  assert.equal(enrichment.music[0].artistName, "JANNO");
-  assert.equal(enrichment.music.some((row) => row.artistName === "Random Artist"), false);
+  assert.equal(enrichment.musicLookupStatus, "disabled_name_collision_guard");
+  assert.deepEqual(fetchQueries, []);
+  assert.deepEqual(enrichment.music, []);
 });

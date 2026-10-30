@@ -28,6 +28,8 @@ const approvedZweizweiArtists = [
   "Dangu",
   "Yang D. Nash",
   "ThaDude",
+  "Adnan",
+  "J3r-ry",
 ];
 
 test("production content paths do not reintroduce legacy demo artists", () => {
@@ -92,5 +94,9 @@ test("music hub keeps approved Artists on their exact public profiles", () => {
     assert.match(content, /https:\/\/open\.spotify\.com\/artist\/063fLJsBxNLbnInxl0BnDg|063fLJsBxNLbnInxl0BnDg/);
     assert.match(content, /https:\/\/open\.spotify\.com\/artist\/08rIanUNO6en6coKEafyPO|08rIanUNO6en6coKEafyPO/);
     assert.match(content, /https:\/\/open\.spotify\.com\/artist\/0Jmb7DXFkKxxRjqD70vi0e|0Jmb7DXFkKxxRjqD70vi0e/);
+  }
+  for (const content of [androidCatalogContent, iosSpotifyContent]) {
+    assert.match(content, /4sFriYUii2u4qQo6KWVnMj/);
+    assert.match(content, /1i8NrvRczqOFEdQu9il9iO/);
   }
 });

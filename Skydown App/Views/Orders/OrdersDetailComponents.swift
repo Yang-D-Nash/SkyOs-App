@@ -22,13 +22,12 @@ struct OrderMetaBlock: View {
                 .font(.caption.weight(.semibold))
                 .foregroundColor(AppColors.secondaryText(for: colorScheme))
 
-            Spacer()
-
             Text(value)
                 .font(.subheadline)
                 .foregroundColor(AppColors.text(for: colorScheme))
                 .multilineTextAlignment(typeSize.isAccessibilitySize ? .leading : .trailing)
                 .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: typeSize.isAccessibilitySize ? .leading : .trailing)
                 .textSelection(.enabled)
         }
         .padding(.vertical, 3)

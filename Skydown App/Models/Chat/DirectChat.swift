@@ -28,6 +28,7 @@ struct DirectChatPage<Item> {
 
 @MainActor
 protocol DirectChatServing {
+    func setAccountChangeHandler(_ handler: (() -> Void)?)
     func profile() async throws -> DirectChatProfile?
     func setup(handle: String, name: String) async throws
     func inbox(cursor: String?) async throws -> DirectChatPage<DirectChatSummary>
@@ -35,6 +36,10 @@ protocol DirectChatServing {
     func messages(chatID: String, cursor: String?) async throws -> DirectChatPage<DirectChatMessage>
     func send(chatID: String, text: String, messageID: String) async throws -> String
     func act(_ action: String, chatID: String, reason: String?) async throws
+}
+
+extension DirectChatServing {
+    func setAccountChangeHandler(_ handler: (() -> Void)?) {}
 }
 
 /// SDK-free, account-bound observation. Tokens are explicitly removed on background/navigation.

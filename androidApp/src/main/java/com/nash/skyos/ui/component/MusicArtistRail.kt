@@ -1,11 +1,11 @@
 package com.nash.skyos.ui.component
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -25,8 +25,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -36,7 +35,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
-import com.nash.skyos.data.ArtistPageBrand
+import com.nash.skyos.ui.model.musicCatalogArtistPageBrand
 import com.nash.skyos.data.ArtistPagesStore
 import com.nash.skyos.ui.model.musicArtistKey
 
@@ -62,14 +61,17 @@ fun MusicArtistRail(artists: List<String>, selectedArtist: String, onSelect: (St
         horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingCompact)) {
         items(artists, key = { it }) { artist ->
             val chosen = artist == selectedArtist
-            val page = pages.filter { it.brand == ArtistPageBrand.Zweizwei &&
+            val interaction = remember(artist) { MutableInteractionSource() }
+            val page = pages.filter { it.brand == musicCatalogArtistPageBrand(artist) &&
                 musicArtistKey(it.artistName) == musicArtistKey(artist) }.maxByOrNull { it.updatedAtEpochMillis }
-            Surface(onClick = { if (!chosen) onSelect(artist) },
+            Surface(onClick = { onSelect(artist) }, interactionSource = interaction,
                 shape = RoundedCornerShape(SkydownUiTokens.cardCornerRadius),
                 color = if (chosen) MaterialTheme.colorScheme.primary.copy(alpha = .10f)
                     else androidx.compose.ui.graphics.Color.Transparent,
                 border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary.copy(alpha = if (chosen) .55f else 0f)),
-                modifier = Modifier.testTag("music.artist.select.$artist").semantics { selected = chosen }) {
+                modifier = Modifier.testTag("music.artist.select.$artist")
+                    .skydownPressable(interaction, pressedScale = SkydownActionTokens.pressedScale)
+                    .semantics { selected = chosen }) {
                 Column(modifier = Modifier.padding(10.dp).width(132.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Box(modifier = Modifier.size(112.dp).clip(RoundedCornerShape(14.dp)), contentAlignment = Alignment.Center) {
                         Icon(Icons.Default.MusicNote, contentDescription = null)

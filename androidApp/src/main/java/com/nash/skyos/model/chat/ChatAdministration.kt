@@ -7,6 +7,7 @@ data class ChatOperations(val revision: Long, val enabled: Boolean, val moderati
     val deletionReady: Boolean, val lockdown: Boolean, val day: String, val observedAt: Long,
     val actions: Long?, val sendAttempts: Long?, val policy: Map<String, Long>)
 interface ChatAdministrationRepository {
+    fun observeAccessChanges(onChange: () -> Unit): () -> Unit = { }
     suspend fun reports(cursor: String?): ChatPage<ChatReport>
     suspend fun detail(id: String): ChatReport
     suspend fun resolve(report: ChatReport, decision: String, note: String)

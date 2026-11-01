@@ -45,11 +45,13 @@ struct OrderView: View {
         NavigationStack {
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: sectionSpacing) {
-                    OrdersHeroCard(
-                        colorScheme: colorScheme,
-                        orderCount: viewModel.orders.count,
-                        completedCount: viewModel.orders.filter { $0.isCompleted }.count
-                    )
+                    if !viewModel.orders.isEmpty || (!viewModel.isLoading && viewModel.errorMessage == nil) {
+                        OrdersHeroCard(
+                            colorScheme: colorScheme,
+                            orderCount: viewModel.orders.count,
+                            completedCount: viewModel.orders.filter { $0.isCompleted }.count
+                        )
+                    }
 
                     if !postCheckoutHighlight.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                         OrdersPostCheckoutStrip(
@@ -64,27 +66,30 @@ struct OrderView: View {
                     if viewModel.isLoading {
                         SkydownStatePanel(
                             title: AppLocalized.text("orders.loading.title", fallback: "Updating"),
-                            message: AppLocalized.text("orders.loading.progress", fallback: "Loading orders…"),
+                            message: "Bestellungen werden abgerufen. Bereits geladene Einträge können älter sein; der Ladevorgang bestätigt keine Zahlung.",
                             colorScheme: colorScheme, isLoading: true
                         )
                         .transition(orderStripTransition)
-                    } else if let loadError = viewModel.errorMessage {
+                    }
+                    if let loadError = viewModel.errorMessage, !viewModel.isLoading {
                         SkydownStatePanel(
                             title: AppLocalized.text("orders.error.title", fallback: "Orders unavailable right now"),
                             message: loadError + "\n" + AppLocalized.text("orders.error.support_hint", fallback: "You will find support in Settings."),
                             colorScheme: colorScheme, systemImage: "exclamationmark.triangle",
                             actionTitle: AppLocalized.text("orders.retry", fallback: "Try again"),
-                            action: { viewModel.fetchOrders() }
+                            action: { viewModel.fetchOrders() }, tone: .error
                         )
                         .transition(orderStripTransition)
-                    } else if viewModel.orders.isEmpty {
+                    }
+                    if !viewModel.isLoading && viewModel.errorMessage == nil && viewModel.orders.isEmpty {
                         SkydownStatePanel(
                             title: AppLocalized.text("orders.empty.title", fallback: "No orders yet"),
                             message: AppLocalized.text("orders.empty.body", fallback: "New orders appear here automatically with the latest status.") + "\n" + AppLocalized.text("orders.empty.support_hint", fallback: "You can always find support in Settings."),
                             colorScheme: colorScheme, systemImage: "shippingbox"
                         )
                         .transition(orderStripTransition)
-                    } else {
+                    }
+                    if !viewModel.orders.isEmpty {
                         ForEach(Array(viewModel.orders.dropFirst(currentOrderPage * 6).prefix(6).enumerated()), id: \.offset) { index, order in
                             OrdersOrderCard(
                                 order: order,
@@ -113,7 +118,7 @@ struct OrderView: View {
             .refreshable {
                 viewModel.fetchOrders()
             }
-            .background(backgroundGradient.ignoresSafeArea())
+            .background(SkydownScreenBackground(colorScheme: colorScheme, world: .shop))
             .navigationTitle(AppLocalized.text("orders.nav_title", fallback: "Orders"))
             .navigationBarTitleDisplayMode(.inline)
             .skydownNavigationChrome(colorScheme: colorScheme)
@@ -130,7 +135,6 @@ struct OrderView: View {
                         expandToFullWidth: false,
                         action: { dismiss() }
                     )
-                    .skydownInteractiveFeedback()
                 }
             }
         }
@@ -147,18 +151,6 @@ struct OrderView: View {
         authManager.userSession?.isPlatformOwner == true
     }
 
-    private var backgroundGradient: LinearGradient {
-        LinearGradient(
-            colors: [
-                AppColors.primaryBackground(for: colorScheme),
-                AppColors.accent(for: colorScheme).opacity(0.14),
-                AppColors.accentMystic(for: colorScheme).opacity(0.10),
-                AppColors.primaryBackground(for: colorScheme)
-            ],
-            startPoint: .top,
-            endPoint: .bottom
-        )
-    }
 }
 
 #Preview {

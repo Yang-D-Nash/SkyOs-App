@@ -20,6 +20,7 @@ struct SkydownFieldSurface: ViewModifier {
         )
         VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingMicro) {
             content
+                .accessibilityHint(Text(errorMessage ?? ""), isEnabled: hasError)
                 .font(tokens.bodyFont)
                 .padding(.horizontal, horizontalPadding ?? tokens.horizontalInset)
                 .padding(.vertical, verticalPadding ?? tokens.verticalInset)
@@ -39,6 +40,7 @@ struct SkydownFieldSurface: ViewModifier {
             }
         }
         .opacity(isEnabled ? 1 : tokens.disabledOpacity)
+        .animation(reduceMotion ? nil : SkydownMotion.microInteraction, value: hasError)
     }
 }
 

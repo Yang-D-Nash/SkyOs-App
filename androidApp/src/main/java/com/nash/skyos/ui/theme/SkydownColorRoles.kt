@@ -16,7 +16,7 @@ fun ColorScheme.skydownPrimaryBackground(): Color = if (skydownIsDarkPalette()) 
 
 fun ColorScheme.skydownSecondaryBackground(): Color = if (skydownIsDarkPalette()) SurfaceVariantDark else SurfaceVariantLight
 
-fun ColorScheme.skydownCardBackground(): Color = if (skydownIsDarkPalette()) SurfaceDark.copy(alpha = 0.97f) else SurfaceLight
+fun ColorScheme.skydownCardBackground(): Color = if (skydownIsDarkPalette()) SurfaceDark else SurfaceLight
 
 fun ColorScheme.skydownChromeSurface(): Color = if (skydownIsDarkPalette()) {
     SurfaceDark.copy(alpha = 0.72f)
@@ -48,11 +48,11 @@ fun ColorScheme.skydownLuminanceLift(): Color = if (skydownIsDarkPalette()) Plat
 
 fun ColorScheme.skydownCinematicShadow(): Color = if (skydownIsDarkPalette()) Obsidian else Graphite
 
-fun ColorScheme.skydownAtmosphereTop(): Color = if (skydownIsDarkPalette()) Color(0xFF09111E) else Porcelain
+fun ColorScheme.skydownAtmosphereTop(): Color = if (skydownIsDarkPalette()) Color(0xFF0D1428) else Color(0xFFF4F0E8)
 
-fun ColorScheme.skydownAtmosphereMid(): Color = if (skydownIsDarkPalette()) Color(0xFF101A28) else Color(0xFFF0F1F2)
+fun ColorScheme.skydownAtmosphereMid(): Color = if (skydownIsDarkPalette()) Color(0xFF141D35) else Color(0xFFE8EDF8)
 
-fun ColorScheme.skydownAtmosphereHorizon(): Color = if (skydownIsDarkPalette()) Color(0xFF1B293B) else Color(0xFFE4E8ED)
+fun ColorScheme.skydownAtmosphereHorizon(): Color = if (skydownIsDarkPalette()) Color(0xFF1B2949) else Color(0xFFDCE4F4)
 
 fun ColorScheme.skydownPremiumAccent(): Color = if (skydownIsDarkPalette()) AuroraDark else Champagne
 

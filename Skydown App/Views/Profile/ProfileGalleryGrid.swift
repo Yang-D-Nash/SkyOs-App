@@ -41,6 +41,16 @@ struct ProfileMediaGridTile: View {
                    let url = thumbnailURL {
                     AsyncImage(url: url) { phase in
                         if let image = phase.image { image.resizable().scaledToFill() }
+                        else if phase.error != nil {
+                            VStack(spacing: 8) {
+                                Image(systemName: "photo")
+                                Text("Vorschau nicht geladen").font(.caption)
+                                Text("Tippen zum Öffnen").font(.caption2)
+                            }.multilineTextAlignment(.center).padding(12)
+                                .foregroundStyle(AppColors.secondaryText(for: colorScheme))
+                                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                                .background(AppColors.secondaryBackground(for: colorScheme))
+                        }
                     }
                 }
             }
@@ -83,8 +93,9 @@ struct ProfileMediaGridTile: View {
                         .stroke(AppColors.secondaryText(for: colorScheme).opacity(0.14), lineWidth: 1)
                 }
             }
-            .buttonStyle(.plain)
+            .buttonStyle(SkydownTactileButtonStyle())
             .accessibilityLabel(item.title)
+            .accessibilityHint("Öffnet die Bildvorschau. Ein Ladefehler verändert die Galerie nicht.")
             .accessibilityIdentifier("profile.gallery.item.\(item.id ?? "unknown")")
 
             if canDelete, let onDelete {

@@ -14,8 +14,9 @@ struct SettingsRootNavigation: View {
     @Environment(\.colorScheme) private var scheme
 
     private var areas: [SettingsRootArea] {
-        [.user] + (isSignedIn ? [.creatorOps] : []) + (isOwner ? [.ownerConsole] : [])
+        [.user] + (isSignedIn ? [.creatorOps] : []) + (isSignedIn && isOwner ? [.ownerConsole] : [])
     }
+    private var visibleSelection: SettingsRootArea { areas.contains(selection) ? selection : .user }
     private func label(_ area: SettingsRootArea) -> (String, String) {
         switch area {
         case .user: return (AppLocalized.text("settings.root.personal", fallback: "My account"), "person.crop.circle")
@@ -25,7 +26,7 @@ struct SettingsRootNavigation: View {
     }
 
     private var explanation: String {
-        switch selection {
+        switch visibleSelection {
         case .user: return AppLocalized.text("settings.area.account_detail", fallback: "Your profile, account, privacy and help.")
         case .creatorOps: return AppLocalized.text("settings.area.tools_detail", fallback: "Personal tools and the areas available to you.")
         case .ownerConsole: return AppLocalized.text("settings.area.owner_detail", fallback: "Manage content, accounts and global app settings.")
@@ -36,25 +37,11 @@ struct SettingsRootNavigation: View {
         VStack(alignment: .leading, spacing: 4) {
             AppQuickStartEntry()
             LazyVGrid(columns: typeSize.isAccessibilitySize ? [GridItem(.flexible())]
-                      : [GridItem(.adaptive(minimum: 145))], spacing: 8) {
+                      : [GridItem(.adaptive(minimum: SettingsAreaTokens.minimumWidth))], spacing: SettingsAreaTokens.gap) {
                 ForEach(areas) { area in
                     let item = label(area)
-                    Button { selection = area } label: {
-                        HStack(spacing: 8) {
-                            Image(systemName: item.1).accessibilityHidden(true)
-                            Text(item.0).font(.subheadline.weight(.semibold))
-                                .fixedSize(horizontal: false, vertical: true)
-                            Spacer(minLength: 0)
-                            if selection == area { Image(systemName: "checkmark").accessibilityHidden(true) }
-                        }
-                        .padding(12).frame(maxWidth: .infinity, minHeight: SkydownLayout.minimumTouchTarget, alignment: .leading)
-                        .foregroundStyle(AppColors.text(for: scheme))
-                        .background(AppColors.accent(for: scheme).opacity(selection == area ? 0.16 : 0.04),
-                                    in: RoundedRectangle(cornerRadius: 12))
-                        .overlay(RoundedRectangle(cornerRadius: 12).stroke(
-                            AppColors.accent(for: scheme).opacity(selection == area ? 0.6 : 0.12), lineWidth: 1))
-                    }.buttonStyle(SkydownTactileButtonStyle())
-                    .accessibilityAddTraits(selection == area ? .isSelected : [])
+                    SettingsAreaButton(title: item.0, symbol: item.1, selected: visibleSelection == area,
+                        scheme: scheme) { selection = area }
                 }
             }
             Text(explanation)
@@ -64,7 +51,6 @@ struct SettingsRootNavigation: View {
         }
         .padding(.horizontal)
         .padding(.bottom, 8)
-        .background(.regularMaterial)
         .accessibilityIdentifier("settings.area_navigation")
     }
 }

@@ -87,6 +87,26 @@ if (!cleanup.includes('marker.data()?.operationId !== operationId') ||
     !index.includes('await createDirectChatPurger({firestore, HttpsError})({uid, operationId: operation.operationId})')) {
   violations.push('Cleanup: bounded pages and deletion-operation binding/wiring required.');
 }
+const inboxStore = read('Skydown App/ViewModels/Chat/DirectChatStore.swift');
+const inboxModel = read(`${androidRoot}/ui/viewmodel/DirectChatViewModel.kt`);
+const initialIOSLoad = inboxStore.split('func load() async {')[1]?.split('private func reloadInbox')[0];
+const initialAndroidLoad = inboxModel.split('fun load() = operation {')[1]?.split('private suspend fun reloadInbox')[0];
+if (!initialIOSLoad?.includes('liveService == nil') || !initialAndroidLoad || initialAndroidLoad.includes('reloadInbox()')) {
+  violations.push('Initial realtime inbox must not wait for a duplicate callable list request.');
+}
+const inboxView = read('Skydown App/Views/Chat/DirectChatView.swift');
+const androidInboxView = read(`${androidRoot}/ui/screen/DirectChatScreen.kt`);
+if (!inboxView.includes('store.inboxLoaded && filtered.isEmpty') ||
+    !androidInboxView.includes('state.inboxLoaded && filtered.isEmpty()')) {
+  violations.push('An unconfirmed initial inbox is not an empty inbox.');
+}
+const liveConnection = read('Skydown App/ViewModels/Chat/DirectChatLiveConnection.swift');
+if (!inboxStore.includes('connection.matches(chatID: chat?.id, status: chat?.status)') ||
+    !liveConnection.includes('guard isCurrent(captured) else { observation.cancel(); return false }') ||
+    !inboxModel.includes('if (liveScope == scope) return') ||
+    !inboxStore.includes('func refreshInbox() async') || !inboxModel.includes('fun refreshInbox()')) {
+  violations.push('Keep scoped listener deduplication, late-token cancellation and explicit metered fallback.');
+}
 if (violations.length) {
   process.stderr.write(violations.join('\n') + '\n');
   process.exitCode = 1;

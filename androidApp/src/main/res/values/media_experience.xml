@@ -60,4 +60,12 @@
     <string name="buyer_choose_color">Choose colour</string>
     <string name="home_horizon_statement">When the sky falls,\na different horizon begins.</string>
     <string name="home_horizon_caption">A change of perspective. Through sound, film and what we create.</string>
+    <string name="artist_catalog_context">Music videos, live moments and more clips.</string>
+    <string name="music_catalog_versions">Other versions</string>
+    <string name="artist_catalog_result_summary">Videos: %1$d · Works: %2$d</string>
+    <string name="artist_catalog_live">Streams</string>
+    <string name="music_journey_spotify">Open in Spotify</string>
+    <string name="music_journey_artist_named">Explore %1$s</string>
+    <string name="music_journey_catalog">From the catalog</string>
+    <string name="video_player_more">More options</string>
 </resources>

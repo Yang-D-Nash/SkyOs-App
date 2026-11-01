@@ -68,6 +68,20 @@ final class CheckoutResumeStore: ObservableObject {
         do { try persistence.save(updated) } catch { blockStorage(error) }
     }
 
+    /// Publish an addition only after the device adapter accepts the save (not a crash/fsync guarantee).
+    /// A failed save leaves both the prior record and prior visible cart unchanged.
+    func commitCartAddition(_ items: [CartItem], expectedUID: String) throws {
+        guard uid == expectedUID, !expectedUID.isEmpty, !pending, !storageBlocked,
+              !starting, items.count <= 100 else { throw CheckoutResumeFailure.unverified }
+        let additionGeneration = generation
+        var updated = record ?? CheckoutResumeRecord(ownerUID: expectedUID, cart: [])
+        updated.cart = items.map(CheckoutResumeLine.init)
+        try persistence.save(updated)
+        guard generation == additionGeneration, uid == expectedUID, !pending, !storageBlocked,
+              !starting else { throw CheckoutResumeFailure.account }
+        record = updated
+    }
+
     /// Persist intent BEFORE the network request: unknown outcomes cannot silently be resubmitted.
     @discardableResult
     func reserve(_ items: [CartItem]) throws -> String {
@@ -93,7 +107,7 @@ final class CheckoutResumeStore: ObservableObject {
         self.record = record
         starting = false
         do { try persistence.save(record) } catch { blockStorage(error) }
-        resumeURL = validatedURL(record.checkoutURL)
+        resumeURL = record.validatedCheckoutURL
         message = "Dein Checkout ist gespeichert. Prüfe den Status, bevor du erneut bestellst."
     }
 
@@ -130,15 +144,21 @@ final class CheckoutResumeStore: ObservableObject {
             guard generation == identity else { return }
             switch state {
             case .paid:
-                try finish()
-                message = "Die Zahlung wurde serverseitig bestätigt. Deine Bestellung findest du unter Bestellungen."
+                do {
+                    try finish()
+                    message = "Die Zahlung wurde serverseitig bestätigt. Deine Bestellung findest du unter Bestellungen."
+                } catch {
+                    blockStorage(error)
+                    canRestore = false; resumeURL = nil
+                    message = "Die Zahlung wurde serverseitig bestätigt, aber die Gerätesicherung konnte noch nicht aktualisiert werden. Bitte Bestellungen ansehen und keine zweite Bestellung starten."
+                }
             case .terminalUnpaid:
                 resumeURL = nil
                 canRestore = true
                 message = "Der Server meldet den Checkout als abgelaufen oder fehlgeschlagen. Du kannst deine Auswahl zurückholen."
             case .unresolved:
                 canRestore = false
-                resumeURL = validatedURL(record?.checkoutURL)
+                resumeURL = record?.validatedCheckoutURL
                 message = "Die Zahlung ist noch offen oder wird geprüft. Bitte keine zweite Bestellung aufgeben."
             }
         } catch {
@@ -206,12 +226,6 @@ final class CheckoutResumeStore: ObservableObject {
     private func blockStorage(_ error: Error) {
         storageBlocked = true
         message = "Die sichere Gerätespeicherung benötigt eine Prüfung. Bitte keine neue Bestellung starten und den Support kontaktieren."
-    }
-
-    private func validatedURL(_ raw: String?) -> URL? {
-        guard let raw, let url = URL(string: raw), url.scheme == "https", url.host == "checkout.stripe.com",
-              url.user == nil, url.password == nil, url.port == nil || url.port == 443 else { return nil }
-        return url
     }
 
     private func removeDeletedAccount(_ deletedUID: String) {

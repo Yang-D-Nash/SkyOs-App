@@ -96,8 +96,17 @@ struct SettingsMembershipCommandCenterView: View {
             }
         }
         .task {
+            let revision = store.accessRevision
             await store.refreshAll()
+            guard revision == store.accessRevision else { return }
             hydrateHygieneDrafts()
+        }
+        .onChange(of: store.accessRevision) { _, _ in
+            selectedTab = .dashboard; lifecycleIdDraft = ""; learningsDraft = ""; timelineRange = "30d"
+            cvrDeltaDraft = "0.00"; annualDeltaDraft = "0.00"; creatorDeltaDraft = "0.00"; cancelDeltaDraft = "0.00"
+            observedDaysDraft = "14"; cooldownDaysCompletedDraft = "10"; cooldownDaysRejectedDraft = "21"
+            cooldownDaysProposedDraft = "7"; similarityStrictnessDraft = "balanced"; recurringPenaltyDraft = "0.18"
+            freshnessFloorDraft = "0.20"; duplicateMergeWindowDaysDraft = "14"; hygieneProfileLabel = "balanced"
         }
     }
 

@@ -18,9 +18,37 @@ internal object SkydownCinemaTokens {
     const val middleInk = 0.64f
     const val bottomInk = 0.96f
     const val lightEdge = 0.12f
-    const val arrivalLogoHeight = 160f
-    const val accessibleLogoHeight = 96f
-    const val arrivalTitleInset = 20f
+    const val openingMinHeight = 440f
+    const val openingAccessibleMinHeight = 320f
+    const val openingImageRoom = 112f
+    const val openingAccessibleImageRoom = 64f
+    const val editorialTitleSize = 36f
+    const val openingRevealMillis = 320f
+    const val worldPhotoHeight = 320f
+    const val worldPhotoAccessibleHeight = 180f
+    const val photoTopFull = 0.14f
+    const val photoFadeStart = 0.40f
+    const val photoBottomClear = 0.70f
+    const val photoSideFull = 0.08f
+    const val photoInk = 0.18f
+    const val photoWorldLight = 0.10f
+    const val photoVerticalAnchor = 0.38f
+    const val worldStagePadding = 24f
+    const val worldStageSpacing = 16f
+    const val worldLogoWidth = 68f
+    const val worldLogoHeight = 80f
+    const val releasePhotoAnchor = 0.44f
+    const val releasePhotoFadeStart = 0.48f
+    const val releasePhotoBottomClear = 0.84f
+    const val releasePhotoSideFull = 0.04f
+    const val artistPhotoAnchor = 0.30f
+    const val artistPhotoFadeStart = 0.26f
+    const val artistPhotoBottomClear = 0.58f
+    const val artistPhotoSideFull = 0.06f
+    const val filmPhotoAnchor = 0.50f
+    const val filmPhotoFadeStart = 0.52f
+    const val filmPhotoBottomClear = 0.86f
+    const val filmPhotoSideFull = 0.03f
 }
 
 @Composable

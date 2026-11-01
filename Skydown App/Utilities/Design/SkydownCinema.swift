@@ -8,9 +8,37 @@ enum SkydownCinemaTokens {
     static let middleInk: Double = 0.64
     static let bottomInk: Double = 0.96
     static let lightEdge: Double = 0.12
-    static let arrivalLogoHeight: CGFloat = 160
-    static let accessibleLogoHeight: CGFloat = 96
-    static let arrivalTitleInset: CGFloat = 20
+    static let openingMinHeight: CGFloat = 440
+    static let openingAccessibleMinHeight: CGFloat = 320
+    static let openingImageRoom: CGFloat = 112
+    static let openingAccessibleImageRoom: CGFloat = 64
+    static let editorialTitleSize: CGFloat = 36
+    static let openingRevealMillis: Double = 320
+    static let worldPhotoHeight: CGFloat = 320
+    static let worldPhotoAccessibleHeight: CGFloat = 180
+    static let photoTopFull: CGFloat = 0.14
+    static let photoFadeStart: CGFloat = 0.40
+    static let photoBottomClear: CGFloat = 0.70
+    static let photoSideFull: CGFloat = 0.08
+    static let photoInk: Double = 0.18
+    static let photoWorldLight: Double = 0.10
+    static let photoVerticalAnchor: CGFloat = 0.38
+    static let worldStagePadding: CGFloat = 24
+    static let worldStageSpacing: CGFloat = 16
+    static let worldLogoWidth: CGFloat = 68
+    static let worldLogoHeight: CGFloat = 80
+    static let releasePhotoAnchor: CGFloat = 0.44
+    static let releasePhotoFadeStart: CGFloat = 0.48
+    static let releasePhotoBottomClear: CGFloat = 0.84
+    static let releasePhotoSideFull: CGFloat = 0.04
+    static let artistPhotoAnchor: CGFloat = 0.30
+    static let artistPhotoFadeStart: CGFloat = 0.26
+    static let artistPhotoBottomClear: CGFloat = 0.58
+    static let artistPhotoSideFull: CGFloat = 0.06
+    static let filmPhotoAnchor: CGFloat = 0.50
+    static let filmPhotoFadeStart: CGFloat = 0.52
+    static let filmPhotoBottomClear: CGFloat = 0.86
+    static let filmPhotoSideFull: CGFloat = 0.03
 }
 
 /// Static viewfinder-like edge cues. Decorative and deliberately absent from utility screens.

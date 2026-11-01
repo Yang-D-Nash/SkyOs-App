@@ -16,9 +16,13 @@ struct ZweizweiTabView: View {
     @ObservedObject private var artistPagesStore = ArtistPagesStore.shared
     @State private var destination: ZweizweiDestination = .catalog
     @State private var catalogInitialArtist: String?
+    @State private var catalogEntryRequestRevision = 0
+    @State private var handledCatalogEntryRequestRevision = 0
     @State private var highlightedSocialArtist = "JANNO"
     let artistPageRequest: String?
     let onConsumeArtistPageRequest: () -> Void
+    var catalogArtistRequest: String? = nil
+    var onConsumeCatalogArtistRequest: (String) -> Void = { _ in }
     let onOpenCart: () -> Void
     let onOpenProfile: () -> Void
     let onOpenSettings: () -> Void
@@ -56,7 +60,9 @@ struct ZweizweiTabView: View {
                                     accent: AppColors.spotify(for: colorScheme),
                                     secondaryAccent: AppColors.accent(for: colorScheme),
                                     marks: [.zweizwei],
+                                    world: .music,
                                     edgeToEdge: true,
+                                    blendsWithWorld: true,
                                     onSurfaceTap: {
                                         catalogInitialArtist = "JANNO"
                                         withAnimation(
@@ -171,7 +177,7 @@ struct ZweizweiTabView: View {
                             secondaryAccent: AppColors.spotify(for: colorScheme)
                         )
                         .overlay {
-                            SkydownAtmosphereBackdrop(colorScheme: colorScheme)
+                            SkydownAtmosphereBackdrop(colorScheme: colorScheme, world: .music)
                         }
                         .ignoresSafeArea()
                     )
@@ -194,7 +200,12 @@ struct ZweizweiTabView: View {
                 MusicView(
                     brand: .zweizwei,
                     initialArtist: catalogInitialArtist,
-                    onOpenStudio: { destination = .nicma },
+                    entryRequestRevision: catalogEntryRequestRevision,
+                    handledEntryRequestRevision: $handledCatalogEntryRequestRevision,
+                    onOpenStudio: {
+                        catalogInitialArtist = highlightedSocialArtist
+                        destination = .nicma
+                    },
                     onArtistContextChange: { highlightedSocialArtist = $0 },
                     onOpenCart: onOpenCart,
                     onOpenProfile: onOpenProfile,
@@ -206,7 +217,7 @@ struct ZweizweiTabView: View {
                 ArtistPageView(
                     authManager: services.authManager,
                     store: artistPagesStore,
-                    brand: .zweizwei,
+                    brand: musicCatalogArtistPageBrand(artistName),
                     artistName: artistName,
                     onBack: {
                         withAnimation(
@@ -233,10 +244,26 @@ struct ZweizweiTabView: View {
         .skydownSelectionFeedback(trigger: destination)
         .onAppear {
             openRequestedArtistPageIfNeeded(artistPageRequest)
+            openRequestedCatalogIfNeeded(catalogArtistRequest)
         }
         .onChange(of: artistPageRequest) { _, newValue in
             openRequestedArtistPageIfNeeded(newValue)
         }
+        .onChange(of: catalogArtistRequest) { _, newValue in
+            openRequestedCatalogIfNeeded(newValue)
+        }
+    }
+
+    private func openRequestedCatalogIfNeeded(_ artistName: String?) {
+        let requested = artistName?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        guard !requested.isEmpty else { return }
+        catalogInitialArtist = requested
+        catalogEntryRequestRevision &+= 1
+        highlightedSocialArtist = requested
+        withAnimation(SkydownMotion.preferredScreenTransition(accessibilityReduceMotion: accessibilityReduceMotion)) {
+            destination = .catalog
+        }
+        if let artistName { onConsumeCatalogArtistRequest(artistName) }
     }
 
     private func openRequestedArtistPageIfNeeded(_ artistName: String?) {
@@ -249,6 +276,7 @@ struct ZweizweiTabView: View {
             if requestedArtist.caseInsensitiveCompare("NICMA STUDIO") == .orderedSame {
                 destination = .nicma
             } else {
+                catalogInitialArtist = requestedArtist
                 destination = .artistPage(requestedArtist)
             }
         }

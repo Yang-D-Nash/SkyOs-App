@@ -15,6 +15,38 @@ struct ProfileUploadStatusCard: View {
     }
 }
 
+struct ProfileFeedbackSignal: Equatable {
+    let message: String
+    let visible: Bool
+    let failed: Bool
+}
+
+struct ProfileFeedbackObservation: ViewModifier {
+    @ObservedObject var model: UserProfileViewModel
+    @Binding var feedback: ProfileFeedbackSignal?
+    private var working: Bool { model.isSavingProfile || model.isUploadingAvatar || model.isUploadingMedia }
+    func body(content: Content) -> some View {
+        content
+            .onChange(of: ProfileFeedbackSignal(message: model.toastMessage, visible: model.showToast, failed: model.toastStyle == .error)) { _, signal in
+                if signal.visible { feedback = signal }
+            }
+            .onChange(of: model.isEditing) { _, editing in if editing { feedback = nil } }
+            .onChange(of: working) { _, active in if active { feedback = nil } }
+    }
+}
+
+struct ProfileFeedbackCard: View {
+    let message: String
+    let failed: Bool
+    let colorScheme: ColorScheme
+    let onDismiss: () -> Void
+    var body: some View {
+        SkydownStatePanel(title: failed ? "Änderung nicht bestätigt" : "Änderung bestätigt",
+            message: message, colorScheme: colorScheme,
+            actionTitle: "Ausblenden", action: onDismiss, tone: failed ? .error : .success)
+    }
+}
+
 struct ProfileMetricCard: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     let title: String

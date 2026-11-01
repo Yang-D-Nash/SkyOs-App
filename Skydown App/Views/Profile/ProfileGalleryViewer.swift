@@ -72,11 +72,12 @@ struct ProfileGalleryMediaViewerSheet: View {
     }
 
     private var imageLoadError: some View {
+        ScrollView {
         VStack(spacing: SkydownLayout.stackSpacingPill) {
             SkydownStatePanel(
                 title: AppLocalized.text("profile.gallery.load_failed", fallback: "Image could not be loaded."),
                 message: AppLocalized.text("profile.gallery.retry_hint", fallback: "Check your connection and try again. Your gallery is unchanged."),
-                colorScheme: .dark, systemImage: "photo"
+                colorScheme: .dark, systemImage: "photo", tone: .error
             )
             .accessibilityIdentifier("profile.gallery.viewer.error")
             if imageURL != nil {
@@ -89,6 +90,7 @@ struct ProfileGalleryMediaViewerSheet: View {
         }
         .foregroundColor(.white)
         .padding(SkydownLayout.cardPadding)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .frame(maxWidth: .infinity)
+        }.frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }

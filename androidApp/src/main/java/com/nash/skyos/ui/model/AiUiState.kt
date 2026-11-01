@@ -36,6 +36,7 @@ data class AiVisualPrompt(
 )
 
 data class AiUiState(
+    val accountRevision: Long = 0,
     val messages: List<AiMessage> = emptyList(),
     val draft: String = "",
     val botPhase: BotInteractionPhase = BotInteractionPhase.Idle,
@@ -69,6 +70,12 @@ data class AiUiState(
     val sessions: List<AiConversationHistorySessionSnapshot> = emptyList(),
     val activeSessionId: String? = null,
     val activeSessionTitle: String = "Neuer Chat",
+)
+
+fun AiUiState.forAccountChange(advanceRevision: Boolean): AiUiState = copy(
+    accountRevision = accountRevision + if (advanceRevision) 1 else 0,
+    draft = "", messages = emptyList(), usageSnapshot = null, lastDecision = null,
+    errorMessage = null, botPhase = BotInteractionPhase.Idle,
 )
 
 fun aiQuickPromptsFor(mode: AiTextMode): List<String> = when (mode) {

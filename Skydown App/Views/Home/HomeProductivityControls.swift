@@ -24,41 +24,19 @@ struct HomeRecoveryInlineBanner: View {
     let onRetry: () -> Void
 
     var body: some View {
-        HStack(alignment: .center, spacing: SkydownLayout.stackSpacingTick) {
-            Image(systemName: "arrow.clockwise.circle")
-                .font(.caption.weight(.semibold))
-                .foregroundColor(AppColors.accentMystic(for: colorScheme))
-            Text(message)
-                .font(.caption2)
-                .foregroundColor(AppColors.secondaryText(for: colorScheme))
-                .lineLimit(2)
-            Spacer(minLength: 6)
-            SkydownBrandActionButton(
-                title: AppLocalized.text("common.retry", fallback: "Retry"),
-                accent: AppColors.accentMystic(for: colorScheme),
-                colorScheme: colorScheme,
-                role: .muted,
-                font: .caption.weight(.semibold),
-                cornerRadius: SkydownLayout.compactRadius,
-                verticalPadding: 6,
-                expandToFullWidth: false,
-                action: onRetry
-            )
-            .accessibilityLabel(AppLocalized.text("common.retry", fallback: "Retry"))
-        }
-        .padding(.horizontal, 10)
-        .padding(.vertical, 8)
-        .background(AppColors.cardBackground(for: colorScheme).opacity(0.72))
-        .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.pillSoftRadius, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: SkydownLayout.pillSoftRadius, style: .continuous)
-                .stroke(AppColors.accentMystic(for: colorScheme).opacity(0.16), lineWidth: 1)
+        SkydownStatePanel(
+            title: "Überblick nicht aktuell",
+            message: message + "\n\nDie Übersicht kann unvollständig sein. Prüfe die Verbindung und lade bewusst erneut.",
+            colorScheme: colorScheme, systemImage: "arrow.clockwise.circle",
+            actionTitle: AppLocalized.text("common.retry", fallback: "Retry"), action: onRetry,
+            tone: .warning
         )
     }
 }
 
 struct HomeCollapsedMetricChip: View {
     let title: String
+    let systemImage: String
     let count: Int
     let colorScheme: ColorScheme
     let onTap: () -> Void
@@ -68,11 +46,14 @@ struct HomeCollapsedMetricChip: View {
             SkydownHaptics.selection()
             onTap()
         } label: {
-            HStack(spacing: SkydownLayout.stackSpacingTick) {
+            VStack(spacing: 8) {
+                HStack(spacing: 6) {
+                    Image(systemName: systemImage).font(.system(size: 18, weight: .medium)).accessibilityHidden(true)
+                    HomeCountBadge(count: count)
+                }
                 Text(title)
                     .font(.caption2.weight(.semibold))
-                    .fixedSize(horizontal: false, vertical: true)
-                HomeCountBadge(count: count)
+                    .lineLimit(1).minimumScaleFactor(0.9)
             }
             .frame(maxWidth: .infinity, minHeight: SkydownLayout.minimumTouchTarget)
             .padding(.horizontal, 8)

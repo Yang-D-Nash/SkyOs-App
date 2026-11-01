@@ -1,7 +1,6 @@
 package com.nash.skyos.ui.screen
 
 import android.content.Context
-import android.content.res.Configuration
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -47,7 +46,8 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -91,7 +91,7 @@ fun CartScreen(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val checkoutRedirectEvent by CheckoutRedirectStore.latestEvent.collectAsStateWithLifecycle()
     val appContext = LocalContext.current
-    val configuration = LocalConfiguration.current
+    val windowSize = LocalWindowInfo.current.containerSize
     val coroutineScope = rememberCoroutineScope()
     val defaultCartMessage = rememberSaveable { com.nash.skyos.ui.model.CartUiState().message }
     var showOptionalContactFields by rememberSaveable { mutableStateOf(false) }
@@ -141,8 +141,8 @@ fun CartScreen(
         else -> stringResource(R.string.cart_total_detail_shipping_included, shippingZoneLabel)
     }
     val sectionSpacing = rememberSkydownScreenSectionSpacing()
-    val prefersCompactPulseLayout = configuration.screenWidthDp < 420 ||
-        configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+    val prefersCompactPulseLayout = with(LocalDensity.current) { windowSize.width.toDp() } < 420.dp ||
+        windowSize.width > windowSize.height
 
     LaunchedEffect(uiState.errorMessage, uiState.successMessage) {
         if (uiState.errorMessage != null || uiState.successMessage != null) {
@@ -287,15 +287,15 @@ fun CartScreen(
                             onClick = { coroutineScope.launch {
                                 viewModel.verifyPendingCheckout()?.let { openExternalUrl(appContext, it.checkoutUrl) }
                             } }, accent = MaterialTheme.colorScheme.primary,
-                            enabled = !uiState.checkoutRecoveryBusy && uiState.isLoggedIn,
+                            enabled = !uiState.checkoutRecoveryBusy && !uiState.isSubmitting && uiState.isLoggedIn,
                             isLoading = uiState.checkoutRecoveryBusy,
                             modifier = Modifier.fillMaxWidth())
                         if (uiState.hasPendingCheckout) androidx.compose.material3.TextButton(
-                            onClick = { confirmsClosure = true }, enabled = !uiState.checkoutRecoveryBusy && uiState.isLoggedIn) {
+                            onClick = { confirmsClosure = true }, enabled = !uiState.checkoutRecoveryBusy && !uiState.isSubmitting && uiState.isLoggedIn) {
                             Text("Nicht angenommene Anfrage abschließen")
                         }
                         if (uiState.hasPendingCheckout) androidx.compose.material3.TextButton(onClick = { confirmsDiscard = true },
-                            enabled = !uiState.checkoutRecoveryBusy && uiState.isLoggedIn) {
+                            enabled = !uiState.checkoutRecoveryBusy && !uiState.isSubmitting && uiState.isLoggedIn) {
                             Text("Alte Auswahl nach bestätigtem Abschluss verwerfen")
                         }
                     }

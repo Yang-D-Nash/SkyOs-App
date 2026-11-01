@@ -1,6 +1,7 @@
 package com.nash.skyos.ui.component
 
-import androidx.compose.foundation.background
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -9,89 +10,119 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.MusicNote
+import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.res.painterResource
-import androidx.compose.foundation.Image
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import com.nash.skyos.R
 import androidx.compose.ui.unit.dp
-import coil3.compose.AsyncImage
-import androidx.compose.animation.Crossfade
-import androidx.compose.animation.animateContentSize
-import com.nash.skyos.data.ArtistPageBrand
+import androidx.compose.ui.unit.sp
+import com.nash.skyos.ui.model.musicCatalogArtistPageBrand
 import com.nash.skyos.data.ArtistPagesStore
 import com.nash.skyos.ui.model.musicArtistKey
 import com.nash.skyos.ui.screen.openExternalLink
 import com.nash.skyos.ui.theme.SkydownSectionTitleTextStyle
-import com.nash.skyos.ui.theme.skydownAccentMystic
+import com.skydown.shared.model.Track
 
-/** Selected artist focus, matching iOS artwork height and explicit destination actions. */
+/** Presentation state supplied by the catalog's existing preview player. */
+data class MusicStageListeningState(
+    val track: Track?,
+    val requested: Boolean,
+    val playing: Boolean,
+    val waiting: Boolean,
+    val failed: Boolean,
+    val onActivate: () -> Unit,
+    val onOpenOriginal: () -> Unit,
+    val onStop: () -> Unit,
+    val paused: Boolean = false,
+)
+
+/** Selected artist and actual catalog song; the catalog retains playback ownership. */
 @Composable
-fun MusicListeningStage(artist: String, spotifyUrl: String, onOpenArtist: (() -> Unit)?, fallbackImageUrl: String = "") {
+fun MusicListeningStage(artist: String, spotifyUrl: String, onOpenArtist: (() -> Unit)?,
+    fallbackImageUrl: String = "", listening: MusicStageListeningState? = null) {
     val pages by ArtistPagesStore.pages.collectAsState()
-    val page = pages.filter { it.brand == ArtistPageBrand.Zweizwei &&
+    val page = pages.filter { it.brand == musicCatalogArtistPageBrand(artist) &&
         musicArtistKey(it.artistName) == musicArtistKey(artist) }.maxByOrNull { it.updatedAtEpochMillis }
     val context = LocalContext.current
-    Surface(shape = RoundedCornerShape(24.dp), modifier = Modifier.fillMaxWidth()) {
-        Column {
-            Box(modifier = Modifier.fillMaxWidth().heightIn(min = if (LocalDensity.current.fontScale >= 1.5f) 240.dp else 180.dp).background(Color(0xFF0E1114))) {
-                val image = listOf(page?.heroImageURL, page?.profileImageURL, fallbackImageUrl).firstOrNull { !it.isNullOrBlank() }
-                Crossfade(targetState = image, animationSpec = skydownCrossfadeSpec(),
-                    modifier = Modifier.matchParentSize(), label = "music-focus-artwork") { selectedImage ->
-                    Box(Modifier.fillMaxSize()) {
-                        Image(painterResource(R.drawable.skydown_music_detail), contentDescription = null,
-                            contentScale = ContentScale.Crop, modifier = Modifier.matchParentSize())
-                        if (!selectedImage.isNullOrBlank()) AsyncImage(model = selectedImage, contentDescription = null,
-                            contentScale = ContentScale.Crop, alignment = Alignment.TopCenter,
-                            modifier = Modifier.matchParentSize())
+    val colorScheme = MaterialTheme.colorScheme
+    val accessibleType = LocalDensity.current.fontScale >= 1.5f
+    val compactVisualDensity = rememberUsesCompactVisualDensity()
+    val contentPadding = if (compactVisualDensity) SkydownUiTokens.cardPadding else SkydownCinemaTokens.worldStagePadding.dp
+    val image = listOf(page?.heroImageURL, page?.profileImageURL, listening?.track?.artworkUrl100, fallbackImageUrl)
+        .firstOrNull { !it.isNullOrBlank() }
+    val openArtist: (() -> Unit)? = onOpenArtist
+    val openSpotify: () -> Unit = { listening?.onStop?.invoke(); openExternalLink(context, spotifyUrl) }
+    Box(modifier = Modifier.fillMaxWidth().testTag("music.catalog.hero")) {
+        Crossfade(targetState = image, animationSpec = skydownCrossfadeSpec(),
+            modifier = Modifier.fillMaxWidth().height((if (accessibleType)
+                SkydownCinemaTokens.worldPhotoAccessibleHeight else SkydownCinemaTokens.worldPhotoHeight).dp),
+            label = "music-focus-artwork") { selectedImage ->
+            SkydownWorldPhoto(
+                world = SkydownAtmosphereWorld.Music,
+                backgroundImageUrl = selectedImage,
+                imageRes = R.drawable.skydown_music_detail,
+                artDirection = SkydownPhotoArtDirection.Artist,
+                modifier = Modifier.fillMaxSize(),
+            )
+        }
+        Column(modifier = Modifier.fillMaxWidth().animateContentSize(skydownContentSizeRevealSpec())) {
+            // Identity meets the protected photo tail; listening sits in the open room.
+            Spacer(Modifier.height(if (accessibleType) 96.dp else 160.dp))
+            Column(modifier = Modifier.fillMaxWidth().padding(horizontal = contentPadding).padding(bottom = contentPadding),
+                verticalArrangement = Arrangement.spacedBy(SkydownCinemaTokens.worldStageSpacing.dp)) {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Text(if (listening?.track == null) stringResource(R.string.music_entry_focus) else artist, color = colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.labelSmall)
+                    Spacer(Modifier.weight(1f))
+                    Icon(Icons.Default.MusicNote, contentDescription = null,
+                        tint = colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
+                }
+                if (listening?.track == null) Column(verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingCompact)) {
+                    Text(artist, style = SkydownSectionTitleTextStyle.copy(
+                        fontSize = SkydownCinemaTokens.editorialTitleSize.sp, lineHeight = 44.sp),
+                        color = colorScheme.onSurface, modifier = Modifier.semantics { heading() })
+                    page?.tagline?.takeIf { it.isNotBlank() }?.let {
+                        Text(it, style = MaterialTheme.typography.bodyLarge, color = colorScheme.onSurfaceVariant)
                     }
                 }
-                SkydownCinemaScrim(MaterialTheme.colorScheme.skydownAccentMystic(), Modifier.matchParentSize())
-                Column(modifier = Modifier.fillMaxWidth().animateContentSize(skydownContentSizeRevealSpec()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                        Text(stringResource(R.string.music_entry_focus), modifier = Modifier.weight(1f),
-                            color = Color.White.copy(alpha = .8f), style = MaterialTheme.typography.labelSmall)
-                        Icon(Icons.Default.MusicNote, contentDescription = null,
-                            tint = Color.White.copy(alpha = .8f), modifier = Modifier.size(18.dp))
-                    }
-                    Spacer(Modifier.height((if (LocalDensity.current.fontScale >= 1.5f)
-                        SkydownCinemaTokens.accessibleBreathingRoom else SkydownCinemaTokens.imageBreathingRoom).dp))
-                    Text(artist, style = SkydownSectionTitleTextStyle, color = Color.White)
-                    page?.tagline?.takeIf { it.isNotBlank() }?.let { Text(it, color = Color.White.copy(alpha = .9f)) }
+                listening?.let { state -> state.track?.let { track ->
+                    MusicFocusWork(track = track, artist = artist,
+                        requested = state.requested, playing = state.playing, failed = state.failed,
+                        onActivate = state.onActivate, onOpenOriginal = state.onOpenOriginal, paused = state.paused)
+                } }
+                if (!accessibleType) Row(
+                    modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (openArtist != null) BrandActionButton(stringResource(R.string.music_entry_artist), openArtist,
+                        colorScheme.primary, modifier = Modifier.weight(1f).testTag("music.artist.open_page.$artist"),
+                        icon = Icons.AutoMirrored.Filled.ArrowForward, maxLines = Int.MAX_VALUE, filled = listening?.track == null)
+                    BrandActionButton(stringResource(R.string.music_journey_spotify), openSpotify, colorScheme.primary,
+                        modifier = Modifier.weight(1f).testTag("music.artist.open_spotify.$artist"),
+                        icon = Icons.AutoMirrored.Filled.OpenInNew, filled = false, maxLines = Int.MAX_VALUE)
+                } else Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (openArtist != null) BrandActionButton(stringResource(R.string.music_entry_artist), openArtist,
+                        colorScheme.primary, modifier = Modifier.fillMaxWidth().testTag("music.artist.open_page.$artist"),
+                        icon = Icons.AutoMirrored.Filled.ArrowForward, maxLines = Int.MAX_VALUE, filled = listening?.track == null)
+                    BrandActionButton(stringResource(R.string.music_journey_spotify), openSpotify, colorScheme.primary,
+                        modifier = Modifier.fillMaxWidth().testTag("music.artist.open_spotify.$artist"),
+                        icon = Icons.AutoMirrored.Filled.OpenInNew, filled = false, maxLines = Int.MAX_VALUE)
                 }
-            }
-            if (LocalDensity.current.fontScale < 1.5f) Row(
-                modifier = Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (onOpenArtist != null) BrandActionButton(stringResource(R.string.music_entry_artist), onOpenArtist,
-                    MaterialTheme.colorScheme.primary, modifier = Modifier.weight(1f))
-                BrandActionButton("In Spotify", { openExternalLink(context, spotifyUrl) }, MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.weight(1f), filled = false)
-            } else Column(modifier = Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (onOpenArtist != null) BrandActionButton(stringResource(R.string.music_entry_artist), onOpenArtist,
-                    MaterialTheme.colorScheme.primary, modifier = Modifier.fillMaxWidth())
-                BrandActionButton("In Spotify", { openExternalLink(context, spotifyUrl) }, MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.fillMaxWidth(), filled = false)
             }
         }
     }

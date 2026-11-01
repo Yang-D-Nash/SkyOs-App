@@ -123,6 +123,8 @@ data class VideoHubUiState(
     val videos: List<VideoHubItem> = emptyList(),
     val isLoadingVideos: Boolean = true,
     val videoLoadFailed: Boolean = false,
+    val videoCatalogRevision: Long = 0L,
+    val isVideoCatalogAuthoritative: Boolean = false,
     val isUploading: Boolean = false,
     val isSavingPublicConfig: Boolean = false,
     val isAdmin: Boolean = false,

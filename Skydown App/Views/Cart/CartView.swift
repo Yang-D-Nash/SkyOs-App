@@ -505,7 +505,6 @@ struct CartView: View {
                         expandToFullWidth: false,
                         action: { dismiss() }
                     )
-                    .skydownInteractiveFeedback()
                 }
 
                 ToolbarItem(placement: .topBarTrailing) {
@@ -1434,7 +1433,6 @@ private struct CartItemCard: View {
                     expandToFullWidth: false,
                     action: onRemove
                 )
-                .skydownInteractiveFeedback()
                 .accessibilityLabel("Artikel entfernen")
                 .accessibilityHint("Entfernt den Artikel aus dem Warenkorb")
             }
@@ -1630,7 +1628,6 @@ private struct CartCheckoutConfirmSheet: View {
                     expandToFullWidth: true,
                     action: onCancel
                 )
-                .skydownInteractiveFeedback()
                 .frame(maxWidth: .infinity, alignment: .leading)
 
                 SkydownBrandActionButton(
@@ -1646,7 +1643,6 @@ private struct CartCheckoutConfirmSheet: View {
                     expandToFullWidth: true,
                     action: onConfirm
                 )
-                .skydownInteractiveFeedback()
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
             }
@@ -1672,7 +1668,6 @@ private struct CartCheckoutConfirmSheet: View {
                         expandToFullWidth: false,
                         action: onCancel
                     )
-                    .skydownInteractiveFeedback()
                 }
             }
         }

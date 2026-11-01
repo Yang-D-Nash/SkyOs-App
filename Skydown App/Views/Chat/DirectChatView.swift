@@ -4,6 +4,7 @@ import SwiftUI
 struct DirectChatView: View {
     @StateObject private var store: DirectChatStore
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.colorScheme) private var scheme
     @State private var name = ""
     @State private var handle = ""
     @State private var recipient = ""
@@ -37,35 +38,20 @@ struct DirectChatView: View {
     var body: some View {
         NavigationStack {
             List {
-                Section {
-                    Button { showingFAQ = true } label: {
-                        Label("FAQ-Helfer · sofortige App-Hilfe", systemImage: "questionmark.circle")
-                    }
-                    NavigationLink {
-                        SupportRequestsView(uid: uid)
-                    } label: {
-                        Label("Kontakt & Support", systemImage: "questionmark.bubble")
-                    }
-                    if canSupport {
-                        NavigationLink {
-                            SupportRequestsView(uid: uid, assigned: true)
-                        } label: { Label("Support-Arbeitsplatz", systemImage: "tray.and.arrow.down") }
-                    }
-                }
+                DirectChatInboxHeader(canCompose: !store.busy && store.profile != nil && store.profile?.disabled != true, compact: true,
+                    onCompose: { store.prepareRequest(); composing = true })
+                    .listRowInsets(EdgeInsets()).listRowBackground(Color.clear).listRowSeparator(.hidden)
+                Section { DirectChatSupportLinks(uid: uid, canSupport: canSupport, onFAQ: { showingFAQ = true }) }
                 if let error = store.error {
                     Section {
                         Label(error, systemImage: "exclamationmark.bubble")
                             .foregroundStyle(.secondary)
-                        Button("Erneut versuchen") { Task { await store.load() } }
+                        Button("Erneut versuchen") { Task { if store.ready && store.profile != nil { await store.refreshInbox() } else { await store.load() } } }
                     }
                 }
                 if !store.ready {
                     Section {
-                        ContentUnavailableView(store.error == nil ? "Deine Gespräche" : "Chat momentan nicht erreichbar",
-                                               systemImage: "bubble.left.and.bubble.right",
-                                               description: Text(store.error == nil
-                                                ? "Persönlicher Austausch. Du entscheidest, welche Anfragen du annimmst."
-                                                : "Du musst kein neues Profil erstellen. Versuche es später erneut."))
+                        DirectChatConnectionStatus(loading: store.error == nil)
                     }
                 } else if store.profile == nil {
                     Section("Dein Chatprofil") {
@@ -95,7 +81,11 @@ struct DirectChatView: View {
                             Text("Teile deinen exakten Chatnamen. Kein öffentliches Nutzerverzeichnis.")
                         }
                     }
-                    if filtered.isEmpty {
+                    if !store.inboxLoaded && store.profile?.disabled != true {
+                        DirectChatConnectionStatus(loading: store.inboxLoading, detail: store.liveError,
+                            onRetry: { Task { await store.refreshInbox() } })
+                    }
+                    if store.inboxLoaded && filtered.isEmpty {
                         ContentUnavailableView(search.isEmpty ? "Noch keine Gespräche" : "Kein Treffer",
                                                systemImage: "bubble.left.and.bubble.right",
                                                description: Text(search.isEmpty ? "Starte mit einem Chatnamen. Neue Kontakte erscheinen zuerst als Anfrage." : "Die Suche durchsucht die bereits geladenen Chats."))
@@ -116,7 +106,9 @@ struct DirectChatView: View {
                 }
             }
             .searchable(text: $search, prompt: "Geladene Chats durchsuchen")
-            .navigationTitle("Chats")
+            .scrollContentBackground(.hidden)
+            .background(SkydownScreenBackground(colorScheme: scheme, world: .connection))
+            .navigationTitle("Chats").skydownNavigationChrome(colorScheme: scheme)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Schließen", systemImage: "xmark") { dismiss() }
@@ -134,13 +126,7 @@ struct DirectChatView: View {
                     }
                 }
             }
-            .refreshable { await store.load() }
-            .overlay(alignment: .top) {
-                if store.busy && !store.ready {
-                    ProgressView("Chats werden geladen …")
-                        .padding().background(.regularMaterial, in: Capsule())
-                }
-            }
+            .refreshable { if store.ready && store.profile != nil { await store.refreshInbox() } else { await store.load() } }
             .task { await store.load(); if initialChat != nil && !consumedInitial { consumedInitial = true; openingInitial = true } }
             .navigationDestination(isPresented: $openingInitial) {
                 if let initialChat { DirectChatConversationView(store: store, original: initialChat) }
@@ -153,6 +139,13 @@ struct DirectChatView: View {
                     onSend: { Task { if await store.request(handle: recipient) { recipient = ""; composing = false } } },
                     onClose: { composing = false })
             }
+        }
+        .id(store.accountRevision)
+        .onChange(of: isOwner) { _, owner in if !owner { moderating = false } }
+        .onChange(of: store.accountRevision) { _, _ in
+            name = ""; handle = ""; recipient = ""; search = ""
+            composing = false; moderating = false; showingFAQ = false
+            openingInitial = false; consumedInitial = true
         }
     }
 
@@ -174,6 +167,7 @@ struct DirectChatView: View {
 
 struct DirectChatConversationView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.colorScheme) private var scheme
     @ObservedObject var store: DirectChatStore
     let original: DirectChatSummary
     @State private var reportReason = ""
@@ -194,7 +188,7 @@ struct DirectChatConversationView: View {
         ScrollViewReader { scroll in
         List {
             if let error = store.error {
-                DirectChatNotice(message: error).listRowSeparator(.hidden)
+                DirectChatNotice(message: error).listRowBackground(Color.clear).listRowSeparator(.hidden)
             }
             if chat.status != "active" {
                 DirectChatRelationshipCard(chat: chat, busy: store.busy, accountDisabled: store.profile?.disabled == true,
@@ -202,30 +196,33 @@ struct DirectChatConversationView: View {
                         if await store.act("accept", chat: chat), let accepted = store.chats.first(where: { $0.id == chat.id }) {
                             await store.open(accepted)
                         }
-                    } }, onBlock: { confirmingBlock = true }).listRowSeparator(.hidden)
+                    } }, onBlock: { confirmingBlock = true }).listRowBackground(Color.clear).listRowSeparator(.hidden)
             } else {
                 if store.messageCursor != nil {
                     Button("Ältere Nachrichten laden") { Task { await store.open(chat, older: true) } }
-                        .disabled(store.busy)
+                        .disabled(store.busy).listRowBackground(Color.clear)
                 }
                 ForEach(Array(store.messages.enumerated()), id: \.element.id) { index, message in
                     DirectChatMessageBubble(message: message, peerName: chat.peer.name,
                         startsDay: index == 0 || !Calendar.current.isDate(store.messages[index - 1].sentAt, inSameDayAs: message.sentAt), highlighted: selectedSearchID == message.id)
-                    .listRowSeparator(.hidden)
+                    .listRowBackground(Color.clear).listRowSeparator(.hidden)
                     .id(message.id)
                 }
                 if store.messages.isEmpty {
-                    DirectChatEmptyConversation(busy: store.busy, failed: store.error != nil).listRowSeparator(.hidden)
+                    DirectChatEmptyConversation(busy: store.busy || (!store.liveConnected && store.liveError == nil),
+                        failed: store.error != nil || store.liveError != nil).listRowBackground(Color.clear).listRowSeparator(.hidden)
                 } else if store.busy && !store.sending {
-                    ProgressView("Aktualisieren …").listRowSeparator(.hidden)
+                    ProgressView("Aktualisieren …").listRowBackground(Color.clear).listRowSeparator(.hidden)
                 }
                 Color.clear.frame(height: 1).id("chat.bottom")
-                    .listRowSeparator(.hidden)
+                    .listRowBackground(Color.clear).listRowSeparator(.hidden)
                     .onAppear { followingLatest = true; timelinePosition.reachedLatest() }
                     .onDisappear { followingLatest = false }
             }
         }
         .listStyle(.plain)
+        .scrollContentBackground(.hidden)
+        .background(SkydownScreenBackground(colorScheme: scheme, world: .connection)).skydownNavigationChrome(colorScheme: scheme)
         .scrollDismissesKeyboard(.interactively)
         .defaultScrollAnchor(.bottom)
         .overlay(alignment: .bottomTrailing) {

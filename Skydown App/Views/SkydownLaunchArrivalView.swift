@@ -9,7 +9,6 @@ struct SkydownLaunchArrivalView: View {
     let onReplayIntro: () -> Void
     @AppStorage("colorScheme") private var appearance = "system"
     @Environment(\.colorScheme) private var systemScheme
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     private var scheme: ColorScheme {
         appearance == "light" ? .light : (appearance == "dark" ? .dark : systemScheme)
@@ -34,36 +33,14 @@ struct SkydownLaunchArrivalView: View {
                     }
                     .foregroundStyle(AppColors.secondaryText(for: scheme))
 
-                    VStack(alignment: .leading, spacing: 16) {
-                        Text(AppLocalized.text("launch.arrival.title", fallback: "Your world.\nYour next chapter."))
-                            .font(AppTypography.sectionTitle)
-                            .foregroundStyle(AppColors.text(for: scheme))
-                            .fixedSize(horizontal: false, vertical: true)
-                            .accessibilityAddTraits(.isHeader)
-                        Text(AppLocalized.text("launch.arrival.body", fallback: "Film, music, digital ideas and pieces. Discover the world of Skydown."))
-                            .font(.body)
-                            .foregroundStyle(AppColors.secondaryText(for: scheme))
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    .padding(.top, dynamicTypeSize.isAccessibilitySize ? 12 : SkydownCinemaTokens.arrivalTitleInset)
-
-                    // The original is already a local asset. Its luminance mask removes
-                    // the opaque black canvas without mutating or downloading the logo.
-                    AppColors.accent(for: scheme)
-                        .mask {
-                            Image("SkydownBrandLogo")
-                                .resizable()
-                                .scaledToFit()
-                                .luminanceToAlpha()
-                        }
-                        .frame(height: dynamicTypeSize.isAccessibilitySize
-                               ? SkydownCinemaTokens.accessibleLogoHeight : SkydownCinemaTokens.arrivalLogoHeight)
-                        .accessibilityHidden(true)
+                    SkydownOpeningStage(
+                        title: AppLocalized.text("home.hero.business.subtitle", fallback: "Between the street and the horizon."),
+                        message: AppLocalized.text("launch.arrival.body", fallback: "Film, music, digital ideas and pieces. Discover the world of Skydown."))
 
                     SkydownBrandActionButton(
                         title: AppLocalized.text("landing.home.open", fallback: "Open Home"),
                         systemImage: "house",
-                        accent: AppColors.accent(for: scheme),
+                        accent: AppColors.text(for: scheme),
                         colorScheme: scheme,
                         action: onOpenHome
                     )
@@ -90,27 +67,7 @@ struct SkydownLaunchArrivalView: View {
                 .padding(.bottom, 32)
                 .frame(maxWidth: .infinity)
             }
-            .background {
-                AppColors.screenGradient(for: scheme)
-                    .overlay {
-                        SkydownAtmosphereBackdrop(colorScheme: scheme, world: .home, showsBrandMark: false)
-                    }
-                    .overlay(alignment: .top) {
-                        Image("SkydownStreetArrival")
-                            .resizable()
-                            .scaledToFill()
-                            .frame(width: geometry.size.width, height: 360)
-                            .clipped()
-                            .opacity(scheme == .dark ? 0.55 : 0.30)
-                            .mask {
-                                LinearGradient(colors: [.white.opacity(0.35), .white, .clear],
-                                               startPoint: .top, endPoint: .bottom)
-                            }
-                            .allowsHitTesting(false)
-                            .accessibilityHidden(true)
-                    }
-                    .ignoresSafeArea()
-            }
+            .background(SkydownScreenBackground(colorScheme: scheme, world: .home))
         }
         .preferredColorScheme(appearance == "system" ? nil : scheme)
         .accessibilityIdentifier("launch.arrival")
@@ -119,11 +76,21 @@ struct SkydownLaunchArrivalView: View {
     private func destination(_ key: String, fallback: String, icon: String,
                              detail: String, fallbackDetail: String, id: String,
                              action: @escaping () -> Void) -> some View {
-        SkydownDestinationCard(
-            title: AppLocalized.text(key, fallback: fallback), systemImage: icon,
-            tint: AppColors.accent(for: scheme), colorScheme: scheme,
-            subtitle: AppLocalized.text(detail, fallback: fallbackDetail), action: action
-        )
+        Button(action: action) {
+            VStack(spacing: 12) {
+                HStack(spacing: 16) {
+                    Image(systemName: icon).frame(width: 24).accessibilityHidden(true)
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(AppLocalized.text(key, fallback: fallback)).font(AppTypography.listTitle)
+                        Text(AppLocalized.text(detail, fallback: fallbackDetail)).font(AppTypography.bodyCaption)
+                            .foregroundStyle(AppColors.secondaryText(for: scheme))
+                    }.frame(maxWidth: .infinity, alignment: .leading)
+                    Image(systemName: "arrow.up.right").accessibilityHidden(true)
+                }.frame(minHeight: 48).fixedSize(horizontal: false, vertical: true)
+                Divider()
+            }.foregroundStyle(AppColors.text(for: scheme)).contentShape(Rectangle())
+        }
+        .buttonStyle(SkydownTactileButtonStyle())
         .accessibilityIdentifier(id)
     }
 }

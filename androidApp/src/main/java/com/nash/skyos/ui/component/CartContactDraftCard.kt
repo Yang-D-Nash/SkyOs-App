@@ -34,7 +34,7 @@ fun CartContactDraftCard(saved: Boolean, busy: Boolean, message: String?, onSave
             when (action) { "save" -> onSave(); "restore" -> onRestore(); else -> onRemove() }
         }, enabled = !busy) { Text("Bestätigen") } },
         dismissButton = { TextButton(onClick = { confirm = null }) { Text("Abbrechen") } })
-    SkydownCard {
+    SkydownCard(appearance = SkydownPanelAppearance.Quiet) {
         VideoDisclosureSection("Kontakt & Lieferadresse merken", expanded, { expanded = !expanded }) {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text("Optional, kontogebunden und nur auf diesem Gerät. Keine Zahlungsdaten.")

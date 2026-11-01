@@ -125,7 +125,6 @@ struct MerchandiseItemView: View {
                             expandToFullWidth: false,
                             action: { showingFullscreenGallery = false }
                         )
-                        .skydownInteractiveFeedback()
                         .accessibilityIdentifier("shop.merch.fullscreen.close")
                     }
                 }

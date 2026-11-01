@@ -3,72 +3,36 @@ import AVKit
 
 struct HomeMediaCluster: View {
     let colorScheme: ColorScheme
+    @Binding var showsVideo: Bool
     @ObservedObject var viewModel: HomeViewModel
-    @ObservedObject var playbackManager: AudioPlayerManager
+    @ObservedObject var playbackManager: MusicPreviewSession
     @ObservedObject var videoPlaybackManager: HomeInlineVideoPlaybackManager
     let onOpenVideoHub: (FeaturedHomeVideo) -> Void
     let onOpenOriginal: (FeaturedHomeVideo) -> Void
-    @State private var selectedMedia: String? = "release"
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            HStack {
-                Text(AppLocalized.text("home.media.editorial", fallback: "Aktuell aus dem Studio"))
-                    .font(AppTypography.sectionTitle)
-                Spacer()
-                if !dynamicTypeSize.isAccessibilitySize { Text(selectedMedia == "video" ? "02 / 02" : "01 / 02")
-                    .font(.caption.monospaced())
-                    .foregroundStyle(.secondary)
-                    .accessibilityHidden(true)
-                }
+            Picker(AppLocalized.text("home.composition.media", fallback: "Entdecken"), selection: $showsVideo) {
+                Text(AppLocalized.text("home.utility.music", fallback: "Music")).tag(false)
+                Text(AppLocalized.text("home.utility.videos", fallback: "Videos")).tag(true)
             }
-            if !dynamicTypeSize.isAccessibilitySize { HStack(spacing: 10) {
-                mediaTab("release", title: AppLocalized.text("home.media.music.title", fallback: "Music"), icon: "waveform")
-                mediaTab("video", title: AppLocalized.text("home.media.video.title", fallback: "Videos"), icon: "play.rectangle")
-            }
-            }
-            if dynamicTypeSize.isAccessibilitySize {
-                VStack(alignment: .leading, spacing: 16) { releaseCard; videoCard }
-            } else {
-                ScrollView(.horizontal) {
-                    HStack(alignment: .top, spacing: 16) {
-                        releaseCard.containerRelativeFrame(.horizontal)
-                        videoCard.containerRelativeFrame(.horizontal)
-                    }
-                    .scrollTargetLayout()
-                }
-                .scrollIndicators(.hidden)
-                .scrollTargetBehavior(.viewAligned)
-                .scrollPosition(id: $selectedMedia)
+            .pickerStyle(.segmented)
+            .accessibilityIdentifier("home.media.selection")
+            // One curated lane at a time; changing lanes never leaves hidden video playing.
+            if showsVideo { videoCard } else { releaseCard }
+            if playbackManager.selectedTrack != nil,
+               showsVideo || viewModel.featuredTrack.map({ playbackManager.isSelected($0, artist: $0.artistName ?? "") }) != true {
+                MusicActivePreviewBar()
             }
         }
-        .onChange(of: selectedMedia) { _, selection in
-            if selection == "video" { playbackManager.stop() }
+        .onChange(of: showsVideo) { _, isVideo in
+            if isVideo { playbackManager.pause() }
             else { videoPlaybackManager.stop() }
         }
     }
 
-    private func mediaTab(_ id: String, title: String, icon: String) -> some View {
-        Button {
-            withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.24)) { selectedMedia = id }
-        } label: {
-            Label(title, systemImage: icon)
-                .font(AppTypography.buttonLabel)
-                .padding(.horizontal, 16).padding(.vertical, 12)
-                .frame(maxWidth: .infinity)
-                .background(AppColors.accent(for: colorScheme).opacity(selectedMedia == id ? 0.18 : 0.04),
-                            in: RoundedRectangle(cornerRadius: 14))
-                .foregroundStyle(AppColors.text(for: colorScheme))
-        }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(selectedMedia == id ? .isSelected : [])
-        .disabled(dynamicTypeSize.isAccessibilitySize)
-    }
-
     private var releaseCard: some View {
-        HomeLatestReleaseCard(viewModel: viewModel, playbackManager: playbackManager, colorScheme: colorScheme) { track in
+        HomeReleasePlaybackCompanion(viewModel: viewModel, playbackManager: playbackManager, colorScheme: colorScheme) { track in
                 videoPlaybackManager.stop()
                 playbackManager.playPreview(for: track)
             }
@@ -77,15 +41,15 @@ struct HomeMediaCluster: View {
 
     private var videoCard: some View {
         HomeLatestVideoCard(viewModel: viewModel, playbackManager: videoPlaybackManager, colorScheme: colorScheme,
-                            isActive: dynamicTypeSize.isAccessibilitySize || selectedMedia == "video") { video in
-                playbackManager.stop()
+                            isActive: true) { video in
+                playbackManager.pause()
                 videoPlaybackManager.togglePlayback(for: video)
             } onOpenVideoHub: { video in
-                playbackManager.stop()
+                playbackManager.pause()
                 videoPlaybackManager.stop()
                 onOpenVideoHub(video)
             } onOpenOriginal: { video in
-                playbackManager.stop()
+                playbackManager.pause()
                 videoPlaybackManager.stop()
                 onOpenOriginal(video)
             }
@@ -93,60 +57,73 @@ struct HomeMediaCluster: View {
     }
 }
 
-private struct HomeLatestReleaseCard: View {
+/// A small player identity stays truthful even when the owner replaces the hero's brand copy.
+private struct HomeReleasePlaybackCompanion: View {
     @ObservedObject var viewModel: HomeViewModel
-    @ObservedObject var playbackManager: AudioPlayerManager
+    @ObservedObject var playbackManager: MusicPreviewSession
     let colorScheme: ColorScheme
     let onPreviewToggle: (Track) -> Void
     @Environment(\.openURL) private var openURL
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
         VStack(alignment: .leading, spacing: SkydownLayout.compactRadius) {
-            HomeSectionBanner(
-                title: AppLocalized.text("home.media.music.title", fallback: "Music"),
-                subtitle: AppLocalized.text("home.media.music.subtitle", fallback: "Latest release"),
-                icon: "music.note",
-                colorScheme: colorScheme,
-                accent: AppColors.accent(for: colorScheme)
-            )
+            Text(AppLocalized.text("home.media.music.subtitle", fallback: "Latest release"))
+                .font(AppTypography.sectionEyebrow)
+                .foregroundStyle(AppColors.secondaryText(for: colorScheme))
             if let track = viewModel.featuredTrack {
-                let hasPreview = !(track.previewUrl?.isEmpty ?? true)
+                let hasPreview = track.audioPreviewURL != nil
                 let hasSpotifyTarget = homeSpotifyTargetURL(for: track) != nil
-                HStack(spacing: SkydownLayout.compactRadius) {
-                    AsyncImage(url: URL(string: track.artworkUrl100 ?? "")) { image in image.resizable().scaledToFill() } placeholder: {
-                        RoundedRectangle(cornerRadius: SkydownLayout.cardCornerRadius, style: .continuous)
-                            .fill(AppColors.secondaryBackground(for: colorScheme))
-                    }
-                    .frame(width: 82, height: 82)
-                    .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.cardCornerRadius, style: .continuous))
+                let isSelected = playbackManager.isSelected(track, artist: track.artistName ?? "")
+                let needsRetry = isSelected && playbackManager.playbackFailed
+                let metadata = homeReleaseLine(collectionName: track.collectionName, releaseDate: track.releaseDate)
+                HStack(alignment: .top, spacing: SkydownLayout.compactRadius) {
+                    MusicArtworkThumbnail(imageURL: track.artworkUrl100, size: 52,
+                                          fallbackSymbol: "music.note", colorScheme: colorScheme)
                     VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingDense) {
-                        Text(track.trackName).font(.headline).foregroundColor(AppColors.text(for: colorScheme))
-                        Text(track.artistName ?? "—").font(.subheadline).foregroundColor(AppColors.secondaryText(for: colorScheme))
-                        Text(homeReleaseLine(for: track)).font(.caption).foregroundColor(AppColors.secondaryText(for: colorScheme))
+                        Text(track.trackName).font(.subheadline.weight(.semibold)).foregroundColor(AppColors.text(for: colorScheme))
+                        Text(track.artistName ?? "—").font(.caption).foregroundColor(AppColors.secondaryText(for: colorScheme))
+                        if !metadata.isEmpty {
+                            Text(metadata).font(.caption).foregroundColor(AppColors.secondaryText(for: colorScheme))
+                        }
                     }
-                    Spacer()
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 Text(
-                    hasPreview
+                    isSelected && playbackManager.isPaused
+                        ? AppLocalized.text("music.player.paused", fallback: "Hörprobe pausiert")
+                        : isSelected && playbackManager.isLoading
+                        ? AppLocalized.text("music.player.waiting", fallback: "Hörprobe wird geladen")
+                        : needsRetry
+                        ? AppLocalized.text("music.player.failed", fallback: "Preview unavailable · Try again")
+                        : hasPreview
                         ? AppLocalized.text("home.track.preview_here", fallback: "Preview here.")
                         : (hasSpotifyTarget
                             ? AppLocalized.text("home.track.open_spotify", fallback: "Open on Spotify.")
                             : AppLocalized.text("home.track.ready", fallback: "Latest track."))
                 )
                     .font(.caption).foregroundColor(AppColors.secondaryText(for: colorScheme))
-                VStack(spacing: SkydownLayout.pillSoftRadius) {
+                let actions = dynamicTypeSize.isAccessibilitySize
+                    ? AnyLayout(VStackLayout(alignment: .leading, spacing: SkydownLayout.stackSpacingMicro))
+                    : AnyLayout(HStackLayout(spacing: SkydownLayout.stackSpacingPill))
+                actions {
                     if hasPreview {
-                        HomeActionButton(
-                            title: playbackManager.currentlyPlayingId == track.trackId
-                                ? AppLocalized.text("home.media.stop", fallback: "Stop")
+                        companionAction(
+                            title: needsRetry
+                                ? AppLocalized.text("music.player.retry", fallback: "Retry preview")
+                                : isSelected
+                                ? AppLocalized.text(playbackManager.isPaused ? "music.player.resume" : "music.player.pause", fallback: "Pause")
                                 : AppLocalized.text("home.media.play", fallback: "Play"),
-                            icon: playbackManager.currentlyPlayingId == track.trackId ? "stop.fill" : "play.fill",
-                            colorScheme: colorScheme,
-                            isPrimary: playbackManager.currentlyPlayingId == track.trackId
+                            icon: needsRetry ? "arrow.clockwise" : (isSelected && !playbackManager.isPaused ? "pause.fill" : "play.fill")
                         ) { onPreviewToggle(track) }
+                        .accessibilityIdentifier("home.release.preview")
                     }
                     if let spotifyURL = homeSpotifyTargetURL(for: track) {
-                        HomeActionButton(title: homeSpotifyActionTitle(for: track), icon: "music.note", colorScheme: colorScheme, brand: .spotify, isPrimary: false) { openURL(spotifyURL) }
+                        companionAction(
+                            title: AppLocalized.text("home.spotify.open", fallback: "Open Spotify"), icon: "arrow.up.right"
+                        ) { playbackManager.pause(); openURL(spotifyURL) }
+                        .accessibilityHint(homeSpotifyActionTitle(for: track))
+                        .accessibilityIdentifier("home.release.spotify")
                     }
                 }
             } else {
@@ -157,8 +134,22 @@ private struct HomeLatestReleaseCard: View {
                     .font(.body).foregroundColor(AppColors.secondaryText(for: colorScheme))
             }
         }
-        .padding(SkydownLayout.cardPadding)
-        .skydownPanelSurface(colorScheme: colorScheme, accent: AppColors.accent(for: colorScheme), cornerRadius: SkydownLayout.cardCornerRadius, shadowRadius: 9, shadowYOffset: 4)
+        .padding(.vertical, SkydownLayout.stackSpacingPill)
+        .accessibilityIdentifier("home.release.companion")
+    }
+
+    private func companionAction(title: String, icon: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Label(title, systemImage: icon)
+                .font(AppTypography.buttonLabel)
+                .foregroundStyle(AppColors.text(for: colorScheme))
+                .padding(.horizontal, 14)
+                .padding(.vertical, 8)
+                .frame(minHeight: SkydownLayout.minimumTouchTarget)
+                .background(AppColors.secondaryBackground(for: colorScheme), in: Capsule())
+        }
+        .buttonStyle(.plain)
+        .skydownInteractiveFeedback()
     }
 }
 
@@ -182,6 +173,12 @@ private struct HomeLatestVideoCard: View {
             )
             if let video = viewModel.featuredVideo {
                 Text(video.title).font(.headline).foregroundColor(AppColors.text(for: colorScheme))
+                if !video.projectName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                    Text(video.projectName).font(.subheadline).foregroundStyle(AppColors.secondaryText(for: colorScheme))
+                }
+                if !video.notes.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                    Text(video.notes).font(.caption).foregroundStyle(AppColors.secondaryText(for: colorScheme))
+                }
                 if video.usesEmbeddedPreview && isActive {
                     ExternalVideoEmbedSurface(urlString: video.embedURL)
                         .frame(height: 220)
@@ -219,12 +216,6 @@ private struct HomeLatestVideoCard: View {
         .padding(SkydownLayout.cardPadding)
         .skydownPanelSurface(colorScheme: colorScheme, accent: AppColors.accent(for: colorScheme), cornerRadius: SkydownLayout.cardCornerRadius, shadowRadius: 9, shadowYOffset: 4)
     }
-}
-
-private func homeReleaseLine(for track: Track) -> String {
-    let collection = track.collectionName ?? "Spotify Release"
-    if let releaseDate = track.releaseDate, !releaseDate.isEmpty { return "\(collection) • \(releaseDate)" }
-    return collection
 }
 
 private func homeSpotifyTargetURL(for track: Track) -> URL? {

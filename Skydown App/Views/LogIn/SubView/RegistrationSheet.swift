@@ -107,7 +107,6 @@ struct RegistrationSheet: View {
                                 expandToFullWidth: true,
                                 action: { activeLegalDocument = .terms }
                             )
-                            .skydownInteractiveFeedback()
 
                             SkydownBrandActionButton(
                                 title: localized("auth.register.legal.open_privacy", "Open Privacy"),
@@ -120,18 +119,13 @@ struct RegistrationSheet: View {
                                 expandToFullWidth: true,
                                 action: { activeLegalDocument = .privacy }
                             )
-                            .skydownInteractiveFeedback()
                         }
                     }
 
-                    if let errorMessage = viewModel.errorMessage {
-                        Text(errorMessage)
-                            .font(.footnote.weight(.semibold))
-                            .foregroundColor(AppColors.error(for: colorScheme))
-                            .padding(SkydownLayout.inlineSurfacePadding)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .background(AppColors.error(for: colorScheme).opacity(colorScheme == .dark ? 0.16 : 0.09))
-                            .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.denseRadius, style: .continuous))
+                    if viewModel.isLoading {
+                        SkydownStatePanel(title: "Konto wird vorbereitet", message: "Bitte warte auf die Bestätigung. Erneutes Tippen beschleunigt die Registrierung nicht.", colorScheme: colorScheme, isLoading: true)
+                    } else if let errorMessage = viewModel.errorMessage {
+                        SkydownStatePanel(title: "Registrierung nicht bestätigt", message: errorMessage + "\n\nPrüfe den Hinweis, bevor du erneut registrierst.", colorScheme: colorScheme, tone: .error)
                     }
 
                     SkydownBrandActionButton(
@@ -148,7 +142,6 @@ struct RegistrationSheet: View {
                             }
                         }
                     )
-                    .skydownInteractiveFeedback()
 
                     SkydownRegistrationPanel(
                         title: nil,
@@ -170,7 +163,6 @@ struct RegistrationSheet: View {
                                 }
                             }
                         )
-                        .skydownInteractiveFeedback()
 
                         SkydownBrandActionButton(
                             title: localized("auth.register_google", "Register with Google"),
@@ -187,7 +179,6 @@ struct RegistrationSheet: View {
                                 }
                             }
                         )
-                        .skydownInteractiveFeedback()
 
                         Text(localized("auth.register.google_hint", "Google: account on first sign-in."))
                             .font(.footnote)
@@ -221,7 +212,6 @@ struct RegistrationSheet: View {
                         expandToFullWidth: false,
                         action: { dismiss() }
                     )
-                    .skydownInteractiveFeedback()
                 }
             }
             .skydownKeyboardDismissToolbar()

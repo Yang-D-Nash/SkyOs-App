@@ -1,4 +1,5 @@
 package com.nash.skyos.ui.screen
+import com.nash.skyos.ui.component.SkydownAtmosphereWorld
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.saveable.rememberSaveable
 import com.nash.skyos.ui.component.SkydownPremiumTextField
@@ -10,8 +11,6 @@ import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -23,7 +22,6 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBars
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
@@ -34,7 +32,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.Logout
-import androidx.compose.material.icons.filled.ArrowOutward
 import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -49,7 +46,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -63,26 +63,19 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.nash.skyos.R
 import com.nash.skyos.data.AppContainer
-import com.nash.skyos.data.ArtistPageBrand
+import com.nash.skyos.ui.model.musicCatalogArtistPageBrand
 import com.nash.skyos.data.ArtistPagesStore
 import coil3.compose.AsyncImage
 import com.nash.skyos.ui.component.AppTopBarSessionActions
-import com.nash.skyos.ui.component.BrandArtwork
-import com.nash.skyos.ui.component.BrandHeroCard
-import com.nash.skyos.ui.component.BrandPill
 import com.nash.skyos.ui.component.SkydownPremiumIconAction
 import com.nash.skyos.ui.component.SkydownTopBarTitle
 import com.nash.skyos.ui.component.SkydownMotionTokens
@@ -92,21 +85,21 @@ import com.nash.skyos.ui.component.rememberSkydownReduceMotion
 import com.nash.skyos.ui.component.rememberUsesCompactVisualDensity
 import com.nash.skyos.ui.component.skydownAtmosphereBackground
 import com.nash.skyos.ui.component.skydownPanelSurface
-import com.nash.skyos.ui.component.skydownPressable
 import com.nash.skyos.ui.component.skydownTopBarColors
 import com.nash.skyos.ui.model.canonicalSpotifyArtistUrlForMusicArtist
-import com.nash.skyos.ui.model.MusicUiState
 import com.nash.skyos.ui.model.musicArtistKey
+import com.nash.skyos.ui.model.canonicalZweizweiArtistName
+import com.nash.skyos.ui.model.MusicCatalogEntryDecision
 import com.nash.skyos.ui.theme.SkydownMusicArtistNameTextStyle
 import com.nash.skyos.ui.theme.SpotifyGreen
 import com.nash.skyos.ui.theme.skydownAccent
 import com.nash.skyos.ui.theme.skydownAccentHighlight
-import com.nash.skyos.ui.theme.skydownAccentMystic
 import com.nash.skyos.ui.theme.skydownIsDarkPalette
 import com.nash.skyos.ui.theme.skydownSecondaryBackground
 import com.nash.skyos.ui.theme.skydownSpotify
 import com.nash.skyos.ui.viewmodel.MusicViewModel
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -115,6 +108,7 @@ fun MusicScreen(
     onBack: (() -> Unit)? = null,
     onOpenStudio: (() -> Unit)? = null,
     initialArtist: String? = null,
+    initialArtistRequestRevision: Long = 0L,
     initialTrackId: Int? = null,
     autoOpenSelectedTrackInSpotify: Boolean = false,
     onOpenCart: (() -> Unit)? = null,
@@ -129,32 +123,31 @@ fun MusicScreen(
     val screenHeader by AppContainer.screenHeaderSettingsRepository.settings.collectAsStateWithLifecycle()
     val compactVisualDensity = rememberUsesCompactVisualDensity()
     val scroll = rememberScrollState()
-    val haptics = LocalHapticFeedback.current
     val reduceMotion = rememberSkydownReduceMotion()
-    var catalogMotionReady by remember { mutableStateOf(false) }
+    val viewportScope = rememberCoroutineScope()
     var artistSearch by rememberSaveable { mutableStateOf("") }
-    var listStaggerArmed by remember { mutableStateOf(false) }
-
-    LaunchedEffect(reduceMotion) {
-        if (reduceMotion) {
-            catalogMotionReady = true
-            listStaggerArmed = true
-        } else {
-            delay(48)
-            catalogMotionReady = true
-            delay(120)
-            listStaggerArmed = true
-        }
-    }
+    var handledArtistRequestRevision by rememberSaveable { mutableLongStateOf(0L) }
 
     LaunchedEffect(uiState.selectedArtist) {
         onArtistContextChange?.invoke(uiState.selectedArtist)
     }
 
-    LaunchedEffect(initialArtist) {
-        initialArtist
-            ?.takeIf { it.isNotBlank() && it != uiState.selectedArtist }
-            ?.let(viewModel::selectArtist)
+    LaunchedEffect(initialArtist, initialArtistRequestRevision) {
+        val decision = MusicCatalogEntryDecision.resolve(
+            requestedArtist = initialArtist,
+            selectedArtist = viewModel.uiState.value.selectedArtist,
+            requestRevision = initialArtistRequestRevision,
+            handledRevision = handledArtistRequestRevision,
+            identity = { musicArtistKey(canonicalZweizweiArtistName(it)) },
+        ) ?: return@LaunchedEffect
+        handledArtistRequestRevision = decision.handledRevision
+        if (decision.shouldSelectArtist) {
+            viewModel.selectArtist(canonicalZweizweiArtistName(decision.requestedArtist))
+        }
+        if (decision.shouldResetContext) {
+            artistSearch = ""
+            scroll.scrollTo(0)
+        }
     }
 
     Scaffold(
@@ -237,16 +230,6 @@ fun MusicScreen(
                 contentAlignment = Alignment.TopCenter,
             ) {
                 val contentMaxWidth = if (compactVisualDensity) 620.dp else 1080.dp
-                val heroNudge by animateFloatAsState(
-                    targetValue = if (catalogMotionReady) 1f else 0f,
-                    animationSpec = if (reduceMotion) {
-                        snap()
-                    } else {
-                        spring(dampingRatio = 0.82f, stiffness = 280f)
-                    },
-                    label = "heroEnter",
-                )
-                val heroLiftPx = with(LocalDensity.current) { 12.dp.toPx() }
                 Column(
                     modifier = Modifier
                         .fillMaxSize()
@@ -265,100 +248,69 @@ fun MusicScreen(
                         ),
                     verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingSection),
                 ) {
+                    onOpenStudio?.let { open -> StudioCatalogEntry(onClick = open) }
                     if (artistSearch.isBlank()) {
                         Column(verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingCompact)) {
                             Text(screenHeader.musicHubEyebrow.ifBlank { "22KYDWN / SOUND" },
                                 style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            Box(Modifier.size(width = 32.dp, height = 3.dp).background(MaterialTheme.colorScheme.primary))
-                            Text(screenHeader.musicHubTitle.ifBlank { stringResource(R.string.tabs_music) },
+                            if (screenHeader.musicHubTitle.isNotBlank()) Text(screenHeader.musicHubTitle,
                                 style = com.nash.skyos.ui.theme.SkydownSectionTitleTextStyle)
-                            Text(screenHeader.musicHubSubtitle.ifBlank { stringResource(R.string.music_entry_subtitle) },
+                            if (screenHeader.musicHubSubtitle.isNotBlank()) Text(screenHeader.musicHubSubtitle,
                                 style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             if (screenHeader.musicHubDetail.isNotBlank()) Text(screenHeader.musicHubDetail,
                                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
-                    ArtistPagerCard(
+                    val discoveryContent: @Composable () -> Unit = { ArtistPagerCard(
                         artists = MusicArtistSearch.filter(uiState.availableArtists, artistSearch),
                         selectedArtist = uiState.selectedArtist,
                         onOpenArtist = { name ->
-                            haptics.performHapticFeedback(HapticFeedbackType.SegmentFrequentTick)
-                            viewModel.selectArtist(name)
+                            if (musicArtistKey(name) != musicArtistKey(viewModel.uiState.value.selectedArtist)) {
+                                viewModel.selectArtist(name)
+                            }
+                            viewportScope.launch {
+                                if (reduceMotion) scroll.scrollTo(0) else scroll.animateScrollTo(0)
+                            }
                         },
-                        listStaggerKey = listStaggerArmed,
+                        onOpenSearchArtist = onOpenArtistPage,
+                        listStaggerKey = true,
                         reduceMotion = reduceMotion,
                         search = artistSearch,
                         onSearchChange = { artistSearch = it },
+                    ) }
+                    com.nash.skyos.ui.component.ArtistMusicVideoCatalog(
+                        artist = uiState.selectedArtist,
+                        tracks = uiState.tracks,
+                        tracksLoading = uiState.isLoading,
+                        tracksError = uiState.errorMessage,
+                        onRetryTracks = { viewModel.selectArtist(uiState.selectedArtist) },
+                        showsCatalog = artistSearch.isBlank(),
+                        afterListeningStage = discoveryContent,
+                        listeningStage = { listening ->
+                            if (artistSearch.isBlank()) {
+                                com.nash.skyos.ui.component.MusicListeningStage(
+                                    artist = uiState.selectedArtist,
+                                    spotifyUrl = musicSpotifyUrlForArtist(uiState.selectedArtist),
+                                    onOpenArtist = onOpenArtistPage?.let { open -> { open(uiState.selectedArtist) } },
+                                    fallbackImageUrl = screenHeader.musicHubImageUrl,
+                                    listening = listening,
+                                )
+                            } else if (listening.requested || listening.paused || listening.failed) listening.track?.let { track ->
+                                com.nash.skyos.ui.component.MusicPreviewSongRow(track = track,
+                                    artist = uiState.selectedArtist, requested = listening.requested,
+                                    playing = listening.playing, waiting = listening.waiting,
+                                    failed = listening.failed, onActivate = listening.onActivate,
+                                    paused = listening.paused,
+                                    onOpenOriginal = listening.onOpenOriginal)
+                            }
+                        },
                     )
-                    if (artistSearch.isBlank()) {
-                        com.nash.skyos.ui.component.MusicListeningStage(
-                            artist = uiState.selectedArtist,
-                            spotifyUrl = musicSpotifyUrlForArtist(uiState.selectedArtist),
-                            onOpenArtist = onOpenArtistPage?.let { open -> { open(uiState.selectedArtist) } },
-                            fallbackImageUrl = screenHeader.musicHubImageUrl,
-                        )
-                        com.nash.skyos.ui.component.ArtistMusicVideoCatalog(
-                            artist = uiState.selectedArtist,
-                            tracks = uiState.tracks,
-                            tracksLoading = uiState.isLoading,
-                            tracksError = uiState.errorMessage,
-                        )
-                        onOpenStudio?.let { open ->
-                            com.nash.skyos.ui.component.BrandActionButton(
-                                text = "Studio · Record, mix & master", onClick = open,
-                                accent = MaterialTheme.colorScheme.secondary,
-                                modifier = Modifier.fillMaxWidth().testTag("music.studio.open"), filled = false,
-                            )
-                        }
-                    }
                 }
             }
         }
     }
 }
 
-@Composable
-private fun MusicCatalogHero(
-    uiState: MusicUiState,
-    compactVisualDensity: Boolean,
-    topContentPadding: Dp,
-    onOpenArtistPage: ((String) -> Unit)?,
-    modifier: Modifier = Modifier,
-) {
-    val screenHeader by AppContainer.screenHeaderSettingsRepository.settings.collectAsStateWithLifecycle()
-    val colorScheme = MaterialTheme.colorScheme
-    Box(
-        modifier = modifier,
-    ) {
-        BrandHeroCard(
-            eyebrow = screenHeader.musicHubEyebrow.ifBlank { "22kydwn" },
-            title = screenHeader.musicHubTitle.ifBlank { "Music" },
-            subtitle = screenHeader.musicHubSubtitle.ifBlank { stringResource(R.string.music_hero_subtitle) },
-            detail = screenHeader.musicHubDetail.ifBlank { stringResource(R.string.music_hero_detail) },
-            modifier = Modifier.heightIn(min = if (compactVisualDensity) 196.dp else 224.dp),
-            backgroundImageUrl = screenHeader.musicHubImageUrl.ifBlank { null },
-            accent = SpotifyGreen,
-            secondaryAccent = colorScheme.skydownAccent(),
-            marks = listOf(BrandArtwork.Zweizwei),
-            compactVisualDensity = compactVisualDensity,
-            edgeToEdge = true,
-            topContentPadding = topContentPadding,
-            onSurfaceClick = onOpenArtistPage?.let { open ->
-                { open(uiState.selectedArtist) }
-            },
-        ) {
-            Box(modifier = Modifier.fillMaxWidth()) {
-                BrandPill(
-                    text = uiState.selectedArtist,
-                    tint = SpotifyGreen,
-                    onClick = onOpenArtistPage?.let { o ->
-                        { o(uiState.selectedArtist) }
-                    },
-                )
-            }
-        }
-    }
-}
 
 @Composable
 private fun MusicStageBackdrop(
@@ -409,6 +361,7 @@ private fun ArtistPagerCard(
     artists: List<String>,
     selectedArtist: String,
     onOpenArtist: (String) -> Unit,
+    onOpenSearchArtist: ((String) -> Unit)?,
     listStaggerKey: Boolean,
     reduceMotion: Boolean,
     search: String,
@@ -423,13 +376,15 @@ private fun ArtistPagerCard(
         label = stringResource(R.string.music_search_artists), singleLine = true,
         modifier = Modifier.fillMaxWidth().testTag("music.artist.search"))
     val safeArtists = if (search.isBlank()) artists.ifEmpty { listOf(selectedArtist) } else artists
-    var artistPage by rememberSaveable { mutableStateOf(0) }
+    var artistPage by rememberSaveable { mutableIntStateOf(0) }
     LaunchedEffect(search, safeArtists) { artistPage = 0 }
     val lastArtistPage = (safeArtists.size - 1).coerceAtLeast(0) / 6
     val currentArtistPage = artistPage.coerceIn(0, lastArtistPage)
     val visibleArtists = safeArtists.drop(currentArtistPage * 6).take(6)
     if (safeArtists.isEmpty()) {
-        Text(stringResource(R.string.music_search_empty), color = MaterialTheme.colorScheme.onSurfaceVariant,
+        com.nash.skyos.ui.component.SkydownPremiumStatePanel(title = "Keine passenden Artists",
+            body = stringResource(R.string.music_search_empty),
+            actionLabel = "Suche zurücksetzen", onAction = { onSearchChange("") },
             modifier = Modifier.testTag("music.search.empty"))
     }
     if (search.isBlank()) {
@@ -437,7 +392,7 @@ private fun ArtistPagerCard(
     } else ArtistButtonHub(
         artists = visibleArtists,
         selectedArtist = selectedArtist,
-        onOpenArtist = onOpenArtist,
+        onOpenArtist = onOpenSearchArtist ?: onOpenArtist,
         listStaggerKey = listStaggerKey,
         reduceMotion = reduceMotion,
     )
@@ -491,7 +446,7 @@ private fun ArtistButtonHub(
                         index = index,
                         artist = artist,
                         imageUrl = artistPages
-                            .filter { it.brand == ArtistPageBrand.Zweizwei && musicArtistKey(it.artistName) == musicArtistKey(artist) }
+                            .filter { it.brand == musicCatalogArtistPageBrand(artist) && musicArtistKey(it.artistName) == musicArtistKey(artist) }
                             .maxByOrNull { it.updatedAtEpochMillis }
                             ?.let { page ->
                                 page.profileImageURL?.takeIf { it.isNotBlank() }

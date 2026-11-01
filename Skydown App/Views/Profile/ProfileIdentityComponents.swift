@@ -8,6 +8,7 @@ struct ProfileAvatarView: View {
 
     var body: some View {
         ZStack {
+            Circle().fill(AppColors.cardBackground(for: colorScheme))
             Circle()
                 .fill(
                     LinearGradient(
@@ -58,12 +59,12 @@ struct ProfileMetaPill: View {
                 .foregroundColor(.white)
             Text(title)
                 .font(.caption.weight(.semibold))
-                .foregroundColor(.white.opacity(0.68))
+                .foregroundColor(.white.opacity(0.9))
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, 12)
         .padding(.vertical, 10)
-        .background(Color.white.opacity(0.07))
+        .background(Color.black.opacity(0.64))
         .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.denseRadius, style: .continuous))
         .overlay(
             RoundedRectangle(cornerRadius: SkydownLayout.denseRadius, style: .continuous)
@@ -92,7 +93,7 @@ struct ProfileLinkPill: View {
                 .frame(minHeight: SkydownLayout.minimumTouchTarget)
                 .background(
                     RoundedRectangle(cornerRadius: SkydownLayout.compactRadius, style: .continuous)
-                        .fill(Color.white.opacity(0.12))
+                        .fill(Color.black.opacity(0.64))
                 )
                 .overlay(
                     RoundedRectangle(cornerRadius: SkydownLayout.compactRadius, style: .continuous)
@@ -114,7 +115,7 @@ struct ProfileCompactActionPill: View {
     var body: some View {
         Label(title, systemImage: systemImage)
             .font(.footnote.weight(.bold))
-            .foregroundColor(.white)
+            .foregroundColor(colorScheme == .dark ? AppColors.primaryBackground(for: colorScheme) : .white)
             .padding(.horizontal, 14)
             .padding(.vertical, 10)
             .frame(minHeight: SkydownLayout.minimumTouchTarget)

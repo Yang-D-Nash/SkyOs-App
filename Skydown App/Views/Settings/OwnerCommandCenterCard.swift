@@ -23,7 +23,7 @@ struct OwnerCommandCenterCard: View {
                         .font(.headline.weight(.semibold))
                         .foregroundColor(AppColors.text(for: colorScheme))
 
-                    Text(isOwner ? "Direkte Kontrollpunkte fuer Release, Commerce und KI-Kosten." : "Nur das feste Owner-Konto kann diese Live-Systeme veraendern.")
+                    Text(isOwner ? "Bereiche gezielt öffnen. Einstellungen werden erst über die jeweilige bestätigte Aktion geändert." : "Nur das feste Owner-Konto kann diese Live-Systeme verändern.")
                         .font(.footnote)
                         .foregroundColor(AppColors.secondaryText(for: colorScheme))
                 }
@@ -31,7 +31,7 @@ struct OwnerCommandCenterCard: View {
                 Spacer()
 
                 SettingsBadge(
-                    text: isOwner ? "Aktiv" : "Gesperrt",
+                    text: isOwner ? "Owner-Zugriff" : "Gesperrt",
                     colorScheme: colorScheme
                 )
             }
@@ -162,6 +162,7 @@ private struct OwnerCommandSignalButton: View {
                     .font(.caption)
                     .foregroundColor(AppColors.secondaryText(for: colorScheme))
                     .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 2)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(14)
@@ -178,6 +179,7 @@ private struct OwnerCommandSignalButton: View {
         .accessibilityElement(children: .combine)
         .accessibilityLabel(title)
         .accessibilityValue(detail)
+        .accessibilityHint(isEnabled ? "Öffnet den Bereich; ändert keine Einstellung durch bloßes Öffnen." : "Für dieses Konto gesperrt.")
 
         if let accessibilityIdentifier, !accessibilityIdentifier.isEmpty {
             button.accessibilityIdentifier(accessibilityIdentifier)

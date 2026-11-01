@@ -45,17 +45,25 @@ des Produkts bleibt **22kydwn** die zentrale Plattformbezeichnung.
 - Mitgliedschafts-, Restore- und Account-Funktionen
 - sichtbare Datenschutz-, Support- und Löschpfade
 
-## Aktueller Stand
+## Aktueller Entwicklungsstand - 01.11.2026
 
-Die App ist seit dem 17. Juni 2026 im Apple App Store verfügbar. Apple weist seit dem 8. August 2026
-**Skydown x 22 1.0.4** als öffentliche Version aus. Der aktuelle Repository- und nächste
-Release-Candidate-Stand ist **1.0.5** (`iOS 10053`, `Android 10046`). Er verbessert die Darstellung
-verlinkter YouTube-Inhalte und die vollständige Admin-Pflege, ist aber noch nicht als Store-Release
-zu bezeichnen, bevor ein neuer Build hochgeladen, geprüft und veröffentlicht wurde.
+Die im Quellcode eingetragene Build-Identität ist auf beiden Plattformen **1.0.7 (10059)**.
+Das ist keine Aussage über den aktuell öffentlich erhältlichen Storebuild: Die Store-Konsolen
+wurden für diesen Dokumentationsstand nicht erneut geprüft. Git-Sicherung, Installation,
+Serverbereitstellung und Storeveröffentlichung sind getrennte Freigaben.
 
-Der Music-Katalog enthält die sechs freigegebenen Artists **JANNO, MAVE040, Tangajoe007, Dangu,
-Yang D. Nash und ThaDude**. Bekannte Aliase und doppelte Firebase-Dokumente werden kanonisch
-zusammengeführt; `Dangu61` erscheint als `Dangu`, ohne die übrigen Artists auszublenden.
+Die Skydown-Welt verbindet einen kürzeren filmischen Einstieg mit Musik, Künstlern, Video,
+Studio, eigenem Merch-Shop, Chat und KI. Die jüngsten lokalen Verbesserungen betreffen den
+chatfokussierten KI-Bereich, die vereinfachten Einstellungen, den sichtbaren Studioeinstieg
+und die Originalfoto-Ansicht mit 1- bis 4-fachem Zoom. Eine echte 3D-Produktansicht und
+Gruppenchats sind damit nicht implementiert. Der Katalog ist datengetrieben; eine feste
+Artist-Anzahl in dieser Datei wäre keine verlässliche Bestandsliste.
+
+Die fachlichen Abläufe werden für SwiftUI und Compose gemeinsam spezifiziert und nativ
+umgesetzt. Eine vollständige visuelle oder funktionale 1:1-Abnahme wird nicht behauptet.
+Lokale Kompilierung und statische Prüfungen sind im [Hygienebericht](docs/preupdate-hygiene-2026-11-01.md)
+belegt; offene Abnahme-, Übersetzungs- und Betriebsfragen stehen im
+[aktuellen Gesamtstand](docs/project-status-2026-11-01.md).
 
 Der Video-Hub nimmt im Admin-Bereich ausschließlich YouTube-Links entgegen. Admins können Einträge
 anlegen, prüfen, bearbeiten, veröffentlichen oder verbergen, hervorheben und löschen. Videodateien
@@ -70,15 +78,33 @@ verfügbar bezeichnet, wenn er tatsächlich im öffentlichen Track veröffentlic
 | Ebene | Grundlage |
 | --- | --- |
 | Apple | Swift/SwiftUI, StoreKit, AuthenticationServices, AVKit/WebKit, Firebase iOS SDK `12.12.0`, Google Sign-In `8.0.0`; Deployment Target iOS `18.5` |
-| Android | Kotlin `2.3.20`, Jetpack Compose BOM `2026.02.01`, Media3 `1.8.0`, Play Billing `8.3.0`, Firebase BOM `34.11.0`; minSdk `26`, target/compileSdk `36` |
+| Android | AGP `9.1.1`, Kotlin `2.3.20`, Jetpack Compose BOM `2026.02.01`, Media3 `1.8.0`, Play Billing `8.3.0`, Firebase BOM `34.11.0`; minSdk `26`, target/compileSdk `37` |
 | Gemeinsam | Kotlin Multiplatform mit Coroutines `1.10.2` und Serialization `1.9.0` |
 | Backend | Firebase Auth, Firestore, Storage, Hosting, App Check, Remote Config, Messaging und Cloud Functions Gen 2 auf Node.js `22` |
-| KI und Integrationen | Firebase AI Logic/Gemini, Genkit `1.33.0`, serverseitige Visual-/Agent-Flows, Stripe, Shopify, Apple/Google Subscription-Sync und optionale Workflow-/Social-Provider |
+| KI und Integrationen | Firebase AI Logic/Gemini, Genkit `1.33.0`, serverseitige Visual-/Agent-Flows, Stripe, Apple/Google Subscription-Sync und optionale Workflow-/Social-Provider. Eigener Firebase-Katalog, manuelle PODpartner-Abwicklung; Shopify ist keine aktive Shopgrundlage |
 | Qualität und Release | XCTest/XCUITest, JUnit/Compose Tests, Detekt, Android Lint, Firebase Emulator Rules Tests, GitHub Actions und Fastlane |
 
 Im privaten Repository liegen unter `docs/buyer/` das Käufer-/Interessentenpaket, die technische
 Due Diligence und die Transfer-Checkliste. `docs/README.md` führt zusätzlich zu Nutzer-, Admin-,
 Compliance- und Release-Unterlagen.
+
+## Dokumentation und lokale Prüfung
+
+- [Gesamtstand, Nachweise und offene Freigaben](docs/project-status-2026-11-01.md)
+- [Dokumentationsindex nach Zielgruppe](docs/README.md)
+- [Nutzeranleitung](docs/USER_GUIDE.md) und [Owner-Betrieb](docs/owner-admin.md)
+- [Vier lesbare PDF-Handbücher](output/pdf/) für Nutzung, Betrieb, Technik und Kosten
+- [Architektur](docs/architecture.md), [Modulgrenzen](docs/module-boundaries.md) und [CI](docs/ci.md)
+
+```bash
+# Keine Tests, Paketinstallation, Modellaufrufe oder Cloudänderung:
+./scripts/ci_local_gate.sh --static-only
+```
+
+Dies prüft Quelltextgrenzen, Syntax und Ressourcen, nicht das Verhalten eines laufenden Systems.
+Die übrigen Gate-Modi können Tests und Installationsschritte ausführen und müssen bewusst gewählt
+werden. GitHub Actions und dessen Abrechnung sind von lokalen Prüfungen getrennt; für den privaten
+Repo dürfen keine kostenpflichtigen Optionen stillschweigend aktiviert werden.
 
 Der Quellcode ist nicht öffentlich lizenziert. Repository, Dokumentation, produktive
 Konfigurationen und interne Betriebsdaten bleiben privat. Öffentliche Produktinformationen werden

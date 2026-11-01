@@ -31,7 +31,46 @@ Maintain separate responsibilities for home, music, video/gallery, profile/auth,
 
 The guard is targeted text inspection, not whole-repository dependency analysis. Splitting a file solely to evade a limit is not acceptable. CI runs the static guard and JS syntax checks with read-only permissions, timeout and obsolete-run cancellation. Existing test jobs remain configured; skip directives and operator verification decisions must be explicit.
 
-## Remaining architecture work
+## Architecture checkpoints and remaining work
+
+The dated entries below are migration checkpoints, not a current assertion that every historical
+gap remains open. In particular, older "Android missing" and deployment notes must not override
+the latest [execution evidence](modernization-execution-checklist.md). The current whole-app
+presentation scope and unaccepted journeys are tracked in
+[the whole-app delivery matrix](design/SKYDOWN_WHOLE_APP_DELIVERY_2026-11-01.md).
+
+Shared presentation checkpoint (2026-11-01, local): Android panels now distinguish explicit
+`Cinematic` and `Quiet` appearances, corresponding to the existing SwiftUI surface roles.
+Shared state panels and inputs use quiet reading planes; brand surfaces retain cinematic defaults.
+Custom field-label/support slots retain responsibility for their own semantics. These components
+do not own validation rules, retries, persistence or authorization. Compilation/source checks do not
+establish native accessibility, visual parity or completion of every consuming screen.
+
+- Music-preview handoff checkpoint (2026-11-01, local): one feature session is wired at app scope,
+  not constructed by Home/Music/Artist cells. iOS `Models/Music/MusicPreviewController.swift`
+  owns SDK-free transition/identity rules; `Services/Music/MusicPreviewSession.swift` bridges
+  observable/account state; `Utilities/Audio/AudioPlayManager.swift` owns AVFoundation and existing
+  media coordination. Android `ui/model/MusicPreviewSession.kt` owns the IO-injected state machine,
+  `data/music/AndroidMusicPreviewPlayer.kt` the Media3 adapter, the focused ViewModel its lifetime,
+  and `MusicPreviewSessionHost.kt` app/route/preview wiring. Browsing does not dispose playback;
+  video/external/background/root handoff pauses without automatic return playback. Paused/failed
+  work remains distinguishable and controllable. No background service or new provider authority.
+  Focus, native seek/cancellation, actual playback, device/storage latency and visual acceptance
+  remain separate evidence; see the current execution checklist.
+- Cart addition checkpoint (2026-11-01, local): iOS `MerchCartAddition` and Android
+  `MerchCartSelectionPolicy` own local selection eligibility. Typed feedback is post-add on both
+  platforms. `CheckoutResumeStore.commitCartAddition` and `AppCartStore`'s injected
+  `MerchCartAdditionCommit` preserve save-before-publish and account/generation gates; actual
+  secure device persistence stays in existing adapters. This is not server payment authority,
+  general writer-queue/ACID proof or a new asynchronous storage implementation. The hosted resume
+  destination allowlist now belongs to `CheckoutResumeRecord.validatedCheckoutURL`.
+
+- Music/Artist video presentation now borrows its feature-owned iOS `ArtistVideoCatalogViewModel`;
+  child sections do not create or cancel competing observers. A local content revision distinguishes
+  completed empty updates from loading/failure transitions. Native clip rows share focused
+  presentation leaves, and SDK-free music-entry decisions separate selection from viewport intent.
+  Approved memory tests/source contracts are recorded in `modernization-execution-checklist.md`;
+  native lifecycle/gesture behavior and Firebase billing effects still require separate evidence.
 
 - KI-Verlauf trennt SDK-freie Lese-/Wartungsverträge, gemeinsamen Firestore-Codec, rein lesenden Cursor-Adapter, account-/auswahlgebundenes Window und gemeinsame Ladeaktionen für Bot/Agent. Präsentation merged Teilseiten und darf kein vollständiges Replace oder Pruning auslösen. Vollständige Bereinigung bleibt im Wartungsadapter, parallele/wiederholte Scans sind lokal für 15 Minuten zusammengefasst. `check_ai_boundaries.mjs` prüft diese gezielten Grenzen samt Source-/Zeit-/Session-Indexes. Kein globaler Kosten-/Aufbewahrungsnachweis; Indexrollout, Mehrgeräte-/Löschkonflikte und Android-Parität offen. Siehe ai-history-window-2026-10-17.md.
 
@@ -44,10 +83,28 @@ The guard is targeted text inspection, not whole-repository dependency analysis.
 - Existing stores/adapters remain under Views/Shop to avoid a mass move while consolidating. Relocate them into feature state/Services only with reference/build review.
 - Large Settings/Music/Video surfaces and Functions entry point still need gradual decomposition.
 - Settings now has seven value/binding/callback-based presentation modules guarded by `check_settings_boundaries.mjs` in hygiene CI. The remaining ~6,800-line root still contains legacy orchestration; its line ceiling is a migration ratchet, not proof of architectural completion.
-- Android catalog/fulfillment CRUD parity, refunds, private receipts and true cost reconciliation are not solved by folder structure.
+- Android catalog now has an SDK-free price contract/mutation/repository, account-bound editor state and a fixed-path Firestore gateway: public prices and private costs are CAS-checked/written together; category slug/media metadata and explicit success callbacks are present. Targeted JVM and local Rules/transaction tests are documented in android-catalog-prices-2026-10-31.md. Full category hide/delete reference protocol, pricing planner/currency/publication/finance parity, refunds, private receipts and true cost reconciliation remain open; this is not a deployment or device acceptance.
 - Android manual fulfillment now has SDK-free records/contract, a Firebase repository, account-bound ViewModel and Compose dialog with a dedicated ViewModelStore. Full Android catalog CRUD parity remains open. `check_android_fulfillment_boundaries.mjs` enforces these targeted layer/size boundaries; no runtime/security proof is implied.
 - Secret scanning, dependency automation, branch protection and aggregate spending limits need their own verified configuration; no such external account changes were made here.
 
 ## Required feature handoff
+
+Rollen-/Membership-Testgrenze (31.10.2026): iOS-Rollenstate lebt in
+`ViewModels/Settings/ManagedUsersStateStore.swift`, Firebase-Mapping/Transport bleiben im
+bisherigen `Services/Auth/AdminUserManagementStore.swift`. Membership hat einen SDK-freien
+`MembershipOpsServing`-Vertrag und fokussierten Firebaseadapter; Stores sind mit Speicheradaptern
+pruefbar. Android-Rollenfolge und Membershiptransport verwenden `OwnerOperationSession` fuer die
+SDK-freie Kontextpruefung. Der Rollenwrite nutzt inzwischen einen gemeinsamen Serverbefehl fuer
+Rolle/Kontingente mit atomarer Firestoretransaktion und getrennt bestaetigter Claimsprojektion.
+Auth/Firestore sind nicht gemeinsam atomar; Vertrag und verbleibende Rules-/Claims-/SDK-Grenzen:
+`managed-user-atomic-write-2026-10-31.md`.
+
+Local profile/owner lifecycle checkpoint (2026-10-31): Android `AppSessionStore` owns an in-memory
+identity generation and leases; its refresh caller owns publication of repository read results.
+Profile state consumes that generation, preserves same-session drafts and rejects stale completions.
+iOS profile/AuthManager results are scoped to their originating session. Owner briefing additionally
+requires current permission and a request token. These are client-state protections, not replacements
+for backend authorization or evidence of completed SDK/device acceptance. Targeted checks and limits:
+`skydown-six-reference-flows-2026-10-31.md`.
 
 Describe UI changes, data/Rules contract, failure/conflict behavior, privacy/cost impact, actual verification and deployment status. Keep unknowns explicit. Source completion, compilation, operator acceptance and live release are distinct milestones.

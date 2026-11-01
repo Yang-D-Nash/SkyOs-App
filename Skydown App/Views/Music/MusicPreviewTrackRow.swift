@@ -16,7 +16,10 @@ struct MusicPreviewTrackRow: View {
     var onOpenRelatedVideo: (() -> Void)? = nil
     var relatedVideoItems: [SkydownYouTubeVideoItem] = []
     var onSelectRelatedVideo: ((SkydownYouTubeVideoItem) -> Void)? = nil
+    var isPaused = false
+    var animatesLayout = true
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var status: String? {
         if !hasPreview {
@@ -24,8 +27,10 @@ struct MusicPreviewTrackRow: View {
             return onOpenOriginal == nil ? unavailable : unavailable + " · " + actionTitle
         }
         if needsRetry { return AppLocalized.text("music.player.failed", fallback: "Preview unavailable · Try again") }
+        if isPaused { return AppLocalized.text("music.player.paused", fallback: "Hörprobe pausiert") }
         if isRequested {
-            return AppLocalized.text(isPlaying ? "music.player.playing" : "music.player.waiting", fallback: "Preview")
+            let playback = AppLocalized.text(isPlaying ? "music.player.playing" : "music.player.waiting", fallback: "Preview")
+            return isPlaying ? playback : playback + " · " + actionTitle
         }
         return nil
     }
@@ -33,10 +38,10 @@ struct MusicPreviewTrackRow: View {
     private var actionTitle: String {
         if !hasPreview {
             return onOpenOriginal != nil
-                ? AppLocalized.text("music.player.open_spotify", fallback: "Spotify öffnen")
+                ? AppLocalized.text("music.scene.original", fallback: "Original öffnen")
                 : AppLocalized.text("music.preview.unavailable", fallback: "No audio preview available")
         }
-        return AppLocalized.text(needsRetry ? "music.player.retry" : (isRequested ? "music.player.stop" : "music.player.play"), fallback: "Play preview")
+        return AppLocalized.text(needsRetry ? "music.player.retry" : (isPaused ? "music.player.resume" : (isRequested ? "music.player.pause" : "music.player.play")), fallback: "Play preview")
     }
 
     var body: some View {
@@ -62,27 +67,33 @@ struct MusicPreviewTrackRow: View {
                 }
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                Group {
-                    if isRequested && !isPlaying && !needsRetry {
-                        ProgressView()
+                ZStack {
+                    if hasPreview && isRequested && !isPlaying && !isPaused && !needsRetry {
+                        if !reduceMotion {
+                            ProgressView()
+                                .controlSize(.regular)
+                                .tint(AppColors.accent(for: colorScheme))
+                        }
+                        Image(systemName: "pause.fill")
+                            .font(.system(size: reduceMotion ? 18 : 12, weight: .bold))
                     } else {
-                        Image(systemName: !hasPreview ? (onOpenOriginal == nil ? "music.note" : "arrow.up.right.square") : (needsRetry ? "arrow.clockwise" : (isRequested ? "stop.fill" : "play.fill")))
+                        Image(systemName: !hasPreview ? (onOpenOriginal == nil ? "music.note" : "arrow.up.right.square") : (needsRetry ? "arrow.clockwise" : (isRequested && !isPaused ? "pause.fill" : "play.fill")))
                             .font(.subheadline.weight(.semibold))
                     }
                 }
+                .frame(width: SkydownActionTokens.minimumTarget, height: SkydownActionTokens.minimumTarget)
                 .foregroundStyle(AppColors.accent(for: colorScheme))
                 .accessibilityHidden(true)
                 }
                 .padding(.vertical, 8)
-                .frame(minHeight: SkydownLayout.minimumTouchTarget)
+                .frame(minHeight: SkydownActionTokens.minimumTarget)
                 .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(SkydownTactileButtonStyle())
             .disabled(!hasPreview && onOpenOriginal == nil)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel([title, collection, status].compactMap { $0 }.joined(separator: ", "))
             .accessibilityHint(actionTitle)
-
             if relatedVideoCount > 0, let onOpenRelatedVideo {
                 if relatedVideoItems.count > 1, let onSelectRelatedVideo {
                     MusicRelatedVideoPicker(items: relatedVideoItems, onSelect: onSelectRelatedVideo)
@@ -90,18 +101,19 @@ struct MusicPreviewTrackRow: View {
                     Button(action: onOpenRelatedVideo) {
                         relatedVideoLabel
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(SkydownTactileButtonStyle())
                     .accessibilityHint("Öffnet das verknüpfte Musikvideo in der App")
                 }
             }
         }
+        .animation(reduceMotion || !animatesLayout ? nil : SkydownMotion.statusTransition, value: status)
     }
 
     private var relatedVideoLabel: some View {
         Label(relatedVideoCount == 1 ? "Zugehöriges Video" : "\(relatedVideoCount) zugehörige Videos",
               systemImage: "play.rectangle.fill")
             .font(.caption.weight(.semibold))
-            .foregroundStyle(AppColors.youtube(for: colorScheme))
-            .frame(minHeight: SkydownLayout.minimumTouchTarget, alignment: .leading)
+            .foregroundStyle(AppColors.accent(for: colorScheme))
+            .frame(minHeight: SkydownActionTokens.minimumTarget, alignment: .leading)
     }
 }

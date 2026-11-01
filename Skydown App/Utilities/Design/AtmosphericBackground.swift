@@ -1,52 +1,5 @@
 import SwiftUI
 
-enum SkydownAtmosphereWorld: Equatable {
-    case home, music, video, shop, intelligence, administration
-
-    fileprivate var light: Color {
-        switch self {
-        case .home: return Color(red: 0.60, green: 0.73, blue: 0.87)
-        case .music: return Color(red: 0.57, green: 0.60, blue: 0.83)
-        case .video: return Color(red: 0.62, green: 0.72, blue: 0.76)
-        case .shop: return Color(red: 0.84, green: 0.73, blue: 0.59)
-        case .intelligence: return Color(red: 0.48, green: 0.75, blue: 0.79)
-        case .administration: return Color(red: 0.63, green: 0.70, blue: 0.78)
-        }
-    }
-
-    fileprivate var horizon: CGFloat {
-        switch self {
-        case .home: return 0.36
-        case .music: return 0.56
-        case .video: return 0.28
-        case .shop: return 0.66
-        case .intelligence: return 0.44
-        case .administration: return 0.60
-        }
-    }
-
-    fileprivate var source: UnitPoint {
-        switch self {
-        case .home: return UnitPoint(x: 0.18, y: 0.26)
-        case .music: return UnitPoint(x: 0.88, y: 0.18)
-        case .video: return UnitPoint(x: 0.12, y: 0.12)
-        case .shop: return UnitPoint(x: 0.50, y: 0.18)
-        case .intelligence: return UnitPoint(x: 0.70, y: 0.42)
-        case .administration: return UnitPoint(x: 0.50, y: 0.08)
-        }
-    }
-    fileprivate var spread: CGFloat {
-        switch self {
-        case .home: return 1.10
-        case .music: return 0.72
-        case .video: return 0.90
-        case .shop: return 1.20
-        case .intelligence: return 0.62
-        case .administration: return 1.30
-        }
-    }
-}
-
 enum SkydownAtmosphereState: Equatable {
     case idle, loading, success, failure, offline
 }
@@ -56,138 +9,161 @@ struct SkydownAtmosphereBackdrop: View {
     var world: SkydownAtmosphereWorld = .home
     var state: SkydownAtmosphereState = .idle
     var showsBrandMark = false
-    /// Extra luminance scrim on top of the image (other screens). Landing uses `false` — base + image only.
+    /// Gentle readability veil; the room itself always has an opaque base.
     var showsLuminanceScrim: Bool = true
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     @Environment(\.colorSchemeContrast) private var contrast
 
-    private var light: Color {
+    private var permitsDecorativeLight: Bool { !reduceTransparency && contrast != .increased }
+    private var isDark: Bool { colorScheme == .dark }
+
+    /// Status never changes a world's decorative hue into semantic feedback colors.
+    private var lightActivity: Double {
         switch state {
-        case .idle, .loading: return world.light
-        case .success: return Color(red: 0.55, green: 0.76, blue: 0.70)
-        case .failure: return Color(red: 0.77, green: 0.58, blue: 0.57)
-        case .offline: return Color(red: 0.62, green: 0.66, blue: 0.71)
+        case .loading: return 0.70
+        case .offline: return 0.45
+        case .idle, .success, .failure: return 1
         }
     }
 
     var body: some View {
         GeometryReader { geometry in
-            // The original has an opaque black background despite its filename.
-            // Use luminance as alpha rather than displaying its rectangular canvas.
+            let palette = world.palette(for: colorScheme)
+            let room = world.roomGeometry
             let width = min(geometry.size.width * 0.94, geometry.size.height * 0.72)
             ZStack {
-                if !reduceTransparency && contrast != .increased {
-                    RadialGradient(colors: [light.opacity((colorScheme == .dark ? 0.46 : 0.36)
-                        * (world == .administration ? 0.35 : (world == .shop ? 0.60 : 1))), .clear],
-                                   center: world.source, startRadius: 0,
-                                   endRadius: max(geometry.size.width * world.spread, 1))
-                    .animation(reduceMotion ? nil : .easeInOut(duration: 0.35), value: world)
-                    // Procedural light fields, without timers, blur or network media.
+                if permitsDecorativeLight {
                     Canvas { context, size in
                         let w = size.width
                         let h = size.height
-                        // Each room has its own light architecture, not just a recolored wash.
-                        // No frame loop, image download or blur pass is needed.
-                        var room = Path()
-                        let warm = Color(red: 0.91, green: 0.68, blue: 0.42)
-                        switch world {
-                        case .home:
-                            room.move(to: CGPoint(x: 0, y: h * 0.40))
-                            room.addCurve(to: CGPoint(x: w, y: h * 0.29),
-                                control1: CGPoint(x: w * 0.32, y: h * 0.24),
-                                control2: CGPoint(x: w * 0.62, y: h * 0.45))
-                            room.addLine(to: CGPoint(x: w, y: h * 0.58))
-                            room.addLine(to: CGPoint(x: 0, y: h * 0.58))
-                            room.closeSubpath()
-                            context.fill(room, with: .linearGradient(
-                                Gradient(colors: [warm.opacity(0.34), light.opacity(0.20), .clear]),
-                                startPoint: CGPoint(x: 0, y: h * 0.30), endPoint: CGPoint(x: 0, y: h * 0.58)))
-                        case .music:
-                            room.move(to: CGPoint(x: w, y: h * 0.05))
-                            room.addLine(to: CGPoint(x: w * 0.67, y: h * 0.19))
-                            room.addLine(to: CGPoint(x: w * 0.40, y: h * 0.84))
-                            room.addLine(to: CGPoint(x: w, y: h * 0.68))
-                            room.closeSubpath()
-                            context.fill(room, with: .linearGradient(
-                                Gradient(colors: [.clear, light.opacity(0.38)]),
-                                startPoint: .zero, endPoint: CGPoint(x: w, y: h * 0.22)))
-                        case .video:
-                            room.move(to: CGPoint(x: w * 0.08, y: 0))
-                            room.addLine(to: CGPoint(x: w, y: h * 0.26))
-                            room.addLine(to: CGPoint(x: w, y: h * 0.64))
-                            room.closeSubpath()
-                            context.fill(room, with: .linearGradient(
-                                Gradient(colors: [light.opacity(0.40), .clear]),
-                                startPoint: .zero, endPoint: CGPoint(x: w, y: h * 0.55)))
-                        case .shop, .intelligence, .administration:
-                            let radius = w * (world == .intelligence ? 0.58 : 0.95)
-                            let center = CGPoint(x: w * world.source.x, y: h * world.source.y)
-                            context.fill(Path(ellipseIn: CGRect(x: center.x - radius, y: center.y - radius * 0.6,
-                                width: radius * 2, height: radius * 1.2)), with: .radialGradient(
-                                Gradient(colors: [light.opacity(world == .administration ? 0.12 : 0.28), .clear]),
-                                center: center, startRadius: 0, endRadius: radius))
+                        let bounds = Path(CGRect(origin: .zero, size: size))
+                        let key = CGPoint(x: w * room.keySource.x, y: h * room.keySource.y)
+                        let rim = CGPoint(x: w * room.rimSource.x, y: h * room.rimSource.y)
+                        let intensity = world.lightIntensity * lightActivity
+                        // Opaque planes prevent stacked translucent washes from flattening the room.
+                        context.fill(bounds, with: .linearGradient(
+                            Gradient(stops: [.init(color: palette.top, location: 0),
+                                             .init(color: palette.middle, location: 0.40),
+                                             .init(color: palette.floor, location: 1)]),
+                            startPoint: .zero, endPoint: CGPoint(x: 0, y: h)))
+                        context.fill(bounds, with: .radialGradient(
+                            Gradient(colors: [palette.key.opacity((isDark
+                                ? SkydownAtmosphereLighting.darkKeyAlpha : SkydownAtmosphereLighting.lightKeyAlpha) * intensity), .clear]),
+                            center: key, startRadius: 0, endRadius: max(w * room.keySpread, 1)))
+                        context.fill(bounds, with: .radialGradient(
+                            Gradient(colors: [palette.rim.opacity((isDark
+                                ? SkydownAtmosphereLighting.darkRimAlpha : SkydownAtmosphereLighting.lightRimAlpha) * intensity), .clear]),
+                            center: rim, startRadius: 0, endRadius: max(w * room.rimSpread, 1)))
+                        let architectureLight = world == .home || world == .shop ? palette.rim : palette.key
+                        context.fill(lightArchitecture(in: size), with: .linearGradient(
+                            Gradient(colors: [architectureLight.opacity((isDark
+                                ? SkydownAtmosphereLighting.darkArchitectureAlpha : SkydownAtmosphereLighting.lightArchitectureAlpha) * intensity), .clear]),
+                            startPoint: CGPoint(x: key.x, y: h * 0.12),
+                            endPoint: CGPoint(x: rim.x, y: h * 0.76)))
+                        let horizonY = h * room.horizon
+                        // Peripheral architectural cues frame the room; content keeps its quiet centre.
+                        var perspective = Path()
+                        for side in [CGFloat(0.04), CGFloat(0.96)] {
+                            perspective.move(to: CGPoint(x: w * side, y: h * 0.12))
+                            perspective.addLine(to: CGPoint(x: w * side, y: horizonY))
+                            perspective.addLine(to: CGPoint(x: w * (side < 0.5 ? -0.32 : 1.32), y: h))
                         }
-                        for index in 0..<4 {
-                            let center = CGPoint(
-                                x: size.width * (index.isMultiple(of: 2) ? 0.12 : 0.88),
-                                y: size.height * (world.horizon + (CGFloat(index) - 1.5) * 0.15)
-                            )
-                            let radius = max(size.width * 0.85, 1)
-                            let rect = CGRect(x: center.x - radius, y: center.y - radius * 0.34,
-                                              width: radius * 2, height: radius * 0.68)
-                            context.fill(Path(ellipseIn: rect), with: .radialGradient(
-                                Gradient(colors: [light.opacity(colorScheme == .dark ? 0.06 : 0.08), .clear]),
-                                center: center, startRadius: 0, endRadius: radius
-                            ))
-                        }
-                        let horizonY = size.height * world.horizon
-                        let band = size.height * SkydownSpatialDepthTokens.horizonBandFraction
-                        let horizonRect = CGRect(x: 0, y: horizonY - band, width: size.width, height: band * 2)
-                        context.fill(Path(horizonRect), with: .linearGradient(
-                            Gradient(colors: [.clear, light.opacity(colorScheme == .dark
-                                ? SkydownSpatialDepthTokens.darkHorizonAlpha : SkydownSpatialDepthTokens.lightHorizonAlpha), .clear]),
-                            startPoint: CGPoint(x: 0, y: horizonY - band), endPoint: CGPoint(x: 0, y: horizonY + band)
-                        ))
-                        context.fill(Path(CGRect(origin: .zero, size: size)), with: .linearGradient(
-                            Gradient(colors: [.clear, .black.opacity(colorScheme == .dark
-                                ? SkydownSpatialDepthTokens.darkForegroundAlpha : SkydownSpatialDepthTokens.lightForegroundAlpha)]),
-                            startPoint: CGPoint(x: 0, y: horizonY), endPoint: CGPoint(x: 0, y: size.height)
-                        ))
+                        context.stroke(perspective, with: .linearGradient(
+                            Gradient(colors: [.clear, palette.rim.opacity((isDark
+                                ? SkydownAtmosphereLighting.darkPerspectiveAlpha : SkydownAtmosphereLighting.lightPerspectiveAlpha) * intensity), .clear]),
+                            startPoint: CGPoint(x: 0, y: h * 0.12), endPoint: CGPoint(x: 0, y: h)), lineWidth: 1)
+                        let band = max(h * SkydownAtmosphereLighting.horizonBandFraction, 1)
+                        context.fill(Path(CGRect(x: 0, y: horizonY - band, width: w, height: band * 2)), with: .linearGradient(
+                            Gradient(colors: [.clear, palette.rim.opacity((isDark
+                                ? SkydownAtmosphereLighting.darkHorizonAlpha : SkydownAtmosphereLighting.lightHorizonAlpha) * intensity), .clear]),
+                            startPoint: CGPoint(x: 0, y: horizonY - band),
+                            endPoint: CGPoint(x: 0, y: horizonY + band)))
+                        // A quiet near plane is negative space for content, not another luminous wash.
+                        context.fill(bounds, with: .linearGradient(
+                            Gradient(colors: [.clear, palette.floor.opacity(isDark
+                                ? SkydownAtmosphereLighting.darkForegroundAlpha : SkydownAtmosphereLighting.lightForegroundAlpha)]),
+                            startPoint: CGPoint(x: 0, y: horizonY), endPoint: CGPoint(x: 0, y: h)))
                     }
-                    .opacity(state == .offline ? 0.45 : (state == .loading ? 0.7 : 1))
-                }
-                if showsBrandMark {
-                AppColors.accent(for: colorScheme)
-                .frame(width: width, height: width * 1024 / 868)
-                .mask {
-                    Image("SkydownBrandLogo")
-                        .resizable()
-                        .scaledToFit()
-                        .luminanceToAlpha()
-                }
-                .opacity(colorScheme == .dark ? 0.48 : 0.24)
-                .frame(width: geometry.size.width, height: geometry.size.height)
+                    .id(world)
+                    .transition(reduceMotion ? .identity : .opacity)
+                    if showsBrandMark {
+                        AppColors.accent(for: colorScheme)
+                            .frame(width: width, height: width * 1024 / 868)
+                            .mask {
+                                Image("SkydownBrandLogo")
+                                    .resizable()
+                                    .scaledToFit()
+                                    .luminanceToAlpha()
+                            }
+                            .opacity(isDark ? 0.30 : 0.16)
+                            .frame(width: geometry.size.width, height: geometry.size.height)
+                    }
+                } else {
+                    // Increased contrast / reduced transparency gets a clean opaque foundation.
+                    AppColors.primaryBackground(for: colorScheme)
                 }
             }
         }
-            .overlay {
-                if showsLuminanceScrim {
-                    LinearGradient(
-                        colors: [
-                            Color.black.opacity(colorScheme == .dark ? 0.24 : 0.03),
-                            Color.black.opacity(colorScheme == .dark ? 0.12 : 0.00),
-                            Color.black.opacity(colorScheme == .dark ? 0.18 : 0.05)
-                        ],
-                        startPoint: .top,
-                        endPoint: .bottom
-                    )
-                }
+        .overlay {
+            if showsLuminanceScrim && permitsDecorativeLight {
+                LinearGradient(
+                    colors: [.black.opacity(isDark ? 0.10 : 0.02),
+                             .black.opacity(isDark ? 0.02 : 0),
+                             .black.opacity(isDark ? 0.10 : 0.035)],
+                    startPoint: .top, endPoint: .bottom)
             }
-            .ignoresSafeArea()
-            .allowsHitTesting(false)
-            .accessibilityHidden(true)
-            .animation(reduceMotion ? nil : .easeInOut(duration: 0.35), value: world)
-            .animation(reduceMotion ? nil : .easeInOut(duration: 0.25), value: state)
+        }
+        .ignoresSafeArea()
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+        // Only finite route changes animate; no timers or ambient frame loop.
+        .animation(reduceMotion ? nil : .easeInOut(duration: 0.35), value: world)
+    }
+
+    /// Each room has a different light architecture, with normalized Android parity.
+    private func lightArchitecture(in size: CGSize) -> Path {
+        let w = size.width
+        let h = size.height
+        var path = Path()
+        switch world {
+        case .home:
+            path.move(to: CGPoint(x: 0, y: h * 0.43))
+            path.addCurve(to: CGPoint(x: w, y: h * 0.36),
+                          control1: CGPoint(x: w * 0.26, y: h * 0.29),
+                          control2: CGPoint(x: w * 0.60, y: h * 0.51))
+            path.addLine(to: CGPoint(x: w, y: h * 0.64))
+            path.addLine(to: CGPoint(x: 0, y: h * 0.64))
+        case .music:
+            path.move(to: CGPoint(x: w * 0.96, y: 0))
+            path.addLine(to: CGPoint(x: w * 0.67, y: h * 0.18))
+            path.addLine(to: CGPoint(x: w * 0.30, y: h * 0.78))
+            path.addLine(to: CGPoint(x: w * 0.88, y: h * 0.62))
+        case .video:
+            path.move(to: CGPoint(x: w * 0.10, y: h * 0.08))
+            path.addLine(to: CGPoint(x: w, y: h * 0.26))
+            path.addLine(to: CGPoint(x: w, y: h * 0.70))
+        case .shop:
+            path.move(to: CGPoint(x: w * 0.28, y: h * 0.04))
+            path.addLine(to: CGPoint(x: w * 0.68, y: h * 0.04))
+            path.addLine(to: CGPoint(x: w * 0.86, y: h * 0.72))
+            path.addLine(to: CGPoint(x: w * 0.12, y: h * 0.72))
+        case .intelligence:
+            path.addEllipse(in: CGRect(x: w * 0.34, y: h * 0.03, width: w * 0.90, height: h * 0.76))
+        case .administration:
+            path.move(to: CGPoint(x: w * 0.08, y: 0))
+            path.addLine(to: CGPoint(x: w * 0.74, y: 0))
+            path.addLine(to: CGPoint(x: w * 0.94, y: h * 0.68))
+            path.addLine(to: CGPoint(x: w * 0.24, y: h * 0.68))
+        case .connection:
+            path.addEllipse(in: CGRect(x: -w * 0.24, y: h * 0.12, width: w * 0.92, height: h * 0.56))
+        case .identity:
+            path.move(to: CGPoint(x: w * 0.66, y: h * 0.06))
+            path.addLine(to: CGPoint(x: w * 0.96, y: h * 0.44))
+            path.addLine(to: CGPoint(x: w * 0.66, y: h * 0.82))
+            path.addLine(to: CGPoint(x: w * 0.36, y: h * 0.44))
+        }
+        path.closeSubpath()
+        return path
     }
 }

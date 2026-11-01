@@ -157,7 +157,6 @@ struct FounderBriefingResultSheet: View {
                         expandToFullWidth: false,
                         action: { dismiss() }
                     )
-                    .skydownInteractiveFeedback()
                 }
             }
         }

@@ -4,6 +4,10 @@ import SwiftUI
 struct StudioServiceMenu: View {
     let packages: [NicmaProducerPackage]
     let colorScheme: ColorScheme
+    @State private var expandedIndex: Int?
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    private var revision: [String] { packages.flatMap { [$0.title, $0.price, $0.detail] } }
 
     var body: some View {
         VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingSection) {
@@ -20,31 +24,39 @@ struct StudioServiceMenu: View {
                             .monospacedDigit()
                             .foregroundStyle(AppColors.secondaryText(for: colorScheme))
                             .accessibilityHidden(true)
-                        SkydownActionGroup {
-                            Text(package.title)
-                                .font(AppTypography.cardTitle)
-                                .foregroundStyle(AppColors.text(for: colorScheme))
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                                .accessibilityAddTraits(.isHeader)
-                            Text(package.price)
-                                .font(AppTypography.metricLabel)
-                                .foregroundStyle(AppColors.text(for: colorScheme))
+                        DisclosureGroup(isExpanded: Binding(get: { expandedIndex == index }, set: { expandedIndex = $0 ? index : nil })) {
+                            Text(package.detail)
+                                .font(AppTypography.body)
+                                .foregroundStyle(AppColors.secondaryText(for: colorScheme))
                                 .fixedSize(horizontal: false, vertical: true)
+                                .textSelection(.enabled).padding(.top, 8)
+                        } label: {
+                            SkydownActionGroup {
+                                Text(package.title)
+                                    .font(AppTypography.cardTitle)
+                                    .foregroundStyle(AppColors.text(for: colorScheme))
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                                    .accessibilityAddTraits(.isHeader)
+                                Text(package.price)
+                                    .font(AppTypography.metricLabel)
+                                    .foregroundStyle(AppColors.text(for: colorScheme))
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
+                            .frame(minHeight: SkydownLayout.minimumTouchTarget)
                         }
-                        Text(package.detail)
-                            .font(AppTypography.body)
-                            .foregroundStyle(AppColors.secondaryText(for: colorScheme))
-                            .fixedSize(horizontal: false, vertical: true)
+                        .tint(AppColors.accentMystic(for: colorScheme))
                     }
                     .padding(.vertical, SkydownLayout.cardPadding)
                     if index < packages.count - 1 { Divider() }
                 }
             }
-            Text(AppLocalized.text("studio.services.contact_hint", fallback: "For scope and availability, use the studio contact links below. Viewing these services does not make a booking."))
+            Text(AppLocalized.text("studio.services.next_step", fallback: "Choose a service and use the contact links above to discuss scope and availability. Nothing is booked here."))
                 .font(AppTypography.bodyCaption)
                 .foregroundStyle(AppColors.secondaryText(for: colorScheme))
                 .fixedSize(horizontal: false, vertical: true)
         }
         .accessibilityIdentifier("studio.services.menu")
+        .animation(reduceMotion ? nil : SkydownMotion.statusTransition, value: expandedIndex)
+        .onChange(of: revision) { _, _ in expandedIndex = nil }
     }
 }

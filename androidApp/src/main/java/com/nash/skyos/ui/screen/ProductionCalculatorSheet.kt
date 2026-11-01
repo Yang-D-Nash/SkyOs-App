@@ -533,7 +533,6 @@ private fun ProductionShootDaysStep(
                 icon = Icons.Default.Remove,
                 contentDescription = stringResource(R.string.production_calculator_decrease_days),
                 onClick = {
-                    haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                     onChangeShootDays(-1)
                 },
                 accent = accent,
@@ -563,7 +562,6 @@ private fun ProductionShootDaysStep(
                 icon = Icons.Default.Add,
                 contentDescription = stringResource(R.string.production_calculator_increase_days),
                 onClick = {
-                    haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                     onChangeShootDays(1)
                 },
                 accent = accent,

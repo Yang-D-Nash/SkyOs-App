@@ -112,7 +112,6 @@ struct PolicyView: View {
                         expandToFullWidth: false,
                         action: { dismiss() }
                     )
-                    .skydownInteractiveFeedback()
                 }
             }
             .background {

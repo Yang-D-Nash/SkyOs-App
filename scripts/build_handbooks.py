@@ -9,6 +9,7 @@ from reportlab.lib.pagesizes import A4
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "output/pdf"
+DOCUMENT_DATE = "01.11.2026"
 FAQ = json.loads((ROOT / "functions/src/help/app-faq.json").read_text())
 ENTRIES = {item["id"]: item for item in FAQ["entries"]}
 styles = getSampleStyleSheet()
@@ -25,7 +26,11 @@ BOOKS = {
   ("Eine Welt. Mehrere Wege.", faq(["world", "music", "login"])),
   ("Ideen und Alltag", faq(["ai_start", "planning", "ai_limits"])),
   ("Kontakt und Hinweise", faq(["chat", "push", "chat_privacy"])),
-  ("Merch und Hilfe", faq(["shop", "tracking", "orders"]) + [("Hilfe wiederfinden", "App kennenlernen ist unter Einstellungen und in der App-Hilfe aufrufbar. Die Tour und FAQ funktionieren offline, ohne KI-Aufruf. Support: skydownent@gmail.com. Keine Passwörter oder Zugangscodes senden.")])
+  ("Merch und Hilfe", faq(["shop", "tracking", "orders"]) + [("Hilfe wiederfinden", "App kennenlernen ist unter Einstellungen und in der App-Hilfe aufrufbar. Die Tour und FAQ funktionieren offline, ohne KI-Aufruf. Support: skydownent@gmail.com. Keine Passwörter oder Zugangscodes senden.")]),
+  ("Die neuen Ansichten", [
+   ("Dein Weg durch die Welt", "Home führt kompakter zu Musik, Film, Pieces, Studio und Chat. Der Studiozugang steht oberhalb des Künstlerkatalogs. Kontakt und tatsächliche Angebote sind getrennt; eine Kontaktaufnahme ist noch keine bestätigte Buchung."),
+   ("Im Gespräch bleiben", "Die KI stellt den Verlauf in den Vordergrund. Agent und Workflows bleiben beschriftet erreichbar; Hilfe und Optionen öffnen sich bei Bedarf. Inline setzt du dein Gespräch fort. Der erweiterte Composer startet dagegen einen neuen Chat und weist darauf hin. Prüfe Speicherung und Ausführung immer an der tatsächlichen Bestätigung."),
+   ("Details ruhig erkunden", "Merchfotos lassen sich in der Vollansicht 1- bis 4-fach vergrößern und wieder zurücksetzen. Das ist eine Ansicht vorhandener Fotos, kein 3D-Modell. In Einstellungen führen Profil, Plan, Benachrichtigungen, Darstellung und Hilfe direkt zu deinem Ziel. Die Verfügbarkeit neuer Ansichten hängt von deiner installierten Appversion ab.")])
  ]),
  "22kydwn-owner-handbuch.pdf": ("Dein Betrieb", "OWNER-HANDBUCH - INTERN", [
   ("Verantwortung und Freigabe", [
@@ -43,7 +48,11 @@ BOOKS = {
   ("Hinweise und Störungen", [
    ("Push und Rechnung trennen", "Bestellhinweise ergänzen den Fachverlauf; Bestätigung und Rechnung sind separate Prozesse. Providerannahme beweist keinen Geräteempfang. Neue Kollektionen senden keine automatische Werbung."),
    ("Keine klare Speicherantwort", "Zuerst den gespeicherten Serverstand neu laden und Historie vergleichen. Keinen neuen POD-Auftrag und keine zweite Zahlung aus einem Netzwerkfehler ableiten."),
-   ("Briefing und Teilen", "Privates Briefing enthält Betriebsinformationen. Teamtexte nur ausdrücklich freigegeben teilen. WhatsApp-Text bleibt eine Momentaufnahme. Fehlende Billingdaten sind unbekannt, nicht 0 Euro. Zustellfehler und volle Kontingente brauchen einen Betreiberprozess.")])
+   ("Briefing und Teilen", "Privates Briefing enthält Betriebsinformationen. Teamtexte nur ausdrücklich freigegeben teilen. WhatsApp-Text bleibt eine Momentaufnahme. Fehlende Billingdaten sind unbekannt, nicht 0 Euro. Zustellfehler und volle Kontingente brauchen einen Betreiberprozess.")]),
+  ("Stand prüfen, dann freigeben", [
+   ("Vier verschiedene Zustände", "Quellcode, GitHub-Sicherung, Serverfreigabe und installierte Storeversion sind nicht dasselbe. Die eingetragene Build-Identität 1.0.7 (10059) allein bestätigt keine Veröffentlichung. Dieses Buch löst keinen Rollout aus."),
+   ("Vor dem nächsten Update", "Die jüngsten lokalen Builds und statischen Prüfungen sind belegt. Eine vollständige Funktions- oder Pixelgleichheit von Android und iOS ist nicht abgenommen. Prüfe insbesondere Chat/Reconnect, Kontowechsel, Checkout-Rückkehr, Benachrichtigungen, Tastatur und Merch-Zoom. Die Geräteabnahme bleibt bewusst beim Owner."),
+   ("Betrieb nicht auf Verdacht öffnen", "Shopöffnung, rechtliche Vollständigkeit und tatsächliche Kostenbasis getrennt bestätigen. Der vorbereitete Billingimport ist nicht als neu aktivierte Kostenanbindung zu verstehen. Hilfe: docs/owner-admin.md; aktueller Nachweis: docs/project-status-2026-11-01.md.")])
  ]),
  "22kydwn-technik-handbuch.pdf": ("System und Rollout", "ENTWICKLERHANDBUCH - INTERN", [
   ("Architektur statt Zusatzplattform", [
@@ -59,9 +68,13 @@ BOOKS = {
    ("Server vor Client", "Notificationexports, manuelle Versandfunktion, erforderliche bestehende Reminder-/Löschpfade und benötigten Index gezielt abgleichen. Neue Carrierfelder benötigen den neuen Server. Appcode kommt erst mit gesondertem Storeupdate auf Geräte."),
    ("Betrieb", "Beide Freigaben NOTIFICATIONS_V1_ENABLED und notificationsV1.enabled sowie Kategorien/Limits gelten. Bei Problemen Versand pausieren, Jobs nicht blind replayen. Keine Billing-Abschaltung als vermeintlich harmlose Rücknahme.")]),
   ("Nachweise richtig lesen", [
-   ("Vorhandene Belege", "Checkpoint d26d234: 8 lokale und 27 Emulatorprüfungen bestanden. Native Builds und statische Grenzen sind separat dokumentiert. Ein grüner Emulator ist kein Live-IAM- oder Zahlungsnachweis."),
+   ("Vorhandene Belege", "01.11.2026: iOS Debug und Android Debug/AndroidTest/Shared kompiliert; Detekt erfolgreich, frischer Android-Lintbericht mit 0 Befunden. 57 statische Guards und 80 Backendmodule syntaktisch geprüft. Keine neuen Funktionstests in diesem Hygieneauftrag. Frühere gezielte Emulatorprüfungen sind historische, begrenzte Nachweise, kein Live-IAM- oder Zahlungsnachweis."),
    ("Abnahme", "Die Geräteabnahme übernimmt der Owner. Frühere eigene Tests sind kein technischer Nachweis für später hinzugefügte UI oder Providerzustände. Nicht als 1:1- oder Fehlerfreiheitsgarantie verkaufen."),
-   ("Reproduzieren", "node scripts/check_device_free_quality.mjs; node scripts/generate_app_faq.mjs --check. Funktionale Tests nur im freigegebenen Umfang. PDFs: scripts/build_handbooks.py. Backend-/Storestand getrennt im Rolloutprotokoll festhalten.")])
+   ("Reproduzieren", "./scripts/ci_local_gate.sh --static-only prüft lokal ohne Tests, Build oder Paketinstallation. Backend: npm run build --prefix functions prüft Syntax, nicht ESLint. Andere Gate-Modi können Tests starten und erfordern passenden Auftrag. PDFs: scripts/build_handbooks.py. Backend-/Storestand getrennt im Rolloutprotokoll festhalten.")]),
+  ("Snapshot und Wartung", [
+   ("Vollständiger Commit", "Neue Module, Guards, Ressourcenaliase und ihre Aufrufer zusammen aufnehmen. Nur getrackte Dateien zu sichern würde diesen Entwicklungsstand unvollständig machen. Keine Schlüssel, Buildarchive, privaten Snapshots oder Renderzwischenstände versionieren. Nie fremde Änderungen pauschal zurücksetzen."),
+   ("Prüfung ist kein Deployment", "Source-Sicherung auf main installiert keine App und veröffentlicht keine Serverfunktion. GitHub Actions kann für private Repositories kostenpflichtig sein. Keine Budgetanhebung oder kostenpflichtige Aktivierung ohne Auftrag. Ein ausdrücklich freigegebener einmaliger CI-Skip ist kein grüner Remote-Lauf."),
+   ("Bekannte Schulden", "Große Settings-/Homewurzeln, unvollständige weitere Sprachen und ein SDK-XML-Metadatenhinweis bleiben offen. SwiftLint und ShellCheck waren lokal nicht verfügbar. Details, Logpfade und Abnahmegrenzen: docs/preupdate-hygiene-2026-11-01.md und docs/project-status-2026-11-01.md.")])
  ]),
  "22kydwn-kosten-handbuch.pdf": ("Kosten ohne Nebel", "KOSTEN & FIREBASE - INTERN", [
   ("Deine Kostenlandkarte", [
@@ -79,7 +92,11 @@ BOOKS = {
   ("Warum im Briefing Kosten fehlen", [
    ("Beobachtung am 30.10.2026", "Die reine Metadatenprüfung zeigte: Projektabrechnung aktiv, aber keine BigQuery-Datasets im geprüften Projekt sichtbar. Das beweist nicht, dass es in keinem anderen Projekt einen Export gibt. Der Briefingcode erwartet systemMetrics/projectBilling_YYYY-MM oder adminConfig/projectBillingSnapshot, einschließlich EUR, Zeitraum, Herkunft und Aktualisierungsstand."),
    ("Datenpipeline statt Scraping", "Eine Firebasekonsole ist keine verlässliche Abrechnungs-API. Der belastbare Weg ist ein autorisierter Billingexport oder ein bewusst gepflegter belegter Snapshot, danach begrenzter Import und serverseitiges Briefing. Activepieces kann einen Ablauf auslösen, ersetzt aber keine fehlende Datenquelle. Kein neuer Export wurde ungefragt eingerichtet."),
-   ("Verzögerung und Freigabe", "Cloud-Billing-Daten sind verzögert; ein minütlich erzeugtes Briefing macht sie nicht live. BigQuery-Speicher/Abfragen können Kosten verursachen. Vor Einrichtung vorhandenes Exportprojekt, Rechte, Datenmenge und Abfragelimit klären. Quellen: docs.cloud.google.com/billing/docs/how-to/export-data-bigquery und export-data-bigquery-setup. Fehlend bleibt unbekannt, niemals 0 Euro.")])
+   ("Verzögerung und Freigabe", "Cloud-Billing-Daten sind verzögert; ein minütlich erzeugtes Briefing macht sie nicht live. BigQuery-Speicher/Abfragen können Kosten verursachen. Vor Einrichtung vorhandenes Exportprojekt, Rechte, Datenmenge und Abfragelimit klären. Quellen: docs.cloud.google.com/billing/docs/how-to/export-data-bigquery und export-data-bigquery-setup. Fehlend bleibt unbekannt, niemals 0 Euro.")]),
+  ("Kostenkontrolle im Alltag", [
+   ("Vor einem neuen Dienst", "Erst tatsächlichen Dienst, Region, bestehendes Freikontingent und Obergrenzen prüfen. Ein Alarm ist keine Rechnungssperre. Cloudbudget und GitHub-Actions-Abrechnung getrennt behandeln. In dieser Dokumentationsarbeit werden keine kostenpflichtigen Dienste aktiviert."),
+   ("Vorbereitung des Imports", "Der dokumentierte Entwurf begrenzt den Import auf zwei Läufe täglich und zunächst 10 MiB maxBytesBilled je Abfrage. Größeren Bedarf melden statt automatisch erhöhen. Das ist noch keine Einrichtung und keine Null-Euro-Garantie; Speicher, vorhandene Last und Exportquelle sind vor Freigabe zu prüfen."),
+   ("Ein verlässlicher Lageblick", "Nutzungsreserven, geschätzte Ausgaben und echte Abrechnung getrennt anzeigen. Zum Kostenwert gehören Währung, Zeitraum, Quelle und tatsächlicher Datenzeitpunkt. Leere Quelle nicht durch 0 ersetzen und alte Werte nicht mit neuem Erstellungsdatum als aktuell ausgeben. Die zitierte Preisgrundlage erneut prüfen, bevor wirtschaftliche Entscheidungen getroffen werden.")])
  ])
 }
 
@@ -91,7 +108,7 @@ def furniture(canvas, doc):
     canvas.setFillColor(HexColor("#112938")); canvas.rect(0, h-43, w, 43, fill=1, stroke=0)
     canvas.setFont("Helvetica-Bold", 11); canvas.setFillColor(HexColor("#FFFFFF")); canvas.drawString(46, h-27, "22KYDWN  /  SKYOS")
     canvas.setFillColor(HexColor("#526571")); canvas.setFont("Helvetica", 8)
-    canvas.drawString(46, 28, "30.10.2026  |  Dokumentierter Stand, kein Livebericht")
+    canvas.drawString(46, 28, DOCUMENT_DATE + "  |  Dokumentierter Quellstand, kein Livebericht")
     canvas.drawRightString(w-46, 28, str(doc.page))
 
 def main():
@@ -102,6 +119,8 @@ def main():
             if index: story.append(PageBreak())
             story.append(Paragraph(text(audience + "  /  " + str(index+1).zfill(2)), styles["Eyebrow"]))
             story.append(Paragraph(text(title if index == 0 else heading), styles["BookTitle"]))
+            if index == 0:
+                story.append(Paragraph(text("Stand " + DOCUMENT_DATE + ". Neue Ansichten benötigen eine passende Appversion. Dieses Buch ist keine Bestätigung eines Store- oder Serverrollouts."), styles["Copy"]))
             if index == 0: story.append(Paragraph(text(heading), styles["Chapter"]))
             for label, body in sections:
                 story.append(Paragraph(text(label), styles["Chapter"]))

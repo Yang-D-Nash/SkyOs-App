@@ -12,6 +12,7 @@ import com.nash.skyos.model.chat.ChatPage
 import com.nash.skyos.model.chat.ChatProfile
 import com.nash.skyos.model.chat.ChatSummary
 import com.nash.skyos.model.chat.DirectChatRepository
+import com.nash.skyos.model.chat.DirectChatAccountEpoch
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
@@ -22,12 +23,34 @@ class FirebaseDirectChatRepository(private val uid: String) : DirectChatReposito
     private val auth = FirebaseAuth.getInstance()
     private val database = FirebaseFirestore.getInstance()
     private val functions = FirebaseFunctions.getInstance("us-central1")
+    override fun observeAccountChanges(onChange: () -> Unit): () -> Unit {
+        var previous = auth.currentUser?.uid
+        val observer = FirebaseAuth.AuthStateListener {
+            val next = it.currentUser?.uid
+            if (next != previous) { previous = next; onChange() }
+        }
+        auth.addAuthStateListener(observer)
+        return { auth.removeAuthStateListener(observer) }
+    }
     private fun checkAccount() { if (auth.currentUser?.uid != uid) throw CancellationException("Account changed") }
+    private fun checkEpoch(epoch: DirectChatAccountEpoch, captured: Long) {
+        checkAccount()
+        if (!epoch.accepts(uid, captured)) throw CancellationException("Account session changed")
+    }
     private suspend fun call(action: String, values: Map<String, Any> = emptyMap()): Map<*, *> {
         checkAccount()
-        val result = withChatServiceErrors { functions.callWithAppCheckRetry("directChat", values + ("action" to action)) }
-        checkAccount()
-        return result.data as? Map<*, *> ?: error("Ungültige Chatantwort")
+        val epoch = DirectChatAccountEpoch(auth.currentUser?.uid)
+        val captured = requireNotNull(epoch.capture(uid))
+        val observer = FirebaseAuth.AuthStateListener { epoch.observe(it.currentUser?.uid) }
+        auth.addAuthStateListener(observer)
+        try {
+            val result = withChatServiceErrors { functions.callWithAppCheckRetry("directChat", values + ("action" to action)) }
+            checkEpoch(epoch, captured)
+            return result.data as? Map<*, *> ?: error("Ungültige Chatantwort")
+        } catch (error: Exception) {
+            checkEpoch(epoch, captured)
+            throw error
+        } finally { auth.removeAuthStateListener(observer) }
     }
     private fun profile(row: Map<*, *>) = ChatProfile(row["handle"] as String, row["name"] as String, row["disabled"] == true)
     private fun summary(id: String, row: Map<*, *>) = ChatSummary(id, profile(row["peer"] as Map<*, *>),

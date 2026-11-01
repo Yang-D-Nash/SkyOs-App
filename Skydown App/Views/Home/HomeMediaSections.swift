@@ -2,8 +2,9 @@ import SwiftUI
 
 struct HomeMediaClusterSection: View {
     let colorScheme: ColorScheme
+    @Binding var showsVideo: Bool
     let viewModel: HomeViewModel
-    let playbackManager: AudioPlayerManager
+    let playbackManager: MusicPreviewSession
     let videoPlaybackManager: HomeInlineVideoPlaybackManager
     let onOpenVideoHub: (FeaturedHomeVideo) -> Void
     let onOpenOriginal: (FeaturedHomeVideo) -> Void
@@ -16,6 +17,7 @@ struct HomeMediaClusterSection: View {
             )
             HomeMediaCluster(
                 colorScheme: colorScheme,
+                showsVideo: $showsVideo,
                 viewModel: viewModel,
                 playbackManager: playbackManager,
                 videoPlaybackManager: videoPlaybackManager,

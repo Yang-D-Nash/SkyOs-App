@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
@@ -28,7 +27,7 @@ import com.nash.skyos.R
 fun MerchQuantityStepper(quantity: Int, onChange: (Int) -> Unit) {
     FlowRow(modifier = Modifier.fillMaxWidth().testTag("shop.detail.quantity_stepper"),
         horizontalArrangement = Arrangement.spacedBy(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text("${stringResource(R.string.shop_detail_quantity)}: $quantity",
+        Text("${stringResource(R.string.shop_selection_quantity)}: $quantity",
             modifier = Modifier.align(Alignment.CenterVertically), style = MaterialTheme.typography.bodyMedium)
         Row(verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier.semantics { stateDescription = quantity.toString() }) {

@@ -1,5 +1,13 @@
 import SwiftUI
 
+enum VideoClipSelectionTokens {
+    static let iconSize: CGFloat = 20
+    static let horizontalInset: CGFloat = 12
+    static let radius: CGFloat = 14
+    static let selectedTint = 0.08
+    static let duration = 0.18
+}
+
 /// Focus selection, deliberately separate from playback and admin actions.
 struct VideoClipSelectionRow: View {
     let title: String
@@ -7,6 +15,11 @@ struct VideoClipSelectionRow: View {
     let isSelected: Bool
     let colorScheme: ColorScheme
     let onSelect: () -> Void
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    private var visibleProject: String? {
+        let value = project.trimmingCharacters(in: .whitespacesAndNewlines)
+        return value.isEmpty || value.caseInsensitiveCompare(title.trimmingCharacters(in: .whitespacesAndNewlines)) == .orderedSame ? nil : value
+    }
 
     var body: some View {
         Button {
@@ -16,14 +29,16 @@ struct VideoClipSelectionRow: View {
         } label: {
             HStack(alignment: .center, spacing: SkydownLayout.stackSpacingCompact) {
                 Image(systemName: isSelected ? "checkmark.circle.fill" : "film")
+                    .font(.system(size: VideoClipSelectionTokens.iconSize))
+                    .frame(width: VideoClipSelectionTokens.iconSize)
                     .foregroundStyle(AppColors.accent(for: colorScheme))
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingMicro) {
                     Text(title)
                         .font(AppTypography.listTitle)
                         .foregroundStyle(AppColors.text(for: colorScheme))
-                    if !project.isEmpty {
-                        Text(project)
+                    if let visibleProject {
+                        Text(visibleProject)
                             .font(AppTypography.bodyCaption)
                             .foregroundStyle(AppColors.secondaryText(for: colorScheme))
                     }
@@ -32,11 +47,19 @@ struct VideoClipSelectionRow: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
             .padding(.vertical, SkydownLayout.stackSpacingCompact)
+            .padding(.horizontal, VideoClipSelectionTokens.horizontalInset)
             .frame(minHeight: SkydownLayout.minimumTouchTarget)
+            .background {
+                LinearGradient(colors: [AppColors.accent(for: colorScheme).opacity(VideoClipSelectionTokens.selectedTint), .clear],
+                    startPoint: .leading, endPoint: .trailing)
+                    .opacity(isSelected ? 1 : 0)
+                    .clipShape(RoundedRectangle(cornerRadius: VideoClipSelectionTokens.radius))
+            }
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .skydownTactileAction()
+        .animation(reduceMotion ? nil : .easeOut(duration: VideoClipSelectionTokens.duration), value: isSelected)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
         .accessibilityHint(AppLocalized.text("video.selection.hint", fallback: "Show this clip in the player without starting playback"))
     }

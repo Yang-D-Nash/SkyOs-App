@@ -123,6 +123,8 @@ data class User(
     val canManageMusicCatalog: Boolean = false,
     val canManageVideoCatalog: Boolean = false,
     val canModerateProfiles: Boolean = false,
+    val managedSettingsRevision: Long? = null,
+    val managedRoleSyncStatus: String? = null,
 )
 
 val User.resolvedRole: UserRole

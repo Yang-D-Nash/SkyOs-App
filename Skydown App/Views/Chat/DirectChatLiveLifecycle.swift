@@ -15,7 +15,7 @@ struct DirectChatLiveLifecycle: ViewModifier {
     func body(content: Content) -> some View {
         content
             .safeAreaInset(edge: .top, spacing: 0) {
-                if store.profile != nil {
+                if store.profile != nil && store.profile?.disabled != true {
                 HStack(spacing: 8) {
                     Image(systemName: store.liveConnected ? "bolt.horizontal.circle.fill" : "arrow.triangle.2.circlepath")
                     Text(store.liveError ?? (store.liveConnected ? "Live verbunden" : "Verbindung wird hergestellt …"))
@@ -31,9 +31,9 @@ struct DirectChatLiveLifecycle: ViewModifier {
                 }
             }
             .onAppear { visible = true; connect() }
-            .onDisappear { visible = false; store.stopLive() }
+            .onDisappear { visible = false; store.stopLive(ifChatID: chat?.id) }
             .onChange(of: scenePhase) { _, phase in
-                if phase == .active { connect() } else { store.stopLive() }
+                if phase == .active { connect() } else { store.stopLive(ifChatID: chat?.id) }
             }
             .onChange(of: store.ready) { _, ready in if ready { connect() } }
             .onChange(of: store.selectedID) { _, _ in if chat != nil { connect() } }

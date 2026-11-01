@@ -60,4 +60,12 @@
     <string name="buyer_choose_color">Farbe wählen</string>
     <string name="home_horizon_statement">Wenn der Himmel fällt,\nbeginnt ein anderer Horizont.</string>
     <string name="home_horizon_caption">Ein anderer Blick. Durch Sound, Film und das, was wir erschaffen.</string>
+    <string name="artist_catalog_context">Musikvideos, Live-Momente und weitere Clips.</string>
+    <string name="music_catalog_versions">Weitere Versionen</string>
+    <string name="artist_catalog_result_summary">Videos: %1$d · Werke: %2$d</string>
+    <string name="artist_catalog_live">Streams</string>
+    <string name="music_journey_spotify">Auf Spotify öffnen</string>
+    <string name="music_journey_artist_named">Zu %1$s</string>
+    <string name="music_journey_catalog">Aus dem Katalog</string>
+    <string name="video_player_more">Weitere Optionen</string>
 </resources>

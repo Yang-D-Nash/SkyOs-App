@@ -18,7 +18,7 @@ struct NativeAIMembershipSheet: View {
     @Environment(\.dismiss) private var dismiss
 
     private var planActionsEnabled: Bool {
-        !(isLoadingProducts || isSyncing)
+        !(isLoadingProducts || isSyncing || activePurchasePlan != nil)
     }
 
     private var productStatusText: String? {
@@ -80,8 +80,14 @@ struct NativeAIMembershipSheet: View {
                         SkydownStatePanel(
                             title: AppLocalized.text("membership.products.status", fallback: "Membership prices"),
                             message: productStatusText, colorScheme: colorScheme,
-                            isLoading: isLoadingProducts
+                            isLoading: isLoadingProducts,
+                            tone: isLoadingProducts ? .neutral : productLoadError?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false ? .error : .warning
                         )
+                    }
+                    if isSyncing || activePurchasePlan != nil {
+                        SkydownStatePanel(title: isSyncing ? "Kontostatus wird abgeglichen" : "Kauf wird verarbeitet",
+                            message: "Prüfe gegebenenfalls den Store-Dialog. Erst die Bestätigung im Konto zeigt deine Freigabe; bitte nicht erneut starten.",
+                            colorScheme: colorScheme, isLoading: true)
                     }
 
                     AIMembershipPlanCard(
@@ -105,6 +111,8 @@ struct NativeAIMembershipSheet: View {
                     Text(AppLocalized.text("ai.membership.manage_subscriptions_note", fallback: "Monthly plans are managed through App Store subscriptions."))
                         .font(.caption)
                         .foregroundColor(AppColors.secondaryText(for: colorScheme))
+                    Text("Ein Startbutton allein bestätigt noch keinen Kauf. Verbindlich sind der Store-Dialog und der anschließend geprüfte Kontostatus.")
+                        .font(.caption).foregroundStyle(.secondary)
 
                     SkydownBrandActionButton(
                         title: actionTitle(
@@ -146,6 +154,7 @@ struct NativeAIMembershipSheet: View {
                             accent: AppColors.accentMystic(for: colorScheme),
                             colorScheme: colorScheme,
                             role: .muted,
+                            isEnabled: !isSyncing && activePurchasePlan == nil,
                             font: .caption.weight(.semibold),
                             cornerRadius: SkydownLayout.denseRadius,
                             verticalPadding: 8,
@@ -157,6 +166,7 @@ struct NativeAIMembershipSheet: View {
                             accent: AppColors.accentMystic(for: colorScheme),
                             colorScheme: colorScheme,
                             role: .muted,
+                            isEnabled: !isSyncing && activePurchasePlan == nil,
                             font: .caption.weight(.semibold),
                             cornerRadius: SkydownLayout.denseRadius,
                             verticalPadding: 8,
@@ -186,7 +196,6 @@ struct NativeAIMembershipSheet: View {
                         expandToFullWidth: false,
                         action: { dismiss() }
                     )
-                    .skydownInteractiveFeedback()
                 }
             }
         }

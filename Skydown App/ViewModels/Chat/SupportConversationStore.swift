@@ -12,8 +12,17 @@ final class SupportConversationStore: ObservableObject {
     private let service: any SupportConversationServing
     private let id: String
     private var pending: (id: String, text: String)?
+    private var generation = UUID()
+    @Published private(set) var accountRevision = 0
 
-    init(id: String, service: any SupportConversationServing) { self.id = id; self.service = service }
+    init(id: String, service: any SupportConversationServing) {
+        self.id = id; self.service = service
+        service.setAccountChangeHandler { [weak self] in self?.clearPrivateState() }
+    }
+    func clearPrivateState() {
+        generation = UUID(); messages = []; pending = nil; cursor = nil
+        canSend = false; status = ""; error = nil; busy = false; accountRevision += 1
+    }
     private func update(_ page: SupportConversationPage, older: Bool = false) {
         canSend = page.canSend; status = page.status; cursor = page.cursor
         if older {
@@ -24,10 +33,16 @@ final class SupportConversationStore: ObservableObject {
     func load(older: Bool = false) async {
         guard !busy, !older || cursor != nil else { return }
         busy = true; error = nil
-        defer { busy = false }
-        do { update(try await service.messages(id: id, cursor: older ? cursor : nil), older: older) }
-        catch is CancellationError { canSend = false; messages = [] }
+        let identity = generation
+        defer { if identity == generation { busy = false } }
+        do {
+            let page = try await service.messages(id: id, cursor: older ? cursor : nil)
+            guard identity == generation else { return }
+            update(page, older: older)
+        }
+        catch is CancellationError { if identity == generation { canSend = false; messages = [] } }
         catch {
+            guard identity == generation else { return }
             // A reassignment can revoke access. Never leave an old transcript visible after failure.
             canSend = false; messages = []; self.error = error.localizedDescription
         }
@@ -35,15 +50,22 @@ final class SupportConversationStore: ObservableObject {
     func send(text: String) async -> Bool {
         guard !busy, canSend else { return false }
         busy = true; error = nil
-        defer { busy = false }
+        let identity = generation
+        defer { if identity == generation { busy = false } }
         if pending?.text != text { pending = (UUID().uuidString, text) }
         guard let pending else { return false }
         do {
             try await service.send(id: id, messageID: pending.id, text: text)
-            update(try await service.messages(id: id, cursor: nil))
+            guard identity == generation else { return false }
+            let page = try await service.messages(id: id, cursor: nil)
+            guard identity == generation else { return false }
+            update(page)
             self.pending = nil
             return true
-        } catch is CancellationError { canSend = false; messages = []; return false }
-        catch { canSend = false; messages = []; self.error = error.localizedDescription; return false }
+        } catch is CancellationError { if identity == generation { canSend = false; messages = [] }; return false }
+        catch {
+            guard identity == generation else { return false }
+            canSend = false; messages = []; self.error = error.localizedDescription; return false
+        }
     }
 }

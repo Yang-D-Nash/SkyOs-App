@@ -1,5 +1,8 @@
 package com.nash.skyos.data.repository
 
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
+
 import com.nash.skyos.data.AppSessionStore
 import com.nash.skyos.data.AppTextResolver
 import com.nash.skyos.data.GoogleSignInManager
@@ -33,8 +36,14 @@ class AndroidAuthRepository(
 ) : AuthRepository {
     override suspend fun currentUser(): User? {
         val authUser = auth.currentUser ?: return null
-        return resolveCurrentUserAfterAuth(authUser)
-            .also(AppSessionStore::update)
+        val generation = AppSessionStore.sessionGeneration.value
+        val resolved = resolveCurrentUserAfterAuth(authUser)
+        currentCoroutineContext().ensureActive()
+        if (generation != AppSessionStore.sessionGeneration.value || auth.currentUser?.uid != authUser.uid) {
+            throw kotlinx.coroutines.CancellationException("Account session changed")
+        }
+        // This read has one caller: AppContainer owns publishing the refreshed session.
+        return resolved
     }
 
     override suspend fun signIn(input: LoginInput): Result<User> {
@@ -178,6 +187,7 @@ class AndroidAuthRepository(
     override suspend fun updateCurrentProfile(input: ProfileUpdateInput): Result<User> {
         return runCatching {
             val authUser = auth.currentUser ?: error(AppTextResolver.string(R.string.auth_error_not_signed_in))
+            val lease = requireNotNull(AppSessionStore.captureSession(authUser.uid)) { "Anmeldung wird aktualisiert." }
             val documentReference = firestore.collection("users").document(authUser.uid)
 
             authUser.updateProfile(
@@ -185,6 +195,7 @@ class AndroidAuthRepository(
                     displayName = input.username
                 },
             ).await()
+            check(AppSessionStore.isCurrent(lease) && auth.currentUser?.uid == authUser.uid) { "Konto hat sich geändert." }
 
             val updates = mutableMapOf<String, Any>(
                 "username" to input.username,
@@ -195,6 +206,7 @@ class AndroidAuthRepository(
             )
 
             documentReference.update(updates).await()
+            check(AppSessionStore.isCurrent(lease) && auth.currentUser?.uid == authUser.uid) { "Konto hat sich geändert." }
             val currentSnapshot = documentReference.get().await()
             val currentData = currentSnapshot.data.orEmpty()
             syncPublicProfileDocument(
@@ -208,6 +220,7 @@ class AndroidAuthRepository(
                 whatsApp = input.whatsApp,
             )
             val updatedUser = syncUserDocument(authUser)
+            check(AppSessionStore.isCurrent(lease) && auth.currentUser?.uid == authUser.uid) { "Konto hat sich geändert." }
             AppSessionStore.update(updatedUser)
             updatedUser
         }.recoverCatching { error ->
@@ -218,6 +231,7 @@ class AndroidAuthRepository(
     override suspend fun updateCurrentAiAccessEnabled(enabled: Boolean): Result<User> {
         return runCatching {
             val authUser = auth.currentUser ?: error(AppTextResolver.string(R.string.auth_error_not_signed_in))
+            val lease = requireNotNull(AppSessionStore.captureSession(authUser.uid)) { "Anmeldung wird aktualisiert." }
             val documentReference = firestore.collection("users").document(authUser.uid)
             documentReference.update(
                 mapOf(
@@ -229,6 +243,7 @@ class AndroidAuthRepository(
             ).await()
 
             val updatedUser = syncUserDocument(authUser)
+            check(AppSessionStore.isCurrent(lease) && auth.currentUser?.uid == authUser.uid) { "Konto hat sich geändert." }
             AppSessionStore.update(updatedUser)
             updatedUser
         }.recoverCatching { error ->

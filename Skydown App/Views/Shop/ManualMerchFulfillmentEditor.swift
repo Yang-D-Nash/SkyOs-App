@@ -1,10 +1,13 @@
 import SwiftUI
+import UIKit
 
 struct ManualMerchFulfillmentEditor: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.colorScheme) private var colorScheme
     @StateObject private var store: ManualMerchFulfillmentStore
     @State private var confirmReload = false
+    @State private var showsPrivateCosts = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     init(orderID: String) {
         _store = StateObject(wrappedValue: ManualMerchFulfillmentStore(orderID: orderID))
@@ -12,20 +15,21 @@ struct ManualMerchFulfillmentEditor: View {
 
     var body: some View {
         Form {
+            FulfillmentContextCard(orderID: store.orderID)
+                .listRowInsets(EdgeInsets()).listRowBackground(Color.clear)
             Section("Manuelle PODpartner-Abwicklung") {
-                Text(store.orderID).font(.caption.monospaced()).textSelection(.enabled)
-                Text("Gespeichert: \(ManualFulfillmentPresentation.title(store.savedStatus))").font(.caption).foregroundStyle(.secondary)
-                Picker("Bearbeitung", selection: $store.status) {
-                    ForEach(store.statusChoices, id: \.self) { value in Text(ManualFulfillmentPresentation.title(value)).tag(value) }
-                }
-                .pickerStyle(.menu)
+                Text(store.savedEditSnapshot == nil ? "Gespeicherter Status noch nicht geladen" : "Gespeichert: \(ManualFulfillmentPresentation.title(store.savedStatus))")
+                    .font(.caption).foregroundStyle(.secondary)
+                SkydownEditorChoiceField(label: "Entwurf: Bearbeitung", selection: $store.status,
+                    choices: store.statusChoices.map { .init(id: $0, title: ManualFulfillmentPresentation.title($0)) },
+                    colorScheme: colorScheme)
                 SkydownTextInput(title: "PODpartner-Bestellnummer", text: $store.supplierReference, colorScheme: colorScheme, placeholder: "PODpartner-Bestellnummer", keyboardType: .asciiCapable, showsKeyboardDone: false)
                 Text("Erst die externe Bestellung prüfen und dann dokumentieren. Schritte einzeln speichern; keine Rücksetzung und keine neue Bestellung durch diese Ansicht.")
                     .font(.caption).foregroundStyle(.secondary)
             }
             .disabled(!store.loaded)
             Section("Tatsächliche Lieferantenkosten") {
-                DisclosureGroup("Private Kosten bearbeiten (optional)") {
+                DisclosureGroup("Private Kosten bearbeiten (optional)", isExpanded: $showsPrivateCosts.animation(reduceMotion ? nil : SkydownMotion.statusTransition)) {
                     SkydownTextInput(title: "Währung, z. B. EUR", text: $store.currency, colorScheme: colorScheme, placeholder: "Währung, z. B. EUR", keyboardType: .asciiCapable, capitalization: .characters, showsKeyboardDone: false)
                     SkydownTextInput(title: "Produktion", text: $store.production, colorScheme: colorScheme, placeholder: "Unbekannt", keyboardType: .decimalPad, errorMessage: ManualFulfillmentCostInput.errorMessage(for: store.production), showsKeyboardDone: false)
                     SkydownTextInput(title: "Lieferantenversand", text: $store.shipping, colorScheme: colorScheme, placeholder: "Unbekannt", keyboardType: .decimalPad, errorMessage: ManualFulfillmentCostInput.errorMessage(for: store.shipping), showsKeyboardDone: false)
@@ -36,18 +40,19 @@ struct ManualMerchFulfillmentEditor: View {
             }
             .disabled(!store.loaded)
             Section("Versand") {
-                Picker("Versanddienstleister (optional)", selection: $store.shippingCarrier) {
-                    ForEach(ManualFulfillmentPresentation.carriers, id: \.self) { value in Text(ManualFulfillmentPresentation.carrierTitle(value)).tag(value) }
-                }
+                SkydownEditorChoiceField(label: "Versanddienstleister (optional)", selection: $store.shippingCarrier,
+                    choices: ManualFulfillmentPresentation.carriers.map { .init(id: $0, title: ManualFulfillmentPresentation.carrierTitle($0)) },
+                    colorScheme: colorScheme)
                 SkydownTextInput(title: "Sendungsnummer", text: $store.trackingNumber, colorScheme: colorScheme, placeholder: "Sendungsnummer", keyboardType: .asciiCapable, showsKeyboardDone: false)
                 SkydownTextInput(title: "Tracking-Link (HTTPS)", text: $store.trackingURL, colorScheme: colorScheme, placeholder: "Tracking-Link (HTTPS)", keyboardType: .URL, showsKeyboardDone: false)
             }
             .disabled(!store.loaded)
-            Section("Vorschau für den Kunden") {
-                Text(ManualFulfillmentPresentation.title(store.status)).font(.headline)
-                if !store.trackingNumber.isEmpty { Text("Sendungsnummer: \(store.trackingNumber)").textSelection(.enabled) }
-                Text("Erst Speichern aktualisiert die Bestellung. Bei freigegebenen Benachrichtigungen kann danach ein Hinweis versendet werden. Der Picker bestellt und bezahlt nichts.")
-                    .font(.caption).foregroundStyle(.secondary)
+            FulfillmentCustomerPreview(statusTitle: ManualFulfillmentPresentation.title(store.status), tracking: store.trackingNumber)
+                .listRowInsets(EdgeInsets()).listRowBackground(Color.clear)
+            if store.loaded && store.hasUnsavedChanges {
+                SkydownStatePanel(title: "Änderungen noch nicht dokumentiert",
+                    message: "Status, Sendungsnummer und Kosten sind bisher nur dein Entwurf. Erst bestätigtes Speichern aktualisiert die Bestellung.",
+                    colorScheme: colorScheme, tone: .warning)
             }
             if !store.loaded && !store.busy {
                 Section("Serverzugriff erforderlich") {
@@ -59,24 +64,30 @@ struct ManualMerchFulfillmentEditor: View {
                     )
                 }
             }
-            if let message = store.message {
-                SkydownStatusCard(
-                    title: feedbackTitle, message: message, systemImage: feedbackIcon,
-                    accent: store.feedbackKind == .error ? AppColors.error(for: colorScheme) : AppColors.accent(for: colorScheme),
-                    colorScheme: colorScheme
+            if let message = store.message, !(store.feedbackKind == .success && store.hasUnsavedChanges) {
+                SkydownStatePanel(
+                    title: feedbackTitle, message: message, colorScheme: colorScheme,
+                    systemImage: feedbackIcon,
+                    tone: store.feedbackKind == .error ? .error : store.feedbackKind == .success ? .success : .neutral
                 )
                 .textSelection(.enabled)
             }
-            SkydownActionGroup {
+            VStack(spacing: 10) {
                 SkydownBrandActionButton(
-                    title: "Änderungen dokumentieren", accent: AppColors.accent(for: colorScheme),
+                    title: "Änderungen dokumentieren", systemImage: "square.and.arrow.down", accent: AppColors.accent(for: colorScheme),
                     colorScheme: colorScheme, isEnabled: store.loaded && !store.busy && store.hasUnsavedChanges,
-                    action: { Task { await store.save() } }
+                    action: {
+                        UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+                        Task { await store.save() }
+                    }
                 )
                 SkydownBrandActionButton(
-                    title: "Gespeicherten Stand neu laden", accent: AppColors.accent(for: colorScheme),
+                    title: "Gespeicherten Stand neu laden", systemImage: "arrow.clockwise", accent: AppColors.accent(for: colorScheme),
                     colorScheme: colorScheme, role: .muted, isEnabled: !store.busy,
-                    action: { confirmReload = true }
+                    action: {
+                        UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+                        confirmReload = true
+                    }
                 )
             }
             Text("Neu laden verwirft nicht gespeicherte Eingaben. Bei unklarer Netzwerkantwort zuerst neu laden. Zahlungs- und Steuerdaten werden hier nicht geändert.")
@@ -94,7 +105,11 @@ struct ManualMerchFulfillmentEditor: View {
                 )
                 Button("Zustellstatus prüfen") { Task { await store.refreshNotificationStatus() } }
                     .disabled(store.notificationBusy)
-                if store.notificationBusy { ProgressView("Zustellstatus laden …") }
+                if store.notificationBusy {
+                    SkydownStatePanel(title: "Zustellprotokoll wird geladen",
+                        message: "Es wird nur der gespeicherte Versandstatus gelesen, keine Nachricht erneut versendet.",
+                        colorScheme: colorScheme, isLoading: true)
+                }
                 Text("Bei Problemen die Bestellung trotzdem kontrolliert bearbeiten. Diese Aktion sendet keine Nachricht erneut.")
                     .font(.caption).foregroundStyle(.secondary)
             }
@@ -115,6 +130,9 @@ struct ManualMerchFulfillmentEditor: View {
         .background(SkydownScreenBackground(colorScheme: colorScheme, world: .shop))
         .skydownNavigationChrome(colorScheme: colorScheme)
         .task { await store.load() }
+        .onChange(of: store.invalidated) { _, invalidated in
+            if invalidated { confirmReload = false; showsPrivateCosts = false; dismiss() }
+        }
         .interactiveDismissDisabled(store.busy || store.hasUnsavedChanges)
         .navigationBarBackButtonHidden(store.busy || store.hasUnsavedChanges)
         .toolbar {

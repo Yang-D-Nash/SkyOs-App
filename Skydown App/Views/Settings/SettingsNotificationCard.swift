@@ -26,22 +26,21 @@ struct SettingsNotificationCard: View {
             Text(AppLocalized.text("settings.notifications.title", fallback: "Benachrichtigungen"))
                 .font(.headline).foregroundStyle(AppColors.text(for: colorScheme))
                 .accessibilityAddTraits(.isHeader)
-            SkydownStatusCard(
+            SkydownStatePanel(
                 title: AppLocalized.text("settings.notifications.state.\(status.0)", fallback: status.1),
                 message: AppLocalized.text("settings.notifications.detail.\(status.0)", fallback: status.2),
-                systemImage: state == .denied ? "bell.slash" : "bell.badge",
-                accent: AppColors.accent(for: colorScheme), colorScheme: colorScheme
+                colorScheme: colorScheme, systemImage: state == .denied ? "bell.slash" : "bell.badge",
+                isLoading: state == .checking || isBusy,
+                tone: state == .denied || state == .unknown ? .warning : .neutral
             )
+            Text("Die Systemerlaubnis allein bestätigt keinen Pushversand. Deine Kategorien und die Serverfreigabe gelten zusätzlich.")
+                .font(.caption).foregroundStyle(AppColors.secondaryText(for: colorScheme))
             if requestFailed {
-                Text(AppLocalized.text("settings.notifications.request_error",
-                    fallback: "Die Anfrage konnte nicht abgeschlossen werden. Bitte versuche es erneut."))
-                    .font(.subheadline).foregroundStyle(AppColors.error(for: colorScheme))
-                    .fixedSize(horizontal: false, vertical: true)
+                SkydownStatePanel(title: "Anfrage nicht bestätigt",
+                    message: "Prüfe den Berechtigungsstatus und die Systemeinstellungen, bevor du es erneut versuchst.",
+                    colorScheme: colorScheme, tone: .error)
             }
-            if state == .checking || isBusy {
-                ProgressView().frame(minHeight: 44).accessibilityLabel(
-                    AppLocalized.text("settings.notifications.state.checking", fallback: "Status wird geladen"))
-            } else {
+            if state != .checking && !isBusy {
                 SkydownBrandActionButton(
                     title: AppLocalized.text(state == .notRequested ? "settings.notifications.allow" : "settings.notifications.manage",
                         fallback: state == .notRequested ? "Mitteilungen erlauben" : "In iOS verwalten"),

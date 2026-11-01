@@ -1,0 +1,115 @@
+import SwiftUI
+
+/// Native implementation of the approved photographic "Filmischer Eintritt".
+enum HomeOpeningSceneTokens {
+    static let photoHeight: CGFloat = 440
+    static let accessiblePhotoHeight: CGFloat = 320
+    static let sceneWidthScale: CGFloat = 1.12
+    static let readingInset: CGFloat = 56
+    static let accessibleReadingInset: CGFloat = 24
+    static let markWidth: CGFloat = 32
+    static let markHeight: CGFloat = 40
+    static let scenePadding: CGFloat = 24
+    static let brandSpacing: CGFloat = 12
+    static let contentSpacing: CGFloat = 12
+    static let headlineMinimum: CGFloat = 30
+    static let headlineMaximum: CGFloat = 48
+    static let headlineWidthScale: CGFloat = 0.115
+}
+
+struct HomeOpeningScene<Actions: View>: View {
+    let colorScheme: ColorScheme
+    let eyebrow: String
+    let title: String
+    let subtitle: String
+    let detail: String
+    let imageURL: String?
+    let onOpenWork: (() -> Void)?
+    let actions: Actions
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @State private var availableWidth: CGFloat = 320
+
+    init(colorScheme: ColorScheme, eyebrow: String, title: String, subtitle: String,
+         detail: String, imageURL: String?, onOpenWork: (() -> Void)? = nil,
+         @ViewBuilder actions: () -> Actions) {
+        self.colorScheme = colorScheme
+        self.eyebrow = eyebrow
+        self.title = title
+        self.subtitle = subtitle
+        self.detail = detail
+        self.imageURL = imageURL
+        self.onOpenWork = onOpenWork
+        self.actions = actions()
+    }
+
+    private var headlineSize: CGFloat {
+        min(HomeOpeningSceneTokens.headlineMaximum,
+            max(HomeOpeningSceneTokens.headlineMinimum, availableWidth * HomeOpeningSceneTokens.headlineWidthScale))
+    }
+
+    private var sceneHeight: CGFloat {
+        typeSize.isAccessibilitySize ? HomeOpeningSceneTokens.accessiblePhotoHeight
+            : min(HomeOpeningSceneTokens.photoHeight, max(HomeOpeningSceneTokens.accessiblePhotoHeight,
+                availableWidth * HomeOpeningSceneTokens.sceneWidthScale))
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            if let onOpenWork {
+                Button(action: onOpenWork) { poster }
+                    .buttonStyle(HomeCinemaPosterStyle())
+                    .accessibilityElement(children: .combine)
+                    .accessibilityHint(AppLocalized.text("home.music.explore", fallback: "Explore music"))
+                    .accessibilityIdentifier("home.work.open")
+            } else { poster }
+            actions.padding(.horizontal, HomeOpeningSceneTokens.scenePadding)
+                .padding(.bottom, HomeOpeningSceneTokens.scenePadding)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(AppColors.primaryBackground(for: colorScheme))
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { availableWidth = $0 }
+        .accessibilityIdentifier("home.opening.editorial")
+    }
+
+    private var poster: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: HomeOpeningSceneTokens.brandSpacing) {
+                Image("SkydownBrandLogo")
+                    .resizable().renderingMode(.original).scaledToFit()
+                    .frame(width: HomeOpeningSceneTokens.markWidth, height: HomeOpeningSceneTokens.markHeight)
+                    .accessibilityHidden(true)
+                Text("22kydwn").font(AppTypography.cinemaEntryTitle(size: 24))
+                Spacer(minLength: 0)
+            }
+            Spacer(minLength: typeSize.isAccessibilitySize
+                ? HomeOpeningSceneTokens.accessibleReadingInset : HomeOpeningSceneTokens.readingInset)
+            VStack(alignment: .leading, spacing: HomeOpeningSceneTokens.contentSpacing) {
+                Text(eyebrow).font(AppTypography.sectionEyebrow)
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(title).font(AppTypography.cinemaEntryTitle(size: headlineSize))
+                    .tracking(-headlineSize * 0.05).lineSpacing(-6)
+                    .shadow(color: .black.opacity(0.48), radius: HomeCinemaFinishTokens.titleShadow, y: 2)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityAddTraits(.isHeader)
+                Text(subtitle).font(AppTypography.heroSubtitle)
+                    .fixedSize(horizontal: false, vertical: true)
+                if !detail.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+                   detail.normalizedHeroComparisonText != subtitle.normalizedHeroComparisonText {
+                    Text(detail).font(AppTypography.bodyCaption)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+        }
+        .padding(HomeOpeningSceneTokens.scenePadding)
+        .frame(maxWidth: .infinity, minHeight: sceneHeight, alignment: .bottomLeading)
+        .foregroundStyle(Color.white)
+        .contentShape(Rectangle())
+        .background { HomeCinemaBackdrop(imageURL: imageURL) }
+        .overlay(alignment: .bottom) {
+            LinearGradient(colors: [.clear, AppColors.primaryBackground(for: colorScheme)],
+                startPoint: .top, endPoint: .bottom)
+                .frame(height: HomeCinemaFinishTokens.bridgeHeight)
+                .allowsHitTesting(false).accessibilityHidden(true)
+        }
+    }
+}

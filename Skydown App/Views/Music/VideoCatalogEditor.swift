@@ -1,6 +1,8 @@
 import SwiftUI
 
 struct VideoCatalogEditor: View {
+    @State private var expanded = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Binding var metadata: VideoCatalogMetadata
     let colorScheme: ColorScheme
     var catalogVideos: [SkydownVideoHubItem] = []
@@ -27,29 +29,25 @@ struct VideoCatalogEditor: View {
     }
 
     var body: some View {
-        DisclosureGroup(AppLocalized.text("video.catalog.organize", fallback: "Katalog-Zuordnung")) {
+        DisclosureGroup(isExpanded: $expanded.animation(reduceMotion ? nil : SkydownMotion.statusTransition)) {
             VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingCompact) {
-                if !linkedSongs.isEmpty {
-                    Picker(AppLocalized.text("video.catalog.song_filter", fallback: "Song"), selection: selectedSong) {
-                        Text(AppLocalized.text("video.catalog.unspecified", fallback: "Nicht zugeordnet")).tag("")
-                        ForEach(linkedSongs, id: \.songID) { song in Text(song.songTitle).tag(song.songID) }
-                        if !metadata.songID.isEmpty && !linkedSongs.contains(where: { $0.songID == metadata.songID }) {
-                            Text(metadata.songTitle).tag(metadata.songID)
-                        }
-                    }.frame(minHeight: 44)
+                Text("Lokale Zuordnung · über den Videoeditor speichern. Aufheben lässt Titel und Artistnamen stehen.")
+                    .font(.caption).foregroundStyle(AppColors.secondaryText(for: colorScheme))
+                if !linkedSongs.isEmpty || !metadata.songID.isEmpty {
+                    SkydownEditorChoiceField(label: AppLocalized.text("video.catalog.song_filter", fallback: "Song"),
+                        selection: selectedSong, choices: songChoices, colorScheme: colorScheme)
                 }
                 SkydownTextInput(title: AppLocalized.text("video.catalog.channel", fallback: "Kanal"),
                     text: $metadata.channel, colorScheme: colorScheme, placeholder: "Skydown / ZweiZwei")
-                Picker(AppLocalized.text("video.catalog.format", fallback: "Format"), selection: $metadata.format) {
-                    Text(AppLocalized.text("video.catalog.unspecified", fallback: "Nicht zugeordnet")).tag("")
-                    Text(AppLocalized.text("video.catalog.videos", fallback: "Video")).tag("videos")
-                    Text("Short").tag("shorts")
-                    Text(AppLocalized.text("video.catalog.streams", fallback: "Livestream")).tag("streams")
-                }
-                Picker(AppLocalized.text("video.catalog.category", fallback: "Kategorie"), selection: $metadata.category) {
-                    Text(AppLocalized.text("video.catalog.unspecified", fallback: "Nicht zugeordnet")).tag("")
-                    ForEach(VideoCatalogCategory.allCases) { category in Text(category.title).tag(category.rawValue) }
-                }
+                SkydownEditorChoiceField(label: AppLocalized.text("video.catalog.format", fallback: "Format"),
+                    selection: $metadata.format, choices: [unassigned,
+                        .init(id: "videos", title: AppLocalized.text("video.catalog.videos", fallback: "Video")),
+                        .init(id: "shorts", title: "Short"),
+                        .init(id: "streams", title: AppLocalized.text("video.catalog.streams", fallback: "Livestream"))], colorScheme: colorScheme)
+                SkydownEditorChoiceField(label: AppLocalized.text("video.catalog.category", fallback: "Kategorie"),
+                    selection: $metadata.category, choices: [unassigned] + VideoCatalogCategory.allCases.map {
+                        .init(id: $0.rawValue, title: $0.title)
+                    }, colorScheme: colorScheme)
                 SkydownTextInput(title: AppLocalized.text("video.catalog.artists", fallback: "Artistnamen, mit Komma getrennt"),
                     text: artistText, colorScheme: colorScheme, placeholder: "MAVE040, JANNO")
                 SkydownTextInput(title: AppLocalized.text("video.catalog.song", fallback: "Songtitel (optional)"),
@@ -57,7 +55,30 @@ struct VideoCatalogEditor: View {
                 Text(AppLocalized.text("video.catalog.editor_hint", fallback: "Namen dienen der Katalogsuche. Sie vergeben keine Artist-Seiten oder Kontorechte."))
                     .font(AppTypography.bodyCaption).foregroundStyle(AppColors.secondaryText(for: colorScheme))
             }.padding(.top, 8)
+        } label: {
+            Label(AppLocalized.text("video.catalog.organize", fallback: "Katalog-Zuordnung"), systemImage: "square.grid.2x2")
+                .font(.subheadline.weight(.semibold)).frame(minHeight: 48)
         }
+        .padding(14).skydownPanelSurface(colorScheme: colorScheme, accent: SkydownAtmosphereWorld.video.palette(for: colorScheme).key,
+            cornerRadius: SkydownLayout.elevatedPanelRadius, appearance: .quiet)
         .accessibilityIdentifier("video.catalog.editor")
+    }
+
+    private var unassigned: SkydownEditorChoice {
+        .init(id: "", title: AppLocalized.text("video.catalog.unspecified", fallback: "Nicht zugeordnet"))
+    }
+    private var songChoices: [SkydownEditorChoice] {
+        let videoTitles = Dictionary(catalogVideos.map { ($0.catalogMetadata.songID, $0.title) },
+            uniquingKeysWith: { first, _ in first })
+        var choices = [unassigned] + linkedSongs.map { song in
+            let fallback = (videoTitles[song.songID] ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+            let title = song.songTitle.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                ? (fallback.isEmpty ? song.songID : fallback) : song.songTitle
+            return SkydownEditorChoice(id: song.songID, title: title)
+        }
+        if !metadata.songID.isEmpty && !choices.contains(where: { $0.id == metadata.songID }) {
+            choices.append(.init(id: metadata.songID, title: metadata.songTitle.isEmpty ? metadata.songID : metadata.songTitle))
+        }
+        return choices
     }
 }

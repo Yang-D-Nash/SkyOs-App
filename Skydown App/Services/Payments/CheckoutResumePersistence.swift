@@ -5,7 +5,6 @@ import Security
 @MainActor
 final class KeychainCheckoutResumePersistence: CheckoutResumePersisting {
     private let service = "com.skydown.checkout-resume.v1"
-    private let maximumBytes = 524_288
 
     private func query(_ uid: String) -> [String: Any] {
         [kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: service,
@@ -19,20 +18,14 @@ final class KeychainCheckoutResumePersistence: CheckoutResumePersisting {
         var result: CFTypeRef?
         let status = SecItemCopyMatching(request as CFDictionary, &result)
         if status == errSecItemNotFound { return nil }
-        guard status == errSecSuccess, let data = result as? Data, data.count <= maximumBytes else {
+        guard status == errSecSuccess, let data = result as? Data else {
             throw CheckoutResumeFailure.storage
         }
-        let record = try JSONDecoder().decode(CheckoutResumeRecord.self, from: data)
-        guard record.schema == 1, record.ownerUID == uid, record.cart.count <= 100,
-              (record.pending?.count ?? 0) <= 100 else { throw CheckoutResumeFailure.invalidRecord }
-        return record
+        return try CheckoutResumeCodec.decode(data, uid: uid)
     }
 
     func save(_ record: CheckoutResumeRecord) throws {
-        guard record.schema == 1, !record.ownerUID.isEmpty, record.cart.count <= 100,
-              (record.pending?.count ?? 0) <= 100 else { throw CheckoutResumeFailure.invalidRecord }
-        let data = try JSONEncoder().encode(record)
-        guard data.count <= maximumBytes else { throw CheckoutResumeFailure.storage }
+        let data = try CheckoutResumeCodec.encode(record)
         let attributes: [String: Any] = [kSecValueData as String: data,
             kSecAttrAccessible as String: kSecAttrAccessibleWhenUnlockedThisDeviceOnly]
         let status = SecItemUpdate(query(record.ownerUID) as CFDictionary, attributes as CFDictionary)

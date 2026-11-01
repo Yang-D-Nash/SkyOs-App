@@ -374,9 +374,11 @@ class CartViewModel : ViewModel() {
     suspend fun verifyPendingCheckout(discardSelection: Boolean = false): HostedCheckoutSession? {
         val uid = checkoutOwnerUid ?: return null
         val lease = captureCheckoutSession() ?: return null
-        if (_uiState.value.checkoutRecoveryBusy) return null
-        _uiState.update { it.copy(checkoutRecoveryBusy = true) }
-        return try {
+        if (_uiState.value.checkoutRecoveryBusy || _uiState.value.isSubmitting) return null
+        return com.nash.skyos.model.catalog.CheckoutRecoveryExecution.run(
+            isCurrent = { AppCartStore.isCurrent(lease) },
+            onBusy = { busy -> _uiState.update { it.copy(checkoutRecoveryBusy = busy) } },
+        ) { try {
             val pending = com.nash.skyos.data.CheckoutPendingStore.load(uid)
                 ?: error("Keine gesicherte Checkout-Zuordnung. Bitte Bestellungen prüfen.")
             val outcome = com.nash.skyos.data.CheckoutPendingVerification().verify(uid, pending)
@@ -399,12 +401,12 @@ class CartViewModel : ViewModel() {
             if (AppCartStore.isCurrent(lease)) _uiState.update { it.copy(checkoutRecoveryBusy = false,
                     checkoutRecoveryMessage = "Status oder Auswahl noch nicht abschließend geprüft. Nichts wurde überschrieben. Bitte Bestellungen prüfen; keine zweite Bestellung starten.") }
             null
-        }
+        } }
     }
     fun closeUnacceptedCheckout() {
         val uid = checkoutOwnerUid ?: return
         val lease = captureCheckoutSession() ?: return
-        if (_uiState.value.checkoutRecoveryBusy || !_uiState.value.hasPendingCheckout) return
+        if (_uiState.value.checkoutRecoveryBusy || _uiState.value.isSubmitting || !_uiState.value.hasPendingCheckout) return
         _uiState.update { it.copy(checkoutRecoveryBusy = true) }
         viewModelScope.launch {
             try {
@@ -427,6 +429,8 @@ class CartViewModel : ViewModel() {
                 if (error is kotlinx.coroutines.CancellationException) throw error
                 if (AppCartStore.isCurrent(lease)) _uiState.update { it.copy(checkoutRecoveryBusy = false,
                     checkoutRecoveryMessage = "Abschluss nicht bestätigt. Vorgang bleibt gesperrt; bitte Bestellungen oder Support prüfen.") }
+            } finally {
+                if (AppCartStore.isCurrent(lease)) _uiState.update { it.copy(checkoutRecoveryBusy = false) }
             }
         }
     }

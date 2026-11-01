@@ -16,15 +16,16 @@ service cloud.firestore {
     }
 
     function userDocRole() {
-      return currentUserDocExists()
-        && currentUserDoc().role is string
-        && currentUserDoc().role in ["owner", "admin", "subadmin", "user"]
-          ? currentUserDoc().role
+      let data = currentUserDocExists() ? currentUserDoc() : {};
+      let role = data.get("role", "");
+      return data.get("managedRoleSyncStatus", "") == "pending" ? "user" : (
+        role is string && role in ["owner", "admin", "subadmin", "user"]
+          ? role
           : (
-            currentUserDocExists() && currentUserDoc().isAdmin == true
+            data.get("isAdmin", false) == true
               ? "admin"
               : claimRole()
-          );
+          ));
     }
 
     function effectiveRole() {
@@ -619,7 +620,8 @@ service cloud.firestore {
     }
 
     function validOwnUserUpdatePayload() {
-      return request.resource.data.diff(resource.data).changedKeys().hasOnly([
+      // affectedKeys also rejects additions/deletions outside the profile allowlist.
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly([
         "username",
         "profileImageURL",
         "profileImagePath",
@@ -637,18 +639,6 @@ service cloud.firestore {
         "aiConsentUpdatedAt",
         "aiConsentSource"
       ])
-      && request.resource.data.email == resource.data.email
-      && request.resource.data.registrationDateEpochMillis == resource.data.registrationDateEpochMillis
-      && request.resource.data.isAdmin == resource.data.isAdmin
-      && request.resource.data.role == resource.data.role
-      && request.resource.data.quotaPlan == resource.data.quotaPlan
-      && request.resource.data.aiTextRequestsPerDay == resource.data.aiTextRequestsPerDay
-      && request.resource.data.aiVisualRequestsPerDay == resource.data.aiVisualRequestsPerDay
-      && request.resource.data.aiAgentRequestsPerDay == resource.data.aiAgentRequestsPerDay
-      && request.resource.data.aiHistoryRetentionDays == resource.data.aiHistoryRetentionDays
-      && request.resource.data.canManageMusicCatalog == resource.data.canManageMusicCatalog
-      && request.resource.data.canManageVideoCatalog == resource.data.canManageVideoCatalog
-      && request.resource.data.canModerateProfiles == resource.data.canModerateProfiles
       && requiredString(request.resource.data.username, 1, 32)
       && optionalMapShortUrl(request.resource.data, "profileImageURL")
       && optionalMapString(request.resource.data, "profileImagePath", 256)
@@ -1100,12 +1090,21 @@ service cloud.firestore {
 
       allow read: if isSelf(uid) || isAdmin();
 
-      allow update: if accountWritesAllowed(uid) && ((
-        isSelf(uid)
-        && regularUserWriteAllowed()
+      allow update: if accountWritesAllowed(uid)
+        && request.resource.data.get("managedSettingsRevision", null) == resource.data.get("managedSettingsRevision", null)
+        && request.resource.data.get("managedRoleOperation", null) == resource.data.get("managedRoleOperation", null)
+        && request.resource.data.get("managedRoleSyncStatus", null) == resource.data.get("managedRoleSyncStatus", null)
+        && (isSelf(uid) ? (
+        regularUserWriteAllowed()
         && validOwnUserUpdatePayload()
-      ) || (
+      ) : (
         ownerAccountWriteAllowed(uid)
+        && (!resource.data.keys().hasAny(["managedSettingsRevision"]) ||
+          !request.resource.data.diff(resource.data).affectedKeys().hasAny([
+            "role", "isAdmin", "quotaPlan", "aiTextRequestsPerDay", "aiVisualRequestsPerDay",
+            "aiAgentRequestsPerDay", "aiHistoryRetentionDays", "canManageMusicCatalog",
+            "canManageVideoCatalog", "canModerateProfiles"
+          ]))
         && validStaffUserUpdatePayload()
       ));
 

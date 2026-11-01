@@ -15,15 +15,12 @@ struct MerchandiseDetailView: View {
     let item: MerchandiseItem
     let storeIsOpen: Bool
     let onOpenCart: () -> Void
+    let onAddedToCart: () -> Void
 
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    @State private var showingConfirmSheet = false
-
-    private var merchVariantAnimation: Animation {
-        reduceMotion ? .linear(duration: 0.01) : .easeInOut(duration: 0.16)
-    }
+    @State private var cartAddState: MerchCartAddState = .idle
 
     private var merchFooterAnimation: Animation {
         reduceMotion ? .linear(duration: 0.01) : .easeInOut(duration: 0.18)
@@ -32,23 +29,23 @@ struct MerchandiseDetailView: View {
     @State private var selectedSize = ""
     @State private var selectedColor = ""
     @State private var selectedQuantity = 1
-    private let availableQuantities = Array(1...10)
+    @State private var selectionProductID: String?
 
-    @State private var showToast = false
-    @State private var toastMessage = ""
-    @State private var toastStyle: ToastStyle = .success
     @State private var selectedHeroImageIndex = 0
     @State private var showingFullscreenGallery = false
     @State private var pendingRouteToCart = false
+    @State private var pendingRouteAccountID: String?
 
     init(
         item: MerchandiseItem,
         storeIsOpen: Bool,
-        onOpenCart: @escaping () -> Void = {}
+        onOpenCart: @escaping () -> Void = {},
+        onAddedToCart: @escaping () -> Void = {}
     ) {
         self.item = item
         self.storeIsOpen = storeIsOpen
         self.onOpenCart = onOpenCart
+        self.onAddedToCart = onAddedToCart
     }
 
     private var availableSizes: [String] {
@@ -78,6 +75,7 @@ struct MerchandiseDetailView: View {
 
     private var isSelectionValid: Bool {
         !selectedSize.isEmpty &&
+        (availableColors.isEmpty || availableColors.contains(selectedColor)) &&
         selectedQuantity > 0 &&
         selectedUnitPrice.isFinite && selectedUnitPrice > 0 &&
         selectedCurrency == item.currency.trimmingCharacters(in: .whitespacesAndNewlines).uppercased() &&
@@ -116,10 +114,6 @@ struct MerchandiseDetailView: View {
         (selectedUnitPrice * Double(selectedQuantity)).formatted(.currency(code: selectedCurrency))
     }
 
-    private var unitPriceLabel: String {
-        selectedUnitPrice.formatted(.currency(code: selectedCurrency))
-    }
-
     private var availabilityTrustLine: String {
         if item.available && storeIsOpen {
             return "Drop aktuell verfuegbar."
@@ -136,26 +130,6 @@ struct MerchandiseDetailView: View {
 
     private var supportTrustLine: String {
         "Support ist jederzeit in den Einstellungen erreichbar."
-    }
-
-    private var shippingConfidenceLine: String {
-        storeIsOpen
-            ? "Versandkosten siehst du klar vor Absenden."
-            : "Versand startet, sobald der Store live ist."
-    }
-
-    private var secureCheckoutLine: String {
-        authManager.userSession != nil
-            ? "Sicher kaufen mit bestaetigtem Konto."
-            : "Login vor Kauf fuer sicheren Checkout."
-    }
-
-    private var supportConfidenceLine: String {
-        "Support ist erreichbar, falls vor Kauf Fragen offen sind."
-    }
-
-    private var qualityConfidenceLine: String {
-        "Skydown Original mit sauberer Variantenzuordnung."
     }
 
     private var selectedVariantImageURLs: [String] {
@@ -222,29 +196,35 @@ struct MerchandiseDetailView: View {
         return AppLocalized.text("shop.detail.readiness.detail.choose_variant", fallback: "Variante waehlen")
     }
 
-    private func addToCart() -> Bool {
-        guard canOrder else { return false }
-        return cartVM.addItem(
+    private func addToCart() {
+        guard cartAddState != .adding, cartAddState != .added else { return }
+        guard canOrder else {
+            cartAddState = .failed(MerchCartAddFailure.stateChanged.userMessage)
+            return
+        }
+        cartAddState = .adding
+        let result = cartVM.addItem(
             item,
             size: selectedSize,
             color: selectedColor.trimmedNonEmpty,
             quantity: selectedQuantity,
-            resolvedVariant: resolvedVariant
+            storeIsOpen: storeIsOpen
         )
+        withAnimation(merchFooterAnimation) {
+            switch result {
+            case .success:
+                cartAddState = .added
+                onAddedToCart()
+            case .failure(let error): cartAddState = .failed(error.userMessage)
+            }
+        }
+        if case .success = result { SkydownHaptics.notification(.success) }
+        else { SkydownHaptics.notification(.warning) }
     }
 
-    private func continueShoppingAfterSuccess() {
-        showingConfirmSheet = false
-        toastMessage = AppLocalized.text("shop.detail.toast.cart_updated", fallback: "Warenkorb aktualisiert")
-        toastStyle = .success
-        showToast = true
-    }
-
-    private func goToCartAfterSuccess() {
-        showingConfirmSheet = false
-        toastMessage = AppLocalized.text("shop.detail.toast.cart_updated", fallback: "Warenkorb aktualisiert")
-        toastStyle = .success
-        showToast = true
+    private func openCartFromDetail() {
+        guard cartAddState != .adding else { return }
+        pendingRouteAccountID = authManager.userSession?.id
         pendingRouteToCart = true
         dismiss()
     }
@@ -275,7 +255,7 @@ struct MerchandiseDetailView: View {
                 )
 
                 if !selectedColor.isEmpty && selectedVariantImageURLs.isEmpty {
-                    Label("Allgemeine Produktansicht · Für \(selectedColor) ist noch kein eigenes Farbbild hinterlegt.", systemImage: "photo")
+                    Label(AppLocalized.text("shop.gallery.generic_color_hint", fallback: "Allgemeine Produktansicht · Für die gewählte Farbe ist noch kein eigenes Farbbild hinterlegt."), systemImage: "photo")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -384,7 +364,6 @@ struct MerchandiseDetailView: View {
                     expandToFullWidth: false,
                     action: { dismiss() }
                 )
-                .skydownInteractiveFeedback()
                 .accessibilityIdentifier("shop.merch.detail.close")
             }
         }
@@ -420,72 +399,85 @@ struct MerchandiseDetailView: View {
                 }
                 .padding(.horizontal, 20)
 
+                MerchCartAddFeedback(state: cartAddState, colorScheme: colorScheme,
+                    onContinueShopping: { dismiss() }, onGoToCart: openCartFromDetail)
+                    .padding(.horizontal, 20)
+
+                if cartAddState != .added {
                 SkydownBrandActionButton(
                     title: orderButtonTitle,
                     accent: AppColors.accent(for: colorScheme),
                     colorScheme: colorScheme,
                     isEnabled: canOrder,
+                    isLoading: cartAddState == .adding,
                     font: .headline,
                     cornerRadius: SkydownLayout.cardCornerRadius,
                     verticalPadding: 14,
-                    action: { showingConfirmSheet = true }
+                    action: addToCart
                 )
                 .frame(minHeight: 50)
                 .padding(.horizontal, 20)
 
                 Text(
                     canOrder
-                        ? AppLocalized.text("shop.detail.footer.review", fallback: "Review your selection before continuing.")
+                        ? AppLocalized.text("shop.cart.add.ready.detail", fallback: "Zum Warenkorb hinzufügen. Noch kein Kauf.")
                         : AppLocalized.text("shop.detail.footer.prebuy_check", fallback: "Before purchase: check selection and status")
                 )
                     .font(.caption.weight(.semibold))
                     .foregroundColor(AppColors.secondaryText(for: colorScheme))
                     .frame(maxWidth: .infinity, alignment: .center)
                     .padding(.horizontal, 20)
-
-                .padding(.bottom, 14)
+                }
             }
+            .padding(.bottom, 14)
             .background(AppColors.cardBackground(for: colorScheme).opacity(0.98))
             .animation(merchFooterAnimation, value: canOrder)
             .animation(merchFooterAnimation, value: selectedQuantity)
             .animation(merchFooterAnimation, value: selectedSize)
             .animation(merchFooterAnimation, value: selectedColor)
-        }
-        .sheet(isPresented: $showingConfirmSheet) {
-            MerchFinalConfirmSheet(
-                colorScheme: colorScheme,
-                itemName: item.name,
-                selectionSummary: selectionSummary,
-                quantity: selectedQuantity,
-                unitPriceLabel: unitPriceLabel,
-                totalPriceLabel: totalPriceLabel,
-                onCancel: {
-                    showingConfirmSheet = false
-                },
-                onConfirm: addToCart,
-                onContinueShopping: continueShoppingAfterSuccess,
-                onGoToCart: goToCartAfterSuccess
-            )
-            .presentationDetents([.height(356), .medium, .large])
-            .presentationDragIndicator(.visible)
-            .presentationCornerRadius(28)
+            .animation(merchFooterAnimation, value: cartAddState)
         }
         .onAppear {
+            guard selectionProductID != item.id else { return }
+            selectionProductID = item.id
             selectedColor = availableColors.first ?? ""
             selectedSize = ""
+            selectedQuantity = 1
         }
         .onChange(of: selectedColor) {
+            cartAddState = .idle
             if !availableSizes.contains(selectedSize) {
                 selectedSize = ""
             }
         }
-        .onChange(of: heroImageURLs) {
-            selectedHeroImageIndex = 0
+        .onChange(of: availableColors) {
+            if !availableColors.contains(selectedColor) {
+                selectedColor = ""
+                selectedSize = ""
+            }
+        }
+        .onChange(of: availableSizes) {
+            if !availableSizes.contains(selectedSize) { selectedSize = "" }
+        }
+        .onChange(of: selectedSize) { cartAddState = .idle }
+        .onChange(of: selectedQuantity) { cartAddState = .idle }
+        .onChange(of: canOrder) { if !canOrder { cartAddState = .idle } }
+        .onChange(of: authManager.userSession?.id) {
+            cartAddState = .idle
+            pendingRouteToCart = false
+            pendingRouteAccountID = nil
+        }
+        .onChange(of: heroImageURLs) { previous, current in
+            let selectedURL = previous.indices.contains(selectedHeroImageIndex) ? previous[selectedHeroImageIndex] : nil
+            selectedHeroImageIndex = selectedURL.flatMap { current.firstIndex(of: $0) } ?? 0
         }
         .onDisappear {
             guard pendingRouteToCart else { return }
             pendingRouteToCart = false
+            let routeAccountID = pendingRouteAccountID
+            pendingRouteAccountID = nil
             DispatchQueue.main.async {
+                guard authManager.userSession?.id == routeAccountID else { return }
                 onOpenCart()
             }
         }
@@ -510,7 +502,6 @@ struct MerchandiseDetailView: View {
                             expandToFullWidth: false,
                             action: { showingFullscreenGallery = false }
                         )
-                        .skydownInteractiveFeedback()
                     }
                 }
                 .toolbarBackground(.hidden, for: .navigationBar)
@@ -518,7 +509,6 @@ struct MerchandiseDetailView: View {
                 .navigationBarTitleDisplayMode(.inline)
             }
         }
-        .fancyToast(isPresented: $showToast, message: toastMessage, style: toastStyle)
     }
 
     private var backgroundGradient: LinearGradient {
@@ -547,7 +537,7 @@ struct MerchandiseDetailView: View {
         if selectedSize.isEmpty {
             return AppLocalized.text("shop.selection.choose_size", fallback: "Größe wählen")
         }
-        return AppLocalized.text("shop.detail.cta.secure_now", fallback: "Secure now · %@").replacingOccurrences(of: "%@", with: totalPriceLabel)
+        return AppLocalized.text("shop.cart.add.action.add_to_cart", fallback: "In den Warenkorb")
     }
 }
 
@@ -604,11 +594,13 @@ private struct MerchDetailHeroCard: View {
                             imageURL: imageURL,
                             colorScheme: colorScheme
                         )
+                        .padding(.horizontal, 18).padding(.top, 14).padding(.bottom, 34)
                         .tag(index)
                     }
                 }
                 .tabViewStyle(.page(indexDisplayMode: .never))
                 .frame(height: 390)
+                .background { MerchSpatialStage(colorScheme: colorScheme, selection: selectedImageIndex) }
                 .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.elevatedPanelRadius, style: .continuous))
                 .overlay(
                     RoundedRectangle(cornerRadius: SkydownLayout.elevatedPanelRadius, style: .continuous)
@@ -620,12 +612,13 @@ private struct MerchDetailHeroCard: View {
                         Image(systemName: "arrow.up.left.and.arrow.down.right")
                             .font(.caption2.weight(.bold))
                             .foregroundColor(.white)
-                            .padding(8)
+                            .frame(minWidth: 44, minHeight: 44)
                             .background(Color.black.opacity(0.34))
                             .clipShape(Circle())
                     }
                     .buttonStyle(.plain)
                     .skydownTactileAction()
+                    .accessibilityLabel(AppLocalized.text("shop.image.inspect", fallback: "Produktbild ansehen"))
 
                     if imageURLs.count > 1 {
                         HStack(spacing: SkydownLayout.stackSpacingNano) {
@@ -711,68 +704,6 @@ private struct MerchDetailHeroCard: View {
     }
 }
 
-private struct MerchVariantPill: View {
-    let text: String
-    let isSelected: Bool
-    let selectedTint: Color
-    let colorScheme: ColorScheme
-
-    var body: some View {
-        Text(text)
-            .font(.subheadline.weight(.semibold))
-            .foregroundColor(isSelected ? .white : AppColors.text(for: colorScheme))
-            .padding(.horizontal, 14)
-            .padding(.vertical, 10)
-            .background(
-                Capsule(style: .continuous)
-                    .fill(isSelected ? selectedTint : AppColors.secondaryBackground(for: colorScheme))
-            )
-            .overlay(
-                Capsule(style: .continuous)
-                    .stroke(isSelected ? selectedTint : selectedTint.opacity(0.14), lineWidth: 1)
-            )
-    }
-}
-
-private struct MerchCheckoutConfidenceStrip: View {
-    let colorScheme: ColorScheme
-    let shippingLine: String
-    let secureLine: String
-    let supportLine: String
-    let qualityLine: String
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingMicro) {
-            confidenceRow(icon: "shippingbox", text: shippingLine)
-            confidenceRow(icon: "lock.shield", text: secureLine)
-            confidenceRow(icon: "message", text: supportLine)
-            confidenceRow(icon: "checkmark.seal", text: qualityLine)
-        }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 10)
-        .background(AppColors.secondaryBackground(for: colorScheme).opacity(0.72))
-        .overlay(
-            RoundedRectangle(cornerRadius: SkydownLayout.compactRadius, style: .continuous)
-                .stroke(AppColors.accent(for: colorScheme).opacity(0.10), lineWidth: 1)
-        )
-        .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.compactRadius, style: .continuous))
-    }
-
-    private func confidenceRow(icon: String, text: String) -> some View {
-        HStack(alignment: .top, spacing: SkydownLayout.stackSpacingMicro) {
-            Image(systemName: icon)
-                .font(.caption2.weight(.bold))
-                .foregroundColor(AppColors.accent(for: colorScheme).opacity(0.85))
-                .padding(.top, 1)
-            Text(text)
-                .font(.caption2.weight(.medium))
-                .foregroundColor(AppColors.secondaryText(for: colorScheme))
-                .fixedSize(horizontal: false, vertical: true)
-        }
-    }
-}
-
-
 private struct MerchDetailHeroImage: View {
     let imageURL: String
     let colorScheme: ColorScheme
@@ -787,7 +718,7 @@ private struct MerchDetailHeroImage: View {
                     case .success(let image):
                         image
                             .resizable()
-                            .aspectRatio(contentMode: .fill)
+                            .aspectRatio(contentMode: .fit)
                     case .failure:
                         heroPlaceholder
                     @unknown default:
@@ -798,17 +729,6 @@ private struct MerchDetailHeroImage: View {
                 heroPlaceholder
             }
         }
-        .overlay(
-            LinearGradient(
-                colors: [
-                    .clear,
-                    Color.black.opacity(0.06),
-                    Color.black.opacity(0.28)
-                ],
-                startPoint: .center,
-                endPoint: .bottom
-            )
-        )
     }
 
     private var heroPlaceholder: some View {
@@ -826,20 +746,42 @@ private struct MerchDetailFullscreenGalleryView: View {
     let itemName: String
     let imageURLs: [String]
     @Binding var selectedImageIndex: Int
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         TabView(selection: $selectedImageIndex) {
+            if imageURLs.isEmpty {
+                Text(AppLocalized.text("shop.image.unavailable", fallback: "Produktbild nicht verfügbar"))
+                    .foregroundStyle(.white).tag(0)
+            }
             ForEach(Array(imageURLs.enumerated()), id: \.offset) { index, imageURL in
                 ZStack {
                     Color.black.ignoresSafeArea()
-                    MerchGalleryImage(urlString: imageURL)
+                    MerchGalleryImage(urlString: imageURL, isActive: selectedImageIndex == index)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
                 .tag(index)
             }
         }
-        .tabViewStyle(.page(indexDisplayMode: .always))
+        .tabViewStyle(.page(indexDisplayMode: .never))
         .background(Color.black.ignoresSafeArea())
+        .safeAreaInset(edge: .bottom) {
+            VStack(spacing: 0) {
+            if imageURLs.count > 1 {
+            MerchGalleryNavigation(current: selectedImageIndex, count: imageURLs.count) { target in
+                guard imageURLs.indices.contains(target) else { return }
+                withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.2)) { selectedImageIndex = target }
+            }
+            }
+            Text(AppLocalized.text("shop.image.zoom_hint", fallback: "Pinch or double-tap to zoom"))
+                .font(.caption).foregroundStyle(.white.opacity(0.75))
+                .multilineTextAlignment(.center).padding(.horizontal, 20).padding(.vertical, 8)
+                .frame(maxWidth: .infinity).background(Color.black)
+            }.frame(maxWidth: .infinity).background(Color.black)
+        }
+        .onChange(of: imageURLs) { _, images in
+            selectedImageIndex = min(max(0, selectedImageIndex), max(0, images.count - 1))
+        }
         .navigationTitle(itemName)
         .navigationBarTitleDisplayMode(.inline)
         .skydownNavigationChrome(colorScheme: .dark)
@@ -854,6 +796,7 @@ private func merchImageURL(_ raw: String) -> URL? {
 
 private struct MerchGalleryImage: View {
     let urlString: String
+    let isActive: Bool
 
     var body: some View {
         Group {
@@ -867,27 +810,27 @@ private struct MerchGalleryImage: View {
                             scale: 0.82
                         )
                     case .success(let image):
-                        image
-                            .resizable()
-                            .aspectRatio(contentMode: .fit)
+                        MerchImageInspector(image: image, isActive: isActive).id(urlString)
                     case .failure:
-                        Image(systemName: "photo")
-                            .font(.title2)
-                            .foregroundColor(.white.opacity(0.5))
+                        unavailable
                     @unknown default:
-                        Image(systemName: "photo")
-                            .font(.title2)
-                            .foregroundColor(.white.opacity(0.5))
+                        unavailable
                     }
                 }
             } else {
-                Image(systemName: "photo")
-                    .font(.title2)
-                    .foregroundColor(.white.opacity(0.5))
+                unavailable
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color.black)
+    }
+
+    private var unavailable: some View {
+        VStack(spacing: 12) {
+            Image(systemName: "photo").font(.title2).accessibilityHidden(true)
+            Text(AppLocalized.text("shop.image.unavailable", fallback: "Produktbild nicht verfügbar"))
+                .font(.subheadline).multilineTextAlignment(.center)
+        }.foregroundStyle(.white.opacity(0.75)).padding(24)
     }
 }
 

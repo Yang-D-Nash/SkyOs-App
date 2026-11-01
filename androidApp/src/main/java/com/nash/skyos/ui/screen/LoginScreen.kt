@@ -47,13 +47,13 @@ import com.nash.skyos.data.GoogleSignInManager
 import com.nash.skyos.ui.component.BrandActionButton
 import com.nash.skyos.ui.component.GoogleAuthButton
 import com.nash.skyos.ui.component.SkydownCard
+import com.nash.skyos.ui.component.SkydownPremiumStatePanel
+import com.nash.skyos.ui.component.SkydownFeedbackTone
 import com.nash.skyos.ui.component.SkydownPremiumIconAction
 import com.nash.skyos.ui.component.SkydownPremiumMicrocopy
 import com.nash.skyos.ui.component.SkydownPremiumTextField
 import com.nash.skyos.ui.component.SkydownUiTokens
 import com.nash.skyos.ui.component.skydownAtmosphereBackground
-import com.nash.skyos.ui.component.ToastHost
-import com.nash.skyos.ui.component.ToastType
 import com.nash.skyos.ui.auth.AuthEntryContext
 import com.nash.skyos.ui.theme.SkydownBodyCaptionTextStyle
 import com.nash.skyos.ui.theme.SkydownEditorialCaptionTextStyle
@@ -297,6 +297,10 @@ fun LoginScreen(
                         },
                     ),
                 )
+                if (isAuthBusy) SkydownPremiumStatePanel(title = "Anmeldung wird geprüft",
+                    body = "Bitte nicht mehrfach anmelden. Die Kontoantwort steht noch aus.", loading = true)
+                else uiState.errorMessage?.let { error -> SkydownPremiumStatePanel(title = "Anmeldung nicht bestätigt",
+                    body = error + "\n\nPrüfe den Hinweis und korrigiere deine Eingaben vor einem neuen Versuch.", tone = SkydownFeedbackTone.Error) }
                 BrandActionButton(
                     text = if (uiState.isLoading) stringResource(R.string.auth_login_loading) else stringResource(R.string.auth_sign_in),
                     onClick = submitEmailLogin,
@@ -335,10 +339,6 @@ fun LoginScreen(
                 )
             }
 
-            ToastHost(
-                message = uiState.errorMessage,
-                type = ToastType.Error,
-            )
         }
     }
 }

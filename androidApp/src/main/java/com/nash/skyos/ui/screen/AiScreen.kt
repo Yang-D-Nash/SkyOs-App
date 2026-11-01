@@ -5,7 +5,6 @@ import android.content.pm.PackageManager
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -13,6 +12,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -40,19 +40,21 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Send
-import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.automirrored.filled.HelpOutline
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Stop
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.ExpandMore
+import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -63,7 +65,6 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -82,15 +83,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.zIndex
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
@@ -98,23 +96,20 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil3.compose.AsyncImage
-import com.nash.skyos.ui.component.BrandArtwork
 import com.nash.skyos.ui.component.BrandActionButton
-import com.nash.skyos.ui.component.BrandHeroMetricCard
-import com.nash.skyos.ui.component.BrandPill
-import com.nash.skyos.ui.component.BrandSectionBanner
 import com.nash.skyos.ui.component.BrandStatusChip
 import com.nash.skyos.ui.component.SkydownCard
 import com.nash.skyos.ui.component.AiConversationSessionStrip
 import com.nash.skyos.ui.component.AiConversationSessionsSheet
 import com.nash.skyos.ui.component.SkydownPremiumCircularProgress
 import com.nash.skyos.ui.component.SkydownPremiumIconAction
-import com.nash.skyos.ui.component.SkydownPremiumLinearProgress
 import com.nash.skyos.ui.component.SkydownPremiumSheetDragHandle
 import com.nash.skyos.ui.component.SkydownPremiumSwitch
 import com.nash.skyos.ui.component.SkydownPremiumTextField
 import com.nash.skyos.ui.component.SkydownTopBarTitle
 import com.nash.skyos.ui.component.SkydownUiTokens
+import com.nash.skyos.ui.component.SkydownWorldSectionHeader
+import com.nash.skyos.ui.component.SkydownAtmosphereWorld
 import com.nash.skyos.ui.component.ToastHost
 import com.nash.skyos.ui.component.ToastType
 import com.nash.skyos.ui.component.rememberIsCompactAppLayout
@@ -146,11 +141,7 @@ import kotlinx.coroutines.delay
 fun AiScreen(
     viewModel: AiViewModel = viewModel(),
     showTopBar: Boolean = true,
-    immersiveInTools: Boolean = false,
 ) {
-    DisposableEffect(immersiveInTools) {
-        onDispose { }
-    }
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val baseCompactLayout = rememberIsCompactAppLayout()
     val compactVisualDensity = rememberUsesCompactVisualDensity()
@@ -168,6 +159,11 @@ fun AiScreen(
     val context = LocalContext.current
     val membershipCoordinator = remember(context) { AiMembershipCoordinator(context.applicationContext) }
     val membershipState by membershipCoordinator.uiState.collectAsStateWithLifecycle()
+    val presentationUserID = com.nash.skyos.ui.component.LocalSessionUser.current?.id
+    val presentationEpoch by com.nash.skyos.data.AppSessionStore.sessionGeneration.collectAsStateWithLifecycle()
+    val usagePresentationContext = Triple(uiState.accountRevision, presentationUserID, presentationEpoch)
+    fun currentUsageContext() = Triple(viewModel.uiState.value.accountRevision,
+        AppContainer.currentUser.value?.id, com.nash.skyos.data.AppSessionStore.sessionGeneration.value)
     var localFeedbackMessage by remember { mutableStateOf<String?>(null) }
     var localFeedbackType by remember { mutableStateOf(ToastType.Info) }
     val imageSavedFeedback = stringResource(R.string.ai_feedback_image_saved)
@@ -175,10 +171,35 @@ fun AiScreen(
     val storageDeniedFeedback = stringResource(R.string.ai_feedback_storage_permission_denied)
     var pendingImageSave by remember { mutableStateOf<Pair<ByteArray, String?>?>(null) }
     var showPromptComposer by rememberSaveable { mutableStateOf(false) }
+    var pendingWelcomeStarter by remember { mutableStateOf<String?>(null) }
+    com.nash.skyos.ui.component.PromptStarterConfirmation(
+        candidate = pendingWelcomeStarter, canReplace = !uiState.botPhase.isBusy,
+        onReplace = { text ->
+            viewModel.updateComposerMode(AiComposerMode.Text)
+            viewModel.updateTextMode(AiTextMode.General)
+            viewModel.updateDraft(text)
+        }, onDismiss = { pendingWelcomeStarter = null },
+    )
     var showAppFAQ by rememberSaveable { mutableStateOf(false) }
     var promptComposerAwaitingResult by rememberSaveable { mutableStateOf(false) }
     var showSessionsSheet by rememberSaveable { mutableStateOf(false) }
+    var showUsageDetails by rememberSaveable { mutableStateOf(false) }
+    var usageSheetContext by remember { mutableStateOf<Triple<Long, String?, Long>?>(null) }
+    LaunchedEffect(usagePresentationContext) {
+        if (usageSheetContext != usagePresentationContext) {
+            showUsageDetails = false
+            usageSheetContext = null
+        }
+    }
+    var pendingDeleteContext by remember { mutableStateOf<Pair<Long, String?>?>(null) }
     var renameDraft by rememberSaveable { mutableStateOf("") }
+    LaunchedEffect(uiState.accountRevision) {
+        if (uiState.accountRevision > 0) {
+            pendingWelcomeStarter = null; pendingImageSave = null; localFeedbackMessage = null
+            renameDraft = ""; showPromptComposer = false; showSessionsSheet = false; promptComposerAwaitingResult = false
+            showUsageDetails = false; usageSheetContext = null; pendingDeleteContext = null
+        }
+    }
     val promptSheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val activeSessionSummary = uiState.sessions.firstOrNull { it.sessionId == uiState.activeSessionId }
     val activeSessionSubtitle = when (activeSessionSummary?.promptCount ?: 0) {
@@ -194,7 +215,7 @@ fun AiScreen(
             uiState.botPhase != BotInteractionPhase.Typing
         ) {
             promptComposerAwaitingResult = false
-            showPromptComposer = false
+            if (uiState.botPhase.presentsCompletedAnswer) showPromptComposer = false
         }
     }
 
@@ -242,7 +263,10 @@ fun AiScreen(
         keyboardController?.hide()
         Unit
     }
-    var hasAutoUpgradePrompted by rememberSaveable { mutableStateOf(false) }
+    var hasAutoUpgradePrompted by rememberSaveable(uiState.accountRevision) { mutableStateOf(false) }
+    LaunchedEffect(uiState.accountRevision, uiState.activeSessionId) {
+        if (pendingDeleteContext != (uiState.accountRevision to uiState.activeSessionId)) pendingDeleteContext = null
+    }
 
     LaunchedEffect(conversationEndItemIndex, lastMessageRenderSignature, uiState.isAiEnabled, reduceMotion) {
         if (uiState.isAiEnabled && uiState.messages.isNotEmpty()) {
@@ -324,8 +348,12 @@ fun AiScreen(
         },
         bottomBar = {
             if (uiState.isAiEnabled) {
-                Box(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface)
-                    .imePadding().navigationBarsPadding(), contentAlignment = Alignment.Center) {
+                Column(Modifier.fillMaxWidth()
+                    .imePadding().navigationBarsPadding(), horizontalAlignment = Alignment.CenterHorizontally) {
+                    uiState.usageSnapshot?.let { usage ->
+                        AiQuotaExceptionNotice(usage, Modifier.widthIn(max = contentMaxWidth).fillMaxWidth()
+                            .padding(horizontal = SkydownUiTokens.screenHorizontalPadding))
+                    }
                     AiThreadFollowUpBar(
                         draft = uiState.draft,
                         isWorking = uiState.botPhase.isBusy,
@@ -342,19 +370,14 @@ fun AiScreen(
         },
     ) { innerPadding ->
         val sessionHeaderTopPadding = innerPadding.calculateTopPadding() + if (showTopBar) 2.dp else 0.dp
-        val sessionHeaderReservedHeight = if (showTopBar) 72.dp else 120.dp
+        val sessionHeaderReservedHeight = 64.dp
 
         Box(
             modifier = Modifier
                 .fillMaxSize()
                 .testTag("ai.screen.root")
-                .skydownAtmosphereBackground(
-                    world = com.nash.skyos.ui.component.SkydownAtmosphereWorld.Intelligence,
-                    primaryColor = MaterialTheme.colorScheme.primary,
-                    secondaryColor = MaterialTheme.colorScheme.tertiary,
-                    primaryAlpha = 0.016f,
-                    secondaryAlpha = 0.012f,
-                )
+                .then(if (showTopBar) Modifier.skydownAtmosphereBackground(
+                    world = SkydownAtmosphereWorld.Intelligence) else Modifier)
         ) {
             Box(
                 modifier = Modifier.fillMaxSize(),
@@ -373,10 +396,16 @@ fun AiScreen(
                                 bottom = innerPadding.calculateBottomPadding() + 16.dp,
                             ),
                     ) {
-                        AiWelcomePanel { prompt ->
-                            viewModel.updateComposerMode(AiComposerMode.Text)
-                            viewModel.updateTextMode(AiTextMode.General)
-                            viewModel.updateDraft(prompt)
+                        AiWelcomePanel(status = {
+                            if (!showPromptComposer) com.nash.skyos.ui.component.AiRequestStatusCard(uiState.botPhase)
+                        }) { prompt ->
+                            if (!uiState.botPhase.isBusy) {
+                                if (uiState.draft.isBlank()) {
+                                    viewModel.updateComposerMode(AiComposerMode.Text)
+                                    viewModel.updateTextMode(AiTextMode.General)
+                                    viewModel.updateDraft(prompt)
+                                } else pendingWelcomeStarter = prompt
+                            }
                         }
                     }
                 } else {
@@ -415,7 +444,10 @@ fun AiScreen(
                                 )
                             }
 
-                            item {
+                            item(key = "ai.request.feedback") {
+                                if (!showPromptComposer) com.nash.skyos.ui.component.AiRequestStatusCard(uiState.botPhase)
+                            }
+                            item(key = "ai.conversation.end") {
                                 Spacer(modifier = Modifier.height(2.dp))
                             }
                         }
@@ -428,15 +460,6 @@ fun AiScreen(
                             .align(Alignment.TopCenter)
                             .widthIn(max = contentMaxWidth)
                             .fillMaxWidth()
-                            .background(
-                                Brush.verticalGradient(
-                                    colors = listOf(
-                                        MaterialTheme.colorScheme.surface.copy(alpha = 0.96f),
-                                        MaterialTheme.colorScheme.surface.copy(alpha = 0.88f),
-                                        MaterialTheme.colorScheme.surface.copy(alpha = 0f),
-                                    ),
-                                ),
-                            )
                             .padding(
                                 start = SkydownUiTokens.screenHorizontalPadding,
                                 top = sessionHeaderTopPadding,
@@ -444,7 +467,7 @@ fun AiScreen(
                                 bottom = 10.dp,
                             ),
                     ) {
-                        Column {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
                         AiConversationSessionStrip(
                             title = uiState.activeSessionTitle,
                             subtitle = activeSessionSubtitle,
@@ -452,13 +475,25 @@ fun AiScreen(
                             enabled = !uiState.botPhase.isBusy,
                             canDelete = uiState.activeSessionId != null,
                             showsManagementActions = true,
+                            compact = true,
+                            contextKey = "${com.nash.skyos.ui.component.LocalSessionUser.current?.id}:${uiState.activeSessionId}",
+                            modifier = Modifier.weight(1f),
                             onOpenSessions = { showSessionsSheet = true },
                             onRefreshChat = viewModel::refreshActiveConversation,
-                            onDeleteChat = viewModel::deleteActiveConversation,
+                            onDeleteChat = { pendingDeleteContext = uiState.accountRevision to uiState.activeSessionId },
                         )
-                        if (!showTopBar) androidx.compose.material3.TextButton(onClick = { showAppFAQ = true }) {
-                            Text("App-Hilfe · ohne KI-Verbrauch")
-                        }
+                        if (!showTopBar) SkydownPremiumIconAction(icon = Icons.AutoMirrored.Filled.HelpOutline,
+                            contentDescription = stringResource(R.string.ai_workspace_help), onClick = { showAppFAQ = true },
+                            accent = MaterialTheme.colorScheme.primary, size = 44.dp)
+                        SkydownPremiumIconAction(icon = Icons.Default.Info,
+                            contentDescription = stringResource(R.string.ai_workspace_usage_details), onClick = {
+                                if (usagePresentationContext == currentUsageContext()) {
+                                    usageSheetContext = usagePresentationContext
+                                    showUsageDetails = true
+                                }
+                            },
+                            accent = MaterialTheme.colorScheme.primary, size = 44.dp,
+                            modifier = Modifier.testTag("ai.usage.details"))
                         }
                     }
                 }
@@ -532,11 +567,47 @@ fun AiScreen(
                         showSessionsSheet = false
                     },
                     onDeleteActiveSession = {
-                        viewModel.deleteActiveConversation()
-                        showSessionsSheet = false
+                        pendingDeleteContext = uiState.accountRevision to uiState.activeSessionId
                     },
                 )
             }
+        }
+
+        if (showUsageDetails && usageSheetContext == usagePresentationContext) {
+            ModalBottomSheet(onDismissRequest = { showUsageDetails = false },
+                shape = skydownPremiumSheetShape(), containerColor = skydownPremiumSheetContainerColor(),
+                contentColor = skydownPremiumSheetContentColor(), scrimColor = skydownPremiumSheetScrimColor()) {
+                Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(20.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text(stringResource(R.string.ai_workspace_usage_details), style = MaterialTheme.typography.titleLarge)
+                    uiState.usageSnapshot?.let { usage ->
+                        AiRevenueUsageCard(usage, uiState.planLabel)
+                    }
+                    BrandActionButton(text = stringResource(R.string.ai_membership_title_short),
+                        onClick = {
+                            if (usageSheetContext == currentUsageContext()) {
+                                showUsageDetails = false
+                                membershipCoordinator.openMembership(MembershipOpenReason.Manual, surface = "ai_usage_details")
+                            }
+                        },
+                        accent = MaterialTheme.colorScheme.primary)
+                }
+            }
+        }
+        pendingDeleteContext?.let { pending ->
+            androidx.compose.material3.AlertDialog(onDismissRequest = { pendingDeleteContext = null },
+                title = { Text(stringResource(R.string.ai_session_delete)) },
+                confirmButton = {
+                    androidx.compose.material3.TextButton(enabled = !uiState.botPhase.isBusy && pending == (uiState.accountRevision to uiState.activeSessionId),
+                        onClick = {
+                            val latest = viewModel.uiState.value
+                            if (pending == (latest.accountRevision to latest.activeSessionId) && !latest.botPhase.isBusy) {
+                                viewModel.deleteActiveConversation()
+                                showSessionsSheet = false
+                            }
+                            pendingDeleteContext = null
+                        }) { Text(stringResource(R.string.ai_session_delete)) }
+                }, dismissButton = { androidx.compose.material3.TextButton(onClick = { pendingDeleteContext = null }) { Text(stringResource(R.string.common_cancel)) } })
         }
 
         if (membershipState.isOpen) {
@@ -570,123 +641,33 @@ private fun aiLevelSubtitleResId(level: AiExperienceLevel): Int = when (level) {
     AiExperienceLevel.Pro -> R.string.ai_level_pro_subtitle
 }
 
-@Composable
-private fun AiEmptyStateHeader(
-    compactVisualDensity: Boolean,
-) {
-    val shape = RoundedCornerShape(if (compactVisualDensity) 24.dp else 28.dp)
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(shape)
-            .background(
-                Brush.linearGradient(
-                    colors = listOf(
-                        MaterialTheme.colorScheme.surface.copy(alpha = 0.96f),
-                        MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.62f),
-                        MaterialTheme.colorScheme.primary.copy(alpha = 0.09f),
-                    ),
-                ),
-            )
-            .border(
-                width = 1.dp,
-                brush = Brush.linearGradient(
-                    colors = listOf(
-                        Color.White.copy(alpha = 0.18f),
-                        MaterialTheme.colorScheme.primary.copy(alpha = 0.20f),
-                        MaterialTheme.colorScheme.tertiary.copy(alpha = 0.12f),
-                    ),
-                ),
-                shape = shape,
-            )
-            .padding(if (compactVisualDensity) 14.dp else 16.dp),
-        verticalArrangement = Arrangement.spacedBy(if (compactVisualDensity) SkydownUiTokens.stackSpacingCompact else SkydownUiTokens.stackSpacingRelaxed),
-    ) {
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingCompact),
-            verticalAlignment = Alignment.Top,
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(if (compactVisualDensity) 48.dp else 54.dp)
-                    .clip(RoundedCornerShape(SkydownUiTokens.cardCornerRadius))
-                    .background(
-                        Brush.linearGradient(
-                            colors = listOf(
-                                MaterialTheme.colorScheme.primary,
-                                MaterialTheme.colorScheme.tertiary.copy(alpha = 0.84f),
-                            ),
-                        ),
-                    ),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    imageVector = Icons.Default.AutoAwesome,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onPrimary,
-                    modifier = Modifier.size(22.dp),
-                )
-            }
-
-            Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingSubtle),
-            ) {
-                Text(
-                    text = stringResource(R.string.ai_brand_title),
-                    style = if (compactVisualDensity) {
-                        MaterialTheme.typography.headlineSmall
-                    } else {
-                        MaterialTheme.typography.headlineMedium
-                    },
-                    fontWeight = FontWeight.Black,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                Text(
-                    text = stringResource(R.string.ai_brand_subtitle),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.74f),
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
-
-            BrandStatusChip(
-                text = stringResource(R.string.ai_chip_live),
-                accent = MaterialTheme.colorScheme.primary,
-                isActive = true,
-            )
-        }
-
-        Row(horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingMicro)) {
-            BrandStatusChip(text = stringResource(R.string.ai_chip_text), accent = MaterialTheme.colorScheme.primary, isActive = true)
-            BrandStatusChip(text = stringResource(R.string.ai_chip_visual), accent = MaterialTheme.colorScheme.tertiary, isActive = true)
-            BrandStatusChip(text = stringResource(R.string.ai_chip_memory), accent = MaterialTheme.colorScheme.secondary, isActive = true)
-        }
-    }
-}
 
 @Composable
-private fun AiWelcomePanel(onSelect: (String) -> Unit) {
+private fun AiWelcomePanel(status: @Composable () -> Unit = {}, onSelect: (String) -> Unit) {
+    var showsIdeas by rememberSaveable { mutableStateOf(false) }
     Column(
         modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).testTag("ai.welcome"),
         verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.screenSectionSpacing),
     ) {
-        Spacer(Modifier.height(24.dp))
-        Text("22kydwn AI", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Text(stringResource(R.string.ai_welcome_title), style = MaterialTheme.typography.headlineLarge,
-            fontWeight = FontWeight.SemiBold, modifier = Modifier.semantics { heading() })
-        Text(stringResource(R.string.ai_welcome_subtitle), style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Column(verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingCompact)) {
-            AiWelcomeSuggestion(R.string.ai_welcome_copy, R.string.ai_welcome_copy_prompt, onSelect)
-            AiWelcomeSuggestion(R.string.ai_welcome_release, R.string.ai_welcome_release_prompt, onSelect)
-            AiWelcomeSuggestion(R.string.ai_welcome_video, R.string.ai_welcome_video_prompt, onSelect)
+        SkydownWorldSectionHeader(
+            section = "22kydwn AI",
+            title = stringResource(R.string.ai_welcome_title),
+            message = stringResource(R.string.ai_welcome_subtitle),
+            world = SkydownAtmosphereWorld.Intelligence,
+        ) {
+            androidx.compose.material3.TextButton(onClick = { showsIdeas = !showsIdeas }, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.ai_workspace_ideas), Modifier.weight(1f))
+                Icon(if (showsIdeas) Icons.Default.ExpandLess else Icons.Default.ExpandMore, null)
+            }
+            if (showsIdeas) Column(verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingCompact)) {
+                AiWelcomeSuggestion(R.string.ai_welcome_copy, R.string.ai_welcome_copy_prompt, onSelect)
+                AiWelcomeSuggestion(R.string.ai_welcome_release, R.string.ai_welcome_release_prompt, onSelect)
+                AiWelcomeSuggestion(R.string.ai_welcome_video, R.string.ai_welcome_video_prompt, onSelect)
+            }
+            Text(stringResource(R.string.ai_welcome_hint), style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        Text(stringResource(R.string.ai_welcome_hint), style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant)
+        status()
         Spacer(Modifier.height(24.dp))
     }
 }
@@ -718,68 +699,71 @@ private fun AiThreadFollowUpBar(
             onSend()
         }
     }
-    Row(
-        modifier = modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.Bottom,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        SkydownPremiumTextField(
-            value = draft,
-            onValueChange = onDraftChanged,
-            label = stringResource(R.string.ai_composer_prompt),
-            enabled = !isWorking,
-            modifier = Modifier
-                .weight(1f)
-                .testTag("ai.thread.followup.field"),
-            placeholderContent = {
-                Text(
-                    text = stringResource(R.string.ai_thread_followup_placeholder),
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f),
+    BoxWithConstraints(modifier.fillMaxWidth()) {
+        val stacksControls = maxWidth < 360.dp || LocalDensity.current.fontScale >= 1.5f
+        @Composable
+        fun draftField(fieldModifier: Modifier) {
+            SkydownPremiumTextField(
+                value = draft,
+                onValueChange = onDraftChanged,
+                label = stringResource(R.string.ai_composer_prompt),
+                modifier = fieldModifier.testTag("ai.thread.followup.field"),
+                placeholderContent = {
+                    Text(text = stringResource(if (isWorking) R.string.ai_thread_next_draft_placeholder else R.string.ai_thread_followup_placeholder),
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f))
+                },
+                singleLine = false,
+                minLines = 1,
+                maxLines = 4,
+                keyboardOptions = KeyboardOptions(imeAction = if (isWorking) ImeAction.Default else ImeAction.Send),
+                keyboardActions = KeyboardActions(onSend = { submit() }),
+            )
+        }
+        @Composable
+        fun controls(controlModifier: Modifier) {
+            Row(controlModifier, horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Bottom) {
+                SkydownPremiumIconAction(
+                    icon = Icons.Filled.Settings,
+                    contentDescription = stringResource(R.string.ai_thread_open_full_composer_a11y),
+                    onClick = {
+                        if (!isWorking) {
+                            focusManager.clearFocus(force = true)
+                            keyboardController?.hide()
+                            onOpenFullComposer()
+                        }
+                    },
+                    enabled = !isWorking,
+                    modifier = Modifier.testTag("ai.composer.open"),
+                    accent = MaterialTheme.colorScheme.primary,
+                    size = 48.dp,
+                    iconSize = 19.dp,
                 )
-            },
-            singleLine = false,
-            minLines = 1,
-            maxLines = 4,
-            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
-            keyboardActions = KeyboardActions(onSend = { submit() }),
-        )
-        SkydownPremiumIconAction(
-            icon = Icons.Filled.Settings,
-            contentDescription = stringResource(R.string.ai_thread_open_full_composer_a11y),
-            onClick = onOpenFullComposer,
-            modifier = Modifier.testTag("ai.composer.open"),
-            accent = MaterialTheme.colorScheme.primary,
-            size = 48.dp,
-            iconSize = 19.dp,
-        )
-        SkydownPremiumIconAction(
-            icon = if (isWorking) Icons.Filled.Stop else Icons.AutoMirrored.Filled.Send,
-            contentDescription = stringResource(if (isWorking) R.string.ai_response_stop else R.string.ai_thread_send_a11y),
-            onClick = if (isWorking) onStop else submit,
-            accent = MaterialTheme.colorScheme.primary,
-            enabled = isWorking || canSend,
-            size = 48.dp,
-            iconSize = 19.dp,
-        )
+                if (stacksControls) Spacer(Modifier.weight(1f))
+                SkydownPremiumIconAction(
+                    icon = if (isWorking) Icons.Filled.Stop else Icons.AutoMirrored.Filled.Send,
+                    contentDescription = stringResource(if (isWorking) R.string.ai_response_stop else R.string.ai_thread_send_a11y),
+                    onClick = if (isWorking) onStop else submit,
+                    accent = MaterialTheme.colorScheme.primary,
+                    enabled = isWorking || canSend,
+                    size = 48.dp,
+                    iconSize = 19.dp,
+                )
+            }
+        }
+        if (stacksControls) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                draftField(Modifier.fillMaxWidth())
+                controls(Modifier.fillMaxWidth())
+            }
+        } else {
+            Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                draftField(Modifier.weight(1f))
+                controls(Modifier)
+            }
+        }
     }
 }
 
-@Composable
-private fun AiPromptFab(
-    isWorking: Boolean,
-    onOpen: () -> Unit,
-) {
-    BrandActionButton(
-        text = if (isWorking) stringResource(R.string.ai_fab_working) else stringResource(R.string.ai_composer_prompt),
-        onClick = onOpen,
-        accent = MaterialTheme.colorScheme.primary,
-        modifier = Modifier
-            .widthIn(min = 132.dp)
-            .height(58.dp),
-        icon = Icons.Default.AutoAwesome,
-        isLoading = isWorking,
-    )
-}
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -799,180 +783,39 @@ private fun AiPromptComposerSheet(
     onSend: () -> Unit,
 ) {
     val composerAccent = if (composerMode == AiComposerMode.Visual) {
-        MaterialTheme.colorScheme.tertiary
+        MaterialTheme.colorScheme.secondary
     } else {
         MaterialTheme.colorScheme.primary
     }
+    var pendingStarter by remember { mutableStateOf<String?>(null) }
+    val selectStarter: (String) -> Unit = { text ->
+        if (!botPhase.isBusy) {
+            if (draft.isBlank()) onDraftChanged(text) else pendingStarter = text
+        }
+    }
+    com.nash.skyos.ui.component.PromptStarterConfirmation(
+        candidate = pendingStarter, canReplace = !botPhase.isBusy,
+        onReplace = onDraftChanged, onDismiss = { pendingStarter = null },
+    )
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .fillMaxHeight(0.92f)
+            .skydownAtmosphereBackground(world = SkydownAtmosphereWorld.Intelligence)
             .verticalScroll(rememberScrollState())
             .windowInsetsPadding(WindowInsets.ime.union(WindowInsets.navigationBars).only(WindowInsetsSides.Bottom))
             .padding(horizontal = 18.dp)
             .padding(top = 8.dp, bottom = 28.dp),
         verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingRelaxed),
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingCompact),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(48.dp)
-                    .clip(RoundedCornerShape(SkydownUiTokens.cardCornerRadius))
-                    .background(composerAccent.copy(alpha = 0.14f)),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    imageVector = Icons.Default.AutoAwesome,
-                    contentDescription = null,
-                    tint = composerAccent,
-                    modifier = Modifier.size(22.dp),
-                )
-            }
-
-            Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingTick),
-            ) {
-                Text(
-                    text = stringResource(R.string.ai_composer_new_request_title),
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Black,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                Text(
-                    text = stringResource(R.string.ai_composer_new_request_subtitle),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.66f),
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
-
-            BrandStatusChip(
-                text = if (composerMode == AiComposerMode.Visual) stringResource(R.string.ai_chip_visual) else stringResource(R.string.ai_chip_text),
-                accent = composerAccent,
-                isActive = true,
-            )
-            SkydownPremiumIconAction(
-                icon = Icons.Default.Close,
-                contentDescription = stringResource(R.string.ai_prompt_close),
-                onClick = onDismiss,
-                accent = MaterialTheme.colorScheme.onSurface,
-                size = 40.dp,
-                iconSize = 19.dp,
-            )
-        }
-
-        if (botPhase.isBusy) {
-            PromptProgressBanner(
-                label = botPhase.composerStatusLabel ?: "Bot · Antwort entsteht",
-                accent = composerAccent,
-            )
-        } else {
-            botPhase.composerStatusLabel?.let { label ->
-                Text(
-                    text = label,
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.tertiary,
-                )
-            }
-        }
-
-        Text(
-            text = stringResource(R.string.ai_composer_options),
-            style = MaterialTheme.typography.labelSmall,
-            fontWeight = FontWeight.Black,
-            color = composerAccent,
+        com.nash.skyos.ui.component.PromptStageHeader(
+            title = stringResource(R.string.ai_composer_new_request_title),
+            subtitle = stringResource(R.string.ai_composer_new_chat_hint),
+            icon = if (composerMode == AiComposerMode.Visual) Icons.Default.AutoAwesome else Icons.AutoMirrored.Filled.Send,
+            accent = composerAccent, onDismiss = onDismiss,
         )
 
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingPill),
-        ) {
-            BrandActionButton(
-                text = stringResource(R.string.ai_chip_text),
-                onClick = { onComposerModeChange(AiComposerMode.Text) },
-                accent = MaterialTheme.colorScheme.primary,
-                filled = composerMode == AiComposerMode.Text,
-                compact = true,
-                modifier = Modifier.weight(1f),
-            )
-            BrandActionButton(
-                text = stringResource(R.string.ai_chip_visual),
-                onClick = { onComposerModeChange(AiComposerMode.Visual) },
-                accent = MaterialTheme.colorScheme.tertiary,
-                filled = composerMode == AiComposerMode.Visual,
-                compact = true,
-                modifier = Modifier.weight(1f),
-            )
-        }
-
-        if (composerMode == AiComposerMode.Text) {
-            FlowRow(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingMicro),
-                verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingMicro),
-            ) {
-                AiTextMode.entries.forEach { mode ->
-                    val isSelected = mode == textMode
-                    BrandStatusChip(
-                        text = mode.title,
-                        accent = if (isSelected) composerAccent else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.72f),
-                        isActive = isSelected,
-                        onClick = { onTextModeChange(mode) },
-                    )
-                }
-            }
-        }
-
-        FlowRow(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingMicro),
-            verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingMicro),
-        ) {
-            AiExperienceLevel.entries.forEach { level ->
-                val isSelected = level == selectedLevel
-                BrandStatusChip(
-                    text = level.title,
-                    accent = if (isSelected) composerAccent else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.72f),
-                    isActive = isSelected,
-                    onClick = {
-                        if (!botPhase.isBusy) {
-                            onLevelChange(level)
-                        }
-                    },
-                )
-            }
-        }
-
-        Text(
-            text = stringResource(aiLevelSubtitleResId(selectedLevel)),
-            style = MaterialTheme.typography.labelSmall,
-            fontWeight = FontWeight.SemiBold,
-            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.66f),
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-        )
-
-        if (composerMode == AiComposerMode.Text) {
-            QuickPromptCard(
-                prompts = quickPrompts,
-                compactLayout = true,
-                onPromptSelected = onDraftChanged,
-            )
-        } else {
-            VisualPromptCard(
-                prompts = visualPrompts,
-                compactLayout = true,
-                onPromptSelected = onDraftChanged,
-            )
-        }
+        com.nash.skyos.ui.component.AiRequestStatusCard(botPhase)
 
         Text(
             text = stringResource(R.string.ai_composer_prompt),
@@ -997,7 +840,10 @@ private fun AiPromptComposerSheet(
             },
             singleLine = false,
             minLines = 4,
-            maxLines = 8,
+            maxLines = 9,
+            cornerRadius = SkydownUiTokens.heroCornerRadius,
+            accent = composerAccent,
+            enabled = !botPhase.isBusy,
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
             keyboardActions = KeyboardActions(onSend = {
                 if (draft.isNotBlank() && !botPhase.isBusy) {
@@ -1006,19 +852,113 @@ private fun AiPromptComposerSheet(
             }),
         )
 
+        com.nash.skyos.ui.component.PromptOptionalSection(
+            title = stringResource(R.string.ai_composer_options),
+            summary = (if (composerMode == AiComposerMode.Visual) stringResource(R.string.ai_chip_visual)
+                else stringResource(R.string.ai_chip_text) + " · " + textMode.title) + " · " + selectedLevel.title,
+            accent = composerAccent,
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingPill),
+            ) {
+                BrandActionButton(
+                    text = stringResource(R.string.ai_chip_text),
+                    onClick = { onComposerModeChange(AiComposerMode.Text) },
+                    enabled = !botPhase.isBusy,
+                    accent = MaterialTheme.colorScheme.primary,
+                    filled = composerMode == AiComposerMode.Text,
+                    compact = true,
+                    modifier = Modifier.weight(1f),
+                )
+                BrandActionButton(
+                    text = stringResource(R.string.ai_chip_visual),
+                    onClick = { onComposerModeChange(AiComposerMode.Visual) },
+                    enabled = !botPhase.isBusy,
+                    accent = MaterialTheme.colorScheme.secondary,
+                    filled = composerMode == AiComposerMode.Visual,
+                    compact = true,
+                    modifier = Modifier.weight(1f),
+                )
+            }
+
+            if (composerMode == AiComposerMode.Text) {
+                FlowRow(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingMicro),
+                    verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingMicro),
+                ) {
+                    AiTextMode.entries.forEach { mode ->
+                        val isSelected = mode == textMode
+                        BrandStatusChip(
+                            text = mode.title,
+                            accent = if (isSelected) composerAccent else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.72f),
+                            isActive = isSelected,
+                            onClick = if (botPhase.isBusy) null else ({ onTextModeChange(mode) }),
+                        )
+                    }
+                }
+            }
+
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingMicro),
+                verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingMicro),
+            ) {
+                AiExperienceLevel.entries.forEach { level ->
+                    val isSelected = level == selectedLevel
+                    BrandStatusChip(
+                        text = level.title,
+                        accent = if (isSelected) composerAccent else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.72f),
+                        isActive = isSelected,
+                        onClick = if (botPhase.isBusy) null else ({ onLevelChange(level) }),
+                    )
+                }
+            }
+
+            Text(
+                text = stringResource(aiLevelSubtitleResId(selectedLevel)),
+                style = MaterialTheme.typography.labelSmall,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.66f),
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+
+        com.nash.skyos.ui.component.PromptOptionalSection(
+            title = stringResource(R.string.ai_prompt_library_title),
+            summary = stringResource(R.string.ai_prompt_library_subtitle),
+            accent = composerAccent,
+        ) {
+            if (composerMode == AiComposerMode.Text) {
+                QuickPromptCard(
+                    prompts = quickPrompts,
+                    compactLayout = true,
+                    onPromptSelected = selectStarter,
+                )
+            } else {
+                VisualPromptCard(
+                    prompts = visualPrompts,
+                    compactLayout = true,
+                    onPromptSelected = selectStarter,
+                )
+            }
+        }
+
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingPill, Alignment.End),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Spacer(modifier = Modifier.weight(1f, fill = true))
             BrandActionButton(
                 text = if (composerMode == AiComposerMode.Text) stringResource(R.string.ai_action_send) else stringResource(R.string.ai_action_render),
                 onClick = onSend,
                 accent = composerAccent,
                 icon = Icons.AutoMirrored.Filled.Send,
                 filled = true,
-                compact = true,
+                compact = false,
+                modifier = Modifier.fillMaxWidth(),
                 enabled = (draft.isNotBlank() && !botPhase.isBusy) || botPhase.isBusy,
                 isLoading = botPhase.isBusy,
             )
@@ -1027,47 +967,20 @@ private fun AiPromptComposerSheet(
 }
 
 @Composable
-private fun PromptProgressBanner(
-    label: String,
-    accent: Color,
-    modifier: Modifier = Modifier,
-) {
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(SkydownUiTokens.cardCornerRadius))
-            .background(accent.copy(alpha = 0.11f))
-            .border(1.dp, accent.copy(alpha = 0.22f), RoundedCornerShape(SkydownUiTokens.cardCornerRadius))
-            .padding(12.dp),
-        verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingMicro),
-    ) {
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingPill),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            SkydownPremiumCircularProgress(
-                modifier = Modifier.size(18.dp),
-                accent = accent,
-                strokeWidth = 2.dp,
-            )
-            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(
-                    text = label,
-                    style = MaterialTheme.typography.labelLarge,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
-                Text(
-                    text = "Bitte kurz warten. Der Lauf wird verarbeitet.",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.66f),
-                )
-            }
-        }
-        SkydownPremiumLinearProgress(
-            modifier = Modifier.fillMaxWidth(),
-            accent = accent,
-        )
+private fun AiQuotaExceptionNotice(usage: com.nash.skyos.data.AiUsageSnapshot, modifier: Modifier = Modifier) {
+    val warning = when (usage.warningLevel) {
+        "critical" -> stringResource(R.string.ai_warning_critical)
+        "high" -> stringResource(R.string.ai_warning_high)
+        else -> ""
+    }
+    val retry = if (usage.retryAfterSeconds > 0) stringResource(R.string.ai_retry_in_seconds, usage.retryAfterSeconds) else ""
+    if (warning.isBlank() && usage.userFacingReason.isBlank() && retry.isBlank() && usage.lowerCostOption.isBlank()) return
+    val text = listOf(warning, usage.userFacingReason, retry, usage.lowerCostOption, usage.resetHint)
+        .map(String::trim).filter(String::isNotBlank).joinToString("\n")
+    SelectionContainer(modifier.clip(RoundedCornerShape(12.dp))
+        .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.08f)).padding(10.dp)) {
+        Text(text, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.fillMaxWidth().testTag("ai.usage.exception"))
     }
 }
 
@@ -1075,11 +988,10 @@ private fun PromptProgressBanner(
 private fun AiRevenueUsageCard(
     usage: com.nash.skyos.data.AiUsageSnapshot?,
     planLabel: String,
-    onOpenMembership: () -> Unit,
 ) {
     SkydownCard(
         contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
-        modifier = Modifier.clickable(onClick = onOpenMembership),
+        appearance = com.nash.skyos.ui.component.SkydownPanelAppearance.Quiet,
     ) {
         Text(
             text = stringResource(R.string.ai_membership_title_short),
@@ -1191,82 +1103,6 @@ private fun AiRevenueUsageCard(
     }
 }
 
-@Composable
-private fun AiDecisionCard(
-    decision: com.nash.skyos.data.AiBotDecision,
-) {
-    SkydownCard(contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp)) {
-        Row(horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingMicro), verticalAlignment = Alignment.CenterVertically) {
-            BrandStatusChip(text = stringResource(R.string.ai_decision_route), accent = MaterialTheme.colorScheme.tertiary, isActive = true)
-            BrandStatusChip(
-                text = when (decision.state) {
-                    "faq_answer" -> stringResource(R.string.ai_decision_state_faq)
-                    "degraded" -> stringResource(R.string.ai_decision_state_fallback)
-                    "blocked" -> stringResource(R.string.ai_decision_state_blocked)
-                    "retryable" -> stringResource(R.string.ai_decision_state_retry)
-                    else -> stringResource(R.string.ai_chip_live)
-                },
-                accent = MaterialTheme.colorScheme.primary,
-                isActive = true,
-            )
-        }
-        Text(
-            text = decision.summary.ifBlank { stringResource(R.string.ai_decision_summary_default) },
-            style = MaterialTheme.typography.titleSmall,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.padding(top = 8.dp),
-        )
-        if (decision.topic.isNotBlank()) {
-            Text(
-                text = stringResource(R.string.ai_decision_topic, decision.topic),
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.68f),
-                modifier = Modifier.padding(top = 2.dp),
-            )
-        }
-        if (decision.fallbackActivated && decision.fallbackReason.isNotBlank()) {
-            Text(
-                text = stringResource(R.string.ai_decision_fallback, decision.fallbackReason),
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.68f),
-                modifier = Modifier.padding(top = 2.dp),
-            )
-        }
-        if (decision.responseLimited && decision.responseLimitReason.isNotBlank()) {
-            Text(
-                text = stringResource(R.string.ai_decision_limit, decision.responseLimitReason),
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.68f),
-                modifier = Modifier.padding(top = 2.dp),
-            )
-        }
-        if (decision.blocked && decision.blockReason.isNotBlank()) {
-            Text(
-                text = stringResource(R.string.ai_decision_blocked, decision.blockReason),
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.error,
-                modifier = Modifier.padding(top = 2.dp),
-            )
-        }
-        if (decision.retryable && decision.retryReason.isNotBlank()) {
-            Text(
-                text = stringResource(R.string.ai_decision_retry, decision.retryReason),
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.68f),
-                modifier = Modifier.padding(top = 2.dp),
-            )
-        }
-        decision.trace.take(3).forEach { traceLine ->
-            Text(
-                text = traceLine,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.66f),
-                modifier = Modifier.padding(top = 4.dp),
-            )
-        }
-    }
-}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -1280,8 +1116,8 @@ private fun AiMembershipSheet(
 ) {
     val proProduct = state.products.firstOrNull { it.planLabel == "Pro" }
     val creatorProduct = state.products.firstOrNull { it.planLabel == "Creator" }
-    val proAvailable = proProduct?.let { it.monthly != null || it.yearly != null } == true
-    val creatorAvailable = creatorProduct?.let { it.monthly != null || it.yearly != null } == true
+    val proAvailable = proProduct?.let { if (state.selectedAnnual) it.yearly != null else it.monthly != null } == true
+    val creatorAvailable = creatorProduct?.let { if (state.selectedAnnual) it.yearly != null else it.monthly != null } == true
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -1295,11 +1131,14 @@ private fun AiMembershipSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
                 .padding(horizontal = 16.dp, vertical = 10.dp),
             verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingPill),
         ) {
             Text(stringResource(R.string.ai_membership_sheet_title), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Black)
             Text(stringResource(R.string.ai_membership_sheet_subtitle), style = MaterialTheme.typography.bodyMedium)
+            com.nash.skyos.ui.component.AiMembershipFeedback(state)
+            Text("Ein Startbutton allein bestätigt noch keinen Kauf. Verbindlich sind der Store-Dialog und der anschließend geprüfte Kontostatus.", style = MaterialTheme.typography.bodySmall)
             Text(
                 stringResource(R.string.agent_membership_trigger, state.reason.name.lowercase()),
                 style = MaterialTheme.typography.labelSmall,
@@ -1313,6 +1152,7 @@ private fun AiMembershipSheet(
                 SkydownPremiumSwitch(
                     checked = state.selectedAnnual,
                     onCheckedChange = onToggleAnnual,
+                    enabled = !state.isPurchasing && !state.isLoading,
                 )
             }
             if (state.annualDiscountCopy.isNotBlank()) {
@@ -1324,7 +1164,7 @@ private fun AiMembershipSheet(
                 accent = MaterialTheme.colorScheme.tertiary,
                 modifier = Modifier.fillMaxWidth(),
                 isLoading = state.isPurchasing,
-                enabled = proAvailable && !state.isPurchasing,
+                enabled = proAvailable && !state.isPurchasing && !state.isLoading,
             )
             BrandActionButton(
                 text = stringResource(R.string.membership_creator_activate),
@@ -1332,11 +1172,12 @@ private fun AiMembershipSheet(
                 accent = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.fillMaxWidth(),
                 isLoading = state.isPurchasing,
-                enabled = creatorAvailable && !state.isPurchasing,
+                enabled = creatorAvailable && !state.isPurchasing && !state.isLoading,
             )
             BrandActionButton(
                 text = stringResource(R.string.membership_restore),
                 onClick = onRestore,
+                enabled = !state.isPurchasing,
                 accent = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.fillMaxWidth(),
                 filled = false,
@@ -1348,19 +1189,6 @@ private fun AiMembershipSheet(
                 modifier = Modifier.fillMaxWidth(),
                 filled = false,
             )
-            if (!state.isLoading && state.products.isEmpty() && state.errorMessage.isBlank()) {
-                Text(
-                    text = stringResource(R.string.ai_billing_not_configured),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.error,
-                )
-            }
-            if (state.successMessage.isNotBlank()) {
-                Text(state.successMessage, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.tertiary)
-            }
-            if (state.errorMessage.isNotBlank()) {
-                Text(state.errorMessage, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.error)
-            }
             Spacer(modifier = Modifier.height(6.dp))
         }
     }
@@ -1384,221 +1212,6 @@ private fun LinearUsageBar(
                 .fillMaxWidth(progress)
                 .clip(RoundedCornerShape(SkydownUiTokens.fullCapsuleRadius))
                 .background(if (isCritical) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.tertiary),
-        )
-    }
-}
-
-@Composable
-private fun AiCommandHeroCard(
-    compactVisualDensity: Boolean,
-) {
-    val shape = RoundedCornerShape(SkydownUiTokens.elevatedPanelRadius)
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(shape)
-            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.62f))
-            .border(
-                width = 1.dp,
-                color = MaterialTheme.colorScheme.primary.copy(alpha = 0.18f),
-                shape = shape,
-            )
-            .padding(horizontal = 12.dp, vertical = 10.dp),
-        verticalArrangement = Arrangement.spacedBy(if (compactVisualDensity) SkydownUiTokens.stackSpacingMicro else SkydownUiTokens.stackSpacingPill),
-    ) {
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingMicro),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Icon(
-                imageVector = Icons.Default.AutoAwesome,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(14.dp),
-            )
-            Text(
-                text = stringResource(R.string.ai_brand_title),
-                style = MaterialTheme.typography.labelLarge,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSurface,
-            )
-            Spacer(modifier = Modifier.weight(1f))
-        }
-        Text(
-            text = stringResource(R.string.ai_command_hero_subtitle),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.74f),
-        )
-        Row(horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingMicro)) {
-            BrandStatusChip(text = stringResource(R.string.ai_chip_private), accent = MaterialTheme.colorScheme.primary, isActive = true)
-            BrandStatusChip(text = stringResource(R.string.ai_chip_visual), accent = MaterialTheme.colorScheme.tertiary, isActive = true)
-            BrandStatusChip(text = stringResource(R.string.ai_chip_memory), accent = MaterialTheme.colorScheme.secondary, isActive = true)
-        }
-    }
-}
-
-@Composable
-private fun AiOverviewCard(
-    isEnabled: Boolean,
-) {
-    SkydownCard(contentPadding = PaddingValues(14.dp)) {
-        BrandSectionBanner(
-            title = if (isEnabled) stringResource(R.string.ai_overview_live_title) else stringResource(R.string.ai_overview_paused_title),
-            subtitle = stringResource(R.string.ai_overview_subtitle),
-            accent = MaterialTheme.colorScheme.primary,
-            icon = Icons.Default.AutoAwesome,
-            tag = if (isEnabled) stringResource(R.string.ai_overview_tag_private_session) else stringResource(R.string.ai_overview_tag_idle),
-        )
-        Row(
-            modifier = Modifier.padding(top = 12.dp),
-            horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingCompact),
-        ) {
-            BrandHeroMetricCard(
-                label = stringResource(R.string.ai_overview_metric_output),
-                value = stringResource(R.string.ai_overview_metric_output_value),
-                accent = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.weight(1f),
-                isActive = isEnabled,
-            )
-            BrandHeroMetricCard(
-                label = stringResource(R.string.ai_overview_metric_status),
-                value = if (isEnabled) stringResource(R.string.ai_overview_metric_status_active) else stringResource(R.string.ai_overview_metric_status_paused),
-                accent = MaterialTheme.colorScheme.tertiary,
-                modifier = Modifier.weight(1f),
-                isActive = isEnabled,
-            )
-        }
-        Row(
-            modifier = Modifier.padding(top = 12.dp),
-            horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingCompact),
-        ) {
-            BrandStatusChip(
-                text = stringResource(R.string.ai_chip_private),
-                accent = MaterialTheme.colorScheme.primary,
-                isActive = isEnabled,
-            )
-            BrandStatusChip(
-                text = stringResource(R.string.ai_chip_visuals),
-                accent = MaterialTheme.colorScheme.tertiary,
-                isActive = isEnabled,
-            )
-        }
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = 12.dp)
-                .clip(RoundedCornerShape(SkydownUiTokens.elevatedPanelRadius))
-                .background(
-                    Brush.linearGradient(
-                        colors = listOf(
-                            Color.White.copy(alpha = 0.04f),
-                            MaterialTheme.colorScheme.surface.copy(alpha = 0.98f),
-                            MaterialTheme.colorScheme.primary.copy(alpha = 0.08f),
-                        ),
-                    ),
-                )
-                .border(
-                    width = 1.dp,
-                    brush = Brush.linearGradient(
-                        colors = listOf(
-                            Color.White.copy(alpha = 0.14f),
-                            MaterialTheme.colorScheme.primary.copy(alpha = 0.18f),
-                            MaterialTheme.colorScheme.outline.copy(alpha = 0.08f),
-                        ),
-                    ),
-                    shape = RoundedCornerShape(SkydownUiTokens.elevatedPanelRadius),
-                )
-                .padding(horizontal = 14.dp, vertical = 12.dp),
-        ) {
-            Text(
-                text = stringResource(R.string.ai_overview_direct_access),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.74f),
-            )
-        }
-    }
-}
-
-@Composable
-private fun AiSessionStrip(
-    composerMode: AiComposerMode,
-    textMode: AiTextMode,
-    messageCount: Int,
-    compactVisualDensity: Boolean,
-) {
-    Column(verticalArrangement = Arrangement.spacedBy(if (compactVisualDensity) SkydownUiTokens.stackSpacingMicro else SkydownUiTokens.stackSpacingPill)) {
-        BrandSectionBanner(
-            title = stringResource(R.string.ai_session_title),
-            subtitle = stringResource(R.string.ai_session_subtitle),
-            accent = MaterialTheme.colorScheme.primary,
-            tag = if (messageCount == 0) {
-                stringResource(R.string.ai_session_tag_fresh)
-            } else {
-                stringResource(R.string.ai_session_tag_steps, messageCount)
-            },
-        )
-        LazyRow(
-            horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingPill),
-            contentPadding = PaddingValues(end = 4.dp),
-        ) {
-            item {
-                AiSessionSignalCard(
-                    title = stringResource(R.string.ai_session_signal_mode),
-                    value = if (composerMode == AiComposerMode.Visual) stringResource(R.string.ai_session_value_visual) else stringResource(R.string.ai_session_value_text),
-                    detail = if (composerMode == AiComposerMode.Visual) stringResource(R.string.ai_session_detail_visual_generation) else stringResource(R.string.ai_session_detail_text_production),
-                    accent = MaterialTheme.colorScheme.primary,
-                    compactVisualDensity = compactVisualDensity,
-                )
-            }
-            item {
-                AiSessionSignalCard(
-                    title = stringResource(R.string.ai_session_signal_focus),
-                    value = if (composerMode == AiComposerMode.Visual) stringResource(R.string.ai_session_value_cinematic) else textMode.title,
-                    detail = if (composerMode == AiComposerMode.Visual) stringResource(R.string.ai_session_detail_prompt_to_visual) else stringResource(R.string.ai_session_detail_text_mode_direct),
-                    accent = MaterialTheme.colorScheme.tertiary,
-                    compactVisualDensity = compactVisualDensity,
-                )
-            }
-            item {
-                AiSessionSignalCard(
-                    title = stringResource(R.string.ai_session_signal_memory),
-                    value = if (messageCount == 0) {
-                        stringResource(R.string.ai_session_count_new)
-                    } else {
-                        stringResource(R.string.ai_session_tag_steps, messageCount)
-                    },
-                    detail = stringResource(R.string.ai_session_memory_detail),
-                    accent = MaterialTheme.colorScheme.secondary,
-                    compactVisualDensity = compactVisualDensity,
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun AiSessionSignalCard(
-    title: String,
-    value: String,
-    detail: String,
-    accent: Color,
-    compactVisualDensity: Boolean,
-) {
-    Column(
-        modifier = Modifier.widthIn(min = if (compactVisualDensity) 148.dp else 164.dp),
-        verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingNano),
-    ) {
-        BrandHeroMetricCard(
-            label = title.uppercase(),
-            value = value,
-            accent = accent,
-            modifier = Modifier.fillMaxWidth(),
-            isActive = true,
-        )
-        Text(
-            text = detail,
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.68f),
         )
     }
 }
@@ -1736,7 +1349,7 @@ private fun VisualPromptCard(
                 AiPromptActionCard(
                     eyebrow = stringResource(R.string.ai_prompt_eyebrow_shot),
                     text = prompt.label,
-                    detail = stringResource(R.string.ai_prompt_detail_start_now),
+                    detail = stringResource(R.string.prompt_starter_draft),
                     accent = MaterialTheme.colorScheme.tertiary,
                     compactLayout = compactLayout,
                     modifier = Modifier.testTag("ai.visual.prompt.button"),
@@ -1757,7 +1370,7 @@ private fun AiPromptActionCard(
     detail: String? = null,
     onClick: () -> Unit,
 ) {
-    val shape = RoundedCornerShape(if (compactLayout) 22.dp else 24.dp)
+    val shape = RoundedCornerShape(SkydownUiTokens.heroCornerRadius)
 
     Box(
         modifier = modifier
@@ -1766,10 +1379,8 @@ private fun AiPromptActionCard(
             .background(
                 Brush.linearGradient(
                     colors = listOf(
-                        Color.White.copy(alpha = 0.05f),
-                        MaterialTheme.colorScheme.surface.copy(alpha = 0.98f),
-                        accent.copy(alpha = 0.13f),
-                        MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.62f),
+                        MaterialTheme.colorScheme.surface,
+                        MaterialTheme.colorScheme.surface,
                     ),
                 ),
             )
@@ -1817,7 +1428,7 @@ private fun AiPromptActionCard(
                 )
             }
             BrandActionButton(
-                text = if (detail == null) stringResource(R.string.ai_action_start) else stringResource(R.string.ai_action_render),
+                text = stringResource(R.string.prompt_starter_apply),
                 onClick = onClick,
                 accent = accent,
                 filled = false,
@@ -1870,8 +1481,7 @@ fun AiMessageBubble(
                 .widthIn(max = bubbleMaxWidth)
                 .fillMaxWidth(if (isUser) 0.9f else 1f)
                 .testTag("ai.message.bubble")
-                .clip(bubbleShape)
-                .background(bubbleColor)
+                .background(bubbleColor, bubbleShape)
                 .border(
                     width = if (isUser) 1.dp else 0.dp,
                     color = bubbleBorderColor,
@@ -1916,6 +1526,11 @@ fun AiMessageBubble(
                     )
                 }
 
+                if (!isUser && message.isStreaming) Text(
+                    "Antwort entsteht noch · bisheriger Text ist noch nicht vollständig",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
                 if (generatedImageBytes != null) {
                     Box(
                         modifier = Modifier
@@ -1926,8 +1541,7 @@ fun AiMessageBubble(
                             .clickable { showGeneratedVisualViewer = true }
                             .semantics(mergeDescendants = true) {
                                 contentDescription = generatedVisualContentDescription
-                            }
-                            .clip(RoundedCornerShape(SkydownUiTokens.cardCornerRadius)),
+                            },
                     ) {
                         AsyncImage(
                             model = generatedImageBytes,

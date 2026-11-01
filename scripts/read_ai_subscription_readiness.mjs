@@ -23,7 +23,14 @@ const command = new Command('operator:read-ai-subscription-readiness').before(re
     try {
       const {body} = await client.get('/projects/skydown-a6add/databases/(default)/documents/'+doc+'?'+paths.map(p=>'mask.fieldPaths='+encodeURIComponent(p)).join('&'));
       console.log(JSON.stringify({doc,exists:true,fields:decode({mapValue:{fields:body.fields || {}}})},null,2));
-    } catch (e) { console.log(JSON.stringify({doc,exists:false,status:e.status || e.statusCode || null})); }
+    } catch (error) {
+      const rawStatus = error?.status || error?.statusCode || error?.context?.response?.statusCode;
+      const numericStatus = Number(rawStatus);
+      const status = Number.isInteger(numericStatus) && numericStatus >= 100 && numericStatus <= 599
+        ? numericStatus : null;
+      console.log(JSON.stringify({doc,exists:status === 404 ? false : null,status,
+        error:status === 404 ? 'not_found' : 'read_failed'}));
+    }
   }
 });
 await command.runner()({project:'skydown-a6add',nonInteractive:true});

@@ -357,6 +357,8 @@ final class AIChatViewModel: ObservableObject {
         }
         invalidateConversation(cancelActiveRequest: true)
         remoteHydrationTask?.cancel()
+        draft = ""; messages = []; revenueUsage = nil; lastDecision = nil
+        showToast = false; toastMessage = ""
         currentUserID = normalizedUserID
         currentUserKey = normalizedUserKey
         startRemoteHistoryObservation()
@@ -484,7 +486,9 @@ final class AIChatViewModel: ObservableObject {
                     syncSavedEntryToRemote(savedResult)
                 }
                 refreshConversationMetadata(preferredSessionID: requestContext.sessionIDAtSend)
-                phase = resolvedTerminalPhase(for: result.decision)
+                let terminalPhase = resolvedTerminalPhase(for: result.decision)
+                draft = terminalPhase.draftAfterResponse(current: draft, submitted: trimmedPrompt)
+                phase = terminalPhase
                 clearActiveRequestIfNeeded(requestContext)
             } catch {
                 if error is CancellationError || Task.isCancelled {
@@ -494,6 +498,7 @@ final class AIChatViewModel: ObservableObject {
                 guard isRequestContextValid(requestContext) else { return }
                 let assistantText = userFacingErrorMessage(for: error)
                 lastDecision = decision(for: error)
+                if draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { draft = trimmedPrompt }
                 phase = resolvedTerminalPhase(for: lastDecision)
                 updateAssistantMessage(id: assistantID, text: assistantText, isStreaming: false)
                 if let savedResult = historyStore.saveEntry(
@@ -567,7 +572,9 @@ final class AIChatViewModel: ObservableObject {
                     syncSavedEntryToRemote(savedResult)
                 }
                 refreshConversationMetadata(preferredSessionID: requestContext.sessionIDAtSend)
-                phase = resolvedTerminalPhase(for: result.decision)
+                let terminalPhase = resolvedTerminalPhase(for: result.decision)
+                draft = terminalPhase.draftAfterResponse(current: draft, submitted: trimmedPrompt)
+                phase = terminalPhase
                 clearActiveRequestIfNeeded(requestContext)
             } catch {
                 if error is CancellationError || Task.isCancelled {
@@ -577,6 +584,7 @@ final class AIChatViewModel: ObservableObject {
                 guard isRequestContextValid(requestContext) else { return }
                 let assistantText = userFacingErrorMessage(for: error)
                 lastDecision = decision(for: error)
+                if draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { draft = trimmedPrompt }
                 phase = resolvedTerminalPhase(for: lastDecision)
                 updateAssistantMessage(id: assistantID, text: assistantText, isStreaming: false)
                 if let savedResult = historyStore.saveEntry(

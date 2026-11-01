@@ -1,4 +1,5 @@
 package com.nash.skyos.ui.screen
+import com.nash.skyos.ui.component.SkydownAtmosphereWorld
 
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
@@ -147,6 +148,7 @@ import com.nash.skyos.ui.component.skydownTopBarColors
 import com.nash.skyos.ui.model.ProducedWithArtist
 import com.nash.skyos.ui.model.VideoEquipmentItem
 import com.nash.skyos.ui.model.VideoHubItem
+import com.nash.skyos.ui.model.VideoHubSelectionDecision
 import com.nash.skyos.ui.model.VideoYouTubeItem
 import com.nash.skyos.ui.theme.InstagramOrange
 import com.nash.skyos.ui.theme.InstagramPink
@@ -187,6 +189,7 @@ fun VideoHubScreen(
     val compactVisualDensity = rememberUsesCompactVisualDensity()
     val editableImageAssetRepository = remember { AppContainer.editableImageAssetRepository }
     val mediaContext = remember(context) { context.mediaAttributionContext() }
+    val musicPreview = com.nash.skyos.ui.component.rememberMusicPreviewSession()
     val coroutineScope = rememberCoroutineScope()
     val focusManager = LocalFocusManager.current
     val keyboardController = LocalSoftwareKeyboardController.current
@@ -200,8 +203,11 @@ fun VideoHubScreen(
         keyboardController?.hide()
         Unit
     }
-    var selectedVideoId by rememberSaveable { mutableStateOf(initialSelectedVideoId) }
+    var selectedVideoId by rememberSaveable { mutableStateOf(initialSelectedVideoId?.trim()?.takeIf(String::isNotEmpty)) }
+    var selectedVideoUnavailable by rememberSaveable { mutableStateOf(false) }
+    var handledInitialRequestId by rememberSaveable { mutableStateOf<String?>(null) }
     var showReelViewer by rememberSaveable { mutableStateOf(false) }
+    var reelVideos by remember { mutableStateOf<List<VideoHubItem>>(emptyList()) }
     var showUploadSheet by rememberSaveable { mutableStateOf(false) }
     var showAdminSheet by rememberSaveable { mutableStateOf(false) }
     var showProductionCalculatorSheet by rememberSaveable { mutableStateOf(false) }
@@ -213,15 +219,14 @@ fun VideoHubScreen(
     var hasHandledInitialSelection by rememberSaveable { mutableStateOf(false) }
     var localFeedbackMessage by remember { mutableStateOf<String?>(null) }
     var localFeedbackIsError by remember { mutableStateOf(false) }
+    var selectionNoticeMessage by remember { mutableStateOf<String?>(null) }
     var selectedYouTubeVideo by remember { mutableStateOf<VideoYouTubeItem?>(null) }
     var inAppOriginalUrl by rememberSaveable { mutableStateOf<String?>(null) }
+    var inAppOriginalCatalogVideoId by rememberSaveable { mutableStateOf<String?>(null) }
     var inAppOriginalTitle by rememberSaveable {
         mutableStateOf(resources.getString(R.string.video_label_original))
     }
     var inAppImageUrl by rememberSaveable { mutableStateOf<String?>(null) }
-    var shouldAutoplaySelection by rememberSaveable {
-        mutableStateOf(autoplayInitialSelection && !initialSelectedVideoId.isNullOrBlank())
-    }
     val listState = rememberLazyListState()
     val reduceMotion = rememberSkydownReduceMotion()
     val scrollVideoHubToEquipment: () -> Unit = {
@@ -245,8 +250,38 @@ fun VideoHubScreen(
         }
     }
     val fallbackSelectedVideo = uiState.videos.firstOrNull { it.supportsInlinePlayback } ?: uiState.videos.firstOrNull()
-    val selectedVideo = uiState.videos.firstOrNull { it.id == selectedVideoId } ?: fallbackSelectedVideo
-    val openVideoDestination: (VideoHubItem) -> Unit = { video ->
+    val selectedVideo = if (selectedVideoUnavailable) null else uiState.videos.firstOrNull { it.id == selectedVideoId }
+    val selectVideo: (VideoHubItem) -> Unit = { video ->
+        val current = viewModel.uiState.value
+        val wasConfirmedMissing = selectedVideoUnavailable && selectedVideoId == video.id
+        selectedVideoId = video.id
+        selectedVideoUnavailable = if (current.isVideoCatalogAuthoritative) current.videos.none { it.id == video.id }
+            else wasConfirmedMissing
+        hasHandledInitialSelection = true
+    }
+    val resolveActionVideo: (VideoHubItem) -> VideoHubItem? = { proposed ->
+        val current = viewModel.uiState.value
+        val wasConfirmedMissing = selectedVideoUnavailable && selectedVideoId == proposed.id
+        val video = current.videos.firstOrNull { it.id == proposed.id }
+            ?.takeUnless { wasConfirmedMissing && !current.isVideoCatalogAuthoritative }
+        if (video == null) {
+            selectedVideoId = proposed.id
+            hasHandledInitialSelection = true
+            selectedVideoUnavailable = if (current.isVideoCatalogAuthoritative) !current.isLoadingVideos && !current.videoLoadFailed
+                else wasConfirmedMissing
+            player.pause()
+            showReelViewer = false
+            selectedYouTubeVideo = null
+            inAppOriginalUrl = null
+            if (selectedVideoUnavailable) selectionNoticeMessage = resources.getString(R.string.video_selection_unavailable_message)
+        }
+        video
+    }
+    val openVideoDestination: (VideoHubItem) -> Unit = open@{ proposed ->
+        val video = resolveActionVideo(proposed) ?: return@open
+        musicPreview.pause()
+        selectVideo(video)
+        player.pause()
         if (video.isYouTubeSource) {
             selectedYouTubeVideo = VideoYouTubeItem(
                 id = video.id,
@@ -258,17 +293,25 @@ fun VideoHubScreen(
         } else {
             val originalUrl = video.inAppOriginalUrl.trim()
             if (originalUrl.isNotBlank()) {
+                inAppOriginalCatalogVideoId = video.id
                 inAppOriginalTitle = video.title.ifBlank { defaultOriginalTitle }
                 inAppOriginalUrl = originalUrl
             }
         }
     }
-    val openVideoPlayer: () -> Unit = {
-        if (uiState.videos.isNotEmpty()) {
+    val openSpecificVideoPlayer: (VideoHubItem) -> Unit = open@{ proposed ->
+        val video = resolveActionVideo(proposed) ?: return@open
+        musicPreview.pause()
+        if (video.isYouTubeSource || !video.supportsInlinePlayback) {
+            openVideoDestination(video)
+        } else {
+            selectVideo(video)
+            reelVideos = uiState.videos
             player.pause()
             showReelViewer = true
         }
     }
+    val openVideoPlayer: () -> Unit = { selectedVideo?.let(openSpecificVideoPlayer) }
     val currentConfigImageUrl: (VideoConfigImageTarget) -> String = { target ->
         when (target) {
             is VideoConfigImageTarget.Equipment ->
@@ -322,7 +365,7 @@ fun VideoHubScreen(
         onDispose { player.release() }
     }
 
-    LaunchedEffect(selectedVideo?.nativePlaybackUrl, shouldAutoplaySelection) {
+    LaunchedEffect(selectedVideo?.id, selectedVideo?.nativePlaybackUrl) {
         val url = selectedVideo?.nativePlaybackUrl
         if (url.isNullOrBlank()) {
             player.stop()
@@ -330,31 +373,58 @@ fun VideoHubScreen(
         } else {
             player.setMediaItem(MediaItem.fromUri(url))
             player.prepare()
-            val shouldPlayInline = shouldAutoplaySelection && !showReelViewer
-            if (shouldAutoplaySelection) {
-                shouldAutoplaySelection = false
-            }
-            if (shouldPlayInline) {
-                player.play()
-            } else {
-                player.pause()
-            }
+            // Autoplay only enters the requested destination after a confirmed initial selection.
+            player.pause()
         }
     }
 
-    LaunchedEffect(uiState.videos, initialSelectedVideoId) {
-        if (!hasHandledInitialSelection &&
-            !initialSelectedVideoId.isNullOrBlank() &&
-            uiState.videos.any { it.id == initialSelectedVideoId }
-        ) {
-            selectedVideoId = initialSelectedVideoId
-            hasHandledInitialSelection = true
-            if (autoplayInitialSelection) {
-                player.pause()
-                showReelViewer = true
-            }
-        } else if (selectedVideoId == null || uiState.videos.none { it.id == selectedVideoId }) {
-            selectedVideoId = fallbackSelectedVideo?.id
+    LaunchedEffect(uiState.videoCatalogRevision, initialSelectedVideoId) {
+        val requested = initialSelectedVideoId?.trim()?.takeIf(String::isNotEmpty)
+        if (requested != null && requested != handledInitialRequestId) {
+            handledInitialRequestId = requested
+            hasHandledInitialSelection = false
+            selectedVideoId = requested
+            selectedVideoUnavailable = false
+            player.pause()
+            showReelViewer = false
+            selectedYouTubeVideo = null
+            inAppOriginalUrl = null
+        }
+        if (uiState.videoCatalogRevision == 0L || uiState.isLoadingVideos || uiState.videoLoadFailed) return@LaunchedEffect
+        val decision = VideoHubSelectionDecision.resolve(selectedVideoId, selectedVideoUnavailable,
+            initialSelectedVideoId, hasHandledInitialSelection, autoplayInitialSelection,
+            uiState.videos.map { it.id }, fallbackSelectedVideo?.id, uiState.isVideoCatalogAuthoritative)
+        val becameUnavailable = decision.isUnavailable && !selectedVideoUnavailable
+        selectedVideoId = decision.selectedId
+        selectedVideoUnavailable = decision.isUnavailable
+        hasHandledInitialSelection = decision.handledInitialSelection
+        if (decision.isUnavailable) {
+            player.stop()
+            player.clearMediaItems()
+            showReelViewer = false
+            if (selectedYouTubeVideo?.id == decision.selectedId) selectedYouTubeVideo = null
+            if (inAppOriginalCatalogVideoId == decision.selectedId) inAppOriginalUrl = null
+            if (becameUnavailable) selectionNoticeMessage = resources.getString(R.string.video_selection_unavailable_message)
+        } else if (decision.shouldAutoplayInitialSelection &&
+            viewModel.uiState.value.videoCatalogRevision == uiState.videoCatalogRevision &&
+            viewModel.uiState.value.isVideoCatalogAuthoritative) {
+            uiState.videos.firstOrNull { it.id == decision.selectedId }?.let(openSpecificVideoPlayer)
+        }
+    }
+
+    LaunchedEffect(uiState.isAdmin) {
+        if (!uiState.isAdmin) {
+            player.stop()
+            showReelViewer = false
+            selectedYouTubeVideo = null
+            inAppOriginalUrl = null
+        }
+    }
+
+    LaunchedEffect(selectionNoticeMessage) {
+        if (selectionNoticeMessage != null) {
+            delay(3_000)
+            selectionNoticeMessage = null
         }
     }
 
@@ -498,7 +568,10 @@ fun VideoHubScreen(
                     com.nash.skyos.ui.component.VideoCatalogBrowser(
                         uiState.videos, selectedVideo?.id,
                         playerContent = {
-                    if (uiState.videoLoadFailed) {
+                    if (uiState.isLoadingVideos && uiState.videos.isEmpty()) {
+                        SkydownPremiumStatePanel(title = "Videos werden geladen",
+                            body = "Die Videobibliothek wird abgerufen. Es startet keine Wiedergabe.", loading = true)
+                    } else if (uiState.videoLoadFailed) {
                         SkydownPremiumStatePanel(
                             title = stringResource(R.string.video_library_load_error),
                             body = stringResource(R.string.video_library_load_error_body),
@@ -507,7 +580,16 @@ fun VideoHubScreen(
                             actionLabel = stringResource(R.string.video_library_retry),
                             onAction = viewModel::retryLoadingVideos,
                             modifier = Modifier.testTag("video.player.load_error"),
+                            tone = com.nash.skyos.ui.component.SkydownFeedbackTone.Error,
                         )
+                    } else if (selectedVideoUnavailable) {
+                        SkydownPremiumStatePanel(title = stringResource(R.string.video_selection_unavailable_title),
+                            body = stringResource(R.string.video_selection_unavailable_message), icon = Icons.Default.Movie,
+                            modifier = Modifier.testTag("video.player.selection_unavailable"))
+                    } else if (selectedVideoId != null && selectedVideo == null) {
+                        SkydownPremiumStatePanel(title = stringResource(R.string.video_selection_checking_title),
+                            body = stringResource(R.string.video_selection_checking_message), icon = Icons.Default.Movie,
+                            modifier = Modifier.testTag("video.player.selection_checking"))
                     } else {
                         VideoPlayerCard(
                             video = selectedVideo,
@@ -523,8 +605,7 @@ fun VideoHubScreen(
                         },
                     ) { video ->
                         player.pause()
-                        selectedVideoId = video.id
-                        shouldAutoplaySelection = false
+                        selectVideo(video)
                         coroutineScope.launch {
                             if (reduceMotion) listState.scrollToItem(1) else listState.animateScrollToItem(1)
                         }
@@ -551,6 +632,7 @@ fun VideoHubScreen(
                             videos = uiState.videos,
                             isAdmin = uiState.isAdmin, onOpenEditor = { showAdminSheet = true },
                             onOpenLink = { url ->
+                                musicPreview.pause()
                                 val videoId = resolveYouTubeVideoId(url)
                                 if (videoId != null) {
                                     player.pause()
@@ -575,8 +657,8 @@ fun VideoHubScreen(
             }
 
             ToastHost(
-                message = localFeedbackMessage ?: uiState.feedbackMessage,
-                type = if (localFeedbackMessage != null) {
+                message = selectionNoticeMessage ?: localFeedbackMessage ?: uiState.feedbackMessage,
+                type = if (selectionNoticeMessage != null) ToastType.Info else if (localFeedbackMessage != null) {
                     if (localFeedbackIsError) ToastType.Error else ToastType.Success
                 } else {
                     if (uiState.feedbackIsError) ToastType.Error else ToastType.Success
@@ -588,11 +670,23 @@ fun VideoHubScreen(
                     ),
             )
 
-            if (showReelViewer && uiState.videos.isNotEmpty()) {
+            if (showReelViewer && reelVideos.isNotEmpty()) {
                 VideoReelViewerDialog(
-                    videos = uiState.videos,
+                    videos = reelVideos,
                     selectedVideoId = selectedVideoId,
-                    onSelectVideo = { video -> selectedVideoId = video.id },
+                    onSelectVideo = { video ->
+                        if (uiState.videos.any { it.id == video.id }) {
+                            selectVideo(video)
+                            true
+                        } else {
+                            selectedVideoId = video.id
+                            hasHandledInitialSelection = true
+                            selectedVideoUnavailable = uiState.isVideoCatalogAuthoritative
+                            showReelViewer = false
+                            if (selectedVideoUnavailable) selectionNoticeMessage = resources.getString(R.string.video_selection_unavailable_message)
+                            false
+                        }
+                    },
                     onOpenOriginal = { video ->
                         showReelViewer = false
                         openVideoDestination(video)
@@ -623,7 +717,7 @@ fun VideoHubScreen(
                 YouTubePlayerDialog(
                     item = item,
                     onDismiss = { selectedYouTubeVideo = null },
-                    onOpenExternal = { url -> openExternalLink(context, url) },
+                    onOpenExternal = { url -> musicPreview.pause(); openExternalLink(context, url) },
                 )
             }
 
@@ -696,12 +790,10 @@ fun VideoHubScreen(
                                 onRetry = viewModel::retryLoadingVideos,
                                 uiState = uiState,
                                 selectedVideoId = selectedVideoId,
-                                onSelectVideo = { video -> selectedVideoId = video.id },
+                                onSelectVideo = selectVideo,
                                 onOpenReel = { video ->
-                                    selectedVideoId = video.id
                                     showAdminSheet = false
-                                    player.pause()
-                                    showReelViewer = true
+                                    openSpecificVideoPlayer(video)
                                 },
                                 onOpenOriginal = { video ->
                                     showAdminSheet = false
@@ -850,6 +942,7 @@ private fun VideoHubHeroCard(
         }
     }
     BrandHeroCard(
+        world = SkydownAtmosphereWorld.Video,
         eyebrow = screenHeaderSettings.videoHubEyebrow.ifBlank { defaultEyebrow },
         title = screenHeaderSettings.videoHubTitle.ifBlank { defaultVideoTitle },
         subtitle = screenHeaderSettings.videoHubSubtitle.ifBlank { defaultHeroSubtitle },
@@ -859,6 +952,8 @@ private fun VideoHubHeroCard(
         backgroundImageUrl = screenHeaderSettings.videoHubImageUrl.ifBlank { null },
         backgroundImageRes = R.drawable.skydown_live_production,
         cinematic = true,
+        blendsWithWorld = true,
+        artDirection = com.nash.skyos.ui.component.SkydownPhotoArtDirection.Film,
         accent = mysticAccent,
         secondaryAccent = highlightAccent,
         marks = listOf(BrandArtwork.Skydown),
@@ -2446,7 +2541,7 @@ private fun VideoLibraryCard(
             uiState.isLoadingVideos -> {
                 SkydownPremiumStatePanel(
                     title = stringResource(R.string.video_lib_loading),
-                    body = stringResource(R.string.video_lib_subtitle_guest, 0),
+                    body = "Die Videobibliothek wird abgerufen. Es startet keine Wiedergabe.",
                     icon = Icons.Default.Sync,
                     accent = colorScheme.skydownAccentMystic(),
                     loading = true,
@@ -2463,6 +2558,7 @@ private fun VideoLibraryCard(
                     actionLabel = stringResource(R.string.video_library_retry),
                     onAction = onRetry,
                     modifier = Modifier.padding(top = 16.dp).testTag("video.library.error"),
+                    tone = com.nash.skyos.ui.component.SkydownFeedbackTone.Error,
                 )
             }
 
@@ -3131,7 +3227,7 @@ private fun videoLibraryInteractionHintText(
 private fun VideoReelViewerDialog(
     videos: List<VideoHubItem>,
     selectedVideoId: String?,
-    onSelectVideo: (VideoHubItem) -> Unit,
+    onSelectVideo: (VideoHubItem) -> Boolean,
     onOpenOriginal: (VideoHubItem) -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -3162,10 +3258,15 @@ private fun VideoReelViewerDialog(
 
     LaunchedEffect(pagerState.currentPage, videos, reduceMotion) {
         val video = videos.getOrNull(pagerState.currentPage)
-        video?.let(onSelectVideo)
+        if (video == null || !onSelectVideo(video)) {
+            reelPlayer.stop()
+            reelPlayer.clearMediaItems()
+            isVideoPlaying = false
+            return@LaunchedEffect
+        }
         isTransitioning = true
-        val url = video?.nativePlaybackUrl
-        if (video?.usesEmbeddedPreview == true || url.isNullOrBlank()) {
+        val url = video.nativePlaybackUrl
+        if (video.usesEmbeddedPreview || url.isNullOrBlank()) {
             reelPlayer.stop()
             reelPlayer.clearMediaItems()
             isVideoPlaying = false

@@ -15,6 +15,18 @@ enum BotInteractionPhase: Equatable, Sendable {
     case toolPending
     case ownerDiagnostic
 
+    /// Only a completed answer may move the user out of the composer.
+    /// A blocked/retryable request must leave its recovery context visible.
+    var presentsCompletedAnswer: Bool { self == .complete || self == .faqAnswer }
+
+    /// A server may return a blocked/retryable decision without throwing.
+    /// Recover text only; never execute a second request or replace a newer draft.
+    func draftAfterResponse(current: String, submitted: String) -> String {
+        guard self == .blocked || self == .retryable,
+              current.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return current }
+        return submitted
+    }
+
     /// True while a Bot request is in flight (blocks duplicate sends).
     var isBusy: Bool {
         switch self {

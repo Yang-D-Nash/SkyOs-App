@@ -6,10 +6,15 @@ struct ManualMerchFulfillmentHistorySection: View {
     let isLoading: Bool
     let message: String?
     let onRefresh: () -> Void
+    @Environment(\.colorScheme) private var scheme
 
     var body: some View {
             Section("Bearbeitungshistorie") {
-                if isLoading { ProgressView("Historie laden …") }
+                if isLoading {
+                    SkydownStatePanel(title: "Bearbeitungshistorie wird geladen",
+                        message: "Vorhandene Einträge bleiben sichtbar. Es wird keine Bestellung verändert.",
+                        colorScheme: scheme, isLoading: true)
+                }
                 if let message = message { Text(message).font(.caption).foregroundStyle(.secondary) }
                 if entries.isEmpty && !isLoading && message == nil {
                     Text("Noch keine dokumentierte Bearbeitung.").foregroundStyle(.secondary)

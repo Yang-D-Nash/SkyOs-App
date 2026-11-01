@@ -6,6 +6,7 @@ import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.Query
 import com.google.firebase.firestore.QueryDocumentSnapshot
+import com.google.firebase.firestore.MetadataChanges
 import com.google.firebase.firestore.SetOptions
 import com.google.firebase.storage.FirebaseStorage
 import com.google.firebase.storage.StorageMetadata
@@ -15,6 +16,7 @@ import com.nash.skyos.ui.model.ProducedWithArtist
 import com.nash.skyos.ui.model.VideoEquipmentItem
 import com.nash.skyos.ui.model.VideoHubItem
 import com.nash.skyos.ui.model.VideoHubPublicConfig
+import com.nash.skyos.ui.model.VideoHubSnapshot
 import com.skydown.shared.model.User
 import kotlinx.coroutines.tasks.await
 import java.util.UUID
@@ -57,15 +59,24 @@ open class VideoHubService(
     open fun observeVideos(
         isAdmin: Boolean,
         onChange: (Result<List<VideoHubItem>>) -> Unit,
+    ): () -> Unit = observeSnapshots(isAdmin) { result -> onChange(result.map { it.videos }) }
+
+    protected fun observeSnapshots(
+        isAdmin: Boolean,
+        onChange: (Result<VideoHubSnapshot>) -> Unit,
     ): () -> Unit {
         val listener = videoQuery(isAdmin)
-            .addSnapshotListener { snapshot, error ->
+            .addSnapshotListener(MetadataChanges.INCLUDE) { snapshot, error ->
                 if (error != null) {
                     onChange(Result.failure(error))
                     return@addSnapshotListener
                 }
 
-                val videos = snapshot?.documents.orEmpty()
+                if (snapshot == null) {
+                    onChange(Result.failure(IllegalStateException("Missing video catalog snapshot")))
+                    return@addSnapshotListener
+                }
+                val videos = snapshot.documents
                     .mapNotNull { document ->
                         mapVideo(document as? QueryDocumentSnapshot ?: return@mapNotNull null)
                     }
@@ -74,7 +85,8 @@ open class VideoHubService(
                             .thenByDescending { it.createdAtMillis },
                     )
 
-                onChange(Result.success(videos))
+                onChange(Result.success(VideoHubSnapshot(videos,
+                    !snapshot.metadata.isFromCache && !snapshot.metadata.hasPendingWrites())))
             }
 
         return { listener.remove() }

@@ -3,7 +3,6 @@ import java.util.Properties
 
 plugins {
     id("com.android.application")
-    kotlin("android")
     id("com.google.gms.google-services")
     id("com.google.firebase.crashlytics")
     id("org.jetbrains.kotlin.plugin.compose")
@@ -46,12 +45,12 @@ val hasReleaseSigning =
 
 android {
     namespace = "com.nash.skyos"
-    compileSdk = 36
+    compileSdk = 37
 
     defaultConfig {
         applicationId = "com.nash.skyos"
         minSdk = 26
-        targetSdk = 36
+        targetSdk = 37
         // Source of truth for Play versionName/versionCode; release scripts and verify_android_release_artifacts.sh read these.
         versionCode = 10059
         versionName = "1.0.7"
@@ -193,6 +192,7 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.9.0")
 
     testImplementation("junit:junit:4.13.2")
+    testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.10.2")
     androidTestImplementation("androidx.test.ext:junit:1.3.0")
     androidTestImplementation("androidx.test.espresso:espresso-core:3.7.0")
     androidTestImplementation("androidx.compose.ui:ui-test-junit4")

@@ -78,8 +78,8 @@ fun TrackRow(
     isPlaying: Boolean,
     isSelected: Boolean,
     onSelectTrack: () -> Unit,
-    onPlayToggle: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
+    onPlayToggle: (() -> Unit)? = null,
     presentation: TrackRowPresentation = TrackRowPresentation.Featured,
 ) {
     val context = LocalContext.current
@@ -396,6 +396,7 @@ fun TrackRow(
                                 accent = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.weight(1f),
                                 icon = if (playingSurface) Icons.Default.Pause else Icons.Default.PlayArrow,
+                                mediaAction = true,
                             )
                         }
 

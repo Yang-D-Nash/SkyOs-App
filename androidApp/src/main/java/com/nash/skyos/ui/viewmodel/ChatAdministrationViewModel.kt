@@ -6,6 +6,7 @@ import com.nash.skyos.model.chat.ChatAdministrationRepository
 import com.nash.skyos.model.chat.ChatOperations
 import com.nash.skyos.model.chat.ChatReport
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
@@ -13,17 +14,28 @@ import kotlinx.coroutines.launch
 
 data class ChatAdministrationState(val reports: List<ChatReport> = emptyList(), val cursor: String? = null,
     val detail: ChatReport? = null, val operations: ChatOperations? = null, val busy: Boolean = false,
-    val error: String? = null, val loaded: Boolean = false)
-class ChatAdministrationViewModel(private val repository: ChatAdministrationRepository) : ViewModel() {
+    val error: String? = null, val loaded: Boolean = false, val accessRevision: Long = 0)
+class ChatAdministrationViewModel(repository: ChatAdministrationRepository) : ViewModel() {
+    private val repository = com.nash.skyos.model.chat.SessionBoundChatAdministrationRepository(repository)
     private val mutable = MutableStateFlow(ChatAdministrationState())
     val state = mutable.asStateFlow()
+    private var generation = 0L
+    private var work: Job? = null
+    private val stopObservation = this.repository.observeAccessChanges { clearPrivateState() }
+    fun clearPrivateState() {
+        generation++; work?.cancel(); work = null
+        mutable.value = ChatAdministrationState(accessRevision = mutable.value.accessRevision + 1,
+            error = "Sitzung oder Berechtigung geändert. Ansicht neu öffnen und Serverstand laden.")
+    }
+    override fun onCleared() { stopObservation(); clearPrivateState(); super.onCleared() }
     private fun operation(body: suspend () -> Unit) {
         if (mutable.value.busy) return
         mutable.update { it.copy(busy = true, error = null) }
-        viewModelScope.launch {
+        val identity = generation
+        work = viewModelScope.launch {
             try { body() } catch (cancel: CancellationException) { throw cancel }
-            catch (error: Exception) { mutable.update { it.copy(error = error.localizedMessage ?: "Aktion nicht abgeschlossen. Bitte Serverstand neu laden.") } }
-            finally { mutable.update { it.copy(busy = false) } }
+            catch (error: Exception) { if (identity == generation) mutable.update { it.copy(error = error.localizedMessage ?: "Aktion nicht abgeschlossen. Bitte Serverstand neu laden.") } }
+            finally { if (identity == generation) mutable.update { it.copy(busy = false) } }
         }
     }
     fun reports(more: Boolean = false) = operation {

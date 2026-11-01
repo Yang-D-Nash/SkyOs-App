@@ -20,6 +20,7 @@ enum class AgentAutomationScope(val rawValue: String, val title: String) {
 }
 
 data class AgentUiState(
+    val accountRevision: Long = 0,
     val messages: List<AgentMessage> = emptyList(),
     val draft: String = "",
     val agentPhase: AgentInteractionPhase = AgentInteractionPhase.Idle,
@@ -55,6 +56,13 @@ data class AgentUiState(
     val successMessage: String? = null,
     val notes: List<NoteItem> = emptyList(),
     val notesErrorMessage: String? = null,
+)
+
+fun AgentUiState.forAccountChange(advanceRevision: Boolean): AgentUiState = copy(
+    accountRevision = accountRevision + if (advanceRevision) 1 else 0,
+    draft = "", messages = emptyList(), usageSnapshot = null, tasks = emptyList(), notes = emptyList(),
+    tasksErrorMessage = null, notesErrorMessage = null, errorMessage = null, successMessage = null,
+    shouldTriggerAutomation = false, agentPhase = AgentInteractionPhase.Idle, lastProviderNotice = "",
 )
 
 fun agentQuickPromptsFor(mode: AgentExecutionMode): List<String> = when (mode) {

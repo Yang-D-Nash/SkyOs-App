@@ -1,11 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="app_name" translatable="false">22kydwn</string>
-    <string name="attribution_core" translatable="false">Core app interactions</string>
-    <string name="attribution_media" translatable="false">Media playback and video</string>
-    <string name="attribution_auth" translatable="false">Authentication and sign-in</string>
-    <string name="attribution_commerce" translatable="false">Store and checkout</string>
-    <string name="attribution_ai" translatable="false">AI and automation tools</string>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="home_music_explore">Découvrir la musique</string>
+    <!-- Lint exclusions below preserve intentional ASCII URI, credential and identifier examples. -->
+    <string name="attribution_core">Core app interactions</string>
+    <string name="attribution_media">Media playback and video</string>
+    <string name="attribution_auth">Authentication and sign-in</string>
+    <string name="attribution_commerce">Store and checkout</string>
+    <string name="attribution_ai">AI and automation tools</string>
     <string name="brand_system_name">22kydwn</string>
     <string name="brand_product_name">Skydown</string>
     <string name="brand_music_name">ZweiZwei / 22</string>
@@ -130,7 +131,7 @@
     <string name="notes_empty">No notes yet</string>
     <string name="notes_saved">Note saved</string>
     <string name="notes_input_title_hint">Note title (e.g. Project ideas)</string>
-    <string name="notes_input_content_hint">Write a quick note...</string>
+    <string name="notes_input_content_hint">Write a quick note…</string>
     <string name="notes_input_add">Add note</string>
     <string name="notes_field_title">Title</string>
     <string name="notes_field_content">Content</string>
@@ -456,8 +457,8 @@
     <string name="home_owner_workflows_subtitle">Opens AI → Agent with a seeded prompt. Tap compose to send, read the reply, then save in Tasks or Notes from the AI productivity dock—or add reminders from Home.</string>
     <string name="home_owner_workflows_private_analysis">Private</string>
     <string name="home_owner_workflows_group_update">Team</string>
-    <string name="home_owner_workflows_progress">Creating founder briefing...</string>
-    <string name="home_owner_workflows_creating">Creating...</string>
+    <string name="home_owner_workflows_progress">Creating founder briefing…</string>
+    <string name="home_owner_workflows_creating">Creating…</string>
     <string name="home_owner_workflows_plan">Plan</string>
     <string name="home_owner_workflows_followup">Follow-up</string>
     <string name="home_owner_workflows_summarize">Summarize</string>
@@ -548,6 +549,7 @@
     <string name="order_state_canceled">Annulée</string>
     <plurals name="order_pill_order_count">
         <item quantity="one">%d commande</item>
+        <item quantity="many">%d commandes</item>
         <item quantity="other">%d commandes</item>
     </plurals>
 
@@ -729,7 +731,7 @@
     <string name="settings_invoice_support_email">Support / invoice email</string>
     <string name="settings_save_shipping_invoice">Save shipping &amp; invoice</string>
     <string name="settings_ref_drive_or_asset">Drive or asset link</string>
-    <string name="settings_ref_drive_link_placeholder">https://drive.google.com/...</string>
+    <string tools:ignore="TypographyEllipsis" name="settings_ref_drive_link_placeholder">https://drive.google.com/...</string>
     <string name="settings_ref_naming_prefix">Naming prefix</string>
     <string name="settings_ref_naming_prefix_placeholder">e.g. skydown_drop_</string>
     <string name="settings_ref_label">Reference %1$d</string>
@@ -772,7 +774,7 @@
     <string name="settings_ai_faq_system_instruction">FAQ system instruction</string>
     <string name="settings_ai_faq_owner_knowledge">FAQ / owner knowledge</string>
     <string name="settings_ai_asset_library">Asset / reference library</string>
-    <string name="settings_ai_asset_library_placeholder">e.g. https://mega.nz/folder/...</string>
+    <string tools:ignore="TypographyEllipsis" name="settings_ai_asset_library_placeholder">e.g. https://mega.nz/folder/...</string>
     <string name="settings_ai_asset_notes">Asset notes for bot, visuals, and agent</string>
     <string name="settings_ai_save_instructions">Save AI instructions</string>
     <string name="settings_ai_preview">Preview</string>
@@ -844,7 +846,7 @@
     <string name="settings_legal_master22_meaning">Master number 22 — meaning</string>
     <string name="settings_legal_manifesto">Who we are (manifesto)</string>
     <string name="settings_legal_symbol_code">Symbol code (numeric)</string>
-    <string name="settings_legal_symbol_code_placeholder">e.g. 1337-514-731</string>
+    <string tools:ignore="TypographyDashes" name="settings_legal_symbol_code_placeholder">e.g. 1337-514-731</string>
     <string name="settings_legal_leet_code">Leet code</string>
     <string name="settings_legal_leet_code_placeholder">e.g. 7H3_F4LL_0F_H34/3N</string>
     <string name="settings_legal_code_explanation">Code explanation</string>
@@ -1501,10 +1503,10 @@ Message :
     <string name="shop_admin_store_control_title">Store control</string>
     <string name="shop_admin_store_control_subtitle">Store status and refresh.</string>
     <string name="shop_admin_tag">ADMIN</string>
-    <string name="shop_admin_store_updating">Updating store...</string>
+    <string name="shop_admin_store_updating">Updating store…</string>
     <string name="shop_admin_store_close">Close store</string>
     <string name="shop_admin_store_open">Open store</string>
-    <string name="shop_admin_store_loading">Store loading...</string>
+    <string name="shop_admin_store_loading">Store loading…</string>
     <string name="shop_admin_store_refresh">Refresh store</string>
     <string name="shop_welcome_all_drops">Welcome to the store · All drops</string>
     <string name="shop_lane_active_label">Active · %1$s</string>
@@ -1559,7 +1561,7 @@ Message :
     <string name="artist_topbar_subtitle_brand_page">%1$s artist page</string>
     <string name="artist_feedback_page_saved">Artist page saved.</string>
     <string name="artist_feedback_page_save_failed">Artist page could not be saved.</string>
-    <string name="artist_action_saving">Saving...</string>
+    <string name="artist_action_saving">Saving…</string>
     <string name="artist_action_edit">Edit</string>
     <string name="artist_contact_title">Contact</string>
     <string name="artist_studio_editor_title">Studio texts &amp; card</string>
@@ -1648,7 +1650,7 @@ Message :
     <string name="agent_workflow_start">Start workflow</string>
     <string name="agent_workflow_attached">will be included</string>
     <string name="agent_workflow_provider">Activepieces</string>
-    <string name="agent_streaming_status">22kydwn Agent is structuring the response...</string>
+    <string name="agent_streaming_status">22kydwn Agent is structuring the response…</string>
     <string name="agent_feedback_copied">Response copied.</string>
     <string name="agent_action_copy">Copy</string>
     <string name="agent_action_share">Share</string>
@@ -1668,7 +1670,7 @@ Message :
     <string name="video_public_equipment_drones_title">Drones</string>
     <string name="video_public_equipment_drones_detail">DJI Neo and DJI Avata 2 for moving aerial shots and FPV looks.</string>
     <string name="video_public_equipment_camera_title">Camera</string>
-    <string name="video_public_equipment_camera_detail">Sony FX30 with Sigma 18-50 mm f/2.8 plus gimbals for clean motion shots.</string>
+    <string name="video_public_equipment_camera_detail">Sony FX30 with Sigma 18–50 mm f/2.8 plus gimbals for clean motion shots.</string>
     <string name="video_public_equipment_mobile_title">Mobile capture</string>
     <string name="video_public_equipment_mobile_detail">iPhone 16 Pro with Apple Log for flexible, fast shoots.</string>
     <string name="video_public_equipment_post_title">Post production</string>
@@ -1898,7 +1900,6 @@ Message :
     <string name="shop_toast_added_to_cart">Added to cart.</string>
     <string name="shop_error_variant_add_failed">The variant could not be added.</string>
     <string name="shop_error_store_status_load_failed">Store status could not be loaded.</string>
-    <string name="shop_toast_sync_loading">Loading Shopify catalog...</string>
     <string name="shop_toast_sync_reloaded">Shopify catalog reloaded.</string>
     <string name="shop_toast_sync_loaded_from_store">Shopify catalog loaded directly from store.</string>
     <!-- Viewmodel localization additions -->
@@ -2112,4 +2113,129 @@ Message :
     <string name="home_signal_commerce">Commerce : %1$s</string>
     <string name="home_signal_system_sync_paused">Système : la synchronisation est en pause.</string>
     <string name="home_signal_system_error">Système : %1$s</string>
+    <string name="common_action_busy">Opération en cours</string>
+    <string name="shop_scene_title">Votre prochaine pièce.</string>
+    <string name="shop_scene_subtitle">Nos créations. Votre choix.</string>
+    <string name="shop_scene_featured">Dans la collection</string>
+    <string name="shop_scene_open">Voir la pièce</string>
+    <string name="shop_gallery_generic_color_hint">Vue générale du produit · Aucune image spécifique à la couleur choisie pour le moment.</string>
+    <string name="shop_scene_collections">Choisir une collection</string>
+    <string name="video_selection_unavailable_title">Vidéo absente du catalogue</string>
+    <string name="video_selection_unavailable_message">La vidéo sélectionnée est indisponible dans le catalogue actuel. Choisissez une autre vidéo. Aucune lecture automatique.</string>
+    <string name="video_selection_checking_title">Vérification de la sélection</string>
+    <string name="video_selection_checking_message">Votre sélection est conservée. Vous pourrez continuer après confirmation du catalogue.</string>
+    <string name="music_scene_original">Ouvrir la source</string>
+    <string name="music_scene_preview">Extrait audio</string>
+    <string name="music_player_play_preview">Écouter un extrait</string>
+    <string name="music_player_stop_preview">Arrêter la lecture</string>
+    <string name="music_player_retry_preview">Réessayer la lecture</string>
+    <string name="music_player_waiting">En attente de lecture</string>
+    <string name="music_player_playing">Lecture en cours</string>
+    <string name="music_player_failed">Extrait indisponible · Réessayer</string>
+    <string name="music_preview_unavailable">Aucun extrait audio disponible</string>
+    <string name="shop_cart_add_action_add_to_cart">Ajouter au panier</string>
+    <string name="shop_cart_add_success_title">Dans ton panier</string>
+    <string name="shop_cart_add_success_detail">Ta sélection est enregistrée. Le paiement se fait à la commande.</string>
+    <string name="shop_cart_add_failure_title">Non ajouté</string>
+    <string name="shop_cart_add_action_continue">Continuer à explorer</string>
+    <string name="shop_cart_add_action_open_cart">Voir le panier</string>
+    <string name="shop_cart_add_ready_detail">Ajouter au panier. Aucun achat pour le moment.</string>
+    <string name="shop_cart_add_quantity_limit">10 articles maximum par variante. Ta sélection précédente est conservée.</string>
+    <string name="shop_cart_add_capacity_limit">100 variantes maximum dans le panier. Vérifie ta sélection précédente.</string>
+    <string name="shop_cart_add_storage_error">Ta sélection ne peut pas être enregistrée de façon sûre. Ton panier précédent est conservé. Réessaie.</string>
+    <string name="shop_cart_add_state_changed">La boutique ou le compte a changé. Ta sélection est conservée. Vérifie le statut.</string>
+    <string name="music_player_pause">Mettre en pause</string>
+    <string name="music_player_paused">Extrait en pause</string>
+    <string name="music_player_resume">Reprendre la lecture</string>
+    <string name="music_player_close">Fermer le lecteur</string>
+    <string name="home_cinema_title">QUAND\nLE CIEL\nTOMBE.</string>
+    <string name="home_cinema_subtitle">Un nouvel horizon se révèle.\nBienvenue dans notre monde.</string>
+    <string name="home_cinema_eyebrow">Musique · Film · Notre voie</string>
+    <string name="home_cinema_action_music">Découvrir la musique</string>
+    <string name="home_cinema_action_film">Films et vidéos</string>
+    <string name="home_cinema_action_pieces">Nos créations</string>
+    <string name="chat_composer_message">Message</string>
+    <string name="chat_composer_send">Envoyer le message</string>
+    <string name="chat_composer_sending">Envoi en cours</string>
+    <string name="chat_composer_too_long">2 000 caractères maximum. Raccourcissez le message avant de l’envoyer.</string>
+    <string name="chat_composer_sending_help">Envoi… En cas d’échec, votre brouillon sera conservé.</string>
+    <string name="chat_composer_busy_help">Veuillez patienter… Vous pouvez continuer à écrire.</string>
+    <string name="chat_composer_ready_help">Touchez la flèche pour envoyer.</string>
+    <string name="shop_selection_title">Votre sélection</string>
+    <string name="shop_selection_color">Couleur</string>
+    <string name="shop_selection_size">Taille</string>
+    <string name="shop_selection_choose_color">Choisir une couleur</string>
+    <string name="shop_selection_choose_size">Choisir une taille</string>
+    <string name="shop_selection_quantity">Quantité</string>
+    <string name="shop_selection_one_color">Une couleur est actuellement proposée.</string>
+    <string name="shop_selection_no_sizes">Aucune taille n’est encore renseignée pour cette sélection.</string>
+    <string name="profile_action_remove_avatar_detail">Votre photo de profil sera supprimée. Votre compte sera conservé.</string>
+    <string name="chat_connection_connecting">Connexion…</string>
+    <string name="chat_connection_unavailable">Vérifier la connexion</string>
+    <string name="home_reminder_form_help">Saisissez un nom, une date et une heure. Les notifications dépendent des réglages du système.</string>
+    <string name="home_reminder_form_future">Choisissez une date et une heure futures.</string>
+    <string name="home_reminder_form_unconfirmed">Enregistrement non confirmé. Vos saisies sont conservées. Vérifiez la vue d’ensemble avant de réessayer.</string>
+    <string name="home_reminder_form_title_limit">Limitez le titre à 180 caractères.</string>
+    <string name="feedback_state_neutral">Information</string>
+    <string name="feedback_state_success">Réussite</string>
+    <string name="feedback_state_warning">À noter</string>
+    <string name="feedback_state_error">Erreur</string>
+    <string name="feedback_state_loading">Chargement</string>
+    <string name="billing_review_filter_title">Environnement de paiement</string>
+    <string name="order_details_show">Afficher les détails</string>
+    <string name="home_composition_film">Films</string>
+    <string name="home_composition_pieces">Pieces</string>
+    <string name="home_composition_studio">Studio</string>
+    <string name="home_composition_workspace">Votre espace</string>
+    <string name="home_composition_workspace_summary">Rappels, tâches et notes</string>
+    <string name="home_composition_world_projects">Univers et projets</string>
+    <string name="home_composition_media">Découvrir</string>
+    <string name="home_composition_collapsed">Réduit</string>
+    <string name="home_composition_expanded">Développé</string>
+    <string name="home_composition_world_summary">Services, projets et liens des artistes</string>
+    <string name="home_capture_reminder">Rappel</string>
+    <string name="home_capture_task">Tâche</string>
+    <string name="home_capture_note">Note</string>
+    <string name="home_capture_upcoming">À venir</string>
+    <string name="home_capture_tasks">Tâches</string>
+    <string name="home_capture_notes">Notes</string>
+    <string name="settings_personal_profile">Profil</string>
+    <string name="settings_personal_membership">Abonnement</string>
+    <string name="settings_personal_notifications">Alertes</string>
+    <string name="settings_personal_appearance">Apparence</string>
+    <string name="settings_personal_help">Aide</string>
+    <string name="settings_personal_account_actions">Gérer le compte</string>
+    <string name="ai_workspace_help">Aide de l’app</string>
+    <string name="ai_workspace_actions">Options du chat</string>
+    <string name="ai_workspace_ideas">Idées pour commencer</string>
+    <string name="shop_image_inspect">Examiner le produit</string>
+    <string name="shop_image_zoom_hint">Écartez deux doigts ou touchez deux fois pour zoomer</string>
+    <string name="shop_image_reset">Réinitialiser le zoom</string>
+    <string name="studio_profile_editing">Enregistrez ou abandonnez vos modifications avant de changer de section.</string>
+    <string name="studio_world_credit">Recording · Yang D. Nash\nMixing &amp; Mastering · Nicma</string>
+    <string name="ai_hub_access_details">Accès à l’IA et informations</string>
+    <string name="studio_services_title">Votre son. La prochaine étape.</string>
+    <string name="studio_services_subtitle">Production · Enregistrement · Mixage · Mastering</string>
+    <string name="studio_services_contact_hint">Pour le contenu et les disponibilités, utilisez les liens de contact du studio. Consulter ces services ne constitue pas une réservation.</string>
+    <string name="shop_image_zoom_in">Agrandir</string>
+    <string name="ai_workspace_usage_details">Offre et utilisation</string>
+    <string name="ai_workspace_workflows">Workflows</string>
+    <string name="studio_world_about_more">En savoir plus sur le studio</string>
+    <string name="studio_world_about_less">Afficher moins</string>
+    <string name="studio_services_next_step">Choisissez un service et contactez le studio ci-dessus pour le contenu et les disponibilités. Aucune réservation ici.</string>
+    <string name="studio_contact_title">Contact</string>
+    <string name="settings_personal_choose">Choisir une section</string>
+    <string name="settings_personal_context_profile">Profil et accès au compte.</string>
+    <string name="settings_personal_context_membership">Offre, utilisation et achats.</string>
+    <string name="settings_personal_context_notifications">Notifications et langue de l’appareil.</string>
+    <string name="settings_personal_context_appearance">Clair, sombre ou automatique.</string>
+    <string name="settings_personal_context_help">Réponses, confidentialité et informations légales.</string>
+    <string name="ai_thread_next_draft_placeholder">Préparez votre prochain message…</string>
+    <string name="ai_composer_new_chat_hint">Cet éditeur commence un nouveau chat. Utilisez le champ de message pour poursuivre cette conversation.</string>
+    <string name="shop_image_zoom_out">Réduire</string>
+    <string name="shop_image_zoom_level">Zoom</string>
+    <string name="shop_image_previous">Image précédente</string>
+    <string name="shop_image_next">Image suivante</string>
+    <string name="shop_image_unavailable">Image du produit indisponible</string>
+    <string name="shop_image_position">Image %1$d sur %2$d</string>
 </resources>

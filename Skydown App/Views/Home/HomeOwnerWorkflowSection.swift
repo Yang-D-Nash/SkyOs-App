@@ -21,24 +21,13 @@ struct HomeOwnerWorkflowSection: View {
                 .fixedSize(horizontal: false, vertical: true)
 
             if founderBriefingModeInFlight != nil {
-                HStack(spacing: 6) {
-                    SkydownPremiumCircularProgress(
-                        tint: AppColors.accentMystic(for: colorScheme),
-                        colorScheme: colorScheme,
-                        scale: 0.62
-                    )
-                    Text(AppLocalized.text("home.owner.founder.progress", fallback: "Composing your intelligence briefing…"))
-                        .font(.caption2.weight(.semibold))
-                        .foregroundColor(AppColors.accentMystic(for: colorScheme))
-                }
+                SkydownStatePanel(title: "Briefing wird vorbereitet",
+                    message: "Noch ist kein neuer Bericht bestätigt. Bitte nicht doppelt anfordern.",
+                    colorScheme: colorScheme, isLoading: true)
             } else if let founderBriefingFeedbackMessage {
-                Text(founderBriefingFeedbackMessage)
-                    .font(.caption2.weight(.semibold))
-                    .foregroundColor(
-                        founderBriefingFeedbackStyle == .error ?
-                            AppColors.error(for: colorScheme) :
-                            AppColors.accentMystic(for: colorScheme)
-                    )
+                SkydownStatePanel(title: founderBriefingFeedbackStyle == .error ? "Briefing nicht bestätigt" : "Briefing-Hinweis",
+                    message: founderBriefingFeedbackMessage + "\n\nEin Bericht ist eine Momentaufnahme. Prüfe Datum und Datenstatus vor dem Teilen.",
+                    colorScheme: colorScheme, tone: founderBriefingFeedbackStyle == .error ? .error : .neutral)
             }
 
             SkydownActionGroup {

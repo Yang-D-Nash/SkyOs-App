@@ -1,4 +1,5 @@
 package com.nash.skyos.ui.viewmodel
+import com.nash.skyos.ui.model.forAccountChange
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -100,6 +101,7 @@ class AiViewModel(
                 }
                 if (userKey != currentUserKey || userId != currentUserId) {
                     invalidateConversation(cancelActiveRequest = true)
+                    _uiState.update { it.forAccountChange(advanceRevision = currentUserKey != null) }
                     remoteHistoryListener?.remove()
                     remoteHistoryListener = null
                     currentUserId = userId
@@ -275,6 +277,7 @@ class AiViewModel(
                         usageSnapshot = result.usage,
                         lastDecision = result.decision,
                         botPhase = resolveTerminalPhase(result.decision),
+                        draft = resolveTerminalPhase(result.decision).draftAfterResponse(it.draft, trimmedPrompt),
                     )
                 }
             } catch (error: Throwable) {
@@ -303,6 +306,7 @@ class AiViewModel(
                     it.copy(
                         botPhase = resolveTerminalPhase(decision),
                         errorMessage = assistantText,
+                        draft = it.draft.ifBlank { trimmedPrompt },
                         lastDecision = decision,
                     )
                 }
@@ -372,6 +376,7 @@ class AiViewModel(
                         usageSnapshot = result.usage,
                         lastDecision = result.decision,
                         botPhase = resolveTerminalPhase(result.decision),
+                        draft = resolveTerminalPhase(result.decision).draftAfterResponse(it.draft, trimmedPrompt),
                     )
                 }
             } catch (error: Throwable) {
@@ -400,6 +405,7 @@ class AiViewModel(
                     it.copy(
                         botPhase = resolveTerminalPhase(decision),
                         errorMessage = assistantText,
+                        draft = it.draft.ifBlank { trimmedPrompt },
                         lastDecision = decision,
                     )
                 }
@@ -432,6 +438,7 @@ class AiViewModel(
     }
 
     fun openConversation(sessionId: String) {
+        if (_uiState.value.botPhase.isBusy) return
         if (sessionId == currentSessionId) return
         invalidateConversation(cancelActiveRequest = true)
         currentSessionId = sessionId

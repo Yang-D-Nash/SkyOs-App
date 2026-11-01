@@ -2,6 +2,21 @@ import SwiftUI
 
 struct YouTubeEmbedPlayerView: View {
     let item: SkydownYouTubeVideoItem
+
+    var body: some View {
+        YouTubeEmbedPlayerContent(item: item)
+            .id(YouTubePlayerIdentity(id: item.id, url: item.urlString))
+    }
+}
+
+private struct YouTubePlayerIdentity: Hashable {
+    let id: String
+    let url: String
+}
+
+/// Playback/loading/menu state belongs to one exact public clip, not the reused sheet slot.
+private struct YouTubeEmbedPlayerContent: View {
+    let item: SkydownYouTubeVideoItem
     @State private var loadError: String?
     @State private var reloadID = UUID()
     @State private var isLoading = true
@@ -23,10 +38,28 @@ struct YouTubeEmbedPlayerView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingRelaxed) {
+                    VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingMicro) {
+                        Text(item.title.isEmpty ? "YouTube" : item.title)
+                            .font(AppTypography.cardTitle)
+                            .foregroundStyle(AppColors.text(for: colorScheme))
+                            .fixedSize(horizontal: false, vertical: true)
+                            .accessibilityAddTraits(.isHeader)
+                        if !item.subtitle.isEmpty {
+                            Text(item.subtitle)
+                                .font(AppTypography.bodyCaption)
+                                .foregroundStyle(AppColors.secondaryText(for: colorScheme))
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
                     if let embedURL {
+                        let attempt = reloadID
                         ExternalVideoEmbedSurface(urlString: embedURL.absoluteString,
-                            onLoadError: { loadError = $0 }, onLoadingChange: {
-                                isLoading = $0
+                            onLoadError: { error in
+                                guard attempt == reloadID else { return }
+                                loadError = error
+                            }, onLoadingChange: { loading in
+                                guard attempt == reloadID else { return }
+                                isLoading = loading
                                 loadSlow = false
                             })
                             .id(reloadID)
@@ -48,13 +81,16 @@ struct YouTubeEmbedPlayerView: View {
                     }
 
                     if embedURL != nil && isLoading && loadError == nil {
-                        Text(loadSlow
-                            ? AppLocalized.text("videohub.youtube.slow", fallback: "Loading is taking longer. You can reload or open YouTube.")
-                            : AppLocalized.text("videohub.youtube.loading", fallback: "Loading player…"))
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
-                            .fixedSize(horizontal: false, vertical: true)
-                            .accessibilityElement(children: .combine)
+                        HStack(alignment: .top, spacing: SkydownLayout.stackSpacingCompact) {
+                            ProgressView().tint(AppColors.secondaryText(for: colorScheme)).accessibilityHidden(true)
+                            Text(loadSlow
+                                ? AppLocalized.text("videohub.youtube.slow", fallback: "Loading is taking longer. You can reload or open YouTube.")
+                                : AppLocalized.text("videohub.youtube.loading", fallback: "Loading player…"))
+                                .font(AppTypography.bodyCaption)
+                                .foregroundStyle(AppColors.secondaryText(for: colorScheme))
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        .accessibilityElement(children: .combine)
                     }
                     if let loadError {
                         Label(loadError, systemImage: "exclamationmark.triangle")
@@ -63,31 +99,15 @@ struct YouTubeEmbedPlayerView: View {
                             .fixedSize(horizontal: false, vertical: true)
                             .accessibilityElement(children: .combine)
                     }
-                    if embedURL != nil {
+                    if embedURL != nil && (loadSlow || loadError != nil) {
                         Text(AppLocalized.text("videohub.youtube.restrictions",
                             fallback: "Falls YouTube die Wiedergabe hier einschränkt, kannst du das Video direkt in YouTube öffnen. Einbettungs-, Alters- oder Regionsbeschränkungen kann die App nicht aufheben."))
                             .font(.caption).foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true)
-                        Button(AppLocalized.text("videohub.youtube.reload", fallback: "Player neu laden"), systemImage: "arrow.clockwise") {
-                            loadError = nil
-                            isLoading = true
-                            loadSlow = false
-                            reloadID = UUID()
-                        }
+                        Button(AppLocalized.text("videohub.youtube.reload", fallback: "Player neu laden"),
+                            systemImage: "arrow.clockwise", action: reloadPlayer)
                         .frame(minHeight: SkydownLayout.minimumTouchTarget)
                         .accessibilityIdentifier("video.player.reload")
-                    }
-
-                    VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingMicro) {
-                        Text(item.title.isEmpty ? "YouTube" : item.title)
-                            .font(AppTypography.cardTitle)
-                            .foregroundColor(AppColors.text(for: colorScheme))
-
-                        if !item.subtitle.isEmpty {
-                            Text(item.subtitle)
-                                .font(.subheadline)
-                                .foregroundColor(AppColors.secondaryText(for: colorScheme))
-                        }
                     }
 
                     if let watchURL {
@@ -96,52 +116,70 @@ struct YouTubeEmbedPlayerView: View {
                             systemImage: "arrow.up.right.square",
                             accent: AppColors.youtube(for: colorScheme),
                             colorScheme: colorScheme,
-                            font: .headline,
+                            role: .muted,
+                            font: .body.weight(.semibold),
                             cornerRadius: SkydownLayout.denseRadius,
-                            verticalPadding: 13,
+                            verticalPadding: 10,
+                            expandToFullWidth: false,
                             action: {
                                 SkydownMediaPlaybackCoordinator.shared.stopAll()
+                                dismiss()
                                 openURL(watchURL)
                             }
                         )
+                        .accessibilityIdentifier("video.player.external")
                     }
                 }
                 .padding(.horizontal, SkydownLayout.screenHorizontalPadding)
                 .padding(.top, SkydownLayout.screenTopPadding)
                 .padding(.bottom, SkydownLayout.screenBottomPadding)
             }
-            .background(
-                AppColors.screenGradient(
-                    for: colorScheme,
-                    secondaryAccent: AppColors.youtube(for: colorScheme)
-                )
-                .ignoresSafeArea()
-            )
-            .navigationTitle(item.title.isEmpty ? "YouTube" : item.title)
+            .background(SkydownScreenBackground(colorScheme: colorScheme, world: .video))
+            .navigationTitle(AppLocalized.text("videohub.nav.title", fallback: "Video"))
             .task(id: item.urlString + reloadID.uuidString + String(isLoading)) {
+                let attempt = reloadID
                 guard embedURL != nil, isLoading, loadError == nil else { return }
                 do { try await Task.sleep(for: .seconds(20)) } catch { return }
-                guard !Task.isCancelled, isLoading, loadError == nil else { return }
+                guard !Task.isCancelled, attempt == reloadID, isLoading, loadError == nil else { return }
                 loadSlow = true
             }
             .navigationBarTitleDisplayMode(.inline)
             .skydownNavigationChrome(colorScheme: colorScheme)
             .toolbar {
+                if embedURL != nil {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Menu {
+                            Button(AppLocalized.text("videohub.youtube.reload", fallback: "Player neu laden"),
+                                systemImage: "arrow.clockwise", action: reloadPlayer)
+                                .accessibilityIdentifier("video.player.menu.reload")
+                        } label: {
+                            Image(systemName: "ellipsis")
+                                .frame(minWidth: SkydownLayout.minimumTouchTarget,
+                                       minHeight: SkydownLayout.minimumTouchTarget)
+                        }
+                        .accessibilityLabel(AppLocalized.text("video.player.more", fallback: "Weitere Videoaktionen"))
+                        .accessibilityIdentifier("video.player.more")
+                        .id(reloadID)
+                    }
+                }
                 ToolbarItem(placement: .topBarTrailing) {
-                    SkydownBrandActionButton(
-                        title: AppLocalized.text("common.done", fallback: "Fertig"),
-                        accent: AppColors.accent(for: colorScheme),
-                        colorScheme: colorScheme,
-                        role: .muted,
-                        font: .subheadline.weight(.semibold),
-                        cornerRadius: SkydownLayout.denseRadius,
-                        verticalPadding: 8,
-                        expandToFullWidth: false,
+                    SkydownToolbarAction(
+                        title: AppLocalized.text("common.close", fallback: "Schließen"),
+                        systemImage: "xmark",
+                        prefersIconOnly: true,
                         action: { dismiss() }
                     )
-                    .skydownInteractiveFeedback()
+                    .accessibilityIdentifier("video.player.close")
                 }
             }
         }
+    }
+
+    private func reloadPlayer() {
+        guard embedURL != nil else { return }
+        loadError = nil
+        isLoading = true
+        loadSlow = false
+        reloadID = UUID()
     }
 }

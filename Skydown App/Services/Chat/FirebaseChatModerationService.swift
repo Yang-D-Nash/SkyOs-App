@@ -1,23 +1,25 @@
 import Foundation
-import FirebaseAuth
 import FirebaseFunctions
 
 @MainActor
 final class FirebaseChatModerationService: ChatModerationServing {
-    private let uid: String
     private let functions: Functions
+    private let access: FirebaseOwnerAccessBinding
+    func setAccessChangeHandler(_ handler: (() -> Void)?) { access.onChange = handler }
 
     init(uid: String, functions: Functions = Functions.functions(region: "us-central1")) {
-        self.uid = uid
         self.functions = functions
+        access = FirebaseOwnerAccessBinding(uid: uid)
     }
 
     private func call(_ action: String, _ values: [String: Any]) async throws -> [String: Any] {
-        guard Auth.auth().currentUser?.uid == uid else { throw CancellationError() }
+        let captured = try access.capture()
         var payload = values
         payload["action"] = action
-        let result = try await functions.httpsCallable("directChatModeration").call(payload)
-        guard Auth.auth().currentUser?.uid == uid, !Task.isCancelled else { throw CancellationError() }
+        let result: HTTPSCallableResult
+        do { result = try await functions.httpsCallable("directChatModeration").call(payload) }
+        catch { try access.rethrowFailure(error, captured: captured) }
+        try access.validate(captured)
         guard let data = result.data as? [String: Any] else { throw URLError(.cannotParseResponse) }
         return data
     }

@@ -1,10 +1,31 @@
 package com.nash.skyos.ui.screen
+import com.nash.skyos.ui.component.NotificationInboxHeader
+import com.nash.skyos.ui.component.skydownAtmosphereBackground
+import com.nash.skyos.ui.component.SkydownAtmosphereWorld
+import com.nash.skyos.ui.component.skydownTopBarColors
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.runtime.saveable.rememberSaveable
+import com.nash.skyos.ui.component.skydownTween
+import androidx.compose.ui.res.stringResource
+import com.nash.skyos.R
+import com.nash.skyos.ui.component.BrandActionButton
+import androidx.compose.material.icons.filled.ExpandMore
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import android.Manifest
+import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -23,9 +44,6 @@ import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -64,7 +82,12 @@ import com.nash.skyos.model.chat.ChatSummary
 import com.nash.skyos.model.chat.SupportTicket
 import com.nash.skyos.data.repository.FirebaseSupportChatRepository
 import com.nash.skyos.ui.viewmodel.SupportChatViewModel
-import com.nash.skyos.ui.component.DirectChatNotice
+import com.nash.skyos.ui.component.SkydownPremiumStatePanel
+import com.nash.skyos.ui.component.SkydownFeedbackTone
+import com.nash.skyos.ui.component.skydownSelectionFeedback
+import com.nash.skyos.ui.component.rememberSkydownReduceMotion
+import com.nash.skyos.ui.component.skydownTween
+import com.nash.skyos.ui.component.SkydownMotionTokens
 import com.nash.skyos.ui.viewmodel.AppNotificationViewModel
 import com.nash.skyos.ui.viewmodel.DirectChatViewModel
 import java.text.DateFormat
@@ -130,8 +153,9 @@ fun AppNotificationFeature(uid: String?, onOpenOrders: (String) -> Unit, onOpenS
 private fun AppNotificationScreen(model: AppNotificationViewModel, initialEvent: String?, onOpenChat: (ChatSummary) -> Unit,
     onOpenOrders: (String) -> Unit, onOpenSupport: () -> Unit, onOpenTicket: (SupportTicket) -> Unit) {
     val state by model.state.collectAsStateWithLifecycle()
+    val reduceMotion = rememberSkydownReduceMotion()
     var filter by remember { mutableStateOf("all") }
-    var filterMenu by remember { mutableStateOf(false) }
+    var showsCategories by rememberSaveable { mutableStateOf(false) }
     val filters = listOf("all" to "Alle", "unread" to "Ungelesen", "chats" to "Chats", "orders" to "Bestellungen", "support" to "Support")
     val visibleItems = state.items.filter { filter == "all" || if (filter == "unread") !it.read else it.category == filter }
     val context = LocalContext.current
@@ -151,54 +175,87 @@ private fun AppNotificationScreen(model: AppNotificationViewModel, initialEvent:
     LaunchedEffect(state.loaded, state.busy, initialEvent) {
         if (state.loaded && !state.busy && !initialConsumed && initialEvent != null) { initialConsumed = true; open(initialEvent) }
     }
-    Scaffold(topBar = { TopAppBar(title = { Text("Benachrichtigungen") }, navigationIcon = {
+    Scaffold(containerColor = androidx.compose.ui.graphics.Color.Transparent, topBar = { TopAppBar(title = { Text("Benachrichtigungen") }, colors = skydownTopBarColors(), navigationIcon = {
         IconButton(onClick = AppNotificationCoordinator::close) { Icon(Icons.Default.Close, "Schließen") }
-    }, actions = { IconButton(onClick = { model.load() }, enabled = !state.busy) { Icon(Icons.Default.Refresh, "Aktualisieren") } }) }) { padding ->
-        LazyColumn(Modifier.fillMaxSize().padding(padding), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    }, actions = { IconButton(onClick = { model.load() }, enabled = !state.busy && !state.hasUnsavedPreferences) { Icon(Icons.Default.Refresh, "Aktualisieren") } }) }) { padding ->
+        LazyColumn(Modifier.fillMaxSize().padding(padding).skydownAtmosphereBackground(world = SkydownAtmosphereWorld.Connection).skydownSelectionFeedback(filter), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            item { NotificationInboxHeader(compact = state.items.isNotEmpty()) }
             item {
-                Text(if (state.enabled) "Versand freigegeben. Die Systemerlaubnis und deine Kategorien gelten zusätzlich."
+                Text(stringResource(R.string.notifications_inbox_delivery_title), style = MaterialTheme.typography.titleSmall)
+                Text(if (!state.loaded) stringResource(R.string.notifications_inbox_delivery_unknown)
+                    else if (state.enabled) "Versand freigegeben. Die Systemerlaubnis und deine Kategorien gelten zusätzlich."
                     else "Der neue Versand ist noch nicht freigegeben. Hier gespeicherte Einstellungen aktivieren keinen Serverversand.", style = MaterialTheme.typography.bodySmall)
                 TextButton(onClick = {
-                    if (shouldRequest) {
+                    if (shouldRequest && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                         NotificationPermissionCoordinator.markRequested(context)
                         requestPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
                     } else NotificationPermissionCoordinator.openNotificationSettings(context)
                 }) { Text(if (shouldRequest) "Mitteilungen erlauben" else "Mitteilungen in Android verwalten") }
             }
-            state.error?.let { message -> item { DirectChatNotice(message) } }
-            item { Text("Was möchtest du erhalten?", style = MaterialTheme.typography.titleMedium) }
-            listOf("chats", "orders", "support").forEach { category -> item {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text(when (category) { "chats" -> "Chats & Kontaktanfragen"; "orders" -> "Bestellungen & Zahlungen"; else -> "Support-Antworten" }, Modifier.weight(1f))
-                    Switch(checked = state.preferences[category] == true, onCheckedChange = { model.change(category, it) }, enabled = state.loaded && !state.busy)
-                }
+            state.error?.let { message -> item {
+                SkydownPremiumStatePanel(title = stringResource(R.string.feedback_state_error), body = message,
+                    tone = SkydownFeedbackTone.Error)
+                TextButton(onClick = { model.load() }, enabled = !state.busy && !state.hasUnsavedPreferences) { Text("Erneut laden") }
             } }
             item {
-                Button(onClick = model::save, enabled = state.loaded && !state.busy && state.hasUnsavedPreferences) { Text("Einstellungen speichern") }
-                if (state.hasUnsavedPreferences) {
-                    Text("Ungespeicherte Kategorieänderungen", style = MaterialTheme.typography.labelSmall)
-                    TextButton(onClick = model::discardPreferences, enabled = !state.busy) { Text("Änderungen verwerfen") }
+                TextButton(onClick = { showsCategories = !showsCategories }, modifier = Modifier.fillMaxWidth()
+                    .semantics { stateDescription = if (showsCategories) "Ausgeklappt" else "Eingeklappt" }) {
+                    Text(stringResource(R.string.notifications_inbox_categories))
+                    Icon(if (showsCategories) Icons.Default.ExpandLess else Icons.Default.ExpandMore, null)
                 }
-                state.feedback?.let { Text(it) }
+                AnimatedVisibility(showsCategories, enter = expandVertically(animationSpec = skydownTween(if (reduceMotion) 0 else SkydownMotionTokens.statusEnterDurationMillis)),
+                    exit = shrinkVertically(animationSpec = skydownTween(if (reduceMotion) 0 else SkydownMotionTokens.statusEnterDurationMillis))) {
+                    Column {
+                        listOf("chats", "orders", "support").forEach { category ->
+                            Row(Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                                .toggleable(state.preferences[category] == true, enabled = state.loaded && !state.busy,
+                                    role = Role.Switch, onValueChange = { model.change(category, it) }),
+                                horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                                Text(when (category) { "chats" -> "Chats & Kontaktanfragen"; "orders" -> "Bestellungen & Zahlungen"; else -> "Support-Antworten" }, Modifier.weight(1f))
+                                Switch(checked = state.preferences[category] == true, onCheckedChange = null,
+                                    enabled = state.loaded && !state.busy, modifier = Modifier.clearAndSetSemantics {})
+                            }
+                        }
+                    }
+                }
+            }
+            item {
+                if (state.hasUnsavedPreferences) {
+                    SkydownPremiumStatePanel(title = "Änderungen noch nicht gespeichert",
+                        body = "Die Schalter zeigen deine Auswahl. Erst Speichern übernimmt sie für dein Konto.", tone = SkydownFeedbackTone.Warning)
+                    BrandActionButton("Einstellungen speichern", onClick = model::save, accent = MaterialTheme.colorScheme.primary,
+                        enabled = state.loaded && !state.busy && state.hasUnsavedPreferences, modifier = Modifier.fillMaxWidth())
+                    TextButton(onClick = model::discardPreferences, enabled = !state.busy) { Text("Änderungen verwerfen") }
+                } else state.feedback?.let {
+                    SkydownPremiumStatePanel(title = it,
+                        body = "Deine Kategorien wurden übernommen. Die Systemerlaubnis und Serverfreigabe gelten weiterhin zusätzlich.", tone = SkydownFeedbackTone.Success)
+                }
                 Text("Erinnerungen bleiben bei deinen Aufgaben. Werbung und Releases werden nicht automatisch aktiviert. Vorschauen bleiben neutral.", style = MaterialTheme.typography.bodySmall)
             }
             item { Text("Deine Benachrichtigungen", style = MaterialTheme.typography.titleMedium) }
             item {
-                Box {
-                    TextButton(onClick = { filterMenu = true }) { Text("Verlauf: ${filters.first { it.first == filter }.second}") }
-                    DropdownMenu(expanded = filterMenu, onDismissRequest = { filterMenu = false }) {
-                        filters.forEach { (key, label) -> DropdownMenuItem(text = { Text(label) }, onClick = { filter = key; filterMenu = false }) }
-                    }
-                }
+                com.nash.skyos.ui.component.SkydownEditorChoiceField(label = "Verlauf filtern", value = filter,
+                    choices = filters, onChange = { filter = it })
                 Text("${state.items.count { !it.read }} ungelesen in ${state.items.size} geladenen Einträgen.", style = MaterialTheme.typography.labelSmall)
             }
-            if (state.busy) item { CircularProgressIndicator() }
-            if (state.loaded && state.items.isEmpty()) item { Text("Noch keine Benachrichtigungen.") }
-            if (state.loaded && state.items.isNotEmpty() && visibleItems.isEmpty()) item {
-                Text("Keine passenden Einträge geladen. Weitere Einträge können auf der nächsten Seite liegen.", style = MaterialTheme.typography.bodySmall)
+            if (state.busy) item {
+                SkydownPremiumStatePanel(title = if (state.loaded) "Bitte kurz warten" else "Mitteilungen werden geladen",
+                    body = if (state.loaded) "Deine Aktion wird verarbeitet. Bitte nicht mehrfach tippen." else "Deine Einstellungen und der Verlauf werden abgerufen.", loading = true)
+            }
+            if (state.loaded && !state.busy && state.error == null && state.items.isEmpty()) item {
+                SkydownPremiumStatePanel(title = "Noch keine Mitteilungen",
+                    body = "Neue Chat-, Bestell- und Supporthinweise erscheinen hier, sobald sie vorliegen.", icon = Icons.Default.Notifications)
+            }
+            if (state.loaded && !state.busy && state.error == null && state.items.isNotEmpty() && visibleItems.isEmpty()) item {
+                SkydownPremiumStatePanel(title = "Keine passenden Einträge geladen",
+                    body = "Wähle einen anderen Filter oder lade weitere Einträge, sofern eine nächste Seite verfügbar ist.", icon = Icons.Default.Notifications)
             }
             items(visibleItems, key = { it.id }) { item ->
-                OutlinedCard(onClick = { open(item.id) }, enabled = !state.busy, modifier = Modifier.fillMaxWidth()) {
+                OutlinedCard(onClick = { open(item.id) }, enabled = !state.busy, modifier = Modifier.fillMaxWidth().animateItem(
+                    fadeInSpec = if (reduceMotion) null else skydownTween(SkydownMotionTokens.statusEnterDurationMillis),
+                    placementSpec = if (reduceMotion) null else skydownTween(SkydownMotionTokens.microInteractionMillis),
+                    fadeOutSpec = if (reduceMotion) null else skydownTween(SkydownMotionTokens.statusExitDurationMillis),
+                )) {
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Row(Modifier.fillMaxWidth()) {
                             Text(item.title + if (item.read) "" else " · Neu", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))

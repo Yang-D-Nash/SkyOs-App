@@ -12,81 +12,6 @@ import FirebaseFirestore
 import FirebaseStorage
 import UniformTypeIdentifiers
 
-@MainActor
-class MusicViewModel: ObservableObject {
-    @Published var tracks: [Track] = []
-    @Published var isSpotifyConnected = false
-    @Published var isConnectingSpotify = false
-    @Published var isLoadingTracks = false
-
-    // Toast
-    @Published var toastMessage = ""
-    @Published var showToast = false
-    @Published var toastStyle: ToastStyle = .info
-    private let musicService: MusicServicing
-
-    init(musicService: MusicServicing = SpotifyMusicService()) {
-        self.musicService = musicService
-        self.isSpotifyConnected = musicService.isConnected
-    }
-
-    func connectSpotify() async {
-        isConnectingSpotify = true
-        do {
-            try await musicService.connect()
-            isSpotifyConnected = musicService.isConnected
-            showUserToast("Spotify ist bereit. Du kannst nahtlos weiterhoeren.", style: .success)
-        } catch {
-            showUserToast(
-                "Spotify ist gerade nicht erreichbar. Bitte etwas spaeter erneut versuchen.",
-                style: .info
-            )
-        }
-        isConnectingSpotify = false
-    }
-
-    func disconnectSpotify() {
-        musicService.disconnect()
-        isSpotifyConnected = false
-        showUserToast("Spotify wurde pausiert. Dein Music-Flow bleibt aktiv.", style: .info)
-    }
-
-    func fetchTracks(for artist: String) async {
-        let identity = UUID()
-        tracksRequestID = identity
-        isSpotifyConnected = musicService.isConnected
-        isLoadingTracks = true
-        tracks = []
-        defer { if tracksRequestID == identity { isLoadingTracks = false } }
-
-        do {
-            let filteredTracks = try await musicService.fetchTracks(for: artist)
-            guard tracksRequestID == identity, !Task.isCancelled else { return }
-            tracks = filteredTracks
-
-            if filteredTracks.isEmpty {
-                showUserToast("Fuer \(artist) sind gerade noch keine Tracks im Fokus.", style: .info)
-            } else {
-                showUserToast("Tracks sind bereit.", style: .success)
-            }
-
-        } catch {
-            guard tracksRequestID == identity, !Task.isCancelled else { return }
-            showUserToast("Tracks sind gerade nicht erreichbar. Versuche es in einem Moment erneut.", style: .error)
-            tracks = []
-        }
-
-    }
-
-    private var tracksRequestID = UUID()
-
-    private func showUserToast(_ message: String, style: ToastStyle) {
-        toastMessage = message
-        toastStyle = style
-        showToast = true
-    }
-}
-
 private extension String {
     var musicNilIfEmpty: String? {
         isEmpty ? nil : self
@@ -1067,7 +992,7 @@ protocol SkydownVideoHubServicing {
     func savePublicConfig(_ config: SkydownVideoHubPublicConfig, currentUser: User?) async throws
 }
 
-final class FirebaseSkydownVideoHubService: SkydownVideoHubServicing {
+final class FirebaseSkydownVideoHubService: SkydownVideoHubSnapshotServing {
     private let firestore: Firestore
     private let storage: Storage
     private let collectionName = "videographyHub"
@@ -1083,15 +1008,27 @@ final class FirebaseSkydownVideoHubService: SkydownVideoHubServicing {
         isAdmin: Bool,
         _ onChange: @escaping @MainActor (Result<[SkydownVideoHubItem], Error>) -> Void
     ) -> () -> Void {
+        observeVideoSnapshots(isAdmin: isAdmin) { result in
+            onChange(result.map(\.videos))
+        }
+    }
+
+    func observeVideoSnapshots(
+        isAdmin: Bool,
+        _ onChange: @escaping @MainActor (Result<VideoHubSnapshot, Error>) -> Void
+    ) -> () -> Void {
         let query = videoQuery(isAdmin: isAdmin)
-        let listener = query.addSnapshotListener { [weak self] snapshot, error in
+        let listener = query.addSnapshotListener(includeMetadataChanges: true) { [weak self] snapshot, error in
             Task { @MainActor in
                 if let error {
                     onChange(.failure(error))
                     return
                 }
-
-                let videos = snapshot?.documents.compactMap { document in
+                guard let snapshot else {
+                    onChange(.failure(NSError(domain: "VideoHubSnapshot", code: 1)))
+                    return
+                }
+                let videos = snapshot.documents.compactMap { document in
                     self?.mapVideo(document: document)
                 }
                 .sorted { left, right in
@@ -1099,8 +1036,9 @@ final class FirebaseSkydownVideoHubService: SkydownVideoHubServicing {
                         return left.isHomeFeatured && !right.isHomeFeatured
                     }
                     return left.createdAt > right.createdAt
-                } ?? []
-                onChange(.success(videos))
+                }
+                onChange(.success(VideoHubSnapshot(videos: videos,
+                    isAuthoritative: !snapshot.metadata.isFromCache && !snapshot.metadata.hasPendingWrites)))
             }
         }
 
@@ -1618,6 +1556,8 @@ final class SkydownVideoHubViewModel: ObservableObject {
     @Published var videos: [SkydownVideoHubItem] = []
     @Published var isLoadingVideos = true
     @Published private(set) var videoLoadFailed = false
+    @Published private(set) var videoCatalogRevision = 0
+    @Published private(set) var isVideoCatalogAuthoritative = false
     @Published var isUploading = false
     @Published var isSavingPublicConfig = false
     @Published var isAdmin = false
@@ -2144,6 +2084,7 @@ final class SkydownVideoHubViewModel: ObservableObject {
         videoObservationID = observationID
         observedAdminState = isAdmin
         isLoadingVideos = true
+        isVideoCatalogAuthoritative = false
         videoLoadFailed = false
         allVideos = []
         videos = []
@@ -2157,23 +2098,34 @@ final class SkydownVideoHubViewModel: ObservableObject {
             return
         }
         #endif
-        observationCancellation = service.observeVideos(isAdmin: isAdmin) { [weak self] result in
+        let receive: @MainActor (Result<VideoHubSnapshot, Error>) -> Void = { [weak self] result in
             guard let self, self.videoObservationID == observationID else { return }
 
             switch result {
-            case .success(let videos):
+            case .success(let snapshot):
                 videoLoadFailed = false
                 hasLoadedVideosOnce = true
-                allVideos = videos
+                allVideos = snapshot.videos
+                isVideoCatalogAuthoritative = snapshot.isAuthoritative
                 applyVisibleVideos()
+                videoCatalogRevision += 1
             case .failure:
                 videoLoadFailed = true
+                isVideoCatalogAuthoritative = false
                 allVideos = []
                 isLoadingVideos = false
                 applyVisibleVideos()
                 if isAdmin || hasLoadedVideosOnce {
                     showUserToast("Die Videos konnten gerade nicht geladen werden.", style: .error)
                 }
+            }
+        }
+        if let snapshotService = service as? SkydownVideoHubSnapshotServing {
+            observationCancellation = snapshotService.observeVideoSnapshots(isAdmin: isAdmin, receive)
+        } else {
+            // Legacy memory adapters have no freshness metadata; absence is not confirmed removal.
+            observationCancellation = service.observeVideos(isAdmin: isAdmin) { result in
+                receive(result.map { VideoHubSnapshot(videos: $0, isAuthoritative: false) })
             }
         }
     }

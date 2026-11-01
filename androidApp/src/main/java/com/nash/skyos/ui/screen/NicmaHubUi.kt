@@ -1,7 +1,21 @@
 package com.nash.skyos.ui.screen
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.animation.animateContentSize
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.filled.ExpandMore
+import androidx.compose.material3.TextButton
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import com.nash.skyos.ui.component.skydownContentSizeRevealSpec
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -9,9 +23,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
@@ -20,7 +32,6 @@ import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -41,10 +52,10 @@ import com.nash.skyos.ui.component.BrandHeroCard
 import com.nash.skyos.ui.component.BrandPill
 import com.nash.skyos.ui.component.SectionHeader
 import com.nash.skyos.ui.component.SkydownCard
+import com.nash.skyos.ui.component.SkydownAtmosphereWorld
 import com.nash.skyos.ui.component.SkydownPremiumIconAction
 import com.nash.skyos.ui.component.SkydownPremiumTextField
 import com.nash.skyos.ui.component.SkydownUiTokens
-import com.nash.skyos.ui.theme.SpotifyGreen
 
 const val nicmaProfileMusic = "NICMA MUSIC"
 const val nicmaProfileStudio = "NICMA STUDIO"
@@ -116,55 +127,15 @@ fun NicmaProfileSelectorRow(
     selectedProfile: String,
     onSelectProfile: (String) -> Unit,
     modifier: Modifier = Modifier,
+    enabled: Boolean = true,
 ) {
-    Row(
-        modifier = modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingPill),
-    ) {
-        nicmaProfileOptions.forEach { profile ->
-            val selected = profile == selectedProfile
-            Surface(
-                onClick = { onSelectProfile(profile) },
-                modifier = Modifier.weight(1f),
-                shape = RoundedCornerShape(SkydownUiTokens.fullCapsuleRadius),
-                color = if (selected) {
-                    MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.58f)
-                } else {
-                    MaterialTheme.colorScheme.surface
-                },
-                border = BorderStroke(
-                    width = 1.dp,
-                    color = MaterialTheme.colorScheme.outline.copy(alpha = if (selected) 0.34f else 0.22f),
-                ),
-            ) {
-                Column(
-                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 10.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                ) {
-                    Text(
-                        text = profile,
-                        style = MaterialTheme.typography.labelLarge,
-                        fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
-                    )
-                    if (selected) {
-                        Row(
-                            modifier = Modifier.padding(top = 4.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingDense),
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .size(SkydownUiTokens.statusDotSize)
-                                    .background(SpotifyGreen, CircleShape),
-                            )
-                            Text(
-                                text = stringResource(R.string.nicma_status_active),
-                                style = MaterialTheme.typography.labelSmall,
-                                color = SpotifyGreen,
-                            )
-                        }
-                    }
-                }
+    SingleChoiceSegmentedButtonRow(modifier.fillMaxWidth()) {
+        nicmaProfileOptions.forEachIndexed { index, profile ->
+            val selected = profile.equals(selectedProfile, ignoreCase = true)
+            SegmentedButton(selected = selected, enabled = enabled,
+                onClick = { if (!selected && enabled) onSelectProfile(profile) },
+                shape = SegmentedButtonDefaults.itemShape(index, nicmaProfileOptions.size)) {
+                Text(stringResource(if (profile == nicmaProfileMusic) R.string.home_utility_music else R.string.music_hub_studio_title))
             }
         }
     }
@@ -179,6 +150,12 @@ fun NicmaHubHeroCard(
     heroImageUrl: String?,
     onSurfaceClick: (() -> Unit)? = null,
 ) {
+    if (isStudioProfile) {
+        Box(if (onSurfaceClick == null) Modifier else Modifier.clickable(onClick = onSurfaceClick)) {
+            StudioWorldStage(title = headline, tagline = tagline, biography = body, imageUrl = heroImageUrl)
+        }
+        return
+    }
     BrandHeroCard(
         eyebrow = "NICMA",
         title = headline,
@@ -187,18 +164,14 @@ fun NicmaHubHeroCard(
         backgroundImageUrl = heroImageUrl?.takeIf { it.isNotBlank() },
         accent = MaterialTheme.colorScheme.tertiary,
         secondaryAccent = MaterialTheme.colorScheme.primary,
+        blendsWithWorld = true,
         onSurfaceClick = onSurfaceClick,
+        world = SkydownAtmosphereWorld.Music,
     ) {
         Row(horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingMicro)) {
-            if (isStudioProfile) {
-                BrandPill(text = stringResource(R.string.nicma_pill_mix), tint = MaterialTheme.colorScheme.tertiary)
-                BrandPill(text = stringResource(R.string.nicma_pill_master), tint = MaterialTheme.colorScheme.primary)
-                BrandPill(text = stringResource(R.string.nicma_pill_rec), tint = MaterialTheme.colorScheme.secondary)
-            } else {
                 BrandPill(text = stringResource(R.string.nicma_pill_artist), tint = MaterialTheme.colorScheme.tertiary)
                 BrandPill(text = stringResource(R.string.nicma_pill_catalog), tint = MaterialTheme.colorScheme.primary)
                 BrandPill(text = stringResource(R.string.nicma_pill_links), tint = MaterialTheme.colorScheme.secondary)
-            }
         }
     }
 }
@@ -207,16 +180,23 @@ fun NicmaHubHeroCard(
 fun NicmaPriceListCard(
     priceList: List<NicmaProducerPackage>,
 ) {
-    SkydownCard {
-        SectionHeader(stringResource(R.string.nicma_price_list_title))
+    var expandedIndex by remember(priceList) { mutableStateOf<Int?>(null) }
+    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        Text(stringResource(R.string.studio_services_title), style = com.nash.skyos.ui.theme.SkydownSectionTitleTextStyle)
+        Text(stringResource(R.string.studio_services_subtitle), style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant)
         Column(
-            modifier = Modifier.padding(top = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingPill),
+            modifier = Modifier.fillMaxWidth(),
         ) {
-            priceList.forEach { item ->
-                NicmaPriceRow(item)
+            priceList.forEachIndexed { index, item ->
+                Text((index + 1).toString().padStart(2, '0'), style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 20.dp))
+                NicmaPriceRow(item, expandedIndex == index, { expandedIndex = if (expandedIndex == index) null else index })
+                if (index < priceList.lastIndex) HorizontalDivider()
             }
         }
+        Text(stringResource(R.string.studio_services_next_step), style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
@@ -403,42 +383,46 @@ fun StudioPriceItemEditorDialog(
 @Composable
 private fun NicmaPriceRow(
     packageItem: NicmaProducerPackage,
+    expanded: Boolean,
+    onToggle: () -> Unit,
 ) {
-    Row(
+    val expandedLabel = stringResource(if (expanded) R.string.home_composition_expanded else R.string.home_composition_collapsed)
+    Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(SkydownUiTokens.messageBubbleRadius))
-            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.62f))
-            .padding(horizontal = 14.dp, vertical = 14.dp),
-        verticalAlignment = Alignment.Top,
-        horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingCompact),
+            .animateContentSize(skydownContentSizeRevealSpec(200))
+            .padding(vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingCompact),
     ) {
-        Column(
-            modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingNano),
-        ) {
-            Text(
-                text = packageItem.title,
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.Bold,
-            )
-            Text(
-                text = packageItem.detail,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.68f),
-            )
+        TextButton(onClick = onToggle, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
+            .semantics { stateDescription = expandedLabel }) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (LocalDensity.current.fontScale >= 1.5f) {
+                    Text(packageItem.title, style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                    Text(packageItem.price, style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                } else {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Text(packageItem.title, modifier = Modifier.weight(1f), style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                        Text(packageItem.price, style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                    }
+                }
+            }
+            Icon(if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore, null)
         }
-        Text(
-            text = packageItem.price,
-            style = MaterialTheme.typography.titleSmall,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.primary,
-        )
+        if (expanded) SelectionContainer { Text(
+            text = packageItem.detail,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.68f),
+        ) }
     }
 }
 
 /**
- * Eine schmale Leiste (kein grosser Kartenblock) – fuer die STUDIO-Vollansicht unter der Preisliste.
+ * Real profile contact destinations, presented before the studio service list.
  */
 @Composable
 fun NicmaStudioInlineLinkRow(

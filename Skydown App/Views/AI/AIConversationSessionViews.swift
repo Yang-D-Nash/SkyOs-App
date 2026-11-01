@@ -8,6 +8,7 @@ struct AIConversationSessionStrip: View {
     let isBusy: Bool
     let canDelete: Bool
     let showsManagementActions: Bool
+    let compact: Bool
     let onOpenSessions: () -> Void
     let onRefreshChat: () -> Void
     let onDeleteChat: () -> Void
@@ -20,6 +21,7 @@ struct AIConversationSessionStrip: View {
         isBusy: Bool,
         canDelete: Bool = false,
         showsManagementActions: Bool = false,
+        compact: Bool = false,
         onOpenSessions: @escaping () -> Void,
         onRefreshChat: @escaping () -> Void = { },
         onDeleteChat: @escaping () -> Void = { }
@@ -31,6 +33,7 @@ struct AIConversationSessionStrip: View {
         self.isBusy = isBusy
         self.canDelete = canDelete
         self.showsManagementActions = showsManagementActions
+        self.compact = compact
         self.onOpenSessions = onOpenSessions
         self.onRefreshChat = onRefreshChat
         self.onDeleteChat = onDeleteChat
@@ -50,10 +53,11 @@ struct AIConversationSessionStrip: View {
                             .font(.subheadline.weight(.bold))
                             .foregroundColor(AppColors.text(for: colorScheme))
                             .lineLimit(1)
-                        Text(subtitle)
+                        if !compact { Text(subtitle)
                             .font(.caption.weight(.semibold))
                             .foregroundColor(AppColors.secondaryText(for: colorScheme))
                             .lineLimit(1)
+                        }
                     }
 
                     Spacer(minLength: 0)
@@ -65,7 +69,21 @@ struct AIConversationSessionStrip: View {
             }
             .disabled(isBusy)
 
-            if showsManagementActions {
+            if showsManagementActions && compact {
+                Menu {
+                    Button(AppLocalized.text("ai.sessions.a11y.refresh", fallback: "Refresh chat"), systemImage: "arrow.clockwise", action: onRefreshChat)
+                    Button(AppLocalized.text("ai.sessions.a11y.delete", fallback: "Delete chat"), systemImage: "trash", role: .destructive, action: onDeleteChat)
+                        .disabled(!canDelete)
+                } label: {
+                    Image(systemName: "ellipsis")
+                        .font(.body.weight(.semibold))
+                        .frame(minWidth: 44, minHeight: 44)
+                }
+                .foregroundStyle(accent)
+                .disabled(isBusy)
+                .accessibilityLabel(AppLocalized.text("ai.workspace.actions", fallback: "Chat options"))
+            }
+            if showsManagementActions && !compact {
                 SkydownPremiumIconAction(
                     systemImage: "arrow.clockwise",
                     tint: accent,
@@ -76,7 +94,7 @@ struct AIConversationSessionStrip: View {
                 )
             }
 
-            if showsManagementActions {
+            if showsManagementActions && !compact {
                 SkydownPremiumIconAction(
                     systemImage: "trash",
                     tint: AppColors.error(for: colorScheme).opacity(0.82),
@@ -162,7 +180,6 @@ struct AIConversationSessionsSheet: View {
                                     expandToFullWidth: false,
                                     action: onRenameActiveSession
                                 )
-                                .skydownInteractiveFeedback()
                             }
                         }
                     }
@@ -224,7 +241,6 @@ struct AIConversationSessionsSheet: View {
                         expandToFullWidth: false,
                         action: { dismiss() }
                     )
-                    .skydownInteractiveFeedback()
                 }
             }
         }

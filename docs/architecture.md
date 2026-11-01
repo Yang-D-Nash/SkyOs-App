@@ -7,9 +7,14 @@ policy, see [module-boundaries.md](module-boundaries.md). Repository execution r
 keep user experience fast and expressive while moving authority for sensitive behavior into backend
 services, rules, and owner-governed runtime controls.
 
-Source architecture updated 2026-10-15. The latest local consolidation compiles on iOS and Android;
-it is not a production deployment or functional acceptance. Store versions are not verified here.
-See [consolidation-2026-10-15.md](consolidation-2026-10-15.md) for evidence and remaining limitations.
+Architecture checkpoint updated 2026-11-01. The native clients remain SwiftUI and Compose with
+focused feature state, SDK adapters and selected shared contracts; no framework replacement is
+implied by the presentation modernization. The latest local hygiene snapshot compiles on iOS
+and Android, but is not a production deployment, remote CI result or functional acceptance.
+Store versions and deployed server configuration are not verified here. Current evidence and
+limits: [preupdate-hygiene-2026-11-01.md](preupdate-hygiene-2026-11-01.md).
+The [2026-10-15 consolidation](consolidation-2026-10-15.md) remains historical evidence, not the
+latest release status.
 
 ## 1. System Overview
 
@@ -98,6 +103,26 @@ The `shared/` module keeps selected domain contracts aligned across platforms. I
 app business layer; it is a shared model surface where consistency helps more than platform-specific
 freedom.
 
+### Feature and presentation boundaries
+
+The intended dependency direction is presentation → feature state/use cases → repository/adapter
+contract → infrastructure implementation. Views compose native controls, bind state and dispatch
+explicit actions. Stores/ViewModels own drafts, selection, loading/recovery and request lifetimes;
+repositories/adapters own Firebase, provider and platform IO. SDK-free validation/domain contracts
+must not construct network or database clients. Existing legacy roots that mix responsibilities
+remain migration work, not an approved pattern for new code.
+
+Home, music/artists/video, Studio, chat/support, AI/workflows, catalog/checkout/manual fulfillment,
+profile and owner administration retain separate feature ownership. Shared design tokens and
+native presentation leaves support consistent hierarchy and state semantics without moving role,
+price, tax, payment or model-budget authority into a global UI helper. Source token parity and a
+successful build are not proof of pixel-identical rendering or device performance.
+
+Private feature state is bound to the current account/session generation. Async results must be
+discarded when their originating context is stale; re-entry and reconnect must not silently
+overwrite a newer draft or selection. This client-side discipline supplements, rather than
+replaces, backend authorization and concurrent-write/revision checks.
+
 ## 4. Core Product Flows
 
 ### Auth and Session
@@ -114,8 +139,10 @@ freedom.
 2. Client includes account context and current entitlement state.
 3. Default native text services now delegate to the server streaming callable before generation.
    Backend entitlement/quota checks and the estimated owner budget therefore apply to that source path.
-   This is not deployed or runtime-verified; confirmed EUR estimation configuration is required, and
-   the 15 EUR reservation budget is not a universal provider/Firebase invoice cap.
+   Confirmed EUR estimation configuration is required. Any configured reservation budget is not a
+   universal provider/Firebase invoice cap. Source/build verification alone does not establish the
+   deployed version or active limit; consult current execution evidence rather than historical
+   budget numbers in architecture notes.
 4. Provider execution runs only when allowed.
 5. Usage, history, and operational signals are updated.
 6. Client renders success, blocked, retry, or support-oriented states.
@@ -164,6 +191,14 @@ SkyOS uses layered authority:
 - Storage rules enforce upload slots, content types, size limits, and file naming rules
 - runtime config can disable writes, uploads, registrations, or the broader system
 
+Public catalog/customer-order presentation and private operating data are different contracts.
+Supplier references, production costs, private notification records and reconciliation details
+must not be published into customer-readable product/order documents. Payment confirmation and
+financial transitions remain server-owned, regardless of what a picker or success animation shows.
+Unknown actual costs stay unknown; estimates/reservations and owner operating targets are not a
+guaranteed provider/Firebase invoice cap. The hygiene checkpoint did not import billing data,
+change limits or verify deployed enforcement.
+
 Important rule: if the UI hides an owner action but rules still allow a normal user to perform it,
 SkyOS is not secure.
 
@@ -194,14 +229,43 @@ For current operational commands and deploy guidance, see [backend.md](backend.m
 
 ## 8. Framework Baseline
 
+Local build-tooling source checkpoint, 2026-10-30: Android uses AGP built-in
+Kotlin and the new DSL; shared Android uses the single-variant Android-KMP
+library plugin with host tests explicitly enabled. Apple targets and the static
+Shared framework contract are retained. Current verification and its limits are
+recorded in [ci.md](ci.md); model inspection is not a full iOS application build.
+
 | Surface | Current baseline |
 | --- | --- |
 | iOS | Swift/SwiftUI, iOS 18.5, Firebase iOS SDK 12.12.0, Google Sign-In 8.0.0 |
-| Android | Kotlin 2.3.20, Compose BOM 2026.02.01, AGP 9.1.1, SDK 26-36, Firebase BOM 34.11.0 |
-| Shared | Kotlin Multiplatform, Coroutines 1.10.2, Serialization 1.9.0 |
+| Android | Kotlin 2.3.20 tooling / AGP built-in Kotlin, Compose BOM 2026.02.01, AGP 9.1.1, min SDK 26 / compile and target 37, Firebase BOM 34.11.0 |
+| Shared | Kotlin Multiplatform with Android-KMP library plugin, Coroutines 1.10.2, Serialization 1.9.0 |
 | Backend | Cloud Functions Gen 2, Node.js 22, Firebase Functions 7.2.5, Admin SDK 13.9.0, Genkit 1.33.0 |
 | Delivery | GitHub Actions, Gradle 9.3.1, Xcode/SwiftPM, Fastlane, Firebase CLI 15.15.0 |
 
 Versioned source files and lockfiles remain authoritative. Framework upgrades require both platform
 builds, rules/functions tests, dependency/security review and store-policy validation; they are not
 treated as documentation-only maintenance.
+
+## 9. Current verification and remaining architecture work
+
+The 2026-11-01 local checkpoint records 57 unique source guards and syntax parsing of all 80
+production backend modules. Backend `build`/`lint`/`check:syntax` share the packaged
+`functions/scripts/check-syntax.mjs` implementation; this is not ESLint, initialization of the
+deployed Functions runtime or a behavioral/security test. The static-only preflight does not
+install dependencies, compile apps or execute functional tests.
+
+The separately recorded local native builds, Detekt and zero-finding Android lint report provide
+compilation/static evidence only. Compiling test sources is not executing them; no new functional
+or emulator tests were run during this hygiene pass. The SDK XML v3/v4 tooling warning remains
+visible and unresolved. SwiftLint and ShellCheck were unavailable locally and were not run.
+
+Large Settings/Home roots, incomplete localization and native accessibility/gesture/session/media
+acceptance remain open. Existing role, upload-protection and privilege-projection backend changes
+need their own suitable security validation before deployment. Neither dead-UI cleanup nor a green
+syntax runner establishes whole-repository modularity, runtime safety or public release readiness.
+
+Git snapshot/push, remote CI, signed store artifacts, installation and cloud deployment each need
+their own explicit evidence and scope. See [ci.md](ci.md), the current execution checklist and
+[preupdate-hygiene-2026-11-01.md](preupdate-hygiene-2026-11-01.md) rather than inferring those
+milestones from the architecture diagram.

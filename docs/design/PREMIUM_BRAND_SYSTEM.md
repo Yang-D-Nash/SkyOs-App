@@ -1,5 +1,7 @@
 # SkyOS Premium Brand System
 
+Aktuelle Experience-Richtung und Prioritäten: [Skydown Masterplan, 01.11.2026](SKYDOWN_EXPERIENCE_MASTERPLAN_2026-11-01.md). Bestehende Farbwerte unten sind ein früherer Entwurf, keine Aufforderung, die aktuellen acht Quellpaletten zu überschreiben. Native Implementierungen und die neueste Umsetzungsliste bleiben für den Iststand maßgeblich.
+
 ## Brand Audit
 
 Die App hat bereits eine eigenstaendige Basis: Syne/Awergy-Typografie, Markenlogos, ein cineastischer Atmosphere-Hintergrund, eigene Cards, Motion-Tokens, Press-Haptics und mehrere brandnahe Komponenten. Sie wirkt nicht wie reine Standard-Material-UI.
@@ -57,8 +59,8 @@ All screen code should resolve colors through `MaterialTheme.colorScheme` or `sk
 
 ## Typography
 
-Display: Awergy for signature hero moments only.
-Text/UI: Syne for navigation, body, labels, panels and controls.
+Display/Editorial: Syne. Signature moments: Awergy, sparingly.
+Text/UI: native scalable reading type, as implemented in the current typography system.
 
 Principles:
 - No viewport-scaled font sizes.

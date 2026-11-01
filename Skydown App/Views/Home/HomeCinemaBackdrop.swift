@@ -1,0 +1,67 @@
+import SwiftUI
+
+enum HomeCinemaLightTokens {
+    static let warmX: CGFloat = 0.82
+    static let warmY: CGFloat = 0.16
+    static let coolX: CGFloat = 0.10
+    static let coolY: CGFloat = 0.42
+    static let radiusScale: CGFloat = 0.75
+    static let warmOpacity = 0.32
+    static let coolOpacity = 0.22
+    static let pressedWarmOpacity = 0.48
+    static let pressedCoolOpacity = 0.32
+}
+
+/// Full-width photographic scene. The scrim protects white text in both appearances.
+struct HomeCinemaBackdrop: View {
+    let imageURL: String?
+    @Environment(\.homeCinemaPressed) private var pressed
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    private var remoteURL: URL? {
+        guard let raw = imageURL, let url = URL(string: raw), url.scheme == "https",
+              url.host != nil, url.user == nil, url.password == nil else { return nil }
+        return url
+    }
+    var body: some View {
+        GeometryReader { geometry in
+            Group {
+                if let remoteURL {
+                    AsyncImage(url: remoteURL) { phase in
+                        if case .success(let image) = phase { photo(image, size: geometry.size) }
+                        else { photo(Image("SkydownCollectiveHome"), size: geometry.size) }
+                    }
+                } else { photo(Image("SkydownCollectiveHome"), size: geometry.size) }
+            }
+            .overlay {
+                let radius = max(geometry.size.width, geometry.size.height) * HomeCinemaLightTokens.radiusScale
+                ZStack {
+                    RadialGradient(colors: [Color(red: 0.78, green: 0.62, blue: 0.42)
+                        .opacity(pressed ? HomeCinemaLightTokens.pressedWarmOpacity : HomeCinemaLightTokens.warmOpacity), .clear],
+                        center: UnitPoint(x: HomeCinemaLightTokens.warmX, y: HomeCinemaLightTokens.warmY),
+                        startRadius: 0, endRadius: radius)
+                    RadialGradient(colors: [Color(red: 0.30, green: 0.45, blue: 0.56)
+                        .opacity(pressed ? HomeCinemaLightTokens.pressedCoolOpacity : HomeCinemaLightTokens.coolOpacity), .clear],
+                        center: UnitPoint(x: HomeCinemaLightTokens.coolX, y: HomeCinemaLightTokens.coolY),
+                        startRadius: 0, endRadius: radius)
+                }
+            }
+            .overlay {
+                LinearGradient(stops: [
+                    .init(color: .black.opacity(0.55), location: 0),
+                    .init(color: .black.opacity(0.10), location: 0.28),
+                    .init(color: .black.opacity(0.62), location: 0.38),
+                    .init(color: .black.opacity(0.82), location: 0.70),
+                    .init(color: .black.opacity(0.96), location: 1)
+                ], startPoint: .top, endPoint: .bottom)
+            }
+        }
+        .background(Color.black)
+        .animation(reduceMotion ? nil : HomeCinemaFinishTokens.pressAnimation, value: pressed)
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+    private func photo(_ image: Image, size: CGSize) -> some View {
+        image.resizable().scaledToFill()
+            .frame(width: size.width, height: size.height, alignment: .center).clipped()
+    }
+}

@@ -3,6 +3,7 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const Module = require("node:module");
+const {createManagedUserSettingsHandler} = require("../src/security/managed-user-settings");
 
 function loadRolesWithMockedAdmin(mockAdmin) {
   // These modules capture firebase-admin on import; each fixture needs its own instance.
@@ -139,6 +140,40 @@ async function syncWithMock({
   };
 }
 
+test("legacy sync preserves managed quotas and cannot change managed roles", async () => {
+  const adminMock = createAdminMock({userByUid: {managed: "managed@example.invalid"}, initialDocs: {
+    "users/managed": {role: "admin", quotaPlan: "free", aiTextRequestsPerDay: 7,
+      managedSettingsRevision: 1, managedRoleSyncStatus: "synced"},
+  }});
+  const roles = loadRolesWithMockedAdmin(adminMock);
+  await roles.setUserRoleClaims({uid: "managed", requestedRole: "admin"});
+  assert.equal(adminMock._state.documents.get("users/managed").aiTextRequestsPerDay, 7);
+  assert.equal(adminMock._state.claimsWrites.length, 0);
+  await assert.rejects(roles.setUserRoleClaims({uid: "managed", requestedRole: "user"}), e => e.code === "failed-precondition");
+});
+test("legacy sync cannot bypass pending managed claim projection", async () => {
+  const adminMock = createAdminMock({userByUid: {managed: "managed@example.invalid"}, initialDocs: {
+    "users/managed": {role: "admin", managedSettingsRevision: 1, managedRoleSyncStatus: "pending"},
+  }});
+  await assert.rejects(loadRolesWithMockedAdmin(adminMock).setUserRoleClaims({uid: "managed", requestedRole: "admin"}),
+      e => e.code === "failed-precondition");
+  assert.equal(adminMock._state.claimsWrites.length, 0);
+});
+test("legacy transaction rechecks management activation after its earlier claims dispatch", async () => {
+  const mock = createAdminMock({userByUid: {managed: "managed@example.invalid"}, initialDocs: {"users/managed": {role: "user"}}});
+  const auth = mock.auth;
+  mock.auth = () => ({...auth(), setCustomUserClaims: async (uid, claims) => {
+    await auth().setCustomUserClaims(uid, claims);
+    mock._state.documents.set("users/managed", {role: "user", quotaPlan: "free", aiTextRequestsPerDay: 7,
+      managedSettingsRevision: 1, managedRoleSyncStatus: "synced"});
+  }});
+  await assert.rejects(loadRolesWithMockedAdmin(mock).setUserRoleClaims({uid: "managed", requestedRole: "admin"}),
+      e => e.code === "failed-precondition");
+  assert.equal(mock._state.documents.get("users/managed").role, "user");
+  assert.equal(mock._state.documents.get("users/managed").aiTextRequestsPerDay, 7);
+  // The already dispatched claims write is not rolled back: cross-service boundary remains explicit.
+  assert.equal(mock._state.claimsWrites.length, 1);
+});
 test("Rollen-Fixtures bleiben isoliert und respektieren die Kontolöschsperre", async () => {
   const blocked = createAdminMock({userByUid:{"isolated-uid":"isolated@example.com"}, initialDocs:{
     "users/isolated-uid":{role:"user"},
@@ -373,7 +408,7 @@ test("setUserRoleClaims setzt alte Admin-Defaults ohne aktives Abo auf internal_
   assert.equal(adminUser.quotaPlan, "internal_team");
 });
 
-test("setUserRoleClaims behaelt aktive Creator- oder Studio-Abos fuer Admins", async () => {
+test("legacy aktive Profilfelder ohne kanonisches Abo erhalten keine Studioquote", async () => {
   const adminMock = createAdminMock({
     userByUid: {
       "admin-uid": "admin@example.com",
@@ -404,5 +439,72 @@ test("setUserRoleClaims behaelt aktive Creator- oder Studio-Abos fuer Admins", a
   });
 
   const adminUser = adminMock._state.documents.get("users/admin-uid");
-  assert.equal(adminUser.quotaPlan, "studio");
+  assert.equal(adminUser.quotaPlan, "internal_team");
+});
+test("legacy sync preserves canonically confirmed paid plans for admins and regular users", async () => {
+  for (const role of ["admin", "user"]) {
+    const mock = createAdminMock({userByUid: {paid: "paid@example.invalid"}, initialDocs: {
+      "users/paid": {role, quotaPlan: "studio"},
+      "users/paid/entitlements/ai": {plan: "studio", status: "active", periodEndEpochSeconds: Date.now() / 1000 + 3600},
+    }});
+    await loadRolesWithMockedAdmin(mock).setUserRoleClaims({uid: "paid", requestedRole: role});
+    assert.equal(mock._state.documents.get("users/paid").quotaPlan, "studio");
+  }
+});
+test("legacy sync cannot preserve canceled or expired canonical paid quota from stale fields", async () => {
+  for (const entitlement of [{plan: "studio", status: "canceled", periodEndEpochSeconds: Date.now() / 1000 + 3600},
+    {plan: "studio", status: "active", periodEndEpochSeconds: 1}]) {
+    const mock = createAdminMock({userByUid: {paid: "paid@example.invalid"}, initialDocs: {
+      "users/paid": {role: "admin", quotaPlan: "studio", aiSubscriptionStatus: "active", aiSubscriptionPlan: "studio"},
+      "users/paid/entitlements/ai": entitlement,
+    }});
+    await loadRolesWithMockedAdmin(mock).setUserRoleClaims({uid: "paid", requestedRole: "admin"});
+    assert.equal(mock._state.documents.get("users/paid").quotaPlan, "internal_team");
+  }
+});
+test("legacy in-flight claims fence blocks managed dispatch and then supplies a revision", async () => {
+  const mock = createAdminMock({userByUid: {target: "target@example.invalid"}, initialDocs: {"users/target": {role: "admin", isAdmin: true}}});
+  const rawAuth = mock.auth; let release;
+  const gate = new Promise(resolve => { release = resolve; });
+  mock.auth = () => ({...rawAuth(), setCustomUserClaims: async (uid, values) => {
+    await rawAuth().setCustomUserClaims(uid, values); await gate;
+  }});
+  const roles = loadRolesWithMockedAdmin(mock);
+  const lifecycle = require("../src/security/account-commerce-lifecycle");
+  const managed = createManagedUserSettingsHandler({db: mock.firestore(), auth: mock.auth(),
+    serverTimestamp: () => "test", readLifecycle: lifecycle.readAccountWriteLifecycle, recordLifecycle: lifecycle.recordAccountWriteLifecycle});
+  const request = {actor: {uid: "owner", token: {email: "nash.lioncorna@gmail.com"}}, data: {
+    uid: "target", role: "user", expectedRevision: 0, settings: {quotaPlan: "free", aiAccessEnabled: true,
+      aiTextRequestsPerDay: 30, aiVisualRequestsPerDay: 4, aiAgentRequestsPerDay: 18, aiHistoryRetentionDays: 3,
+      canManageMusicCatalog: false, canManageVideoCatalog: false, canModerateProfiles: false}}};
+  const old = roles.setUserRoleClaims({uid: "target", requestedRole: "admin"});
+  while (!mock._state.claimsWrites.length) await new Promise(resolve => setImmediate(resolve));
+  assert.equal(mock._state.documents.get("users/target").managedRoleSyncStatus, "pending");
+  const {createCanonicalPrivilegedAccess} = require("../src/security/canonical-privileged-access");
+  const access = createCanonicalPrivilegedAccess({readUser: async () => mock._state.documents.get("users/target")});
+  assert.equal(await access.isAdmin({uid: "target", token: {role: "admin"}}), false);
+  try { await assert.rejects(managed(request), e => e.details.projectionBlocked === true); }
+  finally { release(); }
+  await old;
+  assert.equal(mock._state.claimsWrites.length, 1);
+  assert.equal(mock._state.documents.get("users/target").managedSettingsRevision, 1);
+  request.data.expectedRevision = 1; await managed(request);
+  assert.equal(mock._state.documents.get("users/target").role, "user");
+  assert.equal(mock._state.documents.get("users/target").managedSettingsRevision, 2);
+});
+test("confirmed legacy Auth success resumes only the failed profile commit, never resends claims", async () => {
+  const mock = createAdminMock({userByUid: {target: "target@example.invalid"}, initialDocs: {"users/target": {role: "user"}}});
+  const db = mock.firestore(), transaction = db.runTransaction; let count = 0;
+  db.runTransaction = body => transaction(async tx => {
+    const result = await body(tx);
+    if (++count === 2) throw Error("profile commit lost");
+    return result;
+  });
+  const roles = loadRolesWithMockedAdmin(mock);
+  await assert.rejects(roles.setUserRoleClaims({uid: "target", requestedRole: "admin"}));
+  assert.equal(mock._state.documents.get("managedRoleProjections/target").state, "confirmed");
+  await roles.setUserRoleClaims({uid: "target", requestedRole: "admin"});
+  assert.equal(mock._state.claimsWrites.length, 1);
+  assert.equal(mock._state.documents.get("users/target").managedSettingsRevision, 1);
+  assert.equal(mock._state.documents.get("managedRoleProjections/target").state, "complete");
 });

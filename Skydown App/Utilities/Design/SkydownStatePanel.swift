@@ -11,31 +11,39 @@ struct SkydownStatePanel: View {
     var action: (() -> Void)? = nil
     var secondaryActionTitle: String? = nil
     var secondaryAction: (() -> Void)? = nil
+    var tone: SkydownFeedbackTone = .neutral
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.colorSchemeContrast) private var contrast
 
     var body: some View {
-        let layout = dynamicTypeSize.isAccessibilitySize
+        let accent = tone.accent(for: colorScheme)
+        let layout = dynamicTypeSize >= .xxxLarge
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12))
             : AnyLayout(HStackLayout(alignment: .top, spacing: 14))
         layout {
             Group {
-                if isLoading {
+                if isLoading && !reduceMotion {
                     ProgressView()
-                        .accessibilityLabel(AppLocalized.text("common.loading", fallback: "Loading"))
                 } else {
-                    Image(systemName: systemImage)
+                    Image(systemName: isLoading ? "hourglass" : systemImage == "info.circle" ? tone.symbol : systemImage)
                         .font(.title2)
                         .accessibilityHidden(true)
                 }
             }
-            .foregroundStyle(AppColors.accent(for: colorScheme))
+            .foregroundStyle(accent)
+            .frame(width: 48, height: 48)
+            .accessibilityHidden(true)
+            .background(accent.opacity(0.12), in: RoundedRectangle(cornerRadius: 12))
             VStack(alignment: .leading, spacing: 10) {
                 Text(title)
+                    .contentTransition(.opacity)
                     .font(AppTypography.sectionHeadline)
                     .fixedSize(horizontal: false, vertical: true)
                     .foregroundStyle(AppColors.text(for: colorScheme))
                     .accessibilityAddTraits(.isHeader)
                 Text(message)
+                    .contentTransition(.opacity)
                     .font(AppTypography.body)
                     .foregroundStyle(AppColors.secondaryText(for: colorScheme))
                     .fixedSize(horizontal: false, vertical: true)
@@ -65,5 +73,16 @@ struct SkydownStatePanel: View {
         .padding(SkydownLayout.cardPadding)
         .frame(maxWidth: .infinity, alignment: .leading)
         .skydownPanelSurface(colorScheme: colorScheme, cornerRadius: SkydownLayout.cardCornerRadius, appearance: .quiet)
+        .overlay {
+            if tone != .neutral {
+                RoundedRectangle(cornerRadius: SkydownLayout.cardCornerRadius)
+                    .stroke(accent.opacity(contrast == .increased ? 1 : 0.4), lineWidth: contrast == .increased ? 2 : 1)
+                    .allowsHitTesting(false).accessibilityHidden(true)
+            }
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityValue(isLoading ? AppLocalized.text("feedback.state.loading", fallback: "Loading") : tone.description)
+        .animation(reduceMotion ? nil : SkydownMotion.statusTransition, value: title)
+        .animation(reduceMotion ? nil : SkydownMotion.statusTransition, value: message)
     }
 }

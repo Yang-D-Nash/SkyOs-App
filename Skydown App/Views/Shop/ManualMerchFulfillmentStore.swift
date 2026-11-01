@@ -37,46 +37,47 @@ final class ManualMerchFulfillmentStore: ObservableObject {
     private let repository: any ManualMerchFulfillmentRepository
     private let sessionUID: String?
     private var authListener: AuthStateDidChangeListenerHandle?
-    private var invalidated = false
+    @Published private(set) var invalidated = false
+    private let ownerRevision = OwnerSessionContext.revision
+    private var ownerObserver: NSObjectProtocol?
+    private var contextValid: Bool { !invalidated && ownerRevision == OwnerSessionContext.revision }
 
     init(orderID: String, repository: (any ManualMerchFulfillmentRepository)? = nil) {
         self.repository = repository ?? FirebaseManualMerchFulfillmentRepository()
         self.orderID = orderID
         sessionUID = Auth.auth().currentUser?.uid
+        ownerObserver = OwnerSessionContext.observe { [weak self] in self?.invalidateSession() }
         authListener = Auth.auth().addStateDidChangeListener { [weak self] _, user in
             let uid = user?.uid
             Task { @MainActor [weak self] in
                 guard let self, uid != self.sessionUID else { return }
-                self.invalidated = true
-                self.loaded = false
-                self.supplierReference = ""
-                self.trackingNumber = ""
-                self.trackingURL = ""
-                self.shippingCarrier = ""
-                self.production = ""
-                self.shipping = ""
-                self.other = ""
-                self.history = []
-                self.historyMessage = nil
-                self.notificationSummary = "Konto geändert."
-                self.savedEditSnapshot = nil
-                self.message = "Konto geändert. Ansicht schließen und neu öffnen."
-                self.feedbackKind = .information
+                self.invalidateSession()
             }
         }
     }
 
     deinit {
         if let authListener { Auth.auth().removeStateDidChangeListener(authListener) }
+        if let ownerObserver { NotificationCenter.default.removeObserver(ownerObserver) }
+    }
+
+    private func invalidateSession() {
+        invalidated = true; loaded = false; busy = false; historyBusy = false; notificationBusy = false
+        revision = 0; status = "preparing"; currency = "EUR"
+        supplierReference = ""; trackingNumber = ""; trackingURL = ""; shippingCarrier = ""
+        production = ""; shipping = ""; other = ""; history = []; historyMessage = nil
+        notificationSummary = "Konto oder Berechtigung geändert."
+        savedEditSnapshot = nil; message = "Konto oder Berechtigung geändert. Ansicht schließen und neu öffnen."
+        feedbackKind = .information
     }
 
     func load() async {
-        guard !busy, !invalidated, let uid = Auth.auth().currentUser?.uid, uid == sessionUID else { return }
+        guard !busy, contextValid, let uid = Auth.auth().currentUser?.uid, uid == sessionUID else { return }
         busy = true; loaded = false
         defer { busy = false }
         do {
             let data = try await repository.load(orderID: orderID)
-            guard !invalidated, Auth.auth().currentUser?.uid == uid else { return }
+            guard contextValid, Auth.auth().currentUser?.uid == uid else { return }
             revision = data.revision
             status = data.status
             supplierReference = data.supplierReference
@@ -91,11 +92,15 @@ final class ManualMerchFulfillmentStore: ObservableObject {
             feedbackKind = .information
             await refreshHistory()
             await refreshNotificationStatus()
-        } catch { if !invalidated { message = error.localizedDescription; feedbackKind = .error } }
+        } catch {
+            guard contextValid else { return }
+            if MerchOwnerAccessFailure.isDenied(error) { OwnerSessionContext.invalidate(); return }
+            message = error.localizedDescription; feedbackKind = .error
+        }
     }
 
     func save() async {
-        guard loaded, !busy, !invalidated, let uid = Auth.auth().currentUser?.uid, uid == sessionUID else { return }
+        guard loaded, !busy, contextValid, let uid = Auth.auth().currentUser?.uid, uid == sessionUID else { return }
         let costs: [Int?]
         do { costs = try [production, shipping, other].map(ManualFulfillmentCostInput.minorUnits) }
         catch { message = error.localizedDescription; feedbackKind = .error; return }
@@ -107,24 +112,26 @@ final class ManualMerchFulfillmentStore: ObservableObject {
         defer { busy = false }
         do {
             let next = try await repository.save(orderID: orderID, fulfillment: fulfillment)
-            guard !invalidated, Auth.auth().currentUser?.uid == uid else { return }
+            guard contextValid, Auth.auth().currentUser?.uid == uid else { return }
             savedEditSnapshot = submittedSnapshot
             revision = next; message = "Dokumentiert · Revision \(next). Keine Produktion oder Zahlung ausgelöst."
             feedbackKind = .success
             await refreshHistory()
         } catch {
+            guard contextValid else { return }
+            if MerchOwnerAccessFailure.isDenied(error) { OwnerSessionContext.invalidate(); return }
             loaded = false
-            if !invalidated { message = "Nicht bestätigt: \(error.localizedDescription) Bitte zuerst neu laden."; feedbackKind = .error }
+            if contextValid { message = "Nicht bestätigt: \(error.localizedDescription) Bitte zuerst neu laden."; feedbackKind = .error }
         }
     }
 
     func refreshNotificationStatus() async {
-        guard !notificationBusy, !invalidated, let uid = Auth.auth().currentUser?.uid, uid == sessionUID else { return }
+        guard !notificationBusy, contextValid, let uid = Auth.auth().currentUser?.uid, uid == sessionUID else { return }
         notificationBusy = true
         defer { notificationBusy = false }
         do {
             let notification = try await repository.notificationStatus(orderID: orderID)
-            guard !invalidated, Auth.auth().currentUser?.uid == uid else { return }
+            guard contextValid, Auth.auth().currentUser?.uid == uid else { return }
             guard let notification else {
                 notificationSummary = "Keine Benachrichtigung dokumentiert. Backend-/Zustellkonfiguration prüfen; keine automatische Nachsendung."; return
             }
@@ -136,7 +143,8 @@ final class ManualMerchFulfillmentStore: ObservableObject {
                 notificationSummary = "E-Mail: \(Self.deliveryLabel(email)) · Push: \(Self.deliveryLabel(push)). Das ist ein Versandprotokoll, keine Lesebestätigung."
             }
         } catch {
-            guard !invalidated, Auth.auth().currentUser?.uid == uid else { return }
+            guard contextValid, Auth.auth().currentUser?.uid == uid else { return }
+            if MerchOwnerAccessFailure.isDenied(error) { OwnerSessionContext.invalidate(); return }
             notificationSummary = "Benachrichtigungsstatus nicht abrufbar. Backend/Rules und Verbindung prüfen."
         }
     }
@@ -154,17 +162,18 @@ final class ManualMerchFulfillmentStore: ObservableObject {
     }
 
     func refreshHistory() async {
-        guard !historyBusy, !invalidated, let uid = Auth.auth().currentUser?.uid, uid == sessionUID else { return }
+        guard !historyBusy, contextValid, let uid = Auth.auth().currentUser?.uid, uid == sessionUID else { return }
         historyBusy = true
         historyMessage = nil
         defer { historyBusy = false }
         do {
             let entries = try await repository.history(orderID: orderID)
-            guard !invalidated, Auth.auth().currentUser?.uid == uid else { return }
+            guard contextValid, Auth.auth().currentUser?.uid == uid else { return }
             history = entries
             if entries.count == 25 { historyMessage = "Die letzten 25 Änderungen. Ältere Revisionen bleiben gespeichert." }
         } catch {
-            guard !invalidated, Auth.auth().currentUser?.uid == uid else { return }
+            guard contextValid, Auth.auth().currentUser?.uid == uid else { return }
+            if MerchOwnerAccessFailure.isDenied(error) { OwnerSessionContext.invalidate(); return }
             historyMessage = "Historie nicht aktualisiert: \(error.localizedDescription). Angezeigte Einträge können veraltet sein."
         }
     }

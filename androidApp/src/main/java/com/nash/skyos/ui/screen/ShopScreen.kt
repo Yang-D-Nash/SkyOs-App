@@ -1,13 +1,16 @@
 package com.nash.skyos.ui.screen
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.foundation.layout.navigationBarsPadding
+import kotlinx.coroutines.launch
+import com.nash.skyos.ui.component.SkydownAtmosphereWorld
+
+import com.nash.skyos.ui.component.ShopLandingCuratedModule
 
 import com.nash.skyos.ui.component.MerchSizeGuideCard
 
 import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -27,36 +30,32 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.snap
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.slideInVertically
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.ShoppingBag
 import androidx.compose.material.icons.filled.Sync
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -69,7 +68,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -79,7 +77,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -89,33 +86,28 @@ import com.nash.skyos.R
 import com.nash.skyos.data.AppContainer
 import com.nash.skyos.ui.component.AppTopBarSessionActions
 import com.nash.skyos.ui.component.BrandActionButton
-import com.nash.skyos.ui.component.BrandArtwork
-import com.nash.skyos.ui.component.BrandHeroCard
-import com.nash.skyos.ui.component.BrandHeroMetricCard
 import com.nash.skyos.ui.component.BrandSectionBanner
 import com.nash.skyos.ui.component.BrandStatusChip
-import com.nash.skyos.ui.component.BrandPill
 import com.nash.skyos.ui.component.MerchandiseCard
 import com.nash.skyos.ui.component.SkydownCard
 import com.nash.skyos.ui.component.SkydownMotionTokens
 import com.nash.skyos.ui.component.SkydownPremiumIconAction
+import com.nash.skyos.ui.component.SkydownPremiumStatePanel
+import com.nash.skyos.ui.component.SkydownFeedbackTone
 import com.nash.skyos.ui.component.SkydownPremiumTextField
-import com.nash.skyos.ui.component.SkydownPremiumSheetDragHandle
 import com.nash.skyos.ui.component.SkydownTopBarTitle
 import com.nash.skyos.ui.component.SkydownUiTokens
-import com.nash.skyos.ui.component.skydownTween
 import com.nash.skyos.ui.component.ToastHost
+import com.nash.skyos.ui.component.MerchCartAddFeedback
+import androidx.compose.animation.animateContentSize
+import com.nash.skyos.ui.component.skydownContentSizeRevealSpec
+import com.nash.skyos.ui.model.MerchCartAddState
 import com.nash.skyos.ui.component.ToastType
 import com.nash.skyos.ui.component.rememberSkydownReduceMotion
 import com.nash.skyos.ui.component.rememberSkydownScreenSectionSpacing
 import com.nash.skyos.ui.component.skydownContentPadding
 import com.nash.skyos.ui.component.skydownAtmosphereBackground
 import com.nash.skyos.ui.component.skydownPanelSurface
-import com.nash.skyos.ui.component.skydownPressable
-import com.nash.skyos.ui.component.skydownPremiumSheetContainerColor
-import com.nash.skyos.ui.component.skydownPremiumSheetContentColor
-import com.nash.skyos.ui.component.skydownPremiumSheetScrimColor
-import com.nash.skyos.ui.component.skydownPremiumSheetShape
 import com.nash.skyos.ui.component.skydownTopBarColors
 import com.nash.skyos.ui.theme.skydownAccentMystic
 import com.nash.skyos.ui.model.ShopUiState
@@ -139,12 +131,13 @@ fun ShopScreen(
     viewModel: ShopViewModel = viewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val currentUser by AppContainer.currentUser.collectAsStateWithLifecycle()
+    var hasCartAcknowledgement by remember(currentUser?.id) { mutableStateOf(false) }
     val mainSectionSpacing = rememberSkydownScreenSectionSpacing() + 3.dp
     val collabLanes = remember(uiState.items) { buildShopCollabLanes(uiState.items) }
     var selectedCollabLaneId by rememberSaveable { mutableStateOf(ShopCollabLane.ALL_ID) }
     var pieceSearch by rememberSaveable { mutableStateOf("") }
     var piecePage by rememberSaveable { mutableIntStateOf(0) }
-    var showsEditorialPicks by rememberSaveable { mutableStateOf(false) }
     val filteredItems = remember(uiState.items, selectedCollabLaneId, pieceSearch) {
         val query = pieceSearch.trim()
         uiState.items.filter { item ->
@@ -168,21 +161,13 @@ fun ShopScreen(
                 isCoreLane = false,
             )
     }
-    val laneCount = remember(collabLanes, uiState.items) {
-        val resolvedCount = collabLanes.count { it.id != ShopCollabLane.ALL_ID }
-        if (resolvedCount == 0) {
-            if (uiState.items.isEmpty()) 0 else 1
-        } else {
-            resolvedCount
-        }
+    val featuredDropItem = remember(filteredItems) {
+        filteredItems.firstOrNull { it.featured && it.available }
+            ?: filteredItems.firstOrNull { it.available }
+            ?: filteredItems.firstOrNull()
     }
-    val featuredDropItem = remember(uiState.items) {
-        uiState.items.firstOrNull { it.featured && it.available }
-            ?: uiState.items.firstOrNull { it.available }
-            ?: uiState.items.firstOrNull()
-    }
-    val editorialPickItems = remember(uiState.items) {
-        uiState.items
+    val editorialPickItems = remember(filteredItems) {
+        filteredItems
             .sortedWith(
                 compareByDescending<MerchandiseItem> { it.featured }
                     .thenBy { it.sortOrder }
@@ -251,8 +236,11 @@ fun ShopScreen(
             if (uiState.isCatalogLoading && uiState.items.isEmpty()) {
                 Column(modifier = Modifier.fillMaxSize().padding(skydownContentPadding(innerPadding)),
                     verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    androidx.compose.material3.CircularProgressIndicator()
-                    Text("Shop wird geöffnet …")
+                    SkydownPremiumStatePanel(
+                        title = "Shop wird geöffnet …",
+                        body = "Kollektionen, Bilder und verfügbare Optionen werden geladen. Es wird noch nichts bestellt.",
+                        loading = true,
+                    )
                 }
             } else {
                 LazyColumn(
@@ -262,11 +250,47 @@ fun ShopScreen(
                     contentPadding = skydownContentPadding(innerPadding),
                     verticalArrangement = Arrangement.spacedBy(mainSectionSpacing),
                 ) {
+                if (uiState.isCatalogLoading || uiState.isSyncingCatalog) item {
+                    SkydownPremiumStatePanel(
+                        title = "Kollektion wird aktualisiert",
+                        body = "Du kannst die bereits geladenen Pieces weiter ansehen. Preise und Verfügbarkeit werden beim Kauf erneut geprüft.",
+                        loading = true,
+                    )
+                }
+                if (hasCartAcknowledgement) item {
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        SkydownPremiumStatePanel(
+                            title = "Auswahl zum Warenkorb hinzugefügt",
+                            body = "Das war noch keine Bestellung oder Zahlung. Prüfe deine Auswahl im Warenkorb, bevor du zur Kasse gehst.",
+                            icon = Icons.Default.ShoppingBag,
+                            actionLabel = "Warenkorb ansehen", onAction = onOpenCart,
+                            tone = SkydownFeedbackTone.Success,
+                        )
+                        TextButton(onClick = { hasCartAcknowledgement = false }) { Text("Ausblenden") }
+                    }
+                }
+                uiState.errorMessage?.let { errorMessage -> item {
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        SkydownPremiumStatePanel(
+                            title = if (uiState.items.isEmpty()) "Shop konnte nicht geladen werden" else "Aktualisierung nicht möglich",
+                            body = (if (uiState.items.isEmpty()) "Prüfe deine Verbindung und versuche es erneut." else "Die angezeigte Auswahl kann älter sein. Lade sie vor dem Kauf erneut.") + "\n\n" + errorMessage,
+                            icon = Icons.Default.Refresh,
+                            actionLabel = "Erneut laden", onAction = viewModel::refresh,
+                            tone = SkydownFeedbackTone.Error,
+                        )
+                        if (!uiState.isLoggedIn) TextButton(onClick = onOpenLogin) { Text("Optional anmelden") }
+                    }
+                } }
                 item {
-                    ShopOverviewCard(
-                        uiState = uiState,
-                        laneCount = laneCount,
-                        onSurfaceClick = onOpenCart,
+                    ShopCollectionIntro()
+                }
+
+                if (filteredItems.isNotEmpty() && pieceSearch.isBlank()) item {
+                    ShopMerchOpeningBlock(
+                        showFeatured = featuredDropItem != null || editorialPickItems.isNotEmpty(),
+                        featuredItem = featuredDropItem,
+                        editorialPicks = editorialPickItems,
+                        onOpenItem = viewModel::selectItem,
                     )
                 }
 
@@ -274,7 +298,6 @@ fun ShopScreen(
                     ShopWelcomeQuickEntryCard(
                         lanes = collabLanes,
                         selectedLaneId = selectedCollabLaneId,
-                        onSelect = { lane -> selectedCollabLaneId = lane.id },
                         onOpenLane = { lane ->
                             selectedCollabLaneId = lane.id
                         },
@@ -287,25 +310,6 @@ fun ShopScreen(
                 }
 
                 if (filteredItems.isNotEmpty()) {
-                    item {
-                        if (pieceSearch.isBlank()) {
-                        BrandActionButton(
-                            text = if (showsEditorialPicks) "Kuratierte Auswahl −" else "Kuratierte Auswahl +",
-                            onClick = { showsEditorialPicks = !showsEditorialPicks },
-                            filled = false, accent = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.fillMaxWidth(),
-                        )
-                        if (showsEditorialPicks) {
-                        ShopMerchOpeningBlock(
-                            showFeatured = featuredDropItem != null || editorialPickItems.isNotEmpty(),
-                            featuredItem = featuredDropItem,
-                            editorialPicks = editorialPickItems,
-                            onOpenItem = viewModel::selectItem,
-                            showConnectorLineAboveBrowse = featuredDropItem != null || editorialPickItems.isNotEmpty(),
-                        )
-                        }
-                        }
-                    }
                     item {
                         Column(
                             modifier = Modifier.padding(top = 2.dp),
@@ -369,29 +373,6 @@ fun ShopScreen(
                     }
                 }
 
-                val errorMessage = uiState.errorMessage
-                if (errorMessage != null && !uiState.isLoggedIn && uiState.items.isEmpty()) {
-                    item {
-                        LoginSection(
-                            errorMessage = errorMessage,
-                            onOpenLogin = onOpenLogin,
-                        )
-                    }
-                }
-                if (errorMessage != null && uiState.items.isNotEmpty()) {
-                    item {
-                        ShopMessageCard(
-                            title = stringResource(R.string.shop_error_title),
-                            body = errorMessage,
-                            icon = Icons.Default.Refresh,
-                            accent = MaterialTheme.colorScheme.error,
-                            tag = stringResource(R.string.shop_error_tag_retry),
-                            actionLabel = stringResource(R.string.shop_error_action_retry),
-                            onAction = viewModel::refresh,
-                        )
-                    }
-                }
-
                 if (!uiState.isStoreOpen && !uiState.isAdmin) {
                     item {
                         ShopMessageCard(
@@ -404,7 +385,7 @@ fun ShopScreen(
                     }
                 }
 
-                if (uiState.items.isEmpty()) {
+                if (uiState.items.isEmpty() && uiState.errorMessage == null) {
                     item {
                         val isSyncing = uiState.isCatalogLoading || uiState.isSyncingCatalog
                         ShopMessageCard(
@@ -445,8 +426,10 @@ fun ShopScreen(
                 MerchandiseDetailSheet(
                     item = item,
                     isStoreOpen = uiState.isStoreOpen,
-                    canCheckout = uiState.isStoreOpen || uiState.isAdmin,
+                    canCheckout = uiState.isStoreOpen && uiState.isLoggedIn,
+                    accountID = currentUser?.id,
                     onDismiss = viewModel::dismissSelectedItem,
+                    onOpenCart = onOpenCart,
                     onAddToCart = { size, color, quantity ->
                         val result = viewModel.addSelectionToCart(
                             item = item,
@@ -455,294 +438,35 @@ fun ShopScreen(
                             quantity = quantity,
                         )
                         if (result.isSuccess) {
-                            viewModel.dismissSelectedItem()
+                            hasCartAcknowledgement = true
                         }
+                        result
                     },
                 )
             }
 
             ToastHost(
-                message = uiState.toastMessage ?: uiState.errorMessage,
-                type = if (uiState.isErrorToast || uiState.errorMessage != null) ToastType.Error else ToastType.Success,
+                message = uiState.toastMessage,
+                type = if (uiState.isErrorToast) ToastType.Error else ToastType.Success,
                 modifier = Modifier.padding(bottom = 12.dp),
             )
         }
     }
 }
 
-@Composable
-private fun ShopClosedScreen(
-    modifier: Modifier = Modifier,
-) {
-    Column(
-        modifier = modifier,
-        verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        SkydownCard(
-            modifier = Modifier.fillMaxWidth(),
-            contentPadding = PaddingValues(horizontal = 24.dp, vertical = 32.dp),
-        ) {
-            Column(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingComfortable),
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(112.dp)
-                        .clip(CircleShape)
-                        .background(
-                            Brush.linearGradient(
-                                colors = listOf(
-                                    MaterialTheme.colorScheme.tertiary.copy(alpha = 0.32f),
-                                    MaterialTheme.colorScheme.primary.copy(alpha = 0.12f),
-                                ),
-                            ),
-                        )
-                        .border(
-                            width = 1.dp,
-                            color = MaterialTheme.colorScheme.primary.copy(alpha = 0.22f),
-                            shape = CircleShape,
-                        ),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.ShoppingBag,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.tertiary,
-                        modifier = Modifier.size(42.dp),
-                    )
-                }
-
-                Text(
-                    text = stringResource(R.string.shop_closed_eyebrow),
-                    style = MaterialTheme.typography.labelMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary,
-                    letterSpacing = 1.8.sp,
-                )
-                Text(
-                    text = stringResource(R.string.shop_closed_title),
-                    style = MaterialTheme.typography.headlineLarge,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
-                Text(
-                    text = stringResource(R.string.shop_closed_body),
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.72f),
-                )
-                Text(
-                    text = stringResource(R.string.shop_closed_status),
-                    style = MaterialTheme.typography.labelSmall,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.tertiary,
-                    letterSpacing = 1.2.sp,
-                    modifier = Modifier
-                        .clip(CircleShape)
-                        .background(MaterialTheme.colorScheme.tertiary.copy(alpha = 0.12f))
-                        .border(
-                            width = 1.dp,
-                            color = MaterialTheme.colorScheme.tertiary.copy(alpha = 0.18f),
-                            shape = CircleShape,
-                        )
-                        .padding(horizontal = 14.dp, vertical = 8.dp),
-                )
-            }
-        }
-    }
-}
 
 @Composable
-private fun ShopOverviewCard(
-    uiState: ShopUiState,
-    laneCount: Int,
-    onSurfaceClick: () -> Unit,
-) {
-    val screenHeaderSettings by AppContainer.screenHeaderSettingsRepository.settings.collectAsStateWithLifecycle()
-    val pieceLabel = when {
-        uiState.isCatalogLoading || uiState.isSyncingCatalog -> stringResource(R.string.shop_hero_pill_updating)
-        uiState.items.size == 1 -> stringResource(R.string.shop_hero_pill_product_one)
-        else -> stringResource(R.string.shop_hero_pill_product_other, uiState.items.size)
-    }
-    BrandHeroCard(
-        eyebrow = screenHeaderSettings.shopEyebrow.ifBlank { stringResource(R.string.brand_system_name) },
-        title = screenHeaderSettings.shopTitle.ifBlank { stringResource(R.string.tabs_merch) },
-        subtitle = screenHeaderSettings.shopSubtitle.ifBlank { stringResource(R.string.shop_hero_subtitle_default) },
-        detail = screenHeaderSettings.shopDetail.ifBlank {
-            if (uiState.isCatalogLoading || uiState.isSyncingCatalog) {
-                stringResource(R.string.shop_hero_detail_updating)
-            } else if (uiState.isStoreOpen) {
-                stringResource(R.string.shop_hero_detail_checkout_on)
-            } else {
-                stringResource(R.string.shop_hero_detail_checkout_off)
-            }
-        },
-        backgroundImageUrl = screenHeaderSettings.shopImageUrl.ifBlank { null },
-        accent = MaterialTheme.colorScheme.primary,
-        secondaryAccent = MaterialTheme.colorScheme.tertiary,
-        marks = listOf(BrandArtwork.Combined),
-        edgeToEdge = true,
-        onSurfaceClick = onSurfaceClick,
-    ) {
-        Column(verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingCompact)) {
-            Row(
-                modifier = Modifier
-                    .horizontalScroll(rememberScrollState())
-                    .clickable(
-                        interactionSource = remember { MutableInteractionSource() },
-                        indication = null,
-                        onClick = onSurfaceClick,
-                    ),
-                horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingMicro),
-            ) {
-                BrandPill(text = pieceLabel, tint = MaterialTheme.colorScheme.primary)
-                BrandPill(
-                    text = if (uiState.isStoreOpen) {
-                        stringResource(R.string.shop_hero_pill_checkout_on)
-                    } else {
-                        stringResource(R.string.shop_hero_pill_checkout_off)
-                    },
-                    tint = if (uiState.isStoreOpen) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.secondary,
-                )
-                if (laneCount > 0) {
-                    BrandPill(
-                        text = if (laneCount == 1) {
-                            stringResource(R.string.shop_hero_pill_collection_one)
-                        } else {
-                            stringResource(R.string.shop_hero_pill_collection_other, laneCount)
-                        },
-                        tint = MaterialTheme.colorScheme.secondary,
-                    )
-                }
-                BrandPill(
-                    text = if (uiState.isLoggedIn) {
-                        stringResource(R.string.shop_hero_pill_account)
-                    } else {
-                        stringResource(R.string.shop_hero_pill_guest)
-                    },
-                    tint = MaterialTheme.colorScheme.tertiary,
-                )
-            }
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingPill),
-            ) {
-                Box(
-                    modifier = Modifier
-                        .weight(1f)
-                        .clickable(
-                            interactionSource = remember { MutableInteractionSource() },
-                            indication = null,
-                            onClick = onSurfaceClick,
-                        ),
-                ) {
-                    ShopHeroStatusCard(
-                        label = stringResource(R.string.shop_hero_metric_catalog),
-                        value = if (uiState.isCatalogLoading || uiState.isSyncingCatalog) {
-                            stringResource(R.string.shop_hero_metric_value_updating)
-                        } else {
-                            uiState.items.size.toString()
-                        },
-                        icon = Icons.Default.ShoppingBag,
-                        accent = MaterialTheme.colorScheme.primary,
-                        isActive = uiState.isCatalogLoading || uiState.isSyncingCatalog || uiState.items.isNotEmpty(),
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                }
-                Box(
-                    modifier = Modifier
-                        .weight(1f)
-                        .clickable(
-                            interactionSource = remember { MutableInteractionSource() },
-                            indication = null,
-                            onClick = onSurfaceClick,
-                        ),
-                ) {
-                    ShopHeroStatusCard(
-                        label = stringResource(R.string.shop_hero_metric_store),
-                        value = if (uiState.isStoreOpen) {
-                            stringResource(R.string.shop_hero_metric_value_open)
-                        } else {
-                            stringResource(R.string.shop_hero_metric_value_closed)
-                        },
-                        icon = Icons.Default.CheckCircle,
-                        accent = MaterialTheme.colorScheme.primary,
-                        isActive = uiState.isStoreOpen,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                }
-                Box(
-                    modifier = Modifier
-                        .weight(1f)
-                        .clickable(
-                            interactionSource = remember { MutableInteractionSource() },
-                            indication = null,
-                            onClick = onSurfaceClick,
-                        ),
-                ) {
-                    ShopHeroStatusCard(
-                        label = stringResource(R.string.shop_hero_metric_account),
-                        value = if (uiState.isLoggedIn) {
-                            stringResource(R.string.shop_hero_metric_signed_in)
-                        } else {
-                            stringResource(R.string.shop_hero_metric_guest)
-                        },
-                        icon = Icons.Default.Person,
-                        accent = MaterialTheme.colorScheme.tertiary,
-                        isActive = uiState.isLoggedIn,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                }
-            }
-        }
-    }
+private fun ShopCollectionIntro() {
+    val settings by AppContainer.screenHeaderSettingsRepository.settings.collectAsStateWithLifecycle()
+    com.nash.skyos.ui.component.ShopCollectionOpeningHeader(
+        eyebrow = settings.shopEyebrow.ifBlank { "SKYDOWN / PIECES" },
+        title = settings.shopTitle.ifBlank { stringResource(R.string.shop_scene_title) },
+        subtitle = settings.shopSubtitle.ifBlank { stringResource(R.string.shop_scene_subtitle) },
+        detail = settings.shopDetail.takeIf { it.isNotBlank() },
+        backgroundImageUrl = settings.shopImageUrl.takeIf { it.isNotBlank() },
+    )
 }
 
-@Composable
-private fun ShopBrowseEntryHint(
-    showConnectorLine: Boolean,
-) {
-    val edge = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.06f)
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(top = 4.dp),
-        verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingPill),
-    ) {
-        if (showConnectorLine) {
-            Spacer(modifier = Modifier.height(4.dp))
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(36.dp)
-                    .background(
-                        brush = Brush.verticalGradient(
-                            colorStops = arrayOf(
-                                0f to Color.Transparent,
-                                0.5f to edge,
-                                1f to Color.Transparent,
-                            ),
-                        ),
-                    ),
-            )
-        }
-        Text(
-            text = stringResource(R.string.shop_browse_headline),
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Medium,
-            color = MaterialTheme.colorScheme.onSurface,
-            letterSpacing = 0.2.sp,
-        )
-        Text(
-            text = stringResource(R.string.shop_browse_subline),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.62f),
-        )
-    }
-}
 
 @Composable
 private fun ShopMerchOpeningBlock(
@@ -750,7 +474,6 @@ private fun ShopMerchOpeningBlock(
     featuredItem: MerchandiseItem?,
     editorialPicks: List<MerchandiseItem>,
     onOpenItem: (MerchandiseItem) -> Unit,
-    showConnectorLineAboveBrowse: Boolean,
 ) {
     Column(
         modifier = Modifier.padding(vertical = 4.dp),
@@ -763,189 +486,7 @@ private fun ShopMerchOpeningBlock(
                 onOpenItem = onOpenItem,
             )
         }
-        ShopBrowseEntryHint(showConnectorLine = showConnectorLineAboveBrowse)
     }
-}
-
-@Composable
-private fun ShopLandingCuratedModule(
-    featuredItem: MerchandiseItem?,
-    editorialPicks: List<MerchandiseItem>,
-    onOpenItem: (MerchandiseItem) -> Unit,
-) {
-    val momentShape = RoundedCornerShape(SkydownUiTokens.heroCornerRadius)
-    Column(
-        verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingHero),
-    ) {
-        Column(
-            verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingPill),
-        ) {
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingPill),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                BrandStatusChip(
-                    text = stringResource(R.string.shop_featured_chip),
-                    accent = MaterialTheme.colorScheme.tertiary,
-                    isActive = true,
-                )
-                Text(
-                    text = stringResource(R.string.shop_featured_title),
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.SemiBold,
-                )
-            }
-
-            Text(
-                text = stringResource(R.string.shop_featured_hint),
-                style = MaterialTheme.typography.bodyMedium.copy(
-                    lineHeight = 22.sp,
-                ),
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.64f),
-            )
-        }
-
-        featuredItem?.let { item ->
-            val imageUrl = item.imageUrls.firstOrNull()?.takeIf { it.isNotBlank() }
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(momentShape)
-                    .background(
-                        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.4f),
-                    )
-                    .clickable { onOpenItem(item) },
-            ) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(288.dp),
-                ) {
-                    if (imageUrl != null) {
-                        AsyncImage(
-                            model = imageUrl,
-                            contentDescription = null,
-                            contentScale = ContentScale.Crop,
-                            modifier = Modifier.fillMaxSize(),
-                        )
-                    } else {
-                        Box(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .background(
-                                    color = MaterialTheme.colorScheme.tertiary.copy(alpha = 0.10f),
-                                ),
-                        )
-                    }
-                    Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .background(
-                                brush = Brush.verticalGradient(
-                                    colorStops = arrayOf(
-                                        0f to Color.Transparent,
-                                        0.55f to Color.Transparent,
-                                        1f to Color.Black.copy(alpha = 0.2f),
-                                    ),
-                                ),
-                            ),
-                    )
-                }
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 22.dp, vertical = 20.dp),
-                    verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingMicro),
-                ) {
-                    Text(
-                        text = stringResource(R.string.shop_featured_badge),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.primary,
-                        fontWeight = FontWeight.Bold,
-                        letterSpacing = 0.6.sp,
-                    )
-                    Text(
-                        text = item.name,
-                        style = MaterialTheme.typography.headlineMedium.copy(
-                            lineHeight = 32.sp,
-                        ),
-                        fontWeight = FontWeight.SemiBold,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                    Text(
-                        text = stringResource(
-                            R.string.shop_currency_price,
-                            item.currency,
-                            "%.2f".format(item.price),
-                        ),
-                        style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.68f),
-                    )
-                }
-            }
-        }
-
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = 2.dp)
-                .horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingCompact),
-        ) {
-            editorialPicks.forEach { item ->
-                Box(
-                    modifier = Modifier
-                        .width(132.dp)
-                        .clip(RoundedCornerShape(SkydownUiTokens.denseRadius))
-                        .background(
-                            color = MaterialTheme.colorScheme.surface.copy(alpha = 0.55f),
-                        )
-                        .clickable { onOpenItem(item) }
-                        .padding(horizontal = 10.dp, vertical = 9.dp),
-                ) {
-                    Column(verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingNano)) {
-                        Text(
-                            text = item.name,
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.Medium,
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis,
-                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.9f),
-                        )
-                        Text(
-                            text = stringResource(
-                                R.string.shop_currency_price,
-                                item.currency,
-                                "%.2f".format(item.price),
-                            ),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.55f),
-                        )
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun ShopHeroStatusCard(
-    label: String,
-    value: String,
-    icon: ImageVector,
-    accent: Color,
-    isActive: Boolean,
-    modifier: Modifier = Modifier,
-) {
-    BrandHeroMetricCard(
-        label = label,
-        value = value,
-        accent = accent,
-        modifier = modifier,
-        icon = icon,
-        isActive = isActive,
-    )
 }
 
 @Composable
@@ -1056,206 +597,39 @@ private fun ShopAdminControlsCard(
 private fun ShopWelcomeQuickEntryCard(
     lanes: List<ShopCollabLane>,
     selectedLaneId: String,
-    onSelect: (ShopCollabLane) -> Unit,
     onOpenLane: (ShopCollabLane) -> Unit,
 ) {
-    val colorScheme = MaterialTheme.colorScheme
-    val headerInteraction = remember { MutableInteractionSource() }
-    val quickLanes = remember(lanes) {
-        val collections = lanes
-            .filter { it.id != ShopCollabLane.ALL_ID }
-            .sortedWith(
-                compareByDescending<ShopCollabLane> { it.itemCount }
-                    .thenBy { it.title.lowercase() },
-            )
-        collections
-    }
-    SkydownCard(contentPadding = PaddingValues(16.dp)) {
-        BrandActionButton(
-            text = stringResource(R.string.shop_welcome_all_drops),
-            onClick = {
-                lanes.firstOrNull { it.id == ShopCollabLane.ALL_ID }?.let { lane ->
-                    onSelect(lane)
+    if (lanes.size <= 1) return
+    val selected = lanes.firstOrNull { it.id == selectedLaneId } ?: lanes.first()
+    var expanded by rememberSaveable { mutableStateOf(false) }
+    val scheme = MaterialTheme.colorScheme
+    Box(Modifier.fillMaxWidth()) {
+        androidx.compose.material3.Surface(onClick = { expanded = true }, color = Color.Transparent,
+            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("shop.collection.select")
+                .semantics { role = Role.Button }) {
+            Row(Modifier.padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Column(Modifier.weight(1f)) {
+                    Text(stringResource(R.string.shop_scene_collections), style = MaterialTheme.typography.bodySmall,
+                        color = scheme.onSurfaceVariant)
+                    Text(shopLaneTitle(selected), style = MaterialTheme.typography.titleMedium)
+                }
+                Icon(Icons.Default.ExpandMore, null, tint = scheme.tertiary)
+            }
+        }
+        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            lanes.forEach { lane ->
+                DropdownMenuItem(text = { Text(shopLaneTitle(lane)) }, onClick = {
+                    expanded = false
                     onOpenLane(lane)
-                }
-            },
-            accent = colorScheme.primary,
-            icon = Icons.Default.ShoppingBag,
-            filled = true,
-            compact = false,
-            modifier = Modifier
-                .fillMaxWidth()
-                .graphicsLayer {
-                    scaleX = 1.01f
-                    scaleY = 1.01f
-                }
-                .skydownPressable(headerInteraction, pressedScale = 0.988f),
-        )
-        Column(
-            modifier = Modifier.padding(top = 10.dp),
-            verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingMicro),
-        ) {
-            quickLanes.forEach { lane ->
-                ShopCollabSidebarButton(
-                    lane = lane,
-                    isSelected = lane.id == selectedLaneId,
-                    compact = true,
-                    modifier = Modifier.fillMaxWidth(),
-                    onTap = {
-                        onSelect(lane)
-                        onOpenLane(lane)
-                    },
-                )
+                }, trailingIcon = {
+                    if (lane.id == selectedLaneId) Icon(Icons.Default.CheckCircle, null)
+                })
             }
         }
     }
 }
 
-@Composable
-@OptIn(ExperimentalMaterial3Api::class)
-private fun ShopCollectionDialog(
-    lane: ShopCollabLane,
-    items: List<MerchandiseItem>,
-    onBack: () -> Unit,
-    onOpenItem: (MerchandiseItem) -> Unit,
-) {
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = false)
-    val listState = rememberLazyListState()
-    val reduceMotion = rememberSkydownReduceMotion()
-    val collectionBannerEnter = if (reduceMotion) {
-        fadeIn(animationSpec = snap())
-    } else {
-        fadeIn(skydownTween<Float>(SkydownMotionTokens.overlayEnterDurationMillis)) + slideInVertically(
-            initialOffsetY = { it / 7 },
-            animationSpec = skydownTween(SkydownMotionTokens.overlayEnterDurationMillis),
-        )
-    }
-    val collectionEmptyEnter = if (reduceMotion) {
-        fadeIn(animationSpec = snap())
-    } else {
-        fadeIn(skydownTween<Float>(SkydownMotionTokens.primaryEnterDurationMillis)) + slideInVertically(
-            initialOffsetY = { it / 8 },
-            animationSpec = skydownTween(SkydownMotionTokens.primaryEnterDurationMillis),
-        )
-    }
-    val headerParallax by animateFloatAsState(
-        targetValue = -(listState.firstVisibleItemScrollOffset * 0.08f),
-        animationSpec = if (reduceMotion) {
-            snap()
-        } else {
-            skydownTween(SkydownMotionTokens.staggerStepMillis * 13)
-        },
-        label = "shopCollectionHeaderParallax",
-    )
-    ModalBottomSheet(
-        onDismissRequest = onBack,
-        sheetState = sheetState,
-        shape = skydownPremiumSheetShape(),
-        containerColor = skydownPremiumSheetContainerColor(),
-        contentColor = skydownPremiumSheetContentColor(),
-        scrimColor = skydownPremiumSheetScrimColor(),
-        tonalElevation = 0.dp,
-        dragHandle = { SkydownPremiumSheetDragHandle() },
-        modifier = Modifier.clip(
-            RoundedCornerShape(
-                topStart = SkydownUiTokens.heroCornerRadius,
-                topEnd = SkydownUiTokens.heroCornerRadius,
-            ),
-        ),
-    ) {
-        Scaffold(
-            containerColor = Color.Transparent,
-            topBar = {
-                TopAppBar(
-                    title = {
-                        Text(
-                            text = shopLaneTitle(lane),
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.SemiBold,
-                        )
-                    },
-                    navigationIcon = {
-                        SkydownPremiumIconAction(
-                            icon = Icons.Default.Close,
-                            contentDescription = stringResource(R.string.common_back),
-                            onClick = onBack,
-                            modifier = Modifier.padding(start = 4.dp),
-                            accent = MaterialTheme.colorScheme.primary,
-                            size = 40.dp,
-                            iconSize = 19.dp,
-                        )
-                    },
-                    colors = skydownTopBarColors(),
-                )
-            },
-        ) { innerPadding ->
-            LazyColumn(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .skydownAtmosphereBackground(
-                        primaryColor = MaterialTheme.colorScheme.primary,
-                        secondaryColor = MaterialTheme.colorScheme.skydownAccentMystic(),
-                        primaryAlpha = 0.03f,
-                        secondaryAlpha = 0.02f,
-                    ),
-                state = listState,
-                contentPadding = skydownContentPadding(innerPadding),
-                verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingCompact),
-            ) {
-                item {
-                    AnimatedVisibility(
-                        visible = true,
-                        enter = collectionBannerEnter,
-                    ) {
-                        SkydownCard(
-                            contentPadding = PaddingValues(SkydownUiTokens.cardPadding),
-                            modifier = Modifier.graphicsLayer { translationY = headerParallax },
-                        ) {
-                            BrandSectionBanner(
-                                title = shopLaneTitle(lane),
-                                subtitle = shopLaneBannerSubtitle(lane),
-                                accent = MaterialTheme.colorScheme.primary,
-                                icon = if (lane.id == ShopCollabLane.ALL_ID) Icons.Default.ShoppingBag else Icons.Default.Person,
-                                tag = shopPiecesLabel(lane.itemCount).uppercase(),
-                            )
-                        }
-                    }
-                }
-                if (items.isEmpty()) {
-                    item {
-                        AnimatedVisibility(
-                            visible = true,
-                            enter = collectionEmptyEnter,
-                        ) {
-                            ShopMessageCard(
-                                title = stringResource(R.string.shop_filter_empty_title),
-                                body = stringResource(
-                                    R.string.shop_filter_empty_body,
-                                    shopLaneTitle(lane),
-                                ),
-                                icon = Icons.Default.Person,
-                                accent = MaterialTheme.colorScheme.primary,
-                                tag = stringResource(R.string.shop_filter_tag),
-                            )
-                        }
-                    }
-                } else {
-                    itemsIndexed(items, key = { _, item -> item.id.orEmpty() }) { index, item ->
-                        MerchandiseCard(
-                            item = item,
-                            onTap = onOpenItem,
-                            modifier = Modifier.padding(
-                                top = if (index == 2) 18.dp else 0.dp,
-                            ),
-                            shelfHighlight = index < 2,
-                            shelfSettled = index > 2,
-                        )
-                    }
-                }
-            }
-        }
-    }
-}
 
 @Composable
 private fun ShopMessageCard(
@@ -1329,36 +703,6 @@ private fun ShopMessageCard(
     }
 }
 
-@Composable
-private fun LoginSection(
-    errorMessage: String,
-    onOpenLogin: () -> Unit,
-) {
-    SkydownCard {
-        BrandSectionBanner(
-            title = stringResource(R.string.auth_merch_login_banner_title),
-            subtitle = stringResource(R.string.auth_merch_login_banner_subtitle),
-            accent = MaterialTheme.colorScheme.primary,
-            icon = Icons.Default.Person,
-            tag = "ACCESS",
-        )
-        Text(
-            text = errorMessage,
-            modifier = Modifier.padding(top = 8.dp),
-            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.72f),
-        )
-        BrandActionButton(
-            text = stringResource(R.string.auth_merch_login_cta),
-            onClick = onOpenLogin,
-            accent = MaterialTheme.colorScheme.primary,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = 14.dp),
-            icon = Icons.Default.Person,
-        )
-    }
-}
-
 private data class ShopCollabLane(
     val id: String,
     val title: String,
@@ -1377,25 +721,6 @@ private fun shopLaneTitle(lane: ShopCollabLane): String = when (lane.id) {
     else -> lane.title
 }
 
-@Composable
-private fun shopLaneBannerSubtitle(lane: ShopCollabLane): String = when (lane.id) {
-    ShopCollabLane.ALL_ID -> stringResource(R.string.shop_lane_all_drops_subtitle)
-    else -> lane.subtitle
-}
-
-@Composable
-private fun shopLaneKindLabel(lane: ShopCollabLane): String = when {
-    lane.id == ShopCollabLane.ALL_ID -> stringResource(R.string.shop_lane_kind_all)
-    lane.isCoreLane -> stringResource(R.string.shop_lane_kind_core)
-    else -> stringResource(R.string.shop_lane_kind_collection)
-}
-
-@Composable
-private fun shopPiecesLabel(count: Int): String = if (count == 1) {
-    stringResource(R.string.shop_pieces_in_lane_one)
-} else {
-    stringResource(R.string.shop_pieces_in_lane_other, count)
-}
 
 private fun buildShopCollabLanes(items: List<MerchandiseItem>): List<ShopCollabLane> {
     if (items.isEmpty()) {
@@ -1500,425 +825,18 @@ private fun String.prettifiedCollectionHandle(): String {
         }
 }
 
-@Composable
-private fun ShopCollabSidebar(
-    lanes: List<ShopCollabLane>,
-    selectedLaneId: String,
-    onSelect: (ShopCollabLane) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    SkydownCard(
-        modifier = modifier,
-    ) {
-        Column(
-            verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingRelaxed),
-        ) {
-            BrandSectionBanner(
-                title = stringResource(R.string.shop_map_title),
-                subtitle = stringResource(R.string.shop_map_subtitle),
-                accent = MaterialTheme.colorScheme.primary,
-                icon = Icons.Default.Person,
-                tag = stringResource(R.string.shop_map_tag),
-            )
-
-            Column(
-                verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingPill),
-            ) {
-                lanes.forEach { lane ->
-                    ShopCollabSidebarButton(
-                        lane = lane,
-                        isSelected = lane.id == selectedLaneId,
-                        onTap = { onSelect(lane) },
-                    )
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun ShopCollabRail(
-    lanes: List<ShopCollabLane>,
-    selectedLaneId: String,
-    onSelect: (ShopCollabLane) -> Unit,
-) {
-    Row(
-        modifier = Modifier.horizontalScroll(rememberScrollState()),
-        horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingPill),
-    ) {
-        lanes.forEach { lane ->
-            ShopCollabSidebarButton(
-                lane = lane,
-                isSelected = lane.id == selectedLaneId,
-                compact = true,
-                onTap = { onSelect(lane) },
-                modifier = Modifier.width(214.dp),
-            )
-        }
-    }
-}
-
-@Composable
-private fun ShopCollabQuickGrid(
-    lanes: List<ShopCollabLane>,
-    selectedLaneId: String,
-    onSelect: (ShopCollabLane) -> Unit,
-) {
-    SkydownCard {
-        Column(
-            verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingCompact),
-        ) {
-            BrandSectionBanner(
-                title = stringResource(R.string.shop_quick_title),
-                subtitle = stringResource(R.string.shop_quick_subtitle),
-                accent = MaterialTheme.colorScheme.primary,
-                icon = Icons.Default.ShoppingBag,
-                tag = stringResource(R.string.shop_quick_tag),
-            )
-
-            Column(
-                verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingMicro),
-            ) {
-                lanes.forEach { lane ->
-                    ShopCollabSidebarButton(
-                        lane = lane,
-                        isSelected = lane.id == selectedLaneId,
-                        compact = true,
-                        onTap = { onSelect(lane) },
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                }
-            }
-        }
-    }
-}
-
-@Composable
-@OptIn(ExperimentalFoundationApi::class)
-private fun ShopCollabCarousel(
-    lanes: List<ShopCollabLane>,
-    selectedLaneId: String,
-    totalItemCount: Int,
-    onSelect: (ShopCollabLane) -> Unit,
-) {
-    val safeLanes = lanes.ifEmpty {
-        listOf(
-            ShopCollabLane(
-                id = ShopCollabLane.ALL_ID,
-                title = "",
-                subtitle = "",
-                itemCount = totalItemCount,
-                isCoreLane = false,
-            ),
-        )
-    }
-    val initialPage = safeLanes.indexOfFirst { it.id == selectedLaneId }.takeIf { it >= 0 } ?: 0
-    val pagerState = rememberPagerState(initialPage = initialPage) { safeLanes.size }
-    val reduceMotion = rememberSkydownReduceMotion()
-
-    LaunchedEffect(selectedLaneId, safeLanes, reduceMotion) {
-        val targetPage = safeLanes.indexOfFirst { it.id == selectedLaneId }.takeIf { it >= 0 } ?: 0
-        if (targetPage != pagerState.currentPage) {
-            if (reduceMotion) {
-                pagerState.scrollToPage(targetPage)
-            } else {
-                pagerState.animateScrollToPage(targetPage)
-            }
-        }
-    }
-
-    LaunchedEffect(pagerState.settledPage, safeLanes) {
-        safeLanes.getOrNull(pagerState.settledPage)?.let { lane ->
-            if (lane.id != selectedLaneId) {
-                onSelect(lane)
-            }
-        }
-    }
-
-    Column {
-        HorizontalPager(
-            state = pagerState,
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(218.dp),
-            pageSpacing = 12.dp,
-            contentPadding = PaddingValues(horizontal = 6.dp),
-        ) { pageIndex ->
-            val lane = safeLanes[pageIndex]
-            ShopCollabSelectionCard(
-                lane = lane,
-                totalItemCount = totalItemCount,
-            )
-        }
-
-        if (safeLanes.size > 1) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 10.dp),
-                horizontalArrangement = Arrangement.Center,
-            ) {
-                safeLanes.forEachIndexed { index, _ ->
-                    Box(
-                        modifier = Modifier
-                            .padding(horizontal = 3.dp)
-                            .size(if (pagerState.currentPage == index) 9.dp else 7.dp)
-                            .clip(CircleShape)
-                            .background(
-                                if (pagerState.currentPage == index) {
-                                    MaterialTheme.colorScheme.primary
-                                } else {
-                                    MaterialTheme.colorScheme.onSurface.copy(alpha = 0.18f)
-                                },
-                            ),
-                    )
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun ShopCollabSelectionCard(
-    lane: ShopCollabLane,
-    totalItemCount: Int,
-) {
-    val laneLabel = shopPiecesLabel(lane.itemCount)
-    val laneKindLabel = shopLaneKindLabel(lane)
-    val coverageLabel = if (totalItemCount <= 0) {
-        "0%"
-    } else {
-        "${((lane.itemCount.toFloat() / totalItemCount.toFloat()) * 100f).toInt()}%"
-    }
-    val focusDetail = if (lane.id == ShopCollabLane.ALL_ID) {
-        stringResource(R.string.shop_lane_focus_all)
-    } else {
-        stringResource(R.string.shop_lane_focus_named, shopLaneTitle(lane))
-    }
-
-    SkydownCard(
-        modifier = Modifier.heightIn(min = 176.dp),
-    ) {
-        Column(
-            verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingCompact),
-        ) {
-            BrandSectionBanner(
-                title = shopLaneTitle(lane),
-                subtitle = if (lane.id == ShopCollabLane.ALL_ID) {
-                    stringResource(R.string.shop_lane_all_drops_subtitle)
-                } else {
-                    shopLaneBannerSubtitle(lane)
-                },
-                accent = MaterialTheme.colorScheme.primary,
-                icon = if (lane.id == ShopCollabLane.ALL_ID) Icons.Default.ShoppingBag else Icons.Default.Person,
-                tag = laneLabel.uppercase(),
-            )
-
-            Text(
-                text = focusDetail,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.72f),
-            )
-
-            Row(
-                modifier = Modifier.horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingMicro),
-            ) {
-                ShopLaneMetricCard(
-                    title = stringResource(R.string.shop_lane_metric_group_type),
-                    value = laneKindLabel,
-                    detail = shopLaneBannerSubtitle(lane),
-                    accent = MaterialTheme.colorScheme.secondary,
-                )
-                ShopLaneMetricCard(
-                    title = stringResource(R.string.shop_lane_metric_group_coverage),
-                    value = coverageLabel,
-                    detail = if (lane.itemCount == totalItemCount) {
-                        stringResource(R.string.shop_lane_coverage_detail_full)
-                    } else {
-                        stringResource(R.string.shop_lane_coverage_detail_partial)
-                    },
-                    accent = MaterialTheme.colorScheme.tertiary,
-                )
-                ShopLaneMetricCard(
-                    title = stringResource(R.string.shop_lane_metric_group_count),
-                    value = laneLabel,
-                    detail = if (lane.itemCount == totalItemCount) {
-                        stringResource(R.string.shop_lane_count_detail_all)
-                    } else {
-                        stringResource(R.string.shop_lane_count_detail_filter)
-                    },
-                    accent = MaterialTheme.colorScheme.primary,
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun ShopCollabSidebarButton(
-    lane: ShopCollabLane,
-    isSelected: Boolean,
-    onTap: () -> Unit,
-    modifier: Modifier = Modifier,
-    compact: Boolean = false,
-) {
-    val largeText = androidx.compose.ui.platform.LocalDensity.current.fontScale >= 1.5f
-    val interactionSource = remember { MutableInteractionSource() }
-    val backgroundColor = if (isSelected) {
-        MaterialTheme.colorScheme.primary
-    } else {
-        MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.52f)
-    }
-    val contentColor = if (isSelected) {
-        MaterialTheme.colorScheme.onPrimary
-    } else {
-        MaterialTheme.colorScheme.onSurface
-    }
-
-    Column(
-        modifier = modifier
-            .skydownPressable(interactionSource, pressedScale = 0.984f)
-            .clip(RoundedCornerShape(SkydownUiTokens.cardCornerRadius))
-            .background(backgroundColor)
-            .clickable(
-                interactionSource = interactionSource,
-                indication = LocalIndication.current,
-                onClick = onTap,
-            )
-            .heightIn(min = if (compact) 106.dp else 118.dp)
-            .semantics { selected = isSelected }
-            .testTag("shop.category.select.${lane.id}")
-            .padding(horizontal = if (compact) 14.dp else 16.dp, vertical = if (compact) 14.dp else 15.dp),
-        verticalArrangement = Arrangement.spacedBy(if (compact) SkydownUiTokens.stackSpacingMicro else SkydownUiTokens.stackSpacingPill),
-    ) {
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingPill),
-            verticalAlignment = Alignment.Top,
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(12.dp)
-                    .clip(RoundedCornerShape(SkydownUiTokens.fullCapsuleRadius))
-                    .background(
-                        if (isSelected) {
-                            MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.92f)
-                        } else {
-                            MaterialTheme.colorScheme.primary.copy(alpha = 0.18f)
-                        },
-                    ),
-            )
-
-            Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingNano),
-            ) {
-                Text(
-                    text = shopLaneTitle(lane),
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.Bold,
-                    color = contentColor,
-                    maxLines = if (largeText) Int.MAX_VALUE else 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                Text(
-                    text = shopLaneBannerSubtitle(lane),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = contentColor.copy(alpha = if (isSelected) 0.84f else 0.74f),
-                    maxLines = if (largeText) Int.MAX_VALUE else 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
-        }
-
-        Row(horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingMicro)) {
-            ShopLaneMetaChip(
-                text = shopPiecesLabel(lane.itemCount),
-                isSelected = isSelected,
-            )
-            ShopLaneMetaChip(
-                text = shopLaneKindLabel(lane),
-                isSelected = isSelected,
-            )
-        }
-    }
-}
-
-@Composable
-private fun ShopLaneMetricCard(
-    title: String,
-    value: String,
-    detail: String,
-    accent: Color,
-) {
-    Column(
-        modifier = Modifier
-            .width(136.dp)
-            .clip(RoundedCornerShape(SkydownUiTokens.messageBubbleRadius))
-            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.76f))
-            .padding(horizontal = 12.dp, vertical = 11.dp),
-        verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingNano),
-    ) {
-        Text(
-            text = title.uppercase(),
-            style = MaterialTheme.typography.labelSmall,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.66f),
-        )
-        Text(
-            text = value,
-            style = MaterialTheme.typography.titleSmall,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.onSurface,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
-        Text(
-            text = detail,
-            style = MaterialTheme.typography.bodySmall,
-            color = accent.copy(alpha = 0.86f),
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
-    }
-}
-
-@Composable
-private fun ShopLaneMetaChip(
-    text: String,
-    isSelected: Boolean,
-) {
-    Text(
-        text = text,
-        modifier = Modifier
-            .clip(RoundedCornerShape(SkydownUiTokens.fullCapsuleRadius))
-            .background(
-                if (isSelected) {
-                    MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.14f)
-                } else {
-                    MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.88f)
-                },
-            )
-            .padding(horizontal = 10.dp, vertical = 6.dp),
-        color = if (isSelected) {
-            MaterialTheme.colorScheme.onPrimary
-        } else {
-            MaterialTheme.colorScheme.onSurface
-        },
-        style = MaterialTheme.typography.labelMedium,
-        fontWeight = FontWeight.SemiBold,
-    )
-}
-
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
 private fun MerchandiseDetailSheet(
     item: MerchandiseItem,
     isStoreOpen: Boolean,
     canCheckout: Boolean,
+    accountID: String?,
     onDismiss: () -> Unit,
-    onAddToCart: (String, String?, Int) -> Unit,
+    onOpenCart: () -> Unit,
+    onAddToCart: (String, String?, Int) -> Result<Unit>,
 ) {
+    val detailScope = rememberCoroutineScope()
     val scrollState = rememberScrollState()
     var fullscreenGalleryInitialPage by rememberSaveable { mutableStateOf<Int?>(null) }
     var selectedSize by rememberSaveable(item.id) { mutableStateOf("") }
@@ -1935,12 +853,16 @@ private fun MerchandiseDetailSheet(
         if (sizeOptions.none { it.equals(selectedSize, ignoreCase = true) }) selectedSize = ""
     }
     var quantity by rememberSaveable(item.id) { mutableIntStateOf(1) }
+    var cartAddState by remember(item.id, accountID, selectedSize, selectedColor, quantity,
+        canCheckout, item.available, item.availableForSale, item.isArchived) {
+        mutableStateOf<MerchCartAddState>(MerchCartAddState.Idle)
+    }
     var showsPurchaseInfo by rememberSaveable(item.id) { mutableStateOf(false) }
     val resolvedVariant = remember(item.id, item.variants, selectedSize, selectedColor) {
         if (item.variants.isEmpty()) null else
             MerchandiseVariantResolver.resolveVariant(item, selectedSize, selectedColor.takeIf { it.isNotBlank() }).getOrNull()
     }
-    val heroImages = remember(item, selectedColor, selectedSize) {
+    val selectedColorImages = remember(item, selectedColor, selectedSize) {
         val candidates = item.variants.filter { it.color?.trim()?.equals(selectedColor.trim(), ignoreCase = true) == true }
         val ordered = candidates.filter { it.size == selectedSize } + candidates
         ordered.asSequence().map { variant ->
@@ -1950,11 +872,19 @@ private fun MerchandiseDetailSheet(
                     uri.scheme.equals("https", ignoreCase = true) && !uri.host.isNullOrBlank() && uri.userInfo == null
                 }.getOrDefault(false)
             }.map(String::trim)
-        }.firstOrNull { it.isNotEmpty() }?.take(8) ?: item.imageUrls
+        }.firstOrNull { it.isNotEmpty() }?.take(8).orEmpty()
+    }
+    val heroImages = selectedColorImages.ifEmpty {
+        listOf(item.customImageOverride).filter(String::isNotBlank) +
+            item.imageUrls.filter { it != item.customImageOverride }
     }
     val pagerState = rememberPagerState(pageCount = { heroImages.size.coerceAtLeast(1) })
+    var previousHeroImages by remember(item.id) { mutableStateOf(heroImages) }
     LaunchedEffect(heroImages) {
-        pagerState.scrollToPage(0)
+        val selectedImage = previousHeroImages.getOrNull(pagerState.currentPage)
+        val page = heroImages.indexOf(selectedImage).coerceAtLeast(0)
+        pagerState.scrollToPage(page)
+        previousHeroImages = heroImages
         fullscreenGalleryInitialPage = null
     }
     val selectedUnitPrice = resolvedVariant?.price ?: item.price
@@ -1994,22 +924,26 @@ private fun MerchandiseDetailSheet(
             }
         }
     }
-    val canAddToCart = item.available && canCheckout && selectedSize.isNotBlank() && validPriceSelection
+    val publishedForSale = item.available && item.availableForSale && !item.isArchived
+    // Keep exact, nonsale colorways browsable without turning preview into purchase eligibility.
+    val selectedVariantForSale = item.variants.isEmpty() || resolvedVariant?.availableForSale == true
+    val canAddToCart = publishedForSale && selectedVariantForSale && canCheckout && selectedSize.isNotBlank() && validPriceSelection &&
+        (colorOptions.isEmpty() || colorOptions.any { it.equals(selectedColor, ignoreCase = true) })
     val readinessTitle = when {
         canAddToCart -> stringResource(R.string.shop_detail_readiness_ready)
         !isStoreOpen -> stringResource(R.string.shop_detail_readiness_store_paused)
-        !item.available -> stringResource(R.string.shop_detail_readiness_not_live)
+        !publishedForSale -> stringResource(R.string.shop_detail_readiness_not_live)
         else -> stringResource(R.string.shop_detail_readiness_check_selection)
     }
     val readinessDetail = when {
         canAddToCart -> stringResource(R.string.shop_detail_readiness_detail_ready)
         !isStoreOpen -> stringResource(R.string.shop_detail_readiness_detail_store_paused)
-        !item.available -> stringResource(R.string.shop_detail_readiness_detail_not_live)
+        !publishedForSale -> stringResource(R.string.shop_detail_readiness_detail_not_live)
         else -> stringResource(R.string.shop_detail_readiness_detail_check_selection)
     }
-    val addToCartLabel = stringResource(R.string.shop_detail_add_to_cart)
+    val addToCartLabel = stringResource(R.string.shop_cart_add_action_add_to_cart)
     val availabilityTrustLine = when {
-        item.available && isStoreOpen -> stringResource(R.string.shop_detail_trust_availability_on)
+        publishedForSale && isStoreOpen -> stringResource(R.string.shop_detail_trust_availability_on)
         !isStoreOpen -> stringResource(R.string.shop_detail_trust_availability_store_paused)
         else -> stringResource(R.string.shop_detail_trust_availability_off)
     }
@@ -2018,7 +952,8 @@ private fun MerchandiseDetailSheet(
     val checkoutBlockerMessage = when {
         canAddToCart -> null
         !canCheckout -> stringResource(R.string.shop_detail_blocker_login_or_store)
-        !item.available -> stringResource(R.string.shop_detail_blocker_not_available)
+        !publishedForSale -> stringResource(R.string.shop_detail_blocker_not_available)
+        resolvedVariant != null && !selectedVariantForSale -> stringResource(R.string.shop_detail_blocker_not_available)
         selectedSize.isBlank() -> stringResource(R.string.shop_detail_blocker_select_size)
         !validPriceSelection -> stringResource(R.string.shop_detail_prebuy_check)
         else -> stringResource(R.string.shop_detail_prebuy_check)
@@ -2028,7 +963,9 @@ private fun MerchandiseDetailSheet(
         if (selectedColor.isNotBlank() && colorOptions.any { it.equals(selectedColor, ignoreCase = true) }) {
             return@LaunchedEffect
         }
-        selectedColor = colorOptions.firstOrNull().orEmpty()
+        // A catalog refresh must not silently substitute a different colorway.
+        selectedColor = ""
+        selectedSize = ""
     }
 
     Dialog(
@@ -2050,6 +987,12 @@ private fun MerchandiseDetailSheet(
                 name = item.name, price = formattedPrice, images = heroImages, pager = pagerState,
                 onDismiss = onDismiss, onFullscreen = { fullscreenGalleryInitialPage = pagerState.currentPage },
             )
+            if (selectedColor.isNotBlank() && selectedColorImages.isEmpty()) {
+                Text(stringResource(R.string.shop_gallery_generic_color_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 20.dp))
+            }
 
             Column(
                 modifier = Modifier.padding(horizontal = 20.dp),
@@ -2059,14 +1002,14 @@ private fun MerchandiseDetailSheet(
                     verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingCompact),
                 ) {
                     Text(
-                        text = stringResource(R.string.shop_detail_variant_title),
+                        text = stringResource(R.string.shop_selection_title),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold,
                     )
 
                     com.nash.skyos.ui.component.MerchBuyerPickers(
                         colors = colorOptions, sizes = sizeOptions, color = selectedColor, size = selectedSize,
-                        onColorChange = { selectedColor = it; selectedSize = "" },
+                        onColorChange = { if (selectedColor != it) selectedColor = it },
                         onSizeChange = { selectedSize = it },
                     )
 
@@ -2214,28 +1157,37 @@ private fun MerchandiseDetailSheet(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 20.dp),
+                    .padding(horizontal = 20.dp)
+                    .animateContentSize(animationSpec = skydownContentSizeRevealSpec(
+                        durationMillis = com.nash.skyos.ui.component.SkydownMotionTokens.statusEnterDurationMillis)),
                 verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingCompact),
             ) {
-                BrandActionButton(
-                    text = stringResource(R.string.common_close),
-                    onClick = onDismiss,
-                    accent = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.fillMaxWidth(),
-                    filled = false,
-                )
+                MerchCartAddFeedback(cartAddState, onContinueShopping = onDismiss, onGoToCart = {
+                    onDismiss()
+                    onOpenCart()
+                })
+                if (cartAddState != MerchCartAddState.Added) {
                 BrandActionButton(
                     text = addToCartLabel,
-                    onClick = { onAddToCart(selectedSize, selectedColor.takeIf { it.isNotBlank() }, quantity) },
+                    onClick = {
+                        if (cartAddState != MerchCartAddState.Adding && cartAddState != MerchCartAddState.Added) {
+                            cartAddState = MerchCartAddState.Adding
+                            cartAddState = MerchCartAddState.completed(
+                                onAddToCart(selectedSize, selectedColor.takeIf { it.isNotBlank() }, quantity))
+                        }
+                    },
                     accent = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.fillMaxWidth(),
                     icon = Icons.Default.ShoppingBag,
                     enabled = canAddToCart,
+                    isLoading = cartAddState == MerchCartAddState.Adding,
                 )
+                }
             }
+            if (cartAddState != MerchCartAddState.Added) {
             Text(
                 text = if (canAddToCart) {
-                    stringResource(R.string.shop_detail_secure_buy, selectionSummary)
+                    stringResource(R.string.shop_cart_add_ready_detail)
                 } else {
                     checkoutBlockerMessage ?: stringResource(R.string.shop_detail_prebuy_check)
                 },
@@ -2245,6 +1197,7 @@ private fun MerchandiseDetailSheet(
                     .fillMaxWidth()
                     .padding(horizontal = 20.dp),
             )
+            }
 
             Box(modifier = Modifier.height(2.dp))
         }
@@ -2255,7 +1208,12 @@ private fun MerchandiseDetailSheet(
             itemName = item.name,
             imageUrls = heroImages,
             initialPage = page,
-            onDismiss = { fullscreenGalleryInitialPage = null },
+            onDismiss = { inspectedPage ->
+                fullscreenGalleryInitialPage = null
+                detailScope.launch {
+                    if (inspectedPage in heroImages.indices && inspectedPage < pagerState.pageCount) pagerState.scrollToPage(inspectedPage)
+                }
+            },
         )
     }
 }
@@ -2362,43 +1320,6 @@ private fun TrustRow(text: String) {
     }
 }
 
-@Composable
-private fun FilterPill(
-    text: String,
-    selected: Boolean,
-    onTap: () -> Unit,
-) {
-    val interactionSource = remember { MutableInteractionSource() }
-    val background = if (selected) {
-        MaterialTheme.colorScheme.primaryContainer
-    } else {
-        MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f)
-    }
-    val content = if (selected) {
-        MaterialTheme.colorScheme.onPrimaryContainer
-    } else {
-        MaterialTheme.colorScheme.onSurface
-    }
-
-    Box(
-        modifier = Modifier
-            .skydownPressable(interactionSource, pressedScale = 0.988f)
-            .clip(RoundedCornerShape(SkydownUiTokens.fullCapsuleRadius))
-            .background(background)
-            .clickable(
-                interactionSource = interactionSource,
-                indication = null,
-                onClick = onTap,
-            )
-            .padding(horizontal = 14.dp, vertical = 9.dp),
-    ) {
-        Text(
-            text = text,
-            style = MaterialTheme.typography.labelLarge,
-            color = content,
-        )
-    }
-}
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -2406,79 +1327,50 @@ private fun MerchandiseImageViewerDialog(
     itemName: String,
     imageUrls: List<String>,
     initialPage: Int,
-    onDismiss: () -> Unit,
+    onDismiss: (Int) -> Unit,
 ) {
     val safeInitialPage = initialPage.coerceIn(0, imageUrls.lastIndex.coerceAtLeast(0))
-    val pagerState = rememberPagerState(
-        initialPage = safeInitialPage,
-        pageCount = { imageUrls.size.coerceAtLeast(1) },
-    )
-
-    Dialog(
-        onDismissRequest = onDismiss,
-        properties = DialogProperties(usePlatformDefaultWidth = false),
-    ) {
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .testTag("shop.merch.fullscreen.root")
-                .background(MaterialTheme.colorScheme.scrim.copy(alpha = 0.94f)),
-        ) {
-            HorizontalPager(
-                state = pagerState,
-                modifier = Modifier.fillMaxSize(),
-            ) { page ->
-                Box(
-                    modifier = Modifier.fillMaxSize(),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    AsyncImage(
-                        model = imageUrls.getOrNull(page),
-                        contentDescription = itemName,
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(horizontal = 16.dp, vertical = 48.dp),
-                        contentScale = ContentScale.Fit,
-                    )
+    val pagerState = rememberPagerState(initialPage = safeInitialPage, pageCount = { imageUrls.size.coerceAtLeast(1) })
+    val galleryScope = rememberCoroutineScope()
+    val galleryReduceMotion = com.nash.skyos.ui.component.rememberSkydownReduceMotion()
+    Dialog(onDismissRequest = { onDismiss(pagerState.currentPage) },
+        properties = DialogProperties(usePlatformDefaultWidth = false)) {
+        Column(Modifier.fillMaxSize().testTag("shop.merch.fullscreen.root").background(Color.Black)) {
+            Row(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 18.dp, vertical = 12.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(itemName, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold, color = Color.White)
+                BrandActionButton(text = stringResource(R.string.common_close), onClick = { onDismiss(pagerState.currentPage) },
+                    accent = Color.White, modifier = Modifier.testTag("shop.merch.fullscreen.close"),
+                    icon = Icons.Default.Close, filled = false, compact = true)
+            }
+            HorizontalPager(state = pagerState, modifier = Modifier.weight(1f).fillMaxWidth()) { page ->
+                val imageKey = imageUrls.getOrNull(page)
+                var imageReady by remember(imageKey) { mutableStateOf(false) }
+                var imageFailed by remember(imageKey) { mutableStateOf(imageKey.isNullOrBlank()) }
+                com.nash.skyos.ui.component.MerchImageInspector(imageKey, pagerState.currentPage == page, ready = imageReady) { imageModifier ->
+                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        AsyncImage(model = imageKey, contentDescription = itemName,
+                            modifier = imageModifier.padding(horizontal = 16.dp, vertical = 8.dp), contentScale = ContentScale.Fit,
+                            onSuccess = { imageReady = true; imageFailed = false },
+                            onError = { imageReady = false; imageFailed = true })
+                        if (!imageReady) {
+                            if (imageFailed) Text(stringResource(R.string.shop_image_unavailable), color = Color.White.copy(alpha = 0.75f),
+                                modifier = Modifier.padding(24.dp), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                            else com.nash.skyos.ui.component.SkydownPremiumCircularProgress(accent = Color.White)
+                        }
+                    }
                 }
             }
-
-            Row(
-                modifier = Modifier
-                    .align(Alignment.TopCenter)
-                    .fillMaxWidth()
-                    .statusBarsPadding()
-                    .padding(horizontal = 18.dp, vertical = 18.dp),
-                verticalAlignment = Alignment.Top,
-                horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingComfortable),
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = itemName,
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onPrimary,
-                    )
-                    Text(
-                        text = stringResource(
-                            R.string.shop_detail_image_position,
-                            pagerState.currentPage + 1,
-                            imageUrls.size.coerceAtLeast(1),
-                        ),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.72f),
-                    )
+            Box(Modifier.fillMaxWidth().navigationBarsPadding().padding(bottom = 4.dp), contentAlignment = Alignment.Center) {
+                if (imageUrls.size > 1) {
+                com.nash.skyos.ui.component.MerchGalleryNavigation(pagerState.currentPage, imageUrls.size) { target ->
+                    if (target in imageUrls.indices) galleryScope.launch {
+                        if (galleryReduceMotion) pagerState.scrollToPage(target)
+                        else pagerState.animateScrollToPage(target, animationSpec = androidx.compose.animation.core.tween(200))
+                    }
                 }
-
-                BrandActionButton(
-                    text = stringResource(R.string.common_close),
-                    onClick = onDismiss,
-                    accent = MaterialTheme.colorScheme.onPrimary,
-                    modifier = Modifier.testTag("shop.merch.fullscreen.close"),
-                    icon = Icons.Default.Close,
-                    filled = false,
-                    compact = true,
-                )
+                }
             }
         }
     }

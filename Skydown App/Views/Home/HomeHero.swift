@@ -1,134 +1,119 @@
 import SwiftUI
 
-struct HomeMapBackdrop: View {
-    let colorScheme: ColorScheme
-
-    var body: some View {
-        ZStack {
-            HomeBackdropHalo(tint: AppColors.accent(for: colorScheme), size: 280, opacity: colorScheme == .dark ? 0.09 : 0.07)
-                .offset(x: 168, y: -138)
-            HomeBackdropHalo(tint: AppColors.accentMystic(for: colorScheme), size: 240, opacity: colorScheme == .dark ? 0.10 : 0.08)
-                .offset(x: -172, y: 210)
-            HomeBackdropHalo(tint: AppColors.accentHighlight(for: colorScheme), size: 320, opacity: colorScheme == .dark ? 0.08 : 0.06)
-                .offset(x: 154, y: 498)
-        }
-        .allowsHitTesting(false)
-    }
-}
-
-private struct HomeBackdropHalo: View {
-    let tint: Color
-    let size: CGFloat
-    let opacity: Double
-
-    var body: some View {
-        ZStack {
-            Circle().fill(tint.opacity(opacity)).frame(width: size, height: size).blur(radius: 34)
-            ForEach(0..<3, id: \.self) { index in
-                Circle()
-                    .stroke(tint.opacity(opacity - Double(index) * 0.02), lineWidth: 1)
-                    .frame(width: size * (1 - CGFloat(index) * 0.22), height: size * (1 - CGFloat(index) * 0.22))
-            }
-        }
-    }
-}
 
 struct HomeHeroIntroCard: View {
     @ObservedObject var viewModel: HomeViewModel
     let colorScheme: ColorScheme
-    let onOpenProfile: () -> Void
     let onOpenTrack: () -> Void
-    let onOpenVideo: () -> Void
+    var onOpenArtistPage: ((String) -> Void)? = nil
+    var onOpenMusicForArtist: ((String) -> Void)? = nil
     var hidesThirdPartyMediaSurfaces = false
     @ObservedObject private var screenHeaderSettingsStore = ScreenHeaderSettingsStore.shared
+    @ObservedObject private var artistPagesStore = ArtistPagesStore.shared
 
-    private enum HeroPriorityTarget { case track, video }
+    private var featuredTrack: Track? {
+        hidesThirdPartyMediaSurfaces ? nil : viewModel.featuredTrack
+    }
+
+    private var featuredArtistPageName: String? {
+        guard let credit = nonempty(featuredTrack?.artistName) else { return nil }
+        let canonicalName = canonicalZweizweiArtistName(credit)
+        let brand = musicCatalogArtistPageBrand(canonicalName)
+        // A credit can contain several people. Never infer a profile from one substring.
+        let matches = artistPagesStore.pages.filter { page in
+            !page.isPlaceholder && page.brand == brand &&
+                canonicalZweizweiArtistName(page.artistName).caseInsensitiveCompare(canonicalName) == .orderedSame
+        }
+        guard matches.count == 1 else { return nil }
+        return canonicalZweizweiArtistName(matches[0].artistName)
+    }
 
     private var dynamicTitle: String {
-        AppLocalized.text("home.hero.title", fallback: "22kydwn")
+        nonempty(featuredTrack?.trackName) ?? AppLocalized.text("home.hero.title", fallback: "22kydwn")
     }
     private var dynamicSubtitle: String {
         if hidesThirdPartyMediaSurfaces {
             return AppLocalized.text("home.hero.subtitle.review", fallback: "AI, tasks, notes and merch")
         }
-        return AppLocalized.text("home.hero.business.subtitle", fallback: "Between the street and the horizon.")
+        return nonempty(featuredTrack?.artistName)
+            ?? AppLocalized.text("home.hero.business.subtitle", fallback: "Between the street and the horizon.")
     }
     private var dynamicDetail: String {
         if hidesThirdPartyMediaSurfaces {
             return AppLocalized.text("home.hero.detail.review", fallback: "Create with AI, organize work, and shop from one calm app.")
         }
-        return AppLocalized.text("home.hero.business.detail", fallback: "Music, films and original pieces. Discover the work and the people behind it.")
-    }
-    private var heroPriorityTarget: HeroPriorityTarget {
-        let hour = Calendar.current.component(.hour, from: Date())
-        return HomeMediaPriority.choose(hasTrack: viewModel.featuredTrack != nil,
-                                        hasVideo: viewModel.featuredVideo != nil, hour: hour) == .music ? .track : .video
-    }
-    private func heroPillTint(for target: HeroPriorityTarget) -> Color {
-        let base: Color
-        switch target {
-        case .track: base = AppColors.accent(for: colorScheme)
-        case .video: base = AppColors.accentHighlight(for: colorScheme)
-        }
-        return base
-    }
-    private var heroPillOrder: [HeroPriorityTarget] {
-        switch heroPriorityTarget {
-        case .track: return [.track, .video]
-        case .video: return [.video, .track]
-        }
+        let metadata = homeReleaseLine(collectionName: featuredTrack?.collectionName, releaseDate: featuredTrack?.releaseDate)
+        return metadata.isEmpty
+            ? AppLocalized.text("home.hero.business.detail", fallback: "Music, films and original pieces. Discover the work and the people behind it.")
+            : metadata
     }
 
     var body: some View {
-        BrandHeroSurface(
+        HomeOpeningScene(
             colorScheme: colorScheme,
-            eyebrow: screenHeaderSettingsStore.settings.resolvedHomeEyebrow ?? "22kydwn",
-            title: screenHeaderSettingsStore.settings.resolvedHomeTitle ?? dynamicTitle,
-            subtitle: screenHeaderSettingsStore.settings.resolvedHomeSubtitle ?? dynamicSubtitle,
-            detail: screenHeaderSettingsStore.settings.resolvedHomeDetail ?? dynamicDetail,
-            backgroundImageURL: screenHeaderSettingsStore.settings.resolvedHomeImageURL,
-            backgroundImageName: "SkydownCollectiveHome",
-            accent: AppColors.accent(for: colorScheme),
-            secondaryAccent: AppColors.accentMystic(for: colorScheme),
-            marks: [.skyos, .skydown],
-            immersive: true,
-            edgeToEdge: true,
-            cinematic: true,
-            onSurfaceTap: onOpenProfile,
-            titleRole: .signature
+            eyebrow: screenHeaderSettingsStore.settings.resolvedHomeEyebrow
+                ?? AppLocalized.text("home.cinema.eyebrow", fallback: "Musik · Film · Eigene Wege"),
+            title: screenHeaderSettingsStore.settings.resolvedHomeTitle ?? (hidesThirdPartyMediaSurfaces ? dynamicTitle
+                : AppLocalized.text("home.cinema.title", fallback: "WENN\nDER\nHIMMEL\nFÄLLT.")),
+            subtitle: screenHeaderSettingsStore.settings.resolvedHomeSubtitle ?? (hidesThirdPartyMediaSurfaces ? dynamicSubtitle
+                : AppLocalized.text("home.cinema.subtitle", fallback: "Öffnet sich ein neuer Horizont.\nWillkommen in unserer Welt.")),
+            detail: screenHeaderSettingsStore.settings.resolvedHomeDetail ?? (hidesThirdPartyMediaSurfaces ? dynamicDetail : ""),
+            imageURL: screenHeaderSettingsStore.settings.resolvedHomeImageURL,
+            onOpenWork: hidesThirdPartyMediaSurfaces ? nil : openMusic
         ) {
             if !hidesThirdPartyMediaSurfaces {
-                HStack(alignment: .top, spacing: SkydownLayout.stackSpacingPill) {
-                    ForEach(Array(heroPillOrder.enumerated()), id: \.offset) { index, target in
-                        let weight: CGFloat = index == 0 ? 1.3 : 1.0
-                        Group {
-                            switch target {
-                            case .track:
-                                BrandHeroPill(
-                                    text: AppLocalized.text("home.utility.music", fallback: "Music"),
-                                    colorScheme: colorScheme,
-                                    tint: heroPillTint(for: .track),
-                                    opaqueBackground: true,
-                                    onTap: onOpenTrack
-                                )
-                            case .video:
-                                BrandHeroPill(
-                                    text: AppLocalized.text("home.utility.videos", fallback: "Videos"),
-                                    colorScheme: colorScheme,
-                                    tint: heroPillTint(for: .video),
-                                    opaqueBackground: true,
-                                    onTap: onOpenVideo
-                                )
-                            }
+                VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingPill) {
+                    Button(action: openMusic) {
+                        HStack {
+                            Text(AppLocalized.text("home.cinema.action.music", fallback: "Die Musik entdecken"))
+                                .font(AppTypography.buttonLabel)
+                            Spacer(minLength: 12)
+                            HomeCinemaActionIndicator(colorScheme: colorScheme)
                         }
-                        .frame(maxWidth: .infinity)
-                        .layoutPriority(weight)
-                        .padding(.trailing, index == 0 ? SkydownLayout.stackSpacingTick : SkydownLayout.stackSpacingNone)
+                        .foregroundStyle(AppColors.text(for: colorScheme))
+                        .frame(maxWidth: .infinity, minHeight: 54)
+                        .contentShape(Rectangle())
+                        .overlay(alignment: .bottom) {
+                            Rectangle().fill(AppColors.secondaryText(for: colorScheme).opacity(0.25)).frame(height: 1)
+                        }
+                    }
+                    .buttonStyle(HomeCinemaActionStyle())
+                    .accessibilityIdentifier("home.music.open")
+
+                    if let artist = featuredArtistPageName, let onOpenArtistPage {
+                        secondaryAction(title: String(format: AppLocalized.text("music.journey.artist_named", fallback: "Zu %@"), artist),
+                            icon: "person.crop.circle", action: { onOpenArtistPage(artist) })
+                            .accessibilityIdentifier("home.artist.open")
                     }
                 }
                 .padding(.top, SkydownLayout.stackSpacingMicro)
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
+        }
+    }
+
+    private func secondaryAction(title: String, icon: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Label(title, systemImage: icon)
+                .font(AppTypography.buttonLabel)
+                .foregroundStyle(AppColors.text(for: colorScheme))
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(minHeight: SkydownActionTokens.minimumTarget, alignment: .leading)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(SkydownTactileButtonStyle())
+    }
+
+    private func nonempty(_ value: String?) -> String? {
+        guard let trimmed = value?.trimmingCharacters(in: .whitespacesAndNewlines), !trimmed.isEmpty else { return nil }
+        return trimmed
+    }
+
+    private func openMusic() {
+        if let artist = featuredArtistPageName, let onOpenMusicForArtist {
+            onOpenMusicForArtist(artist)
+        } else {
+            onOpenTrack()
         }
     }
 }

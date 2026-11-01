@@ -2,8 +2,6 @@ package com.nash.skyos.ui.screen
 
 import androidx.annotation.StringRes
 import android.content.Context
-import android.content.Intent
-import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -16,9 +14,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -29,7 +28,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -46,11 +45,11 @@ import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.ShoppingBag
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
@@ -62,7 +61,6 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -86,6 +84,7 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -98,6 +97,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -118,7 +118,7 @@ import com.nash.skyos.data.NotificationPermissionCoordinator
 import com.nash.skyos.data.ScreenHeaderSettings
 import com.nash.skyos.ui.component.BrandActionButton
 import com.nash.skyos.ui.component.EditableImageFieldCard
-import com.nash.skyos.ui.component.SectionHeader
+import com.nash.skyos.ui.component.SkydownWorldSectionHeader
 import com.nash.skyos.ui.component.SkydownCard
 import com.nash.skyos.ui.component.SkydownPremiumCircularProgress
 import com.nash.skyos.ui.component.SkydownPremiumIconAction
@@ -140,10 +140,10 @@ import com.nash.skyos.ui.component.skydownPremiumSheetContainerColor
 import com.nash.skyos.ui.component.skydownPremiumSheetContentColor
 import com.nash.skyos.ui.component.skydownPremiumSheetScrimColor
 import com.nash.skyos.ui.component.skydownPremiumSheetShape
-import com.nash.skyos.ui.component.skydownScreenBrush
+import com.nash.skyos.ui.component.skydownAtmosphereBackground
+import com.nash.skyos.ui.component.SkydownAtmosphereWorld
 import com.nash.skyos.ui.component.skydownTopBarColors
 import com.nash.skyos.ui.model.SettingsLegalDocumentType
-import com.nash.skyos.ui.model.SettingsUiState
 import com.nash.skyos.ui.model.resolve
 import com.nash.skyos.ui.theme.AppearanceMode
 import com.nash.skyos.ui.theme.skydownAccent
@@ -162,6 +162,16 @@ import com.skydown.shared.model.resolvedRole
 import java.util.Locale
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+
+@Composable
+private fun SettingsSectionHeading(title: String) {
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text(title, style = MaterialTheme.typography.titleMedium, fontSize = 18.5.sp,
+            fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.fillMaxWidth().semantics { heading() })
+        HorizontalDivider()
+    }
+}
 
 @Composable
 private fun SettingsSegmentSurface(
@@ -273,6 +283,7 @@ fun SettingsScreen(
     viewModel: SettingsViewModel = viewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val ownerSessionEpoch by com.nash.skyos.data.AppSessionStore.sessionGeneration.collectAsStateWithLifecycle()
     val screenHeaderSettingsRepository = remember { AppContainer.screenHeaderSettingsRepository }
     val screenHeaderSettings by screenHeaderSettingsRepository.settings.collectAsStateWithLifecycle()
     val artistPages by ArtistPagesStore.pages.collectAsStateWithLifecycle()
@@ -283,6 +294,8 @@ fun SettingsScreen(
     val resources = LocalResources.current
     val lifecycleOwner = LocalLifecycleOwner.current
     val coroutineScope = rememberCoroutineScope()
+    val settingsListState = rememberLazyListState()
+    val settingsReduceMotion = com.nash.skyos.ui.component.rememberSkydownReduceMotion()
     val editableImageAssetRepository = remember { AppContainer.editableImageAssetRepository }
     val membershipOpsRepository = remember { AppContainer.membershipOpsAdminRepository }
     val faqOwnerReviewRepository = remember { AppContainer.aiFaqOwnerReviewRepository }
@@ -506,6 +519,29 @@ fun SettingsScreen(
         // Start every account in the personal layer first to reduce cognitive load.
         mutableStateOf(SettingsRootArea.User)
     }
+    var activePersonalArea by remember(ownerSessionEpoch) { mutableStateOf(com.nash.skyos.ui.component.SettingsPersonalArea.Profile) }
+    var personalRevealRequest by remember(ownerSessionEpoch) { mutableIntStateOf(0) }
+    var lastHandledPersonalReveal by remember(ownerSessionEpoch) { mutableIntStateOf(-1) }
+    LaunchedEffect(ownerSessionEpoch, activeSettingsRootArea, personalRevealRequest) {
+        focusManager.clearFocus(force = true)
+        keyboardController?.hide()
+        // Header, role chooser, personal shortcuts, common actions, then section context.
+        val revealContent = activeSettingsRootArea == SettingsRootArea.User && personalRevealRequest > 0 &&
+            personalRevealRequest != lastHandledPersonalReveal
+        lastHandledPersonalReveal = personalRevealRequest
+        val target = if (revealContent) 4 else 0
+        if (settingsReduceMotion || personalRevealRequest == 0) settingsListState.scrollToItem(target)
+        else settingsListState.animateScrollToItem(target)
+    }
+    var accountActionsExpanded by remember(ownerSessionEpoch) { mutableStateOf(false) }
+    LaunchedEffect(uiState.accountErrorMessage, uiState.isSigningOut, uiState.isDeletingAccount, uiState.isSavingProfile) {
+        if (!uiState.accountErrorMessage.isNullOrBlank() || uiState.isSigningOut || uiState.isDeletingAccount || uiState.isSavingProfile) {
+            activeSettingsRootArea = SettingsRootArea.User
+            activePersonalArea = com.nash.skyos.ui.component.SettingsPersonalArea.Profile
+            personalRevealRequest += 1
+            accountActionsExpanded = true
+        }
+    }
     var activeOwnerConsoleArea by rememberSaveable { mutableStateOf(OwnerConsoleArea.Ops) }
     val activeAdminWorkspace = remember(activeAdminWorkspaceKey) {
         AdminWorkspaceSection.fromSavedKey(activeAdminWorkspaceKey)
@@ -540,6 +576,17 @@ fun SettingsScreen(
     var experimentCreatorDeltaDraft by rememberSaveable { mutableStateOf("0.00") }
     var experimentCancelDeltaDraft by rememberSaveable { mutableStateOf("0.00") }
     var experimentObservedDaysDraft by rememberSaveable { mutableStateOf("14") }
+    LaunchedEffect(ownerSessionEpoch) {
+        membershipOpsLoading = false; membershipOpsError = ""
+        membershipDashboard = emptyMap(); membershipTimeseries = emptyMap(); membershipLearnings = emptyMap()
+        membershipRecommendations = emptyList(); membershipSimulations = emptyMap(); membershipTimeline = emptyMap()
+        selectedRecommendationId = ""; experimentLifecycleIdDraft = ""; experimentNotesDraft = ""; experimentLearningsDraft = ""
+        experimentCvrDeltaDraft = "0.00"; experimentAnnualDeltaDraft = "0.00"; experimentCreatorDeltaDraft = "0.00"
+        experimentCancelDeltaDraft = "0.00"; experimentObservedDaysDraft = "14"
+        hygieneCooldownCompletedDraft = "10"; hygieneCooldownRejectedDraft = "21"; hygieneCooldownProposedDraft = "7"
+        hygieneSimilarityStrictnessDraft = "balanced"; hygieneRecurringPenaltyDraft = "0.18"
+        hygieneFreshnessFloorDraft = "0.20"; hygieneDuplicateMergeWindowDraft = "14"; hygieneProfileLabel = "balanced"
+    }
     var pendingHeaderImageTarget by remember { mutableStateOf<SettingsHeaderImageTarget?>(null) }
     var activeHeaderImageUploadTarget by remember { mutableStateOf<SettingsHeaderImageTarget?>(null) }
     val visiblePaymentMethodCount = listOf(
@@ -782,12 +829,13 @@ fun SettingsScreen(
         }
     }
 
-    LaunchedEffect(activeAdminWorkspace, uiState.isOwner) {
+    LaunchedEffect(activeAdminWorkspace, uiState.isOwner, ownerSessionEpoch) {
         if (!uiState.isOwner || activeAdminWorkspace != AdminWorkspaceSection.MembershipOps) {
             return@LaunchedEffect
         }
         membershipOpsLoading = true
         membershipOpsError = ""
+        val membershipLease = uiState.currentUserId?.let(com.nash.skyos.data.AppSessionStore::captureSession)
         runCatching {
             val dashboard = membershipOpsRepository.loadDashboard()
             val timeseries = membershipOpsRepository.loadTimeseries(windowDays = 30)
@@ -813,6 +861,7 @@ fun SettingsScreen(
                 hygiene = hygiene,
             )
         }.onSuccess { bundle ->
+            if (membershipLease == null || !com.nash.skyos.data.AppSessionStore.isCurrent(membershipLease)) return@onSuccess
             membershipDashboard = bundle.dashboard
             membershipTimeseries = bundle.timeseries
             membershipRecommendations = bundle.recommendations
@@ -830,10 +879,11 @@ fun SettingsScreen(
             hygieneProfileLabel = (bundle.hygiene["profile"] as? String ?: "balanced")
             selectedRecommendationId = bundle.recommendations.firstOrNull()?.id.orEmpty()
         }.onFailure { error ->
+            if (membershipLease == null || !com.nash.skyos.data.AppSessionStore.isCurrent(membershipLease)) return@onFailure
             membershipOpsError = error.localizedMessage
                 ?: resources.getString(R.string.settings_membership_ops_load_failed)
         }
-        membershipOpsLoading = false
+        if (membershipLease != null && com.nash.skyos.data.AppSessionStore.isCurrent(membershipLease)) membershipOpsLoading = false
     }
 
     LaunchedEffect(activeAdminWorkspace, uiState.isOwner) {
@@ -4156,13 +4206,15 @@ fun SettingsScreen(
 
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
-        containerColor = MaterialTheme.colorScheme.background,
+        containerColor = Color.Transparent,
         topBar = {
             TopAppBar(
                 title = {
                     SkydownTopBarTitle(
-                        title = stringResource(R.string.settings_screen_title),
-                        subtitle = stringResource(R.string.settings_screen_subtitle),
+                        title = if (activeSettingsRootArea == SettingsRootArea.User) com.nash.skyos.ui.component.settingsPersonalTitle(activePersonalArea)
+                            else stringResource(R.string.settings_screen_title),
+                        subtitle = if (activeSettingsRootArea == SettingsRootArea.User) stringResource(R.string.settings_root_personal)
+                            else stringResource(R.string.settings_screen_subtitle),
                     )
                 },
                 navigationIcon = {
@@ -4178,6 +4230,14 @@ fun SettingsScreen(
                         )
                     }
                 },
+                actions = {
+                    if (activeSettingsRootArea == SettingsRootArea.User) {
+                        com.nash.skyos.ui.component.SettingsPersonalMenu(activePersonalArea, ownerSessionEpoch) { area ->
+                            activePersonalArea = area
+                            personalRevealRequest += 1
+                        }
+                    }
+                },
                 colors = skydownTopBarColors(),
                 scrollBehavior = scrollBehavior,
             )
@@ -4190,13 +4250,7 @@ fun SettingsScreen(
                     focusManager.clearFocus(force = true)
                     keyboardController?.hide()
                 }
-                .background(
-                    skydownScreenBrush(
-                        secondaryColor = MaterialTheme.colorScheme.tertiary,
-                        primaryAlpha = 0.06f,
-                        secondaryAlpha = 0.05f,
-                    ),
-                ),
+                .skydownAtmosphereBackground(world = SkydownAtmosphereWorld.Administration),
         ) {
             BoxWithConstraints(
                 modifier = Modifier.fillMaxSize(),
@@ -4209,6 +4263,7 @@ fun SettingsScreen(
                 }
 
                 LazyColumn(
+                    state = settingsListState,
                     modifier = Modifier
                         .fillMaxHeight()
                         .fillMaxWidth(contentWidthFraction)
@@ -4218,19 +4273,32 @@ fun SettingsScreen(
                     verticalArrangement = Arrangement.spacedBy(sectionSpacing),
                 ) {
                 item {
-                    SkydownCard {
-                        com.nash.skyos.ui.component.SettingsAreaNavigation(
-                            selection = when (activeSettingsRootArea) {
-                                SettingsRootArea.User -> 0
-                                SettingsRootArea.CreatorOps -> 1
-                                SettingsRootArea.OwnerConsole -> 2
-                            }, signedIn = uiState.isLoggedIn, owner = uiState.isOwner,
-                            onSelect = { activeSettingsRootArea = when (it) {
-                                1 -> SettingsRootArea.CreatorOps
-                                2 -> SettingsRootArea.OwnerConsole
-                                else -> SettingsRootArea.User
-                            } },
-                        )
+                    com.nash.skyos.ui.component.SettingsHeroCard(username = uiState.username,
+                        isLoggedIn = uiState.isLoggedIn, isOwner = uiState.isOwner,
+                        appearance = stringResource(when (uiState.colorScheme) {
+                            AppearanceMode.Light -> R.string.settings_theme_light
+                            AppearanceMode.Dark -> R.string.settings_theme_dark
+                            AppearanceMode.System -> R.string.settings_theme_system
+                        }))
+                }
+                item {
+                    com.nash.skyos.ui.component.SettingsAreaNavigation(
+                        selection = when (activeSettingsRootArea) {
+                            SettingsRootArea.User -> 0
+                            SettingsRootArea.CreatorOps -> 1
+                            SettingsRootArea.OwnerConsole -> 2
+                        }, signedIn = uiState.isLoggedIn, owner = uiState.isOwner,
+                        onSelect = { activeSettingsRootArea = when (it) {
+                            1 -> SettingsRootArea.CreatorOps
+                            2 -> SettingsRootArea.OwnerConsole
+                            else -> SettingsRootArea.User
+                        } },
+                    )
+                }
+                if (activeSettingsRootArea == SettingsRootArea.User) item {
+                    com.nash.skyos.ui.component.SettingsPersonalNavigation(activePersonalArea) {
+                        activePersonalArea = it
+                        personalRevealRequest += 1
                     }
                 }
 
@@ -4262,23 +4330,12 @@ fun SettingsScreen(
                 }
                 }
 
-                if (activeSettingsRootArea == SettingsRootArea.User) item {
-                    Text(
-                        text = stringResource(R.string.settings_root_personal),
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.72f),
-                    )
-                    Text(
-                        text = "Account, Mitgliedschaft, System und Support.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.62f),
-                        modifier = Modifier.padding(top = 2.dp, bottom = 2.dp),
-                    )
+                if (activeSettingsRootArea == SettingsRootArea.User) item(key = "settings.personal.content") {
+                    com.nash.skyos.ui.component.SettingsPersonalContextHeader(activePersonalArea)
                 }
-
-                if (activeSettingsRootArea == SettingsRootArea.User) item {
+                if (activeSettingsRootArea == SettingsRootArea.User && activePersonalArea == com.nash.skyos.ui.component.SettingsPersonalArea.Profile) item {
                     SkydownCard {
-                        SectionHeader(stringResource(R.string.settings_section_profile))
+                        SettingsSectionHeading(stringResource(R.string.settings_section_profile))
                         if (uiState.isLoggedIn) {
                             Text(
                                 text = stringResource(R.string.settings_signed_in_as, uiState.username),
@@ -4300,6 +4357,11 @@ fun SettingsScreen(
                                     .fillMaxWidth()
                                     .padding(top = 12.dp),
                             )
+                            com.nash.skyos.ui.component.VideoDisclosureSection(
+                                title = stringResource(R.string.settings_personal_account_actions),
+                                expanded = accountActionsExpanded || uiState.isSigningOut || uiState.isDeletingAccount || uiState.isSavingProfile,
+                                onToggle = { if (!uiState.isSigningOut && !uiState.isDeletingAccount && !uiState.isSavingProfile) accountActionsExpanded = !accountActionsExpanded },
+                            ) {
                             SettingsToggleRow(
                                 title = stringResource(R.string.settings_ai_my_account_toggle_title),
                                 body = stringResource(R.string.settings_ai_my_account_toggle_body),
@@ -4359,6 +4421,7 @@ fun SettingsScreen(
                                     enabled = !uiState.isSigningOut && !uiState.isDeletingAccount,
                                 )
                             }
+                            }
                             uiState.accountErrorMessage?.let { message ->
                                 Text(
                                     text = message,
@@ -4391,11 +4454,11 @@ fun SettingsScreen(
                     }
                 }
 
-                if (activeSettingsRootArea == SettingsRootArea.User) item {
+                if (activeSettingsRootArea == SettingsRootArea.User && activePersonalArea == com.nash.skyos.ui.component.SettingsPersonalArea.Membership) item {
                     SkydownCard(
                         modifier = Modifier.testTag("settings.membership.section"),
                     ) {
-                        SectionHeader(stringResource(R.string.settings_section_membership))
+                        SettingsSectionHeading(stringResource(R.string.settings_section_membership))
                         Text(
                             text = stringResource(R.string.settings_membership_section_summary),
                             modifier = Modifier.padding(top = 8.dp),
@@ -4483,7 +4546,7 @@ fun SettingsScreen(
                     }
                     if (activeSettingsRootArea == SettingsRootArea.OwnerConsole) item {
                         SkydownCard {
-                            SectionHeader(stringResource(R.string.settings_section_owner))
+                            SettingsSectionHeading(stringResource(R.string.settings_section_owner))
                             Text(
                                 text = stringResource(R.string.settings_owner_section_summary),
                                 modifier = Modifier.padding(top = 8.dp),
@@ -4679,7 +4742,7 @@ fun SettingsScreen(
                     }
                     if (activeSettingsRootArea == SettingsRootArea.CreatorOps) item {
                         SkydownCard {
-                            SectionHeader(stringResource(R.string.settings_section_ai_agent))
+                            SettingsSectionHeading(stringResource(R.string.settings_section_ai_agent))
                             Text(
                                 text = "Primary action: open automation control and save workflow changes.",
                                 modifier = Modifier.padding(top = 8.dp),
@@ -4758,9 +4821,9 @@ fun SettingsScreen(
                     }
                 }
 
-                if (activeSettingsRootArea == SettingsRootArea.User) item {
+                if (activeSettingsRootArea == SettingsRootArea.User && activePersonalArea == com.nash.skyos.ui.component.SettingsPersonalArea.Notifications) item {
                     SkydownCard {
-                        SectionHeader(stringResource(R.string.settings_section_system))
+                        SettingsSectionHeading(stringResource(R.string.settings_section_system))
                         val systemLocale = LocalConfiguration.current.locales[0] ?: Locale.getDefault()
                         Text(stringResource(R.string.settings_system_language_value,
                             systemLocale.getDisplayLanguage(systemLocale)),
@@ -4774,9 +4837,9 @@ fun SettingsScreen(
                     }
                 }
 
-                if (activeSettingsRootArea == SettingsRootArea.User) item {
+                if (activeSettingsRootArea == SettingsRootArea.User && activePersonalArea == com.nash.skyos.ui.component.SettingsPersonalArea.Appearance) item {
                     SkydownCard {
-                        SectionHeader(stringResource(R.string.settings_section_theme))
+                        SettingsSectionHeading(stringResource(R.string.settings_section_theme))
                         AppearanceMode.entries.forEach { scheme ->
                             val schemeTitle = when (scheme) {
                                 AppearanceMode.Light -> stringResource(R.string.settings_theme_light)
@@ -4793,9 +4856,9 @@ fun SettingsScreen(
                     }
                 }
 
-                if (activeSettingsRootArea == SettingsRootArea.User) item {
+                if (activeSettingsRootArea == SettingsRootArea.User && activePersonalArea == com.nash.skyos.ui.component.SettingsPersonalArea.Help) item {
                     SkydownCard {
-                        SectionHeader(stringResource(R.string.settings_legal_section_title))
+                        SettingsSectionHeading(stringResource(R.string.settings_legal_section_title))
                         Text(
                             text = stringResource(R.string.settings_legal_section_subtitle),
                             modifier = Modifier.padding(top = 8.dp),
@@ -5630,100 +5693,6 @@ private fun BankTransferAdminCard(
     }
 }
 
-@Composable
-private fun ProfileEditorCard(
-    username: String,
-    whatsApp: String,
-    profileTagline: String,
-    profileBio: String,
-    instagramHandle: String,
-    isSaving: Boolean,
-    onUsernameChange: (String) -> Unit,
-    onWhatsAppChange: (String) -> Unit,
-    onProfileTaglineChange: (String) -> Unit,
-    onProfileBioChange: (String) -> Unit,
-    onInstagramHandleChange: (String) -> Unit,
-    onSave: () -> Unit,
-) {
-    Column(verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingCompact)) {
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingCompact),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(46.dp)
-                    .clip(RoundedCornerShape(SkydownUiTokens.compactRadius))
-                    .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Person,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                )
-            }
-
-            Column(verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingNano)) {
-                Text(
-                    text = stringResource(R.string.settings_profile_inline_heading),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
-                )
-                Text(
-                    text = stringResource(R.string.settings_profile_inline_subtitle),
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.72f),
-                )
-            }
-        }
-
-        PremiumSettingsTextField(
-            value = username,
-            onValueChange = onUsernameChange,
-            modifier = Modifier.fillMaxWidth(),
-            label = { Text(stringResource(R.string.settings_profile_username)) },
-            singleLine = true,
-        )
-        PremiumSettingsTextField(
-            value = profileTagline,
-            onValueChange = onProfileTaglineChange,
-            modifier = Modifier.fillMaxWidth(),
-            label = { Text(stringResource(R.string.settings_profile_tagline)) },
-            singleLine = true,
-        )
-        PremiumSettingsTextField(
-            value = profileBio,
-            onValueChange = onProfileBioChange,
-            modifier = Modifier.fillMaxWidth(),
-            label = { Text(stringResource(R.string.settings_profile_bio)) },
-            minLines = 3,
-            maxLines = 5,
-        )
-        PremiumSettingsTextField(
-            value = instagramHandle,
-            onValueChange = onInstagramHandleChange,
-            modifier = Modifier.fillMaxWidth(),
-            label = { Text(stringResource(R.string.settings_profile_instagram)) },
-            singleLine = true,
-        )
-        PremiumSettingsTextField(
-            value = whatsApp,
-            onValueChange = onWhatsAppChange,
-            modifier = Modifier.fillMaxWidth(),
-            label = { Text(stringResource(R.string.settings_profile_whatsapp)) },
-            singleLine = true,
-        )
-
-        BrandActionButton(
-            text = stringResource(R.string.settings_profile_save),
-            onClick = onSave,
-            accent = MaterialTheme.colorScheme.skydownAccent(),
-            modifier = Modifier.fillMaxWidth(),
-            enabled = !isSaving,
-            isLoading = isSaving,
-        )
-    }
-}
 
 @Composable
 private fun SettingsUtilityRow(
@@ -6217,33 +6186,6 @@ private fun SettingsBadge(
     }
 }
 
-@Composable
-private fun SettingsLockedHint(
-    text: String,
-    modifier: Modifier = Modifier,
-) {
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(SkydownUiTokens.compactRadius))
-            .background(MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.68f))
-            .padding(horizontal = 12.dp, vertical = 10.dp),
-        horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingMicro),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Icon(
-            imageVector = Icons.Default.Lock,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.onErrorContainer,
-            modifier = Modifier.size(16.dp),
-        )
-        Text(
-            text = text,
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onErrorContainer,
-        )
-    }
-}
 
 private enum class AdminWorkspaceSection(
     @param:StringRes val titleRes: Int,
@@ -6308,41 +6250,6 @@ private enum class AdminWorkspaceSection(
     }
 }
 
-private fun adminWorkspaceStatusText(
-    section: AdminWorkspaceSection,
-    uiState: SettingsUiState,
-    visiblePaymentMethodCount: Int,
-    publishedArtistPageCount: Int,
-    configuredScreenHeaderCount: Int,
-): String {
-    return when (section) {
-        AdminWorkspaceSection.Payments -> "$visiblePaymentMethodCount live im Checkout"
-        AdminWorkspaceSection.Users -> "${uiState.managedUsers.size} Konten"
-        AdminWorkspaceSection.Artists -> "${publishedArtistPageCount} Artist-Seiten"
-        AdminWorkspaceSection.Headers -> "$configuredScreenHeaderCount Header live"
-        AdminWorkspaceSection.Commerce -> uiState.commerceSettings.invoice.supportEmail.ifBlank { "Versand & Rechnung" }
-        AdminWorkspaceSection.Visuals -> if (uiState.aiVisualReferenceLibrary.isEnabled) "Visuals aktiv" else "Visuals aus"
-        AdminWorkspaceSection.Automation -> when {
-            uiState.workflowAutomationSettings.isPrepared &&
-                uiState.agentProfileSettings.isConfigured &&
-                uiState.manusByosSettings.isEnabled &&
-                uiState.manusByosSettings.hasApiKey -> "Automation + Skills + Manus"
-            uiState.workflowAutomationSettings.isPrepared && uiState.agentProfileSettings.isConfigured -> "Automation + Skills bereit"
-            uiState.workflowAutomationSettings.isPrepared && uiState.manusByosSettings.hasApiKey -> "Automation + Manus bereit"
-            uiState.workflowAutomationSettings.isPrepared -> "Automation bereit"
-            uiState.agentProfileSettings.isConfigured && uiState.manusByosSettings.hasApiKey -> "Skills + Manus bereit"
-            uiState.agentProfileSettings.isConfigured -> "Skills bereit"
-            uiState.manusByosSettings.hasApiKey -> "Manus bereit"
-            else -> "Noch offen"
-        }
-        AdminWorkspaceSection.AiPrompts -> if (uiState.aiPromptSettings.assetLibraryLink.isBlank()) {
-            "Text ${uiState.aiPromptSettings.textInstruction.length}"
-        } else {
-            "Assets + Prompts"
-        }
-        AdminWorkspaceSection.MembershipOps -> "Revenue aktiv"
-    }
-}
 
 private enum class SettingsHeaderImageTarget {
     Home,
@@ -6395,118 +6302,6 @@ private fun normalizeOwnerInspirationTagsDraft(raw: String): List<String> {
         .map { it.take(40) }
         .distinct()
         .take(12)
-}
-
-@Composable
-private fun AdminWorkspaceListRow(
-    section: AdminWorkspaceSection,
-    detailText: String,
-    onClick: () -> Unit,
-) {
-    Surface(
-        onClick = onClick,
-        modifier = Modifier
-            .fillMaxWidth()
-            .skydownPanelSurface(
-                accent = MaterialTheme.colorScheme.primary,
-                cornerRadius = SkydownUiTokens.cardCornerRadius,
-                shadowRadius = SkydownUiTokens.elevationRaised,
-                shadowYOffset = SkydownUiTokens.stackSpacingTick,
-            ),
-        shape = RoundedCornerShape(SkydownUiTokens.cardCornerRadius),
-        color = Color.Transparent,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.22f)),
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 14.dp, vertical = 14.dp),
-            horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingCompact),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(44.dp)
-                    .clip(RoundedCornerShape(SkydownUiTokens.denseRadius))
-                    .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    imageVector = section.icon,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(18.dp),
-                )
-            }
-
-            Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingNano),
-            ) {
-                Text(
-                    text = stringResource(section.titleRes),
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.SemiBold,
-                )
-                Text(
-                    text = stringResource(section.subtitleRes),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.72f),
-                )
-            }
-
-            Column(
-                horizontalAlignment = Alignment.End,
-                verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingDense),
-            ) {
-                Text(
-                    text = detailText,
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.tertiary,
-                )
-                Text(
-                    text = stringResource(R.string.common_open),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun AdminWorkspaceChip(
-    section: AdminWorkspaceSection,
-    selected: Boolean,
-    onClick: () -> Unit,
-) {
-    BrandActionButton(
-        text = stringResource(section.titleRes),
-        onClick = onClick,
-        accent = MaterialTheme.colorScheme.primary,
-        icon = section.icon,
-        filled = selected,
-        compact = true,
-        modifier = Modifier.clip(RoundedCornerShape(SkydownUiTokens.fullCapsuleRadius)),
-    )
-}
-
-@Composable
-private fun AdminWorkspaceRailButton(
-    section: AdminWorkspaceSection,
-    selected: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    BrandActionButton(
-        text = stringResource(section.titleRes),
-        onClick = onClick,
-        accent = MaterialTheme.colorScheme.primary,
-        icon = section.icon,
-        filled = selected,
-        compact = true,
-        modifier = modifier.fillMaxWidth(),
-    )
 }
 
 @Composable
@@ -6861,6 +6656,7 @@ private fun ArtistPageCreateCard(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun AdminManagedUserCard(
     user: User,
@@ -6968,35 +6764,16 @@ private fun AdminManagedUserCard(
             },
         )
     }
-    val hasPendingChanges = draftUser != user
+    val hasPendingChanges = user.managedRoleSyncStatus == "pending" || draftUser != user
 
     SkydownCard(
         modifier = modifier,
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.Top,
-        ) {
-            Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingNano),
-            ) {
-                Text(
-                    text = user.username,
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.SemiBold,
-                )
-                Text(
-                    text = user.email,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.72f),
-                )
-            }
-
-            Column(
-                horizontalAlignment = Alignment.End,
-                verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingDense),
+        SkydownWorldSectionHeader(section = "22KYDWN / ACCOUNT", title = user.username,
+            message = user.email, world = SkydownAtmosphereWorld.Administration) {
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingMicro),
+                verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingMicro),
             ) {
                 SettingsBadge(
                     text = resolvedRole.displayTitle,
@@ -7250,7 +7027,7 @@ private fun AdminManagedUserCard(
         }
 
         BrandActionButton(
-            text = stringResource(R.string.common_save),
+            text = stringResource(if (user.managedRoleSyncStatus == "pending") R.string.settings_managed_role_sync_finish else R.string.common_save),
             onClick = {
                 if (!isSaving && hasPendingChanges) {
                     isSaving = true
@@ -7295,6 +7072,10 @@ private fun AdminManagedUserCard(
                 )
             }
 
+            user.managedRoleSyncStatus == "pending" -> {
+                Text(text = stringResource(R.string.settings_managed_role_projection_pending),
+                    modifier = Modifier.padding(top = 10.dp), style = MaterialTheme.typography.bodySmall)
+            }
             hasPendingChanges -> {
                 Text(
                     text = stringResource(R.string.settings_managed_user_unsaved),

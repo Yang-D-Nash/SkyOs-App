@@ -9,7 +9,18 @@ import Foundation
 
 @MainActor
 class AuthManager: ObservableObject {
-    @Published var userSession: User?
+    private var sessionGeneration = UUID()
+    /// Read-only lifecycle identity, not an authentication token or permission grant.
+    var currentSessionIdentity: UUID { sessionGeneration }
+    @Published var userSession: User? {
+        didSet {
+            if oldValue?.id != userSession?.id || oldValue?.email != userSession?.email ||
+                oldValue?.role != userSession?.role || oldValue?.isAdmin != userSession?.isAdmin {
+                sessionGeneration = UUID()
+                OwnerSessionContext.invalidate()
+            }
+        }
+    }
     private let authService: AuthServicing
     private var authStateCancellation: (() -> Void)?
     private let sessionCache = CachedAuthSessionStore()
@@ -59,8 +70,11 @@ class AuthManager: ObservableObject {
 
     @discardableResult
     func refreshCurrentUser() async -> User? {
+        let identity = sessionGeneration
         do {
-            userSession = try await authService.fetchCurrentUser()
+            let refreshed = try await authService.fetchCurrentUser()
+            guard identity == sessionGeneration else { return userSession }
+            userSession = refreshed
             sessionCache.store(userSession)
             await pushTokenSyncService.syncIfPossible(userID: userSession?.id)
             return userSession
@@ -77,18 +91,26 @@ class AuthManager: ObservableObject {
         profileBio: String?,
         instagramHandle: String?
     ) async throws {
-        userSession = try await authService.updateCurrentProfile(
+        guard let uid = userSession?.id else { throw CancellationError() }
+        let identity = sessionGeneration
+        let updated = try await authService.updateCurrentProfile(
             username: username,
             whatsApp: whatsApp,
             profileTagline: profileTagline,
             profileBio: profileBio,
             instagramHandle: instagramHandle
         )
+        guard identity == sessionGeneration, updated.id == uid else { throw CancellationError() }
+        userSession = updated
         sessionCache.store(userSession)
     }
 
     func updateCurrentAIAccessEnabled(_ enabled: Bool) async throws {
-        userSession = try await authService.updateCurrentAIAccessEnabled(enabled)
+        guard let uid = userSession?.id else { throw CancellationError() }
+        let identity = sessionGeneration
+        let updated = try await authService.updateCurrentAIAccessEnabled(enabled)
+        guard identity == sessionGeneration, updated.id == uid else { throw CancellationError() }
+        userSession = updated
         sessionCache.store(userSession)
     }
 }

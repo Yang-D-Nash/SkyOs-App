@@ -46,6 +46,7 @@ struct SkydownApp: App {
             SkydownLaunchShell()
                 .modifier(NotificationPresentation())
                 .environmentObject(services)
+                .environmentObject(services.musicPreviewSession)
                 .environmentObject(services.featureFlags)
                 .environmentObject(services.authManager)
                 .environmentObject(services.cartViewModel)
@@ -100,6 +101,7 @@ private struct SkydownLaunchShell: View {
             value: services.networkStatusMonitor.isOnline
         )
         .onAppear {
+            services.musicPreviewSession.setAppActive(scenePhase == .active)
             guard !didTrackAppOpen else { return }
             didTrackAppOpen = true
             growthTracker.track("app_open", surface: "app_start")
@@ -108,6 +110,7 @@ private struct SkydownLaunchShell: View {
             await services.notificationPermissionStore.requestAuthorizationIfNeededOnLaunch()
         }
         .onChange(of: scenePhase) { _, phase in
+            services.musicPreviewSession.setAppActive(phase == .active)
             guard phase != .active else { return }
             SkydownMediaPlaybackCoordinator.shared.stopAll()
         }

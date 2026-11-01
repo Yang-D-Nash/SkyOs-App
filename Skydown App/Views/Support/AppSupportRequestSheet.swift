@@ -38,6 +38,10 @@ struct AppSupportRequestSheet: View {
                     header
                     form
                         .disabled(isSubmitting)
+                    if isSubmitting {
+                        SkydownStatePanel(title: "Anfrage wird verarbeitet", message: "Bitte nicht mehrfach senden. Eine sofortige Antwort oder Live-Verbindung ist nicht zugesagt.",
+                            colorScheme: colorScheme, isLoading: true)
+                    }
                     submitButton
                 }
                 .padding(.horizontal, SkydownLayout.screenHorizontalPadding)
@@ -102,7 +106,7 @@ struct AppSupportRequestSheet: View {
                 .foregroundColor(AppColors.text(for: colorScheme))
                 .fixedSize(horizontal: false, vertical: true)
 
-            Text("Deine Nachricht landet direkt im Anfrage-System mit Konto-Kontext, damit wir schneller antworten koennen.")
+            Text("Nach bestätigtem Senden wird dein Anliegen mit Konto-Kontext hinterlegt. Eine sofortige Antwort oder Live-Verbindung ist nicht zugesagt.")
                 .font(AppTypography.editorialCaption)
                 .foregroundColor(AppColors.secondaryText(for: colorScheme))
                 .fixedSize(horizontal: false, vertical: true)
@@ -164,12 +168,9 @@ struct AppSupportRequestSheet: View {
             }
 
             if let submissionError {
-                AppSupportInlineMessage(
-                    text: submissionError,
-                    systemImage: "exclamationmark.triangle.fill",
-                    tint: AppColors.error(for: colorScheme),
-                    colorScheme: colorScheme
-                )
+                SkydownStatePanel(title: "Anfrage nicht bestätigt",
+                    message: submissionError + "\n\nDein Entwurf bleibt erhalten. Prüfe den Hinweis, bevor du erneut sendest.",
+                    colorScheme: colorScheme, tone: .error)
             }
         }
         .padding(SkydownLayout.panelPadding)

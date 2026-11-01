@@ -8,6 +8,7 @@ import androidx.lifecycle.viewModelScope
 import com.nash.skyos.data.AppContainer
 import com.nash.skyos.data.ExternalVideoHubRequest
 import com.nash.skyos.data.VideoHubService
+import com.nash.skyos.data.VideoHubSnapshotObserving
 import com.nash.skyos.data.VideoHubUpdateRequest
 import com.nash.skyos.data.VideoHubUploadRequest
 import com.nash.skyos.data.resolveYouTubeVideoId
@@ -16,6 +17,7 @@ import com.nash.skyos.ui.model.ProducedWithArtist
 import com.nash.skyos.ui.model.SelectedVideoFile
 import com.nash.skyos.ui.model.VideoHubItem
 import com.nash.skyos.ui.model.VideoHubUiState
+import com.nash.skyos.ui.model.VideoHubSnapshot
 import com.nash.skyos.ui.model.VideoHubPublicConfig
 import com.skydown.shared.model.User
 import com.skydown.shared.model.canManageVideos
@@ -630,18 +632,21 @@ class VideoHubViewModel(
     private fun observeVideos(isAdmin: Boolean) {
         val generation = ++videoObservationGeneration
         observedAdminState = isAdmin
-        _uiState.update { it.copy(isLoadingVideos = true, videoLoadFailed = false, videos = emptyList()) }
+        _uiState.update { it.copy(isLoadingVideos = true, videoLoadFailed = false,
+            isVideoCatalogAuthoritative = false, videos = emptyList()) }
         videoObservationCancellation?.invoke()
-        videoObservationCancellation = videoHubService.observeVideos(isAdmin = isAdmin) { result ->
-            if (generation != videoObservationGeneration) return@observeVideos
-            result.onSuccess { videos ->
+        val receive: (Result<VideoHubSnapshot>) -> Unit = receive@{ result ->
+            if (generation != videoObservationGeneration) return@receive
+            result.onSuccess { snapshot ->
                 hasLoadedVideosOnce = true
-                val youtubeVideos = videos.filter { it.isYouTubeSource }
+                val youtubeVideos = snapshot.videos.filter { it.isYouTubeSource }
                 _uiState.update {
                     it.copy(
                         videos = youtubeVideos,
                         videoLoadFailed = false,
                         isLoadingVideos = false,
+                        isVideoCatalogAuthoritative = snapshot.isAuthoritative,
+                        videoCatalogRevision = it.videoCatalogRevision + 1,
                     )
                 }
             }.onFailure {
@@ -650,6 +655,7 @@ class VideoHubViewModel(
                         videos = emptyList(),
                         videoLoadFailed = true,
                         isLoadingVideos = false,
+                        isVideoCatalogAuthoritative = false,
                         feedbackMessage = if (currentUser?.canManageVideos == true || hasLoadedVideosOnce) {
                             "Die Videos konnten gerade nicht geladen werden."
                         } else {
@@ -658,6 +664,13 @@ class VideoHubViewModel(
                         feedbackIsError = currentUser?.canManageVideos == true || hasLoadedVideosOnce,
                     )
                 }
+            }
+        }
+        videoObservationCancellation = if (videoHubService is VideoHubSnapshotObserving) {
+            videoHubService.observeVideoSnapshots(isAdmin, receive)
+        } else {
+            videoHubService.observeVideos(isAdmin) { result ->
+                receive(result.map { VideoHubSnapshot(it, isAuthoritative = false) })
             }
         }
     }

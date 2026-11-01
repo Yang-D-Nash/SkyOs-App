@@ -25,7 +25,7 @@ struct ShopView: View {
     @State private var selectedCollabLaneID = MerchandiseCollabLane.allID
     @State private var piecePage = 0
     @State private var pieceSearch = ""
-    @State private var showsEditorialPicks = false
+    @State private var hasCartAcknowledgement = false
     @Environment(\.colorScheme) private var colorScheme
 
     init(
@@ -82,14 +82,6 @@ struct ShopView: View {
         }
     }
 
-    private var merchLaneCount: Int {
-        let resolvedCount = merchCollabLanes.filter { $0.id != MerchandiseCollabLane.allID }.count
-        if resolvedCount == 0 {
-            return viewModel.merchandiseItems.isEmpty ? 0 : 1
-        }
-        return resolvedCount
-    }
-
     private var piecePageCount: Int { max(1, (filteredMerchandiseItems.count + 5) / 6) }
     private var currentPiecePage: Int { min(max(0, piecePage), piecePageCount - 1) }
     private var visiblePieces: [MerchandiseItem] {
@@ -97,13 +89,13 @@ struct ShopView: View {
     }
 
     private var featuredDropItem: MerchandiseItem? {
-        viewModel.merchandiseItems.first(where: { $0.featured && $0.available })
-        ?? viewModel.merchandiseItems.first(where: { $0.available })
-        ?? viewModel.merchandiseItems.first
+        filteredMerchandiseItems.first(where: { $0.featured && $0.available })
+        ?? filteredMerchandiseItems.first(where: { $0.available })
+        ?? filteredMerchandiseItems.first
     }
 
     private var editorialPickItems: [MerchandiseItem] {
-        let sorted = viewModel.merchandiseItems.sorted { lhs, rhs in
+        let sorted = filteredMerchandiseItems.sorted { lhs, rhs in
             if lhs.featured != rhs.featured {
                 return lhs.featured && !rhs.featured
             }
@@ -133,10 +125,10 @@ struct ShopView: View {
                 let laneSignature = merchCollabLanes.map(\.id).joined(separator: "|")
 
                 Group {
-                    if viewModel.isLoading {
+                    if viewModel.isLoading && viewModel.merchandiseItems.isEmpty {
                         SkydownStatePanel(
                             title: AppLocalized.text("shop.loading", fallback: "Shop wird geöffnet…"),
-                            message: AppLocalized.text("state.shop.loading.detail", fallback: "Loading collections and availability."),
+                            message: "Kollektionen, Bilder und verfügbare Optionen werden geladen. Es wird noch nichts bestellt.",
                             colorScheme: colorScheme,
                             isLoading: true
                         )
@@ -171,6 +163,46 @@ struct ShopView: View {
                     } else {
                         ScrollView {
                             VStack(alignment: .leading, spacing: layout.sectionSpacing) {
+                                if viewModel.isLoading || viewModel.isSyncingCatalog {
+                                    SkydownStatePanel(
+                                        title: "Kollektion wird aktualisiert",
+                                        message: "Du kannst die bereits geladenen Pieces weiter ansehen. Preise und Verfügbarkeit werden beim Kauf erneut geprüft.",
+                                        colorScheme: colorScheme, isLoading: true
+                                    )
+                                }
+                                if hasCartAcknowledgement {
+                                    SkydownStatePanel(
+                                        title: "Auswahl zum Warenkorb hinzugefügt",
+                                        message: "Das war noch keine Bestellung oder Zahlung. Prüfe deine Auswahl im Warenkorb, bevor du zur Kasse gehst.",
+                                        colorScheme: colorScheme, systemImage: "bag.badge.checkmark",
+                                        actionTitle: "Warenkorb ansehen", action: onOpenCart,
+                                        secondaryActionTitle: "Ausblenden", secondaryAction: { hasCartAcknowledgement = false },
+                                        tone: .success
+                                    )
+                                }
+                                if let errorMessage = viewModel.errorMessage {
+                                    SkydownStatePanel(
+                                        title: viewModel.merchandiseItems.isEmpty ? "Shop konnte nicht geladen werden" : "Aktualisierung nicht möglich",
+                                        message: (viewModel.merchandiseItems.isEmpty ? "Prüfe deine Verbindung und versuche es erneut." : "Die angezeigte Auswahl kann älter sein. Lade sie vor dem Kauf erneut.") + "\n\n" + errorMessage,
+                                        colorScheme: colorScheme, systemImage: "exclamationmark.triangle",
+                                        actionTitle: "Erneut laden", action: { viewModel.fetchData() },
+                                        secondaryActionTitle: authManager.userSession == nil ? "Optional anmelden" : nil,
+                                        secondaryAction: authManager.userSession == nil ? onOpenLogin : nil,
+                                        tone: .error
+                                    )
+                                }
+                                ShopCollectionIntro(colorScheme: colorScheme)
+
+                                if !filteredMerchandiseItems.isEmpty && pieceSearch.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                                    ShopMerchOpeningBlock(
+                                        showFeatured: featuredDropItem != nil || !editorialPickItems.isEmpty,
+                                        colorScheme: colorScheme,
+                                        featuredItem: featuredDropItem,
+                                        editorialPicks: editorialPickItems,
+                                        onOpenItem: { selectedItem = $0 }
+                                    )
+                                }
+
                                 if !viewModel.isStoreOpen {
                                     ShopInfoCard(
                                         colorScheme: colorScheme,
@@ -178,16 +210,6 @@ struct ShopView: View {
                                         message: "Farben, Größen und Produktbilder kannst du bereits ansehen. Bestellungen sind momentan pausiert."
                                     )
                                 }
-                                ShopHeroCard(
-                                    colorScheme: colorScheme,
-                                    itemCount: viewModel.merchandiseItems.count,
-                                    laneCount: merchLaneCount,
-                                    isStoreOpen: viewModel.isStoreOpen,
-                                    isLoggedIn: authManager.userSession != nil,
-                                    isUpdatingStoreState: viewModel.isUpdatingStoreState,
-                                    isSyncingCatalog: viewModel.isSyncingCatalog,
-                                    onSurfaceTap: onOpenCart
-                                )
 
                                 ShopWelcomeQuickEntryCard(
                                     colorScheme: colorScheme,
@@ -198,23 +220,6 @@ struct ShopView: View {
                                 }
 
                                 if !filteredMerchandiseItems.isEmpty {
-                                    if pieceSearch.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                                    SkydownDisclosureSection(
-                                        title: AppLocalized.text("shop.editorial.expand", fallback: "Curated selection"),
-                                        systemImage: "sparkles", colorScheme: colorScheme,
-                                        isExpanded: $showsEditorialPicks
-                                    ) {
-                                    ShopMerchOpeningBlock(
-                                        showFeatured: featuredDropItem != nil || !editorialPickItems.isEmpty,
-                                        colorScheme: colorScheme,
-                                        featuredItem: featuredDropItem,
-                                        editorialPicks: editorialPickItems,
-                                        onOpenItem: { selectedItem = $0 }
-                                    )
-                                    .padding(.bottom, 2)
-                                    }
-                                    }
-
                                     VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingSnug) {
                                         Text(AppLocalized.text("shop.section.pieces", fallback: "Artikel"))
                                             .font(.caption.weight(.semibold))
@@ -264,33 +269,6 @@ struct ShopView: View {
                                         onManageCatalog: { isCatalogAdminPresented = true }
                                     )
                                 }
-
-                                if let errorMessage = viewModel.errorMessage {
-                                    if authManager.userSession == nil, viewModel.merchandiseItems.isEmpty {
-                                        let benefit = AppLocalized.text(
-                                            "auth.merch.login.banner_subtitle",
-                                            fallback: "Follow shipments and keep purchase history in one calm view."
-                                        )
-                                        ShopInfoCard(
-                                            colorScheme: colorScheme,
-                                            title: AppLocalized.text("auth.merch.login.banner_title", fallback: "Bestellungen & Konto"),
-                                            message: [errorMessage, benefit].joined(separator: "\n\n"),
-                                            actionTitle: AppLocalized.text("auth.merch.login.cta", fallback: "Weiter mit Konto"),
-                                            action: onOpenLogin
-                                        )
-                                    } else {
-                                        ShopInfoCard(
-                                            colorScheme: colorScheme,
-                                            title: AppLocalized.text("shop.error.title", fallback: "Store nicht verfuegbar"),
-                                            message: errorMessage,
-                                            actionTitle: AppLocalized.text("shop.error.reload", fallback: "Erneut versuchen"),
-                                            action: {
-                                                viewModel.fetchData()
-                                            }
-                                        )
-                                    }
-                                }
-
 
                                 if viewModel.merchandiseItems.isEmpty, viewModel.errorMessage == nil {
                                     ShopInfoCard(
@@ -368,12 +346,14 @@ struct ShopView: View {
                 .onChange(of: selectedCollabLaneID) { _, _ in piecePage = 0 }
                 .onChange(of: pieceSearch) { _, _ in piecePage = 0 }
                 .onChange(of: viewModel.merchandiseItems.map(\.id)) { _, _ in piecePage = 0 }
+                .onChange(of: authManager.userSession?.id) { _, _ in hasCartAcknowledgement = false }
                 .sheet(item: $selectedItem) { item in
                     NavigationStack {
                         MerchandiseDetailView(
                             item: item,
                             storeIsOpen: viewModel.isStoreOpen,
-                            onOpenCart: onOpenCart
+                            onOpenCart: onOpenCart,
+                            onAddedToCart: { hasCartAcknowledgement = true }
                         )
                             .background(AppColors.primaryBackground(for: colorScheme))
                     }
@@ -471,113 +451,21 @@ private struct ShopClosedScreen: View {
 
 // Remaining Home media components moved to Views/Home/HomeMediaCluster.swift.
 
-private struct ShopHeroCard: View {
+private struct ShopCollectionIntro: View {
     let colorScheme: ColorScheme
     @ObservedObject private var screenHeaderSettingsStore = ScreenHeaderSettingsStore.shared
-    let itemCount: Int
-    let laneCount: Int
-    let isStoreOpen: Bool
-    let isLoggedIn: Bool
-    let isUpdatingStoreState: Bool
-    let isSyncingCatalog: Bool
-    let onSurfaceTap: () -> Void
-
-    private var computedDetail: String {
-        if isSyncingCatalog {
-            return AppLocalized.text("shop.hero.detail.updating", fallback: "Katalog wird aktualisiert.")
-        }
-        return isStoreOpen
-            ? AppLocalized.text("shop.hero.detail.checkout_on", fallback: "Du kannst den Kauf im Warenkorb abschliessen, wenn du bereit bist.")
-            : AppLocalized.text("shop.hero.detail.checkout_off", fallback: "Stoebern bleibt aktiv — Checkout ist vorerst pausiert.")
-    }
-
-    private var heroDetail: String? {
-        let r = screenHeaderSettingsStore.settings.resolvedShopDetail
-        if let r, !r.isEmpty { return r }
-        return computedDetail
-    }
 
     var body: some View {
-        BrandHeroSurface(
+        ShopCollectionOpeningHeader(
             colorScheme: colorScheme,
-            eyebrow: screenHeaderSettingsStore.settings.resolvedShopEyebrow ?? "SKY OS",
-            title: screenHeaderSettingsStore.settings.resolvedShopTitle ?? "Merch",
+            eyebrow: screenHeaderSettingsStore.settings.resolvedShopEyebrow ?? "SKYDOWN / PIECES",
+            title: screenHeaderSettingsStore.settings.resolvedShopTitle
+                ?? AppLocalized.text("shop.scene.title", fallback: "Dein nächstes Piece."),
             subtitle: screenHeaderSettingsStore.settings.resolvedShopSubtitle
-                ?? AppLocalized.text("shop.hero.subtitle.fallback", fallback: "Drops, Collabs und der Live-Katalog."),
-            detail: heroDetail,
-            backgroundImageURL: screenHeaderSettingsStore.settings.resolvedShopImageURL,
-            accent: AppColors.accentHighlight(for: colorScheme),
-            secondaryAccent: AppColors.accentMystic(for: colorScheme),
-            marks: [],
-            edgeToEdge: true,
-            onSurfaceTap: onSurfaceTap
-        ) {
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: SkydownLayout.stackSpacingPill) {
-                    ShopBadge(
-                        text: (isSyncingCatalog || isUpdatingStoreState)
-                            ? AppLocalized.text("shop.hero.pill.updating", fallback: "Aktualisiert")
-                            : (itemCount == 1
-                                ? AppLocalized.text("shop.hero.pill.product_one", fallback: "1 Produkt")
-                                : String(
-                                    format: AppLocalized.text("shop.hero.pill.product_other", fallback: "%d Produkte"),
-                                    itemCount
-                                )),
-                        colorScheme: colorScheme
-                    )
-                    ShopBadge(
-                        text: isStoreOpen
-                            ? AppLocalized.text("shop.hero.pill.checkout_on", fallback: "Checkout an")
-                            : AppLocalized.text("shop.hero.pill.checkout_off", fallback: "Checkout pausiert"),
-                        colorScheme: colorScheme
-                    )
-                    if laneCount > 0 {
-                        ShopBadge(
-                            text: laneCount == 1
-                                ? AppLocalized.text("shop.hero.pill.collection_one", fallback: "1 Kollektion")
-                                : String(
-                                    format: AppLocalized.text("shop.hero.pill.collection_other", fallback: "%d Kollektionen"),
-                                    laneCount
-                                ),
-                            colorScheme: colorScheme
-                        )
-                    }
-                    ShopBadge(
-                        text: isLoggedIn
-                            ? AppLocalized.text("shop.hero.pill.account", fallback: "Angemeldet")
-                            : AppLocalized.text("shop.hero.pill.guest", fallback: "Als Gast"),
-                        colorScheme: colorScheme
-                    )
-                }
-            }
-
-            HStack(spacing: SkydownLayout.stackSpacingPill) {
-                ShopHeroMetricTile(
-                    label: AppLocalized.text("shop.hero.metric.catalog", fallback: "Catalog"),
-                    value: (isSyncingCatalog || isUpdatingStoreState)
-                        ? AppLocalized.text("shop.hero.metric.value.updating", fallback: "…")
-                        : "\(itemCount)",
-                    colorScheme: colorScheme,
-                    isActive: isSyncingCatalog || isUpdatingStoreState || itemCount > 0
-                )
-                ShopHeroMetricTile(
-                    label: AppLocalized.text("shop.hero.metric.store", fallback: "Checkout"),
-                    value: isStoreOpen
-                        ? AppLocalized.text("shop.hero.metric.value.open", fallback: "Open")
-                        : AppLocalized.text("shop.hero.metric.value.closed", fallback: "Paused"),
-                    colorScheme: colorScheme,
-                    isActive: isStoreOpen
-                )
-                ShopHeroMetricTile(
-                    label: AppLocalized.text("shop.hero.metric.account", fallback: "Account"),
-                    value: isLoggedIn
-                        ? AppLocalized.text("shop.hero.metric.signed_in", fallback: "You")
-                        : AppLocalized.text("shop.hero.metric.guest", fallback: "Guest"),
-                    colorScheme: colorScheme,
-                    isActive: isLoggedIn
-                )
-            }
-        }
+                ?? AppLocalized.text("shop.scene.subtitle", fallback: "Eigene Designs. Deine Auswahl."),
+            detail: screenHeaderSettingsStore.settings.resolvedShopDetail,
+            backgroundImageURL: screenHeaderSettingsStore.settings.resolvedShopImageURL
+        )
     }
 }
 
@@ -587,46 +475,41 @@ private struct ShopWelcomeQuickEntryCard: View {
     let selectedLaneID: String
     let onOpenLane: (MerchandiseCollabLane) -> Void
 
-    private var quickLanes: [MerchandiseCollabLane] {
-        lanes
-            .filter { $0.id != MerchandiseCollabLane.allID }
-            .sorted { lhs, rhs in
-                if lhs.itemCount != rhs.itemCount {
-                    return lhs.itemCount > rhs.itemCount
-                }
-                return lhs.title.localizedCaseInsensitiveCompare(rhs.title) == .orderedAscending
-            }
+    private func title(_ lane: MerchandiseCollabLane) -> String {
+        lane.id == MerchandiseCollabLane.allID
+            ? AppLocalized.text("shop.lane.all_drops_title", fallback: "Alle Artikel") : lane.title
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingPill) {
-            HomeActionButton(
-                title: AppLocalized.text("shop.welcome.all_drops_title", fallback: "Welcome to the store · All drops"),
-                subtitle: AppLocalized.text("shop.welcome.all_drops_subtitle", fallback: "Complete catalog"),
-                icon: "bag.fill",
-                colorScheme: colorScheme,
-                brand: .neutral,
-                isPrimary: true
-            ) {
-                if let lane = lanes.first(where: { $0.id == MerchandiseCollabLane.allID }) {
-                    onOpenLane(lane)
-                }
-            }
-            VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingMicro) {
-                ForEach(quickLanes, id: \.id) { lane in
-                    MerchandiseCollabSidebarButton(
-                        lane: lane,
-                        isSelected: lane.id == selectedLaneID,
-                        colorScheme: colorScheme,
-                        compact: true
-                    ) {
-                        onOpenLane(lane)
+        if lanes.count > 1, let selected = lanes.first(where: { $0.id == selectedLaneID }) ?? lanes.first {
+            Menu {
+                ForEach(lanes, id: \.id) { lane in
+                    Button { onOpenLane(lane) } label: {
+                        if lane.id == selectedLaneID { Label(title(lane), systemImage: "checkmark") }
+                        else { Text(title(lane)) }
                     }
                 }
+            } label: {
+                HStack(spacing: SkydownLayout.stackSpacingCompact) {
+                    VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingHairline) {
+                        Text(AppLocalized.text("shop.scene.collections", fallback: "Kollektion wählen"))
+                            .font(AppTypography.bodyCaption)
+                            .foregroundStyle(AppColors.secondaryText(for: colorScheme))
+                        Text(title(selected))
+                            .font(AppTypography.listTitle)
+                            .foregroundStyle(AppColors.text(for: colorScheme))
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    Spacer(minLength: 8)
+                    Image(systemName: "chevron.down")
+                        .foregroundStyle(AppColors.accentHighlight(for: colorScheme)).accessibilityHidden(true)
+                }
+                .frame(minHeight: SkydownActionTokens.minimumTarget).contentShape(Rectangle())
             }
+            .accessibilityLabel(AppLocalized.text("shop.scene.collections", fallback: "Kollektion wählen"))
+            .accessibilityValue(title(selected))
+            .accessibilityIdentifier("shop.collection.select")
         }
-        .padding(14)
-        .skydownPanelSurface(colorScheme: colorScheme, accent: AppColors.accent(for: colorScheme))
     }
 }
 
@@ -707,46 +590,12 @@ private struct ShopCollectionLanePage: View {
                         expandToFullWidth: false,
                         action: onDismiss
                     )
-                    .skydownInteractiveFeedback()
                 }
             }
         }
     }
 }
 
-private struct ShopHeroMetricTile: View {
-    let label: String
-    let value: String
-    let colorScheme: ColorScheme
-    let isActive: Bool
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingSubtle) {
-            Text(label.uppercased())
-                .font(.caption2.weight(.semibold))
-                .foregroundColor(AppColors.secondaryText(for: colorScheme))
-            Text(value)
-                .font(.headline)
-                .foregroundColor(AppColors.text(for: colorScheme))
-                .lineLimit(1)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, 11)
-        .padding(.vertical, 10)
-        .background(
-            RoundedRectangle(cornerRadius: SkydownLayout.denseRadius, style: .continuous)
-                .fill(
-                    isActive
-                        ? AppColors.cardBackground(for: colorScheme)
-                        : AppColors.secondaryBackground(for: colorScheme).opacity(0.8)
-                )
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: SkydownLayout.denseRadius, style: .continuous)
-                .stroke(AppColors.accent(for: colorScheme).opacity(0.10), lineWidth: 1)
-        )
-    }
-}
 
 private struct ShopAdminControlsPanel: View {
     let colorScheme: ColorScheme
@@ -849,46 +698,11 @@ private struct ShopMerchOpeningBlock: View {
                     onOpenItem: onOpenItem
                 )
             }
-            ShopBrowseEntryHint(showConnectorLine: showFeatured, colorScheme: colorScheme)
         }
         .padding(.vertical, 4)
     }
 }
 
-private struct ShopBrowseEntryHint: View {
-    let showConnectorLine: Bool
-    let colorScheme: ColorScheme
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingPill) {
-            if showConnectorLine {
-                Spacer()
-                    .frame(height: 4)
-                RoundedRectangle(cornerRadius: 1, style: .continuous)
-                    .fill(
-                        LinearGradient(
-                            colors: [
-                                .clear,
-                                AppColors.text(for: colorScheme).opacity(0.07),
-                                .clear,
-                            ],
-                            startPoint: .top,
-                            endPoint: .bottom
-                        )
-                    )
-                    .frame(maxWidth: .infinity)
-                    .frame(height: 36)
-            }
-            Text(AppLocalized.text("shop.browse.headline", fallback: "Browse the shelf"))
-                .font(.title3.weight(.medium))
-                .foregroundColor(AppColors.text(for: colorScheme))
-            Text(AppLocalized.text("shop.browse.subline", fallback: "Choose a collection, then open a product."))
-                .font(.subheadline)
-                .foregroundColor(AppColors.secondaryText(for: colorScheme).opacity(0.9))
-        }
-        .padding(.top, 4)
-    }
-}
 
 private struct ShopInfoCard: View {
     @Environment(\.accessibilityReduceMotion) private var accessibilityReduceMotion
@@ -973,18 +787,6 @@ private struct ShopInfoCard: View {
     }
 }
 
-
-private struct ShopBadge: View {
-    let text: String
-    let colorScheme: ColorScheme
-
-    var body: some View {
-        SkydownMetaLabel(
-            text: text,
-            tint: AppColors.accent(for: colorScheme)
-        )
-    }
-}
 
 #Preview {
     let services = AppServices()

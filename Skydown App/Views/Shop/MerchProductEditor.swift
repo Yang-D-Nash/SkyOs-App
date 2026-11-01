@@ -1,5 +1,6 @@
 import SwiftUI
 import PhotosUI
+import UIKit
 
 struct MerchProductEditor: View {
     @Environment(\.dismiss) private var dismiss
@@ -36,6 +37,14 @@ struct MerchProductEditor: View {
     var body: some View {
         NavigationStack {
             Form {
+                if hasUnsavedChanges && !isSaving && !isUploadingImage {
+                    SkydownStatePanel(title: "Entwurf geändert", message: "Deine Änderungen sind noch nicht gespeichert. Bereits gestartete Bilduploads sind davon getrennt.",
+                        colorScheme: colorScheme, tone: .warning)
+                }
+                SkydownWorkspaceHeader(section: "Shop · \(editorArea.rawValue)", title: editorArea == .pricing ? "Preise & private Kosten" : "Piece bearbeiten",
+                    message: "Texte, Bilder und Varianten vorbereiten. Prüfe Preise und Verkaufsfreigaben bewusst vor dem Speichern.",
+                    colorScheme: colorScheme, world: .shop)
+                    .listRowInsets(EdgeInsets()).listRowBackground(Color.clear)
                 if editorArea == .piece {
                 Section("Piece") {
                     SkydownTextInput(title: "Name", text: $draft.name, colorScheme: colorScheme, placeholder: "Name", showsKeyboardDone: false)
@@ -385,6 +394,7 @@ struct MerchProductEditor: View {
 
     private func save() {
         guard !isSaving, !isUploadingImage, let price = parsedPrice else { return }
+        UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
         let optionalMoney = [costText, minimumProfitText]
         guard optionalMoney.allSatisfy({ $0.trimmedAdmin.isEmpty || ($0.adminDouble.map { $0.isFinite && $0 >= 0 } == true) }),
               stockText.trimmedAdmin.isEmpty || (Int(stockText.trimmedAdmin).map { $0 >= 0 } == true) else {

@@ -20,6 +20,24 @@ Die wichtigsten Prinzipien:
 - Owner und Betrieb sollen wissen, wo Live-Konfiguration, Release-Checks und Notfallsteuerung liegen.
 - Recht, Datenschutz, Billing und AI-Nutzung sollen nicht in stillen Annahmen versteckt sein.
 
+## Aktueller Einstieg - 01.11.2026
+
+Der [Gesamtstand](project-status-2026-11-01.md) trennt Quellcode, lokale Prüfungen, letzte
+Installation und Server-/Storefreigabe. Die eingetragene Build-Identität ist **1.0.7 (10059)**
+für iOS und Android; sie bestätigt keinen öffentlichen Storestand. Datierten älteren Berichten
+kommt historische, nicht automatisch aktuelle Gültigkeit zu.
+
+| Perspektive | Verständlicher Einstieg |
+| --- | --- |
+| Nutzer | [App-Anleitung](USER_GUIDE.md), [Nutzerbuch als PDF](../output/pdf/22kydwn-nutzerhandbuch.pdf) |
+| Product Owner / Betrieb | [Owner-Anleitung](owner-admin.md), [Ownerbuch](../output/pdf/22kydwn-owner-handbuch.pdf), [Kostenbuch](../output/pdf/22kydwn-kosten-handbuch.pdf) |
+| Entwicklung | [Architektur](architecture.md), [Modulgrenzen](module-boundaries.md), [CI](ci.md), [Technikbuch](../output/pdf/22kydwn-technik-handbuch.pdf) |
+| Updateentscheidung | [Hygienenachweis](preupdate-hygiene-2026-11-01.md), [aktuelle UX](design/CONSUMER_SPATIAL_UX_2026-11-01.md), [Ausführungscheckliste](modernization-execution-checklist.md) |
+
+Die PDF-Quellen liegen im reproduzierbaren lokalen Generator `scripts/build_handbooks.py`;
+öffentliche FAQ-Texte stammen aus `functions/src/help/app-faq.json`. Bücher sind
+Momentaufnahmen ohne private Livekonten und ersetzen keine aktuelle Kostenquelle.
+
 ## Schnellstart nach Ziel
 
 | Ziel | Einstieg |
@@ -65,14 +83,14 @@ Die wichtigsten Prinzipien:
 
 ## Release und Store
 
-Stand 2026-08-10 ist **Skydown x 22 1.0.4** im Apple App Store öffentlich verfügbar. Der aktuelle
-Repository-Stand ist `1.0.5`: iOS Build `10053`, Android `versionCode 10046`. Dieser Stand enthält
-die weiter verbesserte YouTube-Darstellung und Admin-Pflege und bleibt bis zu Upload, Store-Prüfung
-und Veröffentlichung ausdrücklich ein Release Candidate. Für Android wird keine öffentliche
-Google-Play-Verfügbarkeit behauptet.
+Der Quellcodestand vom 01.11.2026 trägt `1.0.7`: iOS Build `10059`, Android `versionCode 10059`.
+Ein Update wurde durch die Dokumentations-/Sicherungsarbeit nicht in einen Store hochgeladen
+oder veröffentlicht. Die aktuelle öffentliche Version muss für den nächsten Release gesondert
+in den Store-Konsolen bestätigt werden; alte August-Angaben sind keine aktuelle Prüfung.
+Für Android wird keine öffentliche Google-Play-Verfügbarkeit behauptet.
 
 Der finale öffentliche Rollout wird weiterhin in den Store-Konsolen gesteuert. Dieses Repository
-dokumentiert den freigegebenen Stand, die Build-Identität, die Review-Fixes und die offenen
+trennt den dokumentierten Quellstand, die Build-Identität, historische Review-Fixes und die offenen
 Console-/Monitoring-Schritte.
 
 - [release/app-release-workflow.md](release/app-release-workflow.md) - verbindlicher Schritt-für-Schritt-Release für iOS, Android und Backend

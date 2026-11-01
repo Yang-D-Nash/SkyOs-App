@@ -1,5 +1,6 @@
 package com.nash.skyos.data
 
+import android.app.Application
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
@@ -30,7 +31,7 @@ object AppNotificationCoordinator {
     val state = mutable.asStateFlow()
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private var initialized = false
-    private var context: Context? = null
+    private var context: Application? = null
     private var oldUid: String? = null
     private val syncLock = Mutex()
     private var lastSyncKey = ""
@@ -39,10 +40,10 @@ object AppNotificationCoordinator {
     private fun prefs() = checkNotNull(context).getSharedPreferences("notification_device_v1", Context.MODE_PRIVATE)
     @Synchronized private fun installation(): String = prefs().getString("installation", null) ?: UUID.randomUUID().toString().also { prefs().edit().putString("installation", it).apply() }
     @Synchronized private fun nextGeneration(): Long = (prefs().getLong("generation", 0L) + 1L).also { prefs().edit().putLong("generation", it).apply() }
-    @Synchronized fun start(appContext: Context) {
+    @Synchronized fun start(appContext: Application) {
         if (initialized) { return }
         initialized = true
-        context = appContext.applicationContext
+        context = appContext
         val manager = NotificationManagerCompat.from(checkNotNull(context))
         mapOf("chats" to "Chats & Kontaktanfragen", "orders" to "Bestellungen & Zahlungen", "support" to "Support-Antworten").forEach { (key, title) ->
             manager.createNotificationChannel(NotificationChannelCompat.Builder("skyos_$key", NotificationManagerCompat.IMPORTANCE_DEFAULT).setName(title).setShowBadge(false).build())
@@ -115,7 +116,7 @@ object AppNotificationCoordinator {
         if (!valid(data)) return
         mutable.value = NotificationRequest(show = FirebaseAuth.getInstance().currentUser?.uid == data["uid"], uid = data["uid"], eventId = data["eventId"])
     }
-    fun receive(appContext: Context, data: Map<String, String>) {
+    fun receive(appContext: Application, data: Map<String, String>) {
         start(appContext)
         if (!valid(data) || FirebaseAuth.getInstance().currentUser?.uid != data["uid"]) return
         if (foreground) { mutable.value = mutable.value.copy(incoming = true); return }

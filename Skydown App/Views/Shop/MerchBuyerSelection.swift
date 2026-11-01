@@ -44,23 +44,10 @@ struct MerchBuyerSelection: View {
                 ? prompt : selection.wrappedValue))
                 .font(AppTypography.buttonLabel).fixedSize(horizontal: false, vertical: true)
             LazyVGrid(columns: typeSize.isAccessibilitySize ? [GridItem(.flexible())]
-                      : [GridItem(.adaptive(minimum: 96))], spacing: 8) {
+                      : [GridItem(.adaptive(minimum: MerchBuyerChoiceTokens.minimumWidth))], spacing: MerchBuyerChoiceTokens.gap) {
                 ForEach(values, id: \.self) { option in
-                    Button { selection.wrappedValue = option } label: {
-                        HStack(spacing: 8) {
-                            Text(option).fixedSize(horizontal: false, vertical: true)
-                            if selection.wrappedValue == option { Image(systemName: "checkmark").accessibilityHidden(true) }
-                        }
-                        .font(AppTypography.buttonLabel)
-                        .padding(.horizontal, 10).frame(maxWidth: .infinity, minHeight: SkydownLayout.minimumTouchTarget)
-                        .foregroundStyle(AppColors.text(for: colorScheme))
-                        .background(AppColors.accent(for: colorScheme).opacity(selection.wrappedValue == option ? 0.16 : 0.04),
-                                    in: RoundedRectangle(cornerRadius: 12))
-                        .overlay(RoundedRectangle(cornerRadius: 12).stroke(
-                            AppColors.accent(for: colorScheme).opacity(selection.wrappedValue == option ? 0.6 : 0.12), lineWidth: 1))
-                    }.buttonStyle(SkydownTactileButtonStyle())
-                    .accessibilityLabel(title + ": " + option)
-                    .accessibilityAddTraits(selection.wrappedValue == option ? .isSelected : [])
+                    MerchBuyerChoiceButton(title: title, option: option, selected: selection.wrappedValue == option,
+                        colorScheme: colorScheme) { selection.wrappedValue = option }
                 }
             }
         }

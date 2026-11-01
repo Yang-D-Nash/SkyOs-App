@@ -6,6 +6,7 @@ struct VideoCategoryRail: View {
     let videos: [SkydownVideoHubItem]
     let colorScheme: ColorScheme
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var choices: [(String, String, Int)] {
         [("", AppLocalized.text("video.catalog.all", fallback: "All"), videos.count)] +
@@ -20,7 +21,8 @@ struct VideoCategoryRail: View {
             ForEach(choices, id: \.0) { id, title, count in
                 Button { selection = id } label: {
                     HStack(spacing: 8) {
-                        if selection == id { Image(systemName: "checkmark").accessibilityHidden(true) }
+                        Image(systemName: "checkmark").frame(width: 16)
+                            .opacity(selection == id ? 1 : 0).accessibilityHidden(true)
                         Text(title).fixedSize(horizontal: false, vertical: true)
                         Spacer(minLength: 0)
                         Text("\(count)").monospacedDigit()
@@ -33,6 +35,7 @@ struct VideoCategoryRail: View {
                     .overlay(RoundedRectangle(cornerRadius: 12).stroke(
                         AppColors.accentMystic(for: colorScheme).opacity(selection == id ? 0.65 : 0.12), lineWidth: 1))
                 }.buttonStyle(SkydownTactileButtonStyle())
+                .animation(reduceMotion ? nil : SkydownMotion.microInteraction, value: selection == id)
                 .accessibilityAddTraits(selection == id ? .isSelected : [])
             }
         }

@@ -64,8 +64,6 @@ import com.nash.skyos.ui.component.skydownPremiumSheetContainerColor
 import com.nash.skyos.ui.component.skydownPremiumSheetContentColor
 import com.nash.skyos.ui.component.skydownPremiumSheetScrimColor
 import com.nash.skyos.ui.component.skydownPremiumSheetShape
-import com.nash.skyos.ui.component.ToastHost
-import com.nash.skyos.ui.component.ToastType
 import com.nash.skyos.ui.model.SettingsLegalDocumentType
 import com.nash.skyos.ui.model.resolve
 import com.nash.skyos.ui.theme.SkydownBodyCaptionTextStyle
@@ -418,6 +416,10 @@ fun RegistrationScreen(
                         enabled = !isAuthBusy,
                     )
                 }
+                if (isAuthBusy) com.nash.skyos.ui.component.SkydownPremiumStatePanel(title = "Konto wird vorbereitet",
+                    body = "Bitte warte auf die Bestätigung. Erneutes Tippen beschleunigt die Registrierung nicht.", loading = true)
+                else uiState.errorMessage?.let { error -> com.nash.skyos.ui.component.SkydownPremiumStatePanel(title = "Registrierung nicht bestätigt",
+                    body = error + "\n\nPrüfe den Hinweis, bevor du erneut registrierst.", tone = com.nash.skyos.ui.component.SkydownFeedbackTone.Error) }
                 BrandActionButton(
                     text = if (uiState.isLoading) stringResource(R.string.auth_register_loading) else stringResource(R.string.auth_register),
                     onClick = submitRegistration,
@@ -445,10 +447,6 @@ fun RegistrationScreen(
                 )
             }
 
-            ToastHost(
-                message = uiState.errorMessage,
-                type = ToastType.Error,
-            )
         }
     }
 

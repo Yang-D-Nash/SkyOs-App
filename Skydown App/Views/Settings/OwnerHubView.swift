@@ -4,56 +4,21 @@ import SwiftUI
 struct OwnerHubView: View {
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var showsMetrics = false
     let onOpenAgentWithPrompt: ((String) -> Void)?
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: SkydownLayout.sectionSpacing) {
-                SkydownScreenHeading(
+                SkydownWorldSectionHeader(colorScheme: colorScheme, section: "22KYDWN / CONTROL",
                     title: AppLocalized.text("owner.hub.title", fallback: "Owner hub"),
-                    colorScheme: colorScheme,
-                    subtitle: AppLocalized.text("owner.hub.subtitle", fallback: "Health, growth, quality, and release at a glance.")
-                )
-
-                LazyVGrid(
-                    columns: dynamicTypeSize.isAccessibilitySize ? [GridItem(.flexible())] : [
-                        GridItem(.flexible(), spacing: SkydownLayout.stackSpacingPill),
-                        GridItem(.flexible(), spacing: SkydownLayout.stackSpacingPill),
-                    ],
-                    spacing: SkydownLayout.stackSpacingPill
-                ) {
-                    OwnerHubMetricCard(
-                        colorScheme: colorScheme,
-                        titleKey: "owner.hub.card.health.title",
-                        titleFallback: "Health",
-                        subtitleKey: "owner.hub.card.health.subtitle",
-                        subtitleFallback: "Stability & sync",
-                        accent: AppColors.accent(for: colorScheme)
-                    )
-                    OwnerHubMetricCard(
-                        colorScheme: colorScheme,
-                        titleKey: "owner.hub.card.growth.title",
-                        titleFallback: "Growth",
-                        subtitleKey: "owner.hub.card.growth.subtitle",
-                        subtitleFallback: "Reach & conversion",
-                        accent: AppColors.spotify(for: colorScheme)
-                    )
-                    OwnerHubMetricCard(
-                        colorScheme: colorScheme,
-                        titleKey: "owner.hub.card.quality.title",
-                        titleFallback: "Quality",
-                        subtitleKey: "owner.hub.card.quality.subtitle",
-                        subtitleFallback: "Support & content",
-                        accent: AppColors.accentHighlight(for: colorScheme)
-                    )
-                    OwnerHubMetricCard(
-                        colorScheme: colorScheme,
-                        titleKey: "owner.hub.card.release.title",
-                        titleFallback: "Release",
-                        subtitleKey: "owner.hub.card.release.subtitle",
-                        subtitleFallback: "Ship cadence",
-                        accent: AppColors.accentMystic(for: colorScheme)
-                    )
+                    message: AppLocalized.text("owner.hub.subtitle", fallback: "Health, growth, quality, and release at a glance."),
+                    world: .administration) {
+                    Label("Öffnen ist noch keine Systemänderung", systemImage: "lock.shield")
+                        .font(.caption)
+                        .foregroundStyle(AppColors.secondaryText(for: colorScheme))
+                        .fixedSize(horizontal: false, vertical: true)
                 }
 
                 VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingPill) {
@@ -64,6 +29,13 @@ struct OwnerHubView: View {
                     Text(AppLocalized.text("owner.hub.briefing.body", fallback: "Opens AI → Agent with a structured briefing in the draft. Tap compose to send, refine the reply, then capture follow-ups in Tasks or Notes from the productivity dock—or reminders from Home."))
                         .font(.footnote)
                         .foregroundColor(AppColors.secondaryText(for: colorScheme))
+                    Label("Öffnet nur einen Entwurf. Erst dein Senden startet die Anfrage und kann Kontingent verbrauchen.", systemImage: "square.and.pencil")
+                        .font(.footnote).foregroundStyle(.secondary)
+                    if onOpenAgentWithPrompt == nil {
+                        Text("Der Agent-Einstieg ist für diesen Zugang gerade nicht verfügbar. Die Übersicht ändert keine Freigaben.")
+                            .font(.footnote).foregroundStyle(AppColors.secondaryText(for: colorScheme))
+                    }
+                    Divider()
                     SkydownBrandActionButton(
                         title: AppLocalized.text("owner.hub.briefing.cta", fallback: "Start briefing in Agent"),
                         systemImage: "arrow.right.circle.fill",
@@ -82,10 +54,14 @@ struct OwnerHubView: View {
                 .padding(14)
                 .skydownPanelSurface(colorScheme: colorScheme, accent: AppColors.accentMystic(for: colorScheme), shadowRadius: 8, shadowYOffset: 4)
 
+                metricsDisclosure
+
                 VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingMicro) {
+                    Divider().padding(.bottom, SkydownLayout.stackSpacingMicro)
                     Text(AppLocalized.text("owner.hub.roadmap.title", fallback: "Next on the roadmap"))
                         .font(.subheadline.weight(.semibold))
                         .foregroundColor(AppColors.text(for: colorScheme))
+                    Text("Geplant · noch nicht aktiv").font(.caption).foregroundStyle(.secondary)
                     Label(
                         AppLocalized.text("owner.hub.roadmap.action_queue", fallback: "Action queue — apply agent suggestions to tasks & notes"),
                         systemImage: "checklist"
@@ -106,15 +82,35 @@ struct OwnerHubView: View {
         }
         .accessibilityIdentifier("owner.hub.root")
         .background(
-            AppColors.screenGradient(
-                for: colorScheme,
-                secondaryAccent: AppColors.accentMystic(for: colorScheme)
-            )
-            .ignoresSafeArea()
+            SkydownScreenBackground(colorScheme: colorScheme, world: .administration)
         )
         .navigationTitle(AppLocalized.text("owner.hub.nav_title", fallback: "Owner"))
         .navigationBarTitleDisplayMode(.inline)
         .skydownNavigationChrome(colorScheme: colorScheme)
+    }
+
+    private var metricsDisclosure: some View {
+        DisclosureGroup(isExpanded: $showsMetrics.animation(reduceMotion ? nil : SkydownMotion.statusTransition)) {
+            SkydownStatePanel(title: "Kennzahlen noch nicht angebunden",
+                message: "Die vier Bereiche sind Orientierungspunkte, keine Live-Messwerte. Ein Strich bedeutet unbekannt, nicht null.",
+                colorScheme: colorScheme, systemImage: "chart.bar", tone: .warning)
+            LazyVGrid(columns: dynamicTypeSize.isAccessibilitySize ? [GridItem(.flexible())] : [
+                GridItem(.flexible(), spacing: SkydownLayout.stackSpacingPill), GridItem(.flexible())
+            ], spacing: SkydownLayout.stackSpacingPill) {
+                OwnerHubMetricCard(colorScheme: colorScheme, titleKey: "owner.hub.card.health.title", titleFallback: "Health",
+                    subtitleKey: "owner.hub.card.health.subtitle", subtitleFallback: "Stability & sync", accent: AppColors.accent(for: colorScheme))
+                OwnerHubMetricCard(colorScheme: colorScheme, titleKey: "owner.hub.card.growth.title", titleFallback: "Growth",
+                    subtitleKey: "owner.hub.card.growth.subtitle", subtitleFallback: "Reach & conversion", accent: AppColors.spotify(for: colorScheme))
+                OwnerHubMetricCard(colorScheme: colorScheme, titleKey: "owner.hub.card.quality.title", titleFallback: "Quality",
+                    subtitleKey: "owner.hub.card.quality.subtitle", subtitleFallback: "Support & content", accent: AppColors.accentHighlight(for: colorScheme))
+                OwnerHubMetricCard(colorScheme: colorScheme, titleKey: "owner.hub.card.release.title", titleFallback: "Release",
+                    subtitleKey: "owner.hub.card.release.subtitle", subtitleFallback: "Ship cadence", accent: AppColors.accentMystic(for: colorScheme))
+            }
+        } label: {
+            Label("Kennzahlen · noch nicht angebunden", systemImage: "chart.bar")
+                .font(.subheadline.weight(.semibold)).frame(minHeight: 44)
+        }
+        .padding(14).background(AppColors.cardBackground(for: colorScheme), in: RoundedRectangle(cornerRadius: SkydownLayout.elevatedPanelRadius))
     }
 
     /// Daily Briefing Agent prompt. Keep verbatim in sync with `OwnerHubPrompts.dailyBriefing` in shared Kotlin.
@@ -156,6 +152,7 @@ private struct OwnerHubMetricCard: View {
             Text(AppLocalized.text("owner.hub.metric.placeholder", fallback: "—"))
                 .font(.title.weight(.bold))
                 .foregroundColor(AppColors.text(for: colorScheme))
+            Text("Noch kein Messwert").font(.caption).foregroundStyle(.secondary)
         }
         .padding(12)
         .frame(maxWidth: .infinity, minHeight: 120, alignment: .topLeading)

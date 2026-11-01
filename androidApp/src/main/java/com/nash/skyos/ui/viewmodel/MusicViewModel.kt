@@ -2,12 +2,11 @@ package com.nash.skyos.ui.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.nash.skyos.data.AppContainer
-import com.nash.skyos.data.ArtistPageBrand
-import com.nash.skyos.data.ArtistPagesStore
-import com.nash.skyos.data.SpotifyAuthManager
+import com.nash.skyos.data.AppMusicCatalogSource
+import com.nash.skyos.model.music.MusicCatalogSource
 import com.nash.skyos.ui.model.MusicUiState
 import com.nash.skyos.ui.model.mergeZweizweiMusicArtists
+import com.nash.skyos.ui.model.musicArtistKey
 import com.skydown.shared.model.Track
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -16,59 +15,64 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.isActive
 
-class MusicViewModel : ViewModel() {
-    private val musicService = AppContainer.musicService
+class MusicViewModel(private val source: MusicCatalogSource = AppMusicCatalogSource()) : ViewModel() {
     private val _uiState = MutableStateFlow(MusicUiState())
     val uiState: StateFlow<MusicUiState> = _uiState.asStateFlow()
     private var tracksJob: Job? = null
+    private var tracksRequestRevision = 0L
 
     init {
+        selectArtist(_uiState.value.selectedArtist)
+
         viewModelScope.launch {
-            ArtistPagesStore.pages.collectLatest { pages ->
-                val artists = mergeZweizweiMusicArtists(
-                    pages
-                        .filter { it.brand == ArtistPageBrand.Zweizwei }
-                        .map { it.artistName },
-                )
+            source.artistNames.collectLatest { names ->
+                val artists = mergeZweizweiMusicArtists(names)
                 _uiState.update { state ->
-                    val selectedArtist = artists.firstOrNull { it.equals(state.selectedArtist, ignoreCase = true) }
-                        ?: artists.firstOrNull()
-                        ?: state.selectedArtist
+                    // A page refresh changes options, never the listener's current context.
+                    val available = if (artists.any { musicArtistKey(it) == musicArtistKey(state.selectedArtist) }) {
+                        artists
+                    } else {
+                        artists + state.selectedArtist
+                    }
                     state.copy(
-                        availableArtists = artists,
-                        selectedArtist = selectedArtist,
+                        availableArtists = available,
                     )
                 }
             }
         }
 
         viewModelScope.launch {
-            SpotifyAuthManager.isConnected.collectLatest { connected ->
+            var observedConnection = false
+            source.spotifyConnected.collectLatest { connected ->
+                val connectionChanged = observedConnection && connected != _uiState.value.isSpotifyConnected
+                observedConnection = true
                 setSpotifyConnectionState(connected)
 
                 val currentState = _uiState.value
-                if (currentState.tracks.isEmpty() && !currentState.isLoading) {
+                if (connectionChanged && currentState.tracks.isEmpty() && !currentState.isLoading) {
                     selectArtist(_uiState.value.selectedArtist)
                 }
             }
         }
-
-        selectArtist(_uiState.value.selectedArtist)
     }
 
     fun selectArtist(artist: String) {
+        val requestedArtist = artist.trim().takeIf { it.isNotEmpty() } ?: return
+        val requestRevision = ++tracksRequestRevision
         tracksJob?.cancel()
+        setArtistLoading(requestedArtist)
         tracksJob = viewModelScope.launch {
-            setArtistLoading(artist)
-
-            musicService.fetchTracks(artist)
+            source.fetchTracks(requestedArtist)
                 .onSuccess { tracks ->
-                    applyTrackLoadSuccess(artist, tracks)
+                    if (requestRevision != tracksRequestRevision || !isActive) return@onSuccess
+                    applyTrackLoadSuccess(requestedArtist, tracks)
                 }
                 .onFailure { error ->
+                    if (requestRevision != tracksRequestRevision || !isActive) return@onFailure
                     applyTrackLoadFailure(
-                        artist = artist,
+                        artist = requestedArtist,
                         message = error.message ?: "Tracks konnten gerade nicht geladen werden.",
                     )
                 }
@@ -76,22 +80,27 @@ class MusicViewModel : ViewModel() {
     }
 
     fun disconnectSpotify() {
-        SpotifyAuthManager.disconnect()
+        source.disconnectSpotify()
     }
 
     fun clearSpotifyError() {
-        SpotifyAuthManager.clearError()
+        source.clearSpotifyError()
         _uiState.update { it.copy(errorMessage = null) }
     }
 
     private fun setSpotifyConnectionState(connected: Boolean) {
-        _uiState.update { it.copy(isSpotifyConnected = connected, errorMessage = null) }
+        _uiState.update { it.copy(isSpotifyConnected = connected) }
     }
 
     private fun setArtistLoading(artist: String) {
         _uiState.update {
             it.copy(
                 selectedArtist = artist,
+                availableArtists = if (it.availableArtists.any { name -> musicArtistKey(name) == musicArtistKey(artist) }) {
+                    it.availableArtists
+                } else {
+                    it.availableArtists + artist
+                },
                 isLoading = true,
                 tracks = emptyList(),
                 errorMessage = null,
@@ -121,5 +130,11 @@ class MusicViewModel : ViewModel() {
                 errorMessage = message,
             )
         }
+    }
+
+    override fun onCleared() {
+        tracksRequestRevision += 1
+        tracksJob?.cancel()
+        super.onCleared()
     }
 }

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="artist_catalog_context">Teledyski, występy na żywo i inne klipy.</string>
+    <string name="music_catalog_versions">Inne wersje</string>
+    <string name="artist_catalog_result_summary">Filmy: %1$d · Utwory: %2$d</string>
+    <string name="artist_catalog_live">Transmisje</string>
+    <string name="music_journey_spotify">Otwórz w Spotify</string>
+    <string name="music_journey_artist_named">Odkryj %1$s</string>
+    <string name="music_journey_catalog">Z katalogu</string>
+    <string name="video_player_more">Więcej opcji</string>
+</resources>

@@ -1,111 +1,118 @@
-//
-//  AudioPlayManager.swift
-//  Skydown App
-//
-//  Created by Yang D. Nash on 26.07.25.
-//
-
-import Foundation
 import AVFoundation
+import Foundation
 
-class AudioPlayerManager: ObservableObject {
-    @Published var currentlyPlayingId: Int?
-    @Published private(set) var isPlaying = false
-    @Published private(set) var playbackFailed = false
-    private var timeControlObservation: NSKeyValueObservation?
-    private var itemStatusObservation: NSKeyValueObservation?
+/// Sole native preview transport. Pause retains this AVPlayer and its position.
+@MainActor final class AudioPlayerManager: MusicPreviewPlaybackAdapter {
+    var onEvent: ((MusicPreviewEvent, UInt64) -> Void)?
+    var position: TimeInterval {
+        if let pendingStartPosition { return pendingStartPosition }
+        let seconds = player?.currentTime().seconds ?? 0
+        return seconds.isFinite ? max(0, seconds) : 0
+    }
     private var player: AVPlayer?
-    private var playbackObserver: NSObjectProtocol?
-    private var audioSessionObservers: [NSObjectProtocol] = []
+    private var activeGeneration: UInt64?
+    private var pendingStartPosition: TimeInterval?
+    private var timeObservation: NSKeyValueObservation?
+    private var statusObservation: NSKeyValueObservation?
+    private var notifications: [NSObjectProtocol] = []
     private var startupTimeout: DispatchWorkItem?
     private lazy var playbackRegistration = SkydownMediaPlaybackCoordinator.shared.makeRegistration { [weak self] in
         self?.stopFromCoordinator()
     }
 
-    func playPreview(for track: Track) {
-        guard let url = track.audioPreviewURL else { return }
-
-        if currentlyPlayingId == track.trackId && !playbackFailed {
-            stop()
-            return
-        }
-
-        stop()
-        guard configureAudioSession() else {
-            currentlyPlayingId = track.trackId
-            playbackFailed = true
-            return
-        }
+    func play(url: URL, generation: UInt64, startPosition: TimeInterval) {
+        clear()
         player = AVPlayer(url: url)
-        currentlyPlayingId = track.trackId
-        if let activePlayer = player {
-            timeControlObservation = activePlayer.observe(\.timeControlStatus, options: [.initial, .new]) { [weak self] observed, _ in
-                DispatchQueue.main.async { [weak self, weak observed] in
-                    guard let self, let observed, self.player === observed else { return }
-                    self.isPlaying = observed.timeControlStatus == .playing
-                    if self.isPlaying {
-                        self.startupTimeout?.cancel()
-                        self.startupTimeout = nil
-                    }
-                }
-            }
-            itemStatusObservation = activePlayer.currentItem?.observe(\.status, options: [.initial, .new]) { [weak self, weak activePlayer] item, _ in
-                let failed = item.status == .failed
-                DispatchQueue.main.async { [weak self, weak activePlayer] in
-                    guard let self, let activePlayer, self.player === activePlayer else { return }
-                    if failed {
-                        self.playbackFailed = true
-                        self.isPlaying = false
-                        self.startupTimeout?.cancel()
-                        self.startupTimeout = nil
-                        activePlayer.pause()
-                    }
+        pendingStartPosition = startPosition.isFinite && startPosition > 0 ? startPosition : nil
+        start(generation: generation)
+    }
+
+    func resume(generation: UInt64) {
+        guard player != nil else { onEvent?(.failed, generation); return }
+        start(generation: generation)
+    }
+
+    func pause() {
+        activeGeneration = nil
+        removeObservers()
+        player?.pause()
+        player?.currentItem?.cancelPendingSeeks()
+        playbackRegistration.deactivate()
+    }
+
+    func clear() {
+        pause()
+        player?.replaceCurrentItem(with: nil)
+        player = nil
+        pendingStartPosition = nil
+    }
+
+    private func start(generation: UInt64) {
+        removeObservers()
+        activeGeneration = generation
+        guard configureAudioSession() else { fail(generation); return }
+        guard let currentPlayer = player else { fail(generation); return }
+        timeObservation = currentPlayer.observe(\.timeControlStatus, options: [.initial, .new]) { [weak self, weak currentPlayer] _, _ in
+            DispatchQueue.main.async {
+                guard let self, let currentPlayer, self.player === currentPlayer,
+                      self.activeGeneration == generation else { return }
+                if currentPlayer.timeControlStatus == .playing {
+                    self.startupTimeout?.cancel()
+                    self.startupTimeout = nil
+                    self.onEvent?(.playing, generation)
+                } else {
+                    self.onEvent?(.waiting, generation)
+                    self.armTimeout(for: currentPlayer, generation: generation)
                 }
             }
         }
-        observePlaybackFinished()
-        observeAudioInterruptions()
-        let requestedPlayer = player
-        let timeout = DispatchWorkItem { [weak self, weak requestedPlayer] in
-            guard let self, let requestedPlayer, self.player === requestedPlayer, !self.isPlaying else { return }
-            requestedPlayer.pause()
-            self.playbackFailed = true
+        statusObservation = currentPlayer.currentItem?.observe(\.status, options: [.initial, .new]) { [weak self, weak currentPlayer] item, _ in
+            guard item.status == .failed else { return }
+            DispatchQueue.main.async {
+                guard let self, let currentPlayer, self.player === currentPlayer,
+                      self.activeGeneration == generation else { return }
+                self.fail(generation)
+            }
+        }
+        observeNotifications(for: currentPlayer, generation: generation)
+        armTimeout(for: currentPlayer, generation: generation)
+        playbackRegistration.activate()
+        if let pendingStartPosition {
+            currentPlayer.seek(to: CMTime(seconds: pendingStartPosition, preferredTimescale: 600),
+                toleranceBefore: .zero, toleranceAfter: .zero) { [weak self, weak currentPlayer] finished in
+                DispatchQueue.main.async {
+                    guard let self, let currentPlayer, self.player === currentPlayer,
+                          self.activeGeneration == generation else { return }
+                    guard finished else { self.fail(generation); return }
+                    self.pendingStartPosition = nil
+                    currentPlayer.play()
+                }
+            }
+        } else {
+            currentPlayer.play()
+        }
+    }
+
+    private func armTimeout(for currentPlayer: AVPlayer, generation: UInt64) {
+        guard startupTimeout == nil else { return }
+        let timeout = DispatchWorkItem { [weak self, weak currentPlayer] in
+            guard let self, let currentPlayer, self.player === currentPlayer,
+                  self.activeGeneration == generation, currentPlayer.timeControlStatus != .playing else { return }
+            self.fail(generation)
         }
         startupTimeout = timeout
         DispatchQueue.main.asyncAfter(deadline: .now() + 15, execute: timeout)
-        playbackRegistration.activate()
-        player?.play()
     }
 
-    func stop() {
-        playbackRegistration.deactivate()
-        stopPlayback(resetFailure: true)
+    private func fail(_ generation: UInt64) {
+        guard activeGeneration == generation else { return }
+        pause()
+        onEvent?(.failed, generation)
     }
 
     private func stopFromCoordinator() {
-        stopPlayback(resetFailure: true)
-    }
-
-    private func stopPlayback(resetFailure: Bool) {
-        startupTimeout?.cancel()
-        startupTimeout = nil
-        timeControlObservation?.invalidate()
-        itemStatusObservation?.invalidate()
-        timeControlObservation = nil
-        itemStatusObservation = nil
-        player?.pause()
-        audioSessionObservers.forEach { NotificationCenter.default.removeObserver($0) }
-        audioSessionObservers.removeAll()
-        if let playbackObserver {
-            NotificationCenter.default.removeObserver(playbackObserver)
-            self.playbackObserver = nil
-        }
-        player = nil
-        currentlyPlayingId = nil
-        isPlaying = false
-        if resetFailure {
-            playbackFailed = false
-        }
+        guard let generation = activeGeneration else { return }
+        onEvent?(.interrupted, generation)
     }
 
     private func configureAudioSession() -> Bool {
@@ -114,50 +121,56 @@ class AudioPlayerManager: ObservableObject {
             try session.setCategory(.playback, mode: .default)
             try session.setActive(true)
             return true
-        } catch {
-            skydownDebugLog("Dev Fehler AudioSession:", error.localizedDescription)
-            return false
-        }
+        } catch { return false }
     }
 
-    private func observeAudioInterruptions() {
-        let observedPlayer = player
-        audioSessionObservers.append(NotificationCenter.default.addObserver(
-            forName: AVAudioSession.interruptionNotification, object: nil, queue: .main
-        ) { [weak self, weak observedPlayer] notification in
-            guard let self, let observedPlayer, self.player === observedPlayer,
-                  let type = notification.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt,
+    private func observeNotifications(for currentPlayer: AVPlayer, generation: UInt64) {
+        if let item = currentPlayer.currentItem {
+            notifications.append(NotificationCenter.default.addObserver(forName: .AVPlayerItemDidPlayToEndTime,
+                object: item, queue: .main) { [weak self, weak currentPlayer] _ in
+                DispatchQueue.main.async {
+                    guard let self, let currentPlayer, self.player === currentPlayer,
+                          self.activeGeneration == generation else { return }
+                    self.onEvent?(.ended, generation)
+                }
+            })
+        }
+        notifications.append(NotificationCenter.default.addObserver(forName: AVAudioSession.interruptionNotification,
+            object: nil, queue: .main) { [weak self] notification in
+            guard let type = notification.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt,
                   type == AVAudioSession.InterruptionType.began.rawValue else { return }
-            self.stop()
+            DispatchQueue.main.async {
+                guard let self, self.activeGeneration == generation else { return }
+                self.onEvent?(.interrupted, generation)
+            }
         })
-        audioSessionObservers.append(NotificationCenter.default.addObserver(
-            forName: AVAudioSession.routeChangeNotification, object: nil, queue: .main
-        ) { [weak self, weak observedPlayer] notification in
-            guard let self, let observedPlayer, self.player === observedPlayer,
-                  let reason = notification.userInfo?[AVAudioSessionRouteChangeReasonKey] as? UInt,
+        notifications.append(NotificationCenter.default.addObserver(forName: AVAudioSession.routeChangeNotification,
+            object: nil, queue: .main) { [weak self] notification in
+            guard let reason = notification.userInfo?[AVAudioSessionRouteChangeReasonKey] as? UInt,
                   reason == AVAudioSession.RouteChangeReason.oldDeviceUnavailable.rawValue else { return }
-            self.stop()
+            DispatchQueue.main.async {
+                guard let self, self.activeGeneration == generation else { return }
+                self.onEvent?(.interrupted, generation)
+            }
         })
     }
 
-    private func observePlaybackFinished() {
-        guard let currentItem = player?.currentItem else { return }
-        playbackObserver = NotificationCenter.default.addObserver(
-            forName: .AVPlayerItemDidPlayToEndTime,
-            object: currentItem,
-            queue: .main
-        ) { [weak self, weak currentItem] _ in
-            guard let self, let currentItem, self.player?.currentItem === currentItem else { return }
-            self.stop()
-        }
+    private func removeObservers() {
+        startupTimeout?.cancel()
+        startupTimeout = nil
+        timeObservation?.invalidate()
+        statusObservation?.invalidate()
+        timeObservation = nil
+        statusObservation = nil
+        notifications.forEach { NotificationCenter.default.removeObserver($0) }
+        notifications.removeAll()
     }
 
     deinit {
-        audioSessionObservers.forEach { NotificationCenter.default.removeObserver($0) }
         startupTimeout?.cancel()
-        timeControlObservation?.invalidate()
-        itemStatusObservation?.invalidate()
-        if let playbackObserver { NotificationCenter.default.removeObserver(playbackObserver) }
+        timeObservation?.invalidate()
+        statusObservation?.invalidate()
+        notifications.forEach { NotificationCenter.default.removeObserver($0) }
         player?.pause()
     }
 }

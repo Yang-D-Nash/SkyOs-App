@@ -1,6 +1,9 @@
 package com.nash.skyos.data
 
 import com.skydown.shared.model.CartItem
+import com.nash.skyos.model.catalog.MerchCartBlocker
+import com.nash.skyos.model.catalog.MerchCartAdditionCommit
+import com.nash.skyos.model.catalog.MerchCartSelectionFailure
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import com.google.firebase.auth.FirebaseAuth
@@ -130,6 +133,33 @@ object AppCartStore {
 
     fun update(transform: (List<CartItem>) -> List<CartItem>) {
         setItems(transform(mutableItems.value))
+    }
+
+    /** Add only: do not publish or acknowledge an unsaved selection. Other cart/recovery paths are unchanged. */
+    fun commitAddition(expectedUID: String, transform: (List<CartItem>) -> List<CartItem>) {
+        if (!bound || boundUid != expectedUID || auth?.currentUser?.uid != expectedUID ||
+            mutablePersistence.value.restoring || mutablePersistence.value.needsReview) {
+            throw MerchCartSelectionFailure(MerchCartBlocker.STATE_CHANGED)
+        }
+        val epoch = generation
+        requireNoPendingAddition(expectedUID)
+        val updated = transform(mutableItems.value)
+        // Freeze the destination to the initiating account; never resolve another account's scope later.
+        val additionScope = "account/$expectedUID"
+        MerchCartAdditionCommit.commit(updated,
+            isCurrent = { generation == epoch && boundUid == expectedUID && auth?.currentUser?.uid == expectedUID },
+            persist = { CheckoutPendingStore.saveCart(additionScope, it.map { line -> CheckoutSelection.from(line) }) },
+            publish = {
+                mutableItems.value = it
+                mutablePersistence.value = CartPersistenceState(restoring = false)
+            },
+        )
+    }
+
+    private fun requireNoPendingAddition(expectedUID: String) {
+        val pending = try { CheckoutPendingStore.load(expectedUID) }
+        catch (_: Exception) { throw MerchCartSelectionFailure(MerchCartBlocker.STORAGE) }
+        if (pending != null) throw MerchCartSelectionFailure(MerchCartBlocker.STATE_CHANGED)
     }
 
     fun clear() {

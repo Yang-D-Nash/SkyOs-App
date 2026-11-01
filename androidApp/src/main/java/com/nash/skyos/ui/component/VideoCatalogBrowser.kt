@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -31,12 +30,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.nash.skyos.ui.model.VideoHubItem
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.stateDescription
 
 /** Bounded customer catalogue with the same metadata dimensions as iOS. */
@@ -116,16 +113,9 @@ fun VideoCatalogBrowser(videos: List<VideoHubItem>, selectedId: String?,
         if (showsClips) {
         Column {
         results.drop(current * 6).take(6).forEach { video ->
-            TextButton(onClick = { showsClips = false; onSelect(video) }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
-                .semantics { selected = video.id == selectedId }) {
-                Column(Modifier.weight(1f)) {
-                    Text(video.title)
-                    if (video.catalogSongTitle.isNotBlank()) Text(video.catalogSongTitle,
-                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-                if (video.id == selectedId) Icon(Icons.Default.CheckCircle, contentDescription = null,
-                    modifier = Modifier.padding(start = 8.dp).size(20.dp))
-            }
+            VideoClipSelectionRow(title = video.title, project = video.catalogChannel.ifBlank { video.projectName },
+                selected = video.id == selectedId, identifier = "video.clip.select.${video.id}",
+                onSelect = { showsClips = false; onSelect(video) })
         }
         if (results.isEmpty()) Text("Keine passenden Videos.")
         if (lastPage > 0) FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp),

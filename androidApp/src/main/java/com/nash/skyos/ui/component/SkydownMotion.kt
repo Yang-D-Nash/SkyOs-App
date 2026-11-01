@@ -2,6 +2,9 @@ package com.nash.skyos.ui.component
 
 import android.animation.ValueAnimator
 import android.content.Context
+import android.database.ContentObserver
+import android.os.Handler
+import android.os.Looper
 import android.provider.Settings
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.FiniteAnimationSpec
@@ -10,10 +13,11 @@ import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.getValue
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.State
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -64,6 +68,12 @@ val SkydownStandardEasing = CubicBezierEasing(0.2f, 0.96f, 0.3f, 1f)
 /** Crisp departures for dismissals and route exits. */
 val SkydownExitEasing = CubicBezierEasing(0.4f, 0f, 1f, 1f)
 
+/** Matches SwiftUI's micro/press interaction, without changing screen-navigation easing. */
+fun <T> skydownPressTween(): FiniteAnimationSpec<T> = tween(
+    durationMillis = SkydownMotionTokens.pressDurationMillis,
+    easing = CubicBezierEasing(0.17f, 0.92f, 0.26f, 1f),
+)
+
 /** Default spec for float/color/size motion. */
 fun <T> skydownTween(
     durationMillis: Int,
@@ -95,28 +105,64 @@ fun readSkydownReduceMotion(context: Context): Boolean {
     }
     return try {
         val resolver = context.applicationContext.contentResolver
+        val animator = Settings.Global.getFloat(resolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f)
         val transition = Settings.Global.getFloat(resolver, Settings.Global.TRANSITION_ANIMATION_SCALE, 1f)
         val window = Settings.Global.getFloat(resolver, Settings.Global.WINDOW_ANIMATION_SCALE, 1f)
-        transition == 0f || window == 0f
+        animator == 0f || transition == 0f || window == 0f
     } catch (_: Throwable) {
         false
     }
 }
 
+private val LocalSkydownReduceMotion = compositionLocalOf<State<Boolean>?> { null }
+
+/** Share the State reference: only consumers reading its value recompose on settings changes. */
 @Composable
-fun rememberSkydownReduceMotion(): Boolean {
+fun ProvideSkydownMotionPolicy(content: @Composable () -> Unit) {
+    val state = LocalSkydownReduceMotion.current ?: rememberObservedSkydownReduceMotion()
+    CompositionLocalProvider(LocalSkydownReduceMotion provides state, content = content)
+}
+
+@Composable
+fun rememberSkydownReduceMotion(): Boolean =
+    (LocalSkydownReduceMotion.current ?: rememberObservedSkydownReduceMotion()).value
+
+/** Standalone/previews retain observation even when used outside SkydownTheme. */
+@Composable
+private fun rememberObservedSkydownReduceMotion(): State<Boolean> {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
-    var reduceMotion by remember { mutableStateOf(readSkydownReduceMotion(context)) }
+    val reduceMotion = remember(context) { mutableStateOf(readSkydownReduceMotion(context)) }
     DisposableEffect(lifecycleOwner, context) {
-        reduceMotion = readSkydownReduceMotion(context)
+        reduceMotion.value = readSkydownReduceMotion(context)
+        val resolver = context.applicationContext.contentResolver
+        var observing = true
+        val settingsObserver = object : ContentObserver(Handler(Looper.getMainLooper())) {
+            override fun onChange(selfChange: Boolean) {
+                if (observing) reduceMotion.value = readSkydownReduceMotion(context)
+            }
+        }
+        var observingSettings = false
+        try {
+            listOf(Settings.Global.ANIMATOR_DURATION_SCALE, Settings.Global.TRANSITION_ANIMATION_SCALE,
+                Settings.Global.WINDOW_ANIMATION_SCALE).forEach { setting ->
+                resolver.registerContentObserver(Settings.Global.getUriFor(setting), false, settingsObserver)
+                observingSettings = true
+            }
+        } catch (_: SecurityException) {
+            // Restricted OEMs retain the resume-time fallback below.
+        }
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_RESUME) {
-                reduceMotion = readSkydownReduceMotion(context)
+                reduceMotion.value = readSkydownReduceMotion(context)
             }
         }
         lifecycleOwner.lifecycle.addObserver(observer)
-        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+        onDispose {
+            observing = false
+            lifecycleOwner.lifecycle.removeObserver(observer)
+            if (observingSettings) resolver.unregisterContentObserver(settingsObserver)
+        }
     }
     return reduceMotion
 }
@@ -126,13 +172,13 @@ fun rememberSkydownReduceMotion(): Boolean {
  * otherwise the standard content-reveal tween (Cart / Order strips, track rows, toasts).
  */
 @Composable
-fun skydownContentSizeRevealSpec(): FiniteAnimationSpec<IntSize> {
+fun skydownContentSizeRevealSpec(durationMillis: Int = SkydownMotionTokens.contentRevealEnterMillis): FiniteAnimationSpec<IntSize> {
     val reduceMotion = rememberSkydownReduceMotion()
     return if (reduceMotion) {
         snap()
     } else {
         tween(
-            durationMillis = SkydownMotionTokens.contentRevealEnterMillis,
+            durationMillis = durationMillis,
             easing = SkydownStandardEasing,
         )
     }

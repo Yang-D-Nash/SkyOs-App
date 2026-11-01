@@ -141,7 +141,6 @@ private struct DesktopAIShareSheet: View {
                         expandToFullWidth: false,
                         action: { dismiss() }
                     )
-                    .skydownInteractiveFeedback()
                 }
             }
         }

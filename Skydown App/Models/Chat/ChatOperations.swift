@@ -15,5 +15,7 @@ struct ChatOperationsSnapshot {
 
 @MainActor
 protocol ChatOperationsServing {
+    func setAccessChangeHandler(_ handler: (() -> Void)?)
     func perform(action: String, revision: Int?, policy: [String: Int]?, note: String?) async throws -> ChatOperationsSnapshot
 }
+extension ChatOperationsServing { func setAccessChangeHandler(_ handler: (() -> Void)?) {} }

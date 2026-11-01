@@ -30,6 +30,7 @@ struct CartCheckoutRecoveryCard: View {
             if let url = store.resumeURL, !store.storageBlocked {
                 Button("Bestehenden Checkout öffnen", systemImage: "arrow.up.forward.square") { openURL(url) }
                     .frame(minHeight: SkydownLayout.minimumTouchTarget)
+                    .disabled(store.checking || store.starting)
             }
             if store.canCloseUnknownRequest {
                 Button("Ungeklärte Anfrage schließen", systemImage: "xmark.shield") { confirmsClose = true }

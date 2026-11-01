@@ -6,22 +6,10 @@ struct OrdersHeroCard: View {
     let completedCount: Int
 
     var body: some View {
-        VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingPill) {
-            HStack(spacing: SkydownLayout.stackSpacingMicro) {
-                Image(systemName: "shippingbox.fill")
-                    .font(.caption.weight(.bold))
-                    .foregroundColor(AppColors.accentMystic(for: colorScheme))
-                Text(AppLocalized.text("orders.hero.title", fallback: "Orders"))
-                    .font(AppTypography.sectionTitle)
-                    .accessibilityAddTraits(.isHeader)
-                    .foregroundColor(AppColors.text(for: colorScheme))
-                Spacer(minLength: 0)
-            }
-
-            Text(AppLocalized.text("orders.hero.subtitle", fallback: "Status and shipping, always clear."))
-                .font(.footnote)
-                .foregroundColor(AppColors.secondaryText(for: colorScheme))
-
+        BrandHeroSurface(colorScheme: colorScheme, eyebrow: "22KYDWN / ORDERS",
+            title: AppLocalized.text("orders.hero.title", fallback: "Orders"),
+            subtitle: AppLocalized.text("orders.hero.subtitle", fallback: "Status and shipping, always clear."),
+            accent: AppColors.accent(for: colorScheme), secondaryAccent: AppColors.accentMystic(for: colorScheme), marks: [.sky22]) {
             SkydownActionGroup {
                 OrdersBadge(
                     text: orderCount == 1
@@ -38,14 +26,9 @@ struct OrdersHeroCard: View {
                     colorScheme: colorScheme
                 )
             }
+            Text(AppLocalized.text("orders.hero.loaded_scope", fallback: "Counts refer to loaded orders, not a payment confirmation."))
+                .font(.caption).foregroundStyle(AppColors.secondaryText(for: colorScheme))
         }
-        .padding(12)
-        .background(AppColors.secondaryBackground(for: colorScheme))
-        .overlay(
-            RoundedRectangle(cornerRadius: SkydownLayout.denseRadius, style: .continuous)
-                .stroke(AppColors.accentMystic(for: colorScheme).opacity(0.14), lineWidth: 1)
-        )
-        .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.denseRadius, style: .continuous))
     }
 }
 
@@ -75,7 +58,6 @@ struct OrdersPostCheckoutStrip: View {
                     expandToFullWidth: false,
                     action: onDismiss
                 )
-                .skydownInteractiveFeedback()
             }
 
             Text(message)

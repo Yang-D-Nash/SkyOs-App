@@ -7,12 +7,18 @@ struct DirectChatRequestSheet: View {
     let error: String?
     let onSend: () -> Void
     let onClose: () -> Void
+    @Environment(\.colorScheme) private var scheme
     private var issue: String? { DirectChatRecipient.issue(recipient, ownHandle: ownHandle) }
     var body: some View {
         NavigationStack {
             Form {
+                SkydownWorldSectionHeader(colorScheme: scheme, section: "Chats", title: "Neuer Chat",
+                    message: "Du sendest zunächst eine Anfrage. Der Kontakt entscheidet, ob ihr miteinander schreibt.", world: .connection) { EmptyView() }
+                    .listRowInsets(EdgeInsets()).listRowBackground(Color.clear)
                 Section("Wem möchtest du schreiben?") {
-                    TextField("Exakter Chatname, z. B. @skydown_22", text: $recipient)
+                    SkydownTextInput(title: "Exakter Chatname", text: $recipient, colorScheme: scheme,
+                        placeholder: "@skydown_22", capitalization: .never, showsKeyboardDone: false)
+                        .disabled(busy)
                         .textInputAutocapitalization(.never).autocorrectionDisabled()
                         .submitLabel(.done)
                     Text("Ein führendes @ kannst du mitkopieren. Es gibt kein öffentliches Nutzerverzeichnis.")
@@ -33,8 +39,13 @@ struct DirectChatRequestSheet: View {
                     }.disabled(busy || issue != nil)
                 }
             }
+            .scrollContentBackground(.hidden)
+            .background(SkydownScreenBackground(colorScheme: scheme, world: .connection))
+            .skydownNavigationChrome(colorScheme: scheme)
             .navigationTitle("Neuer Chat")
-            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Abbrechen", action: onClose) } }
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Abbrechen", action: onClose).disabled(busy) } }
         }.presentationDetents([.medium, .large])
+        .interactiveDismissDisabled(busy)
     }
 }

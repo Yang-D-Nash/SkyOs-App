@@ -19,6 +19,8 @@ class MusicArtistCatalogTest {
                 "Dangu",
                 "Yang D. Nash",
                 "ThaDude",
+                "Adnan",
+                "J3r-ry",
                 "New Artist",
             ),
             merged,

@@ -22,6 +22,7 @@ keystore.properties
 *.jks.bak
 *.keystore
 *.p12
+*.p8
 *.cer
 *.der
 *.mobileprovision

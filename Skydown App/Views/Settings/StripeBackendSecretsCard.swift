@@ -71,7 +71,6 @@ struct StripeBackendSecretsCard: View {
                 verticalPadding: 11,
                 action: onSave
             )
-            .skydownInteractiveFeedback()
         }
         .padding(SkydownLayout.cardPadding)
         .skydownPanelSurface(colorScheme: colorScheme, appearance: .quiet)

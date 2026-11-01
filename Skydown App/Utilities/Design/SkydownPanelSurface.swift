@@ -23,10 +23,9 @@ struct SkydownPanelSurfaceModifier: ViewModifier {
     private var strokeGradient: LinearGradient {
         LinearGradient(
             colors: [
-                AppColors.luminanceLift(for: colorScheme).opacity(colorScheme == .dark ? 0.16 : 0.24),
-                AppColors.accentHighlight(for: colorScheme).opacity(colorScheme == .dark ? 0.08 : 0.12),
-                resolvedAccent.opacity(colorScheme == .dark ? 0.10 : 0.09),
-                AppColors.cinematicShadow(for: colorScheme).opacity(colorScheme == .dark ? 0.02 : 0.03)
+                AppColors.luminanceLift(for: colorScheme).opacity(colorScheme == .dark ? 0.24 : 0.88),
+                resolvedAccent.opacity(colorScheme == .dark ? 0.22 : 0.16),
+                AppColors.cinematicShadow(for: colorScheme).opacity(colorScheme == .dark ? 0.48 : 0.16)
             ],
             startPoint: .topLeading,
             endPoint: .bottomTrailing
@@ -49,42 +48,29 @@ struct SkydownPanelSurfaceModifier: ViewModifier {
             content
                 .background {
                     ZStack {
+                        shape.fill(AppColors.primaryBackground(for: colorScheme))
+                        shape.fill(AppColors.cardBackground(for: colorScheme))
+                        // Separate key light from the opaque reading plane; no translucent middle band.
                         shape.fill(
                             LinearGradient(
                                 colors: [
-                                    AppColors.luminanceLift(for: colorScheme).opacity(colorScheme == .dark ? 0.08 : 0.16),
-                                    AppColors.cardBackground(for: colorScheme).opacity(colorScheme == .dark ? 0.97 : 0.99),
-                                    AppColors.secondaryBackground(for: colorScheme).opacity(colorScheme == .dark ? 0.28 : 0.40),
-                                    AppColors.accentHighlight(for: colorScheme).opacity(colorScheme == .dark ? 0.024 : 0.024),
-                                    resolvedAccent.opacity(colorScheme == .dark ? 0.018 : 0.016)
+                                    AppColors.luminanceLift(for: colorScheme).opacity(colorScheme == .dark ? 0.055 : 0.22),
+                                    .clear,
+                                    AppColors.cinematicShadow(for: colorScheme).opacity(colorScheme == .dark ? 0.12 : 0.035)
                                 ],
-                                startPoint: .topLeading,
-                                endPoint: .bottomTrailing
+                                startPoint: .top,
+                                endPoint: .bottom
                             )
                         )
 
                         shape.fill(
                             RadialGradient(
                                 colors: [
-                                    AppColors.luminanceLift(for: colorScheme).opacity(colorScheme == .dark ? 0.05 : 0.12),
-                                    resolvedAccent.opacity(colorScheme == .dark ? 0.028 : 0.034),
+                                    resolvedAccent.opacity(colorScheme == .dark ? 0.10 : 0.055),
                                     .clear
                                 ],
-                                center: .topLeading,
-                                startRadius: 10,
-                                endRadius: cornerRadius * 7
-                            )
-                        )
-
-                        shape.fill(
-                            RadialGradient(
-                                colors: [
-                                    AppColors.accentHighlight(for: colorScheme).opacity(colorScheme == .dark ? 0.036 : 0.05),
-                                    resolvedAccent.opacity(colorScheme == .dark ? 0.024 : 0.03),
-                                    .clear
-                                ],
-                                center: UnitPoint(x: 0.88, y: 0.86),
-                                startRadius: 12,
+                                center: .topTrailing,
+                                startRadius: 0,
                                 endRadius: cornerRadius * 8
                             )
                         )
@@ -92,19 +78,19 @@ struct SkydownPanelSurfaceModifier: ViewModifier {
                 }
                 .overlay {
                     shape
-                        .stroke(strokeGradient, lineWidth: 0.75)
+                        .stroke(strokeGradient, lineWidth: 1)
                         .allowsHitTesting(false)
                 }
                 .clipShape(shape)
                 .shadow(
-                    color: resolvedAccent.opacity(colorScheme == .dark ? 0.014 : 0.018),
-                    radius: max(shadowRadius - 8, 4),
-                    y: max(shadowYOffset - 6, 2)
+                    color: AppColors.cinematicShadow(for: colorScheme).opacity(colorScheme == .dark ? 0.28 : 0.08),
+                    radius: shadowRadius > 0 ? 2 : 0,
+                    y: shadowYOffset > 0 ? 2 : 0
                 )
                 .shadow(
-                    color: AppColors.cinematicShadow(for: colorScheme).opacity(colorScheme == .dark ? 0.08 : 0.075),
-                    radius: max(shadowRadius - 6, 5),
-                    y: max(shadowYOffset - 3, 2)
+                    color: AppColors.cinematicShadow(for: colorScheme).opacity(colorScheme == .dark ? 0.26 : 0.12),
+                    radius: shadowRadius,
+                    y: shadowYOffset
                 )
         }
     }

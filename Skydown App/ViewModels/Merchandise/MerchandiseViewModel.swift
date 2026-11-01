@@ -30,6 +30,7 @@ final class MerchandiseViewModel: ObservableObject {
     private var stopObservingItems: (() -> Void)?
     private var stopObservingStoreStatus: (() -> Void)?
     private var allItems: [MerchandiseItem] = []
+    private var catalogGeneration = 0
     private var categoryListener: ListenerRegistration?
     private var categoryData: [String: [String: Any]] = [:]
 
@@ -55,6 +56,8 @@ final class MerchandiseViewModel: ObservableObject {
     }
 
     func fetchData() {
+        catalogGeneration += 1
+        let generation = catalogGeneration
         isLoading = true
         errorMessage = nil
 
@@ -76,7 +79,7 @@ final class MerchandiseViewModel: ObservableObject {
         }
 
         stopObservingItems = merchandiseService.observeItems { [weak self] result in
-            guard let self else { return }
+            guard let self, generation == self.catalogGeneration else { return }
             self.isLoading = false
 
             switch result {
@@ -87,8 +90,16 @@ final class MerchandiseViewModel: ObservableObject {
             case .failure(let error):
                 skydownDebugLog("Dev Fehler fetchData:", error.localizedDescription)
                 self.errorMessage = Self.userFacingMerchandiseLoadError(error)
-                self.merchandiseItems = []
-                self.allItems = []
+                let value = error as NSError
+                let transient = (value.domain == FirestoreErrorDomain && [
+                    FirestoreErrorCode.unavailable.rawValue, FirestoreErrorCode.deadlineExceeded.rawValue,
+                    FirestoreErrorCode.cancelled.rawValue
+                ].contains(value.code)) || (value.domain == NSURLErrorDomain && [
+                    NSURLErrorNotConnectedToInternet, NSURLErrorNetworkConnectionLost, NSURLErrorTimedOut
+                ].contains(value.code))
+                // Old public content may survive a transient connection failure, never an access denial.
+                if !transient { self.allItems = [] }
+                self.merchandiseItems = self.filterVisibleItems(self.allItems)
             }
         }
     }
@@ -380,30 +391,27 @@ final class HomeViewModel: ObservableObject {
         }
     }
 
-    func createReminder(title: String, dueAt: Date) async throws {
-        guard let uid = Auth.auth().currentUser?.uid else { return }
+    func createReminder(title: String, dueAt: Date, requestID: String = UUID().uuidString,
+                        expectedUID: String, isCurrentSession: @escaping () -> Bool,
+                        requestTimezone: String? = nil) async throws {
+        guard let uid = Auth.auth().currentUser?.uid, uid == expectedUID,
+              isCurrentSession() else { throw CancellationError() }
         let normalizedTitle = title.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !normalizedTitle.isEmpty else { return }
-        let ref = firestore
-            .collection("users")
-            .document(uid)
-            .collection("reminders")
-            .document()
-        try await ref.setData([
-            "title": normalizedTitle,
-            "scheduledAt": Timestamp(date: dueAt),
-            "timezone": TimeZone.current.identifier,
-            "status": "scheduled",
-            "source": "manual",
-            "createdAt": FieldValue.serverTimestamp(),
-            "updatedAt": FieldValue.serverTimestamp()
-        ])
-        scheduleReminderLocalNotification(id: ref.documentID, title: normalizedTitle, at: dueAt)
+        guard !normalizedTitle.isEmpty, normalizedTitle.utf16.count <= 180, dueAt > Date() else {
+            throw NSError(domain: "Reminder", code: 400, userInfo: [NSLocalizedDescriptionKey:
+                AppLocalized.text("home.reminder.form.future", fallback: "Choose a future date and time.")])
+        }
+        let request = HomeReminderSubmission(title: normalizedTitle, dueAt: dueAt, id: requestID)
+        try await FirebaseHomeReminderWriter(database: firestore).create(uid: uid, request: request,
+            timezone: requestTimezone ?? TimeZone.current.identifier)
+        guard isCurrentSession(), Auth.auth().currentUser?.uid == uid else { throw CancellationError() }
+        scheduleReminderLocalNotification(id: request.id, title: normalizedTitle, at: dueAt)
         refresh()
     }
 
-    func createTask(title: String, details: String, dueAt: Date? = nil) async throws {
-        guard let uid = Auth.auth().currentUser?.uid else { return }
+    func createTask(title: String, details: String, dueAt: Date? = nil,
+                    expectedUID: String, isCurrentSession: @escaping () -> Bool) async throws {
+        guard let uid = Auth.auth().currentUser?.uid, uid == expectedUID, isCurrentSession() else { throw CancellationError() }
         let normalizedTitle = title.trimmingCharacters(in: .whitespacesAndNewlines)
         let normalizedDetails = details.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !normalizedTitle.isEmpty else { return }
@@ -424,11 +432,13 @@ final class HomeViewModel: ObservableObject {
             .document(uid)
             .collection("tasks")
             .addDocument(data: payload)
+        guard isCurrentSession(), Auth.auth().currentUser?.uid == uid else { throw CancellationError() }
         refresh()
     }
 
-    func createNote(title: String, content: String) async throws {
-        guard let uid = Auth.auth().currentUser?.uid else { return }
+    func createNote(title: String, content: String,
+                    expectedUID: String, isCurrentSession: @escaping () -> Bool) async throws {
+        guard let uid = Auth.auth().currentUser?.uid, uid == expectedUID, isCurrentSession() else { throw CancellationError() }
         let normalizedTitle = title.trimmingCharacters(in: .whitespacesAndNewlines)
         let normalizedContent = content.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !normalizedTitle.isEmpty || !normalizedContent.isEmpty else { return }
@@ -446,6 +456,7 @@ final class HomeViewModel: ObservableObject {
                 "createdAt": FieldValue.serverTimestamp(),
                 "updatedAt": FieldValue.serverTimestamp()
             ])
+        guard isCurrentSession(), Auth.auth().currentUser?.uid == uid else { throw CancellationError() }
         refresh()
     }
 

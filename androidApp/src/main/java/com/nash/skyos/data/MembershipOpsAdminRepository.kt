@@ -1,6 +1,5 @@
 package com.nash.skyos.data
 
-import com.google.firebase.functions.FirebaseFunctions
 
 data class MembershipOpsRecommendation(
     val id: String,
@@ -20,15 +19,15 @@ data class MembershipOpsExperimentDraft(
 )
 
 class MembershipOpsAdminRepository {
-    private val functions = FirebaseFunctions.getInstance("us-central1")
+    private val functions = MembershipOwnerCalls()
 
     suspend fun loadDashboard(): Map<String, Any?> {
-        val result = functions.callWithAppCheckRetry("getAiMembershipDashboard", emptyMap<String, Any>())
+        val result = functions.call("getAiMembershipDashboard", emptyMap<String, Any>())
         return result.data.asStringKeyedAnyMap()
     }
 
     suspend fun loadTimeseries(windowDays: Int = 30): Map<String, Any?> {
-        val result = functions.callWithAppCheckRetry(
+        val result = functions.call(
             "getAiMembershipDashboardTimeseries",
             mapOf("windowDays" to windowDays),
         )
@@ -36,7 +35,7 @@ class MembershipOpsAdminRepository {
     }
 
     suspend fun loadRecommendations(): List<MembershipOpsRecommendation> {
-        val result = functions.callWithAppCheckRetry(
+        val result = functions.call(
             "getAiMembershipTrendRecommendations",
             emptyMap<String, Any>(),
         )
@@ -57,7 +56,7 @@ class MembershipOpsAdminRepository {
     }
 
     suspend fun simulateImpact(recommendationIds: List<String>, horizonDays: Int = 14): Map<String, Any?> {
-        val result = functions.callWithAppCheckRetry(
+        val result = functions.call(
             "simulateAiMembershipOpsImpact",
             mapOf(
                 "recommendationIds" to recommendationIds,
@@ -68,7 +67,7 @@ class MembershipOpsAdminRepository {
     }
 
     suspend fun startExperiment(draft: MembershipOpsExperimentDraft): Map<String, Any?> {
-        val result = functions.callWithAppCheckRetry(
+        val result = functions.call(
             "startMembershipExperiment",
             mapOf(
                 "lifecycleId" to draft.lifecycleId,
@@ -90,7 +89,7 @@ class MembershipOpsAdminRepository {
         success: Boolean,
         learnings: String,
     ): Map<String, Any?> {
-        val result = functions.callWithAppCheckRetry(
+        val result = functions.call(
             "completeMembershipExperiment",
             mapOf(
                 "lifecycleId" to lifecycleId,
@@ -113,7 +112,7 @@ class MembershipOpsAdminRepository {
         recommendationType: String,
         notes: String,
     ): Map<String, Any?> {
-        val result = functions.callWithAppCheckRetry(
+        val result = functions.call(
             "rejectMembershipRecommendation",
             mapOf(
                 "recommendationId" to recommendationId,
@@ -125,7 +124,7 @@ class MembershipOpsAdminRepository {
     }
 
     suspend fun loadLearningInsights(): Map<String, Any?> {
-        val result = functions.callWithAppCheckRetry(
+        val result = functions.call(
             "getMembershipLearningInsights",
             mapOf("lookbackDays" to 180),
         )
@@ -138,7 +137,7 @@ class MembershipOpsAdminRepository {
         plans: List<String> = emptyList(),
         severities: List<String> = emptyList(),
     ): Map<String, Any?> {
-        val result = functions.callWithAppCheckRetry(
+        val result = functions.call(
             "getMembershipLifecycleTimeline",
             mapOf(
                 "range" to range,
@@ -154,7 +153,7 @@ class MembershipOpsAdminRepository {
         values: Map<String, Any>,
         resetToDefaults: Boolean = false,
     ): Map<String, Any?> {
-        val result = functions.callWithAppCheckRetry(
+        val result = functions.call(
             "setMembershipHygieneControls",
             mapOf(
                 "membershipHygiene" to values,
@@ -165,7 +164,7 @@ class MembershipOpsAdminRepository {
     }
 
     suspend fun loadHygieneControls(): Map<String, Any?> {
-        val result = functions.callWithAppCheckRetry(
+        val result = functions.call(
             "getMembershipHygieneControls",
             emptyMap<String, Any>(),
         )

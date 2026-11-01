@@ -9,7 +9,11 @@ struct SupportRequestsView: View {
     @State private var title = ""
     @State private var details = ""
     @State private var wantsLive = false
-    @State private var targetUid = ""
+    @State private var closing: SupportRequestItem?
+    @State private var selected: SupportRequestItem?
+    @State private var opening = false
+    @Environment(\.colorScheme) private var scheme
+    private var world: SkydownAtmosphereWorld { queue || assigned ? .administration : .connection }
 
     init(uid: String, queue: Bool = false, assigned: Bool = false) {
         self.uid = uid; self.queue = queue; self.assigned = assigned
@@ -18,38 +22,25 @@ struct SupportRequestsView: View {
 
     var body: some View {
         List {
+            SupportInboxHeader(queue: queue, assigned: assigned, compact: !store.items.isEmpty)
+                .listRowInsets(EdgeInsets()).listRowBackground(Color.clear).listRowSeparator(.hidden)
             Section {
-                Text(queue ? "Anfragen verwalten und gezielt zuweisen. Keine Einsicht in private Nutzerchats."
-                     : "Beschreibe dein Anliegen. Du kannst Live-Unterstützung anfragen; eine sofortige Antwort ist nicht garantiert.")
                 Link("Alternativ per E-Mail kontaktieren", destination: URL(string: "mailto:skydownent@gmail.com")!)
             }
-            if let error = store.error { Section("Nicht abgeschlossen") { Text(error).foregroundStyle(.red) } }
-            if store.loaded && store.items.isEmpty { Text("Noch keine Anfragen in dieser Übersicht.").foregroundStyle(.secondary) }
+            if store.busy { SkydownStatePanel(title: store.loaded ? "Anfrage wird verarbeitet" : "Anfragen werden geladen",
+                message: "Bitte warte auf die Rückmeldung und wiederhole die Aktion nicht mehrfach.", colorScheme: scheme, isLoading: true) }
+            if let error = store.error { SkydownStatePanel(title: "Aktion nicht bestätigt", message: error + "\n\nAktualisiere zuerst die Übersicht, bevor du erneut anfragst oder zuweist.", colorScheme: scheme, tone: .error) }
+            if store.loaded && !store.busy && store.error == nil && store.items.isEmpty {
+                SkydownStatePanel(title: "Noch keine Anfragen in dieser Übersicht",
+                    message: queue || assigned ? "Hier erscheinen verfügbare oder dir zugewiesene Anfragen. Aktualisiere bei Bedarf die Übersicht." : "Du kannst dein Anliegen über Neue Anfrage beschreiben. Eine Live-Verbindung wird nicht automatisch gestartet.",
+                    colorScheme: scheme, systemImage: "bubble.left.and.bubble.right")
+            }
             ForEach(store.items) { item in
-                Section {
-                    Text(item.title).font(.headline)
-                    Text(item.body).textSelection(.enabled)
-                    Label(item.statusLabel, systemImage: item.status == "closed" ? "checkmark.circle" : "clock")
-                    if item.liveRequested { Text("Live-Unterstützung angefragt · noch keine Verbindungszusage").font(.caption) }
-                    Text(item.createdAt, style: .date).font(.caption).foregroundStyle(.secondary)
-                    NavigationLink {
-                        SupportConversationView(uid: uid, item: item).id(uid + item.id)
-                    } label: { Label("Unterhaltung öffnen", systemImage: "bubble.left.and.bubble.right") }
-                    if queue && item.status != "closed" {
-                        Button("Mir zuweisen") { Task { await store.change("assign", item: item, targetUid: uid) } }
-                        TextField("Supportkonto-ID für gezielte Zuweisung", text: $targetUid)
-                            .textInputAutocapitalization(.never).autocorrectionDisabled()
-                        Button("Diesem Supportkonto zuweisen") {
-                            Task { await store.change("assign", item: item, targetUid: targetUid.trimmingCharacters(in: .whitespacesAndNewlines)) }
-                        }.disabled(targetUid.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-                    }
-                    if (queue || assigned) && item.status == "assigned" {
-                        Button("Bearbeitung übernehmen") { Task { await store.change("take", item: item) } }
-                    }
-                    if item.status != "closed" {
-                        Button("Anfrage schließen") { Task { await store.change("close", item: item) } }
-                    }
-                }
+                SupportRequestCard(item: item, queue: queue, assigned: assigned, busy: store.busy,
+                    onAssign: { target in Task { await store.change("assign", item: item, targetUid: target ?? uid) } },
+                    onTake: { Task { await store.change("take", item: item) } }, onClose: { closing = item },
+                    onOpen: { selected = item; opening = true })
+                    .listRowBackground(Color.clear)
             }
             Section {
                 Text("Letzte 30 Anfragen, manuell aktualisiert. Nachrichten nach Übernahme; noch keine automatische Aktualisierung, Push- oder Wartezeitgarantie.")
@@ -57,35 +48,38 @@ struct SupportRequestsView: View {
                 Button("Aktualisieren") { Task { await store.load() } }
             }
         }
+        .scrollContentBackground(.hidden)
+        .background(SkydownScreenBackground(colorScheme: scheme, world: world))
+        .skydownNavigationChrome(colorScheme: scheme)
         .navigationTitle(queue ? "Support-Eingang" : (assigned ? "Mir zugewiesen" : "Kontakt & Support"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             if !queue && !assigned { ToolbarItem(placement: .primaryAction) { Button("Neue Anfrage", systemImage: "square.and.pencil") { composing = true } } }
         }
         .disabled(store.busy)
-        .overlay { if store.busy { ProgressView() } }
         .task { await store.load() }
-        .sheet(isPresented: $composing) {
-            NavigationStack {
-                Form {
-                    TextField("Worum geht es?", text: $title)
-                    TextField("Dein Anliegen", text: $details, axis: .vertical).lineLimit(4...10)
-                    Toggle("Live-Unterstützung anfragen", isOn: $wantsLive)
-                    Text("Die Anfrage wartet auf Übernahme. Bitte keine Passwörter oder Zahlungsdaten senden.")
-                        .font(.footnote).foregroundStyle(.secondary)
-                    if let error = store.error { Text(error).foregroundStyle(.red) }
-                    Button("Anfrage senden") {
-                        Task {
-                            if await store.create(title: title, body: details, live: wantsLive) {
-                                title = ""; details = ""; composing = false
-                            }
-                        }
-                    }.disabled(store.busy || title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || title.count > 120 || details.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || details.count > 2000)
-                }
-                .navigationTitle("Support anfragen")
-                .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Abbrechen") { composing = false }.disabled(store.busy) } }
+        .navigationDestination(isPresented: $opening) {
+            if let selected { SupportConversationView(uid: uid, item: selected, world: world).id(uid + selected.id) }
+        }
+        .confirmationDialog("Anfrage schließen?", isPresented: Binding(get: { closing != nil }, set: { if !$0 { closing = nil } }), titleVisibility: .visible) {
+            if let item = closing {
+                Button("Anfrage schließen", role: .destructive) { closing = nil; Task { await store.change("close", item: item) } }
             }
-            .interactiveDismissDisabled(store.busy)
+            Button("Abbrechen", role: .cancel) { closing = nil }
+        } message: { Text("Die Anfrage wird geschlossen. Der vorhandene Verlauf wird dadurch nicht gelöscht.") }
+        .sheet(isPresented: $composing) {
+            SupportRequestDraftForm(title: $title, details: $details, wantsLive: $wantsLive, busy: store.busy, error: store.error,
+                onSend: {
+                    Task {
+                        if await store.create(title: title, body: details, live: wantsLive) {
+                            title = ""; details = ""; composing = false
+                        }
+                    }
+                }, onClose: { composing = false })
+        }
+        .onChange(of: store.accountRevision) { _, _ in
+            composing = false; title = ""; details = ""; wantsLive = false
+            closing = nil; selected = nil; opening = false
         }
     }
 }

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="artist_catalog_context">ミュージックビデオやライブ映像など。</string>
+    <string name="music_catalog_versions">別バージョン</string>
+    <string name="artist_catalog_result_summary">動画：%1$d · 作品：%2$d</string>
+    <string name="artist_catalog_live">配信</string>
+    <string name="music_journey_spotify">Spotifyで開く</string>
+    <string name="music_journey_artist_named">%1$sを見る</string>
+    <string name="music_journey_catalog">カタログから</string>
+    <string name="video_player_more">その他の操作</string>
+</resources>

@@ -1,4 +1,5 @@
 import Foundation
+import Combine
 import Network
 import UIKit
 import FirebaseAuth
@@ -14,6 +15,7 @@ final class AppServices: ObservableObject {
     let merchandiseService: MerchandiseServicing
     let orderService: OrderServicing
     let musicService: MusicServicing
+    let musicPreviewSession: MusicPreviewSession
     let hostedCheckoutRedirectStore: HostedCheckoutRedirectStore
     let aiSubscriptionStore: NativeAISubscriptionStore
     let networkStatusMonitor: NetworkStatusMonitor
@@ -52,6 +54,7 @@ final class AppServices: ObservableObject {
         self.merchandiseService = resolvedMerchandiseService
         self.orderService = orderService
         self.musicService = musicService
+        self.musicPreviewSession = MusicPreviewSession()
         self.hostedCheckoutRedirectStore = HostedCheckoutRedirectStore()
         self.networkStatusMonitor = NetworkStatusMonitor.shared
         self.notificationPermissionStore = NotificationPermissionStore.shared
@@ -59,6 +62,7 @@ final class AppServices: ObservableObject {
 
         let authManager = AuthManager(authService: resolvedAuthService)
         self.authManager = authManager
+        self.musicPreviewSession.bindAccounts(authManager.$userSession.map { $0?.id }.eraseToAnyPublisher())
         self.aiSubscriptionStore = NativeAISubscriptionStore(
             onSubscriptionSynced: { [weak authManager] in
                 guard let authManager else { return }

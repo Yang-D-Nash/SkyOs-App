@@ -48,6 +48,7 @@ struct SettingsSectionCard<Content: View>: View {
 
     var body: some View {
         SkydownSectionCard(title: title, colorScheme: colorScheme) {
+            Divider()
             content
         }
     }

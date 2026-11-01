@@ -69,7 +69,6 @@ struct PaymentProviderSettingsCard: View {
                     expandToFullWidth: true,
                     action: onPrimaryAction
                 )
-                .skydownInteractiveFeedback()
                 .frame(maxWidth: .infinity, alignment: .leading)
 
                 if let secondaryActionTitle, let onSecondaryAction {
@@ -84,7 +83,6 @@ struct PaymentProviderSettingsCard: View {
                         expandToFullWidth: true,
                         action: onSecondaryAction
                     )
-                    .skydownInteractiveFeedback()
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
             }

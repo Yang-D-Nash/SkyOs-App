@@ -18,7 +18,7 @@ enum TrackListPresentation {
 
 struct TrackView: View {
     let track: Track
-    @ObservedObject var audioManager: AudioPlayerManager
+    @ObservedObject var audioManager: MusicPreviewSession
     /// Music-Katalog: `false` — In-App-Previews laufen auf der Artist Page.
     var allowsInAppPreview: Bool = true
     let isSelected: Bool
@@ -177,7 +177,7 @@ struct TrackView: View {
                         accent: AppColors.accent(for: colorScheme),
                         colorScheme: colorScheme,
                         font: AppTypography.buttonLabel,
-                        cornerRadius: SkydownLayout.compactRadius,
+                        cornerRadius: SkydownLayout.fullCapsuleRadius,
                         verticalPadding: 12,
                         expandToFullWidth: true,
                         action: {
@@ -187,7 +187,6 @@ struct TrackView: View {
                             }
                         }
                     )
-                    .skydownInteractiveFeedback()
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
 
@@ -248,8 +247,8 @@ struct TrackView: View {
             shadowYOffset: catalog ? 1 : (isSecondary ? 3 : 5)
         )
         .onTapGesture(perform: onSelect)
-        .animation(.easeInOut(duration: 0.20), value: isPlaying)
-        .animation(.easeInOut(duration: 0.20), value: isSelected)
+        .animation(reduceMotion ? nil : SkydownMotion.statusTransition, value: isPlaying)
+        .animation(reduceMotion ? nil : SkydownMotion.statusTransition, value: isSelected)
         .sheet(isPresented: $showSpotifyPlayer) {
             SpotifyEmbedPlayerView(track: track)
         }
@@ -338,7 +337,7 @@ private struct TrackTag: View {
         releaseDate: nil
     )
 
-    let audioManager = AudioPlayerManager()
+    let audioManager = MusicPreviewSession()
 
     TrackView(
         track: sampleTrack,

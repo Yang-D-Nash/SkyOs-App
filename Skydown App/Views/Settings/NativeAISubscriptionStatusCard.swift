@@ -114,7 +114,6 @@ struct NativeAISubscriptionStatusCard: View {
                                 verticalPadding: 11,
                                 action: { onPurchase(product.plan) }
                             )
-                            .skydownInteractiveFeedback()
                         }
                         .padding(12)
                         .skydownPanelSurface(colorScheme: colorScheme, cornerRadius: SkydownLayout.denseRadius, appearance: .quiet)
@@ -151,7 +150,6 @@ struct NativeAISubscriptionStatusCard: View {
                     expandToFullWidth: true,
                     action: onRestore
                 )
-                .skydownInteractiveFeedback()
                 .frame(maxWidth: .infinity, alignment: .leading)
 
                 SkydownBrandActionButton(
@@ -166,7 +164,6 @@ struct NativeAISubscriptionStatusCard: View {
                     expandToFullWidth: true,
                     action: onManage
                 )
-                .skydownInteractiveFeedback()
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
         }

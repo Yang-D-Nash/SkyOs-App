@@ -9,6 +9,9 @@ struct AppNotificationCenterView: View {
     @State private var target: AppNotificationTarget?
     @State private var opening = false
     @State private var filter = "all"
+    @State private var showsCategories = false
+    @Environment(\.colorScheme) private var scheme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     private var visibleItems: [AppNotificationItem] {
         store.items.filter { filter == "all" || (filter == "unread" ? !$0.read : $0.category == filter) }
     }
@@ -19,8 +22,10 @@ struct AppNotificationCenterView: View {
     var body: some View {
         NavigationStack {
             List {
-                Section("Mitteilungen") {
-                    Text(store.enabled ? "Versand freigegeben. Die Systemerlaubnis und deine Kategorien gelten zusätzlich." :
+                NotificationInboxHeader(compact: !store.items.isEmpty)
+                    .listRowInsets(EdgeInsets()).listRowBackground(Color.clear).listRowSeparator(.hidden)
+                Section(AppLocalized.text("notifications.inbox.delivery_title", fallback: "Delivery & system permission")) {
+                    Text(!store.loaded ? AppLocalized.text("notifications.inbox.delivery_unknown", fallback: "Delivery availability is not loaded yet. Your choices do not enable server delivery.") : store.enabled ? "Versand freigegeben. Die Systemerlaubnis und deine Kategorien gelten zusätzlich." :
                         "Der neue Versand ist noch nicht freigegeben. Hier gespeicherte Einstellungen aktivieren keinen Serverversand.")
                         .font(.footnote).foregroundStyle(.secondary)
                     Button(permission.notificationsEnabled ? "Systemeinstellungen öffnen" : "Mitteilungen erlauben") {
@@ -31,31 +36,57 @@ struct AppNotificationCenterView: View {
                         }
                     }
                 }
-                if let error = store.error { Section { DirectChatNotice(message: error) } }
+                if let error = store.error { Section {
+                    SkydownStatePanel(title: AppLocalized.text("feedback.state.error", fallback: "Error"),
+                        message: error, colorScheme: scheme, tone: .error)
+                    Button("Erneut laden", systemImage: "arrow.clockwise") { Task { await store.load() } }
+                        .disabled(store.busy || store.hasUnsavedPreferences)
+                } }
                 Section {
-                    ForEach(["chats", "orders", "support"], id: \.self) { key in
-                        Toggle(key == "chats" ? "Chats & Kontaktanfragen" : key == "orders" ? "Bestellungen & Zahlungen" : "Support-Antworten",
-                            isOn: Binding(get: { store.preferences[key] == true }, set: { store.preferences[key] = $0 }))
-                    }.disabled(!store.loaded || store.busy)
-                    Button("Einstellungen speichern") { Task { await store.save() } }.disabled(!store.loaded || store.busy || !store.hasUnsavedPreferences)
-                    if store.hasUnsavedPreferences {
-                        Text("Ungespeicherte Kategorieänderungen").font(.caption)
-                        Button("Änderungen verwerfen", role: .destructive) { store.discardPreferences() }.disabled(store.busy)
+                    DisclosureGroup(isExpanded: $showsCategories.animation(reduceMotion ? nil : SkydownMotion.statusTransition)) {
+                        ForEach(["chats", "orders", "support"], id: \.self) { key in
+                            Toggle(key == "chats" ? "Chats & Kontaktanfragen" : key == "orders" ? "Bestellungen & Zahlungen" : "Support-Antworten",
+                                isOn: Binding(get: { store.preferences[key] == true }, set: { store.preferences[key] = $0 }))
+                        }.disabled(!store.loaded || store.busy)
+                    } label: {
+                        Label(AppLocalized.text("notifications.inbox.categories", fallback: "Edit categories"), systemImage: "slider.horizontal.3")
+                            .frame(minHeight: 44)
                     }
-                    if let feedback = store.feedback { Text(feedback).font(.footnote) }
+                    if store.hasUnsavedPreferences {
+                        SkydownStatePanel(title: "Änderungen noch nicht gespeichert",
+                            message: "Die Schalter zeigen deine Auswahl. Erst Speichern übernimmt sie für dein Konto.",
+                            colorScheme: scheme, tone: .warning)
+                        SkydownBrandActionButton(title: "Einstellungen speichern", systemImage: "checkmark",
+                            accent: AppColors.accent(for: scheme), colorScheme: scheme,
+                            isEnabled: store.loaded && !store.busy && store.hasUnsavedPreferences,
+                            action: { Task { await store.save() } })
+                        Button("Änderungen verwerfen", role: .destructive) { store.discardPreferences() }.disabled(store.busy)
+                    } else if let feedback = store.feedback {
+                        SkydownStatePanel(title: feedback,
+                            message: "Deine Kategorien wurden übernommen. Die Systemerlaubnis und Serverfreigabe gelten weiterhin zusätzlich.",
+                            colorScheme: scheme, tone: .success)
+                    }
                 } header: { Text("Was möchtest du erhalten?") }
                 footer: { Text("Erinnerungen bleiben bei deinen Aufgaben. Werbung und Releases werden nicht automatisch aktiviert. Vorschauen bleiben neutral.") }
                 Section("Deine Benachrichtigungen") {
-                    Picker("Verlauf filtern", selection: $filter) {
-                        Text("Alle").tag("all"); Text("Ungelesen").tag("unread")
-                        Text("Chats").tag("chats"); Text("Bestellungen").tag("orders"); Text("Support").tag("support")
-                    }.pickerStyle(.menu)
+                    SkydownEditorChoiceField(label: "Verlauf filtern", selection: $filter,
+                        choices: [.init(id: "all", title: "Alle"), .init(id: "unread", title: "Ungelesen"),
+                            .init(id: "chats", title: "Chats"), .init(id: "orders", title: "Bestellungen"),
+                            .init(id: "support", title: "Support")], colorScheme: scheme)
                     Text("\(store.items.filter { !$0.read }.count) ungelesen in \(store.items.count) geladenen Einträgen.")
                         .font(.caption).foregroundStyle(.secondary)
-                    if store.busy { ProgressView("Wird geladen …") }
-                    if store.loaded && store.items.isEmpty { Text("Noch keine Benachrichtigungen.").foregroundStyle(.secondary) }
-                    if store.loaded && !store.items.isEmpty && visibleItems.isEmpty {
-                        Text("Keine passenden Einträge geladen. Weitere Einträge können auf der nächsten Seite liegen.").font(.footnote).foregroundStyle(.secondary)
+                    if store.busy {
+                        SkydownStatePanel(title: store.loaded ? "Bitte kurz warten" : "Mitteilungen werden geladen",
+                            message: store.loaded ? "Deine Aktion wird verarbeitet. Bitte nicht mehrfach tippen." : "Deine Einstellungen und der Verlauf werden abgerufen.",
+                            colorScheme: scheme, isLoading: true)
+                    }
+                    if store.loaded && !store.busy && store.error == nil && store.items.isEmpty {
+                        SkydownStatePanel(title: "Noch keine Mitteilungen",
+                            message: "Neue Chat-, Bestell- und Supporthinweise erscheinen hier, sobald sie vorliegen.", colorScheme: scheme, systemImage: "bell")
+                    }
+                    if store.loaded && !store.busy && store.error == nil && !store.items.isEmpty && visibleItems.isEmpty {
+                        SkydownStatePanel(title: "Keine passenden Einträge geladen",
+                            message: "Wähle einen anderen Filter oder lade weitere Einträge, sofern eine nächste Seite verfügbar ist.", colorScheme: scheme, systemImage: "line.3.horizontal.decrease.circle")
                     }
                     ForEach(visibleItems) { item in
                         HStack(alignment: .top) {
@@ -80,6 +111,10 @@ struct AppNotificationCenterView: View {
                     if store.before != nil { Button("Weitere laden") { Task { await store.load(more: true) } }.disabled(store.busy) }
                 }
             }
+            .scrollContentBackground(.hidden)
+            .background(SkydownScreenBackground(colorScheme: scheme, world: .connection))
+            .skydownSelectionFeedback(trigger: filter)
+            .animation(reduceMotion ? nil : SkydownMotion.statusTransition, value: filter)
             .navigationTitle("Benachrichtigungen")
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Schließen", systemImage: "xmark") { dismiss() } } }
             .refreshable { await store.load() }

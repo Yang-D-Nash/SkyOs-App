@@ -8,6 +8,8 @@ data class ChatMessage(val id: String, val text: String, val own: Boolean, val s
 data class ChatPage<T>(val items: List<T>, val cursor: String?)
 
 interface DirectChatRepository {
+    /** Auth lifecycle only; normal navigation must not erase drafts. */
+    fun observeAccountChanges(onChange: () -> Unit): () -> Unit = { }
     suspend fun profile(): ChatProfile?
     suspend fun setup(handle: String, name: String)
     suspend fun inbox(cursor: String? = null): ChatPage<ChatSummary>

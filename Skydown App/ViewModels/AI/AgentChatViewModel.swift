@@ -328,6 +328,10 @@ final class AgentChatViewModel: ObservableObject {
         }
         invalidateConversation(cancelActiveWork: true)
         remoteHydrationTask?.cancel()
+        draft = ""; messages = []; revenueUsage = nil
+        shouldTriggerAutomation = false; phase = .idle
+        showToast = false; toastMessage = ""
+        lastProviderNotice = ""; lastIntegrationIssue = ""; lastAgentRunId = ""
         currentUserID = normalizedUserID
         currentUserKey = normalizedUserKey
         restoreSocialSetupDraft()

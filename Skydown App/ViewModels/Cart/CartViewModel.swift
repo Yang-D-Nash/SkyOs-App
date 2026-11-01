@@ -85,47 +85,29 @@ class CartViewModel: ObservableObject {
         size: String,
         color: String? = nil,
         quantity: Int,
-        resolvedVariant: MerchandiseVariant? = nil
-    ) -> Bool {
-        guard checkoutRequestID == nil else {
-            showUserToast("Bitte warte, bis die laufende Bestellung beantwortet wurde.", style: .info)
-            return false
+        storeIsOpen: Bool
+    ) -> Result<Void, MerchCartAddFailure> {
+        guard storeIsOpen, let uid = authManager.userSession?.id, !uid.isEmpty,
+              observedUID == uid, checkoutResume.uid == uid, !loadingSavedCart,
+              checkoutRequestID == nil, !needsCheckoutCartRecovery else { return .failure(.stateChanged) }
+        let additionSessionIdentity = sessionIdentity
+        let selection = MerchCartSelection(size: size, color: color, quantity: quantity)
+        let updated: [CartItem]
+        switch MerchCartAddition.prepare(items: items, item: item, selection: selection) {
+        case .success(let next): updated = next
+        case .failure(let error): return .failure(error)
         }
-        guard (1...10).contains(quantity) else {
-            showUserToast("Bitte wähle zwischen 1 und 10 Stück je Variante.", style: .error)
-            return false
-        }
+        do { try checkoutResume.commitCartAddition(updated, expectedUID: uid) }
+        catch CheckoutResumeFailure.account { return .failure(.stateChanged) }
+        catch CheckoutResumeFailure.unverified { return .failure(.stateChanged) }
+        catch { return .failure(.storage) }
+        guard authManager.userSession?.id == uid, observedUID == uid,
+              sessionIdentity == additionSessionIdentity, checkoutResume.uid == uid else { return .failure(.stateChanged) }
+        // commitCartAddition already saved; suppress the generic didSet persistence path.
+        loadingSavedCart = true
+        items = updated
+        loadingSavedCart = false
         let normalizedColor = color?.trimmingCharacters(in: .whitespacesAndNewlines).takeIfNotBlank()
-        if let index = items.firstIndex(where: {
-            $0.item.id == item.id &&
-            $0.catalogVariantId == resolvedVariant?.id &&
-            $0.size == size &&
-            $0.color?.lowercased() == normalizedColor?.lowercased()
-        }) {
-            guard items[index].quantity <= 10 - quantity else {
-                showUserToast("Maximal 10 Stück je Variante. Deine bisherige Auswahl bleibt unverändert.", style: .info)
-                return false
-            }
-            items[index].quantity += quantity
-        } else {
-            guard items.count < 100 else {
-                showUserToast("Maximal 100 Varianten im Warenkorb. Bitte prüfe zuerst deine Auswahl.", style: .info)
-                return false
-            }
-            items.append(
-                CartItem(
-                    item: item,
-                    size: size,
-                    color: normalizedColor,
-                    quantity: quantity,
-                    shopifyVariantId: resolvedVariant?.shopifyVariantId,
-                    sku: resolvedVariant?.sku,
-                    unitPrice: resolvedVariant?.price,
-                    catalogVariantId: resolvedVariant?.id
-                )
-            )
-        }
-        let colorSuffix = normalizedColor.map { " / \($0)" } ?? ""
         let variantSummary = [size, normalizedColor, "x\(quantity)"]
             .compactMap { $0 }
             .joined(separator: " · ")
@@ -133,8 +115,7 @@ class CartViewModel: ObservableObject {
             itemName: item.name,
             variantSummary: variantSummary
         )
-        showUserToast("\(item.name) \(size)\(colorSuffix) x\(quantity) in Warenkorb gelegt", style: .success)
-        return true
+        return .success(())
     }
 
     func removeItem(_ cartItem: CartItem) {

@@ -20,13 +20,14 @@ struct AIHistoryLoadingControls: View {
                 }
             }
             if let error = thread ? history.threadError : history.errorMessage {
-                Label(error, systemImage: "exclamationmark.bubble")
-                    .font(.subheadline).foregroundStyle(AppColors.error(for: colorScheme))
-                    .fixedSize(horizontal: false, vertical: true)
+                SkydownStatePanel(title: "Verlauf konnte nicht geladen werden",
+                    message: error + "\n\nDer Wiederholungsbutton lädt nur den Verlauf, keine neue KI-Antwort.",
+                    colorScheme: colorScheme, systemImage: "exclamationmark.bubble", tone: .error)
             }
             if thread ? history.isLoadingThread : history.isLoading {
-                ProgressView(AppLocalized.text("ai.history.loading", fallback: "Loading history …"))
-                    .font(.caption).frame(minHeight: SkydownLayout.minimumTouchTarget)
+                SkydownStatePanel(title: thread ? "Ältere Nachrichten werden geladen" : "Chats werden geladen",
+                    message: "Hier wird nur dein Verlauf abgerufen. Es wird keine neue KI-Antwort angefordert.",
+                    colorScheme: colorScheme, systemImage: "clock", isLoading: true)
             } else if (thread ? history.threadError : history.errorMessage) != nil {
                 Button {
                     if thread { Task { await history.loadOlderMessages() } }

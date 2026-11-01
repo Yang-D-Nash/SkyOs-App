@@ -1,10 +1,11 @@
 import Foundation
-import FirebaseFirestore
+import Combine
 
 @MainActor
 final class UserProfileViewModel: ObservableObject {
     @Published private(set) var currentUser: User?
     @Published private(set) var galleryItems: [ProfileGalleryItem] = []
+    @Published private(set) var accountRevision = 0
     @Published var isEditing: Bool
     @Published var usernameDraft = ""
     @Published var whatsAppDraft = ""
@@ -21,7 +22,9 @@ final class UserProfileViewModel: ObservableObject {
 
     private let authManager: AuthManager
     private let service: UserProfileServicing
-    private var galleryListener: ListenerRegistration?
+    private var galleryListener: (any UserProfileObservation)?
+    private var sessionGeneration = UUID()
+    private var hasConfigured = false
     #if DEBUG
     private var usesLocalGalleryFixture: Bool {
         ProcessInfo.processInfo.arguments.contains("-ui_test_gallery_confirmation")
@@ -75,9 +78,22 @@ final class UserProfileViewModel: ObservableObject {
     }
 
     func configure(user: User?) {
+        let changed = currentUser?.id != user?.id || currentUser?.email != user?.email
+        if changed {
+            sessionGeneration = UUID()
+            accountRevision += 1
+            isSavingProfile = false; isUploadingAvatar = false; isUploadingMedia = false
+            showToast = false; toastMessage = ""
+            if hasConfigured { isEditing = false }
+        }
         currentUser = user
-        syncDrafts(from: user)
-        observeGallery(for: user?.id)
+        if changed || !isEditing || !hasConfigured { syncDrafts(from: user) }
+        if changed || !hasConfigured { observeGallery(for: user?.id) }
+        hasConfigured = true
+    }
+
+    private func isCurrent(_ uid: String, _ identity: UUID) -> Bool {
+        identity == sessionGeneration && currentUser?.id == uid && authManager.userSession?.id == uid
     }
 
     func setEditing(_ value: Bool) {
@@ -88,7 +104,8 @@ final class UserProfileViewModel: ObservableObject {
     }
 
     func saveProfile() async {
-        guard canEditCurrentProfile else { return }
+        guard !isSavingProfile, let uid = currentUser?.id, canEditCurrentProfile else { return }
+        let identity = sessionGeneration
 
         let trimmedUsername = usernameDraft.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmedUsername.isEmpty else {
@@ -97,7 +114,7 @@ final class UserProfileViewModel: ObservableObject {
         }
 
         isSavingProfile = true
-        defer { isSavingProfile = false }
+        defer { if isCurrent(uid, identity) { isSavingProfile = false } }
 
         do {
             try await authManager.updateProfile(
@@ -107,29 +124,36 @@ final class UserProfileViewModel: ObservableObject {
                 profileBio: bioDraft,
                 instagramHandle: instagramDraft
             )
+            guard isCurrent(uid, identity) else { return }
             if authManager.userSession?.aiAccessEnabled != aiAccessEnabledDraft {
                 try await authManager.updateCurrentAIAccessEnabled(aiAccessEnabledDraft)
+                guard isCurrent(uid, identity) else { return }
             }
             currentUser = authManager.userSession
             syncDrafts(from: authManager.userSession)
             isEditing = false
             showSuccess("Profil gespeichert.")
         } catch {
+            guard isCurrent(uid, identity) else { return }
             showError(error.localizedDescription)
         }
     }
 
     func uploadAvatar(data: Data) async {
-        guard let userId = currentUser?.id, canEditCurrentProfile else { return }
+        guard !isUploadingAvatar, let userId = currentUser?.id, canEditCurrentProfile else { return }
+        let identity = sessionGeneration
         isUploadingAvatar = true
-        defer { isUploadingAvatar = false }
+        defer { if isCurrent(userId, identity) { isUploadingAvatar = false } }
 
         do {
             _ = try await service.uploadAvatar(userId: userId, imageData: data)
+            guard isCurrent(userId, identity) else { return }
             await authManager.refreshCurrentUser()
+            guard isCurrent(userId, identity) else { return }
             currentUser = authManager.userSession
             showSuccess("Profilbild aktualisiert.")
         } catch {
+            guard isCurrent(userId, identity) else { return }
             showError(error.localizedDescription)
         }
     }
@@ -151,9 +175,10 @@ final class UserProfileViewModel: ObservableObject {
         mimeType: String?,
         title: String
     ) async {
-        guard let userId = currentUser?.id, canEditCurrentProfile else { return }
+        guard !isUploadingMedia, let userId = currentUser?.id, canEditCurrentProfile else { return }
+        let identity = sessionGeneration
         isUploadingMedia = true
-        defer { isUploadingMedia = false }
+        defer { if isCurrent(userId, identity) { isUploadingMedia = false } }
 
         do {
             try await service.uploadGalleryData(
@@ -165,23 +190,29 @@ final class UserProfileViewModel: ObservableObject {
                 title: title,
                 caption: nil
             )
+            guard isCurrent(userId, identity) else { return }
             showSuccess(uploadSuccessMessage(for: type))
         } catch {
+            guard isCurrent(userId, identity) else { return }
             showError(error.localizedDescription)
         }
     }
 
     func deleteAvatar() async {
-        guard let userId = currentUser?.id, canEditCurrentProfile else { return }
+        guard !isUploadingAvatar, let userId = currentUser?.id, canEditCurrentProfile else { return }
+        let identity = sessionGeneration
         isUploadingAvatar = true
-        defer { isUploadingAvatar = false }
+        defer { if isCurrent(userId, identity) { isUploadingAvatar = false } }
 
         do {
             try await service.deleteAvatar(userId: userId)
+            guard isCurrent(userId, identity) else { return }
             await authManager.refreshCurrentUser()
+            guard isCurrent(userId, identity) else { return }
             currentUser = authManager.userSession
             showSuccess("Profilbild entfernt.")
         } catch {
+            guard isCurrent(userId, identity) else { return }
             showError(error.localizedDescription)
         }
     }
@@ -193,15 +224,19 @@ final class UserProfileViewModel: ObservableObject {
             return
         }
         #endif
-        guard let userId = currentUser?.id, canEditCurrentProfile else { return }
+        guard !isUploadingMedia, let userId = currentUser?.id, canEditCurrentProfile else { return }
+        guard item.ownerId == userId else { return }
+        let identity = sessionGeneration
         isUploadingMedia = true
-        defer { isUploadingMedia = false }
+        defer { if isCurrent(userId, identity) { isUploadingMedia = false } }
 
         do {
             try await service.deleteGalleryItem(userId: userId, item: item)
+            guard isCurrent(userId, identity) else { return }
             galleryItems.removeAll { $0.id == item.id }
             showSuccess("Bild entfernt.")
         } catch {
+            guard isCurrent(userId, identity) else { return }
             showError(error.localizedDescription)
         }
     }
@@ -211,6 +246,7 @@ final class UserProfileViewModel: ObservableObject {
     }
 
     private func observeGallery(for userId: String?) {
+        let identity = sessionGeneration
         galleryListener?.remove()
         galleryItems = []
         #if DEBUG
@@ -229,6 +265,7 @@ final class UserProfileViewModel: ObservableObject {
         galleryListener = service.observeGallery(for: userId) { [weak self] result in
             guard let self else { return }
             Task { @MainActor in
+                guard self.isCurrent(userId, identity) else { return }
                 switch result {
                 case .success(let items):
                     self.galleryItems = items

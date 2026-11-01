@@ -1,6 +1,8 @@
 # SkyOS Experience Principles
 
-Zuletzt aktualisiert: `5. Mai 2026`
+Zuletzt aktualisiert: `1. November 2026` (Paritätsvertrag und aktive Planung konsolidiert).
+
+Aktiver Ausführungsplan: [Skydown Experience Masterplan](SKYDOWN_EXPERIENCE_MASTERPLAN_2026-11-01.md). Die folgenden Grundlagen ersetzen keine aktuellen Nutzerentscheidungen oder Fachverträge.
 
 Dieses Dokument beschreibt die Erlebnis- und Systemregeln fuer SkyOS.
 Es ist kein Moodboard, sondern die gemeinsame Arbeitsgrundlage fuer Design, Produkt, Entwicklung, Review und Release.
@@ -153,9 +155,9 @@ Jede relevante Interaktion braucht mindestens eines davon:
 
 ### 4.6 Plattformlogik
 
-- iOS und Android duerfen nicht identisch sein
-- sie muessen sich aber wie dieselbe Produktfamilie anfuehlen
-- Abweichungen duerfen nur aus Plattformlogik oder Performancegruenden entstehen
+- iOS und Android teilen Marke, Inhalt, Seitenhierarchie, Auswahl und gleiche fachliche Ergebnisse.
+- Abweichende Kauf-/Navigationsschritte sind kein akzeptabler Ersatz fuer Produktparitaet.
+- Native Zurueckgesten, Tastatur, Systemberechtigungen und unterstuetzte Systemmaterialien duerfen begruendet unterschiedlich implementiert werden; Ausnahmen werden dokumentiert.
 
 ---
 

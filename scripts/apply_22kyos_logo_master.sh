@@ -68,9 +68,10 @@ done <<< "$IOS_ICON_SPECS"
 cp "$MASTER_PNG" "$IOS_ASSETS/Sky22BrandLogo.imageset/22-logo.png"
 cp "$MASTER_PNG" "$IOS_ASSETS/SkyOSBrandMark.imageset/skyos-mark.png"
 
-# Android brand + adaptive foreground source.
+# Android canonical brand + adaptive foreground source.
+# skyos_brand_logo resolves to sky22_brand_logo via values/brand_resource_aliases.xml;
+# do not recreate a same-name legacy bitmap alongside that resource alias.
 cp "$MASTER_PNG" "$ANDROID_NODPI/sky22_brand_logo.png"
-cp "$MASTER_PNG" "$ANDROID_NODPI/skyos_brand_logo.png"
 cp "$ANDROID_PADDED" "$ANDROID_NODPI/ic_launcher_foreground_src.png"
 
 ANDROID_LAUNCHER_SPECS="
@@ -86,8 +87,9 @@ while IFS= read -r spec; do
   folder="${spec%%:*}"
   size="${spec##*:}"
   resize "$size" "$ANDROID_MIPMAP/$folder/ic_launcher.png"
-  cp "$ANDROID_MIPMAP/$folder/ic_launcher.png" "$ANDROID_MIPMAP/$folder/ic_launcher_round.png"
 done <<< "$ANDROID_LAUNCHER_SPECS"
+# Round launcher artwork reuses the canonical icon through brand_resource_aliases.xml;
+# mipmap-anydpi/ic_launcher_round.xml keeps the existing adaptive foreground/masks.
 
 # Play listing icon (512) from padded Android master for safe crop.
 mkdir -p "$MASTER_DIR/google-play"

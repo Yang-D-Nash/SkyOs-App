@@ -129,6 +129,12 @@ enum AppTypography {
     static var cinemaSignature: Font {
         brushFont(size: 52, relativeTo: .largeTitle)
     }
+    static var cinemaEditorialTitle: Font {
+        displayFont(size: SkydownCinemaTokens.editorialTitleSize, relativeTo: .largeTitle, weight: .bold)
+    }
+    static func cinemaEntryTitle(size: CGFloat) -> Font {
+        displayFont(size: size, relativeTo: .largeTitle, weight: .extraBold)
+    }
 
     static var heroSubtitle: Font {
         interfaceFont(size: 17.0, relativeTo: .body, weight: .medium)

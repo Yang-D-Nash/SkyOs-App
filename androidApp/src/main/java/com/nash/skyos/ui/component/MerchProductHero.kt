@@ -45,11 +45,12 @@ fun MerchProductHero(name: String, price: String, images: List<String>, pager: P
         }
         Box(Modifier.fillMaxWidth().height(390.dp).clip(RoundedCornerShape(24.dp))
             .background(MaterialTheme.colorScheme.surfaceVariant)) {
+            MerchSpatialStage(selection = pager.currentPage)
             HorizontalPager(state = pager, modifier = Modifier.fillMaxSize()) { index ->
                 Box(Modifier.fillMaxSize().clickable(onClick = onFullscreen), contentAlignment = Alignment.Center) {
                     Icon(Icons.Default.Image, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                     AsyncImage(model = images.getOrNull(index), contentDescription = name,
-                        contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+                        contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize().padding(start = 18.dp, end = 18.dp, top = 14.dp, bottom = 34.dp))
                 }
             }
             Column(Modifier.align(Alignment.BottomEnd).padding(14.dp), horizontalAlignment = Alignment.End) {

@@ -17,7 +17,9 @@ import kotlinx.coroutines.launch
 import java.util.UUID
 
 data class DirectChatState(
+    val sessionRevision: Long = 0,
     val profile: ChatProfile? = null, val ready: Boolean = false, val busy: Boolean = false,
+    val inboxLoaded: Boolean = false, val inboxLoading: Boolean = false,
     val sending: Boolean = false, val error: String? = null, val live: Boolean = false,
     val liveError: String? = null, val chats: List<ChatSummary> = emptyList(),
     val messages: List<ChatMessage> = emptyList(), val selected: ChatSummary? = null,
@@ -25,7 +27,8 @@ data class DirectChatState(
     val drafts: Map<String, String> = emptyMap(),
 )
 
-class DirectChatViewModel(private val repository: DirectChatRepository) : ViewModel() {
+class DirectChatViewModel(repository: DirectChatRepository) : ViewModel() {
+    private val repository = com.nash.skyos.model.chat.SessionBoundDirectChatRepository(repository)
     private val mutable = MutableStateFlow(DirectChatState())
     val state = mutable.asStateFlow()
     private var inboxJob: Job? = null
@@ -35,9 +38,27 @@ class DirectChatViewModel(private val repository: DirectChatRepository) : ViewMo
     private var inboxRevision = 0
     private var messagesRevision = 0
     private var connectionGeneration = 0
+    private var liveScope: Pair<String?, String?>? = null
     private var messageGeneration = 0
     private data class Pending(val chat: String, val text: String, val id: String)
     private var pending: Pending? = null
+    private var operationGeneration = 0
+    private var operationJob: Job? = null
+    private val stopAccountObservation = this.repository.observeAccountChanges { clearPrivateState() }
+
+    fun clearPrivateState() {
+        operationGeneration++
+        operationJob?.cancel(); operationJob = null
+        disconnect()
+        pending = null
+        mutable.value = DirectChatState(sessionRevision = mutable.value.sessionRevision + 1)
+    }
+
+    override fun onCleared() {
+        stopAccountObservation()
+        clearPrivateState()
+        super.onCleared()
+    }
 
     fun updateDraft(chatId: String, text: String) {
         mutable.update { it.copy(drafts = if (text.isEmpty()) it.drafts - chatId else it.drafts + (chatId to text)) }
@@ -49,35 +70,49 @@ class DirectChatViewModel(private val repository: DirectChatRepository) : ViewMo
     private fun operation(body: suspend () -> Unit) {
         if (mutable.value.busy) return
         mutable.update { it.copy(busy = true, error = null) }
-        viewModelScope.launch {
+        val generation = operationGeneration
+        operationJob = viewModelScope.launch {
             try { body() }
             catch (cancel: CancellationException) { throw cancel }
-            catch (error: Exception) { mutable.update { it.copy(error = error.localizedMessage ?: "Chat momentan nicht erreichbar.") } }
-            finally { mutable.update { it.copy(busy = false, sending = false) } }
+            catch (error: Exception) { if (generation == operationGeneration) mutable.update { it.copy(error = error.localizedMessage ?: "Chat momentan nicht erreichbar.") } }
+            finally { if (generation == operationGeneration) mutable.update { it.copy(busy = false, sending = false) } }
         }
     }
     fun load() = operation {
         val profile = repository.profile()
-        mutable.update { it.copy(profile = profile) }
-        if (profile != null) reloadInbox()
-        mutable.update { it.copy(ready = true) }
+        // The authorized realtime page is the initial list; avoid a duplicate callable read.
+        mutable.update { it.copy(profile = profile, ready = true) }
+        if (profile == null || profile.disabled) {
+            disconnect()
+            mutable.update { it.copy(chats = emptyList(), messages = emptyList(), selected = null,
+                inboxCursor = null, messageCursor = null, inboxLoaded = false) }
+        }
         if (profile != null && visible) connect()
     }
     private suspend fun reloadInbox() {
         val revision = inboxRevision
         val page = repository.inbox()
-        if (revision == inboxRevision) mutable.update { it.copy(chats = page.items, inboxCursor = page.cursor) }
+        if (revision == inboxRevision) mutable.update { it.copy(chats = page.items, inboxCursor = page.cursor,
+            inboxLoaded = true, inboxLoading = false) }
     }
+    fun refreshInbox() = operation { if (mutable.value.ready && mutable.value.profile != null && mutable.value.profile?.disabled != true) reloadInbox() }
     fun setup(handle: String, name: String) = operation {
         repository.setup(handle.trim(), name.trim())
         val profile = repository.profile()
-        mutable.update { it.copy(profile = profile) }
-        reloadInbox(); if (visible) connect()
+        mutable.update { it.copy(profile = profile, ready = true) }
+        if (visible) connect()
     }
     fun prepareRequest() { if (!mutable.value.busy) mutable.update { it.copy(error = null) } }
     fun request(handle: String, completed: () -> Unit) = operation {
         DirectChatRecipient.issue(handle, mutable.value.profile?.handle)?.let { throw IllegalArgumentException(it) }
-        repository.request(DirectChatRecipient.normalized(handle)); reloadInbox(); completed()
+        repository.request(DirectChatRecipient.normalized(handle))
+        // Clear only after the write acknowledgement, independently of list refresh.
+        completed()
+        try { reloadInbox() }
+        catch (error: CancellationException) { throw error }
+        catch (_: Exception) {
+            mutable.update { it.copy(error = "Anfrage gesendet. Die Chatliste konnte noch nicht aktualisiert werden. Bitte aktualisiere die Liste.") }
+        }
     }
     fun moreChats() = operation {
         mutable.value.inboxCursor?.let { cursor ->
@@ -136,21 +171,26 @@ class DirectChatViewModel(private val repository: DirectChatRepository) : ViewMo
     }
     fun visibility(active: Boolean) { visible = active; if (active) connect() else disconnect() }
     fun disconnect() {
+        liveScope = null
         connectionTimeout?.cancel(); connectionTimeout = null
         connectionGeneration++; messageGeneration++
-        inboxJob?.cancel(); messagesJob?.cancel(); mutable.update { it.copy(live = false) }
+        inboxJob?.cancel(); messagesJob?.cancel(); mutable.update { it.copy(live = false, inboxLoading = false) }
     }
     fun connect() {
+        if (!visible || mutable.value.profile == null || mutable.value.profile?.disabled == true) { disconnect(); return }
+        val scope = mutable.value.selected?.id to mutable.value.selected?.status
+        if (liveScope == scope) return
         disconnect()
-        if (!visible || mutable.value.profile == null) return
-        mutable.update { it.copy(liveError = null) }
+        liveScope = scope
+        mutable.update { it.copy(liveError = null, inboxLoading = !it.inboxLoaded) }
         val generation = connectionGeneration
         connectionTimeout = viewModelScope.launch {
             delay(15000)
-            if (generation == connectionGeneration && !mutable.value.live && mutable.value.liveError == null && visible) {
+            if (generation == connectionGeneration && (!mutable.value.live || !mutable.value.inboxLoaded) && mutable.value.liveError == null && visible) {
                 inboxJob?.cancel(); messagesJob?.cancel()
+                liveScope = null
                 connectionGeneration++; messageGeneration++
-                mutable.update { it.copy(live = false,
+                mutable.update { it.copy(live = false, inboxLoading = false,
                     liveError = "Live-Verbindung dauert zu lange. Bitte prüfe dein Netz und verbinde erneut.") }
             }
         }
@@ -163,6 +203,7 @@ class DirectChatViewModel(private val repository: DirectChatRepository) : ViewMo
                 mutable.update { current ->
                     val selected = current.selected?.let { old -> page.items.firstOrNull { it.id == old.id } ?: old }
                     current.copy(chats = page.items, inboxCursor = page.cursor, selected = selected,
+                        inboxLoaded = true, inboxLoading = false,
                         messages = if (selected != null && selected.status != "active") emptyList() else current.messages,
                         live = if (selected == null || selected.status != "active") true else current.live)
                 }
@@ -170,9 +211,8 @@ class DirectChatViewModel(private val repository: DirectChatRepository) : ViewMo
                 if (selected?.status != "active") { messageGeneration++; messagesJob?.cancel() }
                 if (selected != null && previousStatus != selected.status) connectMessages(selected)
             }, onFailure = {
-                messageGeneration++
-                messagesJob?.cancel()
-                mutable.update { it.copy(chats = emptyList(), messages = emptyList(), live = false,
+                disconnect()
+                mutable.update { it.copy(chats = emptyList(), messages = emptyList(), live = false, inboxLoaded = false,
                     liveError = "Live-Verbindung unterbrochen. Bitte erneut verbinden oder aktualisieren.") }
             }) }
         }
@@ -198,7 +238,7 @@ class DirectChatViewModel(private val repository: DirectChatRepository) : ViewMo
                             live = true, liveError = null)
                     }
                 }
-            }, onFailure = { mutable.update { it.copy(messages = emptyList(), live = false,
+            }, onFailure = { disconnect(); mutable.update { it.copy(messages = emptyList(), live = false,
                 liveError = "Nachrichten sind live nicht erreichbar. Bitte erneut verbinden.") } }) }
         }
     }

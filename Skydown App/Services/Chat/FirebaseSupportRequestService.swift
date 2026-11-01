@@ -5,15 +5,27 @@ import FirebaseFunctions
 @MainActor
 final class FirebaseSupportRequestService: SupportRequestServing, SupportConversationServing {
     private let uid: String
-    init(uid: String) { self.uid = uid }
+    private var authHandle: AuthStateDidChangeListenerHandle?
+    private var accountChanged: (() -> Void)?
+    private let epoch: DirectChatAccountEpoch
+    func setAccountChangeHandler(_ handler: (() -> Void)?) { accountChanged = handler }
+    init(uid: String) {
+        self.uid = uid
+        let epoch = DirectChatAccountEpoch(uid: Auth.auth().currentUser?.uid)
+        self.epoch = epoch
+        authHandle = Auth.auth().addStateDidChangeListener { [weak self] _, user in
+            if epoch.observe(uid: user?.uid) { Task { @MainActor [weak self] in self?.accountChanged?() } }
+        }
+    }
+    deinit { if let authHandle { Auth.auth().removeStateDidChangeListener(authHandle) } }
 
     private func call(_ action: String, _ values: [String: Any] = [:]) async throws -> [String: Any] {
-        guard Auth.auth().currentUser?.uid == uid else { throw CancellationError() }
+        guard Auth.auth().currentUser?.uid == uid, let captured = epoch.capture(uid: uid) else { throw CancellationError() }
         var payload = values
         payload["action"] = action
         let response = try await Functions.functions(region: "us-central1")
             .httpsCallable("supportRequests").call(payload)
-        guard Auth.auth().currentUser?.uid == uid, !Task.isCancelled else { throw CancellationError() }
+        guard Auth.auth().currentUser?.uid == uid, epoch.accepts(uid: uid, epoch: captured), !Task.isCancelled else { throw CancellationError() }
         guard let result = response.data as? [String: Any] else { throw URLError(.cannotParseResponse) }
         return result
     }

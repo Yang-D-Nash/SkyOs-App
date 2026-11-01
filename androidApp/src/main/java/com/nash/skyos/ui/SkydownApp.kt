@@ -1,5 +1,7 @@
 package com.nash.skyos.ui
 
+import androidx.compose.foundation.layout.consumeWindowInsets
+
 import android.content.Context
 import android.content.ContextWrapper
 import android.graphics.Bitmap
@@ -14,6 +16,9 @@ import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.ui.semantics.Role
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
@@ -87,6 +92,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
@@ -234,6 +240,7 @@ fun SkydownApp(
     val focusManager = LocalFocusManager.current
     val keyboardController = LocalSoftwareKeyboardController.current
     val navController = rememberNavController()
+    val musicPreviewSession = com.nash.skyos.ui.component.rememberAppMusicPreviewSession()
     val isCompactLayout = rememberIsCompactAppLayout()
     val currentUser by AppContainer.currentUser.collectAsStateWithLifecycle()
     val aiAccessMode by AppFeatureFlagsStore.aiAccessMode.collectAsStateWithLifecycle()
@@ -242,9 +249,12 @@ fun SkydownApp(
         mutableStateOf(!skipIntro && startRouteOverride == null)
     }
     var selectedEntryRoute by rememberSaveable(startRouteOverride) { mutableStateOf(startRouteOverride) }
+    com.nash.skyos.ui.component.MusicPreviewNavigationGate(musicPreviewSession, navController,
+        shellVisible = !showIntro && selectedEntryRoute != null)
     var showsWorkflowWorkspace by rememberSaveable { mutableStateOf(false) }
     var pendingAgentPrefillPrompt by rememberSaveable { mutableStateOf<String?>(null) }
     var pendingMusicArtistPageRequest by rememberSaveable { mutableStateOf<String?>(null) }
+    var pendingMusicCatalogArtistRequest by rememberSaveable { mutableStateOf<String?>(null) }
     var authSheet by rememberSaveable { mutableStateOf<AuthSheet?>(null) }
     var authSheetLocked by rememberSaveable { mutableStateOf(false) }
     var showOrders by rememberSaveable { mutableStateOf(false) }
@@ -389,7 +399,8 @@ fun SkydownApp(
         )
     }
 
-    CompositionLocalProvider(LocalSessionUser provides currentUser) {
+    CompositionLocalProvider(LocalSessionUser provides currentUser,
+        com.nash.skyos.ui.component.LocalMusicPreviewSession provides musicPreviewSession) {
         val cartItems by AppCartStore.items.collectAsState()
         val cartCount = cartItems.size
         val destinations = buildList {
@@ -426,7 +437,7 @@ fun SkydownApp(
             Box(Modifier.fillMaxSize()) {
                 val landingContext = LocalContext.current
                 val pressBackAgainToExit = stringResource(R.string.launch_press_back_again_to_exit)
-                var lastBackPressForExitMs by rememberSaveable { mutableStateOf(0L) }
+                var lastBackPressForExitMs by rememberSaveable { mutableLongStateOf(0L) }
                 BackHandler {
                     val now = System.currentTimeMillis()
                     if (lastBackPressForExitMs != 0L && now - lastBackPressForExitMs <= 2_000L) {
@@ -502,7 +513,14 @@ fun SkydownApp(
                 return true
             }
 
+            LaunchedEffect(com.nash.skyos.ui.help.GuidedToolsTour.request) {
+                if (com.nash.skyos.ui.help.GuidedToolsTour.step >= 0) {
+                    showsWorkflowWorkspace = false
+                    navigateToTopLevel("ai")
+                }
+            }
             val hasBlockingAuthSheet = authSheet != null
+            val hasActiveGuidedTour = com.nash.skyos.ui.help.GuidedToolsTour.step >= 0
             val hasOrdersSheet = showOrders
             val canCloseWorkflowWorkspace = currentDestination?.route == "ai" && showsWorkflowWorkspace
             val canPopNestedRoute = navController.previousBackStackEntry != null &&
@@ -514,6 +532,7 @@ fun SkydownApp(
 
             BackHandler(
                 enabled = hasBlockingAuthSheet ||
+                    hasActiveGuidedTour ||
                     hasOrdersSheet ||
                     canCloseWorkflowWorkspace ||
                     canPopNestedRoute ||
@@ -525,6 +544,7 @@ fun SkydownApp(
                         dismissAuthSheet()
                     }
                     showOrders -> showOrders = false
+                    hasActiveGuidedTour -> com.nash.skyos.ui.help.GuidedToolsTour.step = -1
                     currentDestination?.route == "ai" && showsWorkflowWorkspace -> showsWorkflowWorkspace = false
                     navController.previousBackStackEntry != null && !topLevelRoutes.contains(currentDestination?.route) -> {
                         navController.popBackStack()
@@ -562,6 +582,7 @@ fun SkydownApp(
                     modifier = Modifier
                         .fillMaxSize()
                         .padding(innerPadding)
+                        .consumeWindowInsets(innerPadding)
                         .dismissKeyboardOnTap {
                             focusManager.clearFocus(force = true)
                             keyboardController?.hide()
@@ -608,7 +629,13 @@ fun SkydownApp(
                                     null
                                 },
                                 onOpenArtistPage = { artistName ->
+                                    pendingMusicCatalogArtistRequest = null
                                     pendingMusicArtistPageRequest = artistName
+                                    navigateToTopLevel("music")
+                                },
+                                onOpenMusicForArtist = { artistName ->
+                                    pendingMusicArtistPageRequest = null
+                                    pendingMusicCatalogArtistRequest = artistName
                                     navigateToTopLevel("music")
                                 },
                             )
@@ -630,6 +657,10 @@ fun SkydownApp(
                                 onGuestSignIn = { openAuthLogin(AuthEntryContext.MUSIC) },
                                 artistPageRequest = pendingMusicArtistPageRequest,
                                 onConsumeArtistPageRequest = { pendingMusicArtistPageRequest = null },
+                                catalogArtistRequest = pendingMusicCatalogArtistRequest,
+                                onConsumeCatalogArtistRequest = { consumed ->
+                                    if (pendingMusicCatalogArtistRequest == consumed) pendingMusicCatalogArtistRequest = null
+                                },
                             )
                         }
                         composable("video") {
@@ -987,6 +1018,7 @@ private fun SkydownFloatingBottomDock(
                     modifier = Modifier
                         .height(if (isCompactLayout) 62.dp else 66.dp)
                         .fillMaxWidth()
+                        .selectableGroup()
                         .padding(
                             horizontal = if (isCompactLayout) 5.dp else 8.dp,
                             vertical = 4.dp,
@@ -1038,6 +1070,11 @@ private fun SkydownFloatingBottomDock(
                             animationSpec = dockLabelMotion,
                             label = "bottomNavBorderAlpha_${destination.route}",
                         )
+                        val selectionStrength by animateFloatAsState(
+                            targetValue = if (selected) 1f else 0f,
+                            animationSpec = dockIconMotion,
+                            label = "bottomNavSelection_${destination.route}",
+                        )
 
                         Box(
                             modifier = Modifier
@@ -1047,42 +1084,30 @@ private fun SkydownFloatingBottomDock(
                                 .testTag("bottomDock.${destination.route}")
                                 .clip(itemShape)
                                 .background(
-                                    if (selected) {
-                                        Brush.linearGradient(
-                                            colors = listOf(
-                                                colorScheme.skydownLuminanceLift().copy(alpha = if (isDarkPalette) 0.11f else 0.18f),
-                                                selectedAccent.copy(alpha = if (isDarkPalette) 0.18f else 0.12f),
-                                                colorScheme.skydownAccentHighlight().copy(alpha = if (isDarkPalette) 0.08f else 0.06f),
-                                            ),
-                                        )
-                                    } else {
-                                        Brush.linearGradient(
-                                            colors = listOf(
-                                                Color.Transparent,
-                                                Color.Transparent,
-                                            ),
-                                        )
-                                    },
+                                    Brush.linearGradient(
+                                        colors = listOf(
+                                            colorScheme.skydownLuminanceLift().copy(alpha = selectionStrength * (if (isDarkPalette) 0.11f else 0.18f)),
+                                            selectedAccent.copy(alpha = selectionStrength * (if (isDarkPalette) 0.18f else 0.12f)),
+                                            colorScheme.skydownAccentHighlight().copy(alpha = selectionStrength * (if (isDarkPalette) 0.08f else 0.06f)),
+                                        ),
+                                    ),
                                 )
                                 .border(
                                     width = 1.dp,
-                                    color = if (selected) {
-                                        Color.White.copy(alpha = selectedBorderAlpha)
-                                    } else {
-                                        Color.Transparent
-                                    },
+                                    color = Color.White.copy(alpha = selectedBorderAlpha),
                                     shape = itemShape,
                                 )
                                 .skydownPressable(
                                     interactionSource = itemInteractionSource,
                                     pressedScale = 0.988f,
                                 )
-                                .clickable(
+                                .selectable(
+                                    selected = selected,
+                                    role = Role.Tab,
                                     interactionSource = itemInteractionSource,
                                     indication = null,
-                                ) {
-                                    onDestinationClick(destination)
-                                },
+                                    onClick = { onDestinationClick(destination) },
+                                ),
                             contentAlignment = Alignment.Center,
                         ) {
                             Column(
@@ -1847,6 +1872,8 @@ private fun ZweizweiMusicLaneScreen(
     onBackToLanding: (() -> Unit)? = null,
     artistPageRequest: String? = null,
     onConsumeArtistPageRequest: () -> Unit = {},
+    catalogArtistRequest: String? = null,
+    onConsumeCatalogArtistRequest: (String) -> Unit = {},
 ) {
     val context = LocalContext.current
     val compactLayout = rememberIsCompactAppLayout()
@@ -1856,9 +1883,11 @@ private fun ZweizweiMusicLaneScreen(
     val musicHubSocialLinks = remember(artistPages) { resolvedMusicHubSocialLinks() }
     var destination by rememberSaveable { mutableStateOf(ZweizweiMusicDestination.Catalog) }
     var catalogInitialArtist by rememberSaveable { mutableStateOf<String?>(null) }
+    var catalogArtistRequestRevision by rememberSaveable { mutableLongStateOf(0L) }
     var selectedArtistPage by rememberSaveable { mutableStateOf<String?>(null) }
     var artistPageReturnDestination by rememberSaveable { mutableStateOf(ZweizweiMusicDestination.Catalog) }
     var highlightedSocialArtist by rememberSaveable { mutableStateOf("JANNO") }
+    val catalogStateHolder = androidx.compose.runtime.saveable.rememberSaveableStateHolder()
     val hubListState = rememberLazyListState()
     val hubHorizontalPadding = if (useCompactHubVisuals) 15.dp else 16.dp
     val hubTopPadding = if (useCompactHubVisuals) 12.dp else 18.dp
@@ -1871,8 +1900,23 @@ private fun ZweizweiMusicLaneScreen(
         if (requestedArtist.isBlank()) return@LaunchedEffect
         selectedArtistPage = requestedArtist
         artistPageReturnDestination = ZweizweiMusicDestination.Catalog
-        destination = ZweizweiMusicDestination.ArtistPage
+        if (requestedArtist.equals("NICMA STUDIO", ignoreCase = true)) {
+            destination = ZweizweiMusicDestination.NicmaProducer
+        } else {
+            catalogInitialArtist = requestedArtist
+            highlightedSocialArtist = requestedArtist
+            destination = ZweizweiMusicDestination.ArtistPage
+        }
         onConsumeArtistPageRequest()
+    }
+    LaunchedEffect(catalogArtistRequest) {
+        val requested = catalogArtistRequest?.trim().orEmpty()
+        if (requested.isBlank()) return@LaunchedEffect
+        catalogInitialArtist = requested
+        catalogArtistRequestRevision += 1
+        highlightedSocialArtist = requested
+        destination = ZweizweiMusicDestination.Catalog
+        catalogArtistRequest?.let(onConsumeCatalogArtistRequest)
     }
 
     Box(
@@ -1881,25 +1925,32 @@ private fun ZweizweiMusicLaneScreen(
             .skydownSelectionFeedback(trigger = destination),
     ) {
         when (destination) {
-        ZweizweiMusicDestination.Hub, ZweizweiMusicDestination.Catalog -> MusicScreen(
-            initialArtist = catalogInitialArtist,
-            onArtistContextChange = { highlightedSocialArtist = it },
-            onBack = onBackToLanding,
-            onOpenStudio = { destination = ZweizweiMusicDestination.NicmaProducer },
-            onOpenCart = onOpenCart,
-            onOpenProfile = onOpenProfile,
-            onOpenSettings = onOpenSettings,
-            onGuestSignIn = onGuestSignIn,
-            onOpenArtistPage = { artistName ->
-                selectedArtistPage = artistName
-                artistPageReturnDestination = ZweizweiMusicDestination.Catalog
-                destination = ZweizweiMusicDestination.ArtistPage
-            },
-        )
+        ZweizweiMusicDestination.Hub, ZweizweiMusicDestination.Catalog -> catalogStateHolder.SaveableStateProvider("music.catalog") {
+            MusicScreen(
+                initialArtist = catalogInitialArtist,
+                initialArtistRequestRevision = catalogArtistRequestRevision,
+                onArtistContextChange = { highlightedSocialArtist = it },
+                onBack = onBackToLanding,
+                onOpenStudio = {
+                    catalogInitialArtist = highlightedSocialArtist
+                    destination = ZweizweiMusicDestination.NicmaProducer
+                },
+                onOpenCart = onOpenCart,
+                onOpenProfile = onOpenProfile,
+                onOpenSettings = onOpenSettings,
+                onGuestSignIn = onGuestSignIn,
+                onOpenArtistPage = { artistName ->
+                    catalogInitialArtist = artistName
+                    selectedArtistPage = artistName
+                    artistPageReturnDestination = ZweizweiMusicDestination.Catalog
+                    destination = ZweizweiMusicDestination.ArtistPage
+                },
+            )
+        }
 
         ZweizweiMusicDestination.ArtistPage -> ArtistPageScreen(
             artistName = selectedArtistPage ?: "Artist",
-            brand = ArtistPageBrand.Zweizwei,
+            brand = com.nash.skyos.ui.model.musicCatalogArtistPageBrand(selectedArtistPage ?: "Artist"),
             onBack = { destination = artistPageReturnDestination },
         )
 

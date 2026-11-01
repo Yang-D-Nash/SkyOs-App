@@ -12,31 +12,25 @@ struct SettingsAdminAccountHeader: View {
     let colorScheme: ColorScheme
 
     var body: some View {
-        SkydownActionGroup {
-            VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingNano) {
-                Text(username)
-                    .font(AppTypography.cardTitle)
-                    .foregroundStyle(AppColors.text(for: colorScheme))
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityAddTraits(.isHeader)
-                Text(email)
-                    .font(AppTypography.bodyCaption)
-                    .foregroundStyle(AppColors.secondaryText(for: colorScheme))
-                    .fixedSize(horizontal: false, vertical: true)
-                    .textSelection(.enabled)
+        SkydownWorldSectionHeader(colorScheme: colorScheme, section: "22KYDWN / ACCOUNT",
+            title: username, message: email, world: .administration) {
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: SkydownLayout.stackSpacingMicro) { badges }
+                VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingMicro) { badges }
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingDense) {
-                SettingsBadge(text: roleTitle, colorScheme: colorScheme)
-                if isCurrentUser { SettingsBadge(text: "Du", colorScheme: colorScheme) }
-                if isSaving {
-                    SettingsBadge(text: "Speichert...", colorScheme: colorScheme)
-                } else if hasPendingChanges {
-                    SettingsBadge(text: "Entwurf", colorScheme: colorScheme)
-                } else if hasSaved {
-                    SettingsBadge(text: "Gespeichert", colorScheme: colorScheme)
-                }
-            }
+        }
+        .textSelection(.enabled)
+    }
+
+    @ViewBuilder private var badges: some View {
+        SettingsBadge(text: roleTitle, colorScheme: colorScheme)
+        if isCurrentUser { SettingsBadge(text: "Du", colorScheme: colorScheme) }
+        if isSaving {
+            SettingsBadge(text: "Speichert...", colorScheme: colorScheme)
+        } else if hasPendingChanges {
+            SettingsBadge(text: "Entwurf", colorScheme: colorScheme)
+        } else if hasSaved {
+            SettingsBadge(text: "Gespeichert", colorScheme: colorScheme)
         }
     }
 }

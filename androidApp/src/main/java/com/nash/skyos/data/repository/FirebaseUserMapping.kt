@@ -99,6 +99,8 @@ internal fun DocumentSnapshot.toSharedUser(authUser: FirebaseUser? = null): User
         canManageMusicCatalog = data["canManageMusicCatalog"] as? Boolean ?: (resolvedRole == UserRole.Owner),
         canManageVideoCatalog = data["canManageVideoCatalog"] as? Boolean ?: (resolvedRole == UserRole.Owner),
         canModerateProfiles = data["canModerateProfiles"] as? Boolean ?: (resolvedRole == UserRole.Owner),
+        managedSettingsRevision = (data["managedSettingsRevision"] as? Number)?.toLong(),
+        managedRoleSyncStatus = data["managedRoleSyncStatus"] as? String,
     )
 }
 

@@ -6,6 +6,7 @@ final class ArtistVideoCatalogViewModel: ObservableObject {
     @Published private(set) var songs: [ArtistVideoCatalog.Song] = []
     @Published private(set) var isLoading = false
     @Published private(set) var failed = false
+    @Published private(set) var contentRevision = 0
     private let service: SkydownVideoHubServicing
     private var stop: (() -> Void)?
     private var generation = UUID()
@@ -20,6 +21,7 @@ final class ArtistVideoCatalogViewModel: ObservableObject {
         if stop != nil && !failed {
             self.artistPageID = artistPageID
             songs = ArtistVideoCatalog.songs(for: artistPageID, in: cachedVideos ?? [])
+            contentRevision &+= 1
             return
         }
         cancel()
@@ -38,6 +40,7 @@ final class ArtistVideoCatalogViewModel: ObservableObject {
                 self.failed = true
                 self.songs = []
             }
+            self.contentRevision &+= 1
         }
     }
 

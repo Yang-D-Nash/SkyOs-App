@@ -1,5 +1,6 @@
 import SwiftUI
 import PhotosUI
+import UIKit
 
 struct MerchCategoryEditor: View {
     @Environment(\.dismiss) private var dismiss
@@ -10,21 +11,31 @@ struct MerchCategoryEditor: View {
     @State private var isSaving = false
     @State private var errorMessage: String?
     @State private var initialSnapshot: String?
+    private let isNew: Bool
     let onSave: (MerchandiseCategory) async throws -> Void
 
-    init(category: MerchandiseCategory, onSave: @escaping (MerchandiseCategory) async throws -> Void) {
+    init(category: MerchandiseCategory, isNew: Bool = false, onSave: @escaping (MerchandiseCategory) async throws -> Void) {
         _draft = State(initialValue: category)
+        self.isNew = isNew
         self.onSave = onSave
     }
 
     var body: some View {
         NavigationStack {
             Form {
+                SkydownWorkspaceHeader(section: "Shop · Kategorien", title: isNew ? "Neue Kategorie" : "Kategorie bearbeiten",
+                    message: "Name, Bild und Reihenfolge gestalten deinen Katalog. Sichtbarkeit vor dem Speichern prüfen.",
+                    colorScheme: colorScheme, world: .shop)
+                    .listRowInsets(EdgeInsets()).listRowBackground(Color.clear)
+                if hasUnsavedChanges && !isSaving && !isUploadingImage {
+                    SkydownStatePanel(title: "Entwurf geändert", message: "Die Kategorie ist noch nicht gespeichert. Bereits gestartete Bilduploads sind davon getrennt.",
+                        colorScheme: colorScheme, tone: .warning)
+                }
                 Section("Kategorie") {
                     SkydownTextInput(title: "Name", text: $draft.name, colorScheme: colorScheme, placeholder: "Name", showsKeyboardDone: false)
-                    SkydownTextInput(title: "Slug", text: $draft.slug, colorScheme: colorScheme, placeholder: "kategorie-name", keyboardType: .asciiCapable, showsKeyboardDone: false)
+                    SkydownTextInput(title: "Kurzkennung (Slug)", text: $draft.slug, colorScheme: colorScheme, placeholder: "kategorie-name", keyboardType: .asciiCapable, showsKeyboardDone: false)
                     SkydownTextInput(title: "Untertitel", text: $draft.subtitle, colorScheme: colorScheme, placeholder: "Untertitel", axis: .vertical, visibleLines: 1...4, showsKeyboardDone: false)
-                    MerchAdminImage(urlString: draft.imageURL).frame(height: 180)
+                    MerchAdminImage(urlString: draft.imageURL, imageLabel: "Kategoriebild-Entwurf").frame(height: 180)
                     PhotosPicker(selection: $selectedPhoto, matching: .images) {
                         Label(isUploadingImage ? "Bild wird hochgeladen …" : "Kategoriebild auswählen", systemImage: "photo.badge.plus")
                     }
@@ -88,6 +99,7 @@ struct MerchCategoryEditor: View {
 
     private func save() {
         guard !isSaving, !isUploadingImage, !draft.name.trimmedAdmin.isEmpty else { return }
+        UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
         isSaving = true
         Task {
             do { try await onSave(draft); dismiss() }

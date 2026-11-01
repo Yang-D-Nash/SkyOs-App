@@ -2,6 +2,7 @@ package com.nash.skyos.data.repository
 
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.functions.FirebaseFunctions
+import com.google.firebase.functions.FirebaseFunctionsException
 import com.nash.skyos.data.callWithAppCheckRetry
 import com.nash.skyos.model.chat.ChatAdministrationRepository
 import com.nash.skyos.model.chat.ChatOperations
@@ -9,14 +10,51 @@ import com.nash.skyos.model.chat.ChatPage
 import com.nash.skyos.model.chat.ChatReport
 import com.nash.skyos.model.chat.ChatReportExcerpt
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
+import com.nash.skyos.data.AppSessionStore
+import com.skydown.shared.model.isPlatformOwner
 
 /** Owner-only server APIs; never queries arbitrary conversations. */
 class FirebaseChatAdministrationRepository(private val uid: String) : ChatAdministrationRepository {
+    private var accessChanged: (() -> Unit)? = null
+    override fun observeAccessChanges(onChange: () -> Unit): () -> Unit {
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+        var previous = AppSessionStore.sessionGeneration.value
+        accessChanged = onChange
+        scope.launch { AppSessionStore.sessionGeneration.collect { next ->
+            if (next != previous) { previous = next; onChange() }
+        } }
+        return { accessChanged = null; scope.cancel() }
+    }
+    private fun ownerLease(): AppSessionStore.SessionLease {
+        checkAccount()
+        if (AppSessionStore.currentUser.value?.isPlatformOwner != true) throw CancellationException("Owner access changed")
+        return AppSessionStore.captureSession(uid) ?: throw CancellationException("Session changed")
+    }
+    private fun checkLease(lease: AppSessionStore.SessionLease) {
+        checkAccount()
+        if (!AppSessionStore.isCurrent(lease) || AppSessionStore.currentUser.value?.isPlatformOwner != true) {
+            throw CancellationException("Owner access changed")
+        }
+    }
     private fun checkAccount() { if (FirebaseAuth.getInstance().currentUser?.uid != uid) throw CancellationException("Account changed") }
     private suspend fun call(function: String, fields: Map<String, Any>): Map<*, *> {
-        checkAccount()
-        val response = withChatServiceErrors { FirebaseFunctions.getInstance("us-central1").callWithAppCheckRetry(function, fields) }
-        checkAccount()
+        val lease = ownerLease()
+        val response = try {
+            withChatServiceErrors { FirebaseFunctions.getInstance("us-central1").callWithAppCheckRetry(function, fields) }
+        } catch (error: Exception) {
+            checkLease(lease)
+            val code = (error.cause as? FirebaseFunctionsException)?.code
+            if (code == FirebaseFunctionsException.Code.PERMISSION_DENIED || code == FirebaseFunctionsException.Code.UNAUTHENTICATED) {
+                accessChanged?.invoke()
+            }
+            throw error
+        }
+        checkLease(lease)
         return response.data as? Map<*, *> ?: error("Ungültige Betriebsantwort")
     }
     private fun report(row: Map<*, *>) = ChatReport(row["id"] as String, row["reason"] as String,

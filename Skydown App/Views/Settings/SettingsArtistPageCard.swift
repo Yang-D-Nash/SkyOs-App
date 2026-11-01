@@ -167,7 +167,6 @@ struct SettingsArtistPageCard: View {
                     )
                 }
             )
-            .skydownInteractiveFeedback()
 
             if canDelete {
                 SkydownBrandActionButton(
@@ -181,7 +180,6 @@ struct SettingsArtistPageCard: View {
                     verticalPadding: 11,
                     action: onDelete
                 )
-                .skydownInteractiveFeedback()
             }
         }
         .padding(SkydownLayout.cardPadding)

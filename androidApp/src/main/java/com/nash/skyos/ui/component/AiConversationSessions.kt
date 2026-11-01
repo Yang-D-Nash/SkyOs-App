@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -17,6 +18,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.MoreHoriz
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -24,6 +28,11 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -40,13 +49,17 @@ fun AiConversationSessionStrip(
     subtitle: String,
     accent: Color,
     enabled: Boolean,
+    onOpenSessions: () -> Unit,
+    modifier: Modifier = Modifier,
     canDelete: Boolean = false,
     showsManagementActions: Boolean = false,
-    onOpenSessions: () -> Unit,
     onRefreshChat: () -> Unit = {},
     onDeleteChat: () -> Unit = {},
-    modifier: Modifier = Modifier,
+    compact: Boolean = false,
+    contextKey: String? = null,
 ) {
+    var showsActions by remember { mutableStateOf(false) }
+    LaunchedEffect(title, enabled, contextKey) { showsActions = false }
     Row(
         modifier = modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingPill),
@@ -55,7 +68,7 @@ fun AiConversationSessionStrip(
         Surface(
             onClick = onOpenSessions,
             enabled = enabled,
-            modifier = Modifier.weight(1f),
+            modifier = Modifier.weight(1f).heightIn(min = 44.dp),
             shape = RoundedCornerShape(SkydownUiTokens.sheetHeroRadius),
             color = MaterialTheme.colorScheme.surface,
             border = BorderStroke(
@@ -80,7 +93,7 @@ fun AiConversationSessionStrip(
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
-                    Text(
+                    if (!compact) Text(
                         text = subtitle,
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.68f),
@@ -96,7 +109,20 @@ fun AiConversationSessionStrip(
                 )
             }
         }
-        if (showsManagementActions) {
+        if (showsManagementActions && compact) {
+            Box {
+                SkydownPremiumIconAction(icon = Icons.Default.MoreHoriz,
+                    contentDescription = stringResource(R.string.ai_workspace_actions),
+                    onClick = { showsActions = true }, accent = accent, enabled = enabled, size = 44.dp)
+                DropdownMenu(expanded = showsActions && enabled, onDismissRequest = { showsActions = false }) {
+                    DropdownMenuItem(text = { Text(stringResource(R.string.ai_session_refresh)) },
+                        onClick = { showsActions = false; onRefreshChat() })
+                    DropdownMenuItem(text = { Text(stringResource(R.string.ai_session_delete)) }, enabled = canDelete,
+                        onClick = { showsActions = false; onDeleteChat() })
+                }
+            }
+        }
+        if (showsManagementActions && !compact) {
             SkydownPremiumIconAction(
                 icon = Icons.Default.Refresh,
                 contentDescription = stringResource(R.string.ai_session_refresh),
@@ -107,7 +133,7 @@ fun AiConversationSessionStrip(
                 iconSize = SkydownUiTokens.iconActionContentSize,
             )
         }
-        if (showsManagementActions) {
+        if (showsManagementActions && !compact) {
             SkydownPremiumIconAction(
                 icon = Icons.Default.Delete,
                 contentDescription = stringResource(R.string.ai_session_delete),

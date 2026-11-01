@@ -1,0 +1,66 @@
+import SwiftUI
+
+/// Presentation of existing phases only; never retries, executes or confirms a saved action.
+private struct AIRequestFeedback {
+    let title: String
+    let message: String
+    var tone: SkydownFeedbackTone = .neutral
+    var loading = false
+
+    static let busyMessage = "Du musst nicht erneut senden. Noch ist kein fertiges Ergebnis bestätigt."
+    static let resultMessage = "Prüfe die Antwort und den Status einzelner Aktionen. Eine Antwort allein bestätigt keine gespeicherte Aufgabe oder Zahlung."
+
+    static func bot(_ phase: BotInteractionPhase) -> Self? {
+        switch phase {
+        case .idle, .typing: return nil
+        case .sending: return .init(title: "Anfrage wird gesendet", message: busyMessage, loading: true)
+        case .streaming: return .init(title: "Antwort entsteht", message: busyMessage, loading: true)
+        case .toolPending: return .init(title: "Bild wird vorbereitet", message: busyMessage, loading: true)
+        case .complete: return .init(title: "Antwort liegt vor", message: resultMessage)
+        case .faqAnswer: return .init(title: "Antwort aus der App-Hilfe", message: "Das ist eine Hilfeantwort, keine Prüfung deines Kontos oder deiner Bestellung.")
+        case .degraded: return .init(title: "Eingeschränkte Antwort", message: "Nicht alle Funktionen waren verfügbar. Prüfe die Hinweise in der Antwort.", tone: .warning)
+        case .blocked: return .init(title: "Anfrage nicht freigegeben", message: "Prüfe den eingeblendeten Hinweis zu Zugang oder Nutzungsgrenzen. Erneutes Senden hebt eine Sperre nicht auf.", tone: .warning)
+        case .retryable: return .init(title: "Antwort nicht abgeschlossen", message: "Prüfe zuerst den Verlauf und die Fehlermeldung. Ein bewusst erneut gesendeter Auftrag kann erneut Kontingent verbrauchen.", tone: .error)
+        case .ownerDiagnostic: return .init(title: "Diagnosehinweis", message: "Prüfe den angezeigten Systemstatus. Ein Diagnosehinweis bestätigt keine geänderte Einstellung.")
+        }
+    }
+
+    static func agent(_ phase: AgentInteractionPhase) -> Self? {
+        switch phase {
+        case .idle: return nil
+        case .planning: return .init(title: "Arbeitsplan entsteht", message: busyMessage, loading: true)
+        case .webhookPending: return .init(title: "Verbindung zum Workflow wird aufgebaut", message: busyMessage, loading: true)
+        case .externalRunning: return .init(title: "Externer Dienst arbeitet", message: busyMessage, loading: true)
+        case .executing: return .init(title: "Auftrag wird verarbeitet", message: busyMessage, loading: true)
+        case .toolPending: return .init(title: "Werkzeug wird vorbereitet", message: busyMessage, loading: true)
+        case .awaitingExternalAuth: return .init(title: "Verbindung braucht deine Freigabe", message: "Prüfe die Anmeldung beim angebundenen Dienst. Zugangsdaten gehören nicht in den Chat.", tone: .warning)
+        case .awaitingConfirmation: return .init(title: "Deine Bestätigung fehlt noch", message: "Prüfe die vorgeschlagenen Schritte, bevor du sie ausdrücklich bestätigst.", tone: .warning)
+        case .waitingReconnect: return .init(title: "Auftrag wartet auf Verbindung", message: "Der Auftrag wartet lokal und kann bei Verbindung fortgesetzt werden. Bitte nicht doppelt senden.", tone: .warning)
+        case .completed: return .init(title: "Ergebnis liegt vor", message: resultMessage)
+        case .externalCompleted: return .init(title: "Externer Dienst meldet Abschluss", message: "Prüfe den zurückgemeldeten Status und die Ergebnisse. Das ist keine unabhängige Bestätigung jeder Aktion.")
+        case .partial: return .init(title: "Nur teilweise abgeschlossen", message: "Prüfe erledigte und offene Schritte einzeln, bevor du einen Auftrag wiederholst.", tone: .warning)
+        case .externalFailed, .failed, .retryable: return .init(title: "Abschluss nicht bestätigt", message: "Prüfe die Fehlermeldung und bereits ausgeführte Schritte. Erneutes Senden kann Aktionen oder Kosten wiederholen.", tone: .error)
+        case .cancelled: return .init(title: "Lauf abgebrochen", message: "Ein Abbruch macht bereits ausgeführte Schritte nicht automatisch rückgängig.", tone: .warning)
+        case .fallbackInternal: return .init(title: "Interne Antwort statt externem Ablauf", message: "Der externe Ablauf ist damit nicht bestätigt. Prüfe die Hinweise im Ergebnis.", tone: .warning)
+        case .blocked: return .init(title: "Auftrag nicht freigegeben", message: "Prüfe Zugang, Nutzungsgrenzen und die angezeigte Fehlermeldung. Erneutes Senden hebt keine Sperre auf.", tone: .warning)
+        case .ownerDiagnostic: return .init(title: "Diagnosehinweis", message: "Prüfe den angezeigten Systemstatus. Ein Diagnosehinweis bestätigt keine geänderte Einstellung.")
+        }
+    }
+}
+
+struct AIRequestStatusCard: View {
+    private let feedback: AIRequestFeedback?
+    let colorScheme: ColorScheme
+    init(phase: BotInteractionPhase, colorScheme: ColorScheme) {
+        feedback = AIRequestFeedback.bot(phase); self.colorScheme = colorScheme
+    }
+    init(phase: AgentInteractionPhase, colorScheme: ColorScheme) {
+        feedback = AIRequestFeedback.agent(phase); self.colorScheme = colorScheme
+    }
+    var body: some View {
+        if let feedback {
+            SkydownStatePanel(title: feedback.title, message: feedback.message, colorScheme: colorScheme,
+                             systemImage: "info.circle", isLoading: feedback.loading, tone: feedback.tone)
+        }
+    }
+}

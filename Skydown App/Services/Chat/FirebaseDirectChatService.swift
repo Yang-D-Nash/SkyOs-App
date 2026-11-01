@@ -7,24 +7,37 @@ import FirebaseFunctions
 final class FirebaseDirectChatService: DirectChatServing {
     private let uid: String
     private let functions: Functions
+    private let accountEpoch: DirectChatAccountEpoch
+    private var authHandle: AuthStateDidChangeListenerHandle?
+    private var accountChangeHandler: (() -> Void)?
+    func setAccountChangeHandler(_ handler: (() -> Void)?) { accountChangeHandler = handler }
 
     init(uid: String, functions: Functions = Functions.functions(region: "us-central1")) {
         self.uid = uid
         self.functions = functions
+        let epoch = DirectChatAccountEpoch(uid: Auth.auth().currentUser?.uid)
+        accountEpoch = epoch
+        authHandle = Auth.auth().addStateDidChangeListener { [weak self] _, user in
+            if epoch.observe(uid: user?.uid) {
+                Task { @MainActor [weak self] in self?.accountChangeHandler?() }
+            }
+        }
     }
 
+    deinit { if let authHandle { Auth.auth().removeStateDidChangeListener(authHandle) } }
+
     private func call(_ action: String, _ values: [String: Any] = [:]) async throws -> [String: Any] {
-        guard Auth.auth().currentUser?.uid == uid else { throw CancellationError() }
+        guard Auth.auth().currentUser?.uid == uid, let epoch = accountEpoch.capture(uid: uid) else { throw CancellationError() }
         var payload = values
         payload["action"] = action
         let result: HTTPSCallableResult
         do {
             result = try await functions.httpsCallable("directChat").call(payload)
         } catch {
-            guard Auth.auth().currentUser?.uid == uid, !Task.isCancelled else { throw CancellationError() }
+            guard Auth.auth().currentUser?.uid == uid, accountEpoch.accepts(uid: uid, epoch: epoch), !Task.isCancelled else { throw CancellationError() }
             throw presentationError(error, action: action)
         }
-        guard Auth.auth().currentUser?.uid == uid, !Task.isCancelled else { throw CancellationError() }
+        guard Auth.auth().currentUser?.uid == uid, accountEpoch.accepts(uid: uid, epoch: epoch), !Task.isCancelled else { throw CancellationError() }
         guard let data = result.data as? [String: Any] else { throw URLError(.cannotParseResponse) }
         return data
     }

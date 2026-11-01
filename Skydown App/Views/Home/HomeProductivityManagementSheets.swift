@@ -52,7 +52,6 @@ private struct HomeManageableItemRow: View {
                         expandToFullWidth: false,
                         action: onEdit
                     )
-                    .skydownInteractiveFeedback()
                     .accessibilityLabel(editAccessibilityLabel)
 
                     SkydownBrandActionButton(
@@ -260,7 +259,6 @@ private struct HomeManageableListSheet<Item: Identifiable>: View where Item.ID =
                     action: { dismiss() }
                 )
                 .disabled(mutation.isSaving)
-                .skydownInteractiveFeedback()
             }
         }
     }

@@ -23,7 +23,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.CreditCard
-import androidx.compose.material.icons.filled.Inventory2
 import androidx.compose.material.icons.filled.RadioButtonUnchecked
 import androidx.compose.material.icons.filled.ShoppingBag
 import androidx.compose.material.icons.filled.Sync
@@ -31,6 +30,10 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.TextButton
 import java.text.DateFormat
 import com.nash.skyos.ui.component.BrandActionButton
+import com.nash.skyos.ui.component.OrdersOverviewCard
+import com.nash.skyos.ui.component.OrderMetadataLine
+import com.nash.skyos.ui.component.skydownAtmosphereBackground
+import com.nash.skyos.ui.component.SkydownAtmosphereWorld
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -49,7 +52,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -58,6 +60,8 @@ import com.nash.skyos.R
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.nash.skyos.ui.component.SkydownCard
+import com.nash.skyos.ui.component.SkydownPanelAppearance
+import com.nash.skyos.ui.component.VideoDisclosureSection
 import com.nash.skyos.ui.component.SkydownUiTokens
 import com.nash.skyos.ui.component.skydownContentSizeRevealSpec
 import com.nash.skyos.ui.component.skydownCrossfadeSpec
@@ -96,10 +100,11 @@ fun OrderScreen(
     val completedOrders = uiState.orders.count { it.isCompleted }
     val sectionSpacing = rememberSkydownScreenSectionSpacing()
 
-    LaunchedEffect(uiState.errorMessage, uiState.successMessage) {
-        if (uiState.errorMessage != null || uiState.successMessage != null) {
+    LaunchedEffect(uiState.successMessage) {
+        val expected = uiState.successMessage
+        if (expected != null) {
             delay(3_000)
-            viewModel.clearMessages()
+            if (viewModel.uiState.value.successMessage == expected && viewModel.uiState.value.errorMessage == null) viewModel.clearMessages()
         }
     }
 
@@ -140,16 +145,7 @@ fun OrderScreen(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(
-                    Brush.verticalGradient(
-                        colors = listOf(
-                            MaterialTheme.colorScheme.background,
-                            MaterialTheme.colorScheme.primary.copy(alpha = 0.06f),
-                            MaterialTheme.colorScheme.tertiary.copy(alpha = 0.05f),
-                            MaterialTheme.colorScheme.background,
-                        ),
-                    ),
-                ),
+                .skydownAtmosphereBackground(world = SkydownAtmosphereWorld.Shop),
         ) {
             LazyColumn(
                 state = notificationListState,
@@ -158,9 +154,18 @@ fun OrderScreen(
                 verticalArrangement = Arrangement.spacedBy(sectionSpacing),
             ) {
                 item {
-                    OrdersOverviewCard(
-                        orderCount = uiState.orders.size,
-                        completedOrders = completedOrders,
+                    if (uiState.orders.isNotEmpty() || (!uiState.isLoading && uiState.errorMessage == null)) {
+                        OrdersOverviewCard(orderCount = uiState.orders.size, completedOrders = completedOrders)
+                    }
+                }
+
+                if (uiState.orders.isNotEmpty() && (uiState.isLoading || uiState.errorMessage != null)) item(key = "orders_refresh_state") {
+                    com.nash.skyos.ui.component.SkydownPremiumStatePanel(
+                        title = if (uiState.isLoading) "Bestellungen werden aktualisiert" else "Aktualisierung nicht bestätigt",
+                        body = uiState.errorMessage ?: "Bereits geladene Einträge können älter sein; der Ladevorgang bestätigt keine Zahlung.",
+                        loading = uiState.isLoading,
+                        actionLabel = if (uiState.isLoading) null else "Erneut laden", onAction = viewModel::refreshOrders,
+                        tone = if (uiState.isLoading) com.nash.skyos.ui.component.SkydownFeedbackTone.Neutral else com.nash.skyos.ui.component.SkydownFeedbackTone.Error,
                     )
                 }
 
@@ -178,45 +183,17 @@ fun OrderScreen(
                             label = "orders_empty_crossfade",
                         ) { phase ->
                             when (phase) {
-                                OrdersEmptyPhase.Loading -> OrdersInlineStatusStrip(
-                                    icon = Icons.Default.Sync,
+                                OrdersEmptyPhase.Loading -> com.nash.skyos.ui.component.SkydownPremiumStatePanel(
                                     title = stringResource(R.string.order_syncing_title),
-                                ) {
-                                    Text(
-                                        text = stringResource(R.string.order_syncing_line1),
-                                        style = MaterialTheme.typography.titleMedium,
-                                        fontWeight = FontWeight.SemiBold,
-                                    )
-                                    Text(
-                                        text = stringResource(R.string.order_syncing_line2),
-                                        modifier = Modifier.padding(top = 8.dp),
-                                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.72f),
-                                    )
-                                }
+                                    body = "Bestellungen werden abgerufen. Bereits geladene Einträge können älter sein; der Ladevorgang bestätigt keine Zahlung.", loading = true,
+                                )
 
-                                OrdersEmptyPhase.Error -> OrdersInlineStatusStrip(
-                                    icon = Icons.Default.Sync,
+                                OrdersEmptyPhase.Error -> com.nash.skyos.ui.component.SkydownPremiumStatePanel(
                                     title = stringResource(R.string.order_unavailable_title),
-                                ) {
-                                    Text(
-                                        text = uiState.errorMessage
-                                            ?: stringResource(R.string.order_error_generic),
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.78f),
-                                    )
-                                    Text(
-                                        text = stringResource(R.string.order_error_retry),
-                                        modifier = Modifier.padding(top = 8.dp),
-                                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
-                                    )
-                                    BrandActionButton(
-                                        text = stringResource(R.string.order_action_reload),
-                                        onClick = viewModel::refreshOrders,
-                                        accent = MaterialTheme.colorScheme.primary,
-                                        modifier = Modifier.padding(top = 12.dp),
-                                        filled = false,
-                                    )
-                                }
+                                    body = (uiState.errorMessage ?: stringResource(R.string.order_error_generic)) + "\n\nDu kannst den Verlauf bewusst erneut laden. Es wird kein Kauf wiederholt.",
+                                    actionLabel = stringResource(R.string.order_action_reload), onAction = viewModel::refreshOrders,
+                                    tone = com.nash.skyos.ui.component.SkydownFeedbackTone.Error,
+                                )
 
                                 OrdersEmptyPhase.Empty -> OrdersInlineStatusStrip(
                                     icon = Icons.Default.ShoppingBag,
@@ -259,8 +236,8 @@ fun OrderScreen(
             }
 
             ToastHost(
-                message = uiState.errorMessage ?: uiState.successMessage,
-                type = if (uiState.errorMessage != null) ToastType.Error else ToastType.Success,
+                message = uiState.successMessage?.takeIf { uiState.errorMessage == null },
+                type = ToastType.Success,
                 modifier = Modifier
                     .align(Alignment.TopCenter)
                     .padding(
@@ -283,64 +260,6 @@ private fun formatOrderDate(timestampEpochMillis: Long): String {
 
 private fun formatCurrency(value: Double, decimals: Int = 2): String {
     return String.format(Locale.US, "%.${decimals}f", value)
-}
-
-@Composable
-private fun OrdersOverviewCard(
-    orderCount: Int,
-    completedOrders: Int,
-) {
-    val countLabel = pluralStringResource(
-        R.plurals.order_pill_order_count,
-        orderCount,
-        orderCount,
-    )
-    val openCount = (orderCount - completedOrders).coerceAtLeast(0)
-    val shape = RoundedCornerShape(SkydownUiTokens.denseRadius)
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(shape)
-            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.62f))
-            .border(
-                width = 1.dp,
-                color = MaterialTheme.colorScheme.primary.copy(alpha = 0.18f),
-                shape = shape,
-            )
-            .padding(horizontal = 12.dp, vertical = 10.dp),
-        verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingSnug),
-    ) {
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingMicro),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            androidx.compose.material3.Icon(
-                imageVector = Icons.Default.Inventory2,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(14.dp),
-            )
-            Text(
-                text = stringResource(R.string.order_overview_title),
-                style = MaterialTheme.typography.labelLarge,
-                fontWeight = FontWeight.Bold,
-            )
-        }
-        Text(
-            text = stringResource(R.string.order_overview_subtitle),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.74f),
-        )
-        Row(horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingMicro)) {
-            OrderStatusPill(text = countLabel)
-            OrderStatusPill(
-                text = stringResource(R.string.order_pill_done, completedOrders),
-            )
-            OrderStatusPill(
-                text = stringResource(R.string.order_pill_open, openCount),
-            )
-        }
-    }
 }
 
 @Composable
@@ -408,8 +327,11 @@ private fun OrderCard(
     val stripePaymentIntentId = order.stripePaymentIntentId?.takeIf { it.isNotBlank() }
     val message = order.message?.takeIf { it.isNotBlank() }
     val totalItems = order.items.sumOf { it.quantity }
+    var showTechnicalDetails by remember(order.id) { mutableStateOf(false) }
+    val hasTechnicalDetails = listOf(paymentProvider, paymentReference, fulfillmentProvider, shopifyOrderName,
+        shopifyOrderId, shopifySyncStatus, stripeCheckoutStatus, stripeCheckoutSessionId, stripePaymentIntentId).any { it != null }
 
-    SkydownCard {
+    SkydownCard(appearance = SkydownPanelAppearance.Quiet) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -490,13 +412,6 @@ private fun OrderCard(
                 )
             }
 
-            paymentProvider?.let { value ->
-                OrderMetaRow(
-                    label = stringResource(R.string.order_label_payment_provider),
-                    value = value,
-                )
-            }
-
             paymentStatus?.let { value ->
                 OrderMetaRow(
                     label = stringResource(R.string.order_label_payment_status),
@@ -504,23 +419,9 @@ private fun OrderCard(
                 )
             }
 
-            paymentReference?.let { value ->
-                OrderMetaRow(
-                    label = stringResource(R.string.order_label_payment_reference),
-                    value = value,
-                )
-            }
-
             shippingZone?.let { value ->
                 OrderMetaRow(
                     label = stringResource(R.string.order_label_shipping_zone),
-                    value = value,
-                )
-            }
-
-            fulfillmentProvider?.let { value ->
-                OrderMetaRow(
-                    label = stringResource(R.string.order_label_fulfillment),
                     value = value,
                 )
             }
@@ -545,46 +446,26 @@ private fun OrderCard(
                 OrderMetaRow(label = "Letzte Aktualisierung", value = DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(Date(updated)))
             }
 
-            shopifyOrderName?.let { value ->
-                OrderMetaRow(
-                    label = stringResource(R.string.order_label_shopify_order),
-                    value = value,
-                )
-            }
-
-            shopifyOrderId?.let { value ->
-                OrderMetaRow(
-                    label = stringResource(R.string.order_label_shopify_id),
-                    value = value,
-                )
-            }
-
-            shopifySyncStatus?.let { value ->
-                OrderMetaRow(
-                    label = stringResource(R.string.order_label_shopify_sync),
-                    value = value,
-                )
-            }
-
-            stripeCheckoutStatus?.let { value ->
-                OrderMetaRow(
-                    label = stringResource(R.string.order_label_stripe_checkout),
-                    value = value,
-                )
-            }
-
-            stripeCheckoutSessionId?.let { value ->
-                OrderMetaRow(
-                    label = stringResource(R.string.order_label_checkout_ref),
-                    value = value,
-                )
-            }
-
-            stripePaymentIntentId?.let { value ->
-                OrderMetaRow(
-                    label = stringResource(R.string.order_label_stripe_pi),
-                    value = value,
-                )
+            if (hasTechnicalDetails) {
+                VideoDisclosureSection(
+                    title = stringResource(R.string.order_details_show),
+                    expanded = showTechnicalDetails,
+                    onToggle = { showTechnicalDetails = !showTechnicalDetails },
+                ) {
+                    listOf(
+                        R.string.order_label_payment_provider to paymentProvider,
+                        R.string.order_label_payment_reference to paymentReference,
+                        R.string.order_label_fulfillment to fulfillmentProvider,
+                        R.string.order_label_shopify_order to shopifyOrderName,
+                        R.string.order_label_shopify_id to shopifyOrderId,
+                        R.string.order_label_shopify_sync to shopifySyncStatus,
+                        R.string.order_label_stripe_checkout to stripeCheckoutStatus,
+                        R.string.order_label_checkout_ref to stripeCheckoutSessionId,
+                        R.string.order_label_stripe_pi to stripePaymentIntentId,
+                    ).forEach { (label, value) ->
+                        value?.let { OrderMetaRow(stringResource(label), it) }
+                    }
+                }
             }
 
             if (order.userEmail != contactEmail) {
@@ -753,29 +634,7 @@ private fun OrderMetaRow(
     label: String,
     value: String,
 ) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(
-                MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.42f),
-                RoundedCornerShape(SkydownUiTokens.cardCornerRadius),
-            )
-            .padding(horizontal = 16.dp, vertical = 14.dp),
-        horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingRelaxed),
-        verticalAlignment = Alignment.Top,
-    ) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.68f),
-        )
-        Spacer(modifier = Modifier.weight(1f))
-        Text(
-            text = value,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurface,
-        )
-    }
+    OrderMetadataLine(label, value)
 }
 
 @Composable

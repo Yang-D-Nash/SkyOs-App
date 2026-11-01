@@ -12,7 +12,7 @@ struct ArtistPageView: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @StateObject private var tracksViewModel = ArtistPageTracksViewModel()
     @StateObject private var videoCatalogViewModel = ArtistVideoCatalogViewModel()
-    @StateObject private var audioManager = AudioPlayerManager()
+    @EnvironmentObject private var audioManager: MusicPreviewSession
 
     let brand: ArtistPageBrand
     let artistName: String
@@ -108,7 +108,6 @@ struct ArtistPageView: View {
     /// Plain copy line — no capsule „chips“ that read as tappable highlights.
     private var heroMetaLine: String {
         var parts: [String] = [nicmaHeroEyebrow]
-        if displayPage.hasCustomPresentation { parts.append("Live") }
         if !tracksViewModel.tracks.isEmpty { parts.append("\(tracksViewModel.tracks.count) Songs") }
         return parts.joined(separator: " · ")
     }
@@ -198,44 +197,20 @@ struct ArtistPageView: View {
     }
 
     private var latestReleaseText: String? {
-        tracksViewModel.tracks
-            .compactMap { track in
-                track.releaseDate.map { String($0.prefix(10)) }
-            }
-            .max()
+        skydownLatestReleaseDateText(tracksViewModel.tracks.map(\.releaseDate))
     }
 
     private var spotlightTrack: Track? {
-        tracksViewModel.tracks.first { $0.trackId == selectedTrackID } ?? tracksViewModel.tracks.first
+        audioManager.track(for: artistName) ?? tracksViewModel.tracks.first { $0.trackId == selectedTrackID } ?? tracksViewModel.tracks.first
     }
 
     private var nowPlayingTrack: Track? {
-        guard let currentId = audioManager.currentlyPlayingId else { return nil }
-        return tracksViewModel.tracks.first { $0.trackId == currentId }
+        audioManager.selectedTrack
     }
 
     private var miniBarTrack: Track? {
         guard !isMiniBarDismissed else { return nil }
         return nowPlayingTrack
-    }
-
-    private var linkCount: Int {
-        socialLinks.count
-    }
-
-    private var artistStateLabel: String {
-        displayPage.hasCustomPresentation ? "Live" : "Draft"
-    }
-
-    private var artistSoundLabel: String {
-        if tracksViewModel.isLoading {
-            return "Sync"
-        }
-        return tracksViewModel.tracks.isEmpty ? "Leer" : "\(tracksViewModel.tracks.count) Songs"
-    }
-
-    private var artistReachLabel: String {
-        linkCount == 0 ? "Offline" : "\(linkCount) Links"
     }
 
     private var artistAccent: Color {
@@ -270,16 +245,17 @@ struct ArtistPageView: View {
 
                     if isNicmaStudioPage {
                         studioHeroCard
+                        studioContactActions
                         studioPriceListCard
-                        linksCard
                     } else {
                         heroCard
-                        spotlightCard
-                        ArtistVideoCatalogSection(artistPageID: page.id, onOpenVideo: {
-                            audioManager.stop()
+                        ArtistVideoCatalogSection(artistPageID: page.id, model: videoCatalogViewModel, artistName: page.artistName, onOpenVideo: {
+                            audioManager.pause()
                             heroVideoPlayer.pause()
                         })
+                        spotlightCard
                         topTracksCard
+                        artistDetailsCard
                         linksCard
                     }
 
@@ -385,11 +361,10 @@ struct ArtistPageView: View {
             showsArtistStory = false
             showsAllTracks = false
             await tracksViewModel.loadTracks(for: artistName)
-            if let catalogArtistID = ArtistVideoCatalog.artistPageID(for: artistName) {
-                videoCatalogViewModel.load(artistPageID: catalogArtistID)
-            } else {
-                videoCatalogViewModel.cancel()
-            }
+        }
+        .task(id: page.id) {
+            if !isNicmaStudioPage { videoCatalogViewModel.load(artistPageID: page.id) }
+            else { videoCatalogViewModel.cancel() }
         }
         .onChange(of: page) { _, _ in
             if !isEditing {
@@ -425,7 +400,6 @@ struct ArtistPageView: View {
             }
         }
         .onDisappear {
-            audioManager.stop()
             heroVideoPlayer.pause()
             videoCatalogViewModel.cancel()
         }
@@ -440,12 +414,12 @@ struct ArtistPageView: View {
         }
     }
 
-    private func spotifyURL(for track: Track) -> URL? {
+    private func spotifyURL(for track: Track, artistContext: String? = nil) -> URL? {
         if let id = track.spotifyTrackID, !id.isEmpty,
            id.allSatisfy({ $0.isASCII && ($0.isLetter || $0.isNumber) }) {
             return URL(string: "https://open.spotify.com/track/\(id)")
         }
-        let query = "\(track.artistName ?? artistName) \(track.trackName)"
+        let query = "\(track.artistName ?? artistContext ?? artistName) \(track.trackName)"
         var components = URLComponents(string: "https://open.spotify.com")
         components?.path = "/search/\(query)"
         return components?.url
@@ -466,7 +440,7 @@ struct ArtistPageView: View {
                         ArtistEqualizerPulse(isActive: isPlaying, tint: accent)
                             .accessibilityHidden(true)
                         Text(AppLocalized.text(audioManager.playbackFailed ? "music.player.failed" :
-                                                (isPlaying ? "music.player.playing" : "music.player.waiting"),
+                                                (isPlaying ? "music.player.playing" : (audioManager.isPaused ? "music.player.paused" : "music.player.waiting")),
                                                fallback: "Preview"))
                             .font(AppTypography.editorialFootnote)
                             .foregroundStyle(audioManager.playbackFailed ? AppColors.error(for: colorScheme) :
@@ -478,7 +452,7 @@ struct ArtistPageView: View {
                         .foregroundStyle(AppColors.text(for: colorScheme))
                         .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 2)
                         .fixedSize(horizontal: false, vertical: true)
-                    Text(track.artistName ?? artistName)
+                    Text(track.artistName ?? audioManager.artistContext)
                         .font(AppTypography.listMeta)
                         .foregroundStyle(AppColors.secondaryText(for: colorScheme))
                         .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
@@ -490,30 +464,29 @@ struct ArtistPageView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
 
             HStack(spacing: SkydownLayout.stackSpacingMicro) {
-                if let spotifyURL = spotifyURL(for: track) {
+                if let spotifyURL = spotifyURL(for: track, artistContext: audioManager.artistContext) {
                     SkydownPremiumIconAction(
                         systemImage: "arrow.up.right", tint: AppColors.spotify(for: colorScheme),
                         colorScheme: colorScheme, size: SkydownLayout.minimumTouchTarget,
                         accessibilityLabel: AppLocalized.text("music.player.open_spotify", fallback: "Spotify öffnen")
-                    ) { openURL(spotifyURL) }
+                    ) { audioManager.pause(); openURL(spotifyURL) }
                     .accessibilityIdentifier("music.player.open_spotify")
                 }
 
-                // playPreview toggles an active request OFF; it is not a pause/resume API.
                 SkydownPremiumIconAction(
-                    systemImage: audioManager.playbackFailed ? "arrow.clockwise" : "stop.fill",
+                    systemImage: audioManager.playbackFailed ? "arrow.clockwise" : (audioManager.isPaused ? "play.fill" : "pause.fill"),
                     tint: accent, colorScheme: colorScheme,
                     isSelected: isPlaying, size: SkydownLayout.minimumTouchTarget,
-                    accessibilityLabel: AppLocalized.text(audioManager.playbackFailed ? "music.player.retry" : "music.player.stop",
+                    accessibilityLabel: AppLocalized.text(audioManager.playbackFailed ? "music.player.retry" : (audioManager.isPaused ? "music.player.resume" : "music.player.pause"),
                                                          fallback: "Preview beenden")
                 ) {
                     isMiniBarDismissed = false
                     selectedTrackID = track.trackId
-                    audioManager.playPreview(for: track)
+                    audioManager.playPreview(for: track, artist: audioManager.artistContext)
                 }
                 .accessibilityIdentifier("music.player.preview_action")
 
-                if audioManager.playbackFailed {
+                if audioManager.selectedTrack != nil {
                     SkydownPremiumIconAction(
                         systemImage: "xmark", tint: AppColors.secondaryText(for: colorScheme),
                         colorScheme: colorScheme, size: SkydownLayout.minimumTouchTarget,
@@ -534,7 +507,13 @@ struct ArtistPageView: View {
         let isActive: Bool
         let tint: Color
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
+        @Environment(\.scenePhase) private var scenePhase
+        @State private var lowPowerMode = ProcessInfo.processInfo.isLowPowerModeEnabled
         @State private var animate = false
+
+        private var permitsMotion: Bool {
+            isActive && scenePhase == .active && !reduceMotion && !lowPowerMode
+        }
 
         var body: some View {
             HStack(spacing: 2) {
@@ -543,22 +522,38 @@ struct ArtistPageView: View {
                         .fill(tint.opacity(isActive ? 0.9 : 0.45))
                         .frame(width: 3, height: 12)
                         .scaleEffect(
-                            y: isActive && !reduceMotion
+                            y: permitsMotion
                                 ? (animate ? 1.2 - CGFloat(index) * 0.15 : 0.55 + CGFloat(index) * 0.1)
                                 : 0.65
-                        )
-                        .animation(
-                            isActive && !reduceMotion
-                                ? .easeInOut(duration: 0.45).repeatForever(autoreverses: true).delay(Double(index) * 0.08)
-                                : nil,
-                            value: animate
                         )
                 }
             }
             .frame(width: 16, height: 14, alignment: .center)
-            .onAppear { animate = isActive && !reduceMotion }
-            .onChange(of: isActive) { _, active in animate = active && !reduceMotion }
-            .onChange(of: reduceMotion) { _, reduced in animate = isActive && !reduced }
+            .task(id: permitsMotion) {
+                resetAnimation()
+                guard permitsMotion else { return }
+                // A short playback acknowledgement, not an endless decorative loop.
+                for phase in 0..<6 {
+                    guard !Task.isCancelled else { return }
+                    withAnimation(.easeInOut(duration: 0.18)) { animate = phase.isMultiple(of: 2) }
+                    do { try await Task.sleep(for: .milliseconds(180)) } catch { return }
+                }
+                resetAnimation()
+            }
+            .onReceive(NotificationCenter.default.publisher(for: .NSProcessInfoPowerStateDidChange)) { _ in
+                lowPowerMode = ProcessInfo.processInfo.isLowPowerModeEnabled
+            }
+            .onChange(of: scenePhase) { _, phase in
+                if phase == .active { lowPowerMode = ProcessInfo.processInfo.isLowPowerModeEnabled }
+            }
+            .onDisappear { resetAnimation() }
+            .accessibilityHidden(true)
+        }
+
+        private func resetAnimation() {
+            var transaction = Transaction(animation: nil)
+            transaction.disablesAnimations = true
+            withTransaction(transaction) { animate = false }
         }
     }
 
@@ -572,34 +567,24 @@ struct ArtistPageView: View {
     }
 
     private var studioHeroCard: some View {
-        VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingSection) {
-            BrandHeroSurface(
-                colorScheme: colorScheme,
-                eyebrow: "NICMA",
-                title: displayPage.artistName,
-                subtitle: displayPage.tagline ?? "Studio",
-                detail: nil,
-                backgroundImageURL: displayPage.heroImageURL ?? displayPage.profileImageURL,
-                accent: AppColors.accentMystic(for: colorScheme),
-                secondaryAccent: AppColors.spotify(for: colorScheme),
-                marks: [.zweizwei],
-                edgeToEdge: true
-            ) {
-                Text("Record · Mix · Master")
-                    .font(AppTypography.bodyCaption)
-                    .foregroundStyle(AppColors.text(for: colorScheme))
-            }
-
-            Text(displayPage.bio ?? studioFallbackBio)
-                .font(.body)
-                .foregroundColor(AppColors.secondaryText(for: colorScheme))
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, alignment: .leading)
-        }
+        StudioWorldStage(colorScheme: colorScheme, title: displayPage.artistName,
+            tagline: displayPage.tagline ?? "Studio", biography: displayPage.bio ?? studioFallbackBio,
+            imageURL: displayPage.heroImageURL?.trimmedNilIfEmpty ?? displayPage.profileImageURL?.trimmedNilIfEmpty)
     }
 
     private var studioPriceListCard: some View {
         StudioServiceMenu(packages: resolvedStudioPackages, colorScheme: colorScheme)
+    }
+
+    private var studioContactActions: some View {
+        StudioContactActions(destinations: socialLinks.map { link in
+            StudioContactDestination(id: link.title, title: link.title, systemImage: link.systemImage) {
+                if link.kind == .youtube {
+                    presentSheet(.youTube(SkydownYouTubeVideoItem(id: "artist-\(displayPage.slug)-links-youtube",
+                        title: displayPage.artistName, subtitle: link.subtitle, urlString: link.url)))
+                } else if let url = URL(string: link.url) { openURL(url) }
+            }
+        }, colorScheme: colorScheme)
     }
 
     private var activePresentedSheetBinding: Binding<ArtistPagePresentedSheet?> {
@@ -610,6 +595,7 @@ struct ArtistPageView: View {
     }
 
     private func presentSheet(_ sheet: ArtistPagePresentedSheet) {
+        if case .youTube = sheet { audioManager.pause(); heroVideoPlayer.pause() }
         sheetPresentation.request(sheet)
     }
 
@@ -808,66 +794,31 @@ struct ArtistPageView: View {
     }
 
     private var heroCard: some View {
-        VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingSection) {
-            ZStack(alignment: .bottomLeading) {
-                heroVisual
-                    .frame(height: 286)
-                    .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.heroCornerRadius, style: .continuous))
+        ArtistPageWorldHero(
+            colorScheme: colorScheme,
+            imageURL: displayPage.heroImageURL?.trimmedNilIfEmpty ?? displayPage.profileImageURL?.trimmedNilIfEmpty,
+            profileImageURL: displayPage.profileImageURL,
+            artistName: displayPage.artistName,
+            tagline: displayPage.tagline ?? String(format: AppLocalized.text("artist.profile.fallback", fallback: "%@ Profil"), brand.displayTitle),
+            metaLine: heroMetaLine,
+            latestReleaseText: latestReleaseText
+        )
+    }
 
-                LinearGradient(
-                    colors: [
-                        Color.black.opacity(0.18),
-                        Color.clear,
-                        Color.black.opacity(0.84)
-                    ],
-                    startPoint: .top,
-                    endPoint: .bottom
-                )
-                .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.heroCornerRadius, style: .continuous))
-
-                VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingComfortable) {
-                    Text(heroMetaLine)
-                        .font(.caption.weight(.semibold))
-                        .foregroundColor(.white.opacity(0.88))
-                        .shadow(color: .black.opacity(0.2), radius: 4, y: 2)
-
-                    Spacer(minLength: 0)
-
-                    HStack(alignment: .bottom, spacing: SkydownLayout.stackSpacingComfortable) {
-                        ArtistPageAvatar(
-                            imageURL: displayPage.profileImageURL,
-                            fallbackText: displayPage.artistName,
-                            size: 96,
-                            colorScheme: colorScheme
-                        )
-                        .shadow(color: .black.opacity(0.22), radius: 18, y: 10)
-
-                        VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingDense) {
-                            Text(displayPage.artistName)
-                                .font(.system(size: 30, weight: .black, design: .rounded))
-                                .foregroundColor(.white)
-                                .shadow(color: .black.opacity(0.28), radius: 14, y: 6)
-
-                            Text(displayPage.tagline ?? String(format: AppLocalized.text("artist.profile.fallback", fallback: "%@ Profil"), brand.displayTitle))
-                                .font(.subheadline.weight(.semibold))
-                                .foregroundColor(.white.opacity(0.86))
-                                .lineLimit(2)
-                                .shadow(color: .black.opacity(0.18), radius: 8, y: 3)
-
-                            if let latestReleaseText {
-                                Text("Release: \(latestReleaseText)")
-                                    .font(.caption.weight(.bold))
-                                    .foregroundColor(.white.opacity(0.76))
-                                    .shadow(color: .black.opacity(0.16), radius: 6, y: 2)
-                            }
-                        }
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                    }
-                }
-                .padding(20)
+    private var artistDetailsCard: some View {
+        VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingRelaxed) {
+            // Moving media has no decorative photograph mask or enclosing clipped panel.
+            if displayPage.heroVideoURL?.trimmedNilIfEmpty != nil {
+                artistHeroMotionStage
             }
+            if displayPage.bio?.trimmedNilIfEmpty != nil || (canEdit && !displayPage.editorUids.isEmpty) {
+                artistStoryCard
+            }
+        }
+    }
 
-            VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingRelaxed) {
+    private var artistStoryCard: some View {
+        VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingRelaxed) {
                 if let bio = displayPage.bio?.trimmedNilIfEmpty {
                     SkydownDisclosureSection(
                         title: AppLocalized.text("artist.story.title", fallback: "Behind the sound"),
@@ -881,13 +832,6 @@ struct ArtistPageView: View {
                             .textSelection(.enabled)
                     }
                 }
-
-                // The hero already shows the image; only a distinct video adds content here.
-                if displayPage.heroVideoURL?.trimmedNilIfEmpty != nil {
-                    artistHeroMotionStage
-                }
-
-                artistSessionDeck
 
                 if canEdit && !displayPage.editorUids.isEmpty {
                     Text(
@@ -905,88 +849,14 @@ struct ArtistPageView: View {
                 RoundedRectangle(cornerRadius: SkydownLayout.cardCornerRadius, style: .continuous)
                     .stroke(AppColors.accent(for: colorScheme).opacity(0.10), lineWidth: 1)
             )
-        }
-    }
-
-    private var heroVisual: some View {
-        ZStack {
-            if let heroImageURL = displayPage.heroImageURL ?? displayPage.profileImageURL, let url = URL(string: heroImageURL) {
-                AsyncImage(url: url) { image in
-                    image
-                        .resizable()
-                        .scaledToFill()
-                } placeholder: {
-                    fallbackHero
-                }
-            } else {
-                fallbackHero
-            }
-        }
     }
 
     private var artistHeroMotionStage: some View {
-        let hasHeroVideo = displayPage.heroVideoURL?.trimmedNilIfEmpty != nil
-
-        return ZStack(alignment: .bottomLeading) {
-            Group {
-                if hasHeroVideo {
-                    ArtistHeroVideoSurface(player: heroVideoPlayer)
-                } else if let heroImageURL = displayPage.heroImageURL?.trimmedNilIfEmpty ?? displayPage.profileImageURL?.trimmedNilIfEmpty, let url = URL(string: heroImageURL) {
-                    AsyncImage(url: url) { image in
-                        image
-                            .resizable()
-                            .scaledToFill()
-                    } placeholder: {
-                        fallbackHero
-                    }
-                } else {
-                    fallbackHero
-                }
-            }
+        // Distinct playable media, not the decorative photograph behind the artist identity.
+        ArtistHeroVideoSurface(player: heroVideoPlayer)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .overlay(
-                LinearGradient(
-                    colors: [
-                        Color.white.opacity(0.06),
-                        Color.clear,
-                        Color.black.opacity(0.72)
-                    ],
-                    startPoint: .top,
-                    endPoint: .bottom
-                )
-            )
-
-        }
-        .frame(height: 200)
-        .frame(maxWidth: .infinity)
-        .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.tightRadius, style: .continuous))
-    }
-
-    private var fallbackHero: some View {
-        LinearGradient(
-            colors: [
-                AppColors.spotify(for: colorScheme).opacity(0.84),
-                AppColors.accent(for: colorScheme).opacity(0.78),
-                AppColors.primaryBackground(for: colorScheme)
-            ],
-            startPoint: .topLeading,
-            endPoint: .bottomTrailing
-        )
-    }
-
-    private var artistSessionDeck: some View {
-        HStack(alignment: .firstTextBaseline, spacing: SkydownLayout.stackSpacingDense) {
-            Text(artistStateLabel)
-            Text("·")
-            Text(artistSoundLabel)
-            Text("·")
-            Text(artistReachLabel)
-        }
-        .font(.caption.weight(.medium))
-        .foregroundColor(AppColors.secondaryText(for: colorScheme).opacity(0.9))
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel("Status \(artistStateLabel), Katalog \(artistSoundLabel), \(artistReachLabel)")
+            .frame(height: 200)
+            .frame(maxWidth: .infinity)
     }
 
     private var spotlightCard: some View {
@@ -1008,10 +878,13 @@ struct ArtistPageView: View {
 
             if let spotlightTrack {
                 let hasPreview = spotlightTrack.previewUrl?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false
+                let isSelected = audioManager.isSelected(spotlightTrack, artist: artistName)
+                let actionKey = isSelected && audioManager.playbackFailed ? "music.player.retry" :
+                    (isSelected ? (audioManager.isPaused ? "music.player.resume" : "music.player.pause") : "music.player.play")
                 Button {
                     isMiniBarDismissed = false
                     selectedTrackID = spotlightTrack.trackId
-                    audioManager.playPreview(for: spotlightTrack)
+                    audioManager.playPreview(for: spotlightTrack, artist: artistName)
                 } label: {
                 HStack(alignment: .top, spacing: SkydownLayout.stackSpacingCompact) {
                     AsyncImage(url: URL(string: spotlightTrack.artworkUrl100 ?? "")) { image in
@@ -1035,7 +908,8 @@ struct ArtistPageView: View {
                             .foregroundColor(AppColors.secondaryText(for: colorScheme))
                     }
                     Spacer(minLength: 0)
-                    Image(systemName: hasPreview ? "play.circle.fill" : "music.note")
+                    Image(systemName: !hasPreview ? "music.note" : (isSelected && audioManager.playbackFailed ? "arrow.clockwise.circle.fill" :
+                        (isSelected && !audioManager.isPaused ? "pause.circle.fill" : "play.circle.fill")))
                         .font(.title)
                         .foregroundStyle(artistAccent)
                         .accessibilityHidden(true)
@@ -1045,7 +919,7 @@ struct ArtistPageView: View {
                 .buttonStyle(.plain)
                 .disabled(!hasPreview)
                 .accessibilityLabel(spotlightTrack.trackName)
-                .accessibilityHint(AppLocalized.text(hasPreview ? "artist.spotlight.preview" : "music.preview.unavailable", fallback: hasPreview ? "Tap to start the preview" : "No audio preview available"))
+                .accessibilityHint(AppLocalized.text(hasPreview ? actionKey : "music.preview.unavailable", fallback: hasPreview ? "Preview" : "No audio preview available"))
                 .accessibilityIdentifier("artist.spotlight.preview")
                 if !hasPreview {
                     Text(AppLocalized.text("music.preview.unavailable", fallback: "No audio preview available"))
@@ -1131,8 +1005,9 @@ struct ArtistPageView: View {
     }
 
     private func minimalTrackRow(track: Track) -> some View {
-        let hasActiveRequest = audioManager.currentlyPlayingId == track.trackId && !audioManager.playbackFailed
-        let needsRetry = audioManager.currentlyPlayingId == track.trackId && audioManager.playbackFailed
+        let isSelected = audioManager.isSelected(track, artist: artistName)
+        let hasActiveRequest = isSelected && !audioManager.playbackFailed
+        let needsRetry = isSelected && audioManager.playbackFailed
         let hasPreview = track.audioPreviewURL != nil
         let relatedVideos = videoCatalogViewModel.videos(matchingTrackTitle: track.trackName)
         return MusicPreviewTrackRow(
@@ -1143,24 +1018,28 @@ struct ArtistPageView: View {
             onActivate: {
                 isMiniBarDismissed = false
                 selectedTrackID = track.trackId
-                audioManager.playPreview(for: track)
+                audioManager.playPreview(for: track, artist: artistName)
             },
             onOpenOriginal: spotifyURL(for: track).map { url in
                 {
-                    audioManager.stop()
+                    audioManager.pause()
                     openURL(url)
                 }
             },
             relatedVideoCount: relatedVideos.count,
             onOpenRelatedVideo: relatedVideos.first?.youTubeItem.map { item in
-                { presentSheet(.youTube(item)) }
+                {
+                    audioManager.pause()
+                    heroVideoPlayer.pause()
+                    presentSheet(.youTube(item))
+                }
             },
             relatedVideoItems: relatedVideos.compactMap(\.youTubeItem),
             onSelectRelatedVideo: { item in
-                audioManager.stop()
+                audioManager.pause()
                 heroVideoPlayer.pause()
                 presentSheet(.youTube(item))
-            }
+            }, isPaused: isSelected && audioManager.isPaused
         )
         .accessibilityIdentifier("artist.track.preview.\(track.trackId)")
     }
@@ -1334,7 +1213,6 @@ struct ArtistPageView: View {
                     verticalPadding: 11,
                     action: { Task { await uploadHeroVideoFixture() } }
                 )
-                .skydownInteractiveFeedback()
                 .accessibilityIdentifier("ui_test.artist.hero_video.upload_fixture")
             }
 
@@ -1634,41 +1512,6 @@ private struct ArtistPageSocialLink: Identifiable {
     let tint: Color
     let backgroundColor: Color
     let foregroundColor: Color
-}
-
-private struct ArtistPageAvatar: View {
-    let imageURL: String?
-    let fallbackText: String
-    let size: CGFloat
-    let colorScheme: ColorScheme
-
-    var body: some View {
-        ZStack {
-            Circle()
-                .fill(AppColors.accent(for: colorScheme).opacity(0.16))
-                .frame(width: size, height: size)
-
-            if let imageURL, let url = URL(string: imageURL) {
-                AsyncImage(url: url) { image in
-                    image
-                        .resizable()
-                        .scaledToFill()
-                } placeholder: {
-                    fallbackLabel
-                }
-                .frame(width: size, height: size)
-                .clipShape(Circle())
-            } else {
-                fallbackLabel
-            }
-        }
-    }
-
-    private var fallbackLabel: some View {
-        Text(String(fallbackText.prefix(1)).uppercased())
-            .font(.system(size: size * 0.34, weight: .black, design: .rounded))
-            .foregroundColor(AppColors.accent(for: colorScheme))
-    }
 }
 
 private struct ArtistPageBadge: View {

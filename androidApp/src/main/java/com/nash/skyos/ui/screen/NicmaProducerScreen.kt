@@ -15,8 +15,9 @@ import com.nash.skyos.data.ArtistPageBrand
 @Composable
 fun NicmaProducerScreen(
     onBack: () -> Unit,
+    initialProfile: String = nicmaProfileStudio,
 ) {
-    var selectedProfile by rememberSaveable { mutableStateOf(nicmaProfileMusic) }
+    var selectedProfile by rememberSaveable(initialProfile) { mutableStateOf(initialProfile) }
     BackHandler(onBack = onBack)
     ArtistPageScreen(
         artistName = selectedProfile,

@@ -1,5 +1,5 @@
 package com.nash.skyos.ui.screen
-import com.nash.skyos.data.HomeMediaPriority
+import com.skydown.shared.model.isPlatformOwner
 
 import android.app.Application
 import android.content.Context
@@ -15,13 +15,13 @@ import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -31,24 +31,21 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Schedule
+import androidx.compose.material.icons.filled.EditNote
 import androidx.compose.material.icons.filled.ChatBubbleOutline
 import androidx.compose.material.icons.filled.ChevronRight
-import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.Groups
 import androidx.compose.material.icons.filled.Movie
 import androidx.compose.material.icons.filled.MusicNote
@@ -58,12 +55,8 @@ import androidx.compose.material.icons.filled.PhotoCamera
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.AutoAwesome
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Edit
-import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.ShoppingBag
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -75,8 +68,9 @@ import androidx.compose.material3.TimePickerDialog
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.ui.unit.sp
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.foundation.text.KeyboardActions
@@ -94,14 +88,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.draw.drawWithCache
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.unit.IntSize
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
@@ -117,14 +106,10 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.core.snap
-import androidx.lifecycle.ViewModel
-import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.google.firebase.auth.FirebaseAuth
@@ -140,7 +125,6 @@ import com.nash.skyos.R
 import com.nash.skyos.data.AppContainer
 import com.nash.skyos.data.ArtistPageBrand
 import com.nash.skyos.data.ArtistPagesStore
-import com.nash.skyos.data.ExternalMediaProvider
 import com.nash.skyos.data.callWithAppCheckRetry
 import com.nash.skyos.data.mediaAttributionContext
 import androidx.media3.common.MediaItem
@@ -152,11 +136,7 @@ import com.nash.skyos.ui.component.openTrackInSpotify
 import coil3.compose.AsyncImage
 import com.nash.skyos.ui.component.AppTopBarSessionActions
 import com.nash.skyos.ui.component.BrandActionButton
-import com.nash.skyos.ui.component.BrandArtwork
-import com.nash.skyos.ui.component.BrandHeroCard
 import com.nash.skyos.ui.component.BrandPreviewFrame
-import com.nash.skyos.ui.component.BrandSectionBanner
-import com.nash.skyos.ui.component.BrandPill
 import com.nash.skyos.ui.component.BrandStatusChip
 import com.nash.skyos.ui.component.ExternalVideoWebPlayer
 import com.nash.skyos.ui.component.OriginalVideoViewerDialog
@@ -166,21 +146,17 @@ import com.nash.skyos.ui.component.SkydownMotionTokens
 import com.nash.skyos.ui.component.SkydownPremiumCircularProgress
 import com.nash.skyos.ui.component.SkydownPremiumIconAction
 import com.nash.skyos.ui.component.SkydownPremiumInlineSurface
-import com.nash.skyos.ui.component.SkydownPremiumLinearProgress
 import com.nash.skyos.ui.component.SkydownPremiumLinkSurface
 import com.nash.skyos.ui.component.SkydownPremiumSheetDragHandle
 import com.nash.skyos.ui.component.SkydownPremiumSwitch
 import com.nash.skyos.ui.component.SkydownPremiumTextField
 import com.nash.skyos.ui.component.rememberSkydownReduceMotion
-import com.nash.skyos.ui.component.SkydownPortalChip
 import com.nash.skyos.ui.component.skydownExitTween
 import com.nash.skyos.ui.component.skydownTween
 import com.nash.skyos.ui.component.SkydownTopBarTitle
 import com.nash.skyos.ui.component.SkydownUiTokens
 import com.nash.skyos.ui.component.performSkydownHaptic
 import com.nash.skyos.ui.component.rememberSkydownScreenSectionSpacing
-import com.nash.skyos.ui.component.skydownPressable
-import com.nash.skyos.ui.component.skydownContentPadding
 import com.nash.skyos.ui.component.skydownAtmosphereBackground
 import com.nash.skyos.ui.component.skydownPremiumSheetContainerColor
 import com.nash.skyos.ui.component.skydownPremiumSheetContentColor
@@ -189,13 +165,12 @@ import com.nash.skyos.ui.component.skydownPremiumSheetShape
 import com.nash.skyos.ui.component.skydownTopBarColors
 import com.nash.skyos.ui.model.FeaturedVideoHighlight
 import com.nash.skyos.ui.model.HomeUiState
+import com.nash.skyos.ui.model.canonicalZweizweiArtistName
+import com.nash.skyos.ui.model.musicCatalogArtistPageBrand
 import com.nash.skyos.ui.theme.InstagramOrange
 import com.nash.skyos.ui.theme.SpotifyGreen
 import com.nash.skyos.ui.theme.skydownAccent
 import com.nash.skyos.ui.theme.skydownAccentHighlight
-import com.nash.skyos.ui.theme.skydownAccentMystic
-import com.nash.skyos.ui.theme.skydownCardBackground
-import com.nash.skyos.ui.theme.skydownIsDarkPalette
 import com.nash.skyos.ui.theme.skydownSpotify
 import com.nash.skyos.ui.viewmodel.HomeViewModel
 import kotlinx.coroutines.delay
@@ -213,6 +188,7 @@ fun HomeScreen(
     onOpenWorkflow: (() -> Unit)? = null,
     onOpenWorkflowWithPrompt: ((String) -> Unit)? = null,
     onOpenArtistPage: ((String) -> Unit)? = null,
+    onOpenMusicForArtist: ((String) -> Unit)? = null,
     onOpenMusic: (() -> Unit)? = null,
     onOpenVideos: (() -> Unit)? = null,
 ) {
@@ -224,8 +200,12 @@ fun HomeScreen(
     val currentUser by AppContainer.currentUser.collectAsStateWithLifecycle()
     val homeProductivitySheetRequest by AppContainer.homeProductivitySheetRequest.collectAsStateWithLifecycle()
     val screenHeaderSettings by AppContainer.screenHeaderSettingsRepository.settings.collectAsStateWithLifecycle()
+    val artistPages by ArtistPagesStore.pages.collectAsStateWithLifecycle()
     var activeDestination by rememberSaveable { mutableStateOf<String?>(null) }
     var selectedVideoHubId by rememberSaveable { mutableStateOf<String?>(null) }
+    // Keep Home's position while the existing in-Home media destination is shown.
+    val listState = rememberLazyListState()
+    var homeVideoSelected by rememberSaveable { mutableStateOf(false) }
 
     if (activeDestination == homeDestinationNicmaProducer) {
         NicmaProducerScreen(
@@ -263,19 +243,14 @@ fun HomeScreen(
     var inAppOriginalVideoUrl by rememberSaveable { mutableStateOf<String?>(null) }
     val defaultOriginalVideoTitle = stringResource(R.string.video_label_original)
     var inAppOriginalVideoTitle by rememberSaveable { mutableStateOf(defaultOriginalVideoTitle) }
-    val audioPlayer = remember(mediaContext) {
-        com.nash.skyos.data.createSkydownMediaPlayer(mediaContext, com.nash.skyos.data.SkydownMediaAudio.Music).apply {
-            playWhenReady = true
-        }
-    }
+    val musicPreview = com.nash.skyos.ui.component.rememberMusicPreviewSession()
+    val previewState by musicPreview.state.collectAsStateWithLifecycle()
     val videoPlayer = remember(mediaContext) {
         com.nash.skyos.data.createSkydownMediaPlayer(mediaContext, com.nash.skyos.data.SkydownMediaAudio.Video).apply {
             playWhenReady = false
         }
     }
-    var currentAudioKey by rememberSaveable { mutableStateOf<String?>(null) }
     var currentVideoId by rememberSaveable { mutableStateOf<String?>(null) }
-    val listState = rememberLazyListState()
     val coroutineScope = rememberCoroutineScope()
     val reduceMotion = rememberSkydownReduceMotion()
     val scrollHomeToMediaCluster: () -> Unit = {
@@ -289,38 +264,26 @@ fun HomeScreen(
     }
     val openMusicDestination: () -> Unit = {
         if (onOpenMusic != null) {
-            audioPlayer.stop()
             videoPlayer.stop()
-            currentAudioKey = null
             currentVideoId = null
             onOpenMusic()
-        } else scrollHomeToMediaCluster()
+        } else {
+            videoPlayer.stop()
+            currentVideoId = null
+            homeVideoSelected = false
+            scrollHomeToMediaCluster()
+        }
     }
     val openVideoDestination: () -> Unit = {
         if (onOpenVideos != null) {
-            audioPlayer.stop()
+            musicPreview.pause()
             videoPlayer.stop()
-            currentAudioKey = null
             currentVideoId = null
             onOpenVideos()
-        } else scrollHomeToMediaCluster()
-    }
-
-    DisposableEffect(audioPlayer) {
-        val listener = object : Player.Listener {
-            override fun onPlaybackStateChanged(playbackState: Int) {
-                if (playbackState == Player.STATE_ENDED) {
-                    audioPlayer.stop()
-                    audioPlayer.clearMediaItems()
-                    currentAudioKey = null
-                }
-            }
-        }
-        audioPlayer.addListener(listener)
-
-        onDispose {
-            audioPlayer.removeListener(listener)
-            audioPlayer.release()
+        } else {
+            musicPreview.pause()
+            homeVideoSelected = true
+            scrollHomeToMediaCluster()
         }
     }
 
@@ -357,29 +320,29 @@ fun HomeScreen(
     }
 
     val activeSignalCount = homeTrackedSignalCount(uiState)
-    val heroPriorityTarget = homeHeroPriorityTarget(
-        hasTrackSignal = uiState.featuredTrack != null,
-        hasVideoSignal = uiState.featuredVideo != null,
-    )
-    val homeGreetingTitle = stringResource(R.string.home_hero_title)
-    val homeGreetingSubtitle = stringResource(R.string.home_hero_business_subtitle)
-    val homeGreetingDetail = stringResource(R.string.home_hero_business_detail)
+    val featuredHomeTrack = uiState.featuredTrack
+    val featuredArtistPageName = featuredHomeTrack?.artistName?.trim()?.takeIf { it.isNotEmpty() }?.let { credit ->
+        val canonicalName = canonicalZweizweiArtistName(credit)
+        val expectedBrand = musicCatalogArtistPageBrand(canonicalName)
+        artistPages.filter { page ->
+            !page.isPlaceholder && page.brand == expectedBrand &&
+                canonicalZweizweiArtistName(page.artistName).equals(canonicalName, ignoreCase = true)
+        }.singleOrNull()?.artistName?.let(::canonicalZweizweiArtistName)
+    }
+    val openFeaturedMusicDestination: () -> Unit = {
+        // The shared Home action opens the catalog, not an explicit replacement of an audible work.
+        if (previewState.track == null) featuredHomeTrack?.let { musicPreview.select(it, featuredArtistPageName) }
+        if (featuredArtistPageName != null && onOpenMusicForArtist != null) {
+            videoPlayer.stop()
+            currentVideoId = null
+            onOpenMusicForArtist(featuredArtistPageName)
+        } else {
+            openMusicDestination()
+        }
+    }
     val colorScheme = MaterialTheme.colorScheme
     val homeAccent = colorScheme.skydownAccent()
-    val homeMysticAccent = colorScheme.skydownAccentMystic()
-    val homeHighlightAccent = colorScheme.skydownAccentHighlight()
     val homeSpotifyAccent = colorScheme.skydownSpotify()
-    val heroPillTint: (String) -> Color = { target ->
-        val base = when (target) {
-            "track" -> homeSpotifyAccent
-            else -> homeHighlightAccent
-        }
-        base
-    }
-    val heroPillOrder: List<String> = when (heroPriorityTarget) {
-        "track" -> listOf("track", "video")
-        else -> listOf("video", "track")
-    }
     val sectionSpacing = rememberSkydownScreenSectionSpacing()
     var isQuickActionCoolingDown by rememberSaveable { mutableStateOf(false) }
     var activeProductivitySheet by rememberSaveable { mutableStateOf<String?>(null) }
@@ -396,7 +359,44 @@ fun HomeScreen(
     var founderBriefingModeInFlight by remember { mutableStateOf<FounderBriefingMode?>(null) }
     var founderBriefingFeedbackMessage by rememberSaveable { mutableStateOf<String?>(null) }
     var founderBriefingFeedbackIsError by rememberSaveable { mutableStateOf(false) }
+    var founderBriefingRequestToken by remember { mutableStateOf<String?>(null) }
+    val ownerSessionGeneration by com.nash.skyos.data.AppSessionStore.sessionGeneration.collectAsStateWithLifecycle()
+    var workspaceExpanded by remember(currentUser?.id, ownerSessionGeneration) { mutableStateOf(false) }
+    var worldExpanded by remember(currentUser?.id, ownerSessionGeneration) { mutableStateOf(false) }
+    var artistLinksExpanded by remember(currentUser?.id, ownerSessionGeneration) { mutableStateOf(false) }
+    LaunchedEffect(founderBriefingFeedbackMessage) {
+        if (!founderBriefingFeedbackMessage.isNullOrBlank()) workspaceExpanded = true
+    }
+    LaunchedEffect(currentUser?.id, ownerSessionGeneration) { homeVideoSelected = false }
+    val workspaceNeedsAttention = uiState.syncPaused || !uiState.recoverableError.isNullOrBlank() ||
+        founderBriefingModeInFlight != null || (founderBriefingFeedbackIsError && !founderBriefingFeedbackMessage.isNullOrBlank())
+    val reminderCreation by viewModel.reminderCreationState.collectAsStateWithLifecycle()
+    val captureState by viewModel.captureState.collectAsStateWithLifecycle()
+    var reminderDraftUID by rememberSaveable { mutableStateOf(currentUser?.id) }
+    var reminderDraftEpoch by rememberSaveable { mutableLongStateOf(ownerSessionGeneration) }
+    val reminderDraftCurrent = reminderDraftUID == currentUser?.id && reminderDraftEpoch == ownerSessionGeneration
+    LaunchedEffect(currentUser?.id, ownerSessionGeneration) {
+        if (!reminderDraftCurrent) {
+            taskTitleDraft = ""
+            taskDetailDraft = ""
+            taskUseDue = false
+            taskDueMillis = System.currentTimeMillis() + 2 * 3_600_000L
+            taskShowDatePicker = false
+            taskShowTimePicker = false
+            noteTitleDraft = ""
+            noteContentDraft = ""
+            reminderTitleDraft = ""
+            if (activeProductivitySheet in listOf("reminder", "task", "note")) activeProductivitySheet = null
+            reminderDraftUID = currentUser?.id; reminderDraftEpoch = ownerSessionGeneration
+        }
+    }
+    LaunchedEffect(ownerSessionGeneration, currentUser?.isPlatformOwner) {
+        founderBriefingRequestToken = null
+        founderBriefingSheet = null; founderBriefingModeInFlight = null
+        founderBriefingFeedbackMessage = null; founderBriefingFeedbackIsError = false
+    }
     fun openHomeProductivityCapture(sheet: String) {
+        if (viewModel.reminderCreationState.value.saving || viewModel.captureState.value.saving) return
         if (isQuickActionCoolingDown) return
         isQuickActionCoolingDown = true
         // Productivity capture is for signed-in users (direct Firestore). Do not gate on AI / workflow
@@ -410,8 +410,9 @@ fun HomeScreen(
             isQuickActionCoolingDown = false
         }
     }
-    LaunchedEffect(homeProductivitySheetRequest) {
+    LaunchedEffect(homeProductivitySheetRequest, reminderCreation.saving, captureState.saving) {
         val request = homeProductivitySheetRequest ?: return@LaunchedEffect
+        if (reminderCreation.saving || captureState.saving) return@LaunchedEffect
         activeProductivitySheet = request
         AppContainer.clearHomeProductivitySheetRequest()
     }
@@ -475,9 +476,6 @@ fun HomeScreen(
                     secondaryAlpha = 0.012f,
                 ),
         ) {
-            HomeMapBackdrop(
-                modifier = Modifier.fillMaxSize(),
-            )
             BoxWithConstraints(
                 modifier = Modifier.fillMaxSize(),
             ) {
@@ -495,83 +493,55 @@ fun HomeScreen(
                         .align(Alignment.TopCenter)
                         .testTag("home.root"),
                     state = listState,
-                    contentPadding = skydownContentPadding(innerPadding),
+                    contentPadding = PaddingValues(
+                        start = SkydownUiTokens.screenHorizontalPadding,
+                        end = SkydownUiTokens.screenHorizontalPadding,
+                        top = innerPadding.calculateTopPadding(),
+                        bottom = innerPadding.calculateBottomPadding() + SkydownUiTokens.screenBottomPadding),
                     verticalArrangement = Arrangement.spacedBy(sectionSpacing),
                 ) {
                 item {
-                    val homeAtmosphereBg = colorScheme.background
                     Column(
                         Modifier
-                            .fillMaxWidth()
-                            .drawBehind {
-                                val h = size.height
-                                if (h <= 0f) return@drawBehind
-                                val wash = Brush.verticalGradient(
-                                    colorStops = arrayOf(
-                                        0f to homeAccent.copy(alpha = 0.024f),
-                                        0.45f to homeMysticAccent.copy(alpha = 0.014f),
-                                        0.8f to homeSpotifyAccent.copy(alpha = 0.010f),
-                                        1f to homeAtmosphereBg,
-                                    ),
-                                    startY = 0f,
-                                    endY = h,
-                                )
-                                drawRect(wash)
-                            },
+                            .fillMaxWidth(),
                     ) {
-                        Spacer(Modifier.height(6.dp))
-                        HomeAnimatedItem(order = 0) {
-                            Column(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
-                                BrandHeroCard(
-                                    eyebrow = screenHeaderSettings.homeEyebrow.ifBlank { "SKY OS" },
-                                    title = screenHeaderSettings.homeTitle.ifBlank { homeGreetingTitle },
-                                    subtitle = screenHeaderSettings.homeSubtitle.ifBlank { homeGreetingSubtitle },
-                                    detail = screenHeaderSettings.homeDetail.ifBlank { homeGreetingDetail },
-                                    backgroundImageUrl = screenHeaderSettings.homeImageUrl.ifBlank { null },
-                                    backgroundImageRes = R.drawable.skydown_collective_home,
-                                    cinematic = true,
-                                    signatureTitle = true,
-                                    accent = homeAccent,
-                                    secondaryAccent = homeMysticAccent,
-                                    marks = listOf(BrandArtwork.System, BrandArtwork.Skydown),
-                                    immersive = true,
-                                    edgeToEdge = true,
-                                    onSurfaceClick = onOpenProfile,
+                        // The edge-to-edge poster must not be clipped by an inset fade layer.
+                        Box {
+                            Column(Modifier.fillMaxWidth()) {
+                                HomeOpeningScene(
+                                    eyebrow = screenHeaderSettings.homeEyebrow.ifBlank { stringResource(R.string.home_cinema_eyebrow) },
+                                    title = screenHeaderSettings.homeTitle.ifBlank { stringResource(R.string.home_cinema_title) },
+                                    subtitle = screenHeaderSettings.homeSubtitle.ifBlank { stringResource(R.string.home_cinema_subtitle) },
+                                    detail = screenHeaderSettings.homeDetail,
+                                    imageUrl = screenHeaderSettings.homeImageUrl.takeIf { it.isNotBlank() },
+                                    modifier = Modifier.homeCinemaBleed(),
+                                    onOpenWork = openFeaturedMusicDestination,
                                 ) {
-                                    Row(
+                                    Column(
                                         modifier = Modifier
                                             .fillMaxWidth()
                                             .padding(top = 8.dp),
-                                        horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingMicro),
+                                        verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingPill),
                                     ) {
-                                        heroPillOrder.forEachIndexed { index, slot ->
-                                            val weight = if (index == 0) 1.3f else 1f
-                                            when (slot) {
-                                                "track" -> Box(
-                                                    modifier = Modifier
-                                                        .weight(weight)
-                                                        .then(
-                                                            if (index == 0) Modifier.padding(end = 3.dp) else Modifier,
-                                                        ),
-                                                ) {
-                                                    BrandPill(
-                                                        text = stringResource(R.string.home_utility_music),
-                                                        tint = heroPillTint("track"),
-                                                        onClick = openMusicDestination,
-                                                    )
-                                                }
-                                                else -> Box(
-                                                    modifier = Modifier
-                                                        .weight(weight)
-                                                        .then(
-                                                            if (index == 0) Modifier.padding(end = 3.dp) else Modifier,
-                                                        ),
-                                                ) {
-                                                    BrandPill(
-                                                        text = stringResource(R.string.home_utility_videos),
-                                                        tint = heroPillTint("video"),
-                                                        onClick = openVideoDestination,
-                                                    )
+                                        val cinemaActionInteraction = remember { MutableInteractionSource() }
+                                        TextButton(onClick = openFeaturedMusicDestination,
+                                            interactionSource = cinemaActionInteraction,
+                                            modifier = Modifier.fillMaxWidth().heightIn(min = 54.dp).testTag("home.music.open"),
+                                            contentPadding = PaddingValues(vertical = 12.dp)) {
+                                            Text(stringResource(R.string.home_cinema_action_music),
+                                                color = colorScheme.onSurface, fontSize = 17.sp,
+                                                fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                                            HomeCinemaActionIndicator(cinemaActionInteraction)
+                                        }
+                                        androidx.compose.material3.HorizontalDivider(color = colorScheme.onSurfaceVariant.copy(alpha = 0.25f))
+                                        featuredArtistPageName?.let { artist ->
+                                            onOpenArtistPage?.let { open ->
+                                                TextButton(onClick = {
+                                                    videoPlayer.stop()
+                                                    currentVideoId = null
+                                                    open(artist)
+                                                }, modifier = Modifier.heightIn(min = 48.dp).testTag("home.artist.open")) {
+                                                    Text(stringResource(R.string.music_journey_artist_named, artist))
                                                 }
                                             }
                                         }
@@ -579,28 +549,16 @@ fun HomeScreen(
                                 }
                             }
                         }
-                        HomeAnimatedItem(order = 1) {
-                            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                                onOpenChats?.let { open ->
-                                    com.nash.skyos.ui.component.DirectChatHomeEntry(onOpen = open)
-                                }
-                                HomeUtilityRow(
-                                    onOpenMusic = openMusicDestination,
-                                    onOpenVideos = openVideoDestination,
-                                    onOpenMerch = onOpenShop ?: onOpenCart,
-                                    onOpenSettings = onOpenSettings,
-                                )
-                            }
-                        }
-                        HomeServicesOverview(
-                            onOpenMerch = onOpenShop ?: onOpenCart,
+                        HomeDestinationAccess(
+                            onOpenFilm = openVideoDestination,
+                            onOpenPieces = onOpenShop ?: onOpenCart,
                             onOpenStudio = onOpenArtistPage?.let { open -> { open("NICMA STUDIO") } },
                         )
                     }
                 }
 
                 item {
-                    HomeAnimatedItem(order = 2) {
+                    HomeAnimatedItem(order = 1) {
                         val homeMediaColorScheme = MaterialTheme.colorScheme
                         Column(
                             modifier = Modifier
@@ -609,33 +567,30 @@ fun HomeScreen(
                             verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingDense),
                         ) {
                             Text(
-                                text = stringResource(R.string.home_section_current),
+                                text = stringResource(R.string.home_composition_media),
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.Medium,
                                 color = homeMediaColorScheme.onSurfaceVariant,
                             )
                         HomeMediaCluster(
                             uiState = uiState,
-                            isTrackPlaying = currentAudioKey == uiState.featuredTrack?.let(::homeTrackAudioKey),
+                            showVideo = homeVideoSelected,
+                            onSelectVideo = { next ->
+                                if (next != homeVideoSelected) {
+                                    if (next) musicPreview.pause()
+                                    videoPlayer.stop()
+                                    currentVideoId = null
+                                    homeVideoSelected = next
+                                }
+                            },
+                            isTrackPlaying = uiState.featuredTrack?.let(previewState::isTrack) == true && previewState.active,
                             isVideoPlaying = currentVideoId == uiState.featuredVideo?.id,
                             player = videoPlayer,
                             onPlayTrackToggle = { track ->
-                                val previewUrl = track.previewUrl
-                                if (previewUrl.isNullOrBlank()) return@HomeMediaCluster
-                                val audioKey = homeTrackAudioKey(track)
-                                if (currentAudioKey == audioKey) {
-                                    audioPlayer.stop()
-                                    audioPlayer.clearMediaItems()
-                                    currentAudioKey = null
-                                } else {
-                                    videoPlayer.pause()
-                                    videoPlayer.seekTo(0)
-                                    currentVideoId = null
-                                    audioPlayer.setMediaItem(MediaItem.fromUri(previewUrl))
-                                    audioPlayer.prepare()
-                                    audioPlayer.play()
-                                    currentAudioKey = audioKey
-                                }
+                                videoPlayer.pause()
+                                videoPlayer.seekTo(0)
+                                currentVideoId = null
+                                musicPreview.toggle(track, featuredArtistPageName)
                             },
                             onPlayVideoToggle = { video ->
                                 val playbackUrl = video.nativePlaybackUrl
@@ -645,9 +600,7 @@ fun HomeScreen(
                                     videoPlayer.seekTo(0)
                                     currentVideoId = null
                                 } else {
-                                    audioPlayer.stop()
-                                    audioPlayer.clearMediaItems()
-                                    currentAudioKey = null
+                                    musicPreview.pause()
                                     videoPlayer.setMediaItem(MediaItem.fromUri(playbackUrl))
                                     videoPlayer.prepare()
                                     videoPlayer.play()
@@ -655,6 +608,8 @@ fun HomeScreen(
                                 }
                             },
                             onOpenSpotify = { track ->
+                                musicPreview.pause()
+                                videoPlayer.pause()
                                 openTrackInSpotify(
                                     context = context,
                                     spotifyArtistId = track.spotifyArtistId,
@@ -663,9 +618,7 @@ fun HomeScreen(
                                 )
                             },
                             onOpenVideoHub = { video ->
-                                audioPlayer.stop()
-                                audioPlayer.clearMediaItems()
-                                currentAudioKey = null
+                                musicPreview.pause()
                                 videoPlayer.pause()
                                 videoPlayer.seekTo(0)
                                 currentVideoId = null
@@ -675,6 +628,7 @@ fun HomeScreen(
                             onOpenOriginal = { video ->
                                 val originalUrl = video.openUrl.trim().ifBlank { video.inlineEmbedUrl.trim() }
                                 if (originalUrl.isBlank()) return@HomeMediaCluster
+                                musicPreview.pause()
                                 videoPlayer.pause()
                                 videoPlayer.seekTo(0)
                                 currentVideoId = null
@@ -692,24 +646,21 @@ fun HomeScreen(
                         verticalArrangement = Arrangement.spacedBy(sectionSpacing),
                     ) {
                         HomeAnimatedItem(order = 3) {
-                            var showsArtistLinks by rememberSaveable { mutableStateOf(false) }
-                            Column(verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingCompact)) {
-                                BrandActionButton(
-                                    text = stringResource(if (showsArtistLinks) R.string.home_artist_links_hide else R.string.home_artist_links_title),
-                                    onClick = { showsArtistLinks = !showsArtistLinks },
-                                    accent = MaterialTheme.colorScheme.primary,
-                                    filled = false,
-                                    modifier = Modifier.fillMaxWidth().testTag("home.artist_links.expand"),
-                                )
-                            if (showsArtistLinks) {
-                            HomeArtistSocialLinksRow(
-                                onOpenMusic = openMusicDestination,
-                                onOpenArtistPage = onOpenArtistPage,
-                            )
-                            }
+                            Column(verticalArrangement = Arrangement.spacedBy(sectionSpacing)) {
+                                onOpenChats?.let { open ->
+                                    com.nash.skyos.ui.component.DirectChatHomeEntry(onOpen = open)
+                                }
                             }
                         }
                         HomeAnimatedItem(order = 4) {
+                            HomeCompositionDisclosure(
+                                title = stringResource(R.string.home_composition_workspace),
+                                summary = stringResource(R.string.home_composition_workspace_summary),
+                                expanded = workspaceExpanded || workspaceNeedsAttention,
+                                canCollapse = !workspaceNeedsAttention,
+                                onToggle = { workspaceExpanded = !workspaceExpanded },
+                                tag = "home.workspace.expand",
+                            ) {
                             HomeProductivityOverviewCard(
                                 remindersToday = uiState.dueTodayReminders,
                                 remindersUpcoming = uiState.upcomingReminders,
@@ -725,7 +676,10 @@ fun HomeScreen(
                                     }
                                     founderBriefingFeedbackMessage = null
                                     founderBriefingModeInFlight = mode
+                                    val requestToken = java.util.UUID.randomUUID().toString()
+                                    founderBriefingRequestToken = requestToken
                                     coroutineScope.launch {
+                                        if (founderBriefingRequestToken != requestToken) return@launch
                                         val uid = FirebaseAuth.getInstance().currentUser?.uid
                                         if (uid.isNullOrBlank()) {
                                             founderBriefingModeInFlight = null
@@ -738,9 +692,16 @@ fun HomeScreen(
                                             ).show()
                                             return@launch
                                         }
+                                        val lease = com.nash.skyos.data.AppSessionStore.captureSession(uid)
+                                        if (lease == null) { founderBriefingModeInFlight = null; return@launch }
                                         val result = try {
-                                            requestFounderBriefingFromCallable(context = context, uid = uid, mode = mode)
+                                            val response = requestFounderBriefingFromCallable(context = context, uid = uid, mode = mode)
+                                            if (founderBriefingRequestToken != requestToken || !com.nash.skyos.data.AppSessionStore.isCurrent(lease) ||
+                                                AppContainer.currentUser.value?.isPlatformOwner != true) return@launch
+                                            response
                                         } catch (error: Throwable) {
+                                            if (founderBriefingRequestToken != requestToken || !com.nash.skyos.data.AppSessionStore.isCurrent(lease) ||
+                                                AppContainer.currentUser.value?.isPlatformOwner != true) return@launch
                                             founderBriefingModeInFlight = null
                                             val message = error.message?.trim().takeUnless { it.isNullOrBlank() }
                                                 ?: founderBriefingErrorUnavailable
@@ -808,6 +769,21 @@ fun HomeScreen(
                                     viewModel.refresh()
                                 },
                             )
+                            }
+                        }
+                        HomeCompositionDisclosure(
+                            title = stringResource(R.string.home_composition_world_projects),
+                            summary = stringResource(R.string.home_composition_world_summary),
+                            expanded = worldExpanded,
+                            onToggle = { worldExpanded = !worldExpanded },
+                            tag = "home.world.expand",
+                        ) {
+                            HomeServicesOverview(onOpenMerch = onOpenShop ?: onOpenCart,
+                                onOpenStudio = onOpenArtistPage?.let { open -> { open("NICMA STUDIO") } })
+                            com.nash.skyos.ui.component.HomeHorizonStatement()
+                            HomeArtistLinksAccess(artistLinksExpanded, { artistLinksExpanded = !artistLinksExpanded }) {
+                                HomeArtistSocialLinksRow(onOpenMusic = openMusicDestination, onOpenArtistPage = onOpenArtistPage)
+                            }
                         }
                     }
                 }
@@ -835,11 +811,19 @@ fun HomeScreen(
                 )
             }
 
-            if (activeProductivitySheet != null) {
+            if (activeProductivitySheet != null && reminderDraftCurrent) {
                 val sheetType = activeProductivitySheet
+                val reminderSaving = (sheetType == "reminder" && reminderCreation.saving) || captureState.saving
+                val windowHeightPx = LocalWindowInfo.current.containerSize.height
+                val reminderHeight = with(LocalDensity.current) { windowHeightPx.toDp() } * 0.8f
+                val reminderScroll = rememberScrollState()
                 ModalBottomSheet(
-                    onDismissRequest = { activeProductivitySheet = null },
-                    sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+                    onDismissRequest = { if (!reminderSaving) {
+                        if (activeProductivitySheet == "reminder") reminderTitleDraft = ""
+                        activeProductivitySheet = null
+                    } },
+                    sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true,
+                        confirmValueChange = { it != androidx.compose.material3.SheetValue.Hidden || (!viewModel.reminderCreationState.value.saving && !viewModel.captureState.value.saving) }),
                     shape = skydownPremiumSheetShape(),
                     containerColor = skydownPremiumSheetContainerColor(),
                     contentColor = skydownPremiumSheetContentColor(),
@@ -850,20 +834,25 @@ fun HomeScreen(
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
+                            .then(if (sheetType in listOf("reminder", "task", "note")) Modifier.heightIn(max = reminderHeight).imePadding().verticalScroll(reminderScroll) else Modifier)
                             .padding(horizontal = SkydownUiTokens.cardPadding, vertical = SkydownUiTokens.stackSpacingCompact),
                         verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingPill),
                     ) {
+                        if (captureState.failed && sheetType in listOf("task", "note") && captureState.collection == sheetType + "s") {
+                            Text(stringResource(R.string.home_reminder_form_unconfirmed), color = MaterialTheme.colorScheme.error)
+                        }
                         when (sheetType) {
                             "reminder" -> {
-                                HomeReminderCaptureSheet(
-                                    titleDraft = reminderTitleDraft,
-                                    onTitleChange = { reminderTitleDraft = it },
-                                    viewModel = viewModel,
-                                    onDone = {
-                                        reminderTitleDraft = ""
-                                        activeProductivitySheet = null
-                                    },
-                                )
+                                if (reminderDraftCurrent) key(currentUser?.id, ownerSessionGeneration) {
+                                    com.nash.skyos.ui.component.HomeReminderCaptureSheet(
+                                        title = reminderTitleDraft, onTitle = { reminderTitleDraft = it },
+                                        saving = reminderCreation.saving, error = reminderCreation.error,
+                                        onCreate = { title, due -> viewModel.createReminder(title, due) {
+                                            if (activeProductivitySheet == "reminder" && reminderTitleDraft.trim() == title) {
+                                                reminderTitleDraft = ""; activeProductivitySheet = null
+                                            }
+                                        } }, onCancel = { reminderTitleDraft = ""; activeProductivitySheet = null })
+                                }
                             }
                             "reminder_manage" -> {
                                 Column(
@@ -948,7 +937,7 @@ fun HomeScreen(
                                     ) {
                                         BrandActionButton(
                                             text = stringResource(R.string.home_sheet_reminder_pick_date),
-                                            onClick = { taskShowDatePicker = true },
+                                            onClick = { focusManager.clearFocus(force = true); keyboardController?.hide(); taskShowDatePicker = true },
                                             accent = MaterialTheme.colorScheme.primary,
                                             modifier = Modifier.weight(1f),
                                             filled = false,
@@ -956,7 +945,7 @@ fun HomeScreen(
                                         )
                                         BrandActionButton(
                                             text = stringResource(R.string.home_sheet_reminder_pick_time),
-                                            onClick = { taskShowTimePicker = true },
+                                            onClick = { focusManager.clearFocus(force = true); keyboardController?.hide(); taskShowTimePicker = true },
                                             accent = MaterialTheme.colorScheme.primary,
                                             modifier = Modifier.weight(1f),
                                             filled = false,
@@ -970,19 +959,27 @@ fun HomeScreen(
                                         val title = taskTitleDraft.trim()
                                         if (title.isBlank()) return@BrandActionButton
                                         val due = if (taskUseDue) java.util.Date(taskDueMillis) else null
-                                        viewModel.createTask(title, taskDetailDraft, due)
-                                        taskTitleDraft = ""
-                                        taskDetailDraft = ""
-                                        taskUseDue = false
-                                        activeProductivitySheet = null
+                                        focusManager.clearFocus(force = true)
+                                        keyboardController?.hide()
+                                        val details = taskDetailDraft
+                                        viewModel.createTask(title, details, due) {
+                                            if (activeProductivitySheet == "task" && taskTitleDraft.trim() == title && taskDetailDraft == details &&
+                                                (if (taskUseDue) taskDueMillis else null) == due?.time) {
+                                                taskTitleDraft = ""
+                                                taskDetailDraft = ""
+                                                taskUseDue = false
+                                                activeProductivitySheet = null
+                                            }
+                                        }
                                     },
                                     accent = MaterialTheme.colorScheme.tertiary,
                                     modifier = Modifier.fillMaxWidth(),
                                     enabled = taskTitleDraft.isNotBlank(),
+                                    isLoading = captureState.saving,
                                 )
                                 if (taskShowDatePicker) {
                                     val datePickerState = rememberDatePickerState(
-                                        initialSelectedDateMillis = taskDueMillis,
+                                        initialSelectedDateMillis = com.nash.skyos.productivity.ReminderDateSelection.initialDay(taskDueMillis),
                                     )
                                     DatePickerDialog(
                                         onDismissRequest = { taskShowDatePicker = false },
@@ -991,12 +988,7 @@ fun HomeScreen(
                                                 text = stringResource(android.R.string.ok),
                                                 onClick = {
                                                     datePickerState.selectedDateMillis?.let { selectedDay ->
-                                                        val cur = java.util.Calendar.getInstance().apply { timeInMillis = taskDueMillis }
-                                                        val pick = java.util.Calendar.getInstance().apply { timeInMillis = selectedDay }
-                                                        cur.set(java.util.Calendar.YEAR, pick.get(java.util.Calendar.YEAR))
-                                                        cur.set(java.util.Calendar.MONTH, pick.get(java.util.Calendar.MONTH))
-                                                        cur.set(java.util.Calendar.DAY_OF_MONTH, pick.get(java.util.Calendar.DAY_OF_MONTH))
-                                                        taskDueMillis = cur.timeInMillis
+                                                        taskDueMillis = com.nash.skyos.productivity.ReminderDateSelection.applyingDay(taskDueMillis, selectedDay)
                                                     }
                                                     taskShowDatePicker = false
                                                 },
@@ -1024,7 +1016,7 @@ fun HomeScreen(
                                         val timeState = rememberTimePickerState(
                                             initialHour = cal.get(java.util.Calendar.HOUR_OF_DAY),
                                             initialMinute = cal.get(java.util.Calendar.MINUTE),
-                                            is24Hour = true,
+                                            is24Hour = android.text.format.DateFormat.is24HourFormat(context),
                                         )
                                         TimePickerDialog(
                                             onDismissRequest = { taskShowTimePicker = false },
@@ -1144,14 +1136,20 @@ fun HomeScreen(
                                         val title = noteTitleDraft.trim()
                                         val content = noteContentDraft.trim()
                                         if (title.isBlank() && content.isBlank()) return@BrandActionButton
-                                        viewModel.createNote(title, content)
-                                        noteTitleDraft = ""
-                                        noteContentDraft = ""
-                                        activeProductivitySheet = null
+                                        focusManager.clearFocus(force = true)
+                                        keyboardController?.hide()
+                                        viewModel.createNote(title, content) {
+                                            if (activeProductivitySheet == "note" && noteTitleDraft.trim() == title && noteContentDraft.trim() == content) {
+                                                noteTitleDraft = ""
+                                                noteContentDraft = ""
+                                                activeProductivitySheet = null
+                                            }
+                                        }
                                     },
                                     accent = MaterialTheme.colorScheme.primary,
                                     modifier = Modifier.fillMaxWidth(),
                                     enabled = noteTitleDraft.isNotBlank() || noteContentDraft.isNotBlank(),
+                                    isLoading = captureState.saving,
                                 )
                             }
                         }
@@ -1470,269 +1468,12 @@ private fun <T> HomeManageableListSheet(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun HomeReminderCaptureSheet(
-    titleDraft: String,
-    onTitleChange: (String) -> Unit,
-    viewModel: HomeViewModel,
-    onDone: () -> Unit,
-) {
-    val focusManager = LocalFocusManager.current
-    val keyboardController = LocalSoftwareKeyboardController.current
-    var dueMillis by remember { mutableLongStateOf(System.currentTimeMillis() + 3_600_000L) }
-    var showDatePicker by remember { mutableStateOf(false) }
-    var showTimePicker by remember { mutableStateOf(false) }
-    val whenFormatter = remember {
-        DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT, Locale.getDefault())
-    }
-
-    Text(stringResource(R.string.home_quick_create_reminder), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-    Text(
-        stringResource(R.string.home_sheet_reminder_hint),
-        style = MaterialTheme.typography.labelSmall,
-        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.72f),
-    )
-    SkydownPremiumTextField(
-        value = titleDraft,
-        onValueChange = onTitleChange,
-        label = stringResource(R.string.home_sheet_reminder_title_hint),
-        modifier = Modifier.fillMaxWidth(),
-        singleLine = true,
-        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-        keyboardActions = KeyboardActions(
-            onDone = {
-                focusManager.clearFocus(force = true)
-                keyboardController?.hide()
-            },
-        ),
-    )
-    Text(
-        text = stringResource(R.string.home_sheet_reminder_when),
-        style = MaterialTheme.typography.labelMedium,
-        fontWeight = FontWeight.SemiBold,
-        modifier = Modifier.padding(top = 4.dp),
-    )
-    Text(
-        text = whenFormatter.format(Date(dueMillis)),
-        style = MaterialTheme.typography.bodyMedium,
-        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.88f),
-    )
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingMicro),
-    ) {
-        BrandActionButton(
-            text = stringResource(R.string.home_sheet_reminder_pick_date),
-            onClick = { showDatePicker = true },
-            accent = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.weight(1f),
-            filled = false,
-            compact = true,
-        )
-        BrandActionButton(
-            text = stringResource(R.string.home_sheet_reminder_pick_time),
-            onClick = { showTimePicker = true },
-            accent = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.weight(1f),
-            filled = false,
-            compact = true,
-        )
-    }
-    BrandActionButton(
-        text = stringResource(R.string.home_sheet_add),
-        onClick = {
-            val title = titleDraft.trim()
-            if (title.isBlank()) return@BrandActionButton
-            viewModel.createReminder(title, Date(dueMillis))
-            onDone()
-        },
-        accent = MaterialTheme.colorScheme.tertiary,
-        modifier = Modifier.fillMaxWidth(),
-        enabled = titleDraft.isNotBlank(),
-    )
-
-    if (showDatePicker) {
-        val datePickerState = rememberDatePickerState(initialSelectedDateMillis = dueMillis)
-        DatePickerDialog(
-            onDismissRequest = { showDatePicker = false },
-            confirmButton = {
-                BrandActionButton(
-                    text = stringResource(android.R.string.ok),
-                    onClick = {
-                        datePickerState.selectedDateMillis?.let { selectedDay ->
-                            val cur = Calendar.getInstance().apply { timeInMillis = dueMillis }
-                            val pick = Calendar.getInstance().apply { timeInMillis = selectedDay }
-                            cur.set(Calendar.YEAR, pick.get(Calendar.YEAR))
-                            cur.set(Calendar.MONTH, pick.get(Calendar.MONTH))
-                            cur.set(Calendar.DAY_OF_MONTH, pick.get(Calendar.DAY_OF_MONTH))
-                            dueMillis = cur.timeInMillis
-                        }
-                        showDatePicker = false
-                    },
-                    accent = MaterialTheme.colorScheme.primary,
-                    filled = false,
-                    compact = true,
-                )
-            },
-            dismissButton = {
-                BrandActionButton(
-                    text = stringResource(R.string.common_cancel),
-                    onClick = { showDatePicker = false },
-                    accent = MaterialTheme.colorScheme.primary,
-                    filled = false,
-                    compact = true,
-                )
-            },
-        ) {
-            DatePicker(state = datePickerState)
-        }
-    }
-
-    if (showTimePicker) {
-        key(dueMillis) {
-            val cal = Calendar.getInstance().apply { timeInMillis = dueMillis }
-            val timeState = rememberTimePickerState(
-                initialHour = cal.get(Calendar.HOUR_OF_DAY),
-                initialMinute = cal.get(Calendar.MINUTE),
-                is24Hour = true,
-            )
-            TimePickerDialog(
-                onDismissRequest = { showTimePicker = false },
-                confirmButton = {
-                    BrandActionButton(
-                        text = stringResource(android.R.string.ok),
-                        onClick = {
-                            val c = Calendar.getInstance().apply { timeInMillis = dueMillis }
-                            c.set(Calendar.HOUR_OF_DAY, timeState.hour)
-                            c.set(Calendar.MINUTE, timeState.minute)
-                            dueMillis = c.timeInMillis
-                            showTimePicker = false
-                        },
-                        accent = MaterialTheme.colorScheme.primary,
-                        filled = false,
-                        compact = true,
-                    )
-                },
-                dismissButton = {
-                    BrandActionButton(
-                        text = stringResource(R.string.common_cancel),
-                        onClick = { showTimePicker = false },
-                        accent = MaterialTheme.colorScheme.primary,
-                        filled = false,
-                        compact = true,
-                    )
-                },
-                title = {
-                    Text(stringResource(R.string.home_sheet_reminder_pick_time))
-                },
-            ) {
-                TimePicker(state = timeState)
-            }
-        }
-    }
-}
 
 @Composable
 private fun HomeServicesOverview(onOpenMerch: () -> Unit, onOpenStudio: (() -> Unit)?) {
     var showsProjectDraft by rememberSaveable { mutableStateOf(false) }
     if (showsProjectDraft) ProjectInquiryDraftDialog(onDismiss = { showsProjectDraft = false })
     com.nash.skyos.ui.component.HomeBrandChapters(onOpenMerch, onOpenStudio, { showsProjectDraft = true })
-}
-
-@Composable
-private fun HomeUtilityRow(
-    onOpenMusic: () -> Unit,
-    onOpenVideos: () -> Unit,
-    onOpenMerch: () -> Unit,
-    onOpenSettings: () -> Unit,
-) {
-    val colorScheme = MaterialTheme.colorScheme
-    data class UtilityItem(
-        val id: String,
-        val label: String,
-        val icon: ImageVector,
-        val action: () -> Unit,
-    )
-    val items = listOf(
-        UtilityItem("music", stringResource(R.string.home_utility_music), Icons.Default.MusicNote, onOpenMusic),
-        UtilityItem("videos", stringResource(R.string.home_utility_videos), Icons.Default.Movie, onOpenVideos),
-        UtilityItem("merch", stringResource(R.string.home_utility_merch), Icons.Default.ShoppingBag, onOpenMerch),
-        UtilityItem("settings", stringResource(R.string.home_utility_settings), Icons.Default.Settings, onOpenSettings),
-    ).filter { it.id != "music" && it.id != "videos" }
-    val utilityTint: (String) -> Color = { id ->
-        when (id) {
-            "music" -> colorScheme.skydownAccent().copy(alpha = 0.94f)
-            "videos" -> colorScheme.skydownAccentHighlight().copy(alpha = 0.94f)
-            "merch" -> colorScheme.skydownAccentMystic().copy(alpha = 0.94f)
-            else -> colorScheme.onSurface.copy(alpha = 0.76f)
-        }
-    }
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(top = 4.dp),
-        verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingMicro),
-    ) {
-        com.nash.skyos.ui.component.HomeHorizonStatement()
-        Text(
-            text = stringResource(R.string.home_explore_title),
-            style = MaterialTheme.typography.labelSmall,
-            fontWeight = FontWeight.Medium,
-            color = colorScheme.onSurfaceVariant,
-        )
-        BoxWithConstraints(Modifier.fillMaxWidth()) {
-        val columns = if (LocalDensity.current.fontScale >= 1.5f) 1 else ((maxWidth + 10.dp) / 270.dp).toInt().coerceAtLeast(1)
-        Column(verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingPill)) {
-        items.chunked(columns).forEach { group ->
-            Row(horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingPill)) {
-                group.forEach { item ->
-                    HomeDestinationCard(item.label, item.icon, utilityTint(item.id), item.action,
-                        Modifier.weight(1f).testTag("home.utility.${item.id}"))
-                }
-                if (group.size < columns) Spacer(Modifier.weight(1f))
-            }
-        }
-        }
-        }
-    }
-}
-
-@Composable
-private fun HomeDestinationCard(
-    label: String,
-    icon: ImageVector,
-    tint: Color,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val view = LocalView.current
-    val scheme = MaterialTheme.colorScheme
-    val interactionSource = remember { MutableInteractionSource() }
-    val reduceMotion = rememberSkydownReduceMotion()
-    val shape = RoundedCornerShape(SkydownUiTokens.cardCornerRadius)
-    Row(
-        modifier = modifier
-            .then(if (reduceMotion) Modifier else Modifier.skydownPressable(interactionSource))
-            .clip(shape)
-            .background(scheme.skydownCardBackground())
-            .border(SkydownUiTokens.elevationHairline, scheme.onSurfaceVariant.copy(alpha = 0.18f), shape)
-            .clickable(interactionSource = interactionSource, indication = null, role = Role.Button) {
-                view.performSkydownHaptic(SkydownHapticKind.Selection)
-                onClick()
-            }
-            .heightIn(min = SkydownUiTokens.destinationCardMinimumHeight)
-            .padding(SkydownUiTokens.cardPadding),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingPill),
-    ) {
-        Icon(icon, contentDescription = null, tint = tint,
-            modifier = Modifier.size(SkydownUiTokens.portalChipIconSurfaceSize))
-        Text(label, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold,
-            color = scheme.onSurface, modifier = Modifier.weight(1f))
-        Icon(Icons.Default.ChevronRight, contentDescription = null, tint = scheme.onSurfaceVariant,
-            modifier = Modifier.size(SkydownUiTokens.buttonCompactIconSize))
-    }
 }
 
 @Composable
@@ -1958,44 +1699,12 @@ private fun HomeProductivityOverviewCard(
         )
         if (syncPaused || !recoverableError.isNullOrBlank()) {
             Spacer(modifier = Modifier.height(6.dp))
-            SkydownPremiumInlineSurface(
-                shape = RoundedCornerShape(SkydownUiTokens.pillSoftRadius),
-                accent = MaterialTheme.colorScheme.primary,
-            ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(
-                            horizontal = SkydownUiTokens.inlinePanelHorizontalPadding,
-                            vertical = SkydownUiTokens.inlinePanelVerticalPadding,
-                        ),
-                    horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingTick),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Refresh,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.84f),
-                        modifier = Modifier.size(SkydownUiTokens.inlinePanelIconSize),
-                    )
-                    Text(
-                        text = recoverableError?.takeIf { it.isNotBlank() }
-                            ?: stringResource(R.string.home_recovery_sync_paused),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.74f),
-                        modifier = Modifier.weight(1f),
-                    )
-                    BrandActionButton(
-                        text = stringResource(R.string.common_retry),
-                        onClick = onRetryRecovery,
-                        accent = MaterialTheme.colorScheme.primary,
-                        filled = false,
-                        compact = true,
-                    )
-                }
-            }
+            com.nash.skyos.ui.component.HomeSyncFeedback(
+                message = recoverableError?.takeIf { it.isNotBlank() } ?: stringResource(R.string.home_recovery_sync_paused),
+                onRetry = onRetryRecovery,
+            )
         }
-        if (hasNoProductivitySignals) {
+        if (hasNoProductivitySignals && !syncPaused && recoverableError.isNullOrBlank()) {
             Spacer(modifier = Modifier.height(6.dp))
             SkydownPremiumInlineSurface(
                 shape = RoundedCornerShape(SkydownUiTokens.pillSoftRadius),
@@ -2071,24 +1780,19 @@ private fun HomeProductivityOverviewCard(
             exit = fadeOut(exitSpec) + shrinkVertically(animationSpec = exitSizeSpec),
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingHairline)) {
-                val rCount = remindersToday.size + remindersUpcoming.size
-                Row(
-                    modifier = Modifier.clickable {
+                TextButton(
+                    modifier = Modifier.heightIn(min = 48.dp),
+                    onClick = {
                         view.performSkydownHaptic(SkydownHapticKind.Selection)
                         showsExtendedSignals = true
                     },
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     Text(
                         text = stringResource(
-                            R.string.home_productivity_collapse_summary,
+                            R.string.home_productivity_more_sections_count,
                             hiddenSectionCount,
-                            rCount,
-                            openTasks.size,
-                            recentNotes.size,
                         ),
-                        style = MaterialTheme.typography.labelSmall,
+                        style = MaterialTheme.typography.bodyMedium,
                         fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.58f),
                     )
@@ -2099,19 +1803,22 @@ private fun HomeProductivityOverviewCard(
                     horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingHairline),
                 ) {
                     HomeCollapsedMetricChip(
-                        title = stringResource(R.string.home_productivity_upcoming),
+                        title = stringResource(R.string.home_capture_upcoming),
+                        icon = Icons.Default.Schedule,
                         count = remindersUpcoming.size,
                         onClick = onOpenUpcoming,
                         modifier = Modifier.weight(1f),
                     )
                     HomeCollapsedMetricChip(
-                        title = stringResource(R.string.home_productivity_open_tasks),
+                        title = stringResource(R.string.home_capture_tasks),
+                        icon = Icons.Default.CheckCircle,
                         count = openTasks.size,
                         onClick = onOpenTasks,
                         modifier = Modifier.weight(1f),
                     )
                     HomeCollapsedMetricChip(
-                        title = stringResource(R.string.home_productivity_recent_notes),
+                        title = stringResource(R.string.home_capture_notes),
+                        icon = Icons.Default.EditNote,
                         count = recentNotes.size,
                         onClick = onOpenNotes,
                         modifier = Modifier.weight(1f),
@@ -2124,16 +1831,13 @@ private fun HomeProductivityOverviewCard(
             enter = fadeIn(enterSpec),
             exit = fadeOut(exitSpec),
         ) {
-            Text(
-                text = stringResource(R.string.home_productivity_show_less_sections),
-                style = MaterialTheme.typography.labelSmall,
-                fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.58f),
-                modifier = Modifier.clickable {
+            TextButton(
+                modifier = Modifier.heightIn(min = 48.dp),
+                onClick = {
                     view.performSkydownHaptic(SkydownHapticKind.Selection)
                     showsExtendedSignals = false
                 },
-            )
+            ) { Text(stringResource(R.string.home_productivity_show_less_sections)) }
         }
         Spacer(modifier = Modifier.height(6.dp))
         HomeSectionEyebrow(
@@ -2141,23 +1845,7 @@ private fun HomeProductivityOverviewCard(
             emphasis = HomeSectionEyebrowEmphasis.Subtle,
         )
         Spacer(modifier = Modifier.height(10.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingMicro)) {
-            HomeQuickActionChip(
-                text = stringResource(R.string.home_quick_create_reminder),
-                onClick = onCreateReminder,
-                modifier = Modifier.weight(1f),
-            )
-            HomeQuickActionChip(
-                text = stringResource(R.string.home_quick_create_task),
-                onClick = onCreateTask,
-                modifier = Modifier.weight(1f),
-            )
-            HomeQuickActionChip(
-                text = stringResource(R.string.home_quick_create_note),
-                onClick = onCreateNote,
-                modifier = Modifier.weight(1f),
-            )
-        }
+        HomeCaptureShortcuts(onCreateReminder, onCreateTask, onCreateNote)
         if (onRequestFounderBriefing != null) {
             Spacer(modifier = Modifier.height(8.dp))
             HomeOwnerWorkflowRow(
@@ -2191,6 +1879,7 @@ private fun HomeSectionEyebrow(
 @Composable
 private fun HomeCollapsedMetricChip(
     title: String,
+    icon: ImageVector,
     count: Int,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -2206,16 +1895,20 @@ private fun HomeCollapsedMetricChip(
             onClick()
         },
     ) {
-        Row(
+        Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(
                     horizontal = SkydownUiTokens.segmentCenteredHorizontalPadding,
                     vertical = SkydownUiTokens.linkCompactVerticalPadding,
                 ),
-            horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingTick),
-            verticalAlignment = Alignment.CenterVertically,
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
         ) {
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                Icon(icon, null, Modifier.size(18.dp))
+                HomeCountBadge(count = count)
+            }
             Text(
                 text = title,
                 style = MaterialTheme.typography.labelSmall,
@@ -2224,7 +1917,6 @@ private fun HomeCollapsedMetricChip(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-            HomeCountBadge(count = count)
         }
     }
 }
@@ -2248,27 +1940,10 @@ private fun HomeOwnerWorkflowRow(
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f),
         )
-        if (founderBriefingModeInFlight != null) {
-            SkydownPremiumLinearProgress(
-                modifier = Modifier.fillMaxWidth(),
-                accent = MaterialTheme.colorScheme.primary,
-            )
-            Text(
-                text = stringResource(R.string.home_owner_workflows_progress),
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.primary,
-            )
-        } else if (!founderBriefingFeedbackMessage.isNullOrBlank()) {
-            Text(
-                text = founderBriefingFeedbackMessage,
-                style = MaterialTheme.typography.labelSmall,
-                color = if (founderBriefingFeedbackIsError) {
-                    MaterialTheme.colorScheme.error
-                } else {
-                    MaterialTheme.colorScheme.primary
-                },
-            )
-        }
+        com.nash.skyos.ui.component.HomeBriefingFeedback(
+            loading = founderBriefingModeInFlight != null, message = founderBriefingFeedbackMessage,
+            failed = founderBriefingFeedbackIsError,
+        )
         Row(horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingMicro)) {
             HomeQuickActionChip(
                 text = if (founderBriefingModeInFlight == FounderBriefingMode.Private) {
@@ -2486,12 +2161,12 @@ private fun HomeCountBadge(count: Int) {
 @Composable
 private fun HomeQuickActionChip(
     text: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
     icon: ImageVector? = null,
     countBadge: Int? = null,
-    onClick: () -> Unit,
     enabled: Boolean = true,
     isLoading: Boolean = false,
-    modifier: Modifier = Modifier,
 ) {
     val accessibilityLabel = remember(text, countBadge) {
         if (countBadge != null) "$text, $countBadge" else text
@@ -2572,94 +2247,12 @@ private fun HomeQuickActionChip(
     }
 }
 
-@Composable
-private fun HomeLiveSignalSurface(
-    hasTrackSignal: Boolean,
-    hasVideoSignal: Boolean,
-    trackName: String?,
-    videoName: String?,
-    aiUsageWarning: String? = null,
-    creatorLimitZone: Boolean? = null,
-    agentRunning: Boolean? = null,
-    workflowWaiting: Boolean? = null,
-    newOrderHint: String? = null,
-    syncPaused: Boolean? = null,
-    recoverableError: String? = null,
-    contentSignal: String? = null,
-) {
-    val missingCount = listOf(hasTrackSignal, hasVideoSignal).count { !it }
-    val nowText = when {
-        hasTrackSignal && !trackName.isNullOrBlank() -> stringResource(R.string.home_live_now_music, trackName)
-        hasVideoSignal && !videoName.isNullOrBlank() -> stringResource(R.string.home_live_now_visual, videoName)
-        else -> stringResource(R.string.home_live_now_empty)
-    }
-    val nextText = when {
-        !hasTrackSignal -> stringResource(R.string.home_live_next_track)
-        !hasVideoSignal -> stringResource(R.string.home_live_next_video)
-        else -> stringResource(R.string.home_live_next_focus)
-    }
-    val riskText = if (missingCount > 0) {
-        stringResource(R.string.home_live_risk, missingCount)
-    } else {
-        null
-    }
-    val contentFederatedLine = contentSignal
-        ?.takeIf { it.isNotBlank() }
-        ?.let { stringResource(R.string.home_federated_content, it) }
-    val federatedSignals = buildList {
-        aiUsageWarning?.takeIf { it.isNotBlank() }
-            ?.let { add(stringResource(R.string.home_signal_ai_usage, it)) }
-        if (creatorLimitZone == true) add(stringResource(R.string.home_signal_ai_creator_limit))
-        if (agentRunning == true) add(stringResource(R.string.home_signal_ai_agent_running))
-        if (workflowWaiting == true) add(stringResource(R.string.home_signal_ai_workflow_waiting))
-        newOrderHint?.takeIf { it.isNotBlank() }
-            ?.let { add(stringResource(R.string.home_signal_commerce, it)) }
-        if (syncPaused == true) add(stringResource(R.string.home_signal_system_sync_paused))
-        recoverableError?.takeIf { it.isNotBlank() }
-            ?.let { add(stringResource(R.string.home_signal_system_error, it)) }
-        contentFederatedLine?.let { add(it) }
-    }
-    val colorScheme = MaterialTheme.colorScheme
-    SkydownPremiumInlineSurface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 2.dp, vertical = 4.dp),
-        accent = colorScheme.primary,
-        containerAlpha = 0.36f,
-        shape = RoundedCornerShape(SkydownUiTokens.denseRadius),
-    ) {
-        Column(
-            modifier = Modifier.padding(
-                horizontal = SkydownUiTokens.inlinePanelHorizontalPadding,
-                vertical = SkydownUiTokens.inlinePanelVerticalPadding,
-            ),
-            verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingDense),
-        ) {
-            Text(
-                text = stringResource(R.string.home_status_signals),
-                style = MaterialTheme.typography.labelSmall,
-                fontWeight = FontWeight.Medium,
-                color = colorScheme.onSurface.copy(alpha = 0.50f),
-            )
-            Text(nowText, style = MaterialTheme.typography.bodySmall, color = colorScheme.onSurface.copy(alpha = 0.66f))
-            Text(nextText, style = MaterialTheme.typography.bodySmall, color = colorScheme.onSurface.copy(alpha = 0.58f))
-            riskText?.let {
-                Text(it, style = MaterialTheme.typography.bodySmall, color = colorScheme.onSurface.copy(alpha = 0.55f))
-            }
-            federatedSignals.takeIf { it.isNotEmpty() }?.forEach { signal ->
-                Text(
-                    text = signal,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = colorScheme.onSurface.copy(alpha = 0.52f),
-                )
-            }
-        }
-    }
-}
 
 @Composable
 private fun HomeMediaCluster(
     uiState: HomeUiState,
+    showVideo: Boolean,
+    onSelectVideo: (Boolean) -> Unit,
     isTrackPlaying: Boolean,
     isVideoPlaying: Boolean,
     player: ExoPlayer,
@@ -2672,239 +2265,24 @@ private fun HomeMediaCluster(
     Column(
         verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingCompact),
     ) {
-        HomeLatestReleaseCard(
+        HomeMediaSelection(showVideo, onSelectVideo)
+        if (showVideo) {
+            com.nash.skyos.ui.component.ActiveMusicPreviewTransport()
+            HomeLatestVideoCard(
+                uiState = uiState,
+                isPlaying = isVideoPlaying,
+                player = player,
+                onPlayToggle = onPlayVideoToggle,
+                onOpenVideoHub = onOpenVideoHub,
+                onOpenOriginal = onOpenOriginal,
+            )
+        } else {
+        HomeReleasePlaybackCompanion(
             uiState = uiState,
             isPlaying = isTrackPlaying,
             onPlayToggle = onPlayTrackToggle,
             onOpenSpotify = onOpenSpotify,
         )
-        HomeLatestVideoCard(
-            uiState = uiState,
-            isPlaying = isVideoPlaying,
-            player = player,
-            onPlayToggle = onPlayVideoToggle,
-            onOpenVideoHub = onOpenVideoHub,
-            onOpenOriginal = onOpenOriginal,
-        )
-    }
-}
-
-@Composable
-private fun HomeDailyOpsStrip(
-    modifier: Modifier = Modifier,
-    activeSignalCount: Int,
-    totalSignalCount: Int,
-    hasTrackSignal: Boolean,
-    hasVideoSignal: Boolean,
-    onRefresh: () -> Unit,
-    onOpenRelease: () -> Unit,
-    onOpenVideo: () -> Unit,
-) {
-    val colorScheme = MaterialTheme.colorScheme
-    val view = LocalView.current
-    val currentHour = remember { Calendar.getInstance().get(Calendar.HOUR_OF_DAY) }
-    val priorityTarget = if (HomeMediaPriority.choose(hasTrackSignal, hasVideoSignal, currentHour) == HomeMediaPriority.Music) "music" else "visuals"
-    val priorityAccent = when (priorityTarget) {
-        "music" -> colorScheme.skydownSpotify()
-        else -> colorScheme.skydownAccentHighlight()
-    }
-    val priorityTitle = when (priorityTarget) {
-        "music" -> if (hasTrackSignal) {
-            stringResource(R.string.home_dailyops_priority_music_ready)
-        } else {
-            stringResource(R.string.home_dailyops_priority_music_build)
-        }
-        else -> if (hasVideoSignal) {
-            stringResource(R.string.home_dailyops_priority_visuals_ready)
-        } else {
-            stringResource(R.string.home_dailyops_priority_visuals_build)
-        }
-    }
-    val priorityHint = when (priorityTarget) {
-        "music" -> if (hasTrackSignal) {
-            stringResource(R.string.home_dailyops_hint_music_morning)
-        } else {
-            stringResource(R.string.home_dailyops_hint_music_missing)
-        }
-        else -> if (hasVideoSignal) {
-            stringResource(R.string.home_dailyops_hint_visuals_evening)
-        } else {
-            stringResource(R.string.home_dailyops_hint_visuals_missing)
-        }
-    }
-
-    SkydownPremiumInlineSurface(
-        modifier = modifier
-            .fillMaxWidth(),
-        accent = priorityAccent,
-        shape = RoundedCornerShape(SkydownUiTokens.denseRadius),
-        borderAlpha = 0.14f,
-        containerAlpha = 0.34f,
-    ) {
-        Column(
-            modifier = Modifier.padding(
-                horizontal = SkydownUiTokens.inlinePanelHorizontalPadding,
-                vertical = SkydownUiTokens.inlinePanelVerticalPadding,
-            ),
-            verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingDense),
-        ) {
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingDense),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Info,
-                    contentDescription = null,
-                    tint = priorityAccent.copy(alpha = 0.45f),
-                    modifier = Modifier.size(SkydownUiTokens.linkCompactIconSize),
-                )
-                Text(
-                    text = stringResource(R.string.home_dailyops_current_focus),
-                    style = MaterialTheme.typography.labelMedium,
-                    fontWeight = FontWeight.Normal,
-                    color = colorScheme.onSurface.copy(alpha = 0.58f),
-                )
-                Spacer(modifier = Modifier.weight(1f))
-                SkydownPremiumIconAction(
-                    icon = Icons.Default.Refresh,
-                    contentDescription = stringResource(R.string.home_dailyops_refresh_a11y),
-                    onClick = {
-                        view.performSkydownHaptic(SkydownHapticKind.Success)
-                        onRefresh()
-                    },
-                    accent = priorityAccent,
-                    size = SkydownUiTokens.iconActionCompactSurfaceSize,
-                    iconSize = SkydownUiTokens.buttonStandardIconSize,
-                    shape = RoundedCornerShape(SkydownUiTokens.fullCapsuleRadius),
-                )
-                Text(
-                    text = stringResource(R.string.home_dailyops_live_count, activeSignalCount, totalSignalCount),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = priorityAccent.copy(alpha = 0.7f),
-                    fontWeight = FontWeight.Medium,
-                )
-            }
-
-            Text(
-                text = stringResource(R.string.home_dailyops_hint),
-                style = MaterialTheme.typography.bodySmall,
-                color = colorScheme.onSurface.copy(alpha = 0.55f),
-            )
-
-            BrandActionButton(
-                text = priorityTitle,
-                onClick = {
-                    view.performSkydownHaptic(SkydownHapticKind.Selection)
-                    when (priorityTarget) {
-                        "music" -> onOpenRelease()
-                        else -> onOpenVideo()
-                    }
-                },
-                accent = priorityAccent,
-                compact = true,
-                filled = true,
-                modifier = Modifier.fillMaxWidth(),
-                icon = Icons.Default.AutoAwesome,
-            )
-
-            Text(
-                text = priorityHint,
-                style = MaterialTheme.typography.bodySmall,
-                color = colorScheme.onSurface.copy(alpha = 0.52f),
-            )
-        }
-    }
-}
-
-@Composable
-private fun HomeCommandDockStrip(
-    priorityTarget: String,
-    onOpenWorkflow: (() -> Unit)?,
-    onOpenCart: () -> Unit,
-    onOpenSettings: () -> Unit,
-) {
-    val colorScheme = MaterialTheme.colorScheme
-    val view = LocalView.current
-    val priorityAccent = when (priorityTarget) {
-        "track" -> colorScheme.skydownSpotify()
-        else -> colorScheme.skydownAccentHighlight()
-    }
-    val actionAccent: (String) -> Color = { target ->
-        when (target) {
-            "agent" -> colorScheme.skydownAccentMystic().copy(alpha = if (onOpenWorkflow != null) 1f else 0.4f)
-            "track" -> {
-                val base = colorScheme.skydownSpotify()
-                if (priorityTarget == "track") base else base.copy(alpha = 0.56f)
-            }
-            else -> {
-                val base = colorScheme.skydownAccentHighlight()
-                if (priorityTarget == "video") base else base.copy(alpha = 0.56f)
-            }
-        }
-    }
-    Column(
-        modifier = Modifier
-            .fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingSubtle),
-    ) {
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingDense),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Icon(
-                imageVector = Icons.Default.AutoAwesome,
-                contentDescription = null,
-                tint = priorityAccent.copy(alpha = 0.5f),
-                modifier = Modifier.size(11.dp),
-            )
-            Text(
-                text = stringResource(R.string.home_shortcuts_title),
-                style = MaterialTheme.typography.labelMedium,
-                fontWeight = FontWeight.Medium,
-                color = colorScheme.onSurface.copy(alpha = 0.6f),
-            )
-            Spacer(modifier = Modifier.weight(1f))
-        }
-        Text(
-            text = stringResource(R.string.home_shortcuts_subtitle),
-            style = MaterialTheme.typography.bodySmall,
-            color = colorScheme.onSurface.copy(alpha = 0.52f),
-        )
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingMicro),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            BrandActionButton(
-                text = stringResource(R.string.home_command_ai_agent),
-                onClick = {
-                    view.performSkydownHaptic(SkydownHapticKind.Selection)
-                    onOpenWorkflow?.invoke()
-                },
-                accent = actionAccent("agent"),
-                compact = true,
-                filled = onOpenWorkflow != null,
-                enabled = onOpenWorkflow != null,
-            )
-            BrandActionButton(
-                text = stringResource(R.string.home_command_cart),
-                onClick = {
-                    view.performSkydownHaptic(SkydownHapticKind.Selection)
-                    onOpenCart()
-                },
-                accent = actionAccent("track"),
-                compact = true,
-                filled = false,
-            )
-            BrandActionButton(
-                text = stringResource(R.string.home_command_settings),
-                onClick = {
-                    view.performSkydownHaptic(SkydownHapticKind.Selection)
-                    onOpenSettings()
-                },
-                accent = actionAccent("video"),
-                compact = true,
-                filled = false,
-            )
         }
     }
 }
@@ -2937,82 +2315,6 @@ private fun HomeAnimatedItem(
     }
 }
 
-@Composable
-private fun HomeMapBackdrop(
-    modifier: Modifier = Modifier,
-) {
-    val colorScheme = MaterialTheme.colorScheme
-    val isDarkPalette = colorScheme.skydownIsDarkPalette()
-    Box(modifier = modifier) {
-        HomeBackdropHalo(
-            modifier = Modifier
-                .align(Alignment.Center)
-                .offset(x = 168.dp, y = (-138).dp),
-            haloSize = 280.dp,
-            tint = colorScheme.skydownSpotify(),
-            opacity = if (isDarkPalette) 0.055f else 0.045f,
-        )
-        HomeBackdropHalo(
-            modifier = Modifier
-                .align(Alignment.Center)
-                .offset(x = (-172).dp, y = 210.dp),
-            haloSize = 240.dp,
-            tint = colorScheme.skydownAccentMystic(),
-            opacity = if (isDarkPalette) 0.06f else 0.05f,
-        )
-        HomeBackdropHalo(
-            modifier = Modifier
-                .align(Alignment.Center)
-                .offset(x = 154.dp, y = 498.dp),
-            haloSize = 320.dp,
-            tint = colorScheme.skydownAccentHighlight(),
-            opacity = if (isDarkPalette) 0.05f else 0.04f,
-        )
-    }
-}
-
-@Composable
-private fun HomeBackdropHalo(
-    modifier: Modifier = Modifier,
-    haloSize: androidx.compose.ui.unit.Dp,
-    tint: Color,
-    opacity: Float,
-) {
-    Box(
-        modifier = modifier.size(haloSize),
-        contentAlignment = Alignment.Center,
-    ) {
-        Box(
-            modifier = Modifier
-                .size(haloSize)
-                .clip(CircleShape)
-                .drawWithCache {
-                    val haloBrush = Brush.radialGradient(
-                        colors = listOf(
-                            tint.copy(alpha = opacity),
-                            tint.copy(alpha = opacity * 0.38f),
-                            Color.Transparent,
-                        ),
-                        radius = minOf(size.width, size.height) * 0.5f,
-                    )
-                    onDrawBehind {
-                        drawCircle(brush = haloBrush)
-                    }
-                },
-        )
-        listOf(1f, 0.78f, 0.56f).forEachIndexed { index, scale ->
-            Box(
-                modifier = Modifier
-                    .size(haloSize * scale)
-                    .border(
-                        width = 1.dp,
-                        color = tint.copy(alpha = opacity - (index * 0.02f)),
-                        shape = CircleShape,
-                    ),
-            )
-        }
-    }
-}
 
 @Composable
 private fun HomeSectionBanner(
@@ -3086,18 +2388,29 @@ private fun HomeSectionBanner(
 }
 
 @Composable
-private fun HomeLatestReleaseCard(
+private fun HomeReleasePlaybackCompanion(
     uiState: HomeUiState,
     isPlaying: Boolean,
     onPlayToggle: (com.skydown.shared.model.Track) -> Unit,
     onOpenSpotify: (com.skydown.shared.model.Track) -> Unit,
 ) {
-    SkydownCard(contentPadding = PaddingValues(SkydownUiTokens.cardPadding)) {
-        HomeSectionBanner(
-            title = stringResource(R.string.home_media_music_title),
-            subtitle = stringResource(R.string.home_media_music_subtitle),
-            icon = Icons.Default.MusicNote,
-            accent = SpotifyGreen,
+    val colorScheme = MaterialTheme.colorScheme
+    val preview = com.nash.skyos.ui.component.rememberMusicPreviewSession()
+    val playback by preview.state.collectAsStateWithLifecycle()
+    val selected = uiState.featuredTrack?.let(playback::isTrack) == true
+    val loading = selected && playback.phase == com.nash.skyos.ui.model.MusicPreviewPhase.Loading
+    val paused = selected && playback.phase == com.nash.skyos.ui.model.MusicPreviewPhase.Paused
+    val failed = selected && playback.phase == com.nash.skyos.ui.model.MusicPreviewPhase.Failed
+    Column(
+        modifier = Modifier.fillMaxWidth().padding(vertical = SkydownUiTokens.stackSpacingPill)
+            .testTag("home.release.companion"),
+        verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingPill),
+    ) {
+        if (playback.track != null && !selected) com.nash.skyos.ui.component.ActiveMusicPreviewTransport()
+        Text(
+            text = stringResource(R.string.home_media_music_subtitle),
+            style = MaterialTheme.typography.labelSmall,
+            color = colorScheme.onSurfaceVariant,
         )
         val track = uiState.featuredTrack
 
@@ -3106,24 +2419,35 @@ private fun HomeLatestReleaseCard(
                 text = uiState.homeTrackMessage ?: stringResource(R.string.home_track_placeholder),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.72f),
-                modifier = Modifier.padding(top = 8.dp),
             )
-            return@SkydownCard
+            return@Column
         }
 
         Row(
-            modifier = Modifier.padding(top = 12.dp),
+            modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingRelaxed),
-            verticalAlignment = Alignment.CenterVertically,
+            verticalAlignment = Alignment.Top,
         ) {
-            BrandPreviewFrame(
-                accent = SpotifyGreen,
-                modifier = Modifier
-                    .size(86.dp),
+            Box(
+                modifier = Modifier.size(52.dp).clip(RoundedCornerShape(SkydownUiTokens.compactRadius))
+                    .background(colorScheme.surfaceVariant),
+                contentAlignment = Alignment.Center,
             ) {
+                var artworkReady by remember(track.artworkUrl100) { mutableStateOf(false) }
+                if (!artworkReady) {
+                    Icon(
+                        imageVector = Icons.Default.MusicNote,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(24.dp),
+                    )
+                }
                 AsyncImage(
                     model = track.artworkUrl100,
-                    contentDescription = track.trackName,
+                    contentDescription = null,
+                    onLoading = { artworkReady = false },
+                    onSuccess = { artworkReady = true },
+                    onError = { artworkReady = false },
                     modifier = Modifier.fillMaxSize(),
                     contentScale = ContentScale.Crop,
                 )
@@ -3135,25 +2459,22 @@ private fun HomeLatestReleaseCard(
             ) {
                 Text(
                     text = track.trackName,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold,
                 )
                 Text(
-                    text = track.artistName ?: "22",
-                    style = MaterialTheme.typography.bodyMedium,
+                    text = track.artistName?.takeIf { it.isNotBlank() } ?: "—",
+                    style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.74f),
                 )
-                Text(
-                    text = buildString {
-                        append(track.collectionName ?: "Spotify Release")
-                        track.releaseDate?.takeIf { it.isNotBlank() }?.let {
-                            append(" • ")
-                            append(it)
-                        }
-                    },
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.64f),
-                )
+                val metadata = homeReleaseLine(track.collectionName, track.releaseDate)
+                if (metadata.isNotEmpty()) {
+                    Text(
+                        text = metadata,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.64f),
+                    )
+                }
             }
         }
 
@@ -3168,42 +2489,50 @@ private fun HomeLatestReleaseCard(
             },
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.64f),
-            modifier = Modifier.padding(top = 14.dp),
         )
 
-        Column(
-            modifier = Modifier.padding(top = 14.dp),
-            verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingPill),
-        ) {
+        val controls: @Composable () -> Unit = {
             if (hasPreview) {
-                HomeMediaActionButton(
-                    label = if (isPlaying) {
-                        stringResource(R.string.home_media_stop)
-                    } else {
-                        stringResource(R.string.home_media_play)
-                    },
-                    isActive = isPlaying,
-                    accent = SpotifyGreen,
-                    modifier = Modifier.fillMaxWidth(),
+                TextButton(
                     onClick = { onPlayToggle(track) },
-                )
+                    modifier = Modifier.heightIn(min = 48.dp).testTag("home.release.preview"),
+                ) {
+                    Icon(if (isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
+                        contentDescription = null, tint = colorScheme.onSurface)
+                    Spacer(Modifier.width(8.dp))
+                    Text(stringResource(when {
+                        loading -> R.string.music_player_pause
+                        failed -> R.string.music_player_retry_preview
+                        isPlaying -> R.string.music_player_pause
+                        paused -> R.string.music_player_resume
+                        else -> R.string.home_media_play
+                    }),
+                        color = colorScheme.onSurface)
+                }
+                if (selected) Text(stringResource(when {
+                    failed -> R.string.music_player_failed
+                    loading -> R.string.music_player_waiting
+                    paused -> R.string.music_player_paused
+                    else -> R.string.music_player_playing
+                }), style = MaterialTheme.typography.bodySmall,
+                    color = if (failed) colorScheme.error else colorScheme.onSurfaceVariant)
             }
 
             if (hasSpotifyTarget) {
-                BrandActionButton(
-                    text = homeSpotifyActionLabel(
-                        track = track,
-                        songLabel = stringResource(R.string.home_spotify_song),
-                        artistLabel = stringResource(R.string.home_spotify_artist),
-                        fallbackLabel = stringResource(R.string.home_spotify_open),
-                    ),
+                TextButton(
                     onClick = { onOpenSpotify(track) },
-                    accent = SpotifyGreen,
-                    modifier = Modifier.fillMaxWidth(),
-                    icon = Icons.Default.MusicNote,
-                    filled = false,
-                )
+                    modifier = Modifier.heightIn(min = 48.dp).testTag("home.release.spotify"),
+                ) {
+                    Icon(Icons.Default.MusicNote, contentDescription = null, tint = colorScheme.onSurface)
+                    Spacer(Modifier.width(8.dp))
+                    Text(stringResource(R.string.home_spotify_open), color = colorScheme.onSurface)
+                }
             }
+        }
+        if (LocalDensity.current.fontScale >= 1.5f) {
+            Column(verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingMicro)) { controls() }
+        } else {
+            Row(horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingPill)) { controls() }
         }
     }
 }
@@ -3270,11 +2599,13 @@ private fun HomeLatestVideoCard(
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                 )
-                Text(
-                    text = video.projectName,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.74f),
-                )
+                if (video.projectName.isNotBlank()) {
+                    Text(
+                        text = video.projectName,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.74f),
+                    )
+                }
                 if (video.notes.isNotBlank()) {
                     Text(
                         text = video.notes,
@@ -3400,38 +2731,16 @@ private fun HomeMediaActionButton(
     )
 }
 
-private fun homeTrackAudioKey(track: com.skydown.shared.model.Track): String = "track:${track.trackId}"
 
 private fun homeTrackedSignalCount(uiState: HomeUiState): Int = listOf(
     uiState.featuredTrack,
     uiState.featuredVideo,
 ).count { it != null }
 
-private fun homeHeroPriorityTarget(
-    hasTrackSignal: Boolean,
-    hasVideoSignal: Boolean,
-): String {
-    val hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
-    return if (HomeMediaPriority.choose(hasTrackSignal, hasVideoSignal, hour) == HomeMediaPriority.Music) "track" else "video"
-}
-
 private fun homeHasSpotifyTarget(track: com.skydown.shared.model.Track): Boolean {
     return homeResolvedSpotifyTrackId(track) != null ||
         homeResolvedSpotifyArtistId(track) != null ||
         !track.externalUrl.isNullOrBlank()
-}
-
-private fun homeSpotifyActionLabel(
-    track: com.skydown.shared.model.Track,
-    songLabel: String,
-    artistLabel: String,
-    fallbackLabel: String,
-): String {
-    return when {
-        homeResolvedSpotifyTrackId(track) != null -> songLabel
-        homeResolvedSpotifyArtistId(track) != null -> artistLabel
-        else -> fallbackLabel
-    }
 }
 
 private fun homeResolvedSpotifyTrackId(track: com.skydown.shared.model.Track): String? {
@@ -4153,6 +3462,6 @@ private fun shareFounderBriefingToWhatsApp(context: android.content.Context, tex
 
 private const val homeDestinationNicmaProducer = "home_nicma_producer"
 private const val homeDestinationVideoHub = "home_video_hub"
-/** LazyColumn index of [HomeMediaCluster]: hero + utility, media, workspace, footer. */
+/** LazyColumn index of [HomeMediaCluster]: entry + destinations, media, workspace/world, footer. */
 private const val homeMediaClusterSectionIndex = 1
 private const val homeSignalTotal = 2

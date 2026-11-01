@@ -2,6 +2,7 @@ import SwiftUI
 
 struct VideoCatalogControls: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Binding var query: VideoCatalogQuery
     let videos: [SkydownVideoHubItem]
     let resultCount: Int
@@ -18,7 +19,7 @@ struct VideoCatalogControls: View {
                 placeholder: AppLocalized.text("video.catalog.placeholder", fallback: "Song, Artist oder Videotitel"),
                 capitalization: .never)
             VideoCategoryRail(selection: $query.category, videos: videos, colorScheme: colorScheme)
-            DisclosureGroup(isExpanded: $showsFilters) {
+            DisclosureGroup(isExpanded: $showsFilters.animation(reduceMotion ? nil : SkydownMotion.statusTransition)) {
               LazyVGrid(columns: dynamicTypeSize.isAccessibilitySize
                 ? [GridItem(.flexible(), alignment: .leading)]
                 : [GridItem(.adaptive(minimum: 145), alignment: .leading)], alignment: .leading, spacing: 8) {
@@ -58,6 +59,7 @@ struct VideoCatalogControls: View {
             }
         }
         .accessibilityIdentifier("video.catalog.controls")
+        .transaction { if reduceMotion { $0.animation = nil } }
     }
 
     private func selector(_ title: String, selection: Binding<String>, values: [(String, String)]) -> some View {

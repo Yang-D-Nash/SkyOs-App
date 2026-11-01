@@ -15,6 +15,8 @@ final class HomeProductivityMutationStore: ObservableObject {
         do {
             try await operation()
             return true
+        } catch is CancellationError {
+            return false
         } catch {
             errorMessage = error.localizedDescription
             return false

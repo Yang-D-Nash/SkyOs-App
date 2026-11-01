@@ -12,20 +12,15 @@ final class FirebaseMerchCatalogReader: MerchCatalogReading {
 
     init(firestore: Firestore = .firestore()) { self.firestore = firestore }
 
-    private static func readError(_ error: Error) -> String {
-        let value = error as NSError
-        if value.domain == FirestoreErrorDomain,
-           value.code == FirestoreErrorCode.permissionDenied.rawValue {
-            return "Firebase verweigert diesen Serverzugriff. Owner-Berechtigung, veröffentlichte Firestore-Regeln und App Check prüfen. Die App-Installation aktualisiert die Serverregeln nicht. Es wurden keine Zugriffsrechte automatisch erweitert."
-        }
-        return error.localizedDescription
+    private static func failure(_ error: Error, _ source: MerchCatalogSource) -> MerchCatalogEvent {
+        MerchOwnerAccessFailure.isDenied(error) ? .accessRevoked : .failure(source, error.localizedDescription)
     }
 
     func events() -> AsyncStream<MerchCatalogEvent> {
         AsyncStream { continuation in
             let products = firestore.collection("merchandise").addSnapshotListener(includeMetadataChanges: true) { snapshot, error in
                 Task { @MainActor in
-                    if let error { continuation.yield(.failure(.products, Self.readError(error))); return }
+                    if let error { continuation.yield(Self.failure(error, .products)); return }
                     guard let snapshot else { return }
                     guard !snapshot.metadata.isFromCache, !snapshot.metadata.hasPendingWrites else {
                         continuation.yield(.waitingForServer(.products))
@@ -43,7 +38,7 @@ final class FirebaseMerchCatalogReader: MerchCatalogReading {
             }
             let costs = firestore.collection("merchandiseCosts").addSnapshotListener(includeMetadataChanges: true) { snapshot, error in
                 Task { @MainActor in
-                    if let error { continuation.yield(.failure(.costs, Self.readError(error))); return }
+                    if let error { continuation.yield(Self.failure(error, .costs)); return }
                     guard let snapshot else { return }
                     guard !snapshot.metadata.isFromCache, !snapshot.metadata.hasPendingWrites else {
                         continuation.yield(.waitingForServer(.costs))
@@ -66,7 +61,7 @@ final class FirebaseMerchCatalogReader: MerchCatalogReading {
             }
             let categories = firestore.collection("merchCategories").addSnapshotListener(includeMetadataChanges: true) { snapshot, error in
                 Task { @MainActor in
-                    if let error { continuation.yield(.failure(.categories, Self.readError(error))); return }
+                    if let error { continuation.yield(Self.failure(error, .categories)); return }
                     guard let snapshot else { return }
                     guard !snapshot.metadata.isFromCache, !snapshot.metadata.hasPendingWrites else {
                         continuation.yield(.waitingForServer(.categories))
@@ -93,7 +88,7 @@ final class FirebaseMerchCatalogReader: MerchCatalogReading {
             }
             let financials = firestore.collection("orderFinancials").addSnapshotListener(includeMetadataChanges: true) { snapshot, error in
                 Task { @MainActor in
-                    if let error { continuation.yield(.failure(.financials, Self.readError(error))); return }
+                    if let error { continuation.yield(Self.failure(error, .financials)); return }
                     guard let snapshot else { return }
                     guard !snapshot.metadata.isFromCache, !snapshot.metadata.hasPendingWrites else {
                         continuation.yield(.waitingForServer(.financials))

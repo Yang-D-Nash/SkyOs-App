@@ -9,6 +9,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.animation.Crossfade
+import androidx.compose.ui.graphics.Color
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -35,7 +37,10 @@ fun VideoCategoryRail(videos: List<VideoHubItem>, selection: String, onSelect: (
             }
             val count = if (id.isEmpty()) videos.size else videos.count { it.catalogCategory.trim() == id }
             FilterChip(selected = selection == id, onClick = { onSelect(id) },
-                leadingIcon = if (selection == id) { { Icon(Icons.Default.Check, contentDescription = null) } } else null,
+                leadingIcon = { Crossfade(selection == id, animationSpec = skydownCrossfadeSpec(), label = "videoCategorySelection") { selected ->
+                    Icon(Icons.Default.Check, contentDescription = null,
+                        tint = if (selected) androidx.compose.material3.MaterialTheme.colorScheme.primary else Color.Transparent)
+                } },
                 label = { Text("$title · $count") }, modifier = Modifier.heightIn(min = 48.dp))
         }
     }

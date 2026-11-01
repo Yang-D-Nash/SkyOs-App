@@ -20,7 +20,9 @@ struct ChatReportExcerpt: Identifiable {
 
 @MainActor
 protocol ChatModerationServing {
+    func setAccessChangeHandler(_ handler: (() -> Void)?)
     func reports(cursor: String?) async throws -> DirectChatPage<ChatReport>
     func detail(id: String) async throws -> ChatReport
     func resolve(id: String, revision: Int, decision: String, note: String) async throws
 }
+extension ChatModerationServing { func setAccessChangeHandler(_ handler: (() -> Void)?) {} }

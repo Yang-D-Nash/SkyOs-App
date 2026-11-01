@@ -2,52 +2,61 @@ import SwiftUI
 
 struct SupportConversationView: View {
     let item: SupportRequestItem
+    let world: SkydownAtmosphereWorld
     @StateObject private var store: SupportConversationStore
     @State private var draft = ""
+    @State private var sending = false
+    @Environment(\.colorScheme) private var scheme
+    @Environment(\.dismiss) private var dismiss
 
-    init(uid: String, item: SupportRequestItem) {
+    init(uid: String, item: SupportRequestItem, world: SkydownAtmosphereWorld = .connection) {
         self.item = item
+        self.world = world
         _store = StateObject(wrappedValue: SupportConversationStore(id: item.id,
             service: FirebaseSupportRequestService(uid: uid)))
     }
 
     var body: some View {
         List {
-            Section("Dein Anliegen") {
-                Text(item.title).font(.headline)
-                Text(item.body).textSelection(.enabled)
-            }
+            SupportConversationSummary(title: item.title, details: item.body, status: store.status)
+                .id(item.id)
+                .listRowBackground(Color.clear).listRowInsets(EdgeInsets())
             Section {
-                Text(store.status == "in_progress" ? "Support hat das Anliegen übernommen. Nachrichten werden beim Aktualisieren geladen."
-                     : store.status == "closed" ? "Anfrage geschlossen. Der Verlauf bleibt hier lesbar."
-                     : "Wartet auf Übernahme. Noch keine Live-Verbindung.")
-                    .font(.footnote).foregroundStyle(.secondary)
                 Button("Aktualisieren") { Task { await store.load() } }.disabled(store.busy)
-                if let error = store.error { Text(error).foregroundStyle(.red) }
+                if store.busy { SkydownStatePanel(title: sending ? "Nachricht wird verarbeitet" : "Verlauf wird geladen",
+                    message: "Bitte warte auf die Rückmeldung. Eine sofortige Supportantwort ist nicht zugesagt.", colorScheme: scheme, isLoading: true) }
+                if let error = store.error { SkydownStatePanel(title: "Aktion nicht bestätigt", message: error + "\n\nDein Entwurf bleibt erhalten. Aktualisiere zuerst, bevor du erneut sendest.", colorScheme: scheme, tone: .error) }
                 Link("Alternativ per E-Mail", destination: URL(string: "mailto:skydownent@gmail.com")!)
+            }
+            if !store.busy && store.error == nil && store.messages.isEmpty && store.status == "in_progress" {
+                SkydownStatePanel(title: "Noch keine Nachrichten sichtbar", message: "Die Anfrage ist übernommen. Eine laufende Live-Verbindung oder ständige Besetzung ist damit nicht bestätigt.", colorScheme: scheme, systemImage: "bubble.left.and.bubble.right")
             }
             if store.cursor != nil {
                 Button("Ältere Nachrichten laden") { Task { await store.load(older: true) } }.disabled(store.busy)
             }
             ForEach(store.messages) { message in
-                VStack(alignment: message.own ? .trailing : .leading, spacing: 5) {
-                    Text(message.own ? "Du" : "Gesprächspartner").font(.caption).foregroundStyle(.secondary)
-                    Text(message.text).textSelection(.enabled)
-                    DirectChatMessageActions(text: message.text, sentAt: message.sentAt)
-                }.frame(maxWidth: .infinity, alignment: message.own ? .trailing : .leading)
+                DirectChatMessageBubble(message: message, peerName: "Gesprächspartner", startsDay: false)
+                    .listRowBackground(Color.clear).listRowSeparator(.hidden)
             }
         }
+        .scrollContentBackground(.hidden)
+        .background(SkydownScreenBackground(colorScheme: scheme, world: world))
+        .skydownNavigationChrome(colorScheme: scheme)
         .navigationTitle("Supportunterhaltung")
         .navigationBarTitleDisplayMode(.inline)
         .safeAreaInset(edge: .bottom) {
             if store.canSend {
-                DirectChatComposer(draft: $draft, busy: store.busy, sending: store.busy) {
+                DirectChatComposer(draft: $draft, busy: store.busy, sending: sending) {
                     let submitted = draft
-                    Task { if await store.send(text: submitted), draft == submitted { draft = "" } }
+                    sending = true
+                    Task {
+                        defer { sending = false }
+                        if await store.send(text: submitted), draft == submitted { draft = "" }
+                    }
                 }
             }
         }
-        .overlay { if store.busy { ProgressView() } }
         .task { await store.load() }
+        .onChange(of: store.accountRevision) { _, _ in draft = ""; sending = false; dismiss() }
     }
 }

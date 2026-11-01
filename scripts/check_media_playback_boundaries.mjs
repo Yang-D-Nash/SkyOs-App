@@ -39,13 +39,36 @@ for (const contract of ['setAudioAttributes(', 'setHandleAudioBecomingNoisy(', '
 }
 for (const file of [
   'ui/screen/HomeScreen.kt', 'ui/screen/ArtistPageScreen.kt', 'ui/screen/VideoHubScreen.kt',
-  'ui/screen/AgentScreen.kt', 'ui/component/ArtistMusicVideoCatalog.kt', 'ui/component/OriginalVideoViewerDialog.kt',
+  'ui/screen/AgentScreen.kt', 'ui/component/OriginalVideoViewerDialog.kt',
 ]) {
   const source = read(`androidApp/src/main/java/com/nash/skyos/${file}`);
   if (!source.includes('createSkydownMediaPlayer(') || source.includes('ExoPlayer.Builder('))
     violations.push(`${file}: retain the shared focus/noisy media factory.`);
 }
 const preview = read('Skydown App/Utilities/Audio/AudioPlayManager.swift');
+for (const file of ['ArtistPageScreen.kt', 'IntroScreen.kt']) {
+  const source = read(`androidApp/src/main/java/com/nash/skyos/ui/screen/${file}`);
+  if (!source.includes('Lifecycle.State.STARTED') || !source.includes('mediaIsVisible') ||
+      source.includes('playWhenReady = true')) {
+    violations.push(`${file}: retain visible-lifecycle playback rather than eager background autoplay.`);
+  }
+}
+const artistPage = read('androidApp/src/main/java/com/nash/skyos/ui/screen/ArtistPageScreen.kt');
+if (!artistPage.includes('Lifecycle.Event.ON_STOP') ||
+    !artistPage.includes('LaunchedEffect(displayPage.heroVideoURL, mediaIsVisible)') ||
+    !artistPage.includes('heroVideoPlayer.currentMediaItem?.localConfiguration?.uri != mediaItem.localConfiguration?.uri')) {
+  violations.push('Artist page: stop view-owned videos when hidden and gate live media changes by visibility.');
+}
+const previewAdapter = read('androidApp/src/main/java/com/nash/skyos/data/music/AndroidMusicPreviewPlayer.kt');
+if (!previewAdapter.includes('createSkydownMediaPlayer(') || previewAdapter.includes('ExoPlayer.Builder(')) {
+  violations.push('The shared music-preview adapter must retain the focus/noisy media factory.');
+}
+for (const file of ['ui/screen/HomeScreen.kt', 'ui/screen/ArtistPageScreen.kt', 'ui/component/ArtistMusicVideoCatalog.kt']) {
+  const source = read(`androidApp/src/main/java/com/nash/skyos/${file}`);
+  if (!source.includes('rememberMusicPreviewSession()') || /SkydownMediaAudio\.Music\b/.test(source)) {
+    violations.push(`${file}: borrow the feature preview session, never create a competing music player.`);
+  }
+}
 const embed = read('androidApp/src/main/java/com/nash/skyos/ui/component/ExternalVideoWebPlayer.kt');
 if (embed.includes('"Origin" to "https://www.youtube.com"') ||
     !embed.includes('"Referer" to "https://$appID"') || !embed.includes('request?.isForMainFrame == true')) {

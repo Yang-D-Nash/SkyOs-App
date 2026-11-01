@@ -1,4 +1,11 @@
 package com.nash.skyos.ui.screen
+import com.nash.skyos.ui.component.SkydownWorkspaceHeader
+import com.nash.skyos.ui.component.BrandActionButton
+import com.nash.skyos.ui.component.SkydownPremiumTextField
+import com.nash.skyos.ui.component.SkydownPremiumStatePanel
+import com.nash.skyos.ui.component.SkydownFeedbackTone
+import com.nash.skyos.ui.component.skydownAtmosphereBackground
+import com.nash.skyos.ui.component.SkydownAtmosphereWorld
 
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
@@ -72,6 +79,7 @@ fun MerchCatalogMaintenanceDialog(onClose: () -> Unit) {
     var confirmClose by remember { mutableStateOf(false) }
     var returnsToCatalog by remember { mutableStateOf(false) }
     var confirmArchive by remember { mutableStateOf(false) }
+    var pricingProduct by remember { mutableStateOf<String?>(null) }
     val dirty = state.editing?.let { it.name != state.name || it.description != state.description ||
         it.options != state.options || it.categoryId != state.categoryId || it.productImages != state.productImages ||
             it.coverImage != state.coverImage || it.sizeGuide != state.sizeGuide } == true
@@ -90,22 +98,29 @@ fun MerchCatalogMaintenanceDialog(onClose: () -> Unit) {
         dismissButton = { TextButton(onClick = { confirmClose = false }) { Text("Weiter bearbeiten") } })
     Dialog(onDismissRequest = { if (!state.busy) close() }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Surface(Modifier.fillMaxSize()) {
-            LazyColumn(Modifier.fillMaxSize().safeDrawingPadding().padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            LazyColumn(Modifier.fillMaxSize().skydownAtmosphereBackground(world = SkydownAtmosphereWorld.Shop).safeDrawingPadding().padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 item {
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        Text("Katalogpflege", style = MaterialTheme.typography.headlineSmall)
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                         TextButton(onClick = close, enabled = !state.busy) { Text("Schließen") }
                     }
-                    Text("Bestand, Texte und bestehende Varianten · Preise und Verkaufsfreigaben bleiben unverändert.")
+                    SkydownWorkspaceHeader(section = "Shop · Verwaltung",
+                        title = if (state.editing == null) "Katalogpflege" else "Piece bearbeiten",
+                        message = if (state.editing == null) "Pieces, Bilder und Zuordnungen gezielt bearbeiten. Prüfe deinen Entwurf vor dem Speichern."
+                            else "Texte, Bilder und Varianten vorbereiten. Prüfe Preise und Verkaufsfreigaben bewusst vor dem Speichern.",
+                        world = SkydownAtmosphereWorld.Shop)
                     if (state.busy) LinearProgressIndicator(Modifier.fillMaxWidth())
-                    state.message?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+                    state.message?.let { SkydownPremiumStatePanel(title = "Letzte Rückmeldung zur Katalogpflege", body = it) }
+                    if (dirty && !state.busy) SkydownPremiumStatePanel(title = "Entwurf geändert",
+                        body = "Deine Änderungen sind noch nicht gespeichert. Bereits gestartete Bilduploads sind davon getrennt.", tone = SkydownFeedbackTone.Warning)
                 }
                 if (!state.invalidated && state.editing != null) {
                     item {
-                        OutlinedTextField(state.name, { model.text(it, state.description) }, label = { Text("Produktname") },
+                        TextButton(onClick = { pricingProduct = state.editing?.id }, enabled = !state.busy && !dirty) { Text("Preise & private Kosten bearbeiten") }
+                        if (dirty) Text("Vor der Preisverwaltung zuerst den Text-/Bildentwurf speichern oder verwerfen.", style = MaterialTheme.typography.bodySmall)
+                        SkydownPremiumTextField(state.name, { model.text(it, state.description) }, label = "Name",
                             enabled = !state.busy, modifier = Modifier.fillMaxWidth())
-                        OutlinedTextField(state.description, { model.text(state.name, it) }, label = { Text("Beschreibung") },
-                            enabled = !state.busy, minLines = 3, modifier = Modifier.fillMaxWidth())
+                        SkydownPremiumTextField(state.description, { model.text(state.name, it) }, label = "Beschreibung",
+                            enabled = !state.busy, singleLine = false, minLines = 3, modifier = Modifier.fillMaxWidth())
                         var categoryMenu by remember { mutableStateOf(false) }
                         Box {
                             OutlinedButton(onClick = { categoryMenu = true }, enabled = !state.busy,
@@ -122,8 +137,8 @@ fun MerchCatalogMaintenanceDialog(onClose: () -> Unit) {
                                 }
                             }
                         }
-                        Button(onClick = model::save, enabled = !state.busy && dirty && state.name.isNotBlank() &&
-                            state.sizeGuide?.isValid != false) { Text("Speichern") }
+                        BrandActionButton("Änderungen speichern", model::save, MaterialTheme.colorScheme.primary,
+                            enabled = !state.busy && dirty && state.name.isNotBlank() && state.sizeGuide?.isValid != false, modifier = Modifier.fillMaxWidth())
                         if (state.editing?.archived == false) TextButton(onClick = { confirmArchive = true },
                             enabled = !state.busy && !dirty) { Text("Piece archivieren") }
                         TextButton(onClick = {
@@ -241,7 +256,7 @@ fun MerchCatalogMaintenanceDialog(onClose: () -> Unit) {
                     }
                     item {
                         com.nash.skyos.ui.component.MerchCategoryMaintenance(state.categories, state.busy,
-                            state.message, model::saveCategory)
+                            state.message, model::saveCategory, onUpload = { id, uri, completed -> model.uploadCategoryImage(id, uri, resolver, completed) })
                     }
                     item {
                         OutlinedTextField(query, { query = it; page = 0 }, label = { Text("Piece oder Kollektion suchen") }, modifier = Modifier.fillMaxWidth())
@@ -271,4 +286,5 @@ fun MerchCatalogMaintenanceDialog(onClose: () -> Unit) {
             }
         }
     }
+    pricingProduct?.let { id -> MerchPriceEditorDialog(id) { saved -> pricingProduct = null; if (saved) model.reload() } }
 }

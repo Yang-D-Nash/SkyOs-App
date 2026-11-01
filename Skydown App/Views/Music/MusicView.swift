@@ -85,7 +85,7 @@ enum MusicExperienceBrand {
 
 struct MusicView: View {
     @StateObject private var viewModel = MusicViewModel()
-    @StateObject private var audioManager = AudioPlayerManager()
+    @EnvironmentObject private var audioManager: MusicPreviewSession
     @StateObject private var videoCatalogViewModel = ArtistVideoCatalogViewModel()
     @ObservedObject private var artistPagesStore = ArtistPagesStore.shared
     @ObservedObject private var screenHeaderSettingsStore = ScreenHeaderSettingsStore.shared
@@ -93,15 +93,20 @@ struct MusicView: View {
     @State private var artistSearch = ""
     @State private var artistPage = 0
     @State private var trackLimit = 4
+    @State private var trackLoadFailed = false
+    @State private var trackReloadRevision = 0
+    @State private var listeningFocusRequest = 0
+    @Binding private var handledEntryRequestRevision: Int
     @State private var artistRailPosition: String?
     @State private var sheetPresentation = SkydownQueuedPresentation<MusicPresentedSheet>()
-    @State private var stageMotionTrigger = 0
     @EnvironmentObject private var services: AppServices
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.openURL) private var openURL
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     let brand: MusicExperienceBrand
+    let initialArtist: String?
+    let entryRequestRevision: Int
     let onBack: (() -> Void)?
     let onOpenStudio: (() -> Void)?
     let onOpenCart: (() -> Void)?
@@ -113,6 +118,8 @@ struct MusicView: View {
     init(
         brand: MusicExperienceBrand = .skydown,
         initialArtist: String? = nil,
+        entryRequestRevision: Int = 0,
+        handledEntryRequestRevision: Binding<Int> = .constant(0),
         onBack: (() -> Void)? = nil,
         onOpenStudio: (() -> Void)? = nil,
         onArtistContextChange: ((String) -> Void)? = nil,
@@ -122,6 +129,9 @@ struct MusicView: View {
         onGuestSignIn: (() -> Void)? = nil
     ) {
         self.brand = brand
+        self.initialArtist = initialArtist
+        self.entryRequestRevision = entryRequestRevision
+        self._handledEntryRequestRevision = handledEntryRequestRevision
         self.onBack = onBack
         self.onOpenStudio = onOpenStudio
         self.onArtistContextChange = onArtistContextChange
@@ -129,8 +139,10 @@ struct MusicView: View {
         self.onOpenProfile = onOpenProfile
         self.onOpenSettings = onOpenSettings
         self.onGuestSignIn = onGuestSignIn
-        let resolvedInitialArtist = initialArtist.flatMap { requestedArtist in
-            brand.artists.first { musicArtistKey($0) == musicArtistKey(requestedArtist) }
+        let requestedArtist = initialArtist.map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+            .flatMap { $0.isEmpty ? nil : $0 }
+        let resolvedInitialArtist = requestedArtist.flatMap { requested in
+            brand.artists.first { musicArtistKey($0) == musicArtistKey(requested) } ?? requested
         } ?? brand.artists.first ?? "Yang D. Nash"
         _selectedArtist = State(initialValue: resolvedInitialArtist)
         _artistRailPosition = State(initialValue: resolvedInitialArtist)
@@ -144,7 +156,10 @@ struct MusicView: View {
         for artist in liveArtists where !uniqueLiveArtists.contains(artist) {
             uniqueLiveArtists.append(artist)
         }
-        return mergeZweizweiArtists(uniqueLiveArtists.isEmpty ? brand.artists : uniqueLiveArtists)
+        let available = mergeZweizweiArtists(uniqueLiveArtists.isEmpty ? brand.artists : uniqueLiveArtists)
+        // A returning catalog keeps its focus even while live artist pages refresh.
+        return available.contains(where: { musicArtistKey($0) == musicArtistKey(selectedArtist) })
+            ? available : available + [selectedArtist]
     }
 
     var body: some View {
@@ -156,110 +171,136 @@ struct MusicView: View {
             )
 
             NavigationStack {
-                ScrollView {
-                    VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingSection) {
-                        if artistSearch.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                            musicMasthead
-                        }
-                        discoveryShelf
-                        if artistSearch.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                            listeningStage
-                            trackShelf
-                            if !AppleReviewCompliance.hidesThirdPartyMediaSurfaces,
-                               let catalogArtistID = ArtistVideoCatalog.artistPageID(for: selectedArtist) {
-                                ArtistVideoCatalogSection(artistPageID: catalogArtistID,
-                                    isActive: sheetPresentation.activeItem == nil)
-                            }
+                ScrollViewReader { scrollProxy in
+                    ScrollView {
+                        VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingSection) {
                             if let onOpenStudio {
-                                SkydownBrandActionButton(
-                                    title: AppLocalized.text("music.studio.entry", fallback: "Studio · Record, mix & master"),
-                                    systemImage: "slider.horizontal.3",
-                                    accent: AppColors.accentMystic(for: colorScheme), colorScheme: colorScheme,
-                                    role: .muted, action: onOpenStudio
-                                )
-                                .accessibilityIdentifier("music.studio.open")
+                                studioServiceEntry(onOpenStudio)
+                            }
+                            if artistSearch.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                                musicMasthead
+                            }
+                            if audioManager.selectedTrack != nil, audioManager.track(for: selectedArtist) == nil {
+                                MusicActivePreviewBar()
+                            }
+                            if artistSearch.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                                listeningStage
+                            } else {
+                                searchPlayback
+                            }
+                            discoveryShelf
+                            if artistSearch.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                                trackShelf
+                                if !AppleReviewCompliance.hidesThirdPartyMediaSurfaces,
+                                   let catalogArtistID = ArtistVideoCatalog.artistPageID(for: selectedArtist) {
+                                    ArtistVideoCatalogSection(artistPageID: catalogArtistID,
+                                        model: videoCatalogViewModel)
+                                }
                             }
                         }
+                        .id("music.catalog.start")
+                        .frame(maxWidth: contentWidth, alignment: .leading)
+                        .padding(.horizontal, layout.horizontalPadding)
+                        .padding(.top, SkydownLayout.screenTopPadding)
+                        .padding(.bottom, SkydownLayout.screenBottomPadding + 24)
+                        .frame(maxWidth: .infinity)
                     }
-                    .frame(maxWidth: contentWidth, alignment: .leading)
-                    .padding(.horizontal, layout.horizontalPadding)
-                    .padding(.top, SkydownLayout.screenTopPadding)
-                    .padding(.bottom, SkydownLayout.screenBottomPadding + 24)
-                    .frame(maxWidth: .infinity)
-                    .skydownSceneMotion(trigger: stageMotionTrigger, axis: .vertical, travel: 20, blurRadius: 3.2)
-                    .skydownSelectionFeedback(trigger: selectedArtist)
-                }
-                .accessibilityIdentifier("music.catalog.root")
-                .scrollIndicators(.hidden)
-                .searchable(text: $artistSearch, prompt: AppLocalized.text("music.search.artists", fallback: "Künstler suchen"))
-                .background(musicBackground)
-                .navigationTitle(brand.navigationTitle)
-                .navigationBarTitleDisplayMode(.inline)
-                .skydownNavigationChrome(colorScheme: colorScheme)
-                .toolbar {
-                    if let onBack {
-                        ToolbarItem(placement: .topBarLeading) {
-                            Button(action: onBack) {
-                                Image(systemName: "chevron.backward")
-                                    .frame(minWidth: SkydownLayout.minimumTouchTarget,
-                                           minHeight: SkydownLayout.minimumTouchTarget)
+                    .accessibilityIdentifier("music.catalog.root")
+                    .scrollIndicators(.hidden)
+                    .searchable(text: $artistSearch, prompt: AppLocalized.text("music.search.artists", fallback: "Künstler suchen"))
+                    .background(musicBackground)
+                    .navigationTitle(brand.navigationTitle)
+                    .navigationBarTitleDisplayMode(.inline)
+                    .skydownNavigationChrome(colorScheme: colorScheme)
+                    .toolbar {
+                        if let onBack {
+                            ToolbarItem(placement: .topBarLeading) {
+                                Button(action: onBack) {
+                                    Image(systemName: "chevron.backward")
+                                        .frame(minWidth: SkydownLayout.minimumTouchTarget,
+                                               minHeight: SkydownLayout.minimumTouchTarget)
+                                }
+                                .accessibilityLabel(AppLocalized.text("common.back", fallback: "Zurück"))
+                                .accessibilityIdentifier("music.catalog.back")
+                                .skydownInteractiveFeedback()
                             }
-                            .accessibilityLabel(AppLocalized.text("common.back", fallback: "Zurück"))
-                            .accessibilityIdentifier("music.catalog.back")
-                            .skydownInteractiveFeedback()
                         }
-                    }
 
-                    if let onOpenSettings {
-                        ToolbarItem(placement: .topBarTrailing) {
-                            AppSessionToolbarActions(
-                                onOpenCart: onOpenCart,
-                                onOpenProfile: onOpenProfile,
-                                onOpenSettings: onOpenSettings,
-                                onGuestSignIn: onGuestSignIn
-                            )
-                        }
-                    } else if viewModel.isSpotifyConnected {
-                        ToolbarItem(placement: .topBarTrailing) {
-                            SkydownBrandActionButton(
-                                title: "",
-                                systemImage: "rectangle.portrait.and.arrow.right",
-                                accent: AppColors.error(for: colorScheme),
-                                colorScheme: colorScheme,
-                                role: .muted,
-                                font: .subheadline.weight(.bold),
-                                cornerRadius: SkydownLayout.denseRadius,
-                                verticalPadding: 8,
-                                expandToFullWidth: false,
-                                action: { viewModel.disconnectSpotify() }
-                            )
-                            .accessibilityLabel(AppLocalized.text("music.spotify.disconnect", fallback: "Disconnect Spotify"))
+                        if let onOpenSettings {
+                            ToolbarItem(placement: .topBarTrailing) {
+                                AppSessionToolbarActions(
+                                    onOpenCart: onOpenCart,
+                                    onOpenProfile: onOpenProfile,
+                                    onOpenSettings: onOpenSettings,
+                                    onGuestSignIn: onGuestSignIn
+                                )
+                            }
+                        } else if viewModel.isSpotifyConnected {
+                            ToolbarItem(placement: .topBarTrailing) {
+                                SkydownBrandActionButton(
+                                    title: "",
+                                    systemImage: "rectangle.portrait.and.arrow.right",
+                                    accent: AppColors.error(for: colorScheme),
+                                    colorScheme: colorScheme,
+                                    role: .muted,
+                                    font: .subheadline.weight(.bold),
+                                    cornerRadius: SkydownLayout.denseRadius,
+                                    verticalPadding: 8,
+                                    expandToFullWidth: false,
+                                    action: { viewModel.disconnectSpotify() }
+                                )
+                                .accessibilityLabel(AppLocalized.text("music.spotify.disconnect", fallback: "Disconnect Spotify"))
+                            }
                         }
                     }
-                }
-                .onChange(of: selectedArtist) { _, newArtist in
-                    trackLimit = 4
-                    audioManager.stop()
-                    onArtistContextChange?(newArtist)
-                }
-                .onChange(of: artists) { _, updatedArtists in
-                    guard !updatedArtists.isEmpty, !updatedArtists.contains(selectedArtist) else { return }
-                    selectedArtist = updatedArtists[0]
-                }
-                .onAppear {
-                    stageMotionTrigger += 1
-                }
-                .task(id: selectedArtist) {
-                    if let catalogArtistID = ArtistVideoCatalog.artistPageID(for: selectedArtist) {
-                        videoCatalogViewModel.load(artistPageID: catalogArtistID)
-                    } else {
+                    .onChange(of: selectedArtist) { _, newArtist in
+                        trackLimit = 4
+                        onArtistContextChange?(newArtist)
+                    }
+                    .onChange(of: MusicEntryRequestID(artist: initialArtist, revision: entryRequestRevision), initial: true) { _, request in
+                        guard let decision = MusicCatalogEntryDecision.resolve(requestedArtist: request.artist,
+                            selectedArtist: selectedArtist, requestRevision: request.revision,
+                            handledRevision: handledEntryRequestRevision,
+                            identity: { musicArtistKey(canonicalZweizweiArtistName($0)) }) else { return }
+                        handledEntryRequestRevision = decision.handledRevision
+                        if decision.shouldSelectArtist {
+                            let canonical = canonicalZweizweiArtistName(decision.requestedArtist)
+                            selectedArtist = brand.artists.first {
+                                musicArtistKey($0) == musicArtistKey(canonical)
+                            } ?? canonical
+                        }
+                        if decision.shouldResetContext {
+                            artistSearch = ""
+                            artistPage = 0
+                            scrollProxy.scrollTo("music.catalog.start", anchor: .top)
+                        }
+                    }
+                    .onChange(of: listeningFocusRequest) { _, _ in
+                        withAnimation(SkydownMotion.preferredScreenTransition(accessibilityReduceMotion: reduceMotion)) {
+                            scrollProxy.scrollTo("music.catalog.start", anchor: .top)
+                        }
+                    }
+                    .task(id: MusicTrackRequestID(artist: selectedArtist, revision: trackReloadRevision)) {
+                        let requestedArtist = selectedArtist
+                        let requestedRevision = trackReloadRevision
+                        trackLoadFailed = false
+                        if let catalogArtistID = ArtistVideoCatalog.artistPageID(for: selectedArtist) {
+                            if videoCatalogViewModel.artistPageID != catalogArtistID {
+                                videoCatalogViewModel.load(artistPageID: catalogArtistID)
+                            }
+                        } else {
+                            videoCatalogViewModel.cancel()
+                        }
+                        await viewModel.fetchTracks(for: selectedArtist)
+                        guard !Task.isCancelled, requestedArtist == selectedArtist,
+                              requestedRevision == trackReloadRevision else { return }
+                        if case .error = viewModel.toastStyle {
+                            trackLoadFailed = true
+                        }
+                    }
+                    .onDisappear {
                         videoCatalogViewModel.cancel()
                     }
-                    await viewModel.fetchTracks(for: selectedArtist)
-                }
-                .onDisappear {
-                    audioManager.stop()
-                    videoCatalogViewModel.cancel()
                 }
             }
         }
@@ -274,7 +315,7 @@ struct MusicView: View {
                 ArtistPageView(
                     authManager: services.authManager,
                     store: artistPagesStore,
-                    brand: brand.artistPageBrand,
+                    brand: musicCatalogArtistPageBrand(selectedArtist, fallback: brand.artistPageBrand),
                     artistName: selectedArtist
                 )
             case .youTube(let item):
@@ -291,6 +332,7 @@ struct MusicView: View {
     }
 
     private func presentSheet(_ sheet: MusicPresentedSheet) {
+        if case .youTube = sheet { audioManager.pause() }
         sheetPresentation.request(sheet)
     }
 
@@ -299,12 +341,13 @@ struct MusicView: View {
             Text(screenHeaderSettingsStore.settings.resolvedMusicHubEyebrow ?? "22KYDWN / SOUND")
                 .font(AppTypography.sectionEyebrow)
                 .foregroundStyle(AppColors.secondaryText(for: colorScheme))
-            SkydownScreenHeading(
-                title: screenHeaderSettingsStore.settings.resolvedMusicHubTitle ?? brand.heroTitle,
-                colorScheme: colorScheme,
-                subtitle: screenHeaderSettingsStore.settings.resolvedMusicHubSubtitle
-                    ?? AppLocalized.text("music.experience.subtitle", fallback: "From the studio. To the street.")
-            )
+            if let title = screenHeaderSettingsStore.settings.resolvedMusicHubTitle {
+                SkydownScreenHeading(title: title, colorScheme: colorScheme,
+                    subtitle: screenHeaderSettingsStore.settings.resolvedMusicHubSubtitle)
+            } else if let subtitle = screenHeaderSettingsStore.settings.resolvedMusicHubSubtitle {
+                Text(subtitle).font(AppTypography.bodyCaption)
+                    .foregroundStyle(AppColors.secondaryText(for: colorScheme))
+            }
             if let detail = screenHeaderSettingsStore.settings.resolvedMusicHubDetail {
                 Text(detail)
                     .font(AppTypography.bodyCaption)
@@ -315,8 +358,10 @@ struct MusicView: View {
     }
 
     private var listeningStage: some View {
-        let page = artistPagesStore.page(for: brand.artistPageBrand, artistName: selectedArtist)
-        let image = [page.heroImageURL, page.profileImageURL, screenHeaderSettingsStore.settings.resolvedMusicHubImageURL]
+        let page = artistPagesStore.page(for: musicCatalogArtistPageBrand(selectedArtist, fallback: brand.artistPageBrand), artistName: selectedArtist)
+        let track = audioManager.track(for: selectedArtist) ?? viewModel.tracks.first
+        let isSessionTrack = track.map { audioManager.isSelected($0, artist: selectedArtist) } ?? false
+        let image = [page.heroImageURL, page.profileImageURL, track?.artworkUrl100, screenHeaderSettingsStore.settings.resolvedMusicHubImageURL]
             .compactMap { $0?.trimmingCharacters(in: .whitespacesAndNewlines) }
             .first { !$0.isEmpty }
         let spotifyURL = spotifyURLForArtist(selectedArtist).flatMap(URL.init(string:))
@@ -324,9 +369,33 @@ struct MusicView: View {
             artist: selectedArtist, tagline: page.tagline, imageURL: image,
             colorScheme: colorScheme,
             onOpenArtist: brand.showsArtistPages ? { presentSheet(.artistPage) } : nil,
-            onOpenSpotify: spotifyURL.map { url in { openURL(url) } }, compact: true
+            onOpenSpotify: spotifyURL.map { url in { audioManager.pause(); openURL(url) } }, compact: true,
+            track: track,
+            isTrackRequested: isSessionTrack,
+            isTrackPlaying: isSessionTrack && audioManager.isPlaying,
+            trackNeedsRetry: isSessionTrack && audioManager.playbackFailed,
+            onActivateTrack: track.map { selectedTrack in { audioManager.playPreview(for: selectedTrack, artist: selectedArtist) } },
+            onOpenOriginalTrack: track?.externalURL.flatMap(URL.init(string:)).map { url in {
+                audioManager.pause()
+                openURL(url)
+            } }, isTrackPaused: isSessionTrack && audioManager.isPaused
         )
         .animation(SkydownMotion.preferredStatusTransition(accessibilityReduceMotion: reduceMotion), value: selectedArtist)
+    }
+
+    /// Searching artists does not discard the in-screen preview; its stop action stays visible.
+    @ViewBuilder private var searchPlayback: some View {
+        if let track = audioManager.track(for: selectedArtist) {
+            MusicPreviewTrackRow(title: track.trackName, collection: track.collectionName ?? selectedArtist,
+                imageURL: track.artworkUrl100, hasPreview: track.audioPreviewURL != nil,
+                isRequested: !audioManager.playbackFailed, isPlaying: audioManager.isPlaying,
+                needsRetry: audioManager.playbackFailed, colorScheme: colorScheme,
+                onActivate: { audioManager.playPreview(for: track, artist: selectedArtist) },
+                onOpenOriginal: track.externalURL.flatMap(URL.init(string:)).map { url in {
+                    audioManager.pause(); openURL(url)
+                } }, isPaused: audioManager.isPaused)
+            .accessibilityIdentifier("music.search.playback")
+        }
     }
 
     /// The hub is a complete music entry point, not only a route to videos or an
@@ -339,7 +408,7 @@ struct MusicView: View {
                     Text("Songs")
                         .font(.headline.weight(.semibold))
                         .foregroundStyle(AppColors.text(for: colorScheme))
-                    Text(viewModel.isLoadingTracks ? "Wird geladen …" : "Direkt hören oder auf Spotify öffnen")
+                    Text(viewModel.isLoadingTracks ? "Wird geladen …" : "Hörprobe, wenn verfügbar · Spotify für den ganzen Song")
                         .font(AppTypography.bodyCaption)
                         .foregroundStyle(AppColors.secondaryText(for: colorScheme))
                 }
@@ -353,13 +422,15 @@ struct MusicView: View {
             }
 
             if viewModel.isLoadingTracks {
-                HStack(spacing: SkydownLayout.stackSpacingPill) {
-                    ProgressView()
-                    Text(AppLocalized.text("music.tracks.loading", fallback: "Preparing songs"))
-                        .font(AppTypography.bodyCaption)
-                        .foregroundStyle(AppColors.secondaryText(for: colorScheme))
-                }
-                .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
+                SkydownStatePanel(title: "Songs werden geladen",
+                    message: "Die Songauswahl wird abgerufen. Es startet keine Wiedergabe.",
+                    colorScheme: colorScheme, systemImage: "music.note", isLoading: true)
+            } else if trackLoadFailed {
+                SkydownStatePanel(title: "Songs konnten nicht geladen werden",
+                    message: "Der Katalog ist gerade nicht erreichbar. Artist-Seite und Spotify bleiben verfügbar; es startet keine Wiedergabe.",
+                    colorScheme: colorScheme, systemImage: "wifi.exclamationmark",
+                    actionTitle: AppLocalized.text("artist.catalog.retry", fallback: "Erneut versuchen"),
+                    action: { trackReloadRevision += 1 }, tone: .error)
             } else if !viewModel.tracks.isEmpty {
                 ForEach(Array(viewModel.tracks.prefix(trackLimit))) { track in
                     let relatedVideos = videoCatalogViewModel.videos(matchingTrackTitle: track.trackName)
@@ -368,15 +439,15 @@ struct MusicView: View {
                         collection: track.collectionName ?? selectedArtist,
                         imageURL: track.artworkUrl100,
                         hasPreview: track.audioPreviewURL != nil,
-                        isRequested: audioManager.currentlyPlayingId == track.trackId && !audioManager.playbackFailed,
-                        isPlaying: audioManager.currentlyPlayingId == track.trackId && audioManager.isPlaying,
-                        needsRetry: audioManager.currentlyPlayingId == track.trackId && audioManager.playbackFailed,
+                        isRequested: audioManager.isSelected(track, artist: selectedArtist) && !audioManager.playbackFailed,
+                        isPlaying: audioManager.isSelected(track, artist: selectedArtist) && audioManager.isPlaying,
+                        needsRetry: audioManager.isSelected(track, artist: selectedArtist) && audioManager.playbackFailed,
                         colorScheme: colorScheme,
                         onActivate: {
-                            audioManager.playPreview(for: track)
+                            audioManager.playPreview(for: track, artist: selectedArtist)
                         },
                         onOpenOriginal: track.externalURL.flatMap(URL.init(string:)).map { url in {
-                            audioManager.stop()
+                            audioManager.pause()
                             openURL(url)
                         } },
                         relatedVideoCount: relatedVideos.count,
@@ -384,7 +455,8 @@ struct MusicView: View {
                             { presentVideo(item) }
                         },
                         relatedVideoItems: relatedVideos.compactMap(\.youTubeItem),
-                        onSelectRelatedVideo: presentVideo
+                        onSelectRelatedVideo: presentVideo,
+                        isPaused: audioManager.isSelected(track, artist: selectedArtist) && audioManager.isPaused
                     )
                     if track.trackId != viewModel.tracks.prefix(trackLimit).last?.trackId {
                         Divider().overlay(AppColors.secondaryText(for: colorScheme).opacity(0.14))
@@ -403,17 +475,34 @@ struct MusicView: View {
                         .accessibilityIdentifier("music.tracks.less")
                 }
             } else {
-                Text(AppLocalized.text("music.tracks.empty", fallback: "No songs are available for this artist yet."))
-                    .font(AppTypography.bodyCaption)
-                    .foregroundStyle(AppColors.secondaryText(for: colorScheme))
-                    .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
+                SkydownStatePanel(title: "Keine Songs sichtbar",
+                    message: "Für diese Auswahl werden gerade keine Songs angezeigt. Wähle einen anderen Artist oder prüfe die Artist-Seite.",
+                    colorScheme: colorScheme, systemImage: "music.note")
             }
         }
-        .padding(SkydownLayout.cardPadding)
-        .skydownPanelSurface(colorScheme: colorScheme,
-                             accent: AppColors.spotify(for: colorScheme),
-                             cornerRadius: SkydownLayout.cardCornerRadius)
         .accessibilityIdentifier("music.tracks.shelf")
+    }
+
+    private func studioServiceEntry(_ action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(alignment: .center, spacing: 12) {
+                Image(systemName: "waveform").font(.title3)
+                    .foregroundStyle(AppColors.accentMystic(for: colorScheme)).accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(AppLocalized.text("music.hub.status.studio_title", fallback: "Studio"))
+                        .font(AppTypography.buttonLabel)
+                    Text(AppLocalized.text("home.services.studio.title", fallback: "Recording, mixing & mastering"))
+                        .font(AppTypography.bodyCaption).foregroundStyle(AppColors.secondaryText(for: colorScheme))
+                }
+                .fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity, alignment: .leading)
+                Image(systemName: "arrow.up.right").accessibilityHidden(true)
+            }
+            .foregroundStyle(AppColors.text(for: colorScheme))
+            .padding(16).frame(maxWidth: .infinity, minHeight: SkydownLayout.minimumTouchTarget, alignment: .leading)
+            .skydownPanelSurface(colorScheme: colorScheme, cornerRadius: 18, appearance: .quiet)
+        }
+        .buttonStyle(SkydownTactileButtonStyle())
+        .accessibilityIdentifier("music.studio.open")
     }
 
     private var filteredArtists: [String] {
@@ -445,7 +534,7 @@ struct MusicView: View {
                 .accessibilityIdentifier("music.search.empty")
             } else if !artistSearch.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                 ForEach(visibleArtists, id: \.self) { artist in
-                    let page = artistPagesStore.page(for: brand.artistPageBrand, artistName: artist)
+                    let page = artistPagesStore.page(for: musicCatalogArtistPageBrand(artist, fallback: brand.artistPageBrand), artistName: artist)
                     let spotifyURL = spotifyURLForArtist(artist).flatMap(URL.init(string:))
                     if brand.showsArtistPages {
                         MusicArtistDiscoveryCard(
@@ -476,11 +565,14 @@ struct MusicView: View {
                 ScrollView(.horizontal, showsIndicators: false) {
                     LazyHStack(alignment: .top, spacing: SkydownLayout.stackSpacingCompact) {
                         ForEach(filteredArtists, id: \.self) { artist in
-                            let page = artistPagesStore.page(for: brand.artistPageBrand, artistName: artist)
+                            let page = artistPagesStore.page(for: musicCatalogArtistPageBrand(artist, fallback: brand.artistPageBrand), artistName: artist)
                             MusicArtistSelector(
                                 artist: artist, imageURL: page.profileImageURL ?? page.heroImageURL,
                                 isSelected: selectedArtist == artist, colorScheme: colorScheme,
-                                onSelect: { selectedArtist = artist }
+                                onSelect: {
+                                    selectedArtist = artist
+                                    listeningFocusRequest &+= 1
+                                }
                             )
                             .id(artist)
                         }
@@ -516,7 +608,7 @@ struct MusicView: View {
     }
 
     private func presentVideo(_ item: SkydownYouTubeVideoItem) {
-        audioManager.stop()
+        audioManager.pause()
         // A video is presented in-app so music context remains intact when the
         // listener returns to their current artist and track.
         sheetPresentation.request(.youTube(item))
@@ -524,7 +616,7 @@ struct MusicView: View {
 
 
     private func spotifyURLForArtist(_ artist: String) -> String? {
-        let page = artistPagesStore.page(for: brand.artistPageBrand, artistName: artist)
+        let page = artistPagesStore.page(for: musicCatalogArtistPageBrand(artist, fallback: brand.artistPageBrand), artistName: artist)
         if let savedSpotify = page.spotifyURL?.trimmingCharacters(in: .whitespacesAndNewlines), !savedSpotify.isEmpty {
             return savedSpotify
         }
@@ -535,6 +627,16 @@ struct MusicView: View {
         return "https://open.spotify.com/search/\(query)"
     }
 
+}
+
+private struct MusicEntryRequestID: Equatable {
+    let artist: String?
+    let revision: Int
+}
+
+private struct MusicTrackRequestID: Hashable {
+    let artist: String
+    let revision: Int
 }
 
 private enum MusicPresentedSheet: Identifiable, Equatable {

@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Primary / muted CTA aligned with Android `BrandActionButton` (gradient vs bordered surface).
+/// Primary / muted CTA aligned with Android `BrandActionButton` (filled vs bordered surface).
 struct SkydownBrandActionButton: View {
     enum Role {
         case primary
@@ -15,43 +15,35 @@ struct SkydownBrandActionButton: View {
     var isEnabled: Bool = true
     var isLoading: Bool = false
     var font: Font = .headline
-    var cornerRadius: CGFloat = SkydownLayout.cardCornerRadius
-    var verticalPadding: CGFloat = 14
+    var cornerRadius: CGFloat = SkydownActionTokens.cornerRadius
+    var verticalPadding: CGFloat = SkydownActionTokens.standardVerticalPadding
     /// When `false`, the control sizes to its content (e.g. trailing strip actions).
     var expandToFullWidth: Bool = true
     let action: () -> Void
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var trimmedTitle: String {
         title.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
-    /// Symbol-only toolbar CTAs (empty title + `systemImage`) size like a compact chip.
+    /// Symbol-only CTAs retain a centered symbol when it is replaced by a busy indicator.
     private var isIconOnly: Bool {
         trimmedTitle.isEmpty && systemImage != nil
     }
 
     var body: some View {
+        let phase = SkydownActionPhase(isEnabled: isEnabled, isLoading: isLoading)
+        let material = SkydownBrandActionMaterial(
+            accent: accent,
+            base: AppColors.secondaryBackground(for: colorScheme),
+            colorScheme: colorScheme
+        )
+        let foreground = foregroundColor(phase: phase, material: material)
         Button {
-            guard isEnabled && !isLoading else { return }
+            guard phase.canActivate else { return }
             action()
         } label: {
-            let row = HStack(spacing: SkydownLayout.stackSpacingMicro) {
-                if isLoading {
-                    ProgressView()
-                        .tint(foregroundColor)
-                        .scaleEffect(0.9)
-                } else if let systemImage {
-                    Image(systemName: systemImage)
-                        .font(font)
-                        .accessibilityHidden(!trimmedTitle.isEmpty)
-                }
-                if !trimmedTitle.isEmpty {
-                    Text(title)
-                        .font(font)
-                        .multilineTextAlignment(.center)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-            }
+            let row = actionLabel(foreground: foreground)
             Group {
                 if expandToFullWidth {
                     row.frame(maxWidth: .infinity)
@@ -59,89 +51,75 @@ struct SkydownBrandActionButton: View {
                     row
                 }
             }
-            .padding(.horizontal, isIconOnly ? 10 : 0)
+            .padding(.horizontal, SkydownActionTokens.horizontalPadding)
             .padding(.vertical, verticalPadding)
-            .frame(minWidth: isIconOnly ? SkydownLayout.minimumTouchTarget : 0,
-                   minHeight: SkydownLayout.minimumTouchTarget)
+            .frame(minWidth: SkydownActionTokens.minimumTarget,
+                   minHeight: SkydownActionTokens.minimumTarget)
             .contentShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
-            .foregroundColor(foregroundColor)
-            .background(background)
-            .overlay(
-                RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-                    .stroke(borderColor, lineWidth: borderWidth)
-            )
-            .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
-            .shadow(color: shadowColor, radius: shadowRadius, y: shadowY)
+            .foregroundStyle(foreground)
         }
-        .buttonStyle(SkydownTactileButtonStyle())
-        .disabled(!isEnabled || isLoading)
+        .buttonStyle(SkydownBrandActionChrome(
+            phase: phase,
+            isPrimary: role == .primary,
+            surface: role == .primary && phase.preservesIntentAppearance
+                ? material.surface : AppColors.secondaryBackground(for: colorScheme),
+            accent: accent,
+            colorScheme: colorScheme,
+            cornerRadius: cornerRadius
+        ))
+        .disabled(!phase.canActivate)
         .accessibilityElement(children: .combine)
-        .accessibilityValue(isLoading ? AppLocalized.text("common.loading", fallback: "Wird geladen") : "")
-        .opacity(role == .muted && !isEnabled ? 0.6 : (isEnabled ? 1 : 0.78))
+        .accessibilityValue(isLoading ? AppLocalized.text("common.action_busy", fallback: "Wird ausgeführt") : "")
+        .opacity(phase.preservesIntentAppearance ? 1 : (role == .muted ? 0.6 : 0.78))
     }
 
-    private var foregroundColor: Color {
-        switch role {
-        case .primary:
-            if isEnabled {
-                return colorScheme == .dark ? AppColors.primaryBackground(for: colorScheme) : .white.opacity(0.96)
+    @ViewBuilder
+    private func actionLabel(foreground: Color) -> some View {
+        if isIconOnly {
+            symbolSlot(foreground: foreground)
+        } else {
+            // Symmetric, permanent slots keep the title centered and prevent busy-state jumps.
+            HStack(spacing: SkydownActionTokens.contentSpacing) {
+                symbolSlot(foreground: foreground)
+                Text(title)
+                    .font(font)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .layoutPriority(1)
+                Color.clear
+                    .frame(width: SkydownActionTokens.indicatorSize,
+                           height: SkydownActionTokens.indicatorSize)
+                    .accessibilityHidden(true)
             }
-            return AppColors.secondaryText(for: colorScheme)
-        case .muted:
-            if isEnabled {
-                return AppColors.text(for: colorScheme)
-            }
-            return AppColors.secondaryText(for: colorScheme)
         }
     }
 
     @ViewBuilder
-    private var background: some View {
-        switch role {
-        case .primary:
-            if isEnabled {
-                LinearGradient(
-                    colors: [accent, accent.opacity(0.88)],
-                    startPoint: .topLeading,
-                    endPoint: .bottomTrailing
-                )
+    private func symbolSlot(foreground: Color) -> some View {
+        Group {
+            if isLoading {
+                if reduceMotion { Image(systemName: "hourglass").accessibilityHidden(true) }
+                else { ProgressView().tint(foreground).accessibilityHidden(true) }
+            } else if let systemImage {
+                Image(systemName: systemImage)
+                    .font(.system(size: 17, weight: .semibold))
+                    .accessibilityHidden(!trimmedTitle.isEmpty)
             } else {
-                AppColors.secondaryBackground(for: colorScheme)
+                Color.clear.accessibilityHidden(true)
             }
-        case .muted:
-            AppColors.secondaryBackground(for: colorScheme)
         }
+        .frame(width: SkydownActionTokens.indicatorSize,
+               height: SkydownActionTokens.indicatorSize)
     }
 
-    private var borderColor: Color {
+    private func foregroundColor(phase: SkydownActionPhase, material: SkydownBrandActionMaterial) -> Color {
+        guard phase.preservesIntentAppearance else { return AppColors.secondaryText(for: colorScheme) }
         switch role {
         case .primary:
-            return isEnabled ? Color.clear : accent.opacity(0.12)
+            return material.foreground
         case .muted:
-            return accent.opacity(isEnabled ? 0.14 : 0.10)
+            return AppColors.text(for: colorScheme)
         }
-    }
-
-    private var borderWidth: CGFloat {
-        switch role {
-        case .primary:
-            return isEnabled ? 0 : 1
-        case .muted:
-            return 1
-        }
-    }
-
-    private var shadowColor: Color {
-        guard role == .primary, isEnabled else { return .clear }
-        return accent.opacity(colorScheme == .dark ? 0.28 : 0.18)
-    }
-
-    private var shadowRadius: CGFloat {
-        role == .primary && isEnabled ? 10 : 0
-    }
-
-    private var shadowY: CGFloat {
-        role == .primary && isEnabled ? 4 : 0
     }
 }
 
@@ -159,7 +137,6 @@ struct SkydownPremiumIconAction: View {
     var body: some View {
         Button {
             guard isEnabled else { return }
-            SkydownHaptics.selection()
             action()
         } label: {
             SkydownPremiumIconSurface(
@@ -170,8 +147,10 @@ struct SkydownPremiumIconAction: View {
                 size: size,
                 iconSize: iconSize
             )
+            .frame(minWidth: SkydownActionTokens.minimumTarget,
+                   minHeight: SkydownActionTokens.minimumTarget)
+            .contentShape(RoundedRectangle(cornerRadius: SkydownLayout.compactRadius, style: .continuous))
         }
-        .buttonStyle(.plain)
         .disabled(!isEnabled)
         .opacity(isEnabled ? 1 : 0.52)
         .skydownTactileAction()
@@ -188,10 +167,18 @@ struct SkydownPremiumIconSurface: View {
     var size: CGFloat = SkydownLayout.iconActionSurfaceSize
     var iconSize: CGFloat = SkydownLayout.iconActionContentSize
 
+    private var selectedMaterial: SkydownBrandActionMaterial {
+        SkydownBrandActionMaterial(
+            accent: tint,
+            base: AppColors.secondaryBackground(for: colorScheme),
+            colorScheme: colorScheme
+        )
+    }
+
     var body: some View {
         Image(systemName: systemImage)
             .font(.system(size: iconSize, weight: .bold))
-            .foregroundColor(isSelected ? .white : tint)
+            .foregroundColor(isSelected ? selectedMaterial.foreground : tint)
             .frame(width: size, height: size)
             .background(background)
             .overlay(border)
@@ -207,11 +194,7 @@ struct SkydownPremiumIconSurface: View {
     @ViewBuilder
     private var background: some View {
         if isSelected {
-            LinearGradient(
-                colors: [tint, tint.opacity(0.84)],
-                startPoint: .topLeading,
-                endPoint: .bottomTrailing
-            )
+            selectedMaterial.surface
         } else {
             LinearGradient(
                 colors: [
@@ -401,6 +384,7 @@ struct SkydownPremiumSegmentedPicker<Value: Equatable>: View {
     let options: [(value: Value, title: String)]
     let colorScheme: ColorScheme
     var accent: Color? = nil
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         HStack(spacing: SkydownLayout.stackSpacingNano) {
@@ -410,7 +394,7 @@ struct SkydownPremiumSegmentedPicker<Value: Equatable>: View {
                 Button {
                     guard !selected else { return }
                     SkydownHaptics.selection()
-                    withAnimation(.spring(response: 0.28, dampingFraction: 0.84)) {
+                    withAnimation(reduceMotion ? nil : SkydownMotion.microInteraction) {
                         selection = option.value
                     }
                 } label: {
@@ -466,33 +450,39 @@ struct SkydownPremiumPromptTile: View {
             SkydownHaptics.selection()
             action()
         } label: {
-            Text(title)
-                .font(.subheadline.weight(.semibold))
-                .multilineTextAlignment(.leading)
-                .foregroundColor(AppColors.text(for: colorScheme))
-                .lineLimit(3)
-                .minimumScaleFactor(0.88)
+            VStack(alignment: .leading, spacing: 12) {
+                Text(title)
+                    .font(.subheadline.weight(.semibold))
+                    .multilineTextAlignment(.leading)
+                    .foregroundColor(AppColors.text(for: colorScheme))
+                    .lineLimit(3)
+                Label(AppLocalized.text("prompt.starter.apply", fallback: "Use starter"), systemImage: "text.badge.plus")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(tint)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
                 .padding(.horizontal, 14)
                 .padding(.vertical, 12)
                 .frame(width: width, alignment: .leading)
                 .background(
                     LinearGradient(
                         colors: [
-                            AppColors.cardBackground(for: colorScheme).opacity(0.96),
-                            tint.opacity(colorScheme == .dark ? 0.13 : 0.09)
+                            AppColors.cardBackground(for: colorScheme),
+                            AppColors.cardBackground(for: colorScheme)
                         ],
                         startPoint: .topLeading,
                         endPoint: .bottomTrailing
                     )
-                    .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.elevatedPanelRadius, style: .continuous))
+                    .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.heroCornerRadius, style: .continuous))
                 )
                 .overlay(
-                    RoundedRectangle(cornerRadius: SkydownLayout.elevatedPanelRadius, style: .continuous)
-                        .stroke(tint.opacity(colorScheme == .dark ? 0.18 : 0.13), lineWidth: 1)
+                    RoundedRectangle(cornerRadius: SkydownLayout.heroCornerRadius, style: .continuous)
+                        .stroke(tint.opacity(colorScheme == .dark ? 0.30 : 0.24), lineWidth: 1)
                 )
         }
         .buttonStyle(.plain)
         .skydownTactileAction()
         .accessibilityLabel(title)
+        .accessibilityHint(AppLocalized.text("prompt.starter.hint", fallback: "Fills your draft. Does not send a request."))
     }
 }

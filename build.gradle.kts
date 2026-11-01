@@ -4,9 +4,7 @@ import org.gradle.api.tasks.bundling.AbstractArchiveTask
 
 plugins {
     id("com.android.application") version "9.1.1" apply false
-    id("com.android.library") version "9.1.1" apply false
     id("com.android.kotlin.multiplatform.library") version "9.1.1" apply false
-    kotlin("android") version "2.3.20" apply false
     id("com.google.gms.google-services") version "4.4.3" apply false
     id("com.google.firebase.crashlytics") version "3.0.4" apply false
     kotlin("multiplatform") version "2.3.20" apply false
@@ -71,12 +69,14 @@ subprojects {
     tasks.configureEach {
         val shouldCleanAppleDoubleFiles =
             (name.startsWith("compile") && name.contains("Kotlin")) ||
+                name in setOf("compileAndroidMain", "compileAndroidHostTest") ||
                 name.startsWith("bundleLib") ||
+                name.startsWith("bundleAndroidMainClasses") ||
                 name.contains("Dex") ||
                 (name.startsWith("package") && name.contains("Resources")) ||
                 (name.startsWith("parse") && name.endsWith("LocalResources"))
         if (shouldCleanAppleDoubleFiles) {
-            if (name.startsWith("bundleLib")) {
+            if (name.startsWith("bundleLib") || name.startsWith("bundleAndroidMainClasses")) {
                 outputs.upToDateWhen { false }
             }
             doFirst {

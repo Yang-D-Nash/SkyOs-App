@@ -85,7 +85,6 @@ struct SettingsProfileEditorCard: View {
                 isLoading: isSaving,
                 action: onSave
             )
-            .skydownInteractiveFeedback()
         }
         .disabled(isSaving)
     }

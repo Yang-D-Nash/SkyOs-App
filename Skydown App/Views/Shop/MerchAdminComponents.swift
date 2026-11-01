@@ -35,6 +35,7 @@ struct MerchAdminProductRow: View {
 
 struct MerchAdminImage: View {
     let urlString: String
+    var imageLabel = "Produktbild"
     var body: some View {
         AsyncImage(url: URL(string: urlString)) { phase in
             if let image = phase.image {
@@ -47,7 +48,7 @@ struct MerchAdminImage: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color.secondary.opacity(0.08))
         .clipShape(RoundedRectangle(cornerRadius: 10))
-        .accessibilityLabel("Produktbild")
+        .accessibilityLabel(imageLabel)
     }
 }
 

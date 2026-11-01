@@ -10,7 +10,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -23,11 +22,11 @@ import com.nash.skyos.model.chat.DirectChatRecipient
 fun DirectChatRequestDialog(recipient: String, ownHandle: String?, busy: Boolean, error: String?,
     onChange: (String) -> Unit, onSend: () -> Unit, onClose: () -> Unit) {
     val issue = DirectChatRecipient.issue(recipient, ownHandle)
-    AlertDialog(onDismissRequest = onClose, title = { Text("Neuer Chat") }, text = {
+    AlertDialog(onDismissRequest = { if (!busy) onClose() }, title = { Text("Neuer Chat") }, text = {
         Column(Modifier.heightIn(max = 360.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text("Wem möchtest du schreiben?", style = MaterialTheme.typography.titleSmall)
-            OutlinedTextField(recipient, onChange, label = { Text("Exakter Chatname") },
-                placeholder = { Text("@skydown_22") }, singleLine = true,
+            SkydownPremiumTextField(recipient, onChange, label = "Exakter Chatname",
+                placeholderContent = { Text("@skydown_22") }, singleLine = true, enabled = !busy,
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.None, autoCorrectEnabled = false))
             Text("Ein führendes @ kannst du mitkopieren. Es gibt kein öffentliches Nutzerverzeichnis.", style = MaterialTheme.typography.bodySmall)
             if (recipient.isNotEmpty() && issue != null) Text(issue, style = MaterialTheme.typography.bodySmall)
@@ -39,5 +38,5 @@ fun DirectChatRequestDialog(recipient: String, ownHandle: String?, busy: Boolean
             if (busy) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
             Text(if (busy) "Anfrage wird gesendet …" else "Anfrage senden")
         }
-    }, dismissButton = { TextButton(onClick = onClose) { Text("Abbrechen") } })
+    }, dismissButton = { TextButton(onClick = onClose, enabled = !busy) { Text("Abbrechen") } })
 }

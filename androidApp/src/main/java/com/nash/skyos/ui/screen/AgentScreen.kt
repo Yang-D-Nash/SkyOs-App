@@ -25,7 +25,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -49,12 +48,12 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.automirrored.filled.Send
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.AttachFile
 import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Code
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Link
 import androidx.compose.material.icons.filled.Movie
@@ -83,6 +82,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -90,7 +90,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -110,7 +109,6 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.media3.common.MediaItem
-import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.PlayerView
 import androidx.core.text.HtmlCompat
 import com.nash.skyos.data.AiMembershipCoordinator
@@ -133,6 +131,8 @@ import com.nash.skyos.ui.component.SkydownPremiumSwitch
 import com.nash.skyos.ui.component.SkydownPremiumTextField
 import com.nash.skyos.ui.component.SkydownTopBarTitle
 import com.nash.skyos.ui.component.SkydownUiTokens
+import com.nash.skyos.ui.component.SkydownWorldSectionHeader
+import com.nash.skyos.ui.component.SkydownAtmosphereWorld
 import com.nash.skyos.ui.component.ToastHost
 import com.nash.skyos.ui.component.rememberSkydownScreenSectionSpacing
 import com.nash.skyos.ui.component.skydownContentPadding
@@ -164,14 +164,10 @@ import kotlinx.coroutines.launch
 fun AgentScreen(
     viewModel: AgentViewModel = viewModel(),
     showTopBar: Boolean = true,
-    immersiveInTools: Boolean = false,
     prefilledPrompt: String? = null,
     onConsumePrefilledPrompt: () -> Unit = {},
     onOpenHomeProductivity: (String) -> Unit = {},
 ) {
-    DisposableEffect(immersiveInTools) {
-        onDispose { }
-    }
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val compactLayout = rememberIsCompactAppLayout()
     val sectionSpacing = rememberSkydownScreenSectionSpacing()
@@ -187,6 +183,7 @@ fun AgentScreen(
     val membershipCoordinator = remember(context) { AiMembershipCoordinator(context.applicationContext) }
     val membershipState by membershipCoordinator.uiState.collectAsStateWithLifecycle()
     var inputAttachments by remember { mutableStateOf<List<AgentInputAttachment>>(emptyList()) }
+    var pickerRevision by remember { mutableLongStateOf(uiState.accountRevision) }
     var selectedNote by remember { mutableStateOf<com.nash.skyos.data.NoteItem?>(null) }
     var showPromptComposer by rememberSaveable { mutableStateOf(false) }
     var promptComposerAwaitingResult by rememberSaveable { mutableStateOf(false) }
@@ -216,6 +213,7 @@ fun AgentScreen(
     val attachmentPicker = rememberLauncherForActivityResult(
         ActivityResultContracts.OpenMultipleDocuments(),
     ) { uris ->
+        if (pickerRevision != uiState.accountRevision) return@rememberLauncherForActivityResult
         val mappedAttachments = uris.map { uri ->
             runCatching {
                 context.contentResolver.takePersistableUriPermission(
@@ -230,6 +228,13 @@ fun AgentScreen(
             .takeLast(12)
     }
     var localFeedbackMessage by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(uiState.accountRevision) {
+        if (uiState.accountRevision > 0) {
+            inputAttachments = emptyList(); selectedNote = null; localFeedbackMessage = null; renameDraft = ""
+            showPromptComposer = false; showTasksSheet = false; showNotesSheet = false; showSessionsSheet = false
+            promptComposerAwaitingResult = false; isPreparingAgentSend = false
+        }
+    }
     var localFeedbackType by remember { mutableStateOf(ToastType.Info) }
     var hasAutoUpgradePrompted by rememberSaveable { mutableStateOf(false) }
     val messageRenderToken = uiState.messages.lastOrNull()?.let { message ->
@@ -265,9 +270,9 @@ fun AgentScreen(
     LaunchedEffect(messageRenderToken, reduceMotion) {
         if (uiState.isAgentEnabled && uiState.messages.isNotEmpty()) {
             if (reduceMotion) {
-                listState.scrollToItem(uiState.messages.size)
+                listState.scrollToItem(uiState.messages.size + 1)
             } else {
-                listState.animateScrollToItem(uiState.messages.size)
+                listState.animateScrollToItem(uiState.messages.size + 1)
             }
         }
     }
@@ -378,13 +383,8 @@ fun AgentScreen(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .skydownAtmosphereBackground(
-                    world = com.nash.skyos.ui.component.SkydownAtmosphereWorld.Intelligence,
-                    primaryColor = MaterialTheme.colorScheme.primary,
-                    secondaryColor = MaterialTheme.colorScheme.skydownAccentMystic(),
-                    primaryAlpha = 0.016f,
-                    secondaryAlpha = 0.012f,
-                )
+                .then(if (showTopBar) Modifier.skydownAtmosphereBackground(
+                    world = SkydownAtmosphereWorld.Intelligence) else Modifier)
         ) {
             if (uiState.isAgentEnabled && uiState.messages.isEmpty()) {
                 Box(
@@ -399,7 +399,7 @@ fun AgentScreen(
                             bottom = safeContentPadding.calculateBottomPadding() + 78.dp,
                         ),
                 ) {
-                    Column(verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingCompact)) {
+                    Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingCompact)) {
                         AgentProductivityDockCard(
                             openTaskCount = uiState.tasks.count { it.status != com.nash.skyos.data.TaskStatus.Completed },
                             noteCount = uiState.notes.size,
@@ -407,6 +407,7 @@ fun AgentScreen(
                             onOpenNotes = { showNotesSheet = true },
                         )
                         AgentEmptyStateHeader()
+                        if (!showPromptComposer) com.nash.skyos.ui.component.AiRequestStatusCard(uiState.agentPhase)
                     }
                 }
             } else {
@@ -459,7 +460,10 @@ fun AgentScreen(
                             }
                         }
 
-                        item {
+                        item(key = "agent.request.feedback") {
+                            if (!showPromptComposer) com.nash.skyos.ui.component.AiRequestStatusCard(uiState.agentPhase)
+                        }
+                        item(key = "agent.conversation.end") {
                             Spacer(
                                 modifier = Modifier.height(
                                     if (uiState.messages.isNotEmpty()) 200.dp else 78.dp,
@@ -476,15 +480,6 @@ fun AgentScreen(
                         .align(Alignment.TopCenter)
                         .widthIn(max = contentMaxWidth)
                         .fillMaxWidth()
-                        .background(
-                            Brush.verticalGradient(
-                                colors = listOf(
-                                    MaterialTheme.colorScheme.surface.copy(alpha = 0.96f),
-                                    MaterialTheme.colorScheme.surface.copy(alpha = 0.88f),
-                                    MaterialTheme.colorScheme.surface.copy(alpha = 0f),
-                                ),
-                            ),
-                        )
                         .padding(
                             start = safeContentPadding.calculateLeftPadding(androidx.compose.ui.unit.LayoutDirection.Ltr),
                             top = sessionHeaderTopPadding,
@@ -634,6 +629,7 @@ fun AgentScreen(
                         onResetSocialSetup = viewModel::resetSocialSetup,
                         onAddFiles = {
                             showPromptComposer = false
+                            pickerRevision = uiState.accountRevision
                             attachmentPicker.launch(arrayOf("*/*"))
                         },
                         onRemoveAttachment = { attachment ->
@@ -1048,8 +1044,8 @@ private fun AiMembershipSheet(
 ) {
     val proProduct = state.products.firstOrNull { it.planLabel == "Pro" }
     val creatorProduct = state.products.firstOrNull { it.planLabel == "Creator" }
-    val proAvailable = proProduct?.let { it.monthly != null || it.yearly != null } == true
-    val creatorAvailable = creatorProduct?.let { it.monthly != null || it.yearly != null } == true
+    val proAvailable = proProduct?.let { if (state.selectedAnnual) it.yearly != null else it.monthly != null } == true
+    val creatorAvailable = creatorProduct?.let { if (state.selectedAnnual) it.yearly != null else it.monthly != null } == true
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -1063,11 +1059,14 @@ private fun AiMembershipSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
                 .padding(horizontal = 16.dp, vertical = 10.dp),
             verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingPill),
         ) {
             Text(stringResource(R.string.ai_membership_sheet_title), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Black)
             Text(stringResource(R.string.ai_membership_sheet_subtitle), style = MaterialTheme.typography.bodyMedium)
+            com.nash.skyos.ui.component.AiMembershipFeedback(state)
+            Text("Ein Startbutton allein bestätigt noch keinen Kauf. Verbindlich sind der Store-Dialog und der anschließend geprüfte Kontostatus.", style = MaterialTheme.typography.bodySmall)
             Text(
                 stringResource(R.string.agent_membership_trigger, state.reason.name.lowercase()),
                 style = MaterialTheme.typography.labelSmall,
@@ -1081,6 +1080,7 @@ private fun AiMembershipSheet(
                 SkydownPremiumSwitch(
                     checked = state.selectedAnnual,
                     onCheckedChange = onToggleAnnual,
+                    enabled = !state.isPurchasing && !state.isLoading,
                 )
             }
             if (state.annualDiscountCopy.isNotBlank()) {
@@ -1092,7 +1092,7 @@ private fun AiMembershipSheet(
                 accent = MaterialTheme.colorScheme.tertiary,
                 modifier = Modifier.fillMaxWidth(),
                 isLoading = state.isPurchasing,
-                enabled = proAvailable && !state.isPurchasing,
+                enabled = proAvailable && !state.isPurchasing && !state.isLoading,
             )
             BrandActionButton(
                 text = stringResource(R.string.membership_creator_activate),
@@ -1100,11 +1100,12 @@ private fun AiMembershipSheet(
                 accent = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.fillMaxWidth(),
                 isLoading = state.isPurchasing,
-                enabled = creatorAvailable && !state.isPurchasing,
+                enabled = creatorAvailable && !state.isPurchasing && !state.isLoading,
             )
             BrandActionButton(
                 text = stringResource(R.string.membership_restore),
                 onClick = onRestore,
+                enabled = !state.isPurchasing,
                 accent = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.fillMaxWidth(),
                 filled = false,
@@ -1116,19 +1117,6 @@ private fun AiMembershipSheet(
                 modifier = Modifier.fillMaxWidth(),
                 filled = false,
             )
-            if (!state.isLoading && state.products.isEmpty() && state.errorMessage.isBlank()) {
-                Text(
-                    text = stringResource(R.string.agent_membership_billing_unavailable),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.error,
-                )
-            }
-            if (state.successMessage.isNotBlank()) {
-                Text(state.successMessage, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.tertiary)
-            }
-            if (state.errorMessage.isNotBlank()) {
-                Text(state.errorMessage, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.error)
-            }
             Spacer(modifier = Modifier.height(6.dp))
         }
     }
@@ -1136,19 +1124,12 @@ private fun AiMembershipSheet(
 
 @Composable
 private fun AgentEmptyStateHeader() {
-    Column(
-        verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingMicro),
+    SkydownWorldSectionHeader(
+        section = stringResource(R.string.agent_workspace_hero_title),
+        title = stringResource(R.string.agent_empty_header_title),
+        message = stringResource(R.string.agent_empty_header_subtitle),
+        world = SkydownAtmosphereWorld.Intelligence,
     ) {
-        Text(
-            text = stringResource(R.string.agent_empty_header_title),
-            style = MaterialTheme.typography.headlineMedium,
-            fontWeight = FontWeight.Bold,
-        )
-        Text(
-            text = stringResource(R.string.agent_empty_header_subtitle),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.72f),
-        )
         Text(
             text = "Memory Layer · 30 Tage pro Konto.",
             style = MaterialTheme.typography.labelMedium,
@@ -1784,96 +1765,45 @@ private fun AgentPromptComposerSheet(
     val focusManager = LocalFocusManager.current
     val keyboardController = LocalSoftwareKeyboardController.current
     val sheetBusy = isPreparingSend || agentPhase.shouldBlockComposerChrome
+    var pendingStarter by remember { mutableStateOf<String?>(null) }
+    val selectStarter: (String) -> Unit = { text ->
+        if (!sheetBusy) {
+            if (draft.isBlank()) onDraftChanged(text) else pendingStarter = text
+        }
+    }
+    com.nash.skyos.ui.component.PromptStarterConfirmation(
+        candidate = pendingStarter, canReplace = !sheetBusy,
+        onReplace = onDraftChanged, onDismiss = { pendingStarter = null },
+    )
     Column(
         modifier = Modifier
             .testTag("agent.prompt.sheet")
             .fillMaxWidth()
             .fillMaxHeight(0.92f)
+            .skydownAtmosphereBackground(world = SkydownAtmosphereWorld.Intelligence)
             .verticalScroll(rememberScrollState())
             .windowInsetsPadding(WindowInsets.ime.union(WindowInsets.navigationBars).only(WindowInsetsSides.Bottom))
             .padding(horizontal = 18.dp)
             .padding(top = 8.dp, bottom = 28.dp),
         verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingRelaxed),
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingCompact),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(48.dp)
-                    .clip(RoundedCornerShape(SkydownUiTokens.cardCornerRadius))
-                    .background(MaterialTheme.colorScheme.tertiary.copy(alpha = 0.14f)),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    imageVector = Icons.Default.AutoAwesome,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.tertiary,
-                    modifier = Modifier.size(22.dp),
-                )
-            }
+        com.nash.skyos.ui.component.PromptStageHeader(
+            title = stringResource(R.string.agent_prompt_sheet_title),
+            subtitle = stringResource(R.string.agent_prompt_sheet_subtitle),
+            icon = Icons.Default.AutoAwesome, accent = MaterialTheme.colorScheme.secondary, onDismiss = onDismiss,
+        )
+        BrandStatusChip(text = selectedMode.title, accent = MaterialTheme.colorScheme.secondary, isActive = true)
 
-            Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingTick),
-            ) {
-                Text(
-                    text = stringResource(R.string.agent_prompt_sheet_title),
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Black,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                Text(
-                    text = stringResource(R.string.agent_prompt_sheet_subtitle),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.66f),
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
-
-            BrandStatusChip(
-                text = selectedMode.title,
-                accent = MaterialTheme.colorScheme.tertiary,
-                isActive = true,
-            )
-            SkydownPremiumIconAction(
-                icon = Icons.Default.Close,
-                contentDescription = stringResource(R.string.agent_prompt_close),
-                onClick = onDismiss,
-                accent = MaterialTheme.colorScheme.onSurface,
-                size = 40.dp,
-                iconSize = 19.dp,
-            )
-        }
-
-        if (sheetBusy) {
-            AgentPromptProgressBanner(
-                label = if (isPreparingSend) {
-                    "Agent · bereitet Anfrage vor"
-                } else {
-                    agentPhase.composerStatusLabel ?: "Agent · laeuft"
-                },
-            )
-        } else {
-            agentPhase.composerStatusLabel?.let { label ->
-                Text(
-                    text = label,
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.tertiary,
-                )
-            }
-        }
+        if (isPreparingSend) {
+            com.nash.skyos.ui.component.SkydownPremiumStatePanel(title = "Anfrage wird vorbereitet", body = "Bitte nicht erneut senden. Noch ist kein fertiges Ergebnis bestätigt.",
+                icon = Icons.Default.Info, loading = true)
+        } else com.nash.skyos.ui.component.AiRequestStatusCard(agentPhase)
 
         Text(
             text = stringResource(R.string.agent_prompt_options),
             style = MaterialTheme.typography.labelSmall,
             fontWeight = FontWeight.Black,
-            color = MaterialTheme.colorScheme.tertiary,
+            color = MaterialTheme.colorScheme.secondary,
         )
 
         FlowRow(
@@ -1902,10 +1832,116 @@ private fun AgentPromptComposerSheet(
             }
         }
 
-        AgentQuickPromptCard(
-            prompts = quickPrompts,
-            onPromptSelected = onDraftChanged,
+        Text(
+            text = stringResource(R.string.agent_prompt_label),
+            style = MaterialTheme.typography.labelSmall,
+            fontWeight = FontWeight.Black,
+            color = MaterialTheme.colorScheme.secondary,
         )
+
+        SkydownPremiumTextField(
+            value = draft,
+            onValueChange = onDraftChanged,
+            label = stringResource(R.string.agent_prompt_label),
+            modifier = Modifier
+                .fillMaxWidth()
+                .testTag("agent.prompt.draft"),
+            placeholderContent = {
+                Text(selectedMode.placeholder)
+            },
+            singleLine = false,
+            minLines = 4,
+            maxLines = 9,
+            cornerRadius = SkydownUiTokens.heroCornerRadius,
+            accent = MaterialTheme.colorScheme.secondary,
+            enabled = !sheetBusy,
+            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
+            keyboardActions = KeyboardActions(onSend = {
+                if (!canSend || sheetBusy) return@KeyboardActions
+                focusManager.clearFocus(force = true)
+                keyboardController?.hide()
+                onSend()
+            }),
+        )
+
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingPill),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            SkydownPremiumIconAction(
+                icon = Icons.Default.AttachFile,
+                contentDescription = stringResource(R.string.agent_files_add),
+                onClick = onAddFiles,
+                accent = MaterialTheme.colorScheme.primary,
+                size = 40.dp,
+                iconSize = 19.dp,
+            )
+            Text(
+                text = if (attachments.isEmpty()) {
+                    stringResource(R.string.agent_files_none)
+                } else {
+                    stringResource(R.string.agent_files_count, attachments.size)
+                },
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.68f),
+            )
+        }
+
+        if (attachments.isNotEmpty()) {
+            Column(verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingMicro)) {
+                attachments.forEach { attachment ->
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(SkydownUiTokens.cardCornerRadius))
+                            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.58f))
+                            .padding(horizontal = 10.dp, vertical = 8.dp),
+                        horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingMicro),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Icon(
+                            imageVector = attachment.kind.icon,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(14.dp),
+                        )
+                        Text(
+                            text = attachment.name,
+                            modifier = Modifier.weight(1f),
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                        SkydownPremiumIconAction(
+                            icon = Icons.Default.Close,
+                            contentDescription = stringResource(R.string.common_remove),
+                            onClick = { onRemoveAttachment(attachment) },
+                            modifier = Modifier.size(28.dp),
+                            accent = MaterialTheme.colorScheme.error,
+                            size = 28.dp,
+                            iconSize = 16.dp,
+                        )
+                    }
+                }
+                BrandActionButton(
+                    text = stringResource(R.string.agent_files_remove_all),
+                    onClick = onClearAttachments,
+                    accent = MaterialTheme.colorScheme.primary,
+                    filled = false,
+                    compact = true,
+                )
+            }
+        }
+
+        com.nash.skyos.ui.component.PromptOptionalSection(
+            title = stringResource(R.string.agent_prompts_title),
+            summary = stringResource(R.string.ai_prompt_library_subtitle),
+            accent = MaterialTheme.colorScheme.secondary,
+        ) {
+            AgentQuickPromptCard(prompts = quickPrompts,
+                onPromptSelected = selectStarter)
+        }
 
         if (showSocialSetupCard) {
             Row(
@@ -1917,7 +1953,7 @@ private fun AgentPromptComposerSheet(
                     text = stringResource(R.string.agent_social_setup_title),
                     style = MaterialTheme.typography.labelSmall,
                     fontWeight = FontWeight.Black,
-                    color = MaterialTheme.colorScheme.tertiary,
+                    color = MaterialTheme.colorScheme.secondary,
                 )
                 BrandActionButton(
                     text = stringResource(R.string.agent_social_reset),
@@ -1954,7 +1990,7 @@ private fun AgentPromptComposerSheet(
                 Text(
                     text = stringResource(R.string.agent_social_scope_workaround_hint),
                     style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.tertiary.copy(alpha = 0.88f),
+                    color = MaterialTheme.colorScheme.secondary.copy(alpha = 0.88f),
                 )
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -1972,12 +2008,12 @@ private fun AgentPromptComposerSheet(
                     )
                     BrandStatusChip(
                         text = stringResource(R.string.agent_social_badge_instagram_fallback),
-                        accent = MaterialTheme.colorScheme.tertiary,
+                        accent = MaterialTheme.colorScheme.secondary,
                         isActive = false,
                     )
                     BrandStatusChip(
                         text = stringResource(R.string.agent_social_badge_meta_page),
-                        accent = MaterialTheme.colorScheme.tertiary,
+                        accent = MaterialTheme.colorScheme.secondary,
                         isActive = false,
                     )
                     BrandStatusChip(
@@ -2123,105 +2159,6 @@ private fun AgentPromptComposerSheet(
             }
         }
 
-        Text(
-            text = stringResource(R.string.agent_prompt_label),
-            style = MaterialTheme.typography.labelSmall,
-            fontWeight = FontWeight.Black,
-            color = MaterialTheme.colorScheme.tertiary,
-        )
-
-        SkydownPremiumTextField(
-            value = draft,
-            onValueChange = onDraftChanged,
-            label = stringResource(R.string.agent_prompt_label),
-            modifier = Modifier
-                .fillMaxWidth()
-                .testTag("agent.prompt.draft"),
-            placeholderContent = {
-                Text(selectedMode.placeholder)
-            },
-            singleLine = false,
-            minLines = 4,
-            maxLines = 8,
-            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
-            keyboardActions = KeyboardActions(onSend = {
-                if (!canSend || sheetBusy) return@KeyboardActions
-                focusManager.clearFocus(force = true)
-                keyboardController?.hide()
-                onSend()
-            }),
-        )
-
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingPill),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            SkydownPremiumIconAction(
-                icon = Icons.Default.AttachFile,
-                contentDescription = stringResource(R.string.agent_files_add),
-                onClick = onAddFiles,
-                accent = MaterialTheme.colorScheme.primary,
-                size = 40.dp,
-                iconSize = 19.dp,
-            )
-            Text(
-                text = if (attachments.isEmpty()) {
-                    stringResource(R.string.agent_files_none)
-                } else {
-                    stringResource(R.string.agent_files_count, attachments.size)
-                },
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.68f),
-            )
-        }
-
-        if (attachments.isNotEmpty()) {
-            Column(verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingMicro)) {
-                attachments.forEach { attachment ->
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(SkydownUiTokens.cardCornerRadius))
-                            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.58f))
-                            .padding(horizontal = 10.dp, vertical = 8.dp),
-                        horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingMicro),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Icon(
-                            imageVector = attachment.kind.icon,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(14.dp),
-                        )
-                        Text(
-                            text = attachment.name,
-                            modifier = Modifier.weight(1f),
-                            style = MaterialTheme.typography.labelMedium,
-                            fontWeight = FontWeight.SemiBold,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                        SkydownPremiumIconAction(
-                            icon = Icons.Default.Close,
-                            contentDescription = stringResource(R.string.common_remove),
-                            onClick = { onRemoveAttachment(attachment) },
-                            modifier = Modifier.size(28.dp),
-                            accent = MaterialTheme.colorScheme.error,
-                            size = 28.dp,
-                            iconSize = 16.dp,
-                        )
-                    }
-                }
-                BrandActionButton(
-                    text = stringResource(R.string.agent_files_remove_all),
-                    onClick = onClearAttachments,
-                    accent = MaterialTheme.colorScheme.primary,
-                    filled = false,
-                    compact = true,
-                )
-            }
-        }
-
         Column(
             modifier = Modifier.fillMaxWidth(),
             horizontalAlignment = Alignment.End,
@@ -2231,14 +2168,14 @@ private fun AgentPromptComposerSheet(
                 horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingPill, Alignment.End),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Spacer(modifier = Modifier.weight(1f, fill = true))
                 BrandActionButton(
                     text = stringResource(R.string.agent_action_send),
                     onClick = onSend,
-                    accent = MaterialTheme.colorScheme.tertiary,
+                    accent = MaterialTheme.colorScheme.secondary,
                     icon = Icons.AutoMirrored.Filled.Send,
                     filled = true,
-                    compact = true,
+                    compact = false,
+                    modifier = Modifier.fillMaxWidth(),
                     enabled = canSend || sheetBusy,
                     isLoading = sheetBusy,
                 )
@@ -2252,51 +2189,6 @@ private fun AgentPromptComposerSheet(
                 )
             }
         }
-    }
-}
-
-@Composable
-private fun AgentPromptProgressBanner(
-    label: String,
-    modifier: Modifier = Modifier,
-) {
-    val accent = MaterialTheme.colorScheme.tertiary
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(SkydownUiTokens.cardCornerRadius))
-            .background(accent.copy(alpha = 0.11f))
-            .border(1.dp, accent.copy(alpha = 0.22f), RoundedCornerShape(SkydownUiTokens.cardCornerRadius))
-            .padding(12.dp),
-        verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingMicro),
-    ) {
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingPill),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            SkydownPremiumCircularProgress(
-                modifier = Modifier.size(18.dp),
-                accent = accent,
-                strokeWidth = 2.dp,
-            )
-            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(
-                    text = label,
-                    style = MaterialTheme.typography.labelLarge,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
-                Text(
-                    text = "Bitte kurz warten. Der Lauf wird verarbeitet.",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.66f),
-                )
-            }
-        }
-        SkydownPremiumLinearProgress(
-            modifier = Modifier.fillMaxWidth(),
-            accent = accent,
-        )
     }
 }
 
@@ -2617,16 +2509,17 @@ private fun AgentMessageBubble(
     ) {
         Column(
             modifier = Modifier
-                .widthIn(max = 360.dp)
-                .clip(bubbleShape)
-                .background(bubbleColor)
+                .widthIn(max = if (isUser) 480.dp else 680.dp)
+                .background(bubbleColor, bubbleShape)
                 .border(
                     width = if (isUser) 1.dp else 0.dp,
                     color = bubbleBorderColor,
                     shape = bubbleShape,
                 )
                 .padding(
-                    horizontal = if (compactLayout) 12.dp else 14.dp,
+                    horizontal = if (isUser) {
+                        if (compactLayout) 12.dp else 14.dp
+                    } else 0.dp,
                     vertical = if (compactLayout) 10.dp else 12.dp,
                 ),
         ) {
@@ -2659,6 +2552,10 @@ private fun AgentMessageBubble(
                     )
                 }
             } else {
+                if (!isUser && message.resultType == AgentResultType.Error) Text(
+                    "Abschluss nicht bestätigt", style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.error,
+                )
                 if (!isUser && message.workflowSummary != null) {
                     AgentWorkflowResultCard(
                         summary = message.workflowSummary,
@@ -2672,10 +2569,15 @@ private fun AgentMessageBubble(
                         text = message.text,
                         baseColor = MaterialTheme.colorScheme.onSurface,
                         linkColor = MaterialTheme.colorScheme.tertiary,
+                        style = MaterialTheme.typography.bodyLarge,
                         modifier = Modifier.padding(top = 8.dp),
                     )
                 }
 
+                if (!isUser && message.isStreaming) Text(
+                    "Antwort entsteht noch · bisheriger Text ist noch nicht vollständig",
+                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
                 if (!isUser) {
                     AgentStructuredResults(
                         results = message.results,
@@ -2826,11 +2728,11 @@ private fun AgentResultShell(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(SkydownUiTokens.cardCornerRadius))
-            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.46f))
+            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.46f),
+                RoundedCornerShape(SkydownUiTokens.cardCornerRadius))
             .border(
                 width = 1.dp,
-                color = MaterialTheme.colorScheme.tertiary.copy(alpha = 0.14f),
+                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.14f),
                 shape = RoundedCornerShape(SkydownUiTokens.cardCornerRadius),
             )
             .padding(10.dp),
@@ -2895,9 +2797,8 @@ private fun AgentImageResultCard(result: AgentResultEntry) {
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(190.dp)
-                    .clip(RoundedCornerShape(SkydownUiTokens.messageBubbleRadius))
                     .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.72f)),
-                contentScale = ContentScale.Crop,
+                contentScale = ContentScale.Fit,
             )
         } else {
             AgentFallbackResultText(result)
@@ -2918,8 +2819,7 @@ private fun AgentVideoResultCard(result: AgentResultEntry) {
                 url = url,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .aspectRatio(16f / 9f)
-                    .clip(RoundedCornerShape(SkydownUiTokens.messageBubbleRadius)),
+                    .aspectRatio(16f / 9f),
             )
         } else {
             AgentFallbackResultText(result)

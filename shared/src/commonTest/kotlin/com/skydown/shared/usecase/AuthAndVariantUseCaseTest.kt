@@ -87,6 +87,21 @@ class AuthAndVariantUseCaseTest {
         )
     }
 
+    @Test
+    fun availableColors_returnsOnlyExactSizeOptionsWithoutReplacingMissingChoice() {
+        val item = merchandiseItemWithVariants(
+            MerchandiseVariant(id = "m-black", size = "M", color = "Black"),
+            MerchandiseVariant(id = "m-blue", size = "M", color = "Blue", availableForSale = false),
+            MerchandiseVariant(id = "l-blue", size = "L", color = "Blue"),
+        )
+
+        assertEquals(listOf("Black", "Blue"), MerchandiseVariantResolver.availableColors(item, " m "))
+        assertEquals(listOf("Blue"), MerchandiseVariantResolver.availableColors(item, "L"))
+        assertEquals(listOf("M", "L"), MerchandiseVariantResolver.availableSizes(item))
+        assertTrue(MerchandiseVariantResolver.resolveVariant(item, "L", "Black").isFailure)
+        assertEquals("m-blue", MerchandiseVariantResolver.resolveVariant(item, "M", "blue").getOrThrow().id)
+    }
+
     private fun merchandiseItemWithVariants(vararg variants: MerchandiseVariant): MerchandiseItem {
         return MerchandiseItem(
             name = "Premium Hoodie",

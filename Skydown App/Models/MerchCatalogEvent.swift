@@ -25,6 +25,7 @@ struct MerchProductCosts {
 }
 
 enum MerchCatalogEvent {
+    case accessRevoked
     case products([MerchandiseItem])
     case costs([String: MerchProductCosts])
     case categories([MerchandiseCategory])

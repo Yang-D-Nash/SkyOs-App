@@ -124,7 +124,8 @@ let zweizweiCanonicalArtists = [
     "Yang D. Nash",
     "ThaDude",
     "Adnan",
-    "J3r-ry"
+    "J3r-ry",
+    "NICMA MUSIC"
 ]
 
 func musicArtistKey(_ artist: String) -> String {
@@ -154,9 +155,16 @@ func canonicalZweizweiArtistName(_ artist: String) -> String {
         return "Adnan"
     case "j3rry":
         return "J3r-ry"
+    case "nicma", "nicmamusic":
+        return "NICMA MUSIC"
     default:
         return artist.trimmingCharacters(in: .whitespacesAndNewlines)
     }
+}
+
+/// Route the catalog entry to its existing Nicma document, not a second ZweiZwei profile.
+func musicCatalogArtistPageBrand(_ artist: String, fallback: ArtistPageBrand = .zweizwei) -> ArtistPageBrand {
+    ["nicma", "nicmamusic"].contains(musicArtistKey(artist)) ? .nicma : fallback
 }
 
 func mergeZweizweiArtists(_ liveArtists: [String]) -> [String] {
@@ -463,7 +471,6 @@ private struct SkydownKeyboardDismissAccessory: View {
             expandToFullWidth: false,
             action: { UIApplication.shared.skydownDismissKeyboard() }
         )
-        .skydownInteractiveFeedback()
     }
 }
 

@@ -24,7 +24,7 @@ enum ArtistVideoCatalog {
         let videos: [SkydownVideoHubItem]
     }
 
-    enum Format: String, CaseIterable { case all, videos, shorts }
+    enum Format: String, CaseIterable { case all, videos, shorts, streams }
 
     static func filteredSongs(_ songs: [Song], search: String, format: Format) -> [Song] {
         let words = search.split(whereSeparator: { $0.isWhitespace }).map { VideoCatalogQuery.fold(String($0)) }

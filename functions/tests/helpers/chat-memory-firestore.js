@@ -53,6 +53,10 @@ function memoryFirestore(initial = {}) {
         },
         set: (ref, value, options) => writes.push(() => data.set(ref.path,
           options?.merge ? {...data.get(ref.path), ...value} : structuredClone(value))),
+        create: (ref, value) => writes.push(() => {
+          if (data.has(ref.path)) throw new Error("Create existing document");
+          data.set(ref.path, structuredClone(value));
+        }),
         update: (ref, value) => writes.push(() => {
           if (!data.has(ref.path)) throw new Error("Update missing document");
           data.set(ref.path, {...data.get(ref.path), ...structuredClone(value)});

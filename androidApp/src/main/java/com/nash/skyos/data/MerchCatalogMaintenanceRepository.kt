@@ -7,6 +7,7 @@ import com.google.firebase.firestore.Source
 import kotlinx.coroutines.tasks.await
 import com.skydown.shared.model.MerchSizeGuide
 import com.skydown.shared.model.MerchSizeGuideRow
+import com.nash.skyos.model.catalog.MerchCategoryInput
 
 data class MerchMaintenanceRecord(val id: String, val name: String, val description: String,
     val category: String, val colors: Int, val variants: Int, val images: Int,
@@ -134,10 +135,7 @@ class MerchCatalogMaintenanceRepository {
                 "Ausblenden bestehender Kategorien ist hier noch nicht freigegeben."
             }
             val payload = mapOf("name" to category.name.trim(), "subtitle" to category.subtitle.trim(),
-                "slug" to category.slug.ifBlank {
-                    category.name.trim().lowercase(java.util.Locale.ROOT).replace(Regex("[^a-z0-9]+"), "-")
-                        .trim('-').ifBlank { category.id }
-                }, "imageURL" to category.imageURL.trim(),
+                "slug" to MerchCategoryInput.slug(category.slug, category.name, category.id), "imageURL" to category.imageURL.trim(),
                 "sortOrder" to category.sortOrder, "isVisibleInApp" to category.visible,
                 "updatedAt" to FieldValue.serverTimestamp())
             if (creating) transaction.set(reference, payload) else transaction.update(reference, payload)

@@ -6,6 +6,7 @@ import com.nash.skyos.model.chat.ChatMessage
 import com.nash.skyos.model.chat.SupportChatRepository
 import com.nash.skyos.model.chat.SupportTicket
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
@@ -14,21 +15,33 @@ import java.util.UUID
 
 data class SupportChatState(val items: List<SupportTicket> = emptyList(), val selected: SupportTicket? = null,
     val messages: List<ChatMessage> = emptyList(), val cursor: Long? = null, val canSend: Boolean = false,
-    val status: String = "", val busy: Boolean = false, val loaded: Boolean = false, val error: String? = null)
+    val status: String = "", val busy: Boolean = false, val loaded: Boolean = false, val error: String? = null,
+    val accountRevision: Long = 0, val sending: Boolean = false)
 
-class SupportChatViewModel(private val repository: SupportChatRepository, private val mode: String) : ViewModel() {
+class SupportChatViewModel(repository: SupportChatRepository, private val mode: String) : ViewModel() {
+    private val repository = com.nash.skyos.model.chat.SessionBoundSupportRepository(repository)
     private val mutable = MutableStateFlow(SupportChatState())
     val state = mutable.asStateFlow()
     private data class PendingCreate(val title: String, val body: String, val live: Boolean, val id: String)
     private var pendingCreate: PendingCreate? = null
     private var pendingSend: Triple<String, String, String>? = null
-    private fun operation(body: suspend () -> Unit) {
+    private var generation = 0L
+    private var work: Job? = null
+    private val stopAccountObservation = this.repository.observeAccountChanges { clearPrivateState() }
+    fun clearPrivateState() {
+        generation++; work?.cancel(); work = null
+        pendingCreate = null; pendingSend = null
+        mutable.value = SupportChatState(accountRevision = mutable.value.accountRevision + 1)
+    }
+    override fun onCleared() { stopAccountObservation(); clearPrivateState(); super.onCleared() }
+    private fun operation(sending: Boolean = false, body: suspend () -> Unit) {
         if (mutable.value.busy) return
-        mutable.update { it.copy(busy = true, error = null) }
-        viewModelScope.launch {
+        mutable.update { it.copy(busy = true, sending = sending, error = null) }
+        val identity = generation
+        work = viewModelScope.launch {
             try { body() } catch (cancel: CancellationException) { throw cancel }
-            catch (error: Exception) { mutable.update { it.copy(error = error.localizedMessage ?: "Support momentan nicht erreichbar.") } }
-            finally { mutable.update { it.copy(busy = false) } }
+            catch (error: Exception) { if (identity == generation) mutable.update { it.copy(error = error.localizedMessage ?: "Support momentan nicht erreichbar.") } }
+            finally { if (identity == generation) mutable.update { it.copy(busy = false, sending = false) } }
         }
     }
     fun load() = operation { refreshList() }
@@ -60,7 +73,7 @@ class SupportChatViewModel(private val repository: SupportChatRepository, privat
         mutable.update { it.copy(messages = if (older) (page.messages + it.messages).distinctBy(ChatMessage::id) else page.messages,
             cursor = page.cursor, status = page.status, canSend = page.canSend) }
     }
-    fun send(text: String, completed: () -> Unit) = operation {
+    fun send(text: String, completed: () -> Unit) = operation(sending = true) {
         val id = mutable.value.selected?.id ?: return@operation
         require(text.isNotBlank() && text.length <= 2000 && mutable.value.canSend)
         if (pendingSend?.first != id || pendingSend?.second != text) pendingSend = Triple(id, text, UUID.randomUUID().toString())

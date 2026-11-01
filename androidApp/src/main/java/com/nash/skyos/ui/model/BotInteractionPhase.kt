@@ -16,6 +16,13 @@ enum class BotInteractionPhase {
     ToolPending,
     OwnerDiagnostic;
 
+    val presentsCompletedAnswer: Boolean
+        get() = this == Complete || this == FaqAnswer
+
+    /** Recover a rejected prompt, not a new request. Newer text always wins. */
+    fun draftAfterResponse(current: String, submitted: String): String =
+        if ((this == Blocked || this == Retryable) && current.isBlank()) submitted else current
+
     val isBusy: Boolean
         get() = this == Sending || this == Streaming || this == ToolPending
 

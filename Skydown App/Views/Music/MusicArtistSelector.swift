@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// An explicit artist selection, not a playback or navigation control.
+/// Selects an artist, or returns focus to that artist's listening stage.
 struct MusicArtistSelector: View {
     let artist: String
     let imageURL: String?
@@ -9,11 +9,7 @@ struct MusicArtistSelector: View {
     let onSelect: () -> Void
 
     var body: some View {
-        Button {
-            guard !isSelected else { return }
-            SkydownHaptics.selection()
-            onSelect()
-        } label: {
+        Button(action: onSelect) {
             VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingCompact) {
                 MusicArtworkThumbnail(imageURL: imageURL, size: 112, fallbackSymbol: "music.mic", colorScheme: colorScheme)
                     .overlay(alignment: .bottomTrailing) {
@@ -39,11 +35,10 @@ struct MusicArtistSelector: View {
                     .strokeBorder(AppColors.accent(for: colorScheme).opacity(isSelected ? 0.55 : 0), lineWidth: 1.5)
             }
         }
-        .buttonStyle(.plain)
+        .buttonStyle(SkydownTactileButtonStyle())
         .accessibilityLabel(artist)
         .accessibilityHint(AppLocalized.text("music.experience.select_hint", fallback: "Show this artist in focus"))
         .accessibilityAddTraits(isSelected ? .isSelected : [])
         .accessibilityIdentifier("music.artist.select.\(artist)")
-        .skydownInteractiveFeedback()
     }
 }

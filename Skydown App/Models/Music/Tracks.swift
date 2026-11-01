@@ -23,7 +23,8 @@ struct Track: Identifiable, Decodable {
     var id: Int { trackId }
     var audioPreviewURL: URL? {
         guard let previewUrl, let url = URL(string: previewUrl),
-              url.scheme?.lowercased() == "https", url.host != nil else { return nil }
+              url.scheme?.lowercased() == "https", let host = url.host, !host.isEmpty,
+              url.user == nil, url.password == nil else { return nil }
         return url
     }
 }

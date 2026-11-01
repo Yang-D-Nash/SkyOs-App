@@ -1,5 +1,8 @@
 package com.nash.skyos.data
 
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
+
 import com.nash.skyos.data.repository.AndroidAuthRepository
 import com.nash.skyos.data.repository.AndroidMerchandiseRepository
 import com.nash.skyos.data.repository.AndroidMusicRepository
@@ -34,7 +37,7 @@ object AppContainer {
 
     private val defaultAiChatClient: AiChatClient by lazy { AiChatClient() }
     private val defaultAiImageClient: AiImageClient by lazy { AiImageClient() }
-    private val defaultVideoHubService: VideoHubService by lazy { VideoHubService() }
+    private val defaultVideoHubService: VideoHubService by lazy { FirebaseVideoHubService() }
 
     val aiChatClient: AiTextService
         get() = defaultAiChatClient
@@ -130,11 +133,16 @@ object AppContainer {
             return
         }
 
+        val generation = AppSessionStore.sessionGeneration.value
         val user = try {
             authService.currentUser()
+        } catch (error: kotlinx.coroutines.CancellationException) {
+            throw error
         } catch (_: Throwable) {
-            null
+            return // A failed read is not proof that the account signed out.
         }
+        if (generation != AppSessionStore.sessionGeneration.value) return
+        currentCoroutineContext().ensureActive()
         AppSessionStore.update(user)
         runCatchingSyncPushToken(user?.id)
     }

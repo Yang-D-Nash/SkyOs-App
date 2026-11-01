@@ -25,8 +25,8 @@ struct DirectChatRelationshipCard: View {
         VStack(alignment: .leading, spacing: 12) {
             Image(systemName: pending ? "person.crop.circle.badge.questionmark" : "hand.raised")
                 .font(.title2).foregroundStyle(AppColors.accent(for: scheme)).accessibilityHidden(true)
-            Text(title).font(.headline)
-            Text(explanation).font(.subheadline).foregroundStyle(.secondary)
+            Text(title).font(.headline).foregroundStyle(AppColors.text(for: scheme)).accessibilityAddTraits(.isHeader)
+            Text(explanation).font(AppTypography.body).foregroundStyle(AppColors.secondaryText(for: scheme))
                 .fixedSize(horizontal: false, vertical: true)
             if pending {
                 if chat.incoming {
@@ -38,24 +38,25 @@ struct DirectChatRelationshipCard: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading).padding(16)
-        .background(AppColors.secondaryBackground(for: scheme), in: RoundedRectangle(cornerRadius: 18))
+        .skydownPanelSurface(colorScheme: scheme, cornerRadius: 18, appearance: .quiet)
     }
 }
 
 struct DirectChatEmptyConversation: View {
     let busy: Bool
     let failed: Bool
+    @Environment(\.colorScheme) private var scheme
     var body: some View {
-        VStack(alignment: .center, spacing: 12) {
-            if busy { ProgressView() }
-            else { Image(systemName: failed ? "exclamationmark.bubble" : "bubble.left.and.bubble.right").font(.title).accessibilityHidden(true) }
-            Text(busy ? "Nachrichten werden geladen …" : failed ? "Bitte prüfe den Chat-Hinweis" : "Euer Gespräch beginnt hier")
-                .font(.headline)
-            if !busy {
-                Text(failed ? "Oben findest du die Erklärung. Dein Entwurf bleibt erhalten." :
-                    "Sag Hallo. Deine Nachricht wird erst gesendet, wenn du auf den Sendepfeil tippst.")
-                    .font(.subheadline).foregroundStyle(.secondary).multilineTextAlignment(.center)
-            }
-        }.frame(maxWidth: .infinity).padding(24)
+        SkydownStatePanel(
+            title: busy ? "Nachrichten werden geladen …" : failed ? "Noch keine Nachrichten sichtbar" : "Euer Gespräch beginnt hier",
+            message: busy ? "Der Verlauf wird abgerufen. Bitte warte einen Moment." : failed
+                ? "Prüfe den Hinweis über dem Gespräch. Eine fehlgeschlagene Aktion wird nicht automatisch wiederholt."
+                : "Sag Hallo. Deine Nachricht wird erst gesendet, wenn du auf den Sendepfeil tippst.",
+            colorScheme: scheme,
+            systemImage: failed ? "exclamationmark.bubble" : "bubble.left.and.bubble.right",
+            isLoading: busy,
+            tone: failed && !busy ? .error : .neutral
+        )
+        .padding(.vertical, 8)
     }
 }

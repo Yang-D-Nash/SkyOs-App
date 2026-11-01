@@ -7,12 +7,13 @@ struct NicmaProfileSwitcher: View {
     let colorScheme: ColorScheme
     let onSelect: (String) -> Void
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     private let profiles = ["NICMA MUSIC", "NICMA STUDIO"]
 
     var body: some View {
         VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingMicro) {
-            SkydownActionGroup {
+            if typeSize.isAccessibilitySize {
                 ForEach(profiles, id: \.self) { profile in
                     let selected = selectedProfile.caseInsensitiveCompare(profile) == .orderedSame
                     Button {
@@ -20,15 +21,13 @@ struct NicmaProfileSwitcher: View {
                         SkydownHaptics.selection()
                         onSelect(profile)
                     } label: {
-                        VStack(alignment: .leading, spacing: 4) {
-                            Label(profile == "NICMA MUSIC" ? "Musik & Künstler" : "Studio & Leistungen",
+                        HStack(spacing: 12) {
+                            Label(profileTitle(profile),
                                   systemImage: profile == "NICMA MUSIC" ? "music.note" : "slider.horizontal.3")
                                 .font(AppTypography.buttonLabel)
-                            Text(profile == "NICMA MUSIC" ? "Releases und Künstlerprofil" : "Recording, Mixing und Mastering")
-                                .font(AppTypography.bodyCaption)
+                            Spacer(minLength: 0)
                             if selected {
-                                Label("Ausgewählt", systemImage: "checkmark.circle.fill")
-                                    .font(.caption)
+                                Image(systemName: "checkmark.circle.fill").accessibilityHidden(true)
                             }
                         }
                         .foregroundStyle(AppColors.text(for: colorScheme))
@@ -47,14 +46,31 @@ struct NicmaProfileSwitcher: View {
                     .accessibilityAddTraits(selected ? .isSelected : [])
                     .accessibilityIdentifier("nicma.profile.\(profile.replacingOccurrences(of: " ", with: "_").lowercased())")
                 }
+            } else {
+                Picker("NICMA", selection: Binding(get: { selectedProfile }, set: { profile in
+                    guard !isEditing, selectedProfile.caseInsensitiveCompare(profile) != .orderedSame else { return }
+                    SkydownHaptics.selection()
+                    onSelect(profile)
+                })) {
+                    ForEach(profiles, id: \.self) { profile in
+                        Text(profileTitle(profile)).tag(profile)
+                    }
+                }
+                .pickerStyle(.segmented).disabled(isEditing)
+                .accessibilityIdentifier("nicma.profile.selection")
             }
             if isEditing {
-                Text("Speichere oder verwerfe zuerst deine Änderungen, bevor du den Bereich wechselst.")
+                Text(AppLocalized.text("studio.profile.editing", fallback: "Save or discard your changes before switching."))
                     .font(AppTypography.bodyCaption)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
         .animation(SkydownMotion.preferredScreenTransition(accessibilityReduceMotion: reduceMotion), value: selectedProfile)
+    }
+
+    private func profileTitle(_ profile: String) -> String {
+        profile == "NICMA MUSIC" ? AppLocalized.text("home.utility.music", fallback: "Music")
+            : AppLocalized.text("music.hub.status.studio_title", fallback: "Studio")
     }
 }

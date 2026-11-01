@@ -22,6 +22,11 @@ struct DirectChatInboxRow: View {
         if chat.status == "pending" { return chat.incoming ? "Möchte mit dir schreiben" : "Wartet auf Annahme" }
         return chat.status == "active" ? (hasDraft ? "Entwurf" : "Gespräch öffnen") : "Status unbekannt"
     }
+    private var statusIcon: String {
+        if chat.status == "blocked" { return "hand.raised" }
+        if chat.status == "pending" { return chat.incoming ? "envelope" : "clock" }
+        return chat.status == "active" ? (hasDraft ? "pencil" : "bubble.left") : "questionmark.circle"
+    }
     var body: some View {
         HStack(spacing: 12) {
             ZStack {
@@ -46,12 +51,12 @@ struct DirectChatInboxRow: View {
                         .font(.caption2).foregroundStyle(.secondary)
                         .accessibilityLabel("Letzte Aktivität \(chat.updatedAt.formatted(date: .abbreviated, time: .shortened))")
                 } }
-                Text(status).font(.subheadline)
+                Label(status, systemImage: statusIcon).font(.subheadline)
                     .foregroundStyle(hasDraft && chat.status == "active" ? AppColors.accent(for: scheme) : .secondary)
                 Text("@\(chat.peer.handle)").font(.caption).foregroundStyle(.secondary).lineLimit(1)
             }
         }
-        .padding(.vertical, 6)
+        .padding(.vertical, 12)
         .accessibilityElement(children: .combine)
     }
 }

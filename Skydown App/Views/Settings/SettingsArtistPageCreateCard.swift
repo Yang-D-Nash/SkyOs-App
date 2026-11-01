@@ -38,7 +38,6 @@ struct SettingsArtistPageCreateCard: View {
                     artistNameDraft = ""
                 }
             )
-            .skydownInteractiveFeedback()
         }
         .padding(SkydownLayout.cardPadding)
         .skydownPanelSurface(colorScheme: colorScheme, appearance: .quiet)

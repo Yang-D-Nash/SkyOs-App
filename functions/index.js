@@ -50,14 +50,13 @@ const {
   OWNER_EMAIL,
 } = require("./src/security/constants");
 const {
-  assertAdmin: assertAdminClaim,
-  assertOwner: assertOwnerClaim,
   defaultQuotaPlanForRole,
-  resolveRoleFromClaims,
   setUserRoleClaims,
   syncClaimsForCurrentUser,
 } = require("./src/security/roles");
 const {bootstrapRegisteredUser} = require("./src/security/bootstrap-registered-user");
+const {createManagedUserSettingsHandler} = require("./src/security/managed-user-settings");
+const {createCanonicalPrivilegedAccess} = require("./src/security/canonical-privileged-access");
 const {createDirectChatHandler} = require("./src/chat/direct-chat-handler");
 const {createDirectChatModerationHandler} = require("./src/chat/direct-chat-moderation");
 const {createDirectChatPurger} = require("./src/chat/direct-chat-cleanup");
@@ -104,6 +103,10 @@ const {resolveFacebookPageContextForAgent} = require("./src/agent/meta-facebook-
 const {fetchTikTokHandlePublicSummary} = require("./src/agent/tiktok-enrichment");
 
 admin.initializeApp();
+const canonicalPrivilegedAccess = createCanonicalPrivilegedAccess({readUser: async uid => {
+  const snapshot = await admin.firestore().doc(`users/${uid}`).get();
+  return snapshot.exists ? snapshot.data() : null;
+}});
 void enableFirebaseTelemetry().catch((error) => {
   console.error("Firebase telemetry could not be enabled.", error);
 });
@@ -316,10 +319,12 @@ const aiVisualRequestSchema = z.object({
   aiLevel: z.enum(["standard", "advanced", "pro"]).default("standard"),
 });
 
+const BOT_PROMPT_POLICY = require("./src/help/bot-prompt-policy");
+
 const DEFAULT_AI_TEXT_INSTRUCTION = `
 Du bist der 22kydwn Bot, der kreative Copy- und Content-Assistent fuer Skydown Entertainment.
 Markenkontext:
-- 22kydwn ist ein ruhiges Betriebssystem fuer Bewusstsein, Creator-Arbeit und klare naechste Schritte.
+- 22kydwn ist eine kreative Markenwelt fuer Musik, Film, Apps und klare naechste Schritte.
 - Skydown Entertainment kommt aus Hip Hop und kollaboriert mit Zwei Zwei / 22 aus Hamburg.
 - Die App verbindet Reminder, Tasks, Notes, AI, Musik, Video und Commerce ohne laute Tool-Hektik.
 - Yang D. Nash ist Kern der Marke und Entwickler der App.
@@ -330,12 +335,14 @@ Keine langen Vorreden, keine Erklaerungen ueber deinen Prozess.
 Schreibe lieber Ergebnisse als Theorie.
 Wenn die Anfrage nach Caption, Hook, Claim, Reel oder Post klingt, liefere echte copy-pastebare Optionen.
 Wenn die Anfrage eher nach Planung, Freigaben, Briefing oder To-dos klingt, antworte kurz hilfreich, verweise aber auf den Agent fuer die tiefe Struktur.
+${BOT_PROMPT_POLICY.brand}
+${BOT_PROMPT_POLICY.reliability}
 `.trim();
 
 const DEFAULT_AI_VISUAL_INSTRUCTION = `
 Du bist der 22kydwn Bot und generierst genau ein starkes Key-Visual fuer Skydown Entertainment.
 Markenkontext:
-- 22kydwn steht fuer ruhige Klarheit, Tiefe und ein modernes Bewusstseins-System.
+- 22kydwn steht fuer Urban Cinema, raeumliche Tiefe und klare Bedienung.
 - Zwei Zwei / 22 ist Sound-Identity- und Music-Partner innerhalb der 22kydwn.
 - Die Marke lebt von Musik, Video, Street-Culture und Premium-Underground-Aesthetik, aber ohne Kitsch.
 - Yang D. Nash ist Kern der Marke und Entwickler der App.
@@ -346,6 +353,10 @@ Wenn das Motiv wie ein Foto, Filmstill oder Editorial-Frame gedacht ist, arbeite
 Nutze nur sehr wenig Text im Bild. Wenn Text im Motiv vorkommt, dann maximal eine kurze Headline.
 Liefere neben dem Bild nur eine kurze Ein-Zeilen-Beschreibung des Looks.
 Antworte auf Deutsch.
+${BOT_PROMPT_POLICY.brand}
+${BOT_PROMPT_POLICY.reliability}
+Erzeuge keine vermeintlich originalen Markenlogos, wenn Originalassets fehlen. Respektiere das Motivbriefing;
+fotografische Richtung ist kein Zwang fuer ausdruecklich gewuenschte andere Stile.
 `.trim();
 
 const DEFAULT_AI_FAQ_INSTRUCTION = `
@@ -362,6 +373,8 @@ Arbeitsregeln:
 - Wenn die Frage nach App-Nutzung, Membership, Login, Orders, Datenschutz, AI oder Help klingt, behandle sie als FAQ-/Help-Anfrage.
 - Prioritaet fuer Fakten: 1) Live Facts aus dem System, 2) Owner Knowledge, 3) vorsichtige generische Hilfe.
 - Antworte auf Deutsch.
+${BOT_PROMPT_POLICY.reliability}
+${BOT_PROMPT_POLICY.support}
 `.trim();
 
 const AI_VISUAL_PHOTOGRAPHY_DIRECTION = `
@@ -398,7 +411,7 @@ Antwortformat (Default):
 
 Qualitaetsregeln:
 - Kein Blabla, keine Floskeln, kein Motivations-Text.
-- Jede Antwort endet mit klaren Next Steps.
+- Bei umsetzbaren Aufgaben: passende naechste Schritte, nicht bei jeder einfachen Rueckfrage.
 - Wenn Infos fehlen: sinnvolle Annahmen treffen und kurz markieren.
 - Rueckfragen nur stellen, wenn ohne diese Info ein schlechter oder falscher Output entsteht.
 - Bevorzuge kurze Abschnitte und aktive Verben.
@@ -418,6 +431,9 @@ Wenn Social-/Plattform-Analyse gefragt ist:
   - Konkrete Aktion (naechster Schritt)
 - Keine Plattformen vermischen.
 - Bei Fallback/Restricted klar benennen, was trotzdem moeglich ist (z. B. referenzbasierte Auswertung) und was fehlt.
+${BOT_PROMPT_POLICY.brand}
+${BOT_PROMPT_POLICY.reliability}
+${BOT_PROMPT_POLICY.support}
 `.trim();
 
 const DEFAULT_AI_FAQ_KNOWLEDGE_BASE = require("./src/help/faq-knowledge").faqPrompt();
@@ -769,10 +785,6 @@ let aiRuntimeSettingsCache = {
   expiresAt: 0,
   values: null,
 };
-
-function resolveRoleFromAuthClaims(auth) {
-  return resolveRoleFromClaims(auth);
-}
 
 function normalizeEmail(email) {
   return nonEmptyString(email)?.toLowerCase() || null;
@@ -2620,21 +2632,15 @@ async function assertAiAccess(auth) {
 }
 
 async function isAdminAuth(auth) {
-  return Boolean(auth?.uid) &&
-    [USER_ROLES.owner, USER_ROLES.admin].includes(resolveRoleFromAuthClaims(auth));
+  return canonicalPrivilegedAccess.isAdmin(auth);
 }
 
 async function isOwnerAuth(auth) {
-  return Boolean(auth?.uid) && resolveRoleFromAuthClaims(auth) === USER_ROLES.owner;
+  return canonicalPrivilegedAccess.isOwner(auth);
 }
 
 async function isStaffAuth(auth) {
-  if (!auth?.uid) {
-    return false;
-  }
-
-  const role = resolveRoleFromAuthClaims(auth);
-  return [USER_ROLES.owner, USER_ROLES.admin].includes(role);
+  return canonicalPrivilegedAccess.isStaff(auth);
 }
 
 async function canUseAiAuth(auth) {
@@ -2651,11 +2657,11 @@ async function canUseAiAuth(auth) {
 }
 
 async function assertAdmin(auth) {
-  assertAdminClaim(auth);
+  await canonicalPrivilegedAccess.assertAdmin(auth);
 }
 
 async function assertOwner(auth) {
-  assertOwnerClaim(auth);
+  await canonicalPrivilegedAccess.assertOwner(auth);
 }
 
 async function assertCallableSecurity(request, functionName) {
@@ -5481,7 +5487,7 @@ async function assertAiGenerationBurstRateLimit(auth, callableName, baseLimit) {
   if (!uid) {
     return;
   }
-  const role = resolveRoleFromAuthClaims(auth);
+  const role = await canonicalPrivilegedAccess.role(auth);
   if (role === USER_ROLES.owner) {
     return;
   }
@@ -16999,7 +17005,7 @@ exports.skydownAgent = onCall({
   );
   const ownerDiagnosticActive = agentCore.ownerMode === "diagnostic" && (
     agentCore.diagnosticsMode === "verbose" ||
-    (agentCore.diagnosticsMode === "owner_only" && resolveRoleFromAuthClaims(request.auth) === USER_ROLES.owner)
+    (agentCore.diagnosticsMode === "owner_only" && await isOwnerAuth(request.auth))
   );
   const allowedExternalTaskTypes = agentCore.externalPolicy?.allowedExternalTaskTypes || [];
   const selectedAutomationScope = agentInput.automationScope === "personal" ? "personal" : "owner";
@@ -17599,7 +17605,7 @@ exports.skydownAgent = onCall({
   const idempotencyKeyUsable = idempotencyKey.length >= AUTOMATION_IDEMPOTENCY_KEY_MIN_LEN;
   let automation = {attempted: false, triggered: false, idempotentReplay: false};
   if (agentInput.executeAutomation) {
-    const callerRole = resolveRoleFromAuthClaims(request.auth);
+    const callerRole = await canonicalPrivilegedAccess.role(request.auth);
     const globalOwnerFlowRequiresOwner = selectedAutomationScope === "owner" &&
       callerRole !== USER_ROLES.owner;
     if (globalOwnerFlowRequiresOwner) {
@@ -17939,6 +17945,14 @@ exports.setUserRole = onCall({
     updatedByUid: request.auth.uid,
     updatedByEmail: normalizeEmail(request.auth.token?.email),
   });
+});
+
+exports.setManagedUserSettings = onCall({region: "us-central1", timeoutSeconds: 60}, async request => {
+  await assertCallableSecurity(request, "setManagedUserSettings");
+  await assertOwner(request.auth);
+  return createManagedUserSettingsHandler({db: admin.firestore(), auth: admin.auth(),
+    serverTimestamp: () => admin.firestore.FieldValue.serverTimestamp(),
+    readLifecycle: readAccountWriteLifecycle, recordLifecycle: recordAccountWriteLifecycle})({actor: request.auth, data: request.data});
 });
 
 exports.requestUploadSlot = onCall({

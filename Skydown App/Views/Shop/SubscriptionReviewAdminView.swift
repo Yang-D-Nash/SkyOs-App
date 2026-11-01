@@ -22,13 +22,17 @@ private final class SubscriptionReviewReader: ObservableObject {
     @Published private(set) var hasMore = false
     private var cursor: DocumentSnapshot?
     private var generation = UUID()
+    private let ownerRevision = OwnerSessionContext.revision
+    private var ownerObserver: NSObjectProtocol?
     private let collection: String
     private let dateField: String
 
     init(collection: String = "aiSubscriptionReview", dateField: String = "receivedAt") {
         self.collection = collection
         self.dateField = dateField
+        ownerObserver = OwnerSessionContext.observe { [weak self] in self?.reset(); self?.failed = true }
     }
+    deinit { if let ownerObserver { NotificationCenter.default.removeObserver(ownerObserver) } }
 
     func reset() {
         generation = UUID()
@@ -40,7 +44,7 @@ private final class SubscriptionReviewReader: ObservableObject {
     }
 
     func load(ownerUID: String, more: Bool = false) async {
-        guard !loading, Auth.auth().currentUser?.uid == ownerUID else { return }
+        guard !loading, ownerRevision == OwnerSessionContext.revision, Auth.auth().currentUser?.uid == ownerUID else { return }
         guard !more || hasMore else { return }
         let attempt = UUID()
         generation = attempt
@@ -88,17 +92,23 @@ struct ProjectNotificationAdminView: View {
             if let uid = ownerUID {
                 List {
                     Section {
-                        SkydownScreenHeading(title: copy("title", "Project notifications"), colorScheme: colorScheme)
-                        Text(copy("notice", "Read-only notification queue. SMTP acceptance is not proof of inbox delivery. Unknown outcomes require review, not blind resending."))
-                            .font(AppTypography.bodyCaption)
-                        Button(AppLocalized.text("billing.review.refresh", fallback: "Reload")) {
+                        SkydownWorkspaceHeader(section: "Owner · Nur lesen", title: copy("title", "Project notifications"),
+                            message: copy("notice", "Read-only notification queue. SMTP acceptance is not proof of inbox delivery. Unknown outcomes require review, not blind resending."), colorScheme: colorScheme)
+                        SkydownBrandActionButton(title: AppLocalized.text("billing.review.refresh", fallback: "Reload"),
+                            accent: AppColors.accent(for: colorScheme), colorScheme: colorScheme, role: .muted,
+                            isEnabled: !reader.loading, isLoading: reader.loading) {
                             Task { await reader.load(ownerUID: uid) }
-                        }.disabled(reader.loading).frame(minHeight: 44)
+                        }
                     }
-                    if reader.loading { ProgressView() }
+                    if reader.loading {
+                        SkydownStatePanel(title: AppLocalized.text("feedback.state.loading", fallback: "Loading"),
+                            message: AppLocalized.text("billing.review.loading", fallback: "Loading review records…"),
+                            colorScheme: colorScheme, isLoading: true)
+                    }
                     if reader.failed {
-                        Text(AppLocalized.text("billing.review.error", fallback: "Records could not be loaded. Check access and connection."))
-                            .foregroundStyle(.red)
+                        SkydownStatePanel(title: AppLocalized.text("feedback.state.error", fallback: "Error"),
+                            message: AppLocalized.text("billing.review.error", fallback: "Records could not be loaded. Check access and connection."),
+                            colorScheme: colorScheme, tone: .error)
                     }
                     let entries = reader.entries.filter { $0.matches(search.trimmingCharacters(in: .whitespacesAndNewlines)) }
                     Text(String(format: AppLocalized.text("billing.review.count", fallback: "%d shown · %d loaded"), entries.count, reader.entries.count))
@@ -184,25 +194,27 @@ struct SubscriptionReviewAdminView: View {
             if let uid = ownerUID {
                 List {
                     Section {
-                        SkydownScreenHeading(title: copy("title", "Payment review"), colorScheme: colorScheme)
-                        Picker(copy("filter.title", "Payment environment"), selection: $modeFilter) {
-                            Text(copy("filter.all", "All environments")).tag("all")
-                            Text(copy("filter.live", "Live only")).tag("live")
-                            Text(copy("filter.test", "Test only")).tag("test")
-                            Text(copy("filter.unknown", "Unknown environment")).tag("unknown")
+                        SkydownWorkspaceHeader(section: "Owner · Nur lesen", title: copy("title", "Payment review"),
+                            message: copy("notice", "Read-only: up to 100 recent review records. These are not automatically refunds, cancellations or resolved cases."), colorScheme: colorScheme)
+                        SkydownEditorChoiceField(label: copy("filter.title", "Payment environment"), selection: $modeFilter,
+                            choices: [SkydownEditorChoice(id: "all", title: copy("filter.all", "All environments")),
+                                SkydownEditorChoice(id: "live", title: copy("filter.live", "Live only")),
+                                SkydownEditorChoice(id: "test", title: copy("filter.test", "Test only")),
+                                SkydownEditorChoice(id: "unknown", title: copy("filter.unknown", "Unknown environment"))],
+                            colorScheme: colorScheme)
+                        SkydownBrandActionButton(title: copy("refresh", "Reload"), accent: AppColors.accent(for: colorScheme),
+                            colorScheme: colorScheme, role: .muted, isEnabled: !reader.loading, isLoading: reader.loading) {
+                            Task { await reader.load(ownerUID: uid) }
                         }
-                        Text(copy("notice", "Read-only: up to 100 recent review records. These are not automatically refunds, cancellations or resolved cases."))
-                            .font(AppTypography.bodyCaption)
-                        Button(copy("refresh", "Reload")) { Task { await reader.load(ownerUID: uid) } }
-                            .disabled(reader.loading)
-                            .frame(minHeight: 44)
                     }
                     if reader.loading {
-                        ProgressView(copy("loading", "Loading review records…"))
+                        SkydownStatePanel(title: AppLocalized.text("feedback.state.loading", fallback: "Loading"),
+                            message: copy("loading", "Loading review records…"), colorScheme: colorScheme, isLoading: true)
                     }
                     if reader.failed {
-                        Text(copy("error", "Review records could not be loaded. Check access and connection; this does not mean there are no cases."))
-                            .foregroundStyle(.red)
+                        SkydownStatePanel(title: AppLocalized.text("feedback.state.error", fallback: "Error"),
+                            message: copy("error", "Review records could not be loaded. Check access and connection; this does not mean there are no cases."),
+                            colorScheme: colorScheme, tone: .error)
                     }
                     Group {
                         let query = search.trimmingCharacters(in: .whitespacesAndNewlines)

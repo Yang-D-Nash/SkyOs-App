@@ -61,6 +61,10 @@ struct MerchCatalogAdminView: View {
                         .padding()
                 } else {
                     List {
+                        SkydownWorkspaceHeader(section: "Shop · Verwaltung", title: "Katalogpflege",
+                            message: "Pieces, Bilder und Zuordnungen gezielt bearbeiten. Prüfe deinen Entwurf vor dem Speichern.",
+                            colorScheme: colorScheme, world: .shop)
+                            .listRowInsets(EdgeInsets()).listRowBackground(Color.clear).listRowSeparator(.hidden)
                         ForEach(MerchCatalogSource.allCases, id: \.self) { source in
                             if let message = store.readErrors[source] {
                                 VStack(alignment: .leading, spacing: 6) {
@@ -172,7 +176,7 @@ struct MerchCatalogAdminView: View {
                 MerchCollectionImportView(store: store)
             }
             .sheet(item: $categoryDraft) { category in
-                MerchCategoryEditor(category: category) { updated in
+                MerchCategoryEditor(category: category, isNew: !store.categories.contains(where: { $0.id == category.id })) { updated in
                     try await store.save(category: updated)
                 }
             }

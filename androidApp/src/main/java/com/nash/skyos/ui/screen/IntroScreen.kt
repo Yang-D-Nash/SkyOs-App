@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -44,6 +45,8 @@ fun IntroScreen(
     onFinished: () -> Unit,
 ) {
     val context = LocalContext.current
+    val playbackLifecycleState by androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle.currentStateFlow.collectAsState()
+    val mediaIsVisible = playbackLifecycleState.isAtLeast(androidx.lifecycle.Lifecycle.State.STARTED)
     val mediaContext = remember(context) { context.mediaAttributionContext() }
     val currentOnFinished = rememberUpdatedState(onFinished)
     var hasFinished by remember { mutableStateOf(false) }
@@ -62,7 +65,7 @@ fun IntroScreen(
             )
             volume = 1f
             setHandleAudioBecomingNoisy(true)
-            playWhenReady = true
+            playWhenReady = false
             repeatMode = ExoPlayer.REPEAT_MODE_OFF
             prepare()
         }
@@ -94,6 +97,10 @@ fun IntroScreen(
             player.removeListener(listener)
             player.release()
         }
+    }
+
+    LaunchedEffect(player, mediaIsVisible) {
+        if (mediaIsVisible) player.play() else player.pause()
     }
 
     LaunchedEffect(player) {

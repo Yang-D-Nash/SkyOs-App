@@ -25,6 +25,8 @@ final class MerchCatalogAdminStore: ObservableObject {
     private var observationTask: Task<Void, Never>?
     private var authListener: AuthStateDidChangeListenerHandle?
     private let sessionUID: String?
+    private let ownerRevision = OwnerSessionContext.revision
+    private var ownerObserver: NSObjectProtocol?
     private var productsReady = false
     private var costsReady = false
     private var categoriesReady = false
@@ -44,6 +46,7 @@ final class MerchCatalogAdminStore: ObservableObject {
         self.writer = writer ?? FirebaseMerchCatalogWriter()
         self.imageImporter = imageImporter ?? FirebaseMerchCollectionImageImporter()
         sessionUID = Auth.auth().currentUser?.uid
+        ownerObserver = OwnerSessionContext.observe { [weak self] in self?.invalidateSession() }
         authListener = Auth.auth().addStateDidChangeListener { [weak self] _, user in
             let uid = user?.uid
             Task { @MainActor [weak self] in
@@ -55,10 +58,24 @@ final class MerchCatalogAdminStore: ObservableObject {
     }
 
     private func requireSession() throws {
-        guard !invalidated, let sessionUID, Auth.auth().currentUser?.uid == sessionUID else {
+        guard !invalidated, ownerRevision == OwnerSessionContext.revision,
+              let sessionUID, Auth.auth().currentUser?.uid == sessionUID else {
             invalidateSession()
             throw NSError(domain: "MerchCatalog", code: 401,
                 userInfo: [NSLocalizedDescriptionKey: "Konto geändert. Shopverwaltung schließen und neu öffnen."])
+        }
+    }
+
+    private func ownerWrite<T>(_ action: () async throws -> T) async throws -> T {
+        try requireSession()
+        do {
+            let result = try await action()
+            try requireSession()
+            return result
+        } catch {
+            if !invalidated, ownerRevision == OwnerSessionContext.revision,
+               MerchOwnerAccessFailure.isDenied(error) { OwnerSessionContext.invalidate() }
+            throw error
         }
     }
 
@@ -87,7 +104,7 @@ final class MerchCatalogAdminStore: ObservableObject {
             let legacyProducts = legacyImportCleanupCandidates
             let images = try await imageImporter.uploadPreviews(for: missing)
             try requireSession()
-            let result = try await writer.importReviewedCollectionDrafts(imagesByID: images, legacyProducts: legacyProducts)
+            let result = try await ownerWrite { try await writer.importReviewedCollectionDrafts(imagesByID: images, legacyProducts: legacyProducts) }
             try requireSession()
             importNotice = "\(result.createdCount) neue Entwürfe gespeichert, \(result.archivedCount) alte Shopify-Testimporte archiviert und deaktiviert. Bestehende neue Pieces bleiben unverändert. Bestand und Kalkulation bleiben zu prüfen."
         } catch { if !invalidated { errorMessage = error.localizedDescription } }
@@ -103,9 +120,10 @@ final class MerchCatalogAdminStore: ObservableObject {
         productsReady = false; costsReady = false; categoriesReady = false
         isCatalogReady = false
         isLoading = false
+        isReordering = false; isImporting = false
         reorderNotice = nil
         importNotice = nil
-        errorMessage = "Konto geändert. Shopverwaltung schließen und neu öffnen."
+        errorMessage = "Konto oder Serverberechtigung geändert. Shopverwaltung neu öffnen und Zugriff prüfen. Eine laufende Speicherung kann bereits übernommen sein; vor Wiederholung Serverstand prüfen."
     }
 
     func reorder(collection: String, orderedIDs: [String], expectedPositions: [String: Int]) async {
@@ -122,7 +140,7 @@ final class MerchCatalogAdminStore: ObservableObject {
         reorderNotice = nil
         defer { isReordering = false }
         do {
-            try await writer.reorder(collection: collection, orderedIDs: orderedIDs, expectedPositions: expectedPositions)
+            try await ownerWrite { try await writer.reorder(collection: collection, orderedIDs: orderedIDs, expectedPositions: expectedPositions) }
             try requireSession()
             reorderNotice = "Reihenfolge gespeichert. Featured-Pieces bleiben im Kundenshop bevorzugt."
         } catch { if !invalidated { errorMessage = error.localizedDescription } }
@@ -133,7 +151,7 @@ final class MerchCatalogAdminStore: ObservableObject {
         guard !category.name.trimmedAdmin.isEmpty, (0...10_000).contains(category.sortOrder) else {
             throw NSError(domain: "MerchCatalog", code: 400, userInfo: [NSLocalizedDescriptionKey: "Bitte Kategoriename und Position zwischen 0 und 10000 angeben."])
         }
-        try await writer.save(category: category)
+        try await ownerWrite { try await writer.save(category: category) }
         try requireSession()
     }
 
@@ -147,7 +165,7 @@ final class MerchCatalogAdminStore: ObservableObject {
                 userInfo: [NSLocalizedDescriptionKey: "Die Kategorie wird noch von Pieces verwendet. Bitte diese zuerst umsortieren."]
             )
         }
-        try await writer.deleteCategory(category: category)
+        try await ownerWrite { try await writer.deleteCategory(category: category) }
         try requireSession()
     }
 
@@ -214,13 +232,13 @@ final class MerchCatalogAdminStore: ObservableObject {
                 NSLocalizedDescriptionKey: "Bitte Name, eindeutige Varianten und nichtnegative Preise, Kosten und Bestaende pruefen."
             ])
         }
-        try await writer.save(product: product, original: original)
+        try await ownerWrite { try await writer.save(product: product, original: original) }
         try requireSession()
     }
 
     func archive(product: MerchandiseItem, restore: Bool = false) async throws {
         try requireSession()
-        try await writer.archive(product: product, restore: restore)
+        try await ownerWrite { try await writer.archive(product: product, restore: restore) }
         try requireSession()
     }
 
@@ -246,11 +264,15 @@ final class MerchCatalogAdminStore: ObservableObject {
         observationTask = Task { @MainActor [weak self] in
             for await event in events {
                 guard !Task.isCancelled, let self else { return }
-                guard !self.invalidated, Auth.auth().currentUser?.uid == self.sessionUID else {
+                guard !self.invalidated, self.ownerRevision == OwnerSessionContext.revision,
+                      Auth.auth().currentUser?.uid == self.sessionUID else {
                     self.invalidateSession()
                     return
                 }
                 switch event {
+                case .accessRevoked:
+                    OwnerSessionContext.invalidate()
+                    return
                 case .products(let values):
                     self.readErrors[.products] = nil
                     self.productsReady = true
@@ -313,5 +335,6 @@ final class MerchCatalogAdminStore: ObservableObject {
     deinit {
         observationTask?.cancel()
         if let authListener { Auth.auth().removeStateDidChangeListener(authListener) }
+        if let ownerObserver { NotificationCenter.default.removeObserver(ownerObserver) }
     }
 }

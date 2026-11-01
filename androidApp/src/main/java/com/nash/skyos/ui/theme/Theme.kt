@@ -6,6 +6,7 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
+import com.nash.skyos.ui.component.ProvideSkydownMotionPolicy
 
 private val LightColors = lightColorScheme(
     primary = SkyLight,
@@ -18,7 +19,7 @@ private val LightColors = lightColorScheme(
     onSecondaryContainer = TextLight,
     tertiary = AuroraLight,
     tertiaryContainer = AuroraLightContainer,
-    onTertiary = TextLight,
+    onTertiary = TextDark,
     onTertiaryContainer = TextLight,
     background = BackgroundLight,
     surface = SurfaceLight,
@@ -80,10 +81,12 @@ fun SkydownTheme(
         else -> LightColors
     }
 
-    MaterialTheme(
-        colorScheme = colors,
-        typography = Typography,
-        shapes = SkydownShapes,
-        content = content,
-    )
+    ProvideSkydownMotionPolicy {
+        MaterialTheme(
+            colorScheme = colors,
+            typography = Typography,
+            shapes = SkydownShapes,
+            content = content,
+        )
+    }
 }

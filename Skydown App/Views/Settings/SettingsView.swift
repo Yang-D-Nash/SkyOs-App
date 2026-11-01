@@ -70,6 +70,9 @@ struct SettingsView: View {
     @State private var activeEditableImageUploadTarget: SettingsEditableImageTarget?
     @State private var activeAdminWorkspace: SettingsAdminWorkspaceSection?
     @State private var activeSettingsRootArea: SettingsRootArea = .user
+    @State private var activePersonalArea: SettingsPersonalArea = .profile
+    @State private var personalRevealRequest = 0
+    @State private var accountActionsExpanded = false
     @State private var activeOwnerConsoleArea: OwnerConsoleArea = .ops
     @State private var stripeAccountHintDraft = ""
     @State private var stripeSecretKeyDraft = ""
@@ -473,6 +476,7 @@ struct SettingsView: View {
                     max(geometry.size.width - (layout.horizontalPadding * 2), 0)
                 )
 
+                ScrollViewReader { scrollProxy in
                 ScrollView {
                     LazyVStack(alignment: .leading, spacing: SkydownLayout.sectionSpacing) {
                     SettingsHeroCard(
@@ -482,8 +486,23 @@ struct SettingsView: View {
                         isOwner: authManager.userSession?.isPlatformOwner == true,
                         appearance: currentAppearanceLabel
                     )
+                    .id("settings.top")
 
-                    if authManager.userSession?.isPlatformOwner == true {
+                    SettingsRootNavigation(
+                        selection: $activeSettingsRootArea,
+                        isSignedIn: authManager.userSession != nil,
+                        isOwner: isOwnerUser
+                    )
+                    if activeSettingsRootArea == .user {
+                        SettingsPersonalNavigation(selection: Binding(get: { activePersonalArea }, set: {
+                            activePersonalArea = $0
+                            personalRevealRequest += 1
+                        }), colorScheme: effectiveColorScheme)
+                        SettingsPersonalContextHeader(selection: activePersonalArea, colorScheme: effectiveColorScheme)
+                            .id("settings.personal.content")
+                    }
+
+                    if authManager.userSession?.isPlatformOwner == true && activeSettingsRootArea == .ownerConsole {
                         NavigationLink {
                             OwnerHubView(onOpenAgentWithPrompt: onOpenAgentWithPrompt)
                         } label: {
@@ -530,7 +549,7 @@ struct SettingsView: View {
                         controlCenterSectionCard
                     }
 
-                    if activeSettingsRootArea == .user {
+                    if activeSettingsRootArea == .user && activePersonalArea == .profile {
                         SettingsSectionCard(title: AppLocalized.text("settings.section.profile_account", fallback: "Profile / Account"), colorScheme: effectiveColorScheme) {
                         if let user = authManager.userSession {
                             VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingCompact) {
@@ -554,9 +573,9 @@ struct SettingsView: View {
                                     verticalPadding: 11,
                                     action: { presentSheet(.profileEditor) }
                                 )
-                                .skydownInteractiveFeedback()
                                 .accessibilityIdentifier("settings.open_profile_editor")
 
+                                DisclosureGroup(AppLocalized.text("settings.personal.account_actions", fallback: "Konto verwalten"), isExpanded: $accountActionsExpanded) {
                                 VStack(spacing: SkydownLayout.stackSpacingPill) {
                                     SkydownBrandActionButton(
                                         title: AppLocalized.text("settings.logout", fallback: "Log out"),
@@ -569,7 +588,6 @@ struct SettingsView: View {
                                         verticalPadding: 11,
                                         action: { activeAlert = .logout }
                                     )
-                                    .skydownInteractiveFeedback()
                                     .accessibilityIdentifier("settings.logout")
 
                                     SkydownBrandActionButton(
@@ -589,7 +607,6 @@ struct SettingsView: View {
                                             }
                                         }
                                     )
-                                    .skydownInteractiveFeedback()
                                     .accessibilityIdentifier("settings.switch_account")
 
                                     SkydownBrandActionButton(
@@ -603,8 +620,10 @@ struct SettingsView: View {
                                         verticalPadding: 11,
                                         action: { activeAlert = .deleteAccount }
                                     )
-                                    .skydownInteractiveFeedback()
                                 }
+                                }
+                                .tint(AppColors.accent(for: effectiveColorScheme))
+                                .accessibilityIdentifier("settings.personal.account_actions")
                             }
                         } else {
                             VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingCompact) {
@@ -618,7 +637,6 @@ struct SettingsView: View {
                                     verticalPadding: 11,
                                     action: { presentSheet(.login(.settings)) }
                                 )
-                                .skydownInteractiveFeedback()
                                 .accessibilityIdentifier("settings.open_login")
 
                                 SkydownBrandActionButton(
@@ -632,7 +650,6 @@ struct SettingsView: View {
                                     verticalPadding: 11,
                                     action: { presentSheet(.registration) }
                                 )
-                                .skydownInteractiveFeedback()
                                 .accessibilityIdentifier("settings.open_registration")
                             }
                         }
@@ -643,7 +660,7 @@ struct SettingsView: View {
                         personalAgentServiceSectionCard
                     }
 
-                    if activeSettingsRootArea == .user {
+                    if activeSettingsRootArea == .user && activePersonalArea == .membership {
                         membershipSectionCard
                     }
 
@@ -651,7 +668,7 @@ struct SettingsView: View {
                         adminWorkspaceSectionCard
                     }
 
-                    if activeSettingsRootArea == .user {
+                    if activeSettingsRootArea == .user && activePersonalArea == .notifications {
                     SettingsSectionCard(title: AppLocalized.text("settings.section.system", fallback: "System"), colorScheme: effectiveColorScheme) {
                         VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingCompact) {
                             SettingsInfoRow(
@@ -670,7 +687,7 @@ struct SettingsView: View {
                     }
                     }
 
-                    if activeSettingsRootArea == .user {
+                    if activeSettingsRootArea == .user && activePersonalArea == .appearance {
                     SettingsSectionCard(title: AppLocalized.text("settings.section.theme", fallback: "Theme"), colorScheme: effectiveColorScheme) {
                         VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingPill) {
                             ForEach(Appearance.allCases) { appearance in
@@ -686,7 +703,7 @@ struct SettingsView: View {
                     }
                     }
 
-                    if activeSettingsRootArea == .user {
+                    if activeSettingsRootArea == .user && activePersonalArea == .help {
                     SettingsSectionCard(title: AppLocalized.text("settings.section.privacy_legal_help", fallback: "Privacy / Legal / Help"), colorScheme: effectiveColorScheme) {
                         VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingCompact) {
                             Text("\(AppLocalized.text("settings.version", fallback: "Version")) \(appVersion)")
@@ -704,7 +721,6 @@ struct SettingsView: View {
                                 verticalPadding: 10,
                                 action: { presentSheet(.appGuide) }
                             )
-                            .skydownInteractiveFeedback()
 
                             SkydownBrandActionButton(
                                 title: AppLocalized.text("settings.terms_local", fallback: "Terms (local)"),
@@ -717,7 +733,6 @@ struct SettingsView: View {
                                 verticalPadding: 10,
                                 action: { presentSheet(.termsAndConditions) }
                             )
-                            .skydownInteractiveFeedback()
 
                             SkydownBrandActionButton(
                                 title: AppLocalized.text("settings.privacy", fallback: "Privacy"),
@@ -730,7 +745,6 @@ struct SettingsView: View {
                                 verticalPadding: 10,
                                 action: { presentSheet(.privacyPolicy) }
                             )
-                            .skydownInteractiveFeedback()
 
                             SkydownBrandActionButton(
                                 title: AppLocalized.text("settings.terms", fallback: "Terms"),
@@ -743,7 +757,6 @@ struct SettingsView: View {
                                 verticalPadding: 10,
                                 action: { presentSheet(.termsOfService) }
                             )
-                            .skydownInteractiveFeedback()
 
                             SkydownBrandActionButton(
                                 title: AppLocalized.text("settings.legal.subscription_terms", fallback: "Subscription terms"),
@@ -756,7 +769,6 @@ struct SettingsView: View {
                                 verticalPadding: 10,
                                 action: { presentSheet(.subscriptionTerms) }
                             )
-                            .skydownInteractiveFeedback()
 
                             SkydownBrandActionButton(
                                 title: AppLocalized.text("settings.legal.ai_usage", fallback: "AI usage notice"),
@@ -769,7 +781,6 @@ struct SettingsView: View {
                                 verticalPadding: 10,
                                 action: { presentSheet(.aiUsageNotice) }
                             )
-                            .skydownInteractiveFeedback()
 
                             SkydownBrandActionButton(
                                 title: AppLocalized.text("settings.legal.imprint", fallback: "Imprint / company info"),
@@ -782,7 +793,6 @@ struct SettingsView: View {
                                 verticalPadding: 10,
                                 action: { presentSheet(.imprintInfo) }
                             )
-                            .skydownInteractiveFeedback()
 
                             Text(legalContentStore.settings.resolvedSupportEmail)
                                 .font(.subheadline)
@@ -804,7 +814,6 @@ struct SettingsView: View {
                                     openURL(url)
                                 }
                             )
-                            .skydownInteractiveFeedback()
 
                             SkydownBrandActionButton(
                                 title: AppLocalized.text("settings.support.send", fallback: "Send support request"),
@@ -816,7 +825,6 @@ struct SettingsView: View {
                                 verticalPadding: 11,
                                 action: { presentSheet(.supportRequest) }
                             )
-                            .skydownInteractiveFeedback()
 
                             if isOwnerUser {
                                 VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingCompact) {
@@ -922,7 +930,6 @@ struct SettingsView: View {
                                         verticalPadding: 11,
                                         action: saveLegalContentSettings
                                     )
-                                    .skydownInteractiveFeedback()
                                 }
                             }
 
@@ -939,13 +946,18 @@ struct SettingsView: View {
                     .padding(.bottom, SkydownLayout.screenBottomPadding)
                     .frame(maxWidth: .infinity)
                 }
-                .safeAreaInset(edge: .top, spacing: 0) {
-                    SettingsRootNavigation(
-                        selection: $activeSettingsRootArea,
-                        isSignedIn: authManager.userSession != nil,
-                        isOwner: isOwnerUser
-                    )
+                .onChange(of: personalRevealRequest) { _, _ in
+                    dismissSystemKeyboard()
+                    withAnimation(accessibilityReduceMotion ? nil : SkydownMotion.statusTransition) {
+                        scrollProxy.scrollTo("settings.personal.content", anchor: .top)
+                    }
                 }
+                .onChange(of: activeSettingsRootArea) { _, _ in
+                    dismissSystemKeyboard()
+                    scrollProxy.scrollTo("settings.top", anchor: .top)
+                }
+                }
+                .id(authManager.currentSessionIdentity)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
             .scrollIndicators(.hidden)
@@ -954,9 +966,18 @@ struct SettingsView: View {
             .onTapGesture {
                 dismissSystemKeyboard()
             }
-            .navigationTitle(AppLocalized.text("settings.title", fallback: "Settings"))
+            .navigationTitle(activeSettingsRootArea == .user ? activePersonalArea.title : AppLocalized.text("settings.title", fallback: "Settings"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    if activeSettingsRootArea == .user {
+                        SettingsPersonalMenu(selection: activePersonalArea) { area in
+                            activePersonalArea = area
+                            personalRevealRequest += 1
+                        }
+                        .id(authManager.currentSessionIdentity)
+                    }
+                }
                 ToolbarItem(placement: .topBarLeading) {
                     SkydownToolbarAction(
                         title: AppLocalized.text("common.close", fallback: "Close"),
@@ -969,11 +990,7 @@ struct SettingsView: View {
                 }
             }
             .background(
-                AppColors.screenGradient(
-                    for: effectiveColorScheme,
-                    secondaryAccent: AppColors.accentHighlight(for: effectiveColorScheme)
-                )
-                .ignoresSafeArea()
+                SkydownScreenBackground(colorScheme: effectiveColorScheme, world: .administration)
             )
             .skydownNavigationChrome(colorScheme: effectiveColorScheme)
             .environment(\.colorScheme, effectiveColorScheme)
@@ -1015,10 +1032,7 @@ struct SettingsView: View {
         .fancyToast(isPresented: $showToast, message: toastMessage, style: toastStyle)
         .onAppear {
             manusValidation.activate()
-            // Keep Settings cognitively light on entry: always reopen in Personal first.
-            if activeSettingsRootArea != .user {
-                activeSettingsRootArea = .user
-            }
+            // Initial state is Personal; returning from a child keeps the chosen area.
             systemLanguage = AppLanguageSupport.currentSystemLanguageDisplayName()
             manusByosStore.setUserMode(userID: authManager.userSession?.id)
             manusByosAPIKeyDraft = ""
@@ -1079,6 +1093,10 @@ struct SettingsView: View {
             if userID == nil && activeSettingsRootArea == .creatorOps {
                 activeSettingsRootArea = .user
             }
+        }
+        .onChange(of: authManager.currentSessionIdentity) { _, _ in
+            activePersonalArea = .profile
+            accountActionsExpanded = false
         }
         .onChange(of: isOwnerUser) { _, owner in
             if !owner && activeSettingsRootArea == .ownerConsole {
@@ -1373,7 +1391,6 @@ struct SettingsView: View {
                         verticalPadding: 11,
                         action: { Task { await runControlCenterHealthCheck() } }
                     )
-                    .skydownInteractiveFeedback()
 
                     SkydownBrandActionButton(
                         title: authManager.userSession == nil ? "Anmelden und Agent-Service starten" : "Agent-Service oeffnen",
@@ -1391,7 +1408,6 @@ struct SettingsView: View {
                             }
                         }
                     )
-                    .skydownInteractiveFeedback()
 
                     SettingsUtilityRow(
                         colorScheme: effectiveColorScheme,
@@ -1469,7 +1485,6 @@ struct SettingsView: View {
                         verticalPadding: 11,
                         action: { presentSheet(.login(.settings)) }
                     )
-                    .skydownInteractiveFeedback()
                 }
             }
         }
@@ -1539,7 +1554,6 @@ struct SettingsView: View {
                             action: { presentSheet(.adminWorkspace(.payments)) }
                         )
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        .skydownInteractiveFeedback()
 
                     }
                 }
@@ -1559,7 +1573,6 @@ struct SettingsView: View {
                             action: { presentSheet(.adminWorkspace(.aiPrompts)) }
                         )
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        .skydownInteractiveFeedback()
 
                         SkydownBrandActionButton(
                             title: AppLocalized.text("settings.command.automation_studio", fallback: "Automation Studio"),
@@ -1574,7 +1587,6 @@ struct SettingsView: View {
                             action: { presentSheet(.adminWorkspace(.automation)) }
                         )
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        .skydownInteractiveFeedback()
                     }
                 }
 
@@ -1593,7 +1605,6 @@ struct SettingsView: View {
                             action: { presentSheet(.adminWorkspace(.users)) }
                         )
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        .skydownInteractiveFeedback()
 
                         SkydownBrandActionButton(
                             title: AppLocalized.text("settings.command_nav_membership_ops", fallback: "Membership ops"),
@@ -1608,7 +1619,6 @@ struct SettingsView: View {
                             action: { presentSheet(.adminWorkspace(.membershipOps)) }
                         )
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        .skydownInteractiveFeedback()
                     }
                 }
 
@@ -1623,7 +1633,6 @@ struct SettingsView: View {
                     verticalPadding: 11,
                     action: { presentSheet(.adminWorkspace(.users)) }
                 )
-                .skydownInteractiveFeedback()
                 .accessibilityIdentifier("settings.owner.open_workspace")
 
                 SkydownBrandActionButton(
@@ -1637,7 +1646,6 @@ struct SettingsView: View {
                     verticalPadding: 11,
                     action: { presentSheet(.orders) }
                 )
-                .skydownInteractiveFeedback()
                 .accessibilityIdentifier("settings.owner.open_orders")
             }
         }
@@ -1686,7 +1694,6 @@ struct SettingsView: View {
                     verticalPadding: 11,
                     action: { presentSheet(.adminWorkspace(.automation)) }
                 )
-                .skydownInteractiveFeedback()
 
                 VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingMicro) {
                     Text(AppLocalized.text("settings.workflow_status.title", fallback: "Workflow status"))
@@ -1996,7 +2003,6 @@ struct SettingsView: View {
                         verticalPadding: 11,
                         action: saveScreenHeaderSettings
                     )
-                    .skydownInteractiveFeedback()
                 }
 
 
@@ -2257,7 +2263,6 @@ struct SettingsView: View {
                         colorScheme: effectiveColorScheme,
                         action: saveCommerceSettings
                     )
-                    .skydownInteractiveFeedback()
                 }
 
             case .visuals:
@@ -2446,7 +2451,6 @@ struct SettingsView: View {
                             isLoading: isSavingAutomationSettings,
                             action: saveAutomationSettings
                         )
-                        .skydownInteractiveFeedback()
                         .frame(maxWidth: .infinity, alignment: .leading)
 
                         SkydownBrandActionButton(
@@ -2459,7 +2463,6 @@ struct SettingsView: View {
                             isLoading: isRunningAutomationTest,
                             action: runAutomationTest
                         )
-                        .skydownInteractiveFeedback()
                         .frame(maxWidth: .infinity, alignment: .leading)
                     }
 
@@ -2515,7 +2518,6 @@ struct SettingsView: View {
                             colorScheme: effectiveColorScheme,
                             action: saveManusBYOSSettings
                         )
-                        .skydownInteractiveFeedback()
                         .frame(maxWidth: .infinity, alignment: .leading)
 
                         SkydownBrandActionButton(
@@ -2527,7 +2529,6 @@ struct SettingsView: View {
                             isEnabled: manusByosStore.settings.hasAPIKey || !manusByosAPIKeyDraft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
                             action: clearManusBYOSAPIKey
                         )
-                        .skydownInteractiveFeedback()
                         .frame(maxWidth: .infinity, alignment: .leading)
                     }
 
@@ -2541,7 +2542,6 @@ struct SettingsView: View {
                         isLoading: manusValidation.isValidating,
                         action: validateManusBYOSKey
                     )
-                    .skydownInteractiveFeedback()
                 }
 
             case .aiPrompts:
@@ -2662,7 +2662,6 @@ struct SettingsView: View {
                                 expandToFullWidth: true,
                                 action: appendAIStudioFAQEntry
                             )
-                            .skydownInteractiveFeedback()
                             .frame(maxWidth: .infinity, alignment: .leading)
 
                             SkydownBrandActionButton(
@@ -2678,7 +2677,6 @@ struct SettingsView: View {
                                 expandToFullWidth: true,
                                 action: publishAllAIStudioFAQEntries
                             )
-                            .skydownInteractiveFeedback()
                             .frame(maxWidth: .infinity, alignment: .leading)
 
                             SkydownBrandActionButton(
@@ -2694,7 +2692,6 @@ struct SettingsView: View {
                                 expandToFullWidth: true,
                                 action: unpublishAllAIStudioFAQEntries
                             )
-                            .skydownInteractiveFeedback()
                             .frame(maxWidth: .infinity, alignment: .leading)
                         }
 
@@ -2792,7 +2789,6 @@ struct SettingsView: View {
                                     expandToFullWidth: false,
                                     action: { removeAIStudioFAQEntry(entry.id) }
                                 )
-                                .skydownInteractiveFeedback()
                             }
                             .padding(12)
                             .background(AppColors.secondaryBackground(for: effectiveColorScheme))
@@ -2822,7 +2818,6 @@ struct SettingsView: View {
                             colorScheme: effectiveColorScheme,
                             action: saveAIStudioFAQEntries
                         )
-                        .skydownInteractiveFeedback()
 
                         if let storeError = aiFaqKnowledgeStudioStore.lastErrorMessage, !storeError.isEmpty {
                             Text(
@@ -2881,7 +2876,6 @@ struct SettingsView: View {
                                 expandToFullWidth: true,
                                 action: appendAIOwnerInspirationEntry
                             )
-                            .skydownInteractiveFeedback()
                             .frame(maxWidth: .infinity, alignment: .leading)
 
                             SkydownBrandActionButton(
@@ -2897,7 +2891,6 @@ struct SettingsView: View {
                                 expandToFullWidth: true,
                                 action: publishAllAIOwnerInspirationEntries
                             )
-                            .skydownInteractiveFeedback()
                             .frame(maxWidth: .infinity, alignment: .leading)
 
                             SkydownBrandActionButton(
@@ -2913,7 +2906,6 @@ struct SettingsView: View {
                                 expandToFullWidth: true,
                                 action: unpublishAllAIOwnerInspirationEntries
                             )
-                            .skydownInteractiveFeedback()
                             .frame(maxWidth: .infinity, alignment: .leading)
                         }
 
@@ -2973,7 +2965,6 @@ struct SettingsView: View {
                                     expandToFullWidth: false,
                                     action: { removeAIOwnerInspirationEntry(entry.id) }
                                 )
-                                .skydownInteractiveFeedback()
                             }
                             .padding(12)
                             .background(AppColors.secondaryBackground(for: effectiveColorScheme))
@@ -2998,7 +2989,6 @@ struct SettingsView: View {
                             colorScheme: effectiveColorScheme,
                             action: saveAIOwnerInspirationEntries
                         )
-                        .skydownInteractiveFeedback()
 
                         if let storeError = aiOwnerInspirationStudioStore.lastErrorMessage, !storeError.isEmpty {
                             Text(
@@ -3042,7 +3032,6 @@ struct SettingsView: View {
                         colorScheme: effectiveColorScheme,
                         action: saveAIPromptSettings
                     )
-                    .skydownInteractiveFeedback()
 
                     Divider()
                         .padding(.vertical, 4)
@@ -3078,7 +3067,6 @@ struct SettingsView: View {
                                         Task { await aiFaqOwnerReviewLoopStore.refresh(windowDays: aiFaqReviewLoopWindowDays) }
                                     }
                                 )
-                                .skydownInteractiveFeedback()
                             }
                         }
                         .padding(.top, 2)
@@ -3219,7 +3207,6 @@ struct SettingsView: View {
                                                 }
                                             }
                                         )
-                                        .skydownInteractiveFeedback()
 
                                         SkydownBrandActionButton(
                                             title: AppLocalized.text("common.apply", fallback: "Apply"),
@@ -3239,7 +3226,6 @@ struct SettingsView: View {
                                                 }
                                             }
                                         )
-                                        .skydownInteractiveFeedback()
                                     }
                                 }
                                 .padding(10)
@@ -3265,7 +3251,6 @@ struct SettingsView: View {
                                     }
                                 }
                             )
-                            .skydownInteractiveFeedback()
                         }
                     }
 
@@ -3740,7 +3725,6 @@ struct SettingsView: View {
                         role: .muted,
                         action: saveAIRuntimeSettings
                     )
-                    .skydownInteractiveFeedback()
                 }
 
             case .membershipOps:
@@ -5357,7 +5341,7 @@ private struct SettingsAdminUserCard: View {
     }
 
     private var hasPendingChanges: Bool {
-        managedUserSettingsSignature(for: draftUser) != managedUserSettingsSignature(for: user)
+        user.managedRoleSyncStatus == "pending" || managedUserSettingsSignature(for: draftUser) != managedUserSettingsSignature(for: user)
     }
 
     var body: some View {
@@ -5481,7 +5465,7 @@ private struct SettingsAdminUserCard: View {
             }
 
             SkydownBrandActionButton(
-                title: isSaving ? "Speichert..." : "Konto speichern",
+                title: isSaving ? "Speichert..." : user.managedRoleSyncStatus == "pending" ? "Rollenabgleich prüfen" : "Konto speichern",
                 systemImage: isSaving ? "hourglass" : "checkmark.circle.fill",
                 accent: AppColors.accent(for: colorScheme),
                 colorScheme: colorScheme,
@@ -5512,7 +5496,6 @@ private struct SettingsAdminUserCard: View {
                     }
                 }
             )
-            .skydownInteractiveFeedback()
 
             if let saveErrorMessage {
                 SkydownStatusCard(title: "Konto speichern", message: saveErrorMessage,
@@ -5520,6 +5503,10 @@ private struct SettingsAdminUserCard: View {
                     accent: AppColors.error(for: colorScheme), colorScheme: colorScheme)
             } else if isSaving {
                 Text(AppLocalized.text("settings.user.syncing_role_rights_limits", fallback: "Role, permissions, and AI limits are syncing server-side."))
+                    .font(.footnote)
+                    .foregroundColor(AppColors.secondaryText(for: colorScheme))
+            } else if user.managedRoleSyncStatus == "pending" {
+                Text(AppLocalized.text("settings.user.role_projection_pending", fallback: "Profile and limits are saved. Check role synchronization. A running or uncertain operation requires owner diagnosis; do not resend."))
                     .font(.footnote)
                     .foregroundColor(AppColors.secondaryText(for: colorScheme))
             } else if hasPendingChanges {

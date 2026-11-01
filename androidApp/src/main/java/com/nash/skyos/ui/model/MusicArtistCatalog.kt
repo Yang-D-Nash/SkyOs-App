@@ -1,6 +1,7 @@
 package com.nash.skyos.ui.model
 
 import java.util.Locale
+import com.nash.skyos.data.ArtistPageBrand
 
 val defaultZweizweiMusicArtists = listOf(
     "JANNO",
@@ -11,6 +12,7 @@ val defaultZweizweiMusicArtists = listOf(
     "ThaDude",
     "Adnan",
     "J3r-ry",
+    "NICMA MUSIC",
 )
 
 private val canonicalSpotifyArtistIdsByKey = mapOf(
@@ -23,12 +25,18 @@ private val canonicalSpotifyArtistIdsByKey = mapOf(
     musicArtistKey("ThaDude") to "0Jmb7DXFkKxxRjqD70vi0e",
     musicArtistKey("Adnan") to "4sFriYUii2u4qQo6KWVnMj",
     musicArtistKey("J3r-ry") to "1i8NrvRczqOFEdQu9il9iO",
+    musicArtistKey("NICMA MUSIC") to "0OoRIo7pJjtLgg3qyf1oDS",
+    musicArtistKey("NICMA") to "0OoRIo7pJjtLgg3qyf1oDS",
 )
 
 fun canonicalSpotifyArtistUrlForMusicArtist(artist: String): String? {
     val artistId = canonicalSpotifyArtistIdsByKey[musicArtistKey(artist)] ?: return null
     return "https://open.spotify.com/artist/$artistId"
 }
+
+/** Presentation routing only; reuses the existing Nicma artist page and permissions. */
+fun musicCatalogArtistPageBrand(artist: String): ArtistPageBrand =
+    if (musicArtistKey(artist) in setOf("nicma", "nicmamusic")) ArtistPageBrand.Nicma else ArtistPageBrand.Zweizwei
 
 fun mergeZweizweiMusicArtists(liveArtists: Iterable<String>): List<String> {
     val merged = linkedMapOf<String, String>()
@@ -65,6 +73,7 @@ fun canonicalZweizweiArtistName(artist: String): String {
         "thadude" -> "ThaDude"
         "adnan" -> "Adnan"
         "j3rry" -> "J3r-ry"
+        "nicma", "nicmamusic" -> "NICMA MUSIC"
         else -> artist.trim()
     }
 }

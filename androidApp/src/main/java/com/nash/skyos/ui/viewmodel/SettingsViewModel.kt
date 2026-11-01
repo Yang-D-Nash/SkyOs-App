@@ -47,6 +47,7 @@ class SettingsViewModel : ViewModel() {
     private var aiOwnerInspirationListener: ListenerRegistration? = null
     private var aiRuntimeSettingsListener: ListenerRegistration? = null
     private var adminUsersListener: ListenerRegistration? = null
+    private var managedUsersGeneration = 0L
     private val functions = FirebaseFunctions.getInstance("us-central1")
     private val _uiState = MutableStateFlow(
         SettingsUiState(),
@@ -54,6 +55,12 @@ class SettingsViewModel : ViewModel() {
     val uiState: StateFlow<SettingsUiState> = _uiState.asStateFlow()
 
     init {
+        viewModelScope.launch {
+            com.nash.skyos.data.AppSessionStore.sessionGeneration.collect {
+                configureManagedUsersObservation(false)
+                configureManagedUsersObservation(AppContainer.currentUser.value?.isPlatformOwner == true)
+            }
+        }
         _uiState.update {
             it.copy(
                 language = AppLanguageSupport.currentSystemLanguageDisplayName(),
@@ -591,7 +598,11 @@ class SettingsViewModel : ViewModel() {
             return Result.failure(IllegalStateException(message))
         }
 
+        val lease = AppContainer.currentUser.value?.id?.let(com.nash.skyos.data.AppSessionStore::captureSession)
         val result = adminUserManagementRepository.updateUser(user)
+        if (lease == null || !com.nash.skyos.data.AppSessionStore.isCurrent(lease)) {
+            return Result.failure(kotlinx.coroutines.CancellationException("Sitzung geändert. Serverstand prüfen."))
+        }
         return if (result.isSuccess) {
             val message = "Konto gespeichert. Rolle, Rechte und KI-Limits wurden aktualisiert."
             showPaymentFeedback(
@@ -976,6 +987,7 @@ class SettingsViewModel : ViewModel() {
 
     private fun configureManagedUsersObservation(isEnabled: Boolean) {
         if (!isEnabled) {
+            managedUsersGeneration++
             adminUsersListener?.remove()
             adminUsersListener = null
             _uiState.update {
@@ -991,7 +1003,9 @@ class SettingsViewModel : ViewModel() {
             return
         }
 
+        val generation = managedUsersGeneration
         adminUsersListener = adminUserManagementRepository.observeUsers { result ->
+            if (generation != managedUsersGeneration || !_uiState.value.isOwner) return@observeUsers
             result.onSuccess { users ->
                 _uiState.update {
                     it.copy(

@@ -2,23 +2,30 @@ package com.nash.skyos.ui.component
 
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.snap
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -27,30 +34,33 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.HourglassEmpty
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import com.nash.skyos.R
+import com.nash.skyos.ui.model.SkydownActionPhase
 import com.nash.skyos.ui.theme.SkydownBodyCaptionTextStyle
 import com.nash.skyos.ui.theme.SkydownCardTitleTextStyle
 import com.nash.skyos.ui.theme.SkydownCompactHeroTitleTextStyle
@@ -58,16 +68,21 @@ import com.nash.skyos.ui.theme.SkydownEditorialCaptionTextStyle
 import com.nash.skyos.ui.theme.SkydownHeroEyebrowTextStyle
 import com.nash.skyos.ui.theme.SkydownHeroSubtitleTextStyle
 import com.nash.skyos.ui.theme.SkydownHeroTitleTextStyle
-import com.nash.skyos.ui.theme.skydownAccentHighlight
 import com.nash.skyos.ui.theme.skydownCardBackground
 import com.nash.skyos.ui.theme.skydownCinematicShadow
-import com.nash.skyos.ui.theme.skydownDeepInk
 import com.nash.skyos.ui.theme.skydownIsDarkPalette
 import com.nash.skyos.ui.theme.skydownLuminanceLift
 import com.nash.skyos.ui.theme.skydownSecondaryBackground
 import com.nash.skyos.ui.theme.skydownSecondaryText
 import com.nash.skyos.ui.theme.skydownText
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import java.util.Locale
 
 enum class BrandArtwork(
@@ -101,8 +116,8 @@ fun BrandHeroCard(
     eyebrow: String,
     title: String,
     subtitle: String,
-    detail: String? = null,
     modifier: Modifier = Modifier,
+    detail: String? = null,
     backgroundImageUrl: String? = null,
     @DrawableRes backgroundImageRes: Int? = null,
     accent: Color = MaterialTheme.colorScheme.primary,
@@ -119,8 +134,30 @@ fun BrandHeroCard(
     topContentPadding: Dp = 0.dp,
     /** Tap auf Titelzeile (ohne Footer mit Pills) — gleiche Fläche wie iOS `onSurfaceTap`. */
     onSurfaceClick: (() -> Unit)? = null,
+    world: SkydownAtmosphereWorld? = null,
+    editorialCinema: Boolean = false,
+    blendsWithWorld: Boolean = false,
+    artDirection: SkydownPhotoArtDirection = SkydownPhotoArtDirection.World,
     footer: @Composable ColumnScope.() -> Unit = {},
 ) {
+    if (editorialCinema || (blendsWithWorld && (!backgroundImageUrl.isNullOrBlank() || backgroundImageRes != null))) {
+        SkydownWorldHeroStage(
+            world = world ?: SkydownAtmosphereWorld.Home,
+            artDirection = artDirection,
+            eyebrow = eyebrow,
+            title = title,
+            subtitle = subtitle,
+            modifier = modifier,
+            detail = detail,
+            backgroundImageUrl = backgroundImageUrl,
+            backgroundImageRes = backgroundImageRes,
+            marks = marks,
+            topContentPadding = topContentPadding,
+            onSurfaceClick = onSurfaceClick,
+            footer = footer,
+        )
+        return
+    }
     val autoCompactDensity = compactVisualDensity || rememberUsesCompactVisualDensity()
     val colorScheme = MaterialTheme.colorScheme
     val r = SkydownUiTokens.heroCornerRadius
@@ -152,6 +189,9 @@ fun BrandHeroCard(
         else SkydownHeroSubtitleTextStyle
     val detailStyle = SkydownEditorialCaptionTextStyle
     val isDarkPalette = colorScheme.skydownIsDarkPalette()
+    // Decorative room light must not replace semantic text/action colors.
+    val sceneKey = world?.palette(isDarkPalette)?.key ?: accent
+    val sceneRim = world?.palette(isDarkPalette)?.rim ?: secondaryAccent
     val shouldShowEyebrow = eyebrow.isNotBlank() && !title.startsWith(eyebrow, ignoreCase = true)
     val normalizedSubtitle = subtitle.normalizedHeroComparisonText()
     val normalizedDetail = detail?.normalizedHeroComparisonText().orEmpty()
@@ -168,7 +208,7 @@ fun BrandHeroCard(
         null
     }
     val surfaceHeaderInteraction = remember { MutableInteractionSource() }
-    Box(modifier = modifier.fillMaxWidth()) {
+    Box(modifier = modifier.fillMaxWidth().skydownArrivalLight(shape = shape, accent = accent, topOnly = immersive)) {
         val stageModifier = Modifier.fillMaxWidth()
 
         Box(
@@ -184,55 +224,52 @@ fun BrandHeroCard(
                                 else -> SkydownUiTokens.elevationHero
                             },
                             shape = shape,
-                            ambientColor = secondaryAccent.copy(alpha = if (edgeToEdge) 0.025f else if (isDarkPalette) 0.04f else 0.07f),
-                            spotColor = Color.Black.copy(alpha = if (edgeToEdge) 0.08f else if (isDarkPalette) 0.12f else 0.14f),
+                            ambientColor = colorScheme.skydownCinematicShadow().copy(alpha = if (isDarkPalette) 0.36f else 0.16f),
+                            spotColor = colorScheme.skydownCinematicShadow().copy(alpha = if (isDarkPalette) 0.32f else 0.16f),
                         )
                     },
                 )
                 .clip(shape)
                 .drawWithContent {
-                    val s = when {
-                        immersive -> 0.74f
-                        edgeToEdge -> 0.86f
-                        else -> 1f
-                    }
+                    // Opaque stage, then separate light planes: the canvas cannot wash out this reading surface.
                     val baseBrush = Brush.linearGradient(
                         colors = listOf(
-                            Color.White.copy(alpha = (if (isDarkPalette) 0.16f else 0.28f) * s),
-                            colorScheme.skydownCardBackground().copy(
-                                alpha = (if (isDarkPalette) 0.99f else 0.975f) * s,
-                            ),
-                            colorScheme.skydownSecondaryBackground().copy(
-                                alpha = (if (isDarkPalette) 0.36f else 0.28f) * s,
-                            ),
-                            accent.copy(alpha = 0.05f * s),
-                            secondaryAccent.copy(alpha = 0.04f * s),
-                            Color.Black.copy(alpha = (if (isDarkPalette) 0.015f else 0.010f) * s),
+                            colorScheme.skydownCardBackground().copy(alpha = 1f),
+                            colorScheme.skydownSecondaryBackground().copy(alpha = 1f),
+                            (if (isDarkPalette) colorScheme.background else colorScheme.skydownCardBackground()).copy(alpha = 1f),
                         ),
                         start = Offset(size.width * 0.08f, 0f),
                         end = Offset(size.width, size.height),
                     )
-                    val upperBloom = Brush.radialGradient(
+                    val keyLight = Brush.radialGradient(
                         colors = listOf(
-                            Color.White.copy(alpha = (if (isDarkPalette) 0.07f else 0.14f) * s),
-                            accent.copy(alpha = (if (isDarkPalette) 0.08f else 0.10f) * s),
+                            sceneKey.copy(alpha = if (isDarkPalette) 0.24f else 0.14f),
+                            sceneRim.copy(alpha = if (isDarkPalette) 0.06f else 0.03f),
                             Color.Transparent,
                         ),
-                        center = Offset(size.width * 0.16f, size.height * 0.12f),
-                        radius = size.width * 0.94f,
+                        center = Offset(size.width * 0.96f, size.height * 0.02f),
+                        radius = size.width * 0.92f,
                     )
-                    val lowerMist = Brush.radialGradient(
+                    val edgeLight = Brush.verticalGradient(
                         colors = listOf(
-                            secondaryAccent.copy(alpha = (if (isDarkPalette) 0.06f else 0.08f) * s),
+                            colorScheme.skydownLuminanceLift().copy(alpha = if (isDarkPalette) 0.09f else 0.24f),
                             Color.Transparent,
+                            colorScheme.skydownCinematicShadow().copy(alpha = if (isDarkPalette) 0.20f else 0.04f),
                         ),
-                        center = Offset(size.width * 0.86f, size.height * 0.84f),
-                        radius = size.width * 1.08f,
+                        endY = size.height,
                     )
 
                     drawRect(baseBrush)
-                    drawRect(lowerMist)
-                    drawRect(upperBloom, blendMode = BlendMode.Screen)
+                    drawRect(Brush.linearGradient(
+                        0f to Color.Transparent,
+                        0.54f to Color.Transparent,
+                        0.545f to sceneKey.copy(alpha = if (isDarkPalette) 0.22f else 0.10f),
+                        1f to sceneRim.copy(alpha = if (isDarkPalette) 0.12f else 0.06f),
+                        start = Offset.Zero,
+                        end = Offset(size.width, size.height),
+                    ))
+                    drawRect(keyLight)
+                    drawRect(edgeLight)
                     drawContent()
                 }
                 .then(
@@ -243,29 +280,12 @@ fun BrandHeroCard(
                             width = if (edgeToEdge) SkydownUiTokens.elevationFineHairline else SkydownUiTokens.elevationBrandBorder,
                             brush = Brush.linearGradient(
                                 colors = listOf(
-                                    Color.White.copy(alpha = if (edgeToEdge) 0.10f else if (isDarkPalette) 0.18f else 0.24f),
-                                    accent.copy(alpha = if (edgeToEdge) 0.055f else 0.12f),
-                                    secondaryAccent.copy(alpha = if (edgeToEdge) 0.04f else if (isDarkPalette) 0.05f else 0.08f),
+                                    colorScheme.skydownLuminanceLift().copy(alpha = if (isDarkPalette) 0.48f else 0.90f),
+                                    accent.copy(alpha = if (isDarkPalette) 0.42f else 0.26f),
+                                    colorScheme.skydownCinematicShadow().copy(alpha = if (isDarkPalette) 0.64f else 0.22f),
                                 ),
                             ),
                             shape = shape,
-                        )
-                    },
-                )
-                .then(
-                    if (immersive) {
-                        Modifier.skydownSheen(
-                            accent = MaterialTheme.colorScheme.tertiary,
-                            alpha = if (isDarkPalette) 0.012f else 0.010f,
-                        )
-                    } else {
-                        Modifier.skydownSheen(
-                            accent = MaterialTheme.colorScheme.tertiary,
-                            alpha = if (isDarkPalette) {
-                                if (edgeToEdge) 0.020f else 0.034f
-                            } else {
-                                if (edgeToEdge) 0.018f else 0.032f
-                            },
                         )
                     },
                 ),
@@ -339,24 +359,10 @@ fun BrandHeroCard(
             if (cinematic && hasBackgroundImage) {
                 androidx.compose.foundation.layout.Spacer(Modifier.height(
                     (if (androidx.compose.ui.platform.LocalDensity.current.fontScale >= 1.5f)
-                        SkydownCinemaTokens.accessibleBreathingRoom else SkydownCinemaTokens.imageBreathingRoom).dp))
+                        SkydownCinemaTokens.accessibleBreathingRoom
+                    else SkydownCinemaTokens.imageBreathingRoom).dp))
             }
             Box(modifier = Modifier.fillMaxWidth()) {
-                Box(
-                    modifier = Modifier
-                        .align(Alignment.TopEnd)
-                        .size(if (autoCompactDensity) SkydownUiTokens.heroCompactGlowSize else SkydownUiTokens.heroGlowSize)
-                        .background(accent.copy(alpha = if (isDarkPalette) 0.03f else 0.05f), CircleShape)
-                        .blur(if (autoCompactDensity) SkydownUiTokens.heroCompactGlowBlur else SkydownUiTokens.heroGlowBlur),
-                )
-                Box(
-                    modifier = Modifier
-                        .align(Alignment.BottomStart)
-                        .size(if (autoCompactDensity) SkydownUiTokens.heroCompactInnerGlowSize else SkydownUiTokens.heroInnerGlowSize)
-                        .background(secondaryAccent.copy(alpha = if (isDarkPalette) 0.03f else 0.05f), CircleShape)
-                        .blur(if (autoCompactDensity) SkydownUiTokens.heroCompactInnerGlowBlur else SkydownUiTokens.heroInnerGlowBlur),
-                )
-
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -385,13 +391,16 @@ fun BrandHeroCard(
                             horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingMicro),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
+                            if (autoCompactDensity) marks.firstOrNull()?.let { mark ->
+                                Image(painterResource(mark.drawableRes), contentDescription = null,
+                                    contentScale = ContentScale.Fit, modifier = Modifier.size(32.dp))
+                            }
                             if (shouldShowEyebrow) {
                                 Text(
                                     text = eyebrow.uppercase(),
                                     style = if (heroTextShadow != null) eyebrowStyle.copy(shadow = heroTextShadow) else eyebrowStyle,
-                                    color = accent,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
+                                    color = if (hasBackgroundImage) Color.White.copy(alpha = 0.92f) else accent,
+                                    modifier = Modifier.weight(1f),
                                 )
                             }
                             Box(
@@ -414,8 +423,7 @@ fun BrandHeroCard(
                             text = title,
                             style = if (heroTextShadow != null) titleStyle.copy(shadow = heroTextShadow) else titleStyle,
                             color = titleColor,
-                            maxLines = if (cinematic) Int.MAX_VALUE else 2,
-                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.semantics { heading() },
                         )
                         Text(
                             text = subtitle,
@@ -425,8 +433,6 @@ fun BrandHeroCard(
                                 subtitleStyle
                             },
                             color = subtitleColor,
-                            maxLines = if (cinematic) Int.MAX_VALUE else if (autoCompactDensity) 1 else 2,
-                            overflow = TextOverflow.Ellipsis,
                         )
                         if (shouldShowDetail) {
                             Text(
@@ -437,8 +443,6 @@ fun BrandHeroCard(
                                     detailStyle
                                 },
                                 color = detailColor,
-                                maxLines = if (cinematic) Int.MAX_VALUE else if (autoCompactDensity) 1 else 2,
-                                overflow = TextOverflow.Ellipsis,
                             )
                         }
                     }
@@ -454,7 +458,6 @@ fun BrandHeroCard(
                             marks.take(2).forEach { mark ->
                                 BrandArtworkTile(
                                     mark = mark,
-                                    accent = accent,
                                     isFeatured = marks.size == 1,
                                 )
                             }
@@ -471,7 +474,7 @@ fun BrandHeroCard(
     }
 }
 
-private fun String.normalizedHeroComparisonText(): String {
+internal fun String.normalizedHeroComparisonText(): String {
     return lowercase(Locale.ROOT)
         .replace(Regex("[^\\p{L}\\p{N}]+"), " ")
         .trim()
@@ -705,171 +708,131 @@ fun BrandActionButton(
     filled: Boolean = true,
     compact: Boolean = false,
     isLoading: Boolean = false,
+    mediaAction: Boolean = false,
+    maxLines: Int = Int.MAX_VALUE,
 ) {
     val shape = RoundedCornerShape(
-        if (compact) SkydownUiTokens.buttonCompactCornerRadius else SkydownUiTokens.buttonStandardCornerRadius,
+        if (mediaAction) SkydownUiTokens.fullCapsuleRadius
+        else if (compact) SkydownUiTokens.buttonCompactCornerRadius else SkydownActionTokens.cornerRadius,
     )
     val interactionSource = remember { MutableInteractionSource() }
-    val buttonEnabled = enabled && !isLoading
-    val contentPadding = if (compact) {
-        PaddingValues(
-            horizontal = SkydownUiTokens.buttonCompactHorizontalPadding,
-            vertical = SkydownUiTokens.buttonCompactVerticalPadding,
+    val phase = SkydownActionPhase.resolve(enabled = enabled, isLoading = isLoading)
+    val keepsIntent = phase.preservesIntentAppearance
+    val isPressed by interactionSource.collectIsPressedAsState()
+    val reduceMotion = rememberSkydownReduceMotion()
+    val activePress = isPressed && phase.canActivate
+    val busyDescription = stringResource(R.string.common_action_busy)
+    val colorScheme = MaterialTheme.colorScheme
+    val opaqueBase = colorScheme.skydownSecondaryBackground().copy(alpha = 1f)
+    val opaqueAccent = accent.compositeOver(opaqueBase)
+    val filledContentColor = if (SkydownActionTokens.labelUsesWhite(
+            opaqueAccent.red,
+            opaqueAccent.green,
+            opaqueAccent.blue,
         )
-    } else {
-        PaddingValues(
-            horizontal = SkydownUiTokens.buttonStandardHorizontalPadding,
-            vertical = SkydownUiTokens.buttonStandardVerticalPadding,
-        )
+    ) Color.White else Color.Black
+    val labelColor = when {
+        !keepsIntent -> colorScheme.onSurfaceVariant
+        filled -> filledContentColor
+        else -> colorScheme.skydownText()
     }
-    val minHeight = if (compact) SkydownUiTokens.buttonCompactMinHeight else SkydownUiTokens.buttonStandardMinHeight
-    val iconSize = if (compact) SkydownUiTokens.buttonCompactIconSize else SkydownUiTokens.buttonStandardIconSize
-    val filledContentColor = if (accent.perceivedBrightness() < 0.58f) Color.White else MaterialTheme.colorScheme.skydownDeepInk()
-    val filledBrush = Brush.linearGradient(
-        colors = listOf(
-            accent.copy(alpha = if (buttonEnabled) 1f else 0.42f),
-            accent.copy(alpha = if (buttonEnabled) 0.88f else 0.30f),
-            Color.White.copy(alpha = if (buttonEnabled) 0.12f else 0.04f),
-        ),
+    val surfaceColor = when {
+        !keepsIntent -> colorScheme.surfaceVariant
+        filled -> opaqueAccent
+        else -> opaqueBase
+    }
+    val elevation by animateDpAsState(
+        targetValue = when {
+            !filled || !keepsIntent -> 0.dp
+            activePress -> SkydownActionTokens.pressedElevation
+            else -> SkydownActionTokens.restingElevation
+        },
+        animationSpec = if (reduceMotion) snap() else skydownPressTween(),
+        label = "brandActionElevation",
     )
-    val filledBorderBrush = Brush.linearGradient(
-        colors = listOf(
-            Color.White.copy(alpha = if (buttonEnabled) 0.28f else 0.10f),
-            accent.copy(alpha = if (buttonEnabled) 0.42f else 0.20f),
-        ),
+    val chrome = when {
+        activePress -> BorderStroke(1.dp, Color.White.copy(alpha = 0.22f))
+        filled -> null
+        else -> BorderStroke(1.dp, accent.copy(alpha = if (keepsIntent) 0.14f else 0.10f))
+    }
+    val contentPadding = PaddingValues(
+        horizontal = SkydownActionTokens.horizontalPadding,
+        vertical = if (compact) SkydownUiTokens.buttonCompactVerticalPadding else SkydownActionTokens.standardVerticalPadding,
     )
-    val outlineBrush = Brush.linearGradient(
-        colors = listOf(
-            Color.White.copy(alpha = if (buttonEnabled) 0.18f else 0.06f),
-            accent.copy(alpha = if (buttonEnabled) 0.16f else 0.08f),
-            MaterialTheme.colorScheme.surface.copy(alpha = 0.94f),
-        ),
-    )
-    val filledLabelColor = if (buttonEnabled) filledContentColor else filledContentColor.copy(alpha = 0.72f)
-    val outlineLabelColor = if (buttonEnabled) accent else accent.copy(alpha = 0.42f)
 
-    if (filled) {
-        Surface(
-            onClick = onClick,
-            enabled = buttonEnabled,
-            modifier = modifier
-                .heightIn(min = minHeight)
-                .shadow(
-                    elevation = if (enabled) SkydownUiTokens.elevationPanel else 0.dp,
-                    shape = shape,
-                    ambientColor = accent.copy(alpha = 0.18f),
-                    spotColor = accent.copy(alpha = 0.22f),
-                )
-                .clip(shape)
-                .background(filledBrush)
-                .border(
-                    width = SkydownUiTokens.elevationHairline,
-                    brush = filledBorderBrush,
-                    shape = shape,
-                )
-                .skydownPressable(interactionSource, pressedScale = if (compact) 0.984f else 0.98f),
-            shape = shape,
-            color = Color.Transparent,
-            contentColor = filledLabelColor,
-            interactionSource = interactionSource,
+    Surface(
+        onClick = onClick,
+        enabled = phase.canActivate,
+        modifier = modifier
+            .sizeIn(minWidth = SkydownActionTokens.minimumTarget, minHeight = SkydownActionTokens.minimumTarget)
+            .skydownPressable(
+                interactionSource = interactionSource,
+                pressedScale = SkydownActionTokens.pressedScale,
+                enabled = phase.canActivate,
+                pressedAlpha = 1f,
+            )
+            .semantics {
+                role = Role.Button
+                if (phase == SkydownActionPhase.Busy) {
+                    stateDescription = busyDescription
+                    liveRegion = LiveRegionMode.Polite
+                }
+            },
+        shape = shape,
+        color = surfaceColor,
+        contentColor = labelColor,
+        border = chrome,
+        shadowElevation = elevation,
+        interactionSource = interactionSource,
+    ) {
+        Row(
+            // Intrinsic width retains compact CTAs; full-width caller constraints still win.
+            modifier = Modifier.width(IntrinsicSize.Max).padding(contentPadding),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.Center,
         ) {
-            Row(
-                modifier = Modifier.padding(contentPadding),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.Start,
+            Box(
+                modifier = Modifier.size(SkydownActionTokens.indicatorSize),
+                contentAlignment = Alignment.Center,
             ) {
-                if (isLoading) {
-                    SkydownPremiumCircularProgress(
-                        modifier = Modifier.size(iconSize),
-                        accent = filledLabelColor,
+                if (phase == SkydownActionPhase.Busy) {
+                    if (reduceMotion) Icon(Icons.Default.HourglassEmpty, contentDescription = null,
+                        tint = labelColor, modifier = Modifier.size(SkydownActionTokens.indicatorSize))
+                    else SkydownPremiumCircularProgress(
+                        modifier = Modifier.size(SkydownActionTokens.indicatorSize).clearAndSetSemantics {},
+                        accent = labelColor,
                         strokeWidth = SkydownUiTokens.progressStrokeWidth,
                     )
                 } else if (icon != null) {
-                    Icon(
-                        imageVector = icon,
-                        contentDescription = null,
-                        tint = filledLabelColor,
-                        modifier = Modifier.size(iconSize),
-                    )
+                    Icon(icon, contentDescription = null, tint = labelColor, modifier = Modifier.size(SkydownActionTokens.indicatorSize))
                 }
-                Text(
-                    text = text,
-                    style = MaterialTheme.typography.labelLarge,
-                    fontWeight = FontWeight.Bold,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    color = filledLabelColor,
-                    modifier = Modifier.padding(
-                        start = if (icon != null || isLoading) SkydownUiTokens.buttonIconLabelSpacing else 0.dp,
-                    ),
-                )
             }
-        }
-    } else {
-        Surface(
-            onClick = onClick,
-            enabled = buttonEnabled,
-            modifier = modifier
-                .heightIn(min = minHeight)
-                .clip(shape)
-                .background(outlineBrush)
-                .border(
-                    width = SkydownUiTokens.elevationProminentBorder,
-                    brush = Brush.linearGradient(
-                        colors = listOf(
-                            Color.White.copy(alpha = if (buttonEnabled) 0.22f else 0.08f),
-                            accent.copy(alpha = if (buttonEnabled) 0.44f else 0.18f),
-                        ),
-                    ),
-                    shape = shape,
-                )
-                .skydownPressable(interactionSource, pressedScale = if (compact) 0.986f else 0.982f),
-            shape = shape,
-            color = Color.Transparent,
-            contentColor = outlineLabelColor,
-            interactionSource = interactionSource,
-        ) {
-            Row(
-                modifier = Modifier.padding(contentPadding),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.Start,
-            ) {
-                if (isLoading) {
-                    SkydownPremiumCircularProgress(
-                        modifier = Modifier.size(iconSize),
-                        accent = outlineLabelColor,
-                        strokeWidth = SkydownUiTokens.progressStrokeWidth,
-                    )
-                } else if (icon != null) {
-                    Icon(
-                        imageVector = icon,
-                        contentDescription = null,
-                        tint = outlineLabelColor,
-                        modifier = Modifier.size(iconSize),
-                    )
-                }
+            if (text.isNotBlank()) {
+                Spacer(Modifier.width(SkydownActionTokens.contentSpacing))
                 Text(
                     text = text,
+                    modifier = Modifier.weight(1f, fill = false),
                     style = MaterialTheme.typography.labelLarge,
+                    fontSize = SkydownActionTokens.labelSize,
                     fontWeight = FontWeight.SemiBold,
-                    maxLines = 1,
+                    textAlign = TextAlign.Center,
+                    maxLines = maxLines.coerceAtLeast(1),
+                    softWrap = maxLines > 1,
                     overflow = TextOverflow.Ellipsis,
-                    color = outlineLabelColor,
-                    modifier = Modifier.padding(
-                        start = if (icon != null || isLoading) SkydownUiTokens.buttonIconLabelSpacing else 0.dp,
-                    ),
+                    color = labelColor,
                 )
+                Spacer(Modifier.width(SkydownActionTokens.contentSpacing))
+                Spacer(Modifier.size(SkydownActionTokens.indicatorSize))
             }
         }
     }
 }
 
-private fun Color.perceivedBrightness(): Float = (red * 0.299f) + (green * 0.587f) + (blue * 0.114f)
-
 @Composable
 fun BrandPill(
     text: String,
     tint: Color,
+    opaqueBackground: Boolean = false,
     onClick: (() -> Unit)? = null,
 ) {
     val interactive = onClick != null
@@ -897,11 +860,9 @@ fun BrandPill(
             .clip(RoundedCornerShape(SkydownUiTokens.fullCapsuleRadius))
             .background(
                 Brush.linearGradient(
-                    colors = listOf(
-                        Color.White.copy(alpha = 0.18f),
-                        tint.copy(alpha = 0.16f),
-                        MaterialTheme.colorScheme.surface.copy(alpha = 0.94f),
-                    ),
+                    colors = if (opaqueBackground) listOf(MaterialTheme.colorScheme.surface, MaterialTheme.colorScheme.surface)
+                    else listOf(Color.White.copy(alpha = 0.18f), tint.copy(alpha = 0.16f),
+                        MaterialTheme.colorScheme.surface.copy(alpha = 0.94f)),
                 ),
             )
             .border(
@@ -941,7 +902,7 @@ fun BrandPill(
             }
             Text(
                 text = text,
-                style = MaterialTheme.typography.labelSmall,
+                style = if (opaqueBackground) SkydownEditorialCaptionTextStyle else MaterialTheme.typography.labelSmall,
                 color = tint,
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier.weight(1f, fill = false),
@@ -953,71 +914,20 @@ fun BrandPill(
 @Composable
 private fun BrandArtworkTile(
     mark: BrandArtwork,
-    accent: Color,
     isFeatured: Boolean,
 ) {
     val label = stringResource(id = mark.labelRes)
-    val colorScheme = MaterialTheme.colorScheme
-    val isDarkPalette = colorScheme.skydownIsDarkPalette()
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(if (isFeatured) 124.dp else 98.dp)
-            .shadow(
-                elevation = 12.dp,
-                shape = RoundedCornerShape(SkydownUiTokens.cardCornerRadius),
-                ambientColor = accent.copy(alpha = if (isDarkPalette) 0.16f else 0.08f),
-                spotColor = accent.copy(alpha = if (isDarkPalette) 0.16f else 0.08f),
-            )
-            .clip(RoundedCornerShape(SkydownUiTokens.cardCornerRadius))
-            .background(
-                Brush.linearGradient(
-                    colors = listOf(
-                        Color.White.copy(alpha = if (isDarkPalette) 0.08f else 0.40f),
-                        accent.copy(alpha = if (isDarkPalette) 0.20f else 0.10f),
-                        colorScheme.skydownSecondaryBackground().copy(alpha = if (isDarkPalette) 0.86f else 0.98f),
-                        Color.Black.copy(alpha = if (isDarkPalette) 0.24f else 0.04f),
-                    ),
-                    start = Offset.Zero,
-                    end = Offset.Infinite,
-                ),
-            )
-            .border(
-                width = 1.dp,
-                brush = Brush.linearGradient(
-                    colors = listOf(
-                        accent.copy(alpha = 0.26f),
-                        Color.White.copy(alpha = if (isDarkPalette) 0.10f else 0.24f),
-                    ),
-                    start = Offset.Zero,
-                    end = Offset.Infinite,
-                ),
-                shape = RoundedCornerShape(SkydownUiTokens.cardCornerRadius),
-            )
-            .padding(if (isFeatured) 11.dp else 10.dp),
+    Column(
+        modifier = Modifier.fillMaxWidth().padding(if (isFeatured) 9.dp else 8.dp),
+        verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingMicro),
     ) {
-        Column(
-            modifier = Modifier.fillMaxSize(),
-            verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingMicro),
-        ) {
-            Image(
-                painter = painterResource(id = mark.drawableRes),
-                contentDescription = label,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(if (isFeatured) 76.dp else 52.dp)
-                    .clip(RoundedCornerShape(SkydownUiTokens.buttonCornerRadius)),
-                contentScale = ContentScale.Fit,
-            )
-
-            Text(
-                text = label,
-                style = if (isFeatured) SkydownEditorialCaptionTextStyle else MaterialTheme.typography.labelSmall,
-                color = colorScheme.skydownText().copy(alpha = 0.88f),
-                fontWeight = FontWeight.Medium,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
+        Image(
+            painter = painterResource(id = mark.drawableRes),
+            contentDescription = null,
+            modifier = Modifier.fillMaxWidth().height(if (isFeatured) 58.dp else 42.dp),
+            contentScale = ContentScale.Fit,
+        )
+        Text(label, style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.skydownText())
     }
 }

@@ -22,7 +22,7 @@ struct ManualMerchOrdersView: View {
                 SkydownStatePanel(title: store.failedRequestWasAppend ? "Ältere Bestellungen nicht geladen" : "Bestellungen nicht verfügbar", message: errorMessage,
                     colorScheme: colorScheme, systemImage: "exclamationmark.triangle",
                     isLoading: store.isLoading, actionTitle: "Erneut laden",
-                    action: { Task { await store.retryLastLoad() } })
+                    action: { Task { await store.retryLastLoad() } }, tone: .error)
             }
             if !store.isLoading && store.entries.isEmpty && store.errorMessage == nil {
                 SkydownStatePanel(title: "Noch keine Bestellungen", message: "Neue Bestellungen erscheinen hier. Diese Ansicht löst keine Produktion aus.",
@@ -31,7 +31,7 @@ struct ManualMerchOrdersView: View {
             ForEach(store.filteredEntries) { entry in
                 ManualMerchOrderCard(entry: entry, colorScheme: colorScheme)
             }
-            if !store.search.isEmpty && store.filteredEntries.isEmpty && !store.entries.isEmpty {
+            if !store.isLoading && store.errorMessage == nil && !store.search.isEmpty && store.filteredEntries.isEmpty && !store.entries.isEmpty {
                 SkydownStatePanel(title: "Keine passenden geladenen Bestellungen",
                     message: "Die Suche umfasst nur bereits geladene Bestell-IDs und Kundennamen. Suchbegriff ändern oder ältere Bestellungen nachladen.",
                     colorScheme: colorScheme, systemImage: "magnifyingglass",

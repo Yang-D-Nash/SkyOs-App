@@ -7,8 +7,9 @@
     "node": "22"
   },
   "scripts": {
-    "build": "node --check index.js",
-    "lint": "node --check index.js",
+    "build": "node scripts/check-syntax.mjs",
+    "lint": "node scripts/check-syntax.mjs",
+    "check:syntax": "node scripts/check-syntax.mjs",
     "test": "npm run test:node && npm run test:rules",
     "serve": "firebase emulators:start --only functions",
     "deploy": "firebase deploy --only functions",

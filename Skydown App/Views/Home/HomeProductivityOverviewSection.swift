@@ -52,6 +52,7 @@ struct HomeProductivityOverviewSection: View {
         let noteCount = recentNotes.count
         let hiddenSectionCount = 3
         let hasNoProductivitySignals = reminderCount == 0 && taskCount == 0 && noteCount == 0
+        let hasRecoveryNotice = syncPaused || !(recoverableError?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ?? true)
         VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingPill) {
             HomeSectionEyebrow(
                 AppLocalized.text("home.productivity.ask_anything", fallback: "Ask 22kydwn anything"),
@@ -59,7 +60,7 @@ struct HomeProductivityOverviewSection: View {
                 emphasizesWeight: true
             )
 
-            if syncPaused || (recoverableError?.isEmpty == false) {
+            if hasRecoveryNotice {
                 HomeRecoveryInlineBanner(
                     colorScheme: colorScheme,
                     message: recoverableError ?? AppLocalized.text("home.recovery.sync_paused", fallback: "Sync is paused. Tap Refresh to continue."),
@@ -67,7 +68,7 @@ struct HomeProductivityOverviewSection: View {
                 )
             }
 
-            if hasNoProductivitySignals {
+            if hasNoProductivitySignals && !hasRecoveryNotice {
                 HStack(spacing: SkydownLayout.stackSpacingTick) {
                     Image(systemName: "sparkles")
                         .font(.caption.weight(.semibold))
@@ -140,38 +141,39 @@ struct HomeProductivityOverviewSection: View {
                                 showsExtendedSignals = true
                             }
                         } label: {
-                            Text(
+                            Label(
                                 String(
                                     format: AppLocalized.text(
-                                        "home.productivity.collapse_summary",
-                                        fallback: "%d more · R%02d · T%02d · N%02d"
+                                        "home.productivity.more_sections_count",
+                                        fallback: "%d weitere Bereiche anzeigen"
                                     ),
-                                    hiddenSectionCount,
-                                    reminderCount,
-                                    taskCount,
-                                    noteCount
-                                )
+                                    hiddenSectionCount
+                                ), systemImage: "chevron.down"
                             )
-                            .font(.caption2.weight(.semibold))
+                            .font(.subheadline.weight(.semibold))
                             .foregroundColor(.secondary)
+                            .frame(minHeight: SkydownLayout.minimumTouchTarget)
                         }
                         .buttonStyle(.plain)
 
                         SkydownActionGroup(spacing: SkydownLayout.stackSpacingHairline) {
                             HomeCollapsedMetricChip(
-                                title: AppLocalized.text("home.productivity.upcoming", fallback: "Upcoming"),
+                                title: AppLocalized.text("home.capture.upcoming", fallback: "Demnächst"),
+                                systemImage: "clock",
                                 count: remindersUpcoming.count,
                                 colorScheme: colorScheme,
                                 onTap: onOpenUpcoming
                             )
                             HomeCollapsedMetricChip(
-                                title: AppLocalized.text("home.productivity.open_tasks", fallback: "Open Tasks"),
+                                title: AppLocalized.text("home.capture.tasks", fallback: "Aufgaben"),
+                                systemImage: "checkmark.circle",
                                 count: openTasks.count,
                                 colorScheme: colorScheme,
                                 onTap: onOpenTasks
                             )
                             HomeCollapsedMetricChip(
-                                title: AppLocalized.text("home.productivity.recent_notes", fallback: "Recent Notes"),
+                                title: AppLocalized.text("home.capture.notes", fallback: "Notizen"),
+                                systemImage: "note.text",
                                 count: recentNotes.count,
                                 colorScheme: colorScheme,
                                 onTap: onOpenNotes
@@ -195,6 +197,7 @@ struct HomeProductivityOverviewSection: View {
                         .foregroundColor(.secondary)
                 }
                 .buttonStyle(.plain)
+                .frame(minHeight: SkydownLayout.minimumTouchTarget)
                 .transition(showLessProductivityTransition)
             }
 
@@ -203,23 +206,8 @@ struct HomeProductivityOverviewSection: View {
                 colorScheme: colorScheme
             )
 
-            SkydownActionGroup {
-                HomeQuickActionButton(
-                    title: AppLocalized.text("home.quick.create_reminder", fallback: "Create Reminder"),
-                    colorScheme: colorScheme,
-                    onTap: onCreateReminder
-                )
-                HomeQuickActionButton(
-                    title: AppLocalized.text("home.quick.create_task", fallback: "Create Task"),
-                    colorScheme: colorScheme,
-                    onTap: onCreateTask
-                )
-                HomeQuickActionButton(
-                    title: AppLocalized.text("home.quick.create_note", fallback: "Create Note"),
-                    colorScheme: colorScheme,
-                    onTap: onCreateNote
-                )
-            }
+            HomeCaptureShortcuts(colorScheme: colorScheme, onCreateReminder: onCreateReminder,
+                onCreateTask: onCreateTask, onCreateNote: onCreateNote)
 
             if let onRequestFounderBriefing {
                 HomeOwnerWorkflowSection(

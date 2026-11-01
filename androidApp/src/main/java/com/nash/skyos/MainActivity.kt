@@ -55,7 +55,7 @@ class MainActivity : ComponentActivity() {
     @UnstableApi
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        com.nash.skyos.data.AppNotificationCoordinator.start(applicationContext)
+        com.nash.skyos.data.AppNotificationCoordinator.start(application)
         com.nash.skyos.data.AppNotificationCoordinator.handleIntent(intent)
         val uiTestLaunchOptionsEnabled =
             (applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0

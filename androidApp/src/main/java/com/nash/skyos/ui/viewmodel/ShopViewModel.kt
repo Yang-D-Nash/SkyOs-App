@@ -4,6 +4,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.google.firebase.firestore.ListenerRegistration
 import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.FirebaseFirestoreException
+import java.io.IOException
 import com.nash.skyos.data.AppContainer
 import com.nash.skyos.data.AppCartStore
 import com.nash.skyos.data.AppTextResolver
@@ -11,8 +13,10 @@ import com.nash.skyos.R
 import com.nash.skyos.ui.model.ShopUiState
 import com.skydown.shared.model.MerchandiseItem
 import com.skydown.shared.model.isPlatformOwner
-import com.skydown.shared.usecase.CartUseCase
-import com.skydown.shared.usecase.MerchandiseVariantResolver
+import com.nash.skyos.model.catalog.MerchCartAccess
+import com.nash.skyos.model.catalog.MerchCartBlocker
+import com.nash.skyos.model.catalog.MerchCartSelectionFailure
+import com.nash.skyos.model.catalog.MerchCartSelectionPolicy
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -31,6 +35,7 @@ class ShopViewModel : ViewModel() {
     private var categoryListener: ListenerRegistration? = null
     private var categoryData: Map<String, Map<String, Any>> = emptyMap()
     private var allItems: List<MerchandiseItem> = emptyList()
+    private var refreshGeneration = 0L
 
     init {
         viewModelScope.launch {
@@ -108,33 +113,33 @@ class ShopViewModel : ViewModel() {
         quantity: Int,
     ): Result<Unit> {
         return runCatching {
-            val variant = if (item.variants.isNotEmpty()) {
-                MerchandiseVariantResolver.resolveVariant(
-                    item = item,
-                    size = size,
-                    color = color,
-                ).getOrThrow()
-            } else {
-                null
-            }
-
-            AppCartStore.update { currentItems ->
-                CartUseCase.addItem(
+            val uid = AppContainer.currentUser.value?.id
+                ?: throw MerchCartSelectionFailure(MerchCartBlocker.LOGIN_OR_CLOSED)
+            AppCartStore.commitAddition(uid) { currentItems ->
+                MerchCartSelectionPolicy.addSelection(
                     currentItems = currentItems,
                     item = item,
                     size = size,
                     color = color,
                     quantity = quantity,
-                    shopifyVariantId = variant?.shopifyVariantId,
-                    catalogVariantId = variant?.id,
-                    sku = variant?.sku,
-                    unitPrice = variant?.price,
-                )
+                    access = MerchCartAccess(
+                        isStoreOpen = _uiState.value.isStoreOpen,
+                        isLoggedIn = AppContainer.currentUser.value != null,
+                    ),
+                ).getOrThrow()
             }
 
-            postSuccessToast(AppTextResolver.string(R.string.shop_toast_added_to_cart))
-        }.onFailure { error ->
-            postErrorToast(error.message ?: AppTextResolver.string(R.string.shop_error_variant_add_failed))
+        }.recoverCatching { error ->
+            val blockerMessage = when ((error as? MerchCartSelectionFailure)?.blocker) {
+                MerchCartBlocker.LOGIN_OR_CLOSED, MerchCartBlocker.STATE_CHANGED -> R.string.shop_cart_add_state_changed
+                MerchCartBlocker.PRODUCT_UNAVAILABLE, MerchCartBlocker.VARIANT_UNAVAILABLE -> R.string.shop_detail_blocker_not_available
+                MerchCartBlocker.QUANTITY_LIMIT -> R.string.shop_cart_add_quantity_limit
+                MerchCartBlocker.CAPACITY_LIMIT -> R.string.shop_cart_add_capacity_limit
+                MerchCartBlocker.STORAGE -> R.string.shop_cart_add_storage_error
+                null -> null
+            }
+            throw IllegalStateException(blockerMessage?.let { AppTextResolver.string(it) }
+                ?: error.message ?: AppTextResolver.string(R.string.shop_error_variant_add_failed), error)
         }
     }
 
@@ -145,6 +150,7 @@ class ShopViewModel : ViewModel() {
     }
 
     private suspend fun refreshState() {
+        val generation = ++refreshGeneration
         _uiState.update {
             it.copy(
                 isCatalogLoading = true,
@@ -152,12 +158,20 @@ class ShopViewModel : ViewModel() {
             )
         }
         val itemsResult = merchandiseService.loadItems()
+        if (generation != refreshGeneration) return
         val user = AppContainer.currentUser.value
         val isAdmin = user?.isPlatformOwner == true
-        val resolvedItems = itemsResult.getOrDefault(emptyList())
-        allItems = resolvedItems
-        // Firestore is authoritative, including an intentionally empty catalog.
-        val filteredItems = filterVisibleItems(resolvedItems, isAdmin = isAdmin)
+        // A successful empty result is authoritative; a failed read is not an empty catalog.
+        itemsResult.onSuccess { allItems = it }
+        itemsResult.exceptionOrNull()?.let { error ->
+            val transient = error is IOException || error is FirebaseFirestoreException && error.code in setOf(
+                FirebaseFirestoreException.Code.UNAVAILABLE, FirebaseFirestoreException.Code.DEADLINE_EXCEEDED,
+                FirebaseFirestoreException.Code.CANCELLED,
+            )
+            // Access-denied/unknown failures must not retain formerly readable content.
+            if (!transient) allItems = emptyList()
+        }
+        val filteredItems = filterVisibleItems(allItems, isAdmin = isAdmin)
         _uiState.update {
             it.copy(
                 items = filteredItems,
@@ -168,8 +182,7 @@ class ShopViewModel : ViewModel() {
                     filteredItems.firstOrNull { item -> item.id == selected.id }
                 },
                 errorMessage = when {
-                    filteredItems.isNotEmpty() -> null
-                    itemsResult.isFailure -> itemsResult.exceptionOrNull()?.message
+                    itemsResult.isFailure -> itemsResult.exceptionOrNull()?.message ?: "Die Kollektion konnte nicht geladen werden."
                     else -> null
                 },
             )

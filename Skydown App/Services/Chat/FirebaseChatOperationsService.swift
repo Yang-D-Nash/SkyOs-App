@@ -1,21 +1,22 @@
 import Foundation
-import FirebaseAuth
 import FirebaseFunctions
 
 @MainActor
 final class FirebaseChatOperationsService: ChatOperationsServing {
-    private let uid: String
-    init(uid: String) { self.uid = uid }
+    private let access: FirebaseOwnerAccessBinding
+    init(uid: String) { access = FirebaseOwnerAccessBinding(uid: uid) }
+    func setAccessChangeHandler(_ handler: (() -> Void)?) { access.onChange = handler }
 
     func perform(action: String, revision: Int?, policy: [String: Int]?, note: String?) async throws -> ChatOperationsSnapshot {
-        guard Auth.auth().currentUser?.uid == uid else { throw CancellationError() }
+        let captured = try access.capture()
         var data: [String: Any] = ["action": action]
         if let revision { data["revision"] = revision }
         if let policy { data["policy"] = policy }
         if let note { data["note"] = note }
-        let result = try await Functions.functions(region: "us-central1")
-            .httpsCallable("directChatOperations").call(data)
-        guard Auth.auth().currentUser?.uid == uid, !Task.isCancelled else { throw CancellationError() }
+        let result: HTTPSCallableResult
+        do { result = try await Functions.functions(region: "us-central1").httpsCallable("directChatOperations").call(data) }
+        catch { try access.rethrowFailure(error, captured: captured) }
+        try access.validate(captured)
         guard let row = result.data as? [String: Any], let revision = row["revision"] as? Int,
               let enabled = row["enabled"] as? Bool, let moderation = row["moderationReady"] as? Bool,
               let deletion = row["deletionReady"] as? Bool, let lockdown = row["lockdown"] as? Bool,

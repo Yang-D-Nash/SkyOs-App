@@ -11,7 +11,11 @@ const {
   UPLOAD_USAGE_COLLECTION,
 } = require("./constants");
 const {getRuntimeConfig, areUploadsBlocked} = require("./runtime-config");
-const {resolveRoleFromClaims} = require("./roles");
+const {createCanonicalPrivilegedAccess} = require("./canonical-privileged-access");
+const privilegedAccess = createCanonicalPrivilegedAccess({readUser: async uid => {
+  const snapshot = await admin.firestore().doc(`users/${uid}`).get();
+  return snapshot.exists ? snapshot.data() : null;
+}});
 const {assertAccountWritesAllowed, readAccountWriteLifecycle, recordAccountWriteLifecycle} = require("./account-commerce-lifecycle");
 
 function nonEmptyString(value) {
@@ -108,7 +112,7 @@ async function requestUploadSlot({auth, data, appCheckState}) {
   }
   await assertAccountWritesAllowed(auth.uid);
 
-  const role = resolveRoleFromClaims(auth);
+  const role = await privilegedAccess.role(auth);
   const requestedUserId = nonEmptyString(data?.userId);
   if (requestedUserId && requestedUserId !== auth.uid) {
     throw new HttpsError("permission-denied", "Uploads sind nur fuer das eigene Konto erlaubt.");

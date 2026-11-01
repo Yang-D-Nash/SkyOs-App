@@ -41,7 +41,6 @@ struct SpotifyEmbedPlayerView: View {
                         expandToFullWidth: false,
                         action: { dismiss() }
                     )
-                    .skydownInteractiveFeedback()
                 }
 
                 if let appURL = spotifyAppURL(track: track) {
@@ -64,7 +63,6 @@ struct SpotifyEmbedPlayerView: View {
                                 }
                             }
                         )
-                        .skydownInteractiveFeedback()
                     }
                 } else if let webURL = spotifyWebURL(track: track) {
                     ToolbarItem(placement: .topBarTrailing) {
@@ -80,7 +78,6 @@ struct SpotifyEmbedPlayerView: View {
                             expandToFullWidth: false,
                             action: { openURL(webURL) }
                         )
-                        .skydownInteractiveFeedback()
                     }
                 }
             }

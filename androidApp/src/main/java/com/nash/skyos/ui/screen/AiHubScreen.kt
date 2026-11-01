@@ -1,8 +1,11 @@
 package com.nash.skyos.ui.screen
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
 
-import androidx.compose.foundation.clickable
+import com.nash.skyos.ui.help.guidedToolsTarget
+
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -22,6 +25,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.AccountTree
+import androidx.compose.material.icons.filled.ExpandMore
+import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -37,11 +43,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -59,10 +64,12 @@ import com.nash.skyos.ui.component.SkydownUiTokens
 import com.nash.skyos.ui.component.rememberSkydownScreenSectionSpacing
 import com.nash.skyos.ui.component.rememberUsesCompactVisualDensity
 import com.nash.skyos.ui.component.skydownContentPadding
-import com.nash.skyos.ui.component.skydownScreenBrush
+import com.nash.skyos.ui.component.skydownAtmosphereBackground
+import com.nash.skyos.ui.component.SkydownAtmosphereWorld
 import com.nash.skyos.ui.component.skydownTopBarColors
 import com.nash.skyos.ui.theme.SkydownPanelTitleTextStyle
 import com.nash.skyos.ui.theme.skydownAccentMystic
+import com.nash.skyos.ui.theme.skydownAccentHighlight
 
 private enum class AiHubMode {
     Bot,
@@ -87,20 +94,22 @@ fun AiHubScreen(
     onOpenAutomationSettings: () -> Unit = onOpenSettings,
     onOpenHomeProductivityFromAgent: (String) -> Unit = {},
 ) {
-    @Composable
-    fun AiHubMode.displayTitle(): String = when (this) {
-        AiHubMode.Bot -> stringResource(R.string.ai_hub_mode_core_ai)
-        AiHubMode.Agent -> stringResource(R.string.ai_hub_mode_agent)
-    }
-    @Composable
-    fun AiHubMode.displaySubtitle(): String = when (this) {
-        AiHubMode.Bot -> stringResource(R.string.ai_hub_mode_core_ai_subtitle)
-        AiHubMode.Agent -> stringResource(R.string.ai_hub_mode_agent_subtitle)
-    }
     var mode by rememberSaveable { mutableStateOf(AiHubMode.Bot) }
+    LaunchedEffect(com.nash.skyos.ui.help.GuidedToolsTour.step) {
+        when (com.nash.skyos.ui.help.GuidedToolsTour.step) {
+            3 -> { mode = AiHubMode.Bot; onHideWorkflow() }
+            4 -> { mode = AiHubMode.Agent; onHideWorkflow() }
+            5 -> if (!showsWorkflowWorkspace) onToggleWorkflow()
+            else -> Unit
+        }
+    }
+    androidx.compose.runtime.DisposableEffect(LocalSessionUser.current?.id) {
+        onDispose { com.nash.skyos.ui.help.GuidedToolsTour.step = -1 }
+    }
     val compactVisualDensity = rememberUsesCompactVisualDensity()
     val workspaceMaxWidth = if (compactVisualDensity) Dp.Unspecified else 1040.dp
     val currentUser = LocalSessionUser.current
+    var showsAccessDetails by rememberSaveable(currentUser?.id) { mutableStateOf(false) }
     val aiAccessMode by AppFeatureFlagsStore.aiAccessMode.collectAsStateWithLifecycle()
     val hasAiAccess = AppFeatureFlagsStore.allowsAiAccess(
         user = currentUser,
@@ -163,13 +172,7 @@ fun AiHubScreen(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(
-                    skydownScreenBrush(
-                        secondaryColor = MaterialTheme.colorScheme.skydownAccentMystic(),
-                        primaryAlpha = 0.028f,
-                        secondaryAlpha = 0.018f,
-                    ),
-                ),
+                .skydownAtmosphereBackground(world = SkydownAtmosphereWorld.Intelligence),
         ) {
             Column(
                 modifier = Modifier
@@ -179,7 +182,8 @@ fun AiHubScreen(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(sectionSpacing),
             ) {
-                if (currentUser == null) {
+                    com.nash.skyos.ui.help.GuidedToolsCoach()
+                    if (currentUser == null) {
                     val aiLoginTitle = if (aiAccessMode == AiAccessMode.AdminOnly) {
                         stringResource(R.string.auth_ai_login_title_staff)
                     } else {
@@ -233,14 +237,18 @@ fun AiHubScreen(
                             mode = selectedMode
                         },
                         onToggleWorkflow = onToggleWorkflow,
-                        compactVisualDensity = compactVisualDensity,
                         modifier = Modifier
                             .widthIn(max = workspaceMaxWidth)
                             .fillMaxWidth()
                             .padding(top = 8.dp),
                     )
 
-                    Text(
+                    androidx.compose.material3.TextButton(onClick = { showsAccessDetails = !showsAccessDetails },
+                        modifier = Modifier.widthIn(max = workspaceMaxWidth).fillMaxWidth()) {
+                        Text(stringResource(R.string.ai_hub_access_details), Modifier.weight(1f), style = MaterialTheme.typography.labelSmall)
+                        Icon(if (showsAccessDetails) Icons.Default.ExpandLess else Icons.Default.ExpandMore, null)
+                    }
+                    if (showsAccessDetails) Text(
                         text = stringResource(R.string.ai_legal_disclosure_short),
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.Medium,
@@ -263,7 +271,11 @@ fun AiHubScreen(
                                 .fillMaxWidth()
                                 .fillMaxHeight(),
                         ) {
-                            if (showsWorkflowWorkspace) {
+                            if (com.nash.skyos.ui.help.GuidedToolsTour.step >= 0) {
+                                androidx.compose.runtime.key(com.nash.skyos.ui.help.GuidedToolsTour.request) {
+                                    com.nash.skyos.ui.help.GuidedToolsPractice()
+                                }
+                            } else if (showsWorkflowWorkspace) {
                                 WorkflowWorkspaceCard(
                                     onOpenSettings = onOpenAutomationSettings,
                                     onClose = onHideWorkflow,
@@ -273,11 +285,9 @@ fun AiHubScreen(
                                 when (mode) {
                                     AiHubMode.Bot -> AiScreen(
                                         showTopBar = false,
-                                        immersiveInTools = immersiveMode,
                                     )
                                     AiHubMode.Agent -> AgentScreen(
                                         showTopBar = false,
-                                        immersiveInTools = immersiveMode,
                                         prefilledPrompt = pendingAgentPrefillPrompt,
                                         onConsumePrefilledPrompt = onConsumePendingAgentPrefillPrompt,
                                         onOpenHomeProductivity = onOpenHomeProductivityFromAgent,
@@ -304,6 +314,7 @@ private fun AiHubLoginCard(
     SkydownCard(
         modifier = modifier,
         contentPadding = PaddingValues(SkydownUiTokens.cardPadding),
+        appearance = com.nash.skyos.ui.component.SkydownPanelAppearance.Quiet,
     ) {
         Text(
             text = title,
@@ -335,6 +346,7 @@ private fun AiHubRestrictedCard(
     SkydownCard(
         modifier = modifier,
         contentPadding = PaddingValues(SkydownUiTokens.cardPadding),
+        appearance = com.nash.skyos.ui.component.SkydownPanelAppearance.Quiet,
     ) {
         Text(
             text = stringResource(R.string.ai_hub_restricted_title),
@@ -365,84 +377,56 @@ private fun AiHubCompactHeader(
     modeSubtitle: (AiHubMode) -> String,
     onSelectMode: (AiHubMode) -> Unit,
     onToggleWorkflow: () -> Unit,
-    compactVisualDensity: Boolean,
     modifier: Modifier = Modifier,
 ) {
-    val shellShape = RoundedCornerShape(SkydownUiTokens.messageBubbleRadius)
-    val accent = if (mode == AiHubMode.Agent) {
-        MaterialTheme.colorScheme.tertiary
-    } else {
-        MaterialTheme.colorScheme.primary
-    }
-
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .clip(shellShape)
-            .background(
-                Brush.linearGradient(
-                    colors = listOf(
-                        Color.White.copy(alpha = 0.11f),
-                        accent.copy(alpha = 0.08f),
-                        MaterialTheme.colorScheme.surface.copy(alpha = 0.56f),
-                    ),
-                ),
-            )
-            .border(
-                width = 0.8.dp,
-                brush = Brush.linearGradient(
-                    colors = listOf(
-                        Color.White.copy(alpha = 0.22f),
-                        accent.copy(alpha = 0.15f),
-                        MaterialTheme.colorScheme.secondary.copy(alpha = 0.12f),
-                    ),
-                ),
-                shape = shellShape,
-            )
-            .padding(7.dp),
+            .padding(com.nash.skyos.ui.component.AIWorkspaceModeTokens.headerInset.dp),
         verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingChrome),
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingChrome),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
+        @Composable
+        fun choices(buttonModifier: Modifier) {
             AiHubModeButton(
                 mode = AiHubMode.Bot,
                 title = modeTitle(AiHubMode.Bot),
                 subtitle = modeSubtitle(AiHubMode.Bot),
                 isSelected = mode == AiHubMode.Bot && !showsWorkflowWorkspace,
-                onClick = { onSelectMode(AiHubMode.Bot) },
-                compactVisualDensity = compactVisualDensity,
-                modifier = Modifier
-                    .weight(1f)
-                    .testTag("ai.hub.mode.bot"),
+                onClick = { onSelectMode(AiHubMode.Bot); com.nash.skyos.ui.help.GuidedToolsTour.tapped(0) },
+                modifier = buttonModifier
+                    .testTag("ai.hub.mode.bot").guidedToolsTarget(0),
             )
             AiHubModeButton(
                 mode = AiHubMode.Agent,
                 title = modeTitle(AiHubMode.Agent),
                 subtitle = modeSubtitle(AiHubMode.Agent),
                 isSelected = mode == AiHubMode.Agent && !showsWorkflowWorkspace,
-                onClick = { onSelectMode(AiHubMode.Agent) },
-                compactVisualDensity = compactVisualDensity,
-                modifier = Modifier
-                    .weight(1f)
-                    .testTag("ai.hub.mode.agent"),
+                onClick = { onSelectMode(AiHubMode.Agent); com.nash.skyos.ui.help.GuidedToolsTour.tapped(1) },
+                modifier = buttonModifier
+                    .testTag("ai.hub.mode.agent").guidedToolsTarget(1),
             )
         }
-        AiHubWorkflowButton(
-            showsWorkflowWorkspace = showsWorkflowWorkspace,
-            title = workflowTitle,
-            onClick = onToggleWorkflow,
-            compactVisualDensity = compactVisualDensity,
-            modifier = if (compactVisualDensity) {
-                Modifier
-                    .fillMaxWidth()
-                    .testTag("ai.hub.workflow")
-            } else {
-                Modifier.testTag("ai.hub.workflow")
-            },
-        )
+        if (LocalDensity.current.fontScale >= 1.5f) {
+            Column(verticalArrangement = Arrangement.spacedBy(com.nash.skyos.ui.component.AIWorkspaceModeTokens.gap.dp)) { choices(Modifier.fillMaxWidth()) }
+        } else Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(com.nash.skyos.ui.component.AIWorkspaceModeTokens.gap.dp),
+            verticalAlignment = Alignment.CenterVertically) {
+            choices(Modifier.weight(1f))
+            AiHubWorkflowButton(showsWorkflowWorkspace, workflowTitle, {
+                if (com.nash.skyos.ui.help.GuidedToolsTour.step < 0 || !showsWorkflowWorkspace) onToggleWorkflow()
+                com.nash.skyos.ui.help.GuidedToolsTour.tapped(2)
+            }, Modifier.testTag("ai.hub.workflow").guidedToolsTarget(2))
+        }
+        if (LocalDensity.current.fontScale >= 1.5f) {
+            AiHubWorkflowButton(
+                showsWorkflowWorkspace = showsWorkflowWorkspace,
+                title = workflowTitle,
+                onClick = {
+                    if (com.nash.skyos.ui.help.GuidedToolsTour.step < 0 || !showsWorkflowWorkspace) onToggleWorkflow()
+                    com.nash.skyos.ui.help.GuidedToolsTour.tapped(2)
+                },
+                modifier = Modifier.testTag("ai.hub.workflow").guidedToolsTarget(2),
+            )
+        }
     }
 }
 
@@ -452,10 +436,11 @@ private fun WorkflowWorkspaceCard(
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val accent = MaterialTheme.colorScheme.secondary
+    val accent = MaterialTheme.colorScheme.skydownAccentHighlight()
     SkydownCard(
         modifier = modifier,
         contentPadding = PaddingValues(SkydownUiTokens.cardPadding),
+        appearance = com.nash.skyos.ui.component.SkydownPanelAppearance.Quiet,
     ) {
         Text(
             text = stringResource(R.string.ai_hub_workflow_title),
@@ -492,9 +477,9 @@ private fun WorkflowWorkspaceCard(
             modifier = Modifier.padding(top = 14.dp),
             horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingPill),
         ) {
-            AiHubBadge(text = stringResource(R.string.ai_hub_badge_n8n), accent = MaterialTheme.colorScheme.secondary)
+            AiHubBadge(text = stringResource(R.string.ai_hub_badge_n8n), accent = MaterialTheme.colorScheme.skydownAccentHighlight())
             AiHubBadge(text = stringResource(R.string.ai_hub_badge_agent), accent = MaterialTheme.colorScheme.primary)
-            AiHubBadge(text = stringResource(R.string.ai_hub_badge_context), accent = MaterialTheme.colorScheme.tertiary)
+            AiHubBadge(text = stringResource(R.string.ai_hub_badge_context), accent = MaterialTheme.colorScheme.skydownAccentMystic())
         }
 
         BrandActionButton(
@@ -531,14 +516,14 @@ private fun WorkflowSignalRow(
             modifier = Modifier
                 .size(38.dp)
                 .clip(CircleShape)
-                .background(MaterialTheme.colorScheme.secondary.copy(alpha = 0.14f)),
+                .background(MaterialTheme.colorScheme.skydownAccentHighlight().copy(alpha = 0.14f)),
             contentAlignment = Alignment.Center,
         ) {
             Text(
                 text = index,
                 style = MaterialTheme.typography.labelLarge,
                 fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.secondary,
+                color = MaterialTheme.colorScheme.skydownAccentHighlight(),
             )
         }
         Column(verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingHairline)) {
@@ -563,65 +548,11 @@ private fun AiHubModeButton(
     subtitle: String,
     isSelected: Boolean,
     onClick: () -> Unit,
-    compactVisualDensity: Boolean,
     modifier: Modifier = Modifier,
 ) {
-    val accent = if (mode == AiHubMode.Agent) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.primary
+    val accent = if (mode == AiHubMode.Agent) MaterialTheme.colorScheme.skydownAccentMystic() else MaterialTheme.colorScheme.primary
     val icon = if (mode == AiHubMode.Agent) Icons.Default.Bolt else Icons.Default.AutoAwesome
-    val shape = RoundedCornerShape(SkydownUiTokens.denseRadius)
-    val backgroundColor = if (isSelected) accent else MaterialTheme.colorScheme.surface.copy(alpha = 0.84f)
-    val contentColor = if (isSelected) Color.White else MaterialTheme.colorScheme.onSurface
-    val horizontalPadding = if (compactVisualDensity) 10.dp else 12.dp
-
-    Row(
-        modifier = modifier
-            .clip(shape)
-            .background(backgroundColor)
-            .border(
-                width = 1.dp,
-                color = if (isSelected) {
-                    accent.copy(alpha = 0.28f)
-                } else {
-                    accent.copy(alpha = 0.14f)
-                },
-                shape = shape,
-            )
-            .clickable(onClick = onClick)
-            .padding(horizontal = horizontalPadding, vertical = 10.dp),
-        horizontalArrangement = Arrangement.Center,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        androidx.compose.material3.Icon(
-            imageVector = icon,
-            contentDescription = null,
-            tint = if (isSelected) Color.White else accent,
-            modifier = Modifier.size(16.dp),
-        )
-        Column(
-            modifier = Modifier.padding(start = 6.dp),
-            verticalArrangement = Arrangement.spacedBy(1.dp),
-        ) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.labelLarge,
-                fontWeight = FontWeight.SemiBold,
-                color = contentColor,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Text(
-                text = subtitle,
-                style = MaterialTheme.typography.labelSmall,
-                color = if (isSelected) {
-                    Color.White.copy(alpha = 0.84f)
-                } else {
-                    MaterialTheme.colorScheme.onSurface.copy(alpha = 0.66f)
-                },
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
-    }
+    com.nash.skyos.ui.component.AiWorkspaceModeButton(title, subtitle, icon, isSelected, accent, modifier, compact = true, onSelect = onClick)
 }
 
 @Composable
@@ -629,49 +560,15 @@ private fun AiHubWorkflowButton(
     showsWorkflowWorkspace: Boolean,
     title: String,
     onClick: () -> Unit,
-    compactVisualDensity: Boolean,
     modifier: Modifier = Modifier,
 ) {
-    val accent = MaterialTheme.colorScheme.secondary
-    val shape = RoundedCornerShape(SkydownUiTokens.denseRadius)
-    val horizontalPadding = if (compactVisualDensity) 10.dp else 12.dp
-
-    Row(
-        modifier = modifier
-            .clip(shape)
-            .background(
-                Brush.linearGradient(
-                    colors = listOf(
-                        accent.copy(alpha = 0.22f),
-                        MaterialTheme.colorScheme.surface.copy(alpha = 0.82f),
-                    ),
-                ),
-            )
-            .border(
-                width = 1.dp,
-                color = accent.copy(alpha = 0.22f),
-                shape = shape,
-            )
-            .clickable(onClick = onClick)
-            .padding(horizontal = horizontalPadding, vertical = 10.dp),
-        horizontalArrangement = Arrangement.Center,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        androidx.compose.material3.Icon(
-            imageVector = if (showsWorkflowWorkspace) Icons.Default.Close else Icons.Default.Bolt,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.size(16.dp),
-        )
-        Text(
-            text = title,
-            style = MaterialTheme.typography.labelLarge,
-            fontWeight = FontWeight.SemiBold,
-            color = MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.padding(start = 6.dp),
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
+    val accent = MaterialTheme.colorScheme.skydownAccentHighlight()
+    androidx.compose.material3.TextButton(onClick = onClick,
+        modifier = modifier.semantics { contentDescription = title }.heightIn(min = 44.dp)) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Icon(if (showsWorkflowWorkspace) Icons.Default.Close else Icons.Default.AccountTree, null, tint = accent)
+            Text(stringResource(R.string.ai_workspace_workflows), style = MaterialTheme.typography.labelSmall, color = accent)
+        }
     }
 }
 

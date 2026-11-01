@@ -1,5 +1,7 @@
 # 22kydwn · Modernisierungs- und Produktplan
 
+> Historischer Plan vom 14.10.2026. Aktive Experience-Recherche und nächste Umsetzung: [Skydown Experience Masterplan, 01.11.2026](design/SKYDOWN_EXPERIENCE_MASTERPLAN_2026-11-01.md). Frühere Angaben zu Tests, Budgets, Nutzerchat, Shopify oder POD-Automatik sind kein aktueller Betriebs-/Freigabestatus. Maßgeblich sind die aktuellen Nutzerentscheidungen, `AGENTS.md` und die [Umsetzungsliste](modernization-execution-checklist.md).
+
 Stand: 14. Oktober 2026. Arbeitsplan, keine Releasefreigabe. Dieser Plan ordnet die weitere Arbeit; ältere Änderungsprotokolle bleiben als Historie erhalten. Grundlage: `product-direction-creative-business.md` und `app-wide-benchmark-audit-2026-10-14.md` mit recherchierten Primärquellen.
 
 ## 1. Ziel und Leitplanken

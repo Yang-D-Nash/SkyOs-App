@@ -11,6 +11,7 @@ enum MerchEditorArea: String, CaseIterable, Identifiable {
 }
 
 struct MerchEditorAreaPicker: View {
+    @Environment(\.colorScheme) private var scheme
     @Binding var selection: MerchEditorArea
     let variantCount: Int
 
@@ -29,6 +30,6 @@ struct MerchEditorAreaPicker: View {
         }
         .padding(.horizontal)
         .frame(minHeight: SkydownLayout.minimumTouchTarget)
-        .background(.regularMaterial)
+        .background(AppColors.cardBackground(for: scheme))
     }
 }

@@ -1,24 +1,43 @@
 package com.nash.skyos.ui.screen
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Save
+import androidx.compose.material.icons.filled.Refresh
+import com.nash.skyos.ui.component.FulfillmentContextCard
+import com.nash.skyos.ui.component.FulfillmentCustomerPreview
+import com.nash.skyos.ui.component.BrandActionButton
+import com.nash.skyos.ui.component.skydownAtmosphereBackground
+import com.nash.skyos.ui.component.SkydownAtmosphereWorld
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -34,11 +53,18 @@ import androidx.lifecycle.ViewModelStoreOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.nash.skyos.ui.viewmodel.ManualFulfillmentViewModel
+import com.nash.skyos.ui.component.SkydownPremiumStatePanel
+import com.nash.skyos.ui.component.SkydownFeedbackTone
+import com.nash.skyos.ui.component.skydownCrossfadeSpec
+import com.nash.skyos.ui.component.skydownContentSizeRevealSpec
 import java.text.DateFormat
 import java.util.Date
 
 @Composable
 fun ManualFulfillmentDialog(orderID: String, onClose: () -> Unit) {
+    val focus = LocalFocusManager.current
+    val keyboard = LocalSoftwareKeyboardController.current
+    fun endEditing() { focus.clearFocus(force = true); keyboard?.hide() }
     val owner = remember(orderID) { object : ViewModelStoreOwner { override val viewModelStore = ViewModelStore() } }
     DisposableEffect(owner) { onDispose { owner.viewModelStore.clear() } }
     val factory = remember(orderID) { object : ViewModelProvider.Factory {
@@ -49,44 +75,61 @@ fun ManualFulfillmentDialog(orderID: String, onClose: () -> Unit) {
     val state by model.state.collectAsStateWithLifecycle()
     var confirmation by remember { mutableStateOf<String?>(null) }
     var showCosts by remember { mutableStateOf(false) }
+    LaunchedEffect(state.invalidated) {
+        if (state.invalidated) { confirmation = null; showCosts = false }
+    }
+    val fadeSpec = skydownCrossfadeSpec()
+    val sizeSpec = skydownContentSizeRevealSpec()
     fun close() { if (!state.busy) { if (state.dirty) confirmation = "close" else onClose() } }
-    Dialog(onDismissRequest = { close() }, properties = DialogProperties(usePlatformDefaultWidth = false, dismissOnBackPress = false)) {
+    Dialog(onDismissRequest = { close() }, properties = DialogProperties(usePlatformDefaultWidth = false, dismissOnBackPress = false, decorFitsSystemWindows = false)) {
         BackHandler { close() }
-        Surface(modifier = Modifier.fillMaxSize()) {
-            Column(Modifier.padding(20.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text("Manuelle Abwicklung", style = MaterialTheme.typography.headlineSmall)
-                Text(orderID, style = MaterialTheme.typography.labelMedium)
-                Text("Erst extern bei PODpartner bestellen, dann hier dokumentieren. Diese Ansicht bestellt und bezahlt nichts.")
-                if (state.busy) CircularProgressIndicator()
-                state.message?.let { Text(it, color = MaterialTheme.colorScheme.primary) }
+        Surface(modifier = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing), color = androidx.compose.ui.graphics.Color.Transparent) {
+            Column(Modifier.fillMaxSize().skydownAtmosphereBackground(world = SkydownAtmosphereWorld.Shop).imePadding().verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                FulfillmentContextCard(orderID)
+                if (state.busy) SkydownPremiumStatePanel(title = "Serverabgleich läuft",
+                    body = "Bitte warte auf die Rückmeldung. Diese Ansicht löst keine neue PODpartner-Bestellung aus.", loading = true)
+                state.message?.let { SkydownPremiumStatePanel(
+                    title = if (state.invalidated || !state.loaded && !state.busy) "Bearbeitung prüfen" else "Letzte Rückmeldung zur Abwicklung",
+                    body = if (state.dirty) "Aktuelle Eingaben sind noch nicht dokumentiert.\n\n$it" else it,
+                    tone = if (state.invalidated || !state.loaded && !state.busy) SkydownFeedbackTone.Error else SkydownFeedbackTone.Neutral,
+                ) }
                 if (!state.invalidated) {
                     Text("Bearbeitung · Revision ${state.revision}", style = MaterialTheme.typography.titleMedium)
-                    com.nash.skyos.ui.component.ManualFulfillmentStatusPicker(state.draft.status, state.saved?.status ?: "preparing", state.loaded && !state.busy) { value -> model.edit { it.copy(status = value) } }
+                    com.nash.skyos.ui.component.ManualFulfillmentStatusPicker(state.draft.status, state.saved?.status, state.loaded && !state.busy) { value -> model.edit { it.copy(status = value) } }
                     Text("Schritte einzeln speichern. Keine Rücksetzung; falsche externe Referenzen sind ein Supportfall.")
-                    @Composable fun field(label: String, value: String, change: (String) -> Unit) {
-                        OutlinedTextField(value, change, label = { Text(label) }, modifier = Modifier.fillMaxWidth(),
-                            enabled = state.loaded && !state.busy, singleLine = true)
+                    @Composable fun field(label: String, value: String, keyboard: KeyboardType = KeyboardType.Ascii, change: (String) -> Unit) {
+                        com.nash.skyos.ui.component.SkydownPremiumTextField(value, change, label = label, modifier = Modifier.fillMaxWidth(),
+                            enabled = state.loaded && !state.busy, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = keyboard))
                     }
                     field("PODpartner-Bestellnummer", state.draft.reference) { value -> model.edit { it.copy(reference = value) } }
                     TextButton(onClick = { showCosts = !showCosts }) { Text(if (showCosts) "Private Kosten zuklappen" else "Private Kosten bearbeiten (optional)") }
-                    if (showCosts) {
+                    AnimatedVisibility(visible = showCosts, enter = fadeIn(fadeSpec) + expandVertically(animationSpec = sizeSpec),
+                        exit = fadeOut(fadeSpec) + shrinkVertically(animationSpec = sizeSpec)) {
+                        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         field("Kostenwährung (z. B. EUR)", state.draft.currency) { value -> model.edit { it.copy(currency = value) } }
-                        field("Produktion", state.draft.production) { value -> model.edit { it.copy(production = value) } }
-                        field("Lieferantenversand", state.draft.shipping) { value -> model.edit { it.copy(shipping = value) } }
-                        field("Weitere Kosten / Abgaben", state.draft.other) { value -> model.edit { it.copy(other = value) } }
+                        field("Produktion", state.draft.production, KeyboardType.Decimal) { value -> model.edit { it.copy(production = value) } }
+                        field("Lieferantenversand", state.draft.shipping, KeyboardType.Decimal) { value -> model.edit { it.copy(shipping = value) } }
+                        field("Weitere Kosten / Abgaben", state.draft.other, KeyboardType.Decimal) { value -> model.edit { it.copy(other = value) } }
                         Text("Leer = unbekannt, 0 = ausdrücklich keine Kosten. Belegwährung verwenden. Keine Vorsteueraufteilung oder endgültige Gewinnabrechnung.")
+                        }
                     }
                     com.nash.skyos.ui.component.ManualFulfillmentCarrierPicker(state.draft.carrier, state.loaded && !state.busy) { value -> model.edit { it.copy(carrier = value) } }
                     field("Sendungsnummer", state.draft.tracking) { value -> model.edit { it.copy(tracking = value) } }
-                    field("Tracking-Link (HTTPS)", state.draft.trackingURL) { value -> model.edit { it.copy(trackingURL = value) } }
-                    Text("Vorschau für den Kunden: ${com.nash.skyos.data.ManualFulfillmentPresentation.title(state.draft.status)}", style = MaterialTheme.typography.titleMedium)
-                    if (state.draft.tracking.isNotBlank()) Text("Sendungsnummer: ${state.draft.tracking}")
-                    Text("Erst Speichern aktualisiert die Bestellung. Bei freigegebenen Benachrichtigungen kann danach ein Hinweis versendet werden. Der Picker bestellt und bezahlt nichts.", style = MaterialTheme.typography.bodySmall)
-                    Button(onClick = model::save, enabled = state.loaded && !state.busy && state.dirty) { Text("Änderungen dokumentieren") }
-                    TextButton(onClick = { if (state.dirty) confirmation = "reload" else model.load() }, enabled = !state.busy) { Text("Serverstand neu laden") }
+                    field("Tracking-Link (HTTPS)", state.draft.trackingURL, KeyboardType.Uri) { value -> model.edit { it.copy(trackingURL = value) } }
+                    FulfillmentCustomerPreview(com.nash.skyos.data.ManualFulfillmentPresentation.title(state.draft.status), state.draft.tracking)
+                    if (state.loaded && state.dirty) SkydownPremiumStatePanel(title = "Änderungen noch nicht dokumentiert",
+                        body = "Status, Sendungsnummer und Kosten sind bisher nur dein Entwurf. Erst bestätigtes Speichern aktualisiert die Bestellung.",
+                        tone = SkydownFeedbackTone.Warning)
+                    if (!state.loaded && !state.busy) SkydownPremiumStatePanel(title = "Bearbeitung noch nicht verfügbar",
+                        body = "Prüfe Verbindung, Owner-Berechtigung und Serverfreigabe. Bei unklarer Speicherantwort zuerst den Serverstand neu laden, nicht erneut beim Lieferanten bestellen.",
+                        tone = SkydownFeedbackTone.Warning)
+                    BrandActionButton("Änderungen dokumentieren", onClick = { endEditing(); model.save() }, accent = MaterialTheme.colorScheme.primary,
+                        icon = Icons.Default.Save, enabled = state.loaded && !state.busy && state.dirty, modifier = Modifier.fillMaxWidth())
+                    BrandActionButton("Gespeicherten Stand neu laden", onClick = { endEditing(); if (state.dirty) confirmation = "reload" else model.load() },
+                        accent = MaterialTheme.colorScheme.primary, icon = Icons.Default.Refresh, filled = false, enabled = !state.busy, modifier = Modifier.fillMaxWidth())
                     Text("Historie", style = MaterialTheme.typography.titleMedium)
                     state.historyMessage?.let { Text(it) }
-                    if (state.history.isEmpty()) Text("Keine Historie geladen.")
+                    if (state.history.isEmpty() && !state.busy && state.historyMessage == null) Text("Noch keine Bearbeitungshistorie geladen. Das ist kein Beleg für eine fehlende externe Bestellung.")
                     state.history.forEach { entry ->
                         Column {
                             Text("Revision ${entry.revision} · ${entry.status}")

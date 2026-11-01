@@ -28,6 +28,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.launch
@@ -43,6 +45,29 @@ class HomeViewModel(
     private val musicService = AppContainer.musicService
     private val firestore = FirebaseFirestore.getInstance()
     private val auth = FirebaseAuth.getInstance()
+    private fun reminderSession() = auth.currentUser?.uid?.let {
+        com.nash.skyos.productivity.ReminderCreationSession(it, com.nash.skyos.data.AppSessionStore.sessionGeneration.value)
+    }
+    private val reminderWriter = com.nash.skyos.data.repository.FirebaseReminderCreationWriter(firestore, ::reminderSession)
+    private val reminderCreator = com.nash.skyos.productivity.ReminderCreationController(::reminderSession,
+        reminderWriter::create, afterStored = { request ->
+            ProductivityReminderNotificationCenter.schedule(getApplication<Application>(), request.id, request.title, Date(request.dueMillis))
+        })
+    val reminderCreationState = reminderCreator.state
+    private val captureWriter = com.nash.skyos.data.repository.FirebaseHomeCaptureWriter(firestore, ::reminderSession)
+    private val captureController = com.nash.skyos.productivity.HomeCaptureController(::reminderSession, captureWriter::create)
+    val captureState = captureController.state
+
+    private fun createCapture(collection: String, title: String, content: String, dueAt: Date?, confirmed: () -> Unit) {
+        val session = reminderSession()
+        val dueMillis = dueAt?.time
+        viewModelScope.launch {
+            if (captureController.create(session, collection, title, content, dueMillis) && reminderSession() == session) {
+                confirmed()
+                refresh()
+            }
+        }
+    }
     private val _uiState = MutableStateFlow(HomeUiState())
     val uiState: StateFlow<HomeUiState> = _uiState.asStateFlow()
     private var refreshGeneration: Long = 0
@@ -75,6 +100,10 @@ class HomeViewModel(
     private val fallbackFeaturedArtists = defaultZweizweiMusicArtists
 
     init {
+        viewModelScope.launch { com.nash.skyos.data.AppSessionStore.sessionGeneration.drop(1).collect {
+            reminderCreator.reset()
+            captureController.sessionChanged()
+        } }
         refresh()
     }
 
@@ -105,80 +134,30 @@ class HomeViewModel(
         }
     }
 
-    fun createReminder(title: String, dueAt: Date) {
-        val uid = auth.currentUser?.uid ?: return
-        val normalizedTitle = title.trim()
-        if (normalizedTitle.isBlank()) return
-        val app = getApplication<Application>()
+    fun createReminder(title: String, dueAt: Date, onConfirmed: () -> Unit = {}) {
+        val expected = reminderSession()
+        val dueMillis = dueAt.time
+        val timezone = TimeZone.getDefault().id
         viewModelScope.launch {
-            runCatching {
-                val ref = firestore.collection("users").document(uid).collection("reminders").document()
-                ref.set(
-                    mapOf(
-                        "title" to normalizedTitle,
-                        "scheduledAt" to Timestamp(dueAt),
-                        "timezone" to TimeZone.getDefault().id,
-                        "status" to "scheduled",
-                        "source" to "manual",
-                        "createdAt" to FieldValue.serverTimestamp(),
-                        "updatedAt" to FieldValue.serverTimestamp(),
-                    ),
-                ).await()
-                ProductivityReminderNotificationCenter.schedule(app, ref.id, normalizedTitle, dueAt)
+            if (reminderCreator.create(expected, title, dueMillis, timezone) && reminderSession() == expected) {
+                onConfirmed()
+                refresh()
             }
-            refresh()
         }
     }
 
-    fun createTask(title: String, description: String, dueAt: Date? = null) {
-        val uid = auth.currentUser?.uid ?: return
+    fun createTask(title: String, description: String, dueAt: Date? = null, onConfirmed: () -> Unit = {}) {
         val normalizedTitle = title.trim()
         if (normalizedTitle.isBlank()) return
-        viewModelScope.launch {
-            runCatching {
-                val payload = buildMap {
-                    put("title", normalizedTitle)
-                    put("description", description.trim())
-                    put("status", "open")
-                    put("priority", "normal")
-                    put("source", "manual")
-                    put("createdAt", FieldValue.serverTimestamp())
-                    put("updatedAt", FieldValue.serverTimestamp())
-                    if (dueAt != null) {
-                        put("dueAt", Timestamp(dueAt))
-                    }
-                }
-                firestore.collection("users").document(uid).collection("tasks")
-                    .add(payload)
-                    .await()
-            }
-            refresh()
-        }
+        createCapture("tasks", normalizedTitle, description.trim(), dueAt, onConfirmed)
     }
 
-    fun createNote(title: String, content: String) {
-        val uid = auth.currentUser?.uid ?: return
+    fun createNote(title: String, content: String, onConfirmed: () -> Unit = {}) {
         val normalizedTitle = title.trim()
         val normalizedContent = content.trim()
         if (normalizedTitle.isBlank() && normalizedContent.isBlank()) return
         val safeTitle = normalizedTitle.ifBlank { "Untitled" }
-        val expiresAt = Date(System.currentTimeMillis() + noteRetentionMillis)
-        viewModelScope.launch {
-            runCatching {
-                firestore.collection("users").document(uid).collection("notes")
-                    .add(
-                        mapOf(
-                            "title" to safeTitle,
-                            "content" to normalizedContent,
-                            "source" to "manual",
-                            "expiresAt" to Timestamp(expiresAt),
-                            "createdAt" to FieldValue.serverTimestamp(),
-                            "updatedAt" to FieldValue.serverTimestamp(),
-                        ),
-                    ).await()
-            }
-            refresh()
-        }
+        createCapture("notes", safeTitle, normalizedContent, null, onConfirmed)
     }
 
     fun updateReminderTitle(reminderId: String, title: String) {

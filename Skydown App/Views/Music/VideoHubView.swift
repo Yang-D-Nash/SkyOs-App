@@ -28,6 +28,9 @@ struct VideoHubView: View {
     @State private var showingUploadComposer = false
     @State private var sheetPresentation = SkydownQueuedPresentation<VideoHubPresentedSheet>()
     @State private var showingReelViewer = false
+    @State private var reelVideos: [SkydownVideoHubItem] = []
+    @State private var selectedVideoID: String?
+    @State private var selectedVideoUnavailable = false
     @State private var hasHandledInitialSelection = false
     @State private var showingAdminEditor = false
     @State private var editingVideoID: String?
@@ -54,15 +57,18 @@ struct VideoHubView: View {
         self.onBack = onBack
         self.initialSelectedVideoID = initialSelectedVideoID
         self.autoplayInitialSelection = autoplayInitialSelection
+        let initialID = initialSelectedVideoID?.trimmingCharacters(in: .whitespacesAndNewlines)
+        _selectedVideoID = State(initialValue: initialID.flatMap { $0.isEmpty ? nil : $0 })
     }
 
     private var selectedVideo: SkydownVideoHubItem? {
-        viewModel.videos.first { $0.id == playbackManager.selectedVideoID } ?? viewModel.videos.first
+        guard !selectedVideoUnavailable else { return nil }
+        return viewModel.videos.first { $0.id == selectedVideoID }
     }
 
     private var selectedVideoIndex: Int {
         guard let selectedVideo else { return 0 }
-        return viewModel.videos.firstIndex { $0.id == selectedVideo.id } ?? 0
+        return reelVideos.firstIndex { $0.id == selectedVideo.id } ?? 0
     }
 
     private var catalogResults: [SkydownVideoHubItem] { catalogQuery.results(in: viewModel.videos) }
@@ -119,7 +125,7 @@ struct VideoHubView: View {
                                         isSelected: selectedVideo?.id == video.id,
                                         colorScheme: colorScheme,
                                         onSelect: {
-                                            playbackManager.load(video: video)
+                                            selectVideo(video)
                                             showsClipSelection = false
                                             withAnimation(SkydownMotion.preferredSmoothScroll(accessibilityReduceMotion: reduceMotion)) {
                                                 scrollProxy.scrollTo(VideoHubSectionAnchor.player.rawValue, anchor: .top)
@@ -245,10 +251,12 @@ struct VideoHubView: View {
         }
         .task {
             viewModel.configure(currentUser: authManager.userSession)
+            activateInitialSelectionIfNeeded(with: viewModel.videos)
         }
         .onReceive(authManager.$userSession) { user in
             if catalogAccountID != user?.id {
                 catalogAccountID = user?.id
+                closeSelectedVideoPlayback(forced: true)
                 catalogQuery = .init()
                 showingAdminEditor = false
                 showingUploadComposer = false
@@ -258,16 +266,27 @@ struct VideoHubView: View {
         }
         .onChange(of: viewModel.isAdmin) { _, isAdmin in
             if !isAdmin {
+                closeSelectedVideoPlayback(forced: true)
                 catalogQuery = .init()
                 showingAdminEditor = false
                 editingVideoID = nil
             }
         }
         .onReceive(viewModel.$videos) { videos in
-            activateInitialSelectionIfNeeded(with: videos)
             let pages = max(1, (catalogQuery.results(in: videos).count + 5) / 6)
             clipPage = min(clipPage, pages - 1)
             adminCatalogPage = min(adminCatalogPage, pages - 1)
+        }
+        .onChange(of: viewModel.videoCatalogRevision) { _, _ in
+            activateInitialSelectionIfNeeded(with: viewModel.videos)
+        }
+        .onChange(of: initialSelectedVideoID) { _, requested in
+            guard let requested = requested?.trimmingCharacters(in: .whitespacesAndNewlines), !requested.isEmpty else { return }
+            closeSelectedVideoPlayback(forced: true)
+            selectedVideoID = requested
+            selectedVideoUnavailable = false
+            hasHandledInitialSelection = false
+            activateInitialSelectionIfNeeded(with: viewModel.videos)
         }
         .onChange(of: catalogQuery) { _, _ in
             clipPage = 0
@@ -343,16 +362,16 @@ struct VideoHubView: View {
                             expandToFullWidth: false,
                             action: { showingAdminEditor = false }
                         )
-                        .skydownInteractiveFeedback()
                     }
                 }
             }
         }
         .fullScreenCover(isPresented: $showingReelViewer) {
-            if !viewModel.videos.isEmpty {
+            if !reelVideos.isEmpty {
                 VideoReelViewer(
-                    videos: viewModel.videos,
-                    initialIndex: selectedVideoIndex
+                    videos: reelVideos,
+                    initialIndex: selectedVideoIndex,
+                    onSelectVideo: selectReelVideo
                 )
             }
         }
@@ -376,7 +395,16 @@ struct VideoHubView: View {
         sheetPresentation.request(sheet)
     }
 
-    private func openOriginalVideo(_ video: SkydownVideoHubItem) {
+    private func openOriginalVideo(_ proposedVideo: SkydownVideoHubItem) {
+        guard !(selectedVideoUnavailable && selectedVideoID == proposedVideo.id && !viewModel.isVideoCatalogAuthoritative),
+              let video = viewModel.videos.first(where: { $0.id == proposedVideo.id }) else {
+            selectedVideoID = proposedVideo.id
+            hasHandledInitialSelection = true
+            closeSelectedVideoPlayback()
+            activateInitialSelectionIfNeeded(with: viewModel.videos)
+            return
+        }
+        selectVideo(video)
         if let youTubeItem = video.youTubeItem {
             playbackManager.player.pause()
             originalViewerTarget = nil
@@ -385,7 +413,7 @@ struct VideoHubView: View {
         }
 
         if video.supportsInlinePlayback {
-            playbackManager.load(video: video)
+            reelVideos = viewModel.videos
             activePresentedSheetBinding.wrappedValue = nil
             showingReelViewer = true
             return
@@ -397,6 +425,7 @@ struct VideoHubView: View {
 
         activePresentedSheetBinding.wrappedValue = nil
         originalViewerTarget = VideoOriginalViewerTarget(
+            catalogVideoID: video.id,
             urlString: url.absoluteString,
             title: video.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
                 ? AppLocalized.text("videohub.original_title", fallback: "Original")
@@ -405,10 +434,8 @@ struct VideoHubView: View {
     }
 
     private func openVideoPlayer() {
-        guard !viewModel.videos.isEmpty else { return }
-        playbackManager.player.pause()
-        activePresentedSheetBinding.wrappedValue = nil
-        showingReelViewer = true
+        guard let selectedVideo else { return }
+        openOriginalVideo(selectedVideo)
     }
 
     @ViewBuilder
@@ -517,26 +544,65 @@ struct VideoHubView: View {
     }
 
     private func activateInitialSelectionIfNeeded(with videos: [SkydownVideoHubItem]) {
-        guard !videos.isEmpty else {
-            playbackManager.stop()
-            return
-        }
-
-        if !hasHandledInitialSelection,
-           let initialSelectedVideoID,
-           let video = videos.first(where: { $0.id == initialSelectedVideoID }) {
-            playbackManager.load(video: video)
-            if autoplayInitialSelection {
-                activePresentedSheetBinding.wrappedValue = nil
-                showingReelViewer = true
+        guard viewModel.videoCatalogRevision > 0, !viewModel.isLoadingVideos,
+              !viewModel.videoLoadFailed else { return }
+        let decision = VideoHubSelectionDecision.resolve(selectedID: selectedVideoID,
+            wasUnavailable: selectedVideoUnavailable, initialID: initialSelectedVideoID,
+            handledInitialSelection: hasHandledInitialSelection, autoplayInitialSelection: autoplayInitialSelection,
+            availableIDs: videos.map(\.id), defaultID: videos.first?.id,
+            isAuthoritative: viewModel.isVideoCatalogAuthoritative)
+        let becameUnavailable = decision.isUnavailable && !selectedVideoUnavailable
+        selectedVideoID = decision.selectedID
+        selectedVideoUnavailable = decision.isUnavailable
+        hasHandledInitialSelection = decision.handledInitialSelection
+        if decision.isUnavailable {
+            closeSelectedVideoPlayback()
+            if becameUnavailable {
+                viewModel.toastMessage = AppLocalized.text("video.selection.unavailable.message",
+                    fallback: "Dein ausgewähltes Video ist im aktuellen Katalog nicht verfügbar. Wähle ein anderes Video. Es wurde nichts automatisch gestartet.")
+                viewModel.toastStyle = .info
+                viewModel.showToast = true
             }
-            hasHandledInitialSelection = true
-            return
+        } else if let selectedVideo {
+            if playbackManager.selectedVideoID != selectedVideo.id { playbackManager.load(video: selectedVideo) }
+            if decision.shouldAutoplayInitialSelection { openOriginalVideo(selectedVideo) }
         }
+    }
 
-        guard videos.contains(where: { $0.id == playbackManager.selectedVideoID }) else {
-            playbackManager.load(video: videos.first)
-            return
+    private func selectVideo(_ video: SkydownVideoHubItem) {
+        let wasConfirmedMissing = selectedVideoUnavailable && selectedVideoID == video.id
+        selectedVideoID = video.id
+        selectedVideoUnavailable = viewModel.isVideoCatalogAuthoritative
+            ? !viewModel.videos.contains(where: { $0.id == video.id }) : wasConfirmedMissing
+        hasHandledInitialSelection = true
+        if !selectedVideoUnavailable && playbackManager.selectedVideoID != video.id { playbackManager.load(video: video) }
+    }
+
+    private func selectReelVideo(_ video: SkydownVideoHubItem) -> Bool {
+        guard viewModel.videos.contains(where: { $0.id == video.id }) else {
+            selectedVideoID = video.id
+            hasHandledInitialSelection = true
+            showingReelViewer = false
+            activateInitialSelectionIfNeeded(with: viewModel.videos)
+            return false
+        }
+        selectVideo(video)
+        return true
+    }
+
+    private func closeSelectedVideoPlayback(forced: Bool = false) {
+        playbackManager.stop()
+        showingReelViewer = false
+        if forced {
+            sheetPresentation = .init()
+        } else if let presented = sheetPresentation.activeItem,
+                  case .youTube(let item) = presented, item.id == selectedVideoID {
+            sheetPresentation = .init()
+        }
+        if forced {
+            originalViewerTarget = nil
+        } else if let targetID = originalViewerTarget?.catalogVideoID, targetID == selectedVideoID {
+            originalViewerTarget = nil
         }
     }
 
@@ -568,9 +634,12 @@ struct VideoHubView: View {
             backgroundImageName: "SkydownLiveProduction",
             accent: AppColors.accentMystic(for: colorScheme),
             secondaryAccent: AppColors.accentHighlight(for: colorScheme),
-            marks: [.zweizwei],
+            marks: [.skydown],
+            world: .video,
             edgeToEdge: true,
             cinematic: true,
+            blendsWithWorld: true,
+            artDirection: .film,
             onSurfaceTap: {
                 if let heroVideoURL, !heroVideoURL.isEmpty {
                     playbackManager.player.pause()
@@ -592,8 +661,7 @@ struct VideoHubView: View {
             ScrollView(.horizontal, showsIndicators: false) {
                 Text(AppLocalized.text("videohub.social.section_title", fallback: "Links"))
                     .font(.caption2.weight(.semibold))
-                    .foregroundColor(settings.resolvedVideoHubImageURL?.isEmpty == false ? .white : AppColors.secondaryText(for: colorScheme))
-                    .shadow(color: settings.resolvedVideoHubImageURL?.isEmpty == false ? .black.opacity(0.7) : .clear, radius: 3)
+                    .foregroundColor(AppColors.secondaryText(for: colorScheme))
 
                 HStack(spacing: SkydownLayout.stackSpacingMicro) {
                     MusicBadge(
@@ -818,7 +886,7 @@ struct VideoHubView: View {
                         title: AppLocalized.text("video.player.unavailable", fallback: "Video unavailable"),
                         message: AppLocalized.text("videohub.library.load_error", fallback: "Videos konnten nicht geladen werden. Versuche es erneut."),
                         colorScheme: colorScheme,
-                        systemImage: "play.slash"
+                        systemImage: "play.slash", tone: .error
                     )
                     Button(AppLocalized.text("videohub.library.retry", fallback: "Erneut versuchen")) {
                         viewModel.retryLoadingVideos()
@@ -941,6 +1009,16 @@ struct VideoHubView: View {
                     )
                 }
 
+            } else if selectedVideoUnavailable {
+                SkydownStatePanel(
+                    title: AppLocalized.text("video.selection.unavailable.title", fallback: "Video nicht mehr im Katalog"),
+                    message: AppLocalized.text("video.selection.unavailable.message", fallback: "Dein ausgewähltes Video ist im aktuellen Katalog nicht verfügbar. Wähle ein anderes Video. Es wurde nichts automatisch gestartet."),
+                    colorScheme: colorScheme, systemImage: "film")
+            } else if selectedVideoID != nil && !viewModel.videoLoadFailed {
+                SkydownStatePanel(
+                    title: AppLocalized.text("video.selection.checking.title", fallback: "Auswahl wird geprüft"),
+                    message: AppLocalized.text("video.selection.checking.message", fallback: "Deine Videoauswahl bleibt erhalten. Sobald der Katalog bestätigt ist, kannst du hier fortfahren."),
+                    colorScheme: colorScheme, systemImage: "film")
             } else if viewModel.isLoadingVideos {
                 SkydownStatePanel(
                     title: AppLocalized.text("videohub.library.loading", fallback: "Preparing videos…"),
@@ -1033,7 +1111,7 @@ struct VideoHubView: View {
                     colorScheme: colorScheme,
                     systemImage: "exclamationmark.triangle",
                     actionTitle: AppLocalized.text("videohub.library.retry", fallback: "Erneut versuchen"),
-                    action: { viewModel.retryLoadingVideos() }
+                    action: { viewModel.retryLoadingVideos() }, tone: .error
                 )
                 .accessibilityIdentifier("video.library.retry")
             } else if viewModel.videos.isEmpty {
@@ -1049,26 +1127,24 @@ struct VideoHubView: View {
                     resultCount: catalogResults.count, colorScheme: colorScheme)
                     .disabled(editingVideoID != nil)
                 if catalogResults.isEmpty {
-                    Text(AppLocalized.text("video.catalog.empty", fallback: "Keine passenden Videos"))
-                        .foregroundStyle(AppColors.secondaryText(for: colorScheme))
+                    SkydownStatePanel(title: AppLocalized.text("video.catalog.empty", fallback: "Keine passenden Videos"),
+                        message: "Die Bibliothek enthält Videos, aber keine passen zu deiner Auswahl.", colorScheme: colorScheme, systemImage: "magnifyingglass",
+                        actionTitle: AppLocalized.text("video.catalog.reset", fallback: "Filter zurücksetzen"), action: { catalogQuery = .init() })
                 }
                 ForEach(Array(catalogResults.dropFirst(min(adminCatalogPage, clipPageCount - 1) * 6).prefix(6).enumerated()), id: \.element.id) { index, video in
                     VideoHubLibraryRow(
                         video: video,
                         isAdmin: viewModel.isAdmin,
-                        isSelected: playbackManager.selectedVideoID == video.id,
+                        isSelected: selectedVideoID == video.id && !selectedVideoUnavailable,
                         isPlaying: playbackManager.playingVideoID == video.id,
                         colorScheme: colorScheme,
                         rowIndex: index,
                         presentation: .secondary,
-                        onSelect: { playbackManager.load(video: video) },
-                        onPlayToggle: { playbackManager.togglePlayback(for: video) },
+                        onSelect: { selectVideo(video) },
+                        onPlayToggle: { selectVideo(video); if !selectedVideoUnavailable { playbackManager.togglePlayback(for: video) } },
                         onOpenReel: {
-                            playbackManager.load(video: video)
-                            playbackManager.player.pause()
-                            activePresentedSheetBinding.wrappedValue = nil
                             showingAdminEditor = false
-                            showingReelViewer = true
+                            openOriginalVideo(video)
                         },
                         onOpenOriginal: {
                             showingAdminEditor = false
@@ -2018,6 +2094,7 @@ private struct VideoOwnerEditPanel: View {
 private struct VideoReelViewer: View {
     let videos: [SkydownVideoHubItem]
     let initialIndex: Int
+    let onSelectVideo: (SkydownVideoHubItem) -> Bool
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var currentIndex: Int
@@ -2035,10 +2112,12 @@ private struct VideoReelViewer: View {
 
     init(
         videos: [SkydownVideoHubItem],
-        initialIndex: Int
+        initialIndex: Int,
+        onSelectVideo: @escaping (SkydownVideoHubItem) -> Bool
     ) {
         self.videos = videos
         self.initialIndex = initialIndex
+        self.onSelectVideo = onSelectVideo
         _currentIndex = State(initialValue: initialIndex)
     }
 
@@ -2312,6 +2391,7 @@ private struct VideoReelViewer: View {
 
     private func playCurrent() {
         guard videos.indices.contains(currentIndex),
+              onSelectVideo(videos[currentIndex]),
               let url = URL(string: videos[currentIndex].nativePlaybackURLString),
               !videos[currentIndex].nativePlaybackURLString.isEmpty else {
             player.pause()
@@ -3063,8 +3143,15 @@ private enum VideoHubPresentedSheet: Identifiable, Equatable {
 
 private struct VideoOriginalViewerTarget: Identifiable {
     let id = UUID()
+    let catalogVideoID: String?
     let urlString: String
     let title: String
+
+    init(catalogVideoID: String? = nil, urlString: String, title: String) {
+        self.catalogVideoID = catalogVideoID
+        self.urlString = urlString
+        self.title = title
+    }
 }
 
 struct SkydownOriginalVideoDestinationView: View {
@@ -3237,7 +3324,6 @@ struct SkydownOriginalVideoDestinationView: View {
                                 expandToFullWidth: false,
                                 action: { dismiss() }
                             )
-                            .skydownInteractiveFeedback()
                         }
                     }
                 }

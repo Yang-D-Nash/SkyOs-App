@@ -10,6 +10,16 @@ import com.nash.skyos.model.chat.SupportTicket
 import kotlinx.coroutines.CancellationException
 
 class FirebaseSupportChatRepository(private val uid: String) : SupportChatRepository {
+    override fun observeAccountChanges(onChange: () -> Unit): () -> Unit {
+        val auth = FirebaseAuth.getInstance()
+        var previous = auth.currentUser?.uid
+        val observer = FirebaseAuth.AuthStateListener {
+            val next = it.currentUser?.uid
+            if (next != previous) { previous = next; onChange() }
+        }
+        auth.addAuthStateListener(observer)
+        return { auth.removeAuthStateListener(observer) }
+    }
     private val functions = FirebaseFunctions.getInstance("us-central1")
     private fun checkAccount() { if (FirebaseAuth.getInstance().currentUser?.uid != uid) throw CancellationException("Account changed") }
     private suspend fun call(action: String, fields: Map<String, Any> = emptyMap()): Map<*, *> {

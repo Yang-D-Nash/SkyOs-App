@@ -9,6 +9,8 @@ final class DirectChatStore: ObservableObject {
     @Published private(set) var busy = false
     @Published private(set) var sending = false
     @Published private(set) var ready = false
+    @Published private(set) var inboxLoaded = false
+    @Published private(set) var inboxLoading = false
     @Published private(set) var error: String?
     @Published private(set) var inboxCursor: String?
     @Published private(set) var messageCursor: String?
@@ -16,6 +18,7 @@ final class DirectChatStore: ObservableObject {
     @Published private(set) var liveConnected = false
     @Published private(set) var liveError: String?
     @Published private(set) var drafts: [String: String] = [:]
+    @Published private(set) var accountRevision = 0
 
     func updateDraft(chatID: String, text: String) {
         // In-memory only; composer enforces send length without truncating a pasted draft.
@@ -28,64 +31,80 @@ final class DirectChatStore: ObservableObject {
     }
     private let service: any DirectChatServing
     private let liveService: (any DirectChatLiveServing)?
-    private var observations: [any DirectChatObservation] = []
-    private var observationGeneration = UUID()
-    private var connectionTimeout: Task<Void, Never>?
+    private let connection = DirectChatLiveConnection()
     private var liveMessagesRevision = 0
     private var liveInboxRevision = 0
     private var pendingSend: (chatID: String, text: String, id: String)?
+    private var operationGeneration = UUID()
 
     init(service: any DirectChatServing, liveService: (any DirectChatLiveServing)? = nil) {
         self.service = service
         self.liveService = liveService
+        service.setAccountChangeHandler { [weak self] in self?.clearPrivateState() }
+    }
+
+    func clearPrivateState() {
+        operationGeneration = UUID()
+        stopLive()
+        profile = nil; chats = []; messages = []; drafts = [:]
+        pendingSend = nil; selectedID = nil; inboxCursor = nil; messageCursor = nil
+        ready = false; inboxLoaded = false; busy = false; sending = false; error = nil; liveError = nil
+        accountRevision += 1
     }
 
     func stopLive() {
-        connectionTimeout?.cancel()
-        connectionTimeout = nil
-        observationGeneration = UUID()
-        observations.forEach { $0.cancel() }
-        observations = []
+        inboxLoading = false
+        connection.stop()
         liveConnected = false
     }
 
-    func startLive(chat: DirectChatSummary? = nil) {
+    /// A disappearing inbox must not cancel a conversation which has already connected.
+    func stopLive(ifChatID chatID: String?) {
+        guard connection.owns(chatID: chatID) else { return }
         stopLive()
-        guard profile != nil, let liveService else { return }
+    }
+
+    func startLive(chat: DirectChatSummary? = nil) {
+        guard let profile, !profile.disabled, let liveService else { stopLive(); return }
+        guard !connection.matches(chatID: chat?.id, status: chat?.status) else { return }
+        stopLive()
+        let generation = connection.begin(chatID: chat?.id, status: chat?.status)
+        inboxLoading = !inboxLoaded
         liveError = nil
-        let generation = observationGeneration
-        connectionTimeout = Task { [weak self] in
-            do { try await Task.sleep(for: .seconds(15)) } catch { return }
-            guard let self, observationGeneration == generation, !liveConnected else { return }
+        connection.scheduleTimeout { [weak self] generation in
+            guard let self, connection.isCurrent(generation), !liveConnected || !inboxLoaded else { return }
             stopLive()
             liveError = "Live-Verbindung dauert zu lange. Bitte prüfe dein Netz und verbinde erneut."
         }
-        observations.append(liveService.watchInbox { [weak self] result in
-            guard let self, observationGeneration == generation else { return }
+        let inboxObservation = liveService.watchInbox { [weak self] result in
+            guard let self, connection.isCurrent(generation) else { return }
             switch result {
             case .success(let page):
                 liveInboxRevision += 1
+                inboxLoaded = true
+                inboxLoading = false
                 chats = page.items
                 inboxCursor = page.cursor
                 if chat == nil || chat?.status != "active" { liveConnected = true }
                 if let chat, let current = chats.first(where: { $0.id == chat.id }), current.status != "active" {
-                    observations.dropFirst().forEach { $0.cancel() }
+                    connection.cancelMessageObservations()
                     liveConnected = false
                     messages = []
                     messageCursor = nil
                 }
             case .failure:
-                connectionTimeout?.cancel()
+                stopLive()
+                inboxLoaded = false
                 chats = []
                 messages = []
                 liveConnected = false
                 liveError = "Live-Verbindung unterbrochen. Bitte erneut verbinden oder manuell aktualisieren."
-                observations.forEach { $0.cancel() }
             }
-        })
+        }
+        guard connection.add(inboxObservation, generation: generation) else { return }
         guard let chat, chat.status == "active", selectedID == chat.id else { return }
-        observations.append(liveService.watchMessages(chatID: chat.id) { [weak self] result in
-            guard let self, observationGeneration == generation, selectedID == chat.id else { return }
+        let messageObservation = liveService.watchMessages(chatID: chat.id) { [weak self] result in
+            guard let self, connection.isCurrent(generation), selectedID == chat.id else { return }
             switch result {
             case .success(let page):
                 liveMessagesRevision += 1
@@ -100,51 +119,76 @@ final class DirectChatStore: ObservableObject {
                 liveConnected = true
                 liveError = nil
             case .failure:
-                connectionTimeout?.cancel()
+                stopLive()
                 messages = []
                 messageCursor = nil
                 liveConnected = false
                 liveError = "Nachrichten sind live nicht erreichbar. Bitte erneut verbinden."
             }
-        })
+        }
+        connection.add(messageObservation, generation: generation)
     }
 
     private func perform(_ operation: () async throws -> Void) async -> Bool {
         guard !busy else { return false }
         busy = true
         error = nil
-        defer { busy = false }
+        let generation = operationGeneration
+        defer { if generation == operationGeneration { busy = false } }
         do {
             try await operation()
-            return true
+            return generation == operationGeneration
         } catch is CancellationError {
             return false
         } catch {
+            guard generation == operationGeneration else { return false }
             self.error = error.localizedDescription
             return false
         }
     }
 
     func load() async {
+        let identity = operationGeneration
         _ = await perform {
-            profile = try await service.profile()
-            if profile != nil { try await reloadInbox() }
+            let loaded = try await service.profile()
+            guard identity == operationGeneration else { return }
+            profile = loaded
+            if loaded == nil || loaded?.disabled == true {
+                stopLive()
+                chats = []; messages = []; selectedID = nil
+                inboxCursor = nil; messageCursor = nil; inboxLoaded = false
+            }
+            // The foreground listener supplies the first authorized page. Do not wait
+            // for a duplicate callable inbox read before showing the chat workspace.
+            if let loaded, !loaded.disabled, liveService == nil { try await reloadInbox() }
+            guard identity == operationGeneration else { return }
             ready = true
         }
     }
 
     private func reloadInbox() async throws {
+        let identity = operationGeneration
         let revision = liveInboxRevision
         let page = try await service.inbox(cursor: nil)
-        guard revision == liveInboxRevision else { return }
+        guard identity == operationGeneration, revision == liveInboxRevision else { return }
         chats = page.items.sorted { $0.updatedAt > $1.updatedAt }
         inboxCursor = page.cursor
+        inboxLoaded = true
+        inboxLoading = false
+    }
+
+    /// Explicit manual fallback stays behind the existing metered server endpoint.
+    func refreshInbox() async {
+        guard ready, profile != nil, profile?.disabled != true else { return }
+        _ = await perform { try await reloadInbox() }
     }
 
     func moreChats() async {
+        let identity = operationGeneration
         guard let inboxCursor else { return }
         _ = await perform {
             let page = try await service.inbox(cursor: inboxCursor)
+            guard identity == operationGeneration else { return }
             let existing = Set(chats.map(\.id))
             chats += page.items.filter { !existing.contains($0.id) }
             chats.sort { $0.updatedAt > $1.updatedAt }
@@ -153,24 +197,34 @@ final class DirectChatStore: ObservableObject {
     }
 
     func setup(handle: String, name: String) async {
+        let identity = operationGeneration
         _ = await perform {
             try await service.setup(handle: handle, name: name)
-            profile = try await service.profile()
-            try await reloadInbox()
+            guard identity == operationGeneration else { return }
+            let loaded = try await service.profile()
+            guard identity == operationGeneration else { return }
+            profile = loaded
+            if let loaded, !loaded.disabled, liveService == nil { try await reloadInbox() }
+            ready = true
         }
     }
 
     func prepareRequest() { if !busy { error = nil } }
 
     func request(handle: String) async -> Bool {
+        let identity = operationGeneration
         if let issue = DirectChatRecipient.issue(handle, ownHandle: profile?.handle) { error = issue; return false }
         return await perform {
             try await service.request(handle: DirectChatRecipient.normalized(handle))
-            try await reloadInbox()
+            guard identity == operationGeneration else { return }
+            // The write is acknowledged. A failed list refresh is not a failed request.
+            do { try await reloadInbox() }
+            catch { if identity == operationGeneration { self.error = "Anfrage gesendet. Die Chatliste konnte noch nicht aktualisiert werden. Bitte aktualisiere die Liste." } }
         }
     }
 
     func open(_ chat: DirectChatSummary, older: Bool = false) async {
+        let identity = operationGeneration
         _ = await perform {
             if selectedID != chat.id {
                 selectedID = chat.id
@@ -180,7 +234,7 @@ final class DirectChatStore: ObservableObject {
             guard chat.status == "active" else { messages = []; messageCursor = nil; return }
             let revision = liveMessagesRevision
             let page = try await service.messages(chatID: chat.id, cursor: older ? messageCursor : nil)
-            guard selectedID == chat.id else { return }
+            guard identity == operationGeneration, selectedID == chat.id else { return }
             if !older && revision != liveMessagesRevision { return }
             if older {
                 let existing = Set(messages.map(\.id))
@@ -191,15 +245,17 @@ final class DirectChatStore: ObservableObject {
     }
 
     func send(chat: DirectChatSummary, text: String) async -> Bool {
-        await perform {
+        let identity = operationGeneration
+        return await perform {
             sending = true
-            defer { sending = false }
+            defer { if identity == operationGeneration { sending = false } }
             // Keep the same id after a timeout; do not duplicate a committed send on retry.
             if pendingSend?.chatID != chat.id || pendingSend?.text != text {
                 pendingSend = (chat.id, text, UUID().uuidString)
             }
             guard let pendingSend else { return }
             let confirmedID = try await service.send(chatID: chat.id, text: text, messageID: pendingSend.id)
+            guard identity == operationGeneration else { return }
             // Only show as sent after server acknowledgement. A failing follow-up
             // read must not turn an already committed message into a send failure.
             // Keep older loaded history instead of replacing it with the latest page.
@@ -219,9 +275,12 @@ final class DirectChatStore: ObservableObject {
     }
 
     func act(_ action: String, chat: DirectChatSummary, reason: String? = nil) async -> Bool {
-        await perform {
+        let identity = operationGeneration
+        return await perform {
             try await service.act(action, chatID: chat.id, reason: reason)
+            guard identity == operationGeneration else { return }
             try await reloadInbox()
+            guard identity == operationGeneration else { return }
             if action == "block" || action == "report" { messages = [] }
         }
     }

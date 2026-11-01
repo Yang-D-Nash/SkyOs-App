@@ -1,12 +1,17 @@
 plugins {
     kotlin("multiplatform")
-    id("com.android.library")
+    id("com.android.kotlin.multiplatform.library")
     kotlin("plugin.serialization")
     id("dev.detekt")
 }
 
 kotlin {
-    androidTarget {
+    android {
+        namespace = "com.skydown.shared"
+        compileSdk = 37
+        minSdk = 26
+        // Preserve commonTest execution in allTests; host tests are otherwise opt-in.
+        withHostTestBuilder {}.configure {}
         compilerOptions {
             jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
         }
@@ -34,15 +39,6 @@ kotlin {
                 implementation(kotlin("test"))
             }
         }
-    }
-}
-
-android {
-    namespace = "com.skydown.shared"
-    compileSdk = 36
-
-    defaultConfig {
-        minSdk = 26
     }
 }
 

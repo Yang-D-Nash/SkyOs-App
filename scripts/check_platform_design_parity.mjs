@@ -18,7 +18,7 @@ console.log(`Platform design contract: ${names.length} layout tokens aligned (no
 
 const iosColors = readFileSync('Skydown App/Utilities/Design/Appcolors.swift', 'utf8');
 const androidColors = readFileSync('androidApp/src/main/java/com/nash/skyos/ui/theme/Color.kt', 'utf8');
-const roles = {accent: 'Sky', accentMystic: 'Mystic', accentHighlight: 'Aurora', error: 'Error',
+const roles = {accent: 'Sky', accentMystic: 'Mystic', accentHighlight: 'Aurora', error: 'Error', success: 'Success',
   primaryBackground: 'Background', secondaryBackground: 'SurfaceVariant', cardBackground: 'Surface',
   text: 'Text', secondaryText: 'TextMuted'};
 for (const [role, name] of Object.entries(roles)) {
@@ -32,4 +32,21 @@ for (const [role, name] of Object.entries(roles)) {
     assert.equal(target?.[1], hex, `Colour mismatch: ${role}/${mode}`);
   }
 }
-console.log('Platform colour contract: 18 light/dark roles aligned.');
+console.log(`Platform colour contract: ${Object.keys(roles).length * 2} light/dark roles aligned.`);
+const panel = readFileSync('androidApp/src/main/java/com/nash/skyos/ui/component/SkydownCard.kt', 'utf8');
+const controls = readFileSync('androidApp/src/main/java/com/nash/skyos/ui/component/SkydownPremiumControls.kt', 'utf8');
+const swiftState = readFileSync('Skydown App/Utilities/Design/SkydownStatePanel.swift', 'utf8');
+assert(panel.includes('enum class SkydownPanelAppearance { Cinematic, Quiet }') &&
+  panel.includes('appearance == SkydownPanelAppearance.Quiet') && panel.includes('.copy(alpha = 1f), shape)'),
+  'Android must provide a quiet opaque reading plane without replacing cinematic defaults');
+assert(swiftState.includes('appearance: .quiet') &&
+  controls.slice(controls.indexOf('fun SkydownPremiumStatePanel(')).includes('appearance = SkydownPanelAppearance.Quiet'),
+  'State presentation uses quiet surfaces on both platforms');
+const field = controls.slice(controls.indexOf('fun SkydownPremiumTextField('), controls.indexOf('fun SkydownPremiumStatePanel('));
+assert(field.includes('appearance = SkydownPanelAppearance.Quiet') && field.includes('SolidColor(borderColor)') &&
+  field.includes('val borderColor by animateColorAsState(activeAccent.copy(alpha = borderAlpha)') &&
+  field.includes('if (reduceMotion) snap()') &&
+  field.includes('labelContent == null && label.isNotBlank()') && field.includes('contentDescription = label') &&
+  field.includes('supportingContent == null && !supportingText.isNullOrBlank()') && field.includes('error(supportingText)'),
+  'Shared input keeps readable focus/error contours and native validation semantics');
+console.log('Reading-plane source contract aligned; not screenreader/contrast or whole-app visual acceptance.');

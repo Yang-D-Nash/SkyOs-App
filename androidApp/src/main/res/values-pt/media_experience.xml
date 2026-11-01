@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="artist_catalog_context">Vídeos musicais, momentos ao vivo e mais.</string>
+    <string name="music_catalog_versions">Outras versões</string>
+    <string name="artist_catalog_result_summary">Vídeos: %1$d · Obras: %2$d</string>
+    <string name="artist_catalog_live">Transmissões</string>
+    <string name="music_journey_spotify">Abrir no Spotify</string>
+    <string name="music_journey_artist_named">Explorar %1$s</string>
+    <string name="music_journey_catalog">Do catálogo</string>
+    <string name="video_player_more">Mais opções</string>
+</resources>

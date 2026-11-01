@@ -10,7 +10,8 @@ struct HomeHorizonStatement: View {
                 Rectangle().fill(AppColors.accentMystic(for: colorScheme).opacity(0.35)).frame(height: 1)
             }.foregroundStyle(AppColors.secondaryText(for: colorScheme)).accessibilityHidden(true)
             Text(AppLocalized.text("home.horizon.statement", fallback: "When the sky falls,\na different horizon begins."))
-                .font(AppTypography.sectionTitle)
+                .font(AppTypography.heroTitle)
+                .accessibilityAddTraits(.isHeader)
                 .fixedSize(horizontal: false, vertical: true)
                 .foregroundStyle(AppColors.text(for: colorScheme))
                 .textSelection(.enabled)
@@ -18,6 +19,18 @@ struct HomeHorizonStatement: View {
                 .font(AppTypography.bodyCaption)
                 .foregroundStyle(AppColors.secondaryText(for: colorScheme))
                 .fixedSize(horizontal: false, vertical: true)
-        }.padding(.vertical, 20)
+        }
+        .padding(22)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background {
+            ZStack(alignment: .bottomTrailing) {
+                AppColors.cardBackground(for: colorScheme)
+                LinearGradient(colors: [AppColors.accent(for: colorScheme).opacity(0.16), .clear,
+                    AppColors.accentMystic(for: colorScheme).opacity(0.20)], startPoint: .topLeading, endPoint: .bottomTrailing)
+                RoundedRectangle(cornerRadius: 1).fill(AppColors.accentMystic(for: colorScheme).opacity(0.45))
+                    .frame(width: 72, height: 2).padding(16)
+            }.accessibilityHidden(true).allowsHitTesting(false)
+        }
+        .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.heroCornerRadius))
     }
 }

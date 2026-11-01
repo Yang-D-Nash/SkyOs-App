@@ -104,9 +104,14 @@ struct MainTabView: View {
     @State private var showsWorkflowWorkspace = false
     @State private var pendingAgentPrefillPrompt: String?
     @State private var pendingZweizweiArtistPageRequest: String?
+    @State private var pendingZweizweiCatalogArtistRequest: String?
     @State private var settingsInitialAdminWorkspaceRawValue: String?
     @State private var loginReturnModal: MainTabModal?
     @State private var resumesAfterLogin = false
+
+    private var isMusicPreviewContextVisible: Bool {
+        (selectedTab == .hub || selectedTab == .zweizwei) && modalPresentation.activeItem == nil
+    }
 
     private var preferredScheme: ColorScheme? {
         switch colorScheme {
@@ -175,6 +180,11 @@ struct MainTabView: View {
             }
         }
         .skydownPremiumInputSurface()
+        .onReceive(NotificationCenter.default.publisher(for: GuidedToolsTour.requested)) { _ in
+            modalPresentation.updatePresentedItem(nil)
+            showsWorkflowWorkspace = false
+            selectedTab = .tools
+        }
         .onReceive(AppNotificationCoordinator.shared.$showCenter) { show in
             if show { AppNotificationCoordinator.shared.showCenter = false; presentModal(.notifications) }
         }
@@ -184,19 +194,18 @@ struct MainTabView: View {
                 .edgesIgnoringSafeArea(.all)
                 .overlay {
                     SkydownAtmosphereBackdrop(colorScheme: currentScheme, world: atmosphereWorld)
+                        .animation(accessibilityReduceMotion ? nil : SkydownMotion.tabContextTransition,
+                                   value: atmosphereWorld)
                 }
         }
         .preferredColorScheme(preferredScheme)
-        .animation(
-            SkydownMotion.preferredTabContextTransition(accessibilityReduceMotion: accessibilityReduceMotion),
-            value: selectedTab
-        )
         .onChange(of: hasAIAccess) { _, allowed in
             if !allowed {
                 showsWorkflowWorkspace = false
             }
         }
         .onChange(of: selectedTab) { _, newTab in
+            services.musicPreviewSession.setMediaRootVisible(isMusicPreviewContextVisible)
             if newTab != .tools {
                 lastNonToolsTab = newTab
                 showsWorkflowWorkspace = false
@@ -207,6 +216,11 @@ struct MainTabView: View {
             await featureFlags.refresh()
             await authManager.refreshCurrentUser()
         }
+        .onChange(of: modalPresentation.activeItem) { _, _ in
+            services.musicPreviewSession.setMediaRootVisible(isMusicPreviewContextVisible)
+        }
+        .onAppear { services.musicPreviewSession.setMediaRootVisible(isMusicPreviewContextVisible) }
+        .onDisappear { services.musicPreviewSession.setMediaRootVisible(false) }
     }
 
     private var rootTabView: some View {
@@ -234,6 +248,10 @@ struct MainTabView: View {
                         ZweizweiTabView(
                             artistPageRequest: pendingZweizweiArtistPageRequest,
                             onConsumeArtistPageRequest: { pendingZweizweiArtistPageRequest = nil },
+                            catalogArtistRequest: pendingZweizweiCatalogArtistRequest,
+                            onConsumeCatalogArtistRequest: { consumed in
+                                if pendingZweizweiCatalogArtistRequest == consumed { pendingZweizweiCatalogArtistRequest = nil }
+                            },
                             onOpenCart: { presentModal(.cart) },
                             onOpenProfile: { presentModal(.profile) },
                             onOpenSettings: { presentSettings() },
@@ -275,6 +293,7 @@ struct MainTabView: View {
                             }
                         } : nil,
                         onOpenArtistPage: AppleReviewCompliance.hidesThirdPartyMediaSurfaces ? nil : { artistName in
+                            pendingZweizweiCatalogArtistRequest = nil
                             pendingZweizweiArtistPageRequest = artistName
                             withAnimation(
                                 SkydownMotion.preferredScreenTransition(
@@ -284,8 +303,19 @@ struct MainTabView: View {
                                 selectedTab = .zweizwei
                             }
                         },
+                        onOpenMusicForArtist: AppleReviewCompliance.hidesThirdPartyMediaSurfaces ? nil : { artistName in
+                            pendingZweizweiArtistPageRequest = nil
+                            pendingZweizweiCatalogArtistRequest = artistName
+                            withAnimation(SkydownMotion.preferredScreenTransition(accessibilityReduceMotion: accessibilityReduceMotion)) {
+                                selectedTab = .zweizwei
+                            }
+                        },
                         onOpenMedia: { isVideo in
-                            selectedTab = isVideo ? .skydown : .zweizwei
+                            pendingZweizweiArtistPageRequest = nil
+                            pendingZweizweiCatalogArtistRequest = nil
+                            withAnimation(SkydownMotion.preferredScreenTransition(accessibilityReduceMotion: accessibilityReduceMotion)) {
+                                selectedTab = isVideo ? .skydown : .zweizwei
+                            }
                         }
                     )
                     .skydownSceneActivation(isActive: selectedTab == .hub, axis: .horizontal, travel: 22)
@@ -554,6 +584,7 @@ private struct DeferredSettingsPresentation: View {
 }
 
 struct AppSessionToolbarActions: View {
+    @State private var showTour = false
     let onOpenCart: (() -> Void)?
     let onOpenProfile: (() -> Void)?
     let onOpenSettings: () -> Void
@@ -680,6 +711,9 @@ struct AppSessionToolbarActions: View {
 
             if useMiniMode {
                 Menu {
+                    Button { showTour = true } label: {
+                        Label("App-Tour öffnen", systemImage: "questionmark.circle")
+                    }
                     if let onOpenCart {
                         Button(action: onOpenCart) {
                             Label("Warenkorb", systemImage: "bag.fill")
@@ -734,6 +768,11 @@ struct AppSessionToolbarActions: View {
                 .accessibilityLabel("Warenkorb")
             } else if !useMiniMode {
                 SessionToolbarIconButton(
+                    systemName: "questionmark.circle", accessibilityID: "app.tour.global",
+                    accent: AppColors.accentMystic(for: colorScheme), colorScheme: colorScheme,
+                    action: { showTour = true }
+                ).accessibilityLabel("App-Tour öffnen")
+                SessionToolbarIconButton(
                     systemName: "gearshape.fill",
                     accessibilityID: "app.open_settings",
                     accent: AppColors.accentMystic(for: colorScheme),
@@ -743,6 +782,7 @@ struct AppSessionToolbarActions: View {
                 .accessibilityLabel("Einstellungen")
             }
         }
+        .sheet(isPresented: $showTour) { AppQuickStartView() }
     }
 
     private var profileFallbackAvatar: some View {
@@ -824,6 +864,7 @@ private struct SessionToolbarIconButton: View {
 }
 
 private struct AIHubView: View {
+    @ObservedObject private var guidedTour = GuidedToolsTour.shared
     let aiChatService: AIChatServicing
     let agentChatService: AgentChatServicing
     @ObservedObject private var featureFlags: FeatureFlagsService
@@ -966,6 +1007,7 @@ private struct AIHubView: View {
                     : featureFlags.aiAccessMessage(for: nil)
 
                 VStack(spacing: SkydownLayout.stackSpacingPill) {
+                    GuidedToolsCoach()
                     if authManager.userSession == nil {
                         AIHubLoginCard(
                             colorScheme: colorScheme,
@@ -999,7 +1041,7 @@ private struct AIHubView: View {
                 SkydownMotion.preferredScreenTransition(accessibilityReduceMotion: accessibilityReduceMotion)
             ) {
                                     membershipCoordinator.closeMembership()
-                                    showsWorkflowWorkspace.toggle()
+                                    showsWorkflowWorkspace = guidedTour.step >= 0 ? true : !showsWorkflowWorkspace
                                 }
                             }
                         )
@@ -1035,7 +1077,6 @@ private struct AIHubView: View {
                                 membershipCoordinator.openMembership(reason: .manual, surface: "ai_hub_manual")
                             }
                         )
-                        .skydownInteractiveFeedback()
                         .accessibilityIdentifier("ai.membership.open")
                         }
                         .font(.subheadline)
@@ -1043,7 +1084,9 @@ private struct AIHubView: View {
                         .accessibilityIdentifier("ai.hub.access_details")
 
                         Group {
-                            if showsWorkflowWorkspace {
+                            if guidedTour.step >= 0 {
+                                GuidedToolsPractice().id(guidedTour.session)
+                            } else if showsWorkflowWorkspace {
                                 AIWorkflowWorkspaceCard(
                                     colorScheme: colorScheme,
                                     onOpenSettings: onOpenAutomationSettings
@@ -1091,13 +1134,7 @@ private struct AIHubView: View {
                 .padding(.top, SkydownLayout.screenTopPadding * 0.5)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
             }
-            .background(
-                AppColors.screenGradient(
-                    for: colorScheme,
-                    secondaryAccent: AppColors.accentMystic(for: colorScheme)
-                )
-                .ignoresSafeArea()
-            )
+            .background(SkydownScreenBackground(colorScheme: colorScheme, world: .intelligence))
             .fancyToast(
                 isPresented: $showsMembershipToast,
                 message: membershipToastMessage,
@@ -1121,7 +1158,14 @@ private struct AIHubView: View {
             ) {
                 membershipSheet
             }
+            .onDisappear { GuidedToolsTour.shared.step = -1 }
+            .onChange(of: guidedTour.step) { _, step in
+                if step == 3 { mode = .bot; showsWorkflowWorkspace = false }
+                if step == 4 { mode = .agent; showsWorkflowWorkspace = false }
+                if step == 5 { showsWorkflowWorkspace = true }
+            }
             .onChange(of: authManager.userSession?.id) { _, userID in
+                GuidedToolsTour.shared.step = -1
                 if userID == nil {
                     membershipCoordinator.closeMembership()
                 }
@@ -1484,7 +1528,6 @@ private struct AIHubRestrictedCard: View {
                     verticalPadding: 14,
                     action: onEnableAIConsent
                 )
-                .skydownInteractiveFeedback()
             }
 
             SkydownBrandActionButton(
@@ -1498,7 +1541,6 @@ private struct AIHubRestrictedCard: View {
                 verticalPadding: 12,
                 action: onOpenSettings
             )
-            .skydownInteractiveFeedback()
         }
         .padding(SkydownLayout.cardPadding)
         .background(AppColors.cardBackground(for: colorScheme))
@@ -1518,104 +1560,46 @@ private struct AIHubCompactHeader: View {
     let onSelectMode: (AIHubMode) -> Void
     let onToggleWorkflow: () -> Void
 
-    private var accent: Color {
-        switch mode {
-        case .bot:
-            return AppColors.accent(for: colorScheme)
-        case .agent:
-            return AppColors.accentMystic(for: colorScheme)
-        }
-    }
-
     var body: some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: SkydownLayout.stackSpacingChrome) {
-                modeSelectionStrip
-                workflowToggleButton
-                    .fixedSize(horizontal: true, vertical: false)
-            }
-
-            VStack(spacing: SkydownLayout.stackSpacingChrome) {
-                modeSelectionStrip
-                workflowToggleButton
-                    .frame(maxWidth: .infinity)
-            }
+        let layout = dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: AIWorkspaceModeTokens.gap))
+            : AnyLayout(HStackLayout(spacing: AIWorkspaceModeTokens.gap))
+        layout {
+            modeSelectionStrip
+            workflowToggleButton
         }
-        .padding(8)
-        .skydownPanelSurface(
-            colorScheme: colorScheme,
-            accent: accent,
-            cornerRadius: SkydownLayout.messageBubbleRadius,
-            shadowRadius: 10,
-            shadowYOffset: 6
-        )
+        .padding(AIWorkspaceModeTokens.headerInset)
     }
 
     private var modeSelectionStrip: some View {
-        HStack(spacing: SkydownLayout.stackSpacingChrome) {
+        let layout = dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: AIWorkspaceModeTokens.gap))
+            : AnyLayout(HStackLayout(alignment: .top, spacing: AIWorkspaceModeTokens.gap))
+        return layout {
             ForEach(AIHubMode.allCases) { currentMode in
-                Button {
+                AIWorkspaceModeButton(title: currentMode.displayTitle, subtitle: currentMode.displaySubtitle,
+                    symbol: currentMode.iconName, selected: mode == currentMode && !showsWorkflowWorkspace,
+                    accent: currentMode == .agent ? AppColors.accentMystic(for: colorScheme) : AppColors.accent(for: colorScheme),
+                    colorScheme: colorScheme, compact: true) {
                     onSelectMode(currentMode)
-                } label: {
-                    HStack(spacing: SkydownLayout.stackSpacingDense) {
-                        Image(systemName: currentMode.iconName)
-                        VStack(alignment: .leading, spacing: 1) {
-                            Text(currentMode.displayTitle)
-                                .fontWeight(.semibold)
-                            if !dynamicTypeSize.isAccessibilitySize {
-                            Text(currentMode.displaySubtitle)
-                                .font(.caption2.weight(.semibold))
-                                .opacity(mode == currentMode ? 0.84 : 0.66)
-                            }
-                        }
-                    }
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 9)
-                    .background(
-                        RoundedRectangle(cornerRadius: SkydownLayout.denseRadius, style: .continuous)
-                            .fill(
-                                mode == currentMode
-                                ? accent
-                                : AppColors.secondaryBackground(for: colorScheme)
-                            )
-                    )
-                    .foregroundColor(
-                        mode == currentMode
-                        ? (colorScheme == .dark ? AppColors.primaryBackground(for: colorScheme) : .white)
-                        : AppColors.text(for: colorScheme)
-                    )
+                    GuidedToolsTour.shared.tapped(currentMode == .bot ? 0 : 1)
                 }
-                .buttonStyle(SkydownTactileButtonStyle())
                 .accessibilityIdentifier("tools.mode.\(currentMode.rawValue.lowercased())")
+                .guidedToolsTarget(currentMode == .bot ? 0 : 1)
             }
         }
     }
 
     private var workflowToggleButton: some View {
-        Button(action: onToggleWorkflow) {
-                Image(systemName: showsWorkflowWorkspace ? "xmark.circle.fill" : "bolt.horizontal.circle.fill")
-                    .font(.headline)
-            .foregroundColor(AppColors.text(for: colorScheme))
-            .frame(minWidth: SkydownLayout.minimumTouchTarget, minHeight: SkydownLayout.minimumTouchTarget)
-            .background(
-                RoundedRectangle(cornerRadius: SkydownLayout.denseRadius, style: .continuous)
-                    .fill(
-                        LinearGradient(
-                            colors: [
-                                AppColors.accentHighlight(for: colorScheme).opacity(colorScheme == .dark ? 0.18 : 0.22),
-                                AppColors.cardBackground(for: colorScheme).opacity(colorScheme == .dark ? 0.08 : 0.84)
-                            ],
-                            startPoint: .topLeading,
-                            endPoint: .bottomTrailing
-                        )
-                    )
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: SkydownLayout.denseRadius, style: .continuous)
-                    .stroke(AppColors.accentHighlight(for: colorScheme).opacity(0.22), lineWidth: 1)
-            )
+        Button { onToggleWorkflow(); GuidedToolsTour.shared.tapped(2) } label: {
+            VStack(spacing: 4) {
+                Image(systemName: showsWorkflowWorkspace ? "xmark.circle.fill" : "square.stack.3d.up").accessibilityHidden(true)
+                Text(AppLocalized.text("ai.workspace.workflows", fallback: "Workflows")).font(.caption2.weight(.semibold))
+            }
+            .foregroundStyle(AppColors.accentHighlight(for: colorScheme)).padding(.horizontal, 6).frame(minWidth: 44, minHeight: 44)
         }
         .buttonStyle(SkydownTactileButtonStyle())
+        .guidedToolsTarget(2)
         .accessibilityLabel(showsWorkflowWorkspace
             ? AppLocalized.text("ai.hub.workflow.return_intelligence", fallback: "Zur Intelligenz")
             : AppLocalized.text("ai.hub.workflow.automation_studio", fallback: "Automation Studio"))

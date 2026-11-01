@@ -18,6 +18,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.MoreHoriz
+import androidx.compose.material.icons.automirrored.filled.HelpOutline
 import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Icon
@@ -115,6 +116,8 @@ fun RowScope.AppTopBarSessionActions(
     val cartItems by AppCartStore.items.collectAsState()
     val cartCount = cartItems.size
     var menuExpanded by remember { mutableStateOf(false) }
+    var showTour by remember { mutableStateOf(false) }
+    if (showTour) com.nash.skyos.ui.help.AppQuickStart(onClose = { showTour = false })
 
     Row(
         modifier = Modifier
@@ -244,6 +247,10 @@ fun RowScope.AppTopBarSessionActions(
             expanded = menuExpanded,
             onDismissRequest = { menuExpanded = false },
         ) {
+            DropdownMenuItem(text = { Text("App-Tour öffnen") }, onClick = {
+                menuExpanded = false
+                showTour = true
+            })
             if (onOpenCart != null) {
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.cart_title)) },
@@ -295,6 +302,12 @@ fun RowScope.AppTopBarSessionActions(
         )
     }
 
+    if (!useMiniMode) SessionIconAction(
+        onClick = { showTour = true }, imageVector = Icons.AutoMirrored.Filled.HelpOutline,
+        contentDescription = "App-Tour öffnen", testTag = "app.tour.global",
+        compactLayout = compactLayout, dense = balancedDense,
+        accentColor = MaterialTheme.colorScheme.tertiary,
+    )
     SessionIconAction(
         onClick = onOpenSettings,
         imageVector = Icons.Default.Settings,

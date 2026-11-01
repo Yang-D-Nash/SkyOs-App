@@ -18,6 +18,7 @@ struct HomeView: View {
     let onOpenWorkflow: (() -> Void)?
     let onOpenWorkflowWithPrompt: ((String) -> Void)?
     let onOpenArtistPage: ((String) -> Void)?
+    let onOpenMusicForArtist: ((String) -> Void)?
 
     init(
         onOpenChats: (() -> Void)? = nil,
@@ -29,6 +30,7 @@ struct HomeView: View {
         onOpenWorkflow: (() -> Void)? = nil,
         onOpenWorkflowWithPrompt: ((String) -> Void)? = nil,
         onOpenArtistPage: ((String) -> Void)? = nil,
+        onOpenMusicForArtist: ((String) -> Void)? = nil,
         onOpenMedia: ((Bool) -> Void)? = nil,
         briefingService: any FounderBriefingServing = FirebaseFounderBriefingService()
     ) {
@@ -41,6 +43,7 @@ struct HomeView: View {
         self.onOpenWorkflow = onOpenWorkflow
         self.onOpenWorkflowWithPrompt = onOpenWorkflowWithPrompt
         self.onOpenArtistPage = onOpenArtistPage
+        self.onOpenMusicForArtist = onOpenMusicForArtist
         self.onOpenMedia = onOpenMedia
         self.briefingService = briefingService
     }
@@ -56,29 +59,25 @@ struct HomeView: View {
             onOpenWorkflow: onOpenWorkflow,
             onOpenWorkflowWithPrompt: onOpenWorkflowWithPrompt,
             onOpenArtistPage: onOpenArtistPage,
+            onOpenMusicForArtist: onOpenMusicForArtist,
             onOpenMedia: onOpenMedia,
             briefingService: briefingService
         )
     }
 }
 
-private enum HomeSectionAnchor: String {
-    case release
-    case video
-}
-
-
 struct HomeViewContent: View {
     var onOpenChats: (() -> Void)?
     @StateObject private var briefingStore: HomeFounderBriefingStore
     var onOpenMedia: ((Bool) -> Void)?
     @StateObject private var viewModel = HomeViewModel()
-    @StateObject private var audioPlayerManager = AudioPlayerManager()
+    @EnvironmentObject private var audioPlayerManager: MusicPreviewSession
     @StateObject private var videoPlaybackManager = HomeInlineVideoPlaybackManager()
     @State private var sheetPresentation = SkydownQueuedPresentation<HomePresentedSheet>()
     @State private var fullscreenVideoTarget: HomeFullscreenVideoTarget?
     @State private var originalVideoViewerTarget: HomeOriginalVideoViewerTarget?
     @State private var hasLoadedInitialHomeContent = false
+    @State private var homeComposition = HomeCompositionState()
     @State private var isQuickActionCoolingDown = false
     @EnvironmentObject private var authManager: AuthManager
     @Environment(\.colorScheme) private var colorScheme
@@ -91,6 +90,7 @@ struct HomeViewContent: View {
     let onOpenWorkflow: (() -> Void)?
     let onOpenWorkflowWithPrompt: ((String) -> Void)?
     let onOpenArtistPage: ((String) -> Void)?
+    let onOpenMusicForArtist: ((String) -> Void)?
 
     init(
         onOpenChats: (() -> Void)? = nil,
@@ -102,6 +102,7 @@ struct HomeViewContent: View {
         onOpenWorkflow: (() -> Void)? = nil,
         onOpenWorkflowWithPrompt: ((String) -> Void)? = nil,
         onOpenArtistPage: ((String) -> Void)? = nil,
+        onOpenMusicForArtist: ((String) -> Void)? = nil,
         onOpenMedia: ((Bool) -> Void)? = nil,
         briefingService: any FounderBriefingServing = FirebaseFounderBriefingService()
     ) {
@@ -114,8 +115,14 @@ struct HomeViewContent: View {
         self.onOpenWorkflow = onOpenWorkflow
         self.onOpenWorkflowWithPrompt = onOpenWorkflowWithPrompt
         self.onOpenArtistPage = onOpenArtistPage
+        self.onOpenMusicForArtist = onOpenMusicForArtist
         self.onOpenMedia = onOpenMedia
         _briefingStore = StateObject(wrappedValue: HomeFounderBriefingStore(service: briefingService))
+    }
+
+    private var workspaceRequiresAttention: Bool {
+        viewModel.syncPaused || !(viewModel.recoverableError?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ?? true)
+            || briefingStore.modeInFlight != nil || (briefingStore.feedbackStyle == .error && !(briefingStore.feedbackMessage?.isEmpty ?? true))
     }
 
     var body: some View {
@@ -132,93 +139,89 @@ struct HomeViewContent: View {
                         LazyVStack(alignment: .leading, spacing: SkydownLayout.sectionSpacing) {
                             let scrollAnimation = SkydownMotion.preferredSmoothScroll(accessibilityReduceMotion: reduceMotion)
                             let openReleaseSection = {
+                                homeComposition.showsVideo = false
                                 if let onOpenMedia {
-                                    audioPlayerManager.stop()
                                     videoPlaybackManager.stop()
                                     onOpenMedia(false)
                                     return
                                 }
                                 withAnimation(scrollAnimation) {
-                                    proxy.scrollTo(HomeSectionAnchor.release.rawValue, anchor: .top)
+                                    proxy.scrollTo("home.media", anchor: .top)
                                 }
                             }
                             let openVideoSection = {
+                                homeComposition.showsVideo = true
                                 if let onOpenMedia {
-                                    audioPlayerManager.stop()
+                                    audioPlayerManager.pause()
                                     videoPlaybackManager.stop()
                                     onOpenMedia(true)
                                     return
                                 }
                                 withAnimation(scrollAnimation) {
-                                    proxy.scrollTo(HomeSectionAnchor.video.rawValue, anchor: .top)
+                                    proxy.scrollTo("home.media", anchor: .top)
                                 }
                             }
                             VStack(alignment: .leading, spacing: SkydownLayout.sectionSpacing) {
-                                Spacer()
-                                    .frame(height: 4)
                                 HomeHeroIntroCard(
                                     viewModel: viewModel,
                                     colorScheme: colorScheme,
-                                    onOpenProfile: onOpenProfile,
-                                    onOpenTrack: openReleaseSection,
-                                    onOpenVideo: openVideoSection,
+                                    onOpenTrack: {
+                                        if let track = viewModel.featuredTrack {
+                                            audioPlayerManager.focusForNavigation(track, artist: track.artistName ?? "")
+                                        }
+                                        openReleaseSection()
+                                    },
+                                    onOpenArtistPage: onOpenArtistPage.map { open in
+                                        { artist in
+                                            videoPlaybackManager.stop()
+                                            open(artist)
+                                        }
+                                    },
+                                    onOpenMusicForArtist: onOpenMusicForArtist.map { open in
+                                        { artist in
+                                            if let track = viewModel.featuredTrack,
+                                               musicArtistKey(canonicalZweizweiArtistName(track.artistName ?? "")) == musicArtistKey(canonicalZweizweiArtistName(artist)) {
+                                                audioPlayerManager.focusForNavigation(track, artist: artist)
+                                            }
+                                            videoPlaybackManager.stop()
+                                            open(artist)
+                                        }
+                                    },
                                     hidesThirdPartyMediaSurfaces: AppleReviewCompliance.hidesThirdPartyMediaSurfaces
                                 )
-                                .padding(.vertical, 4)
-                                .homeReveal(0)
+                                .padding(.horizontal, -layout.horizontalPadding)
 
-                                if let onOpenChats {
-                                    HomeChatEntry(colorScheme: colorScheme, action: onOpenChats)
-                                }
-
-                                HomeUtilityRow(
+                                HomeDestinationAccess(
                                     colorScheme: colorScheme,
-                                    onOpenMusic: openReleaseSection,
+                                    hidesThirdPartyMediaSurfaces: AppleReviewCompliance.hidesThirdPartyMediaSurfaces,
                                     onOpenVideo: openVideoSection,
-                                    onOpenMerch: onOpenShop ?? onOpenCart,
-                                    onOpenSettings: onOpenSettings,
-                                    hidesThirdPartyMediaSurfaces: AppleReviewCompliance.hidesThirdPartyMediaSurfaces
+                                    onOpenShop: onOpenShop ?? onOpenCart,
+                                    onOpenStudio: onOpenArtistPage.map { open in { open("NICMA STUDIO") } }
                                 )
-
-                                if !AppleReviewCompliance.hidesThirdPartyMediaSurfaces {
-                                    HomeServicesOverview(
-                                        colorScheme: colorScheme,
-                                        onOpenMerch: onOpenShop ?? onOpenCart,
-                                        onOpenStudio: onOpenArtistPage.map { open in { open("NICMA STUDIO") } }
-                                    )
-                                }
 
                                 if !AppleReviewCompliance.hidesThirdPartyMediaSurfaces {
                                     HomeMediaClusterSection(
                                         colorScheme: colorScheme,
+                                        showsVideo: $homeComposition.showsVideo,
                                         viewModel: viewModel,
                                         playbackManager: audioPlayerManager,
                                         videoPlaybackManager: videoPlaybackManager,
                                         onOpenVideoHub: openVideoHubFromMediaCluster(video:),
                                         onOpenOriginal: openOriginalFromMediaCluster(video:)
                                     )
+                                    .id("home.media")
                                     .homeReveal(3)
                                 }
 
-                                if !AppleReviewCompliance.hidesThirdPartyMediaSurfaces {
-                                    DisclosureGroup(AppLocalized.text("home.artist_links.title", fallback: "Artist links")) {
-                                    HomeArtistSocialLinksRow(
-                                        colorScheme: colorScheme,
-                                        onOpenArtistPage: { artistName in
-                                            if let onOpenArtistPage {
-                                                onOpenArtistPage(artistName)
-                                            } else {
-                                                openReleaseSection()
-                                            }
-                                        }
-                                    )
-                                    .homeReveal(3)
-                                    }
-                                    .font(.subheadline.weight(.semibold))
-                                    .tint(AppColors.accent(for: colorScheme))
-                                    .accessibilityIdentifier("home.artist_links.expand")
+                                if let onOpenChats {
+                                    HomeChatEntry(colorScheme: colorScheme, action: onOpenChats)
                                 }
 
+                                HomeWorkspaceDisclosure(
+                                    colorScheme: colorScheme,
+                                    isExpanded: $homeComposition.workspaceExpanded,
+                                    requiresAttention: workspaceRequiresAttention
+                                ) {
                                 HomeProductivityOverviewSection(
                                     colorScheme: colorScheme,
                                     remindersToday: viewModel.dueTodayReminders,
@@ -262,6 +265,20 @@ struct HomeViewContent: View {
                                     }
                                 )
                                 .homeReveal(4)
+                                }
+
+                                if !AppleReviewCompliance.hidesThirdPartyMediaSurfaces {
+                                    HomeWorldDisclosure(colorScheme: colorScheme,
+                                        isExpanded: $homeComposition.worldExpanded,
+                                        artistLinksExpanded: $homeComposition.artistLinksExpanded,
+                                        onOpenMerch: onOpenShop ?? onOpenCart,
+                                        onOpenStudio: onOpenArtistPage.map { open in { open("NICMA STUDIO") } },
+                                        onOpenArtist: { artist in
+                                            videoPlaybackManager.stop()
+                                            if let onOpenArtistPage { onOpenArtistPage(artist) }
+                                            else { openReleaseSection() }
+                                        })
+                                }
                             }
                             .background {
                                 LinearGradient(
@@ -279,7 +296,7 @@ struct HomeViewContent: View {
                         }
                         .frame(maxWidth: contentWidth, alignment: .leading)
                         .padding(.horizontal, layout.horizontalPadding)
-                        .padding(.top, SkydownLayout.screenTopPadding * 0.5)
+                        .padding(.top, 0)
                         .padding(.bottom, SkydownLayout.screenBottomPadding)
                         .frame(maxWidth: .infinity)
                     }
@@ -290,7 +307,6 @@ struct HomeViewContent: View {
             .scrollBounceBehavior(.basedOnSize, axes: .vertical)
             .refreshable {
                 viewModel.refresh()
-                SkydownHaptics.notification(.success)
             }
             .background {
                 AppColors.screenGradient(
@@ -305,7 +321,6 @@ struct HomeViewContent: View {
                             (briefingStore.feedbackStyle == .error ? .failure : .idle)
                     )
                 }
-                .overlay { HomeMapBackdrop(colorScheme: colorScheme) }
                 .ignoresSafeArea()
             }
             .navigationTitle("22kydwn")
@@ -334,7 +349,6 @@ struct HomeViewContent: View {
                             expandToFullWidth: false,
                             action: onOpenWorkflow
                         )
-                        .skydownInteractiveFeedback()
                         .accessibilityLabel(AppLocalized.text("home.toolbar.workflow", fallback: "Open automations"))
                     }
                     AppSessionToolbarActions(
@@ -351,12 +365,21 @@ struct HomeViewContent: View {
                 viewModel.refresh()
             }
             .onDisappear {
-                audioPlayerManager.stop()
                 videoPlaybackManager.stop()
             }
         }
         .onChange(of: authManager.userSession?.id) { _, _ in
             briefingStore.invalidate()
+        }
+        .onChange(of: authManager.currentSessionIdentity) { _, _ in
+            homeComposition = HomeCompositionState()
+            if let sheet = activePresentedSheetBinding.wrappedValue,
+               [.reminderComposer, .taskComposer, .noteComposer].contains(sheet) {
+                activePresentedSheetBinding.wrappedValue = nil
+            }
+        }
+        .onChange(of: briefingStore.feedbackMessage) { _, message in
+            if !(message?.isEmpty ?? true) { homeComposition.workspaceExpanded = true }
         }
         .onChange(of: authManager.userSession?.isPlatformOwner) { _, isOwner in
             if isOwner != true { briefingStore.invalidate() }
@@ -366,26 +389,43 @@ struct HomeViewContent: View {
                 switch sheet {
                 case .nicmaProducer: NicmaProducerView { activePresentedSheetBinding.wrappedValue = nil }
                 case .reminderComposer:
+                    let expectedSession = authManager.currentSessionIdentity
+                    let expectedUID = authManager.userSession?.id
                     HomeReminderComposerSheet(
                         colorScheme: colorScheme,
-                        onCreate: { title, dueAt in
-                            try await viewModel.createReminder(title: title, dueAt: dueAt)
+                        onCreate: { request in
+                            guard let expectedUID, expectedSession == authManager.currentSessionIdentity else { throw CancellationError() }
+                            try await viewModel.createReminder(title: request.title, dueAt: request.dueAt,
+                                requestID: request.id, expectedUID: expectedUID,
+                                isCurrentSession: { expectedSession == authManager.currentSessionIdentity && expectedUID == authManager.userSession?.id },
+                                requestTimezone: request.timezone)
                         }
                     )
+                    .id(expectedSession)
                 case .taskComposer:
+                    let expectedSession = authManager.currentSessionIdentity
+                    let expectedUID = authManager.userSession?.id
                     HomeTaskComposerSheet(
                         colorScheme: colorScheme,
                         onCreate: { title, details, dueAt in
-                            try await viewModel.createTask(title: title, details: details, dueAt: dueAt)
+                            guard let expectedUID, expectedSession == authManager.currentSessionIdentity else { throw CancellationError() }
+                            try await viewModel.createTask(title: title, details: details, dueAt: dueAt,
+                                expectedUID: expectedUID, isCurrentSession: { expectedSession == authManager.currentSessionIdentity && expectedUID == authManager.userSession?.id })
                         }
                     )
+                    .id(expectedSession)
                 case .noteComposer:
+                    let expectedSession = authManager.currentSessionIdentity
+                    let expectedUID = authManager.userSession?.id
                     HomeNoteComposerSheet(
                         colorScheme: colorScheme,
                         onCreate: { title, content in
-                            try await viewModel.createNote(title: title, content: content)
+                            guard let expectedUID, expectedSession == authManager.currentSessionIdentity else { throw CancellationError() }
+                            try await viewModel.createNote(title: title, content: content,
+                                expectedUID: expectedUID, isCurrentSession: { expectedSession == authManager.currentSessionIdentity && expectedUID == authManager.userSession?.id })
                         }
                     )
+                    .id(expectedSession)
                 case .reminderManager:
                     HomeReminderManagerSheet(
                         colorScheme: colorScheme,
@@ -513,7 +553,7 @@ struct HomeViewContent: View {
             return video.embedURL.trimmingCharacters(in: .whitespacesAndNewlines)
         }()
         guard !urlString.isEmpty, let url = URL(string: urlString) else { return }
-        audioPlayerManager.stop()
+        audioPlayerManager.pause()
         videoPlaybackManager.stop()
         activePresentedSheetBinding.wrappedValue = nil
         originalVideoViewerTarget = HomeOriginalVideoViewerTarget(
@@ -523,7 +563,7 @@ struct HomeViewContent: View {
     }
 
     private func stopAllMediaPlayback() {
-        audioPlayerManager.stop()
+        audioPlayerManager.pause()
         videoPlaybackManager.stop()
     }
 
@@ -574,21 +614,6 @@ struct HomeViewContent: View {
         }
         openOriginalVideo(video)
     }
-}
-
-@MainActor
-private func homeTrackedSignalCount(_ viewModel: HomeViewModel) -> Int {
-    [viewModel.featuredTrack != nil, viewModel.featuredVideo != nil]
-        .filter { $0 }
-        .count
-}
-
-@MainActor
-private func homeCommandPriorityTarget(_ viewModel: HomeViewModel) -> String {
-    if viewModel.featuredTrack == nil { return "music" }
-    if viewModel.featuredVideo == nil { return "visuals" }
-    let hour = Calendar.current.component(.hour, from: Date())
-    return hour < 12 ? "music" : "visuals"
 }
 
 private enum HomePresentedSheet: String, Identifiable, Equatable {

@@ -64,7 +64,6 @@ struct VideoEquipmentDetailSheet: View {
                         expandToFullWidth: false,
                         action: { dismiss() }
                     )
-                    .skydownInteractiveFeedback()
                 }
             }
         }

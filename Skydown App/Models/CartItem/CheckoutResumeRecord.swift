@@ -18,6 +18,14 @@ struct CheckoutResumeRecord: Codable {
     var checkoutRequestID: String?
     var requestProtocolVersion: Int?
 
+    /// Only the expected hosted payment origin may be offered as a resume destination.
+    var validatedCheckoutURL: URL? {
+        guard let checkoutURL, let url = URL(string: checkoutURL),
+              url.scheme == "https", url.host == "checkout.stripe.com",
+              url.user == nil, url.password == nil, url.port == nil || url.port == 443 else { return nil }
+        return url
+    }
+
     init(ownerUID: String, cart: [CartItem]) {
         schema = 1
         self.ownerUID = ownerUID

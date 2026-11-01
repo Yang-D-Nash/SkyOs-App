@@ -27,23 +27,6 @@ struct HomeSectionBanner: View {
     }
 }
 
-private struct HomeStatusCapsule: View {
-    let title: String
-    let accent: Color
-    let isActive: Bool
-    let colorScheme: ColorScheme
-
-    var body: some View {
-        Text(title)
-            .font(.caption2.weight(.semibold))
-            .foregroundColor(isActive ? accent : AppColors.secondaryText(for: colorScheme))
-            .padding(.horizontal, 9)
-            .padding(.vertical, 6)
-            .background(Capsule(style: .continuous).fill(accent.opacity(isActive ? 0.14 : 0.08)))
-            .overlay(Capsule(style: .continuous).stroke(accent.opacity(isActive ? 0.26 : 0.12), lineWidth: 1))
-    }
-}
-
 // Moved as-is from legacy Home container for ownership cleanup.
 struct HomeDailyOpsStrip: View {
     let colorScheme: ColorScheme

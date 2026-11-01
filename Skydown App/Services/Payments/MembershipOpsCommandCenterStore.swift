@@ -1,5 +1,5 @@
 import Foundation
-import FirebaseFunctions
+import Combine
 
 struct MembershipOpsRecommendationRow: Identifiable, Equatable {
     let id: String
@@ -16,6 +16,7 @@ final class MembershipOpsCommandCenterStore: ObservableObject {
     static let shared = MembershipOpsCommandCenterStore()
 
     @Published private(set) var isLoading = false
+    @Published private(set) var accessRevision = 0
     @Published private(set) var dashboard: [String: Any] = [:]
     @Published private(set) var timeseries: [String: Any] = [:]
     @Published private(set) var recommendations: [MembershipOpsRecommendationRow] = []
@@ -25,9 +26,25 @@ final class MembershipOpsCommandCenterStore: ObservableObject {
     @Published private(set) var hygiene: [String: Any] = [:]
     @Published private(set) var lastErrorMessage: String?
 
-    private let functions = Functions.functions(region: "us-central1")
+    private let service: any MembershipOpsServing
+    private let currentUID: () -> String?
+    private var ownerObserver: NSObjectProtocol?
+    init(service: (any MembershipOpsServing)? = nil,
+         currentUID: @escaping () -> String? = { FirebaseMembershipOpsService.currentUID }) {
+        self.service = service ?? FirebaseMembershipOpsService()
+        self.currentUID = currentUID
+        ownerObserver = OwnerSessionContext.observe { [weak self] in
+            guard let self else { return }
+            isLoading = false; dashboard = [:]; timeseries = [:]; recommendations = []
+            simulations = [:]; learnings = [:]; timeline = [:]; hygiene = [:]; lastErrorMessage = nil
+            accessRevision += 1
+        }
+    }
+    deinit { if let ownerObserver { NotificationCenter.default.removeObserver(ownerObserver) } }
 
     func refreshAll() async {
+        guard !isLoading else { return }
+        let revision = OwnerSessionContext.revision
         isLoading = true
         lastErrorMessage = nil
         do {
@@ -44,6 +61,7 @@ final class MembershipOpsCommandCenterStore: ObservableObject {
             let hygieneData = try await hygieneResult
             let timelineData = try await fetchMap(callable: "getMembershipLifecycleTimeline", payload: ["range": "30d"])
 
+            guard revision == OwnerSessionContext.revision else { return }
             dashboard = dashboardData
             timeseries = timeseriesData
             learnings = learningsData
@@ -63,6 +81,7 @@ final class MembershipOpsCommandCenterStore: ObservableObject {
                 simulations = [:]
             }
         } catch {
+            guard revision == OwnerSessionContext.revision else { return }
             lastErrorMessage = error.localizedDescription
         }
         isLoading = false
@@ -162,8 +181,19 @@ final class MembershipOpsCommandCenterStore: ObservableObject {
     }
 
     private func fetchMap(callable: String, payload: [String: Any]) async throws -> [String: Any] {
-        let result = try await functions.invokeCallable(callable, payload: payload)
-        return result.data as? [String: Any] ?? [:]
+        let revision = OwnerSessionContext.revision
+        let uid = currentUID()
+        guard uid != nil, !Task.isCancelled else { throw CancellationError() }
+        let result: [String: Any]
+        do { result = try await service.call(callable, payload: payload) }
+        catch {
+            guard revision == OwnerSessionContext.revision, currentUID() == uid else { throw CancellationError() }
+            if MerchOwnerAccessFailure.isDenied(error) { OwnerSessionContext.invalidate(); throw CancellationError() }
+            throw error
+        }
+        guard !Task.isCancelled, revision == OwnerSessionContext.revision,
+              currentUID() == uid else { throw CancellationError() }
+        return result
     }
 
     private func decodeRecommendations(_ payload: [String: Any]) -> [MembershipOpsRecommendationRow] {

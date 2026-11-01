@@ -1,4 +1,5 @@
 package com.nash.skyos.ui.viewmodel
+import com.nash.skyos.ui.model.forAccountChange
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -84,6 +85,7 @@ class AgentViewModel : ViewModel() {
     val uiState: StateFlow<AgentUiState> = _uiState.asStateFlow()
 
     private var currentUserId: String? = null
+    private var accountGeneration = 0L
     private var currentUserKey: String? = null
     private var currentQuotaPlan: UserQuotaPlan = UserQuotaPlan.Free
     private var currentHistoryRetentionDays: Int = UserRole.User.defaultAiHistoryRetentionDays
@@ -161,6 +163,7 @@ class AgentViewModel : ViewModel() {
                 ManusByosPreferences.setUserMode(user?.id)
                 if (userKey != currentUserKey || userId != currentUserId) {
                     invalidateConversation(cancelActiveWork = true)
+                    _uiState.update { it.forAccountChange(advanceRevision = currentUserKey != null) }
                     remoteHistoryListener?.remove()
                     remoteHistoryListener = null
                     taskListener?.remove()
@@ -170,9 +173,12 @@ class AgentViewModel : ViewModel() {
                     currentUserId = userId
                     currentUserKey = userKey
                     currentSessionId = null
+                    accountGeneration++
+                    val accountRevision = accountGeneration
                     restoreSocialSetupDraft()
                     if (!userId.isNullOrBlank()) {
                         taskListener = taskRepository.observeTasks(userId) { result ->
+                            if (userId != currentUserId || accountRevision != accountGeneration) return@observeTasks
                             result.onSuccess { tasks ->
                                 _uiState.update { it.copy(tasks = tasks, tasksErrorMessage = null) }
                             }.onFailure { error ->
@@ -182,6 +188,7 @@ class AgentViewModel : ViewModel() {
                             }
                         }
                         noteListener = noteRepository.observeNotes(userId) { result ->
+                            if (userId != currentUserId || accountRevision != accountGeneration) return@observeNotes
                             result.onSuccess { notes ->
                                 _uiState.update { it.copy(notes = notes, notesErrorMessage = null) }
                             }.onFailure { error ->

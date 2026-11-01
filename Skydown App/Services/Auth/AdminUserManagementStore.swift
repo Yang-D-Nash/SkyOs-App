@@ -1,11 +1,8 @@
 import Foundation
 import FirebaseFirestore
 import FirebaseFunctions
+import FirebaseAuth
 
-protocol AdminUserManagementServicing {
-    func observeUsers(_ onChange: @escaping @MainActor (Result<[User], Error>) -> Void) -> () -> Void
-    func updateUser(_ user: User) async throws
-}
 
 final class FirestoreAdminUserManagementService: AdminUserManagementServicing {
     private let firestore: Firestore
@@ -41,6 +38,13 @@ final class FirestoreAdminUserManagementService: AdminUserManagementServicing {
     }
 
     func updateUser(_ user: User) async throws {
+        let revision = await OwnerSessionContext.revision
+        let actorUID = Auth.auth().currentUser?.uid
+        func validate() async throws {
+            guard actorUID != nil, Auth.auth().currentUser?.uid == actorUID,
+                  await OwnerSessionContext.revision == revision else { throw CancellationError() }
+        }
+        try await validate()
         guard let userID = user.id, !userID.isEmpty else {
             throw NSError(
                 domain: "AdminUserManagementStore",
@@ -49,63 +53,32 @@ final class FirestoreAdminUserManagementService: AdminUserManagementServicing {
             )
         }
 
-        let requestedRole = user.resolvedRole
-        let canonicalTarget: ManagedUserRoleSyncResult
         do {
-            let response = try await functions.invokeCallable("setUserRole", payload: [
-                    "uid": userID,
-                    "role": requestedRole.rawValue
-                ])
-            canonicalTarget = ManagedUserRoleSyncResult(response.data, fallbackUID: userID, fallbackRole: requestedRole)
+            let response = try await functions.invokeCallable("setManagedUserSettings", payload: [
+                "uid": userID, "role": user.resolvedRole.rawValue,
+                "expectedRevision": user.managedSettingsRevision ?? 0,
+                "settings": [
+                    "quotaPlan": user.resolvedQuotaPlan.rawValue,
+                    "aiAccessEnabled": user.aiAccessEnabled,
+                    "aiTextRequestsPerDay": user.aiTextRequestsPerDay,
+                    "aiVisualRequestsPerDay": user.aiVisualRequestsPerDay,
+                    "aiAgentRequestsPerDay": user.aiAgentRequestsPerDay,
+                    "aiHistoryRetentionDays": user.resolvedAIHistoryRetentionDays,
+                    "canManageMusicCatalog": user.canManageMusicCatalog,
+                    "canManageVideoCatalog": user.canManageVideoCatalog,
+                    "canModerateProfiles": user.canModerateProfiles
+                ]
+            ])
+            try await validate()
+            guard let data = response.data as? [String: Any], data["uid"] as? String == userID,
+                  data["settingsApplied"] as? Bool == true, data["claimsSynced"] as? Bool == true else {
+                throw URLError(.cannotParseResponse)
+            }
         } catch {
+            try await validate()
+            if MerchOwnerAccessFailure.isDenied(error) { await OwnerSessionContext.invalidate() }
             throw readableManagedUserUpdateError(error)
         }
-
-        let resolvedRole = canonicalTarget.role
-        let resolvedQuotaPlan = resolvedRole == requestedRole
-            ? user.resolvedQuotaPlan
-            : UserQuotaPlan.defaultPlan(for: resolvedRole)
-
-        let payload: [String: Any] = [
-            "email": user.email.trimmingCharacters(in: .whitespacesAndNewlines).lowercased(),
-            "registrationDateEpochMillis": user.registrationDateEpochMillis,
-            "role": resolvedRole.rawValue,
-            "isAdmin": resolvedRole.hasStaffAccess,
-            "quotaPlan": resolvedQuotaPlan.rawValue,
-            "aiAccessEnabled": user.aiAccessEnabled,
-            "aiTextRequestsPerDay": max(1, user.aiTextRequestsPerDay),
-            "aiVisualRequestsPerDay": max(1, user.aiVisualRequestsPerDay),
-            "aiAgentRequestsPerDay": max(1, user.aiAgentRequestsPerDay),
-            "aiHistoryRetentionDays": user.resolvedAIHistoryRetentionDays,
-            "canManageMusicCatalog": user.canManageMusicCatalog,
-            "canManageVideoCatalog": user.canManageVideoCatalog,
-            "canModerateProfiles": user.canModerateProfiles,
-            "updatedAt": FieldValue.serverTimestamp()
-        ]
-
-        do {
-            try await firestore.collection(collectionName).document(canonicalTarget.uid).setData(payload, merge: true)
-        } catch {
-            throw readableManagedUserUpdateError(error)
-        }
-    }
-}
-
-private struct ManagedUserRoleSyncResult {
-    let uid: String
-    let role: UserRole
-
-    init(_ rawData: Any, fallbackUID: String, fallbackRole: UserRole) {
-        let data = rawData as? [String: Any]
-        let returnedUID = (data?["uid"] as? String)?
-            .trimmingCharacters(in: .whitespacesAndNewlines)
-        let returnedRoleRaw = (data?["role"] as? String)?
-            .trimmingCharacters(in: .whitespacesAndNewlines)
-            .lowercased()
-        let returnedRole = returnedRoleRaw.flatMap { UserRole(rawValue: $0) }
-
-        uid = (returnedUID?.isEmpty == false ? returnedUID! : fallbackUID)
-        role = returnedRole ?? fallbackRole
     }
 }
 
@@ -116,11 +89,16 @@ private func readableManagedUserUpdateError(_ error: Error) -> Error {
         let message: String
         switch code {
         case .notFound:
-            message = "Konto nicht gefunden. Dieses Profil hat keinen aktiven Login mehr. Bitte neu registrieren oder das alte Profil entfernen."
+            message = "Serverfunktion oder Zielkonto nicht verfügbar. Bereitstellung und Konto-ID prüfen; kein Profil löschen oder automatisch neu anlegen."
         case .permissionDenied:
             message = "Rollen duerfen nur vom festen Owner-Konto geaendert werden. Bitte als Owner erneut anmelden."
         case .failedPrecondition:
-            message = "Sicherheitscheck fehlgeschlagen. Bitte die App neu oeffnen und die Aktion auf einem echten Geraet erneut probieren. Bei Debug- oder Simulator-Builds muss das App-Check-Debug-Token in Firebase hinterlegt sein."
+            let details = nsError.userInfo[FunctionsErrorDetailsKey] as? [String: Any]
+            message = details?["projectionBlocked"] as? Bool == true
+                ? "Rollenabgleich läuft oder sein Ausgang ist unklar. Nicht erneut senden; Ownerdiagnose erforderlich."
+                : details?["entitlementChanged"] as? Bool == true
+                ? "Rolle synchronisiert, Abo inzwischen beendet. Das Kontingent wurde sicher auf free begrenzt. Bitte Serverstand neu laden."
+                : "Abschluss nicht bestaetigt. Serverstand neu laden. Bei ausstehender Rollensynchronisierung identische Einstellungen erneut bestaetigen; keine andere Rolle setzen."
         case .unauthenticated:
             message = "Bitte neu anmelden und das Konto danach erneut speichern."
         default:
@@ -209,59 +187,12 @@ private func mapManagedUser(document: QueryDocumentSnapshot) -> User? {
             ?? resolvedQuotaPlan.aiHistoryRetentionDays,
         canManageMusicCatalog: (data["canManageMusicCatalog"] as? Bool) ?? (resolvedRole == .owner),
         canManageVideoCatalog: (data["canManageVideoCatalog"] as? Bool) ?? (resolvedRole == .owner),
-        canModerateProfiles: (data["canModerateProfiles"] as? Bool) ?? (resolvedRole == .owner)
+        canModerateProfiles: (data["canModerateProfiles"] as? Bool) ?? (resolvedRole == .owner),
+        managedSettingsRevision: (data["managedSettingsRevision"] as? NSNumber)?.intValue,
+        managedRoleSyncStatus: data["managedRoleSyncStatus"] as? String
     )
 }
 
-@MainActor
-final class AdminUserManagementStore: ObservableObject {
-    static let shared = AdminUserManagementStore()
-
-    @Published private(set) var users: [User] = []
-    @Published private(set) var lastErrorMessage: String?
-
-    private let service: AdminUserManagementServicing
-    private var stopObserving: (() -> Void)?
-    private var isObserving = false
-
-    init(service: AdminUserManagementServicing = FirestoreAdminUserManagementService()) {
-        self.service = service
-    }
-
-    func configureObservation(isAdmin: Bool) {
-        guard isAdmin else {
-            stopObserving?()
-            stopObserving = nil
-            isObserving = false
-            users = []
-            lastErrorMessage = nil
-            return
-        }
-
-        guard !isObserving else { return }
-        isObserving = true
-        stopObserving?()
-        stopObserving = service.observeUsers { [weak self] result in
-            guard let self else { return }
-
-            switch result {
-            case .success(let users):
-                self.users = users
-                self.lastErrorMessage = nil
-            case .failure(let error):
-                self.lastErrorMessage = error.localizedDescription
-            }
-        }
-    }
-
-    func save(_ user: User) async throws {
-        try await service.updateUser(user)
-    }
-
-    deinit {
-        stopObserving?()
-    }
-}
 
 private func sortUsers(lhs: User, rhs: User) -> Bool {
     let leftRoleRank = roleSortRank(lhs.resolvedRole)

@@ -11,6 +11,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material3.AlertDialog
@@ -25,24 +26,30 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.nash.skyos.ui.theme.skydownErrorContainer
 
 @Composable
 fun DirectChatNotice(message: String) {
     var expanded by remember(message) { mutableStateOf(false) }
-    Surface(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-        color = MaterialTheme.colorScheme.error.copy(alpha = 0.08f), contentColor = MaterialTheme.colorScheme.error,
-        shape = RoundedCornerShape(14.dp)) {
+    Surface(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp).semantics { liveRegion = LiveRegionMode.Polite },
+        color = MaterialTheme.colorScheme.skydownErrorContainer(), contentColor = MaterialTheme.colorScheme.error,
+        shape = RoundedCornerShape(14.dp), border = BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.35f))) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Icon(Icons.Default.ErrorOutline, null, Modifier.size(20.dp))
-                Text("Aktion nicht abgeschlossen", style = MaterialTheme.typography.titleSmall)
+                Text("Aktion nicht bestätigt", style = MaterialTheme.typography.titleSmall, modifier = Modifier.semantics { heading() })
             }
             SelectionContainer { Text(message, style = MaterialTheme.typography.bodySmall, maxLines = 3) }
+            Text("Prüfe die Erklärung, bevor du erneut sendest oder eine Aktion wiederholst.", style = MaterialTheme.typography.bodySmall)
             TextButton(onClick = { expanded = true }) { Text("Details anzeigen") }
         }
     }
-    if (expanded) AlertDialog(onDismissRequest = { expanded = false }, title = { Text("Aktion nicht abgeschlossen") },
+    if (expanded) AlertDialog(onDismissRequest = { expanded = false }, title = { Text("Aktion nicht bestätigt") },
         text = { SelectionContainer { Text(message, modifier = Modifier.heightIn(max = 360.dp).verticalScroll(rememberScrollState())) } },
         confirmButton = { TextButton(onClick = { expanded = false }) { Text("Schließen") } })
 }

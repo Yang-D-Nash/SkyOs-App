@@ -1,11 +1,10 @@
 package com.nash.skyos.ui.screen
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.compose.BackHandler
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.layout.Arrangement
@@ -19,7 +18,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -32,12 +30,14 @@ import androidx.compose.material.icons.filled.GraphicEq
 import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.PlayCircleFilled
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -47,15 +47,15 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
@@ -73,6 +73,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.res.stringResource
 import coil3.compose.AsyncImage
 import com.nash.skyos.R
+import com.nash.skyos.ui.component.skydownLatestReleaseDateText
 import com.nash.skyos.data.AppContainer
 import com.nash.skyos.data.ArtistPageBrand
 import com.nash.skyos.data.ArtistPageUi
@@ -80,13 +81,13 @@ import com.nash.skyos.data.ArtistPagesStore
 import com.nash.skyos.data.StudioPriceItemUi
 import com.nash.skyos.data.mediaAttributionContext
 import com.nash.skyos.ui.component.BrandArtwork
-import com.nash.skyos.ui.component.BrandHeroCard
 import com.nash.skyos.ui.component.BrandActionButton
 import com.nash.skyos.ui.component.BrandSectionBanner
 import com.nash.skyos.ui.component.EditableImageFieldCard
 import com.nash.skyos.ui.component.EditableVideoFieldCard
 import com.nash.skyos.ui.component.LocalSessionUser
 import com.nash.skyos.ui.component.SkydownCard
+import com.nash.skyos.ui.component.SkydownAtmosphereWorld
 import com.nash.skyos.ui.component.SkydownPremiumIconAction
 import com.nash.skyos.ui.component.SkydownPremiumInlineSurface
 import com.nash.skyos.ui.component.SkydownPremiumLinkSurface
@@ -96,11 +97,11 @@ import com.nash.skyos.ui.component.SkydownTopBarTitle
 import com.nash.skyos.ui.component.ToastHost
 import com.nash.skyos.ui.component.ToastType
 import com.nash.skyos.ui.component.YouTubePlayerDialog
+import com.nash.skyos.ui.component.VideoDisclosureSection
 import com.nash.skyos.ui.component.rememberSkydownReduceMotion
 import com.nash.skyos.ui.component.rememberSkydownScreenSectionSpacing
-import com.nash.skyos.ui.component.rememberUsesCompactVisualDensity
 import com.nash.skyos.ui.component.skydownContentPadding
-import com.nash.skyos.ui.component.skydownScreenBrush
+import com.nash.skyos.ui.component.skydownAtmosphereBackground
 import com.nash.skyos.ui.component.skydownTopBarColors
 import com.nash.skyos.ui.model.VideoYouTubeItem
 import com.nash.skyos.ui.theme.InstagramPink
@@ -108,12 +109,15 @@ import com.nash.skyos.ui.theme.SpotifyGreen
 import com.nash.skyos.ui.theme.skydownSecondaryBackground
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
-import androidx.media3.common.PlaybackException
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.PlayerView
 import com.skydown.shared.model.Track
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.withTimeoutOrNull
 
 private sealed class StudioPriceEditRequest {
     data object New : StudioPriceEditRequest()
@@ -129,6 +133,8 @@ fun ArtistPageScreen(
     onNicmaProfileChange: ((String) -> Unit)? = null,
 ) {
     val currentUser = LocalSessionUser.current
+    val playbackLifecycleState by androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle.currentStateFlow.collectAsState()
+    val mediaIsVisible = playbackLifecycleState.isAtLeast(androidx.lifecycle.Lifecycle.State.STARTED)
     val pages by ArtistPagesStore.pages.collectAsState()
     val context = LocalContext.current
     val density = LocalDensity.current
@@ -136,14 +142,10 @@ fun ArtistPageScreen(
     val editableImageAssetRepository = remember { AppContainer.editableImageAssetRepository }
     val mediaContext = remember(context) { context.mediaAttributionContext() }
     val coroutineScope = rememberCoroutineScope()
-    val player = remember(mediaContext) {
-        com.nash.skyos.data.createSkydownMediaPlayer(mediaContext, com.nash.skyos.data.SkydownMediaAudio.Music).apply {
-            playWhenReady = true
-        }
-    }
+    val musicPreview = com.nash.skyos.ui.component.rememberMusicPreviewSession()
+    val playback by musicPreview.state.collectAsState()
     val heroVideoPlayer = remember(mediaContext) {
         com.nash.skyos.data.createSkydownMediaPlayer(mediaContext, com.nash.skyos.data.SkydownMediaAudio.SilentVideo).apply {
-            playWhenReady = true
             repeatMode = Player.REPEAT_MODE_ONE
             volume = 0f
         }
@@ -152,13 +154,13 @@ fun ArtistPageScreen(
     val page = remember(pages, routeArtistName, brand) {
         ArtistPagesStore.pageFor(brand = brand, artistName = routeArtistName)
     }
+    val currentPageSlug by rememberUpdatedState(page.slug)
     val canEdit = ArtistPagesStore.canEdit(page, currentUser)
     // Navigation-Intent, nicht unbedingt ein evtl. falsch gespeichertes `page.artistName` aus Firestore.
     val allowsStudioPriceEditing = brand == ArtistPageBrand.Nicma &&
         routeArtistName.equals("NICMA STUDIO", ignoreCase = true)
-    val compactVisualDensity = rememberUsesCompactVisualDensity()
     val sectionSpacing = rememberSkydownScreenSectionSpacing()
-    val listState = rememberLazyListState()
+    val listState = key(page.slug) { rememberLazyListState() }
     val reduceMotion = rememberSkydownReduceMotion()
     val visualStyle = artistPageVisualStyle(brand = brand, artistName = routeArtistName)
     // Studio: kompakter Hub (Preise, Links). Music: vollwertige Artist Page (Katalog, Songs) — eigenes Firestore-Dokument `nicma-nicma-music`.
@@ -167,6 +169,10 @@ fun ArtistPageScreen(
     val postHeroScrollItemIndex = if (showNicmaProfileSwitch) 2 else 1
 
     var isEditing by rememberSaveable(page.slug) { mutableStateOf(false) }
+    var showsLeaveConfirmation by remember(page.slug) { mutableStateOf(false) }
+    var pendingLeaveAction by remember(page.slug) { mutableStateOf<(() -> Unit)?>(null) }
+    var pendingLeaveSession by remember(page.slug) { mutableStateOf<Long?>(null) }
+    var isDiscarding by remember(page.slug) { mutableStateOf(false) }
     var artistNameDraft by rememberSaveable(page.slug) { mutableStateOf(routeArtistName) }
     var taglineDraft by rememberSaveable(page.slug) { mutableStateOf(page.tagline.orEmpty()) }
     var bioDraft by rememberSaveable(page.slug) { mutableStateOf(page.bio.orEmpty()) }
@@ -185,12 +191,7 @@ fun ArtistPageScreen(
     var isLoadingTracks by remember(page.slug) { mutableStateOf(true) }
     var tracksError by remember(page.slug) { mutableStateOf<String?>(null) }
     var selectedTrackId by rememberSaveable(page.slug) { mutableStateOf<Int?>(null) }
-    var currentPreviewUrl by remember(page.slug) { mutableStateOf<String?>(null) }
-    var currentlyPlayingId by remember(page.slug) { mutableStateOf<Int?>(null) }
-    var isActuallyPlaying by remember { mutableStateOf(false) }
-    var playbackFailed by remember { mutableStateOf(false) }
-    var isMiniBarDismissed by rememberSaveable(page.slug) { mutableStateOf(false) }
-    var miniBarHeightPx by remember(page.slug) { mutableStateOf(0) }
+    var miniBarHeightPx by remember(page.slug) { mutableIntStateOf(0) }
     var selectedYouTubeItem by remember(page.slug) { mutableStateOf<VideoYouTubeItem?>(null) }
     var pendingImageTarget by remember { mutableStateOf<ArtistPageImageTarget?>(null) }
     var activeImageUploadTarget by remember { mutableStateOf<ArtistPageImageTarget?>(null) }
@@ -248,14 +249,9 @@ fun ArtistPageScreen(
         }
     }
 
-    val spotlightTrack = remember(tracks, selectedTrackId) {
-        tracks.firstOrNull { it.trackId == selectedTrackId } ?: tracks.firstOrNull()
-    }
-    val nowPlayingTrack = remember(tracks, currentlyPlayingId) {
-        val playingId = currentlyPlayingId ?: return@remember null
-        tracks.firstOrNull { it.trackId == playingId }
-    }
-    val miniBarTrack = if (isMiniBarDismissed) null else nowPlayingTrack
+    val spotlightTrack = playback.track?.takeIf { playback.belongsTo(routeArtistName, tracks) }
+        ?: tracks.firstOrNull { it.trackId == selectedTrackId } ?: tracks.firstOrNull()
+    val miniBarTrack = playback.track
 
     val currentEditableImageUrl: (ArtistPageImageTarget) -> String = { target ->
         when (target) {
@@ -299,7 +295,9 @@ fun ArtistPageScreen(
         isEditing = true
     }
 
-    fun discardEditing() {
+    fun discardEditing(onDiscarded: (() -> Unit)? = null) {
+        val discardedPageSlug = page.slug
+        val discardedSession = com.nash.skyos.data.AppSessionStore.sessionGeneration.value
         val cleanupUrls = temporaryUploadedAssetUrls.toList()
         temporaryUploadedAssetUrls.clear()
         resetDraftsFromPage()
@@ -307,16 +305,41 @@ fun ArtistPageScreen(
         activeImageUploadTarget = null
         isUploadingHeroVideo = false
         isEditing = false
-        if (cleanupUrls.isNotEmpty()) {
-            coroutineScope.launch {
-                cleanupUrls.forEach { assetUrl ->
-                    runCatching { editableImageAssetRepository.deleteAsset(assetUrl) }
-                }
-            }
-        }
         feedbackMessage = resources.getString(R.string.artist_feedback_changes_discarded)
         feedbackType = ToastType.Info
+        if (cleanupUrls.isNotEmpty()) {
+            isDiscarding = true
+            coroutineScope.launch {
+                try {
+                    withTimeoutOrNull(8_000) {
+                        cleanupUrls.forEach { assetUrl ->
+                            ensureActive()
+                            if (currentPageSlug != discardedPageSlug ||
+                                com.nash.skyos.data.AppSessionStore.sessionGeneration.value != discardedSession) return@withTimeoutOrNull
+                            runCatching { editableImageAssetRepository.deleteAsset(assetUrl) }
+                                .onFailure { if (it is CancellationException) throw it }
+                        }
+                    }
+                } finally {
+                    isDiscarding = false
+                }
+                if (isActive && currentPageSlug == discardedPageSlug &&
+                    com.nash.skyos.data.AppSessionStore.sessionGeneration.value == discardedSession) onDiscarded?.invoke()
+            }
+        } else {
+            onDiscarded?.invoke()
+        }
     }
+
+    fun requestLeave(onLeave: () -> Unit = onBack) {
+        if (isSaving || isUploadingAsset || isDiscarding) return
+        if (isEditing && canEdit) {
+            pendingLeaveAction = onLeave
+            pendingLeaveSession = com.nash.skyos.data.AppSessionStore.sessionGeneration.value
+            showsLeaveConfirmation = true
+        } else onLeave()
+    }
+    BackHandler(onBack = { requestLeave() })
 
     val imagePicker = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickVisualMedia(),
@@ -399,34 +422,14 @@ fun ArtistPageScreen(
         }
     }
 
-    DisposableEffect(player) {
-        val listener = object : Player.Listener {
-            override fun onIsPlayingChanged(isPlaying: Boolean) {
-                isActuallyPlaying = isPlaying
-            }
-            override fun onPlayerError(error: PlaybackException) {
-                playbackFailed = true
-                isActuallyPlaying = false
-            }
-            override fun onPlaybackStateChanged(playbackState: Int) {
-                if (playbackState == Player.STATE_ENDED) {
-                    currentlyPlayingId = null
-                    currentPreviewUrl = null
-                }
-            }
-        }
-        player.addListener(listener)
-
-        onDispose {
-            player.removeListener(listener)
-            player.release()
-        }
-    }
-
     DisposableEffect(heroVideoPlayer) {
         onDispose {
             heroVideoPlayer.release()
         }
+    }
+
+    androidx.lifecycle.compose.LifecycleEventEffect(androidx.lifecycle.Lifecycle.Event.ON_STOP) {
+        heroVideoPlayer.pause()
     }
 
     LaunchedEffect(page.slug, page.updatedAtEpochMillis, isEditing) {
@@ -462,28 +465,22 @@ fun ArtistPageScreen(
         isLoadingTracks = false
     }
 
-    LaunchedEffect(currentPreviewUrl) {
-        val previewUrl = currentPreviewUrl
-        playbackFailed = false
-        isActuallyPlaying = false
-        if (previewUrl.isNullOrBlank()) {
-            player.stop()
-            player.clearMediaItems()
-        } else {
-            player.setMediaItem(MediaItem.fromUri(previewUrl))
-            player.prepare()
-            player.play()
+    LaunchedEffect(displayPage.heroVideoURL, mediaIsVisible) {
+        if (!mediaIsVisible) {
+            heroVideoPlayer.pause()
+            return@LaunchedEffect
         }
-    }
-
-    LaunchedEffect(displayPage.heroVideoURL) {
         val heroVideoUrl = displayPage.heroVideoURL
         if (heroVideoUrl.isNullOrBlank()) {
             heroVideoPlayer.stop()
             heroVideoPlayer.clearMediaItems()
         } else {
-            heroVideoPlayer.setMediaItem(MediaItem.fromUri(heroVideoUrl))
-            heroVideoPlayer.prepare()
+            val mediaItem = MediaItem.fromUri(heroVideoUrl)
+            // Resume the existing item; do not reset it just for a visibility change.
+            if (heroVideoPlayer.currentMediaItem?.localConfiguration?.uri != mediaItem.localConfiguration?.uri) {
+                heroVideoPlayer.setMediaItem(mediaItem)
+                heroVideoPlayer.prepare()
+            }
             heroVideoPlayer.play()
         }
     }
@@ -523,7 +520,8 @@ fun ArtistPageScreen(
                     SkydownPremiumIconAction(
                         icon = Icons.AutoMirrored.Filled.ArrowBack,
                         contentDescription = stringResource(R.string.common_back),
-                        onClick = onBack,
+                        onClick = { requestLeave() },
+                        enabled = !isSaving && !isUploadingAsset && !isDiscarding,
                         modifier = Modifier.padding(start = 4.dp).testTag("artist.page.back"),
                         accent = MaterialTheme.colorScheme.primary,
                         size = 48.dp,
@@ -535,11 +533,11 @@ fun ArtistPageScreen(
                         if (isEditing) {
                             BrandActionButton(
                                 text = stringResource(R.string.common_cancel),
-                                onClick = ::discardEditing,
+                                onClick = { discardEditing() },
                                 accent = MaterialTheme.colorScheme.primary,
                                 filled = false,
                                 compact = true,
-                                enabled = !isSaving && !isUploadingAsset,
+                                enabled = !isSaving && !isUploadingAsset && !isDiscarding,
                             )
                             BrandActionButton(
                                 text = stringResource(R.string.common_save),
@@ -614,7 +612,7 @@ fun ArtistPageScreen(
                                 icon = Icons.Filled.Edit,
                                 contentDescription = stringResource(R.string.artist_action_edit),
                                 onClick = ::beginEditing,
-                                enabled = !isSaving,
+                                enabled = !isSaving && !isDiscarding,
                                 accent = MaterialTheme.colorScheme.primary,
                                 size = 40.dp,
                                 iconSize = 19.dp,
@@ -633,21 +631,7 @@ fun ArtistPageScreen(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(
-                    if (isNicmaStudioPage) {
-                        skydownScreenBrush(
-                            primaryColor = MaterialTheme.colorScheme.tertiary,
-                            secondaryColor = MaterialTheme.colorScheme.primary,
-                            primaryAlpha = 0.08f,
-                            secondaryAlpha = 0.06f,
-                        )
-                    } else {
-                        skydownScreenBrush(
-                            primaryColor = visualStyle.accent,
-                            secondaryColor = visualStyle.secondaryAccent,
-                        )
-                    },
-                )
+                .skydownAtmosphereBackground(world = SkydownAtmosphereWorld.Music)
         ) {
             LazyColumn(
                 state = listState,
@@ -671,10 +655,15 @@ fun ArtistPageScreen(
                 if (isNicmaStudioPage) {
                     onNicmaProfileChange?.let { switch ->
                         item {
+                            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             NicmaProfileSelectorRow(
                                 selectedProfile = routeArtistName,
                                 onSelectProfile = switch,
+                                enabled = !isEditing && !isSaving,
                             )
+                            if (isEditing || isSaving) Text(stringResource(R.string.studio_profile_editing),
+                                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
                         }
                     }
                     item {
@@ -685,6 +674,30 @@ fun ArtistPageScreen(
                             tagline = nicmaHubTagline(routeArtistName, displayPage.tagline),
                             heroImageUrl = displayPage.heroImageURL?.takeIf { it.isNotBlank() } ?: displayPage.profileImageURL,
                         )
+                    }
+                    val showStudioLinks = listOf(
+                        displayPage.instagramURL?.trim().orEmpty().ifBlank { nicmaDefaultInstagramUrl },
+                        displayPage.spotifyURL?.trim().orEmpty(),
+                        displayPage.youtubeURL?.trim().orEmpty(),
+                    ).any { it.isNotBlank() }
+                    if (showStudioLinks) {
+                        item {
+                            Column(modifier = Modifier.padding(top = 4.dp).testTag("studio.contact.actions")) {
+                                Text(
+                                    text = stringResource(R.string.artist_contact_title),
+                                    style = MaterialTheme.typography.labelLarge,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.85f),
+                                )
+                                NicmaStudioInlineLinkRow(
+                                    instagramUrl = displayPage.instagramURL?.trim().orEmpty()
+                                        .ifBlank { nicmaDefaultInstagramUrl },
+                                    spotifyUrl = displayPage.spotifyURL,
+                                    youtubeUrl = displayPage.youtubeURL,
+                                    onOpenLink = { url -> musicPreview.pause(); openExternalLink(context, url) },
+                                )
+                            }
+                        }
                     }
                     item {
                         if (canEdit && allowsStudioPriceEditing && isEditing) {
@@ -707,37 +720,15 @@ fun ArtistPageScreen(
                             )
                         }
                     }
-                    val showStudioLinks = listOf(
-                        displayPage.instagramURL?.trim().orEmpty().ifBlank { nicmaDefaultInstagramUrl },
-                        displayPage.spotifyURL?.trim().orEmpty(),
-                        displayPage.youtubeURL?.trim().orEmpty(),
-                    ).any { it.isNotBlank() }
-                    if (showStudioLinks) {
-                        item {
-                            Column(modifier = Modifier.padding(top = 4.dp)) {
-                                Text(
-                                    text = stringResource(R.string.artist_contact_title),
-                                    style = MaterialTheme.typography.labelLarge,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.85f),
-                                )
-                                NicmaStudioInlineLinkRow(
-                                    instagramUrl = displayPage.instagramURL?.trim().orEmpty()
-                                        .ifBlank { nicmaDefaultInstagramUrl },
-                                    spotifyUrl = displayPage.spotifyURL,
-                                    youtubeUrl = displayPage.youtubeURL,
-                                    onOpenLink = { url -> openExternalLink(context, url) },
-                                )
-                            }
-                        }
-                    }
                 } else {
                     if (showNicmaProfileSwitch) {
                         val selectProfile = requireNotNull(onNicmaProfileChange)
                         item {
                             NicmaProfileSelectorRow(
                                 selectedProfile = routeArtistName,
-                                onSelectProfile = selectProfile,
+                                onSelectProfile = { profile ->
+                                    if (!profile.equals(routeArtistName, ignoreCase = true)) requestLeave { selectProfile(profile) }
+                                },
                             )
                         }
                     }
@@ -746,9 +737,8 @@ fun ArtistPageScreen(
                             page = pageForConnect,
                             brand = brand,
                             trackCount = tracks.size,
+                            latestReleaseText = skydownLatestReleaseDateText(tracks.map { it.releaseDate }),
                             visualStyle = visualStyle,
-                            compactVisualDensity = compactVisualDensity,
-                            heroVideoPlayer = heroVideoPlayer,
                             onSurfaceClick = {
                                 coroutineScope.launch {
                                     if (reduceMotion) {
@@ -761,45 +751,46 @@ fun ArtistPageScreen(
                         )
                     }
                     item {
-                        ArtistPageSpotlightCard(
-                            page = displayPage,
-                            spotlightTrack = spotlightTrack,
-                            visualStyle = visualStyle,
-                            onSelectTrack = spotlight@ { id ->
-                                val track = tracks.find { t -> t.trackId == id } ?: return@spotlight
-                                if (currentlyPlayingId == track.trackId) {
-                                    currentlyPlayingId = null
-                                    currentPreviewUrl = null
-                                } else {
-                                    selectedTrackId = track.trackId
-                                    if (!track.previewUrl.isNullOrBlank()) {
-                                        isMiniBarDismissed = false
-                                        currentlyPlayingId = track.trackId
-                                        currentPreviewUrl = track.previewUrl
-                                    } else {
-                                        currentlyPlayingId = null
-                                        currentPreviewUrl = null
-                                    }
-                                }
-                            },
-                        )
-                    }
-                    item {
                         com.nash.skyos.ui.component.ArtistMusicVideoCatalog(
                             artist = routeArtistName,
+                            artistContext = true,
+                            videosFirst = true,
+                            showsActiveTransport = false,
                             tracks = tracks,
                             tracksLoading = isLoadingTracks,
                             tracksError = tracksError,
                             onBeforeVideo = {
-                                player.pause()
                                 heroVideoPlayer.pause()
                             },
                         )
                     }
                     item {
+                        ArtistPageSpotlightCard(
+                            page = displayPage,
+                            spotlightTrack = spotlightTrack,
+                            visualStyle = visualStyle,
+                            onSelectTrack = { track ->
+                                selectedTrackId = track.trackId
+                                heroVideoPlayer.pause()
+                                if (com.nash.skyos.ui.model.MusicPreviewIdentity.hasPreview(track)) {
+                                    musicPreview.toggle(track, routeArtistName)
+                                } else spotifyUrlForTrack(track)?.let { url -> musicPreview.pause(); openExternalLink(context, url) }
+                            },
+                        )
+                    }
+                    if (!displayPage.bio.isNullOrBlank() || !displayPage.heroVideoURL.isNullOrBlank()) {
+                        item(key = "artist-story:${page.slug}") {
+                            ArtistPageStoryCard(page = displayPage, heroVideoPlayer = heroVideoPlayer)
+                        }
+                    }
+                    item {
                         ArtistPageLinksCard(
                             page = pageForConnect,
-                            onOpenYouTube = { item -> selectedYouTubeItem = item },
+                            onOpenYouTube = { item ->
+                                musicPreview.pause()
+                                heroVideoPlayer.pause()
+                                selectedYouTubeItem = item
+                            },
                             visualStyle = visualStyle,
                         )
                     }
@@ -970,41 +961,51 @@ fun ArtistPageScreen(
             miniBarTrack?.let { track ->
                 ArtistNowPlayingMiniBar(
                     track = track,
+                    artist = playback.artistScope.orEmpty(),
                     modifier = Modifier
                         .align(Alignment.BottomCenter)
                         .padding(start = 16.dp, end = 16.dp, bottom = miniBarBottomInset)
                         .onSizeChanged { miniBarHeightPx = it.height },
                     onOpenSpotify = {
+                        musicPreview.pause()
                         spotifyUrlForTrack(track)?.let { url ->
                             openExternalLink(context, url)
                         }
                     },
-                    onPlayPause = {
-                        if (playbackFailed) {
-                            playbackFailed = false
-                            player.prepare()
-                            player.play()
-                        } else if (currentlyPlayingId == track.trackId) {
-                            currentlyPlayingId = null
-                            currentPreviewUrl = null
-                        } else if (!track.previewUrl.isNullOrBlank()) {
-                            selectedTrackId = track.trackId
-                            isMiniBarDismissed = false
-                            currentlyPlayingId = track.trackId
-                            currentPreviewUrl = track.previewUrl
-                        }
-                    },
-                    isPlaying = isActuallyPlaying,
-                    playbackFailed = playbackFailed,
-                    onStop = {
-                        isMiniBarDismissed = true
-                        currentlyPlayingId = null
-                        currentPreviewUrl = null
-                    },
+                    onPlayPause = { heroVideoPlayer.pause(); musicPreview.toggle(track, playback.artistScope) },
+                    isPlaying = playback.phase == com.nash.skyos.ui.model.MusicPreviewPhase.Playing,
+                    waiting = playback.phase == com.nash.skyos.ui.model.MusicPreviewPhase.Loading,
+                    paused = playback.phase == com.nash.skyos.ui.model.MusicPreviewPhase.Paused,
+                    playbackFailed = playback.phase == com.nash.skyos.ui.model.MusicPreviewPhase.Failed,
+                    onStop = musicPreview::clear,
                 )
             }
         }
     }
+
+    if (showsLeaveConfirmation) AlertDialog(
+        onDismissRequest = { if (!isDiscarding) { showsLeaveConfirmation = false; pendingLeaveAction = null } },
+        title = { Text(stringResource(R.string.project_draft_discard)) },
+        text = { if (isDiscarding) androidx.compose.material3.CircularProgressIndicator() },
+        confirmButton = {
+            TextButton(enabled = canEdit && !isDiscarding && !isSaving && !isUploadingAsset, onClick = {
+                val confirmedAction = pendingLeaveAction
+                if (confirmedAction == null || pendingLeaveSession != com.nash.skyos.data.AppSessionStore.sessionGeneration.value) {
+                    showsLeaveConfirmation = false
+                    pendingLeaveAction = null
+                } else discardEditing {
+                    showsLeaveConfirmation = false
+                    pendingLeaveAction = null
+                    confirmedAction()
+                }
+            }) { Text(stringResource(R.string.project_draft_discard_action)) }
+        },
+        dismissButton = {
+            TextButton(enabled = !isDiscarding, onClick = { showsLeaveConfirmation = false; pendingLeaveAction = null }) {
+                Text(stringResource(R.string.common_cancel))
+            }
+        },
+    )
 
     when (val req = studioPriceEdit) {
         is StudioPriceEditRequest.New -> {
@@ -1052,7 +1053,7 @@ fun ArtistPageScreen(
         YouTubePlayerDialog(
             item = item,
             onDismiss = { selectedYouTubeItem = null },
-            onOpenExternal = { url -> openExternalLink(context, url) },
+            onOpenExternal = { url -> musicPreview.pause(); openExternalLink(context, url) },
         )
     }
 }
@@ -1066,15 +1067,19 @@ private enum class ArtistPageImageTarget {
 private fun ArtistNowPlayingMiniBar(
     track: Track,
     modifier: Modifier = Modifier,
+    artist: String = "",
     onOpenSpotify: () -> Unit,
     onPlayPause: () -> Unit,
     isPlaying: Boolean,
     playbackFailed: Boolean,
     onStop: () -> Unit,
+    waiting: Boolean = false,
+    paused: Boolean = false,
 ) {
     val colorScheme = MaterialTheme.colorScheme
     val largeText = LocalDensity.current.fontScale >= 1.5f
     val stateAccent = if (playbackFailed) colorScheme.error else colorScheme.primary
+    val hasPreview = com.nash.skyos.ui.model.MusicPreviewIdentity.hasPreview(track)
     SkydownPremiumInlineSurface(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(SkydownUiTokens.cardCornerRadius),
@@ -1115,7 +1120,13 @@ private fun ArtistNowPlayingMiniBar(
                         verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingHairline),
                     ) {
                         Text(
-                            text = stringResource(if (playbackFailed) R.string.music_player_failed else if (isPlaying) R.string.music_player_playing else R.string.music_player_waiting),
+                            text = stringResource(when {
+                                !hasPreview -> R.string.music_preview_unavailable
+                                playbackFailed -> R.string.music_player_failed
+                                isPlaying -> R.string.music_player_playing
+                                waiting -> R.string.music_player_waiting
+                                else -> R.string.music_player_paused
+                            }),
                             style = MaterialTheme.typography.labelMedium,
                             color = if (playbackFailed) colorScheme.error else colorScheme.onSurfaceVariant,
                         )
@@ -1126,7 +1137,7 @@ private fun ArtistNowPlayingMiniBar(
                             maxLines = if (largeText) Int.MAX_VALUE else 2,
                             overflow = TextOverflow.Ellipsis,
                         )
-                        track.artistName?.takeIf { it.isNotBlank() }?.let { artist ->
+                        (track.artistName?.takeIf { it.isNotBlank() } ?: artist.takeIf { it.isNotBlank() })?.let { artist ->
                             Text(
                                 text = artist,
                                 style = MaterialTheme.typography.bodySmall,
@@ -1144,21 +1155,25 @@ private fun ArtistNowPlayingMiniBar(
                     horizontalArrangement = if (expanded) Arrangement.SpaceBetween else Arrangement.spacedBy(SkydownUiTokens.stackSpacingPill),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    if (playbackFailed) {
-                        SkydownPremiumIconAction(
-                            icon = Icons.Filled.PlayArrow,
-                            contentDescription = stringResource(R.string.music_player_retry_preview),
+                    if (hasPreview) SkydownPremiumIconAction(
+                            icon = if (isPlaying || waiting) Icons.Filled.Pause else Icons.Filled.PlayArrow,
+                            contentDescription = stringResource(when {
+                                playbackFailed -> R.string.music_player_retry_preview
+                                isPlaying || waiting -> R.string.music_player_pause
+                                paused -> R.string.music_player_resume
+                                else -> R.string.music_player_play_preview
+                            }),
                             onClick = onPlayPause,
                             accent = stateAccent,
                             size = 48.dp,
                             iconSize = 22.dp,
                             shape = RoundedCornerShape(SkydownUiTokens.fullCapsuleRadius),
                         )
-                    }
                     SkydownPremiumIconAction(
                         icon = Icons.AutoMirrored.Filled.OpenInNew,
                         contentDescription = stringResource(R.string.music_card_spotify),
                         onClick = onOpenSpotify,
+                        enabled = spotifyUrlForTrack(track) != null,
                         accent = SpotifyGreen,
                         size = 48.dp,
                         iconSize = SkydownUiTokens.buttonStandardIconSize,
@@ -1200,36 +1215,37 @@ private fun ArtistPageHeroCard(
     brand: ArtistPageBrand,
     trackCount: Int,
     visualStyle: ArtistPageVisualStyle,
-    compactVisualDensity: Boolean,
-    heroVideoPlayer: ExoPlayer,
+    latestReleaseText: String? = null,
     onSurfaceClick: (() -> Unit)? = null,
 ) {
-    val linkCount = listOf(page.instagramURL, page.spotifyURL, page.youtubeURL).count { !it.isNullOrBlank() }
-    BrandHeroCard(
-        eyebrow = visualStyle.eyebrow,
-        title = page.artistName,
-        subtitle = page.tagline ?: stringResource(R.string.artist_profile_fallback, brand.displayTitle),
-        detail = page.bio?.takeIf { it.isNotBlank() },
+    ArtistPageWorldHero(
+        metaLine = listOfNotNull(visualStyle.eyebrow,
+            artistTrackCountLabel(trackCount).takeIf { trackCount > 0 }).joinToString(" · "),
+        artistName = page.artistName,
+        tagline = page.tagline ?: stringResource(R.string.artist_profile_fallback, brand.displayTitle),
         backgroundImageUrl = page.heroImageURL?.takeIf { it.isNotBlank() } ?: page.profileImageURL,
-        accent = visualStyle.accent,
-        secondaryAccent = visualStyle.secondaryAccent,
-        marks = visualStyle.marks,
-        compactVisualDensity = compactVisualDensity,
+        profileImageUrl = page.profileImageURL,
+        latestReleaseText = latestReleaseText,
         onSurfaceClick = onSurfaceClick,
-    ) {
-        Column(verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingCompact)) {
-            if (!page.heroVideoURL.isNullOrBlank()) {
-                ArtistPageHeroMotionStage(
-                    page = page,
-                    heroVideoPlayer = heroVideoPlayer,
-                )
-            }
+    )
+}
 
-            ArtistPagePresenceGrid(
-                page = page,
-                trackCount = trackCount,
-                linkCount = linkCount,
-            )
+@Composable
+private fun ArtistPageStoryCard(page: ArtistPageUi, heroVideoPlayer: ExoPlayer) {
+    var expanded by rememberSaveable(page.slug) { mutableStateOf(false) }
+    Column(verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingCompact)) {
+        // A real video is separate from both the photo mask and the clipped biography panel.
+        if (!page.heroVideoURL.isNullOrBlank()) {
+            ArtistPageHeroMotionStage(heroVideoPlayer = heroVideoPlayer)
+        }
+        page.bio?.takeIf { it.isNotBlank() }?.let { bio ->
+            SkydownCard {
+                VideoDisclosureSection(title = "Behind the sound · ${page.artistName}", expanded = expanded,
+                    onToggle = { expanded = !expanded }) {
+                    Text(text = bio, style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
         }
     }
 }
@@ -1241,6 +1257,7 @@ private fun ArtistPageLinksCard(
     visualStyle: ArtistPageVisualStyle,
 ) {
     val context = LocalContext.current
+    val preview = com.nash.skyos.ui.component.rememberMusicPreviewSession()
     val links = artistConnectLinks(page)
     val primaryLinks = links.filter { it.kind == ArtistPageLinkKind.Instagram || it.kind == ArtistPageLinkKind.Spotify }
     val secondaryLinks = links.filter { it.kind != ArtistPageLinkKind.Instagram && it.kind != ArtistPageLinkKind.Spotify }
@@ -1272,7 +1289,7 @@ private fun ArtistPageLinksCard(
                     ) {
                         primaryLinks.forEach { link ->
                             SkydownPremiumLinkSurface(
-                                onClick = { openExternalLink(context, link.url) },
+                                onClick = { preview.pause(); openExternalLink(context, link.url) },
                                 accent = link.accentColor,
                                 modifier = Modifier.weight(1f),
                                 shape = RoundedCornerShape(SkydownUiTokens.fullCapsuleRadius),
@@ -1322,6 +1339,7 @@ private fun ArtistPageLinksCard(
                                     ),
                                 )
                             } else {
+                                preview.pause()
                                 openExternalLink(context, link.url)
                             }
                         },
@@ -1376,7 +1394,7 @@ private fun ArtistPageSpotlightCard(
     page: ArtistPageUi,
     spotlightTrack: Track?,
     visualStyle: ArtistPageVisualStyle,
-    onSelectTrack: (Int) -> Unit,
+    onSelectTrack: (Track) -> Unit,
 ) {
     val haptics = LocalHapticFeedback.current
     SkydownCard {
@@ -1409,7 +1427,7 @@ private fun ArtistPageSpotlightCard(
                         .clip(RoundedCornerShape(SkydownUiTokens.nanoCorner))
                         .clickable {
                             haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                            onSelectTrack(track.trackId)
+                            onSelectTrack(track)
                         }
                         .padding(vertical = 4.dp),
                     horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingCompact),
@@ -1579,102 +1597,28 @@ private fun ArtistCompactTrackRow(
 
 @Composable
 private fun ArtistPageHeroMotionStage(
-    page: ArtistPageUi,
     heroVideoPlayer: ExoPlayer,
 ) {
-    val hasHeroVideo = !page.heroVideoURL.isNullOrBlank()
-    val heroImage = page.heroImageURL?.takeIf { it.isNotBlank() } ?: page.profileImageURL
-    val hasHeroImage = !heroImage.isNullOrBlank()
-
+    // Distinct playable media; the atmospheric photo is handled by the world hero above.
     Box(
         modifier = Modifier
             .fillMaxWidth()
             .height(200.dp)
-            .clip(RoundedCornerShape(SkydownUiTokens.tightRadius))
             .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.2f)),
     ) {
-        when {
-            hasHeroVideo -> {
-                AndroidView(
-                    modifier = Modifier.fillMaxSize(),
-                    factory = { playerContext ->
-                        PlayerView(playerContext).apply {
-                            useController = false
-                            player = heroVideoPlayer
-                        }
-                    },
-                    update = { view ->
-                        view.player = heroVideoPlayer
-                    },
-                )
-            }
-
-            hasHeroImage -> {
-                AsyncImage(
-                    model = heroImage,
-                    contentDescription = null,
-                    modifier = Modifier.fillMaxSize(),
-                    contentScale = ContentScale.Crop,
-                )
-            }
-
-            else -> {
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .background(
-                            MaterialTheme.colorScheme.surface.copy(alpha = 0.32f),
-                        ),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.PlayCircleFilled,
-                        contentDescription = null,
-                        tint = Color.White.copy(alpha = 0.5f),
-                        modifier = Modifier.size(36.dp),
-                    )
+        AndroidView(
+            modifier = Modifier.fillMaxSize(),
+            factory = { playerContext ->
+                PlayerView(playerContext).apply {
+                    useController = false
+                    player = heroVideoPlayer
                 }
-            }
-        }
-
-        if (hasHeroVideo || hasHeroImage) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(
-                        androidx.compose.ui.graphics.Brush.verticalGradient(
-                            colors = listOf(
-                                Color.Transparent,
-                                Color.Black.copy(alpha = 0.22f),
-                            ),
-                        ),
-                    ),
-            )
-        }
+            },
+            update = { view ->
+                view.player = heroVideoPlayer
+            },
+        )
     }
-}
-
-@Composable
-private fun ArtistPagePresenceGrid(
-    page: ArtistPageUi,
-    trackCount: Int,
-    linkCount: Int,
-) {
-    val status = if (page.hasCustomPresentation) "Live" else "Entwurf"
-    val catalog = artistTrackCountLabel(trackCount)
-    val reach = if (linkCount > 0) {
-        artistLinkCountLabel(linkCount)
-    } else {
-        "keine Links"
-    }
-    val statsLine = listOf(status, catalog, reach).joinToString(" · ")
-
-    Text(
-        text = statsLine,
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.55f),
-        modifier = Modifier.fillMaxWidth(),
-    )
 }
 
 @Composable
@@ -1739,12 +1683,6 @@ private fun artistTrackCountLabel(trackCount: Int): String = when {
     trackCount <= 0 -> "No songs"
     trackCount == 1 -> "1 Song"
     else -> "$trackCount Songs"
-}
-
-private fun artistLinkCountLabel(linkCount: Int): String = when {
-    linkCount <= 0 -> "No links"
-    linkCount == 1 -> "1 Link"
-    else -> "$linkCount Links"
 }
 
 private data class ArtistPageLinkUi(

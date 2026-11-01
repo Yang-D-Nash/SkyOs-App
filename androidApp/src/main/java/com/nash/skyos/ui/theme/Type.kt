@@ -69,6 +69,14 @@ val SkydownEditorialCaptionTextStyle = TextStyle(
     platformStyle = TightPlatformStyle,
 )
 
+/** Working surfaces: readable field labels, distinct from compact editorial metadata. */
+val SkydownFieldLabelTextStyle = SkydownEditorialCaptionTextStyle.copy(
+    fontSize = 15.sp,
+    lineHeight = 20.sp,
+    fontWeight = FontWeight.SemiBold,
+    letterSpacing = 0.sp,
+)
+
 val SkydownBodyCaptionTextStyle = TextStyle(
     fontFamily = FontFamily.Default,
     fontWeight = FontWeight.Medium,

@@ -1,10 +1,19 @@
 package com.nash.skyos.ui.component
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import com.nash.skyos.R
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.snap
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -23,7 +32,9 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.Info
+import com.nash.skyos.ui.theme.SkydownFieldLabelTextStyle
+import androidx.compose.material.icons.filled.HourglassEmpty
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
@@ -45,11 +56,14 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.error
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -79,8 +93,8 @@ import com.nash.skyos.ui.theme.skydownText
 fun SkydownPremiumTextField(
     value: String,
     onValueChange: (String) -> Unit,
-    label: String = "",
     modifier: Modifier = Modifier,
+    label: String = "",
     enabled: Boolean = true,
     readOnly: Boolean = false,
     singleLine: Boolean = true,
@@ -96,27 +110,39 @@ fun SkydownPremiumTextField(
     visualTransformation: VisualTransformation = VisualTransformation.None,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
     keyboardActions: KeyboardActions = KeyboardActions.Default,
+    cornerRadius: Dp = SkydownUiTokens.buttonStandardCornerRadius,
+    accent: Color? = null,
 ) {
     val colorScheme = MaterialTheme.colorScheme
     val isDarkPalette = colorScheme.skydownIsDarkPalette()
     val interactionSource = remember { MutableInteractionSource() }
     val isFocused by interactionSource.collectIsFocusedAsState()
-    val activeAccent = if (isError) colorScheme.skydownError() else colorScheme.primary
-    val labelColor = when {
+    val reduceMotion = rememberSkydownReduceMotion()
+    val activeAccent = if (isError) colorScheme.skydownError() else accent ?: colorScheme.primary
+    val labelTarget = when {
         !enabled -> colorScheme.skydownSecondaryText().copy(alpha = 0.42f)
         isError -> colorScheme.skydownError()
         isFocused -> activeAccent
-        else -> colorScheme.skydownSecondaryText().copy(alpha = if (isDarkPalette) 0.82f else 0.78f)
+        else -> colorScheme.skydownText().copy(alpha = 0.92f)
     }
+    val labelColor by animateColorAsState(labelTarget,
+        animationSpec = if (reduceMotion) snap() else tween(SkydownMotionTokens.microInteractionMillis),
+        label = "fieldLabel")
     val textColor = if (enabled) colorScheme.skydownText() else colorScheme.skydownSecondaryText().copy(alpha = 0.54f)
     val borderAlpha = when {
         !enabled -> 0.10f
-        isError -> 0.62f
-        isFocused -> if (isDarkPalette) 0.46f else 0.38f
+        isError -> 1f
+        isFocused -> 1f
         else -> if (isDarkPalette) 0.18f else 0.15f
     }
     val hasLabel = label.isNotBlank() || labelContent != null
-    val fieldShape = RoundedCornerShape(SkydownUiTokens.buttonStandardCornerRadius)
+    val borderColor by animateColorAsState(activeAccent.copy(alpha = borderAlpha),
+        animationSpec = if (reduceMotion) snap() else tween(SkydownMotionTokens.microInteractionMillis),
+        label = "fieldBorder")
+    val borderWidth by animateDpAsState(if (isFocused || isError) 2.dp else SkydownUiTokens.elevationHairline,
+        animationSpec = if (reduceMotion) snap() else tween(SkydownMotionTokens.microInteractionMillis),
+        label = "fieldBorderWidth")
+    val fieldShape = RoundedCornerShape(cornerRadius)
     val rowAlignment = if (singleLine) Alignment.CenterVertically else Alignment.Top
     val fieldVerticalPadding = if (singleLine) 0.dp else 12.dp
     val inputTopPadding = if (singleLine) 0.dp else 2.dp
@@ -134,9 +160,8 @@ fun SkydownPremiumTextField(
                 CompositionLocalProvider(LocalContentColor provides labelColor) {
                     labelContent?.invoke() ?: Text(
                         text = label,
-                        style = SkydownEditorialCaptionTextStyle,
+                        style = SkydownFieldLabelTextStyle,
                         color = labelColor,
-                        maxLines = 1,
                     )
                 }
             }
@@ -148,21 +173,14 @@ fun SkydownPremiumTextField(
                 .heightIn(min = SkydownUiTokens.inputMinHeight)
                 .skydownPanelSurface(
                     accent = activeAccent,
-                    cornerRadius = SkydownUiTokens.buttonStandardCornerRadius,
+                    cornerRadius = cornerRadius,
                     shadowRadius = if (isFocused) SkydownUiTokens.elevationPanel else SkydownUiTokens.elevationRaised,
                     shadowYOffset = SkydownUiTokens.panelShadowYOffset,
+                    appearance = SkydownPanelAppearance.Quiet,
                 )
                 .border(
-                    width = SkydownUiTokens.elevationHairline,
-                    brush = Brush.linearGradient(
-                        colors = listOf(
-                            colorScheme.skydownLuminanceLift().copy(alpha = if (isDarkPalette) 0.18f else 0.36f),
-                            activeAccent.copy(alpha = borderAlpha),
-                            colorScheme.skydownCinematicShadow().copy(alpha = if (isDarkPalette) 0.05f else 0.035f),
-                        ),
-                        start = Offset.Zero,
-                        end = Offset(320f, 320f),
-                    ),
+                    width = borderWidth,
+                    brush = SolidColor(borderColor),
                     shape = fieldShape,
                 )
                 .padding(horizontal = 14.dp, vertical = fieldVerticalPadding),
@@ -184,6 +202,10 @@ fun SkydownPremiumTextField(
                 onValueChange = onValueChange,
                 modifier = Modifier
                     .weight(1f)
+                    .semantics {
+                        if (labelContent == null && label.isNotBlank()) contentDescription = label
+                        if (isError && supportingContent == null && !supportingText.isNullOrBlank()) error(supportingText)
+                    }
                     .padding(
                         start = if (leadingIcon != null) SkydownUiTokens.buttonIconLabelSpacing else 0.dp,
                         end = if (trailingIcon != null) SkydownUiTokens.buttonIconLabelSpacing else 0.dp,
@@ -240,37 +262,45 @@ fun SkydownPremiumStatePanel(
     title: String,
     body: String,
     modifier: Modifier = Modifier,
-    icon: ImageVector = Icons.Filled.AutoAwesome,
+    icon: ImageVector = Icons.Filled.Info,
     accent: Color = MaterialTheme.colorScheme.primary,
     actionLabel: String? = null,
     onAction: (() -> Unit)? = null,
     loading: Boolean = false,
+    tone: SkydownFeedbackTone = SkydownFeedbackTone.Neutral,
 ) {
     val colorScheme = MaterialTheme.colorScheme
+    val resolvedAccent = tone.accent(colorScheme, accent)
+    val stacked = LocalDensity.current.fontScale >= 1.3f
+    val stateLabel = stringResource(if (loading) R.string.feedback_state_loading else tone.descriptionResource)
     SkydownCard(
-        modifier = modifier,
+        modifier = modifier
+            .then(if (tone != SkydownFeedbackTone.Neutral) Modifier.border(
+                1.dp, resolvedAccent.copy(alpha = 0.4f), RoundedCornerShape(SkydownUiTokens.cardCornerRadius),
+            ) else Modifier)
+            .semantics { stateDescription = stateLabel },
         contentPadding = PaddingValues(SkydownUiTokens.panelPadding),
+        appearance = SkydownPanelAppearance.Quiet,
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingRelaxed),
-            verticalAlignment = Alignment.Top,
-        ) {
+        val indicator: @Composable () -> Unit = {
             SkydownPremiumIconSurface(
-                accent = accent,
+                accent = resolvedAccent,
                 loading = loading,
+                modifier = Modifier.clearAndSetSemantics {},
             ) {
                 Icon(
-                    imageVector = icon,
+                    imageVector = if (icon == Icons.Filled.Info) tone.symbol else icon,
                     contentDescription = null,
                     modifier = Modifier.size(SkydownUiTokens.stateIconContentSize),
                 )
             }
-
+        }
+        val panelBody: @Composable () -> Unit = {
             Column(
-                modifier = Modifier.weight(1f),
                 verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingDense),
             ) {
+                Column(modifier = Modifier.animateContentSize(animationSpec = skydownContentSizeRevealSpec()),
+                    verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingDense)) {
                 Text(
                     text = title,
                     style = SkydownCardTitleTextStyle,
@@ -282,18 +312,27 @@ fun SkydownPremiumStatePanel(
                     style = MaterialTheme.typography.bodyLarge,
                     color = colorScheme.skydownSecondaryText(),
                 )
+                }
                 if (actionLabel != null && onAction != null) {
+                    // Actions stay outside the animated text group: no duplicated retry targets.
                     BrandActionButton(
                         text = actionLabel,
                         onClick = onAction,
                         accent = accent,
-                        filled = false,
-                        compact = true,
+                        filled = true,
+                        compact = false,
                         enabled = !loading,
-                        modifier = Modifier.padding(top = SkydownUiTokens.stackSpacingNano),
+                        modifier = Modifier.fillMaxWidth().padding(top = SkydownUiTokens.stackSpacingNano),
                     )
                 }
             }
+        }
+        if (stacked) Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            indicator()
+            panelBody()
+        } else Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.Top) {
+            indicator()
+            Box(Modifier.weight(1f)) { panelBody() }
         }
     }
 }
@@ -305,6 +344,8 @@ fun SkydownPremiumIconSurface(
     loading: Boolean = false,
     content: @Composable () -> Unit,
 ) {
+    val reduceMotion = rememberSkydownReduceMotion()
+    val loadingDescription = stringResource(R.string.feedback_state_loading)
     Surface(
         modifier = modifier.size(SkydownUiTokens.stateIconSurfaceSize),
         shape = MaterialTheme.shapes.medium,
@@ -315,12 +356,14 @@ fun SkydownPremiumIconSurface(
         tonalElevation = 0.dp,
     ) {
         Box(contentAlignment = Alignment.Center) {
-            if (loading) {
+            if (loading && !reduceMotion) {
                 CircularProgressIndicator(
                     modifier = Modifier.size(SkydownUiTokens.stateIconProgressSize),
                     strokeWidth = SkydownUiTokens.progressStrokeWidth,
                     color = accent,
                 )
+            } else if (loading) {
+                Icon(Icons.Default.HourglassEmpty, contentDescription = loadingDescription, modifier = Modifier.size(SkydownUiTokens.stateIconContentSize))
             } else {
                 content()
             }
@@ -341,31 +384,58 @@ fun SkydownPremiumIconAction(
     shape: Shape = MaterialTheme.shapes.medium,
 ) {
     val interactionSource = remember { MutableInteractionSource() }
-    val view = LocalView.current
-    Surface(
-        onClick = {
-            if (enabled) {
-                view.performSkydownHaptic(SkydownHapticKind.Selection)
-                onClick()
-            }
+    val isPressed by interactionSource.collectIsPressedAsState()
+    val reduceMotion = rememberSkydownReduceMotion()
+    val activePress = isPressed && enabled
+    val elevation by animateDpAsState(
+        targetValue = when {
+            !enabled -> 0.dp
+            activePress -> SkydownActionTokens.pressedElevation
+            else -> SkydownActionTokens.restingElevation
         },
+        animationSpec = if (reduceMotion) snap() else skydownPressTween(),
+        label = "iconActionElevation",
+    )
+    val labelColor = if (enabled) accent else MaterialTheme.colorScheme.skydownSecondaryText()
+    val surfaceColor = MaterialTheme.colorScheme.skydownCardBackground().copy(alpha = if (enabled) 0.88f else 0.58f)
+    val chrome = BorderStroke(
+        1.dp,
+        if (activePress) Color.White.copy(alpha = 0.22f)
+        else accent.copy(alpha = if (enabled) 0.14f else 0.10f),
+    )
+    Surface(
+        onClick = onClick,
         enabled = enabled,
         modifier = modifier
-            .size(size)
-            .skydownPressable(interactionSource = interactionSource, pressedScale = 0.982f),
+            .size(size.coerceAtLeast(SkydownActionTokens.minimumTarget))
+            .skydownPressable(
+                interactionSource = interactionSource,
+                pressedScale = SkydownActionTokens.pressedScale,
+                enabled = enabled,
+            )
+            .semantics { role = Role.Button },
         shape = shape,
-        color = MaterialTheme.colorScheme.skydownCardBackground().copy(alpha = if (enabled) 0.88f else 0.58f),
-        contentColor = if (enabled) accent else MaterialTheme.colorScheme.skydownSecondaryText().copy(alpha = 0.52f),
-        border = BorderStroke(SkydownUiTokens.elevationHairline, accent.copy(alpha = if (enabled) 0.18f else 0.08f)),
-        shadowElevation = if (enabled) SkydownUiTokens.elevationStateIcon else 0.dp,
+        color = Color.Transparent,
+        contentColor = labelColor,
         interactionSource = interactionSource,
     ) {
-        Box(contentAlignment = Alignment.Center) {
-            Icon(
-                imageVector = icon,
-                contentDescription = contentDescription,
-                modifier = Modifier.size(iconSize),
-            )
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            Surface(
+                modifier = Modifier.size(size),
+                shape = shape,
+                color = surfaceColor,
+                contentColor = labelColor,
+                border = chrome,
+                shadowElevation = elevation,
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(
+                        imageVector = icon,
+                        contentDescription = contentDescription,
+                        modifier = Modifier.size(iconSize),
+                    )
+                }
+            }
         }
     }
 }

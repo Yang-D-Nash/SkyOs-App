@@ -27,6 +27,8 @@ struct AgentView: View {
     @State private var showingNoteSurface = false
     @State private var renameDraft = ""
     @State private var inputAttachments: [AgentInputAttachment] = []
+    @State private var accountViewGeneration = UUID()
+    @State private var attachmentImportGeneration: UUID?
     @State private var noteEditorSession = UUID()
     @State private var selectedNote: NoteItem?
     let prefilledPrompt: String?
@@ -69,6 +71,7 @@ struct AgentView: View {
             allowedContentTypes: [.item],
             allowsMultipleSelection: true
         ) { result in
+            guard attachmentImportGeneration == accountViewGeneration else { return }
             handleAttachmentImport(result)
         }
         .sheet(isPresented: $showingPromptComposer) {
@@ -102,6 +105,7 @@ struct AgentView: View {
                     showingPromptComposer = false
                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) {
                         showingAttachmentImporter = true
+                        attachmentImportGeneration = accountViewGeneration
                     }
                 },
                 onResetSocialSetup: {
@@ -229,7 +233,7 @@ struct AgentView: View {
                     .padding(SkydownLayout.screenHorizontalPadding)
                     .padding(.top, 8)
                 }
-                .background(backgroundGradient.ignoresSafeArea())
+                .background(backgroundWorld.ignoresSafeArea())
                 .navigationTitle(AppLocalized.text("tasks.title", fallback: "Aufgaben"))
                 .navigationBarTitleDisplayMode(.inline)
                 .skydownNavigationChrome(colorScheme: colorScheme)
@@ -246,7 +250,6 @@ struct AgentView: View {
                             expandToFullWidth: false,
                             action: { showingTaskSurface = false }
                         )
-                        .skydownInteractiveFeedback()
                     }
                 }
             }
@@ -324,7 +327,7 @@ struct AgentView: View {
                     .padding(SkydownLayout.screenHorizontalPadding)
                     .padding(.top, 8)
                 }
-                .background(backgroundGradient.ignoresSafeArea())
+                .background(backgroundWorld.ignoresSafeArea())
                 .navigationTitle(AppLocalized.text("notes.title", fallback: "Notizen"))
                 .navigationBarTitleDisplayMode(.inline)
                 .skydownNavigationChrome(colorScheme: colorScheme)
@@ -341,7 +344,6 @@ struct AgentView: View {
                             expandToFullWidth: false,
                             action: { showingNoteSurface = false }
                         )
-                        .skydownInteractiveFeedback()
                     }
                 }
             }
@@ -401,6 +403,11 @@ struct AgentView: View {
             noteStore.observeNotes(for: authManager.userSession?.id)
         }
         .onChange(of: authManager.userSession?.id) { _, userID in
+            accountViewGeneration = UUID(); attachmentImportGeneration = nil
+            inputAttachments = []; renameDraft = ""
+            showingAttachmentImporter = false; showingPromptComposer = false; showingConversationSessions = false
+            showingTaskSurface = false; showingNoteSurface = false; showingDeleteConversationDialog = false
+            promptComposerAwaitingResult = false
             noteEditorSession = UUID()
             selectedNote = nil
             taskStore.observeTasks(for: userID)
@@ -534,7 +541,6 @@ struct AgentView: View {
                         .padding(.horizontal, SkydownLayout.screenHorizontalPadding)
                         .padding(.top, showsNavigation ? 12 : 8)
                         .padding(.bottom, 6)
-                        .background(.ultraThinMaterial)
                         .zIndex(2)
 
                     AgentTheaterPhaseStrip(
@@ -574,7 +580,17 @@ struct AgentView: View {
                         .padding(.horizontal, SkydownLayout.screenHorizontalPadding)
 
                     if viewModel.messages.isEmpty {
-                        Spacer(minLength: 0)
+                        ScrollView {
+                            VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingPill) {
+                                AgentEmptyStateHeader(colorScheme: colorScheme, isCompact: true)
+                                if !showingPromptComposer {
+                                    AIRequestStatusCard(phase: viewModel.phase, colorScheme: colorScheme)
+                                }
+                            }
+                            .frame(maxWidth: 680)
+                            .padding(.horizontal, SkydownLayout.screenHorizontalPadding)
+                            .frame(maxWidth: .infinity)
+                        }
                     } else {
                         ScrollViewReader { proxy in
                             let scrollToken = viewModel.messages.last.map { message in
@@ -623,6 +639,10 @@ struct AgentView: View {
                                     }
                                     .padding(.top, 2)
 
+                                    if !showingPromptComposer {
+                                        AIRequestStatusCard(phase: viewModel.phase, colorScheme: colorScheme)
+                                            .id("agent-request-feedback")
+                                    }
                                     Color.clear
                                         .frame(height: 4)
                                         .id("agent-chat-end")
@@ -708,7 +728,7 @@ struct AgentView: View {
         .ignoresSafeArea(.keyboard, edges: .bottom)
         .skydownDismissKeyboardOnTap()
         .skydownKeyboardDismissToolbar()
-        .background(backgroundGradient.ignoresSafeArea())
+        .background(backgroundWorld.ignoresSafeArea())
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
     }
 
@@ -721,11 +741,12 @@ struct AgentView: View {
         return keyWindow?.safeAreaInsets.bottom ?? 0
     }
 
-    private var backgroundGradient: LinearGradient {
-        AppColors.screenGradient(
-            for: colorScheme,
-            secondaryAccent: AppColors.accentMystic(for: colorScheme)
-        )
+    @ViewBuilder private var backgroundWorld: some View {
+        if showsNavigation {
+            SkydownScreenBackground(colorScheme: colorScheme, world: .intelligence)
+        } else {
+            Color.clear
+        }
     }
 
     private func handleAttachmentImport(_ result: Result<[URL], Error>) {
@@ -861,16 +882,13 @@ private struct AgentEmptyStateHeader: View {
     var isCompact: Bool = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: isCompact ? 6 : 8) {
-            Text(AppLocalized.text("agent.empty.header.title", fallback: "Answers in the chat. Saves beside them."))
-                .font(isCompact ? .title2.bold() : .title.bold())
-                .accessibilityAddTraits(.isHeader)
-                .foregroundColor(AppColors.text(for: colorScheme))
-
-            Text(AppLocalized.text("agent.empty.header.subtitle", fallback: "Store follow-ups in Tasks or Notes from the productivity dock. Reminders with push work from the agent or Home quick actions."))
-                .font(isCompact ? .subheadline.weight(.semibold) : .subheadline.weight(.medium))
-                .foregroundColor(AppColors.secondaryText(for: colorScheme))
-
+        SkydownWorldSectionHeader(
+            colorScheme: colorScheme,
+            section: AppLocalized.text("agent.bubble.assistant", fallback: "22kydwn Agent"),
+            title: AppLocalized.text("agent.empty.header.title", fallback: "Answers in the chat. Saves beside them."),
+            message: AppLocalized.text("agent.empty.header.subtitle", fallback: "Store follow-ups in Tasks or Notes from the productivity dock. Reminders with push work from the agent or Home quick actions."),
+            world: .intelligence
+        ) {
             Text(AppLocalized.text("agent.memory.retention.hint", fallback: "Memory Layer · 30 Tage pro Konto."))
                 .font(.caption.weight(.semibold))
                 .foregroundColor(AppColors.accentMystic(for: colorScheme).opacity(0.9))
@@ -1615,6 +1633,13 @@ private struct AgentPromptComposerSheet: View {
     let onClearAttachments: () -> Void
     let onSend: () -> Void
     @FocusState private var isFocused: Bool
+    @State private var pendingStarter: String?
+
+    private func selectStarter(_ text: String) {
+        guard !interactionPhase.shouldBlockComposerChrome else { return }
+        if draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { draft = text }
+        else { pendingStarter = text }
+    }
 
     private var trimmedDraft: String {
         draft.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -1747,24 +1772,7 @@ private struct AgentPromptComposerSheet: View {
                     onDismiss: onDismiss
                 )
 
-                if interactionPhase.shouldBlockComposerChrome {
-                    PremiumPromptProgressBanner(
-                        title: interactionPhase.composerStatusLabel
-                            ?? AppLocalized.text("agent.composer.progress", fallback: "Agent · laeuft"),
-                        accent: agentAccent,
-                        colorScheme: colorScheme
-                    )
-                } else if let status = interactionPhase.composerStatusLabel {
-                    Text(status)
-                        .font(.subheadline.weight(.medium))
-                        .foregroundColor(agentAccent)
-                        .padding(SkydownLayout.compactRadius)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .background(
-                            RoundedRectangle(cornerRadius: SkydownLayout.compactRadius, style: .continuous)
-                                .fill(agentAccent.opacity(0.1))
-                        )
-                }
+                AIRequestStatusCard(phase: interactionPhase, colorScheme: colorScheme)
 
                 VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingPill) {
                     PremiumPromptSectionHeader(
@@ -1783,19 +1791,109 @@ private struct AgentPromptComposerSheet: View {
 
                 VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingPill) {
                     PremiumPromptSectionHeader(
-                        title: AppLocalized.text("agent.section.ideas", fallback: "Ideas"),
-                        footnote: AppLocalized.text("agent.section.ideas.footnote", fallback: "Adjust starter text and keep writing."),
+                        title: AppLocalized.text("agent.section.input", fallback: "Eingabe"),
+                        footnote: AppLocalized.text("agent.section.input.footnote", fallback: "Aufgabe, Erwartung, Links. Ein klarer Satz reicht oft aus."),
                         accent: agentAccent,
                         colorScheme: colorScheme
                     )
-                    AgentQuickPromptCard(
-                        colorScheme: colorScheme,
-                        showsInlineHeading: false,
-                        prompts: quickPrompts,
-                        onPromptSelected: { prompt in
-                            draft = prompt
-                        }
+                    PremiumPromptCard(colorScheme: colorScheme, emphasisAccent: agentAccent, isFocused: isFocused) {
+                        TextField(selectedMode.placeholder, text: $draft, axis: .vertical)
+                            .accessibilityIdentifier("agent.prompt.draft")
+                            .lineLimit(4...9)
+                            .focused($isFocused)
+                            .disabled(interactionPhase.shouldBlockComposerChrome)
+                            .submitLabel(.send)
+                            .onSubmit {
+                                submitPromptIfPossible()
+                            }
+                            .font(.body)
+                            .foregroundColor(AppColors.text(for: colorScheme))
+                    }
+                }
+
+                VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingPill) {
+                    PremiumPromptSectionHeader(
+                        title: AppLocalized.text("agent.section.attachments", fallback: "Attachments"),
+                        footnote: AppLocalized.text("agent.section.attachments.footnote", fallback: "Optional. Reference files, PDFs, images."),
+                        accent: agentAccent,
+                        colorScheme: colorScheme
                     )
+                    PremiumPromptCard(colorScheme: colorScheme) {
+                        HStack(spacing: SkydownLayout.stackSpacingPill) {
+                            SkydownPremiumLinkSurface(
+                                title: AppLocalized.text("agent.attachments.add", fallback: "Add"),
+                                systemImage: "paperclip",
+                                tint: agentAccent,
+                                colorScheme: colorScheme,
+                                isExpanded: false,
+                                action: onAddFiles
+                            )
+                            .accessibilityLabel(AppLocalized.text("agent.a11y.add_files", fallback: "Add files"))
+
+                            Text(
+                                attachments.isEmpty
+                                    ? AppLocalized.text("agent.attachments.none", fallback: "No file")
+                                    : String(
+                                        format: AppLocalized.text("agent.attachments.count", fallback: "%d file(s)"),
+                                        attachments.count
+                                    )
+                            )
+                                .font(.subheadline.weight(.medium))
+                                .foregroundColor(AppColors.secondaryText(for: colorScheme))
+                        }
+
+                        if !attachments.isEmpty {
+                            VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingPill) {
+                                ForEach(attachments) { attachment in
+                                    SkydownPremiumInlineSurface(
+                                        colorScheme: colorScheme,
+                                        accent: agentAccent,
+                                        cornerRadius: SkydownLayout.compactRadius
+                                    ) {
+                                        HStack(spacing: SkydownLayout.stackSpacingMicro) {
+                                            Image(systemName: attachment.kind.iconName)
+                                                .font(.subheadline.weight(.semibold))
+                                                .foregroundColor(agentAccent)
+                                            Text(attachment.name)
+                                                .font(.subheadline.weight(.semibold))
+                                                .foregroundColor(AppColors.text(for: colorScheme))
+                                                .lineLimit(1)
+                                            Spacer(minLength: 0)
+                                            SkydownPremiumIconAction(
+                                                systemImage: "xmark",
+                                                tint: AppColors.secondaryText(for: colorScheme),
+                                                colorScheme: colorScheme,
+                                                size: SkydownLayout.iconActionCompactSurfaceSize,
+                                                iconSize: 12,
+                                                accessibilityLabel: AppLocalized.text("agent.attachments.remove", fallback: "Remove attachment")
+                                            ) {
+                                                onRemoveAttachment(attachment)
+                                            }
+                                        }
+                                    }
+                                }
+                                SkydownPremiumLinkSurface(
+                                    title: AppLocalized.text("agent.attachments.remove_all", fallback: "Remove all"),
+                                    systemImage: "trash",
+                                    tint: AppColors.error(for: colorScheme).opacity(0.82),
+                                    colorScheme: colorScheme,
+                                    isExpanded: false,
+                                    action: onClearAttachments
+                                )
+                            }
+                            .padding(.top, 8)
+                        }
+                    }
+                }
+
+                PromptOptionalSection(
+                    title: AppLocalized.text("agent.section.ideas", fallback: "Ideas"),
+                    summary: AppLocalized.text("agent.section.ideas.footnote", fallback: "Choose a starter and make it yours."),
+                    accent: agentAccent, colorScheme: colorScheme
+                ) {
+                    AgentQuickPromptCard(colorScheme: colorScheme, showsInlineHeading: false,
+                        prompts: quickPrompts, onPromptSelected: selectStarter)
+                        .disabled(interactionPhase.shouldBlockComposerChrome)
                 }
 
                 if shouldShowSocialSetupCard {
@@ -1969,102 +2067,6 @@ private struct AgentPromptComposerSheet: View {
                     }
                 }
 
-                VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingPill) {
-                    PremiumPromptSectionHeader(
-                        title: AppLocalized.text("agent.section.input", fallback: "Eingabe"),
-                        footnote: AppLocalized.text("agent.section.input.footnote", fallback: "Aufgabe, Erwartung, Links. Ein klarer Satz reicht oft aus."),
-                        accent: agentAccent,
-                        colorScheme: colorScheme
-                    )
-                    PremiumPromptCard(colorScheme: colorScheme) {
-                        TextField(selectedMode.placeholder, text: $draft, axis: .vertical)
-                            .accessibilityIdentifier("agent.prompt.draft")
-                            .lineLimit(4...9)
-                            .focused($isFocused)
-                            .submitLabel(.send)
-                            .onSubmit {
-                                submitPromptIfPossible()
-                            }
-                            .font(.body)
-                            .foregroundColor(AppColors.text(for: colorScheme))
-                    }
-                }
-
-                VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingPill) {
-                    PremiumPromptSectionHeader(
-                        title: AppLocalized.text("agent.section.attachments", fallback: "Attachments"),
-                        footnote: AppLocalized.text("agent.section.attachments.footnote", fallback: "Optional. Reference files, PDFs, images."),
-                        accent: agentAccent,
-                        colorScheme: colorScheme
-                    )
-                    PremiumPromptCard(colorScheme: colorScheme) {
-                        HStack(spacing: SkydownLayout.stackSpacingPill) {
-                            SkydownPremiumLinkSurface(
-                                title: AppLocalized.text("agent.attachments.add", fallback: "Add"),
-                                systemImage: "paperclip",
-                                tint: agentAccent,
-                                colorScheme: colorScheme,
-                                isExpanded: false,
-                                action: onAddFiles
-                            )
-                            .accessibilityLabel(AppLocalized.text("agent.a11y.add_files", fallback: "Add files"))
-
-                            Text(
-                                attachments.isEmpty
-                                    ? AppLocalized.text("agent.attachments.none", fallback: "No file")
-                                    : String(
-                                        format: AppLocalized.text("agent.attachments.count", fallback: "%d file(s)"),
-                                        attachments.count
-                                    )
-                            )
-                                .font(.subheadline.weight(.medium))
-                                .foregroundColor(AppColors.secondaryText(for: colorScheme))
-                        }
-
-                        if !attachments.isEmpty {
-                            VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingPill) {
-                                ForEach(attachments) { attachment in
-                                    SkydownPremiumInlineSurface(
-                                        colorScheme: colorScheme,
-                                        accent: agentAccent,
-                                        cornerRadius: SkydownLayout.compactRadius
-                                    ) {
-                                        HStack(spacing: SkydownLayout.stackSpacingMicro) {
-                                            Image(systemName: attachment.kind.iconName)
-                                                .font(.subheadline.weight(.semibold))
-                                                .foregroundColor(agentAccent)
-                                            Text(attachment.name)
-                                                .font(.subheadline.weight(.semibold))
-                                                .foregroundColor(AppColors.text(for: colorScheme))
-                                                .lineLimit(1)
-                                            Spacer(minLength: 0)
-                                            SkydownPremiumIconAction(
-                                                systemImage: "xmark",
-                                                tint: AppColors.secondaryText(for: colorScheme),
-                                                colorScheme: colorScheme,
-                                                size: SkydownLayout.iconActionCompactSurfaceSize,
-                                                iconSize: 12,
-                                                accessibilityLabel: AppLocalized.text("agent.attachments.remove", fallback: "Remove attachment")
-                                            ) {
-                                                onRemoveAttachment(attachment)
-                                            }
-                                        }
-                                    }
-                                }
-                                SkydownPremiumLinkSurface(
-                                    title: AppLocalized.text("agent.attachments.remove_all", fallback: "Remove all"),
-                                    systemImage: "trash",
-                                    tint: AppColors.error(for: colorScheme).opacity(0.82),
-                                    colorScheme: colorScheme,
-                                    isExpanded: false,
-                                    action: onClearAttachments
-                                )
-                            }
-                            .padding(.top, 8)
-                        }
-                    }
-                }
-
                 VStack(alignment: .leading, spacing: 8) {
                     PremiumPromptPrimaryButton(
                         title: AppLocalized.text("agent.primary.send", fallback: "Send"),
@@ -2089,10 +2091,8 @@ private struct AgentPromptComposerSheet: View {
             .padding(.top, 12)
             .padding(.bottom, 34)
         }
-        .background(
-            AppColors.primaryBackground(for: colorScheme)
-                .ignoresSafeArea()
-        )
+        .background(SkydownScreenBackground(colorScheme: colorScheme, world: .intelligence).ignoresSafeArea())
+        .modifier(PromptStarterConfirmation(candidate: $pendingStarter, draft: $draft, canReplace: !interactionPhase.shouldBlockComposerChrome))
         .onAppear {
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.28) {
                 isFocused = true
@@ -2118,7 +2118,8 @@ private struct AgentInlineErrorCard: View {
             action: onRetry,
             secondaryActionTitle: showUpgradeAction
                 ? AppLocalized.text("agent.error.upgrade", fallback: "Upgrade") : nil,
-            secondaryAction: showUpgradeAction ? onUpgrade : nil
+            secondaryAction: showUpgradeAction ? onUpgrade : nil,
+            tone: .error
         )
     }
 }
@@ -2277,7 +2278,7 @@ private struct AgentMessageBubble: View {
                         : AppLocalized.text("agent.bubble.assistant", fallback: "22kydwn Agent")
                 )
                     .font(.caption.weight(.bold))
-                    .foregroundColor(isUser ? .white.opacity(0.9) : AppColors.accentMystic(for: colorScheme))
+                    .foregroundColor(isUser ? AppColors.accent(for: colorScheme) : AppColors.accentMystic(for: colorScheme))
 
                 if message.resultType == .progress {
                     SkydownPremiumInlineSurface(
@@ -2297,6 +2298,11 @@ private struct AgentMessageBubble: View {
                         }
                     }
                 } else {
+                    if !isUser && message.resultType == .error {
+                        Label("Abschluss nicht bestätigt", systemImage: "exclamationmark.triangle")
+                            .font(.subheadline.weight(.semibold)).foregroundStyle(AppColors.error(for: colorScheme))
+                            .accessibilityAddTraits(.isHeader)
+                    }
                     if !isUser, let workflowSummary = message.workflowSummary {
                         AgentWorkflowResultCard(
                             summary: workflowSummary,
@@ -2309,13 +2315,17 @@ private struct AgentMessageBubble: View {
                         Text(
                             AgentHttpsLinkTextBuilder.attributed(
                                 text: message.text,
-                                baseColor: isUser ? .white : AppColors.text(for: colorScheme),
-                                linkColor: isUser ? Color.white.opacity(0.92) : AppColors.accentMystic(for: colorScheme)
+                                baseColor: AppColors.text(for: colorScheme),
+                                linkColor: isUser ? AppColors.accent(for: colorScheme) : AppColors.accentMystic(for: colorScheme)
                             )
                         )
                         .font(.body)
                     }
 
+                    if !isUser && message.isStreaming {
+                        Label("Antwort entsteht noch · bisheriger Text ist noch nicht vollständig", systemImage: "ellipsis.bubble")
+                            .font(.caption).foregroundStyle(AppColors.secondaryText(for: colorScheme))
+                    }
                     if !isUser {
                         AgentStructuredResultsView(
                             results: message.results,
@@ -2416,22 +2426,15 @@ private struct AgentMessageBubble: View {
                     }
                 }
             }
-            .padding(.horizontal, SkydownLayout.cardPadding)
+            .padding(.horizontal, isUser ? SkydownLayout.cardPadding : 0)
             .padding(.vertical, 14)
-            .frame(maxWidth: 360, alignment: .leading)
-            .background(bubbleBackground)
-            .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.sheetHeroRadius, style: .continuous))
-            .overlay(
-                RoundedRectangle(cornerRadius: SkydownLayout.sheetHeroRadius, style: .continuous)
-                    .stroke(
-                        isUser
-                            ? Color.clear
-                            : AppColors.accentMystic(for: colorScheme).opacity(0.14),
-                        lineWidth: 1
-                    )
-            )
+            .frame(maxWidth: isUser ? 480 : 680, alignment: .leading)
+            .background {
+                bubbleBackground
+                    .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.sheetHeroRadius, style: .continuous))
+            }
 
-            if !isUser { Spacer(minLength: 48) }
+            if !isUser { Spacer(minLength: 0) }
         }
         .sheet(isPresented: $showingShareSheet) {
             AIShareSheet(activityItems: [message.text])
@@ -2439,27 +2442,7 @@ private struct AgentMessageBubble: View {
     }
 
     private var bubbleBackground: some View {
-        Group {
-            if isUser {
-                LinearGradient(
-                    colors: [
-                        AppColors.accent(for: colorScheme),
-                        AppColors.accentMystic(for: colorScheme)
-                    ],
-                    startPoint: .topLeading,
-                    endPoint: .bottomTrailing
-                )
-            } else {
-                LinearGradient(
-                    colors: [
-                        AppColors.cardBackground(for: colorScheme),
-                        AppColors.secondaryBackground(for: colorScheme).opacity(0.94)
-                    ],
-                    startPoint: .topLeading,
-                    endPoint: .bottomTrailing
-                )
-            }
-        }
+        isUser ? AppColors.secondaryBackground(for: colorScheme) : Color.clear
     }
 }
 
@@ -2554,20 +2537,11 @@ private struct AgentResultCard<Content: View>: View {
             content
         }
         .padding(10)
-        .background(
-            LinearGradient(
-                colors: [
-                    AppColors.secondaryBackground(for: colorScheme).opacity(colorScheme == .dark ? 0.74 : 0.58),
-                    AppColors.accentMystic(for: colorScheme).opacity(colorScheme == .dark ? 0.12 : 0.08)
-                ],
-                startPoint: .topLeading,
-                endPoint: .bottomTrailing
-            )
-        )
-        .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.cardCornerRadius, style: .continuous))
+        .background(AppColors.secondaryBackground(for: colorScheme),
+                    in: RoundedRectangle(cornerRadius: SkydownLayout.cardCornerRadius, style: .continuous))
         .overlay(
             RoundedRectangle(cornerRadius: SkydownLayout.cardCornerRadius, style: .continuous)
-                .stroke(AppColors.accentMystic(for: colorScheme).opacity(0.14), lineWidth: 1)
+                .stroke(AppColors.secondaryText(for: colorScheme).opacity(0.14), lineWidth: 1)
         )
     }
 }
@@ -2598,7 +2572,7 @@ private struct AgentImageResultCard: View {
                     case .success(let image):
                         image
                             .resizable()
-                            .scaledToFill()
+                            .scaledToFit()
                     case .failure:
                         AgentFallbackResultText(result: result, colorScheme: colorScheme)
                             .frame(maxWidth: .infinity, minHeight: 120, alignment: .center)
@@ -2609,7 +2583,6 @@ private struct AgentImageResultCard: View {
                 .frame(maxWidth: .infinity)
                 .frame(height: 190)
                 .background(AppColors.cardBackground(for: colorScheme))
-                .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.messageBubbleRadius, style: .continuous))
             } else {
                 AgentFallbackResultText(result: result, colorScheme: colorScheme)
             }
@@ -2634,7 +2607,6 @@ private struct AgentVideoResultCard: View {
                 AgentInlineVideoPlayer(url: url)
                     .frame(maxWidth: .infinity)
                     .frame(height: 210)
-                    .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.messageBubbleRadius, style: .continuous))
             } else {
                 AgentFallbackResultText(result: result, colorScheme: colorScheme)
             }

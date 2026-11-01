@@ -1,6 +1,7 @@
 "use strict";
 
 const admin = require("firebase-admin");
+const {projectionBlocked, activeFence, newFence, ownsFence, markProjectionFailure} = require("./role-projection-fence");
 const {HttpsError} = require("firebase-functions/v2/https");
 const {assertAccountWritesAllowed, readAccountWriteLifecycle, recordAccountWriteLifecycle} = require("./account-commerce-lifecycle");
 const {
@@ -94,8 +95,8 @@ function normalizeAiSubscriptionStatus(status, fallback = "inactive") {
   return nonEmptyString(status)?.toLowerCase() || fallback;
 }
 
-function shouldPreservePaidQuotaPlan(role, existingData = {}) {
-  if (![USER_ROLES.admin, USER_ROLES.subadmin].includes(role)) {
+function shouldPreservePaidQuotaPlan(role, existingData = {}, entitlement = null) {
+  if (![USER_ROLES.admin, USER_ROLES.subadmin, USER_ROLES.user].includes(role)) {
     return false;
   }
 
@@ -104,13 +105,14 @@ function shouldPreservePaidQuotaPlan(role, existingData = {}) {
     return false;
   }
 
-  const subscriptionPlan = normalizeAiSubscriptionPlan(existingData.aiSubscriptionPlan);
-  const subscriptionStatus = normalizeAiSubscriptionStatus(existingData.aiSubscriptionStatus, "");
+  const subscriptionPlan = normalizeAiSubscriptionPlan(entitlement?.plan);
+  const subscriptionStatus = normalizeAiSubscriptionStatus(entitlement?.status, "");
   if (!ACTIVE_AI_SUBSCRIPTION_STATUSES.includes(subscriptionStatus)) {
     return false;
   }
 
-  return !subscriptionPlan || subscriptionPlan === existingQuotaPlan;
+  return subscriptionPlan === existingQuotaPlan && Number.isFinite(entitlement?.periodEndEpochSeconds) &&
+    entitlement.periodEndEpochSeconds > Date.now() / 1000;
 }
 
 function buildRoleClaims(role) {
@@ -174,23 +176,61 @@ async function setUserRoleClaims({
 
   await assertAccountWritesAllowed(targetUid);
   if (resolvedTarget.migratedFromUid) await assertAccountWritesAllowed(resolvedTarget.migratedFromUid);
-  await admin.auth().setCustomUserClaims(targetUid, buildRoleClaims(finalRole));
-
+  // Managed profiles must not be overwritten by legacy role/bootstrap synchronization.
+  const managed = await admin.firestore().doc(`users/${targetUid}`).get();
+  const managedData = managed.exists ? managed.data() : {};
+  if (managedData.managedSettingsRevision != null) {
+    if (managedData.role !== finalRole || managedData.managedRoleSyncStatus !== "synced") {
+      throw new HttpsError("failed-precondition", "Verwaltete Rollen nur gemeinsam mit Einstellungen synchronisieren.");
+    }
+    return {uid: targetUid, requestedUid: normalizedUid, migratedFromUid: resolvedTarget.migratedFromUid,
+      email, role: managedData.role, claims: buildRoleClaims(managedData.role)};
+  }
   const firestore = admin.firestore();
   const userDocRef = firestore.doc(`users/${targetUid}`);
+  const fenceRef = firestore.doc(`managedRoleProjections/${targetUid}`);
+  const attempt = newFence(`legacy:${targetUid}:${finalRole}`, "legacy");
+  const fence = await firestore.runTransaction(async tx => {
+    const barrier = await readAccountWriteLifecycle(tx, firestore, targetUid);
+    const user = await tx.get(userDocRef);
+    const lock = await tx.get(fenceRef);
+    if (user.data()?.managedSettingsRevision != null) throw projectionBlocked();
+    const current = lock.data();
+    if (activeFence(current)) {
+      if (current.mode === "legacy" && current.operation === attempt.operation && current.state === "confirmed") return current;
+      throw projectionBlocked();
+    }
+    tx.set(fenceRef, attempt);
+    tx.set(userDocRef, {managedRoleSyncStatus: "pending"}, {merge: true});
+    recordAccountWriteLifecycle(tx, barrier);
+    return attempt;
+  });
+  let acknowledged = fence.state === "confirmed";
+  try {
+  if (!acknowledged) {
+    await admin.auth().setCustomUserClaims(targetUid, {...userRecord.customClaims, ...buildRoleClaims(finalRole)});
+    acknowledged = true;
+  }
   await firestore.runTransaction(async (transaction) => {
   const targetBarrier = await readAccountWriteLifecycle(transaction, firestore, targetUid);
   const migratedBarrier = resolvedTarget.migratedFromUid ?
     await readAccountWriteLifecycle(transaction, firestore, resolvedTarget.migratedFromUid) : null;
   const existingSnapshot = await transaction.get(userDocRef);
+  const lock = await transaction.get(fenceRef);
+  if (!ownsFence(lock.data(), fence)) throw projectionBlocked();
   const canonicalData = existingSnapshot.exists ? (existingSnapshot.data() || {}) : {};
+  if (canonicalData.managedSettingsRevision != null) {
+    throw new HttpsError("failed-precondition", "Profil wurde inzwischen auf atomare Verwaltung umgestellt. Neu laden.");
+  }
   const existingData = resolvedTarget.staleData ?
     {...resolvedTarget.staleData, ...canonicalData} :
     canonicalData;
   const migrationCarryover = buildMigrationCarryover(resolvedTarget.staleData, canonicalData);
+  const entitlementSnapshot = normalizeAiSubscriptionPlan(existingData.quotaPlan) ?
+    await transaction.get(firestore.doc(`users/${targetUid}/entitlements/ai`)) : null;
   const quotaPlan = finalRole === USER_ROLES.owner ?
     USER_QUOTA_PLANS.ownerUnlimited :
-    shouldPreservePaidQuotaPlan(finalRole, existingData) ?
+    shouldPreservePaidQuotaPlan(finalRole, existingData, entitlementSnapshot?.data()) ?
       normalizeAiSubscriptionPlan(existingData.quotaPlan) :
       defaultQuotaPlanForRole(finalRole);
   const defaults = defaultAiLimitsForQuotaPlan(quotaPlan);
@@ -203,6 +243,8 @@ async function setUserRoleClaims({
     ...migrationCarryover,
     email: email || admin.firestore.FieldValue.delete(),
     role: finalRole,
+    managedSettingsRevision: 1,
+    managedRoleSyncStatus: "synced",
     isAdmin: roleHasAdminAccess(finalRole),
     quotaPlan,
     aiAccessEnabled: roleHasOwnerAccess(finalRole) || existingData.aiAccessEnabled === true,
@@ -247,7 +289,12 @@ async function setUserRoleClaims({
   }
   recordAccountWriteLifecycle(transaction, targetBarrier);
   if (migratedBarrier) recordAccountWriteLifecycle(transaction, migratedBarrier);
+  transaction.set(fenceRef, {state: "complete"}, {merge: true});
   });
+  } catch (error) {
+    try { await markProjectionFailure(firestore, fenceRef, fence, acknowledged); } catch (_) { /* Leave the durable lock closed. */ }
+    throw error;
+  }
 
   return {
     uid: targetUid,

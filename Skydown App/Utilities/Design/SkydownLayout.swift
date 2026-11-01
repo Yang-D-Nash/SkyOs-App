@@ -300,18 +300,21 @@ struct SkydownTactileButtonStyle: ButtonStyle {
 private struct SkydownTactileButtonBody: View {
     let configuration: ButtonStyle.Configuration
     @Environment(\.accessibilityReduceMotion) private var accessibilityReduceMotion
+    @Environment(\.isEnabled) private var isEnabled
     @State private var emittedPressHaptic = false
+
+    private var isPressed: Bool { isEnabled && configuration.isPressed }
 
     var body: some View {
         configuration.label
-            .scaleEffect(!accessibilityReduceMotion && configuration.isPressed ? 0.982 : 1)
-            .opacity(configuration.isPressed ? 0.985 : 1)
-            .offset(y: !accessibilityReduceMotion && configuration.isPressed ? 0.8 : 0)
+            .scaleEffect(!accessibilityReduceMotion && isPressed ? SkydownActionTokens.pressedScale : 1)
+            .opacity(isPressed ? 0.985 : 1)
+            .offset(y: !accessibilityReduceMotion && isPressed ? SkydownActionTokens.pressedTravel : 0)
             .animation(
                 SkydownMotion.preferredPressInteraction(accessibilityReduceMotion: accessibilityReduceMotion),
-                value: configuration.isPressed
+                value: isPressed
             )
-            .onChange(of: configuration.isPressed) { _, isPressed in
+            .onChange(of: isPressed) { _, isPressed in
                 if isPressed && !emittedPressHaptic {
                     emittedPressHaptic = true
                     #if canImport(UIKit)

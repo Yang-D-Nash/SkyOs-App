@@ -1,0 +1,78 @@
+package com.nash.skyos.ui.component
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.tween
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Shadow
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.nash.skyos.ui.theme.SkydownHeroEyebrowTextStyle
+import com.nash.skyos.ui.theme.SkydownSectionTitleTextStyle
+import com.nash.skyos.ui.theme.skydownIsDarkPalette
+
+internal object SkydownWorldHeaderTokens {
+    const val padding = 20f
+    const val spacing = 12f
+    const val eyebrowSpacing = 8f
+    const val lineWidth = 44f
+    const val lineHeight = 3f
+    const val titleShadow = 4f
+    const val titleOffset = 2f
+}
+
+/** A transparent orientation layer. Controls and messages keep their own reading planes. */
+@Composable
+fun SkydownWorldSectionHeader(section: String, title: String, message: String,
+    world: SkydownAtmosphereWorld, modifier: Modifier = Modifier, titleTestTag: String? = null,
+    content: @Composable ColumnScope.() -> Unit = {}) {
+    val scheme = MaterialTheme.colorScheme
+    val dark = scheme.skydownIsDarkPalette()
+    val reduceMotion = rememberSkydownReduceMotion()
+    val key by animateColorAsState(world.palette(dark).key,
+        if (reduceMotion) snap() else tween(SkydownMotionTokens.dockSelectionDurationMillis, easing = SkydownStandardEasing),
+        label = "worldHeaderLight")
+    Column(modifier.fillMaxWidth().padding(SkydownWorldHeaderTokens.padding.dp),
+        verticalArrangement = Arrangement.spacedBy(SkydownWorldHeaderTokens.spacing.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(SkydownWorldHeaderTokens.eyebrowSpacing.dp)) {
+            Box(Modifier.width(SkydownWorldHeaderTokens.lineWidth.dp).height(SkydownWorldHeaderTokens.lineHeight.dp)
+                .background(Brush.horizontalGradient(listOf(key, key.copy(alpha = 0.12f))), RoundedCornerShape(2.dp)))
+            Text(section, style = SkydownHeroEyebrowTextStyle.copy(fontSize = 11.5.sp,
+                fontWeight = FontWeight.SemiBold, letterSpacing = 1.15.sp), color = scheme.onSurfaceVariant)
+        }
+        Text(title, style = SkydownSectionTitleTextStyle.copy(shadow = with(LocalDensity.current) {
+            Shadow(Color.Black.copy(alpha = if (dark) 0.28f else 0f),
+                Offset(0f, SkydownWorldHeaderTokens.titleOffset.dp.toPx()), SkydownWorldHeaderTokens.titleShadow.dp.toPx())
+        }), color = scheme.onSurface,
+            modifier = Modifier.semantics { heading() }.then(
+                if (titleTestTag == null) Modifier else Modifier.testTag(titleTestTag)))
+        if (message.isNotBlank()) Text(message, style = MaterialTheme.typography.bodyLarge, color = scheme.onSurfaceVariant)
+        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(SkydownWorldHeaderTokens.spacing.dp),
+            content = content)
+    }
+}

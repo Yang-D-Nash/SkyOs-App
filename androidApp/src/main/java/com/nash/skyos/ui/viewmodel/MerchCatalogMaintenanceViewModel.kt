@@ -17,6 +17,9 @@ import kotlinx.coroutines.withContext
 import android.content.ContentResolver
 import android.net.Uri
 import com.nash.skyos.data.EditableImageAssetRepository
+import com.nash.skyos.data.AppSessionStore
+import com.nash.skyos.data.MerchOwnerAccessFailure
+import com.skydown.shared.model.isPlatformOwner
 
 data class MerchMaintenanceState(val records: List<MerchMaintenanceRecord> = emptyList(),
     val busy: Boolean = true, val invalidated: Boolean = false, val message: String? = null,
@@ -30,6 +33,7 @@ class MerchCatalogMaintenanceViewModel : ViewModel() {
     private val imageRepository = EditableImageAssetRepository()
     private val auth = FirebaseAuth.getInstance()
     private val uid = auth.currentUser?.uid
+    private val openingLease = uid?.let(AppSessionStore::captureSession)
     private val mutable = MutableStateFlow(MerchMaintenanceState())
     val state = mutable.asStateFlow()
     private val listener = FirebaseAuth.AuthStateListener {
@@ -38,10 +42,24 @@ class MerchCatalogMaintenanceViewModel : ViewModel() {
     }
     init {
         auth.addAuthStateListener(listener)
+        viewModelScope.launch {
+            AppSessionStore.sessionGeneration.collect {
+                if (!active()) invalidate()
+            }
+        }
         if (uid == null) mutable.value = MerchMaintenanceState(busy = false, invalidated = true,
             message = "Bitte mit dem Owner-Konto anmelden.") else reload()
     }
-    private fun active() = uid != null && auth.currentUser?.uid == uid && !mutable.value.invalidated
+    private fun invalidate() {
+        mutable.value = MerchMaintenanceState(busy = false, invalidated = true,
+            message = "Konto oder Rolle geändert. Pflege bitte neu öffnen.")
+    }
+    private fun active(error: Exception? = null): Boolean {
+        if (error != null && MerchOwnerAccessFailure.isDenied(error)) invalidate()
+        return uid != null && auth.currentUser?.uid == uid && !mutable.value.invalidated &&
+        openingLease != null && AppSessionStore.isCurrent(openingLease) &&
+        AppSessionStore.currentUser.value?.isPlatformOwner == true
+    }
     fun reload() {
         if (!active()) return
         mutable.value = mutable.value.copy(busy = true, editing = null, message = null)
@@ -52,7 +70,7 @@ class MerchCatalogMaintenanceViewModel : ViewModel() {
                     categories = catalog.categories, busy = false)
             } catch (error: Exception) {
                 if (error is CancellationException) throw error
-                if (active()) mutable.value = mutable.value.copy(busy = false, message = error.localizedMessage)
+                if (active(error)) mutable.value = mutable.value.copy(busy = false, message = error.localizedMessage)
             }
         }
     }
@@ -114,7 +132,7 @@ class MerchCatalogMaintenanceViewModel : ViewModel() {
                 }
             } catch (error: Exception) {
                 if (error is CancellationException) throw error
-                if (active()) mutable.value = mutable.value.copy(busy = false, message = error.localizedMessage)
+                if (active(error)) mutable.value = mutable.value.copy(busy = false, message = error.localizedMessage)
             }
         }
     }
@@ -146,7 +164,7 @@ class MerchCatalogMaintenanceViewModel : ViewModel() {
                     message = "Bild hochgeladen. Bitte speichern, um es dem Piece zuzuordnen.")
             } catch (error: Exception) {
                 if (error is CancellationException) throw error
-                if (active()) mutable.value = mutable.value.copy(busy = false, message = error.localizedMessage)
+                if (active(error)) mutable.value = mutable.value.copy(busy = false, message = error.localizedMessage)
             }
         }
     }
@@ -155,16 +173,35 @@ class MerchCatalogMaintenanceViewModel : ViewModel() {
             mutable.value = mutable.value.copy(categoryId = id)
         }
     }
-    fun saveCategory(category: MerchMaintenanceCategory, creating: Boolean) {
+    fun saveCategory(category: MerchMaintenanceCategory, creating: Boolean, completed: () -> Unit) {
         if (!active() || mutable.value.busy || mutable.value.editing != null) return
         mutable.value = mutable.value.copy(busy = true, message = null)
         viewModelScope.launch {
             try {
                 repository.saveCategory(requireNotNull(uid), category, creating)
-                if (active()) reload()
+                if (active()) { completed(); reload() }
             } catch (error: Exception) {
                 if (error is CancellationException) throw error
-                if (active()) mutable.value = mutable.value.copy(busy = false, message = error.localizedMessage)
+                if (active(error)) mutable.value = mutable.value.copy(busy = false, message = error.localizedMessage)
+            }
+        }
+    }
+    fun uploadCategoryImage(categoryId: String, uri: Uri, resolver: ContentResolver, completed: (String) -> Unit) {
+        if (!active() || mutable.value.busy || mutable.value.editing != null || categoryId.isBlank()) return
+        mutable.value = mutable.value.copy(busy = true, message = null)
+        viewModelScope.launch {
+            try {
+                val result = withContext(Dispatchers.IO) {
+                    check(active()) { "Konto hat sich geändert." }
+                    imageRepository.uploadImageAsset(uri, resolver).getOrThrow()
+                }
+                if (active() && mutable.value.editing == null) {
+                    completed(result.downloadUrl)
+                    mutable.value = mutable.value.copy(busy = false, message = "Kategoriebild hochgeladen. Die Zuordnung ist noch nicht gespeichert.")
+                }
+            } catch (error: Exception) {
+                if (error is CancellationException) throw error
+                if (active(error)) mutable.value = mutable.value.copy(busy = false, message = error.localizedMessage)
             }
         }
     }
@@ -177,7 +214,7 @@ class MerchCatalogMaintenanceViewModel : ViewModel() {
                 if (active()) reload()
             } catch (error: Exception) {
                 if (error is CancellationException) throw error
-                if (active()) mutable.value = mutable.value.copy(busy = false, message = error.localizedMessage)
+                if (active(error)) mutable.value = mutable.value.copy(busy = false, message = error.localizedMessage)
             }
         }
     }
@@ -192,7 +229,7 @@ class MerchCatalogMaintenanceViewModel : ViewModel() {
                 if (active()) reload()
             } catch (error: Exception) {
                 if (error is CancellationException) throw error
-                if (active()) mutable.value = mutable.value.copy(busy = false, message = error.localizedMessage)
+                if (active(error)) mutable.value = mutable.value.copy(busy = false, message = error.localizedMessage)
             }
         }
     }
@@ -207,7 +244,7 @@ class MerchCatalogMaintenanceViewModel : ViewModel() {
                 if (active()) reload()
             } catch (error: Exception) {
                 if (error is CancellationException) throw error
-                if (active()) mutable.value = mutable.value.copy(busy = false, message = error.localizedMessage)
+                if (active(error)) mutable.value = mutable.value.copy(busy = false, message = error.localizedMessage)
             }
         }
     }

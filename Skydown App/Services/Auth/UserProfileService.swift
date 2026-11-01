@@ -4,34 +4,6 @@ import FirebaseFirestore
 import FirebaseFunctions
 import FirebaseStorage
 
-protocol UserProfileServicing {
-    @discardableResult
-    func observeGallery(
-        for userId: String,
-        onChange: @escaping (Result<[ProfileGalleryItem], Error>) -> Void
-    ) -> ListenerRegistration
-    func uploadAvatar(userId: String, imageData: Data) async throws -> String
-    func uploadGalleryData(
-        userId: String,
-        data: Data,
-        type: ProfileMediaType,
-        fileExtension: String,
-        mimeType: String?,
-        title: String,
-        caption: String?
-    ) async throws
-    func uploadGalleryFile(
-        userId: String,
-        fileURL: URL,
-        type: ProfileMediaType,
-        mimeType: String?,
-        title: String,
-        caption: String?
-    ) async throws
-    func deleteAvatar(userId: String) async throws
-    func deleteGalleryItem(userId: String, item: ProfileGalleryItem) async throws
-}
-
 final class FirebaseUserProfileService: UserProfileServicing {
     private let firestore: Firestore
     private let storage: Storage
@@ -51,13 +23,13 @@ final class FirebaseUserProfileService: UserProfileServicing {
     func observeGallery(
         for userId: String,
         onChange: @escaping (Result<[ProfileGalleryItem], Error>) -> Void
-    ) -> ListenerRegistration {
+    ) -> any UserProfileObservation {
         guard Auth.auth().currentUser?.uid == userId else {
             onChange(.success([]))
-            return NoopListenerRegistration()
+            return FirebaseProfileObservation(nil)
         }
 
-        return firestore
+        let registration = firestore
             .collection("galleryMeta")
             .document(userId)
             .collection("items")
@@ -100,6 +72,7 @@ final class FirebaseUserProfileService: UserProfileServicing {
                 } ?? []
                 onChange(.success(items))
             }
+        return FirebaseProfileObservation(registration)
     }
 
     func uploadAvatar(userId: String, imageData: Data) async throws -> String {
@@ -550,8 +523,11 @@ final class FirebaseUserProfileService: UserProfileServicing {
 
 }
 
-private final class NoopListenerRegistration: NSObject, ListenerRegistration {
-    func remove() {}
+private final class FirebaseProfileObservation: UserProfileObservation {
+    private var registration: ListenerRegistration?
+    init(_ registration: ListenerRegistration?) { self.registration = registration }
+    func remove() { registration?.remove(); registration = nil }
+    deinit { registration?.remove() }
 }
 
 private struct ProfileUploadSlot {

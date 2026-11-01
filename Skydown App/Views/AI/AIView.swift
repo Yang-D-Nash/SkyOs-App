@@ -11,12 +11,18 @@ struct AIView: View {
     @State private var showingPromptComposer = false
     @State private var showingFAQ = false
     @State private var showingConversationSessions = false
+    @State private var showingUsageDetails = false
+    @State private var usageSheetSessionIdentity: UUID?
+    @State private var pendingMembershipSessionIdentity: UUID?
+    @State private var configuredUsageObservationKey: String?
     @State private var showingDeleteConversationDialog = false
+    @State private var pendingDeleteSessionID: UUID?
     @State private var renameDraft = ""
     @State private var followsLatestMessage = true
     private let showsNavigation: Bool
     @State private var autoPresentedUpgradeHint = false
     @State private var promptComposerAwaitingResult = false
+    @State private var pendingWelcomeStarter: String?
 
     init(
         aiChatService: AIChatServicing = FirebaseFunctionsAIChatService(),
@@ -41,6 +47,44 @@ struct AIView: View {
             }
         }
         .sheet(isPresented: $showingFAQ) { AppFAQView() }
+        .sheet(isPresented: $showingUsageDetails, onDismiss: {
+            let requestedIdentity = pendingMembershipSessionIdentity
+            let presentedIdentity = usageSheetSessionIdentity
+            pendingMembershipSessionIdentity = nil
+            usageSheetSessionIdentity = nil
+            if let requestedIdentity, requestedIdentity == presentedIdentity,
+               requestedIdentity == authManager.currentSessionIdentity {
+                membershipCoordinator.openMembership(reason: .manual, surface: "ai_usage_details")
+            }
+        }) {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 16) {
+                    Text(AppLocalized.text("ai.workspace.usage_details", fallback: "Tarif & Nutzung"))
+                        .font(.title2.weight(.semibold)).accessibilityAddTraits(.isHeader)
+                    if usageSheetSessionIdentity == authManager.currentSessionIdentity, let usage = currentRevenueUsage {
+                        AIRevenueUsageCard(usage: usage, colorScheme: colorScheme)
+                    }
+                    Button(AppLocalized.text("membership.open_store", fallback: "View AI memberships")) {
+                        guard usageSheetSessionIdentity == authManager.currentSessionIdentity,
+                              configuredUsageObservationKey == sessionObservationKey else {
+                            showingUsageDetails = false
+                            return
+                        }
+                        pendingMembershipSessionIdentity = authManager.currentSessionIdentity
+                        showingUsageDetails = false
+                    }
+                    .frame(minHeight: 44)
+                }.padding(20)
+            }
+            .presentationDetents([.medium, .large])
+            .presentationDragIndicator(.visible)
+        }
+        .modifier(PromptStarterConfirmation(candidate: $pendingWelcomeStarter,
+            draft: Binding(get: { viewModel.draft }, set: { text in
+                viewModel.composerMode = .text
+                viewModel.textMode = .general
+                viewModel.draft = text
+            }), canReplace: !viewModel.phase.isBusy))
         .sheet(isPresented: $showingPromptComposer) {
             AIPromptComposerSheet(
                 colorScheme: colorScheme,
@@ -59,9 +103,7 @@ struct AIView: View {
                     let didStart = viewModel.sendDraftInNewConversation()
                     promptComposerAwaitingResult = didStart && viewModel.phase.isBusy
                     if didStart,
-                       !viewModel.phase.isBusy,
-                       viewModel.phase != .idle,
-                       viewModel.phase != .typing {
+                       viewModel.phase.presentsCompletedAnswer {
                         showingPromptComposer = false
                     }
                 }
@@ -87,6 +129,7 @@ struct AIView: View {
                     viewModel.renameActiveConversation(renameDraft)
                 },
                 onDeleteActiveSession: {
+                    pendingDeleteSessionID = viewModel.activeSessionID
                     showingDeleteConversationDialog = true
                 }
             )
@@ -99,13 +142,30 @@ struct AIView: View {
             titleVisibility: .visible
         ) {
             Button(AppLocalized.text("agent.delete_chat.confirm", fallback: "Delete"), role: .destructive) {
-                viewModel.deleteActiveConversation()
-                showingConversationSessions = false
+                if let pendingDeleteSessionID, pendingDeleteSessionID == viewModel.activeSessionID, !viewModel.phase.isBusy {
+                    viewModel.deleteActiveConversation()
+                    showingConversationSessions = false
+                }
+                pendingDeleteSessionID = nil
             }
             Button(AppLocalized.text("common.cancel", fallback: "Cancel"), role: .cancel) { }
         }
         .task(id: sessionObservationKey) {
             viewModel.configureUser(user: authManager.userSession)
+            configuredUsageObservationKey = sessionObservationKey
+        }
+        .onChange(of: authManager.userSession?.id) { _, _ in
+            pendingWelcomeStarter = nil; renameDraft = ""
+            showingPromptComposer = false; showingConversationSessions = false
+            showingDeleteConversationDialog = false; promptComposerAwaitingResult = false
+        }
+        .onChange(of: authManager.currentSessionIdentity) { _, _ in
+            showingUsageDetails = false
+            usageSheetSessionIdentity = nil
+            pendingMembershipSessionIdentity = nil
+            autoPresentedUpgradeHint = false
+            showingDeleteConversationDialog = false
+            pendingDeleteSessionID = nil
         }
         .onChange(of: viewModel.revenueUsage?.warningLevel) { _, level in
             handleCriticalUsageWarning(level)
@@ -117,12 +177,14 @@ struct AIView: View {
                   phase != .typing
             else { return }
             promptComposerAwaitingResult = false
-            showingPromptComposer = false
+            if phase.presentsCompletedAnswer { showingPromptComposer = false }
         }
         .onAppear {
             renameDraft = viewModel.activeSessionTitle
         }
         .onChange(of: viewModel.activeSessionID) { _, _ in
+            pendingDeleteSessionID = nil
+            showingDeleteConversationDialog = false
             renameDraft = viewModel.activeSessionTitle
             followsLatestMessage = true
         }
@@ -132,6 +194,7 @@ struct AIView: View {
     }
 
     private func handleCriticalUsageWarning(_ level: String?) {
+        guard configuredUsageObservationKey == sessionObservationKey else { return }
         guard !autoPresentedUpgradeHint else { return }
         guard level == "critical" else { return }
         autoPresentedUpgradeHint = true
@@ -141,6 +204,7 @@ struct AIView: View {
     private var sessionObservationKey: String {
         let session = authManager.userSession
         return [
+            authManager.currentSessionIdentity.uuidString,
             session?.id ?? "guest",
             session?.resolvedQuotaPlan.rawValue ?? UserQuotaPlan.free.rawValue,
             String(session?.resolvedAIHistoryRetentionDays ?? UserRole.user.defaultAIHistoryRetentionDays),
@@ -149,8 +213,8 @@ struct AIView: View {
         ].joined(separator: "|")
     }
 
-    private var usesCompactImmersiveLayout: Bool {
-        !showsNavigation
+    private var currentRevenueUsage: AIChatViewModel.RevenueUsageState? {
+        configuredUsageObservationKey == sessionObservationKey ? viewModel.revenueUsage : nil
     }
 
     private var content: some View {
@@ -172,23 +236,36 @@ struct AIView: View {
             isBusy: viewModel.phase.isBusy,
             canDelete: viewModel.activeSessionID != nil,
             showsManagementActions: true,
+            compact: true,
             onOpenSessions: { showingConversationSessions = true },
             onRefreshChat: viewModel.refreshActiveConversation,
-            onDeleteChat: { showingDeleteConversationDialog = true }
+            onDeleteChat: {
+                pendingDeleteSessionID = viewModel.activeSessionID
+                showingDeleteConversationDialog = true
+            }
         )
 
         return ZStack(alignment: .bottom) {
             VStack(spacing: SkydownLayout.stackSpacingNone) {
-                Button { showingFAQ = true } label: {
-                    Label("App-Hilfe · ohne KI-Verbrauch", systemImage: "questionmark.bubble")
-                        .font(.subheadline).frame(maxWidth: .infinity, minHeight: 44)
-                }
                 if featureFlags.isAIEnabled {
-                    pinnedSessionStrip
+                    HStack(spacing: 8) {
+                        pinnedSessionStrip.id(sessionObservationKey)
+                        Button { showingFAQ = true } label: {
+                            Image(systemName: "questionmark.circle").frame(minWidth: 44, minHeight: 44)
+                        }
+                        .accessibilityLabel(AppLocalized.text("ai.workspace.help", fallback: "App help"))
+                        Button {
+                            usageSheetSessionIdentity = authManager.currentSessionIdentity
+                            showingUsageDetails = true
+                        } label: {
+                            Image(systemName: "gauge.with.dots.needle.50percent").frame(minWidth: 44, minHeight: 44)
+                        }
+                        .accessibilityLabel(AppLocalized.text("ai.workspace.usage_details", fallback: "Tarif & Nutzung"))
+                        .accessibilityIdentifier("ai.usage.details")
+                    }
                         .padding(.horizontal, SkydownLayout.screenHorizontalPadding)
                         .padding(.top, showsNavigation ? 12 : 8)
                         .padding(.bottom, 10)
-                        .background(.ultraThinMaterial)
                         .zIndex(2)
 
                     AIHistoryLoadingControls(history: viewModel.historyWindow, colorScheme: colorScheme,
@@ -197,14 +274,22 @@ struct AIView: View {
 
                     if viewModel.messages.isEmpty {
                         ScrollView {
-                            AIWelcomePanel(colorScheme: colorScheme) { prompt in
-                                viewModel.composerMode = .text
-                                viewModel.textMode = .general
-                                viewModel.draft = prompt
+                            VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingPill) {
+                                AIWelcomePanel(colorScheme: colorScheme) { prompt in
+                                    guard !viewModel.phase.isBusy else { return }
+                                    if viewModel.draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                                        viewModel.composerMode = .text
+                                        viewModel.textMode = .general
+                                        viewModel.draft = prompt
+                                    } else { pendingWelcomeStarter = prompt }
+                                }
+                                if !showingPromptComposer {
+                                    AIRequestStatusCard(phase: viewModel.phase, colorScheme: colorScheme)
+                                }
                             }
                             .frame(maxWidth: 680)
                             .padding(.horizontal, SkydownLayout.screenHorizontalPadding)
-                            .padding(.vertical, 32)
+                            .padding(.vertical, 20)
                             .frame(maxWidth: .infinity)
                         }
                         .scrollIndicators(.hidden)
@@ -225,6 +310,10 @@ struct AIView: View {
                                         .id(message.id)
                                     }
 
+                                    if !showingPromptComposer {
+                                        AIRequestStatusCard(phase: viewModel.phase, colorScheme: colorScheme)
+                                            .id("ai-request-feedback")
+                                    }
                                     Color.clear
                                         .frame(height: 4)
                                         .id("chat-end")
@@ -290,6 +379,8 @@ struct AIView: View {
                         Spacer(minLength: 24)
                         AIDisabledCard(colorScheme: colorScheme)
                             .padding(.horizontal, SkydownLayout.screenHorizontalPadding)
+                        Button(AppLocalized.text("ai.workspace.help", fallback: "App help")) { showingFAQ = true }
+                            .frame(minHeight: 44)
                         Spacer()
                     }
                 }
@@ -297,16 +388,8 @@ struct AIView: View {
             .safeAreaInset(edge: .bottom, spacing: SkydownLayout.stackSpacingNone) {
             if featureFlags.isAIEnabled {
                 VStack(alignment: .trailing, spacing: SkydownLayout.stackSpacingCompact) {
-                    if viewModel.phase.isBusy {
-                        Button {
-                            viewModel.stopResponse()
-                        } label: {
-                            Label(AppLocalized.text("ai.response.stop", fallback: "Antwort stoppen"), systemImage: "stop.fill")
-                                .font(.subheadline.weight(.semibold))
-                                .padding(.horizontal, 16)
-                                .frame(minHeight: SkydownLayout.minimumTouchTarget)
-                        }
-                        .buttonStyle(.bordered)
+                    if let usage = currentRevenueUsage {
+                        AIQuotaExceptionNotice(usage: usage, colorScheme: colorScheme)
                     }
                     AIInlineNotice(
                         isPresented: $viewModel.showToast,
@@ -323,6 +406,7 @@ struct AIView: View {
                             onSend: {
                                 viewModel.sendTextFollowUp()
                             },
+                            onStop: viewModel.stopResponse,
                             onOpenFullComposer: { showingPromptComposer = true },
                             canSend: { viewModel.isCurrentTextFollowUpSendable }
                         )
@@ -333,75 +417,31 @@ struct AIView: View {
                 .padding(.horizontal, SkydownLayout.screenHorizontalPadding)
                 .padding(.vertical, 12)
                 .frame(maxWidth: .infinity)
-                .background(AppColors.primaryBackground(for: colorScheme))
             }
             }
         }
         .skydownDismissKeyboardOnTap()
         .skydownKeyboardDismissToolbar()
-        .background(backgroundGradient.ignoresSafeArea())
+        .background(backgroundWorld.ignoresSafeArea())
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
     }
 
-    private var keyWindowSafeAreaBottomInset: CGFloat {
-        let windowScenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
-        let foregroundScene = windowScenes.first {
-            $0.activationState == .foregroundActive || $0.activationState == .foregroundInactive
-        }
-        let keyWindow = foregroundScene?.windows.first(where: \.isKeyWindow) ?? foregroundScene?.windows.first
-        return keyWindow?.safeAreaInsets.bottom ?? 0
-    }
-
-    private var backgroundGradient: LinearGradient {
-        AppColors.screenGradient(
-            for: colorScheme,
-            secondaryAccent: AppColors.accentMystic(for: colorScheme)
-        )
-    }
-
-    private var aiSessionDeck: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: SkydownLayout.stackSpacingPill) {
-                AISessionSignalCard(
-                    title: AppLocalized.text("ai.session.signal.mode", fallback: "Mode"),
-                    value: viewModel.composerMode.title,
-                    detail: viewModel.composerMode == .visual
-                        ? AppLocalized.text("ai.session.signal.mode_detail_visual", fallback: "Image generation")
-                        : AppLocalized.text("ai.session.signal.mode_detail_text", fallback: "Text generation"),
-                    accent: AppColors.accent(for: colorScheme),
-                    colorScheme: colorScheme
-                )
-                AISessionSignalCard(
-                    title: AppLocalized.text("ai.session.signal.focus", fallback: "Focus"),
-                    value: viewModel.composerMode == .visual ? "Cinematic" : viewModel.textMode.title,
-                    detail: viewModel.composerMode == .visual
-                        ? AppLocalized.text("ai.session.signal.focus_detail_visual", fallback: "Prompt → visual")
-                        : AppLocalized.text("ai.session.signal.focus_detail_text", fallback: "Tone mode direct control"),
-                    accent: AppColors.accentMystic(for: colorScheme),
-                    colorScheme: colorScheme
-                )
-                AISessionSignalCard(
-                    title: AppLocalized.text("ai.session.signal.memory", fallback: "Memory"),
-                    value: viewModel.messages.isEmpty
-                        ? AppLocalized.text("ai.sessions.status.new", fallback: "New")
-                        : String(
-                            format: AppLocalized.text("ai.session.signal.memory_steps", fallback: "%d steps"),
-                            viewModel.messages.count
-                        ),
-                    detail: AppLocalized.text("ai.session.signal.memory_detail", fallback: "History stays active per account"),
-                    accent: AppColors.spotify(for: colorScheme),
-                    colorScheme: colorScheme
-                )
-            }
+    @ViewBuilder private var backgroundWorld: some View {
+        if showsNavigation {
+            SkydownScreenBackground(colorScheme: colorScheme, world: .intelligence)
+        } else {
+            Color.clear
         }
     }
 
-    private func prefillPrompt(_ prompt: String, mode: AIComposerMode) {
-        guard !viewModel.phase.isBusy else { return }
-        viewModel.composerMode = mode
-        viewModel.draft = prompt
-        withAnimation(SkydownMotion.preferredSheetPresentation(accessibilityReduceMotion: reduceMotion)) {
-            showingPromptComposer = true
+}
+
+private extension AIView {
+    var navigationContent: some View {
+        NavigationStack {
+            content
+                .navigationTitle(AppLocalized.text("ai.bot.nav.title", fallback: "Bot"))
+                .skydownNavigationChrome(colorScheme: colorScheme)
         }
     }
 }
@@ -409,27 +449,23 @@ struct AIView: View {
 private struct AIWelcomePanel: View {
     let colorScheme: ColorScheme
     let onSelect: (String) -> Void
+    @State private var showsIdeas = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: SkydownLayout.sectionSpacing) {
-            Text("22kydwn AI")
-                .font(.caption.weight(.semibold))
-                .foregroundStyle(AppColors.secondaryText(for: colorScheme))
-            Text(AppLocalized.text("ai.welcome.title", fallback: "Deine nächste Idee."))
-                .font(.largeTitle.weight(.semibold))
-                .foregroundStyle(AppColors.text(for: colorScheme))
-                .fixedSize(horizontal: false, vertical: true)
-                .accessibilityAddTraits(.isHeader)
-                .accessibilityIdentifier("ai.welcome.title")
-            Text(AppLocalized.text("ai.welcome.subtitle", fallback: "Schreib, was du vorhast. Wir machen den nächsten Schritt klar."))
-                .font(.body)
-                .foregroundStyle(AppColors.secondaryText(for: colorScheme))
-                .fixedSize(horizontal: false, vertical: true)
-
-            VStack(spacing: SkydownLayout.stackSpacingCompact) {
+        SkydownWorldSectionHeader(
+            colorScheme: colorScheme,
+            section: "22kydwn AI",
+            title: AppLocalized.text("ai.welcome.title", fallback: "Deine nächste Idee."),
+            message: AppLocalized.text("ai.welcome.subtitle", fallback: "Schreib, was du vorhast. Wir machen den nächsten Schritt klar."),
+            world: .intelligence,
+            titleAccessibilityIdentifier: "ai.welcome.title"
+        ) {
+            DisclosureGroup(AppLocalized.text("ai.workspace.ideas", fallback: "Ideas to start"), isExpanded: $showsIdeas) {
+                VStack(spacing: SkydownLayout.stackSpacingCompact) {
                 suggestion("ai.welcome.copy", fallback: "Einen Text verfeinern", promptKey: "ai.welcome.copy.prompt", prompt: "Hilf mir, einen Text klarer und markentauglich zu formulieren. Frage zuerst nach meinem Entwurf und der Zielgruppe.", icon: "pencil.line")
                 suggestion("ai.welcome.release", fallback: "Einen Release planen", promptKey: "ai.welcome.release.prompt", prompt: "Hilf mir, einen Musikrelease zu planen. Frage zuerst nach dem Datum, meinem Ziel und vorhandenen Assets.", icon: "music.note")
                 suggestion("ai.welcome.video", fallback: "Ein Video entwickeln", promptKey: "ai.welcome.video.prompt", prompt: "Hilf mir, eine Videoidee mit starkem Einstieg zu entwickeln. Frage zuerst nach Format, Thema und Zielgruppe.", icon: "play.rectangle")
+                }
             }
             Text(AppLocalized.text("ai.welcome.hint", fallback: "Die Vorschläge füllen nur deinen Entwurf. Du entscheidest, was du sendest."))
                 .font(.caption)
@@ -445,28 +481,32 @@ private struct AIWelcomePanel: View {
     }
 }
 
-private struct AIPlanPreviewCard: View {
+/// Exceptional server feedback stays visible; ordinary quota detail remains optional.
+private struct AIQuotaExceptionNotice: View {
+    let usage: AIChatViewModel.RevenueUsageState
     let colorScheme: ColorScheme
 
+    private var lines: [String] {
+        let warning = usage.warningLevel == "critical"
+            ? AppLocalized.text("ai.usage.warning.critical", fallback: "Quota is almost used up.")
+            : usage.warningLevel == "high"
+                ? AppLocalized.text("ai.usage.warning.high", fallback: "Usage is approaching the limit.") : ""
+        let retry = usage.retryAfterSeconds > 0
+            ? "\(AppLocalized.text("ai.retry_in", fallback: "Please retry in about")) \(usage.retryAfterSeconds)s." : ""
+        guard !warning.isEmpty || !usage.userFacingReason.isEmpty || !retry.isEmpty || !usage.lowerCostOption.isEmpty else { return [] }
+        return [warning, usage.userFacingReason, retry, usage.lowerCostOption, usage.resetHint]
+            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty }
+    }
+
     var body: some View {
-        VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingMicro) {
-            Text(AppLocalized.text("ai.membership.plans.title", fallback: "22kydwn AI plans"))
-                .font(.caption2.weight(.bold))
-                .foregroundColor(AppColors.accent(for: colorScheme))
-            Text(AppLocalized.text("ai.membership.plans.tiers", fallback: "Free, Pro, Creator"))
-                .font(.subheadline.weight(.bold))
-                .foregroundColor(AppColors.text(for: colorScheme))
-            Text(AppLocalized.text("ai.membership.plans.caption", fallback: "Unlock more reach and priority when you need it."))
-                .font(.caption.weight(.semibold))
-                .foregroundColor(AppColors.secondaryText(for: colorScheme))
+        if !lines.isEmpty {
+            Text(lines.joined(separator: "\n"))
+                .font(.caption).foregroundStyle(AppColors.text(for: colorScheme))
+                .fixedSize(horizontal: false, vertical: true).textSelection(.enabled)
+                .frame(maxWidth: .infinity, alignment: .leading).padding(10)
+                .background(AppColors.accent(for: colorScheme).opacity(0.08), in: RoundedRectangle(cornerRadius: 12))
+                .accessibilityIdentifier("ai.usage.exception")
         }
-        .padding(12)
-        .background(AppColors.secondaryBackground(for: colorScheme))
-        .overlay(
-            RoundedRectangle(cornerRadius: SkydownLayout.cardCornerRadius, style: .continuous)
-                .stroke(AppColors.accent(for: colorScheme).opacity(0.16), lineWidth: 1)
-        )
-        .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.cardCornerRadius, style: .continuous))
     }
 }
 
@@ -538,206 +578,6 @@ private struct AIRevenueUsageCard: View {
                 .stroke(AppColors.accentMystic(for: colorScheme).opacity(0.15), lineWidth: 1)
         )
         .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.cardCornerRadius, style: .continuous))
-    }
-}
-
-private struct AIDecisionTransparencyCard: View {
-    let decision: AIBotDecision
-    let colorScheme: ColorScheme
-
-    private var stateLabel: String {
-        switch decision.state {
-        case "faq_answer":
-            return AppLocalized.text("ai.decision.state.faq_answer", fallback: "FAQ")
-        case "degraded":
-            return AppLocalized.text("ai.decision.state.degraded", fallback: "Degraded")
-        case "blocked":
-            return AppLocalized.text("ai.decision.state.blocked", fallback: "Blocked")
-        case "retryable":
-            return AppLocalized.text("ai.decision.state.retryable", fallback: "Retry")
-        default:
-            return AppLocalized.text("ai.decision.state.default", fallback: "Live")
-        }
-    }
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingMicro) {
-            HStack(spacing: SkydownLayout.stackSpacingMicro) {
-                Text(AppLocalized.text("ai.decision.badge.why", fallback: "Why"))
-                    .font(.caption2.weight(.bold))
-                    .foregroundColor(AppColors.accentMystic(for: colorScheme))
-                    .padding(.horizontal, 8)
-                    .padding(.vertical, 4)
-                    .background(
-                        Capsule(style: .continuous)
-                            .fill(AppColors.accentMystic(for: colorScheme).opacity(0.12))
-                    )
-                Text(stateLabel)
-                    .font(.caption2.weight(.bold))
-                    .foregroundColor(AppColors.accent(for: colorScheme))
-                    .padding(.horizontal, 8)
-                    .padding(.vertical, 4)
-                    .background(
-                        Capsule(style: .continuous)
-                            .fill(AppColors.accent(for: colorScheme).opacity(0.12))
-                    )
-                Spacer(minLength: 0)
-            }
-
-            Text(
-                decision.summary.isEmpty
-                    ? AppLocalized.text("ai.decision.summary.default", fallback: "Antwortweg dokumentiert.")
-                    : decision.summary
-            )
-                .font(.subheadline.weight(.semibold))
-                .foregroundColor(AppColors.text(for: colorScheme))
-
-            if !decision.topic.isEmpty {
-                Text(String(format: AppLocalized.text("ai.decision.topic_format", fallback: "Topic: %@"), decision.topic))
-                    .font(.caption)
-                    .foregroundColor(AppColors.secondaryText(for: colorScheme))
-            }
-
-            if decision.fallbackActivated && !decision.fallbackReason.isEmpty {
-                Text(String(format: AppLocalized.text("ai.decision.fallback_format", fallback: "Fallback: %@"), decision.fallbackReason))
-                    .font(.caption)
-                    .foregroundColor(AppColors.secondaryText(for: colorScheme))
-            }
-
-            if decision.responseLimited && !decision.responseLimitReason.isEmpty {
-                Text(String(format: AppLocalized.text("ai.decision.limit_format", fallback: "Limit: %@"), decision.responseLimitReason))
-                    .font(.caption)
-                    .foregroundColor(AppColors.secondaryText(for: colorScheme))
-            }
-
-            if decision.blocked && !decision.blockReason.isEmpty {
-                Text(String(format: AppLocalized.text("ai.decision.block_format", fallback: "Block: %@"), decision.blockReason))
-                    .font(.caption)
-                    .foregroundColor(AppColors.error(for: colorScheme))
-            }
-
-            if decision.retryable && !decision.retryReason.isEmpty {
-                Text(String(format: AppLocalized.text("ai.decision.retry_format", fallback: "Retry: %@"), decision.retryReason))
-                    .font(.caption)
-                    .foregroundColor(AppColors.secondaryText(for: colorScheme))
-            }
-
-            if !decision.trace.isEmpty {
-                VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingNano) {
-                    ForEach(decision.trace.prefix(3), id: \.self) { item in
-                        Text(item)
-                            .font(.caption2)
-                            .foregroundColor(AppColors.secondaryText(for: colorScheme))
-                    }
-                }
-            }
-        }
-        .padding(12)
-        .background(AppColors.secondaryBackground(for: colorScheme))
-        .overlay(
-            RoundedRectangle(cornerRadius: SkydownLayout.cardCornerRadius, style: .continuous)
-                .stroke(AppColors.accent(for: colorScheme).opacity(0.12), lineWidth: 1)
-        )
-        .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.cardCornerRadius, style: .continuous))
-    }
-}
-
-private extension AIView {
-    var navigationContent: some View {
-        NavigationStack {
-            content
-                .navigationTitle(AppLocalized.text("ai.bot.nav.title", fallback: "Bot"))
-                .skydownNavigationChrome(colorScheme: colorScheme)
-        }
-    }
-}
-
-private struct AIEmptyStateHeader: View {
-    let colorScheme: ColorScheme
-    var isCompact: Bool = false
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-
-    var body: some View {
-        let accent = AppColors.accent(for: colorScheme)
-        let mystic = AppColors.accentMystic(for: colorScheme)
-
-        VStack(alignment: .leading, spacing: isCompact ? SkydownLayout.stackSpacingCompact : SkydownLayout.stackSpacingRelaxed) {
-            let headerLayout = dynamicTypeSize.isAccessibilitySize
-                ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12))
-                : AnyLayout(HStackLayout(alignment: .top, spacing: 12))
-            headerLayout {
-                ZStack {
-                    RoundedRectangle(cornerRadius: SkydownLayout.cardCornerRadius, style: .continuous)
-                        .fill(
-                            LinearGradient(
-                                colors: [
-                                    accent.opacity(0.92),
-                                    mystic.opacity(0.82)
-                                ],
-                                startPoint: .topLeading,
-                                endPoint: .bottomTrailing
-                            )
-                        )
-
-                    Image(systemName: "sparkles")
-                        .font(.title3.weight(.black))
-                        .foregroundColor(.white)
-                }
-                .frame(width: isCompact ? 48 : 54, height: isCompact ? 48 : 54)
-                .shadow(color: accent.opacity(0.22), radius: 14, y: 8)
-
-                VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingSubtle) {
-                    Text(AppLocalized.text("ai.bot.hero.title", fallback: "22kydwn AI"))
-                        .font(isCompact ? .title2.bold() : .title.bold())
-                        .accessibilityAddTraits(.isHeader)
-                        .foregroundColor(AppColors.text(for: colorScheme))
-
-                    Text(AppLocalized.text("ai.bot.hero.subtitle", fallback: "Copy, release ideas, and visual prompts in one calm flow."))
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundColor(AppColors.secondaryText(for: colorScheme).opacity(0.9))
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-
-            }
-
-            let modeLayout = dynamicTypeSize.isAccessibilitySize
-                ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8))
-                : AnyLayout(HStackLayout(spacing: 8))
-            modeLayout {
-                AIStatusChip(text: AppLocalized.text("ai.bot.chip.text_mode", fallback: "Text"), accent: accent, colorScheme: colorScheme)
-                AIStatusChip(text: AppLocalized.text("ai.bot.chip.visual_mode", fallback: "Visual"), accent: mystic, colorScheme: colorScheme)
-                AIStatusChip(text: AppLocalized.text("ai.bot.chip.memory", fallback: "Memory"), accent: AppColors.spotify(for: colorScheme), colorScheme: colorScheme)
-            }
-        }
-        .padding(isCompact ? SkydownLayout.compactRadius : SkydownLayout.cardPadding)
-        .background(
-            LinearGradient(
-                colors: [
-                    AppColors.cardBackground(for: colorScheme).opacity(0.96),
-                    AppColors.secondaryBackground(for: colorScheme).opacity(0.88),
-                    accent.opacity(colorScheme == .dark ? 0.12 : 0.06)
-                ],
-                startPoint: .topLeading,
-                endPoint: .bottomTrailing
-            )
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: SkydownLayout.spotlightRadius, style: .continuous)
-                .stroke(
-                    LinearGradient(
-                        colors: [
-                            .white.opacity(colorScheme == .dark ? 0.12 : 0.72),
-                            accent.opacity(0.18),
-                            mystic.opacity(0.12)
-                        ],
-                        startPoint: .topLeading,
-                        endPoint: .bottomTrailing
-                    ),
-                    lineWidth: 1
-                )
-        )
-        .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.spotlightRadius, style: .continuous))
-        .shadow(color: .black.opacity(colorScheme == .dark ? 0.18 : 0.06), radius: 18, y: 10)
     }
 }
 
@@ -920,6 +760,11 @@ private struct AIMessageBubble: View {
                         .foregroundColor(AppColors.text(for: colorScheme))
                         .textSelection(.enabled)
 
+                    if !isUser && message.isStreaming {
+                        Label("Antwort entsteht noch · bisheriger Text ist noch nicht vollständig", systemImage: "ellipsis.bubble")
+                            .font(.caption).foregroundStyle(AppColors.secondaryText(for: colorScheme))
+                    }
+
                     if let image = generatedImage {
                         Button {
                             showingImageViewer = true
@@ -930,7 +775,6 @@ private struct AIMessageBubble: View {
                                     .scaledToFit()
                                     .frame(maxWidth: .infinity)
                                     .frame(maxHeight: 320)
-                                    .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.cardCornerRadius, style: .continuous))
 
                                 SkydownPremiumIconSurface(
                                     systemImage: "arrow.up.left.and.arrow.down.right",
@@ -972,7 +816,6 @@ private struct AIMessageBubble: View {
                                     }
                                 }
                             )
-                            .skydownInteractiveFeedback()
 
                             SkydownBrandActionButton(
                                 title: AppLocalized.text("ai.bot.action.share_save", fallback: "Share / save"),
@@ -989,7 +832,6 @@ private struct AIMessageBubble: View {
                                     showingShareSheet = true
                                 }
                             )
-                            .skydownInteractiveFeedback()
                         }
                         .padding(.top, 8)
                     }
@@ -998,8 +840,10 @@ private struct AIMessageBubble: View {
             .padding(.horizontal, isUser ? SkydownLayout.cardPadding : 0)
             .padding(.vertical, SkydownLayout.stackSpacingRelaxed)
             .frame(maxWidth: isUser ? 480 : 680, alignment: .leading)
-            .background(bubbleBackground)
-            .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.sheetHeroRadius, style: .continuous))
+            .background {
+                bubbleBackground
+                    .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.sheetHeroRadius, style: .continuous))
+            }
             .overlay(
                 RoundedRectangle(cornerRadius: SkydownLayout.sheetHeroRadius, style: .continuous)
                     .stroke(
@@ -1118,9 +962,14 @@ private struct AIThreadFollowUpBar: View {
     @Binding var draft: String
     let isWorking: Bool
     let onSend: () -> Void
+    let onStop: () -> Void
     let onOpenFullComposer: () -> Void
     let canSend: () -> Bool
     @FocusState private var isFocused: Bool
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @State private var availableWidth: CGFloat = 390
+
+    private var stacksControls: Bool { availableWidth < 360 || typeSize.isAccessibilitySize }
 
     private func submit() {
         guard canSend(), !isWorking else { return }
@@ -1130,89 +979,91 @@ private struct AIThreadFollowUpBar: View {
     }
 
     var body: some View {
-        HStack(alignment: .bottom, spacing: 10) {
-            TextField(
-                "",
-                text: $draft,
-                prompt: Text(
-                    AppLocalized.text(
-                        "ai.thread.followup.placeholder",
-                        fallback: "Continue in this chat..."
-                    )
-                )
-                .foregroundColor(AppColors.secondaryText(for: colorScheme)),
-                axis: .vertical
-            )
-            .lineLimit(1...4)
-            .focused($isFocused)
-            .submitLabel(.send)
-            .onSubmit(submit)
-            .font(AppTypography.body)
-            .foregroundColor(AppColors.text(for: colorScheme))
-            .padding(.horizontal, 12)
-            .padding(.vertical, 10)
-            .background(
-                RoundedRectangle(cornerRadius: SkydownLayout.buttonCornerRadius, style: .continuous)
-                    .fill(AppColors.cardBackground(for: colorScheme))
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: SkydownLayout.buttonCornerRadius, style: .continuous)
-                    .stroke(AppColors.accent(for: colorScheme).opacity(0.2), lineWidth: 1)
-            )
-            .accessibilityIdentifier("ai.thread.followup.field")
+        let layout = stacksControls
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8))
+            : AnyLayout(HStackLayout(alignment: .bottom, spacing: 10))
+        layout {
+            draftField
+            controls
+                .frame(maxWidth: stacksControls ? .infinity : nil, alignment: .trailing)
+        }
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { availableWidth = $0 }
+    }
 
-            Button(action: onOpenFullComposer) {
+    private var draftField: some View {
+        TextField(
+            "",
+            text: $draft,
+            prompt: Text(
+                AppLocalized.text(
+                    isWorking ? "ai.thread.next_draft.placeholder" : "ai.thread.followup.placeholder",
+                    fallback: isWorking ? "Prepare your next message…" : "Continue in this chat..."
+                )
+            )
+            .foregroundColor(AppColors.secondaryText(for: colorScheme)),
+            axis: .vertical
+        )
+        .lineLimit(1...4)
+        .focused($isFocused)
+        .submitLabel(isWorking ? .return : .send)
+        .onSubmit(submit)
+        .font(AppTypography.body)
+        .foregroundColor(AppColors.text(for: colorScheme))
+        .padding(.horizontal, 12)
+        .padding(.vertical, 10)
+        .background(
+            RoundedRectangle(cornerRadius: SkydownLayout.buttonCornerRadius, style: .continuous)
+                .fill(AppColors.cardBackground(for: colorScheme))
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: SkydownLayout.buttonCornerRadius, style: .continuous)
+                .stroke(AppColors.accent(for: colorScheme).opacity(0.2), lineWidth: 1)
+        )
+        .accessibilityIdentifier("ai.thread.followup.field")
+        .accessibilityLabel(AppLocalized.text("ai.composer.prompt", fallback: "Message"))
+    }
+
+    private var controls: some View {
+        HStack(spacing: 10) {
+            Button {
+                guard !isWorking else { return }
+                isFocused = false
+                UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+                onOpenFullComposer()
+            } label: {
                 Image(systemName: "slider.horizontal.3")
                     .font(.body.weight(.semibold))
                     .frame(minWidth: SkydownLayout.minimumTouchTarget, minHeight: SkydownLayout.minimumTouchTarget)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(SkydownTactileButtonStyle())
             .foregroundColor(AppColors.accent(for: colorScheme))
+            .disabled(isWorking)
+            .opacity(isWorking ? 0.45 : 1)
             .accessibilityLabel(
                 AppLocalized.text("ai.thread.open_full_composer.a11y", fallback: "Mode and details")
             )
             .accessibilityIdentifier("ai.composer.open")
 
-            Button(action: submit) {
-                Image(systemName: "arrow.up.circle.fill")
+            if stacksControls { Spacer(minLength: 0) }
+
+            Button {
+                if isWorking { onStop() } else { submit() }
+            } label: {
+                Image(systemName: isWorking ? "stop.circle.fill" : "arrow.up.circle.fill")
                     .font(.system(size: 30, weight: .semibold))
                     .frame(minWidth: SkydownLayout.minimumTouchTarget, minHeight: SkydownLayout.minimumTouchTarget)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(SkydownTactileButtonStyle())
             .foregroundColor(
-                canSend() && !isWorking
+                isWorking || canSend()
                     ? AppColors.accent(for: colorScheme)
                     : AppColors.secondaryText(for: colorScheme).opacity(0.35)
             )
-            .disabled(!canSend() || isWorking)
-            .accessibilityLabel(AppLocalized.text("ai.thread.send.a11y", fallback: "Send"))
+            .disabled(!isWorking && !canSend())
+            .accessibilityLabel(isWorking
+                ? AppLocalized.text("ai.response.stop", fallback: "Stop response")
+                : AppLocalized.text("ai.thread.send.a11y", fallback: "Send"))
         }
-    }
-}
-
-private struct AIPromptFab: View {
-    let colorScheme: ColorScheme
-    let isWorking: Bool
-    let onOpen: () -> Void
-
-    var body: some View {
-        SkydownBrandActionButton(
-            title: isWorking
-                ? AppLocalized.text("ai.fab.state.working", fallback: "Working")
-                : AppLocalized.text("ai.fab.state.prompt", fallback: "Prompt"),
-            systemImage: isWorking ? nil : "sparkles",
-            accent: AppColors.accent(for: colorScheme),
-            colorScheme: colorScheme,
-            role: isWorking ? .muted : .primary,
-            isEnabled: !isWorking,
-            isLoading: isWorking,
-            font: .subheadline.weight(.black),
-            cornerRadius: SkydownLayout.sheetHeroRadius,
-            verticalPadding: 16,
-            expandToFullWidth: false,
-            action: onOpen
-        )
-        .accessibilityLabel(AppLocalized.text("agent.a11y.open_prompt", fallback: "Open prompt"))
     }
 }
 
@@ -1314,6 +1165,13 @@ private struct AIPromptComposerSheet: View {
     let onDismiss: () -> Void
     let onSend: () -> Void
     @FocusState private var isFocused: Bool
+    @State private var pendingStarter: String?
+
+    private func selectStarter(_ text: String) {
+        guard !interactionPhase.isBusy else { return }
+        if draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { draft = text }
+        else { pendingStarter = text }
+    }
 
     private var trimmedDraft: String {
         draft.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -1402,174 +1260,74 @@ private struct AIPromptComposerSheet: View {
                 PremiumPromptSheetHeader(
                     iconSystemName: composerMode == .visual ? "camera.aperture" : "text.bubble.fill",
                     title: AppLocalized.text("ai.composer.title", fallback: "New request"),
-                    subtitle: AppLocalized.text("ai.composer.subtitle", fallback: "Everything below is dropdowns — one send is enough."),
-                    accent: composerAccent,
-                    colorScheme: colorScheme,
-                    onDismiss: onDismiss
+                    subtitle: AppLocalized.text("ai.composer.new_chat_hint", fallback: "This composer starts a new chat. Use the message field to continue this conversation."),
+                    accent: composerAccent, colorScheme: colorScheme, onDismiss: onDismiss
                 )
-
-                if interactionPhase.isBusy {
-                    PremiumPromptProgressBanner(
-                        title: interactionPhase.composerStatusLabel
-                            ?? AppLocalized.text("ai.composer.progress", fallback: "Bot · Antwort entsteht"),
-                        accent: composerAccent,
-                        colorScheme: colorScheme
-                    )
-                } else if let status = interactionPhase.composerStatusLabel {
-                    Text(status)
-                        .font(.subheadline.weight(.medium))
-                        .foregroundColor(AppColors.accentMystic(for: colorScheme))
-                        .padding(SkydownLayout.compactRadius)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .background(
-                            RoundedRectangle(cornerRadius: SkydownLayout.compactRadius, style: .continuous)
-                                .fill(AppColors.accentMystic(for: colorScheme).opacity(0.1))
-                        )
-                }
+                AIRequestStatusCard(phase: interactionPhase, colorScheme: colorScheme)
 
                 VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingPill) {
                     PremiumPromptSectionHeader(
-                        title: AppLocalized.text("ai.composer.section.settings", fallback: "Settings"),
-                        footnote: AppLocalized.text("ai.composer.section.settings_footnote", fallback: "Compact menus — pick, tap, send."),
-                        accent: composerAccent,
-                        colorScheme: colorScheme
+                        title: AppLocalized.text("ai.composer.section.input", fallback: "Your request"),
+                        footnote: AppLocalized.text("ai.composer.section.input_footnote", fallback: "Describe your goal and the result you want."),
+                        accent: composerAccent, colorScheme: colorScheme
                     )
-                    PremiumPromptSettingsDropdownCard(
-                        colorScheme: colorScheme,
-                        emphasisAccent: composerAccent
-                    ) {
-                        aiSettingsDropdownRows
-                    }
-                }
-
-                VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingPill) {
-                    PremiumPromptSectionHeader(
-                        title: AppLocalized.text("ai.composer.section.inspiration", fallback: "Inspiration"),
-                        footnote: AppLocalized.text("ai.composer.section.inspiration_footnote", fallback: "Quick starters — tap and adjust."),
-                        accent: composerAccent,
-                        colorScheme: colorScheme
-                    )
-                    if composerMode == .text {
-                        AIQuickPromptCard(
-                            colorScheme: colorScheme,
-                            showsInlineHeading: false,
-                            prompts: quickPrompts,
-                            onPromptSelected: { prompt in
-                                draft = prompt
-                            }
-                        )
-                    } else {
-                        AIVisualPromptCard(
-                            colorScheme: colorScheme,
-                            showsInlineHeading: false,
-                            prompts: visualPrompts,
-                            onPromptSelected: { prompt in
-                                draft = prompt
-                            }
-                        )
-                    }
-                }
-
-                VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingPill) {
-                    PremiumPromptSectionHeader(
-                        title: AppLocalized.text("ai.composer.section.input", fallback: "Input"),
-                        footnote: AppLocalized.text("ai.composer.section.input_footnote", fallback: "Write clearly — the more precise, the better the result."),
-                        accent: composerAccent,
-                        colorScheme: colorScheme
-                    )
-                    PremiumPromptCard(colorScheme: colorScheme) {
+                    PremiumPromptCard(colorScheme: colorScheme, emphasisAccent: composerAccent, isFocused: isFocused) {
                         TextField(
-                            composerMode == .text
-                                ? textMode.placeholder
-                                : AppLocalized.text(
-                                    "ai.composer.visual_prompt",
-                                    fallback: "Beschreibe Ziel, Motiv, Licht und Format."
-                                ),
-                            text: $draft,
-                            axis: .vertical
+                            composerMode == .text ? textMode.placeholder
+                                : AppLocalized.text("ai.composer.visual_prompt", fallback: "Describe subject, light and format."),
+                            text: $draft, axis: .vertical
                         )
                         .lineLimit(4...9)
                         .focused($isFocused)
                         .submitLabel(.send)
                         .onSubmit {
-                            if !trimmedDraft.isEmpty && !interactionPhase.isBusy {
-                                onSend()
-                            }
+                            if !trimmedDraft.isEmpty && !interactionPhase.isBusy { onSend() }
                         }
+                        .disabled(interactionPhase.isBusy)
                         .font(.body)
                         .foregroundColor(AppColors.text(for: colorScheme))
+                        .accessibilityIdentifier("ai.prompt.draft")
+                    }
+                }
+
+                PromptOptionalSection(
+                    title: AppLocalized.text("ai.composer.section.settings", fallback: "Settings"),
+                    summary: composerMode.title + " · " + (composerMode == .text ? textMode.title + " · " : "") + selectedLevel.title,
+                    accent: composerAccent, colorScheme: colorScheme
+                ) {
+                    aiSettingsDropdownRows
+                }
+
+                PromptOptionalSection(
+                    title: AppLocalized.text("ai.composer.section.inspiration", fallback: "Ideas"),
+                    summary: AppLocalized.text("ai.composer.section.inspiration_footnote", fallback: "Choose a starter and make it yours."),
+                    accent: composerAccent, colorScheme: colorScheme
+                ) {
+                    if composerMode == .text {
+                        AIQuickPromptCard(colorScheme: colorScheme, showsInlineHeading: false,
+                            prompts: quickPrompts, onPromptSelected: selectStarter)
+                            .disabled(interactionPhase.isBusy)
+                    } else {
+                        AIVisualPromptCard(colorScheme: colorScheme, showsInlineHeading: false,
+                            prompts: visualPrompts, onPromptSelected: selectStarter)
+                            .disabled(interactionPhase.isBusy)
                     }
                 }
 
                 PremiumPromptPrimaryButton(
-                    title: composerMode == .text
-                        ? AppLocalized.text("ai.composer.send", fallback: "Send")
+                    title: composerMode == .text ? AppLocalized.text("ai.composer.send", fallback: "Send")
                         : AppLocalized.text("ai.composer.generate", fallback: "Generate"),
                     systemImage: composerMode == .text ? "arrow.up.circle.fill" : "sparkles",
-                    accent: composerAccent,
-                    colorScheme: colorScheme,
+                    accent: composerAccent, colorScheme: colorScheme,
                     isEnabled: (!trimmedDraft.isEmpty && !interactionPhase.isBusy) || interactionPhase.isBusy,
-                    isLoading: interactionPhase.isBusy,
-                    action: onSend
+                    isLoading: interactionPhase.isBusy, action: onSend
                 )
             }
             .padding(.horizontal, SkydownLayout.screenHorizontalPadding)
-            .padding(.top, 10)
-            .padding(.bottom, 28)
+            .padding(.top, 10).padding(.bottom, 28)
         }
-        .background(
-            AppColors.primaryBackground(for: colorScheme)
-                .ignoresSafeArea()
-        )
-    }
-}
-
-private struct AIBadge: View {
-    let text: String
-    let colorScheme: ColorScheme
-
-    var body: some View {
-        SkydownMetaLabel(
-            text: text,
-            tint: AppColors.accent(for: colorScheme)
-        )
-    }
-}
-
-private struct AISessionSignalCard: View {
-    let title: String
-    let value: String
-    let detail: String
-    let accent: Color
-    let colorScheme: ColorScheme
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingSubtle) {
-            Text(title.uppercased())
-                .font(.caption2.weight(.bold))
-                .foregroundColor(AppColors.secondaryText(for: colorScheme))
-
-            Text(value)
-                .font(.subheadline.weight(.bold))
-                .foregroundColor(AppColors.text(for: colorScheme))
-                .lineLimit(1)
-
-            Text(detail)
-                .font(.caption)
-                .foregroundColor(AppColors.secondaryText(for: colorScheme))
-                .lineLimit(1)
-        }
-        .frame(width: 142, alignment: .leading)
-        .padding(.horizontal, 12)
-        .padding(.vertical, 11)
-        .background(
-            RoundedRectangle(cornerRadius: SkydownLayout.elevatedPanelRadius, style: .continuous)
-                .fill(AppColors.secondaryBackground(for: colorScheme))
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: SkydownLayout.elevatedPanelRadius, style: .continuous)
-                .stroke(accent.opacity(0.16), lineWidth: 1)
-        )
+        .background(SkydownScreenBackground(colorScheme: colorScheme, world: .intelligence).ignoresSafeArea())
+        .modifier(PromptStarterConfirmation(candidate: $pendingStarter, draft: $draft, canReplace: !interactionPhase.isBusy))
     }
 }
 

@@ -66,8 +66,8 @@ struct LoginView: View {
 
     var body: some View {
         NavigationStack {
+            ScrollView {
             VStack(spacing: SkydownLayout.sectionSpacing) {
-                Spacer()
                 VStack(spacing: SkydownLayout.stackSpacingSubtle) {
                     Text(localized("auth.login.welcome", "Welcome to 22kydwn"))
                         .font(.largeTitle)
@@ -128,12 +128,13 @@ struct LoginView: View {
                 }
                 .padding(.horizontal, SkydownLayout.screenHorizontalPadding)
 
-                if let errorMessage = viewModel.errorMessage {
-                    Text(errorMessage)
-                        .foregroundColor(AppColors.error(for: colorScheme))
-                        .padding(.horizontal, SkydownLayout.screenHorizontalPadding)
-                        .multilineTextAlignment(.center)
-                        .accessibilityIdentifier("login.error")
+                if viewModel.isLoading {
+                    SkydownStatePanel(title: "Anmeldung wird geprüft", message: "Bitte nicht mehrfach anmelden. Die Kontoantwort steht noch aus.",
+                        colorScheme: colorScheme, isLoading: true).padding(.horizontal, SkydownLayout.screenHorizontalPadding)
+                } else if let errorMessage = viewModel.errorMessage {
+                    SkydownStatePanel(title: "Anmeldung nicht bestätigt", message: errorMessage + "\n\nPrüfe den Hinweis und korrigiere deine Eingaben vor einem neuen Versuch.",
+                        colorScheme: colorScheme, tone: .error)
+                        .padding(.horizontal, SkydownLayout.screenHorizontalPadding).accessibilityIdentifier("login.error")
                 }
 
                 SkydownBrandActionButton(
@@ -144,7 +145,6 @@ struct LoginView: View {
                     isLoading: viewModel.isLoading,
                     action: { Task { await signInAndHydrateSession() } }
                 )
-                .skydownInteractiveFeedback()
                 .padding(.horizontal, SkydownLayout.screenHorizontalPadding)
                 .accessibilityIdentifier("login.submit")
 
@@ -157,7 +157,6 @@ struct LoginView: View {
                     isEnabled: !viewModel.isLoading,
                     action: { pendingSocialProvider = .apple }
                 )
-                .skydownInteractiveFeedback()
                 .padding(.horizontal, SkydownLayout.screenHorizontalPadding)
                 .accessibilityIdentifier("login.apple")
 
@@ -170,7 +169,6 @@ struct LoginView: View {
                     isEnabled: !viewModel.isLoading,
                     action: { pendingSocialProvider = .google }
                 )
-                .skydownInteractiveFeedback()
                 .padding(.horizontal, SkydownLayout.screenHorizontalPadding)
                 .accessibilityIdentifier("login.google")
 
@@ -192,16 +190,16 @@ struct LoginView: View {
                     verticalPadding: 12,
                     action: { showingRegistrationSheet = true }
                 )
-                .skydownInteractiveFeedback()
                 .padding(.horizontal, SkydownLayout.screenHorizontalPadding)
                 .accessibilityIdentifier("login.open_registration")
                 .sheet(isPresented: $showingRegistrationSheet) {
                     RegistrationSheet()
                 }
 
-                Spacer()
             }
             .padding()
+            }
+            .scrollDismissesKeyboard(.interactively)
             .background(SkydownScreenBackground(colorScheme: colorScheme))
             .contentShape(Rectangle())
             .skydownDismissKeyboardOnTap()
@@ -215,13 +213,13 @@ struct LoginView: View {
                         accent: AppColors.accent(for: colorScheme),
                         colorScheme: colorScheme,
                         role: .muted,
+                        isEnabled: !viewModel.isLoading,
                         font: .subheadline.weight(.semibold),
                         cornerRadius: SkydownLayout.denseRadius,
                         verticalPadding: 8,
                         expandToFullWidth: false,
                         action: { dismiss() }
                     )
-                    .skydownInteractiveFeedback()
                 }
             }
             .skydownKeyboardDismissToolbar()
@@ -393,7 +391,6 @@ private struct SocialSignInConsentSheet: View {
                             )
                         }
                     )
-                    .skydownInteractiveFeedback()
                     .accessibilityIdentifier("login.social.continue")
                 }
                 .padding(.horizontal, SkydownLayout.screenHorizontalPadding)
@@ -416,7 +413,6 @@ private struct SocialSignInConsentSheet: View {
                         expandToFullWidth: false,
                         action: onCancel
                     )
-                    .skydownInteractiveFeedback()
                 }
             }
         }

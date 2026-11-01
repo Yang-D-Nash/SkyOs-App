@@ -74,11 +74,13 @@ enum BrandMark: String, Identifiable {
 enum BrandHeroTitleRole {
     case editorial
     case signature
+    case editorialCinema
 
     var font: Font {
         switch self {
         case .editorial: return AppTypography.sectionTitle
         case .signature: return AppTypography.heroTitle
+        case .editorialCinema: return AppTypography.cinemaEditorialTitle
         }
     }
 }
@@ -99,12 +101,17 @@ struct BrandHeroSurface<Footer: View>: View {
     /// Primaere Header-Buehne: weniger Card-Rand, ruhigere Tiefe, eigenstaendiger als Standard-Panels.
     var edgeToEdge: Bool
     var cinematic: Bool
+    var blendsWithWorld: Bool
+    var artDirection: SkydownPhotoArtDirection
     /// Tap auf Titel- und Textbereich (nicht den Footer) — vermeidet verschachtelte Buttons in den Pills.
     var onSurfaceTap: (() -> Void)?
     let titleRole: BrandHeroTitleRole
+    let world: SkydownAtmosphereWorld?
     let footer: Footer
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.colorSchemeContrast) private var contrast
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
 
     init(
         colorScheme: ColorScheme,
@@ -117,9 +124,12 @@ struct BrandHeroSurface<Footer: View>: View {
         accent: Color,
         secondaryAccent: Color,
         marks: [BrandMark] = [],
+        world: SkydownAtmosphereWorld? = nil,
         immersive: Bool = false,
         edgeToEdge: Bool = false,
         cinematic: Bool = false,
+        blendsWithWorld: Bool = false,
+        artDirection: SkydownPhotoArtDirection = .world,
         onSurfaceTap: (() -> Void)? = nil,
         titleRole: BrandHeroTitleRole = .editorial,
         @ViewBuilder footer: () -> Footer
@@ -137,17 +147,47 @@ struct BrandHeroSurface<Footer: View>: View {
         self.immersive = immersive
         self.edgeToEdge = edgeToEdge
         self.cinematic = cinematic
+        self.blendsWithWorld = blendsWithWorld
+        self.artDirection = artDirection
         self.onSurfaceTap = onSurfaceTap
         self.titleRole = titleRole
+        self.world = world
         self.footer = footer()
     }
 
     var body: some View {
+        if titleRole == .editorialCinema || (blendsWithWorld && hasPhotograph) {
+            SkydownWorldHeroStage(colorScheme: colorScheme, world: world ?? .home, artDirection: artDirection,
+                eyebrow: eyebrow, title: title,
+                subtitle: subtitle, detail: detail, imageURL: backgroundImageURL, imageName: backgroundImageName,
+                marks: marks, onSurfaceTap: onSurfaceTap, footer: footer)
+        } else {
+            framedHero
+        }
+    }
+
+    private var hasPhotograph: Bool {
+        !(backgroundImageURL?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ?? true) ||
+            !(backgroundImageName?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ?? true)
+    }
+
+    private var framedHero: some View {
         let isCompactHero = horizontalSizeClass == .compact
         let capShape = skydownHomeHeroContainerShape(immersive: immersive)
         let remoteImage = backgroundImageURL?.trimmingCharacters(in: .whitespacesAndNewlines)
         let localImage = backgroundImageName?.trimmingCharacters(in: .whitespacesAndNewlines)
         let hasBackgroundImage = !(remoteImage?.isEmpty ?? true) || !(localImage?.isEmpty ?? true)
+        let surfaceEffectsAllowed = !reduceTransparency && contrast != .increased
+        // Scene light is decorative; text and actions keep semantic contrast colors.
+        let sceneKey = world?.palette(for: colorScheme).key ?? accent
+        let sceneRim = world?.palette(for: colorScheme).rim ?? secondaryAccent
+        let stageColors = surfaceEffectsAllowed ? [
+            AppColors.cardBackground(for: colorScheme),
+            AppColors.secondaryBackground(for: colorScheme),
+            colorScheme == .dark
+                ? AppColors.primaryBackground(for: colorScheme)
+                : AppColors.cardBackground(for: colorScheme)
+        ] : [AppColors.cardBackground(for: colorScheme), AppColors.cardBackground(for: colorScheme)]
         let titleColor = hasBackgroundImage ? Color.white : AppColors.text(for: colorScheme)
         let subtitleColor = hasBackgroundImage ? Color.white.opacity(0.84) : AppColors.secondaryText(for: colorScheme).opacity(0.96)
         let detailColor = hasBackgroundImage ? Color.white.opacity(0.86) : AppColors.text(for: colorScheme).opacity(0.86)
@@ -159,7 +199,7 @@ struct BrandHeroSurface<Footer: View>: View {
             return detail.normalizedHeroComparisonText != subtitle.normalizedHeroComparisonText
         }()
 
-        VStack(alignment: .leading, spacing: isCompactHero ? 11 : 14) {
+        return VStack(alignment: .leading, spacing: isCompactHero ? 11 : 14) {
             if cinematic && hasBackgroundImage {
                 Color.clear.frame(height: dynamicTypeSize.isAccessibilitySize
                     ? SkydownCinemaTokens.accessibleBreathingRoom : SkydownCinemaTokens.imageBreathingRoom)
@@ -168,11 +208,15 @@ struct BrandHeroSurface<Footer: View>: View {
             HStack(alignment: .top, spacing: isCompactHero ? 10 : 14) {
                 VStack(alignment: .leading, spacing: isCompactHero ? 6 : 8) {
                     HStack(alignment: .center, spacing: SkydownLayout.stackSpacingMicro) {
+                        if isCompactHero, let mark = marks.first {
+                            Image(mark.imageName).resizable().renderingMode(.original).scaledToFit()
+                                .frame(width: 32, height: 32).accessibilityHidden(true)
+                        }
                         if shouldShowEyebrow {
                             Text(eyebrow.uppercased())
                                 .font(AppTypography.heroEyebrow)
                                 .tracking(1.15)
-                                .foregroundColor(accent)
+                                .foregroundColor(hasBackgroundImage ? Color.white.opacity(0.92) : accent)
                                 .shadow(color: titleShadowColor.opacity(0.45), radius: 4, y: 2)
                         }
 
@@ -223,7 +267,6 @@ struct BrandHeroSurface<Footer: View>: View {
                             BrandMarkTile(
                                 mark: mark,
                                 colorScheme: colorScheme,
-                                accent: accent,
                                 isFeatured: marks.count == 1
                             )
                         }
@@ -242,48 +285,55 @@ struct BrandHeroSurface<Footer: View>: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .background {
             ZStack {
+                // An opaque stage keeps text and controls independent of the world canvas.
+                capShape.fill(AppColors.primaryBackground(for: colorScheme))
                 capShape
                     .fill(
                         LinearGradient(
-                            colors: [
-                                AppColors.luminanceLift(for: colorScheme).opacity(colorScheme == .dark ? 0.12 : 0.28),
-                                AppColors.cardBackground(for: colorScheme).opacity(colorScheme == .dark ? 0.99 : 0.975),
-                                AppColors.secondaryBackground(for: colorScheme).opacity(colorScheme == .dark ? 0.36 : 0.28),
-                                accent.opacity(colorScheme == .dark ? 0.05 : 0.05),
-                                secondaryAccent.opacity(colorScheme == .dark ? 0.04 : 0.04),
-                                Color.black.opacity(colorScheme == .dark ? 0.015 : 0.010)
-                            ],
+                            colors: stageColors,
                             startPoint: .topLeading,
                             endPoint: .bottomTrailing
                         )
                     )
 
-                capShape
-                    .fill(
-                        RadialGradient(
-                            colors: [
-                                Color.white.opacity(colorScheme == .dark ? 0.08 : 0.18),
-                                accent.opacity(colorScheme == .dark ? 0.08 : 0.10),
-                                .clear
+                if surfaceEffectsAllowed {
+                    // A lit right-hand plane gives the hero scale without washing the reading axis.
+                    capShape.fill(
+                        LinearGradient(
+                            stops: [
+                                .init(color: .clear, location: 0),
+                                .init(color: .clear, location: 0.54),
+                                .init(color: sceneKey.opacity(colorScheme == .dark ? 0.22 : 0.10), location: 0.545),
+                                .init(color: sceneRim.opacity(colorScheme == .dark ? 0.12 : 0.06), location: 1)
                             ],
-                            center: .topLeading,
-                            startRadius: 10,
-                            endRadius: 320
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
                         )
                     )
-
-                capShape
-                    .fill(
+                    capShape.fill(
                         RadialGradient(
                             colors: [
-                                secondaryAccent.opacity(colorScheme == .dark ? 0.08 : 0.10),
+                                sceneKey.opacity(colorScheme == .dark ? 0.24 : 0.14),
+                                sceneRim.opacity(colorScheme == .dark ? 0.06 : 0.03),
                                 .clear
                             ],
-                            center: UnitPoint(x: 0.88, y: 0.84),
-                            startRadius: 16,
-                            endRadius: 340
+                            center: UnitPoint(x: 0.96, y: 0.02),
+                            startRadius: 0,
+                            endRadius: 360
                         )
                     )
+                    capShape.fill(
+                        LinearGradient(
+                            colors: [
+                                AppColors.luminanceLift(for: colorScheme).opacity(colorScheme == .dark ? 0.09 : 0.24),
+                                .clear,
+                                AppColors.cinematicShadow(for: colorScheme).opacity(colorScheme == .dark ? 0.20 : 0.04)
+                            ],
+                            startPoint: .top,
+                            endPoint: .bottom
+                        )
+                    )
+                }
 
                 if hasBackgroundImage {
                     // White foreground remains readable while offline/loading or on an invalid URL.
@@ -328,82 +378,52 @@ struct BrandHeroSurface<Footer: View>: View {
                         capShape.fill(Color.black.opacity(0.45))
                     }
 
-                    capShape
-                        .fill(
-                            RadialGradient(
-                                colors: [
-                                    Color.white.opacity(colorScheme == .dark ? 0.08 : 0.14),
-                                    accent.opacity(colorScheme == .dark ? 0.08 : 0.10),
-                                    .clear
-                                ],
-                                center: .topLeading,
-                                startRadius: 8,
-                                endRadius: 280
+                    if surfaceEffectsAllowed {
+                        capShape
+                            .fill(
+                                RadialGradient(
+                                    colors: [
+                                        Color.white.opacity(colorScheme == .dark ? 0.08 : 0.14),
+                                        accent.opacity(colorScheme == .dark ? 0.08 : 0.10),
+                                        .clear
+                                    ],
+                                    center: .topLeading,
+                                    startRadius: 8,
+                                    endRadius: 280
+                                )
                             )
-                        )
+                    }
                 }
-
-                Circle()
-                    .fill(accent.opacity(colorScheme == .dark ? 0.045 : 0.05))
-                    .frame(width: 260, height: 260)
-                    .blur(radius: 44)
-                    .offset(x: 142, y: -88)
-
-                Circle()
-                    .fill(secondaryAccent.opacity(colorScheme == .dark ? 0.038 : 0.05))
-                    .frame(width: 210, height: 210)
-                    .blur(radius: 40)
-                    .offset(x: -124, y: 112)
             }
         }
-        .skydownPanelSurface(
-            colorScheme: colorScheme,
-            accent: accent,
-            cornerRadius: SkydownLayout.heroCornerRadius,
-            shadowRadius: immersive ? 0 : (edgeToEdge ? 7 : 12),
-            shadowYOffset: immersive ? 0 : (edgeToEdge ? 3 : 5)
+        .clipShape(capShape)
+        .shadow(
+            color: immersive || !surfaceEffectsAllowed ? .clear : AppColors.cinematicShadow(for: colorScheme).opacity(colorScheme == .dark ? 0.36 : 0.16),
+            radius: edgeToEdge ? 12 : 18,
+            y: edgeToEdge ? 5 : 9
         )
+        .shadow(
+            color: immersive || !surfaceEffectsAllowed ? .clear : AppColors.cinematicShadow(for: colorScheme).opacity(colorScheme == .dark ? 0.32 : 0.10),
+            radius: 2,
+            y: 2
+        )
+        .skydownArrivalLight(shape: capShape, accent: accent, topOnly: immersive)
         .overlay {
             if !immersive {
-                GeometryReader { proxy in
-                    let width = proxy.size.width
-                    let height = proxy.size.height
-
-                    LinearGradient(
-                        colors: [
-                            Color.white.opacity(0),
-                            Color.white.opacity(colorScheme == .dark ? 0.10 : 0.14),
-                            accent.opacity(colorScheme == .dark ? 0.08 : 0.09),
-                            Color.white.opacity(0)
-                        ],
-                        startPoint: .topLeading,
-                        endPoint: .bottomTrailing
-                    )
-                    .frame(width: max(width * 0.34, 120), height: height * 1.7)
-                    .rotationEffect(.degrees(16))
-                    .offset(x: width * 0.34, y: -height * 0.16)
-                    .blur(radius: 7)
-                    .blendMode(.screen)
-                    .mask(capShape)
-                }
-                .allowsHitTesting(false)
-            }
-        }
-        .overlay {
-            if !immersive {
-                RoundedRectangle(cornerRadius: SkydownLayout.heroCornerRadius, style: .continuous)
+                capShape
                     .stroke(
                         LinearGradient(
                             colors: [
-                                AppColors.luminanceLift(for: colorScheme).opacity(colorScheme == .dark ? 0.16 : 0.24),
-                                accent.opacity(edgeToEdge ? 0.055 : 0.12),
-                                secondaryAccent.opacity(edgeToEdge ? 0.04 : 0.08)
+                                contrast == .increased ? accent : AppColors.luminanceLift(for: colorScheme).opacity(colorScheme == .dark ? 0.48 : 0.90),
+                                accent.opacity(contrast == .increased ? 1 : (colorScheme == .dark ? 0.42 : 0.26)),
+                                contrast == .increased ? accent : AppColors.cinematicShadow(for: colorScheme).opacity(colorScheme == .dark ? 0.64 : 0.22)
                             ],
                             startPoint: .topLeading,
                             endPoint: .bottomTrailing
                         ),
-                        lineWidth: edgeToEdge ? 0.65 : 1
+                        lineWidth: contrast == .increased ? 2 : 1
                     )
+                    .allowsHitTesting(false)
             }
         }
         .overlay(alignment: .topLeading) {
@@ -420,16 +440,17 @@ struct BrandHeroSurface<Footer: View>: View {
                             endPoint: .trailing
                         )
                     )
-                    .frame(width: 132, height: 3)
+                    .frame(width: 72, height: 3)
                     .padding(.top, 14)
                     .padding(.leading, 18)
-                    .opacity(0.58)
+                    .opacity(0.92)
+                    .allowsHitTesting(false)
             }
         }
     }
 }
 
-private extension String {
+extension String {
     var normalizedHeroComparisonText: String {
         lowercased()
             .replacingOccurrences(of: "[^\\p{L}\\p{N}]+", with: " ", options: .regularExpression)
@@ -528,59 +549,16 @@ struct SkydownMetaLabel: View {
 private struct BrandMarkTile: View {
     let mark: BrandMark
     let colorScheme: ColorScheme
-    let accent: Color
     let isFeatured: Bool
 
     var body: some View {
         VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingDense) {
-            Image(mark.imageName)
-                .resizable()
-                .renderingMode(.original)
-                .scaledToFit()
-                .frame(maxWidth: .infinity)
-                .frame(height: isFeatured ? 58 : 42)
-                .opacity(0.5)
-                .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.buttonCornerRadius, style: .continuous))
-
-            Text(mark.label)
-                .font(isFeatured ? AppTypography.editorialFootnote : AppTypography.editorialFootnote)
-                .tracking(0.35)
-                .foregroundColor(AppColors.text(for: colorScheme).opacity(0.58))
-                .lineLimit(1)
+            Image(mark.imageName).resizable().renderingMode(.original).scaledToFit()
+                .frame(maxWidth: .infinity).frame(height: isFeatured ? 58 : 42)
+            Text(mark.label).font(AppTypography.editorialFootnote)
+                .foregroundColor(AppColors.text(for: colorScheme))
+                .fixedSize(horizontal: false, vertical: true)
         }
         .padding(isFeatured ? 9 : 8)
-        .background(
-            RoundedRectangle(cornerRadius: SkydownLayout.cardCornerRadius, style: .continuous)
-                .fill(
-                    LinearGradient(
-                        colors: [
-                            Color.white.opacity(colorScheme == .dark ? 0.04 : 0.18),
-                            accent.opacity(colorScheme == .dark ? 0.10 : 0.05),
-                            AppColors.secondaryBackground(for: colorScheme).opacity(colorScheme == .dark ? 0.45 : 0.72)
-                        ],
-                        startPoint: .topLeading,
-                        endPoint: .bottomTrailing
-                    )
-                )
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: SkydownLayout.cardCornerRadius, style: .continuous)
-                .stroke(
-                    LinearGradient(
-                        colors: [
-                            accent.opacity(0.12),
-                            Color.white.opacity(colorScheme == .dark ? 0.06 : 0.12)
-                        ],
-                        startPoint: .topLeading,
-                        endPoint: .bottomTrailing
-                    ),
-                    lineWidth: 0.5
-                )
-        )
-        .shadow(
-            color: accent.opacity(colorScheme == .dark ? 0.04 : 0.03),
-            radius: 4,
-            y: 2
-        )
     }
 }

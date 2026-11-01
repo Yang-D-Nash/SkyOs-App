@@ -8,6 +8,7 @@ import com.nash.skyos.data.FirebaseManualFulfillmentRepository
 import com.nash.skyos.data.ManualFulfillmentHistory
 import com.nash.skyos.data.ManualFulfillmentRecord
 import com.nash.skyos.data.ManualFulfillmentRepository
+import com.nash.skyos.data.MerchOwnerAccessFailure
 import com.skydown.shared.model.isPlatformOwner
 import java.math.BigDecimal
 import java.net.URI
@@ -68,12 +69,18 @@ class ManualFulfillmentViewModel(
 ) : ViewModel() {
     private val auth = FirebaseAuth.getInstance()
     private val openingUID = auth.currentUser?.uid
+    private val openingLease = openingUID?.let(AppSessionStore::captureSession)
     private val mutable = MutableStateFlow(ManualFulfillmentState())
     val state = mutable.asStateFlow()
     private val authListener = FirebaseAuth.AuthStateListener { if (it.currentUser?.uid != openingUID) invalidate() }
 
     init {
         auth.addAuthStateListener(authListener)
+        viewModelScope.launch {
+            AppSessionStore.sessionGeneration.collect {
+                if (openingLease == null || !AppSessionStore.isCurrent(openingLease)) invalidate()
+            }
+        }
         viewModelScope.launch {
             AppSessionStore.currentUser.collect { user ->
                 if (user?.id != openingUID || user?.isPlatformOwner != true) invalidate()
@@ -82,9 +89,13 @@ class ManualFulfillmentViewModel(
         load()
     }
 
-    private fun valid(): Boolean = !mutable.value.invalidated && openingUID != null &&
+    private fun valid(error: Exception? = null): Boolean {
+        if (error != null && MerchOwnerAccessFailure.isDenied(error)) invalidate()
+        return !mutable.value.invalidated && openingUID != null &&
+        openingLease != null && AppSessionStore.isCurrent(openingLease) &&
         auth.currentUser?.uid == openingUID && AppSessionStore.currentUser.value?.id == openingUID &&
         AppSessionStore.currentUser.value?.isPlatformOwner == true
+    }
 
     private fun invalidate() { mutable.value = ManualFulfillmentState(invalidated = true, message = "Konto oder Rolle geändert. Ansicht schließen.") }
 
@@ -106,7 +117,7 @@ class ManualFulfillmentViewModel(
                     message = "Serverstand geladen · Revision ${record.revision}") }
                 refreshDetails()
             } catch (error: CancellationException) { throw error }
-            catch (error: Exception) { if (valid()) mutable.update { it.copy(message = error.localizedMessage ?: "Serverstand nicht verfügbar.") } }
+            catch (error: Exception) { if (valid(error)) mutable.update { it.copy(message = error.localizedMessage ?: "Serverstand nicht verfügbar.") } }
             finally { if (valid()) mutable.update { it.copy(busy = false) } }
         }
     }
@@ -126,7 +137,7 @@ class ManualFulfillmentViewModel(
                 refreshDetails()
             } catch (error: CancellationException) { throw error }
             catch (error: Exception) {
-                if (valid()) mutable.update { it.copy(loaded = false,
+                if (valid(error)) mutable.update { it.copy(loaded = false,
                     message = "Nicht bestätigt: ${error.localizedMessage}. Zuerst neu laden, nicht erneut extern bestellen.") }
             } finally { if (valid()) mutable.update { it.copy(busy = false) } }
         }
@@ -138,13 +149,13 @@ class ManualFulfillmentViewModel(
             if (!valid()) return
             mutable.update { it.copy(history = entries, historyMessage = if (entries.size == 25) "Die letzten 25 Änderungen; ältere bleiben gespeichert." else null) }
         } catch (error: CancellationException) { throw error }
-        catch (_: Exception) { if (valid()) mutable.update { it.copy(historyMessage = "Historie nicht aktualisiert. Angezeigte Einträge können veraltet sein.") } }
+        catch (error: Exception) { if (valid(error)) mutable.update { it.copy(historyMessage = "Historie nicht aktualisiert. Angezeigte Einträge können veraltet sein.") } }
         if (!valid()) return
         try {
             val status = repository.notificationStatus(orderID)
             if (valid()) mutable.update { it.copy(notification = status) }
         } catch (error: CancellationException) { throw error }
-        catch (_: Exception) { if (valid()) mutable.update { it.copy(notification = "Zustellstatus nicht abrufbar. Backend/Rules und Verbindung prüfen.") } }
+        catch (error: Exception) { if (valid(error)) mutable.update { it.copy(notification = "Zustellstatus nicht abrufbar. Backend/Rules und Verbindung prüfen.") } }
     }
 
     override fun onCleared() { auth.removeAuthStateListener(authListener); super.onCleared() }

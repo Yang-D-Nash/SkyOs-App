@@ -186,6 +186,8 @@ struct User: Codable, Identifiable {
     var canManageMusicCatalog: Bool = false
     var canManageVideoCatalog: Bool = false
     var canModerateProfiles: Bool = false
+    var managedSettingsRevision: Int? = nil
+    var managedRoleSyncStatus: String? = nil
 
     var resolvedRole: UserRole {
         UserRole.resolve(from: role, isAdmin: isAdmin, email: email)

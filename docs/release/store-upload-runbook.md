@@ -11,7 +11,7 @@ If any other release note conflicts with this runbook, follow this runbook.
 ### iOS
 - Bundle ID: `com.skydown.ios`
 - Display Name: `22kydwn` (from `SkydownApp-Info.plist`)
-- Version: `1.0.7` (local candidate; availability in App Store Connect not yet checked)
+- Version: `1.0.7` (App Store Connect draft `Prepare for Submission`, verified 01.11.2026; not published)
 - Build: `10059` (01.11.2026 archive/export verified; upload blocked by Xcode account access)
 - Team ID: `F3BNLG6L7P`
 

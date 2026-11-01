@@ -4,6 +4,11 @@ import { resolve } from 'node:path';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const components = new Map([
+  ['SettingsOwnerControlNote.swift', 40],
+  ['SettingsQuotaPlanSelection.swift', 80],
+  ['SettingsAdminCapabilities.swift', 60],
+  ['SettingsPresentationRoute.swift', 80],
+  ['SettingsAdminRoleGuideCard.swift', 60],
   ['SettingsNotificationCard.swift', 100],
   ['SettingsAdminAccountHeader.swift', 80],
   ['NativeAISubscriptionStatusCard.swift', 210],
@@ -22,6 +27,21 @@ const components = new Map([
   ['SettingsAdminWorkspaceNavigation.swift', 300],
 ]);
 const errors = [];
+for (const file of [
+  'Skydown App/Models/Settings/ArtistCreationAttempt.swift',
+  'androidApp/src/main/java/com/nash/skyos/ui/model/ArtistCreationAttempt.kt',
+]) {
+  const source = readFileSync(resolve(root, file), 'utf8');
+  if (source.split('\n').length > 40 || /import .*firebase|import SwiftUI|import androidx|URLSession/.test(source)) {
+    errors.push(`${file}: creation policy must remain bounded and SDK/UI independent`);
+  }
+}
+const artistCreate = readFileSync(resolve(root, 'androidApp/src/main/java/com/nash/skyos/ui/screen/SettingsArtistCreateCard.kt'), 'utf8');
+const nativeArtistCreate = readFileSync(resolve(root, 'Skydown App/Views/Settings/SettingsArtistPageCreateCard.swift'), 'utf8');
+if (!artistCreate.includes('suspend (ArtistPageUi) -> Boolean') || !artistCreate.includes('shouldClear(') ||
+    !nativeArtistCreate.includes('async -> Bool') || !nativeArtistCreate.includes('shouldClear(')) {
+  errors.push('Artist creation: await confirmed result before clearing an unchanged draft');
+}
 const fieldWrappers = readFileSync(resolve(root, 'Skydown App/Views/Settings/SettingsInputFields.swift'), 'utf8');
 if (/\b(TextField|SecureField|TextEditor)\s*\(/.test(fieldWrappers)) {
   errors.push('SettingsInputFields: delegate actual controls to shared input components');
@@ -71,7 +91,45 @@ if (/notificationsToggleBinding/.test(settings)) {
 if (validator.split('\n').length > 80 || /^import (SwiftUI|UIKit)\b/m.test(validator)) {
   errors.push('FirebaseManusKeyValidator: keep transport focused and UI independent');
 }
-if (settings.split('\n').length > 6000) errors.push('SettingsView: legacy root must not grow beyond 6000 lines');
+if (settings.split('\n').length > 5700) errors.push('SettingsView: legacy root must not grow beyond 5700 lines');
+const roleGuide = readFileSync(resolve(root, 'androidApp/src/main/java/com/nash/skyos/ui/screen/SettingsRoleGuide.kt'), 'utf8');
+const androidSettings = readFileSync(resolve(root, 'androidApp/src/main/java/com/nash/skyos/ui/screen/SettingsScreen.kt'), 'utf8');
+if (androidSettings.split('\n').length > 5945) errors.push('SettingsScreen: legacy root must not grow beyond 5945 lines');
+for (const [file, budget] of [
+  ['SettingsPaymentProviderCard.kt', 170],
+  ['SettingsStripeSecretsCard.kt', 160],
+  ['SettingsBankTransferCard.kt', 170],
+  ['SettingsBadge.kt', 110],
+  ['SettingsToggleRow.kt', 90],
+  ['SettingsAdminCapabilities.kt', 70],
+  ['SettingsOwnerCommandCenter.kt', 230],
+  ['SettingsAppearanceChoice.kt', 120],
+  ['SettingsAdminNavigation.kt', 220],
+  ['SettingsArtistEditors.kt', 280],
+  ['SettingsArtistCreateCard.kt', 120],
+]) {
+  const source = readFileSync(resolve(root, 'androidApp/src/main/java/com/nash/skyos/ui/screen', file), 'utf8');
+  if (source.split('\n').length > budget || /import .*firebase|ViewModel|addSnapshotListener|invokeCallable|println\s*\(|Log\./.test(source)) {
+    errors.push(`${file}: focused payment/settings presentation only; no transport or logging`);
+  }
+}
+const selections = readFileSync(resolve(root, 'androidApp/src/main/java/com/nash/skyos/ui/screen/SettingsSelectionSurfaces.kt'), 'utf8');
+if (selections.split('\n').length > 140 || /import .*firebase|ViewModel|addSnapshotListener|remember\s*\{/.test(selections)) {
+  errors.push('SettingsSelectionSurfaces: bounded stateless presentation only');
+}
+const inputWrappers = readFileSync(resolve(root, 'androidApp/src/main/java/com/nash/skyos/ui/screen/SettingsInputFields.kt'), 'utf8');
+if (/fun (SettingsPremiumTextField|PremiumSettingsTextField)\s*\(/.test(androidSettings)) {
+  errors.push('SettingsScreen: input wrappers must stay in their focused module');
+}
+if (!inputWrappers.includes('SkydownPremiumTextField(') || !inputWrappers.includes('focusManager.clearFocus(force = true)')) {
+  errors.push('SettingsInputFields: preserve shared controls and explicit IME focus dismissal');
+}
+if (inputWrappers.split('\n').length > 120 || /import .*firebase|ViewModel|addSnapshotListener/.test(inputWrappers)) {
+  errors.push('SettingsInputFields: bounded input presentation without infrastructure or feature state');
+}
+if (roleGuide.split('\n').length > 80 || /import .*firebase|\bUserRole\b|ViewModel|addSnapshotListener/.test(roleGuide)) {
+  errors.push('SettingsRoleGuide: bounded value-only presentation, no SDK, roles policy or ViewModel');
+}
 if (errors.length) {
   process.stderr.write(`${errors.join('\n')}\n`);
   process.exitCode = 1;

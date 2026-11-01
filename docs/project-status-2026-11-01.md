@@ -3,6 +3,26 @@
 Stand: 01.11.2026. Arbeitskopie auf der SSD: `/Volumes/SkyOS-Workspace/SkyOs-App`.
 Dieser Bericht beschreibt den Quellcode und vorhandene Nachweise, nicht einen Livebericht.
 
+## Nachfolgender Settings-/Admin-Snapshot
+
+Die Settingsdarstellung wurde auf beiden Plattformen weiter zerlegt: Rollenübersicht,
+Eingaben/Tastatur, Präsentationsziele, Funktionszuweisung und Kontingentauswahl; Android
+zusätzlich Zahlungskarten, Controls, Adminnavigation und Künstlereditoren. Vorhandene Tokens
+und native Komponenten bleiben maßgeblich. Die Größen-/Schichtguards wurden nachgezogen.
+
+Künstler-Erstellen wartet nun auf den bestätigten Speichererfolg, schützt unveränderte
+Fehlerentwürfe und überschreibt keine inzwischen andere Eingabe. Busy-Sperre und kontogebundene
+Antwortprüfung ergänzen diesen Ablauf. Acht gezielte Swift-Assertions und eine Android-JUnit-
+Methode mit acht Assertions bestanden lokal; diese Policytests sind keine vollständige native
+Offline-/Navigations-/A→B→A-Abnahme. Aktuelle Belege: `artist-create-{ios,android,static}.log`.
+
+Zum anschließenden Sicherungs-/Updateauftrag wurde der einmalige `[skip ci]`-Push erneut
+ausdrücklich freigegeben. App Store Connect wurde angemeldet gelesen: iOS 1.0.6 steht auf
+`Ready for Distribution`, letzter TestFlightbuild 10058; 1.0.7/10059 war bei dieser Prüfung nicht
+vorhanden. Eine neue Entwicklervereinbarung wurde zunächst angezeigt und vom Owner anschließend
+als akzeptiert bestätigt. Archiv-/Uploadresultate werden separat im Store-Runbook ergänzt;
+Git-Sicherung ist keine Storeveröffentlichung.
+
 ## 1. Was dieser Stand bedeutet
 
 | Ebene | Belastbare Aussage |

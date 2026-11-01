@@ -1,5 +1,63 @@
 # Modernisierung: verbindliche Umsetzungsliste
 
+## Künstler-Erstellen: bestätigte Speicherung und Entwurfsschutz - lokal 01.11.2026
+
+- [x] Beide Create-UIs warten auf einen async/suspend-Erfolg statt den Namen nach einem Fire-and-forget-Aufruf zu leeren. Der bestehende Namensentwurf bleibt bei Fehlern erhalten; ein während der Anfrage geänderter Folgetext wird auch bei Erfolg nicht gelöscht. Ladezustand und erneutes Absenden gesperrt; keine automatische Wiederholung.
+- [x] Fokussierte SDK-/UI-freie `ArtistCreationAttempt`-Policies in Swift/Kotlin für Start-/Löschentscheidung. Android-Erstellen aus dem bestehenden Künstlereditor in eigenes Modul getrennt; iOS-Ownerhinweis ebenfalls als vorhandene Token-/Textdarstellung ausgelagert. Die Größenlimits bleiben erhalten.
+- [x] iOS bindet die Anfrage an Ownerrevision/UID und die View an denselben Kontext; beim Verlassen wird der UI-Auftrag beendet. Android nutzt bestehende Session-Leases, kontextgebundene Drafts und View-Coroutines. Alte Antworten dürfen keine Bestätigung im neuen Konto erzeugen. Diese lokalen Gates ersetzen keine serverseitige Autorisierung.
+- [x] Explizit freigegebene lokale Policytests: acht Swift-Assertions sowie eine gezielte Android-JUnit-Methode mit acht Assertions erfolgreich (Fehler, Busy-/Doppeltippgate, bestätigter Erfolg, geänderter Text, ungültiger Kontext, Leertext und Längenbegrenzung). Keine echten Konten, Serveraufrufe oder Künstlerseiten. Das sind Policy-/Speichertests, keine vollständigen nativen Konto-/Navigationstests.
+- [x] Abschließende native iOS-Debugkompilierung und Android-Kotlin/Detekt samt gefiltertem JUnit-Lauf erfolgreich; vollständige statische Strecke und Diffprüfung bestanden. Belege `artist-create-{ios,android,static}.log` und Android-Test-XML; Swift-Lokalprogramm unter SSD/IDE/CI-2026-11-01/artist-create-tests. Keine Funktion wurde live aufgerufen.
+- [ ] Native Tastatur-/Navigations-/Offline- und A→B→A-Abnahme bleibt separat. Kein Schutzversprechen bei Appbeendigung oder verlorenem Gerät; es handelt sich nicht um eine neue dauerhafte Entwurfsdatenbank. Kein Commit/Push, keine Installation oder Liveänderung.
+
+## Settings-Modularisierung: Künstler, Navigation und Kontingente - lokal 01.11.2026
+
+- [x] Android-Künstlerpflege und Erstellen in ein fokussiertes Editormodul ausgelagert; bestehende `rememberSaveable`-Schlüssel und Speicher-/Löschcallbacks erhalten. Rollenbeschriftungen werden explizit vom Aufrufer geliefert, keine dateiprivate Hilfsfunktion global freigegeben. Der Compiler fand diese Abhängigkeit im Zwischenlauf; anschließende Prüfung ist maßgeblich.
+- [x] Android-Adminbereiche samt bisheriger Schlüsselauflösung und Navigationsflächen gebündelt; Darstellungswahl mit Auswahlindikator getrennt. Zustände und Aufrufer bleiben bestehen, keine zweite Navigation oder neue Datenanbindung.
+- [x] iOS-Kontingent-Auswahl als `SettingsQuotaPlanSelection` ausgelagert: Binding an den vorhandenen Entwurf, Beschriftungsfunktionen vom Editor, bestehende Darstellungszweige und Creator-/Studio-Auswahl erhalten. Kein Kauf oder serverseitiger Kontingentwrite durch die Auswahl.
+- [x] Neun unbenutzte Android-Imports entfernt; neue Budgets 80/120/220/280 Zeilen und Wurzellimits 5700 iOS / 5945 Android. Vorhandene Tokens/Controls statt neuer paralleler Komponentenbibliothek.
+- [x] iOS-Debugbuild für generisches Gerät, Android-Debug-Kotlin/Detekt, vollständige statische Strecke und Diffprüfung erfolgreich. Neue native Dateien zusätzlich auf nachlaufende Leerzeichen geprüft, ohne Befund. Belege `settings-batch-{ios,android,static}.log` auf SSD/IDE/CI-2026-11-01. Keine funktionale Abnahme daraus abgeleitet.
+- [x] Damaliger Befund zum sofort geleerten Künstlernamen im Folgepass oben gezielt behoben; native Navigation/Offlinefälle bleiben eigene Abnahme. Die frühere Auslagerung selbst hatte diesen Fehler noch nicht korrigiert.
+- [ ] Große Wurzeln, Rechte-/Kontowechsel, Entwurfsfehler und native Accessibility weiter prüfen. Keine funktionalen Tests, Livewrites, Installation oder Commit/Push dieses Schritts.
+
+## Settings-Modularisierung: Adminfunktionen und Owner-Einstieg - lokal 01.11.2026
+
+- [x] Zuweisbare Musik-/Video-/Profilfunktionen als native `SettingsAdminCapabilities` ausgelagert. iOS verwendet Bindings, Android Werte/Callbacks; Entwürfe und Rollenbedingungen bleiben in ihren bisherigen Nutzereditoren. Bestehende Toggle-Komponenten und Beschriftungen erhalten.
+- [x] Android-Owner-Kommandozentrale samt internem Signalbutton als fokussiertes Darstellungsmodul herausgelöst. Boolean-/Status-/Aktionsparameter unverändert; keine zusätzlichen Listener, Rollenprüfungen, Speicherpfade oder eigenen Zustand eingeführt.
+- [x] Drei verwaiste Android-Imports entfernt. Neue Komponenten mit 60/70/230-Zeilenbudgets und Schichtgrenzen geprüft; Wurzellimits auf 5745 iOS / 6405 Android nachgezogen.
+- [x] iOS-Debugbuild für generisches Gerät sowie Android-Debug-Kotlin und Detekt erfolgreich; vollständige statische Strecke und Diffprüfung bestanden. Belege `settings-admin-{ios,android,static}.log` auf SSD/IDE/CI-2026-11-01. Keine funktionale Rechtewechsel-/Entwurfs-/Geräteabnahme daraus abgeleitet.
+- [ ] Weitere Settings-/Adminbereiche und funktionale Abnahme bleiben offen. Keine funktionalen Tests, Rollenwrites, Zahlungen, Installation, Commit/Push oder Liveänderung dieses Schritts.
+
+## Settings-Modularisierung: Zahlungskarten und Controls - lokal 01.11.2026
+
+- [x] Android-Anbieter-, Stripekonfigurations- und Banküberweisungskarten in drei fokussierte Module ausgelagert, entsprechend der bereits getrennten iOS-Darstellung. Schalter und Status-Badges als featureeigene Komponenten herausgelöst. Bestehende Werte, Sperrbedingungen, Passwortmaskierung und Callbacks unverändert; keine neuen IO-/Loggingpfade oder Zahlungsautorität.
+- [x] iOS-Owner-Konsolenauswahl zu den vorhandenen Präsentationszielen verschoben; Fälle/IDs und Stateeigentümer bleiben unverändert. Keine Rollenumstellung und keine Speicherung durch diese Auslagerung.
+- [x] Neue Module mit 90-170-Zeilenbudgets und gezielten Transport-/Logginggrenzen abgesichert; Wurzellimits auf 5765 iOS / 6590 Android nachgezogen. Sechs verwaiste Android-Imports entfernt; Delegatoperator-Imports beibehalten.
+- [x] iOS-Debugbuild für generisches Gerät sowie Android-Debug-Kotlin und Detekt erfolgreich; vollständige statische Strecke und Diffprüfung bestanden. Belege `settings-payments-{ios,android,static}.log` auf SSD/IDE/CI-2026-11-01. Keine funktionale Zahlungs-/Kontowechsel-/Geräteabnahme daraus abgeleitet.
+- [ ] Weitere Settings-/Adminmodule und funktionale Abnahme bleiben offen. Keine funktionalen Tests, echten Zahlungen, Zugangsdatenänderungen, Installation oder Commit/Push dieses Schritts.
+
+## Settings-Modularisierung: Auswahlflächen und Präsentationsziele - lokal 01.11.2026
+
+- [x] Android-Segment-/Auswahlflächen nach `SettingsSelectionSurfaces.kt` ausgelagert. Bestehende Farben, Tokens, Auswahlbedingungen, Content-Slots und Callbacks beibehalten; keine lokale Zustandskopie oder neue Datenzugriffe. Zwei verwaiste Imports entfernt.
+- [x] iOS-Sheet-/Bildeditor-Ziele einschließlich unveränderter IDs nach `SettingsPresentationRoute.swift` ausgelagert. Aktive Auswahl, Sheetaufbau, Berechtigungen und Entwürfe bleiben in ihren bestehenden Zustands-/Aufruferpfaden.
+- [x] Modulbudgets von 140 / 80 Zeilen ergänzt und Wurzellimits auf 5775 iOS / 7070 Android nachgezogen. Kein rein kosmetischer Dateischnitt als vollständige Settingsarchitektur ausgegeben.
+- [x] iOS-Debugbuild für generisches Gerät und Android-Debug-Kotlin/Detekt erfolgreich; vollständige statische Strecke und Diffprüfung bestanden. Belege: `settings-selection-{ios,android,static}.log` auf SSD/IDE/CI-2026-11-01. Keine Funktions-/Geräte-/Accessibilityabnahme daraus abgeleitet.
+- [ ] Weitere Settings- und Adminbereiche bleiben auszulagern. Keine funktionalen Tests, Installation, Commit/Push oder Liveänderung dieses Schritts.
+
+## Settings-Modularisierung: Eingaben und Tastatur - lokal 01.11.2026
+
+- [x] Beide bisherigen Android-Settingsfeld-Wrapper nach `SettingsInputFields.kt` ausgelagert. Bestehende Designsystem-Felder, Parameter, Fehler-/Sperrzustände, Tastaturaktionen und Fokusverhalten bleiben erhalten. Keine Datenzugriffe oder neuen Formularzustände in der Komponente.
+- [x] iOS-Tastaturaktion als `SettingsKeyboard.dismiss()` bei den vorhandenen Eingabeadaptern gebündelt; alle drei bisherigen Aufrufe umgestellt. Kein neues automatisches Fokussieren oder Einblenden der Tastatur.
+- [x] Fünf verwaiste Android-Imports entfernt. Größen-/Schichtguard für das neue Eingabemodul ergänzt (120 Zeilen); Wurzellimits auf 5830 iOS / 7165 Android nachgezogen. Aktuell rund 5826 / 7160 Zeilen; die großen Wurzeln bleiben weitere Arbeit.
+- [x] iOS-Debugbuild für generisches Gerät, Android-Debug-Kotlin und Detekt erfolgreich. Vollständige statische Strecke und Diffprüfung erfolgreich; Belege `settings-input-{ios,android,static}.log` auf SSD/IDE/CI-2026-11-01. Keine funktionale Tastatur-/Geräteabnahme damit behauptet.
+- [ ] Weitere Settings- und Adminbereiche bleiben auszulagern. Kein funktionaler Test, Commit, Push, Installation oder Liveänderung dieses lokalen Folgepasses.
+
+## Settings-Modularisierung: Rollenübersicht - lokal 01.11.2026
+
+- [x] Rollenübersicht auf iOS und Android aus den großen Settingswurzeln in fokussierte Präsentationskomponenten ausgelagert. Komponenten erhalten nur Titel-/Beschreibungseinträge; Rollenregeln, Berechtigungen und Bearbeitungszustand bleiben außerhalb. Bestehende Karten, Typografie und Layout-Tokens wiederverwendet, keine neue UI-Bibliothek oder Firebasezugriffe.
+- [x] Größen-/Schichtprüfung ergänzt: iOS-Komponente maximal 60, Android maximal 80 Zeilen; Settingswurzeln auf 5840 bzw. 7250 Zeilen begrenzt. Diese Obergrenzen verhindern Rückwachstum, sind kein Beleg vollständiger Modularisierung.
+- [x] Lokale iOS-Debugkompilierung für generisches Gerät sowie Android-Debug-Kotlin und Detekt erfolgreich; vollständiger statischer Prüflauf und Diffprüfung ebenfalls erfolgreich. Belege: `settings-modular-{ios,android,static}.log` unter SSD/IDE/CI-2026-11-01. Keine funktionalen Tests ausgeführt; keine Geräte-, Rechtewechsel- oder visuelle Abnahme damit behauptet.
+- [ ] Weitere Settingsbereiche schrittweise auslagern. Dieser Schritt ist lokal und uncommittiert; kein Push, keine Installation und keine Liveänderung.
+
 ## Dokumentation und vollständige Git-Sicherung - 01.11.2026
 
 - [x] Aktuelle README und Dokumentationsnavigation von veralteten August-Builds/aktiver Shopify-Darstellung bereinigt. Quellidentität 1.0.7 (10059) auf beiden Plattformen mit Projektdateien abgeglichen, keine aktuelle Storeversion erfunden.

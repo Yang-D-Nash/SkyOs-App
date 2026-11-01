@@ -82,12 +82,61 @@ establish native accessibility, visual parity or completion of every consuming s
 - Catalog mutations use injected `MerchCatalogWriting`: category/reordering/archive operations in `MerchCatalogWriter.swift`, product serialization and atomic public/private writes in `MerchProductWriter.swift`. Realtime listeners/mapping use injected `MerchCatalogReading` in `MerchCatalogReader.swift`, with SDK-free events/private-cost records. Store validation still runs before writes. Auth changes invalidate the store permanently, cancel observation, clear data and close editor/export drafts; queued responses are checked against the bound account. Cache/pending snapshots do not authorize editing. Local document fingerprints (`MerchCatalogVersion`) compare the full loaded product and private-cost document inside the save transaction; category save/delete and product archive also compare their loaded document. Tokens are not persisted. Visible-product save reads its category within the transaction. Rules remain the authority; preventing category deletion concurrent with a new product assignment still requires a server-owned reference protocol and remains open.
 - Existing stores/adapters remain under Views/Shop to avoid a mass move while consolidating. Relocate them into feature state/Services only with reference/build review.
 - Large Settings/Music/Video surfaces and Functions entry point still need gradual decomposition.
-- Settings now has seven value/binding/callback-based presentation modules guarded by `check_settings_boundaries.mjs` in hygiene CI. The remaining ~6,800-line root still contains legacy orchestration; its line ceiling is a migration ratchet, not proof of architectural completion.
+- Settings uses value/binding/callback-based presentation modules guarded by `check_settings_boundaries.mjs`. The 01.11.2026 role-guide extraction adds SDK-free entry-driven native views: iOS `SettingsAdminRoleGuideCard` and Android `SettingsRoleGuide`. Role descriptions are supplied by the parent; these views do not authorize or mutate roles. Existing design components and tokens remain in use. The roots still contain legacy orchestration (roughly 5,831 iOS / 7,248 Android lines); ceilings of 5,840 / 7,250 are migration ratchets, not architectural completion. The new presentation modules have 60 / 80-line budgets.
 - Android catalog now has an SDK-free price contract/mutation/repository, account-bound editor state and a fixed-path Firestore gateway: public prices and private costs are CAS-checked/written together; category slug/media metadata and explicit success callbacks are present. Targeted JVM and local Rules/transaction tests are documented in android-catalog-prices-2026-10-31.md. Full category hide/delete reference protocol, pricing planner/currency/publication/finance parity, refunds, private receipts and true cost reconciliation remain open; this is not a deployment or device acceptance.
 - Android manual fulfillment now has SDK-free records/contract, a Firebase repository, account-bound ViewModel and Compose dialog with a dedicated ViewModelStore. Full Android catalog CRUD parity remains open. `check_android_fulfillment_boundaries.mjs` enforces these targeted layer/size boundaries; no runtime/security proof is implied.
 - Secret scanning, dependency automation, branch protection and aggregate spending limits need their own verified configuration; no such external account changes were made here.
 
 ## Required feature handoff
+
+Artist-creation recovery follow-up (01.11.2026, local): SDK-free `ArtistCreationAttempt`
+policies decide whether an unchanged draft may clear after a confirmed result. Native create
+cards await async/suspend Boolean results, block duplicate taps and retain failure/edited drafts.
+Root adapters keep existing save transport and gate results with owner revision/UID (iOS) or
+session lease (Android). Android's create card is now separate from its existing editor.
+Eight Swift policy assertions and eight assertions in one targeted Android JUnit test passed;
+this does not establish full native A→B→A or offline acceptance. The earlier immediate-clear
+limitation below is superseded by this step, not by the original modular extraction.
+
+Settings batch follow-up (01.11.2026, local): Android artist editors retain their existing
+draft keys/callbacks in `SettingsArtistEditors.kt`; role labels are supplied rather than read
+from a private root extension. The existing pure artist-document-ID helper is retained, not
+replaced by direct IO. Creation still clears the name after its callback, not confirmed async
+save; recovery is separate work. `SettingsAdminNavigation.kt` owns existing area metadata/key
+resolution and presentation; `SettingsAppearanceChoice.kt` owns appearance selection visuals.
+iOS `SettingsQuotaPlanSelection` binds the existing draft and receives plan labels from its
+editor. Budgets are 280/220/120/80 lines; root ratchets are 5,700 / 5,945. Authorization,
+request lifetimes and backend writes were not moved into these presentation modules.
+
+Settings admin follow-up (01.11.2026, local): native `SettingsAdminCapabilities` views render
+existing feature-assignment drafts through bindings/callbacks. The user editor retains draft
+ownership, role eligibility and saving. Android's owner-command presentation and private signal
+button now live in `SettingsOwnerCommandCenter.kt`, with explicit status/actions and no owned
+state or IO. Budgets are 60/70 lines for capability views and 230 for the command module;
+root ratchets are 5,745 / 6,405. This is not a server authorization change or a functional
+account-transition acceptance; previous checkpoints below retain their historical limits.
+
+Settings payment presentation follow-up (01.11.2026, local): Android payment-provider,
+Stripe-configuration and bank-transfer cards are now focused feature modules, matching the
+existing iOS separation. `SettingsBadge` and `SettingsToggleRow` are feature-owned leaves;
+they do not depend on the Settings composition root. Supplied callbacks retain the existing
+transport/authorization ownership. No new logging or credentials persistence is introduced.
+Per-module budgets are 90-170 lines; current root ceilings are 5,765 / 6,590. iOS owner-console
+identity belongs to `SettingsPresentationRoute.swift`, not to a new navigation framework.
+
+Settings selection/routing follow-up (01.11.2026, local): Android segment/selectable surfaces
+live in `SettingsSelectionSurfaces.kt` with supplied values/content/actions and no owned state
+(140-line budget). iOS sheet/image-editor identities live in `SettingsPresentationRoute.swift`
+(80-line budget); IDs and cases are preserved, while actual presentation remains in the root.
+Root ratchets are now 5,775 iOS / 7,070 Android lines. These extractions do not alter permissions,
+persist drafts or introduce a navigation framework; earlier checkpoints below are historical.
+
+Settings input follow-up (01.11.2026, local): Android's two compatibility wrappers now live
+in `ui/screen/SettingsInputFields.kt` (120-line ceiling), not in the root. They delegate to
+the existing `SkydownPremiumTextField`; keyboard/focus behavior and binding parameters are
+preserved. iOS `SettingsKeyboard.dismiss()` lives beside its existing input wrappers.
+Current root sizes are roughly 5,826 / 7,160 lines, with ratchets tightened to 5,830 / 7,165.
+These are input/presentation changes, not new validation, authorization or persistence logic.
 
 Rollen-/Membership-Testgrenze (31.10.2026): iOS-Rollenstate lebt in
 `ViewModels/Settings/ManagedUsersStateStore.swift`, Firebase-Mapping/Transport bleiben im

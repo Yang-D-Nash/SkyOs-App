@@ -1,6 +1,6 @@
 # 22kydwn Store Upload Runbook
 
-Last updated: 2026-10-30 Europe/Berlin (local 1.0.7 candidate preparation, not upload/review approval).
+Last updated: 2026-11-01 Europe/Berlin (settings/admin checkpoint and Apple update preparation).
 Owner: Release Engineering
 
 Single source of truth for current release state: this file.
@@ -23,6 +23,22 @@ If any other release note conflicts with this runbook, follow this runbook.
 - Play Billing Library: `8.3.0`
 
 ## Current Release Status
+
+### 2026-11-01: Settings/admin checkpoint, Apple preparation in progress
+
+- Owner requested hygiene, GitHub synchronization and Apple update preparation. One-time
+  `[skip ci]` push explicitly approved; no paid GitHub options or remote CI run authorized.
+- Local iOS/Android Debug compilation, Android Detekt and full static guards passed for the
+  latest source; targeted artist-creation policy checks passed (eight Swift assertions and one
+  Android JUnit method containing eight assertions). These do not replace native acceptance.
+- Signed-in App Store Connect readback: iOS 1.0.6 `Ready for Distribution`, latest TestFlight
+  build 10058; version 1.0.7/build 10059 was not listed. Other apps were not changed.
+- Apple initially displayed a new Developer Program License Agreement. The owner subsequently
+  confirmed personal acceptance; no agreement was accepted by the agent.
+- Preparing the existing source identity 1.0.7/10059 with existing Apple Distribution identity
+  and matching store profile, without creating replacement certificates or changing cloud data.
+  Archive/upload outcomes remain pending until explicitly recorded below. No installation,
+  review withdrawal, review submission or public release performed by this preparation entry.
 
 ### 2026-10-30: 1.0.7 source candidate, not yet releasable
 

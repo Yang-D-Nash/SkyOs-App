@@ -1,15 +1,9 @@
 package com.nash.skyos.ui.screen
 
-import androidx.annotation.StringRes
 import android.content.Context
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.background
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -45,18 +39,14 @@ import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextFieldColors
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -71,9 +61,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
@@ -83,18 +71,11 @@ import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.VisualTransformation
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -109,7 +90,6 @@ import com.nash.skyos.data.AiFaqOwnerReviewLoop
 import com.nash.skyos.data.AiOwnerInspirationEntry
 import com.nash.skyos.data.AiRuntimeAgentProvider
 import com.nash.skyos.data.ArtistPageBrand
-import com.nash.skyos.data.ArtistPageUi
 import com.nash.skyos.data.ArtistPagesStore
 import com.nash.skyos.data.LegalContentSettings
 import com.nash.skyos.data.MembershipOpsExperimentDraft
@@ -122,20 +102,15 @@ import com.nash.skyos.ui.component.SkydownWorldSectionHeader
 import com.nash.skyos.ui.component.SkydownCard
 import com.nash.skyos.ui.component.SkydownPremiumCircularProgress
 import com.nash.skyos.ui.component.SkydownPremiumIconAction
-import com.nash.skyos.ui.component.SkydownPremiumIconSurface
 import com.nash.skyos.ui.component.SkydownPremiumSheetDragHandle
 import com.nash.skyos.ui.component.SkydownPremiumSwitch
-import com.nash.skyos.ui.component.SkydownPremiumTextField
 import com.nash.skyos.ui.component.SkydownTopBarTitle
 import com.nash.skyos.ui.component.SkydownUiTokens
 import com.nash.skyos.ui.component.ToastHost
 import com.nash.skyos.ui.component.ToastType
 import com.nash.skyos.ui.component.dismissKeyboardOnTap
 import com.nash.skyos.ui.component.rememberSkydownScreenSectionSpacing
-import com.nash.skyos.ui.component.skydownCapsuleSurface
 import com.nash.skyos.ui.component.skydownContentPadding
-import com.nash.skyos.ui.component.skydownPanelSurface
-import com.nash.skyos.ui.component.skydownPressable
 import com.nash.skyos.ui.component.skydownPremiumSheetContainerColor
 import com.nash.skyos.ui.component.skydownPremiumSheetContentColor
 import com.nash.skyos.ui.component.skydownPremiumSheetScrimColor
@@ -173,101 +148,6 @@ private fun SettingsSectionHeading(title: String) {
     }
 }
 
-@Composable
-private fun SettingsSegmentSurface(
-    selected: Boolean,
-    onClick: () -> Unit,
-    text: String,
-    modifier: Modifier = Modifier,
-    centerLabel: Boolean = false,
-    accent: Color = MaterialTheme.colorScheme.primary,
-) {
-    Surface(
-        onClick = onClick,
-        modifier = modifier.skydownCapsuleSurface(
-            accent = if (selected) accent else MaterialTheme.colorScheme.secondary,
-            shape = RoundedCornerShape(SkydownUiTokens.compactRadius),
-        ),
-        shape = RoundedCornerShape(SkydownUiTokens.compactRadius),
-        color = Color.Transparent,
-        border = if (!selected) {
-            BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.18f))
-        } else {
-            null
-        },
-    ) {
-        if (centerLabel) {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(
-                        horizontal = SkydownUiTokens.segmentCenteredHorizontalPadding,
-                        vertical = SkydownUiTokens.segmentCenteredVerticalPadding,
-                    ),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    text = text,
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
-        } else {
-            Text(
-                text = text,
-                modifier = Modifier.padding(
-                    horizontal = SkydownUiTokens.segmentHorizontalPadding,
-                    vertical = SkydownUiTokens.segmentVerticalPadding,
-                ),
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurface,
-            )
-        }
-    }
-}
-
-@Composable
-private fun SettingsSelectableRow(
-    selected: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    accent: Color = MaterialTheme.colorScheme.primary,
-    cornerRadius: Dp = SkydownUiTokens.denseRadius,
-    solidSelected: Boolean = false,
-    content: @Composable () -> Unit,
-) {
-    val shape = RoundedCornerShape(cornerRadius)
-    Surface(
-        onClick = onClick,
-        modifier = modifier.skydownCapsuleSurface(
-            accent = if (selected) accent else MaterialTheme.colorScheme.secondary,
-            shape = shape,
-        ),
-        shape = shape,
-        color = if (selected && solidSelected) accent else Color.Transparent,
-        contentColor = if (selected && solidSelected) {
-            MaterialTheme.colorScheme.onPrimary
-        } else {
-            MaterialTheme.colorScheme.onSurface
-        },
-        border = if (selected && solidSelected) {
-            null
-        } else {
-            BorderStroke(
-                width = SkydownUiTokens.elevationHairline,
-                color = if (selected) {
-                    accent.copy(alpha = 0.42f)
-                } else {
-                    MaterialTheme.colorScheme.outline.copy(alpha = 0.22f)
-                },
-            )
-        },
-    ) {
-        content()
-    }
-}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -993,6 +873,7 @@ fun SettingsScreen(
                 }
 
                 AdminUserRoleGuideCard(
+                    entries = UserRole.entries.map { SettingsRoleGuideEntry(it.displayTitle, it.roleSummary) },
                     modifier = Modifier.padding(top = 14.dp),
                 )
 
@@ -1068,16 +949,21 @@ fun SettingsScreen(
                     verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingCompact),
                 ) {
                     ArtistPageCreateCard(
+                        contextKey = "${uiState.currentUserId}:$ownerSessionEpoch",
                         onCreate = { newPage ->
-                            coroutineScope.launch {
+                            val lease = uiState.currentUserId?.let(com.nash.skyos.data.AppSessionStore::captureSession)
+                            if (lease == null) false else {
                                 val result = ArtistPagesStore.save(newPage)
-                                feedbackMessage = if (result.isSuccess) {
-                                    "Artist hinzugefuegt: ${newPage.artistName}"
-                                } else {
-                                    result.exceptionOrNull()?.message
-                                        ?: resources.getString(R.string.settings_admin_artist_page_save_failed)
+                                if (!com.nash.skyos.data.AppSessionStore.isCurrent(lease)) false else {
+                                    feedbackMessage = if (result.isSuccess) {
+                                        "Artist hinzugefuegt: ${newPage.artistName}"
+                                    } else {
+                                        result.exceptionOrNull()?.message
+                                            ?: resources.getString(R.string.settings_admin_artist_page_save_failed)
+                                    }
+                                    feedbackType = if (result.isSuccess) ToastType.Success else ToastType.Error
+                                    result.isSuccess
                                 }
-                                feedbackType = if (result.isSuccess) ToastType.Success else ToastType.Error
                             }
                         },
                     )
@@ -1085,6 +971,7 @@ fun SettingsScreen(
                     for (page in managedShowcasePages) {
                         ArtistPageAdminCard(
                             page = page,
+                            roleTitle = { it.resolvedRole.displayTitle },
                             users = uiState.managedUsers.filterNot { it.isPlatformOwner },
                             canDelete = page.brand == ArtistPageBrand.Zweizwei,
                             onSave = { updatedPage ->
@@ -5238,460 +5125,10 @@ fun SettingsScreen(
     }
 }
 
-private enum class PaymentProviderKind {
-    Stripe,
-    PayPal,
-    Klarna,
-}
 
-@Composable
-private fun SettingsPremiumTextField(
-    value: String,
-    onValueChange: (String) -> Unit,
-    modifier: Modifier = Modifier,
-    enabled: Boolean = true,
-    readOnly: Boolean = false,
-    label: (@Composable () -> Unit)? = null,
-    placeholder: (@Composable () -> Unit)? = null,
-    supportingText: (@Composable () -> Unit)? = null,
-    trailingIcon: (@Composable () -> Unit)? = null,
-    isError: Boolean = false,
-    singleLine: Boolean = false,
-    minLines: Int = 1,
-    maxLines: Int = if (singleLine) 1 else Int.MAX_VALUE,
-    visualTransformation: VisualTransformation = VisualTransformation.None,
-    keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
-    keyboardActions: KeyboardActions = KeyboardActions.Default,
-    shape: Shape = MaterialTheme.shapes.large,
-    colors: TextFieldColors? = null,
-) {
-    @Suppress("UNUSED_VARIABLE")
-    val ignoredMaterialOverrides = shape to colors
-    SkydownPremiumTextField(
-        value = value,
-        onValueChange = onValueChange,
-        modifier = modifier,
-        enabled = enabled,
-        readOnly = readOnly,
-        labelContent = label,
-        placeholderContent = placeholder,
-        supportingContent = supportingText,
-        trailingIcon = trailingIcon,
-        isError = isError,
-        singleLine = singleLine,
-        minLines = minLines,
-        maxLines = maxLines,
-        visualTransformation = visualTransformation,
-        keyboardOptions = keyboardOptions,
-        keyboardActions = keyboardActions,
-    )
-}
 
-@Composable
-private fun PremiumSettingsTextField(
-    value: String,
-    onValueChange: (String) -> Unit,
-    modifier: Modifier = Modifier,
-    label: @Composable (() -> Unit)? = null,
-    placeholder: @Composable (() -> Unit)? = null,
-    singleLine: Boolean = false,
-    minLines: Int = 1,
-    maxLines: Int = if (singleLine) 1 else Int.MAX_VALUE,
-    visualTransformation: androidx.compose.ui.text.input.VisualTransformation =
-        androidx.compose.ui.text.input.VisualTransformation.None,
-    keyboardType: KeyboardType = KeyboardType.Text,
-) {
-    val focusManager = LocalFocusManager.current
-    val keyboardController = LocalSoftwareKeyboardController.current
-    val imeAction = if (singleLine) ImeAction.Done else ImeAction.Default
 
-    SkydownPremiumTextField(
-        value = value,
-        onValueChange = onValueChange,
-        modifier = modifier,
-        labelContent = label,
-        placeholderContent = placeholder,
-        singleLine = singleLine,
-        minLines = minLines,
-        maxLines = maxLines,
-        visualTransformation = visualTransformation,
-        keyboardOptions = KeyboardOptions(
-            imeAction = imeAction,
-            keyboardType = keyboardType,
-        ),
-        keyboardActions = KeyboardActions(
-            onDone = {
-                focusManager.clearFocus(force = true)
-                keyboardController?.hide()
-            },
-        ),
-    )
-}
 
-@Composable
-private fun PaymentProviderAdminCard(
-    title: String,
-    providerKind: PaymentProviderKind,
-    connected: Boolean,
-    enabledInCheckout: Boolean,
-    accountHint: String,
-    accountHintLabel: String,
-    accountHintPlaceholder: String,
-    onAccountHintChange: (String) -> Unit,
-    onSaveConnection: () -> Unit,
-    onDisconnect: (() -> Unit)?,
-    onToggleEnabled: (Boolean) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    SkydownCard(
-        modifier = modifier,
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.Top,
-        ) {
-            Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingNano),
-            ) {
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
-                )
-                Text(
-                    text = when (providerKind) {
-                        PaymentProviderKind.PayPal -> if (connected) {
-                            stringResource(R.string.settings_payments_status_paypal_saved)
-                        } else {
-                            stringResource(R.string.settings_payments_status_paypal_missing)
-                        }
-                        else -> if (connected) {
-                            stringResource(R.string.settings_payments_status_connected)
-                        } else {
-                            stringResource(R.string.settings_payments_status_disconnected)
-                        }
-                    },
-                    color = if (connected) {
-                        MaterialTheme.colorScheme.primary
-                    } else {
-                        MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
-                    },
-                )
-            }
-            SettingsBadge(
-                text = if (enabledInCheckout) {
-                    stringResource(R.string.settings_payments_checkout_visible_badge)
-                } else {
-                    stringResource(R.string.settings_payments_checkout_hidden_badge)
-                },
-                icon = Icons.Default.CheckCircle,
-                isActive = enabledInCheckout,
-            )
-        }
-
-        PremiumSettingsTextField(
-            value = accountHint,
-            onValueChange = onAccountHintChange,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = 12.dp),
-            label = { Text(accountHintLabel) },
-            placeholder = { Text(accountHintPlaceholder) },
-            singleLine = true,
-        )
-
-        SettingsToggleRow(
-            title = stringResource(R.string.settings_payments_show_in_checkout),
-            body = stringResource(R.string.settings_payments_show_in_checkout_stripe_body),
-            checked = enabledInCheckout,
-            onCheckedChange = onToggleEnabled,
-            modifier = Modifier.padding(top = 12.dp),
-            enabled = connected,
-        )
-
-        Row(
-            modifier = Modifier.padding(top = 12.dp),
-            horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingPill),
-        ) {
-            val connectLabel = when (providerKind) {
-                PaymentProviderKind.PayPal -> if (connected) {
-                    stringResource(R.string.settings_payments_action_update_paypal)
-                } else {
-                    stringResource(R.string.settings_payments_action_save_paypal)
-                }
-                else -> if (connected) {
-                    stringResource(R.string.settings_payments_action_update_connection)
-                } else {
-                    stringResource(R.string.settings_payments_action_connect)
-                }
-            }
-            BrandActionButton(
-                text = connectLabel,
-                onClick = onSaveConnection,
-                accent = MaterialTheme.colorScheme.skydownAccent(),
-                compact = true,
-            )
-            onDisconnect?.let { disconnect ->
-                val disconnectLabel = if (providerKind == PaymentProviderKind.PayPal) {
-                    stringResource(R.string.settings_payments_action_remove_paypal)
-                } else {
-                    stringResource(R.string.settings_payments_action_disconnect)
-                }
-                BrandActionButton(
-                    text = disconnectLabel,
-                    onClick = disconnect,
-                    accent = MaterialTheme.colorScheme.skydownAccent(),
-                    filled = false,
-                    compact = true,
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun StripeBackendSecretsAdminCard(
-    status: com.nash.skyos.data.StripeBackendSecretsStatus,
-    stripeSecretKey: String,
-    stripeWebhookSecret: String,
-    onStripeSecretKeyChange: (String) -> Unit,
-    onStripeWebhookSecretChange: (String) -> Unit,
-    onSave: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    SkydownCard(
-        modifier = modifier,
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.Top,
-        ) {
-            Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingNano),
-            ) {
-                Text(
-                    text = stringResource(R.string.settings_payments_stripe_heading),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
-                )
-                Text(
-                    text = if (status.isReady) {
-                        stringResource(R.string.settings_payments_stripe_backend_status_ready)
-                    } else {
-                        stringResource(R.string.settings_payments_stripe_backend_status_incomplete)
-                    },
-                    color = if (status.isReady) {
-                        MaterialTheme.colorScheme.primary
-                    } else {
-                        MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
-                    },
-                )
-            }
-            SettingsBadge(
-                text = if (status.isReady) {
-                    stringResource(R.string.settings_payments_stripe_backend_badge_ready)
-                } else {
-                    stringResource(R.string.settings_payments_stripe_backend_badge_incomplete)
-                },
-                icon = Icons.Default.CheckCircle,
-                isActive = status.isReady,
-            )
-        }
-
-        Row(
-            modifier = Modifier.padding(top = 12.dp),
-            horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingMicro),
-        ) {
-            SettingsBadge(
-                text = if (status.hasSecretKey) {
-                    stringResource(R.string.settings_payments_stripe_secret_configured)
-                } else {
-                    stringResource(R.string.settings_payments_stripe_secret_missing)
-                },
-                icon = Icons.Default.CheckCircle,
-                isActive = status.hasSecretKey,
-            )
-            SettingsBadge(
-                text = if (status.hasWebhookSecret) {
-                    stringResource(R.string.settings_payments_stripe_webhook_configured)
-                } else {
-                    stringResource(R.string.settings_payments_stripe_webhook_missing)
-                },
-                icon = Icons.Default.CheckCircle,
-                isActive = status.hasWebhookSecret,
-            )
-        }
-
-        Text(
-            text = stringResource(R.string.settings_payments_stripe_secret_hint),
-            modifier = Modifier.padding(top = 12.dp),
-            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.72f),
-        )
-
-        PremiumSettingsTextField(
-            value = stripeSecretKey,
-            onValueChange = onStripeSecretKeyChange,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = 12.dp),
-            label = { Text(stringResource(R.string.settings_payments_stripe_secret)) },
-            placeholder = { Text(stringResource(R.string.settings_payments_stripe_secret_placeholder)) },
-            singleLine = true,
-            visualTransformation = PasswordVisualTransformation(),
-        )
-
-        PremiumSettingsTextField(
-            value = stripeWebhookSecret,
-            onValueChange = onStripeWebhookSecretChange,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = 10.dp),
-            label = { Text(stringResource(R.string.settings_payments_stripe_webhook)) },
-            placeholder = { Text(stringResource(R.string.settings_payments_stripe_webhook_placeholder)) },
-            singleLine = true,
-            visualTransformation = PasswordVisualTransformation(),
-        )
-
-        BrandActionButton(
-            text = stringResource(R.string.settings_payments_save_securely),
-            onClick = onSave,
-            accent = MaterialTheme.colorScheme.skydownAccent(),
-            modifier = Modifier.padding(top = 12.dp),
-        )
-    }
-}
-
-@Composable
-private fun BankTransferAdminCard(
-    configured: Boolean,
-    enabledInCheckout: Boolean,
-    accountHolder: String,
-    iban: String,
-    bic: String,
-    bankName: String,
-    paymentInstructions: String,
-    onAccountHolderChange: (String) -> Unit,
-    onIbanChange: (String) -> Unit,
-    onBicChange: (String) -> Unit,
-    onBankNameChange: (String) -> Unit,
-    onPaymentInstructionsChange: (String) -> Unit,
-    onSave: () -> Unit,
-    onToggleEnabled: (Boolean) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    SkydownCard(
-        modifier = modifier,
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.Top,
-        ) {
-            Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingNano),
-            ) {
-                Text(
-                    text = stringResource(R.string.settings_payments_bank_transfer_heading),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
-                )
-                Text(
-                    text = if (configured) {
-                        stringResource(R.string.settings_payments_bank_details_saved)
-                    } else {
-                        stringResource(R.string.settings_payments_bank_details_missing)
-                    },
-                    color = if (configured) {
-                        MaterialTheme.colorScheme.primary
-                    } else {
-                        MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
-                    },
-                )
-            }
-            SettingsBadge(
-                text = if (enabledInCheckout) {
-                    stringResource(R.string.settings_payments_checkout_visible_badge)
-                } else {
-                    stringResource(R.string.settings_payments_checkout_hidden_badge)
-                },
-                icon = Icons.Default.CheckCircle,
-                isActive = enabledInCheckout,
-            )
-        }
-
-        PremiumSettingsTextField(
-            value = accountHolder,
-            onValueChange = onAccountHolderChange,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = 12.dp),
-            label = { Text(stringResource(R.string.settings_payments_account_holder)) },
-            singleLine = true,
-        )
-        PremiumSettingsTextField(
-            value = iban,
-            onValueChange = onIbanChange,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = 10.dp),
-            label = { Text(stringResource(R.string.settings_payments_iban)) },
-            singleLine = true,
-        )
-        PremiumSettingsTextField(
-            value = bic,
-            onValueChange = onBicChange,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = 10.dp),
-            label = { Text(stringResource(R.string.settings_payments_bic)) },
-            singleLine = true,
-        )
-        PremiumSettingsTextField(
-            value = bankName,
-            onValueChange = onBankNameChange,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = 10.dp),
-            label = { Text(stringResource(R.string.settings_payments_bank_name)) },
-            singleLine = true,
-        )
-        PremiumSettingsTextField(
-            value = paymentInstructions,
-            onValueChange = onPaymentInstructionsChange,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = 10.dp),
-            label = { Text(stringResource(R.string.settings_payments_payment_note)) },
-            minLines = 2,
-            maxLines = 3,
-        )
-
-        SettingsToggleRow(
-            title = stringResource(R.string.settings_payments_show_in_checkout),
-            body = stringResource(R.string.settings_payments_show_in_checkout_bank_body),
-            checked = enabledInCheckout,
-            onCheckedChange = onToggleEnabled,
-            modifier = Modifier.padding(top = 12.dp),
-            enabled = configured,
-        )
-
-        BrandActionButton(
-            text = if (configured) {
-                stringResource(R.string.settings_payments_bank_action_update)
-            } else {
-                stringResource(R.string.settings_payments_bank_action_save)
-            },
-            onClick = onSave,
-            accent = MaterialTheme.colorScheme.skydownAccent(),
-            modifier = Modifier.padding(top = 12.dp),
-        )
-    }
-}
 
 
 @Composable
@@ -5748,172 +5185,6 @@ private fun SettingsUtilityChip(
     )
 }
 
-@Composable
-private fun OwnerCommandCenterCard(
-    isOwner: Boolean,
-    paymentStatus: String,
-    userStatus: String,
-    headerStatus: String,
-    aiStatus: String,
-    onOpenUsers: () -> Unit,
-    onOpenPayments: () -> Unit,
-    onOpenHeaders: () -> Unit,
-    onOpenAi: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    Box(
-        modifier = modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(SkydownUiTokens.elevatedPanelRadius))
-            .background(
-                Brush.linearGradient(
-                    listOf(
-                        MaterialTheme.colorScheme.surface,
-                        MaterialTheme.colorScheme.primary.copy(alpha = 0.12f),
-                        MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.48f),
-                    ),
-                ),
-            )
-            .padding(SkydownUiTokens.cardPadding),
-    ) {
-        Column(verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingRelaxed)) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.Top,
-            ) {
-                Column(
-                    modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingNano),
-                ) {
-                    Text(
-                        text = if (isOwner) {
-                            stringResource(R.string.settings_owner_command_title)
-                        } else {
-                            stringResource(R.string.settings_owner_command_title_locked)
-                        },
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.SemiBold,
-                    )
-                    Text(
-                        text = if (isOwner) {
-                            stringResource(R.string.settings_owner_command_subtitle)
-                        } else {
-                            stringResource(R.string.settings_owner_command_subtitle_locked)
-                        },
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
-                    )
-                }
-
-                SettingsBadge(
-                    text = if (isOwner) {
-                        stringResource(R.string.settings_owner_command_badge_active)
-                    } else {
-                        stringResource(R.string.settings_owner_command_badge_locked)
-                    },
-                    icon = if (isOwner) Icons.Default.CheckCircle else Icons.Default.Lock,
-                    isActive = isOwner,
-                )
-            }
-
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingPill),
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                OwnerCommandSignalButton(
-                    title = stringResource(R.string.settings_owner_signal_roles),
-                    detail = userStatus,
-                    icon = Icons.Default.Person,
-                    enabled = isOwner,
-                    onClick = onOpenUsers,
-                    modifier = Modifier.weight(1f),
-                )
-                OwnerCommandSignalButton(
-                    title = stringResource(R.string.settings_owner_signal_payments),
-                    detail = paymentStatus,
-                    icon = Icons.Default.CreditCard,
-                    enabled = isOwner,
-                    onClick = onOpenPayments,
-                    modifier = Modifier.weight(1f),
-                )
-            }
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingPill),
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                OwnerCommandSignalButton(
-                    title = stringResource(R.string.settings_owner_signal_headers),
-                    detail = headerStatus,
-                    icon = Icons.Default.Palette,
-                    enabled = isOwner,
-                    onClick = onOpenHeaders,
-                    modifier = Modifier.weight(1f),
-                )
-                OwnerCommandSignalButton(
-                    title = stringResource(R.string.settings_owner_signal_ai_safety),
-                    detail = aiStatus,
-                    icon = Icons.Default.Bolt,
-                    enabled = isOwner,
-                    onClick = onOpenAi,
-                    modifier = Modifier.weight(1f),
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun OwnerCommandSignalButton(
-    title: String,
-    detail: String,
-    icon: ImageVector,
-    enabled: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    Column(
-        modifier = modifier
-            .clip(RoundedCornerShape(SkydownUiTokens.messageBubbleRadius))
-            .background(MaterialTheme.colorScheme.surface.copy(alpha = if (enabled) 0.9f else 0.46f))
-            .clickable(
-                enabled = enabled,
-                role = Role.Button,
-                onClick = onClick,
-            )
-            .padding(14.dp),
-        verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingSnug),
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                modifier = Modifier.size(18.dp),
-                tint = MaterialTheme.colorScheme.primary,
-            )
-            Icon(
-                imageVector = Icons.AutoMirrored.Filled.ArrowForward,
-                contentDescription = null,
-                modifier = Modifier.size(16.dp),
-                tint = MaterialTheme.colorScheme.onSurface.copy(alpha = if (enabled) 0.62f else 0.24f),
-            )
-        }
-        Text(
-            text = title,
-            style = MaterialTheme.typography.labelLarge,
-            fontWeight = FontWeight.SemiBold,
-        )
-        Text(
-            text = detail,
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.68f),
-        )
-    }
-}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -6004,251 +5275,10 @@ private fun SettingsLegalDocumentSheet(
     }
 }
 
-@Composable
-private fun SettingsToggleRow(
-    title: String,
-    body: String,
-    checked: Boolean,
-    onCheckedChange: (Boolean) -> Unit,
-    modifier: Modifier = Modifier,
-    enabled: Boolean = true,
-) {
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .skydownPanelSurface(
-                accent = MaterialTheme.colorScheme.primary,
-                cornerRadius = SkydownUiTokens.messageBubbleRadius,
-                shadowRadius = SkydownUiTokens.elevationRaised,
-                shadowYOffset = SkydownUiTokens.stackSpacingTick,
-            )
-            .padding(
-                horizontal = SkydownUiTokens.cardPadding,
-                vertical = SkydownUiTokens.stackSpacingCompact,
-            ),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Column(
-            modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingNano),
-        ) {
-            Text(
-                text = title,
-                fontWeight = FontWeight.SemiBold,
-            )
-            Text(
-                text = body,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.72f),
-            )
-        }
-        SkydownPremiumSwitch(
-            checked = checked,
-            onCheckedChange = onCheckedChange,
-            enabled = enabled,
-        )
-    }
-}
-
-@Composable
-private fun AppearanceChoiceRow(
-    title: String,
-    selected: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    SettingsSelectableRow(
-        selected = selected,
-        onClick = onClick,
-        modifier = modifier
-            .fillMaxWidth()
-            .semantics { role = Role.RadioButton },
-        accent = MaterialTheme.colorScheme.primary,
-        cornerRadius = SkydownUiTokens.messageBubbleRadius,
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(
-                    horizontal = SkydownUiTokens.cardPadding,
-                    vertical = SkydownUiTokens.stackSpacingCompact,
-                ),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                text = title,
-                fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.onSurface,
-            )
-            SettingsSelectionDot(selected = selected)
-        }
-    }
-}
-
-@Composable
-private fun SettingsSelectionDot(
-    selected: Boolean,
-    modifier: Modifier = Modifier,
-) {
-    Box(
-        modifier = modifier
-            .size(SkydownUiTokens.selectionIndicatorSize)
-            .clip(RoundedCornerShape(SkydownUiTokens.fullCapsuleRadius))
-            .background(
-                if (selected) {
-                    MaterialTheme.colorScheme.primary.copy(alpha = 0.16f)
-                } else {
-                    MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.38f)
-                },
-            )
-            .border(
-                width = SkydownUiTokens.elevationHairline,
-                color = if (selected) {
-                    MaterialTheme.colorScheme.primary.copy(alpha = 0.52f)
-                } else {
-                    MaterialTheme.colorScheme.outline.copy(alpha = 0.24f)
-                },
-                shape = RoundedCornerShape(SkydownUiTokens.fullCapsuleRadius),
-            ),
-        contentAlignment = Alignment.Center,
-    ) {
-        if (selected) {
-            Box(
-                modifier = Modifier
-                    .size(SkydownUiTokens.selectionIndicatorDotSize)
-                    .clip(RoundedCornerShape(SkydownUiTokens.fullCapsuleRadius))
-                    .background(MaterialTheme.colorScheme.primary),
-            )
-        }
-    }
-}
-
-@Composable
-private fun SettingsBadge(
-    text: String,
-    icon: ImageVector,
-    isActive: Boolean,
-    modifier: Modifier = Modifier,
-    onClick: () -> Unit = {},
-) {
-    val backgroundColor = if (isActive) {
-        MaterialTheme.colorScheme.primaryContainer
-    } else {
-        MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.72f)
-    }
-    val contentColor = if (isActive) {
-        MaterialTheme.colorScheme.onPrimaryContainer
-    } else {
-        MaterialTheme.colorScheme.onSecondaryContainer
-    }
-    val interactionSource = remember { MutableInteractionSource() }
-    val badgeModifier = modifier
-        .skydownPressable(
-            interactionSource = interactionSource,
-            pressedScale = 0.992f,
-        )
-        .clickable(
-            interactionSource = interactionSource,
-            indication = null,
-            role = Role.Button,
-            onClick = onClick,
-        )
-
-    Row(
-        modifier = badgeModifier
-            .clip(RoundedCornerShape(SkydownUiTokens.fullCapsuleRadius))
-            .background(backgroundColor)
-            .padding(horizontal = 12.dp, vertical = 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingMicro),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            tint = contentColor,
-            modifier = Modifier.size(18.dp),
-        )
-        Text(
-            text = text,
-            color = contentColor,
-            style = MaterialTheme.typography.labelLarge,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
-        Icon(
-            imageVector = Icons.AutoMirrored.Filled.ArrowForward,
-            contentDescription = null,
-            tint = contentColor.copy(alpha = 0.82f),
-            modifier = Modifier.size(14.dp),
-        )
-    }
-}
 
 
-private enum class AdminWorkspaceSection(
-    @param:StringRes val titleRes: Int,
-    @param:StringRes val subtitleRes: Int,
-    val icon: ImageVector,
-) {
-    Payments(
-        titleRes = R.string.settings_admin_ws_payments_title,
-        subtitleRes = R.string.settings_admin_ws_payments_subtitle,
-        icon = Icons.Default.CreditCard,
-    ),
-    Users(
-        titleRes = R.string.settings_admin_ws_users_title,
-        subtitleRes = R.string.settings_admin_ws_users_subtitle,
-        icon = Icons.Default.Person,
-    ),
-    Artists(
-        titleRes = R.string.settings_admin_ws_artists_title,
-        subtitleRes = R.string.settings_admin_ws_artists_subtitle,
-        icon = Icons.Default.LibraryMusic,
-    ),
-    Headers(
-        titleRes = R.string.settings_admin_ws_headers_title,
-        subtitleRes = R.string.settings_admin_ws_headers_subtitle,
-        icon = Icons.Default.Palette,
-    ),
-    Commerce(
-        titleRes = R.string.settings_admin_ws_commerce_title,
-        subtitleRes = R.string.settings_admin_ws_commerce_subtitle,
-        icon = Icons.Default.LocalShipping,
-    ),
-    Visuals(
-        titleRes = R.string.settings_admin_ws_visuals_title,
-        subtitleRes = R.string.settings_admin_ws_visuals_subtitle,
-        icon = Icons.Default.Palette,
-    ),
-    Automation(
-        titleRes = R.string.settings_admin_ws_automation_title,
-        subtitleRes = R.string.settings_admin_ws_automation_subtitle,
-        icon = Icons.Default.Bolt,
-    ),
-    AiPrompts(
-        titleRes = R.string.settings_admin_ws_ai_prompts_title,
-        subtitleRes = R.string.settings_admin_ws_ai_prompts_subtitle,
-        icon = Icons.Default.Settings,
-    ),
-    MembershipOps(
-        titleRes = R.string.settings_admin_ws_membership_title,
-        subtitleRes = R.string.settings_admin_ws_membership_subtitle,
-        icon = Icons.Default.Bolt,
-    ),
 
-    ;
 
-    companion object {
-        fun fromSavedKey(key: String): AdminWorkspaceSection {
-            return when (key) {
-                "Overview" -> Users
-                else -> entries.firstOrNull { it.name == key } ?: Users
-            }
-        }
-    }
-}
 
 
 private enum class SettingsHeaderImageTarget {
@@ -6304,357 +5334,8 @@ private fun normalizeOwnerInspirationTagsDraft(raw: String): List<String> {
         .take(12)
 }
 
-@Composable
-private fun AdminCommandPanel(
-    title: String,
-    body: String,
-    modifier: Modifier = Modifier,
-    icon: ImageVector = Icons.Filled.Settings,
-    accent: Color = MaterialTheme.colorScheme.primary,
-    content: @Composable () -> Unit,
-) {
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .skydownPanelSurface(
-                accent = accent,
-                cornerRadius = SkydownUiTokens.cardCornerRadius,
-                shadowRadius = SkydownUiTokens.elevationPanel,
-                shadowYOffset = SkydownUiTokens.panelShadowYOffset,
-            )
-            .padding(SkydownUiTokens.panelPadding),
-        verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingRelaxed),
-    ) {
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingCompact),
-            verticalAlignment = Alignment.Top,
-        ) {
-            SkydownPremiumIconSurface(accent = accent) {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = null,
-                    modifier = Modifier.size(SkydownUiTokens.stateIconContentSize),
-                )
-            }
-            Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingNano),
-            ) {
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
-                Text(
-                    text = body,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.72f),
-                )
-            }
-        }
 
-        Column(
-            verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingPill),
-            content = { content() },
-        )
-    }
-}
 
-@Composable
-private fun AdminWorkspaceSummaryCard(
-    section: AdminWorkspaceSection,
-    modifier: Modifier = Modifier,
-) {
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .skydownPanelSurface(
-                accent = MaterialTheme.colorScheme.primary,
-                cornerRadius = SkydownUiTokens.messageBubbleRadius,
-                shadowRadius = SkydownUiTokens.elevationRaised,
-                shadowYOffset = SkydownUiTokens.stackSpacingTick,
-            )
-            .padding(
-                horizontal = SkydownUiTokens.cardPadding,
-                vertical = SkydownUiTokens.stackSpacingCompact,
-            ),
-        horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingCompact),
-        verticalAlignment = Alignment.Top,
-    ) {
-        Icon(
-            imageVector = section.icon,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.size(20.dp),
-        )
-        Column(verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingDense)) {
-            Text(
-                text = stringResource(section.titleRes),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold,
-            )
-            Text(
-                text = stringResource(section.subtitleRes),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.72f),
-            )
-        }
-    }
-}
-
-@Composable
-private fun AdminUserRoleGuideCard(
-    modifier: Modifier = Modifier,
-) {
-    SkydownCard(
-        modifier = modifier,
-    ) {
-        Text(
-            text = stringResource(R.string.settings_admin_roles_guide_title),
-            style = MaterialTheme.typography.titleSmall,
-            fontWeight = FontWeight.SemiBold,
-        )
-        Column(
-            modifier = Modifier.padding(top = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingPill),
-        ) {
-            UserRole.entries.forEach { role ->
-                Column(
-                    verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingNano),
-                ) {
-                    Text(
-                        text = role.displayTitle,
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.primary,
-                    )
-                    Text(
-                        text = role.roleSummary,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.72f),
-                    )
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun ArtistPageAdminCard(
-    page: ArtistPageUi,
-    users: List<User>,
-    canDelete: Boolean = false,
-    onSave: (ArtistPageUi) -> Unit,
-    onDelete: () -> Unit = {},
-) {
-    var artistNameDraft by rememberSaveable(page.slug, page.artistName) {
-        mutableStateOf(page.artistName)
-    }
-    var selectedEditorUids by rememberSaveable(page.slug, page.editorUids) {
-        mutableStateOf(
-            if (page.brand == ArtistPageBrand.Nicma) {
-                page.editorUids.take(1).toSet()
-            } else {
-                page.editorUids.toSet()
-            },
-        )
-    }
-
-    SkydownCard {
-        Column(verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingRelaxed)) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingCompact),
-                verticalAlignment = Alignment.Top,
-            ) {
-                Column(
-                    modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingNano),
-                ) {
-                    Text(
-                        text = page.artistName,
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.SemiBold,
-                    )
-                    Text(
-                        text = if (page.hasCustomPresentation) {
-                            "Seite hat schon Inhalt."
-                        } else {
-                            "Noch als Platzhalter. Nach dem ersten Speichern ist die Artist-Seite live."
-                        },
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.68f),
-                    )
-                }
-
-                Column(
-                    horizontalAlignment = Alignment.End,
-                    verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingDense),
-                ) {
-                    SettingsBadge(
-                        text = if (page.hasCustomPresentation) "Live" else "Platzhalter",
-                        icon = Icons.Default.LibraryMusic,
-                        isActive = page.hasCustomPresentation,
-                    )
-                    SettingsBadge(
-                        text = if (page.brand == ArtistPageBrand.Nicma) {
-                            if (selectedEditorUids.isEmpty()) "Kein Editor" else "1 Editor"
-                        } else {
-                            "${selectedEditorUids.size} Editoren"
-                        },
-                        icon = Icons.Default.Person,
-                        isActive = selectedEditorUids.isNotEmpty(),
-                    )
-                }
-            }
-
-            SkydownPremiumTextField(
-                value = artistNameDraft,
-                onValueChange = { artistNameDraft = it.take(64) },
-                label = "Artist-Name",
-                modifier = Modifier.fillMaxWidth(),
-                singleLine = true,
-                supportingText = "Aendert den sichtbaren Namen und die Artist-Page-Adresse.",
-            )
-
-            if (users.isEmpty()) {
-                Text(
-                    text = stringResource(R.string.settings_admin_artists_editors_hint),
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.68f),
-                    style = MaterialTheme.typography.bodySmall,
-                )
-            } else {
-                Text(
-                    text = if (page.brand == ArtistPageBrand.Nicma) "Editor" else "Editoren",
-                    style = MaterialTheme.typography.labelLarge,
-                    fontWeight = FontWeight.SemiBold,
-                )
-
-                Column(verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingMicro)) {
-                    users.forEach { user ->
-                        val userId = user.id.orEmpty()
-                        val isSelected = selectedEditorUids.contains(userId)
-
-                        SettingsSelectableRow(
-                            selected = isSelected,
-                            onClick = {
-                                selectedEditorUids = if (page.brand == ArtistPageBrand.Nicma) {
-                                    if (isSelected) emptySet() else setOf(userId)
-                                } else {
-                                    if (isSelected) selectedEditorUids - userId else selectedEditorUids + userId
-                                }
-                            },
-                            modifier = Modifier.fillMaxWidth(),
-                            accent = MaterialTheme.colorScheme.primary,
-                            solidSelected = true,
-                        ) {
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(horizontal = 14.dp, vertical = 10.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                Text(
-                                    text = user.username,
-                                    modifier = Modifier.weight(1f),
-                                    color = if (isSelected) {
-                                        MaterialTheme.colorScheme.onPrimary
-                                    } else {
-                                        MaterialTheme.colorScheme.onSurface
-                                    },
-                                )
-                                Text(
-                                    text = user.resolvedRole.displayTitle,
-                                    style = MaterialTheme.typography.labelMedium,
-                                    color = if (isSelected) {
-                                        MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.92f)
-                                    } else {
-                                        MaterialTheme.colorScheme.onSurface.copy(alpha = 0.78f)
-                                    },
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-
-            BrandActionButton(
-                text = "Artist speichern",
-                onClick = {
-                    val normalizedArtistName = artistNameDraft.trim().take(64).trim()
-                    if (normalizedArtistName.isBlank()) {
-                        return@BrandActionButton
-                    }
-                    onSave(
-                        page.copy(
-                            artistName = normalizedArtistName,
-                            editorUids = if (page.brand == ArtistPageBrand.Nicma) {
-                                selectedEditorUids.take(1)
-                            } else {
-                                selectedEditorUids.toList().sorted()
-                            },
-                            updatedAtEpochMillis = System.currentTimeMillis(),
-                            isPlaceholder = false,
-                        ),
-                    )
-                },
-                accent = MaterialTheme.colorScheme.skydownAccent(),
-                modifier = Modifier.fillMaxWidth(),
-            )
-
-            if (canDelete) {
-                BrandActionButton(
-                    text = "Artist loeschen",
-                    onClick = onDelete,
-                    accent = MaterialTheme.colorScheme.error,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun ArtistPageCreateCard(
-    onCreate: (ArtistPageUi) -> Unit,
-) {
-    var artistNameDraft by rememberSaveable { mutableStateOf("") }
-    SkydownCard {
-        Column(verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingRelaxed)) {
-            Text(
-                text = "Neue Artist-Seite",
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.SemiBold,
-            )
-            SkydownPremiumTextField(
-                value = artistNameDraft,
-                onValueChange = { artistNameDraft = it.take(64) },
-                label = "Artist-Name (22)",
-                modifier = Modifier.fillMaxWidth(),
-                singleLine = true,
-                supportingText = "Wird direkt im Music Hub sichtbar.",
-            )
-            BrandActionButton(
-                text = "Artist hinzufuegen",
-                onClick = {
-                    val normalizedArtistName = artistNameDraft.trim().take(64).trim()
-                    if (normalizedArtistName.isBlank()) return@BrandActionButton
-                    onCreate(
-                        ArtistPageUi(
-                            slug = ArtistPagesStore.documentIdFor(ArtistPageBrand.Zweizwei, normalizedArtistName),
-                            brand = ArtistPageBrand.Zweizwei,
-                            artistName = normalizedArtistName,
-                            isPlaceholder = true,
-                        ),
-                    )
-                    artistNameDraft = ""
-                },
-                accent = MaterialTheme.colorScheme.secondary,
-                modifier = Modifier.fillMaxWidth(),
-            )
-        }
-    }
-}
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -6882,33 +5563,13 @@ private fun AdminManagedUserCard(
             }
 
             UserRole.Admin -> {
-                Text(
-                    text = stringResource(R.string.settings_managed_user_assigned_features),
-                    modifier = Modifier.padding(top = 14.dp),
-                    style = MaterialTheme.typography.labelLarge,
-                    fontWeight = FontWeight.SemiBold,
-                )
-
-                SettingsToggleRow(
-                    title = stringResource(R.string.settings_subadmin_music_title),
-                    body = stringResource(R.string.settings_subadmin_music_body),
-                    checked = canManageMusicCatalog,
-                    onCheckedChange = { canManageMusicCatalog = it },
-                    modifier = Modifier.padding(top = 10.dp),
-                )
-                SettingsToggleRow(
-                    title = stringResource(R.string.settings_subadmin_video_title),
-                    body = stringResource(R.string.settings_subadmin_video_body),
-                    checked = canManageVideoCatalog,
-                    onCheckedChange = { canManageVideoCatalog = it },
-                    modifier = Modifier.padding(top = 10.dp),
-                )
-                SettingsToggleRow(
-                    title = stringResource(R.string.settings_subadmin_profile_title),
-                    body = stringResource(R.string.settings_subadmin_profile_body),
-                    checked = canModerateProfiles,
-                    onCheckedChange = { canModerateProfiles = it },
-                    modifier = Modifier.padding(top = 10.dp),
+                SettingsAdminCapabilities(
+                    canManageMusicCatalog = canManageMusicCatalog,
+                    canManageVideoCatalog = canManageVideoCatalog,
+                    canModerateProfiles = canModerateProfiles,
+                    onMusicChange = { canManageMusicCatalog = it },
+                    onVideoChange = { canManageVideoCatalog = it },
+                    onProfilesChange = { canModerateProfiles = it },
                 )
             }
 

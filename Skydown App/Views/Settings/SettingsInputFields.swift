@@ -1,6 +1,13 @@
 import SwiftUI
 import UIKit
 
+// Platform keyboard interaction stays with the feature's input adapters.
+enum SettingsKeyboard {
+    static func dismiss() {
+        UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+    }
+}
+
 // Compatibility wrappers keep feature call sites stable while sharing the actual controls.
 struct SettingsFormInputField: View {
     let title: String

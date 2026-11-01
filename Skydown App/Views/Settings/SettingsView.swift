@@ -947,13 +947,13 @@ struct SettingsView: View {
                     .frame(maxWidth: .infinity)
                 }
                 .onChange(of: personalRevealRequest) { _, _ in
-                    dismissSystemKeyboard()
+                    SettingsKeyboard.dismiss()
                     withAnimation(accessibilityReduceMotion ? nil : SkydownMotion.statusTransition) {
                         scrollProxy.scrollTo("settings.personal.content", anchor: .top)
                     }
                 }
                 .onChange(of: activeSettingsRootArea) { _, _ in
-                    dismissSystemKeyboard()
+                    SettingsKeyboard.dismiss()
                     scrollProxy.scrollTo("settings.top", anchor: .top)
                 }
                 }
@@ -964,7 +964,7 @@ struct SettingsView: View {
             .scrollDismissesKeyboard(.interactively)
             .contentShape(Rectangle())
             .onTapGesture {
-                dismissSystemKeyboard()
+                SettingsKeyboard.dismiss()
             }
             .navigationTitle(activeSettingsRootArea == .user ? activePersonalArea.title : AppLocalized.text("settings.title", fallback: "Settings"))
             .navigationBarTitleDisplayMode(.inline)
@@ -1734,7 +1734,7 @@ struct SettingsView: View {
                         SettingsBadge(text: "\(adminUserManagementStore.users.count) Konten", colorScheme: effectiveColorScheme)
                     }
 
-                    SettingsAdminRoleGuideCard(colorScheme: effectiveColorScheme)
+                    SettingsAdminRoleGuideCard(colorScheme: effectiveColorScheme, rows: UserRole.allCases.map { .init(title: $0.displayTitle, summary: $0.roleSummary) })
 
                     if let message = adminUserManagementStore.lastErrorMessage {
                         Text(message)
@@ -1780,8 +1780,9 @@ struct SettingsView: View {
 
                     VStack(spacing: SkydownLayout.stackSpacingCompact) {
                         SettingsArtistPageCreateCard(colorScheme: effectiveColorScheme) { newPage in
-                            createArtistPage(newPage)
+                            await createArtistPage(newPage)
                         }
+                        .id("artist-create-\(authManager.userSession?.id ?? "guest")-\(OwnerSessionContext.revision)")
 
                         ForEach(managedShowcasePages) { page in
                             SettingsArtistPageCard(
@@ -4430,14 +4431,20 @@ struct SettingsView: View {
         }
     }
 
-    private func createArtistPage(_ page: ArtistPage) {
-        Task {
-            do {
-                try await artistPagesStore.save(page)
-                showToastMessage("Artist hinzugefuegt: \(page.artistName)", style: .success)
-            } catch {
-                showToastMessage("Artist-Seite konnte nicht erstellt werden: \(error.localizedDescription)", style: .error)
-            }
+    private func createArtistPage(_ page: ArtistPage) async -> Bool {
+        let revision = OwnerSessionContext.revision
+        guard let userID = authManager.userSession?.id else { return false }
+        do {
+            try await artistPagesStore.save(page)
+            guard !Task.isCancelled, revision == OwnerSessionContext.revision,
+                  userID == authManager.userSession?.id else { return false }
+            showToastMessage("Artist hinzugefuegt: \(page.artistName)", style: .success)
+            return true
+        } catch {
+            guard !Task.isCancelled, revision == OwnerSessionContext.revision,
+                  userID == authManager.userSession?.id else { return false }
+            showToastMessage("Artist-Seite konnte nicht erstellt werden: \(error.localizedDescription)", style: .error)
+            return false
         }
     }
 
@@ -5197,11 +5204,6 @@ struct SettingsView: View {
     }
 }
 
-private func dismissSystemKeyboard() {
-    #if canImport(UIKit)
-    UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
-    #endif
-}
 
 
 
@@ -5232,42 +5234,7 @@ private extension String {
     }
 }
 
-private enum OwnerConsoleArea: String, CaseIterable, Identifiable {
-    case ops
-    case aiRuntime
-    case governance
 
-    var id: String { rawValue }
-}
-
-private struct SettingsAdminRoleGuideCard: View {
-    let colorScheme: ColorScheme
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingCompact) {
-            Text(AppLocalized.text("settings.roles.title", fallback: "Roles in system"))
-                .font(AppTypography.cardTitle)
-                .accessibilityAddTraits(.isHeader)
-                .foregroundColor(AppColors.text(for: colorScheme))
-
-            VStack(spacing: SkydownLayout.stackSpacingPill) {
-                ForEach(UserRole.allCases, id: \.self) { role in
-                    SkydownActionGroup {
-                        SettingsBadge(text: role.displayTitle, colorScheme: colorScheme)
-
-                        Text(role.roleSummary)
-                            .font(.footnote)
-                            .foregroundColor(AppColors.secondaryText(for: colorScheme))
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                    }
-                }
-            }
-        }
-        .padding(SkydownLayout.cardPadding)
-        .background(AppColors.secondaryBackground(for: colorScheme))
-        .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.cardCornerRadius, style: .continuous))
-    }
-}
 
 
 
@@ -5640,96 +5607,23 @@ private struct SettingsAdminUserCard: View {
     }
 
     private var ownerControlNote: some View {
-        VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingMicro) {
-            Text(AppLocalized.text("settings.owner_control.title", fallback: "Owner control"))
-                .font(.subheadline.weight(.semibold))
-                .foregroundColor(AppColors.text(for: colorScheme))
-
-            Text(AppLocalized.text("settings.owner_control.subtitle", fallback: "Manage payments, roles, AI, and app operations here."))
-                .font(.footnote)
-                .foregroundColor(AppColors.secondaryText(for: colorScheme))
-        }
+        SettingsOwnerControlNote(colorScheme: colorScheme)
     }
 
     private var adminCapabilitiesSection: some View {
-        VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingPill) {
-            Text(AppLocalized.text("settings.owner_control.assigned_functions", fallback: "Assigned functions"))
-                .font(.subheadline.weight(.semibold))
-                .foregroundColor(AppColors.text(for: colorScheme))
-
-            SettingsToggleCard(
-                colorScheme: colorScheme,
-                title: "Music verwalten",
-                subtitle: "Beats, Releases und Upload-Freigaben pflegen.",
-                isOn: $canManageMusicCatalog
-            )
-
-            SettingsToggleCard(
-                colorScheme: colorScheme,
-                title: "Video verwalten",
-                subtitle: "Video Hub, Uploads und Home-Highlights steuern.",
-                isOn: $canManageVideoCatalog
-            )
-
-            SettingsToggleCard(
-                colorScheme: colorScheme,
-                title: "Profile moderieren",
-                subtitle: "Profile und Galerie-Inhalte fuer Support und Moderation einsehen.",
-                isOn: $canModerateProfiles
-            )
-        }
+        SettingsAdminCapabilities(
+            colorScheme: colorScheme,
+            canManageMusicCatalog: $canManageMusicCatalog,
+            canManageVideoCatalog: $canManageVideoCatalog,
+            canModerateProfiles: $canModerateProfiles
+        )
     }
 
     private var quotaPlanSection: some View {
-        VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingPill) {
-            Text((draftRole == .admin || draftRole == .subadmin) ? "Abo-Modell" : "Kontingent")
-                .font(.subheadline.weight(.semibold))
-                .foregroundColor(AppColors.text(for: colorScheme))
-
-            if draftRole == .user {
-                HStack(spacing: SkydownLayout.stackSpacingPill) {
-                    SettingsBadge(text: UserQuotaPlan.free.displayTitle, colorScheme: colorScheme)
-                    Text(UserQuotaPlan.free.planSummary)
-                        .font(.footnote)
-                        .foregroundColor(AppColors.secondaryText(for: colorScheme))
-                }
-            } else {
-                Menu {
-                    ForEach([UserQuotaPlan.creator, UserQuotaPlan.studio], id: \.self) { plan in
-                        Button(plan.displayTitle) {
-                            draftQuotaPlan = plan
-                        }
-                    }
-                } label: {
-                    HStack {
-                        Text(draftQuotaPlan.displayTitle)
-                        Spacer()
-                        Image(systemName: "chevron.up.chevron.down")
-                            .font(.caption.weight(.bold))
-                    }
-                    .padding(.horizontal, 14)
-                    .padding(.vertical, 14)
-                    .background(AppColors.cardBackground(for: colorScheme))
-                    .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.denseRadius, style: .continuous))
-                    .overlay(
-                        RoundedRectangle(cornerRadius: SkydownLayout.denseRadius, style: .continuous)
-                            .stroke(AppColors.accent(for: colorScheme).opacity(0.14), lineWidth: 1)
-                    )
-                }
-                .buttonStyle(.plain)
-                .skydownTactileAction()
-
-                Text(draftQuotaPlan.planSummary)
-                    .font(.footnote)
-                    .foregroundColor(AppColors.secondaryText(for: colorScheme))
-
-                if draftRole == .admin {
-                    Text(AppLocalized.text("settings.user.admin_ai_quota_alignment", fallback: "Admin AI remains aligned to Creator and Studio quotas."))
-                        .font(.footnote)
-                        .foregroundColor(AppColors.secondaryText(for: colorScheme))
-                }
-            }
-        }
+        SettingsQuotaPlanSelection(
+            colorScheme: colorScheme, draftRole: draftRole, draftQuotaPlan: $draftQuotaPlan,
+            titleForPlan: { $0.displayTitle }, summaryForPlan: { $0.planSummary }
+        )
     }
 }
 
@@ -5793,64 +5687,6 @@ private extension UserQuotaPlan {
     }
 }
 
-private enum SettingsEditableImageTarget: String, Identifiable, Equatable {
-    case homeHeader
-    case musicHubHeader
-    case shopHeader
-    case videoHeader
-
-    var id: String { rawValue }
-}
-
-private enum SettingsPresentedSheet: Identifiable, Equatable {
-    case login(AuthEntryContext)
-    case registration
-    case orders
-    case profileEditor
-    case appGuide
-    case termsAndConditions
-    case privacyPolicy
-    case termsOfService
-    case subscriptionTerms
-    case aiUsageNotice
-    case imprintInfo
-    case supportRequest
-    case adminWorkspace(SettingsAdminWorkspaceSection)
-    case editableImage(SettingsEditableImageTarget)
-
-    var id: String {
-        switch self {
-        case .login(let context):
-            return "login-\(context.rawValue)"
-        case .registration:
-            return "registration"
-        case .orders:
-            return "orders"
-        case .profileEditor:
-            return "profileEditor"
-        case .appGuide:
-            return "appGuide"
-        case .termsAndConditions:
-            return "termsAndConditions"
-        case .privacyPolicy:
-            return "privacyPolicy"
-        case .termsOfService:
-            return "termsOfService"
-        case .subscriptionTerms:
-            return "subscriptionTerms"
-        case .aiUsageNotice:
-            return "aiUsageNotice"
-        case .imprintInfo:
-            return "imprintInfo"
-        case .supportRequest:
-            return "supportRequest"
-        case .adminWorkspace(let section):
-            return "adminWorkspace-\(section.rawValue)"
-        case .editableImage(let target):
-            return "editableImage-\(target.rawValue)"
-        }
-    }
-}
 
 #Preview {
     SettingsView(colorScheme: .constant("system"))

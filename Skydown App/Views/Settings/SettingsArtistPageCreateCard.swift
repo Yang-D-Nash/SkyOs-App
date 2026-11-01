@@ -2,9 +2,10 @@ import SwiftUI
 
 struct SettingsArtistPageCreateCard: View {
     let colorScheme: ColorScheme
-    let onCreate: (ArtistPage) -> Void
+    let onCreate: (ArtistPage) async -> Bool
 
     @State private var artistNameDraft = ""
+    @State private var pendingAttempt: ArtistCreationAttempt?
 
     var body: some View {
         VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingRelaxed) {
@@ -28,18 +29,28 @@ struct SettingsArtistPageCreateCard: View {
                 systemImage: "plus",
                 accent: AppColors.accentMystic(for: colorScheme),
                 colorScheme: colorScheme,
+                isEnabled: pendingAttempt == nil && !artistNameDraft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+                isLoading: pendingAttempt != nil,
                 font: .subheadline.weight(.semibold),
                 cornerRadius: SkydownLayout.denseRadius,
                 verticalPadding: 11,
                 action: {
-                    let normalized = String(artistNameDraft.trimmingCharacters(in: .whitespacesAndNewlines).prefix(64))
-                    guard !normalized.isEmpty else { return }
-                    onCreate(.draft(brand: .zweizwei, artistName: normalized))
-                    artistNameDraft = ""
+                    guard pendingAttempt == nil else { return }
+                    pendingAttempt = ArtistCreationAttempt.begin(draft: artistNameDraft, isSaving: false)
                 }
             )
         }
         .padding(SkydownLayout.cardPadding)
         .skydownPanelSurface(colorScheme: colorScheme, appearance: .quiet)
+        .onDisappear { pendingAttempt = nil }
+        .task(id: pendingAttempt) {
+            guard let attempt = pendingAttempt else { return }
+            let succeeded = await onCreate(.draft(brand: .zweizwei, artistName: attempt.name))
+            guard !Task.isCancelled else { return }
+            if attempt.shouldClear(currentDraft: artistNameDraft, succeeded: succeeded, contextIsCurrent: true) {
+                artistNameDraft = ""
+            }
+            pendingAttempt = nil
+        }
     }
 }

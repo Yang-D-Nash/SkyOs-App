@@ -12,7 +12,7 @@ If any other release note conflicts with this runbook, follow this runbook.
 - Bundle ID: `com.skydown.ios`
 - Display Name: `22kydwn` (from `SkydownApp-Info.plist`)
 - Version: `1.0.7` (local candidate; availability in App Store Connect not yet checked)
-- Build: `10059` (local candidate 30.10.2026; no upload/review approval)
+- Build: `10059` (01.11.2026 archive/export verified; upload blocked by Xcode account access)
 - Team ID: `F3BNLG6L7P`
 
 ### Android
@@ -24,7 +24,54 @@ If any other release note conflicts with this runbook, follow this runbook.
 
 ## Current Release Status
 
-### 2026-11-01: Settings/admin checkpoint, Apple preparation in progress
+### 2026-11-01: confirmed Git snapshot, signed artifact and Apple draft
+
+- App source snapshot `9569e7cf3c6b412adb9bb221d4679ee35b346c7a` is on GitHub `main`.
+  Local/remote SHAs matched after fetch; zero Actions runs observed for this explicitly
+  CI-skipped snapshot. Remote CI is unverified, not green. Documentation follow-up commits
+  do not change the app binary's source snapshot.
+- Fresh static hygiene and release-identity checks passed; 23 new source/test files scanned
+  for targeted credential/artifact markers without findings. One extra EOF blank line removed.
+  This is not a full secrets/history/security audit. No source dependency upgrade or live write.
+- Created App Store Connect iOS 1.0.7 draft (`Prepare for Submission`), saved German update notes
+  and confirmed `MANUAL` release. Only German was localized; no new locales added, other product
+  metadata and existing 1.0.6 distribution untouched. `Add for Review` was not clicked.
+- Release archive compilation succeeded with locked existing package versions on the SSD.
+  Global manual signing was rejected for package resources; the Xcode-managed profile also
+  rejected manual signing. Temporary app-target signing settings were restored exactly.
+- The unsigned-archive export initially lacked requested app entitlements. That artifact was
+  rejected and retained under `rejected-export-missing-capabilities`, never uploaded. The
+  generated archive app/frameworks were signed with the existing Apple Distribution identity
+  and store profile; archive signing metadata was updated to the actual verified identity.
+  Automatic distribution export then succeeded with the expected capabilities intact.
+- Final IPA: `/Volumes/SkyOS-Workspace/IDE/Release-1.0.7-10059-ZU8xWzFQ/validated-export-final/22kydwn.ipa`.
+  SHA-256: `0cf696a0dfe5ffc46addd97dd3afdf741016ce84674f985e89ba247a7781ed0a`.
+  Identity: `com.skydown.ios`, 1.0.7 (10059), team F3BNLG6L7P, Apple Distribution.
+  Deep/strict signature verification passed. Confirmed production APNs, Apple Sign-In Default,
+  matching application/keychain group and `get-task-allow=false`. No replacement key/certificate.
+- Archive: `.../Release-1.0.7-10059-ZU8xWzFQ/Skydown-App-1.0.7-10059-export-sign.xcarchive`.
+  Evidence in the same release directory: `archive-export-sign.log`, `export-final.log`,
+  `upload.log`, export options and rejected intermediate logs. Do not upload rejected exports.
+- **Upload did not succeed.** Xcode reports `Failed to Use Accounts`: App Store Connect access
+  for F3BNLG6L7P is required in Xcode Accounts. Browser authentication is present but does not
+  authenticate this Xcode uploader. Owner asked to renew that account login; no passwords/codes
+  requested in chat. Retry the existing archive upload only after account access is restored.
+- No TestFlight processing of 10059, build assignment, review submission, public release,
+  iPhone installation, Firebase deployment or Google Play upload claimed by this checkpoint.
+
+Resume command (does not submit review or publish):
+
+```bash
+xcodebuild -exportArchive \
+  -archivePath /Volumes/SkyOS-Workspace/IDE/Release-1.0.7-10059-ZU8xWzFQ/Skydown-App-1.0.7-10059-export-sign.xcarchive \
+  -exportPath /Volumes/SkyOS-Workspace/IDE/Release-1.0.7-10059-ZU8xWzFQ/upload-export \
+  -exportOptionsPlist /Volumes/SkyOS-Workspace/IDE/Release-1.0.7-10059-ZU8xWzFQ/ExportOptions.plist
+```
+
+After success, wait for Apple's processing, verify 10059/version/entitlements and select the
+build in the saved 1.0.7 draft. Keep manual release; review submission is a separate decision.
+
+### Earlier preparation entry (2026-11-01; outcomes superseded above)
 
 - Owner requested hygiene, GitHub synchronization and Apple update preparation. One-time
   `[skip ci]` push explicitly approved; no paid GitHub options or remote CI run authorized.

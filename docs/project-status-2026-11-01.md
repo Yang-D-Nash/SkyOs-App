@@ -23,6 +23,14 @@ vorhanden. Eine neue Entwicklervereinbarung wurde zunächst angezeigt und vom Ow
 als akzeptiert bestätigt. Archiv-/Uploadresultate werden separat im Store-Runbook ergänzt;
 Git-Sicherung ist keine Storeveröffentlichung.
 
+Ergebnis des Update-Vorbereitungsschritts: Appquellstand `9569e7cf` auf GitHub gesichert;
+signiertes Releasepaket 1.0.7 (10059) mit Push-/Apple-Anmelde-/Keychain-Berechtigungen geprüft.
+App Store Connect enthält den gespeicherten 1.0.7-Entwurf mit deutschen Updatehinweisen und
+manueller Veröffentlichung. Der Upload selbst ist **nicht erfolgreich**: Xcode benötigt eine
+erneuerte Anmeldung mit App-Store-Connect-Zugriff für Team F3BNLG6L7P. Keine Review oder
+Veröffentlichung ausgelöst. Vollständige Pfade, Hash und Wiederaufnahmebefehl im
+[Store-Runbook](release/store-upload-runbook.md).
+
 ## 1. Was dieser Stand bedeutet
 
 | Ebene | Belastbare Aussage |

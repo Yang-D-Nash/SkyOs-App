@@ -1,5 +1,13 @@
 # Modernisierung: verbindliche Umsetzungsliste
 
+## Hygiene, Git-Sicherung und Apple-Vorbereitung - 01.11.2026
+
+- [x] Gesamten Settings-/Admin-/Entwurfsschutzstand einschließlich neuer Module und Tests gemeinsam als `9569e7cf` auf main gesichert und regulär über bestehende SSH-Verbindung gepusht. Erneut ausdrücklich freigegebener `[skip ci]`, keine kostenpflichtige Aktivierung. Lokale/Remote-SHA nach Fetch identisch, keine Actions-Läufe beobachtet; Remote-CI nicht grün behauptet.
+- [x] Frische statische Hygiene-/Diff-/Identitätsprüfung erfolgreich; 23 neue Dateien mit gezielter Credential-/Artefaktprüfung ohne Fund. Extra EOF-Leerzeile entfernt. Keine breite Daten-/Cachelöschung, kein vollständiger Secretsaudit behauptet.
+- [x] Releasearchiv und endgültiger Distributionsexport für 1.0.7/10059 erstellt. Gültige tiefe/strikte Signatur, bestehende Distributionidentität, Produktion-Push, Apple Sign-In und Keychain geprüft. Zwischenexport ohne Fähigkeiten explizit verworfen, nie hochgeladen. Signierexperimente im Projekt exakt rückgängig; kein neuer Schlüssel.
+- [x] Apple 1.0.7-Entwurf angelegt, deutsche Updatehinweise gespeichert und manuelle Veröffentlichung bestätigt; 1.0.6 unberührt. Details/Hash/Artefakte im Store-Runbook.
+- [ ] Upload blockiert durch fehlenden App-Store-Connect-Zugriff in Xcode Accounts (Team F3BNLG6L7P). Owner muss Anmeldung erneuern. Kein erfolgreicher Upload, keine Buildzuordnung, Review, Veröffentlichung, Installation oder Server-/Google-Play-Änderung behauptet.
+
 ## Künstler-Erstellen: bestätigte Speicherung und Entwurfsschutz - lokal 01.11.2026
 
 - [x] Beide Create-UIs warten auf einen async/suspend-Erfolg statt den Namen nach einem Fire-and-forget-Aufruf zu leeren. Der bestehende Namensentwurf bleibt bei Fehlern erhalten; ein während der Anfrage geänderter Folgetext wird auch bei Erfolg nicht gelöscht. Ladezustand und erneutes Absenden gesperrt; keine automatische Wiederholung.

@@ -12,7 +12,7 @@ If any other release note conflicts with this runbook, follow this runbook.
 - Bundle ID: `com.skydown.ios`
 - Display Name: `22kydwn` (from `SkydownApp-Info.plist`)
 - Version: `1.0.7` (App Store Connect draft `Prepare for Submission`, verified 01.11.2026; not published)
-- Build: `10059` (01.11.2026 archive/export verified; upload blocked by Xcode account access)
+- Build: `10059` (uploaded 01.11.2026; Apple processing confirmed, not review-submitted)
 - Team ID: `F3BNLG6L7P`
 
 ### Android
@@ -23,6 +23,18 @@ If any other release note conflicts with this runbook, follow this runbook.
 - Play Billing Library: `8.3.0`
 
 ## Current Release Status
+
+### 2026-11-01: upload succeeded after renewed Xcode authentication
+
+- Owner renewed Xcode Apple-account authentication. The existing verified archive upload
+  completed successfully: `Uploaded Skydown App` / `EXPORT SUCCEEDED`.
+- Signed-in TestFlight readback confirms version 1.0.7/build 10059 in `Processing`, created
+  01.11.2026 at 22:40 Europe/Berlin. This resolves the earlier Xcode account-access blocker.
+- Evidence: `upload-auth-renewed.log` in the release directory below. Five vendor-framework
+  dSYM warnings remain (FirebaseFirestoreInternal, absl, grpc, grpcpp, openssl_grpc); binary
+  upload succeeded. These reduce crash-symbolication coverage, not the meaning of upload success.
+- Build assignment to the saved 1.0.7 draft awaits Apple processing. Manual release remains
+  intended; no review submission, public release, installation or cloud deployment performed.
 
 ### 2026-11-01: confirmed Git snapshot, signed artifact and Apple draft
 

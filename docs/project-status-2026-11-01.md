@@ -31,6 +31,12 @@ erneuerte Anmeldung mit App-Store-Connect-Zugriff für Team F3BNLG6L7P. Keine Re
 Veröffentlichung ausgelöst. Vollständige Pfade, Hash und Wiederaufnahmebefehl im
 [Store-Runbook](release/store-upload-runbook.md).
 
+Fortsetzung nach erneuerter Xcode-Anmeldung: Upload von 1.0.7 (10059) erfolgreich;
+TestFlight zeigt den Build als `Processing` (01.11.2026, 22:40 Europe/Berlin). Der frühere
+Anmeldeblocker ist damit gelöst. Buildzuordnung bleibt bis zum Abschluss der Verarbeitung
+offen; keine Review oder Veröffentlichung ausgelöst. Fünf Hersteller-dSYM-Warnungen
+sind im Store-Runbook festgehalten.
+
 ## 1. Was dieser Stand bedeutet
 
 | Ebene | Belastbare Aussage |

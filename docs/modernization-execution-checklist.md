@@ -1,5 +1,10 @@
 # Modernisierung: verbindliche Umsetzungsliste
 
+## Apple-Upload nach erneuerter Anmeldung - 01.11.2026
+
+- [x] Xcode-Authentifizierung vom Owner erneuert; Upload des vorhandenen geprüften Archivs 1.0.7/10059 erfolgreich. TestFlight-Rücklesung bestätigt `Processing`, 22:40 Europe/Berlin. Vorheriger Anmeldeblocker gelöst; fünf Vendor-dSYM-Warnungen separat dokumentiert, nicht mit fehlgeschlagenem Binärupload verwechselt.
+- [ ] Nach Apple-Verarbeitung Build 10059 dem vorbereiteten 1.0.7-Entwurf zuordnen. Keine Review, Veröffentlichung, Installation oder Cloudänderung ausgelöst.
+
 ## Hygiene, Git-Sicherung und Apple-Vorbereitung - 01.11.2026
 
 - [x] Gesamten Settings-/Admin-/Entwurfsschutzstand einschließlich neuer Module und Tests gemeinsam als `9569e7cf` auf main gesichert und regulär über bestehende SSH-Verbindung gepusht. Erneut ausdrücklich freigegebener `[skip ci]`, keine kostenpflichtige Aktivierung. Lokale/Remote-SHA nach Fetch identisch, keine Actions-Läufe beobachtet; Remote-CI nicht grün behauptet.

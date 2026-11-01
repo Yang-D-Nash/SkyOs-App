@@ -12,7 +12,7 @@ If any other release note conflicts with this runbook, follow this runbook.
 - Bundle ID: `com.skydown.ios`
 - Display Name: `22kydwn` (from `SkydownApp-Info.plist`)
 - Version: `1.0.7` (App Store Connect draft `Prepare for Submission`, verified 01.11.2026; not published)
-- Build: `10059` (uploaded 01.11.2026; Apple processing confirmed, not review-submitted)
+- Build: `10059` (uploaded/processed and selected in 1.0.7 draft on 01.11.2026; not review-submitted)
 - Team ID: `F3BNLG6L7P`
 
 ### Android
@@ -23,6 +23,18 @@ If any other release note conflicts with this runbook, follow this runbook.
 - Play Billing Library: `8.3.0`
 
 ## Current Release Status
+
+### 2026-11-01: processed build selected and saved
+
+- TestFlight build 10059/version 1.0.7 reached `Ready to Submit`. Selected that exact build
+  in the prepared iOS 1.0.7 distribution draft and saved successfully.
+- Fresh page reload confirms build 10059/version 1.0.7, persisted German update notes,
+  `MANUAL` release and disabled Save button (no outstanding edits).
+- Distribution version remains `Prepare for Submission`. `Add for Review` was not clicked;
+  no review submission, public release, installation or cloud deployment performed.
+- The earlier Xcode authentication blocker and processing wait below are resolved.
+  Vendor dSYM warnings remain as recorded. Native functional acceptance is not inferred from
+  successful upload/assignment; review submission remains the next separate decision.
 
 ### 2026-11-01: upload succeeded after renewed Xcode authentication
 

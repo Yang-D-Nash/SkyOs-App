@@ -3,7 +3,7 @@
 ## Apple-Upload nach erneuerter Anmeldung - 01.11.2026
 
 - [x] Xcode-Authentifizierung vom Owner erneuert; Upload des vorhandenen geprüften Archivs 1.0.7/10059 erfolgreich. TestFlight-Rücklesung bestätigt `Processing`, 22:40 Europe/Berlin. Vorheriger Anmeldeblocker gelöst; fünf Vendor-dSYM-Warnungen separat dokumentiert, nicht mit fehlgeschlagenem Binärupload verwechselt.
-- [ ] Nach Apple-Verarbeitung Build 10059 dem vorbereiteten 1.0.7-Entwurf zuordnen. Keine Review, Veröffentlichung, Installation oder Cloudänderung ausgelöst.
+- [x] Nach TestFlight-Status `Ready to Submit` Build 10059 dem 1.0.7-Entwurf zugeordnet und gespeichert. Erneutes Laden bestätigt Build/Version, deutsche Updatehinweise und `MANUAL` release. Versionsstatus `Prepare for Submission`; keine Review, Veröffentlichung, Installation oder Cloudänderung ausgelöst.
 
 ## Hygiene, Git-Sicherung und Apple-Vorbereitung - 01.11.2026
 

@@ -37,6 +37,12 @@ Anmeldeblocker ist damit gelöst. Buildzuordnung bleibt bis zum Abschluss der Ve
 offen; keine Review oder Veröffentlichung ausgelöst. Fünf Hersteller-dSYM-Warnungen
 sind im Store-Runbook festgehalten.
 
+Abschluss: TestFlight zeigt 10059 als `Ready to Submit`. Der Build ist dem Updateentwurf
+1.0.7 zugeordnet und gespeichert; nach erneutem Laden sind Build/Version, deutsche Hinweise
+und manuelle Veröffentlichung bestätigt. Status bleibt `Prepare for Submission`, ohne
+Review-Einreichung oder öffentlichen Rollout. Anmeldeblocker und Verarbeitungswartezeit sind
+gelöst; die vorstehenden Absätze dokumentieren deren damaligen Zwischenstand.
+
 ## 1. Was dieser Stand bedeutet
 
 | Ebene | Belastbare Aussage |

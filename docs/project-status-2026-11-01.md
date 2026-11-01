@@ -3,6 +3,11 @@
 Stand: 01.11.2026. Arbeitskopie auf der SSD: `/Volumes/SkyOS-Workspace/SkyOs-App`.
 Dieser Bericht beschreibt den Quellcode und vorhandene Nachweise, nicht einen Livebericht.
 
+Aktuellster Apple-Meilenstein (01.11.2026): Nach Owner-Fortsetzungsauftrag wurde iOS
+1.0.7 (10059) eingereicht. App Store Connect bestätigt `Waiting for Review`, ein
+eingereichtes Element und weiterhin manuelle Veröffentlichung. Noch keine öffentliche
+Freigabe. Die nachfolgenden Vorbereitungs-/Uploadabsätze sind historische Zwischenstände.
+
 ## Nachfolgender Settings-/Admin-Snapshot
 
 Die Settingsdarstellung wurde auf beiden Plattformen weiter zerlegt: Rollenübersicht,

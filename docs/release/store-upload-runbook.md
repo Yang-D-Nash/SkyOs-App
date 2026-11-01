@@ -12,7 +12,7 @@ If any other release note conflicts with this runbook, follow this runbook.
 - Bundle ID: `com.skydown.ios`
 - Display Name: `22kydwn` (from `SkydownApp-Info.plist`)
 - Version: `1.0.7` (App Store Connect draft `Prepare for Submission`, verified 01.11.2026; not published)
-- Build: `10059` (uploaded/processed and selected in 1.0.7 draft on 01.11.2026; not review-submitted)
+- Build: `10059` (submitted with 1.0.7 on 01.11.2026; Waiting for Review, manual release)
 - Team ID: `F3BNLG6L7P`
 
 ### Android
@@ -23,6 +23,16 @@ If any other release note conflicts with this runbook, follow this runbook.
 - Play Billing Library: `8.3.0`
 
 ## Current Release Status
+
+### 2026-11-01: submitted to Apple review
+
+- Following the owner's continuation request, rechecked 1.0.7/build 10059 and `MANUAL`
+  release, added that version for review, then submitted the single-item draft submission.
+- Signed-in readback confirms **1.0.7 Waiting for Review**, build **10059**, `1 Item Submitted`
+  and `Draft Submissions (0)`. Manual release remains checked; public 1.0.6 was not replaced
+  by a release action. No installation or cloud deployment performed.
+- Earlier entries below describe preparation milestones; their pending-review wording is
+  superseded by this confirmed submission. Approval/rejection and public release remain pending.
 
 ### 2026-11-01: processed build selected and saved
 

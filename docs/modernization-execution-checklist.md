@@ -1,5 +1,10 @@
 # Modernisierung: verbindliche Umsetzungsliste
 
+## Apple-Revieweinreichung - 01.11.2026
+
+- [x] Nach Owner-Fortsetzungsauftrag 1.0.7/10059 mit manueller Veröffentlichung erneut geprüft, für Review hinzugefügt und genau eine iOS-Version eingereicht. App Store Connect bestätigt `Waiting for Review`, `1 Item Submitted`, keine offenen Draft Submissions und weiterhin `MANUAL` release.
+- [ ] Apple-Prüfergebnis und spätere öffentliche Veröffentlichung stehen aus. Keine Installation, Live-/Serveränderung oder Google-Play-Einreichung dieses Schritts.
+
 ## Apple-Upload nach erneuerter Anmeldung - 01.11.2026
 
 - [x] Xcode-Authentifizierung vom Owner erneuert; Upload des vorhandenen geprüften Archivs 1.0.7/10059 erfolgreich. TestFlight-Rücklesung bestätigt `Processing`, 22:40 Europe/Berlin. Vorheriger Anmeldeblocker gelöst; fünf Vendor-dSYM-Warnungen separat dokumentiert, nicht mit fehlgeschlagenem Binärupload verwechselt.

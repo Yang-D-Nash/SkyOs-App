@@ -31,6 +31,7 @@ xcrun swiftc "${fixture_flags[@]}" \
   'Skydown App/Models/CartItem/CheckoutResumeCodec.swift' \
   'Skydown App/Models/CartItem/HostedCheckoutReturnContext.swift' \
   'Skydown App/Services/Payments/CheckoutResumePersistence.swift' \
+  'Skydown App/ViewModels/Cart/CheckoutResumeRecordStore.swift' \
   'Skydown App/ViewModels/Cart/CheckoutResumeStore.swift' \
   scripts/tests/fixtures/CheckoutNoNetwork.swift scripts/tests/checkout-resume-store.swift \
   -o "$test_output/checkout-checks"

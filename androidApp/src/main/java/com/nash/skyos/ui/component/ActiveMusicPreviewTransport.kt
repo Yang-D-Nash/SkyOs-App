@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.width
-import androidx.compose.animation.animateContentSize
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.MaterialTheme
@@ -32,8 +31,7 @@ fun ActiveMusicPreviewTransport(modifier: Modifier = Modifier) {
     val state by preview.state.collectAsStateWithLifecycle()
     val track = state.track ?: return
     val context = LocalContext.current
-    Column(modifier.fillMaxWidth().testTag("music.session.active")
-        .animateContentSize(skydownContentSizeRevealSpec(SkydownMotionTokens.statusEnterDurationMillis)),
+    Column(modifier.fillMaxWidth().testTag("music.session.active"),
         verticalArrangement = Arrangement.spacedBy(8.dp)) {
         HorizontalDivider(color = MaterialTheme.colorScheme.primary.copy(alpha = 0.24f))
         Text(stringResource(R.string.music_scene_preview), style = MaterialTheme.typography.labelSmall,
@@ -42,8 +40,8 @@ fun ActiveMusicPreviewTransport(modifier: Modifier = Modifier) {
         Column(Modifier.weight(1f)) {
         MusicPreviewSongRow(track = track, artist = state.artistScope.orEmpty(),
             requested = state.active, playing = state.phase == MusicPreviewPhase.Playing,
-            waiting = state.phase == MusicPreviewPhase.Loading, failed = state.phase == MusicPreviewPhase.Failed,
-            paused = state.phase == MusicPreviewPhase.Paused, animatesLayout = false,
+            failed = state.phase == MusicPreviewPhase.Failed,
+            paused = state.phase == MusicPreviewPhase.Paused, animatesLayout = false, reservesStatusSpace = true,
             onActivate = { preview.toggle(track, state.artistScope) },
             onOpenOriginal = { preview.pause(); track.externalUrl?.let { openExternalLink(context, it) } })
         }

@@ -48,11 +48,16 @@ final class SupportRequestStore: ObservableObject {
             guard let pending else { return }
             try await service.create(id: pending.id, title: title, body: body, live: live)
             guard identity == generation else { return }
-            // Keep the same ID until the refreshed receipt is visible after ambiguous failure.
-            let result = try await service.list(queue: queue, assigned: assigned)
-            guard identity == generation else { return }
-            items = result
-            self.pending = nil; loaded = true
+            // The write is acknowledged. A separate read failure must not ask for another creation.
+            self.pending = nil
+            do {
+                let result = try await service.list(queue: queue, assigned: assigned)
+                guard identity == generation else { return }
+                items = result; loaded = true
+            } catch {
+                guard identity == generation else { return }
+                self.error = "Anfrage gesendet. Die Übersicht konnte noch nicht aktualisiert werden. Bitte lade die Liste erneut."
+            }
         }
     }
     func change(_ action: String, item: SupportRequestItem, targetUid: String? = nil) async {

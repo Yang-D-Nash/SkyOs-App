@@ -22,4 +22,21 @@ for (const file of ['SupportRequestStore.swift', 'SupportConversationStore.swift
 const support = read(kotlin + 'ui/viewmodel/SupportChatViewModel.kt');
 assert(support.includes('SessionBoundSupportRepository') && support.includes('this.repository.observeAccountChanges') &&
     support.includes('pendingCreate = null; pendingSend = null'), 'Support private reset must discard pending references');
+const taskStore = read(swift + 'Services/Tasks/TaskStore.swift');
+assert(taskStore.includes('self.observationGeneration == generation') &&
+    taskStore.includes('observationGeneration == generation, Auth.auth().currentUser?.uid == uid') &&
+    taskStore.includes('let uid = try validatedUserID()'), 'Task observation/read/write intent must bind account and generation');
+const agent = read(kotlin + 'ui/viewmodel/AgentViewModel.kt');
+for (const name of ['toggleTaskStatus', 'deleteTask', 'createTask', 'refreshTasks', 'saveNote', 'deleteNote', 'createNote', 'refreshNotes']) {
+    const body = agent.split(`fun ${name}(`)[1]?.split('\n    fun ')[0];
+    assert(body?.includes('ProductivityOperationContext(uid, accountGeneration)') &&
+        body.includes('context.isCurrent(currentUserId, accountGeneration)'), `Old task/note result must be fenced: ${name}`);
+}
+const agentView = read(swift + 'Views/AI/AgentView.swift');
+for (const name of ['AgentTaskSectionCard', 'AgentNoteSectionCard']) {
+    const card = agentView.split(`private struct ${name}: View`)[1]?.split('\nprivate struct ')[0];
+    assert(card?.includes('guard !creating else { return }') && card.includes('try await onCreate(') &&
+        card.includes('catch { createError = error.localizedDescription }') && !card.includes('try? await onCreate'),
+        'Inline task/note creation keeps drafts on failed writes and prevents double submits');
+}
 console.log('KI/Support session-reset source wiring passed; not complete SDK/auth or rendered UI acceptance.');

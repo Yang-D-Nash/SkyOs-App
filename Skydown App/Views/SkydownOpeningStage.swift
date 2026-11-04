@@ -27,6 +27,13 @@ struct SkydownOpeningStage: View {
             SkydownWorldPhoto(colorScheme: colorScheme, imageName: "SkydownStreetArrival")
                 .frame(height: typeSize.isAccessibilitySize
                     ? SkydownCinemaTokens.worldPhotoAccessibleHeight : SkydownCinemaTokens.worldPhotoHeight)
+                .overlay(alignment: .top) {
+                    SkydownLottieAccent(kind: .horizon, tint: AppColors.accent(for: colorScheme))
+                        .frame(maxWidth: .infinity).frame(height: SkydownCinemaTokens.worldLogoHeight)
+                        .padding(.top, SkydownCinemaTokens.worldStagePadding + (typeSize.isAccessibilitySize
+                            ? SkydownCinemaTokens.openingAccessibleImageRoom : SkydownCinemaTokens.openingImageRoom))
+                        .opacity(0.65)
+                }
         }
         .opacity(reduceMotion || visible ? 1 : 0)
         .onAppear {

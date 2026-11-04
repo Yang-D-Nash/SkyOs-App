@@ -90,6 +90,52 @@ object CheckoutPendingStore {
             data.getString("city"), data.getString("country")).also { it.validate() }
     }
     @Synchronized fun removeContact(uid: String) { file("contact-v1/$uid").delete() }
+    @Synchronized fun reserveDirectOrder(uid: String, payload: String): com.nash.skyos.model.catalog.DirectOrderIntent {
+        return directJournal().reserve(uid, payload)
+    }
+    @Synchronized fun validateDirectOrderReceipt(intent: com.nash.skyos.model.catalog.DirectOrderIntent, orderId: String) {
+        directJournal().validateReceipt(intent, orderId, expectedDirectOrderID(intent.owner, intent.requestID))
+    }
+    private fun directJournal(): com.nash.skyos.model.catalog.DirectOrderJournal {
+        val adapter = object : com.nash.skyos.model.catalog.DirectOrderJournalPersistence {
+            override fun load(owner: String): com.nash.skyos.model.catalog.DirectOrderIntent? =
+                read("direct-v1/$owner")?.let {
+                    com.nash.skyos.model.catalog.DirectOrderIntent(it.getString("owner"), it.getString("request"), it.getString("payload"))
+                }
+            override fun save(intent: com.nash.skyos.model.catalog.DirectOrderIntent) {
+                val data = JSONObject().put("schema", 1).put("owner", intent.owner)
+                    .put("request", intent.requestID).put("payload", intent.payload)
+                require(data.toString().toByteArray().size <= 262000)
+                write("direct-v1/${intent.owner}", data)
+            }
+            override fun remove(owner: String) { removeDeletedDirectOrder(owner) }
+        }
+        return com.nash.skyos.model.catalog.DirectOrderJournal(adapter)
+    }
+    @Synchronized fun removeDeletedDirectOrder(uid: String) {
+        val target = file("direct-v1/$uid")
+        target.delete()
+        check(!target.baseFile.exists() && !File(target.baseFile.path + ".bak").exists()) { "Lokale Bestellsicherung konnte nicht gelöscht werden." }
+    }
+    @Synchronized fun loadDirectOrder(uid: String): com.nash.skyos.model.catalog.DirectOrderIntent? {
+        val record = read("direct-v1/$uid") ?: return null
+        check(record.getString("owner") == uid)
+        return com.nash.skyos.model.catalog.DirectOrderIntent(uid,
+            java.util.UUID.fromString(record.getString("request")).toString(), record.getString("payload"))
+    }
+    @Synchronized fun completeDirectOrder(uid: String, orderId: String) {
+        val record = read("direct-v1/$uid") ?: error("Bestellsicherung fehlt.")
+        check(record.getString("owner") == uid)
+        val requestId = java.util.UUID.fromString(record.getString("request")).toString()
+        val expected = expectedDirectOrderID(uid, requestId)
+        check(orderId == expected) { "Bestellquittung passt nicht zum gesicherten Vorgang." }
+        removeDeletedDirectOrder(uid)
+    }
+    fun expectedDirectOrderID(uid: String, requestId: String): String {
+        val identity = JSONArray().put(uid).put(java.util.UUID.fromString(requestId).toString()).toString().replace("\\/", "/")
+        return "direct_" + MessageDigest.getInstance("SHA-256").digest(identity.toByteArray(Charsets.UTF_8))
+            .joinToString("") { "%02x".format(it) }
+    }
     private fun encodeSelection(lines: List<CheckoutSelection>): JSONArray {
         require(lines.size <= 100)
         val selection = JSONArray()

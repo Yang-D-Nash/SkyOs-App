@@ -47,6 +47,7 @@ class MusicViewModel: ObservableObject {
         isLoadingTracks = true
         tracks = []
         defer { if tracksRequestID == identity { isLoadingTracks = false } }
+        guard !artist.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
 
         do {
             let filteredTracks = try await musicService.fetchTracks(for: artist)

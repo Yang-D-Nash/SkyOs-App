@@ -437,12 +437,14 @@ class AiViewModel(
         }
     }
 
-    fun openConversation(sessionId: String) {
-        if (_uiState.value.botPhase.isBusy) return
-        if (sessionId == currentSessionId) return
+    fun openConversation(sessionId: String): Boolean {
+        if (_uiState.value.botPhase.isBusy || _uiState.value.sessions.none { it.sessionId == sessionId }) return false
+        if (AiConversationHistoryStore.sessionsFor(currentUserKey, AiConversationHistorySource.Bot).none { it.id == sessionId }) return false
+        if (sessionId == currentSessionId) return true
         invalidateConversation(cancelActiveRequest = true)
         currentSessionId = sessionId
         restoreHistory(sessionId)
+        return currentSessionId == sessionId
     }
 
     fun refreshActiveConversation() {
@@ -451,18 +453,24 @@ class AiViewModel(
         restoreHistory(currentSessionId)
     }
 
-    fun renameActiveConversation(title: String) {
-        AiConversationHistoryStore.renameSession(
+    fun renameActiveConversation(title: String): Boolean {
+        val normalized = title.trim()
+        val sessionId = currentSessionId ?: return false
+        if (_uiState.value.botPhase.isBusy || normalized.isEmpty() || _uiState.value.sessions.none { it.sessionId == sessionId }) return false
+        val renamed = runCatching { AiConversationHistoryStore.renameSession(
             userKey = currentUserKey,
             source = AiConversationHistorySource.Bot,
-            sessionId = currentSessionId,
-            title = title,
-        )?.let(::syncSessionToRemote)
+            sessionId = sessionId,
+            title = normalized,
+        ) }.getOrNull() ?: return false
         refreshSessionState()
+        syncSessionToRemote(renamed)
+        return _uiState.value.activeSessionId == sessionId && _uiState.value.activeSessionTitle == renamed.title
     }
 
-    fun deleteActiveConversation() {
-        val sessionId = currentSessionId ?: return
+    fun deleteActiveConversation(): Boolean {
+        val sessionId = currentSessionId ?: return false
+        if (_uiState.value.botPhase.isBusy || _uiState.value.sessions.none { it.sessionId == sessionId }) return false
         invalidateConversation(cancelActiveRequest = true)
         AiConversationHistoryStore.deleteSession(
             userKey = currentUserKey,
@@ -472,6 +480,7 @@ class AiViewModel(
         deleteSessionFromRemote(sessionId)
         currentSessionId = null
         restoreHistory()
+        return true
     }
 
     fun refreshAvailability() {

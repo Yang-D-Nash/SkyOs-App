@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 struct ProductionLeadCaptureSheet: View {
     let quote: ProductionCalculatorLeadDraft
@@ -8,29 +9,24 @@ struct ProductionLeadCaptureSheet: View {
     let submissionError: String?
     let onSubmit: (ProductionConsultationRequest) -> Void
     @Environment(\.dismiss) private var dismiss
-    @State private var showsValidationMessage = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    private var readiness: ProductionContactReadiness {
+        .evaluate(name: contactDraft.name, email: contactDraft.email, acceptsContact: contactDraft.acceptsContact)
+    }
+
+    private func endEditing() {
+        UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+    }
 
     var body: some View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: SkydownLayout.sectionSpacing) {
                     VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingComfortable) {
-                        ProductionMiniBadge(
-                            text: "Beratung",
-                            systemImage: "calendar.badge.plus",
-                            accent: AppColors.accentHighlight(for: colorScheme),
-                            colorScheme: colorScheme
-                        )
-
-                        Text("Projektanfrage abschliessen")
-                            .font(AppTypography.sectionTitle)
-                            .foregroundColor(AppColors.text(for: colorScheme))
-
-                        Text("Wir nutzen deine Kalkulation als Briefing-Basis. Der Betrag ist ein unverbindlicher Brutto-Richtwert inkl. 19 % MwSt.")
-                            .font(AppTypography.editorialCaption)
-                            .foregroundColor(AppColors.secondaryText(for: colorScheme))
-                            .fixedSize(horizontal: false, vertical: true)
+                        SkydownWorkspaceHeader(section: "STUDIO / PROJEKT", title: "Projektanfrage abschließen",
+                            message: "Wir nutzen deine Kalkulation als Briefing-Basis. Der Betrag ist ein unverbindlicher Brutto-Richtwert inkl. 19 % MwSt.",
+                            colorScheme: colorScheme, world: .music)
 
                         SkydownActionGroup {
                             ProductionLeadSummaryMetric(
@@ -60,25 +56,27 @@ struct ProductionLeadCaptureSheet: View {
                         accent: AppColors.accentHighlight(for: colorScheme),
                         cornerRadius: SkydownLayout.elevatedPanelRadius,
                         shadowRadius: 12,
-                        shadowYOffset: 5
+                        shadowYOffset: 5, appearance: .quiet
                     )
 
                     VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingRelaxed) {
                         ProductionLeadField(
-                            title: "Name",
+                            title: AppLocalized.text("production.contact.name_required", fallback: "Name (required)"),
                             text: $contactDraft.name,
                             colorScheme: colorScheme,
                             textContentType: .name
                         )
 
                         ProductionLeadField(
-                            title: "E-Mail",
+                            title: AppLocalized.text("production.contact.email_required", fallback: "Email (required)"),
                             text: $contactDraft.email,
                             colorScheme: colorScheme,
                             keyboard: .emailAddress,
                             textContentType: .emailAddress,
                             autocapitalization: .never,
-                            autocorrectionDisabled: true
+                            autocorrectionDisabled: true,
+                            errorMessage: !contactDraft.trimmedEmail.isEmpty && !contactDraft.isEmailValid
+                                ? AppLocalized.text("production.contact.need_email", fallback: "Enter a valid email address.") : nil
                         )
 
                         ProductionLeadField(
@@ -107,13 +105,6 @@ struct ProductionLeadCaptureSheet: View {
                             colorScheme: colorScheme
                         )
 
-                        if showsValidationMessage && !contactDraft.canSubmit {
-                            Text("Bitte Name, gueltige E-Mail und Kontaktfreigabe ausfuellen.")
-                                .font(AppTypography.listMeta)
-                                .foregroundColor(AppColors.error(for: colorScheme))
-                                .transition(.opacity)
-                        }
-
                         if let submissionError {
                             ProductionInlineStatusMessage(
                                 message: submissionError,
@@ -131,9 +122,10 @@ struct ProductionLeadCaptureSheet: View {
                         accent: AppColors.accentMystic(for: colorScheme),
                         cornerRadius: SkydownLayout.elevatedPanelRadius,
                         shadowRadius: 10,
-                        shadowYOffset: 4
+                        shadowYOffset: 4, appearance: .quiet
                     )
 
+                    if !isSubmitting { ProductionContactHint(readiness: readiness, colorScheme: colorScheme) }
                     SkydownBrandActionButton(
                         title: isSubmitting ? "Anfrage wird gesendet..." : "Beratung anfragen",
                         systemImage: "paperplane.fill",
@@ -152,6 +144,8 @@ struct ProductionLeadCaptureSheet: View {
                 .padding(.bottom, SkydownLayout.screenBottomPadding)
             }
             .scrollIndicators(.hidden)
+            .scrollDismissesKeyboard(.interactively)
+            .skydownKeyboardDismissToolbar()
             .disabled(isSubmitting)
             .background(
                 AppColors.screenGradient(
@@ -161,7 +155,7 @@ struct ProductionLeadCaptureSheet: View {
                 .ignoresSafeArea()
             )
             .navigationTitle("Anfrage")
-            .background(SkydownScreenBackground(colorScheme: colorScheme))
+            .background(SkydownScreenBackground(colorScheme: colorScheme, world: .music))
             .navigationBarTitleDisplayMode(.inline)
             .skydownNavigationChrome(colorScheme: colorScheme)
             .toolbar {
@@ -179,6 +173,7 @@ struct ProductionLeadCaptureSheet: View {
                         expandToFullWidth: false,
                         action: {
                             guard !isSubmitting else { return }
+                            endEditing()
                             dismiss()
                         }
                     )
@@ -194,13 +189,10 @@ struct ProductionLeadCaptureSheet: View {
         guard !isSubmitting else { return }
 
         guard contactDraft.canSubmit else {
-            withAnimation(reduceMotion ? nil : SkydownMotion.statusTransition) {
-                showsValidationMessage = true
-            }
             SkydownHaptics.notification(.error)
             return
         }
-
+        endEditing()
         onSubmit(
             ProductionConsultationRequest(
                 quote: quote,

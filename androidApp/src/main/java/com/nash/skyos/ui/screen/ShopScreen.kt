@@ -84,6 +84,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import coil3.compose.AsyncImage
 import com.nash.skyos.R
 import com.nash.skyos.data.AppContainer
+import com.nash.skyos.data.AppSessionStore
 import com.nash.skyos.ui.component.AppTopBarSessionActions
 import com.nash.skyos.ui.component.BrandActionButton
 import com.nash.skyos.ui.component.BrandSectionBanner
@@ -98,10 +99,10 @@ import com.nash.skyos.ui.component.SkydownPremiumTextField
 import com.nash.skyos.ui.component.SkydownTopBarTitle
 import com.nash.skyos.ui.component.SkydownUiTokens
 import com.nash.skyos.ui.component.ToastHost
-import com.nash.skyos.ui.component.MerchCartAddFeedback
-import androidx.compose.animation.animateContentSize
-import com.nash.skyos.ui.component.skydownContentSizeRevealSpec
+import com.nash.skyos.ui.component.MerchDetailPurchaseBar
+import com.nash.skyos.ui.component.MerchProductUnavailableDialog
 import com.nash.skyos.ui.model.MerchCartAddState
+import com.nash.skyos.ui.model.MerchProductOptions
 import com.nash.skyos.ui.component.ToastType
 import com.nash.skyos.ui.component.rememberSkydownReduceMotion
 import com.nash.skyos.ui.component.rememberSkydownScreenSectionSpacing
@@ -117,7 +118,6 @@ import com.skydown.shared.model.hasCuratedMerchCategory
 import com.skydown.shared.model.merchCategoryKey
 import com.skydown.shared.model.merchCategorySubtitle
 import com.skydown.shared.model.merchCategoryTitle
-import com.skydown.shared.usecase.MerchandiseVariantResolver
 import kotlinx.coroutines.delay
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -132,7 +132,8 @@ fun ShopScreen(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val currentUser by AppContainer.currentUser.collectAsStateWithLifecycle()
-    var hasCartAcknowledgement by remember(currentUser?.id) { mutableStateOf(false) }
+    val sessionGeneration by AppSessionStore.sessionGeneration.collectAsStateWithLifecycle()
+    var hasCartAcknowledgement by remember(currentUser?.id, sessionGeneration) { mutableStateOf(false) }
     val mainSectionSpacing = rememberSkydownScreenSectionSpacing() + 3.dp
     val collabLanes = remember(uiState.items) { buildShopCollabLanes(uiState.items) }
     var selectedCollabLaneId by rememberSaveable { mutableStateOf(ShopCollabLane.ALL_ID) }
@@ -422,12 +423,21 @@ fun ShopScreen(
                 }
             }
 
-            uiState.selectedItem?.let { item ->
+            uiState.selectedItem?.let { selected ->
+                val item = selected.id?.takeIf(String::isNotBlank)?.let { id ->
+                    uiState.items.singleOrNull { it.id == id }
+                }
+                if (item == null) {
+                    MerchProductUnavailableDialog(onClose = viewModel::dismissSelectedItem)
+                } else {
+                val detailAccountID = currentUser?.id
+                val detailSessionGeneration = sessionGeneration
                 MerchandiseDetailSheet(
                     item = item,
                     isStoreOpen = uiState.isStoreOpen,
                     canCheckout = uiState.isStoreOpen && uiState.isLoggedIn,
-                    accountID = currentUser?.id,
+                    accountID = detailAccountID,
+                    sessionGeneration = detailSessionGeneration,
                     onDismiss = viewModel::dismissSelectedItem,
                     onOpenCart = onOpenCart,
                     onAddToCart = { size, color, quantity ->
@@ -436,13 +446,17 @@ fun ShopScreen(
                             size = size,
                             color = color,
                             quantity = quantity,
+                            expectedAccountID = detailAccountID,
+                            expectedSessionGeneration = detailSessionGeneration,
                         )
-                        if (result.isSuccess) {
+                        if (result.isSuccess && AppSessionStore.currentUser.value?.id == detailAccountID &&
+                            AppSessionStore.sessionGeneration.value == detailSessionGeneration) {
                             hasCartAcknowledgement = true
                         }
                         result
                     },
                 )
+                }
             }
 
             ToastHost(
@@ -832,6 +846,7 @@ private fun MerchandiseDetailSheet(
     isStoreOpen: Boolean,
     canCheckout: Boolean,
     accountID: String?,
+    sessionGeneration: Long,
     onDismiss: () -> Unit,
     onOpenCart: () -> Unit,
     onAddToCart: (String, String?, Int) -> Result<Unit>,
@@ -841,42 +856,30 @@ private fun MerchandiseDetailSheet(
     var fullscreenGalleryInitialPage by rememberSaveable { mutableStateOf<Int?>(null) }
     var selectedSize by rememberSaveable(item.id) { mutableStateOf("") }
     val colorOptions = remember(item.id, item.variants) {
-        MerchandiseVariantResolver.availableColors(item, null)
+        MerchProductOptions.colors(item)
     }
     var selectedColor by rememberSaveable(item.id) { mutableStateOf(colorOptions.firstOrNull().orEmpty()) }
     val sizeOptions = remember(item.id, item.variants, selectedColor) {
-        item.variants.filter { variant ->
-            selectedColor.isBlank() || variant.color?.trim()?.equals(selectedColor, ignoreCase = true) == true
-        }.mapNotNull { it.size?.trim()?.takeIf(String::isNotBlank) }.distinctBy { it.lowercase() }
+        MerchProductOptions.sizes(item, selectedColor)
     }
     LaunchedEffect(sizeOptions) {
         if (sizeOptions.none { it.equals(selectedSize, ignoreCase = true) }) selectedSize = ""
+        else selectedSize = MerchProductOptions.retained(selectedSize, sizeOptions)
     }
     var quantity by rememberSaveable(item.id) { mutableIntStateOf(1) }
-    var cartAddState by remember(item.id, accountID, selectedSize, selectedColor, quantity,
-        canCheckout, item.available, item.availableForSale, item.isArchived) {
+    var cartAddState by remember(item.id, accountID, sessionGeneration, selectedSize, selectedColor, quantity,
+        canCheckout, item.available, item.availableForSale, item.isArchived, item.price, item.currency, item.variants) {
         mutableStateOf<MerchCartAddState>(MerchCartAddState.Idle)
     }
     var showsPurchaseInfo by rememberSaveable(item.id) { mutableStateOf(false) }
     val resolvedVariant = remember(item.id, item.variants, selectedSize, selectedColor) {
-        if (item.variants.isEmpty()) null else
-            MerchandiseVariantResolver.resolveVariant(item, selectedSize, selectedColor.takeIf { it.isNotBlank() }).getOrNull()
+        MerchProductOptions.preview(item, selectedSize, selectedColor)
     }
     val selectedColorImages = remember(item, selectedColor, selectedSize) {
-        val candidates = item.variants.filter { it.color?.trim()?.equals(selectedColor.trim(), ignoreCase = true) == true }
-        val ordered = candidates.filter { it.size == selectedSize } + candidates
-        ordered.asSequence().map { variant ->
-            variant.imageURLs.filter { value ->
-                runCatching {
-                    val uri = java.net.URI(value.trim())
-                    uri.scheme.equals("https", ignoreCase = true) && !uri.host.isNullOrBlank() && uri.userInfo == null
-                }.getOrDefault(false)
-            }.map(String::trim)
-        }.firstOrNull { it.isNotEmpty() }?.take(8).orEmpty()
+        MerchProductOptions.colorImages(item, selectedSize, selectedColor)
     }
     val heroImages = selectedColorImages.ifEmpty {
-        listOf(item.customImageOverride).filter(String::isNotBlank) +
-            item.imageUrls.filter { it != item.customImageOverride }
+        MerchProductOptions.genericImages(item)
     }
     val pagerState = rememberPagerState(pageCount = { heroImages.size.coerceAtLeast(1) })
     var previousHeroImages by remember(item.id) { mutableStateOf(heroImages) }
@@ -889,23 +892,35 @@ private fun MerchandiseDetailSheet(
     }
     val selectedUnitPrice = resolvedVariant?.price ?: item.price
     val selectedCurrency = (resolvedVariant?.currency ?: item.currency).trim().uppercase(java.util.Locale.ROOT)
-    val validPriceSelection = selectedUnitPrice.isFinite() && selectedUnitPrice > 0 &&
+    val validPriceSelection = quantity in 1..10 && selectedUnitPrice.isFinite() && selectedUnitPrice > 0 &&
+        (selectedUnitPrice * quantity).isFinite() &&
         selectedCurrency == item.currency.trim().uppercase(java.util.Locale.ROOT) &&
         (item.variants.isEmpty() || resolvedVariant != null)
-    val formattedPrice = remember(selectedUnitPrice, selectedCurrency) {
+    val formattedPrices = remember(selectedUnitPrice, selectedCurrency, quantity) {
         runCatching {
-            java.text.NumberFormat.getCurrencyInstance().apply {
+            val formatter = java.text.NumberFormat.getCurrencyInstance().apply {
                 currency = java.util.Currency.getInstance(selectedCurrency)
-            }.format(selectedUnitPrice)
-        }.getOrElse { "$selectedCurrency ${String.format(java.util.Locale.getDefault(), "%.2f", selectedUnitPrice)}" }
+            }
+            formatter.format(selectedUnitPrice) to formatter.format(selectedUnitPrice * quantity)
+        }.getOrElse {
+            "$selectedCurrency ${String.format(java.util.Locale.getDefault(), "%.2f", selectedUnitPrice)}" to
+                "$selectedCurrency ${String.format(java.util.Locale.getDefault(), "%.2f", selectedUnitPrice * quantity)}"
+        }
     }
-    val selectionSummary = remember(selectedSize, selectedColor, quantity) {
+    val formattedPrice = formattedPrices.first
+    val hasResolvedPrice = validPriceSelection && selectedSize.isNotBlank() &&
+        (colorOptions.isEmpty() || colorOptions.any { it.equals(selectedColor, ignoreCase = true) })
+    val sizePrompt = stringResource(R.string.shop_selection_choose_size)
+    val selectionSummary = remember(selectedSize, selectedColor, quantity, sizePrompt) {
         buildString {
             append(quantity)
             append("x")
             if (selectedSize.isNotBlank()) {
                 append(" • ")
                 append(selectedSize)
+            } else {
+                append(" • ")
+                append(sizePrompt)
             }
             if (selectedColor.isNotBlank()) {
                 append(" • ")
@@ -925,23 +940,39 @@ private fun MerchandiseDetailSheet(
         }
     }
     val publishedForSale = item.available && item.availableForSale && !item.isArchived
+    val quantityValid = quantity in 1..10
+    val isCurrentSession = {
+        accountID != null && AppSessionStore.currentUser.value?.id == accountID &&
+            AppSessionStore.sessionGeneration.value == sessionGeneration
+    }
     // Keep exact, nonsale colorways browsable without turning preview into purchase eligibility.
     val selectedVariantForSale = item.variants.isEmpty() || resolvedVariant?.availableForSale == true
-    val canAddToCart = publishedForSale && selectedVariantForSale && canCheckout && selectedSize.isNotBlank() && validPriceSelection &&
+    val canAddToCart = publishedForSale && selectedVariantForSale && canCheckout && isCurrentSession() && quantityValid &&
+        selectedSize.isNotBlank() && sizeOptions.contains(selectedSize) && validPriceSelection &&
         (colorOptions.isEmpty() || colorOptions.any { it.equals(selectedColor, ignoreCase = true) })
     val readinessTitle = when {
         canAddToCart -> stringResource(R.string.shop_detail_readiness_ready)
+        accountID == null -> stringResource(R.string.shop_detail_readiness_login)
         !isStoreOpen -> stringResource(R.string.shop_detail_readiness_store_paused)
         !publishedForSale -> stringResource(R.string.shop_detail_readiness_not_live)
+        resolvedVariant != null && !selectedVariantForSale -> stringResource(R.string.shop_detail_readiness_variant_unavailable)
         else -> stringResource(R.string.shop_detail_readiness_check_selection)
     }
     val readinessDetail = when {
         canAddToCart -> stringResource(R.string.shop_detail_readiness_detail_ready)
+        accountID == null -> stringResource(R.string.shop_detail_readiness_detail_login_required)
         !isStoreOpen -> stringResource(R.string.shop_detail_readiness_detail_store_paused)
         !publishedForSale -> stringResource(R.string.shop_detail_readiness_detail_not_live)
+        resolvedVariant != null && !selectedVariantForSale -> stringResource(R.string.shop_detail_readiness_detail_variant_unavailable)
         else -> stringResource(R.string.shop_detail_readiness_detail_check_selection)
     }
-    val addToCartLabel = stringResource(R.string.shop_cart_add_action_add_to_cart)
+    val addToCartLabel = stringResource(when {
+        accountID == null -> R.string.auth_sign_in
+        !isStoreOpen -> R.string.shop_detail_readiness_store_paused
+        !publishedForSale || resolvedVariant != null && !selectedVariantForSale -> R.string.shop_detail_badge_not_available
+        selectedSize.isBlank() -> R.string.shop_selection_choose_size
+        else -> R.string.shop_cart_add_action_add_to_cart
+    })
     val availabilityTrustLine = when {
         publishedForSale && isStoreOpen -> stringResource(R.string.shop_detail_trust_availability_on)
         !isStoreOpen -> stringResource(R.string.shop_detail_trust_availability_store_paused)
@@ -951,21 +982,24 @@ private fun MerchandiseDetailSheet(
     val supportTrustLine = stringResource(R.string.shop_detail_trust_support)
     val checkoutBlockerMessage = when {
         canAddToCart -> null
-        !canCheckout -> stringResource(R.string.shop_detail_blocker_login_or_store)
+        accountID == null -> stringResource(R.string.shop_detail_readiness_detail_login_required)
+        !isStoreOpen -> stringResource(R.string.shop_detail_store_closed_body)
+        !canCheckout || !isCurrentSession() -> stringResource(R.string.shop_cart_add_state_changed)
         !publishedForSale -> stringResource(R.string.shop_detail_blocker_not_available)
         resolvedVariant != null && !selectedVariantForSale -> stringResource(R.string.shop_detail_blocker_not_available)
+        !quantityValid -> stringResource(R.string.shop_cart_add_quantity_limit)
         selectedSize.isBlank() -> stringResource(R.string.shop_detail_blocker_select_size)
         !validPriceSelection -> stringResource(R.string.shop_detail_prebuy_check)
         else -> stringResource(R.string.shop_detail_prebuy_check)
     }
 
     LaunchedEffect(item.id, colorOptions) {
-        if (selectedColor.isNotBlank() && colorOptions.any { it.equals(selectedColor, ignoreCase = true) }) {
-            return@LaunchedEffect
-        }
         // A catalog refresh must not silently substitute a different colorway.
-        selectedColor = ""
-        selectedSize = ""
+        val retainedColor = MerchProductOptions.retained(selectedColor, colorOptions)
+        if (selectedColor != retainedColor) {
+            selectedColor = retainedColor
+            if (retainedColor.isEmpty()) selectedSize = ""
+        }
     }
 
     Dialog(
@@ -979,227 +1013,199 @@ private fun MerchandiseDetailSheet(
                 .background(MaterialTheme.colorScheme.scrim.copy(alpha = 0.52f))
                 .padding(12.dp)
                 .clip(RoundedCornerShape(SkydownUiTokens.heroCornerRadius))
-                .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.99f))
-                .verticalScroll(scrollState),
-            verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingSection),
+                .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.99f)),
         ) {
-            com.nash.skyos.ui.component.MerchProductHero(
-                name = item.name, price = formattedPrice, images = heroImages, pager = pagerState,
-                onDismiss = onDismiss, onFullscreen = { fullscreenGalleryInitialPage = pagerState.currentPage },
-            )
-            if (selectedColor.isNotBlank() && selectedColorImages.isEmpty()) {
-                Text(stringResource(R.string.shop_gallery_generic_color_hint),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = 20.dp))
-            }
+            Column(Modifier.weight(1f).verticalScroll(scrollState),
+                verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingSection)) {
+                com.nash.skyos.ui.component.MerchProductHero(
+                    name = item.name, price = if (hasResolvedPrice) formattedPrice else stringResource(R.string.shop_detail_price_after_selection),
+                    images = heroImages, pager = pagerState,
+                    onDismiss = onDismiss, onFullscreen = { fullscreenGalleryInitialPage = pagerState.currentPage },
+                )
+                if (selectedColor.isNotBlank() && selectedColorImages.isEmpty()) {
+                    Text(stringResource(R.string.shop_gallery_generic_color_hint),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(horizontal = 20.dp))
+                }
 
-            Column(
-                modifier = Modifier.padding(horizontal = 20.dp),
-                verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingComfortable),
-            ) {
                 Column(
-                    verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingCompact),
+                    modifier = Modifier.padding(horizontal = 20.dp),
+                    verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingComfortable),
                 ) {
-                    Text(
-                        text = stringResource(R.string.shop_selection_title),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.SemiBold,
-                    )
+                    Column(
+                        verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingCompact),
+                    ) {
+                        Text(
+                            text = stringResource(R.string.shop_selection_title),
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.SemiBold,
+                        )
 
-                    com.nash.skyos.ui.component.MerchBuyerPickers(
-                        colors = colorOptions, sizes = sizeOptions, color = selectedColor, size = selectedSize,
-                        onColorChange = { if (selectedColor != it) selectedColor = it },
-                        onSizeChange = { selectedSize = it },
-                    )
+                        com.nash.skyos.ui.component.MerchBuyerPickers(
+                            colors = colorOptions, sizes = sizeOptions, color = selectedColor, size = selectedSize,
+                            onColorChange = { if (selectedColor != it) selectedColor = it },
+                            onSizeChange = { selectedSize = it },
+                        )
 
-                    com.nash.skyos.ui.component.MerchQuantityStepper(quantity = quantity, onChange = { quantity = it })
-                }
+                        com.nash.skyos.ui.component.MerchQuantityStepper(quantity = quantity, onChange = { quantity = it })
+                    }
 
-                Column(verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingMicro)) {
-                    Text(
-                        text = stringResource(R.string.shop_detail_story_title),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.SemiBold,
-                    )
-                    Text(
-                        text = item.description,
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.76f),
-                    )
-                }
+                    Column(verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingMicro)) {
+                        Text(
+                            text = stringResource(R.string.shop_detail_story_title),
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.SemiBold,
+                        )
+                        Text(
+                            text = item.description,
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.76f),
+                        )
+                    }
 
-                item.sizeGuide?.let { MerchSizeGuideCard(it) }
+                    item.sizeGuide?.let { MerchSizeGuideCard(it) }
 
-                BoxWithConstraints {
-                    val wideCards = maxWidth >= 520.dp
-                    if (wideCards) {
-                        Row(horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingCompact)) {
-                            MerchDetailSignalCard(
-                                title = readinessTitle,
-                                detail = readinessDetail,
-                                accent = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.weight(1f),
-                            )
-                            MerchDetailSignalCard(
-                                title = selectionSummary,
-                                detail = optionSummary,
-                                accent = MaterialTheme.colorScheme.tertiary,
-                                modifier = Modifier.weight(1f),
-                            )
-                            MerchDetailSignalCard(
-                                title = if (isStoreOpen) {
-                                    stringResource(R.string.shop_detail_signal_checkout_in_app)
-                                } else {
-                                    stringResource(R.string.shop_detail_signal_store_flow)
-                                },
-                                detail = if (isStoreOpen) {
-                                    stringResource(R.string.shop_detail_signal_checkout_detail_open)
-                                } else {
-                                    stringResource(R.string.shop_detail_signal_checkout_detail_paused)
-                                },
-                                accent = MaterialTheme.colorScheme.secondary,
-                                modifier = Modifier.weight(1f),
-                            )
-                        }
-                    } else {
-                        Column(verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingCompact)) {
-                            MerchDetailSignalCard(
-                                title = readinessTitle,
-                                detail = readinessDetail,
-                                accent = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.fillMaxWidth(),
-                            )
-                            MerchDetailSignalCard(
-                                title = selectionSummary,
-                                detail = optionSummary,
-                                accent = MaterialTheme.colorScheme.tertiary,
-                                modifier = Modifier.fillMaxWidth(),
-                            )
-                            MerchDetailSignalCard(
-                                title = if (isStoreOpen) {
-                                    stringResource(R.string.shop_detail_signal_checkout_in_app)
-                                } else {
-                                    stringResource(R.string.shop_detail_signal_store_flow)
-                                },
-                                detail = if (isStoreOpen) {
-                                    stringResource(R.string.shop_detail_signal_checkout_detail_open)
-                                } else {
-                                    stringResource(R.string.shop_detail_signal_checkout_detail_paused)
-                                },
-                                accent = MaterialTheme.colorScheme.secondary,
-                                modifier = Modifier.fillMaxWidth(),
-                            )
+                    BoxWithConstraints {
+                        val wideCards = maxWidth >= 520.dp
+                        if (wideCards) {
+                            Row(horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingCompact)) {
+                                MerchDetailSignalCard(
+                                    title = readinessTitle,
+                                    detail = readinessDetail,
+                                    accent = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.weight(1f),
+                                )
+                                MerchDetailSignalCard(
+                                    title = selectionSummary,
+                                    detail = optionSummary,
+                                    accent = MaterialTheme.colorScheme.tertiary,
+                                    modifier = Modifier.weight(1f),
+                                )
+                                MerchDetailSignalCard(
+                                    title = if (isStoreOpen) {
+                                        stringResource(R.string.shop_detail_signal_checkout_in_app)
+                                    } else {
+                                        stringResource(R.string.shop_detail_signal_store_flow)
+                                    },
+                                    detail = if (isStoreOpen) {
+                                        stringResource(R.string.shop_detail_signal_checkout_detail_open)
+                                    } else {
+                                        stringResource(R.string.shop_detail_signal_checkout_detail_paused)
+                                    },
+                                    accent = MaterialTheme.colorScheme.secondary,
+                                    modifier = Modifier.weight(1f),
+                                )
+                            }
+                        } else {
+                            Column(verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingCompact)) {
+                                MerchDetailSignalCard(
+                                    title = readinessTitle,
+                                    detail = readinessDetail,
+                                    accent = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.fillMaxWidth(),
+                                )
+                                MerchDetailSignalCard(
+                                    title = selectionSummary,
+                                    detail = optionSummary,
+                                    accent = MaterialTheme.colorScheme.tertiary,
+                                    modifier = Modifier.fillMaxWidth(),
+                                )
+                                MerchDetailSignalCard(
+                                    title = if (isStoreOpen) {
+                                        stringResource(R.string.shop_detail_signal_checkout_in_app)
+                                    } else {
+                                        stringResource(R.string.shop_detail_signal_store_flow)
+                                    },
+                                    detail = if (isStoreOpen) {
+                                        stringResource(R.string.shop_detail_signal_checkout_detail_open)
+                                    } else {
+                                        stringResource(R.string.shop_detail_signal_checkout_detail_paused)
+                                    },
+                                    accent = MaterialTheme.colorScheme.secondary,
+                                    modifier = Modifier.fillMaxWidth(),
+                                )
+                            }
                         }
                     }
-                }
 
-                Row(
-                    modifier = Modifier.horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingMicro),
-                ) {
-                    if (item.hasCuratedMerchCategory) {
+                    Row(
+                        modifier = Modifier.horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingMicro),
+                    ) {
+                        if (item.hasCuratedMerchCategory) {
+                            ShopBadge(
+                                text = item.merchCategoryTitle,
+                                icon = Icons.Default.Person,
+                                isActive = false,
+                            )
+                        }
+                        item.customBadge.takeIf { it.isNotBlank() }?.let { badge ->
+                            ShopBadge(
+                                text = badge,
+                                icon = Icons.Default.Sync,
+                                isActive = true,
+                            )
+                        }
                         ShopBadge(
-                            text = item.merchCategoryTitle,
-                            icon = Icons.Default.Person,
+                            text = if (publishedForSale) {
+                                stringResource(R.string.shop_detail_badge_available)
+                            } else {
+                                stringResource(R.string.shop_detail_badge_pause)
+                            },
+                            icon = if (publishedForSale) Icons.Default.CheckCircle else Icons.Default.Sync,
+                            isActive = publishedForSale,
+                        )
+                        ShopBadge(
+                            text = stringResource(R.string.shop_detail_badge_product_view),
+                            icon = Icons.Default.ShoppingBag,
                             isActive = false,
                         )
                     }
-                    item.customBadge.takeIf { it.isNotBlank() }?.let { badge ->
-                        ShopBadge(
-                            text = badge,
-                            icon = Icons.Default.Sync,
-                            isActive = true,
+
+                    BrandActionButton(
+                        text = stringResource(if (showsPurchaseInfo) R.string.shop_detail_info_hide else R.string.shop_detail_info_show),
+                        onClick = { showsPurchaseInfo = !showsPurchaseInfo },
+                        accent = MaterialTheme.colorScheme.primary,
+                        filled = false,
+                        modifier = Modifier.fillMaxWidth().testTag("shop.detail.purchase_info.expand"),
+                    )
+                    if (showsPurchaseInfo) {
+                    MerchDetailTrustModule(
+                        availability = availabilityTrustLine,
+                        shipping = shippingTrustLine,
+                        support = supportTrustLine,
+                    )
+                    }
+
+                    if (!isStoreOpen) {
+                        Text(
+                            text = stringResource(R.string.shop_detail_store_closed_body),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.72f),
                         )
                     }
-                    ShopBadge(
-                        text = if (item.available) {
-                            stringResource(R.string.shop_detail_badge_available)
-                        } else {
-                            stringResource(R.string.shop_detail_badge_pause)
-                        },
-                        icon = if (item.available) Icons.Default.CheckCircle else Icons.Default.Sync,
-                        isActive = item.available,
-                    )
-                    ShopBadge(
-                        text = stringResource(R.string.shop_detail_badge_product_view),
-                        icon = Icons.Default.ShoppingBag,
-                        isActive = false,
-                    )
+
+
                 }
 
-                BrandActionButton(
-                    text = stringResource(if (showsPurchaseInfo) R.string.shop_detail_info_hide else R.string.shop_detail_info_show),
-                    onClick = { showsPurchaseInfo = !showsPurchaseInfo },
-                    accent = MaterialTheme.colorScheme.primary,
-                    filled = false,
-                    modifier = Modifier.fillMaxWidth().testTag("shop.detail.purchase_info.expand"),
-                )
-                if (showsPurchaseInfo) {
-                MerchDetailTrustModule(
-                    availability = availabilityTrustLine,
-                    shipping = shippingTrustLine,
-                    support = supportTrustLine,
-                )
-                }
-
-                if (!canCheckout) {
-                    Text(
-                        text = stringResource(R.string.shop_detail_store_closed_body),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.72f),
-                    )
-                }
-
-
+                Box(modifier = Modifier.height(2.dp))
             }
-
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 20.dp)
-                    .animateContentSize(animationSpec = skydownContentSizeRevealSpec(
-                        durationMillis = com.nash.skyos.ui.component.SkydownMotionTokens.statusEnterDurationMillis)),
-                verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingCompact),
-            ) {
-                MerchCartAddFeedback(cartAddState, onContinueShopping = onDismiss, onGoToCart = {
-                    onDismiss()
-                    onOpenCart()
-                })
-                if (cartAddState != MerchCartAddState.Added) {
-                BrandActionButton(
-                    text = addToCartLabel,
-                    onClick = {
-                        if (cartAddState != MerchCartAddState.Adding && cartAddState != MerchCartAddState.Added) {
-                            cartAddState = MerchCartAddState.Adding
-                            cartAddState = MerchCartAddState.completed(
-                                onAddToCart(selectedSize, selectedColor.takeIf { it.isNotBlank() }, quantity))
-                        }
-                    },
-                    accent = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.fillMaxWidth(),
-                    icon = Icons.Default.ShoppingBag,
-                    enabled = canAddToCart,
-                    isLoading = cartAddState == MerchCartAddState.Adding,
-                )
-                }
-            }
-            if (cartAddState != MerchCartAddState.Added) {
-            Text(
-                text = if (canAddToCart) {
-                    stringResource(R.string.shop_cart_add_ready_detail)
-                } else {
-                    checkoutBlockerMessage ?: stringResource(R.string.shop_detail_prebuy_check)
+            MerchDetailPurchaseBar(
+                selection = selectionSummary, unitPrice = formattedPrice, totalPrice = formattedPrices.second,
+                priceKnown = hasResolvedPrice && quantityValid, quantity = quantity, state = cartAddState,
+                canAdd = canAddToCart, actionTitle = addToCartLabel, holdMessage = checkoutBlockerMessage,
+                onAdd = {
+                    if (canAddToCart && isCurrentSession() && cartAddState != MerchCartAddState.Adding && cartAddState != MerchCartAddState.Added) {
+                        cartAddState = MerchCartAddState.Adding
+                        val result = onAddToCart(selectedSize, selectedColor.takeIf { it.isNotBlank() }, quantity)
+                        if (isCurrentSession()) cartAddState = MerchCartAddState.completed(result)
+                    }
                 },
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.72f),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 20.dp),
+                onContinueShopping = onDismiss, onGoToCart = {
+                    if (isCurrentSession()) { onDismiss(); onOpenCart() }
+                },
             )
-            }
-
-            Box(modifier = Modifier.height(2.dp))
         }
     }
 

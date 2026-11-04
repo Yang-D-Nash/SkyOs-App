@@ -11,19 +11,24 @@ struct ArtistPageView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @StateObject private var tracksViewModel = ArtistPageTracksViewModel()
-    @StateObject private var videoCatalogViewModel = ArtistVideoCatalogViewModel()
+    @StateObject private var videoCatalogViewModel: ArtistVideoCatalogViewModel
     @EnvironmentObject private var audioManager: MusicPreviewSession
 
     let brand: ArtistPageBrand
     let artistName: String
     let onBack: (() -> Void)?
     let onNicmaProfileChange: ((String) -> Void)?
+    let boundPageID: String?
+    let allowsHeroAutoplay: Bool
+    let sourceSnapshot: ArtistVideoCatalogSnapshot?
+    let onRetrySource: (() -> Void)?
 
     @State private var isEditing = false
+    @State private var heroUserRequested = false
+    @StateObject private var heroUserPlayback = VideoPlaybackManager()
     @State private var confirmsDiscard = false
     @State private var leavesAfterDiscard = false
     @State private var showsArtistStory = false
-    @State private var showsAllTracks = false
     @State private var artistNameDraft = ""
     @State private var taglineDraft = ""
     @State private var bioDraft = ""
@@ -41,6 +46,7 @@ struct ArtistPageView: View {
     @State private var selectedTrackID: Int?
     @State private var isMiniBarDismissed = false
     @State private var sheetPresentation = SkydownQueuedPresentation<ArtistPagePresentedSheet>()
+    @State private var relatedVideoTrack: Track?
     @State private var activeImageUploadTarget: ArtistPageEditableImageTarget?
     @State private var isUploadingHeroVideo = false
     @State private var editingBaseProfileImageURL = ""
@@ -61,7 +67,11 @@ struct ArtistPageView: View {
         brand: ArtistPageBrand,
         artistName: String,
         onBack: (() -> Void)? = nil,
-        onNicmaProfileChange: ((String) -> Void)? = nil
+        onNicmaProfileChange: ((String) -> Void)? = nil,
+        boundPageID: String? = nil,
+        allowsHeroAutoplay: Bool = true,
+        sourceSnapshot: ArtistVideoCatalogSnapshot? = nil,
+        onRetrySource: (() -> Void)? = nil
     ) {
         _authManager = ObservedObject(wrappedValue: authManager)
         _store = ObservedObject(wrappedValue: store)
@@ -69,18 +79,36 @@ struct ArtistPageView: View {
         self.artistName = artistName
         self.onBack = onBack
         self.onNicmaProfileChange = onNicmaProfileChange
+        self.boundPageID = boundPageID
+        self.allowsHeroAutoplay = allowsHeroAutoplay
+        self.sourceSnapshot = sourceSnapshot
+        self.onRetrySource = onRetrySource
+        _videoCatalogViewModel = StateObject(wrappedValue: ArtistVideoCatalogViewModel(snapshotOnly: sourceSnapshot != nil))
     }
 
     private var page: ArtistPage {
-        store.page(for: brand, artistName: artistName)
+        guard let boundPageID else { return store.page(for: brand, artistName: artistName) }
+        if let page = store.pages.first(where: { $0.id == boundPageID && $0.brand == brand && !$0.isPlaceholder }) { return page }
+        // The destination host renders unavailable; asynchronous work must not look up another name.
+        return ArtistPage(id: boundPageID, brand: brand, artistName: artistName, tagline: nil, bio: nil,
+            profileImageURL: nil, heroImageURL: nil, heroVideoURL: nil, instagramURL: nil, spotifyURL: nil,
+            youtubeURL: nil, studioPriceList: [], editorUids: [], createdAt: .distantPast,
+            updatedAt: .distantPast, isPlaceholder: true)
     }
 
     private var routeArtistName: String {
         artistName.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
+    private var catalogLookupName: String {
+        if let boundPageID, !store.pages.contains(where: { $0.id == boundPageID && !$0.isPlaceholder }) { return "" }
+        return ArtistPageCatalogResolver.providerLookup(for: page, pages: store.pages) ?? ""
+    }
+
+    private var catalogVideoNames: [String] { ArtistPageCatalogResolver.acceptedNames(for: page, pages: store.pages) }
+
     private var allowsStudioPriceEditing: Bool {
-        brand == .nicma && routeArtistName.caseInsensitiveCompare("NICMA STUDIO") == .orderedSame
+        brand == .nicma && page.catalogLookupName.caseInsensitiveCompare("NICMA STUDIO") == .orderedSame
     }
 
     private var isNicmaStudioPage: Bool {
@@ -99,8 +127,8 @@ struct ArtistPageView: View {
     /// (lange Labels wie "NICMA STUDIO" würden bei Titel "NICMA STUDIO" komplett fehlen).
     private var nicmaHeroEyebrow: String {
         if brand == .nicma {
-            if routeArtistName.caseInsensitiveCompare("NICMA STUDIO") == .orderedSame { return "STUDIO" }
-            if routeArtistName.caseInsensitiveCompare("NICMA MUSIC") == .orderedSame { return "PRODUCER" }
+            if catalogLookupName.caseInsensitiveCompare("NICMA STUDIO") == .orderedSame { return "STUDIO" }
+            if catalogLookupName.caseInsensitiveCompare("NICMA MUSIC") == .orderedSame { return "PRODUCER" }
         }
         return brand.displayTitle
     }
@@ -119,9 +147,8 @@ struct ArtistPageView: View {
             if candidate.isEmpty { return routeArtistName }
             return String(candidate.prefix(64))
         }()
-        let stableId = artistPageDocumentID(brand: page.brand, artistName: normalizedArtistName)
         return ArtistPage(
-            id: stableId,
+            id: page.id,
             brand: page.brand,
             artistName: normalizedArtistName,
             tagline: taglineDraft.trimmedNilIfEmpty,
@@ -136,14 +163,15 @@ struct ArtistPageView: View {
             editorUids: page.editorUids,
             createdAt: page.createdAt,
             updatedAt: page.updatedAt,
-            isPlaceholder: false
+            isPlaceholder: false,
+            mutationVersion: page.mutationVersion, catalogArtistNames: page.catalogArtistNames
         )
     }
 
     /// Lese: Music+STUDIO merge, oeffentliche Default-URLs wenn Firestore leer; beim Bearbeiten unveraendert.
     private var pageForConnect: ArtistPage {
         if isEditing { return displayPage }
-        if brand == .nicma, routeArtistName.caseInsensitiveCompare("NICMA MUSIC") == .orderedSame {
+        if brand == .nicma, catalogLookupName.caseInsensitiveCompare("NICMA MUSIC") == .orderedSame {
             return displayPage
                 .mergedNicmaConnectFromStudio(
                     store.page(for: .nicma, artistName: "NICMA STUDIO")
@@ -163,7 +191,8 @@ struct ArtistPageView: View {
     }
 
     private var canEdit: Bool {
-        store.canEdit(page, user: authManager.userSession)
+        if boundPageID != nil && page.isPlaceholder { return false }
+        return store.canEdit(page, user: authManager.userSession)
     }
 
     private var isEditorBusy: Bool {
@@ -184,24 +213,16 @@ struct ArtistPageView: View {
         }
     }
 
-    private var topTracks: [Track] {
-        showsAllTracks ? tracksViewModel.tracks : Array(tracksViewModel.tracks.prefix(3))
-    }
-
-    /// No duplicate subtitle when the track-count banner already describes the list.
-    private var topSongsBannerSubtitle: String? {
-        if tracksViewModel.isLoading { return "Lade …" }
-        if !topTracks.isEmpty { return nil }
-        if tracksViewModel.errorMessage != nil { return "Kurz warten, dann erneut" }
-        return "Folgt dem Feed"
-    }
-
     private var latestReleaseText: String? {
         skydownLatestReleaseDateText(tracksViewModel.tracks.map(\.releaseDate))
     }
 
-    private var spotlightTrack: Track? {
-        audioManager.track(for: artistName) ?? tracksViewModel.tracks.first { $0.trackId == selectedTrackID } ?? tracksViewModel.tracks.first
+    private var artistCatalogContextID: String { authManager.currentSessionIdentity.uuidString + "|" + page.id }
+    private var catalogSongsLoading: Bool { tracksViewModel.isLoading || !tracksViewModel.hasSettled(for: catalogLookupName) }
+    private var loadedFocusTrack: Track? {
+        guard !catalogSongsLoading, tracksViewModel.errorMessage == nil else { return nil }
+        return tracksViewModel.tracks.first { audioManager.isSelected($0, artist: catalogLookupName) }
+            ?? tracksViewModel.tracks.first { $0.trackId == selectedTrackID } ?? tracksViewModel.tracks.first
     }
 
     private var nowPlayingTrack: Track? {
@@ -237,35 +258,37 @@ struct ArtistPageView: View {
 
     var body: some View {
         NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: SkydownLayout.sectionSpacing) {
-                    if showsNicmaProfileSwitch {
-                        nicmaProfileSelector
-                    }
+            ScrollViewReader { proxy in
+                ScrollView {
+                    VStack(alignment: .leading, spacing: SkydownLayout.sectionSpacing) {
+                        if showsNicmaProfileSwitch {
+                            nicmaProfileSelector
+                        }
 
-                    if isNicmaStudioPage {
-                        studioHeroCard
-                        studioContactActions
-                        studioPriceListCard
-                    } else {
-                        heroCard
-                        ArtistVideoCatalogSection(artistPageID: page.id, model: videoCatalogViewModel, artistName: page.artistName, onOpenVideo: {
-                            audioManager.pause()
-                            heroVideoPlayer.pause()
-                        })
-                        spotlightCard
-                        topTracksCard
-                        artistDetailsCard
-                        linksCard
-                    }
+                        if isNicmaStudioPage {
+                            studioHeroCard
+                            studioContactActions
+                            studioPriceListCard
+                        } else {
+                            heroCard {
+                                withAnimation(SkydownMotion.preferredContentReveal(accessibilityReduceMotion: reduceMotion)) {
+                                    proxy.scrollTo("artist.works", anchor: .top)
+                                }
+                            }
+                            catalogWorkspace
+                                .id("artist.works")
+                            artistDetailsCard
+                            linksCard
+                        }
 
-                    if canEdit && isEditing {
-                        editorCard
+                        if canEdit && isEditing {
+                            editorCard
+                        }
                     }
+                    .padding(.horizontal, SkydownLayout.screenHorizontalPadding)
+                    .padding(.top, SkydownLayout.screenTopPadding)
+                    .padding(.bottom, SkydownLayout.screenBottomPadding)
                 }
-                .padding(.horizontal, SkydownLayout.screenHorizontalPadding)
-                .padding(.top, SkydownLayout.screenTopPadding)
-                .padding(.bottom, SkydownLayout.screenBottomPadding)
             }
             .background(SkydownScreenBackground(colorScheme: colorScheme, world: .music))
             .accessibilityIdentifier("artist.page.screen")
@@ -357,14 +380,15 @@ struct ArtistPageView: View {
             syncDrafts()
             configureHeroVideoPlayer(for: displayPage.heroVideoURL)
         }
-        .task(id: artistName) {
+        .task(id: catalogLookupName) {
             showsArtistStory = false
-            showsAllTracks = false
-            await tracksViewModel.loadTracks(for: artistName)
+            await tracksViewModel.loadTracks(for: catalogLookupName)
         }
-        .task(id: page.id) {
-            if !isNicmaStudioPage { videoCatalogViewModel.load(artistPageID: page.id) }
-            else { videoCatalogViewModel.cancel() }
+        .task(id: ArtistVideoCatalogReadIdentity(pageID: page.id, names: catalogVideoNames, source: sourceSnapshot?.state)) {
+            if isNicmaStudioPage { videoCatalogViewModel.cancel() }
+            else if let sourceSnapshot {
+                videoCatalogViewModel.receiveSnapshot(sourceSnapshot, artistPageID: page.id, artistNames: catalogVideoNames)
+            } else { videoCatalogViewModel.load(artistPageID: page.id, artistNames: catalogVideoNames) }
         }
         .onChange(of: page) { _, _ in
             if !isEditing {
@@ -385,6 +409,12 @@ struct ArtistPageView: View {
                 selectedTrackID = tracks.first?.trackId
             }
         }
+        .onChange(of: videoCatalogViewModel.contentRevision) { _, _ in validateRelatedVideo() }
+        .onChange(of: tracksViewModel.isLoading) { _, loading in if !loading { validateRelatedVideo() } }
+        .onChange(of: page.id) { _, _ in
+            closeRelatedVideo()
+            configureHeroVideoPlayer(for: displayPage.heroVideoURL)
+        }
         .sheet(item: activePresentedSheetBinding) { sheet in
             switch sheet {
             case .youTube(let item):
@@ -400,15 +430,17 @@ struct ArtistPageView: View {
             }
         }
         .onDisappear {
-            heroVideoPlayer.pause()
+            pauseHeroMedia()
             videoCatalogViewModel.cancel()
         }
         .onReceive(
             NotificationCenter.default.publisher(
-                for: .AVPlayerItemDidPlayToEndTime,
+                for: AVPlayerItem.didPlayToEndTimeNotification,
                 object: heroVideoPlayer.currentItem
             )
-        ) { _ in
+        ) { notification in
+            guard allowsHeroAutoplay, let item = notification.object as? AVPlayerItem,
+                  item === heroVideoPlayer.currentItem else { return }
             heroVideoPlayer.seek(to: .zero)
             heroVideoPlayer.play()
         }
@@ -559,7 +591,7 @@ struct ArtistPageView: View {
 
     private var nicmaProfileSelector: some View {
         NicmaProfileSwitcher(
-            selectedProfile: routeArtistName,
+            selectedProfile: catalogLookupName,
             isEditing: isEditing,
             colorScheme: colorScheme,
             onSelect: { onNicmaProfileChange?($0) }
@@ -590,12 +622,12 @@ struct ArtistPageView: View {
     private var activePresentedSheetBinding: Binding<ArtistPagePresentedSheet?> {
         Binding(
             get: { sheetPresentation.activeItem },
-            set: { sheetPresentation.updatePresentedItem($0) }
+            set: { sheetPresentation.updatePresentedItem($0); if $0 == nil { relatedVideoTrack = nil } }
         )
     }
 
     private func presentSheet(_ sheet: ArtistPagePresentedSheet) {
-        if case .youTube = sheet { audioManager.pause(); heroVideoPlayer.pause() }
+        if case .youTube = sheet { audioManager.pause(); pauseHeroMedia() }
         sheetPresentation.request(sheet)
     }
 
@@ -777,11 +809,30 @@ struct ArtistPageView: View {
         }
     }
 
-    private func configureHeroVideoPlayer(for urlString: String?) {
+    private func pauseHeroMedia() {
+        heroVideoPlayer.pause()
+        heroUserPlayback.pauseForNavigation()
+    }
+
+    private func configureHeroVideoPlayer(for urlString: String?, userInitiated: Bool = false) {
         let trimmedURL = urlString?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         guard let url = URL(string: trimmedURL), !trimmedURL.isEmpty else {
-            heroVideoPlayer.pause()
+            pauseHeroMedia()
             heroVideoPlayer.replaceCurrentItem(with: nil)
+            heroUserPlayback.stop()
+            heroUserRequested = false
+            return
+        }
+
+        if !allowsHeroAutoplay {
+            let source = NativeVideoPlaybackPolicy.Identity(id: "artist-hero:\(page.id)", sourceURL: trimmedURL)
+            guard userInitiated else {
+                heroUserPlayback.pauseForNavigation()
+                if !heroUserPlayback.isCurrent(source: source) { heroUserPlayback.stop(); heroUserRequested = false }
+                return
+            }
+            guard SkydownMediaPlaybackCoordinator.shared.isForeground else { return }
+            heroUserRequested = heroUserPlayback.play(source: source) != nil
             return
         }
 
@@ -793,7 +844,7 @@ struct ArtistPageView: View {
         heroVideoPlayer.play()
     }
 
-    private var heroCard: some View {
+    private func heroCard(onOpenWorks: @escaping () -> Void) -> some View {
         ArtistPageWorldHero(
             colorScheme: colorScheme,
             imageURL: displayPage.heroImageURL?.trimmedNilIfEmpty ?? displayPage.profileImageURL?.trimmedNilIfEmpty,
@@ -801,7 +852,8 @@ struct ArtistPageView: View {
             artistName: displayPage.artistName,
             tagline: displayPage.tagline ?? String(format: AppLocalized.text("artist.profile.fallback", fallback: "%@ Profil"), brand.displayTitle),
             metaLine: heroMetaLine,
-            latestReleaseText: latestReleaseText
+            latestReleaseText: latestReleaseText,
+            onOpenWorks: onOpenWorks
         )
     }
 
@@ -853,195 +905,177 @@ struct ArtistPageView: View {
 
     private var artistHeroMotionStage: some View {
         // Distinct playable media, not the decorative photograph behind the artist identity.
-        ArtistHeroVideoSurface(player: heroVideoPlayer)
+        Group {
+            if allowsHeroAutoplay { ArtistHeroVideoSurface(player: heroVideoPlayer) }
+            else {
+                ArtistHeroUserPlayback(player: heroUserPlayback.player, hasStarted: heroUserRequested,
+                    imageURL: displayPage.heroImageURL ?? displayPage.profileImageURL, colorScheme: colorScheme) {
+                        audioManager.pause()
+                        configureHeroVideoPlayer(for: displayPage.heroVideoURL, userInitiated: true)
+                    }
+            }
+        }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .frame(height: 200)
             .frame(maxWidth: .infinity)
     }
 
-    private var spotlightCard: some View {
-        VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingRelaxed) {
-            ArtistSectionBanner(
-                title: "Spotlight",
-                subtitle: spotlightTrack?.previewUrl?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty != false
-                    ? AppLocalized.text("artist.spotlight.feed", fallback: "Folgt dem Feed")
-                    : AppLocalized.text("artist.spotlight.preview", fallback: "Tippen startet die Preview"),
-                icon: "sparkles",
-                colorScheme: colorScheme,
-                accent: artistAccent,
-                tag: spotlightTrack?.previewUrl?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false ? "PREVIEW" : "PROFILE"
-            )
 
-            Text(displayPage.tagline ?? String(format: AppLocalized.text("artist.spotlight.discover", fallback: "%@ auf %@ entdecken."), displayPage.artistName, brand.displayTitle))
-                .font(AppTypography.cardTitle)
-                .foregroundColor(AppColors.text(for: colorScheme))
-
-            if let spotlightTrack {
-                let hasPreview = spotlightTrack.previewUrl?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false
-                let isSelected = audioManager.isSelected(spotlightTrack, artist: artistName)
-                let actionKey = isSelected && audioManager.playbackFailed ? "music.player.retry" :
-                    (isSelected ? (audioManager.isPaused ? "music.player.resume" : "music.player.pause") : "music.player.play")
-                Button {
-                    isMiniBarDismissed = false
-                    selectedTrackID = spotlightTrack.trackId
-                    audioManager.playPreview(for: spotlightTrack, artist: artistName)
-                } label: {
-                HStack(alignment: .top, spacing: SkydownLayout.stackSpacingCompact) {
-                    AsyncImage(url: URL(string: spotlightTrack.artworkUrl100 ?? "")) { image in
-                        image
-                            .resizable()
-                            .scaledToFill()
-                    } placeholder: {
-                        RoundedRectangle(cornerRadius: SkydownLayout.microCorner, style: .continuous)
-                            .fill(AppColors.secondaryBackground(for: colorScheme))
+    private var catalogWorkspace: some View {
+        let context = artistCatalogContextID
+        return ArtistCatalogWorkspace(contextID: context, colorScheme: colorScheme) { workspace in
+            ArtistCatalogSongs(isLoading: catalogSongsLoading, failed: tracksViewModel.errorMessage != nil,
+                isEmpty: tracksViewModel.tracks.isEmpty, colorScheme: colorScheme,
+                onRetry: {
+                    Task {
+                        guard artistCatalogContextID == context, !tracksViewModel.isLoading else { return }
+                        await tracksViewModel.loadTracks(for: catalogLookupName)
                     }
-                    .frame(width: 64, height: 64)
-                    .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.microCorner, style: .continuous))
-
-                    VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingHairline) {
-                        Text(spotlightTrack.trackName)
-                            .font(.headline.weight(.semibold))
-                            .foregroundColor(AppColors.text(for: colorScheme))
-
-                        Text(spotlightTrack.collectionName ?? displayPage.artistName)
-                            .font(.subheadline)
-                            .foregroundColor(AppColors.secondaryText(for: colorScheme))
-                    }
-                    Spacer(minLength: 0)
-                    Image(systemName: !hasPreview ? "music.note" : (isSelected && audioManager.playbackFailed ? "arrow.clockwise.circle.fill" :
-                        (isSelected && !audioManager.isPaused ? "pause.circle.fill" : "play.circle.fill")))
-                        .font(.title)
-                        .foregroundStyle(artistAccent)
-                        .accessibilityHidden(true)
-                }
-                .frame(minHeight: SkydownLayout.minimumTouchTarget)
-                }
-                .buttonStyle(.plain)
-                .disabled(!hasPreview)
-                .accessibilityLabel(spotlightTrack.trackName)
-                .accessibilityHint(AppLocalized.text(hasPreview ? actionKey : "music.preview.unavailable", fallback: hasPreview ? "Preview" : "No audio preview available"))
-                .accessibilityIdentifier("artist.spotlight.preview")
-                if !hasPreview {
-                    Text(AppLocalized.text("music.preview.unavailable", fallback: "No audio preview available"))
-                        .font(AppTypography.bodyCaption)
-                        .foregroundStyle(AppColors.secondaryText(for: colorScheme))
-                }
-            } else {
-                Text(
-                    displayPage.bio
-                        ?? "Kein Track im Feed."
-                )
-                .font(.body)
-                .foregroundColor(AppColors.secondaryText(for: colorScheme))
+                }) {
+                if let track = loadedFocusTrack { catalogFocusWork(track, context: context) }
+            } rows: {
+                catalogTrackRows(workspace: workspace, context: context)
             }
+        } videos: { presentation in
+            ArtistVideoCatalogSection(artistPageID: page.id, model: videoCatalogViewModel,
+                artistName: page.artistName, onOpenVideo: {
+                    guard artistCatalogContextID == context else { return }
+                    audioManager.pause()
+                    pauseHeroMedia()
+                }, onRetry: onRetrySource, isContextCurrent: { artistCatalogContextID == context }, presentation: presentation)
         }
-        .padding(SkydownLayout.cardPadding)
-        .skydownPanelSurface(
-            colorScheme: colorScheme,
-            accent: AppColors.spotify(for: colorScheme),
-            cornerRadius: SkydownLayout.cardCornerRadius
-        )
+        .id(context)
     }
 
-    private var topTracksCard: some View {
-        VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingRelaxed) {
-            ArtistSectionBanner(
-                title: "Top Songs",
-                subtitle: topSongsBannerSubtitle,
-                icon: "waveform",
-                colorScheme: colorScheme,
-                accent: AppColors.spotify(for: colorScheme),
-                tag: tracksViewModel.isLoading ? "SYNC" : topTracks.isEmpty ? "EMPTY" : "\(topTracks.count) TRACKS"
-            )
-
-            if tracksViewModel.isLoading {
-                ArtistSupportMessage(
-                    message: "Lade …",
-                    colorScheme: colorScheme,
-                    accent: AppColors.spotify(for: colorScheme)
-                )
-            } else if let errorMessage = tracksViewModel.errorMessage {
-                ArtistSupportMessage(
-                    message: errorMessage,
-                    colorScheme: colorScheme,
-                    accent: AppColors.youtube(for: colorScheme)
-                )
-                Button(AppLocalized.text("artist.catalog.retry", fallback: "Erneut laden")) {
-                    Task { await tracksViewModel.loadTracks(for: artistName) }
-                }
-                .frame(minHeight: SkydownLayout.minimumTouchTarget)
-                .accessibilityIdentifier("artist.tracks.retry")
-            } else if topTracks.isEmpty {
-                ArtistSupportMessage(
-                    message: "Noch keine Songs.",
-                    colorScheme: colorScheme,
-                    accent: AppColors.accentMystic(for: colorScheme)
-                )
-            } else {
-                ForEach(Array(topTracks.enumerated()), id: \.1.trackId) { index, track in
-                    minimalTrackRow(track: track)
-                    if index < topTracks.count - 1 {
-                        Divider()
-                            .overlay(AppColors.secondaryText(for: colorScheme).opacity(0.16))
+    private func catalogTrackRows(workspace: Binding<ArtistCatalogWorkspaceState>, context: String) -> some View {
+        let count = workspace.wrappedValue.visibleTrackCount(total: tracksViewModel.tracks.count)
+        let visible = Array(tracksViewModel.tracks.prefix(count))
+        return VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingCompact) {
+            ForEach(Array(visible.enumerated()), id: \.1.trackId) { index, track in
+                minimalTrackRow(track: track)
+                if index < visible.count - 1 { Divider() }
+            }
+            SkydownActionGroup {
+                if tracksViewModel.tracks.count > count {
+                    SkydownBrandActionButton(title: AppLocalized.text("artist.workspace.more", fallback: "More songs"),
+                        systemImage: "chevron.down", accent: artistAccent, colorScheme: colorScheme, role: .muted) {
+                        guard artistCatalogContextID == context else { return }
+                        workspace.wrappedValue.showMore(total: tracksViewModel.tracks.count)
                     }
-                }
-                if tracksViewModel.tracks.count > 3 {
-                    SkydownBrandActionButton(
-                        title: AppLocalized.text(showsAllTracks ? "artist.tracks.less" : "artist.tracks.more", fallback: showsAllTracks ? "Show fewer tracks" : "Show all tracks"),
-                        systemImage: showsAllTracks ? "chevron.up" : "chevron.down",
-                        accent: artistAccent, colorScheme: colorScheme, role: .muted,
-                        action: { showsAllTracks.toggle() }
-                    )
                     .accessibilityIdentifier("artist.tracks.expand")
+                }
+                if workspace.wrappedValue.trackLimit > 4 {
+                    SkydownBrandActionButton(title: AppLocalized.text("artist.workspace.fewer", fallback: "Fewer songs"),
+                        systemImage: "chevron.up", accent: artistAccent, colorScheme: colorScheme, role: .muted) {
+                        guard artistCatalogContextID == context else { return }
+                        workspace.wrappedValue.showFewer()
+                    }
+                    .accessibilityIdentifier("artist.tracks.collapse")
                 }
             }
         }
-        .padding(SkydownLayout.cardPadding)
-        .skydownPanelSurface(
-            colorScheme: colorScheme,
-            accent: AppColors.accent(for: colorScheme),
-            cornerRadius: SkydownLayout.cardCornerRadius
-        )
+    }
+
+    private func catalogFocusWork(_ track: Track, context: String) -> some View {
+        let selected = audioManager.isSelected(track, artist: catalogLookupName)
+        let original = ArtistCatalogFocusSource.originalURL(track)
+        return MusicFocusWork(track: ArtistCatalogFocusSource.presentation(track), artist: page.artistName,
+            isRequested: selected && !audioManager.playbackFailed,
+            isPlaying: selected && audioManager.isPlaying, needsRetry: selected && audioManager.playbackFailed,
+            colorScheme: colorScheme, onActivate: { activateCatalogTrack(track, context: context) },
+            onOpenOriginal: original.map { url in
+                { openCatalogOriginal(track, url: url, context: context, destination: ArtistCatalogFocusSource.originalURL) }
+            }, isPaused: selected && audioManager.isPaused)
+            .accessibilityIdentifier("artist.catalog.focus")
+    }
+
+    private func currentCatalogTrack(_ proposed: Track, context: String) -> Track? {
+        guard artistCatalogContextID == context else { return nil }
+        guard !catalogSongsLoading, tracksViewModel.errorMessage == nil,
+              let current = SongVideoHandoff.currentTrack(proposed, in: tracksViewModel.tracks) else {
+            showCatalogSourceChanged()
+            return nil
+        }
+        return current
+    }
+
+    private func activateCatalogTrack(_ proposed: Track, context: String) {
+        guard let current = currentCatalogTrack(proposed, context: context), current.audioPreviewURL != nil else { return }
+        isMiniBarDismissed = false
+        selectedTrackID = current.trackId
+        pauseHeroMedia()
+        audioManager.playPreview(for: current, artist: catalogLookupName)
+    }
+
+    private func openCatalogOriginal(_ proposed: Track, url: URL, context: String, destination: (Track) -> URL?) {
+        guard let current = currentCatalogTrack(proposed, context: context) else { return }
+        guard destination(current) == url else { showCatalogSourceChanged(); return }
+        audioManager.pause()
+        pauseHeroMedia()
+        openURL(url)
+    }
+
+    private func showCatalogSourceChanged() {
+        toastMessage = AppLocalized.text("artist.workspace.source_changed",
+            fallback: "The song source changed. Please choose it again.")
+        toastStyle = .info
+        showToast = true
     }
 
     private func minimalTrackRow(track: Track) -> some View {
-        let isSelected = audioManager.isSelected(track, artist: artistName)
+        let isSelected = audioManager.isSelected(track, artist: catalogLookupName)
         let hasActiveRequest = isSelected && !audioManager.playbackFailed
         let needsRetry = isSelected && audioManager.playbackFailed
         let hasPreview = track.audioPreviewURL != nil
-        let relatedVideos = videoCatalogViewModel.videos(matchingTrackTitle: track.trackName)
+        let context = artistCatalogContextID
+        let relatedVideos = videoCatalogViewModel.artistPageID == page.id && !videoCatalogViewModel.isLoading && !videoCatalogViewModel.failed
+            ? videoCatalogViewModel.videos(matchingTrackTitle: track.trackName) : []
         return MusicPreviewTrackRow(
             title: track.trackName, collection: track.collectionName ?? displayPage.artistName,
             imageURL: track.artworkUrl100, hasPreview: hasPreview,
             isRequested: hasActiveRequest, isPlaying: hasActiveRequest && audioManager.isPlaying,
             needsRetry: needsRetry, colorScheme: colorScheme,
-            onActivate: {
-                isMiniBarDismissed = false
-                selectedTrackID = track.trackId
-                audioManager.playPreview(for: track, artist: artistName)
-            },
+            onActivate: { activateCatalogTrack(track, context: context) },
             onOpenOriginal: spotifyURL(for: track).map { url in
-                {
-                    audioManager.pause()
-                    openURL(url)
-                }
+                { openCatalogOriginal(track, url: url, context: context, destination: { spotifyURL(for: $0) }) }
             },
             relatedVideoCount: relatedVideos.count,
             onOpenRelatedVideo: relatedVideos.first?.youTubeItem.map { item in
-                {
-                    audioManager.pause()
-                    heroVideoPlayer.pause()
-                    presentSheet(.youTube(item))
-                }
+                { presentRelatedVideo(item, for: track, context: context) }
             },
             relatedVideoItems: relatedVideos.compactMap(\.youTubeItem),
-            onSelectRelatedVideo: { item in
-                audioManager.pause()
-                heroVideoPlayer.pause()
-                presentSheet(.youTube(item))
-            }, isPaused: isSelected && audioManager.isPaused
+            onSelectRelatedVideo: { presentRelatedVideo($0, for: track, context: context) }, isPaused: isSelected && audioManager.isPaused
         )
         .accessibilityIdentifier("artist.track.preview.\(track.trackId)")
+    }
+
+    private func presentRelatedVideo(_ item: SkydownYouTubeVideoItem, for track: Track, context: String) {
+        guard artistCatalogContextID == context else { return }
+        guard sheetPresentation.activeItem == nil else { return }
+        guard !tracksViewModel.isLoading, videoCatalogViewModel.artistPageID == page.id,
+              !videoCatalogViewModel.isLoading, !videoCatalogViewModel.failed,
+              let current = SongVideoHandoff.resolve(video: item, track: track,
+                currentTracks: tracksViewModel.tracks, songs: videoCatalogViewModel.songs) else {
+            toastMessage = AppLocalized.text("video.selection.source_changed", fallback: "Die Videoquelle hat sich geändert. Bitte erneut auswählen.")
+            toastStyle = .info; showToast = true
+            return
+        }
+        relatedVideoTrack = track
+        presentSheet(.youTube(current))
+    }
+
+    private func validateRelatedVideo() {
+        guard let track = relatedVideoTrack, case .youTube(let item) = sheetPresentation.activeItem,
+              !tracksViewModel.isLoading, tracksViewModel.errorMessage == nil, !videoCatalogViewModel.isLoading,
+              !videoCatalogViewModel.failed, videoCatalogViewModel.artistPageID == page.id else { return }
+        if SongVideoHandoff.resolve(video: item, track: track, currentTracks: tracksViewModel.tracks,
+            songs: videoCatalogViewModel.songs) == nil { closeRelatedVideo() }
+    }
+
+    private func closeRelatedVideo() {
+        guard relatedVideoTrack != nil else { return }
+        relatedVideoTrack = nil
+        sheetPresentation = .init()
     }
 
     private var linksCard: some View {
@@ -1377,9 +1411,8 @@ struct ArtistPageView: View {
                 if candidate.isEmpty { return routeArtistName }
                 return String(candidate.prefix(64)).trimmingCharacters(in: .whitespacesAndNewlines)
             }()
-            let documentId = artistPageDocumentID(brand: page.brand, artistName: normalizedArtistName)
             let updatedPage = ArtistPage(
-                id: documentId,
+                id: page.id,
                 brand: page.brand,
                 artistName: normalizedArtistName,
                 tagline: taglineDraft.trimmedNilIfEmpty,
@@ -1394,7 +1427,8 @@ struct ArtistPageView: View {
                 editorUids: page.editorUids,
                 createdAt: page.createdAt,
                 updatedAt: .now,
-                isPlaceholder: false
+                isPlaceholder: false,
+                mutationVersion: page.mutationVersion, catalogArtistNames: page.catalogArtistNames
             )
 
             let didRenameArtist = page.artistName.trimmingCharacters(in: .whitespacesAndNewlines)

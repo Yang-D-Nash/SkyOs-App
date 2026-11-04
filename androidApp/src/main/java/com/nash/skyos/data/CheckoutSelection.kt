@@ -38,7 +38,8 @@ class CheckoutSelectionRevalidation {
                 "Ein Piece ist aktuell nicht verkäuflich. Die alte Auswahl bleibt zur Prüfung gesichert."
             }
             val variant = MerchandiseVariantResolver.resolveVariant(item, line.size, line.color).getOrThrow()
-            check(variant.id == line.variantId && variant.price.isFinite() && variant.price > 0 &&
+            check(variant.availableForSale && variant.id == line.variantId && variant.price.isFinite() && variant.price > 0 &&
+                (variant.price * line.quantity).isFinite() &&
                 variant.currency.trim().equals(item.currency.trim(), true)) { "Variante oder Preis benötigt eine Prüfung." }
             check(!item.trackInventory || (variant.stockQuantity ?: item.stockQuantity ?: 0) >= line.quantity) { "Bestand reicht nicht aus." }
             restored += CartItem(item, line.size, line.color, line.quantity, sku = variant.sku,

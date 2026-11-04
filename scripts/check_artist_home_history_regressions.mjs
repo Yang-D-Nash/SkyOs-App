@@ -49,13 +49,13 @@ if ((iosRoster?.match(/"NICMA MUSIC"/g) ?? []).length !== 1 ||
     !androidCatalog.includes('"0OoRIo7pJjtLgg3qyf1oDS"')) {
   throw new Error('Keep one canonical NICMA MUSIC entry, aliases and existing Spotify identity.');
 }
-if (!iosMusic.includes('brand: musicCatalogArtistPageBrand(selectedArtist, fallback: brand.artistPageBrand)') ||
+if (!iosMusic.includes('ArtistPageCatalogResolver.brand(for: name') ||
     !read('androidApp/src/main/java/com/nash/skyos/ui/SkydownApp.kt')
-      .includes('brand = com.nash.skyos.ui.model.musicCatalogArtistPageBrand(selectedArtistPage ?: "Artist")')) {
+      .includes('brand = com.nash.skyos.ui.model.musicCatalogArtistPageBrand(selectedArtistPage ?: "Artist", artistPages)')) {
   throw new Error('NICMA catalog profile must route to its existing Nicma page.');
 }
 for (const file of ['screen/MusicScreen.kt', 'component/MusicArtistRail.kt', 'component/MusicListeningStage.kt']) {
-  if (!read('androidApp/src/main/java/com/nash/skyos/ui/' + file).includes('it.brand == musicCatalogArtistPageBrand(artist)'))
+  if (!read('androidApp/src/main/java/com/nash/skyos/ui/' + file).includes('ArtistPageCatalog.resolve'))
     throw new Error(`Artist artwork must use the same brand as the destination: ${file}`);
 }
 console.log('Artist/Studio placement, NICMA roster/route/artwork, Home destination and history deletion source checks passed; live behavior not verified.');

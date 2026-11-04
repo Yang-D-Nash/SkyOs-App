@@ -65,16 +65,28 @@ assert(kotlinAiHub.includes('if (mode == AiHubMode.Agent) MaterialTheme.colorSch
 assert(!/lineLimit|maxLines|TextOverflow/.test(aiMode + kotlinAiMode) && aiMode.includes('Button(action: onSelect)') &&
   kotlinAiMode.includes('onClick = onSelect'),
   'Mode purpose stays readable and reselect remains available for guided practice');
-assert(videoSelection.includes('guard !isSelected else { return }') && kotlinVideoSelection.includes('if (!selected)') &&
+assert(videoSelection.includes('if !isSelected { SkydownHaptics.selection() }') &&
+  videoSelection.includes('onSelect()') && !videoSelection.includes('guard !isSelected else { return }') &&
+  kotlinVideoSelection.includes('if (!selected)') && kotlinVideoSelection.includes('onSelect()') &&
   kotlinVideoSelection.includes('.selectable(selected = selected') && videoSelection.includes('.isSelected'),
-  'Video focus rows expose selection and do not reselect the same item');
+  'Video focus rows return to the existing player even on reselect without repeating selection haptics');
+assert(read(android + 'ui/screen/VideoHubScreen.kt').includes('if (selectedVideoId != video.id) { nativePosition.capture(); player.pause() }'),
+  'Only a different selection captures/pauses the old work; returning to the current video keeps playback intact');
 assert(videoSelection.includes('accessibilityReduceMotion') && kotlinVideoSelection.includes('rememberSkydownReduceMotion()'),
   'Selection light respects reduced motion');
 assert(read(android + 'ui/component/VideoCatalogBrowser.kt').includes('VideoClipSelectionRow(title = video.title') &&
   read(android + 'ui/component/VideoCatalogBrowser.kt').includes('video.catalogChannel.ifBlank { video.projectName }'),
   'Android browser uses the paired focus row and the same channel/project context');
-assert(composer.includes('canSend || sending ? material.surface') && composer.includes('sending && !reduceMotion') &&
-  kotlinComposer.includes('disabledContainerColor = if (sending) surface') && kotlinComposer.includes('sending && !reduceMotion'),
+const swiftPending = read(ios + 'Utilities/Design/SkydownLottieAccent.swift');
+const kotlinPending = read(android + 'ui/component/SkydownLottieAccent.kt');
+assert(composer.includes('canSend || sending ? material.surface') && composer.includes('if sending {') &&
+  composer.includes('SkydownLottieAccent(kind: .pending') && composer.includes('.disabled(!canSend)') &&
+  kotlinComposer.includes('disabledContainerColor = sendSurface') &&
+  kotlinComposer.includes('animateColorAsState(if (canSend || sending) surface') &&
+  kotlinComposer.includes('if (sending) SkydownLottieAccent') &&
+  kotlinComposer.includes('enabled = canSend') && kotlinComposer.includes('!busy && !sending') &&
+  swiftPending.includes('suppressed: reduceMotion || lowPower') && swiftPending.includes('coordinator.policy.decide') &&
+  kotlinPending.includes('suppressed = reduceMotion || environment.lowPower') && kotlinPending.includes('policy.decide('),
   'Actual sending keeps its measured material and a reduced-motion fallback without becoming sendable again');
 assert(buyerChoice.includes('if !selected') && kotlinBuyerChoice.includes('if (!selected)') &&
   buyerChoice.includes('accessibilityReduceMotion') && kotlinBuyerChoice.includes('rememberSkydownReduceMotion()'),

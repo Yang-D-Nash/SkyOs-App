@@ -52,6 +52,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -98,8 +99,8 @@ import com.nash.skyos.data.NotificationPermissionCoordinator
 import com.nash.skyos.data.ScreenHeaderSettings
 import com.nash.skyos.ui.component.BrandActionButton
 import com.nash.skyos.ui.component.EditableImageFieldCard
-import com.nash.skyos.ui.component.SkydownWorldSectionHeader
 import com.nash.skyos.ui.component.SkydownCard
+import com.nash.skyos.ui.component.SkydownPanelAppearance
 import com.nash.skyos.ui.component.SkydownPremiumCircularProgress
 import com.nash.skyos.ui.component.SkydownPremiumIconAction
 import com.nash.skyos.ui.component.SkydownPremiumSheetDragHandle
@@ -136,6 +137,8 @@ import com.skydown.shared.model.resolvedQuotaPlan
 import com.skydown.shared.model.resolvedRole
 import java.util.Locale
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 
 @Composable
@@ -667,13 +670,14 @@ fun SettingsScreen(
         uiState.profileTagline,
         uiState.profileBio,
         uiState.instagramHandle,
-        uiState.aiAccessEnabled,
     ) {
         profileUsernameDraft = uiState.username
         profileWhatsAppDraft = uiState.whatsApp
         profileTaglineDraft = uiState.profileTagline
         profileBioDraft = uiState.profileBio
         profileInstagramHandleDraft = uiState.instagramHandle
+    }
+    LaunchedEffect(ownerSessionEpoch, uiState.currentUserId, uiState.aiAccessEnabled) {
         profileAiAccessEnabledDraft = uiState.aiAccessEnabled
     }
 
@@ -948,11 +952,13 @@ fun SettingsScreen(
                     modifier = Modifier.padding(top = 14.dp),
                     verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingCompact),
                 ) {
+                    val creationLease = uiState.currentUserId?.let(com.nash.skyos.data.AppSessionStore::captureSession)
+                        ?.takeIf { it.generation == ownerSessionEpoch }
                     ArtistPageCreateCard(
                         contextKey = "${uiState.currentUserId}:$ownerSessionEpoch",
                         onCreate = { newPage ->
-                            val lease = uiState.currentUserId?.let(com.nash.skyos.data.AppSessionStore::captureSession)
-                            if (lease == null) false else {
+                            val lease = creationLease
+                            if (lease == null || !com.nash.skyos.data.AppSessionStore.isCurrent(lease)) false else {
                                 val result = ArtistPagesStore.save(newPage)
                                 if (!com.nash.skyos.data.AppSessionStore.isCurrent(lease)) false else {
                                     feedbackMessage = if (result.isSuccess) {
@@ -969,41 +975,49 @@ fun SettingsScreen(
                     )
 
                     for (page in managedShowcasePages) {
-                        ArtistPageAdminCard(
-                            page = page,
-                            roleTitle = { it.resolvedRole.displayTitle },
-                            users = uiState.managedUsers.filterNot { it.isPlatformOwner },
-                            canDelete = page.brand == ArtistPageBrand.Zweizwei,
-                            onSave = { updatedPage ->
-                                coroutineScope.launch {
-                                    val result = ArtistPagesStore.renameAndSave(page, updatedPage)
-                                    val didRenameArtist = page.artistName.trim().lowercase() != updatedPage.artistName.trim().lowercase()
-                                    feedbackMessage = if (result.isSuccess) {
-                                        if (didRenameArtist) {
-                                            "Artist umbenannt: ${updatedPage.artistName}"
-                                        } else {
-                                            "Artist gespeichert: ${updatedPage.artistName}"
+                        val editorLease = uiState.currentUserId?.let(com.nash.skyos.data.AppSessionStore::captureSession)
+                            ?.takeIf { it.generation == ownerSessionEpoch }
+                        key("${uiState.currentUserId}:$ownerSessionEpoch:${page.slug}") {
+                            ArtistPageAdminCard(
+                                contextKey = "${uiState.currentUserId}:$ownerSessionEpoch",
+                                page = page,
+                                roleTitle = { it.resolvedRole.displayTitle },
+                                users = uiState.managedUsers.filterNot { it.isPlatformOwner },
+                                canDelete = page.brand == ArtistPageBrand.Zweizwei,
+                                onSave = { updatedPage ->
+                                    val lease = editorLease
+                                    if (lease == null || !com.nash.skyos.data.AppSessionStore.isCurrent(lease)) false else {
+                                        val result = ArtistPagesStore.renameAndSave(page, updatedPage)
+                                        currentCoroutineContext().ensureActive()
+                                        if (!com.nash.skyos.data.AppSessionStore.isCurrent(lease)) false else {
+                                            val didRenameArtist = page.artistName.trim().lowercase() != updatedPage.artistName.trim().lowercase()
+                                            feedbackMessage = if (result.isSuccess) {
+                                                if (didRenameArtist) {
+                                                    "Artist umbenannt: ${updatedPage.artistName}"
+                                                } else {
+                                                    "Artist gespeichert: ${updatedPage.artistName}"
+                                                }
+                                            } else {
+                                                resources.getString(R.string.settings_artist_page_save_unconfirmed_title) + ". " +
+                                                    (result.exceptionOrNull()?.message ?: resources.getString(R.string.settings_artist_page_save_unconfirmed_body))
+                                            }
+                                            feedbackType = if (result.isSuccess) ToastType.Success else ToastType.Error
+                                            result.isSuccess
                                         }
-                                    } else {
-                                        result.exceptionOrNull()?.message
-                                            ?: resources.getString(R.string.settings_admin_artist_page_save_failed)
                                     }
-                                    feedbackType = if (result.isSuccess) ToastType.Success else ToastType.Error
-                                }
-                            },
-                            onDelete = {
-                                coroutineScope.launch {
-                                    val result = ArtistPagesStore.delete(page)
-                                    feedbackMessage = if (result.isSuccess) {
-                                        "Artist geloescht: ${page.artistName}"
-                                    } else {
-                                        result.exceptionOrNull()?.message
-                                            ?: resources.getString(R.string.settings_admin_artist_page_save_failed)
+                                },
+                                onDelete = { target ->
+                                    val lease = editorLease
+                                    if (target.brand != ArtistPageBrand.Zweizwei || lease == null || !com.nash.skyos.data.AppSessionStore.isCurrent(lease)) false else {
+                                        val result = ArtistPagesStore.delete(target)
+                                        currentCoroutineContext().ensureActive()
+                                        if (!com.nash.skyos.data.AppSessionStore.isCurrent(lease)) false else {
+                                            result.isSuccess
+                                        }
                                     }
-                                    feedbackType = if (result.isSuccess) ToastType.Success else ToastType.Error
-                                }
-                            },
-                        )
+                                },
+                            )
+                        }
                     }
                 }
             }
@@ -2308,6 +2322,7 @@ fun SettingsScreen(
                             .fillMaxWidth()
                             .padding(top = 10.dp),
                         contentPadding = PaddingValues(12.dp),
+                        appearance = SkydownPanelAppearance.Quiet,
                     ) {
                         Text(
                             text = if (entry.isPublished) {
@@ -5449,56 +5464,17 @@ private fun AdminManagedUserCard(
 
     SkydownCard(
         modifier = modifier,
+        appearance = SkydownPanelAppearance.Quiet,
     ) {
-        SkydownWorldSectionHeader(section = "22KYDWN / ACCOUNT", title = user.username,
-            message = user.email, world = SkydownAtmosphereWorld.Administration) {
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingMicro),
-                verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingMicro),
-            ) {
-                SettingsBadge(
-                    text = resolvedRole.displayTitle,
-                    icon = Icons.Default.Person,
-                    isActive = true,
-                )
-                if (isCurrentUser) {
-                    SettingsBadge(
-                        text = stringResource(R.string.settings_managed_user_you),
-                        icon = Icons.Default.CheckCircle,
-                        isActive = true,
-                    )
-                }
-                if (isSaving) {
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingMicro),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        SkydownPremiumCircularProgress(
-                            modifier = Modifier.size(16.dp),
-                            accent = MaterialTheme.colorScheme.primary,
-                            strokeWidth = 2.dp,
-                        )
-                        Text(
-                            text = stringResource(R.string.settings_managed_user_saving),
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.72f),
-                        )
-                    }
-                } else if (hasPendingChanges) {
-                    SettingsBadge(
-                        text = stringResource(R.string.settings_managed_user_draft),
-                        icon = Icons.Default.Bolt,
-                        isActive = false,
-                    )
-                } else if (successfulSaveCount > 0) {
-                    SettingsBadge(
-                        text = stringResource(R.string.settings_managed_user_saved),
-                        icon = Icons.Default.CheckCircle,
-                        isActive = true,
-                    )
-                }
-            }
-        }
+        SettingsAdminAccountHeader(
+            username = user.username,
+            email = user.email,
+            roleTitle = resolvedRole.displayTitle,
+            isCurrentUser = isCurrentUser,
+            isSaving = isSaving,
+            hasPendingChanges = hasPendingChanges,
+            hasSaved = successfulSaveCount > 0,
+        )
 
         Text(
             text = stringResource(R.string.settings_managed_user_role_label),

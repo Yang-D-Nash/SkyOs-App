@@ -36,6 +36,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -59,6 +60,8 @@ import com.nash.skyos.R
 import com.nash.skyos.ui.component.AppTopBarSessionActions
 import com.nash.skyos.ui.component.SectionHeader
 import com.nash.skyos.ui.component.BrandActionButton
+import com.nash.skyos.ui.component.CartCheckoutRecoveryCard
+import com.nash.skyos.ui.component.CartCheckoutReviewDialog
 import com.nash.skyos.ui.component.SkydownCard
 import com.nash.skyos.ui.component.SkydownPremiumIconAction
 import com.nash.skyos.ui.component.SkydownPremiumTextField
@@ -71,6 +74,8 @@ import com.nash.skyos.ui.component.rememberSkydownScreenSectionSpacing
 import com.nash.skyos.ui.component.skydownContentPadding
 import com.nash.skyos.ui.component.skydownTopBarColors
 import com.nash.skyos.data.CheckoutRedirectStore
+import com.nash.skyos.data.AppCartStore
+import com.nash.skyos.data.AppSessionStore
 import com.nash.skyos.data.ShippingService
 import com.nash.skyos.ui.viewmodel.CartViewModel
 import com.skydown.shared.model.PlatformContactEmails
@@ -86,10 +91,13 @@ fun CartScreen(
     onGuestSignIn: (() -> Unit)? = null,
     onOpenProfile: () -> Unit = {},
     onOpenSettings: () -> Unit = {},
+    onOpenOrders: () -> Unit = {},
     viewModel: CartViewModel = viewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val checkoutRedirectEvent by CheckoutRedirectStore.latestEvent.collectAsStateWithLifecycle()
+    val checkoutSessionGeneration by AppCartStore.sessionGeneration.collectAsStateWithLifecycle()
+    val accountSessionGeneration by AppSessionStore.sessionGeneration.collectAsStateWithLifecycle()
     val appContext = LocalContext.current
     val windowSize = LocalWindowInfo.current.containerSize
     val coroutineScope = rememberCoroutineScope()
@@ -97,12 +105,15 @@ fun CartScreen(
     var showOptionalContactFields by rememberSaveable { mutableStateOf(false) }
     var showOptionalAddressFields by rememberSaveable { mutableStateOf(false) }
     var showOptionalMessageField by rememberSaveable { mutableStateOf(false) }
+    var pendingReview by remember(checkoutSessionGeneration, accountSessionGeneration) { mutableStateOf<PendingCartReview?>(null) }
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val pricing = cartPricingSummary(uiState)
     val hasOrderItems = uiState.items.isNotEmpty()
     val isZeroCostOrder = hasOrderItems && pricing.total <= 0.01
     val checkoutReadinessTitle = when {
         uiState.isSubmitting -> stringResource(R.string.cart_readiness_preparing)
+        uiState.checkoutRecoveryBusy -> stringResource(R.string.cart_resume_checking)
+        uiState.hasPendingCheckout -> stringResource(R.string.cart_resume_title)
         viewModel.isFormValid() && (uiState.isStoreOpen || uiState.isAdmin) -> stringResource(R.string.cart_readiness_ready)
         !uiState.isLoggedIn -> stringResource(R.string.cart_readiness_sign_in_missing)
         !(uiState.isStoreOpen || uiState.isAdmin) -> stringResource(R.string.cart_readiness_paused)
@@ -112,6 +123,7 @@ fun CartScreen(
     }
     val checkoutReadinessDetail = when {
         uiState.isSubmitting -> stringResource(R.string.cart_readiness_detail_preparing)
+        uiState.hasPendingCheckout -> uiState.checkoutRecoveryMessage ?: stringResource(R.string.cart_resume_message)
         viewModel.isFormValid() && (uiState.isStoreOpen || uiState.isAdmin) -> stringResource(R.string.cart_readiness_detail_ready)
         !uiState.isLoggedIn -> stringResource(R.string.cart_readiness_detail_sign_in)
         !(uiState.isStoreOpen || uiState.isAdmin) -> stringResource(R.string.cart_readiness_detail_paused)
@@ -141,6 +153,7 @@ fun CartScreen(
         else -> stringResource(R.string.cart_total_detail_shipping_included, shippingZoneLabel)
     }
     val sectionSpacing = rememberSkydownScreenSectionSpacing()
+    LaunchedEffect(accountSessionGeneration, checkoutSessionGeneration) { viewModel.refreshDirectOrderRecovery() }
     val prefersCompactPulseLayout = with(LocalDensity.current) { windowSize.width.toDp() } < 420.dp ||
         windowSize.width > windowSize.height
 
@@ -153,7 +166,7 @@ fun CartScreen(
 
     LaunchedEffect(checkoutRedirectEvent) {
         val event = checkoutRedirectEvent ?: return@LaunchedEffect
-        viewModel.handleCheckoutRedirect(event.status)
+        viewModel.handleCheckoutRedirect(event)
         CheckoutRedirectStore.clear()
     }
 
@@ -175,6 +188,39 @@ fun CartScreen(
         ) {
             showOptionalMessageField = true
         }
+    }
+
+    pendingReview?.let { review ->
+        val source = review.source
+        val isHosted = source.selectedPaymentMethod in listOf("Stripe", "Klarna", "PayPal")
+        CartCheckoutReviewDialog(items = source.items,
+            customer = listOf(source.name, source.email, source.whatsApp).filter(String::isNotBlank).joinToString("\n"),
+            address = listOf(source.shippingStreet, source.shippingAddressExtra,
+                listOf(source.shippingPostalCode, source.shippingCity).filter(String::isNotBlank).joinToString(" "),
+                source.shippingCountry).filter(String::isNotBlank).joinToString("\n"),
+            payment = source.selectedPaymentMethod.ifBlank { stringResource(R.string.cart_payment_callback) },
+            total = review.total, hosted = isHosted, onDismiss = { pendingReview = null },
+            onConfirm = confirm@ {
+                if (pendingReview !== review) return@confirm
+                pendingReview = null
+                coroutineScope.launch {
+                    val isCurrentReviewSession = {
+                        AppSessionStore.currentUser.value?.id == review.accountID &&
+                            AppSessionStore.sessionGeneration.value == review.accountGeneration &&
+                            AppCartStore.sessionGeneration.value == review.cartGeneration
+                    }
+                    if (!isCurrentReviewSession()) return@launch
+                    if (isHosted) {
+                        val result = viewModel.startHostedCheckout(source, review.accountID, review.accountGeneration, review.cartGeneration)
+                        if (isCurrentReviewSession()) result.getOrNull()?.let { session ->
+                            if (viewModel.currentCheckoutResumeUrl() == session.checkoutUrl) openExternalUrl(appContext, session.checkoutUrl)
+                        }
+                    } else {
+                        val result = viewModel.submitOrder(source, review.accountID, review.accountGeneration, review.cartGeneration)
+                        if (result.isSuccess && isCurrentReviewSession()) openOrderEmail(appContext, source)
+                    }
+                }
+            })
     }
 
     Scaffold(
@@ -235,6 +281,16 @@ fun CartScreen(
                 verticalArrangement = Arrangement.spacedBy(sectionSpacing),
             ) {
                 if (uiState.isLoggedIn) item {
+                    uiState.directRecoverySummary?.let { summary ->
+                        val directEpoch = accountSessionGeneration
+                        val directCartEpoch = checkoutSessionGeneration
+                        com.nash.skyos.ui.component.DirectOrderRecoveryCard(
+                            context = "$accountSessionGeneration|$checkoutSessionGeneration", requestID = uiState.directRecoveryRequestID,
+                            summary = summary, message = uiState.directRecoveryMessage, busy = uiState.directRecoveryBusy,
+                            canResume = uiState.directRecoveryRequestID != null && !uiState.isSubmitting && !uiState.hasPendingCheckout && !uiState.checkoutRecoveryBusy,
+                            onRefresh = viewModel::refreshDirectOrderRecovery,
+                            onResume = { id -> coroutineScope.launch { viewModel.resumeDirectOrder(id, directEpoch, directCartEpoch) } }, onOrders = onOpenOrders)
+                    }
                     com.nash.skyos.ui.component.CartContactDraftCard(uiState.hasSavedContact, uiState.isSubmitting,
                         uiState.contactDraftMessage, viewModel::saveContactDraft, viewModel::restoreContactDraft,
                         viewModel::removeContactDraft)
@@ -261,44 +317,27 @@ fun CartScreen(
                     }
                 }
                 if (uiState.hasPendingCheckout || uiState.checkoutRecoveryMessage != null) item {
-                    SkydownCard {
-                        var confirmsClosure by rememberSaveable { mutableStateOf(false) }
-                        var confirmsDiscard by rememberSaveable { mutableStateOf(false) }
-                        if (confirmsDiscard) androidx.compose.material3.AlertDialog(
-                            onDismissRequest = { confirmsDiscard = false }, title = { Text("Alte Auswahl verwerfen?") },
-                            text = { Text("Die alte Auswahl wird nur freigegeben, wenn der Server die Zahlung bestätigt oder den Vorgang als abgelaufen, fehlgeschlagen oder ohne Bestellung geschlossen bestätigt. Dein aktueller Warenkorb bleibt unverändert.") },
-                            confirmButton = { androidx.compose.material3.TextButton(onClick = {
-                                confirmsDiscard = false
-                                coroutineScope.launch { viewModel.verifyPendingCheckout(discardSelection = true) }
-                            }) { Text("Server prüfen und alte Auswahl verwerfen") } },
-                            dismissButton = { androidx.compose.material3.TextButton(onClick = { confirmsDiscard = false }) { Text("Abbrechen") } })
-                        if (confirmsClosure) androidx.compose.material3.AlertDialog(
-                            onDismissRequest = { confirmsClosure = false },
-                            title = { Text("Nicht angenommene Anfrage schließen?") },
-                            text = { Text("Nur der Server kann bestätigen, dass daraus keine Bestellung entstanden ist. Bestehende Bestellungen werden nicht storniert.") },
-                            confirmButton = { androidx.compose.material3.TextButton(onClick = {
-                                confirmsClosure = false; viewModel.closeUnacceptedCheckout()
-                            }) { Text("Serverseitig prüfen und schließen") } },
-                            dismissButton = { androidx.compose.material3.TextButton(onClick = { confirmsClosure = false }) { Text("Abbrechen") } })
-                        Text("Checkout prüfen", style = MaterialTheme.typography.titleMedium)
-                        Text(uiState.checkoutRecoveryMessage ?: "Ein Checkout ist noch offen. Bitte prüfe diesen Vorgang vor einer neuen Bestellung.")
-                        Text("Die Rückkehr aus dem Browser bestätigt weder Zahlung noch Stornierung.")
-                        BrandActionButton(text = if (uiState.checkoutRecoveryBusy) "Status wird geprüft" else "Serverstatus prüfen / Checkout fortsetzen",
-                            onClick = { coroutineScope.launch {
-                                viewModel.verifyPendingCheckout()?.let { openExternalUrl(appContext, it.checkoutUrl) }
-                            } }, accent = MaterialTheme.colorScheme.primary,
-                            enabled = !uiState.checkoutRecoveryBusy && !uiState.isSubmitting && uiState.isLoggedIn,
-                            isLoading = uiState.checkoutRecoveryBusy,
-                            modifier = Modifier.fillMaxWidth())
-                        if (uiState.hasPendingCheckout) androidx.compose.material3.TextButton(
-                            onClick = { confirmsClosure = true }, enabled = !uiState.checkoutRecoveryBusy && !uiState.isSubmitting && uiState.isLoggedIn) {
-                            Text("Nicht angenommene Anfrage abschließen")
-                        }
-                        if (uiState.hasPendingCheckout) androidx.compose.material3.TextButton(onClick = { confirmsDiscard = true },
-                            enabled = !uiState.checkoutRecoveryBusy && !uiState.isSubmitting && uiState.isLoggedIn) {
-                            Text("Alte Auswahl nach bestätigtem Abschluss verwerfen")
-                        }
-                    }
+                    val recoveryGeneration = checkoutSessionGeneration
+                    val recoveryAppGeneration = accountSessionGeneration
+                    val isCurrentRecoveryContext = { AppCartStore.sessionGeneration.value == recoveryGeneration &&
+                        AppSessionStore.sessionGeneration.value == recoveryAppGeneration }
+                    CartCheckoutRecoveryCard(contextKey = "$recoveryGeneration|$recoveryAppGeneration", pending = uiState.hasPendingCheckout,
+                        busy = uiState.checkoutRecoveryBusy || uiState.isSubmitting || !uiState.isLoggedIn,
+                        canRestore = uiState.checkoutCanRestore, canCloseUnknown = uiState.checkoutCanCloseUnknown,
+                        resumeUrl = uiState.checkoutResumeUrl, message = uiState.checkoutRecoveryMessage,
+                        onCheck = { coroutineScope.launch {
+                            if (isCurrentRecoveryContext()) viewModel.verifyPendingCheckout()
+                        } },
+                        onRestore = { coroutineScope.launch {
+                            if (isCurrentRecoveryContext()) viewModel.restorePendingCheckoutSelection()
+                        } },
+                        onDiscard = { coroutineScope.launch {
+                            if (isCurrentRecoveryContext()) viewModel.restorePendingCheckoutSelection(discardSelection = true)
+                        } },
+                        onCloseUnknown = { if (isCurrentRecoveryContext()) viewModel.closeUnacceptedCheckout() },
+                        onOpenCheckout = { url ->
+                            if (isCurrentRecoveryContext() && viewModel.currentCheckoutResumeUrl() == url) openExternalUrl(appContext, url)
+                        }, onOpenOrders = { if (isCurrentRecoveryContext()) onOpenOrders() })
                 }
                 item {
                     CartOverviewCard(
@@ -411,6 +450,7 @@ fun CartScreen(
                             color = cartItem.color,
                             quantity = cartItem.quantity,
                             price = (cartItem.unitPrice ?: cartItem.item.price) * cartItem.quantity,
+                            editable = uiState.canEditSelection,
                             onQuantityChange = { delta ->
                                 viewModel.updateItemQuantity(
                                     itemId = cartItem.item.id.orEmpty(),
@@ -597,19 +637,11 @@ fun CartScreen(
                                         stringResource(R.string.cart_action_review_order)
                                     },
                                     onClick = {
-                                        val orderSnapshot = uiState
-                                        coroutineScope.launch {
-                                            if (uiState.selectedPaymentMethod in listOf("Stripe", "Klarna", "PayPal")) {
-                                                val result = viewModel.startHostedCheckout()
-                                                result.getOrNull()?.let { session ->
-                                                    openExternalUrl(appContext, session.checkoutUrl)
-                                                }
-                                            } else {
-                                                val result = viewModel.submitOrder()
-                                                if (result.isSuccess) {
-                                                    openOrderEmail(appContext, orderSnapshot)
-                                                }
-                                            }
+                                        AppSessionStore.currentUser.value?.id?.let { uid ->
+                                            val source = uiState
+                                            pendingReview = PendingCartReview(source, uid,
+                                                AppSessionStore.sessionGeneration.value, AppCartStore.sessionGeneration.value,
+                                                appContext.getString(R.string.order_price_eur, formatCurrency(cartPricingSummary(source).total)))
                                         }
                                     },
                                     accent = MaterialTheme.colorScheme.primary,
@@ -1207,6 +1239,7 @@ private fun CartItemCard(
     color: String?,
     quantity: Int,
     price: Double,
+    editable: Boolean,
     onQuantityChange: (Int) -> Unit,
     onRemove: () -> Unit,
 ) {
@@ -1253,7 +1286,7 @@ private fun CartItemCard(
                 accent = MaterialTheme.colorScheme.tertiary,
                 filled = false,
                 compact = true,
-                enabled = quantity > 1,
+                enabled = editable && quantity > 1,
             )
             BrandActionButton(
                 text = stringResource(R.string.cart_quantity_increase),
@@ -1261,11 +1294,12 @@ private fun CartItemCard(
                 accent = MaterialTheme.colorScheme.tertiary,
                 filled = false,
                 compact = true,
-                enabled = quantity < 10,
+                enabled = editable && quantity < 10,
             )
             BrandActionButton(
                 text = stringResource(R.string.common_remove),
                 onClick = onRemove,
+                enabled = editable,
                 accent = MaterialTheme.colorScheme.error,
                 icon = Icons.Default.DeleteOutline,
                 filled = false,
@@ -1322,6 +1356,9 @@ private data class CartPricingSummaryUi(
     val zoneLabel: String,
     val shippingError: String? = null,
 )
+
+private data class PendingCartReview(val source: com.nash.skyos.ui.model.CartUiState, val accountID: String,
+    val accountGeneration: Long, val cartGeneration: Long, val total: String)
 
 private fun cartPricingSummary(
     state: com.nash.skyos.ui.model.CartUiState,

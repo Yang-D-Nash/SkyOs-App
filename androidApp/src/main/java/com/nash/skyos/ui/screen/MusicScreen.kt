@@ -72,7 +72,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.nash.skyos.R
 import com.nash.skyos.data.AppContainer
-import com.nash.skyos.ui.model.musicCatalogArtistPageBrand
 import com.nash.skyos.data.ArtistPagesStore
 import coil3.compose.AsyncImage
 import com.nash.skyos.ui.component.AppTopBarSessionActions
@@ -121,6 +120,8 @@ fun MusicScreen(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val screenHeader by AppContainer.screenHeaderSettingsRepository.settings.collectAsStateWithLifecycle()
+    val artistPages by ArtistPagesStore.pages.collectAsStateWithLifecycle()
+    val selectedCatalogPage = com.nash.skyos.data.ArtistPageCatalog.resolve(artistPages, uiState.selectedArtist)
     val compactVisualDensity = rememberUsesCompactVisualDensity()
     val scroll = rememberScrollState()
     val reduceMotion = rememberSkydownReduceMotion()
@@ -280,6 +281,8 @@ fun MusicScreen(
                     ) }
                     com.nash.skyos.ui.component.ArtistMusicVideoCatalog(
                         artist = uiState.selectedArtist,
+                        catalogContextID = selectedCatalogPage?.slug ?: uiState.selectedArtist,
+                        artistPageID = selectedCatalogPage?.slug,
                         tracks = uiState.tracks,
                         tracksLoading = uiState.isLoading,
                         tracksError = uiState.errorMessage,
@@ -298,7 +301,7 @@ fun MusicScreen(
                             } else if (listening.requested || listening.paused || listening.failed) listening.track?.let { track ->
                                 com.nash.skyos.ui.component.MusicPreviewSongRow(track = track,
                                     artist = uiState.selectedArtist, requested = listening.requested,
-                                    playing = listening.playing, waiting = listening.waiting,
+                                    playing = listening.playing,
                                     failed = listening.failed, onActivate = listening.onActivate,
                                     paused = listening.paused,
                                     onOpenOriginal = listening.onOpenOriginal)
@@ -369,8 +372,8 @@ private fun ArtistPagerCard(
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingCompact)) {
     Box(Modifier.size(width = 32.dp, height = 3.dp).background(MaterialTheme.colorScheme.primary))
-    Text(stringResource(R.string.music_discovery_title), style = com.nash.skyos.ui.theme.SkydownSectionTitleTextStyle)
-    if (search.isBlank()) Text(stringResource(R.string.music_discovery_hint),
+    Text(stringResource(R.string.music_scene_choose_artist), style = com.nash.skyos.ui.theme.SkydownSectionTitleTextStyle)
+    if (search.isBlank()) Text(stringResource(R.string.music_scene_choose_artist_detail),
         style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
     SkydownPremiumTextField(value = search, onValueChange = onSearchChange,
         label = stringResource(R.string.music_search_artists), singleLine = true,
@@ -445,9 +448,7 @@ private fun ArtistButtonHub(
                     StaggeredArtistEinstiegRow(
                         index = index,
                         artist = artist,
-                        imageUrl = artistPages
-                            .filter { it.brand == musicCatalogArtistPageBrand(artist) && musicArtistKey(it.artistName) == musicArtistKey(artist) }
-                            .maxByOrNull { it.updatedAtEpochMillis }
+                        imageUrl = com.nash.skyos.data.ArtistPageCatalog.resolve(artistPages, artist)
                             ?.let { page ->
                                 page.profileImageURL?.takeIf { it.isNotBlank() }
                                     ?: page.heroImageURL?.takeIf { it.isNotBlank() }
@@ -654,8 +655,11 @@ private fun MusicEinstiegActionButton(
 }
 
 private fun musicSpotifyUrlForArtist(artist: String): String {
-    canonicalSpotifyArtistUrlForMusicArtist(artist)?.let { return it }
-    val encoded = Uri.encode(artist)
+    val page = com.nash.skyos.data.ArtistPageCatalog.resolve(ArtistPagesStore.pages.value, artist)
+    page?.spotifyURL?.takeIf { it.isNotBlank() }?.let { return it }
+    val lookup = page?.let(com.nash.skyos.data.ArtistPageCatalog::lookupName) ?: artist
+    canonicalSpotifyArtistUrlForMusicArtist(canonicalZweizweiArtistName(lookup))?.let { return it }
+    val encoded = Uri.encode(lookup)
     return "https://open.spotify.com/search/$encoded"
 }
 

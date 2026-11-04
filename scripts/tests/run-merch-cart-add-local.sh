@@ -3,7 +3,7 @@
 set -euo pipefail
 repo_root="$(cd -- "$(dirname -- "$0")/../.." && pwd)"
 test_output="${1:?Provide an absolute SSD output directory}"
-case "$test_output" in /Volumes/SkyOS-Workspace/IDE/CI-2026-11-01/*) ;; *) exit 2 ;; esac
+case "$test_output" in /Volumes/SkyOS-Workspace/IDE/*) ;; *) exit 2 ;; esac
 cd "$repo_root"
 mkdir -p "$test_output/fixtures" "$test_output/module-cache"
 xcrun swiftc -module-cache-path "$test_output/module-cache" -emit-module -emit-library -module-name FirebaseFirestore \
@@ -24,6 +24,7 @@ xcrun swiftc -module-cache-path "$test_output/module-cache" \
   'Skydown App/Models/CartItem/CheckoutResumeCodec.swift' \
   'Skydown App/Models/CartItem/HostedCheckoutReturnContext.swift' \
   'Skydown App/Services/Payments/CheckoutResumePersistence.swift' \
+  'Skydown App/ViewModels/Cart/CheckoutResumeRecordStore.swift' \
   'Skydown App/ViewModels/Cart/CheckoutResumeStore.swift' \
   scripts/tests/fixtures/CheckoutNoNetwork.swift scripts/tests/merch-cart-add.swift \
   -o "$test_output/merch-cart-add-checks"

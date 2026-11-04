@@ -20,12 +20,17 @@ import com.skydown.shared.model.OrderSubmission
 import com.skydown.shared.model.ShippingAddressData
 import com.skydown.shared.repository.OrderRepository
 import kotlinx.coroutines.tasks.await
+import kotlinx.coroutines.ensureActive
 
 class AndroidOrderRepository(
     private val auth: FirebaseAuth = FirebaseAuth.getInstance(),
     private val firestore: FirebaseFirestore = FirebaseFirestore.getInstance(),
     private val functions: FirebaseFunctions = FirebaseFunctions.getInstance("us-central1"),
 ) : OrderRepository {
+    override fun acknowledgeDirectOrder(owner: String, orderId: String): Result<Unit> = runCatching {
+        check(auth.currentUser?.uid == owner) { "Konto hat sich geändert." }
+        com.nash.skyos.data.CheckoutPendingStore.completeDirectOrder(owner, orderId)
+    }
     fun observeOrders(onChange: (Result<List<Order>>) -> Unit): ListenerRegistration? {
         val currentUser = auth.currentUser
             ?: run {
@@ -70,10 +75,7 @@ class AndroidOrderRepository(
                     "unitPrice" to (item.unitPrice ?: item.item.price),
                 )
             }
-            val response = functions
-                .getHttpsCallable("submitMerchOrder")
-                .call(
-                    mapOf(
+            val payload = mapOf(
                         "userEmail" to submission.userEmail,
                         "customerName" to submission.customerName,
                         "customerEmail" to submission.customerEmail,
@@ -99,16 +101,29 @@ class AndroidOrderRepository(
                         "fulfillmentProvider" to submission.fulfillmentProvider,
                         "message" to submission.message,
                         "items" to orderItems,
-                    ),
-                )
-                .await()
+                    )
+            val owner = auth.currentUser?.uid ?: error("Bitte anmelden.")
+            val intent = com.nash.skyos.data.CheckoutPendingStore.reserveDirectOrder(owner, org.json.JSONObject(payload).toString())
+            check(auth.currentUser?.uid == owner) { "Konto hat sich geändert." }
+            val response = functions.getHttpsCallable("submitMerchOrder")
+                .call(payload + mapOf("directOrderRequestID" to intent.requestID)).await()
+            kotlinx.coroutines.currentCoroutineContext().ensureActive()
+            check(auth.currentUser?.uid == owner) { "Konto hat sich geändert." }
+            check(com.nash.skyos.data.CheckoutPendingStore.loadDirectOrder(owner) == intent) {
+                "Gesicherte Bestellanfrage hat sich geändert. Bitte Bestellungen prüfen."
+            }
 
             val data = response.data
-            when (data) {
+            val receipt = when (data) {
                 is Map<*, *> -> (data["orderId"] as? String)?.takeIf { it.isNotBlank() }
                 is String -> data.takeIf { it.isNotBlank() }
                 else -> null
             } ?: error(AppTextResolver.string(R.string.order_error_server_create_failed))
+            check(receipt == com.nash.skyos.data.CheckoutPendingStore.expectedDirectOrderID(owner, intent.requestID)) {
+                "Bestellquittung passt nicht zur gesicherten Anfrage. Bitte Bestellungen prüfen."
+            }
+            com.nash.skyos.data.CheckoutPendingStore.validateDirectOrderReceipt(intent, receipt)
+            receipt
         }
     }
 

@@ -1,8 +1,6 @@
 package com.nash.skyos.ui.component
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -11,7 +9,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -21,10 +18,8 @@ import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.MoreHoriz
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -147,10 +142,10 @@ fun AiConversationSessionStrip(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AiConversationSessionsSheet(
     title: String,
+    contextKey: String,
     sessions: List<AiConversationHistorySessionSnapshot>,
     activeSessionId: String?,
     renameDraft: String,
@@ -159,145 +154,9 @@ fun AiConversationSessionsSheet(
     onRenameDraftChanged: (String) -> Unit,
     onDismiss: () -> Unit,
     onSelectSession: (String) -> Unit,
-    onRenameActiveSession: () -> Unit,
+    onRenameActiveSession: () -> Boolean,
     onDeleteActiveSession: () -> Unit,
 ) {
-    val activeSession = sessions.firstOrNull { it.sessionId == activeSessionId }
-
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        shape = skydownPremiumSheetShape(),
-        containerColor = skydownPremiumSheetContainerColor(),
-        contentColor = skydownPremiumSheetContentColor(),
-        scrimColor = skydownPremiumSheetScrimColor(),
-        tonalElevation = 0.dp,
-        dragHandle = { SkydownPremiumSheetDragHandle() },
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 18.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingRelaxed),
-        ) {
-            Column(verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingTick)) {
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Black,
-                )
-                Text(
-                    text = stringResource(R.string.ai_sessions_subtitle),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
-                )
-            }
-
-            if (activeSession != null) {
-                Column(verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingMicro)) {
-                    Text(
-                        text = stringResource(R.string.ai_active_chat),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = accent,
-                        fontWeight = FontWeight.Bold,
-                    )
-                    SkydownPremiumTextField(
-                        value = renameDraft,
-                        onValueChange = onRenameDraftChanged,
-                        label = stringResource(R.string.ai_active_chat),
-                        modifier = Modifier.fillMaxWidth(),
-                        enabled = enabled,
-                        singleLine = true,
-                        supportingText = activeSession.title,
-                    )
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingPill, Alignment.End),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        BrandActionButton(
-                            text = stringResource(R.string.ai_action_delete),
-                            onClick = onDeleteActiveSession,
-                            accent = MaterialTheme.colorScheme.error,
-                            icon = Icons.Default.Delete,
-                            filled = false,
-                            compact = true,
-                            enabled = enabled,
-                        )
-                        BrandActionButton(
-                            text = stringResource(R.string.ai_action_rename),
-                            onClick = onRenameActiveSession,
-                            accent = accent,
-                            compact = true,
-                            enabled = enabled && renameDraft.trim().isNotBlank(),
-                        )
-                    }
-                }
-            }
-
-            Text(
-                text = stringResource(R.string.ai_sessions_label),
-                style = MaterialTheme.typography.labelMedium,
-                color = accent,
-                fontWeight = FontWeight.Bold,
-            )
-
-            if (sessions.isEmpty()) {
-                Text(
-                    text = stringResource(R.string.ai_sessions_empty),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.68f),
-                )
-            } else {
-                Column(verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingMicro)) {
-                    sessions.forEach { session ->
-                        val selected = session.sessionId == activeSessionId
-                        val countLabel = when (session.promptCount) {
-                            0 -> stringResource(R.string.ai_session_count_new)
-                            1 -> stringResource(R.string.ai_session_count_one)
-                            else -> stringResource(R.string.ai_session_count_many, session.promptCount)
-                        }
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .background(
-                                    color = if (selected) {
-                                        accent.copy(alpha = 0.10f)
-                                    } else {
-                                        MaterialTheme.colorScheme.surface.copy(alpha = 0.74f)
-                                    },
-                                    shape = RoundedCornerShape(SkydownUiTokens.elevatedPanelRadius),
-                                )
-                                .clickable(enabled = enabled) {
-                                    onSelectSession(session.sessionId)
-                                }
-                                .padding(horizontal = 14.dp, vertical = 12.dp),
-                            verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingNano),
-                        ) {
-                            Text(
-                                text = session.title,
-                                style = MaterialTheme.typography.labelLarge,
-                                fontWeight = FontWeight.Bold,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                            Text(
-                                text = session.preview.ifBlank { stringResource(R.string.ai_session_preview_empty) },
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.72f),
-                                maxLines = 2,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                            Text(
-                                text = countLabel,
-                                style = MaterialTheme.typography.labelSmall,
-                                color = if (selected) accent else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.62f),
-                            )
-                        }
-                    }
-                }
-            }
-
-            Spacer(modifier = Modifier.size(4.dp))
-        }
-    }
+    AiConversationSessionsContent(title, contextKey, sessions, activeSessionId, renameDraft, accent, enabled,
+        onRenameDraftChanged, onDismiss, onSelectSession, onRenameActiveSession, onDeleteActiveSession)
 }

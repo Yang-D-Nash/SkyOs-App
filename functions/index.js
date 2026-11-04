@@ -12017,26 +12017,12 @@ exports.submitMerchOrder = onCall({
     throw new HttpsError("failed-precondition", "Bestellungen sind derzeit pausiert.");
   }
 
-  const {orderData, financialSnapshot} = await normalizeOrderSubmissionPayload(request.data, request.auth);
-  const finalOrderData = isZeroCostOrder(orderData) ? applyZeroCostOrderState(orderData) : orderData;
-  const orderRef = admin.firestore().collection("orders").doc();
-  await persistOrderWithFinancialSnapshot(orderRef, finalOrderData, {
-    ...financialSnapshot,
-    paymentStatus: finalOrderData.paymentStatus,
-  });
-
-  logger.info("Merch order created.", {
-    orderId: orderRef.id,
-    itemCount: finalOrderData.items.length,
-    fulfillmentProvider: finalOrderData.fulfillmentProvider,
-    shippingZone: finalOrderData.shippingZone,
-    zeroCost: isZeroCostOrder(finalOrderData),
-  });
-
-  return {
-    orderId: orderRef.id,
-    message: "Bestellung erfolgreich angelegt.",
-  };
+  return require("./src/payments/merch-direct-order-handler").createDirectOrderHandler({
+    firestore: admin.firestore(), HttpsError,
+    normalize: normalizeOrderSubmissionPayload,
+    finalize: (data) => isZeroCostOrder(data) ? applyZeroCostOrderState(data) : data,
+    persist: persistOrderWithFinancialSnapshot,
+  })(request.data, request.auth);
 });
 
 function plainObjectOrEmpty(value) {

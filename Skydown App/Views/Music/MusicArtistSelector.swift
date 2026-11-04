@@ -7,6 +7,7 @@ struct MusicArtistSelector: View {
     let isSelected: Bool
     let colorScheme: ColorScheme
     let onSelect: () -> Void
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         Button(action: onSelect) {
@@ -36,6 +37,7 @@ struct MusicArtistSelector: View {
             }
         }
         .buttonStyle(SkydownTactileButtonStyle())
+        .animation(SkydownMotion.preferredStatusTransition(accessibilityReduceMotion: reduceMotion), value: isSelected)
         .accessibilityLabel(artist)
         .accessibilityHint(AppLocalized.text("music.experience.select_hint", fallback: "Show this artist in focus"))
         .accessibilityAddTraits(isSelected ? .isSelected : [])

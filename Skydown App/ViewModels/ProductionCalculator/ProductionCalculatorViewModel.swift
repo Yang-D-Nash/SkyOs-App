@@ -148,6 +148,7 @@ final class ProductionCalculatorViewModel: ObservableObject {
     }
 
     func selectProjectType(_ projectType: ProductionProjectKind) {
+        guard selectedClientSegment == nil || selectedClientSegment == projectType.segment else { return }
         if selectedClientSegment == nil {
             selectedClientSegment = projectType.segment
         }

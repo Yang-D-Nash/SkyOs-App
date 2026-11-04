@@ -1,0 +1,186 @@
+{
+  "schemaVersion": 1,
+  "queryDefaults": {"text":"","channel":"","format":"","category":"","artist":"","songID":"","artistPageID":""},
+  "contract": "Queries do not mutate raw videos, registry, selection or persisted credits. Omitted query fields are empty strings. Expected video order follows input. Option assertions are unordered. Text is NFD/all-marks-removed/lower-ROOT, punctuation preserved, Unicode-whitespace AND tokens; sharp-s is not ss. Option namespaces are presentation IDs only, never parsed from raw artist filters.",
+  "scenarios": [
+    {
+      "id": "renamed-history-explicit-authority",
+      "pages": [
+        {"id":"zweizwei-janno","name":"Neuer Name","aliases":["JANNO","Mittlerer Name","Neuer Name"]},
+        {"id":"zweizwei-adnan","name":"Adnan","aliases":[]}
+      ],
+      "videos": [
+        {"id":"old","title":"JANNO – Midnight","project":"Skydown","notes":"Live in Hamburg","channel":"ZweiZwei","format":"videos","category":"music","songID":"song:midnight","songTitle":"Midnight","credits":["JANNO"]},
+        {"id":"middle","title":"Session","project":"Skydown","notes":"Studio","channel":"ZweiZwei","format":"shorts","category":"performance","songID":"song:midnight","songTitle":"Midnight","credits":["Mittlerer Name"]},
+        {"id":"new","title":"Neuer Name – Skyline","project":"22Universe","notes":"Outdoor","channel":"Skydown","format":"videos","category":"film","songID":"song:skyline","songTitle":"Skyline","credits":["Neuer Name"]},
+        {"id":"contradiction","title":"JANNO – Cop","project":"Skydown","notes":"Adnan release","channel":"Adnan","format":"videos","category":"music","songID":"song:cop","songTitle":"Cop","credits":["Adnan"]},
+        {"id":"unknown","title":"Mystery","project":"Skydown","notes":"Club","channel":"Guest","format":"streams","category":"backstage","songID":"song:mystery","songTitle":"Elsewhere","credits":["Gast Artist"]}
+      ],
+      "cases": [
+        {"id":"new-display-text-finds-three-generations","query":{"text":"Neuer Name"},"expected":["old","middle","new"]},
+        {"id":"intermediate-history-and-partial-song","query":{"text":"mittl midn"},"expected":["old","middle"]},
+        {"id":"alias-and-raw-notes-multiword-and","query":{"text":"neu ham"},"expected":["old"]},
+        {"id":"alias-and-channel-are-both-searchable","query":{"text":"ZweiZwei Neuer"},"expected":["old","middle"]},
+        {"id":"project-is-still-searchable","query":{"text":"22Universe Neuer"},"expected":["new"]},
+        {"id":"raw-title-remains-searchable-despite-other-explicit-credit","query":{"text":"JANNO Cop"},"expected":["contradiction"]},
+        {"id":"title-is-not-an-explicit-credit-override","query":{"artist":"JANNO"},"expected":["old","middle","new"]},
+        {"id":"new-display-artist-filter-retains-old-credits","query":{"artist":"Neuer Name"},"expected":["old","middle","new"]},
+        {"id":"stable-page-filter","query":{"artistPageID":"zweizwei-janno"},"expected":["old","middle","new"]},
+        {"id":"all-dimensions-use-and","query":{"text":"Neuer","channel":"ZweiZwei","format":"videos","category":"music","songID":"song:midnight","artistPageID":"zweizwei-janno"},"expected":["old"]},
+        {"id":"existing-song-id-is-not-reinferred-on-rename","query":{"songID":"song:midnight"},"expected":["old","middle"]},
+        {"id":"unicode-nbsp-and-tab-are-query-separators","query":{"text":"Neuer\u00a0Name\tMidnight"},"expected":["old","middle"]},
+        {"id":"text-search-does-not-strip-spaces-like-an-identity-key","query":{"text":"neuername"},"expected":[]},
+        {"id":"unknown-raw-artist-case-and-diacritics","query":{"artist":"GÄST ARTIST"},"expected":["unknown"]},
+        {"id":"unknown-format-is-not-all","query":{"format":"not-a-format"},"expected":[]},
+        {"id":"whitespace-only-text-has-no-tokens","query":{"text":" \t\u00a0 "},"expected":["old","middle","new","contradiction","unknown"]}
+      ],
+      "selections": [
+        {"id":"legacy-selection-displays-current-label","artist":"JANNO","pageID":"","expectedID":"page:zweizwei-janno","expectedTitle":"Neuer Name"},
+        {"id":"stable-selection-labels-current-page","artist":"JANNO","pageID":"zweizwei-janno","expectedID":"page:zweizwei-janno","expectedTitle":"Neuer Name"},
+        {"id":"raw-unknown-selection-stays-raw","artist":"Gast Artist","pageID":"","expectedID":"credit:Gast Artist","expectedTitle":"Gast Artist"}
+      ]
+    },
+    {
+      "id": "overlapping-preserved-alias",
+      "pages": [
+        {"id":"page-a","name":"Neuer Name","aliases":["JANNO","Neuer Name"]},
+        {"id":"page-b","name":"Andere Person","aliases":["JANNO","Andere Person"]},
+        {"id":"page-adnan","name":"Adnan","aliases":[]}
+      ],
+      "videos": [
+        {"id":"ambiguous-old","title":"Old release","project":"","notes":"","channel":"","format":"videos","category":"music","songID":"old-song","songTitle":"Old","credits":["JANNO"]},
+        {"id":"explicit-a","title":"New release","project":"","notes":"","channel":"","format":"videos","category":"music","songID":"new-song","songTitle":"New","credits":["Neuer Name"]},
+        {"id":"explicit-b","title":"Second release","project":"","notes":"","channel":"","format":"videos","category":"music","songID":"other-song","songTitle":"Other","credits":["Andere Person"]},
+        {"id":"factual-title","title":"Neuer Name documentary","project":"","notes":"","channel":"","format":"videos","category":"film","songID":"","songTitle":"","credits":["Adnan"]}
+      ],
+      "cases": [
+        {"id":"ambiguous-credit-does-not-expand-to-first-page","query":{"text":"Neuer Name"},"expected":["explicit-a","factual-title"]},
+        {"id":"ambiguous-raw-credit-remains-searchable","query":{"text":"JANNO"},"expected":["ambiguous-old"]},
+        {"id":"ambiguous-raw-filter-still-means-the-literal-credit","query":{"artist":"JANNO"},"expected":["ambiguous-old"]},
+        {"id":"page-filter-does-not-steal-ambiguous-old-credit","query":{"artistPageID":"page-a"},"expected":["explicit-a"]},
+        {"id":"new-name-filter-does-not-promote-title-or-ambiguous-credit","query":{"artist":"Neuer Name"},"expected":["explicit-a"]}
+      ],
+      "selections": [
+        {"id":"ambiguous-selection-not-arbitrarily-remapped","artist":"JANNO","pageID":"","expectedID":"credit:JANNO","expectedTitle":"JANNO"}
+      ]
+    },
+    {
+      "id": "shared-current-display-label",
+      "pages": [
+        {"id":"twin-a","name":"Twin","aliases":["Original One","Twin"]},
+        {"id":"twin-b","name":"Twin","aliases":["Original Two","Twin"]}
+      ],
+      "videos": [
+        {"id":"one","title":"First release","project":"","notes":"","channel":"","format":"videos","category":"music","songID":"one","songTitle":"One","credits":["Original One"]},
+        {"id":"two","title":"Second release","project":"","notes":"","channel":"","format":"videos","category":"music","songID":"two","songTitle":"Two","credits":["Original Two"]},
+        {"id":"raw-twin","title":"Third release","project":"","notes":"","channel":"","format":"videos","category":"music","songID":"three","songTitle":"Three","credits":["Twin"]}
+      ],
+      "cases": [
+        {"id":"shared-current-label-is-not-a-safe-expansion","query":{"text":"Twin"},"expected":["raw-twin"]},
+        {"id":"stable-page-does-not-include-ambiguous-current-credit","query":{"artistPageID":"twin-a"},"expected":["one"]},
+        {"id":"raw-twin-filter-is-literal-not-all-pages","query":{"artist":"Twin"},"expected":["raw-twin"]},
+        {"id":"unique-original-does-not-cross-to-other-page","query":{"text":"Original One"},"expected":["one"]}
+      ],
+      "selections": [
+        {"id":"same-display-label-still-has-stable-choice","artist":"Original One","pageID":"twin-a","expectedID":"page:twin-a","expectedTitle":"Twin · Original One"},
+        {"id":"other-twin-is-separate","artist":"Original Two","pageID":"twin-b","expectedID":"page:twin-b","expectedTitle":"Twin · Original Two"}
+      ]
+    },
+    {
+      "id": "registry-removed",
+      "pages": [],
+      "videos": [
+        {"id":"old","title":"Old release","project":"","notes":"","channel":"","format":"videos","category":"music","songID":"stable-song","songTitle":"Release","credits":["JANNO"]}
+      ],
+      "cases": [
+        {"id":"raw-corpus-survives-registry-removal","query":{"text":"JANNO"},"expected":["old"]},
+        {"id":"raw-selector-survives-registry-removal","query":{"artist":"JANNO"},"expected":["old"]},
+        {"id":"removed-alias-is-not-still-expanded","query":{"text":"Neuer Name"},"expected":[]},
+        {"id":"explicit-missing-page-does-not-fallback-to-raw-name","query":{"artist":"JANNO","artistPageID":"zweizwei-janno"},"expected":[]}
+      ],
+      "selections": [
+        {"id":"missing-page-selection-is-not-all","artist":"Neuer Name","pageID":"zweizwei-janno","expectedID":"page:zweizwei-janno","expectedTitle":"Neuer Name"},
+        {"id":"missing-raw-option-is-appended-not-reset","artist":"Removed Credit","pageID":"","expectedID":"credit:Removed Credit","expectedTitle":"Removed Credit"}
+      ]
+    },
+    {
+      "id": "registry-readded-and-option-deduplication",
+      "pages": [{"id":"zweizwei-janno","name":"Neuer Name","aliases":["JANNO","Mittlerer Name","Neuer Name"]}],
+      "videos": [
+        {"id":"old","title":"Old release","project":"","notes":"","channel":"","format":"videos","category":"music","songID":"stable-song","songTitle":"Release","credits":["JANNO"]},
+        {"id":"new","title":"New release","project":"","notes":"","channel":"","format":"videos","category":"music","songID":"new-song","songTitle":"Next","credits":["Neuer Name"]}
+      ],
+      "cases": [
+        {"id":"same-text-matches-again-after-registry-readd","query":{"text":"Neuer Name"},"expected":["old","new"]},
+        {"id":"same-stable-page-selection-matches-again","query":{"artist":"JANNO","artistPageID":"zweizwei-janno"},"expected":["old","new"]}
+      ],
+      "selections": [
+        {"id":"old-and-new-raw-credits-one-page-option","artist":"JANNO","pageID":"","expectedID":"page:zweizwei-janno","expectedTitle":"Neuer Name","expectedOptions":[{"id":"page:zweizwei-janno","title":"Neuer Name"}]}
+      ]
+    },
+    {
+      "id": "selected-page-absent-from-loaded-videos",
+      "pages": [{"id":"zweizwei-janno","name":"Neuer Name","aliases":["JANNO","Neuer Name"]}],
+      "videos": [
+        {"id":"other","title":"Other release","project":"","notes":"","channel":"","format":"videos","category":"music","songID":"other","songTitle":"Other","credits":["Adnan"]}
+      ],
+      "cases": [{"id":"active-page-filter-is-empty-not-all","query":{"artist":"JANNO","artistPageID":"zweizwei-janno"},"expected":[]}],
+      "selections": [
+        {"id":"selected-removed-option-retains-current-page-label","artist":"JANNO","pageID":"zweizwei-janno","expectedID":"page:zweizwei-janno","expectedTitle":"Neuer Name"}
+      ]
+    },
+    {
+      "id": "reserved-prefixes-are-raw-credit-text",
+      "pages": [{"id":"zweizwei-janno","name":"Neuer Name","aliases":["JANNO","Neuer Name"]}],
+      "videos": [
+        {"id":"literal-page","title":"Literal page credit","project":"","notes":"","channel":"","format":"videos","category":"music","songID":"literal-one","songTitle":"One","credits":["page:zweizwei-janno"]},
+        {"id":"literal-credit","title":"Literal credit label","project":"","notes":"","channel":"","format":"videos","category":"music","songID":"literal-two","songTitle":"Two","credits":["credit:JANNO"]},
+        {"id":"real","title":"Real release","project":"","notes":"","channel":"","format":"videos","category":"music","songID":"real","songTitle":"Real","credits":["JANNO"]}
+      ],
+      "cases": [
+        {"id":"raw-page-prefix-is-not-parsed-as-ui-id","query":{"artist":"page:zweizwei-janno"},"expected":["literal-page"]},
+        {"id":"raw-credit-prefix-is-not-unwrapped","query":{"artist":"credit:JANNO"},"expected":["literal-credit"]},
+        {"id":"explicit-page-id-only-resolves-real-page","query":{"artistPageID":"zweizwei-janno"},"expected":["real"]}
+      ],
+      "selections": [
+        {"id":"literal-page-prefix-get-raw-namespace","artist":"page:zweizwei-janno","pageID":"","expectedID":"credit:page:zweizwei-janno","expectedTitle":"page:zweizwei-janno"},
+        {"id":"literal-credit-prefix-gets-double-namespace","artist":"credit:JANNO","pageID":"","expectedID":"credit:credit:JANNO","expectedTitle":"credit:JANNO"}
+      ]
+    },
+    {
+      "id": "unicode-folding-without-identity-punctuation-fold",
+      "pages": [{"id":"luna","name":"Lúna Nord","aliases":["Luna Nord","Lúna Nord"]}],
+      "videos": [
+        {"id":"luna","title":"Mädchen","project":"Café","notes":"Straße","channel":"ZweiZwei","format":"videos","category":"music","songID":"luna-song","songTitle":"Nacht","credits":["Lúna Nord"]},
+        {"id":"unknown","title":"Nord Licht","project":"","notes":"","channel":"","format":"videos","category":"film","songID":"unknown-song","songTitle":"Licht","credits":["Ångström"]}
+      ],
+      "cases": [
+        {"id":"nfd-case-and-nbsp-tokenization","query":{"text":"LUNA\u00a0NORD\tMADCH"},"expected":["luna"]},
+        {"id":"unknown-raw-filter-case-and-diacritics","query":{"artist":"ångström"},"expected":["unknown"]},
+        {"id":"sharp-s-is-not-ss","query":{"text":"STRASSE"},"expected":[]},
+        {"id":"literal-sharp-s-still-matches","query":{"text":"STRAßE"},"expected":["luna"]},
+        {"id":"search-keeps-word-spacing","query":{"text":"lunanord"},"expected":[]},
+        {"id":"literal-punctuation-is-not-removed-from-search","query":{"text":"luna-nord"},"expected":[]}
+      ]
+    },
+    {
+      "id": "legacy-title-fallback-only-known-whitelist",
+      "pages": [
+        {"id":"zweizwei-janno","name":"Neuer Name","aliases":["JANNO","Neuer Name"]},
+        {"id":"luna","name":"Lúna Nord","aliases":["Lúna Nord"]}
+      ],
+      "videos": [
+        {"id":"legacy-known","title":"JANNO – Midnight","project":"","notes":"","channel":"","format":"videos","category":"music","songID":"legacy","songTitle":"Midnight","credits":[]},
+        {"id":"legacy-custom","title":"Lúna Nord – Live","project":"","notes":"","channel":"","format":"videos","category":"performance","songID":"custom","songTitle":"Live","credits":[]},
+        {"id":"unicode-prefix","title":"ЖJANNO – Different word","project":"","notes":"","channel":"","format":"videos","category":"music","songID":"prefix","songTitle":"Different","credits":[]},
+        {"id":"explicit-other","title":"JANNO – Other credits","project":"","notes":"","channel":"","format":"videos","category":"music","songID":"other","songTitle":"Other","credits":["Adnan"]}
+      ],
+      "cases": [
+        {"id":"known-legacy-credit-can-expand","query":{"artistPageID":"zweizwei-janno"},"expected":["legacy-known"]},
+        {"id":"custom-registry-name-is-not-new-title-credit-inference","query":{"artistPageID":"luna"},"expected":[]},
+        {"id":"raw-custom-title-is-still-searchable","query":{"text":"Lúna Nord"},"expected":["legacy-custom"]},
+        {"id":"literal-raw-title-search-does-not-assert-credit","query":{"text":"JANNO"},"expected":["legacy-known","unicode-prefix","explicit-other"]}
+      ]
+    }
+  ]
+}

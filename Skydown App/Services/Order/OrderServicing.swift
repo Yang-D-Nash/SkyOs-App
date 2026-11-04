@@ -4,6 +4,7 @@ import FirebaseFirestore
 import FirebaseFunctions
 
 protocol OrderServicing {
+    @MainActor func acknowledgeDirectOrder(owner: String, orderID: String) throws
     func observeOrders(_ onChange: @escaping @MainActor (Result<[Order], Error>) -> Void) -> () -> Void
     func submitOrder(
         userEmail: String,
@@ -34,7 +35,17 @@ protocol OrderServicing {
     func deleteOrder(orderID: String) async throws
 }
 
+extension OrderServicing {
+    @MainActor func acknowledgeDirectOrder(owner: String, orderID: String) throws {
+        throw DirectOrderJournalFailure.conflictingIntent
+    }
+}
+
 final class FirebaseOrderService: OrderServicing {
+    @MainActor func acknowledgeDirectOrder(owner: String, orderID: String) throws {
+        guard auth.currentUser?.uid == owner else { throw DirectOrderJournalFailure.invalidOwner }
+        try KeychainDirectOrderJournal.complete(owner: owner, orderID: orderID)
+    }
     private let auth: Auth
     private let firestore: Firestore
     private let functions: Functions
@@ -71,6 +82,7 @@ final class FirebaseOrderService: OrderServicing {
         let listener = query
             .addSnapshotListener { snapshot, error in
                 Task { @MainActor in
+                    guard self.auth.currentUser?.uid == currentUser.uid else { return }
                     if let error {
                         let nsError = error as NSError
                         if nsError.domain == FirestoreErrorDomain,
@@ -161,15 +173,28 @@ final class FirebaseOrderService: OrderServicing {
             "message": message,
             "items": orderItems
         ]
-        let result = try await functions.invokeCallable("submitMerchOrder", payload: payload)
+        guard let owner = auth.currentUser?.uid else { throw DirectOrderJournalFailure.invalidOwner }
+        let intent = try KeychainDirectOrderJournal.prepare(owner: owner, payload: payload)
+        guard auth.currentUser?.uid == owner else { throw DirectOrderJournalFailure.invalidOwner }
+        var securedPayload = payload
+        securedPayload["directOrderRequestID"] = intent.requestID.uuidString.lowercased()
+        let result = try await functions.invokeCallable("submitMerchOrder", payload: securedPayload)
+        try Task.checkCancellation()
+        guard auth.currentUser?.uid == owner else { throw DirectOrderJournalFailure.invalidOwner }
+        guard try KeychainDirectOrderJournal().load(owner: owner) == intent else {
+            throw DirectOrderJournalFailure.conflictingIntent
+        }
+        let expectedOrderID = try KeychainDirectOrderJournal.expectedOrderID(owner: owner, requestID: intent.requestID)
 
         if let data = result.data as? [String: Any],
            let orderID = data["orderId"] as? String,
-           !orderID.isEmpty {
+           orderID == expectedOrderID {
+            try DirectOrderJournal(persistence: KeychainDirectOrderJournal()).validateReceipt(intent: intent, orderID: orderID, expectedOrderID: expectedOrderID)
             return orderID
         }
 
-        if let orderID = result.data as? String, !orderID.isEmpty {
+        if let orderID = result.data as? String, orderID == expectedOrderID {
+            try DirectOrderJournal(persistence: KeychainDirectOrderJournal()).validateReceipt(intent: intent, orderID: orderID, expectedOrderID: expectedOrderID)
             return orderID
         }
 

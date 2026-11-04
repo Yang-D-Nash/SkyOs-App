@@ -15,9 +15,12 @@ struct HomeFullscreenVideoTarget: Identifiable {
 struct HomeFullscreenVideoViewer: View {
     let video: FeaturedHomeVideo
     @Environment(\.dismiss) private var dismiss
-    @State private var player = AVPlayer()
-    @State private var isPlaying = false
-    @State private var playbackRegistration: SkydownMediaPlaybackRegistration?
+    @StateObject private var playback = VideoPlaybackManager()
+    @State private var didRequestInitialPlayback = false
+    private var source: NativeVideoPlaybackPolicy.Identity {
+        .init(id: video.id, sourceURL: video.nativePlaybackURLString)
+    }
+    private var isPlaying: Bool { playback.playingVideoID == source.id }
 
     var body: some View {
         GeometryReader { proxy in
@@ -27,15 +30,13 @@ struct HomeFullscreenVideoViewer: View {
                 if video.usesEmbeddedPreview {
                     ExternalVideoEmbedSurface(urlString: video.embedURL)
                         .ignoresSafeArea()
-                } else if let url = URL(string: video.nativePlaybackURLString), !video.nativePlaybackURLString.isEmpty {
-                    VideoPlayer(player: player)
+                } else if URL(string: video.nativePlaybackURLString) != nil, !video.nativePlaybackURLString.isEmpty {
+                    VideoPlayer(player: playback.player)
                         .ignoresSafeArea()
                         .onAppear {
-                            registerPlayback()
-                            player.replaceCurrentItem(with: AVPlayerItem(url: url))
-                            playbackRegistration?.activate()
-                            player.play()
-                            isPlaying = true
+                            guard !didRequestInitialPlayback else { return }
+                            didRequestInitialPlayback = true
+                            playback.play(source: source)
                         }
                 } else {
                     VStack(spacing: SkydownLayout.stackSpacingCompact) {
@@ -91,13 +92,7 @@ struct HomeFullscreenVideoViewer: View {
             }
             .ignoresSafeArea()
         }
-        .onDisappear {
-            playbackRegistration?.deactivate()
-            playbackRegistration = nil
-            player.pause()
-            player.replaceCurrentItem(with: nil)
-            isPlaying = false
-        }
+        .onDisappear { playback.pauseForNavigation() }
     }
 
     private var supportsAppPlaybackControls: Bool {
@@ -105,43 +100,14 @@ struct HomeFullscreenVideoViewer: View {
     }
 
     private func togglePlayback() {
-        guard supportsAppPlaybackControls else { return }
+        guard supportsAppPlaybackControls, SkydownMediaPlaybackCoordinator.shared.isForeground else { return }
         if isPlaying {
-            player.pause()
-            isPlaying = false
-            playbackRegistration?.deactivate()
-        } else {
-            registerPlayback()
-            playbackRegistration?.activate()
-            player.play()
-            isPlaying = true
-        }
-    }
-
-    private func registerPlayback() {
-        guard playbackRegistration == nil else { return }
-        playbackRegistration = SkydownMediaPlaybackCoordinator.shared.makeRegistration { [player] in
-            player.pause()
-        }
+            playback.pauseForNavigation()
+        } else { playback.play(source: source) }
     }
 
     private func seekCurrentVideo(by seconds: Double) {
-        guard supportsAppPlaybackControls else { return }
-        let currentSeconds = player.currentTime().seconds
-        guard currentSeconds.isFinite else { return }
-
-        var targetSeconds = currentSeconds + seconds
-        if let durationSeconds = player.currentItem?.duration.seconds,
-           durationSeconds.isFinite,
-           durationSeconds > 0 {
-            targetSeconds = min(targetSeconds, durationSeconds)
-        }
-        targetSeconds = max(0, targetSeconds)
-
-        player.seek(
-            to: CMTime(seconds: targetSeconds, preferredTimescale: 600),
-            toleranceBefore: .zero,
-            toleranceAfter: .zero
-        )
+        guard supportsAppPlaybackControls, SkydownMediaPlaybackCoordinator.shared.isForeground else { return }
+        playback.seek(by: seconds, source: source)
     }
 }

@@ -137,6 +137,7 @@ struct AIScriptHistoryResultEntry: Codable, Equatable {
 struct AIScriptHistorySaveResult {
     let session: AIScriptHistorySession
     let entry: AIScriptHistoryEntry
+    let expectedAutoTitle: String?
 }
 
 @MainActor
@@ -326,6 +327,7 @@ final class AIScriptHistoryStore: ObservableObject {
             $0.sessionID == session.id
         } == false
 
+        let previousTitle = session.title
         if sessionWasEmpty && session.title == Self.defaultSessionTitle {
             session.title = suggestedSessionTitle(from: trimmedPrompt)
         }
@@ -352,7 +354,21 @@ final class AIScriptHistoryStore: ObservableObject {
         persistEntries()
         pruneExpiredEntries()
         pruneOverflowIfNeeded()
-        return AIScriptHistorySaveResult(session: session, entry: entry)
+        return AIScriptHistorySaveResult(session: session, entry: entry,
+            expectedAutoTitle: session.title != previousTitle ? previousTitle : nil)
+    }
+
+    /// Apply only acknowledged title metadata. No session creation, history replace or pruning.
+    @discardableResult
+    func applyServerTitle(userKey: String?, source: AIScriptHistorySource, sessionID: UUID,
+                          receipt: AIConversationTitleReceipt) -> Bool {
+        let key = normalizeUserKey(userKey)
+        guard let index = sessions.firstIndex(where: { $0.userKey == key && $0.source == source && $0.id == sessionID }) else { return false }
+        sessions[index].title = receipt.title
+        sessions[index].updatedAt = max(sessions[index].updatedAt, receipt.updatedAt)
+        sessions.sort { $0.updatedAt > $1.updatedAt }
+        persistSessions()
+        return true
     }
 
     func deleteEntry(_ entry: AIScriptHistoryEntry) {

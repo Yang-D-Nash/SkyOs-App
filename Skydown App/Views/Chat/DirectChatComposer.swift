@@ -40,17 +40,22 @@ struct DirectChatComposer: View {
                     .accessibilityHint(remaining < 0 ? AppLocalized.text("chat.composer.too_long", fallback: "Shorten the message before sending.") : "")
                 Button(action: onSend) {
                     Group {
-                        if sending && !reduceMotion {
-                            ProgressView().tint(material.foreground)
-                                .frame(width: DirectChatComposerTokens.activitySize, height: DirectChatComposerTokens.activitySize)
-                        } else { Image(systemName: sending ? "hourglass" : "arrow.up").font(.title3.weight(.semibold)) }
+                        if sending {
+                            SkydownLottieAccent(kind: .pending, tint: material.foreground)
+                        } else { Image(systemName: "arrow.up").font(.title3.weight(.semibold)) }
                     }
+                    .frame(width: DirectChatComposerTokens.activitySize, height: DirectChatComposerTokens.activitySize)
+                    .transition(.identity).transaction { $0.animation = nil }
                     .frame(width: DirectChatComposerTokens.actionSize, height: DirectChatComposerTokens.actionSize)
                     .foregroundStyle(canSend || sending ? material.foreground : AppColors.secondaryText(for: scheme))
                     .background(canSend || sending ? material.surface : AppColors.secondaryBackground(for: scheme), in: Circle())
+                    .overlay(Circle().stroke(AppColors.accent(for: scheme).opacity(canSend || sending ? 0.5 : 0.12), lineWidth: 1)
+                        .allowsHitTesting(false).accessibilityHidden(true))
                     .contentShape(Circle())
                 }
                 .buttonStyle(SkydownTactileButtonStyle()).disabled(!canSend)
+                .animation(reduceMotion ? nil : SkydownMotion.microInteraction, value: canSend)
+                .animation(reduceMotion ? nil : SkydownMotion.microInteraction, value: sending)
                 .accessibilityLabel(AppLocalized.text(sending ? "chat.composer.sending" : "chat.composer.send",
                     fallback: sending ? "Sending" : "Send message"))
                 .accessibilityIdentifier("chat.message.send")
@@ -64,15 +69,17 @@ struct DirectChatComposer: View {
                 Text("\(draft.utf16.count) / \(DirectChatComposerTokens.maxUnits)").font(.caption.monospacedDigit())
                     .foregroundStyle(AppColors.secondaryText(for: scheme))
             }
-            Text(AppLocalized.text(sending ? "chat.composer.sending_help" : busy ? "chat.composer.busy_help" : "chat.composer.ready_help",
-                fallback: "Tap the arrow to send."))
+            if (busy || sending) && remaining >= 0 { Text(AppLocalized.text(sending ? "chat.composer.sending_help" : "chat.composer.busy_help",
+                fallback: sending ? "Sending… Your draft is kept if sending fails." : "Please wait… You can keep editing."))
                 .font(.caption).foregroundStyle(AppColors.secondaryText(for: scheme))
-                .frame(minHeight: 28, alignment: .topLeading)
+                .contentTransition(.opacity)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.updatesFrequently)
+                .animation(reduceMotion ? nil : SkydownMotion.statusTransition, value: busy)
+                .animation(reduceMotion ? nil : SkydownMotion.statusTransition, value: sending)
+            }
         }
-        .padding(12)
-        .skydownPanelSurface(colorScheme: scheme, cornerRadius: SkydownLayout.sheetHeroRadius, appearance: .quiet)
-        .padding(.horizontal, 16).padding(.vertical, 8)
+        .padding(.horizontal, 12).padding(.vertical, 8)
+        .background(AppColors.primaryBackground(for: scheme))
     }
 }

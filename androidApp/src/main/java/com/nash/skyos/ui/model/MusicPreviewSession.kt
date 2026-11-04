@@ -60,6 +60,7 @@ interface MusicPreviewTransport {
     fun resume(observer: (MusicPreviewEvent) -> Unit)
     fun pause()
     fun positionMillis(): Long
+    fun retains(identity: MusicPreviewIdentity): Boolean
     fun clear()
     fun close()
 }
@@ -74,12 +75,13 @@ class MusicPreviewSession(private val transport: MusicPreviewTransport,
     private var preparedIdentity: MusicPreviewIdentity? = null
     private var foreground = true
     private var mediaRootVisible = true
-    private val canPlay: Boolean get() = foreground && mediaRootVisible
+    private val artistPresentation = ArtistMediaPreviewGate()
+    private val canPlay: Boolean get() = foreground && artistPresentation.allows(mediaRootVisible)
     private var closed = false
 
     fun bindAccount(generation: Long) {
         val current = currentAccountGeneration?.invoke() ?: generation
-        if (accountGeneration != null && accountGeneration != current) clear()
+        if (accountGeneration != null && accountGeneration != current) { artistPresentation.reset(); clear() }
         accountGeneration = current
     }
 
@@ -111,14 +113,14 @@ class MusicPreviewSession(private val transport: MusicPreviewTransport,
         val same = state.value.isTrack(track)
         if (same && state.value.active) { pause(); return }
         if (!same) select(track, artistScope)
-        else if (artistScope != null) mutableState.value = state.value.copy(artistScope = artistScope)
+        else mutableState.value = state.value.copy(track = track, artistScope = artistScope ?: state.value.artistScope)
         val previous = state.value
         val identity = previous.identity ?: return
         val attempt = ++generation
         val observer: (MusicPreviewEvent) -> Unit = { event -> accept(attempt, identity, event) }
         mutableState.value = previous.copy(phase = MusicPreviewPhase.Loading)
         try {
-            if (preparedIdentity == identity && previous.phase != MusicPreviewPhase.Failed) {
+            if (preparedIdentity == identity && previous.phase == MusicPreviewPhase.Paused && transport.retains(identity)) {
                 transport.resume(observer)
             } else {
                 preparedIdentity = identity
@@ -131,11 +133,13 @@ class MusicPreviewSession(private val transport: MusicPreviewTransport,
     fun pause() {
         if (closed || !isCurrentAccount()) return
         generation++ // queued callbacks from the old request cannot restart or rewrite this state
-        val position = transport.positionMillis().coerceAtLeast(0)
+        val previous = state.value
+        val capturePosition = previous.active && preparedIdentity == previous.identity && previous.identity?.let(transport::retains) == true
+        val position = if (capturePosition) transport.positionMillis().coerceAtLeast(0) else previous.positionMillis
         transport.pause()
-        if (state.value.track != null) mutableState.value = state.value.copy(
-            phase = MusicPreviewPhase.Paused,
-            positionMillis = if (preparedIdentity == state.value.identity) position else state.value.positionMillis,
+        if (previous.track != null) mutableState.value = previous.copy(
+            phase = if (previous.phase == MusicPreviewPhase.Failed) MusicPreviewPhase.Failed else MusicPreviewPhase.Paused,
+            positionMillis = position,
         )
     }
 
@@ -148,9 +152,18 @@ class MusicPreviewSession(private val transport: MusicPreviewTransport,
 
     fun setMediaRootVisible(value: Boolean) {
         if (mediaRootVisible == value) return
+        val wasAllowed = canPlay
         mediaRootVisible = value
-        if (!value) pause()
+        if (wasAllowed && !canPlay) pause()
         // Returning to Home/Music retains context, but is never a play command.
+    }
+
+    fun beginArtistPresentation(id: String) {
+        if (!closed && isCurrentAccount()) artistPresentation.begin(id)
+    }
+
+    fun endArtistPresentation(id: String) {
+        if (artistPresentation.end(id) && !artistPresentation.allows(mediaRootVisible)) pause()
     }
 
     private fun accept(attempt: Long, identity: MusicPreviewIdentity, event: MusicPreviewEvent) {
@@ -182,6 +195,7 @@ class MusicPreviewSession(private val transport: MusicPreviewTransport,
     fun close() {
         if (closed) return
         clear()
+        artistPresentation.reset()
         closed = true
         transport.close()
     }

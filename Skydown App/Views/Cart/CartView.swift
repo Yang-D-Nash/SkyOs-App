@@ -11,6 +11,27 @@ import SwiftUI
 import MessageUI
 
 struct CartView: View {
+    @EnvironmentObject private var authManager: AuthManager
+    let onOpenProfile: () -> Void
+    let onOpenSettings: () -> Void
+    let onGuestSignIn: (() -> Void)?
+
+    init(onOpenProfile: @escaping () -> Void = {}, onOpenSettings: @escaping () -> Void = {},
+         onGuestSignIn: (() -> Void)? = nil) {
+        self.onOpenProfile = onOpenProfile
+        self.onOpenSettings = onOpenSettings
+        self.onGuestSignIn = onGuestSignIn
+    }
+
+    var body: some View {
+        CartSessionContent(accountEpoch: authManager.currentSessionIdentity,
+            onOpenProfile: onOpenProfile, onOpenSettings: onOpenSettings, onGuestSignIn: onGuestSignIn)
+            .id(authManager.currentSessionIdentity)
+    }
+}
+
+/// One form tree per login lifetime. Contact/address drafts never migrate between account epochs.
+private struct CartSessionContent: View {
     @EnvironmentObject var cartVM: CartViewModel
     @EnvironmentObject var authManager: AuthManager
     @EnvironmentObject private var hostedCheckoutRedirectStore: HostedCheckoutRedirectStore
@@ -25,12 +46,15 @@ struct CartView: View {
     let onOpenProfile: () -> Void
     let onOpenSettings: () -> Void
     let onGuestSignIn: (() -> Void)?
+    let accountEpoch: UUID
 
     init(
+        accountEpoch: UUID,
         onOpenProfile: @escaping () -> Void = {},
         onOpenSettings: @escaping () -> Void = {},
         onGuestSignIn: (() -> Void)? = nil
     ) {
+        self.accountEpoch = accountEpoch
         self.onOpenProfile = onOpenProfile
         self.onOpenSettings = onOpenSettings
         self.onGuestSignIn = onGuestSignIn
@@ -54,6 +78,8 @@ struct CartView: View {
     @State private var showOptionalMessageField = false
 
     private let defaultMessageText = AppLocalized.text("cart.default.message", fallback: "Ich interessiere mich fuer die Artikel in meinem Warenkorb.")
+
+    private var isCurrentFormSession: Bool { accountEpoch == authManager.currentSessionIdentity }
 
     private var optionalRevealAnimation: Animation {
         reduceMotion ? .linear(duration: 0.01) : .easeInOut(duration: 0.18)
@@ -190,9 +216,12 @@ struct CartView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingComfortable) {
+                    DirectOrderRecoveryCard(onOpenOrders: { presentSheet(.orders) })
                     if cartVM.needsCheckoutCartRecovery || cartVM.checkoutResume.message != nil {
                         CartCheckoutRecoveryCard(colorScheme: colorScheme, store: cartVM.checkoutResume, onRestore: {
+                            guard isCurrentFormSession else { return }
                             let restored = cartVM.restorePendingCheckoutCart()
+                            guard isCurrentFormSession else { return }
                             cartVM.showUserToast(AppLocalized.text(
                                 restored ? "cart.recovery.restored" : "cart.recovery.conflict",
                                 fallback: restored ? "Deine Auswahl ist wieder im Warenkorb." : "Bitte prüfe Mengen und Varianten. Beide Auswahlen bleiben erhalten."),
@@ -273,6 +302,7 @@ struct CartView: View {
                                         cartVM.removeItem(cartItem)
                                         SkydownHaptics.selection()
                                     }
+                                    .disabled(!cartVM.canEditSelection)
                                 }
                             }
                         }
@@ -540,13 +570,16 @@ struct CartView: View {
                         isReady: canSubmitOrder,
                         isSubmitting: isSubmitting
                     ) {
+                        guard isCurrentFormSession, !isSubmitting, canSubmitOrder else { return }
                         SkydownHaptics.selection()
                         showCheckoutConfirmSheet = true
                     }
                 }
             }
             .onAppear {
+                guard isCurrentFormSession else { return }
                 populateContactDetails()
+                cartVM.refreshDirectOrderRecovery()
                 syncSelectedPaymentMethod(with: availableCheckoutMethods)
                 showOptionalContactFields = !whatsApp.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
                 showOptionalAddressFields = !shippingAddressExtra.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
@@ -555,17 +588,19 @@ struct CartView: View {
             .onReceive(paymentMethodSettingsStore.$settings) { settings in
                 syncSelectedPaymentMethod(with: settings.checkoutMethodLabels)
             }
-            .task(id: authManager.userSession?.id) {
+            .task(id: accountEpoch) {
+                guard isCurrentFormSession else { return }
                 if cartVM.hasPendingCheckoutForCurrentAccount { await cartVM.checkoutResume.refresh() }
             }
             .onChange(of: hostedCheckoutRedirectStore.latestEvent) { _, event in
-                guard let event else { return }
+                guard let event, isCurrentFormSession else { return }
                 guard cartVM.acceptsHostedCheckoutRedirect(event) else {
                     hostedCheckoutRedirectStore.clear()
                     return
                 }
                 hostedCheckoutRedirectStore.clear()
                 Task {
+                    guard isCurrentFormSession else { return }
                     await cartVM.handleHostedCheckoutRedirect(event)
                 }
             }
@@ -601,13 +636,16 @@ struct CartView: View {
                 },
                 onConfirm: {
                     Task {
+                        guard isCurrentFormSession else { return }
                         let didSubmit = await submitOrderAsync()
+                        guard isCurrentFormSession else { return }
                         if didSubmit {
                             showCheckoutConfirmSheet = false
                         }
                     }
                 }
             )
+            .interactiveDismissDisabled(isSubmitting)
             .presentationDetents([.height(420), .medium])
             .presentationDragIndicator(.visible)
             .presentationCornerRadius(28)
@@ -625,11 +663,12 @@ struct CartView: View {
     }
 
     private func presentSheet(_ sheet: CartPresentedSheet) {
+        guard isCurrentFormSession else { return }
         sheetPresentation.request(sheet)
     }
 
     private func submitOrderAsync() async -> Bool {
-        guard !isSubmitting else { return false }
+        guard isCurrentFormSession, !isSubmitting, canSubmitOrder else { return false }
         withAnimation(cartFormLiftAnimation) {
             isSubmitting = true
         }
@@ -653,6 +692,7 @@ struct CartView: View {
         }
 
         let shippingAddress = composedShippingAddress
+        let zeroCostHostedCheckout = isZeroCostHostedCheckout
 
         if ["Stripe", "Klarna", "PayPal"].contains(selectedPaymentMethod) {
             if let session = await cartVM.startHostedCheckout(
@@ -669,16 +709,18 @@ struct CartView: View {
                 totalAmount: pricingSummary.total,
                 isCheckoutAvailable: isCheckoutAvailable
             ) {
+                guard isCurrentFormSession else { return false }
                 openURL(session.checkoutURL)
                 withAnimation(cartFormLiftAnimation) {
                     isSubmitting = false
                 }
-                postCheckoutHighlight = isZeroCostHostedCheckout
+                postCheckoutHighlight = zeroCostHostedCheckout
                     ? AppLocalized.text("cart.toast.order_confirmed_sync", fallback: "Order confirmed. Status and shop sync appear here directly.")
                     : AppLocalized.text("cart.toast.checkout_started_status", fallback: "Checkout started. After payment confirmation, you see current status here.")
                 return true
             }
 
+            guard isCurrentFormSession else { return false }
             withAnimation(cartFormLiftAnimation) {
                 isSubmitting = false
             }
@@ -701,6 +743,8 @@ struct CartView: View {
             totalAmount: pricingSummary.total,
             isCheckoutAvailable: isCheckoutAvailable
         )
+
+        guard isCurrentFormSession else { return false }
 
         if didSubmit {
             presentOrderMailDraft(draft)
@@ -1522,157 +1566,6 @@ private struct CartOptionalRevealButton: View {
     }
 }
 
-private struct CartCheckoutConfirmSheet: View {
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    let colorScheme: ColorScheme
-    let items: [CartItem]
-    let totalPrice: Double
-    let isHostedCheckout: Bool
-    let isZeroCostOrder: Bool
-    let isSubmitting: Bool
-    let onCancel: () -> Void
-    let onConfirm: () -> Void
-
-    private var totalQuantity: Int {
-        items.reduce(0) { $0 + $1.quantity }
-    }
-
-    private var summaryItems: [CartItem] {
-        Array(items.prefix(3))
-    }
-
-    var body: some View {
-        NavigationStack {
-            ScrollView {
-            VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingComfortable) {
-            VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingDense) {
-                Text(
-                    isZeroCostOrder
-                        ? "Fuer diesen 0-EUR-Testartikel wird die Bestellung direkt bestaetigt."
-                        : (isHostedCheckout ? "Du wirst danach sicher zum Checkout weitergeleitet." : "Danach uebermitteln wir deine Bestellung sicher an das Team.")
-                )
-                    .font(.footnote)
-                    .foregroundColor(AppColors.secondaryText(for: colorScheme))
-            }
-
-            VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingPill) {
-                HStack {
-                    Text("\(items.count) Artikel")
-                    Spacer()
-                    Text("\(totalQuantity)x Gesamtmenge")
-                }
-                .font(.caption.weight(.semibold))
-                .foregroundColor(AppColors.secondaryText(for: colorScheme))
-
-                ForEach(summaryItems) { item in
-                    let itemLayout = dynamicTypeSize.isAccessibilitySize
-                        ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6))
-                        : AnyLayout(HStackLayout(alignment: .top, spacing: 8))
-                    itemLayout {
-                        Text(item.item.name)
-                            .font(.subheadline.weight(.semibold))
-                            .foregroundColor(AppColors.text(for: colorScheme))
-                            .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 2)
-                            .fixedSize(horizontal: false, vertical: true)
-                        if !dynamicTypeSize.isAccessibilitySize { Spacer(minLength: 8) }
-                        Text("x\(item.quantity) · \(String(format: "EUR %.2f", item.effectiveUnitPrice * Double(item.quantity)))")
-                            .font(.caption.weight(.semibold))
-                            .foregroundColor(AppColors.secondaryText(for: colorScheme))
-                    }
-                }
-
-                if items.count > summaryItems.count {
-                    Text("+\(items.count - summaryItems.count) weitere Artikel")
-                        .font(.caption)
-                        .foregroundColor(AppColors.secondaryText(for: colorScheme))
-                }
-
-                Divider()
-                    .overlay(AppColors.accent(for: colorScheme).opacity(0.12))
-
-                HStack {
-                    Text("Gesamt")
-                        .font(.subheadline.weight(.bold))
-                        .foregroundColor(AppColors.text(for: colorScheme))
-                    Spacer()
-                    Text(String(format: "EUR %.2f", totalPrice))
-                        .font(.headline.weight(.bold))
-                        .foregroundColor(AppColors.accent(for: colorScheme))
-                }
-            }
-            .padding(14)
-            .background(AppColors.secondaryBackground(for: colorScheme))
-            .overlay(
-                RoundedRectangle(cornerRadius: SkydownLayout.denseRadius, style: .continuous)
-                    .stroke(AppColors.accent(for: colorScheme).opacity(0.12), lineWidth: 1)
-            )
-            .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.denseRadius, style: .continuous))
-
-            Text(AppLocalized.text("cart.confirm.safety_hint", fallback: "Secure flow, clear feedback, and support when needed."))
-                .font(.caption.weight(.medium))
-                .foregroundColor(AppColors.secondaryText(for: colorScheme))
-
-            let actionLayout = dynamicTypeSize.isAccessibilitySize
-                ? AnyLayout(VStackLayout(spacing: 12))
-                : AnyLayout(HStackLayout(spacing: 12))
-            actionLayout {
-                SkydownBrandActionButton(
-                    title: AppLocalized.text("common.cancel", fallback: "Cancel"),
-                    accent: AppColors.accent(for: colorScheme),
-                    colorScheme: colorScheme,
-                    role: .muted,
-                    isEnabled: !isSubmitting,
-                    font: .subheadline.weight(.semibold),
-                    cornerRadius: SkydownLayout.denseRadius,
-                    verticalPadding: 14,
-                    expandToFullWidth: true,
-                    action: onCancel
-                )
-                .frame(maxWidth: .infinity, alignment: .leading)
-
-                SkydownBrandActionButton(
-                    title: isZeroCostOrder
-                        ? "Bestellung bestaetigen"
-                        : (isHostedCheckout ? "Sicher fortfahren" : "Bestellung senden"),
-                    accent: AppColors.accent(for: colorScheme),
-                    colorScheme: colorScheme,
-                    isLoading: isSubmitting,
-                    font: .subheadline.weight(.bold),
-                    cornerRadius: SkydownLayout.denseRadius,
-                    verticalPadding: 14,
-                    expandToFullWidth: true,
-                    action: onConfirm
-                )
-                .frame(maxWidth: .infinity, alignment: .leading)
-            }
-            }
-            .padding(.horizontal, 20)
-            .padding(.top, 20)
-            .padding(.bottom, SkydownLayout.cardPadding)
-            }
-            .background(AppColors.cardBackground(for: colorScheme))
-            .navigationTitle(AppLocalized.text("cart.confirm.title", fallback: "Confirm order"))
-            .navigationBarTitleDisplayMode(.inline)
-            .skydownNavigationChrome(colorScheme: colorScheme)
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    SkydownBrandActionButton(
-                        title: AppLocalized.text("common.done", fallback: "Done"),
-                        accent: AppColors.accent(for: colorScheme),
-                        colorScheme: colorScheme,
-                        role: .muted,
-                        isEnabled: !isSubmitting,
-                        font: .subheadline.weight(.semibold),
-                        cornerRadius: SkydownLayout.denseRadius,
-                        verticalPadding: 8,
-                        expandToFullWidth: false,
-                        action: onCancel
-                    )
-                }
-            }
-        }
-    }
-}
 
 private struct CartCheckoutSafetyZone: View {
     let colorScheme: ColorScheme

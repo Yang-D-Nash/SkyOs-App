@@ -20,17 +20,13 @@ struct DirectChatInboxRow: View {
     private var status: String {
         if chat.status == "blocked" { return "Blockiert" }
         if chat.status == "pending" { return chat.incoming ? "Möchte mit dir schreiben" : "Wartet auf Annahme" }
-        return chat.status == "active" ? (hasDraft ? "Entwurf" : "Gespräch öffnen") : "Status unbekannt"
+        return chat.status == "active" ? (hasDraft ? "Entwurf" : "") : "Status unbekannt"
     }
-    private var statusIcon: String {
-        if chat.status == "blocked" { return "hand.raised" }
-        if chat.status == "pending" { return chat.incoming ? "envelope" : "clock" }
-        return chat.status == "active" ? (hasDraft ? "pencil" : "bubble.left") : "questionmark.circle"
-    }
+    private var detail: String { status.isEmpty ? "@\(chat.peer.handle)" : "\(status) · @\(chat.peer.handle)" }
     var body: some View {
         HStack(spacing: 12) {
             ZStack {
-                Circle().fill(AppColors.accent(for: scheme).opacity(0.14))
+                Circle().fill(AppColors.accent(for: scheme).opacity(0.08))
                 if chat.status == "blocked" {
                     Image(systemName: "hand.raised.fill").foregroundStyle(.secondary)
                 } else {
@@ -51,12 +47,11 @@ struct DirectChatInboxRow: View {
                         .font(.caption2).foregroundStyle(.secondary)
                         .accessibilityLabel("Letzte Aktivität \(chat.updatedAt.formatted(date: .abbreviated, time: .shortened))")
                 } }
-                Label(status, systemImage: statusIcon).font(.subheadline)
+                Text(detail).font(.subheadline).lineLimit(typeSize.isAccessibilitySize ? nil : 2)
                     .foregroundStyle(hasDraft && chat.status == "active" ? AppColors.accent(for: scheme) : .secondary)
-                Text("@\(chat.peer.handle)").font(.caption).foregroundStyle(.secondary).lineLimit(1)
             }
         }
-        .padding(.vertical, 12)
+        .padding(.vertical, 6)
         .accessibilityElement(children: .combine)
     }
 }

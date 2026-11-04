@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- System-owned splash: no extra activity, renderer, keep-on-screen gate or delay. -->
+    <style name="Theme.Skydown" parent="Theme.Skydown.Base">
+        <item name="android:windowSplashScreenBackground">@color/skydown_launch_background</item>
+    </style>
+</resources>

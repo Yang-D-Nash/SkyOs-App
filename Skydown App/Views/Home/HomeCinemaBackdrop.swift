@@ -46,6 +46,9 @@ struct HomeCinemaBackdrop: View {
                 }
             }
             .overlay {
+                if SkydownHomeRivePilot.enabled { HomeRiveLightWorld() }
+            }
+            .overlay {
                 LinearGradient(stops: [
                     .init(color: .black.opacity(0.55), location: 0),
                     .init(color: .black.opacity(0.10), location: 0.28),

@@ -16,6 +16,7 @@ struct SkydownPremiumTextInput: View {
     var maxLines: Int = 1
     var accessibilityIdentifier: String? = nil
     var textContentType: UITextContentType? = nil
+    var errorMessage: String? = nil
 
     @FocusState private var isFocused: Bool
 
@@ -64,7 +65,7 @@ struct SkydownPremiumTextInput: View {
                     .modifier(SkydownOptionalAccessibilityIdentifier(identifier: accessibilityIdentifier))
             }
             .modifier(SkydownFieldSurface(
-                colorScheme: colorScheme, isFocused: isFocused,
+                colorScheme: colorScheme, isFocused: isFocused, errorMessage: errorMessage,
                 verticalPadding: isMultiline ? SkydownLayout.inlineSurfacePadding : nil,
                 accent: resolvedAccent
             ))

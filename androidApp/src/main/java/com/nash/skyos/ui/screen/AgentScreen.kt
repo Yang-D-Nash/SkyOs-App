@@ -78,7 +78,6 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -108,8 +107,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.media3.common.MediaItem
-import androidx.media3.ui.PlayerView
+import com.nash.skyos.ui.component.AgentInlineMediaPlayer
 import androidx.core.text.HtmlCompat
 import com.nash.skyos.data.AiMembershipCoordinator
 import com.nash.skyos.data.AiMembershipUiState
@@ -122,8 +120,8 @@ import com.nash.skyos.ui.component.BrandActionButton
 import com.nash.skyos.ui.component.BrandStatusChip
 import com.nash.skyos.ui.component.AiConversationSessionStrip
 import com.nash.skyos.ui.component.AiConversationSessionsSheet
+import com.nash.skyos.ui.component.AiConversationRenameDraftSaver
 import com.nash.skyos.ui.component.SkydownCard
-import com.nash.skyos.ui.component.SkydownPremiumCircularProgress
 import com.nash.skyos.ui.component.SkydownPremiumIconAction
 import com.nash.skyos.ui.component.SkydownPremiumLinearProgress
 import com.nash.skyos.ui.component.SkydownPremiumSheetDragHandle
@@ -149,6 +147,8 @@ import com.nash.skyos.ui.theme.skydownAccent
 import com.nash.skyos.ui.theme.skydownAccentMystic
 import com.nash.skyos.ui.model.AgentAutomationScope
 import com.nash.skyos.ui.model.AgentInteractionPhase
+import com.nash.skyos.ui.model.AiConversationActionContext
+import com.nash.skyos.ui.model.AiConversationRenameDraft
 import com.nash.skyos.ui.model.AgentExecutionMode
 import com.nash.skyos.ui.model.AiExperienceLevel
 import com.nash.skyos.ui.model.AgentMessage
@@ -191,7 +191,13 @@ fun AgentScreen(
     var showTasksSheet by rememberSaveable { mutableStateOf(false) }
     var showNotesSheet by rememberSaveable { mutableStateOf(false) }
     var showSessionsSheet by rememberSaveable { mutableStateOf(false) }
-    var renameDraft by rememberSaveable { mutableStateOf("") }
+    var pendingDeleteContext by remember { mutableStateOf<AiConversationActionContext?>(null) }
+    val historyActionContext = AiConversationActionContext("agent:${uiState.accountRevision}", uiState.activeSessionId)
+    LaunchedEffect(historyActionContext) {
+        if (pendingDeleteContext != historyActionContext) pendingDeleteContext = null
+    }
+    var renameEditor by rememberSaveable(stateSaver = AiConversationRenameDraftSaver) { mutableStateOf(AiConversationRenameDraft()) }
+    val renameDraft = renameEditor.synchronizing(historyActionContext, uiState.activeSessionTitle).text
     val promptSheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val activeSessionSummary = uiState.sessions.firstOrNull { it.sessionId == uiState.activeSessionId }
     val activeSessionSubtitle = when (activeSessionSummary?.promptCount ?: 0) {
@@ -230,7 +236,7 @@ fun AgentScreen(
     var localFeedbackMessage by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(uiState.accountRevision) {
         if (uiState.accountRevision > 0) {
-            inputAttachments = emptyList(); selectedNote = null; localFeedbackMessage = null; renameDraft = ""
+            inputAttachments = emptyList(); selectedNote = null; localFeedbackMessage = null; renameEditor = AiConversationRenameDraft()
             showPromptComposer = false; showTasksSheet = false; showNotesSheet = false; showSessionsSheet = false
             promptComposerAwaitingResult = false; isPreparingAgentSend = false
         }
@@ -324,7 +330,7 @@ fun AgentScreen(
         }
     }
     LaunchedEffect(uiState.activeSessionId, uiState.activeSessionTitle) {
-        renameDraft = uiState.activeSessionTitle
+        renameEditor = renameEditor.synchronizing(historyActionContext, uiState.activeSessionTitle)
     }
     LaunchedEffect(uiState.usageSnapshot?.warningLevel) {
         if (!hasAutoUpgradePrompted && uiState.usageSnapshot?.warningLevel == "critical") {
@@ -499,7 +505,7 @@ fun AgentScreen(
                             showsManagementActions = true,
                             onOpenSessions = { showSessionsSheet = true },
                             onRefreshChat = viewModel::refreshActiveConversation,
-                            onDeleteChat = viewModel::deleteActiveConversation,
+                            onDeleteChat = { pendingDeleteContext = historyActionContext },
                         )
                         AgentTheaterPhaseStrip(phase = uiState.agentPhase)
                     }
@@ -840,27 +846,50 @@ fun AgentScreen(
             if (showSessionsSheet) {
                 AiConversationSessionsSheet(
                     title = stringResource(R.string.agent_sessions_title),
+                    contextKey = "agent:${uiState.accountRevision}",
                     sessions = uiState.sessions,
                     activeSessionId = uiState.activeSessionId,
                     renameDraft = renameDraft,
                     accent = MaterialTheme.colorScheme.tertiary,
                     enabled = !uiState.agentPhase.shouldBlockComposerChrome,
-                    onRenameDraftChanged = { renameDraft = it },
+                    onRenameDraftChanged = { renameEditor = renameEditor.synchronizing(historyActionContext, uiState.activeSessionTitle).editing(it) },
                     onDismiss = { showSessionsSheet = false },
                     onSelectSession = { sessionId ->
-                        viewModel.openConversation(sessionId)
-                        showSessionsSheet = false
+                        if (viewModel.openConversation(sessionId)) showSessionsSheet = false
                     },
                     onRenameActiveSession = {
-                        viewModel.renameActiveConversation(renameDraft)
-                        showSessionsSheet = false
+                        val latest = viewModel.uiState.value
+                        val current = AiConversationActionContext("agent:${latest.accountRevision}", latest.activeSessionId)
+                        if (!historyActionContext.allows(current, latest.agentPhase.shouldBlockComposerChrome)) false else {
+                            val editor = renameEditor.synchronizing(current, latest.activeSessionTitle)
+                            val applied = viewModel.renameActiveConversation(editor.text)
+                            if (applied) renameEditor = editor.acceptingLocalTitle(viewModel.uiState.value.activeSessionTitle, editor.text, current)
+                            applied
+                        }
                     },
                     onDeleteActiveSession = {
-                        viewModel.deleteActiveConversation()
-                        showSessionsSheet = false
+                        pendingDeleteContext = historyActionContext
                     },
                 )
             }
+        }
+        pendingDeleteContext?.let { pending ->
+            androidx.compose.material3.AlertDialog(onDismissRequest = { pendingDeleteContext = null },
+                title = { Text(stringResource(R.string.ai_session_delete)) },
+                text = { Text(uiState.activeSessionTitle) },
+                confirmButton = {
+                    androidx.compose.material3.TextButton(enabled = pending.allows(historyActionContext, uiState.agentPhase.shouldBlockComposerChrome),
+                        onClick = {
+                            val latest = viewModel.uiState.value
+                            val current = AiConversationActionContext("agent:${latest.accountRevision}", latest.activeSessionId)
+                            if (pending.allows(current, latest.agentPhase.shouldBlockComposerChrome) && viewModel.deleteActiveConversation()) {
+                                showSessionsSheet = false
+                            }
+                            pendingDeleteContext = null
+                        }) { Text(stringResource(R.string.ai_session_delete), color = MaterialTheme.colorScheme.error) }
+                }, dismissButton = { androidx.compose.material3.TextButton(onClick = { pendingDeleteContext = null }) {
+                    Text(stringResource(R.string.common_cancel))
+                } })
         }
         if (membershipState.isOpen) {
             AiMembershipSheet(
@@ -1129,25 +1158,19 @@ private fun AgentEmptyStateHeader() {
         title = stringResource(R.string.agent_empty_header_title),
         message = stringResource(R.string.agent_empty_header_subtitle),
         world = SkydownAtmosphereWorld.Intelligence,
-    ) {
-        Text(
-            text = "Memory Layer · 30 Tage pro Konto.",
-            style = MaterialTheme.typography.labelMedium,
-            fontWeight = FontWeight.SemiBold,
-            color = MaterialTheme.colorScheme.tertiary.copy(alpha = 0.9f),
-        )
-    }
+    )
 }
 
 @Composable
 private fun AgentTheaterPhaseStrip(
     phase: AgentInteractionPhase,
 ) {
-    val stage = phase.theaterStageLabel()
-    val detail = phase.composerStatusLabel ?: "Bereit fuer deinen naechsten Intent."
-    val accent = when (stage) {
-        "Intent" -> MaterialTheme.colorScheme.primary
-        "Execution" -> MaterialTheme.colorScheme.tertiary
+    val stageResource = phase.theaterStageLabel()
+    val stage = stringResource(stageResource)
+    val detail = phase.composerStatusLabel ?: stringResource(R.string.agent_session_ready_for_intent)
+    val accent = when (stageResource) {
+        R.string.agent_phase_intent -> MaterialTheme.colorScheme.primary
+        R.string.agent_phase_execution -> MaterialTheme.colorScheme.tertiary
         else -> MaterialTheme.colorScheme.secondary
     }
     Row(
@@ -1179,24 +1202,24 @@ private fun AgentTheaterPhaseStrip(
             text = detail,
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.78f),
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f),
         )
     }
 }
 
-private fun AgentInteractionPhase.theaterStageLabel(): String = when (this) {
+@androidx.annotation.StringRes
+private fun AgentInteractionPhase.theaterStageLabel(): Int = when (this) {
     AgentInteractionPhase.Idle,
     AgentInteractionPhase.AwaitingConfirmation,
     AgentInteractionPhase.AwaitingExternalAuth,
-    AgentInteractionPhase.WaitingReconnect -> "Intent"
+    AgentInteractionPhase.WaitingReconnect -> R.string.agent_phase_intent
 
     AgentInteractionPhase.Planning,
     AgentInteractionPhase.WebhookPending,
     AgentInteractionPhase.ExternalRunning,
     AgentInteractionPhase.Executing,
     AgentInteractionPhase.ToolPending,
-    AgentInteractionPhase.OwnerDiagnostic -> "Execution"
+    AgentInteractionPhase.OwnerDiagnostic -> R.string.agent_phase_execution
 
     AgentInteractionPhase.ExternalFailed,
     AgentInteractionPhase.ExternalCompleted,
@@ -1206,7 +1229,7 @@ private fun AgentInteractionPhase.theaterStageLabel(): String = when (this) {
     AgentInteractionPhase.Blocked,
     AgentInteractionPhase.Failed,
     AgentInteractionPhase.Retryable,
-    AgentInteractionPhase.Cancelled -> "Resolution"
+    AgentInteractionPhase.Cancelled -> R.string.agent_phase_resolution
 }
 
 @Composable
@@ -2484,6 +2507,9 @@ private fun AgentMessageBubble(
 ) {
     val context = LocalContext.current
     val isUser = message.role == AgentMessageRole.User
+    val replyActivity = com.nash.skyos.ui.model.AiReplyActivityPresentation.resolve(assistant = !isUser,
+        streaming = message.isStreaming && message.resultType != AgentResultType.Error,
+        hasText = message.text.isNotBlank(), progressRecord = message.resultType == AgentResultType.Progress)
     val bubbleShape = RoundedCornerShape(
         topStart = SkydownUiTokens.cardCornerRadius,
         topEnd = SkydownUiTokens.cardCornerRadius,
@@ -2534,23 +2560,9 @@ private fun AgentMessageBubble(
                 color = if (isUser) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.tertiary,
             )
 
-            if (message.resultType == AgentResultType.Progress || (message.isStreaming && message.text.isBlank())) {
-                Row(
-                    modifier = Modifier.padding(top = 10.dp),
-                    horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingPill),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    SkydownPremiumCircularProgress(
-                        modifier = Modifier.size(16.dp),
-                        accent = MaterialTheme.colorScheme.tertiary,
-                        strokeWidth = 2.dp,
-                    )
-                    Text(
-                        text = stringResource(R.string.agent_streaming_status),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.72f),
-                    )
-                }
+            if (replyActivity.isPlaceholder) {
+                com.nash.skyos.ui.component.AiReplyActivityIndicator(replyActivity,
+                    stringResource(R.string.agent_streaming_status), MaterialTheme.colorScheme.tertiary)
             } else {
                 if (!isUser && message.resultType == AgentResultType.Error) Text(
                     "Abschluss nicht bestätigt", style = MaterialTheme.typography.titleSmall,
@@ -2574,10 +2586,8 @@ private fun AgentMessageBubble(
                     )
                 }
 
-                if (!isUser && message.isStreaming) Text(
-                    "Antwort entsteht noch · bisheriger Text ist noch nicht vollständig",
-                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+                if (replyActivity == com.nash.skyos.ui.model.AiReplyActivityPresentation.Partial)
+                    com.nash.skyos.ui.component.AiReplyActivityIndicator(replyActivity, "", MaterialTheme.colorScheme.tertiary)
                 if (!isUser) {
                     AgentStructuredResults(
                         results = message.results,
@@ -2847,38 +2857,6 @@ private fun AgentAudioResultCard(result: AgentResultEntry) {
             AgentFallbackResultText(result)
         }
     }
-}
-
-@Composable
-private fun AgentInlineMediaPlayer(
-    url: String,
-    modifier: Modifier = Modifier,
-) {
-    val context = LocalContext.current
-    val player = remember(url) {
-        com.nash.skyos.data.createSkydownMediaPlayer(context, com.nash.skyos.data.SkydownMediaAudio.Video).apply {
-            setMediaItem(MediaItem.fromUri(url))
-            prepare()
-            playWhenReady = false
-        }
-    }
-    DisposableEffect(player) {
-        onDispose {
-            player.release()
-        }
-    }
-    AndroidView(
-        modifier = modifier.background(Color.Black),
-        factory = { playerContext ->
-            PlayerView(playerContext).apply {
-                useController = true
-                this.player = player
-            }
-        },
-        update = { view ->
-            view.player = player
-        },
-    )
 }
 
 @Composable

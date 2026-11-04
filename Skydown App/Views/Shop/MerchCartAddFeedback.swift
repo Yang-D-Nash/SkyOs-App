@@ -4,22 +4,27 @@ import UIKit
 /// Post-add feedback, never an extra purchase or pre-add confirmation step.
 struct MerchCartAddFeedback: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var confirmationPolicy = MerchCartConfirmationPolicy()
     let state: MerchCartAddState
     let colorScheme: ColorScheme
     let onContinueShopping: () -> Void
     let onGoToCart: () -> Void
 
     var body: some View {
-        Group {
+        VStack(alignment: .leading, spacing: 0) {
         switch state {
         case .idle, .adding:
             EmptyView()
         case .added:
             VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingPill) {
-                Label(AppLocalized.text("shop.cart.add.success.title", fallback: "Im Warenkorb"),
-                      systemImage: "checkmark.circle.fill")
-                    .font(.subheadline.weight(.bold))
-                    .foregroundStyle(AppColors.accent(for: colorScheme))
+                HStack(spacing: SkydownLayout.stackSpacingMicro) {
+                    SkydownLottieAccent(kind: .confirmation, tint: AppColors.accent(for: colorScheme),
+                        active: confirmationPolicy.allowsAnimation(isAdded: true))
+                        .frame(width: 20, height: 20)
+                    Text(AppLocalized.text("shop.cart.add.success.title", fallback: "Im Warenkorb"))
+                        .font(.subheadline.weight(.bold))
+                        .foregroundStyle(AppColors.accent(for: colorScheme))
+                }
                 Text(AppLocalized.text("shop.cart.add.success.detail",
                      fallback: "Deine Auswahl ist gespeichert. Bezahlt wird erst im Checkout."))
                     .font(.caption)
@@ -41,9 +46,12 @@ struct MerchCartAddFeedback: View {
             .transition(.identity)
         case .failed(let message):
             VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingMicro) {
-                Label(AppLocalized.text("shop.cart.add.failure.title", fallback: "Nicht hinzugefügt"),
-                      systemImage: "exclamationmark.circle")
-                    .font(.subheadline.weight(.bold))
+                HStack(spacing: SkydownLayout.stackSpacingMicro) {
+                    SkydownLottieAccent(kind: .attention, tint: AppColors.error(for: colorScheme))
+                        .frame(width: 20, height: 20)
+                    Text(AppLocalized.text("shop.cart.add.failure.title", fallback: "Nicht hinzugefügt"))
+                        .font(.subheadline.weight(.bold))
+                }
                 Text(message).font(.caption).fixedSize(horizontal: false, vertical: true)
                 SkydownBrandActionButton(
                     title: AppLocalized.text("shop.cart.add.action.open_cart", fallback: "Zum Warenkorb"),
@@ -58,7 +66,10 @@ struct MerchCartAddFeedback: View {
         }
         .animation(reduceMotion ? nil : SkydownMotion.statusTransition, value: state)
         .transition(.identity)
+        .onAppear { confirmationPolicy.appear(isAdded: state == .added) }
+        .onDisappear { confirmationPolicy.disappear() }
         .onChange(of: state) { _, next in
+            confirmationPolicy.observe(isAdded: next == .added)
             guard UIAccessibility.isVoiceOverRunning else { return }
             switch next {
             case .added:
@@ -90,6 +101,9 @@ extension MerchCartAddFailure {
         case .storage:
             AppLocalized.text("shop.cart.add.storage_error",
                 fallback: "Die Auswahl konnte nicht sicher gespeichert werden. Dein bisheriger Warenkorb bleibt erhalten. Bitte erneut versuchen.")
+        case .priceChanged:
+            AppLocalized.text("shop.cart.add.price_changed",
+                fallback: "Der Preis dieser Variante hat sich geändert. Öffne den Warenkorb und entferne den alten Eintrag, bevor du die Variante zum aktuellen Preis neu hinzufügst. Nichts wurde geändert.")
         case .selection(let message): message
         }
     }

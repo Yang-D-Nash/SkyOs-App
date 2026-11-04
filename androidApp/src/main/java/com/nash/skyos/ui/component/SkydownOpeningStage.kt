@@ -20,6 +20,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
@@ -47,6 +48,10 @@ fun SkydownOpeningStage(title: String, message: String) {
         SkydownWorldPhoto(imageRes = R.drawable.skydown_street_arrival,
             modifier = Modifier.fillMaxWidth().height((if (large) SkydownCinemaTokens.worldPhotoAccessibleHeight
                 else SkydownCinemaTokens.worldPhotoHeight).dp).align(Alignment.TopCenter))
+        SkydownLottieAccent(SkydownLottieCue.Horizon, MaterialTheme.colorScheme.primary,
+            Modifier.fillMaxWidth().padding(top = (SkydownCinemaTokens.worldStagePadding + (if (large)
+                SkydownCinemaTokens.openingAccessibleImageRoom else SkydownCinemaTokens.openingImageRoom)).dp)
+                .height(SkydownCinemaTokens.worldLogoHeight.dp).align(Alignment.TopCenter).alpha(0.65f))
         Column(Modifier.fillMaxWidth().padding(SkydownCinemaTokens.worldStagePadding.dp),
             verticalArrangement = Arrangement.spacedBy(SkydownCinemaTokens.worldStageSpacing.dp)) {
             Spacer(Modifier.height((if (large) SkydownCinemaTokens.openingAccessibleImageRoom

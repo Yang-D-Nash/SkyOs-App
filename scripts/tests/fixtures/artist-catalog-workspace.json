@@ -1,0 +1,96 @@
+{
+  "schemaVersion": 1,
+  "note": "Presentation policies only. Totals/status are simulated caller inputs, not server or playback results.",
+  "scenarios": [
+    {
+      "id": "switch-and-return-retains-window",
+      "contextID": "artist-A",
+      "defaultTotal": 22,
+      "actions": [
+        {"kind": "observe", "expected": {"contextID": "artist-A", "pane": "songs", "trackLimit": 4, "visibleCount": 4}},
+        {"kind": "more", "total": 22, "expected": {"contextID": "artist-A", "pane": "songs", "trackLimit": 10, "visibleCount": 10}},
+        {"kind": "select", "pane": "videos", "expected": {"contextID": "artist-A", "pane": "videos", "trackLimit": 10, "visibleCount": 10}},
+        {"kind": "select", "pane": "songs", "expected": {"contextID": "artist-A", "pane": "songs", "trackLimit": 10, "visibleCount": 10}},
+        {"kind": "more", "total": 22, "expected": {"contextID": "artist-A", "pane": "songs", "trackLimit": 16, "visibleCount": 16}},
+        {"kind": "fewer", "expected": {"contextID": "artist-A", "pane": "songs", "trackLimit": 4, "visibleCount": 4}}
+      ]
+    },
+    {
+      "id": "same-stable-context-and-rename",
+      "contextID": "artist-stable-id",
+      "defaultTotal": 12,
+      "actions": [
+        {"kind": "select", "pane": "videos", "expected": {"contextID": "artist-stable-id", "pane": "videos", "trackLimit": 4, "visibleCount": 4}},
+        {"kind": "more", "total": 12, "expected": {"contextID": "artist-stable-id", "pane": "videos", "trackLimit": 10, "visibleCount": 10}},
+        {"kind": "enter", "contextID": "artist-stable-id", "displayName": "Renamed artist", "expected": {"contextID": "artist-stable-id", "pane": "videos", "trackLimit": 10, "visibleCount": 10}},
+        {"kind": "enter", "contextID": "artist-stable-id", "displayName": "Renamed again", "expected": {"contextID": "artist-stable-id", "pane": "videos", "trackLimit": 10, "visibleCount": 10}}
+      ]
+    },
+    {
+      "id": "artist-a-b-a-resets-without-history-cache",
+      "contextID": "artist-A",
+      "defaultTotal": 30,
+      "actions": [
+        {"kind": "more", "total": 30, "expected": {"contextID": "artist-A", "pane": "songs", "trackLimit": 10, "visibleCount": 10}},
+        {"kind": "select", "pane": "videos", "expected": {"contextID": "artist-A", "pane": "videos", "trackLimit": 10, "visibleCount": 10}},
+        {"kind": "enter", "contextID": "artist-B", "expected": {"contextID": "artist-B", "pane": "songs", "trackLimit": 4, "visibleCount": 4}},
+        {"kind": "select", "pane": "videos", "expected": {"contextID": "artist-B", "pane": "videos", "trackLimit": 4, "visibleCount": 4}},
+        {"kind": "enter", "contextID": "artist-A", "expected": {"contextID": "artist-A", "pane": "songs", "trackLimit": 4, "visibleCount": 4}}
+      ]
+    },
+    {
+      "id": "empty-loading-error-do-not-rewrite-selection",
+      "contextID": "artist-A",
+      "defaultTotal": 20,
+      "actions": [
+        {"kind": "more", "total": 20, "expected": {"contextID": "artist-A", "pane": "songs", "trackLimit": 10, "visibleCount": 10}},
+        {"kind": "select", "pane": "videos", "expected": {"contextID": "artist-A", "pane": "videos", "trackLimit": 10, "visibleCount": 10}},
+        {"kind": "observe", "status": "loading", "total": 0, "expected": {"contextID": "artist-A", "pane": "videos", "trackLimit": 10, "visibleCount": 0}},
+        {"kind": "observe", "status": "error", "total": 0, "expected": {"contextID": "artist-A", "pane": "videos", "trackLimit": 10, "visibleCount": 0}},
+        {"kind": "more", "total": 0, "expected": {"contextID": "artist-A", "pane": "videos", "trackLimit": 10, "visibleCount": 0}},
+        {"kind": "observe", "status": "loaded-empty", "total": 0, "expected": {"contextID": "artist-A", "pane": "videos", "trackLimit": 10, "visibleCount": 0}},
+        {"kind": "observe", "status": "loaded", "total": 3, "expected": {"contextID": "artist-A", "pane": "videos", "trackLimit": 10, "visibleCount": 3}},
+        {"kind": "more", "total": 3, "expected": {"contextID": "artist-A", "pane": "videos", "trackLimit": 10, "visibleCount": 3}},
+        {"kind": "observe", "status": "loaded", "total": 20, "expected": {"contextID": "artist-A", "pane": "videos", "trackLimit": 10, "visibleCount": 10}}
+      ]
+    },
+    {
+      "id": "more-fewer-and-negative-boundaries",
+      "contextID": "artist-A",
+      "defaultTotal": 11,
+      "actions": [
+        {"kind": "observe", "total": -1, "expected": {"contextID": "artist-A", "pane": "songs", "trackLimit": 4, "visibleCount": 0}},
+        {"kind": "more", "total": -99, "expected": {"contextID": "artist-A", "pane": "songs", "trackLimit": 4, "visibleCount": 0}},
+        {"kind": "more", "total": 5, "expected": {"contextID": "artist-A", "pane": "songs", "trackLimit": 5, "visibleCount": 5}},
+        {"kind": "more", "total": 11, "expected": {"contextID": "artist-A", "pane": "songs", "trackLimit": 11, "visibleCount": 11}},
+        {"kind": "more", "total": 11, "expected": {"contextID": "artist-A", "pane": "songs", "trackLimit": 11, "visibleCount": 11}},
+        {"kind": "fewer", "expected": {"contextID": "artist-A", "pane": "songs", "trackLimit": 4, "visibleCount": 4}},
+        {"kind": "fewer", "total": 2, "expected": {"contextID": "artist-A", "pane": "songs", "trackLimit": 4, "visibleCount": 2}}
+      ]
+    },
+    {
+      "id": "defensive-restore-and-stale-context",
+      "contextID": "artist-current",
+      "defaultTotal": 20,
+      "actions": [
+        {"kind": "restore", "contextID": "artist-current", "paneRaw": "videos", "restoredLimit": 16, "expected": {"contextID": "artist-current", "pane": "videos", "trackLimit": 16, "visibleCount": 16}},
+        {"kind": "enter", "contextID": "artist-current", "expected": {"contextID": "artist-current", "pane": "videos", "trackLimit": 16, "visibleCount": 16}},
+        {"kind": "restore", "contextID": "artist-current", "paneRaw": "bad-pane", "restoredLimit": -10, "expected": {"contextID": "artist-current", "pane": "songs", "trackLimit": 4, "visibleCount": 4}},
+        {"kind": "restore", "contextID": "artist-current", "paneRaw": null, "restoredLimit": null, "expected": {"contextID": "artist-current", "pane": "songs", "trackLimit": 4, "visibleCount": 4}},
+        {"kind": "restore", "contextID": "artist-old", "paneRaw": "videos", "restoredLimit": 10, "expected": {"contextID": "artist-old", "pane": "videos", "trackLimit": 10, "visibleCount": 10}},
+        {"kind": "enter", "contextID": "artist-current", "expected": {"contextID": "artist-current", "pane": "songs", "trackLimit": 4, "visibleCount": 4}}
+      ]
+    },
+    {
+      "id": "portable-signed-int-limit",
+      "contextID": "artist-A",
+      "defaultTotal": 2147483647,
+      "actions": [
+        {"kind": "restore", "contextID": "artist-A", "paneRaw": "videos", "restoredLimit": 2147483645, "expected": {"contextID": "artist-A", "pane": "videos", "trackLimit": 2147483645, "visibleCount": 2147483645}},
+        {"kind": "more", "total": 2147483647, "expected": {"contextID": "artist-A", "pane": "videos", "trackLimit": 2147483647, "visibleCount": 2147483647}},
+        {"kind": "more", "total": 2147483647, "expected": {"contextID": "artist-A", "pane": "videos", "trackLimit": 2147483647, "visibleCount": 2147483647}},
+        {"kind": "fewer", "expected": {"contextID": "artist-A", "pane": "videos", "trackLimit": 4, "visibleCount": 4}}
+      ]
+    }
+  ]
+}

@@ -9,12 +9,15 @@ import Foundation
     var clears = 0
     var generation: UInt64 = 0
     var lastStartPosition: TimeInterval = 0
+    private var retainedURL: URL?
+    func retains(url: URL) -> Bool { retainedURL == url }
     func play(url: URL, generation: UInt64, startPosition: TimeInterval) {
+        retainedURL = url
         loads += 1; self.generation = generation; lastStartPosition = startPosition; position = startPosition
     }
     func resume(generation: UInt64) { resumes += 1; self.generation = generation }
     func pause() { pauses += 1 }
-    func clear() { clears += 1; position = 0 }
+    func clear() { clears += 1; position = 0; retainedURL = nil }
     func emit(_ event: MusicPreviewEvent, generation: UInt64? = nil) { onEvent?(event, generation ?? self.generation) }
 }
 

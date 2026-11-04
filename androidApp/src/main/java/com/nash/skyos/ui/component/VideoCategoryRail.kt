@@ -1,18 +1,14 @@
 package com.nash.skyos.ui.component
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.size
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.animation.Crossfade
-import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.nash.skyos.R
@@ -25,23 +21,28 @@ fun VideoCategoryRail(videos: List<VideoHubItem>, selection: String, onSelect: (
         listOf(selection).filter { it.isNotBlank() }).distinct()
     val known = listOf("music", "performance", "backstage", "film")
     val categories = listOf("") + known.filter { it in available } + available.filter { it !in known }.sorted()
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        categories.forEach { id ->
-            val title = when (id) {
-                "" -> stringResource(R.string.media_catalog_all)
-                "music" -> stringResource(R.string.media_category_music)
-                "performance" -> stringResource(R.string.media_category_performance)
-                "backstage" -> stringResource(R.string.media_category_backstage)
-                "film" -> stringResource(R.string.media_category_film)
-                else -> id
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val columns = if (!constraints.hasBoundedWidth || LocalDensity.current.fontScale >= 1.3f) 1 else
+            ((maxWidth.value + VideoCategoryChoiceTokens.spacing) /
+                (VideoCategoryChoiceTokens.columnMinimum + VideoCategoryChoiceTokens.spacing)).toInt().coerceIn(1, categories.size)
+        Column(verticalArrangement = Arrangement.spacedBy(VideoCategoryChoiceTokens.spacing.dp)) {
+            categories.chunked(columns).forEach { group ->
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(VideoCategoryChoiceTokens.spacing.dp)) {
+                    group.forEach { id ->
+                        val title = when (id) {
+                            "" -> stringResource(R.string.media_catalog_all)
+                            "music" -> stringResource(R.string.media_category_music)
+                            "performance" -> stringResource(R.string.media_category_performance)
+                            "backstage" -> stringResource(R.string.media_category_backstage)
+                            "film" -> stringResource(R.string.media_category_film)
+                            else -> id
+                        }
+                        val count = if (id.isEmpty()) videos.size else videos.count { it.catalogCategory.trim() == id }
+                        VideoCategoryChoice(title, count, selection == id, { onSelect(id) }, Modifier.weight(1f))
+                    }
+                    repeat(columns - group.size) { Spacer(Modifier.weight(1f)) }
+                }
             }
-            val count = if (id.isEmpty()) videos.size else videos.count { it.catalogCategory.trim() == id }
-            FilterChip(selected = selection == id, onClick = { onSelect(id) },
-                leadingIcon = { Crossfade(selection == id, animationSpec = skydownCrossfadeSpec(), label = "videoCategorySelection") { selected ->
-                    Icon(Icons.Default.Check, contentDescription = null,
-                        tint = if (selected) androidx.compose.material3.MaterialTheme.colorScheme.primary else Color.Transparent)
-                } },
-                label = { Text("$title · $count") }, modifier = Modifier.heightIn(min = 48.dp))
         }
     }
 }

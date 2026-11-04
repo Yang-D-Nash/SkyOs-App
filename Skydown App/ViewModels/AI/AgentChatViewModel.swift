@@ -233,6 +233,10 @@ final class AgentChatViewModel: ObservableObject {
     private var workflowStatusTask: Task<Void, Never>?
     private var remoteHydrationTask: Task<Void, Never>?
     let historyWindow: AIConversationHistoryWindow
+    let titleStore: AIConversationTitleStore
+    private var titleObservation: AnyCancellable?
+    private var titleEpoch = UUID().uuidString
+    var isHistoryActionBusy: Bool { phase.shouldBlockComposerChrome || titleStore.state.isPending }
     private var activeRequestContext: InFlightRequestContext?
     private var currentQuotaPlan: UserQuotaPlan = .free
     private let firestore = Firestore.firestore()
@@ -264,13 +268,16 @@ final class AgentChatViewModel: ObservableObject {
     init(
         service: AgentChatServicing = FirebaseFunctionsAgentService(),
         syncService: AIConversationSyncServicing = FirestoreAIConversationSyncService(),
-        historyReader: (any AIConversationHistoryReading)? = nil
+        historyReader: (any AIConversationHistoryReading)? = nil,
+        titleWriter: any AIConversationTitleWriting = FirestoreAIConversationTitleWriter()
     ) {
         self.service = service
         self.syncService = syncService
         self.historyWindow = AIConversationHistoryWindow(reader: historyReader)
         self.historyStore = AIScriptHistoryStore.shared
         self.pendingQueueStore = AgentPendingQueueStore.shared
+        self.titleStore = AIConversationTitleStore(writer: titleWriter)
+        titleObservation = titleStore.objectWillChange.sink { [weak self] _ in self?.objectWillChange.send() }
         networkObserver = NetworkStatusMonitor.shared.$isOnline
             .removeDuplicates()
             .sink { [weak self] isOnline in
@@ -354,7 +361,7 @@ final class AgentChatViewModel: ObservableObject {
     func sendDraftInNewConversation(attachmentURLs: [URL] = []) -> Bool {
         let prompt = draft
         let trimmedPrompt = prompt.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmedPrompt.isEmpty, !phase.shouldBlockSend else { return false }
+        guard !trimmedPrompt.isEmpty, !phase.shouldBlockSend, !titleStore.state.isPending else { return false }
         guard canSendAgentMessage(trimmedPrompt: trimmedPrompt) else {
             let msg = AppLocalized.text(
                 "agent.send.requires_social_workflow",
@@ -466,7 +473,7 @@ final class AgentChatViewModel: ObservableObject {
 
     func sendPrompt(_ prompt: String, attachmentURLs: [URL] = []) {
         let trimmedPrompt = prompt.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmedPrompt.isEmpty, !phase.shouldBlockSend else { return }
+        guard !trimmedPrompt.isEmpty, !phase.shouldBlockSend, !titleStore.state.isPending else { return }
         guard canSendAgentMessage(trimmedPrompt: trimmedPrompt) else {
             let msg = AppLocalized.text(
                 "agent.send.requires_social_workflow",
@@ -668,6 +675,7 @@ final class AgentChatViewModel: ObservableObject {
     }
 
     func startNewConversation() {
+        guard !titleStore.state.isPending else { return }
         invalidateConversation(cancelActiveWork: true)
         messages = []
         pendingRequests.removeAll()
@@ -684,18 +692,22 @@ final class AgentChatViewModel: ObservableObject {
         lastAgentRunId = ""
     }
 
-    func openConversation(_ sessionID: UUID) {
-        guard !phase.shouldBlockComposerChrome else { return }
+    @discardableResult
+    func openConversation(_ sessionID: UUID) -> Bool {
+        guard !isHistoryActionBusy, sessions.contains(where: { $0.id == sessionID }),
+              historyStore.sessionSummaries(for: currentUserKey, source: .agent).contains(where: { $0.id == sessionID }) else { return false }
+        if currentSessionID == sessionID { return true }
         invalidateConversation(cancelActiveWork: true)
         lastAgentRunId = ""
         restoreConversationState(preferredSessionID: sessionID)
         if NetworkStatusMonitor.shared.isOnline {
             startPendingRetryIfNeeded()
         }
+        return currentSessionID == sessionID
     }
 
     func refreshActiveConversation() {
-        guard !phase.shouldBlockComposerChrome else { return }
+        guard !isHistoryActionBusy else { return }
         invalidateConversation(cancelActiveWork: true)
         lastAgentRunId = ""
         restoreConversationState(preferredSessionID: currentSessionID)
@@ -705,22 +717,29 @@ final class AgentChatViewModel: ObservableObject {
         }
     }
 
-    func renameActiveConversation(_ title: String) {
-        guard let currentSessionID else { return }
-        let renamedSession = historyStore.renameSession(
-            userKey: currentUserKey,
-            source: .agent,
-            sessionID: currentSessionID,
-            title: title
-        )
-        refreshConversationMetadata(preferredSessionID: currentSessionID)
-        if let renamedSession {
-            syncSessionToRemote(renamedSession)
+    func renameActiveConversation(_ title: String, expectedTitle: String, expectedSessionID: UUID, epoch: String) async -> AIConversationTitleWriteResult? {
+        guard !isHistoryActionBusy, titleEpoch == epoch, let target = titleTarget,
+              target.sessionID == expectedSessionID,
+              sessions.contains(where: { $0.id == target.sessionID }) else { return nil }
+        titleStore.activate(target)
+        let result = await titleStore.rename(target: target, expectedTitle: expectedTitle, title: title,
+            online: NetworkStatusMonitor.shared.isOnline)
+        guard titleTarget == target else { return nil }
+        if case .confirmed(let receipt) = result {
+            historyStore.applyServerTitle(userKey: currentUserKey, source: .agent, sessionID: target.sessionID, receipt: receipt)
+            refreshConversationMetadata(preferredSessionID: target.sessionID)
+        } else if case .conflict(let receipt?) = result {
+            // Show the verified cloud title without accepting or overwriting the edited draft.
+            historyStore.applyServerTitle(userKey: currentUserKey, source: .agent, sessionID: target.sessionID, receipt: receipt)
+            refreshConversationMetadata(preferredSessionID: target.sessionID)
         }
+        return result
     }
 
-    func deleteActiveConversation() {
-        guard let currentSessionID else { return }
+    @discardableResult
+    func deleteActiveConversation() -> Bool {
+        guard !isHistoryActionBusy, let currentSessionID,
+              sessions.contains(where: { $0.id == currentSessionID }) else { return false }
         invalidateConversation(cancelActiveWork: true)
         historyWindow.excludeSession(currentSessionID)
         historyStore.deleteSession(
@@ -740,6 +759,7 @@ final class AgentChatViewModel: ObservableObject {
         if NetworkStatusMonitor.shared.isOnline {
             startPendingRetryIfNeeded()
         }
+        return true
     }
 
     private func buildHistory(from messages: [AgentChatMessage]) -> [AgentHistoryTurn] {
@@ -830,6 +850,18 @@ final class AgentChatViewModel: ObservableObject {
         activeSessionID = session.id
         activeSessionTitle = session.title
         sessions = historyStore.sessionSummaries(for: currentUserKey, source: .agent)
+        titleStore.activate(titleTarget)
+    }
+
+    func bindTitleEpoch(_ epoch: String) {
+        guard titleEpoch != epoch else { return }
+        titleEpoch = epoch
+        titleStore.activate(titleTarget)
+    }
+    private var titleTarget: AIConversationTitleTarget? {
+        guard let currentUserID, let currentSessionID else { return nil }
+        return .init(userID: currentUserID, source: "agent", sessionID: currentSessionID,
+            epoch: titleEpoch, conversationRevision: conversationRevision)
     }
 
     private func normalizedUserKey(for userKey: String?) -> String? {
@@ -906,6 +938,7 @@ final class AgentChatViewModel: ObservableObject {
             activeRequestContext = nil
         }
         conversationRevision += 1
+        titleStore.activate(titleTarget)
     }
 
     private func queuePromptForRetry(_ trimmedPrompt: String, attachments: [AgentOutboundAttachment] = []) {
@@ -983,6 +1016,7 @@ final class AgentChatViewModel: ObservableObject {
     }
 
     private func startPendingRetryIfNeeded() {
+        guard !titleStore.state.isPending else { return }
         guard pendingRetryTask == nil else { return }
         guard activeRequestTask == nil else { return }
         guard !pendingRequests.isEmpty else { return }
@@ -1249,12 +1283,17 @@ final class AgentChatViewModel: ObservableObject {
     }
 
     private func applyRemoteSnapshot(_ snapshot: AIScriptHistoryRemoteSnapshot, userKey: String?) {
+        let overrides = snapshot.sessions.compactMap { session -> (UUID, AIConversationTitleReceipt)? in
+            titleStore.remoteTitle(sessionID: session.id, source: "agent", title: session.title,
+                updatedAt: session.updatedAt, trusted: !historyWindow.isCached).map { (session.id, $0) }
+        }
         historyStore.mergeRemotePage(
             userKey: userKey,
             source: .agent,
             sessions: snapshot.sessions,
             entries: snapshot.entries
         )
+        for (id, receipt) in overrides { historyStore.applyServerTitle(userKey: userKey, source: .agent, sessionID: id, receipt: receipt) }
 
         if phase.shouldBlockComposerChrome {
             refreshConversationMetadata(preferredSessionID: currentSessionID)
@@ -1284,7 +1323,7 @@ final class AgentChatViewModel: ObservableObject {
         let retentionDays = currentHistoryRetentionDays
         Task { @MainActor in
             do {
-                try await syncService.upsertSession(userID: currentUserID, session: saveResult.session)
+                try await syncService.upsertSession(userID: currentUserID, session: saveResult.session, expectedAutoTitle: saveResult.expectedAutoTitle)
                 try await syncService.upsertEntry(userID: currentUserID, entry: saveResult.entry)
                 try? await syncService.pruneHistory(userID: currentUserID, source: .agent, retentionDays: retentionDays)
             } catch {

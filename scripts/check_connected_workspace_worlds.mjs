@@ -6,11 +6,24 @@ const ios = 'Skydown App/';
 const android = 'androidApp/src/main/java/com/nash/skyos/ui/';
 const appleHeader = read(ios + 'Utilities/Design/SkydownWorldSectionHeader.swift');
 const googleHeader = read(android + 'component/SkydownWorldSectionHeader.kt');
-for (const token of ['padding', 'spacing', 'eyebrowSpacing', 'lineWidth', 'lineHeight', 'titleShadow', 'titleOffset']) {
+for (const token of ['padding', 'spacing', 'eyebrowSpacing', 'lineWidth', 'lineHeight', 'titleShadow', 'titleOffset',
+  'workspacePadding', 'workspaceSpacing', 'workspaceLineWidth', 'workspaceTitleSize']) {
   const apple = Number(appleHeader.match(new RegExp(`let ${token}: CGFloat = ([\\d.]+)`))?.[1]);
   const google = Number(googleHeader.match(new RegExp(`val ${token} = ([\\d.]+)f`))?.[1]);
   assert(Number.isFinite(apple) && apple === google, `Workspace header geometry mismatch: ${token}`);
 }
+assert(appleHeader.includes('role: SkydownWorldHeaderRole = .editorial') &&
+  googleHeader.includes('role: SkydownWorldHeaderRole = SkydownWorldHeaderRole.Editorial') &&
+  read(ios + 'Utilities/Design/SkydownWorkspaceHeader.swift').includes('role: .workspace') &&
+  read(android + 'component/SkydownWorkspaceHeader.kt').includes('role = SkydownWorldHeaderRole.Workspace'),
+  'Editorial scenes retain their default; editor consumers explicitly use the compact workspace role');
+assert(appleHeader.includes('Footer.self != EmptyView.self') && googleHeader.includes('if (content != null)'),
+  'An absent footer does not reserve an extra content/spacing slot');
+assert(read(ios + 'Views/Settings/SettingsHeroCard.swift').includes('role: .workspace') &&
+  read(android + 'component/SettingsHeroCard.kt').includes('role = SkydownWorldHeaderRole.Workspace') &&
+  read(ios + 'Views/Settings/SettingsAdminAccountHeader.swift').includes('role: .workspace') &&
+  read(android + 'screen/SettingsAdminAccountHeader.kt').includes('role = SkydownWorldHeaderRole.Workspace'),
+  'Consumer account context and managed account headers share the compact task hierarchy');
 for (const source of [appleHeader, googleHeader]) {
   assert(source.split('\n').length < 150, 'World heading must remain a focused UI leaf');
   assert(!/Firebase|httpsCallable|URLSession|addSnapshotListener|repeatForever|infiniteRepeatable|Timer\./.test(source),
@@ -55,4 +68,4 @@ for (const file of [ios + 'Views/Chat/DirectChatComposer.swift', android + 'comp
   assert(source.includes('2000') && source.includes('sending') && source.includes('onSend'),
     'Presentation must preserve actual sending state, draft limit and explicit send action');
 }
-console.log('Workspace worlds: five paired heading tokens, Chat/Support/notifications/AI/settings/editor wiring and native headings aligned. Not visual, chat, model or permission acceptance.');
+console.log('Workspace worlds: paired editorial/task tokens, explicit roles, optional footers, account/editor and existing feature wiring aligned. Not visual, chat, model or permission acceptance.');

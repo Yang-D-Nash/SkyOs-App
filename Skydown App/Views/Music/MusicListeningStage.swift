@@ -37,9 +37,18 @@ struct MusicListeningStage: View {
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: compact
                     ? SkydownLayout.stackSpacingRelaxed : SkydownCinemaTokens.worldStageSpacing) {
-                    HStack {
-                        Text(track == nil ? AppLocalized.text("music.experience.focus", fallback: "In focus") : artist)
-                            .font(AppTypography.sectionEyebrow)
+                    HStack(alignment: .top) {
+                        VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingNano) {
+                            Text(AppLocalized.text(track == nil ? "music.experience.focus" : "music.scene.selected_artist",
+                                fallback: track == nil ? "In focus" : "Selected artist"))
+                                .font(AppTypography.sectionEyebrow)
+                            if track != nil {
+                                Text(artist).font(AppTypography.listTitle).contentTransition(.opacity)
+                                    .foregroundStyle(AppColors.text(for: colorScheme))
+                                    .fixedSize(horizontal: false, vertical: true)
+                                    .accessibilityIdentifier("music.stage.selected_artist")
+                            }
+                        }
                         Spacer()
                         Image(systemName: "music.note")
                             .accessibilityHidden(true)
@@ -79,12 +88,15 @@ struct MusicListeningStage: View {
                             .accessibilityIdentifier("music.artist.open_page.\(artist)")
                         }
                         if let onOpenSpotify {
-                            SkydownBrandActionButton(
-                                title: AppLocalized.text("music.journey.spotify", fallback: "Auf Spotify öffnen"),
-                                systemImage: "arrow.up.right",
-                                accent: AppColors.accent(for: colorScheme), colorScheme: colorScheme,
-                                role: .muted, action: onOpenSpotify
-                            )
+                            Button(action: onOpenSpotify) {
+                                Label(AppLocalized.text("music.journey.spotify", fallback: "Auf Spotify öffnen"),
+                                    systemImage: "arrow.up.right")
+                                    .font(AppTypography.bodyCaption)
+                                    .fixedSize(horizontal: false, vertical: true)
+                                    .frame(maxWidth: .infinity, minHeight: SkydownLayout.minimumTouchTarget)
+                            }
+                            .foregroundStyle(AppColors.secondaryText(for: colorScheme))
+                            .buttonStyle(SkydownTactileButtonStyle())
                             .accessibilityIdentifier("music.artist.open_spotify.\(artist)")
                         }
                     }

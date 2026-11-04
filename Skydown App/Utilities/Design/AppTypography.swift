@@ -148,6 +148,10 @@ enum AppTypography {
         interfaceFont(size: 18.5, relativeTo: .headline, weight: .semibold)
     }
 
+    static var workspaceTitle: Font {
+        interfaceFont(size: SkydownWorldHeaderTokens.workspaceTitleSize, relativeTo: .headline, weight: .semibold)
+    }
+
     static var cardTitle: Font {
         displayFont(size: 20, relativeTo: .title3, weight: .semibold)
     }

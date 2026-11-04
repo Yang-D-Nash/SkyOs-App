@@ -114,7 +114,8 @@ fun OwnerHubScreen(
                 verticalArrangement = Arrangement.spacedBy(sectionSpacing),
             ) {
             SkydownWorldSectionHeader(section = "22KYDWN / CONTROL", title = stringResource(R.string.owner_hub_title),
-                message = stringResource(R.string.owner_hub_subtitle), world = SkydownAtmosphereWorld.Administration) {
+                message = stringResource(R.string.owner_hub_subtitle), world = SkydownAtmosphereWorld.Administration,
+                role = com.nash.skyos.ui.component.SkydownWorldHeaderRole.Workspace) {
                 Text("Öffnen ist noch keine Systemänderung", style = MaterialTheme.typography.bodySmall,
                     color = colorScheme.onSurfaceVariant)
             }

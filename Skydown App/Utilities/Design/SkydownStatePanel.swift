@@ -12,6 +12,10 @@ struct SkydownStatePanel: View {
     var secondaryActionTitle: String? = nil
     var secondaryAction: (() -> Void)? = nil
     var tone: SkydownFeedbackTone = .neutral
+    /// Optional decoration for real loading only; callers keep state, text and actions.
+    var activityIndicator: AnyView? = nil
+    /// Optional finite status artwork; never used while an operation is loading.
+    var statusIndicator: AnyView? = nil
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.colorSchemeContrast) private var contrast
@@ -23,7 +27,11 @@ struct SkydownStatePanel: View {
             : AnyLayout(HStackLayout(alignment: .top, spacing: 14))
         layout {
             Group {
-                if isLoading && !reduceMotion {
+                if isLoading, let activityIndicator {
+                    activityIndicator
+                } else if !isLoading, let statusIndicator {
+                    statusIndicator
+                } else if isLoading && !reduceMotion {
                     ProgressView()
                 } else {
                     Image(systemName: isLoading ? "hourglass" : systemImage == "info.circle" ? tone.symbol : systemImage)

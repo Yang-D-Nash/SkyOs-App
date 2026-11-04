@@ -3,6 +3,18 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 const read = file => readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
 const android = 'androidApp/src/main/java/com/nash/skyos/';
+const settingsModel = read(android + 'ui/viewmodel/SettingsViewModel.kt');
+const consent = settingsModel.split('fun saveAiAccessConsent(enabled: Boolean) {')[1]?.split('private fun resetAccountSaveScopeIfNeeded')[0];
+assert(consent && consent.includes('AppSessionStore.captureSession(uid)') &&
+    consent.includes('consentSaveGate.begin(current.isSavingProfile || current.isSigningOut || current.isDeletingAccount,') &&
+    consent.indexOf('setAccountSaving()') < consent.indexOf('viewModelScope.launch') &&
+    consent.match(/if \(!isCurrent\(\)\) return@launch/g)?.length === 3 &&
+    consent.includes('if (isCurrent()) failAccountAction') && consent.includes('consentSaveGate.finish(attempt)'),
+    'Consent save must reserve synchronously and reject obsolete success, error and completion');
+assert(settingsModel.includes('consentSaveGate.reset()') && settingsModel.includes('observedAccountEpoch == epoch'),
+    'A new canonical session must release old consent loading state even for A-B-A');
+assert(read(android + 'ui/screen/SettingsScreen.kt').includes('LaunchedEffect(ownerSessionEpoch, uiState.currentUserId, uiState.aiAccessEnabled)'),
+    'Consent drafts reset with account/consent truth, not unrelated profile metadata');
 const swift = 'Skydown App/';
 const profile = read(android + 'ui/viewmodel/ProfileViewModel.kt');
 assert(profile.includes('it.forSession(user, identityChanged)') && profile.includes('observedSessionGeneration != epoch'),
@@ -11,6 +23,9 @@ assert(profile.match(/if \(!isCurrent\(userId, identity\)\) return@launch/g)?.le
     'Profile upload/delete replies need account guards');
 assert(profile.includes('if (item.ownerId != userId) return'), 'Do not delete gallery items selected under a foreign account');
 const nativeProfile = read(swift + 'ViewModels/LogIn/UserProfileViewModel.swift');
+assert((read(android + 'ui/screen/ProfileScreen.kt').match(/enabled = !uiState\.isSavingProfile/g) || []).length >= 5 &&
+  read(swift + 'Views/Profile/ProfileView.swift').includes('.disabled(viewModel.isSavingProfile)'),
+  'Profile inputs must not accept newer text while their pending save can close the editor');
 assert(nativeProfile.includes('if changed || !isEditing || !hasConfigured') && nativeProfile.includes('if isCurrent(userId, identity)'),
     'Swift profile must preserve ordinary edits and scope completion');
 assert(nativeProfile.includes('guard self.isCurrent(userId, identity)'), 'Swift gallery callback must check the current generation');
@@ -42,11 +57,19 @@ for (const file of ['ManualMerchFulfillmentStore', 'MerchCatalogAdminStore']) {
 }
 assert(auth.includes('OwnerSessionContext.invalidate()') && auth.includes('oldValue?.role != userSession?.role'),
     'Canonical owner role changes must invalidate privileged editor lifetimes');
-for (const file of ['ManualFulfillmentViewModel', 'MerchCatalogMaintenanceViewModel']) {
+for (const file of ['MerchCatalogMaintenanceViewModel']) {
     const store = read(android + `ui/viewmodel/${file}.kt`);
     assert(store.includes('AppSessionStore.sessionGeneration.collect') && store.includes('AppSessionStore.isCurrent(openingLease)'),
         `${file} must reject A-B-A even if intermediate StateFlow values were conflated`);
 }
+const fulfillment = read(android + 'ui/viewmodel/ManualFulfillmentViewModel.kt');
+const fulfillmentAccess = read(android + 'data/FirebaseManualFulfillmentAccess.kt');
+assert(fulfillment.includes('access.observe(viewModelScope) { invalidate() }') && fulfillment.includes('access.isCurrent()') &&
+    fulfillmentAccess.includes('AppSessionStore.sessionGeneration.collect') &&
+    fulfillmentAccess.includes('AppSessionStore.isCurrent(openingLease)') &&
+    fulfillmentAccess.includes('auth.currentUser?.uid == openingUID') &&
+    fulfillmentAccess.includes('isPlatformOwner == true'),
+    'Fulfillment state must consume the canonical account/owner gate through its injected adapter, including A-B-A');
 const roles = read(swift + 'Services/Auth/AdminUserManagementStore.swift') + read(swift + 'ViewModels/Settings/ManagedUsersStateStore.swift');
 assert(roles.includes('self.generation == attempt') && roles.includes('try await validate()')
     && roles.includes('data["uid"] as? String == userID') && roles.includes('"setManagedUserSettings"')

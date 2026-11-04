@@ -20,7 +20,22 @@ const detail = read(ios + 'Views/Cart/SubView/MerchandiseDetailView.swift');
 const shop = read(android + 'ui/screen/ShopScreen.kt');
 assert(!existsSync(new URL(ios + 'Views/Shop/MerchFinalConfirmSheet.swift', root)) &&
   !detail.includes('MerchFinalConfirmSheet('), 'Do not restore the iOS-only pre-add confirmation');
-for (const source of [detail, shop]) assert(source.includes('MerchCartAddFeedback('), 'Both detail views show post-add result');
+const purchaseBar = read(android + 'ui/component/MerchDetailPurchaseBar.kt');
+assert(detail.includes('MerchCartAddFeedback(') && shop.includes('MerchDetailPurchaseBar(') &&
+  purchaseBar.includes('MerchCartAddFeedback('), 'Both detail views show post-add result through their purchase bars');
+const nativeViewport = read(ios + 'Views/Shop/MerchDetailPurchaseViewport.swift');
+assert(detail.includes('.modifier(MerchDetailPurchaseViewport {') &&
+  nativeViewport.includes('viewportHeight * 0.55') && nativeViewport.includes('ScrollView(.vertical)') &&
+  nativeViewport.includes('.scrollBounceBehavior(.basedOnSize)') && !nativeViewport.includes('.id(') &&
+  !nativeViewport.includes('MerchCartAddFeedback('), 'The iOS footer fits its single retained subtree and offers scrollable overflow without remounting feedback');
+const footerOffset = shop.indexOf('            MerchDetailPurchaseBar(');
+assert(footerOffset > shop.indexOf('Modifier.weight(1f).verticalScroll(scrollState)') &&
+  shop.includes('            }\n            MerchDetailPurchaseBar('), 'Android purchase bar is a sibling, not part of scrolling detail content');
+assert((shop.match(/onAddToCart\(selectedSize/g) || []).length === 1 &&
+  !purchaseBar.includes('onAddToCart(') && purchaseBar.includes('BrandActionButton(actionTitle, onAdd,'), 'One existing guarded cart-add callback, not a second purchase path');
+assert(purchaseBar.includes('priceKnown') && purchaseBar.includes('shop_detail_price_after_selection') &&
+  detail.includes('price: hasResolvedPrice ? selectedUnitPrice : nil') &&
+  detail.includes('(item.variants.isEmpty || previewVariant != nil)'), 'Unknown selection must not be quoted as an exact price; preview price is independent of checkout availability');
 for (const [path, cartLink] of [[ios + 'Views/Shop/MerchCartAddFeedback.swift', 'onGoToCart'],
   [android + 'ui/component/MerchCartAddFeedback.kt', 'onGoToCart']]) {
   const source = read(path);
@@ -29,8 +44,14 @@ for (const [path, cartLink] of [[ios + 'Views/Shop/MerchCartAddFeedback.swift', 
   assert(source.includes('shop.cart.add.success.detail') || source.includes('shop_cart_add_success_detail'), 'Success must distinguish local cart from payment');
 }
 const resume = read(ios + 'ViewModels/Cart/CheckoutResumeStore.swift').split('func commitCartAddition(')[1]?.split('/// Persist intent')[0];
-assert(resume?.includes('try persistence.save(updated)') &&
-  resume.indexOf('try persistence.save(updated)') < resume.indexOf('record = updated'), 'iOS add must persist before publishing');
+const recordStore = read(ios + 'ViewModels/Cart/CheckoutResumeRecordStore.swift').split('func save(')[1]?.split('func remove(')[0];
+assert(resume?.includes('try records.save(updated)') && !resume.includes('record = updated') &&
+  recordStore?.includes('uid == updated.ownerUID, writeID == nil') &&
+  recordStore.includes('generation == identity, uid == updated.ownerUID, writeID == operation') &&
+  recordStore.includes('try persistence.save(updated)') && recordStore.includes('record = updated') &&
+  recordStore.indexOf('try persistence.save(updated)') < recordStore.indexOf('generation == identity') &&
+  recordStore.indexOf('generation == identity') < recordStore.indexOf('record = updated'),
+  'iOS add delegates save-before-publish through the account/generation/write-bound record owner');
 const commit = read(android + 'model/catalog/MerchCartAdditionCommit.kt');
 assert(commit.includes('try { persist(items) }') && commit.includes('publish(items)') &&
   commit.indexOf('try { persist(items) }') < commit.indexOf('publish(items)') &&
@@ -44,8 +65,12 @@ for (const path of ['Views/Home/HomeView.swift', 'Views/Music/MusicView.swift', 
   assert(source.includes('MusicPreviewSession') && !source.includes('AudioPlayerManager()'), `iOS screen borrows the preview owner: ${path}`);
 }
 const host = read(android + 'ui/component/MusicPreviewSessionHost.kt');
+const foreground = read(android + 'ui/component/MediaForegroundObserver.kt');
 assert(host.includes('rememberAppMusicPreviewSession') && host.includes('LocalMusicPreviewSession') &&
-  host.includes('session.setForeground(false)') && host.includes('AppSessionStore.sessionGeneration'), 'Root-lifecycle/account-bound Android session');
+  host.includes('MediaForegroundObserver(') && host.includes('owner.session::setForeground') &&
+  foreground.includes('Lifecycle.Event.ON_PAUSE') && foreground.includes('setForeground(false)') &&
+  foreground.includes('Lifecycle.State.RESUMED') && host.includes('AppSessionStore.sessionGeneration'),
+  'Root-lifecycle/account-bound Android session with immediate foreground revocation');
 assert(host.includes('addOnDestinationChangedListener') && host.includes('MusicPreviewRootPolicy') &&
   host.includes('setMediaRootVisible'), 'Observe real navigation and gate media-root visibility independently of Activity start');
 const app = read(android + 'ui/SkydownApp.kt');
@@ -77,7 +102,11 @@ assert(swiftFeedback.indexOf('shop.cart.add.action.open_cart') >= 0 &&
 const compactRow = read(android + 'ui/component/MusicPreviewSongRow.kt');
 assert(compactRow.indexOf('paused -> stringResource(R.string.music_player_resume)') >= 0 &&
   compactRow.indexOf('paused -> stringResource(R.string.music_player_resume)') <
-  compactRow.indexOf('requested -> stringResource(R.string.music_player_pause)') && compactRow.includes('waiting && !paused'),
+  compactRow.indexOf('requested -> stringResource(R.string.music_player_pause)') &&
+  compactRow.includes('else when (activity)') &&
+  compactRow.includes('MusicPreviewActivityPresentation.Paused -> stringResource(R.string.music_player_paused)') &&
+  compactRow.includes('MusicPreviewActivityPresentation.Pending -> stringResource(R.string.music_player_waiting)') &&
+  read(android + 'ui/model/MusicPreviewActivityPresentation.kt').includes('paused -> Paused'),
   'Paused transport must win over an old requested flag and must not show buffering');
 assert(read(android + 'ui/component/ActiveMusicPreviewTransport.kt').includes('music.active.preview.clear') &&
   read(ios + 'Views/Music/MusicActivePreviewBar.swift').includes('music.active.preview.clear'), 'Active preview can be explicitly closed on both platforms');

@@ -54,6 +54,14 @@ for (const file of ['Skydown App/Views/SkydownOpeningStage.swift',
     throw new Error(`Opening must remain local and finite: ${file}`);
   if (stage.split('\n').length > 100) throw new Error(`Opening leaf exceeds presentation budget: ${file}`);
 }
+const openingTokens = read('Skydown App/Views/Home/HomeOpeningScene.swift');
+const markHeight = Number(openingTokens.match(/static let markHeight: CGFloat = ([\d.]+)/)?.[1]);
+const accessibleInset = Number(openingTokens.match(/static let accessibleReadingInset: CGFloat = ([\d.]+)/)?.[1]);
+if (!(markHeight / 2 < accessibleInset)) throw new Error('Signature light must clear the accessible reading axis');
+for (const file of ['Skydown App/Views/Home/HomeOpeningScene.swift',
+  'androidApp/src/main/java/com/nash/skyos/ui/screen/HomeOpeningScene.kt']) {
+  if (!read(file).includes('HomeBrandSignature(')) throw new Error(`Missing finite signature integration: ${file}`);
+}
 for (const file of ['Skydown App/Utilities/Design/SkydownWorldHeroStage.swift',
   'androidApp/src/main/java/com/nash/skyos/ui/component/SkydownWorldHeroStage.kt']) {
   const home = read(file);

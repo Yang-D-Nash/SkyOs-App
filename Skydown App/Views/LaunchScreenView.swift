@@ -11,12 +11,15 @@ import UIKit
 
 struct LaunchScreenView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.scenePhase) private var scenePhase
     @State private var phase: LaunchPhase = .landing
     @State private var player: AVPlayer?
+    @StateObject private var introOwnership = IntroPlaybackOwnership()
     @State private var hasCompletedIntro = false
     @State private var hasTrackedOnboardingStarted = false
     @State private var hasTrackedOnboardingCompleted = false
     @State private var hasTrackedFirstValueMoment = false
+    @State private var showIntroUnavailable = false
     private let growthTracker = MembershipAnalyticsTracker()
 
     init() {
@@ -52,6 +55,13 @@ struct LaunchScreenView: View {
                 MainTabView(initialTab: initialTab)
             }
         }
+        .alert(AppLocalized.text("launch.intro.unavailable.title", fallback: "Intro unavailable"),
+               isPresented: $showIntroUnavailable) {
+            Button(AppLocalized.text("common.close", fallback: "Close"), role: .cancel) {}
+        } message: {
+            Text(AppLocalized.text("launch.intro.unavailable.message",
+                fallback: "This app version does not include the intro. You can open every section directly."))
+        }
         .onAppear {
             guard case .intro = phase else { return }
             guard player == nil else { return }
@@ -60,15 +70,20 @@ struct LaunchScreenView: View {
                 growthTracker.track("onboarding_started", surface: "launch_intro")
             }
             if let url = Bundle.main.url(forResource: "Intro Launch", withExtension: "mp4") {
-                player = AVPlayer(url: url)
+                prepareIntro(url)
             } else {
                 skydownDebugLog("Video 'Intro Launch.mp4' nicht gefunden!")
                 transitionToLanding()
             }
         }
         .onDisappear {
-            player?.pause()
-            deactivateIntroAudioSession()
+            introOwnership.update(visible: false, foreground: false)
+        }
+        .onChange(of: scenePhase) { _, next in
+            if case .intro = phase {
+                introOwnership.update(visible: true, foreground: next == .active)
+                if next != .active { transitionToLanding() }
+            }
         }
     }
 
@@ -121,10 +136,17 @@ struct LaunchScreenView: View {
                 .padding(.top, 8)
             }
             .onAppear {
-                configureIntroAudioSession()
-                player.volume = 1.0
-                player.isMuted = false
-                player.play()
+                guard self.player === player else { return }
+                introOwnership.update(visible: true, foreground: scenePhase == .active)
+            }
+            .onDisappear {
+                guard self.player === player else { return }
+                introOwnership.update(visible: false, foreground: scenePhase == .active)
+            }
+            .onReceive(introOwnership.$interruptedAttempt) { attempt in
+                guard case .intro = phase, self.player === player,
+                      let attempt, attempt == introOwnership.currentAttempt else { return }
+                transitionToLanding()
             }
             .onReceive(
                 NotificationCenter.default.publisher(
@@ -132,6 +154,7 @@ struct LaunchScreenView: View {
                     object: player.currentItem
                 )
             ) { _ in
+                guard self.player === player else { return }
                 transitionToLanding()
             }
             .onReceive(
@@ -140,6 +163,7 @@ struct LaunchScreenView: View {
                     object: player.currentItem
                 )
             ) { _ in
+                guard self.player === player else { return }
                 transitionToLanding()
             }
         } else {
@@ -148,21 +172,24 @@ struct LaunchScreenView: View {
         }
     }
 
-    private func configureIntroAudioSession() {
+    private func prepareIntro(_ url: URL) {
+        introOwnership.stop()
+        let next = AVPlayer(url: url)
+        next.volume = 1.0; next.isMuted = false
+        player = next
+        introOwnership.bind(play: { [weak next] in next?.play() }, pause: { [weak next] in next?.pause() },
+            configureAudio: Self.configureIntroAudioSession)
+    }
+
+    private static func configureIntroAudioSession() -> Bool {
         do {
             let session = AVAudioSession.sharedInstance()
             try session.setCategory(.playback, mode: .moviePlayback, options: [])
             try session.setActive(true)
+            return true
         } catch {
             skydownDebugLog("Audio-Session fuer Intro konnte nicht aktiviert werden: \(error.localizedDescription)")
-        }
-    }
-
-    private func deactivateIntroAudioSession() {
-        do {
-            try AVAudioSession.sharedInstance().setActive(false, options: [.notifyOthersOnDeactivation])
-        } catch {
-            skydownDebugLog("Audio-Session fuer Intro konnte nicht deaktiviert werden: \(error.localizedDescription)")
+            return false
         }
     }
 
@@ -173,9 +200,8 @@ struct LaunchScreenView: View {
             hasTrackedOnboardingCompleted = true
             growthTracker.track("onboarding_completed", surface: "launch_landing")
         }
-        player?.pause()
+        introOwnership.stop()
         player = nil
-        deactivateIntroAudioSession()
         withAnimation(SkydownMotion.preferredContentReveal(accessibilityReduceMotion: reduceMotion)) {
             phase = .landing
         }
@@ -183,11 +209,11 @@ struct LaunchScreenView: View {
 
     private func replayIntro() {
         guard let url = Bundle.main.url(forResource: "Intro Launch", withExtension: "mp4") else {
+            showIntroUnavailable = true
             skydownDebugLog("Video 'Intro Launch.mp4' nicht gefunden!")
             return
         }
-        player?.pause()
-        player = AVPlayer(url: url)
+        prepareIntro(url)
         hasCompletedIntro = false
         growthTracker.track("intro_replayed", surface: "launch_landing")
         withAnimation(SkydownMotion.preferredContentReveal(accessibilityReduceMotion: reduceMotion)) {

@@ -2,6 +2,10 @@ package com.nash.skyos.ui.viewmodel
 
 import androidx.lifecycle.ViewModelStore
 import com.nash.skyos.model.music.MusicCatalogSource
+import com.nash.skyos.data.ArtistPageUi
+import com.nash.skyos.data.ArtistPageBrand
+import com.nash.skyos.data.ArtistPageCatalog
+import com.nash.skyos.ui.model.defaultZweizweiMusicArtists
 import com.skydown.shared.model.Track
 import kotlin.coroutines.Continuation
 import kotlin.coroutines.resume
@@ -101,6 +105,25 @@ class MusicViewModelStateTest {
         assertEquals(2, source.requests.size)
     }
 
+    @Test fun renameDuringPendingLoadKeepsOneCatalogEntryAndRejectsTheLateOldSelection() = runTest(dispatcher) {
+        val (model, source) = owner()
+        runCurrent()
+        source.catalogPages = listOf(ArtistPageUi("zweizwei-janno", ArtistPageBrand.Zweizwei, "New Name",
+            catalogArtistNames = listOf("JANNO", "New Name")))
+        source.artistNames.value = listOf("New Name")
+        runCurrent()
+        assertEquals("New Name", model.uiState.value.selectedArtist)
+        assertFalse(model.uiState.value.availableArtists.contains("JANNO"))
+        assertEquals(1, model.uiState.value.availableArtists.count { it == "New Name" })
+        assertEquals(listOf("JANNO", "New Name"), source.requests.map { it.artist })
+        source.succeed(1, listOf(track(20, "Current song")))
+        runCurrent()
+        source.succeed(0, listOf(track(10, "Old callback")))
+        runCurrent()
+        assertEquals(20, model.uiState.value.tracks.single().trackId)
+        assertFalse(model.uiState.value.isLoading)
+    }
+
     @Test fun failureKeepsFocusedArtistAndExplicitRetryRecoversIt() = runTest(dispatcher) {
         val (model, source) = owner()
         runCurrent()
@@ -178,6 +201,11 @@ class MusicViewModelStateTest {
         override val artistNames = MutableStateFlow<List<String>>(emptyList())
         override val spotifyConnected = MutableStateFlow(false)
         val requests = mutableListOf<Request>()
+        var catalogPages: List<ArtistPageUi>? = null
+        override fun artistOptions(names: List<String>): List<String> =
+            catalogPages?.let { ArtistPageCatalog.options(it, defaultZweizweiMusicArtists) } ?: names
+        override fun displayArtistName(artist: String): String =
+            catalogPages?.let { ArtistPageCatalog.resolve(it, artist)?.artistName } ?: artist
 
         // Intentionally ignores cancellation, like a provider callback arriving after teardown.
         override suspend fun fetchTracks(artist: String): Result<List<Track>> = suspendCoroutine { continuation ->

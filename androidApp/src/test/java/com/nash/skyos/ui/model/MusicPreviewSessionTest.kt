@@ -24,14 +24,16 @@ class MusicPreviewSessionTest {
         var position = 0L
         var playWhenReady = false
         var failsStart = false
+        var retained: MusicPreviewIdentity? = null
         override fun start(identity: MusicPreviewIdentity, positionMillis: Long, observer: (MusicPreviewEvent) -> Unit) {
-            starts++; observers += observer; position = positionMillis; playWhenReady = true
+            starts++; observers += observer; position = positionMillis; playWhenReady = true; retained = identity
             if (failsStart) throw IllegalStateException("fake failure")
         }
         override fun resume(observer: (MusicPreviewEvent) -> Unit) { resumes++; observers += observer; playWhenReady = true }
         override fun pause() { pauses++; playWhenReady = false }
         override fun positionMillis() = position
-        override fun clear() { clears++; position = 0; playWhenReady = false }
+        override fun retains(identity: MusicPreviewIdentity) = retained == identity
+        override fun clear() { clears++; position = 0; playWhenReady = false; retained = null }
         override fun close() { closes++ }
         fun emit(event: MusicPreviewEvent) = observers.last()(event)
     }

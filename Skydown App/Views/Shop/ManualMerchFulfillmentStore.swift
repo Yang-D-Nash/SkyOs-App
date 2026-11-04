@@ -41,6 +41,9 @@ final class ManualMerchFulfillmentStore: ObservableObject {
     private let ownerRevision = OwnerSessionContext.revision
     private var ownerObserver: NSObjectProtocol?
     private var contextValid: Bool { !invalidated && ownerRevision == OwnerSessionContext.revision }
+    private var operationGeneration: UInt64 = 0
+    private var historyRequestID: UUID?
+    private var notificationRequestID: UUID?
 
     init(orderID: String, repository: (any ManualMerchFulfillmentRepository)? = nil) {
         self.repository = repository ?? FirebaseManualMerchFulfillmentRepository()
@@ -62,6 +65,7 @@ final class ManualMerchFulfillmentStore: ObservableObject {
     }
 
     private func invalidateSession() {
+        operationGeneration &+= 1; historyRequestID = nil; notificationRequestID = nil
         invalidated = true; loaded = false; busy = false; historyBusy = false; notificationBusy = false
         revision = 0; status = "preparing"; currency = "EUR"
         supplierReference = ""; trackingNumber = ""; trackingURL = ""; shippingCarrier = ""
@@ -71,13 +75,43 @@ final class ManualMerchFulfillmentStore: ObservableObject {
         feedbackKind = .information
     }
 
+    private func sessionIsCurrent() -> Bool {
+        guard contextValid else { return false }
+        guard let sessionUID, Auth.auth().currentUser?.uid == sessionUID else {
+            invalidateSession(); return false
+        }
+        return true
+    }
+
+    private func isCurrent(_ generation: UInt64) -> Bool {
+        sessionIsCurrent() && operationGeneration == generation
+    }
+
+    private func beginPrimaryOperation() -> UInt64 {
+        operationGeneration &+= 1
+        historyRequestID = nil; notificationRequestID = nil
+        historyBusy = false; notificationBusy = false
+        busy = true
+        return operationGeneration
+    }
+
     func load() async {
-        guard !busy, contextValid, let uid = Auth.auth().currentUser?.uid, uid == sessionUID else { return }
-        busy = true; loaded = false
-        defer { busy = false }
+        guard !busy, sessionIsCurrent(), !Task.isCancelled else { return }
+        let submittedSnapshot = editSnapshot
+        let generation = beginPrimaryOperation()
+        loaded = false
+        defer { if isCurrent(generation) { busy = false } }
         do {
             let data = try await repository.load(orderID: orderID)
-            guard contextValid, Auth.auth().currentUser?.uid == uid else { return }
+            guard isCurrent(generation) else { return }
+            if Task.isCancelled {
+                message = "Abgleich unterbrochen. Deine Eingaben bleiben erhalten. Bitte den Serverstand erneut laden."
+                feedbackKind = .information; return
+            }
+            guard editSnapshot == submittedSnapshot else {
+                message = "Neuere Eingaben bleiben erhalten. Der geladene Stand wurde nicht übernommen. Bitte den Entwurf prüfen und den Serverstand ausdrücklich erneut laden."
+                feedbackKind = .information; return
+            }
             revision = data.revision
             status = data.status
             supplierReference = data.supplierReference
@@ -90,17 +124,27 @@ final class ManualMerchFulfillmentStore: ObservableObject {
             savedEditSnapshot = editSnapshot
             loaded = true; message = "Serverstand geladen · Revision \(revision)"
             feedbackKind = .information
-            await refreshHistory()
-            await refreshNotificationStatus()
+            busy = false
+            async let history: Void = refreshHistory()
+            async let notification: Void = refreshNotificationStatus()
+            _ = await (history, notification)
+        } catch is CancellationError {
+            guard isCurrent(generation) else { return }
+            message = "Abgleich unterbrochen. Deine Eingaben bleiben erhalten. Bitte den Serverstand erneut laden."
+            feedbackKind = .information
         } catch {
-            guard contextValid else { return }
+            guard isCurrent(generation) else { return }
             if MerchOwnerAccessFailure.isDenied(error) { OwnerSessionContext.invalidate(); return }
+            if Task.isCancelled {
+                message = "Abgleich unterbrochen. Deine Eingaben bleiben erhalten. Bitte den Serverstand erneut laden."
+                feedbackKind = .information; return
+            }
             message = error.localizedDescription; feedbackKind = .error
         }
     }
 
     func save() async {
-        guard loaded, !busy, contextValid, let uid = Auth.auth().currentUser?.uid, uid == sessionUID else { return }
+        guard loaded, !busy, sessionIsCurrent(), !Task.isCancelled else { return }
         let costs: [Int?]
         do { costs = try [production, shipping, other].map(ManualFulfillmentCostInput.minorUnits) }
         catch { message = error.localizedDescription; feedbackKind = .error; return }
@@ -108,30 +152,49 @@ final class ManualMerchFulfillmentStore: ObservableObject {
             supplierReference: supplierReference, trackingNumber: trackingNumber, trackingURL: trackingURL, shippingCarrier: shippingCarrier,
             currency: currency, productionMinor: costs[0], shippingMinor: costs[1], otherMinor: costs[2])
         let submittedSnapshot = editSnapshot
-        busy = true
-        defer { busy = false }
+        let generation = beginPrimaryOperation()
+        defer { if isCurrent(generation) { busy = false } }
         do {
             let next = try await repository.save(orderID: orderID, fulfillment: fulfillment)
-            guard contextValid, Auth.auth().currentUser?.uid == uid else { return }
+            guard isCurrent(generation) else { return }
             savedEditSnapshot = submittedSnapshot
             revision = next; message = "Dokumentiert · Revision \(next). Keine Produktion oder Zahlung ausgelöst."
             feedbackKind = .success
-            await refreshHistory()
+            busy = false
+            guard !Task.isCancelled else { return }
+            async let history: Void = refreshHistory()
+            async let notification: Void = refreshNotificationStatus()
+            _ = await (history, notification)
+        } catch is CancellationError {
+            guard isCurrent(generation) else { return }
+            loaded = false
+            message = "Speicherbestätigung unterbrochen. Deine Eingaben bleiben erhalten. Bitte zuerst den Serverstand neu laden; nicht erneut beim Lieferanten bestellen."
+            feedbackKind = .information
         } catch {
-            guard contextValid else { return }
+            guard isCurrent(generation) else { return }
             if MerchOwnerAccessFailure.isDenied(error) { OwnerSessionContext.invalidate(); return }
             loaded = false
+            if Task.isCancelled {
+                message = "Speicherbestätigung unterbrochen. Deine Eingaben bleiben erhalten. Bitte zuerst den Serverstand neu laden; nicht erneut beim Lieferanten bestellen."
+                feedbackKind = .information; return
+            }
             if contextValid { message = "Nicht bestätigt: \(error.localizedDescription) Bitte zuerst neu laden."; feedbackKind = .error }
         }
     }
 
     func refreshNotificationStatus() async {
-        guard !notificationBusy, contextValid, let uid = Auth.auth().currentUser?.uid, uid == sessionUID else { return }
+        guard !busy, !notificationBusy, sessionIsCurrent(), !Task.isCancelled else { return }
+        let request = UUID(), generation = operationGeneration, requestedRevision = revision
+        notificationRequestID = request
         notificationBusy = true
-        defer { notificationBusy = false }
+        defer { if notificationRequestID == request, isCurrent(generation) { notificationBusy = false } }
         do {
             let notification = try await repository.notificationStatus(orderID: orderID)
-            guard contextValid, Auth.auth().currentUser?.uid == uid else { return }
+            guard notificationRequestID == request, isCurrent(generation), revision == requestedRevision else { return }
+            if Task.isCancelled {
+                notificationSummary = "Prüfung des Benachrichtigungsstatus unterbrochen. Bitte bei Bedarf erneut prüfen; es wurde keine Nachsendung ausgelöst."
+                return
+            }
             guard let notification else {
                 notificationSummary = "Keine Benachrichtigung dokumentiert. Backend-/Zustellkonfiguration prüfen; keine automatische Nachsendung."; return
             }
@@ -142,9 +205,16 @@ final class ManualMerchFulfillmentStore: ObservableObject {
                 let push = notification.push
                 notificationSummary = "E-Mail: \(Self.deliveryLabel(email)) · Push: \(Self.deliveryLabel(push)). Das ist ein Versandprotokoll, keine Lesebestätigung."
             }
+        } catch is CancellationError {
+            guard notificationRequestID == request, isCurrent(generation), revision == requestedRevision else { return }
+            notificationSummary = "Prüfung des Benachrichtigungsstatus unterbrochen. Bitte bei Bedarf erneut prüfen; es wurde keine Nachsendung ausgelöst."
         } catch {
-            guard contextValid, Auth.auth().currentUser?.uid == uid else { return }
+            guard notificationRequestID == request, isCurrent(generation), revision == requestedRevision else { return }
             if MerchOwnerAccessFailure.isDenied(error) { OwnerSessionContext.invalidate(); return }
+            if Task.isCancelled {
+                notificationSummary = "Prüfung des Benachrichtigungsstatus unterbrochen. Bitte bei Bedarf erneut prüfen; es wurde keine Nachsendung ausgelöst."
+                return
+            }
             notificationSummary = "Benachrichtigungsstatus nicht abrufbar. Backend/Rules und Verbindung prüfen."
         }
     }
@@ -162,18 +232,25 @@ final class ManualMerchFulfillmentStore: ObservableObject {
     }
 
     func refreshHistory() async {
-        guard !historyBusy, contextValid, let uid = Auth.auth().currentUser?.uid, uid == sessionUID else { return }
+        guard !busy, !historyBusy, sessionIsCurrent(), !Task.isCancelled else { return }
+        let request = UUID(), generation = operationGeneration, requestedRevision = revision
+        historyRequestID = request
         historyBusy = true
         historyMessage = nil
-        defer { historyBusy = false }
+        defer { if historyRequestID == request, isCurrent(generation) { historyBusy = false } }
         do {
             let entries = try await repository.history(orderID: orderID)
-            guard contextValid, Auth.auth().currentUser?.uid == uid else { return }
+            guard historyRequestID == request, isCurrent(generation), revision == requestedRevision else { return }
+            if Task.isCancelled { historyMessage = "Historienabgleich unterbrochen. Angezeigte Einträge können veraltet sein."; return }
             history = entries
             if entries.count == 25 { historyMessage = "Die letzten 25 Änderungen. Ältere Revisionen bleiben gespeichert." }
+        } catch is CancellationError {
+            guard historyRequestID == request, isCurrent(generation), revision == requestedRevision else { return }
+            historyMessage = "Historienabgleich unterbrochen. Angezeigte Einträge können veraltet sein."
         } catch {
-            guard contextValid, Auth.auth().currentUser?.uid == uid else { return }
+            guard historyRequestID == request, isCurrent(generation), revision == requestedRevision else { return }
             if MerchOwnerAccessFailure.isDenied(error) { OwnerSessionContext.invalidate(); return }
+            if Task.isCancelled { historyMessage = "Historienabgleich unterbrochen. Angezeigte Einträge können veraltet sein."; return }
             historyMessage = "Historie nicht aktualisiert: \(error.localizedDescription). Angezeigte Einträge können veraltet sein."
         }
     }

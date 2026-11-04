@@ -96,6 +96,43 @@ if (!initialIOSLoad?.includes('liveService == nil') || !initialAndroidLoad || in
 }
 const inboxView = read('Skydown App/Views/Chat/DirectChatView.swift');
 const androidInboxView = read(`${androidRoot}/ui/screen/DirectChatScreen.kt`);
+const iosOpening = inboxStore.split('func open(')[1]?.split('func refreshMessages(')[0];
+const iosLiveStart = inboxStore.split('func startLive(')[1]?.split('private func perform')[0];
+if (!iosOpening?.includes('if liveService != nil { startLive(chat: chat); return }') ||
+    iosOpening.includes('service.messages(') ||
+    !inboxStore.includes('func refreshMessages(') ||
+    iosLiveStart.indexOf('guard chat == nil || selectedID == chat?.id') < 0 ||
+    iosLiveStart.indexOf('guard chat == nil || selectedID == chat?.id') > iosLiveStart.indexOf('connection.begin(')) {
+  violations.push('iOS first-page chat must select before reserving its live scope and cannot duplicate the initial callable read.');
+}
+const androidOpening = inboxModel.split('fun open(')[1]?.split('fun closeConversation')[0];
+const androidAccept = inboxModel.split('fun act(')[1]?.split('fun visibility(')[0];
+if (androidOpening?.includes('refreshMessages()') || androidAccept?.includes('repository.messages(') ||
+    !androidOpening?.includes('selected?.id == chat.id') ||
+    !inboxView.includes('await store.loadIfNeeded()') || !androidInboxView.includes('viewModel.loadIfNeeded()')) {
+  violations.push('Reentry reuses ready account state; opening/accepting cannot duplicate realtime message reads or cancel a deduplicated same-thread listener.');
+}
+const iosWorkspace = read('Skydown App/ViewModels/Chat/DirectChatWorkspace.swift');
+const iosWorkspaceView = read('Skydown App/Views/Chat/DirectChatWorkspaceView.swift');
+const androidWorkspace = read(`${androidRoot}/ui/viewmodel/DirectChatWorkspaceViewModel.kt`);
+if (!iosWorkspace.includes('retainedIdentity = nil') || !iosWorkspace.includes('previous?.retire()') ||
+    !iosWorkspace.includes('retainedIdentity == Identity(uid: uid, epoch: epoch)') ||
+    !iosWorkspaceView.includes('authManager.currentSessionIdentity == epoch') ||
+    !iosWorkspaceView.includes('if accountMatches, let store = workspace.store(') ||
+    !androidWorkspace.includes('requested != currentAccount()') || !androidWorkspace.includes('previous.clear()') ||
+    /Firebase|UserDefaults|FileManager|httpsCallable/.test(iosWorkspace)) {
+  violations.push('A retained chat workspace is bounded RAM state scoped to current UID plus login generation, not a cross-account or disk cache.');
+}
+if (!inboxStore.includes('func retire() { retired = true; clearPrivateState() }') ||
+    !inboxStore.includes('guard !retired, !busy') || !inboxStore.includes('guard !retired, let profile')) {
+  violations.push('An obsolete retained iOS store cannot restart IO after a later login to the same UID.');
+}
+if (/FirebaseDirectChatService|StateObject/.test(inboxView) ||
+    !read('Skydown App/Services/App/AppServices.swift').includes('directChatWorkspace.bindAccounts(authManager.sessionIdentityChanges)') ||
+    !read('Skydown App/Views/MainTabView.swift').includes('DirectChatWorkspaceView(workspace: services.directChatWorkspace') ||
+    !read('Skydown App/Views/Settings/AppNotificationCenterView.swift').includes('DirectChatWorkspaceView(workspace: services.directChatWorkspace')) {
+  violations.push('Main and notification chat entries share an app-owned account-scoped workspace; views cannot recreate their own transport.');
+}
 if (!inboxView.includes('store.inboxLoaded && filtered.isEmpty') ||
     !androidInboxView.includes('state.inboxLoaded && filtered.isEmpty()')) {
   violations.push('An unconfirmed initial inbox is not an empty inbox.');

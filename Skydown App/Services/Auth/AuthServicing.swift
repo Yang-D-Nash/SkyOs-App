@@ -474,12 +474,14 @@ final class FirebaseAuthService: AuthServicing {
             throw readableAccountDeletionError(error)
         }
 
+        let directCleanup = Result { try KeychainDirectOrderJournal.removeDeletedOwner(deletingUID) }
         NotificationCenter.default.post(name: .skydownAccountDeletionConfirmed, object: deletingUID)
         // Never sign out a different account that became active during the request.
         if auth.currentUser?.uid == deletingUID {
             GIDSignIn.sharedInstance.signOut()
             try? auth.signOut()
         }
+        try directCleanup.get()
     }
 
     func fetchCurrentUser() async throws -> User? {

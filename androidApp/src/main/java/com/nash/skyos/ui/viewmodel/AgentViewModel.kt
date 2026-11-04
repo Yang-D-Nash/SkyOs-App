@@ -34,6 +34,7 @@ import com.nash.skyos.ui.model.AgentResultType
 import com.nash.skyos.ui.model.AgentUiState
 import com.nash.skyos.ui.model.AgentWorkflowSummary
 import com.nash.skyos.ui.model.AiExperienceLevel
+import com.nash.skyos.ui.model.ProductivityOperationContext
 import com.nash.skyos.ui.model.agentQuickPromptsFor
 import com.skydown.shared.model.User
 import com.skydown.shared.model.UserQuotaPlan
@@ -678,14 +679,17 @@ class AgentViewModel : ViewModel() {
         }
     }
 
-    fun openConversation(sessionId: String) {
-        if (sessionId == currentSessionId) return
+    fun openConversation(sessionId: String): Boolean {
+        if (_uiState.value.agentPhase.shouldBlockComposerChrome || _uiState.value.sessions.none { it.sessionId == sessionId }) return false
+        if (AiConversationHistoryStore.sessionsFor(currentUserKey, AiConversationHistorySource.Agent).none { it.id == sessionId }) return false
+        if (sessionId == currentSessionId) return true
         invalidateConversation(cancelActiveWork = true)
         currentSessionId = sessionId
         restoreHistory()
         if (AppNetworkMonitor.isOnline.value) {
             retryPendingMessages()
         }
+        return currentSessionId == sessionId
     }
 
     fun refreshActiveConversation() {
@@ -697,18 +701,24 @@ class AgentViewModel : ViewModel() {
         }
     }
 
-    fun renameActiveConversation(title: String) {
-        AiConversationHistoryStore.renameSession(
+    fun renameActiveConversation(title: String): Boolean {
+        val normalized = title.trim()
+        val sessionId = currentSessionId ?: return false
+        if (_uiState.value.agentPhase.shouldBlockComposerChrome || normalized.isEmpty() || _uiState.value.sessions.none { it.sessionId == sessionId }) return false
+        val renamed = runCatching { AiConversationHistoryStore.renameSession(
             userKey = currentUserKey,
             source = AiConversationHistorySource.Agent,
-            sessionId = currentSessionId,
-            title = title,
-        )?.let(::syncSessionToRemote)
+            sessionId = sessionId,
+            title = normalized,
+        ) }.getOrNull() ?: return false
         refreshSessionState()
+        syncSessionToRemote(renamed)
+        return _uiState.value.activeSessionId == sessionId && _uiState.value.activeSessionTitle == renamed.title
     }
 
-    fun deleteActiveConversation() {
-        val sessionId = currentSessionId ?: return
+    fun deleteActiveConversation(): Boolean {
+        val sessionId = currentSessionId ?: return false
+        if (_uiState.value.agentPhase.shouldBlockComposerChrome || _uiState.value.sessions.none { it.sessionId == sessionId }) return false
         invalidateConversation(cancelActiveWork = true)
         pendingRequests.clear()
         AgentPendingQueueStore.clearEntriesForSession(currentUserKey, sessionId)
@@ -723,6 +733,7 @@ class AgentViewModel : ViewModel() {
         if (AppNetworkMonitor.isOnline.value) {
             retryPendingMessages()
         }
+        return true
     }
 
     fun refreshAvailability() {
@@ -741,15 +752,20 @@ class AgentViewModel : ViewModel() {
 
     fun toggleTaskStatus(taskId: String, status: com.nash.skyos.data.TaskStatus) {
         val uid = currentUserId ?: return
+        val context = ProductivityOperationContext(uid, accountGeneration)
         viewModelScope.launch {
+            if (!context.isCurrent(currentUserId, accountGeneration)) return@launch
             runCatching {
                 if (status == com.nash.skyos.data.TaskStatus.Completed) {
                     taskRepository.markOpen(uid, taskId)
                 } else {
                     taskRepository.markCompleted(uid, taskId)
+                    if (!context.isCurrent(currentUserId, accountGeneration)) return@runCatching
                     _uiState.update { it.copy(successMessage = AppTextResolver.string(R.string.tasks_completed)) }
                 }
             }.onFailure { error ->
+                if (error is CancellationException) throw error
+                if (!context.isCurrent(currentUserId, accountGeneration)) return@onFailure
                 _uiState.update { it.copy(tasksErrorMessage = error.localizedMessage ?: "Task update failed") }
             }
         }
@@ -757,10 +773,14 @@ class AgentViewModel : ViewModel() {
 
     fun deleteTask(taskId: String) {
         val uid = currentUserId ?: return
+        val context = ProductivityOperationContext(uid, accountGeneration)
         viewModelScope.launch {
+            if (!context.isCurrent(currentUserId, accountGeneration)) return@launch
             runCatching {
                 taskRepository.delete(uid, taskId)
             }.onFailure { error ->
+                if (error is CancellationException) throw error
+                if (!context.isCurrent(currentUserId, accountGeneration)) return@onFailure
                 _uiState.update { it.copy(tasksErrorMessage = error.localizedMessage ?: "Task delete failed") }
             }
         }
@@ -768,12 +788,17 @@ class AgentViewModel : ViewModel() {
 
     fun createTask(title: String, description: String) {
         val uid = currentUserId ?: return
+        val context = ProductivityOperationContext(uid, accountGeneration)
         viewModelScope.launch {
+            if (!context.isCurrent(currentUserId, accountGeneration)) return@launch
             runCatching {
                 taskRepository.create(uid, title, description)
             }.onSuccess {
+                if (!context.isCurrent(currentUserId, accountGeneration)) return@onSuccess
                 _uiState.update { it.copy(successMessage = AppTextResolver.string(R.string.tasks_created)) }
             }.onFailure { error ->
+                if (error is CancellationException) throw error
+                if (!context.isCurrent(currentUserId, accountGeneration)) return@onFailure
                 _uiState.update { it.copy(tasksErrorMessage = error.localizedMessage ?: "Task create failed") }
             }
         }
@@ -781,12 +806,17 @@ class AgentViewModel : ViewModel() {
 
     fun refreshTasks() {
         val uid = currentUserId ?: return
+        val context = ProductivityOperationContext(uid, accountGeneration)
         viewModelScope.launch {
+            if (!context.isCurrent(currentUserId, accountGeneration)) return@launch
             runCatching {
                 taskRepository.refreshTasks(uid)
             }.onSuccess { tasks ->
+                if (!context.isCurrent(currentUserId, accountGeneration)) return@onSuccess
                 _uiState.update { it.copy(tasks = tasks, tasksErrorMessage = null) }
             }.onFailure { error ->
+                if (error is CancellationException) throw error
+                if (!context.isCurrent(currentUserId, accountGeneration)) return@onFailure
                 _uiState.update { it.copy(tasksErrorMessage = error.localizedMessage ?: "Task refresh failed") }
             }
         }
@@ -794,12 +824,17 @@ class AgentViewModel : ViewModel() {
 
     fun saveNote(noteId: String, title: String, content: String) {
         val uid = currentUserId ?: return
+        val context = ProductivityOperationContext(uid, accountGeneration)
         viewModelScope.launch {
+            if (!context.isCurrent(currentUserId, accountGeneration)) return@launch
             runCatching {
                 noteRepository.updateNote(uid, noteId, title, content)
             }.onSuccess {
+                if (!context.isCurrent(currentUserId, accountGeneration)) return@onSuccess
                 _uiState.update { it.copy(successMessage = AppTextResolver.string(R.string.notes_saved)) }
             }.onFailure { error ->
+                if (error is CancellationException) throw error
+                if (!context.isCurrent(currentUserId, accountGeneration)) return@onFailure
                 _uiState.update { it.copy(notesErrorMessage = error.localizedMessage ?: "Note update failed") }
             }
         }
@@ -807,10 +842,14 @@ class AgentViewModel : ViewModel() {
 
     fun deleteNote(noteId: String) {
         val uid = currentUserId ?: return
+        val context = ProductivityOperationContext(uid, accountGeneration)
         viewModelScope.launch {
+            if (!context.isCurrent(currentUserId, accountGeneration)) return@launch
             runCatching {
                 noteRepository.delete(uid, noteId)
             }.onFailure { error ->
+                if (error is CancellationException) throw error
+                if (!context.isCurrent(currentUserId, accountGeneration)) return@onFailure
                 _uiState.update { it.copy(notesErrorMessage = error.localizedMessage ?: "Note delete failed") }
             }
         }
@@ -818,12 +857,17 @@ class AgentViewModel : ViewModel() {
 
     fun createNote(title: String, content: String) {
         val uid = currentUserId ?: return
+        val context = ProductivityOperationContext(uid, accountGeneration)
         viewModelScope.launch {
+            if (!context.isCurrent(currentUserId, accountGeneration)) return@launch
             runCatching {
                 noteRepository.createNote(uid, title, content)
             }.onSuccess {
+                if (!context.isCurrent(currentUserId, accountGeneration)) return@onSuccess
                 _uiState.update { it.copy(successMessage = AppTextResolver.string(R.string.notes_saved)) }
             }.onFailure { error ->
+                if (error is CancellationException) throw error
+                if (!context.isCurrent(currentUserId, accountGeneration)) return@onFailure
                 _uiState.update { it.copy(notesErrorMessage = error.localizedMessage ?: "Note create failed") }
             }
         }
@@ -831,12 +875,17 @@ class AgentViewModel : ViewModel() {
 
     fun refreshNotes() {
         val uid = currentUserId ?: return
+        val context = ProductivityOperationContext(uid, accountGeneration)
         viewModelScope.launch {
+            if (!context.isCurrent(currentUserId, accountGeneration)) return@launch
             runCatching {
                 noteRepository.refreshNotes(uid)
             }.onSuccess { notes ->
+                if (!context.isCurrent(currentUserId, accountGeneration)) return@onSuccess
                 _uiState.update { it.copy(notes = notes, notesErrorMessage = null) }
             }.onFailure { error ->
+                if (error is CancellationException) throw error
+                if (!context.isCurrent(currentUserId, accountGeneration)) return@onFailure
                 _uiState.update { it.copy(notesErrorMessage = error.localizedMessage ?: "Note refresh failed") }
             }
         }

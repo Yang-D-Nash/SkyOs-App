@@ -20,13 +20,13 @@ import androidx.compose.material.icons.filled.Block
 import androidx.compose.material.icons.filled.MailOutline
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.ChatBubbleOutline
 import androidx.compose.material.icons.automirrored.filled.HelpOutline
 import androidx.compose.ui.semantics.Role
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.semantics.contentDescription
@@ -56,19 +56,19 @@ fun DirectChatInboxRow(chat: ChatSummary, hasDraft: Boolean, onOpen: () -> Unit)
     val status = when (chat.status) {
         "blocked" -> "Blockiert"
         "pending" -> if (chat.incoming) "Möchte mit dir schreiben" else "Wartet auf Annahme"
-        "active" -> if (hasDraft) "Entwurf" else "Gespräch öffnen"
+        "active" -> if (hasDraft) "Entwurf" else "@${chat.peer.handle}"
         else -> "Status unbekannt"
     }
     val statusIcon = when (chat.status) {
         "blocked" -> Icons.Default.Block
         "pending" -> if (chat.incoming) Icons.Default.MailOutline else Icons.Default.Schedule
-        "active" -> if (hasDraft) Icons.Default.Edit else Icons.Default.ChatBubbleOutline
+        "active" -> if (hasDraft) Icons.Default.Edit else null
         else -> Icons.AutoMirrored.Filled.HelpOutline
     }
     Surface(Modifier.fillMaxWidth().skydownPressable(interaction)
         .clickable(interactionSource = interaction, indication = LocalIndication.current, role = Role.Button, onClick = onOpen),
-        color = MaterialTheme.colorScheme.surface, shape = MaterialTheme.shapes.medium, tonalElevation = 0.dp) {
-        Row(Modifier.padding(vertical = 12.dp, horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically,
+        color = Color.Transparent, tonalElevation = 0.dp) {
+        Row(Modifier.padding(vertical = 12.dp), verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Surface(shape = CircleShape, color = MaterialTheme.colorScheme.primary.copy(alpha = 0.14f),
                 modifier = Modifier.size(48.dp).clearAndSetSemantics {}) {
@@ -91,10 +91,9 @@ fun DirectChatInboxRow(chat: ChatSummary, hasDraft: Boolean, onOpen: () -> Unit)
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
                     val statusColor = if (hasDraft && chat.status == "active") MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
-                    Icon(statusIcon, contentDescription = null, tint = statusColor, modifier = Modifier.size(14.dp))
+                    if (statusIcon != null) Icon(statusIcon, contentDescription = null, tint = statusColor, modifier = Modifier.size(14.dp))
                     Text(status, style = MaterialTheme.typography.bodyMedium, color = statusColor)
                 }
-                Text("@${chat.peer.handle}", style = MaterialTheme.typography.labelSmall, maxLines = 1, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     }

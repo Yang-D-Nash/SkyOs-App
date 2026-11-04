@@ -162,6 +162,34 @@ object AppCartStore {
         if (pending != null) throw MerchCartSelectionFailure(MerchCartBlocker.STATE_CHANGED)
     }
 
+    /** Pending intent has already been saved. Do not expose an unpersisted empty cart or start IO on failure. */
+    fun commitReservedCheckout(lease: SessionLease, selection: List<CheckoutSelection>, isContextCurrent: () -> Boolean = { true }) {
+        check(mutableItems.value.map { CheckoutSelection.from(it) }.groupingBy { it }.eachCount() ==
+            selection.groupingBy { it }.eachCount()) { "Die Auswahl hat sich geändert. Bitte erneut prüfen." }
+        commitRecoveredCheckout(lease, emptyList(), selection, isContextCurrent) {}
+    }
+
+    /** Checkout recovery/reservation only; pending is retained until its replacement cart is safely accepted. */
+    fun commitRecoveredCheckout(lease: SessionLease, restored: List<CartItem>,
+        selection: List<CheckoutSelection>, isContextCurrent: () -> Boolean = { true }, finishPending: () -> Unit) {
+        val before = mutableItems.value
+        val beforeSelection = before.map { CheckoutSelection.from(it) }
+        check(before.isEmpty() || beforeSelection.groupingBy { it }.eachCount() == selection.groupingBy { it }.eachCount()) {
+            "Warenkorb enthält eine andere Auswahl. Nichts wird überschrieben."
+        }
+        val replacement = restored.map { CheckoutSelection.from(it) }
+        com.nash.skyos.model.catalog.CheckoutRecoveryCommit.run(
+            isCurrent = { isCurrent(lease) && isContextCurrent() && mutableItems.value == before &&
+                !mutablePersistence.value.restoring && !mutablePersistence.value.needsReview },
+            persist = { CheckoutPendingStore.saveCart("account/${lease.uid}", replacement) },
+            finishPending = finishPending,
+            publish = {
+                mutableItems.value = restored
+                mutablePersistence.value = CartPersistenceState(restoring = false)
+            },
+        )
+    }
+
     fun clear() {
         setItems(emptyList())
     }

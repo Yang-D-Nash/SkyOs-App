@@ -374,13 +374,7 @@ struct ProductionLeadContactDraft: Equatable {
     }
 
     var isEmailValid: Bool {
-        let parts = trimmedEmail.split(separator: "@")
-        guard parts.count == 2,
-              let domain = parts.last,
-              domain.contains(".") else {
-            return false
-        }
-        return trimmedEmail.count >= 6
+        ProductionContactReadiness.isEmailValid(email)
     }
 
     var canSubmit: Bool {

@@ -8,6 +8,7 @@ struct AIHistoryLoadingControls: View {
     var thread = false
 
     var body: some View {
+        let reading = thread ? history.isLoadingThread : history.isLoading
         VStack(alignment: .leading, spacing: 8) {
             if !thread {
                 Text(AppLocalized.text("ai.history.scope", fallback: "Search covers loaded chats only. Older messages load when you open a chat."))
@@ -19,15 +20,19 @@ struct AIHistoryLoadingControls: View {
                         .foregroundStyle(AppColors.secondaryText(for: colorScheme))
                 }
             }
-            if let error = thread ? history.threadError : history.errorMessage {
+            if !reading, let error = thread ? history.threadError : history.errorMessage {
                 SkydownStatePanel(title: "Verlauf konnte nicht geladen werden",
                     message: error + "\n\nDer Wiederholungsbutton lädt nur den Verlauf, keine neue KI-Antwort.",
-                    colorScheme: colorScheme, systemImage: "exclamationmark.bubble", tone: .error)
+                    colorScheme: colorScheme, systemImage: "exclamationmark.bubble", tone: .error,
+                    statusIndicator: AnyView(SkydownLottieAccent(kind: .attention, tint: AppColors.error(for: colorScheme))
+                        .frame(width: 24, height: 24).transaction { $0.animation = nil }))
             }
-            if thread ? history.isLoadingThread : history.isLoading {
+            if reading {
                 SkydownStatePanel(title: thread ? "Ältere Nachrichten werden geladen" : "Chats werden geladen",
                     message: "Hier wird nur dein Verlauf abgerufen. Es wird keine neue KI-Antwort angefordert.",
-                    colorScheme: colorScheme, systemImage: "clock", isLoading: true)
+                    colorScheme: colorScheme, systemImage: "clock", isLoading: true,
+                    activityIndicator: AnyView(SkydownLottieAccent(kind: .pending, tint: AppColors.accent(for: colorScheme))
+                        .frame(width: 28, height: 20).transaction { $0.animation = nil }))
             } else if (thread ? history.threadError : history.errorMessage) != nil {
                 Button {
                     if thread { Task { await history.loadOlderMessages() } }

@@ -18,6 +18,7 @@ struct MusicPreviewTrackRow: View {
     var onSelectRelatedVideo: ((SkydownYouTubeVideoItem) -> Void)? = nil
     var isPaused = false
     var animatesLayout = true
+    var reservesStatusSpace = false
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -44,6 +45,11 @@ struct MusicPreviewTrackRow: View {
         return AppLocalized.text(needsRetry ? "music.player.retry" : (isPaused ? "music.player.resume" : (isRequested ? "music.player.pause" : "music.player.play")), fallback: "Play preview")
     }
 
+    private var activity: MusicPreviewActivityPresentation {
+        .resolve(requested: isRequested, playing: isPlaying, paused: isPaused, failed: needsRetry)
+    }
+    private var actionSymbol: String { activity.actionSymbol(hasPreview: hasPreview, hasOriginal: onOpenOriginal != nil) }
+
     var body: some View {
         VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingNano) {
             Button(action: { if hasPreview { onActivate() } else { onOpenOriginal?() } }) {
@@ -51,36 +57,31 @@ struct MusicPreviewTrackRow: View {
                 MusicArtworkThumbnail(imageURL: imageURL, size: SkydownLayout.minimumTouchTarget,
                                       fallbackSymbol: "music.note", colorScheme: colorScheme)
                 VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingHairline) {
-                    Text(title)
-                        .font(AppTypography.listTitle)
-                        .foregroundStyle(AppColors.text(for: colorScheme))
+                    Text(title).font(AppTypography.listTitle).foregroundStyle(AppColors.text(for: colorScheme))
                         .lineLimit(typeSize.isAccessibilitySize ? nil : 2)
-                    Text(collection)
-                        .font(AppTypography.listMeta)
-                        .foregroundStyle(AppColors.secondaryText(for: colorScheme))
+                    Text(collection).font(AppTypography.listMeta).foregroundStyle(AppColors.secondaryText(for: colorScheme))
                         .lineLimit(typeSize.isAccessibilitySize ? nil : 1)
                     if let status {
-                        Text(status)
+                        Group {
+                            if reservesStatusSpace && !typeSize.isAccessibilitySize {
+                                Text(status).lineLimit(2, reservesSpace: true)
+                            } else { Text(status) }
+                        }
                             .font(AppTypography.bodyCaption)
                             .foregroundStyle(needsRetry ? AppColors.error(for: colorScheme) : AppColors.secondaryText(for: colorScheme))
+                            .contentTransition(.opacity)
+                            .animation(SkydownMotion.preferredStatusTransition(accessibilityReduceMotion: reduceMotion), value: status)
                     }
                 }
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                ZStack {
-                    if hasPreview && isRequested && !isPlaying && !isPaused && !needsRetry {
-                        if !reduceMotion {
-                            ProgressView()
-                                .controlSize(.regular)
-                                .tint(AppColors.accent(for: colorScheme))
-                        }
-                        Image(systemName: "pause.fill")
-                            .font(.system(size: reduceMotion ? 18 : 12, weight: .bold))
-                    } else {
-                        Image(systemName: !hasPreview ? (onOpenOriginal == nil ? "music.note" : "arrow.up.right.square") : (needsRetry ? "arrow.clockwise" : (isRequested && !isPaused ? "pause.fill" : "play.fill")))
-                            .font(.subheadline.weight(.semibold))
-                    }
+                if hasPreview {
+                    MusicPreviewActivityIndicator(activity: activity, colorScheme: colorScheme)
                 }
+                Image(systemName: actionSymbol)
+                .font(.system(size: 18, weight: .semibold))
+                .contentTransition(.opacity)
+                .animation(SkydownMotion.preferredStatusTransition(accessibilityReduceMotion: reduceMotion), value: actionSymbol)
                 .frame(width: SkydownActionTokens.minimumTarget, height: SkydownActionTokens.minimumTarget)
                 .foregroundStyle(AppColors.accent(for: colorScheme))
                 .accessibilityHidden(true)
@@ -98,9 +99,7 @@ struct MusicPreviewTrackRow: View {
                 if relatedVideoItems.count > 1, let onSelectRelatedVideo {
                     MusicRelatedVideoPicker(items: relatedVideoItems, onSelect: onSelectRelatedVideo)
                 } else {
-                    Button(action: onOpenRelatedVideo) {
-                        relatedVideoLabel
-                    }
+                    Button(action: onOpenRelatedVideo) { relatedVideoLabel }
                     .buttonStyle(SkydownTactileButtonStyle())
                     .accessibilityHint("Öffnet das verknüpfte Musikvideo in der App")
                 }

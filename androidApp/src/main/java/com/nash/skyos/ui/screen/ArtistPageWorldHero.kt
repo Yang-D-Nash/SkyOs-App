@@ -1,10 +1,9 @@
 package com.nash.skyos.ui.screen
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
@@ -16,14 +15,16 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowDownward
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -31,14 +32,19 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
+import com.nash.skyos.R
+import com.nash.skyos.ui.component.BrandActionButton
 import com.nash.skyos.ui.component.SkydownAtmosphereWorld
 import com.nash.skyos.ui.component.SkydownCinemaTokens
 import com.nash.skyos.ui.component.SkydownUiTokens
 import com.nash.skyos.ui.component.SkydownWorldPhoto
 import com.nash.skyos.ui.component.SkydownPhotoArtDirection
+import com.nash.skyos.ui.component.SkydownLottieAccent
+import com.nash.skyos.ui.component.SkydownLottieCue
+import com.nash.skyos.ui.component.palette
 import com.nash.skyos.ui.component.normalizedHeroComparisonText
-import com.nash.skyos.ui.component.skydownPressable
 import com.nash.skyos.ui.theme.SkydownSectionTitleTextStyle
+import com.nash.skyos.ui.theme.skydownIsDarkPalette
 
 /** Decorative photograph and unmixed artist identity; footer actions remain independent. */
 @Composable
@@ -56,13 +62,13 @@ internal fun ArtistPageWorldHero(
 ) {
     val largeText = LocalDensity.current.fontScale >= 1.5f
     val remoteImage = backgroundImageUrl?.trim()?.takeIf { it.isNotEmpty() }
-    val headerInteraction = remember { MutableInteractionSource() }
     val visibleDetail = detail?.takeIf {
         it.isNotBlank() && it.normalizedHeroComparisonText().isNotEmpty() &&
             it.normalizedHeroComparisonText() != tagline.normalizedHeroComparisonText()
     }
 
-    Box(modifier = modifier.fillMaxWidth()) {
+    BoxWithConstraints(modifier = modifier.fillMaxWidth()) {
+        val stackedIdentity = maxWidth < 360.dp || LocalDensity.current.fontScale >= 1.3f
         if (remoteImage != null) {
             // Fixed decoration bounds: expanded copy never stretches the photo's mask.
             SkydownWorldPhoto(
@@ -88,29 +94,18 @@ internal fun ArtistPageWorldHero(
             verticalArrangement = Arrangement.spacedBy(SkydownCinemaTokens.worldStageSpacing.dp),
         ) {
             Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .then(
-                        if (onSurfaceClick != null) {
-                            Modifier
-                                .skydownPressable(headerInteraction)
-                                .clickable(
-                                    interactionSource = headerInteraction,
-                                    indication = null,
-                                    role = Role.Button,
-                                    onClick = onSurfaceClick,
-                                )
-                        } else Modifier,
-                    ),
+                modifier = Modifier.fillMaxWidth(),
                 verticalArrangement = Arrangement.spacedBy(SkydownCinemaTokens.worldStageSpacing.dp),
             ) {
-                Text(
-                    text = metaLine,
-                    style = MaterialTheme.typography.labelMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                if (largeText) {
+                Row(verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingCompact)) {
+                    SkydownLottieAccent(SkydownLottieCue.Horizon,
+                        SkydownAtmosphereWorld.Music.palette(MaterialTheme.colorScheme.skydownIsDarkPalette()).key,
+                        Modifier.size(width = 44.dp, height = 12.dp))
+                    if (metaLine.isNotBlank()) Text(metaLine, style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
+                }
+                if (stackedIdentity) {
                     Column(verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingComfortable)) {
                         ArtistIdentityAvatar(profileImageUrl, artistName)
                         ArtistIdentityCopy(artistName, tagline, latestReleaseText, Modifier.fillMaxWidth())
@@ -132,6 +127,11 @@ internal fun ArtistPageWorldHero(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
+            }
+            if (onSurfaceClick != null) {
+                BrandActionButton(stringResource(R.string.artist_works_explore), onSurfaceClick,
+                    MaterialTheme.colorScheme.primary, filled = false, icon = Icons.Default.ArrowDownward,
+                    modifier = Modifier.fillMaxWidth().testTag("artist.works.explore"))
             }
             // No enclosing header click target or image mask around video/presence content.
             Column(modifier = Modifier.fillMaxWidth(), content = footer)
@@ -159,13 +159,13 @@ private fun ArtistIdentityCopy(
             color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.semantics { heading() },
         )
-        Text(
+        if (tagline.isNotBlank()) Text(
             text = tagline,
             style = MaterialTheme.typography.bodyMedium,
             fontWeight = FontWeight.SemiBold,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        if (latestReleaseText != null) {
+        if (!latestReleaseText.isNullOrBlank()) {
             Text(
                 text = latestReleaseText,
                 style = MaterialTheme.typography.labelMedium,

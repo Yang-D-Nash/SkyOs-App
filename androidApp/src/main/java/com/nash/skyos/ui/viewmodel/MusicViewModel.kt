@@ -28,7 +28,9 @@ class MusicViewModel(private val source: MusicCatalogSource = AppMusicCatalogSou
 
         viewModelScope.launch {
             source.artistNames.collectLatest { names ->
-                val artists = mergeZweizweiMusicArtists(names)
+                val artists = source.artistOptions(mergeZweizweiMusicArtists(names))
+                val selected = source.displayArtistName(_uiState.value.selectedArtist)
+                if (selected != _uiState.value.selectedArtist) selectArtist(selected)
                 _uiState.update { state ->
                     // A page refresh changes options, never the listener's current context.
                     val available = if (artists.any { musicArtistKey(it) == musicArtistKey(state.selectedArtist) }) {
@@ -59,7 +61,7 @@ class MusicViewModel(private val source: MusicCatalogSource = AppMusicCatalogSou
     }
 
     fun selectArtist(artist: String) {
-        val requestedArtist = artist.trim().takeIf { it.isNotEmpty() } ?: return
+        val requestedArtist = source.displayArtistName(artist).trim().takeIf { it.isNotEmpty() } ?: return
         val requestRevision = ++tracksRequestRevision
         tracksJob?.cancel()
         setArtistLoading(requestedArtist)

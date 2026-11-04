@@ -29,6 +29,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.nash.skyos.ui.theme.SkydownSectionTitleTextStyle
@@ -62,7 +64,9 @@ fun MerchProductHero(name: String, price: String, images: List<String>, pager: P
                     modifier = Modifier.background(MaterialTheme.colorScheme.surface, RoundedCornerShape(10.dp)).padding(8.dp))
             }
         }
-        Text(price, style = MaterialTheme.typography.titleMedium)
-        Text(name, style = SkydownSectionTitleTextStyle)
+        Column(verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingPill)) {
+            Text(name, style = SkydownSectionTitleTextStyle, modifier = Modifier.semantics { heading() })
+            Text(price, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+        }
     }
 }

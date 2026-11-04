@@ -5,7 +5,6 @@ struct MusicActivePreviewBar: View {
     @EnvironmentObject private var session: MusicPreviewSession
     @Environment(\.colorScheme) private var scheme
     @Environment(\.openURL) private var openURL
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     private var originalURL: URL? {
         guard let raw = session.selectedTrack?.externalURL, let url = URL(string: raw),
               url.scheme?.lowercased() == "https", let host = url.host, !host.isEmpty,
@@ -30,7 +29,7 @@ struct MusicActivePreviewBar: View {
                 needsRetry: session.playbackFailed, colorScheme: scheme,
                 onActivate: { session.playPreview(for: track, artist: session.artistContext) },
                 onOpenOriginal: originalURL.map { url in { session.pause(); openURL(url) } },
-                isPaused: session.isPaused, animatesLayout: false)
+                isPaused: session.isPaused, animatesLayout: false, reservesStatusSpace: true)
                 .accessibilityIdentifier("music.active.preview")
             SkydownPremiumIconAction(systemImage: "xmark", tint: AppColors.secondaryText(for: scheme),
                 colorScheme: scheme, size: SkydownActionTokens.minimumTarget,
@@ -40,7 +39,6 @@ struct MusicActivePreviewBar: View {
                 .accessibilityIdentifier("music.active.preview.clear")
             }
             }
-            .animation(reduceMotion ? nil : SkydownMotion.statusTransition, value: session.phase)
             .transition(.opacity)
         }
     }

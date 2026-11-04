@@ -110,31 +110,31 @@ struct AIConversationSessionStrip: View {
 
 struct AIConversationSessionsSheet: View {
     @ObservedObject var history: AIConversationHistoryWindow
-    @State private var search = ""
-    @State private var page = 0
+    let contextKey: String
     let title: String
     let accent: Color
     let colorScheme: ColorScheme
     let sessions: [AIScriptHistorySessionSummary]
     let activeSessionID: UUID?
     let isBusy: Bool
+    let renameState: AIConversationTitleState
+    let renameEditorSnapshot: AIConversationRenameDraft
     @Binding var renameDraft: String
     let onSelectSession: (UUID) -> Void
-    let onRenameActiveSession: () -> Void
+    let onRenameActiveSession: (AIConversationRenameDraft) async -> Bool
     let onDeleteActiveSession: () -> Void
+    @State private var renameResult: Bool?
+    @State private var reportedDraft = ""
+    @State private var reportedContext = ""
+    @State private var renameAttempt: UUID?
+    @State private var renameTask: Task<Void, Never>?
 
     @Environment(\.dismiss) private var dismiss
 
     private var activeSession: AIScriptHistorySessionSummary? {
         sessions.first { $0.id == activeSessionID }
     }
-
-    private var matchingSessions: [AIScriptHistorySessionSummary] {
-        let query = search.trimmingCharacters(in: .whitespacesAndNewlines)
-        return sessions.filter { query.isEmpty || $0.title.localizedStandardContains(query) }
-    }
-    private var pageCount: Int { max(1, (matchingSessions.count + 7) / 8) }
-    private var currentPage: Int { min(max(0, page), pageCount - 1) }
+    private var editContext: String { contextKey + "|" + (activeSessionID?.uuidString ?? "none") }
 
     var body: some View {
         NavigationStack {
@@ -152,14 +152,14 @@ struct AIConversationSessionsSheet: View {
                                 colorScheme: colorScheme,
                                 placeholder: activeSession.title
                             )
-                            .disabled(isBusy)
+                            .disabled(isBusy && !renameState.isPending)
 
                             HStack(spacing: SkydownLayout.stackSpacingPill) {
                                 SkydownPremiumIconAction(
                                     systemImage: "trash",
                                     tint: AppColors.error(for: colorScheme).opacity(0.82),
                                     colorScheme: colorScheme,
-                                    isEnabled: !isBusy,
+                                    isEnabled: !isBusy && renameAttempt == nil,
                                     size: SkydownLayout.iconActionCompactSurfaceSize,
                                     iconSize: 14,
                                     accessibilityLabel: AppLocalized.text("ai.sessions.delete", fallback: "Delete"),
@@ -173,59 +173,47 @@ struct AIConversationSessionsSheet: View {
                                     accent: accent,
                                     colorScheme: colorScheme,
                                     role: .muted,
-                                    isEnabled: !isBusy && !renameDraft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+                                    isEnabled: !isBusy && renameAttempt == nil && !renameDraft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
                                     font: .caption.weight(.semibold),
                                     cornerRadius: SkydownLayout.denseRadius,
                                     verticalPadding: 8,
                                     expandToFullWidth: false,
-                                    action: onRenameActiveSession
+                                    action: {
+                                        guard renameAttempt == nil, !isBusy else { return }
+                                        let attempt = UUID(), context = editContext, submitted = renameDraft
+                                        let snapshot = renameEditorSnapshot
+                                        renameAttempt = attempt; renameResult = nil
+                                        renameTask = Task { @MainActor in
+                                            let applied = await onRenameActiveSession(snapshot)
+                                            guard !Task.isCancelled, renameAttempt == attempt, editContext == context else { return }
+                                            renameAttempt = nil; renameTask = nil
+                                            reportedDraft = applied ? renameDraft : submitted; reportedContext = context
+                                            renameResult = applied ? true : (renameDraft == submitted ? false : nil)
+                                        }
+                                    }
                                 )
+                            }
+                            if renameState.isPending || (renameResult != nil && reportedContext == editContext) {
+                                AIConversationRenameFeedback(applied: renameResult == true,
+                                    state: renameState, colorScheme: colorScheme)
                             }
                         }
                     }
 
                     VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingPill) {
-                        Text(AppLocalized.text("ai.sessions.list_title", fallback: "Chats"))
-                            .font(AppTypography.cardTitle)
-                            .accessibilityAddTraits(.isHeader)
-                            .foregroundColor(accent)
-
-                        if matchingSessions.isEmpty {
-                            SkydownStatePanel(
-                                title: AppLocalized.text("ai.sessions.list_title", fallback: "Chats"),
-                                message: search.isEmpty ? AppLocalized.text("ai.sessions.empty", fallback: "No history yet.") : AppLocalized.text("ai.sessions.no_match", fallback: "No matching chats. Try another title."),
-                                colorScheme: colorScheme,
-                                systemImage: "bubble.left.and.bubble.right"
-                            )
-                        } else {
-                            ForEach(Array(matchingSessions.dropFirst(currentPage * 8).prefix(8))) { session in
-                                Button(action: { onSelectSession(session.id) }) {
-                                    AIConversationSessionRow(
-                                        session: session,
-                                        isSelected: session.id == activeSessionID,
-                                        accent: accent,
-                                        colorScheme: colorScheme
-                                    )
-                                }
-                                .buttonStyle(.plain)
-                                .disabled(isBusy)
-                            }
-                            if pageCount > 1 {
-                                SkydownPageControls(page: $page, pageCount: pageCount).disabled(isBusy)
-                            }
-                        }
-                        AIHistoryLoadingControls(history: history, colorScheme: colorScheme, isBusy: isBusy)
+                        AIConversationSessionBrowser(contextKey: contextKey, sessions: sessions,
+                            activeSessionID: activeSessionID, isBusy: isBusy || renameAttempt != nil, accent: accent,
+                            colorScheme: colorScheme, onSelectSession: onSelectSession)
+                        AIHistoryLoadingControls(history: history, colorScheme: colorScheme, isBusy: isBusy || renameAttempt != nil)
                     }
                 }
                 .padding(.horizontal, 18)
                 .padding(.top, 18)
                 .padding(.bottom, 28)
             }
+            .scrollDismissesKeyboard(.interactively)
             .background(SkydownScreenBackground(colorScheme: colorScheme, world: .intelligence))
             .navigationTitle(title)
-            .searchable(text: $search, prompt: AppLocalized.text("ai.sessions.search", fallback: "Find a chat"))
-            .onChange(of: search) { _, _ in page = 0 }
-            .onChange(of: sessions.map(\.id)) { _, _ in page = min(page, pageCount - 1) }
             .navigationBarTitleDisplayMode(.inline)
             .skydownNavigationChrome(colorScheme: colorScheme)
             .toolbar {
@@ -244,66 +232,14 @@ struct AIConversationSessionsSheet: View {
                 }
             }
         }
-    }
-}
-
-private struct AIConversationSessionRow: View {
-    let session: AIScriptHistorySessionSummary
-    let isSelected: Bool
-    let accent: Color
-    let colorScheme: ColorScheme
-
-    private var countLabel: String {
-        switch session.promptCount {
-        case 0:
-            return AppLocalized.text("ai.history.not_loaded", fallback: "Messages load when opened")
-        case 1:
-            return AppLocalized.text("ai.history.one_loaded", fallback: "1 loaded request")
-        default:
-            return String(
-                format: AppLocalized.text("ai.history.n_loaded", fallback: "%d loaded requests"),
-                session.promptCount
-            )
+        .id(contextKey)
+        .onChange(of: renameDraft) { _, draft in
+            if draft != reportedDraft { renameResult = nil }
         }
-    }
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingDense) {
-            Text(session.title)
-                .font(.subheadline.weight(.bold))
-                .foregroundColor(AppColors.text(for: colorScheme))
-                .lineLimit(1)
-
-            Text(
-                session.preview.isEmpty
-                    ? AppLocalized.text("ai.history.preview", fallback: "Open chat to load its messages.")
-                    : session.preview
-            )
-                .font(.caption.weight(.semibold))
-                .foregroundColor(AppColors.secondaryText(for: colorScheme))
-                .multilineTextAlignment(.leading)
-                .lineLimit(2)
-
-            Text(countLabel)
-                .font(.caption2.weight(.bold))
-                .foregroundColor(isSelected ? accent : AppColors.secondaryText(for: colorScheme))
+        .onChange(of: activeSessionID) { _, _ in
+            renameTask?.cancel(); renameTask = nil; renameAttempt = nil; renameResult = nil
         }
-        .padding(14)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(
-            LinearGradient(
-                colors: [
-                    AppColors.secondaryBackground(for: colorScheme).opacity(colorScheme == .dark ? 0.74 : 0.58),
-                    accent.opacity(isSelected ? 0.12 : 0.06)
-                ],
-                startPoint: .topLeading,
-                endPoint: .bottomTrailing
-            )
-            .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.elevatedPanelRadius, style: .continuous))
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: SkydownLayout.elevatedPanelRadius, style: .continuous)
-                .stroke(isSelected ? accent.opacity(0.24) : accent.opacity(0.10), lineWidth: 1)
-        )
+        .onChange(of: contextKey) { _, _ in renameResult = nil }
+        .onDisappear { renameTask?.cancel(); renameTask = nil; renameAttempt = nil }
     }
 }

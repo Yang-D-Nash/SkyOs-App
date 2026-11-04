@@ -55,7 +55,13 @@ class SupportChatViewModel(repository: SupportChatRepository, private val mode: 
             pendingCreate = PendingCreate(title, body, live, UUID.randomUUID().toString())
         val pending = requireNotNull(pendingCreate)
         repository.create(pending.id, title, body, live)
-        refreshList(); pendingCreate = null; completed()
+        // Write acknowledgement is independent of the following list refresh.
+        pendingCreate = null; completed()
+        try { refreshList() }
+        catch (cancel: CancellationException) { throw cancel }
+        catch (_: Exception) {
+            mutable.update { it.copy(error = "Anfrage gesendet. Die Übersicht konnte noch nicht aktualisiert werden. Bitte lade die Liste erneut.") }
+        }
     }
     fun change(action: String, ticket: SupportTicket, target: String? = null) = operation {
         repository.change(action, ticket, target); refreshList()
@@ -68,17 +74,35 @@ class SupportChatViewModel(repository: SupportChatRepository, private val mode: 
     fun back() { mutable.update { it.copy(selected = null, messages = emptyList(), cursor = null, canSend = false) } }
     fun messages(older: Boolean = false) = operation {
         val id = mutable.value.selected?.id ?: return@operation
-        val page = repository.messages(id, if (older) mutable.value.cursor else null)
-        if (mutable.value.selected?.id != id) return@operation
-        mutable.update { it.copy(messages = if (older) (page.messages + it.messages).distinctBy(ChatMessage::id) else page.messages,
-            cursor = page.cursor, status = page.status, canSend = page.canSend) }
+        if (older && mutable.value.cursor == null) return@operation
+        val identity = generation
+        try {
+            val page = repository.messages(id, if (older) mutable.value.cursor else null)
+            if (identity != generation || mutable.value.selected?.id != id) return@operation
+            mutable.update { it.copy(messages = if (older) (page.messages + it.messages).distinctBy(ChatMessage::id) else page.messages,
+                cursor = page.cursor, status = page.status, canSend = page.canSend) }
+        } catch (error: Exception) {
+            invalidateTranscript(identity, id)
+            throw error // Preserve cancellation and the existing operation error boundary.
+        }
+    }
+    private fun invalidateTranscript(identity: Long, id: String) {
+        if (identity == generation && mutable.value.selected?.id == id) {
+            mutable.update { it.copy(messages = emptyList(), cursor = null, canSend = false) }
+        }
     }
     fun send(text: String, completed: () -> Unit) = operation(sending = true) {
         val id = mutable.value.selected?.id ?: return@operation
         require(text.isNotBlank() && text.length <= 2000 && mutable.value.canSend)
         if (pendingSend?.first != id || pendingSend?.second != text) pendingSend = Triple(id, text, UUID.randomUUID().toString())
         val pending = requireNotNull(pendingSend)
-        repository.send(id, pending.third, text)
+        val identity = generation
+        try { repository.send(id, pending.third, text) }
+        catch (error: Exception) {
+            invalidateTranscript(identity, id)
+            throw error // Keep pendingSend for an explicit idempotent retry after reloading access.
+        }
+        if (identity != generation || mutable.value.selected?.id != id) return@operation
         if (mutable.value.selected?.id == id) mutable.update { current ->
             current.copy(messages = (current.messages + ChatMessage(pending.third, text, true, System.currentTimeMillis())).distinctBy(ChatMessage::id))
         }

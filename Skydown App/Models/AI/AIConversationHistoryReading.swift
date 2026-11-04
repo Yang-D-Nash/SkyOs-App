@@ -16,10 +16,16 @@ protocol AIConversationSyncServicing {
         localSessions: [AIScriptHistorySession],
         localEntries: [AIScriptHistoryEntry]
     ) async throws
-    func upsertSession(userID: String, session: AIScriptHistorySession) async throws
+    func upsertSession(userID: String, session: AIScriptHistorySession, expectedAutoTitle: String?) async throws
     func upsertEntry(userID: String, entry: AIScriptHistoryEntry) async throws
     func deleteSession(userID: String, sessionID: UUID) async throws
     func pruneHistory(userID: String, source: AIScriptHistorySource, retentionDays: Int) async throws
+}
+
+extension AIConversationSyncServicing {
+    func upsertSession(userID: String, session: AIScriptHistorySession) async throws {
+        try await upsertSession(userID: userID, session: session, expectedAutoTitle: nil)
+    }
 }
 
 

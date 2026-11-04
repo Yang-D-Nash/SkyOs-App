@@ -10,6 +10,61 @@ import Combine
 
 @MainActor
 class CartViewModel: ObservableObject {
+    @Published private(set) var directRecoverySummary: String?
+    @Published private(set) var directRecoveryRequestID: UUID?
+    @Published private(set) var directRecoveryBusy = false
+    @Published private(set) var directRecoveryMessage: String?
+    private var savedDirectIntent: DirectOrderIntent?
+    var directRecoveryCanResume: Bool { savedDirectIntent != nil && !directRecoveryBusy && hasCurrentAccountContext && !needsCheckoutCartRecovery && checkoutRequestID == nil }
+
+    func refreshDirectOrderRecovery() {
+        guard !directRecoveryBusy else { return }
+        savedDirectIntent = nil; directRecoveryRequestID = nil; directRecoverySummary = nil; directRecoveryMessage = nil
+        guard hasCurrentAccountContext, let uid = authManager.userSession?.id else { return }
+        let epoch = authManager.currentSessionIdentity
+        do {
+            let saved = try DirectOrderRecoveryClient.saved(owner: uid)
+            let summary = try saved.map(DirectOrderRecoveryClient.summary)
+            guard authManager.currentSessionIdentity == epoch else { return }
+            savedDirectIntent = saved; directRecoveryRequestID = saved?.requestID; directRecoverySummary = summary
+        } catch {
+            guard authManager.currentSessionIdentity == epoch else { return }
+            directRecoverySummary = "Bestellsicherung benötigt eine Prüfung."
+            directRecoveryMessage = "Die Sicherung konnte nicht gelesen werden. Bitte erneut laden oder Support öffnen; keine zweite Bestellung starten."
+        }
+    }
+
+    func resumeDirectOrder(expectedRequestID: UUID, expectedEpoch: UUID) async {
+        guard !Task.isCancelled else { return }
+        guard let saved = savedDirectIntent, DirectOrderResumeAdmission.allows(
+            expectedRequest: expectedRequestID.uuidString, currentRequest: saved.requestID.uuidString,
+            expectedEpoch: expectedEpoch.uuidString, currentEpoch: authManager.currentSessionIdentity.uuidString,
+            owner: saved.owner, currentOwner: authManager.userSession?.id, busy: directRecoveryBusy,
+            blocked: !directRecoveryCanResume) else { return }
+        let epoch = authManager.currentSessionIdentity
+        directRecoveryBusy = true
+        defer { if authManager.currentSessionIdentity == epoch { directRecoveryBusy = false } }
+        do {
+            guard try DirectOrderRecoveryClient.matches(saved, cart: items) else {
+                directRecoveryMessage = "Dein Warenkorb enthält eine andere Auswahl. Nichts wird überschrieben. Bitte Bestellungen oder Support öffnen."
+                return
+            }
+            let order = try await DirectOrderRecoveryClient.resume(saved)
+            guard !Task.isCancelled, authManager.currentSessionIdentity == epoch, hasCurrentAccountContext else { return }
+            guard try DirectOrderRecoveryClient.saved(owner: saved.owner) == saved else { throw DirectOrderJournalFailure.conflictingIntent }
+            guard try DirectOrderRecoveryClient.matches(saved, cart: items) else { throw DirectOrderJournalFailure.conflictingIntent }
+            try checkoutResume.commitCartAddition([], expectedUID: saved.owner)
+            guard authManager.currentSessionIdentity == epoch else { return }
+            loadingSavedCart = true; items.removeAll(); loadingSavedCart = false
+            try orderService.acknowledgeDirectOrder(owner: saved.owner, orderID: order)
+            directRecoveryBusy = false
+            refreshDirectOrderRecovery()
+            showUserToast("Gesicherte Anfrage zugeordnet. Bitte deine Bestellungen prüfen.", style: .success)
+        } catch {
+            guard !Task.isCancelled, authManager.currentSessionIdentity == epoch else { return }
+            directRecoveryMessage = "Der Abschluss ist noch nicht eindeutig. Die ursprüngliche Anfrage bleibt gesichert. Bitte Bestellungen prüfen; keine zweite Bestellung starten."
+        }
+    }
     struct CartHandoverContext: Equatable {
         let itemName: String
         let variantSummary: String
@@ -35,14 +90,27 @@ class CartViewModel: ObservableObject {
     private let hostedCheckoutService: HostedCheckoutServicing
     let checkoutResume: CheckoutResumeStore
     private var recoveryObservation: AnyCancellable?
+    private var authSessionObservation: AnyCancellable?
     private var loadingSavedCart = false
     private var sessionIdentity = UUID()
     private var observedUID: String?
+    private var observedAuthEpoch: UUID
     private var checkoutRequestID: UUID?
 
     var hasPendingCheckoutForCurrentAccount: Bool {
-        guard let uid = authManager.userSession?.id else { return false }
+        guard hasCurrentAccountContext, let uid = authManager.userSession?.id else { return false }
         return checkoutResume.uid == uid && checkoutResume.pending
+    }
+
+    private var hasCurrentAccountContext: Bool {
+        guard let uid = authManager.userSession?.id, !uid.isEmpty else { return false }
+        return observedUID == uid && observedAuthEpoch == authManager.currentSessionIdentity &&
+            checkoutResume.uid == uid && !loadingSavedCart
+    }
+
+    var canEditSelection: Bool {
+        hasCurrentAccountContext && directRecoverySummary == nil && !directRecoveryBusy && checkoutRequestID == nil && !checkoutResume.pending &&
+            !checkoutResume.checking && !checkoutResume.starting && !checkoutResume.storageBlocked
     }
 
     init(
@@ -58,24 +126,32 @@ class CartViewModel: ObservableObject {
         self.checkoutResume = resumeStore
         self.userEmail = authManager.userSession?.email ?? ""
         self.observedUID = authManager.userSession?.id
+        self.observedAuthEpoch = authManager.currentSessionIdentity
         loadingSavedCart = true
         self.items = resumeStore.activate(uid: observedUID)
         loadingSavedCart = false
         recoveryObservation = resumeStore.objectWillChange.sink { [weak self] in self?.objectWillChange.send() }
 
-        Task { [weak self] in
-            for await user in authManager.$userSession.values {
-                if self?.observedUID != user?.id {
-                    self?.observedUID = user?.id
-                    self?.sessionIdentity = UUID()
-                    if let self {
-                        self.loadingSavedCart = true
-                        self.items = self.checkoutResume.activate(uid: user?.id)
-                        self.loadingSavedCart = false
-                    }
-                }
-                self?.userEmail = user?.email ?? ""
+        authSessionObservation = authManager.sessionIdentityChanges.sink { [weak self] event in
+            guard let self else { return }
+            if self.observedUID != event.userID || self.observedAuthEpoch != event.epoch {
+                self.observedUID = event.userID
+                self.observedAuthEpoch = event.epoch
+                self.sessionIdentity = UUID()
+                self.checkoutRequestID = nil
+                self.handoverContext = nil
+                self.showToast = false
+                self.toastMessage = ""
+                self.directRecoveryBusy = false; self.directRecoverySummary = nil; self.directRecoveryRequestID = nil
+                self.directRecoveryMessage = nil; self.savedDirectIntent = nil
+                self.loadingSavedCart = true
+                let restored = self.checkoutResume.activate(uid: event.userID)
+                guard self.observedAuthEpoch == event.epoch, authManager.currentSessionIdentity == event.epoch,
+                      self.observedUID == event.userID else { return }
+                self.items = restored
+                self.loadingSavedCart = false
             }
+            self.userEmail = authManager.userSession?.email ?? ""
         }
     }
 
@@ -87,10 +163,11 @@ class CartViewModel: ObservableObject {
         quantity: Int,
         storeIsOpen: Bool
     ) -> Result<Void, MerchCartAddFailure> {
-        guard storeIsOpen, let uid = authManager.userSession?.id, !uid.isEmpty,
+        guard canEditSelection, storeIsOpen, let uid = authManager.userSession?.id, !uid.isEmpty,
               observedUID == uid, checkoutResume.uid == uid, !loadingSavedCart,
               checkoutRequestID == nil, !needsCheckoutCartRecovery else { return .failure(.stateChanged) }
         let additionSessionIdentity = sessionIdentity
+        let additionAuthEpoch = authManager.currentSessionIdentity
         let selection = MerchCartSelection(size: size, color: color, quantity: quantity)
         let updated: [CartItem]
         switch MerchCartAddition.prepare(items: items, item: item, selection: selection) {
@@ -102,7 +179,8 @@ class CartViewModel: ObservableObject {
         catch CheckoutResumeFailure.unverified { return .failure(.stateChanged) }
         catch { return .failure(.storage) }
         guard authManager.userSession?.id == uid, observedUID == uid,
-              sessionIdentity == additionSessionIdentity, checkoutResume.uid == uid else { return .failure(.stateChanged) }
+              sessionIdentity == additionSessionIdentity, authManager.currentSessionIdentity == additionAuthEpoch,
+              checkoutResume.uid == uid else { return .failure(.stateChanged) }
         // commitCartAddition already saved; suppress the generic didSet persistence path.
         loadingSavedCart = true
         items = updated
@@ -119,12 +197,12 @@ class CartViewModel: ObservableObject {
     }
 
     func removeItem(_ cartItem: CartItem) {
-        guard checkoutRequestID == nil else { return }
+        guard canEditSelection else { return }
         items.removeAll { $0.id == cartItem.id }
     }
 
     func updateQuantity(for cartItem: CartItem, delta: Int) {
-        guard checkoutRequestID == nil else { return }
+        guard canEditSelection else { return }
         guard delta != 0 else { return }
         guard let index = items.firstIndex(where: { $0.id == cartItem.id }) else {
             return
@@ -138,7 +216,7 @@ class CartViewModel: ObservableObject {
     }
 
     func clearCart() {
-        guard checkoutRequestID == nil else { return }
+        guard canEditSelection else { return }
         items.removeAll()
     }
 
@@ -156,6 +234,10 @@ class CartViewModel: ObservableObject {
         totalAmount: Double,
         isCheckoutAvailable: Bool,
     ) async -> Bool {
+        guard hasCurrentAccountContext, !directRecoveryBusy else { return false }
+        refreshDirectOrderRecovery()
+        guard directRecoverySummary == nil else { return false }
+        let authEpoch = authManager.currentSessionIdentity
         guard !needsCheckoutCartRecovery else {
             showUserToast(AppLocalized.text("cart.recovery.required", fallback: "Bitte hole zuerst deine frühere Auswahl zurück."), style: .warning)
             return false
@@ -232,7 +314,7 @@ class CartViewModel: ObservableObject {
                 showUserToast("Die Bestellsumme hat sich geaendert. Bitte kurz bestaetigen und erneut fortfahren.", style: .error)
                 return false
             }
-            _ = try await orderService.submitOrder(
+            let directOrderID = try await orderService.submitOrder(
                 userEmail: email,
                 customerName: customerName,
                 customerEmail: customerEmail,
@@ -252,8 +334,14 @@ class CartViewModel: ObservableObject {
                 totalAmount: subtotal + shippingQuote.price,
                 fulfillmentProvider: deriveFulfillmentProvider()
             )
-            guard authManager.userSession?.id == uid, sessionIdentity == accountIdentity else { return false }
+            guard authManager.userSession?.id == uid, sessionIdentity == accountIdentity,
+                  authManager.currentSessionIdentity == authEpoch else { return false }
+            try checkoutResume.commitCartAddition([], expectedUID: uid)
+            guard authManager.currentSessionIdentity == authEpoch else { return false }
+            loadingSavedCart = true
             items.removeAll()
+            loadingSavedCart = false
+            try orderService.acknowledgeDirectOrder(owner: uid, orderID: directOrderID)
             showUserToast(
                 isZeroCostOrder
                     ? "Bestellung ist bestaetigt. Wir aktualisieren jetzt den Status."
@@ -263,8 +351,10 @@ class CartViewModel: ObservableObject {
             return true
         } catch {
             skydownDebugLog("Dev Fehler submitCartAsOrder:", error.localizedDescription)
-            guard authManager.userSession?.id == uid, sessionIdentity == accountIdentity else { return false }
-            showUserToast("Absenden war gerade nicht moeglich. Bitte in einem Moment erneut versuchen.", style: .error)
+            guard authManager.userSession?.id == uid, sessionIdentity == accountIdentity,
+                  authManager.currentSessionIdentity == authEpoch else { return false }
+            showUserToast("Bestellung oder lokale Sicherung noch nicht abschließend geprüft. Bitte Bestellungen öffnen und keine zweite Bestellung starten.", style: .error)
+            refreshDirectOrderRecovery()
             return false
         }
     }
@@ -284,6 +374,10 @@ class CartViewModel: ObservableObject {
         isCheckoutAvailable: Bool,
         platform: String = "ios"
     ) async -> HostedCheckoutSession? {
+        guard hasCurrentAccountContext, !directRecoveryBusy else { return nil }
+        refreshDirectOrderRecovery()
+        guard directRecoverySummary == nil else { return nil }
+        let authEpoch = authManager.currentSessionIdentity
         guard !needsCheckoutCartRecovery else {
             showUserToast(AppLocalized.text("cart.recovery.required", fallback: "Bitte hole zuerst deine frühere Auswahl zurück."), style: .warning)
             return nil
@@ -296,7 +390,12 @@ class CartViewModel: ObservableObject {
         let requestID = UUID()
         let accountIdentity = sessionIdentity
         checkoutRequestID = requestID
-        defer { if checkoutRequestID == requestID { checkoutRequestID = nil } }
+        defer {
+            if checkoutRequestID == requestID {
+                checkoutRequestID = nil
+                if authManager.currentSessionIdentity == authEpoch { checkoutResume.markStartReturned() }
+            }
+        }
         guard !items.isEmpty else {
             showUserToast("Dein Warenkorb ist leer. Fuege zuerst einen Artikel hinzu.", style: .error)
             return nil
@@ -384,13 +483,16 @@ class CartViewModel: ObservableObject {
                 platform: platform,
                 checkoutRequestID: checkoutRequestToken
             )
-            guard authManager.userSession?.id == uid, sessionIdentity == accountIdentity else { return nil }
-            checkoutResume.attach(session)
-            items.removeAll()
-            guard !checkoutResume.storageBlocked else {
+            guard authManager.userSession?.id == uid, sessionIdentity == accountIdentity,
+                  authManager.currentSessionIdentity == authEpoch else { return nil }
+            let attached = checkoutResume.attach(session)
+            guard authManager.userSession?.id == uid, sessionIdentity == accountIdentity,
+                  authManager.currentSessionIdentity == authEpoch else { return nil }
+            guard attached, !checkoutResume.storageBlocked else {
                 showUserToast("Der Checkout wurde vorbereitet, konnte aber nicht dauerhaft zugeordnet werden. Bitte zuerst deine Bestellungen prüfen.", style: .warning)
                 return nil
             }
+            items.removeAll()
             showUserToast(
                 isZeroCostOrder
                     ? "Bestellung ist bestaetigt. Wir aktualisieren jetzt den Status."
@@ -400,7 +502,8 @@ class CartViewModel: ObservableObject {
             return session
         } catch {
             skydownDebugLog("Dev Fehler startHostedCheckout:", error.localizedDescription)
-            guard authManager.userSession?.id == uid, sessionIdentity == accountIdentity else { return nil }
+            guard authManager.userSession?.id == uid, sessionIdentity == accountIdentity,
+                  authManager.currentSessionIdentity == authEpoch else { return nil }
             if checkoutResume.pending { items.removeAll() }
             checkoutResume.markStartReturned()
             showUserToast(checkoutResume.pending

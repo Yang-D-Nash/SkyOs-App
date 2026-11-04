@@ -7,6 +7,8 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		90B8F0012F6B100100112233 /* RiveRuntime in Frameworks */ = {isa = PBXBuildFile; productRef = 90B8F0022F6B100100112233 /* RiveRuntime */; };
+		90A7E0012F6A100100112233 /* Lottie in Frameworks */ = {isa = PBXBuildFile; productRef = 90A7E0022F6A100100112233 /* Lottie */; };
 		905588F72E31911F002FD576 /* FirebaseAuth in Frameworks */ = {isa = PBXBuildFile; productRef = 905588F62E31911F002FD576 /* FirebaseAuth */; };
 		905588F92E31911F002FD576 /* FirebaseCore in Frameworks */ = {isa = PBXBuildFile; productRef = 905588F82E31911F002FD576 /* FirebaseCore */; };
 		905588FB2E31911F002FD576 /* FirebaseDatabase in Frameworks */ = {isa = PBXBuildFile; productRef = 905588FA2E31911F002FD576 /* FirebaseDatabase */; };
@@ -67,6 +69,8 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				90B8F0012F6B100100112233 /* RiveRuntime in Frameworks */,
+				90A7E0012F6A100100112233 /* Lottie in Frameworks */,
 				90D1A0012F0A100100112233 /* FirebaseAI in Frameworks */,
 				90F4E0012F2D100100112233 /* FirebaseAppCheck in Frameworks */,
 				90F5E0012F3E100100112233 /* FirebaseMessaging in Frameworks */,
@@ -139,6 +143,8 @@
 			);
 			name = "Skydown App";
 			packageProductDependencies = (
+				90B8F0022F6B100100112233 /* RiveRuntime */,
+				90A7E0022F6A100100112233 /* Lottie */,
 				90D1A0022F0A100100112233 /* FirebaseAI */,
 				90F4E0022F2D100100112233 /* FirebaseAppCheck */,
 				90F5E0022F3E100100112233 /* FirebaseMessaging */,
@@ -249,6 +255,8 @@
 			mainGroup = 907EC6982E31628C00BF5234;
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
+				90B8F0032F6B100100112233 /* XCRemoteSwiftPackageReference "rive-ios" */,
+				90A7E0032F6A100100112233 /* XCRemoteSwiftPackageReference "lottie-ios" */,
 				905588F52E31911F002FD576 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */,
 				90C0B6B32E7C0E6C00112233 /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */,
 			);
@@ -647,6 +655,22 @@
 /* End XCConfigurationList section */
 
 /* Begin XCRemoteSwiftPackageReference section */
+		90B8F0032F6B100100112233 /* XCRemoteSwiftPackageReference "rive-ios" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/rive-app/rive-ios";
+			requirement = {
+				kind = exactVersion;
+				version = 6.29.0;
+			};
+		};
+		90A7E0032F6A100100112233 /* XCRemoteSwiftPackageReference "lottie-ios" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/airbnb/lottie-ios.git";
+			requirement = {
+				kind = exactVersion;
+				version = 4.6.1;
+			};
+		};
 		905588F52E31911F002FD576 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/firebase/firebase-ios-sdk.git";
@@ -666,6 +690,16 @@
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
+		90B8F0022F6B100100112233 /* RiveRuntime */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 90B8F0032F6B100100112233 /* XCRemoteSwiftPackageReference "rive-ios" */;
+			productName = RiveRuntime;
+		};
+		90A7E0022F6A100100112233 /* Lottie */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 90A7E0032F6A100100112233 /* XCRemoteSwiftPackageReference "lottie-ios" */;
+			productName = Lottie;
+		};
 		905588F62E31911F002FD576 /* FirebaseAuth */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = 905588F52E31911F002FD576 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;

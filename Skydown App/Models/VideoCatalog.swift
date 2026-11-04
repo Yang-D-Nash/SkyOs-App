@@ -63,20 +63,24 @@ struct VideoCatalogQuery: Equatable {
     var category = ""
     var artist = ""
     var songID = ""
-    var isActive: Bool { !text.isEmpty || !channel.isEmpty || !format.isEmpty || !category.isEmpty || !artist.isEmpty || !songID.isEmpty }
+    var artistPageID = ""
+    var isActive: Bool { !text.isEmpty || !channel.isEmpty || !format.isEmpty || !category.isEmpty || !artist.isEmpty || !songID.isEmpty || !artistPageID.isEmpty }
 
-    func results(in videos: [SkydownVideoHubItem]) -> [SkydownVideoHubItem] {
+    func results(in videos: [SkydownVideoHubItem], artistIndex: VideoCatalogArtistIndex? = nil) -> [SkydownVideoHubItem] {
         let tokens = text.split(whereSeparator: { $0.isWhitespace }).map { Self.fold(String($0)) }
         return videos.filter { video in
             let metadata = video.catalogMetadata
-            let haystack = Self.fold(([video.title, video.projectName, video.notes, metadata.channel, metadata.songTitle]
-                + video.catalogArtistLabels).joined(separator: " "))
+            let credits = video.catalogArtistLabels
+            let rawText = ([video.title, video.projectName, video.notes, metadata.channel, metadata.songTitle]
+                + credits + (artistIndex?.searchNames(for: credits) ?? [])).joined(separator: " ")
+            let matchesArtist = artistIndex?.matches(credits: credits, artist: artist, pageID: artistPageID)
+                ?? (artistPageID.isEmpty && (artist.isEmpty || credits.contains(artist)))
             return (channel.isEmpty || video.catalogChannel == channel) &&
                 (format.isEmpty || metadata.format == format) &&
                 (category.isEmpty || metadata.category == category) &&
-                (artist.isEmpty || video.catalogArtistLabels.contains(artist)) &&
+                matchesArtist &&
                 (songID.isEmpty || metadata.songID == songID) &&
-                tokens.allSatisfy { haystack.contains($0) }
+                (artistIndex == nil ? tokens.allSatisfy { Self.fold(rawText).contains($0) } : VideoCatalogSearchText.matches(query: text, text: rawText))
         }
     }
 
@@ -98,7 +102,7 @@ extension SkydownVideoHubItem {
             ("Yang D.Nash", "Yang D. Nash"), ("Yang D. Nash", "Yang D. Nash"),
             ("Adnan", "Adnan"), ("J3rry", "J3r-ry"), ("J3r-ry", "J3r-ry")]
         let labels = aliases.compactMap { alias, name -> String? in
-            let pattern = "(?<![A-Za-z0-9])" + NSRegularExpression.escapedPattern(for: alias) + "(?![A-Za-z0-9])"
+            let pattern = "(?<![\\p{L}\\p{N}])" + NSRegularExpression.escapedPattern(for: alias) + "(?![\\p{L}\\p{N}])"
             return title.range(of: pattern, options: [.regularExpression, .caseInsensitive]) == nil ? nil : name
         }
         return Array(Set(labels)).sorted()

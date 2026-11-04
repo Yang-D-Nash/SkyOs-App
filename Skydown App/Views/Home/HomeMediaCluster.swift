@@ -56,7 +56,6 @@ struct HomeMediaCluster: View {
             .id("video")
     }
 }
-
 /// A small player identity stays truthful even when the owner replaces the hero's brand copy.
 private struct HomeReleasePlaybackCompanion: View {
     @ObservedObject var viewModel: HomeViewModel
@@ -194,9 +193,9 @@ private struct HomeLatestVideoCard: View {
                 if !video.nativePlaybackURLString.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                     HomeActionButton(
                         title: playbackManager.isPlaying && playbackManager.currentVideoID == video.id
-                            ? AppLocalized.text("home.media.stop", fallback: "Stop")
+                            ? AppLocalized.text("videohub.viewer.pause", fallback: "Pause")
                             : AppLocalized.text("home.media.play", fallback: "Play"),
-                        icon: playbackManager.isPlaying && playbackManager.currentVideoID == video.id ? "stop.fill" : "play.rectangle.fill",
+                        icon: playbackManager.isPlaying && playbackManager.currentVideoID == video.id ? "pause.fill" : "play.rectangle.fill",
                         colorScheme: colorScheme,
                         isPrimary: playbackManager.isPlaying && playbackManager.currentVideoID == video.id
                     ) { onPlayToggle(video) }
@@ -279,83 +278,5 @@ struct HomeActionButton: View {
         }
         .buttonStyle(.plain)
         .skydownTactileAction()
-    }
-}
-
-final class HomeInlineVideoPlaybackManager: ObservableObject {
-    @Published var currentVideoID: String?
-    @Published var isPlaying = false
-    let player = AVPlayer()
-    private var playbackObserver: NSObjectProtocol?
-    private lazy var playbackRegistration = SkydownMediaPlaybackCoordinator.shared.makeRegistration { [weak self] in
-        self?.stopFromCoordinator()
-    }
-
-    deinit {
-        clearPlaybackObserver()
-        player.pause()
-        player.replaceCurrentItem(with: nil)
-    }
-
-    func prepare(video: FeaturedHomeVideo?) {
-        guard let video,
-              let url = URL(string: video.nativePlaybackURLString),
-              !video.nativePlaybackURLString.isEmpty else {
-            stop()
-            player.replaceCurrentItem(with: nil)
-            currentVideoID = nil
-            return
-        }
-        guard currentVideoID != video.id || player.currentItem == nil else { return }
-        clearPlaybackObserver()
-        player.pause()
-        player.replaceCurrentItem(with: AVPlayerItem(url: url))
-        currentVideoID = video.id
-        isPlaying = false
-        observePlaybackFinished()
-    }
-
-    func togglePlayback(for video: FeaturedHomeVideo) {
-        prepare(video: video)
-        guard currentVideoID == video.id else { return }
-        if isPlaying {
-            stop()
-        } else {
-            playbackRegistration.activate()
-            player.play()
-            isPlaying = true
-        }
-    }
-
-    func stop() {
-        playbackRegistration.deactivate()
-        stopFromCoordinator()
-    }
-
-    private func stopFromCoordinator() {
-        player.pause()
-        player.seek(to: .zero)
-        isPlaying = false
-    }
-
-    private func observePlaybackFinished() {
-        clearPlaybackObserver()
-        guard let currentItem = player.currentItem else { return }
-        playbackObserver = NotificationCenter.default.addObserver(
-            forName: .AVPlayerItemDidPlayToEndTime,
-            object: currentItem,
-            queue: .main
-        ) { [weak self] _ in
-            self?.player.seek(to: .zero)
-            self?.player.pause()
-            self?.isPlaying = false
-        }
-    }
-
-    private func clearPlaybackObserver() {
-        if let playbackObserver {
-            NotificationCenter.default.removeObserver(playbackObserver)
-            self.playbackObserver = nil
-        }
     }
 }

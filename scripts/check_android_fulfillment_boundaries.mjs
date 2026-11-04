@@ -10,6 +10,9 @@ for (const [file, max] of [
   ["ui/viewmodel/ManualFulfillmentViewModel.kt", 250],
   ["ui/screen/ManualFulfillmentDialog.kt", 250],
   ["ui/component/ManualFulfillmentPickers.kt", 150],
+  ["ui/component/ManualFulfillmentAuxiliarySections.kt", 100],
+  ["data/ManualFulfillmentAccess.kt", 40],
+  ["data/FirebaseManualFulfillmentAccess.kt", 60],
 ]) {
   const source = read(file);
   if (source.trimEnd().split(/\r?\n/).length > max) violations.push(`${file}: exceeds ${max}-line module budget.`);

@@ -2,6 +2,7 @@ package com.nash.skyos.ui.model
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import com.nash.skyos.data.ArtistPageBrand
 import org.junit.Test
 
 class MusicArtistCatalogTest {
@@ -21,6 +22,7 @@ class MusicArtistCatalogTest {
                 "ThaDude",
                 "Adnan",
                 "J3r-ry",
+                "NICMA MUSIC",
                 "New Artist",
             ),
             merged,
@@ -40,5 +42,20 @@ class MusicArtistCatalogTest {
         assertEquals("Dangu", canonicalZweizweiArtistName("Dangu61"))
         assertEquals("Yang D. Nash", canonicalZweizweiArtistName("Y.D. Nash"))
         assertEquals("ThaDude", canonicalZweizweiArtistName("thadude"))
+        assertEquals("NICMA MUSIC", canonicalZweizweiArtistName("Nicma"))
+        assertEquals("NICMA MUSIC", canonicalZweizweiArtistName("nicma music"))
+    }
+
+    @Test
+    fun nicmaAliasesKeepOneCatalogEntryAndTheirExistingDedicatedIdentity() {
+        val merged = mergeZweizweiMusicArtists(listOf("NICMA", "Nicma Music", "NICMA MUSIC"))
+        assertEquals(1, merged.count { it == "NICMA MUSIC" })
+        assertFalse(merged.contains("NICMA"))
+        assertEquals(ArtistPageBrand.Nicma, musicCatalogArtistPageBrand("Nicma"))
+        assertEquals(ArtistPageBrand.Nicma, musicCatalogArtistPageBrand("NICMA MUSIC"))
+        assertEquals("https://open.spotify.com/artist/0OoRIo7pJjtLgg3qyf1oDS",
+            canonicalSpotifyArtistUrlForMusicArtist("NICMA MUSIC"))
+        assertEquals("https://open.spotify.com/artist/0OoRIo7pJjtLgg3qyf1oDS",
+            canonicalSpotifyArtistUrlForMusicArtist("NICMA"))
     }
 }

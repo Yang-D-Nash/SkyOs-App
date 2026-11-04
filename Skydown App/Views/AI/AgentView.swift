@@ -1,6 +1,5 @@
 import SwiftUI
 import UIKit
-import AVKit
 import UniformTypeIdentifiers
 
 enum AgentHomeProductivityTarget: String {
@@ -22,10 +21,11 @@ struct AgentView: View {
     @State private var showingAttachmentImporter = false
     @State private var showingPromptComposer = false
     @State private var showingConversationSessions = false
-    @State private var showingDeleteConversationDialog = false
+    @State private var pendingDeleteContext: AIConversationActionContext?
     @State private var showingTaskSurface = false
     @State private var showingNoteSurface = false
-    @State private var renameDraft = ""
+    @State private var renameEditor = AIConversationRenameDraft()
+    @State private var configuredTitleObservationKey: String?
     @State private var inputAttachments: [AgentInputAttachment] = []
     @State private var accountViewGeneration = UUID()
     @State private var attachmentImportGeneration: UUID?
@@ -133,23 +133,21 @@ struct AgentView: View {
         .sheet(isPresented: $showingConversationSessions) {
             AIConversationSessionsSheet(
                 history: viewModel.historyWindow,
+                contextKey: "agent.\(authManager.currentSessionIdentity.uuidString)",
                 title: AppLocalized.text("agent.chats.sheet.title", fallback: "Agent-Chats"),
                 accent: AppColors.accentMystic(for: colorScheme),
                 colorScheme: colorScheme,
                 sessions: viewModel.sessions,
                 activeSessionID: viewModel.activeSessionID,
-                isBusy: viewModel.phase.shouldBlockComposerChrome,
-                renameDraft: $renameDraft,
+                isBusy: viewModel.isHistoryActionBusy,
+                renameState: viewModel.titleStore.state,
+                renameEditorSnapshot: currentRenameEditor,
+                renameDraft: Binding(get: { currentRenameEditor.text }, set: { renameEditor = currentRenameEditor.editing($0) }),
                 onSelectSession: { sessionID in
-                    viewModel.openConversation(sessionID)
-                    showingConversationSessions = false
+                    if viewModel.openConversation(sessionID) { showingConversationSessions = false }
                 },
-                onRenameActiveSession: {
-                    viewModel.renameActiveConversation(renameDraft)
-                },
-                onDeleteActiveSession: {
-                    showingDeleteConversationDialog = true
-                }
+                onRenameActiveSession: renameActiveConversation,
+                onDeleteActiveSession: requestConversationDeletion
             )
             .presentationDetents([.medium, .large])
             .presentationDragIndicator(.visible)
@@ -230,6 +228,7 @@ struct AgentView: View {
                             try await taskStore.delete(taskID: task.id)
                         }
                     )
+                    .id(accountViewGeneration)
                     .padding(SkydownLayout.screenHorizontalPadding)
                     .padding(.top, 8)
                 }
@@ -324,6 +323,7 @@ struct AgentView: View {
                             try await noteStore.delete(noteID: note.id)
                         }
                     )
+                    .id(accountViewGeneration)
                     .padding(SkydownLayout.screenHorizontalPadding)
                     .padding(.top, 8)
                 }
@@ -385,17 +385,23 @@ struct AgentView: View {
         }
         .confirmationDialog(
             AppLocalized.text("agent.delete_chat.title", fallback: "Aktiven Chat loeschen?"),
-            isPresented: $showingDeleteConversationDialog,
-            titleVisibility: .visible
-        ) {
+            isPresented: Binding(get: { pendingDeleteContext != nil }, set: { if !$0 { pendingDeleteContext = nil } }),
+            titleVisibility: .visible,
+            presenting: pendingDeleteContext
+        ) { target in
             Button(AppLocalized.text("agent.delete_chat.confirm", fallback: "Loeschen"), role: .destructive) {
-                viewModel.deleteActiveConversation()
-                showingConversationSessions = false
+                if target.allows(current: historyActionContext, busy: viewModel.isHistoryActionBusy), viewModel.deleteActiveConversation() {
+                    showingConversationSessions = false
+                }
+                pendingDeleteContext = nil
             }
+            .disabled(!target.allows(current: historyActionContext, busy: viewModel.isHistoryActionBusy))
             Button(AppLocalized.text("common.cancel", fallback: "Abbrechen"), role: .cancel) { }
         }
         .task(id: sessionObservationKey) {
             viewModel.configureUser(user: authManager.userSession)
+            viewModel.bindTitleEpoch(authManager.currentSessionIdentity.uuidString)
+            configuredTitleObservationKey = sessionObservationKey
             await Task.yield()
             guard !Task.isCancelled else { return }
             configureIntegrationObservations(for: authManager.userSession)
@@ -403,15 +409,21 @@ struct AgentView: View {
             noteStore.observeNotes(for: authManager.userSession?.id)
         }
         .onChange(of: authManager.userSession?.id) { _, userID in
+            configuredTitleObservationKey = nil
             accountViewGeneration = UUID(); attachmentImportGeneration = nil
-            inputAttachments = []; renameDraft = ""
+            inputAttachments = []; renameEditor = .init()
             showingAttachmentImporter = false; showingPromptComposer = false; showingConversationSessions = false
-            showingTaskSurface = false; showingNoteSurface = false; showingDeleteConversationDialog = false
+            showingTaskSurface = false; showingNoteSurface = false; pendingDeleteContext = nil
             promptComposerAwaitingResult = false
             noteEditorSession = UUID()
             selectedNote = nil
             taskStore.observeTasks(for: userID)
             noteStore.observeNotes(for: userID)
+        }
+        .onChange(of: authManager.currentSessionIdentity) { _, _ in
+            viewModel.bindTitleEpoch(authManager.currentSessionIdentity.uuidString)
+            configuredTitleObservationKey = nil
+            pendingDeleteContext = nil; renameEditor = .init(); showingConversationSessions = false
         }
         .onChange(of: featureFlags.isAIEnabled) { _, isEnabled in
             aiRuntimeSettingsStore.setObservationEnabled(isEnabled)
@@ -432,13 +444,14 @@ struct AgentView: View {
             showingPromptComposer = false
         }
         .onAppear {
-            renameDraft = viewModel.activeSessionTitle
+            renameEditor = currentRenameEditor
         }
         .onChange(of: viewModel.activeSessionID) { _, _ in
-            renameDraft = viewModel.activeSessionTitle
+            pendingDeleteContext = nil
+            renameEditor = currentRenameEditor
         }
-        .onChange(of: viewModel.activeSessionTitle) { _, title in
-            renameDraft = title
+        .onChange(of: viewModel.activeSessionTitle) { _, _ in
+            renameEditor = currentRenameEditor
         }
         .task(id: prefilledPrompt) {
             guard let prompt = prefilledPrompt else { return }
@@ -450,6 +463,35 @@ struct AgentView: View {
             showingPromptComposer = true
             onConsumePrefilledPrompt?()
         }
+    }
+
+    private var historyActionContext: AIConversationActionContext {
+        .init(epoch: authManager.currentSessionIdentity.uuidString, sessionID: viewModel.activeSessionID?.uuidString)
+    }
+    private var currentRenameEditor: AIConversationRenameDraft {
+        renameEditor.synchronizing(context: historyActionContext, title: viewModel.activeSessionTitle)
+    }
+    private func renameActiveConversation(_ editor: AIConversationRenameDraft) async -> Bool {
+        let userID = authManager.userSession?.id
+        guard configuredTitleObservationKey == sessionObservationKey,
+              let context = editor.context, context.allows(current: historyActionContext, busy: viewModel.isHistoryActionBusy),
+              let sessionID = context.sessionID.flatMap(UUID.init(uuidString:)),
+              !Task.isCancelled else { return false }
+        let result = await viewModel.renameActiveConversation(editor.text,
+            expectedTitle: editor.sourceTitle, expectedSessionID: sessionID, epoch: context.epoch)
+        guard !Task.isCancelled, context == historyActionContext,
+              userID == authManager.userSession?.id,
+              configuredTitleObservationKey == sessionObservationKey,
+              case .confirmed(let receipt) = result else { return false }
+        let latest = currentRenameEditor
+        guard latest.editRevision == editor.editRevision, latest.text == editor.text else { return false }
+        renameEditor = latest.acceptingLocalTitle(receipt.title, submitted: editor.text,
+            context: context, submittedRevision: editor.editRevision)
+        return true
+    }
+    private func requestConversationDeletion() {
+        let target = historyActionContext
+        if target.allows(current: historyActionContext, busy: viewModel.isHistoryActionBusy) { pendingDeleteContext = target }
     }
 
     private func handleCriticalUsageWarning(_ level: String?) {
@@ -473,6 +515,7 @@ struct AgentView: View {
     private var sessionObservationKey: String {
         let session = authManager.userSession
         return [
+            authManager.currentSessionIdentity.uuidString,
             session?.id ?? "guest",
             session?.resolvedQuotaPlan.rawValue ?? UserQuotaPlan.free.rawValue,
             String(session?.resolvedAIHistoryRetentionDays ?? UserRole.user.defaultAIHistoryRetentionDays),
@@ -514,12 +557,12 @@ struct AgentView: View {
             subtitle: activeSessionSubtitle,
             accent: AppColors.accentMystic(for: colorScheme),
             colorScheme: colorScheme,
-            isBusy: viewModel.phase.shouldBlockComposerChrome,
+            isBusy: viewModel.isHistoryActionBusy,
             canDelete: viewModel.activeSessionID != nil,
             showsManagementActions: true,
             onOpenSessions: { showingConversationSessions = true },
             onRefreshChat: viewModel.refreshActiveConversation,
-            onDeleteChat: { showingDeleteConversationDialog = true }
+            onDeleteChat: requestConversationDeletion
         )
 
         return ZStack(alignment: .bottom) {
@@ -889,10 +932,6 @@ private struct AgentEmptyStateHeader: View {
             message: AppLocalized.text("agent.empty.header.subtitle", fallback: "Store follow-ups in Tasks or Notes from the productivity dock. Reminders with push work from the agent or Home quick actions."),
             world: .intelligence
         ) {
-            Text(AppLocalized.text("agent.memory.retention.hint", fallback: "Memory Layer · 30 Tage pro Konto."))
-                .font(.caption.weight(.semibold))
-                .foregroundColor(AppColors.accentMystic(for: colorScheme).opacity(0.9))
-
             if !isCompact {
                 Text(
                     AppLocalized.text(
@@ -945,7 +984,7 @@ private struct AgentTheaterPhaseStrip: View {
 
     private var stageDetail: String {
         phase.composerStatusLabel
-            ?? AppLocalized.text("agent.session.ready_for_intent", fallback: "Ready for your next intent.")
+            ?? AppLocalized.text("agent.session.ready_for_intent", fallback: "Ready for your next request.")
     }
 
     private var accent: Color {
@@ -971,7 +1010,7 @@ private struct AgentTheaterPhaseStrip: View {
 
             Text(stageDetail)
                 .font(.caption2.weight(.semibold))
-                .lineLimit(1)
+                .fixedSize(horizontal: false, vertical: true)
                 .foregroundColor(AppColors.secondaryText(for: colorScheme))
         }
         .padding(.horizontal, 12)
@@ -990,11 +1029,11 @@ private extension AgentInteractionPhase {
     var theaterStageTitle: String {
         switch self {
         case .idle, .awaitingConfirmation, .awaitingExternalAuth, .waitingReconnect:
-            return AppLocalized.text("agent.phase.intent", fallback: "Intent")
+            return AppLocalized.text("agent.phase.intent", fallback: "Request")
         case .planning, .webhookPending, .externalRunning, .executing, .toolPending, .ownerDiagnostic:
-            return AppLocalized.text("agent.phase.execution", fallback: "Execution")
+            return AppLocalized.text("agent.phase.execution", fallback: "Working")
         case .externalFailed, .externalCompleted, .fallbackInternal, .completed, .partial, .blocked, .failed, .retryable, .cancelled:
-            return AppLocalized.text("agent.phase.resolution", fallback: "Resolution")
+            return AppLocalized.text("agent.phase.resolution", fallback: "Result")
         }
     }
 }
@@ -1091,6 +1130,8 @@ private struct AgentTaskSectionCard: View {
     let onDelete: (TaskItem) async throws -> Void
     @State private var createTitle: String = ""
     @State private var createDetails: String = ""
+    @State private var creating = false
+    @State private var createError: String?
 
     private static let dateFormatter: DateFormatter = {
         let formatter = DateFormatter()
@@ -1100,7 +1141,7 @@ private struct AgentTaskSectionCard: View {
     }()
 
     private var canAddTask: Bool {
-        !createTitle.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        !creating && !createTitle.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
 
     var body: some View {
@@ -1148,20 +1189,29 @@ private struct AgentTaskSectionCard: View {
                     accent: AppColors.accent(for: colorScheme),
                     colorScheme: colorScheme,
                     isEnabled: canAddTask,
+                    isLoading: creating,
                     font: .caption.weight(.semibold),
                     cornerRadius: SkydownLayout.denseRadius,
                     verticalPadding: 9,
                     action: {
+                        guard !creating else { return }
                         let title = createTitle.trimmingCharacters(in: .whitespacesAndNewlines)
                         let details = createDetails.trimmingCharacters(in: .whitespacesAndNewlines)
                         guard !title.isEmpty else { return }
+                        creating = true; createError = nil
                         Task {
-                            try? await onCreate(title, details)
-                            createTitle = ""
-                            createDetails = ""
+                            defer { creating = false }
+                            do {
+                                try await onCreate(title, details)
+                                if createTitle.trimmingCharacters(in: .whitespacesAndNewlines) == title,
+                                   createDetails.trimmingCharacters(in: .whitespacesAndNewlines) == details {
+                                    createTitle = ""; createDetails = ""
+                                }
+                            } catch is CancellationError {} catch { createError = error.localizedDescription }
                         }
                     }
                 )
+                if let createError { Text(createError).font(.caption).foregroundStyle(AppColors.error(for: colorScheme)) }
             }
 
             if tasks.isEmpty {
@@ -1255,6 +1305,8 @@ private struct AgentNoteSectionCard: View {
     @State private var searchText: String = ""
     @State private var createTitle: String = ""
     @State private var createContent: String = ""
+    @State private var creating = false
+    @State private var createError: String?
 
     private static let dateFormatter: DateFormatter = {
         let formatter = DateFormatter()
@@ -1274,7 +1326,7 @@ private struct AgentNoteSectionCard: View {
     private var canAddNote: Bool {
         let title = createTitle.trimmingCharacters(in: .whitespacesAndNewlines)
         let content = createContent.trimmingCharacters(in: .whitespacesAndNewlines)
-        return !title.isEmpty || !content.isEmpty
+        return !creating && (!title.isEmpty || !content.isEmpty)
     }
 
     var body: some View {
@@ -1324,20 +1376,29 @@ private struct AgentNoteSectionCard: View {
                     accent: AppColors.accentHighlight(for: colorScheme),
                     colorScheme: colorScheme,
                     isEnabled: canAddNote,
+                    isLoading: creating,
                     font: .caption.weight(.semibold),
                     cornerRadius: SkydownLayout.denseRadius,
                     verticalPadding: 9,
                     action: {
+                        guard !creating else { return }
                         let title = createTitle.trimmingCharacters(in: .whitespacesAndNewlines)
                         let content = createContent.trimmingCharacters(in: .whitespacesAndNewlines)
                         guard !title.isEmpty || !content.isEmpty else { return }
+                        creating = true; createError = nil
                         Task {
-                            try? await onCreate(title, content)
-                            createTitle = ""
-                            createContent = ""
+                            defer { creating = false }
+                            do {
+                                try await onCreate(title, content)
+                                if createTitle.trimmingCharacters(in: .whitespacesAndNewlines) == title,
+                                   createContent.trimmingCharacters(in: .whitespacesAndNewlines) == content {
+                                    createTitle = ""; createContent = ""
+                                }
+                            } catch is CancellationError {} catch { createError = error.localizedDescription }
                         }
                     }
                 )
+                if let createError { Text(createError).font(.caption).foregroundStyle(AppColors.error(for: colorScheme)) }
             }
 
             TextField(AppLocalized.text("common.search", fallback: "Suchen"), text: $searchText)
@@ -2230,6 +2291,12 @@ private struct AgentMessageBubble: View {
         message.role == .user
     }
 
+    private var replyActivity: AIReplyActivityPresentation {
+        .resolve(assistant: !isUser, streaming: message.isStreaming && message.resultType != .error,
+            hasText: !message.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+            progressRecord: message.resultType == .progress)
+    }
+
     private var continueTargetModes: [AgentExecutionMode] {
         if let r = message.responseMode {
             return AgentExecutionMode.allCases.filter { $0 != r }
@@ -2280,23 +2347,10 @@ private struct AgentMessageBubble: View {
                     .font(.caption.weight(.bold))
                     .foregroundColor(isUser ? AppColors.accent(for: colorScheme) : AppColors.accentMystic(for: colorScheme))
 
-                if message.resultType == .progress {
-                    SkydownPremiumInlineSurface(
-                        colorScheme: colorScheme,
-                        accent: AppColors.accentMystic(for: colorScheme)
-                    ) {
-                        HStack(spacing: SkydownLayout.stackSpacingPill) {
-                            SkydownPremiumCircularProgress(
-                                tint: AppColors.accentMystic(for: colorScheme),
-                                colorScheme: colorScheme,
-                                scale: 0.72
-                            )
-
-                            Text(AppLocalized.text("agent.progress.structuring", fallback: "22kydwn Agent is structuring the answer…"))
-                                .font(.subheadline.weight(.semibold))
-                                .foregroundColor(AppColors.secondaryText(for: colorScheme))
-                        }
-                    }
+                if replyActivity.isPlaceholder {
+                    AIReplyActivityIndicator(activity: replyActivity,
+                        waitingText: AppLocalized.text("agent.progress.structuring", fallback: "22kydwn Agent is structuring the answer…"),
+                        accent: AppColors.accentMystic(for: colorScheme), colorScheme: colorScheme)
                 } else {
                     if !isUser && message.resultType == .error {
                         Label("Abschluss nicht bestätigt", systemImage: "exclamationmark.triangle")
@@ -2322,9 +2376,9 @@ private struct AgentMessageBubble: View {
                         .font(.body)
                     }
 
-                    if !isUser && message.isStreaming {
-                        Label("Antwort entsteht noch · bisheriger Text ist noch nicht vollständig", systemImage: "ellipsis.bubble")
-                            .font(.caption).foregroundStyle(AppColors.secondaryText(for: colorScheme))
+                    if replyActivity == .partial {
+                        AIReplyActivityIndicator(activity: replyActivity, waitingText: "",
+                            accent: AppColors.accentMystic(for: colorScheme), colorScheme: colorScheme)
                     }
                     if !isUser {
                         AgentStructuredResultsView(
@@ -2333,7 +2387,7 @@ private struct AgentMessageBubble: View {
                         )
                     }
 
-                    if !isUser, message.resultType != .progress,
+                    if !isUser, !message.isStreaming, message.resultType != .progress,
                        hasContinuationPayload,
                        !continueTargetModes.isEmpty {
                         VStack(alignment: .leading, spacing: 0) {
@@ -2386,7 +2440,7 @@ private struct AgentMessageBubble: View {
                         }
                     }
 
-                    if !isUser {
+                    if !isUser && !message.isStreaming {
                         HStack(spacing: SkydownLayout.stackSpacingPill) {
                             Button {
                                 UIPasteboard.general.string = message.text
@@ -2614,24 +2668,6 @@ private struct AgentVideoResultCard: View {
     }
 }
 
-private struct AgentInlineVideoPlayer: View {
-    let url: URL
-    @State private var player: AVPlayer
-
-    init(url: URL) {
-        self.url = url
-        _player = State(initialValue: AVPlayer(url: url))
-    }
-
-    var body: some View {
-        VideoPlayer(player: player)
-            .background(Color.black)
-            .onDisappear {
-                player.pause()
-            }
-    }
-}
-
 private struct AgentAudioResultCard: View {
     let result: AgentResultEntry
     let colorScheme: ColorScheme
@@ -2656,72 +2692,6 @@ private struct AgentAudioResultCard: View {
             } else {
                 AgentFallbackResultText(result: result, colorScheme: colorScheme)
             }
-        }
-    }
-}
-
-private struct AgentInlineAudioPlayer: View {
-    let url: URL
-    let title: String
-    let colorScheme: ColorScheme
-    @State private var player: AVPlayer
-    @State private var isPlaying = false
-
-    init(url: URL, title: String, colorScheme: ColorScheme) {
-        self.url = url
-        self.title = title
-        self.colorScheme = colorScheme
-        _player = State(initialValue: AVPlayer(url: url))
-    }
-
-    var body: some View {
-        HStack(spacing: SkydownLayout.stackSpacingCompact) {
-            SkydownPremiumIconAction(
-                systemImage: isPlaying ? "pause.fill" : "play.fill",
-                tint: AppColors.accentMystic(for: colorScheme),
-                colorScheme: colorScheme,
-                isSelected: isPlaying,
-                size: SkydownLayout.iconActionSurfaceSize,
-                iconSize: 16,
-                accessibilityLabel: isPlaying
-                    ? AppLocalized.text("agent.audio.pause", fallback: "Pause audio")
-                    : AppLocalized.text("agent.audio.play", fallback: "Play audio")
-            ) {
-                if isPlaying {
-                    player.pause()
-                } else {
-                    player.play()
-                }
-                isPlaying.toggle()
-            }
-
-            VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingTick) {
-                Text(title)
-                    .font(.subheadline.weight(.bold))
-                    .foregroundColor(AppColors.text(for: colorScheme))
-                    .lineLimit(1)
-                Text(AppLocalized.text("agent.audio.player", fallback: "Audio player"))
-                    .font(.caption.weight(.semibold))
-                    .foregroundColor(AppColors.secondaryText(for: colorScheme))
-            }
-
-            Spacer(minLength: 0)
-        }
-        .padding(10)
-        .background(
-            LinearGradient(
-                colors: [
-                    AppColors.cardBackground(for: colorScheme).opacity(0.86),
-                    AppColors.accentMystic(for: colorScheme).opacity(colorScheme == .dark ? 0.10 : 0.06)
-                ],
-                startPoint: .topLeading,
-                endPoint: .bottomTrailing
-            )
-        )
-        .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.messageBubbleRadius, style: .continuous))
-        .onDisappear {
-            player.pause()
-            isPlaying = false
         }
     }
 }

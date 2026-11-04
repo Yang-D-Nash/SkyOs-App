@@ -1,8 +1,7 @@
 package com.nash.skyos.ui.component
 
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Info
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
 import com.nash.skyos.ui.model.AgentInteractionPhase
 import com.nash.skyos.ui.model.BotInteractionPhase
 
@@ -12,6 +11,7 @@ private data class AiRequestFeedback(
     val message: String,
     val tone: SkydownFeedbackTone = SkydownFeedbackTone.Neutral,
     val loading: Boolean = false,
+    val needsApproval: Boolean = false,
 )
 
 private const val busyMessage = "Du musst nicht erneut senden. Noch ist kein fertiges Ergebnis bestätigt."
@@ -37,8 +37,8 @@ private fun agentFeedback(phase: AgentInteractionPhase): AiRequestFeedback? = wh
     AgentInteractionPhase.ExternalRunning -> AiRequestFeedback("Externer Dienst arbeitet", busyMessage, loading = true)
     AgentInteractionPhase.Executing -> AiRequestFeedback("Auftrag wird verarbeitet", busyMessage, loading = true)
     AgentInteractionPhase.ToolPending -> AiRequestFeedback("Werkzeug wird vorbereitet", busyMessage, loading = true)
-    AgentInteractionPhase.AwaitingExternalAuth -> AiRequestFeedback("Verbindung braucht deine Freigabe", "Prüfe die Anmeldung beim angebundenen Dienst. Zugangsdaten gehören nicht in den Chat.", SkydownFeedbackTone.Warning)
-    AgentInteractionPhase.AwaitingConfirmation -> AiRequestFeedback("Deine Bestätigung fehlt noch", "Prüfe die vorgeschlagenen Schritte, bevor du sie ausdrücklich bestätigst.", SkydownFeedbackTone.Warning)
+    AgentInteractionPhase.AwaitingExternalAuth -> AiRequestFeedback("Verbindung braucht deine Freigabe", "Prüfe die Anmeldung beim angebundenen Dienst. Zugangsdaten gehören nicht in den Chat.", SkydownFeedbackTone.Warning, needsApproval = true)
+    AgentInteractionPhase.AwaitingConfirmation -> AiRequestFeedback("Deine Bestätigung fehlt noch", "Prüfe die vorgeschlagenen Schritte, bevor du sie ausdrücklich bestätigst.", SkydownFeedbackTone.Warning, needsApproval = true)
     AgentInteractionPhase.WaitingReconnect -> AiRequestFeedback("Auftrag wartet auf Verbindung", "Der Auftrag wartet lokal und kann bei Verbindung fortgesetzt werden. Bitte nicht doppelt senden.", SkydownFeedbackTone.Warning)
     AgentInteractionPhase.Completed -> AiRequestFeedback("Ergebnis liegt vor", resultMessage)
     AgentInteractionPhase.ExternalCompleted -> AiRequestFeedback("Externer Dienst meldet Abschluss", "Prüfe den zurückgemeldeten Status und die Ergebnisse. Das ist keine unabhängige Bestätigung jeder Aktion.")
@@ -51,14 +51,15 @@ private fun agentFeedback(phase: AgentInteractionPhase): AiRequestFeedback? = wh
 }
 
 @Composable
-fun AiRequestStatusCard(phase: BotInteractionPhase) { AiRequestStatusCard(botFeedback(phase)) }
+fun AiRequestStatusCard(phase: BotInteractionPhase) { key(phase) { AiRequestStatusCard(botFeedback(phase)) } }
 
 @Composable
-fun AiRequestStatusCard(phase: AgentInteractionPhase) { AiRequestStatusCard(agentFeedback(phase)) }
+fun AiRequestStatusCard(phase: AgentInteractionPhase) { key(phase) { AiRequestStatusCard(agentFeedback(phase)) } }
 
 @Composable
 private fun AiRequestStatusCard(feedback: AiRequestFeedback?) {
-    if (feedback != null) SkydownPremiumStatePanel(title = feedback.title, body = feedback.message,
-        icon = if (feedback.tone == SkydownFeedbackTone.Neutral) Icons.Default.Info else feedback.tone.symbol,
-        loading = feedback.loading, tone = feedback.tone)
+    if (feedback != null) key(feedback.title) {
+        AiRequestStatusNotice(title = feedback.title, message = feedback.message, loading = feedback.loading,
+            needsApproval = feedback.needsApproval, tone = feedback.tone)
+    }
 }

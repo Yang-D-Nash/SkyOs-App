@@ -11,9 +11,6 @@ import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.AnimatedContentTransitionScope
-import androidx.compose.animation.EnterTransition
-import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.selection.selectable
@@ -26,8 +23,6 @@ import androidx.compose.animation.scaleOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.animation.core.AnimationSpec
 import androidx.compose.animation.core.FiniteAnimationSpec
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
@@ -127,7 +122,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import coil3.compose.AsyncImage
 import com.nash.skyos.R
 import com.google.firebase.firestore.FirebaseFirestore
-import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.NavHost
@@ -160,7 +154,7 @@ import com.nash.skyos.ui.component.SkydownTopBarTitle
 import com.nash.skyos.ui.component.rememberIsCompactAppLayout
 import com.nash.skyos.ui.component.rememberSkydownReduceMotion
 import com.nash.skyos.ui.model.canonicalSpotifyArtistUrlForMusicArtist
-import com.nash.skyos.ui.model.mergeZweizweiMusicArtists
+import com.nash.skyos.ui.model.canonicalZweizweiArtistName
 import com.nash.skyos.ui.model.musicArtistKey
 import com.nash.skyos.ui.component.rememberUsesCompactVisualDensity
 import com.nash.skyos.ui.component.skydownLuminousSweep
@@ -169,6 +163,8 @@ import com.nash.skyos.ui.component.skydownPressable
 import com.nash.skyos.ui.component.skydownSelectionFeedback
 import com.nash.skyos.ui.component.skydownCapsuleSurface
 import com.nash.skyos.ui.component.skydownExitTween
+import com.nash.skyos.ui.component.skydownEnterTransition
+import com.nash.skyos.ui.component.skydownExitTransition
 import com.nash.skyos.ui.component.SkydownUiTokens
 import com.nash.skyos.ui.component.skydownAtmosphereBackground
 import com.nash.skyos.ui.component.skydownPremiumSheetContainerColor
@@ -241,6 +237,8 @@ fun SkydownApp(
     val keyboardController = LocalSoftwareKeyboardController.current
     val navController = rememberNavController()
     val musicPreviewSession = com.nash.skyos.ui.component.rememberAppMusicPreviewSession()
+    val youTubePlaybackSession = com.nash.skyos.ui.component.rememberAppYouTubePlaybackSession()
+    val directChatWorkspace = com.nash.skyos.ui.component.rememberAppDirectChatWorkspace()
     val isCompactLayout = rememberIsCompactAppLayout()
     val currentUser by AppContainer.currentUser.collectAsStateWithLifecycle()
     val aiAccessMode by AppFeatureFlagsStore.aiAccessMode.collectAsStateWithLifecycle()
@@ -400,6 +398,7 @@ fun SkydownApp(
     }
 
     CompositionLocalProvider(LocalSessionUser provides currentUser,
+        com.nash.skyos.ui.component.LocalYouTubePlaybackSession provides youTubePlaybackSession,
         com.nash.skyos.ui.component.LocalMusicPreviewSession provides musicPreviewSession) {
         val cartItems by AppCartStore.items.collectAsState()
         val cartCount = cartItems.size
@@ -597,8 +596,8 @@ fun SkydownApp(
                             .padding(bottom = floatingDockContentPadding),
                         enterTransition = { skydownEnterTransition(reduceMotion) },
                         exitTransition = { skydownExitTransition(reduceMotion) },
-                        popEnterTransition = { skydownEnterTransition(reduceMotion) },
-                        popExitTransition = { skydownExitTransition(reduceMotion) },
+                        popEnterTransition = { skydownEnterTransition(reduceMotion, popping = true) },
+                        popExitTransition = { skydownExitTransition(reduceMotion, popping = true) },
                     ) {
                         composable("home") {
                             HomeScreen(
@@ -678,6 +677,7 @@ fun SkydownApp(
                                 onGuestSignIn = { openAuthLogin(AuthEntryContext.DEFAULT) },
                                 onOpenProfile = openProfile,
                                 onOpenSettings = openSettings,
+                                onOpenOrders = { notificationOrderID = null; showOrders = true },
                             )
                         }
                         composable("ai") {
@@ -731,17 +731,8 @@ fun SkydownApp(
                                     androidx.compose.material3.Text("Zum Chat anmelden")
                                 }
                             } else {
-                                val repository = remember(uid) { com.nash.skyos.data.repository.FirebaseDirectChatRepository(uid) }
-                                val factory = remember(repository) {
-                                    object : androidx.lifecycle.ViewModelProvider.Factory {
-                                        @Suppress("UNCHECKED_CAST")
-                                        override fun <T : androidx.lifecycle.ViewModel> create(modelClass: Class<T>): T =
-                                            com.nash.skyos.ui.viewmodel.DirectChatViewModel(repository) as T
-                                    }
-                                }
-                                val chatModel: com.nash.skyos.ui.viewmodel.DirectChatViewModel =
-                                    androidx.lifecycle.viewmodel.compose.viewModel(key = "direct-chat:$uid", factory = factory)
-                                androidx.compose.runtime.key(uid) {
+                                val chatModel = directChatWorkspace.model(uid)
+                                if (chatModel != null) androidx.compose.runtime.key(chatModel) {
                                     com.nash.skyos.ui.screen.DirectChatScreen(chatModel,
                                         onOpenSupport = { mode -> navController.navigate("support/$mode") },
                                         canSupport = isOwner || currentUser?.role?.lowercase() == "admin", isOwner = isOwner,
@@ -875,7 +866,7 @@ fun SkydownApp(
             }
         }
 
-        com.nash.skyos.ui.screen.AppNotificationFeature(currentUser?.id,
+        com.nash.skyos.ui.screen.AppNotificationFeature(currentUser?.id, directChatModel = directChatWorkspace::model,
             onOpenOrders = { id -> notificationOrderID = id; showOrders = true }, onOpenSupport = { navController.navigate("support/listMine") })
         if (showOrders) {
             ModalBottomSheet(
@@ -1256,8 +1247,6 @@ private data class BottomDestination(
     val icon: @Composable (Boolean) -> Unit,
 )
 
-private val skydownPrimaryRoutes = listOf("shop", "music", "home", "video", "ai")
-private val skydownOverlayRoutes = setOf("cart", "settings", "profile", "ownerHub", "chats", "support/{mode}", "chatAdmin/{mode}")
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -1270,135 +1259,6 @@ private fun skydownDockOverlayPadding(isCompactLayout: Boolean) =
 
 private fun skydownDockBottomSpacing() = SkydownUiTokens.stackSpacingMicro
 
-private fun skydownPrimaryRouteIndex(route: String?): Int = skydownPrimaryRoutes.indexOf(route)
-
-private fun AnimatedContentTransitionScope<NavBackStackEntry>.skydownEnterTransition(reduceMotion: Boolean): EnterTransition {
-    if (reduceMotion) {
-        return fadeIn(animationSpec = tween(durationMillis = 1, easing = LinearEasing))
-    }
-    val initialRoute = initialState.destination.route
-    val targetRoute = targetState.destination.route
-    val initialIndex = skydownPrimaryRouteIndex(initialRoute)
-    val targetIndex = skydownPrimaryRouteIndex(targetRoute)
-
-    return when {
-        initialIndex >= 0 && targetIndex >= 0 -> {
-            val direction = if (targetIndex > initialIndex) {
-                AnimatedContentTransitionScope.SlideDirection.Left
-            } else {
-                AnimatedContentTransitionScope.SlideDirection.Right
-            }
-            fadeIn(
-                animationSpec = tween(
-                    durationMillis = 220,
-                    delayMillis = SkydownMotionTokens.navFadeLeadMillis,
-                    easing = LinearOutSlowInEasing,
-                ),
-            ) + slideIntoContainer(
-                towards = direction,
-                animationSpec = tween(
-                    durationMillis = SkydownMotionTokens.primaryEnterDurationMillis,
-                    easing = SkydownStandardEasing,
-                ),
-                initialOffset = { fullSize -> (fullSize * 0.038f).toInt() },
-            )
-        }
-
-        targetRoute in skydownOverlayRoutes -> {
-            fadeIn(
-                animationSpec = tween(
-                    durationMillis = 210,
-                    delayMillis = 16,
-                    easing = LinearOutSlowInEasing,
-                ),
-            ) + slideIntoContainer(
-                towards = AnimatedContentTransitionScope.SlideDirection.Up,
-                animationSpec = tween(
-                    durationMillis = SkydownMotionTokens.overlayEnterDurationMillis,
-                    easing = SkydownStandardEasing,
-                ),
-                initialOffset = { fullSize -> (fullSize * 0.055f).toInt() },
-            )
-        }
-
-        else -> {
-            fadeIn(
-                animationSpec = tween(
-                    durationMillis = 200,
-                    delayMillis = 12,
-                    easing = LinearOutSlowInEasing,
-                ),
-            )
-        }
-    }
-}
-
-private fun AnimatedContentTransitionScope<NavBackStackEntry>.skydownExitTransition(reduceMotion: Boolean): ExitTransition {
-    if (reduceMotion) {
-        return fadeOut(animationSpec = tween(durationMillis = 1, easing = LinearEasing))
-    }
-    val initialRoute = initialState.destination.route
-    val targetRoute = targetState.destination.route
-    val initialIndex = skydownPrimaryRouteIndex(initialRoute)
-    val targetIndex = skydownPrimaryRouteIndex(targetRoute)
-
-    return when {
-        initialIndex >= 0 && targetIndex >= 0 -> {
-            val direction = if (targetIndex > initialIndex) {
-                AnimatedContentTransitionScope.SlideDirection.Left
-            } else {
-                AnimatedContentTransitionScope.SlideDirection.Right
-            }
-            fadeOut(
-                animationSpec = tween(
-                    durationMillis = 170,
-                    easing = SkydownExitEasing,
-                ),
-            ) + slideOutOfContainer(
-                towards = direction,
-                animationSpec = tween(
-                    durationMillis = SkydownMotionTokens.primaryExitDurationMillis,
-                    easing = SkydownExitEasing,
-                ),
-                targetOffset = { fullSize -> (fullSize * 0.026f).toInt() },
-            )
-        }
-
-        targetRoute in skydownOverlayRoutes -> {
-            fadeOut(
-                animationSpec = tween(
-                    durationMillis = 150,
-                    easing = SkydownExitEasing,
-                ),
-            )
-        }
-
-        initialRoute in skydownOverlayRoutes -> {
-            fadeOut(
-                animationSpec = tween(
-                    durationMillis = 165,
-                    easing = SkydownExitEasing,
-                ),
-            ) + slideOutOfContainer(
-                towards = AnimatedContentTransitionScope.SlideDirection.Down,
-                animationSpec = tween(
-                    durationMillis = SkydownMotionTokens.overlayExitDurationMillis,
-                    easing = SkydownExitEasing,
-                ),
-                targetOffset = { fullSize -> (fullSize * 0.05f).toInt() },
-            )
-        }
-
-        else -> {
-            fadeOut(
-                animationSpec = tween(
-                    durationMillis = 140,
-                    easing = SkydownExitEasing,
-                ),
-            )
-        }
-    }
-}
 
 private enum class AuthSheet {
     Login,
@@ -1627,16 +1487,14 @@ private val musicHubFallbackInstagramQuickLinks = listOf(
 )
 
 private fun resolvedMusicHubSocialLinks(): List<MusicHubSocialLink> {
-    val liveArtists = ArtistPagesStore.pagesForBrand(ArtistPageBrand.Zweizwei)
-        .map { it.artistName.trim() }
-        .filter { it.isNotBlank() }
-        .distinct()
-    val preferredArtistOrder = mergeZweizweiMusicArtists(liveArtists)
+    val pages = ArtistPagesStore.pages.value.filter { it.brand == ArtistPageBrand.Zweizwei || it.slug == "nicma-nicma-music" }
+    val preferredArtistOrder = com.nash.skyos.data.ArtistPageCatalog.options(pages, com.nash.skyos.ui.model.defaultZweizweiMusicArtists)
     val fallbackByArtistPageName = musicHubFallbackInstagramQuickLinks.associateBy { musicArtistKey(it.artistPageName) }
     val dynamicArtists = preferredArtistOrder.map { artistName ->
-        val fallback = fallbackByArtistPageName[musicArtistKey(artistName)]
-        val page = ArtistPagesStore.pageFor(ArtistPageBrand.Zweizwei, artistName)
-        val instagramUrl = page.instagramURL?.trim().takeUnless { it.isNullOrEmpty() }
+        val page = com.nash.skyos.data.ArtistPageCatalog.resolve(pages, artistName)
+        val lookup = page?.let(com.nash.skyos.data.ArtistPageCatalog::lookupName) ?: artistName
+        val fallback = fallbackByArtistPageName[musicArtistKey(canonicalZweizweiArtistName(lookup))]
+        val instagramUrl = page?.instagramURL?.trim().takeUnless { it.isNullOrEmpty() }
             ?: fallback?.url
             ?: instagramSearchUrlForArtist(artistName)
         val dynamicHandle = instagramHandleFromUrl(instagramUrl)
@@ -1645,9 +1503,9 @@ private fun resolvedMusicHubSocialLinks(): List<MusicHubSocialLink> {
             subtitle = dynamicHandle ?: fallback?.subtitle ?: artistName,
             url = instagramUrl,
             artistPageName = artistName,
-            spotifyUrl = page.spotifyURL?.trim().takeUnless { it.isNullOrEmpty() }
+            spotifyUrl = page?.spotifyURL?.trim().takeUnless { it.isNullOrEmpty() }
                 ?: fallback?.spotifyUrl
-                ?: musicSpotifyUrlForArtist(artistName),
+                ?: musicSpotifyUrlForArtist(lookup),
         )
     }
 
@@ -1950,7 +1808,7 @@ private fun ZweizweiMusicLaneScreen(
 
         ZweizweiMusicDestination.ArtistPage -> ArtistPageScreen(
             artistName = selectedArtistPage ?: "Artist",
-            brand = com.nash.skyos.ui.model.musicCatalogArtistPageBrand(selectedArtistPage ?: "Artist"),
+            brand = com.nash.skyos.ui.model.musicCatalogArtistPageBrand(selectedArtistPage ?: "Artist", artistPages),
             onBack = { destination = artistPageReturnDestination },
         )
 

@@ -21,6 +21,8 @@ import com.skydown.shared.model.ProfileUpdateInput
 import com.google.firebase.firestore.ListenerRegistration
 import com.google.firebase.functions.FirebaseFunctions
 import com.nash.skyos.ui.model.SettingsUiState
+import com.nash.skyos.ui.model.SettingsAccountSaveGate
+import com.nash.skyos.data.AppSessionStore
 import com.nash.skyos.ui.theme.AppearanceMode
 import com.skydown.shared.model.isPlatformOwner
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -53,10 +55,13 @@ class SettingsViewModel : ViewModel() {
         SettingsUiState(),
     )
     val uiState: StateFlow<SettingsUiState> = _uiState.asStateFlow()
+    private val consentSaveGate = SettingsAccountSaveGate()
+    private var observedAccountEpoch = -1L
 
     init {
         viewModelScope.launch {
             com.nash.skyos.data.AppSessionStore.sessionGeneration.collect {
+                resetAccountSaveScopeIfNeeded()
                 configureManagedUsersObservation(false)
                 configureManagedUsersObservation(AppContainer.currentUser.value?.isPlatformOwner == true)
             }
@@ -878,32 +883,55 @@ class SettingsViewModel : ViewModel() {
     }
 
     fun saveAiAccessConsent(enabled: Boolean) {
+        resetAccountSaveScopeIfNeeded()
+        val current = _uiState.value
+        val uid = current.currentUserId ?: return
+        val lease = AppSessionStore.captureSession(uid) ?: return
+        val attempt = consentSaveGate.begin(current.isSavingProfile || current.isSigningOut || current.isDeletingAccount,
+            AppSessionStore.isCurrent(lease)) ?: return
+        fun isCurrent() = consentSaveGate.accepts(attempt,
+            AppSessionStore.isCurrent(lease) && _uiState.value.currentUserId == uid)
+        // Reserve synchronously: a second tap cannot schedule another write before launch runs.
+        setAccountSaving()
         viewModelScope.launch {
-            setAccountSaving()
-
-            val result = authService.updateCurrentAiAccessEnabled(enabled)
-            if (result.isSuccess) {
-                val user = result.getOrNull()
-                _uiState.update {
-                    it.copy(
-                        aiAccessEnabled = user?.aiAccessEnabled ?: enabled,
-                        isSavingProfile = false,
-                        accountErrorMessage = null,
+            try {
+                if (!isCurrent()) return@launch
+                val result = authService.updateCurrentAiAccessEnabled(enabled)
+                if (!isCurrent()) return@launch
+                if (result.isSuccess) {
+                    val user = requireNotNull(result.getOrNull()) { "Konto konnte nicht eindeutig bestätigt werden." }
+                    check(user.id == uid) { "Konto konnte nicht eindeutig bestätigt werden." }
+                    AppContainer.refreshCurrentUser()
+                    if (!isCurrent()) return@launch
+                    val confirmed = requireNotNull(AppSessionStore.currentUser.value?.takeIf { it.id == uid }).aiAccessEnabled
+                    _uiState.update { it.copy(aiAccessEnabled = confirmed,
+                        isSavingProfile = false, accountErrorMessage = null) }
+                    showPaymentFeedback(
+                        message = if (confirmed != enabled) "Der nachgeladene Kontostand weicht ab. Bitte die KI-Einwilligung erneut prüfen."
+                            else if (confirmed) "KI-Zugriff fuer dein Konto aktiviert." else "KI-Zugriff fuer dein Konto pausiert.",
+                        isError = confirmed != enabled,
                     )
+                } else {
+                    failAccountAction(result.exceptionOrNull()?.message ?: "KI-Einwilligung konnte nicht gespeichert werden.")
                 }
-                AppContainer.refreshCurrentUser()
-                showPaymentFeedback(
-                    message = if (enabled) {
-                        "KI-Zugriff fuer dein Konto aktiviert."
-                    } else {
-                        "KI-Zugriff fuer dein Konto pausiert."
-                    },
-                    isError = false,
-                )
-            } else {
-                failAccountAction(result.exceptionOrNull()?.message ?: "KI-Einwilligung konnte nicht gespeichert werden.")
+            } catch (error: kotlinx.coroutines.CancellationException) {
+                throw error
+            } catch (error: Exception) {
+                if (isCurrent()) failAccountAction(error.message ?: "KI-Einwilligung konnte nicht gespeichert werden.")
+            } finally {
+                if (isCurrent()) _uiState.update { it.copy(isSavingProfile = false) }
+                consentSaveGate.finish(attempt)
             }
         }
+    }
+
+    private fun resetAccountSaveScopeIfNeeded() {
+        val epoch = AppSessionStore.sessionGeneration.value
+        if (observedAccountEpoch == epoch) return
+        observedAccountEpoch = epoch
+        consentSaveGate.reset()
+        _uiState.update { it.copy(isSavingProfile = false, accountErrorMessage = null,
+            paymentFeedbackMessage = null, isPaymentFeedbackError = false) }
     }
 
     fun signOut(onSuccess: (() -> Unit)? = null) {

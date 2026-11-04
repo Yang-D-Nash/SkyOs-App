@@ -5,11 +5,8 @@ struct DirectChatSupportLinks: View {
     let uid: String
     let canSupport: Bool
     let onFAQ: () -> Void
-    @State private var expanded = false
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
     var body: some View {
-        DisclosureGroup(isExpanded: $expanded.animation(reduceMotion ? nil : SkydownMotion.statusTransition)) {
+        Group {
             Button(action: onFAQ) { Label("FAQ-Helfer · sofortige App-Hilfe", systemImage: "questionmark.circle") }
                 .frame(minHeight: 44)
             NavigationLink { SupportRequestsView(uid: uid) } label: {
@@ -20,8 +17,6 @@ struct DirectChatSupportLinks: View {
                     Label("Support-Arbeitsplatz", systemImage: "tray.and.arrow.down").frame(minHeight: 44)
                 }
             }
-        } label: {
-            Label("Hilfe & Support", systemImage: "questionmark.bubble").frame(minHeight: 44)
         }
     }
 }

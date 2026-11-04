@@ -268,6 +268,8 @@ fun SkydownPremiumStatePanel(
     onAction: (() -> Unit)? = null,
     loading: Boolean = false,
     tone: SkydownFeedbackTone = SkydownFeedbackTone.Neutral,
+    activityIndicator: (@Composable () -> Unit)? = null,
+    statusIndicator: (@Composable () -> Unit)? = null,
 ) {
     val colorScheme = MaterialTheme.colorScheme
     val resolvedAccent = tone.accent(colorScheme, accent)
@@ -285,10 +287,11 @@ fun SkydownPremiumStatePanel(
         val indicator: @Composable () -> Unit = {
             SkydownPremiumIconSurface(
                 accent = resolvedAccent,
-                loading = loading,
+                loading = loading && activityIndicator == null,
                 modifier = Modifier.clearAndSetSemantics {},
             ) {
-                Icon(
+                if (loading && activityIndicator != null) activityIndicator()
+                else if (!loading && statusIndicator != null) statusIndicator() else Icon(
                     imageVector = if (icon == Icons.Filled.Info) tone.symbol else icon,
                     contentDescription = null,
                     modifier = Modifier.size(SkydownUiTokens.stateIconContentSize),

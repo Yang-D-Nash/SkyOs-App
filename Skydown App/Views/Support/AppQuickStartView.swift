@@ -32,6 +32,7 @@ struct AppQuickStartView: View {
                 .joined(separator: " ").localizedCaseInsensitiveContains(term)
         }
     }
+    private var readingPage: Int { quickStartReadingPage(page, count: entries.count) }
     var body: some View {
         NavigationStack {
             VStack(alignment: .leading, spacing: 20) {
@@ -90,29 +91,29 @@ struct AppQuickStartView: View {
                     }
                 } else if !entries.isEmpty {
                     TourReadingMode()
-                    Text(readingAll ? "\(page + 1) von \(entries.count) · \(entries[page].category)" : entries[page].category)
+                    Text(readingAll ? "\(readingPage + 1) von \(entries.count) · \(entries[readingPage].category)" : entries[readingPage].category)
                         .font(.subheadline).foregroundStyle(.secondary)
                     if readingAll {
-                        ProgressView(value: Double(page + 1), total: Double(entries.count))
-                            .accessibilityLabel("Fortschritt").accessibilityValue("Schritt \(page + 1) von \(entries.count)")
+                        ProgressView(value: Double(readingPage + 1), total: Double(entries.count))
+                            .accessibilityLabel("Fortschritt").accessibilityValue("Schritt \(readingPage + 1) von \(entries.count)")
                     }
                     ScrollView {
                         VStack(alignment: .leading, spacing: 20) {
-                            TourTopicIcon(topic: entries[page].id)
-                            Text(entries[page].question).font(.largeTitle.bold()).accessibilityAddTraits(.isHeader)
-                            Text(entries[page].answer).font(.body).textSelection(.enabled)
+                            TourTopicIcon(topic: entries[readingPage].id)
+                            Text(entries[readingPage].question).font(.largeTitle.bold()).accessibilityAddTraits(.isHeader)
+                            Text(entries[readingPage].answer).font(.body).textSelection(.enabled)
                         }.frame(maxWidth: .infinity, alignment: .leading)
                             .transition(.opacity)
-                    }.id(page).animation(reduceMotion ? nil : .easeInOut(duration: 0.2), value: page)
+                    }.id(readingPage).animation(reduceMotion ? nil : .easeInOut(duration: 0.2), value: readingPage)
                     Text("Optional, jederzeit erneut aufrufbar. Keine KI-Anfrage und kein Kauf durch diese Tour.")
                         .font(.caption).foregroundStyle(.secondary)
                     if readingAll {
                         Button("Alle Themen") { started = false }.frame(minHeight: 44)
                         HStack {
-                            Button("Zurück") { page -= 1 }.disabled(page == 0)
+                            Button("Zurück") { page = readingPage - 1 }.disabled(readingPage == 0)
                             Spacer()
-                            Button(page == entries.count - 1 ? "Zur Themenauswahl" : "Nächstes Thema") {
-                                if page == entries.count - 1 { started = false } else { page += 1 }
+                            Button(readingPage == entries.count - 1 ? "Zur Themenauswahl" : "Nächstes Thema") {
+                                if readingPage == entries.count - 1 { started = false } else { page = readingPage + 1 }
                             }.buttonStyle(.borderedProminent)
                         }.frame(minHeight: 44)
                     } else {

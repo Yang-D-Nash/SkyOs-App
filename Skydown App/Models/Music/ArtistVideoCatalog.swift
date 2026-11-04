@@ -38,10 +38,19 @@ enum ArtistVideoCatalog {
         }
     }
 
-    static func songs(for artistPageID: String, in videos: [SkydownVideoHubItem]) -> [Song] {
-        let credited = videos.filter {
-            $0.isPublic && $0.youTubeItem != nil &&
-                $0.catalogArtistLabels.compactMap(Self.artistPageID).contains(artistPageID)
+    static func songs(for artistPageID: String, artistNames: [String]? = nil, in videos: [SkydownVideoHubItem]) -> [Song] {
+        let names = artistNames.map { Set($0.map(ArtistCatalogIdentity.key).filter { !$0.isEmpty }) }
+        let credited = videos.filter { video in
+            guard video.isPublic && video.youTubeItem != nil else { return false }
+            if let names {
+                if video.catalogArtistLabels.contains(where: { names.contains(ArtistCatalogIdentity.key($0)) }) { return true }
+                guard video.catalogMetadata.artists.isEmpty else { return false }
+                return (artistNames ?? []).contains { name in
+                    let pattern = "(?<![\\p{L}\\p{N}])" + NSRegularExpression.escapedPattern(for: name) + "(?![\\p{L}\\p{N}])"
+                    return video.title.range(of: pattern, options: [.regularExpression, .caseInsensitive]) != nil
+                }
+            }
+            return video.catalogArtistLabels.compactMap(Self.artistPageID).contains(artistPageID)
         }
         // Release identity, never a guessed title match. Unlinked media remain separate.
         let groups = Dictionary(grouping: credited) { video in

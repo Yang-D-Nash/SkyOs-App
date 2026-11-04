@@ -35,7 +35,7 @@ assert(native.includes('homeComposition.showsVideo = false') && native.includes(
 assert(nativeMedia.includes('if showsVideo { videoCard } else { releaseCard }') && nativeMedia.includes('MusicActivePreviewBar()') &&
   nativeMedia.includes('videoPlaybackManager.stop()') && nativeMedia.includes('playbackManager.pause()'), 'Native single lane retains transport and explicit media handoff');
 assert(compose.includes('HomeMediaSelection(showVideo, onSelectVideo)') && compose.includes('if (showVideo) {') &&
-  compose.includes('ActiveMusicPreviewTransport()') && compose.includes('if (next != homeVideoSelected) {\n                                    if (next) musicPreview.pause()\n                                    videoPlayer.stop()'), 'Android pauses music entering Film, preserves resumed audio returning to Music and stops hidden inline video');
+  compose.includes('ActiveMusicPreviewTransport()') && compose.includes('if (next != homeVideoSelected) {\n                                    if (next) musicPreview.pause()\n                                    videoPlayer.pause()'), 'Android pauses music entering Film and hidden inline video without resetting its retained position');
 assert(nativeComposition.includes('isExpanded: $artistLinksExpanded') && compose.includes('HomeArtistLinksAccess(artistLinksExpanded') &&
   androidComposition.includes('home.artist_links.expand'), 'Artist links are separately expandable on both platforms');
 assert(read(ios + 'HomeOpeningScene.swift').includes('sceneWidthScale') &&

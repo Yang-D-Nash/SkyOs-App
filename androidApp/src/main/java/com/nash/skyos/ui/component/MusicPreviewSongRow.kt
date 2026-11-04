@@ -15,12 +15,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.MusicNote
-import androidx.compose.material.icons.automirrored.filled.OpenInNew
-import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.Pause
-import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.animation.animateContentSize
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.animation.Crossfade
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -36,17 +32,17 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.res.stringResource
 import coil3.compose.AsyncImage
 import com.nash.skyos.R
+import com.nash.skyos.ui.model.MusicPreviewActivityPresentation
 import com.skydown.shared.model.Track
 
 /** Mirrors the compact iOS MusicPreviewTrackRow, without a nested TrackRow card. */
 @Composable
 fun MusicPreviewSongRow(track: Track, artist: String, requested: Boolean, playing: Boolean,
-    waiting: Boolean, failed: Boolean, onActivate: () -> Unit, onOpenOriginal: () -> Unit,
-    paused: Boolean = false, animatesLayout: Boolean = true) {
+    failed: Boolean, onActivate: () -> Unit, onOpenOriginal: () -> Unit,
+    paused: Boolean = false, animatesLayout: Boolean = true, reservesStatusSpace: Boolean = false) {
     val preview = com.nash.skyos.ui.model.MusicPreviewIdentity.hasPreview(track)
     val external = remember(track.externalUrl) {
         runCatching {
@@ -55,8 +51,8 @@ fun MusicPreviewSongRow(track: Track, artist: String, requested: Boolean, playin
         }.getOrDefault(false)
     }
     val largeText = LocalDensity.current.fontScale >= 1.5f
-    val reduceMotion = rememberSkydownReduceMotion()
     val interaction = remember(track.trackId) { MutableInteractionSource() }
+    val activity = MusicPreviewActivityPresentation.resolve(requested, playing, paused, failed)
     val actionTitle = when {
         !preview -> if (external) stringResource(R.string.music_scene_original) else stringResource(R.string.music_preview_unavailable)
         failed -> stringResource(R.string.music_player_retry_preview)
@@ -86,28 +82,33 @@ fun MusicPreviewSongRow(track: Track, artist: String, requested: Boolean, playin
                 .joinToString(" · "), fontSize = 12.8.sp,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = if (largeText) Int.MAX_VALUE else 1, overflow = TextOverflow.Ellipsis)
-            val status = when {
-                failed -> stringResource(R.string.music_player_failed)
-                !preview -> stringResource(R.string.music_preview_unavailable) + if (external) " · " + actionTitle else ""
-                paused -> stringResource(R.string.music_player_paused)
-                requested && waiting -> stringResource(R.string.music_player_waiting) + " · " + actionTitle
-                requested && playing -> stringResource(R.string.music_player_playing)
-                else -> null
+            val status = if (!preview) stringResource(R.string.music_preview_unavailable) +
+                if (external) " · " + actionTitle else ""
+            else when (activity) {
+                MusicPreviewActivityPresentation.Failed -> stringResource(R.string.music_player_failed)
+                MusicPreviewActivityPresentation.Paused -> stringResource(R.string.music_player_paused)
+                MusicPreviewActivityPresentation.Signal -> stringResource(R.string.music_player_playing)
+                MusicPreviewActivityPresentation.Pending -> stringResource(R.string.music_player_waiting) + " · " + actionTitle
+                MusicPreviewActivityPresentation.Idle -> null
             }
-            status?.let { Text(it, fontSize = 13.4.sp, color = if (failed) MaterialTheme.colorScheme.error
-                else MaterialTheme.colorScheme.onSurfaceVariant) }
+            status?.let {
+                Crossfade(targetState = it to failed, animationSpec = skydownCrossfadeSpec(),
+                    label = "musicPreviewStatus") { (label, failure) ->
+                    Text(label, fontSize = 13.4.sp, color = if (failure) MaterialTheme.colorScheme.error
+                        else MaterialTheme.colorScheme.onSurfaceVariant,
+                        minLines = if (reservesStatusSpace && !largeText) 2 else 1,
+                        maxLines = if (largeText || !reservesStatusSpace) Int.MAX_VALUE else 2, overflow = TextOverflow.Ellipsis)
+                }
+            }
         }
+        if (preview) MusicPreviewActivityIndicator(activity)
         Box(Modifier.size(SkydownActionTokens.minimumTarget), contentAlignment = Alignment.Center) {
-            val buffering = preview && requested && waiting && !paused && !failed
-            if (buffering && !reduceMotion) CircularProgressIndicator(
-                modifier = Modifier.size(24.dp).clearAndSetSemantics {}, strokeWidth = 2.dp)
-            Icon(when {
-                !preview -> if (external) Icons.AutoMirrored.Filled.OpenInNew else Icons.Default.MusicNote
-                failed -> Icons.Default.Refresh
-                requested && !paused -> Icons.Default.Pause
-                else -> Icons.Default.PlayArrow
-            }, contentDescription = null, tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(if (buffering && !reduceMotion) 12.dp else 18.dp))
+            val actionIcon = musicPreviewActionIcon(preview, external, activity)
+            Crossfade(targetState = actionIcon, animationSpec = skydownCrossfadeSpec(),
+                modifier = Modifier.size(18.dp), label = "musicPreviewAction") { icon ->
+                Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.fillMaxSize())
+            }
         }
     }
 }

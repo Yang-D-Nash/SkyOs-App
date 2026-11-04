@@ -16,6 +16,9 @@ final class AppServices: ObservableObject {
     let orderService: OrderServicing
     let musicService: MusicServicing
     let musicPreviewSession: MusicPreviewSession
+    let mediaForegroundLifecycle: MediaForegroundLifecycle
+    let youTubePlaybackSession: YouTubePlaybackSession
+    let directChatWorkspace: DirectChatWorkspace
     let hostedCheckoutRedirectStore: HostedCheckoutRedirectStore
     let aiSubscriptionStore: NativeAISubscriptionStore
     let networkStatusMonitor: NetworkStatusMonitor
@@ -54,7 +57,17 @@ final class AppServices: ObservableObject {
         self.merchandiseService = resolvedMerchandiseService
         self.orderService = orderService
         self.musicService = musicService
-        self.musicPreviewSession = MusicPreviewSession()
+        let musicPreview = MusicPreviewSession()
+        self.musicPreviewSession = musicPreview
+        self.mediaForegroundLifecycle = .application { active in
+            SkydownMediaPlaybackCoordinator.shared.setForeground(active)
+            musicPreview.setAppActive(active)
+        }
+        self.youTubePlaybackSession = YouTubePlaybackSession()
+        self.directChatWorkspace = DirectChatWorkspace { uid in
+            DirectChatStore(service: FirebaseDirectChatService(uid: uid),
+                liveService: FirebaseDirectChatLiveService(uid: uid))
+        }
         self.hostedCheckoutRedirectStore = HostedCheckoutRedirectStore()
         self.networkStatusMonitor = NetworkStatusMonitor.shared
         self.notificationPermissionStore = NotificationPermissionStore.shared
@@ -73,6 +86,8 @@ final class AppServices: ObservableObject {
             authManager: authManager,
             orderService: orderService
         )
+        self.directChatWorkspace.bindAccounts(authManager.sessionIdentityChanges)
+        self.youTubePlaybackSession.bindAccounts(authManager.sessionIdentityChanges)
     }
 }
 

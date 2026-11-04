@@ -14,6 +14,8 @@ import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.GraphicEq
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -38,6 +40,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.nash.skyos.ui.component.SkydownCinemaTokens
@@ -45,6 +48,8 @@ import com.nash.skyos.R
 import com.nash.skyos.ui.component.SkydownAtmosphereWorld
 import com.nash.skyos.ui.component.SkydownPhotoArtDirection
 import com.nash.skyos.ui.component.SkydownWorldPhoto
+import com.nash.skyos.ui.component.SkydownLottieAccent
+import com.nash.skyos.ui.component.SkydownLottieCue
 import com.nash.skyos.ui.theme.SkydownSectionTitleTextStyle
 import com.nash.skyos.ui.theme.skydownIsDarkPalette
 
@@ -65,22 +70,32 @@ internal fun StudioWorldStage(title: String, tagline: String, biography: String,
             drawLine(key.copy(alpha = 0.12f), Offset(size.width * 0.92f, size.height * 0.96f), Offset(size.width * 0.55f, size.height * 0.58f))
         }
     }) {
-        SkydownWorldPhoto(backgroundImageUrl = imageUrl, modifier = Modifier.fillMaxWidth().height(320.dp),
+        SkydownWorldPhoto(backgroundImageUrl = imageUrl, modifier = Modifier.fillMaxWidth().height(
+            (if (largeText) SkydownCinemaTokens.worldPhotoAccessibleHeight else SkydownCinemaTokens.worldPhotoHeight).dp),
             world = SkydownAtmosphereWorld.Music, artDirection = SkydownPhotoArtDirection.Artist)
         Column(Modifier.fillMaxWidth().animateContentSize(skydownContentSizeRevealSpec(200)).padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            Text("NICMA / STUDIO", style = MaterialTheme.typography.labelSmall, color = scheme.onSurfaceVariant)
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                SkydownLottieAccent(SkydownLottieCue.Horizon, scheme.tertiary, Modifier.size(width = 44.dp, height = 12.dp))
+                Text("NICMA / STUDIO", style = MaterialTheme.typography.labelSmall, color = scheme.onSurfaceVariant)
+            }
             Spacer(Modifier.height(if (largeText) 36.dp else 88.dp))
             Text(title, style = SkydownSectionTitleTextStyle.copy(fontSize = SkydownCinemaTokens.editorialTitleSize.sp, lineHeight = 42.sp),
                 modifier = Modifier.semantics { heading() })
             Text(tagline, style = MaterialTheme.typography.titleMedium)
             Text(stringResource(R.string.studio_world_credit), style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant)
             HorizontalDivider(color = scheme.tertiary.copy(alpha = 0.35f))
-            SelectionContainer { Text(biography, style = MaterialTheme.typography.bodyLarge, color = scheme.onSurfaceVariant,
-                maxLines = if (showsBiography || biography.length <= 180) Int.MAX_VALUE else 3,
-                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
-            if (biography.length > 180) TextButton(onClick = { showsBiography = !showsBiography },
-                modifier = Modifier.heightIn(min = 48.dp).testTag("studio.biography.expand")) {
-                Text(stringResource(if (showsBiography) R.string.studio_world_about_less else R.string.studio_world_about_more))
+            if (biography.isNotBlank()) {
+                val expandedState = stringResource(if (showsBiography) R.string.home_composition_expanded else R.string.home_composition_collapsed)
+                TextButton(onClick = { showsBiography = !showsBiography },
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("studio.biography.expand")
+                        .semantics { stateDescription = expandedState }) {
+                    Text(stringResource(if (showsBiography) R.string.studio_world_about_less else R.string.studio_world_about_more),
+                        modifier = Modifier.weight(1f), color = scheme.onSurfaceVariant)
+                    Icon(if (showsBiography) Icons.Default.ExpandLess else Icons.Default.ExpandMore, contentDescription = null)
+                }
+                if (showsBiography) SelectionContainer {
+                    Text(biography, style = MaterialTheme.typography.bodyLarge, color = scheme.onSurfaceVariant)
+                }
             }
         }
     }

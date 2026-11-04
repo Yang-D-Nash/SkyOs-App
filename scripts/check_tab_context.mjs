@@ -16,4 +16,19 @@ assert(kotlin.includes('targetValue = if (selected) 1f else 0f') &&
   'Selection fill and outline must settle rather than abruptly vanish');
 assert(kotlin.includes('val dockIconMotion: FiniteAnimationSpec<Float> = if (reduceMotion)') &&
   kotlin.includes('snap()'), 'Reduced motion must retain an immediate selection state');
+const scene = read('Skydown App/Utilities/Design/SkydownSceneMotion.swift');
+assert(scene.includes('.task(id: key)') && scene.includes('!Task.isCancelled, sequence.accepts(ticket)') &&
+  scene.includes('.onDisappear { sequence.cancel(); settle() }') && scene.includes('reduceMotion || !active ? 1 : progress') &&
+  !scene.includes('Task.sleep') && !scene.includes('.id('),
+  'A scene entrance is cancellable, cannot revive an old view or remount navigation, and never adds a delay');
+const nav = read('androidApp/src/main/java/com/nash/skyos/ui/component/SkydownNavigationMotion.kt');
+const plan = read('androidApp/src/main/java/com/nash/skyos/ui/model/SkydownNavigationMotionPlan.kt');
+for (const source of [plan, read('Skydown App/Utilities/Design/SkydownSceneEntranceSequence.swift')]) {
+  assert(!/import (?:SwiftUI|Firebase|android\.|androidx\.|com\.google\.firebase)|URLSession|httpsCallable/.test(source),
+    'Motion sequencing policies must not own native UI, SDKs or IO');
+}
+assert(kotlin.includes('popEnterTransition = { skydownEnterTransition(reduceMotion, popping = true) }') &&
+  kotlin.includes('popExitTransition = { skydownExitTransition(reduceMotion, popping = true) }') &&
+  plan.includes('popping && initial in overlays') && nav.includes('EnterTransition.None') && nav.includes('ExitTransition.None'),
+  'Android back reveals the parent surface instead of presenting it again; reduced motion has no fade/slide');
 console.log('Tab context: atmosphere-scoped iOS motion, semantic Android tabs and finite selection feedback. Not device acceptance.');

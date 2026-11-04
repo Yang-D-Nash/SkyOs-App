@@ -17,7 +17,8 @@ object SharedText {
     const val CART_CONTACT_NAME_EMAIL_REQUIRED = "Please fill in name and email."
     const val CART_CONTACT_MESSAGE_TEMPLATE = "Hello, I am interested in '%1\$s' in size %2\$s%3\$s x%4\$d."
 
-    const val MERCH_VARIANT_NONE_AVAILABLE = "No Shopify variants available for %1\$s."
+    const val MERCH_VARIANT_NONE_AVAILABLE = "No catalog variants available for %1\$s."
+    const val MERCH_VARIANT_INVALID_CONFIGURATION = "Catalog variants have missing or duplicate IDs. Please reload the catalog."
     const val MERCH_VARIANT_SIZE_REQUIRED = "Size is required."
     const val MERCH_VARIANT_NOT_FOUND = "No matching variant found for size %1\$s%2\$s."
     const val MERCH_VARIANT_MULTIPLE_FOUND = "Multiple variants found for size %1\$s%2\$s."

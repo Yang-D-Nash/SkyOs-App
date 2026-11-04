@@ -3,19 +3,15 @@ package com.nash.skyos.ui.component
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ChatBubbleOutline
 import androidx.compose.material.icons.filled.ErrorOutline
-import androidx.compose.material.icons.filled.PersonOutline
-import androidx.compose.material.icons.filled.Block
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -41,13 +37,16 @@ fun DirectChatRelationshipCard(chat: ChatSummary, busy: Boolean, accountDisabled
     Surface(Modifier.fillMaxWidth().padding(16.dp), shape = RoundedCornerShape(18.dp),
         color = MaterialTheme.colorScheme.skydownCardBackground(), border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Icon(if (pending) Icons.Default.PersonOutline else Icons.Default.Block, null, tint = MaterialTheme.colorScheme.primary)
+            SkydownLottieAccent(if (busy) SkydownLottieCue.Pending else if (pending) SkydownLottieCue.Guidance else SkydownLottieCue.Attention,
+                if (!busy && !pending) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary, Modifier.size(24.dp))
             Text(title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
             Text(explanation, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
             if (pending) {
-                if (chat.incoming) Button(onClick = onAccept, enabled = !busy && !accountDisabled) { Text("Anfrage annehmen") }
-                OutlinedButton(onClick = onBlock, enabled = !busy,
-                    colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error)) { Text("Kontakt blockieren") }
+                if (chat.incoming) BrandActionButton("Anfrage annehmen", onClick = {
+                    if (pending && chat.incoming && !busy && !accountDisabled) onAccept()
+                }, accent = MaterialTheme.colorScheme.primary, enabled = !busy && !accountDisabled, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp))
+                BrandActionButton("Kontakt blockieren", onClick = { if (pending && !busy) onBlock() },
+                    accent = MaterialTheme.colorScheme.error, enabled = !busy, filled = false, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp))
             }
         }
     }
@@ -55,14 +54,19 @@ fun DirectChatRelationshipCard(chat: ChatSummary, busy: Boolean, accountDisabled
 
 @Composable
 fun DirectChatEmptyConversation(busy: Boolean, failed: Boolean) {
+    val cue = if (busy) SkydownLottieCue.Pending else if (failed) SkydownLottieCue.Attention else SkydownLottieCue.Guidance
+    val tint = if (failed && !busy) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary
+    val indicator: @Composable () -> Unit = { SkydownLottieAccent(cue, tint, Modifier.size(24.dp)) }
     SkydownPremiumStatePanel(
-        title = if (busy) "Nachrichten werden geladen …" else if (failed) "Noch keine Nachrichten sichtbar" else "Euer Gespräch beginnt hier",
-        body = if (busy) "Der Verlauf wird abgerufen. Bitte warte einen Moment." else if (failed)
+        title = if (busy) "Gespräch wird aktualisiert …" else if (failed) "Noch keine Nachrichten sichtbar" else "Euer Gespräch beginnt hier",
+        body = if (busy) "Bitte warte auf die Rückmeldung des laufenden Vorgangs." else if (failed)
             "Prüfe den Hinweis über dem Gespräch. Eine fehlgeschlagene Aktion wird nicht automatisch wiederholt."
             else "Sag Hallo. Deine Nachricht wird erst gesendet, wenn du auf den Sendepfeil tippst.",
         modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
         icon = if (failed) Icons.Default.ErrorOutline else Icons.Default.ChatBubbleOutline,
         loading = busy,
         tone = if (failed && !busy) SkydownFeedbackTone.Error else SkydownFeedbackTone.Neutral,
+        activityIndicator = if (busy) indicator else null,
+        statusIndicator = if (busy) null else indicator,
     )
 }

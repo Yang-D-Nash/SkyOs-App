@@ -24,6 +24,12 @@ for (const [apple, google] of [
   assert(read(ios + 'Views/' + apple).includes('SkydownWorkspaceHeader(') &&
     read(android + google).includes('SkydownWorkspaceHeader('), `Use the paired editor family: ${apple}/${google}`);
 }
+const managedAccountHeader = read(android + 'screen/SettingsAdminAccountHeader.kt');
+assert(managedAccountHeader.includes('role = SkydownWorldHeaderRole.Workspace') &&
+  managedAccountHeader.includes('isSaving') && managedAccountHeader.includes('hasPendingChanges') && managedAccountHeader.includes('hasSaved') &&
+  !/com\.google\.firebase|httpsCallable|addSnapshotListener|viewModel\(/.test(managedAccountHeader) &&
+  read(android + 'screen/SettingsScreen.kt').includes('SettingsAdminAccountHeader('),
+  'Managed-account context is a value-only leaf; account writes and status ownership remain outside it');
 const appleChoice = read(ios + 'Utilities/Design/SkydownEditorChoiceField.swift');
 const googleChoice = read(android + 'component/SkydownEditorChoiceField.kt');
 assert(appleChoice.includes('.frame(minHeight: 48)') && googleChoice.includes('.heightIn(min = 48.dp)'), 'Selection labels need generous native targets');

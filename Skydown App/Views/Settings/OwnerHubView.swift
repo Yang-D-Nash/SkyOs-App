@@ -14,7 +14,7 @@ struct OwnerHubView: View {
                 SkydownWorldSectionHeader(colorScheme: colorScheme, section: "22KYDWN / CONTROL",
                     title: AppLocalized.text("owner.hub.title", fallback: "Owner hub"),
                     message: AppLocalized.text("owner.hub.subtitle", fallback: "Health, growth, quality, and release at a glance."),
-                    world: .administration) {
+                    world: .administration, role: .workspace) {
                     Label("Öffnen ist noch keine Systemänderung", systemImage: "lock.shield")
                         .font(.caption)
                         .foregroundStyle(AppColors.secondaryText(for: colorScheme))

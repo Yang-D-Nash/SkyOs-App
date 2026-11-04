@@ -110,6 +110,7 @@ struct OrderView: View {
             .padding(.top, SkydownLayout.screenTopPadding)
             .padding(.bottom, SkydownLayout.screenBottomPadding)
             .scrollIndicators(.hidden)
+            .onAppear { viewModel.bind(to: authManager) }
             .onChange(of: viewModel.orders.map(\.id), initial: true) { _, _ in
                 if let initialOrderID, !initialOrderFocused, let index = viewModel.orders.firstIndex(where: { $0.id == initialOrderID }) {
                     orderPage = index / 6; initialOrderFocused = true

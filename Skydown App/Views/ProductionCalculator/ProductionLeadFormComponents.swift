@@ -38,11 +38,12 @@ struct ProductionLeadField: View {
     var textContentType: UITextContentType?
     var autocapitalization: TextInputAutocapitalization = .words
     var autocorrectionDisabled = false
+    var errorMessage: String? = nil
     var body: some View {
         SkydownPremiumTextInput(
             title: title, text: $text, colorScheme: colorScheme,
             keyboardType: keyboard, autocapitalization: autocapitalization,
-            autocorrectionDisabled: autocorrectionDisabled, textContentType: textContentType
+            autocorrectionDisabled: autocorrectionDisabled, textContentType: textContentType, errorMessage: errorMessage
         )
     }
 }

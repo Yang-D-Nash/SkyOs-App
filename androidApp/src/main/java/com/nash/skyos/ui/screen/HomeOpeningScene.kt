@@ -1,6 +1,5 @@
 package com.nash.skyos.ui.screen
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -9,13 +8,11 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Text
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -33,7 +30,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
@@ -96,20 +92,16 @@ internal fun HomeOpeningScene(
         BoxWithConstraints(Modifier.fillMaxWidth().graphicsLayer { alpha = posterAlpha }.then(workModifier)) {
             val headline = (maxWidth.value * HomeOpeningSceneTokens.headlineWidthScale)
                 .coerceIn(HomeOpeningSceneTokens.headlineMinimum, HomeOpeningSceneTokens.headlineMaximum)
-            HomeCinemaBackdrop(imageUrl, Modifier.matchParentSize(), pressed = pressed)
+            HomeCinemaBackdrop(imageUrl, Modifier.matchParentSize(), pressed = pressed) {
+                if (HomeRivePilotEnabled) HomeRiveLightWorld(pressed, Modifier.matchParentSize())
+            }
             val sceneHeight = if (largeText) HomeOpeningSceneTokens.accessiblePhotoHeight
                 else (maxWidth.value * HomeOpeningSceneTokens.sceneWidthScale)
                     .coerceIn(HomeOpeningSceneTokens.accessiblePhotoHeight, HomeOpeningSceneTokens.photoHeight)
             Column(Modifier.fillMaxWidth().heightIn(min = sceneHeight.dp)
                 .padding(HomeOpeningSceneTokens.scenePadding.dp),
                 verticalArrangement = Arrangement.spacedBy(0.dp)) {
-                Row(horizontalArrangement = Arrangement.spacedBy(HomeOpeningSceneTokens.brandSpacing.dp),
-                    verticalAlignment = Alignment.CenterVertically) {
-                    Image(painterResource(R.drawable.skydown_brand_logo), contentDescription = null,
-                        modifier = Modifier.size(HomeOpeningSceneTokens.markWidth.dp, HomeOpeningSceneTokens.markHeight.dp))
-                    Text("22kydwn", fontFamily = displayFont, fontWeight = FontWeight.ExtraBold,
-                        fontSize = 24.sp, color = Color.White)
-                }
+                HomeBrandSignature(displayFont)
                 Spacer(Modifier.weight(1f).heightIn(min = (if (largeText)
                     HomeOpeningSceneTokens.accessibleReadingInset else HomeOpeningSceneTokens.readingInset).dp))
                 Column(verticalArrangement = Arrangement.spacedBy(HomeOpeningSceneTokens.contentSpacing.dp)) {

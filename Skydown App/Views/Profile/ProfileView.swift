@@ -298,7 +298,8 @@ struct ProfileView: View {
         guard let user = viewModel.currentUser else { return localized("profile.ai_status.guest", "Guest mode") }
         if !user.hasAIDataSharingConsent { return localized("profile.ai_status.paused", "AI paused") }
         if user.hasActiveAISubscription { return localized("profile.ai_status.premium", "Premium active") }
-        return localized("profile.ai_status.base", "Base active")
+        if !user.normalizedAISubscriptionProvider.isEmpty { return localized("profile.ai_status.provider_linked", "Provider linked") }
+        return localized("profile.ai_status.base", "Base access")
     }
 
     private var membershipStatusTitle: String {

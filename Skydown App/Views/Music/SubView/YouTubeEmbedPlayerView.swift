@@ -2,9 +2,10 @@ import SwiftUI
 
 struct YouTubeEmbedPlayerView: View {
     let item: SkydownYouTubeVideoItem
+    @EnvironmentObject private var services: AppServices
 
     var body: some View {
-        YouTubeEmbedPlayerContent(item: item)
+        YouTubeEmbedPlayerContent(item: item, session: services.youTubePlaybackSession)
             .id(YouTubePlayerIdentity(id: item.id, url: item.urlString))
     }
 }
@@ -17,14 +18,19 @@ private struct YouTubePlayerIdentity: Hashable {
 /// Playback/loading/menu state belongs to one exact public clip, not the reused sheet slot.
 private struct YouTubeEmbedPlayerContent: View {
     let item: SkydownYouTubeVideoItem
+    @ObservedObject var session: YouTubePlaybackSession
+    @StateObject private var commands = YouTubeResumeCommands()
     @State private var loadError: String?
     @State private var reloadID = UUID()
     @State private var isLoading = true
     @State private var loadSlow = false
+    @State private var isClosing = false
+    @State private var isPresented = false
 
     @Environment(\.dismiss) private var dismiss
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.openURL) private var openURL
+    @Environment(\.scenePhase) private var scenePhase
 
     private var embedURL: URL? {
         skydownYouTubeEmbedURL(from: item.urlString)
@@ -51,18 +57,19 @@ private struct YouTubeEmbedPlayerContent: View {
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                     }
-                    if let embedURL {
+                    if let videoID = skydownYouTubeVideoID(from: item.urlString) {
                         let attempt = reloadID
-                        ExternalVideoEmbedSurface(urlString: embedURL.absoluteString,
+                        let account = session.accountRevision
+                        YouTubeResumeSurface(videoID: videoID, session: session, commands: commands,
                             onLoadError: { error in
-                                guard attempt == reloadID else { return }
+                                guard attempt == reloadID, account == session.accountRevision else { return }
                                 loadError = error
                             }, onLoadingChange: { loading in
-                                guard attempt == reloadID else { return }
+                                guard attempt == reloadID, account == session.accountRevision else { return }
                                 isLoading = loading
                                 loadSlow = false
-                            })
-                            .id(reloadID)
+                            }, mediaIsVisible: isPresented && scenePhase == .active)
+                            .id(reloadID.uuidString + String(session.accountRevision))
                             .frame(maxWidth: .infinity)
                             .aspectRatio(16 / 9, contentMode: .fit)
                             .frame(minHeight: 200)
@@ -122,9 +129,7 @@ private struct YouTubeEmbedPlayerContent: View {
                             verticalPadding: 10,
                             expandToFullWidth: false,
                             action: {
-                                SkydownMediaPlaybackCoordinator.shared.stopAll()
-                                dismiss()
-                                openURL(watchURL)
+                                captureThen { dismiss(); openURL(watchURL) }
                             }
                         )
                         .accessibilityIdentifier("video.player.external")
@@ -144,6 +149,11 @@ private struct YouTubeEmbedPlayerContent: View {
                 loadSlow = true
             }
             .navigationBarTitleDisplayMode(.inline)
+            .onChange(of: session.accountRevision) { _, _ in
+                isClosing = false; loadError = nil; isLoading = true; loadSlow = false; reloadID = UUID()
+            }
+            .onAppear { isPresented = true }
+            .onDisappear { isPresented = false; commands.captureAndPause() }
             .skydownNavigationChrome(colorScheme: colorScheme)
             .toolbar {
                 if embedURL != nil {
@@ -167,19 +177,31 @@ private struct YouTubeEmbedPlayerContent: View {
                         title: AppLocalized.text("common.close", fallback: "Schließen"),
                         systemImage: "xmark",
                         prefersIconOnly: true,
-                        action: { dismiss() }
+                        action: { captureThen { dismiss() } }
                     )
                     .accessibilityIdentifier("video.player.close")
                 }
             }
+            .disabled(isClosing)
         }
     }
 
     private func reloadPlayer() {
         guard embedURL != nil else { return }
-        loadError = nil
-        isLoading = true
-        loadSlow = false
-        reloadID = UUID()
+        captureThen {
+            loadError = nil; isLoading = true; loadSlow = false; reloadID = UUID()
+        }
+    }
+
+    private func captureThen(_ action: @escaping () -> Void) {
+        guard !isClosing else { return }
+        isClosing = true
+        let attempt = reloadID
+        let account = session.accountRevision
+        commands.finish {
+            guard attempt == reloadID, account == session.accountRevision else { return }
+            isClosing = false
+            action()
+        }
     }
 }

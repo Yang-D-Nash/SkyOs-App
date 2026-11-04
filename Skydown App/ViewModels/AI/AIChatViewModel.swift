@@ -1,4 +1,5 @@
 import Foundation
+import Combine
 import FirebaseFunctions
 
 enum AIChatRole {
@@ -301,6 +302,10 @@ final class AIChatViewModel: ObservableObject {
     private var activeRequestTask: Task<Void, Never>?
     private var remoteHydrationTask: Task<Void, Never>?
     let historyWindow: AIConversationHistoryWindow
+    let titleStore: AIConversationTitleStore
+    private var titleObservation: AnyCancellable?
+    private var titleEpoch = UUID().uuidString
+    var isHistoryActionBusy: Bool { phase.isBusy || titleStore.state.isPending }
     private var activeRequestContext: InFlightRequestContext?
     private var currentQuotaPlan: UserQuotaPlan = .free
 
@@ -315,12 +320,15 @@ final class AIChatViewModel: ObservableObject {
     init(
         service: AIChatServicing = FirebaseFunctionsAIChatService(),
         syncService: AIConversationSyncServicing = FirestoreAIConversationSyncService(),
-        historyReader: (any AIConversationHistoryReading)? = nil
+        historyReader: (any AIConversationHistoryReading)? = nil,
+        titleWriter: any AIConversationTitleWriting = FirestoreAIConversationTitleWriter()
     ) {
         self.service = service
         self.syncService = syncService
         self.historyWindow = AIConversationHistoryWindow(reader: historyReader)
         self.historyStore = AIScriptHistoryStore.shared
+        self.titleStore = AIConversationTitleStore(writer: titleWriter)
+        titleObservation = titleStore.objectWillChange.sink { [weak self] _ in self?.objectWillChange.send() }
     }
 
     deinit {
@@ -382,7 +390,7 @@ final class AIChatViewModel: ObservableObject {
     func sendDraftInNewConversation() -> Bool {
         let prompt = draft
         let trimmedPrompt = prompt.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmedPrompt.isEmpty, !phase.isBusy else { return false }
+        guard !trimmedPrompt.isEmpty, !isHistoryActionBusy else { return false }
         guard selectedLevel.isAvailable(for: currentQuotaPlan) else {
             showUserToast(AIExperienceLevel.unavailableMessage, style: .info)
             return false
@@ -421,7 +429,7 @@ final class AIChatViewModel: ObservableObject {
 
     func sendPrompt(_ prompt: String) {
         let trimmedPrompt = prompt.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmedPrompt.isEmpty, !phase.isBusy else { return }
+        guard !trimmedPrompt.isEmpty, !isHistoryActionBusy else { return }
         guard trimmedPrompt.count <= AITextContextBuilder.maximumUserCharacters else {
             showUserToast(AppLocalized.text("ai.prompt.too_long", fallback: "Bitte kuerze deine Anfrage auf hoechstens 10.000 Zeichen."), style: .info)
             return
@@ -519,7 +527,7 @@ final class AIChatViewModel: ObservableObject {
 
     func generateVisual(_ prompt: String) {
         let trimmedPrompt = prompt.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmedPrompt.isEmpty, !phase.isBusy else { return }
+        guard !trimmedPrompt.isEmpty, !isHistoryActionBusy else { return }
         guard selectedLevel.isAvailable(for: currentQuotaPlan) else {
             showUserToast(AIExperienceLevel.unavailableMessage, style: .info)
             return
@@ -608,6 +616,7 @@ final class AIChatViewModel: ObservableObject {
     }
 
     func startNewConversation() {
+        guard !titleStore.state.isPending else { return }
         invalidateConversation(cancelActiveRequest: true)
         messages = []
         lastDecision = nil
@@ -623,37 +632,48 @@ final class AIChatViewModel: ObservableObject {
         phase = draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? .idle : .typing
     }
 
-    func openConversation(_ sessionID: UUID) {
-        guard !phase.isBusy else { return }
+    @discardableResult
+    func openConversation(_ sessionID: UUID) -> Bool {
+        guard !isHistoryActionBusy, sessions.contains(where: { $0.id == sessionID }),
+              historyStore.sessionSummaries(for: currentUserKey, source: .bot).contains(where: { $0.id == sessionID }) else { return false }
+        if currentSessionID == sessionID { return true }
         invalidateConversation(cancelActiveRequest: true)
         lastDecision = nil
         restoreConversationState(preferredSessionID: sessionID)
+        return currentSessionID == sessionID
     }
 
     func refreshActiveConversation() {
-        guard !phase.isBusy else { return }
+        guard !isHistoryActionBusy else { return }
         invalidateConversation(cancelActiveRequest: true)
         lastDecision = nil
         restoreConversationState(preferredSessionID: currentSessionID)
         historyWindow.reload()
     }
 
-    func renameActiveConversation(_ title: String) {
-        guard let currentSessionID else { return }
-        let renamedSession = historyStore.renameSession(
-            userKey: currentUserKey,
-            source: .bot,
-            sessionID: currentSessionID,
-            title: title
-        )
-        refreshConversationMetadata(preferredSessionID: currentSessionID)
-        if let renamedSession {
-            syncSessionToRemote(renamedSession)
+    func renameActiveConversation(_ title: String, expectedTitle: String, expectedSessionID: UUID, epoch: String) async -> AIConversationTitleWriteResult? {
+        guard !isHistoryActionBusy, titleEpoch == epoch, let target = titleTarget,
+              target.sessionID == expectedSessionID,
+              sessions.contains(where: { $0.id == target.sessionID }) else { return nil }
+        titleStore.activate(target)
+        let result = await titleStore.rename(target: target, expectedTitle: expectedTitle, title: title,
+            online: NetworkStatusMonitor.shared.isOnline)
+        guard titleTarget == target else { return nil }
+        if case .confirmed(let receipt) = result {
+            historyStore.applyServerTitle(userKey: currentUserKey, source: .bot, sessionID: target.sessionID, receipt: receipt)
+            refreshConversationMetadata(preferredSessionID: target.sessionID)
+        } else if case .conflict(let receipt?) = result {
+            // Show the verified cloud title without accepting or overwriting the edited draft.
+            historyStore.applyServerTitle(userKey: currentUserKey, source: .bot, sessionID: target.sessionID, receipt: receipt)
+            refreshConversationMetadata(preferredSessionID: target.sessionID)
         }
+        return result
     }
 
-    func deleteActiveConversation() {
-        guard let currentSessionID else { return }
+    @discardableResult
+    func deleteActiveConversation() -> Bool {
+        guard !isHistoryActionBusy, let currentSessionID,
+              sessions.contains(where: { $0.id == currentSessionID }) else { return false }
         invalidateConversation(cancelActiveRequest: true)
         historyWindow.excludeSession(currentSessionID)
         historyStore.deleteSession(
@@ -665,6 +685,7 @@ final class AIChatViewModel: ObservableObject {
         lastDecision = nil
         restoreConversationState()
         deleteSessionFromRemote(currentSessionID)
+        return true
     }
 
     private func updateAssistantMessage(id: UUID, text: String, isStreaming: Bool, imageData: Data? = nil) {
@@ -705,6 +726,7 @@ final class AIChatViewModel: ObservableObject {
             activeRequestContext = nil
         }
         conversationRevision += 1
+        titleStore.activate(titleTarget)
     }
 
     private func buildPrompt(for userPrompt: String, history: [String]) throws -> String {
@@ -749,6 +771,18 @@ final class AIChatViewModel: ObservableObject {
         activeSessionID = session.id
         activeSessionTitle = session.title
         sessions = historyStore.sessionSummaries(for: currentUserKey, source: .bot)
+        titleStore.activate(titleTarget)
+    }
+
+    func bindTitleEpoch(_ epoch: String) {
+        guard titleEpoch != epoch else { return }
+        titleEpoch = epoch
+        titleStore.activate(titleTarget)
+    }
+    private var titleTarget: AIConversationTitleTarget? {
+        guard let currentUserID, let currentSessionID else { return nil }
+        return .init(userID: currentUserID, source: "bot", sessionID: currentSessionID,
+            epoch: titleEpoch, conversationRevision: conversationRevision)
     }
 
     private func buildHistoryContext() -> [String] {
@@ -830,12 +864,17 @@ final class AIChatViewModel: ObservableObject {
     }
 
     private func applyRemoteSnapshot(_ snapshot: AIScriptHistoryRemoteSnapshot, userKey: String?) {
+        let overrides = snapshot.sessions.compactMap { session -> (UUID, AIConversationTitleReceipt)? in
+            titleStore.remoteTitle(sessionID: session.id, source: "bot", title: session.title,
+                updatedAt: session.updatedAt, trusted: !historyWindow.isCached).map { (session.id, $0) }
+        }
         historyStore.mergeRemotePage(
             userKey: userKey,
             source: .bot,
             sessions: snapshot.sessions,
             entries: snapshot.entries
         )
+        for (id, receipt) in overrides { historyStore.applyServerTitle(userKey: userKey, source: .bot, sessionID: id, receipt: receipt) }
 
         if phase.isBusy {
             refreshConversationMetadata(preferredSessionID: currentSessionID)
@@ -862,7 +901,7 @@ final class AIChatViewModel: ObservableObject {
         let retentionDays = currentHistoryRetentionDays
         Task { @MainActor in
             do {
-                try await syncService.upsertSession(userID: currentUserID, session: saveResult.session)
+                try await syncService.upsertSession(userID: currentUserID, session: saveResult.session, expectedAutoTitle: saveResult.expectedAutoTitle)
                 try await syncService.upsertEntry(userID: currentUserID, entry: saveResult.entry)
                 try? await syncService.pruneHistory(userID: currentUserID, source: .bot, retentionDays: retentionDays)
             } catch {

@@ -73,14 +73,7 @@ struct HomeOpeningScene<Actions: View>: View {
 
     private var poster: some View {
         VStack(alignment: .leading, spacing: 0) {
-            HStack(spacing: HomeOpeningSceneTokens.brandSpacing) {
-                Image("SkydownBrandLogo")
-                    .resizable().renderingMode(.original).scaledToFit()
-                    .frame(width: HomeOpeningSceneTokens.markWidth, height: HomeOpeningSceneTokens.markHeight)
-                    .accessibilityHidden(true)
-                Text("22kydwn").font(AppTypography.cinemaEntryTitle(size: 24))
-                Spacer(minLength: 0)
-            }
+            HomeBrandSignature()
             Spacer(minLength: typeSize.isAccessibilitySize
                 ? HomeOpeningSceneTokens.accessibleReadingInset : HomeOpeningSceneTokens.readingInset)
             VStack(alignment: .leading, spacing: HomeOpeningSceneTokens.contentSpacing) {

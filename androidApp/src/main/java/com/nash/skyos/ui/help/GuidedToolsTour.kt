@@ -5,6 +5,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.key
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -19,6 +20,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -30,6 +32,8 @@ import androidx.compose.material3.TextButton
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import com.nash.skyos.ui.component.SkydownLottieAccent
+import com.nash.skyos.ui.component.SkydownLottieCue
 
 /** UI only: no prompts, permissions, execution or persistence. */
 object GuidedToolsTour {
@@ -56,7 +60,11 @@ fun GuidedToolsCoach() {
     LaunchedEffect(step) { scroll.scrollTo(0) }
     if (step in instructions.indices) Surface(shape = RoundedCornerShape(16.dp), tonalElevation = 3.dp) {
         Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                key(GuidedToolsTour.request, step) {
+                    SkydownLottieAccent(if (step == 6) SkydownLottieCue.Confirmation else SkydownLottieCue.Guidance,
+                        MaterialTheme.colorScheme.primary, Modifier.size(24.dp))
+                }
                 Text(if (step == 6) titles[6] else "${step + 1}/6 · ${titles[step]}", modifier = Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
                 IconButton(onClick = { GuidedToolsTour.step = -1 }) { Icon(Icons.Default.Close, contentDescription = "Tour beenden") }
             }

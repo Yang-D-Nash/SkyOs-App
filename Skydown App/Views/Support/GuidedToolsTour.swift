@@ -14,6 +14,7 @@ final class GuidedToolsTour: ObservableObject {
 
 struct GuidedToolsCoach: View {
     @ObservedObject private var tour = GuidedToolsTour.shared
+    @Environment(\.colorScheme) private var colorScheme
     private let instructions = [
         "Tippe auf das umrandete Core AI. Hier stellst du Fragen.",
         "Tippe auf den umrandeten Agent. Hier planst du Aufgaben mit mehreren Schritten.",
@@ -27,7 +28,10 @@ struct GuidedToolsCoach: View {
     var body: some View {
         if (0...6).contains(tour.step) {
             VStack(alignment: .leading, spacing: 8) {
-                HStack {
+                HStack(spacing: 8) {
+                    SkydownLottieAccent(kind: tour.step == 6 ? .confirmation : .guidance,
+                        tint: AppColors.accent(for: colorScheme))
+                        .frame(width: 24, height: 24).id("\(tour.session):\(tour.step)")
                     Text(tour.step == 6 ? titles[6] : "\(tour.step + 1)/6 · \(titles[tour.step])")
                         .font(.headline).accessibilityAddTraits(.isHeader)
                     Spacer(minLength: 4)

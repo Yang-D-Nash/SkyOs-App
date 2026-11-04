@@ -15,43 +15,30 @@ struct HomeDestinationAccess: View {
     let onOpenShop: () -> Void
     let onOpenStudio: (() -> Void)?
     @Environment(\.dynamicTypeSize) private var typeSize
+    @State private var availableWidth: CGFloat = 320
 
     var body: some View {
-        let layout = typeSize.isAccessibilitySize
+        let compact = availableWidth >= 320 && typeSize <= .xLarge
+        let layout = !compact
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8))
-            : AnyLayout(HStackLayout(spacing: 12))
+            : AnyLayout(HStackLayout(alignment: .top, spacing: 12))
         layout {
             if !hidesThirdPartyMediaSurfaces {
-                destination("home.composition.film", fallback: "Film", icon: "play.rectangle", id: "video", action: onOpenVideo)
+                HomeDestinationButton(title: AppLocalized.text("home.composition.film", fallback: "Film"),
+                    detail: AppLocalized.text("home.destination.film.detail", fallback: "Videos & projects"),
+                    icon: "play.rectangle", id: "video", colorScheme: colorScheme, compact: compact, action: onOpenVideo)
             }
-            destination("home.composition.pieces", fallback: "Pieces", icon: "tshirt", id: "shop", action: onOpenShop)
+            HomeDestinationButton(title: AppLocalized.text("home.composition.pieces", fallback: "Pieces"),
+                detail: AppLocalized.text("home.destination.shop.detail", fallback: "Collections & pieces"),
+                icon: "tshirt", id: "shop", colorScheme: colorScheme, compact: compact, action: onOpenShop)
             if !hidesThirdPartyMediaSurfaces, let onOpenStudio {
-                destination("home.composition.studio", fallback: "Studio", icon: "waveform", id: "studio", action: onOpenStudio)
+                HomeDestinationButton(title: AppLocalized.text("home.composition.studio", fallback: "Studio"),
+                    detail: AppLocalized.text("home.destination.studio.detail", fallback: "Recording, mix & master"),
+                    icon: "waveform", id: "studio", colorScheme: colorScheme, compact: compact, action: onOpenStudio)
             }
         }
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { availableWidth = $0 }
         .accessibilityIdentifier("home.destinations")
-    }
-
-    private func destination(_ key: String, fallback: String, icon: String, id: String,
-                             action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            VStack(alignment: .leading, spacing: 10) {
-                Image(systemName: icon).font(.system(size: 19, weight: .medium))
-                    .foregroundStyle(AppColors.accent(for: colorScheme))
-                    .accessibilityHidden(true)
-                Text(AppLocalized.text(key, fallback: fallback)).font(AppTypography.buttonLabel)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            .foregroundStyle(AppColors.text(for: colorScheme))
-            .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
-            .padding(.vertical, 10)
-            .contentShape(Rectangle())
-            .overlay(alignment: .bottom) {
-                Rectangle().fill(AppColors.secondaryText(for: colorScheme).opacity(0.18)).frame(height: 1)
-            }
-        }
-        .buttonStyle(SkydownTactileButtonStyle())
-        .accessibilityIdentifier("home.destination.\(id)")
     }
 }
 

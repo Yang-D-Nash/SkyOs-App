@@ -15,7 +15,7 @@ struct SettingsHeroCard: View {
     var body: some View {
         SkydownWorldSectionHeader(colorScheme: colorScheme, section: "22KYDWN / ACCOUNT", title: title,
             message: AppLocalized.text("settings.account_management.subtitle", fallback: "Account, visibility, and support in one place."),
-            world: .administration) {
+            world: .administration, role: .workspace) {
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: 10) { badges }
                 VStack(alignment: .leading, spacing: 10) { badges }

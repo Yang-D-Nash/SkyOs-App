@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -23,6 +24,10 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.Icon
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Tune
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.foundation.rememberScrollState
@@ -30,7 +35,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
@@ -131,24 +135,21 @@ fun MerchandiseCard(
         ) {
             val artwork: @Composable () -> Unit = {
                 Box(
-                    modifier = Modifier.width(imageW).height(imageH).clip(RoundedCornerShape(imageCorner)),
+                    modifier = Modifier.width(imageW).height(imageH).clip(RoundedCornerShape(imageCorner))
+                        .background(MaterialTheme.colorScheme.surfaceVariant),
                 ) {
                     HorizontalPager(state = pagerState, modifier = Modifier.fillMaxSize()) { page ->
                         AsyncImage(
                             model = safeImageUrls.getOrNull(page),
                             contentDescription = item.name,
                             modifier = Modifier.fillMaxSize(),
-                            contentScale = ContentScale.Crop,
+                            contentScale = ContentScale.Fit,
                         )
                     }
-                    Box(
-                        modifier = Modifier.fillMaxSize().background(
-                            Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.34f))),
-                        ),
-                    )
                     if (safeImageUrls.size > 1) {
                         Row(
-                            modifier = Modifier.align(Alignment.BottomCenter).padding(8.dp),
+                            modifier = Modifier.align(Alignment.BottomCenter).padding(8.dp)
+                                .clip(CircleShape).background(MaterialTheme.colorScheme.surface.copy(alpha = 0.94f)).padding(6.dp),
                             horizontalArrangement = Arrangement.spacedBy(4.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
@@ -157,7 +158,8 @@ fun MerchandiseCard(
                                     modifier = Modifier
                                         .size(if (pagerState.currentPage == index) 9.dp else 6.dp)
                                         .clip(CircleShape)
-                                        .background(if (pagerState.currentPage == index) Color.White else Color.White.copy(alpha = 0.40f)),
+                                        .background(if (pagerState.currentPage == index) accentColor
+                                            else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.45f)),
                                 )
                             }
                         }
@@ -251,17 +253,6 @@ fun MerchandiseCard(
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f),
                     )
-                    Spacer(modifier = Modifier.size(8.dp))
-                    Text(
-                        text = if (item.available) {
-                            stringResource(R.string.merch_action_details)
-                        } else {
-                            stringResource(R.string.merch_action_product)
-                        },
-                        style = MaterialTheme.typography.labelLarge,
-                        fontWeight = FontWeight.SemiBold,
-                        color = accentColor,
-                    )
                 }
             }
             }
@@ -276,6 +267,13 @@ fun MerchandiseCard(
                     artwork()
                     metadata(Modifier.weight(1f))
                 }
+            }
+        }
+        TextButton(onClick = { onTap(item) }, modifier = Modifier.fillMaxWidth()
+            .heightIn(min = SkydownActionTokens.minimumTarget).testTag("shop.product.choose_options")) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Default.Tune, contentDescription = null)
+                Text("Farbe, Größe & Anzahl wählen", style = MaterialTheme.typography.labelLarge)
             }
         }
     }

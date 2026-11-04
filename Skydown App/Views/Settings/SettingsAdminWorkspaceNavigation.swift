@@ -79,27 +79,37 @@ enum SettingsAdminWorkspaceSection: String, CaseIterable, Identifiable, Equatabl
         }
     }
 
-    var subtitle: String {
+    /// Human-facing copy is independent of the stable routing and saved raw values.
+    var displayTitle: String {
+        let fallback: String
         switch self {
-        case .payments:
-            return "Provider verbinden, pruefen und fuer den Checkout sichtbar schalten."
-        case .users:
-            return "Rollen, KI-Zugriff, Tageslimits und History pro Konto steuern."
-        case .artists:
-            return "Artist-Seiten pflegen und Editor-Rechte pro Artist zuteilen."
-        case .headers:
-            return "Hero-Bilder und Texte fuer Home, Music, Shop und Video pflegen."
-        case .commerce:
-            return "Versandkosten, MwSt. und Rechnungsdaten an einem Platz pflegen."
-        case .visuals:
-            return "Drive-Link, Namensschema und Referenzhinweise fuer Visual-Prompts pflegen."
-        case .automation:
-            return "Owner-Flow global oder eigenen Activepieces/n8n-Flow pro Konto sauber anbinden."
-        case .aiPrompts:
-            return "Serverseitige Anweisungen fuer Bot, Visuals und Agent zentral pflegen."
-        case .membershipOps:
-            return "KPI, Trends, Recommendations und Experiments fuer Revenue Operations steuern."
+        case .payments: fallback = "Payments"
+        case .users: fallback = "Accounts & access"
+        case .artists: fallback = "Artist pages"
+        case .headers: fallback = "Cover images"
+        case .commerce: fallback = "Shipping & invoices"
+        case .visuals: fallback = "Image references"
+        case .automation: fallback = "Connections"
+        case .aiPrompts: fallback = "AI instructions"
+        case .membershipOps: fallback = "Plans & metrics"
         }
+        return AppLocalized.text("settings.admin.workspace.\(accessibilityKey).title", fallback: fallback)
+    }
+
+    var subtitle: String {
+        let fallback: String
+        switch self {
+        case .payments: fallback = "Connect payment services and choose what customers see at checkout."
+        case .users: fallback = "Manage roles, AI access and usage limits for each account."
+        case .artists: fallback = "Edit artist pages and choose who can maintain each page."
+        case .headers: fallback = "Choose opening images and copy for Home, Music, Shop and Video."
+        case .commerce: fallback = "Maintain customer shipping, VAT and invoice details."
+        case .visuals: fallback = "Maintain reference-image links and guidance for image requests."
+        case .automation: fallback = "Connect the app to your Activepieces or n8n workflow."
+        case .aiPrompts: fallback = "Maintain the instructions used by the AI chat, image tools and agent."
+        case .membershipOps: fallback = "Review plan performance, trends and experiments; missing data stays unknown."
+        }
+        return AppLocalized.text("settings.admin.workspace.\(accessibilityKey).subtitle", fallback: fallback)
     }
 }
 
@@ -114,7 +124,7 @@ struct SettingsAdminWorkspaceChip: View {
             HStack(spacing: SkydownLayout.stackSpacingMicro) {
                 Image(systemName: section.iconName)
                     .font(.caption.weight(.bold))
-                Text(section.rawValue)
+                Text(section.displayTitle)
                     .font(.subheadline.weight(.semibold))
             }
             .foregroundColor(isSelected ? .white : AppColors.text(for: colorScheme))
@@ -164,7 +174,7 @@ struct SettingsAdminWorkspaceListRow: View {
                 }
 
                 VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingNano) {
-                    Text(section.rawValue)
+                    Text(section.displayTitle)
                         .font(.headline)
                         .foregroundColor(AppColors.text(for: colorScheme))
 
@@ -215,7 +225,7 @@ struct SettingsAdminWorkspaceSidebarButton: View {
                     .font(.subheadline.weight(.bold))
                     .frame(width: 20)
 
-                Text(section.rawValue)
+                Text(section.displayTitle)
                     .font(.subheadline.weight(.semibold))
                     .multilineTextAlignment(.leading)
 
@@ -265,7 +275,7 @@ struct SettingsAdminWorkspaceSummaryCard: View {
             }
 
             VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingDense) {
-                Text(section.rawValue)
+                Text(section.displayTitle)
                     .font(.headline)
                     .foregroundColor(AppColors.text(for: colorScheme))
 

@@ -3,6 +3,7 @@ package com.nash.skyos.ui.screen
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
@@ -34,7 +35,10 @@ internal object HomeCinemaLightTokens {
 
 /** Own photograph, not a tiny album thumbnail. White ink uses the same protected scrim as iOS. */
 @Composable
-internal fun HomeCinemaBackdrop(imageUrl: String?, modifier: Modifier = Modifier, pressed: Boolean = false) {
+internal fun HomeCinemaBackdrop(
+    imageUrl: String?, modifier: Modifier = Modifier, pressed: Boolean = false,
+    lightWorld: @Composable BoxScope.() -> Unit = {},
+) {
     val reduceMotion = rememberSkydownReduceMotion()
     val motion = if (reduceMotion) snap<Float>() else tween(SkydownMotionTokens.microInteractionMillis, easing = HomeCinemaPressEasing)
     val warmOpacity by animateFloatAsState(if (pressed) HomeCinemaLightTokens.pressedWarmOpacity
@@ -66,6 +70,7 @@ internal fun HomeCinemaBackdrop(imageUrl: String?, modifier: Modifier = Modifier
                 radius = radius.coerceAtLeast(1f))
             onDrawBehind { drawRect(warm); drawRect(cool) }
         })
+        lightWorld()
         Box(Modifier.matchParentSize().background(Brush.verticalGradient(
             0f to Color.Black.copy(alpha = 0.55f), 0.28f to Color.Black.copy(alpha = 0.10f),
             0.38f to Color.Black.copy(alpha = 0.62f), 0.70f to Color.Black.copy(alpha = 0.82f),

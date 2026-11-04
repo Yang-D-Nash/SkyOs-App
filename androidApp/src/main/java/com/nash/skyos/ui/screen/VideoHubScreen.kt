@@ -15,6 +15,7 @@ import com.nash.skyos.ui.component.rememberSkydownReduceMotion
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.imePadding
@@ -89,6 +90,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import com.nash.skyos.R
@@ -190,6 +192,12 @@ fun VideoHubScreen(
     val editableImageAssetRepository = remember { AppContainer.editableImageAssetRepository }
     val mediaContext = remember(context) { context.mediaAttributionContext() }
     val musicPreview = com.nash.skyos.ui.component.rememberMusicPreviewSession()
+    val artistPages by com.nash.skyos.data.ArtistPagesStore.pages.collectAsStateWithLifecycle()
+    val artistGeneration by com.nash.skyos.data.AppSessionStore.sessionGeneration.collectAsStateWithLifecycle()
+    val artistPresentation = remember(musicPreview) { com.nash.skyos.ui.component.VideoArtistPresentation(musicPreview) {
+        com.nash.skyos.data.AppSessionStore.sessionGeneration.value } }
+    androidx.compose.runtime.SideEffect { artistPresentation.bindAccount() }
+    DisposableEffect(artistPresentation) { onDispose { artistPresentation.reset() } }
     val coroutineScope = rememberCoroutineScope()
     val focusManager = LocalFocusManager.current
     val keyboardController = LocalSoftwareKeyboardController.current
@@ -198,6 +206,12 @@ fun VideoHubScreen(
             playWhenReady = false
         }
     }
+    val nativeCheckpoint = remember { com.nash.skyos.ui.model.NativeVideoPlaybackCheckpoint() }
+    val playerAlive = remember(player) { java.util.concurrent.atomic.AtomicBoolean(true) }
+    val nativePosition = remember(player, artistGeneration) { com.nash.skyos.ui.model.NativeVideoPlaybackSession(nativeCheckpoint,
+        com.nash.skyos.data.music.AndroidNativeVideoPositionSource(player)) { com.nash.skyos.data.AppSessionStore.sessionGeneration.value } }
+    val currentNativePosition by androidx.compose.runtime.rememberUpdatedState(nativePosition)
+    DisposableEffect(nativePosition) { onDispose { nativePosition.close() } }
     val dismissKeyboard: () -> Unit = {
         focusManager.clearFocus(force = true)
         keyboardController?.hide()
@@ -251,6 +265,20 @@ fun VideoHubScreen(
     }
     val fallbackSelectedVideo = uiState.videos.firstOrNull { it.supportsInlinePlayback } ?: uiState.videos.firstOrNull()
     val selectedVideo = if (selectedVideoUnavailable) null else uiState.videos.firstOrNull { it.id == selectedVideoId }
+    val inlineVideoID = selectedVideo?.id
+    val inlineSource = selectedVideo?.nativePlaybackUrl.orEmpty()
+    val inlineMediaVisible = !showReelViewer && inAppOriginalUrl == null && selectedYouTubeVideo == null &&
+        artistPresentation.active == null && !selectedVideoUnavailable
+    val inlineContextIsCurrent: () -> Boolean = {
+        playerAlive.get() && artistGeneration == com.nash.skyos.data.AppSessionStore.sessionGeneration.value && inlineVideoID != null &&
+            player.currentMediaItem?.mediaId == inlineVideoID &&
+            player.currentMediaItem?.localConfiguration?.uri?.toString() == inlineSource
+    }
+    com.nash.skyos.ui.component.NativeVideoInterruptionLifecycle(player,
+        ownerKey = Triple(artistGeneration, inlineVideoID, inlineSource), isCurrent = inlineContextIsCurrent) { nativePosition.capture() }
+    com.nash.skyos.ui.component.NativeVideoMediaOwnershipLifecycle(player,
+        ownerKey = Triple(artistGeneration, inlineVideoID, inlineSource),
+        isCurrent = inlineContextIsCurrent, capture = { nativePosition.capture() }, isMediaVisible = inlineMediaVisible)
     val selectVideo: (VideoHubItem) -> Unit = { video ->
         val current = viewModel.uiState.value
         val wasConfirmedMissing = selectedVideoUnavailable && selectedVideoId == video.id
@@ -279,6 +307,7 @@ fun VideoHubScreen(
     }
     val openVideoDestination: (VideoHubItem) -> Unit = open@{ proposed ->
         val video = resolveActionVideo(proposed) ?: return@open
+        nativePosition.capture()
         musicPreview.pause()
         selectVideo(video)
         player.pause()
@@ -301,6 +330,7 @@ fun VideoHubScreen(
     }
     val openSpecificVideoPlayer: (VideoHubItem) -> Unit = open@{ proposed ->
         val video = resolveActionVideo(proposed) ?: return@open
+        nativePosition.capture()
         musicPreview.pause()
         if (video.isYouTubeSource || !video.supportsInlinePlayback) {
             openVideoDestination(video)
@@ -362,17 +392,33 @@ fun VideoHubScreen(
     }
 
     DisposableEffect(player) {
-        onDispose { player.release() }
+        onDispose { currentNativePosition.close(); playerAlive.set(false); player.release() }
+    }
+    androidx.lifecycle.compose.LifecycleEventEffect(androidx.lifecycle.Lifecycle.Event.ON_PAUSE) {
+        if (playerAlive.get()) { nativePosition.capture(); player.pause() }
     }
 
-    LaunchedEffect(selectedVideo?.id, selectedVideo?.nativePlaybackUrl) {
+    LaunchedEffect(artistGeneration) {
+        nativeCheckpoint.invalidate()
+        player.pause()
+        showReelViewer = false; selectedYouTubeVideo = null; inAppOriginalUrl = null
+    }
+    LaunchedEffect(selectedVideo?.id, selectedVideo?.nativePlaybackUrl, artistGeneration,
+        showReelViewer, inAppOriginalUrl, artistPresentation.active?.id) {
+        nativePosition.capture()
+        if (showReelViewer || inAppOriginalUrl != null || artistPresentation.active != null) { player.pause(); return@LaunchedEffect }
         val url = selectedVideo?.nativePlaybackUrl
         if (url.isNullOrBlank()) {
+            if (selectedVideo != null) nativeCheckpoint.invalidate()
             player.stop()
             player.clearMediaItems()
         } else {
-            player.setMediaItem(MediaItem.fromUri(url))
-            player.prepare()
+            val id = selectedVideo.id
+            val position = nativePosition.activate(id, url) ?: return@LaunchedEffect
+            if (player.currentMediaItem?.mediaId != id || player.currentMediaItem?.localConfiguration?.uri?.toString() != url) {
+                player.setMediaItem(MediaItem.Builder().setMediaId(id).setUri(url).build(), position)
+                player.prepare()
+            } else if (player.currentPosition != position) player.seekTo(position)
             // Autoplay only enters the requested destination after a confirmed initial selection.
             player.pause()
         }
@@ -399,6 +445,7 @@ fun VideoHubScreen(
         selectedVideoUnavailable = decision.isUnavailable
         hasHandledInitialSelection = decision.handledInitialSelection
         if (decision.isUnavailable) {
+            nativeCheckpoint.invalidate()
             player.stop()
             player.clearMediaItems()
             showReelViewer = false
@@ -409,6 +456,18 @@ fun VideoHubScreen(
             viewModel.uiState.value.videoCatalogRevision == uiState.videoCatalogRevision &&
             viewModel.uiState.value.isVideoCatalogAuthoritative) {
             uiState.videos.firstOrNull { it.id == decision.selectedId }?.let(openSpecificVideoPlayer)
+        }
+        if (uiState.isVideoCatalogAuthoritative) {
+            selectedYouTubeVideo?.let { opened ->
+                if (opened.id == selectedVideoId && uiState.videos.none { it.id == opened.id && it.openUrl == opened.url }) selectedYouTubeVideo = null
+            }
+            inAppOriginalCatalogVideoId?.let { id ->
+                if (inAppOriginalUrl != null && uiState.videos.none { it.id == id && it.inAppOriginalUrl == inAppOriginalUrl }) inAppOriginalUrl = null
+            }
+            if (showReelViewer && reelVideos.any { old -> old.id == selectedVideoId &&
+                uiState.videos.none { it.id == old.id && it.nativePlaybackUrl == old.nativePlaybackUrl && it.inlineEmbedUrl == old.inlineEmbedUrl } }) {
+                showReelViewer = false
+            }
         }
     }
 
@@ -551,10 +610,8 @@ fun VideoHubScreen(
             ) {
                 item {
                     VideoHubHeroCard(
-                        isAdmin = uiState.isAdmin,
-                        videoCount = uiState.videos.size,
-                        collabCount = uiState.publicConfig.collaborationItems.size,
                         onOpenInAppOriginal = { url, title ->
+                            inAppOriginalCatalogVideoId = null
                             inAppOriginalTitle = title
                             inAppOriginalUrl = url
                         },
@@ -600,11 +657,26 @@ fun VideoHubScreen(
                             } else {
                                 null
                             },
+                            isMediaVisible = inlineMediaVisible,
                         )
+                        selectedVideo?.let { source ->
+                            com.nash.skyos.ui.component.VideoArtistLinks(com.nash.skyos.ui.model.VideoCatalogQuery.labels(source), artistPages) { link ->
+                                if (artistPresentation.active != null) return@VideoArtistLinks
+                                val fresh = viewModel.uiState.value
+                                val current = fresh.videos.singleOrNull { it.id == source.id }
+                                if (com.nash.skyos.ui.model.ArtistMediaSourceSelection.allows(source.id, selectedVideoId, selectedVideoUnavailable,
+                                    current?.id, current?.let { com.nash.skyos.ui.model.VideoCatalogQuery.labels(it) }.orEmpty(), link.credit,
+                                    showAdminSheet || showUploadSheet || fresh.isUploading || fresh.isSavingPublicConfig || activeConfigImageUploadTarget != null) && link.pageID != null &&
+                                    artistPresentation.open(java.util.UUID.randomUUID().toString(), source.id, link.credit, link.pageID,
+                                        com.nash.skyos.data.ArtistPagesStore.pages.value, artistGeneration)) {
+                                    nativePosition.capture(); player.pause(); showReelViewer = false; selectedYouTubeVideo = null; inAppOriginalUrl = null
+                                } else selectionNoticeMessage = resources.getString(R.string.artist_media_open_failed)
+                            }
+                        }
                     }
                         },
                     ) { video ->
-                        player.pause()
+                        if (selectedVideoId != video.id) { nativePosition.capture(); player.pause() }
                         selectVideo(video)
                         coroutineScope.launch {
                             if (reduceMotion) listState.scrollToItem(1) else listState.animateScrollToItem(1)
@@ -635,7 +707,7 @@ fun VideoHubScreen(
                                 musicPreview.pause()
                                 val videoId = resolveYouTubeVideoId(url)
                                 if (videoId != null) {
-                                    player.pause()
+                                    nativePosition.capture(); player.pause()
                                     val catalogVideo = uiState.videos.firstOrNull {
                                         it.sourceFileId == videoId || resolveYouTubeVideoId(it.openUrl) == videoId
                                     }
@@ -670,18 +742,25 @@ fun VideoHubScreen(
                     ),
             )
 
+            com.nash.skyos.ui.component.VideoArtistDestinationHost(artistPresentation, artistPages,
+                com.nash.skyos.ui.model.ArtistVideoCatalogSnapshot(uiState.videos.filter { it.isPublic && it.isYouTubeSource },
+                    uiState.isLoadingVideos, uiState.videoLoadFailed, uiState.videoCatalogRevision), viewModel::retryLoadingVideos)
             if (showReelViewer && reelVideos.isNotEmpty()) {
                 VideoReelViewerDialog(
                     videos = reelVideos,
                     selectedVideoId = selectedVideoId,
-                    onSelectVideo = { video ->
-                        if (uiState.videos.any { it.id == video.id }) {
-                            selectVideo(video)
+                    checkpoint = nativeCheckpoint,
+                    onSelectVideo = chooseVideo@{ video ->
+                        if (artistGeneration != com.nash.skyos.data.AppSessionStore.sessionGeneration.value) return@chooseVideo false
+                        val fresh = viewModel.uiState.value
+                        val current = fresh.videos.singleOrNull { it.id == video.id && it.nativePlaybackUrl == video.nativePlaybackUrl && it.inlineEmbedUrl == video.inlineEmbedUrl }
+                        if (current != null) {
+                            selectVideo(current)
                             true
                         } else {
                             selectedVideoId = video.id
                             hasHandledInitialSelection = true
-                            selectedVideoUnavailable = uiState.isVideoCatalogAuthoritative
+                            selectedVideoUnavailable = fresh.isVideoCatalogAuthoritative && fresh.videos.none { it.id == video.id }
                             showReelViewer = false
                             if (selectedVideoUnavailable) selectionNoticeMessage = resources.getString(R.string.video_selection_unavailable_message)
                             false
@@ -709,6 +788,8 @@ fun VideoHubScreen(
                 OriginalVideoViewerDialog(
                     url = url,
                     title = inAppOriginalTitle,
+                    checkpoint = nativeCheckpoint,
+                    workID = inAppOriginalCatalogVideoId,
                     onDismiss = { inAppOriginalUrl = null },
                 )
             }
@@ -898,9 +979,6 @@ fun VideoHubScreen(
 
 @Composable
 private fun VideoHubHeroCard(
-    isAdmin: Boolean,
-    videoCount: Int,
-    collabCount: Int,
     onOpenInAppOriginal: (String, String) -> Unit,
     onOpenVideos: () -> Unit,
     onOpenEquipment: () -> Unit,
@@ -912,20 +990,8 @@ private fun VideoHubHeroCard(
     val mysticAccent = colorScheme.skydownAccentMystic()
     val highlightAccent = colorScheme.skydownAccentHighlight()
     val defaultVideoTitle = stringResource(R.string.video_topbar_title)
-    val defaultEyebrow = stringResource(R.string.video_eyebrow_default)
+    val defaultEyebrow = defaultVideoTitle
     val defaultHeroSubtitle = stringResource(R.string.video_hero_subtitle_default)
-    val heroDetailAdmin = stringResource(
-        R.string.video_hero_detail_admin,
-        videoCount,
-        collabCount,
-    )
-    val heroDetailUser = stringResource(
-        R.string.video_hero_detail_user,
-        videoCount,
-        collabCount,
-    )
-    val clipsPill = stringResource(R.string.video_hero_pill_clips, videoCount)
-    val collabsPill = stringResource(R.string.video_hero_pill_collabs, collabCount)
     val onHeroHeaderClick: () -> Unit = {
         val heroVideoUrl = screenHeaderSettings.videoHubHeroVideoUrl.trim()
         val headerImageUrl = screenHeaderSettings.videoHubImageUrl.trim()
@@ -946,9 +1012,7 @@ private fun VideoHubHeroCard(
         eyebrow = screenHeaderSettings.videoHubEyebrow.ifBlank { defaultEyebrow },
         title = screenHeaderSettings.videoHubTitle.ifBlank { defaultVideoTitle },
         subtitle = screenHeaderSettings.videoHubSubtitle.ifBlank { defaultHeroSubtitle },
-        detail = screenHeaderSettings.videoHubDetail.ifBlank {
-            if (isAdmin) heroDetailAdmin else heroDetailUser
-        },
+        detail = screenHeaderSettings.videoHubDetail.takeIf { it.isNotBlank() },
         backgroundImageUrl = screenHeaderSettings.videoHubImageUrl.ifBlank { null },
         backgroundImageRes = R.drawable.skydown_live_production,
         cinematic = true,
@@ -965,7 +1029,7 @@ private fun VideoHubHeroCard(
             horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingMicro),
         ) {
             BrandPill(
-                text = clipsPill,
+                text = stringResource(R.string.home_media_video_title),
                 tint = mysticAccent,
                 onClick = onOpenVideos,
             )
@@ -975,46 +1039,9 @@ private fun VideoHubHeroCard(
                 onClick = onOpenEquipment,
             )
             BrandPill(
-                text = collabsPill,
+                text = stringResource(R.string.video_stat_collabs),
                 tint = highlightAccent,
                 onClick = onOpenCollaborations,
-            )
-        }
-        Row(
-            modifier = Modifier.padding(top = 8.dp),
-            horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingMicro),
-        ) {
-            VideoHubHeroStatCard(
-                label = stringResource(R.string.video_stat_reels),
-                value = videoCount.toString(),
-                icon = Icons.Default.Movie,
-                accent = coreAccent,
-                isActive = videoCount > 0,
-                modifier = Modifier.weight(1f),
-            )
-            VideoHubHeroStatCard(
-                label = stringResource(R.string.video_stat_collabs),
-                value = collabCount.toString(),
-                icon = Icons.Default.Sync,
-                accent = mysticAccent,
-                isActive = collabCount > 0,
-                modifier = Modifier.weight(1f),
-            )
-            VideoHubHeroStatCard(
-                label = if (isAdmin) {
-                    stringResource(R.string.video_stat_mode)
-                } else {
-                    stringResource(R.string.video_stat_access)
-                },
-                value = if (isAdmin) {
-                    stringResource(R.string.video_stat_admin)
-                } else {
-                    stringResource(R.string.video_stat_public)
-                },
-                icon = Icons.Default.Sync,
-                accent = highlightAccent,
-                isActive = isAdmin || collabCount > 0 || videoCount > 0,
-                modifier = Modifier.weight(1f),
             )
         }
     }
@@ -2190,8 +2217,10 @@ private fun VideoPlayerCard(
     player: ExoPlayer,
     onOpenOriginal: (VideoHubItem) -> Unit,
     onOpenReel: (() -> Unit)?,
+    isMediaVisible: Boolean = true,
 ) {
     val colorScheme = MaterialTheme.colorScheme
+    var showsNotes by rememberSaveable(video?.id) { mutableStateOf(false) }
     val playerAccent = colorScheme.skydownAccentMystic()
     val homeBadge = stringResource(R.string.common_home_badge)
     val youTubeThumbnail = remember(video?.openUrl, video?.isYouTubeSource) {
@@ -2259,6 +2288,7 @@ private fun VideoPlayerCard(
                         ExternalVideoWebPlayer(
                             url = video.inlineEmbedUrl,
                             modifier = Modifier.fillMaxSize(),
+                            isMediaVisible = isMediaVisible,
                         )
                     }
 
@@ -2293,20 +2323,6 @@ private fun VideoPlayerCard(
                     }
                 }
 
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .background(
-                            Brush.verticalGradient(
-                                colors = listOf(
-                                    androidx.compose.ui.graphics.Color.Transparent,
-                                    androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.18f),
-                                    androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.76f),
-                                ),
-                            ),
-                        ),
-                )
-
                 if (video.isYouTubeSource) {
                     Box(
                         modifier = Modifier
@@ -2325,47 +2341,22 @@ private fun VideoPlayerCard(
                     }
                 }
 
-                Column(
-                    modifier = Modifier
-                        .align(Alignment.BottomStart)
-                        .padding(SkydownUiTokens.panelPadding),
-                    verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingSubtle),
-                ) {
-                    Text(
-                        text = video.title,
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.onPrimary,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                    Text(
-                        text = buildString {
-                            append(video.projectName)
-                            append(" · ")
-                            append(video.providerBadge)
-                            append(" · ")
-                            append(formatVideoDate(video.createdAtMillis))
-                            if (video.isHomeFeatured) {
-                                append(" · ")
-                                append(homeBadge)
-                            }
-                        },
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.76f),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                    if (video.notes.isNotBlank()) {
-                        Text(
-                            text = video.notes,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.72f),
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    }
-                }
+            }
+        }
+
+        // Keep work identity and credits outside native/Web playback controls, like iOS VideoFocusDetails.
+        Column(Modifier.fillMaxWidth().padding(top = 14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(video.title, style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.SemiBold, color = colorScheme.onSurface,
+                modifier = Modifier.semantics { heading() })
+            Text(listOfNotNull(video.projectName.takeIf { it.isNotBlank() }, video.providerBadge,
+                formatVideoDate(video.createdAtMillis), homeBadge.takeIf { video.isHomeFeatured }).joinToString(" · "),
+                style = MaterialTheme.typography.bodySmall, color = colorScheme.onSurfaceVariant)
+            if (video.notes.isNotBlank()) com.nash.skyos.ui.component.VideoDisclosureSection(
+                title = stringResource(R.string.video_field_notes), expanded = showsNotes,
+                onToggle = { showsNotes = !showsNotes }) {
+                SelectionContainer { Text(video.notes, style = MaterialTheme.typography.bodyMedium,
+                    color = colorScheme.onSurfaceVariant) }
             }
         }
 
@@ -3230,13 +3221,23 @@ private fun VideoReelViewerDialog(
     onSelectVideo: (VideoHubItem) -> Boolean,
     onOpenOriginal: (VideoHubItem) -> Unit,
     onDismiss: () -> Unit,
+    checkpoint: com.nash.skyos.ui.model.NativeVideoPlaybackCheckpoint,
 ) {
     val context = LocalContext.current
     val mediaContext = remember(context) { context.mediaAttributionContext() }
     val reelPlayer = remember(mediaContext) {
         com.nash.skyos.data.createSkydownMediaPlayer(mediaContext, com.nash.skyos.data.SkydownMediaAudio.Video).apply {
-            playWhenReady = true
+            playWhenReady = false
         }
+    }
+    val boundGeneration = remember(reelPlayer) { com.nash.skyos.data.AppSessionStore.sessionGeneration.value }
+    val reelPlayerAlive = remember(reelPlayer) { java.util.concurrent.atomic.AtomicBoolean(true) }
+    val generation by com.nash.skyos.data.AppSessionStore.sessionGeneration.collectAsStateWithLifecycle()
+    val position = remember(reelPlayer, checkpoint) { com.nash.skyos.ui.model.NativeVideoPlaybackSession(checkpoint,
+        com.nash.skyos.data.music.AndroidNativeVideoPositionSource(reelPlayer)) { com.nash.skyos.data.AppSessionStore.sessionGeneration.value } }
+    val dismissWithCheckpoint: () -> Unit = { position.capture(); onDismiss() }
+    androidx.lifecycle.compose.LifecycleEventEffect(androidx.lifecycle.Lifecycle.Event.ON_PAUSE) {
+        if (reelPlayerAlive.get()) { position.capture(); reelPlayer.pause() }
     }
     val reelTitlePreview = stringResource(R.string.video_reel_title_preview)
     val reelTitleReel = stringResource(R.string.video_reel_title_reel)
@@ -3252,29 +3253,61 @@ private fun VideoReelViewerDialog(
     val reduceMotion = rememberSkydownReduceMotion()
     var isTransitioning by remember { mutableStateOf(true) }
     var isVideoPlaying by remember { mutableStateOf(false) }
+    var initialRequestConsumed by rememberSaveable { mutableStateOf(false) }
+    var preparedThisInstance by remember { mutableStateOf(false) }
+    LaunchedEffect(generation, reelPlayer) {
+        if (boundGeneration != com.nash.skyos.data.AppSessionStore.sessionGeneration.value) {
+            position.close(); reelPlayer.pause(); isVideoPlaying = false
+        }
+    }
     val currentVideo = videos.getOrNull(pagerState.currentPage)
+    val currentReelVideo by androidx.compose.runtime.rememberUpdatedState(currentVideo)
+    fun ownsCurrentReelItem(): Boolean {
+        if (!reelPlayerAlive.get()) return false
+        val video = currentReelVideo ?: return false
+        return boundGeneration == com.nash.skyos.data.AppSessionStore.sessionGeneration.value &&
+            reelPlayer.currentMediaItem?.mediaId == video.id &&
+            reelPlayer.currentMediaItem?.localConfiguration?.uri?.toString() == video.nativePlaybackUrl
+    }
+    fun reelPlaybackRequested(): Boolean = reelPlayer.playWhenReady && reelPlayer.playerError == null &&
+        reelPlayer.playbackState in setOf(Player.STATE_BUFFERING, Player.STATE_READY)
     val currentVideoSupportsPlayback =
-        currentVideo != null && !currentVideo.usesEmbeddedPreview && currentVideo.nativePlaybackUrl.isNotBlank()
+        generation == boundGeneration && currentVideo != null && !currentVideo.usesEmbeddedPreview && currentVideo.nativePlaybackUrl.isNotBlank()
+    val reelContextIsCurrent: () -> Boolean = {
+        reelPlayerAlive.get() && boundGeneration == com.nash.skyos.data.AppSessionStore.sessionGeneration.value &&
+            currentVideo != null && reelPlayer.currentMediaItem?.mediaId == currentVideo.id &&
+            reelPlayer.currentMediaItem?.localConfiguration?.uri?.toString() == currentVideo.nativePlaybackUrl
+    }
+    com.nash.skyos.ui.component.NativeVideoInterruptionLifecycle(reelPlayer,
+        ownerKey = Triple(boundGeneration, currentVideo?.id, currentVideo?.nativePlaybackUrl), isCurrent = reelContextIsCurrent) { position.capture() }
+    com.nash.skyos.ui.component.NativeVideoMediaOwnershipLifecycle(reelPlayer,
+        ownerKey = Triple(boundGeneration, currentVideo?.id, currentVideo?.nativePlaybackUrl),
+        isCurrent = reelContextIsCurrent, capture = { position.capture() }, isMediaVisible = currentVideoSupportsPlayback)
 
-    LaunchedEffect(pagerState.currentPage, videos, reduceMotion) {
+    LaunchedEffect(currentVideo?.id, currentVideo?.nativePlaybackUrl, currentVideo?.inlineEmbedUrl) {
+        position.capture()
         val video = videos.getOrNull(pagerState.currentPage)
-        if (video == null || !onSelectVideo(video)) {
+        if (boundGeneration != com.nash.skyos.data.AppSessionStore.sessionGeneration.value || video == null || !onSelectVideo(video)) {
             reelPlayer.stop()
             reelPlayer.clearMediaItems()
             isVideoPlaying = false
             return@LaunchedEffect
         }
         isTransitioning = true
+        val shouldPlay = preparedThisInstance || !initialRequestConsumed
+        initialRequestConsumed = true; preparedThisInstance = true
         val url = video.nativePlaybackUrl
         if (video.usesEmbeddedPreview || url.isNullOrBlank()) {
+            checkpoint.invalidate()
             reelPlayer.stop()
             reelPlayer.clearMediaItems()
             isVideoPlaying = false
         } else {
-            reelPlayer.setMediaItem(MediaItem.fromUri(url))
+            val start = position.activate(video.id, url) ?: return@LaunchedEffect
+            reelPlayer.setMediaItem(MediaItem.Builder().setMediaId(video.id).setUri(url).build(), start)
             reelPlayer.prepare()
-            reelPlayer.play()
-            isVideoPlaying = true
+            if (shouldPlay) reelPlayer.play() else reelPlayer.pause()
+            isVideoPlaying = reelPlaybackRequested()
         }
         delay(if (reduceMotion) 0 else 220)
         isTransitioning = false
@@ -3283,24 +3316,30 @@ private fun VideoReelViewerDialog(
     DisposableEffect(reelPlayer) {
         val listener = object : Player.Listener {
             override fun onIsPlayingChanged(isPlaying: Boolean) {
-                isVideoPlaying = isPlaying
+                if (ownsCurrentReelItem() && isPlaying == reelPlayer.isPlaying) isVideoPlaying = reelPlaybackRequested()
+            }
+
+            override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
+                if (ownsCurrentReelItem() && playWhenReady == reelPlayer.playWhenReady) isVideoPlaying = reelPlaybackRequested()
             }
 
             override fun onPlaybackStateChanged(playbackState: Int) {
-                if (playbackState == Player.STATE_ENDED) {
-                    isVideoPlaying = false
+                if (ownsCurrentReelItem() && playbackState == reelPlayer.playbackState) {
+                    isVideoPlaying = reelPlaybackRequested()
                 }
             }
         }
         reelPlayer.addListener(listener)
         onDispose {
+            position.close()
+            reelPlayerAlive.set(false)
             reelPlayer.removeListener(listener)
             reelPlayer.release()
         }
     }
 
     Dialog(
-        onDismissRequest = onDismiss,
+        onDismissRequest = dismissWithCheckpoint,
         properties = DialogProperties(usePlatformDefaultWidth = false),
     ) {
         Box(
@@ -3419,7 +3458,7 @@ private fun VideoReelViewerDialog(
                             if (it.opensOriginalInApp && !it.supportsInlinePlayback) {
                                 BrandActionButton(
                                     text = it.directOpenActionLabel,
-                                    onClick = { onOpenOriginal(it) },
+                                    onClick = { position.capture(); onOpenOriginal(it) },
                                     accent = MaterialTheme.colorScheme.onPrimary,
                                     modifier = Modifier.fillMaxWidth(),
                                     icon = Icons.Default.Language,
@@ -3503,7 +3542,7 @@ private fun VideoReelViewerDialog(
                 SkydownFullscreenChromeIconButton(
                     imageVector = Icons.Default.Close,
                     contentDescription = stringResource(R.string.video_cd_close_video),
-                    onClick = onDismiss,
+                    onClick = dismissWithCheckpoint,
                 )
             }
 
@@ -3531,13 +3570,13 @@ private fun VideoReelViewerDialog(
                     },
                     onRewind = { reelPlayer.seekByAppOffset(-10_000L) },
                     onPlayPause = {
-                        if (currentVideoSupportsPlayback) {
-                            if (isVideoPlaying) {
+                        if (currentVideoSupportsPlayback && ownsCurrentReelItem()) {
+                            if (reelPlayer.playWhenReady) {
                                 reelPlayer.pause()
                             } else {
                                 reelPlayer.play()
                             }
-                            isVideoPlaying = reelPlayer.isPlaying
+                            isVideoPlaying = reelPlaybackRequested()
                         }
                     },
                     onForward = { reelPlayer.seekByAppOffset(10_000L) },
@@ -3551,7 +3590,7 @@ private fun VideoReelViewerDialog(
                             }
                         }
                     },
-                    onClose = onDismiss,
+                    onClose = dismissWithCheckpoint,
                 )
             }
 

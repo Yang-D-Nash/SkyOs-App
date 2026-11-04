@@ -5,6 +5,26 @@ const root = fileURLToPath(new URL('../', import.meta.url));
 const read = path => readFileSync(resolve(root, path), 'utf8');
 const violations = [];
 const android = 'androidApp/src/main/java/com/nash/skyos/';
+const nativeStore = read('Skydown App/ViewModels/Settings/AppNotificationStore.swift');
+const nativeInbox = read('Skydown App/Views/Settings/AppNotificationCenterView.swift');
+const androidModel = read(android + 'ui/viewmodel/AppNotificationViewModel.kt');
+const androidInbox = read(android + 'ui/screen/AppNotificationFeature.kt');
+if (!nativeStore.includes('defer { if isCurrent(token) { busy = false } }') ||
+    !androidModel.includes('finally { if (isCurrent(token))') || !androidModel.includes('accountIsCurrent()')) {
+  violations.push('notification state: stale finally and replies must remain account/generation scoped');
+}
+for (const source of [nativeStore, androidModel]) {
+  if (!source.includes('takePendingTarget()') || !source.includes('readWarning') || !source.includes('pendingTarget')) {
+    violations.push('notification state: resolved target and unconfirmed read must remain separate');
+  }
+}
+if (!nativeInbox.includes('store.bindSession(id: identity') || !nativeInbox.includes('account.currentSessionIdentity == identity') ||
+    !nativeInbox.includes('Button("Ziel öffnen")') || !nativeInbox.includes('consumedInitialEventID != initialEventID') ||
+    !androidInbox.includes('key(uid, sessionEpoch)') || !androidInbox.includes('rememberSaveableStateHolder()') ||
+    !androidInbox.includes('inboxState.removeState("inbox")') || !androidInbox.includes('model.takePendingTarget()?.let(navigate)') ||
+    !androidInbox.includes('consumedInitialEvent != initialEvent')) {
+  violations.push('notification UI: session-bound route recovery, one-shot event consumption and scoped return state required');
+}
 for (const file of ['model/chat/AppNotification.kt', 'ui/viewmodel/AppNotificationViewModel.kt', 'ui/screen/AppNotificationFeature.kt']) {
   const source = read(android + file);
   if (/^import com\.google\.firebase/m.test(source) || source.split('\n').length > 300) violations.push(file);

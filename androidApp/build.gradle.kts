@@ -166,11 +166,16 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.9.4")
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.9.4")
     implementation("androidx.activity:activity-compose:1.10.1")
+    implementation("androidx.webkit:webkit:1.18.0")
     implementation("androidx.compose.foundation:foundation")
     implementation("androidx.compose.material3:material3")
     implementation("androidx.compose.material3:material3-adaptive-navigation-suite")
     implementation("androidx.compose.material:material-icons-extended")
     implementation("androidx.navigation:navigation-compose:2.9.4")
+    // Local, bundled vector animations; no LottieFiles/cloud runtime service.
+    implementation("com.airbnb.android:lottie-compose:6.7.1")
+    // Local Home experiment only; release excludes this runtime and its native libraries.
+    debugImplementation("app.rive:rive-android:11.16.0")
     implementation("androidx.media3:media3-exoplayer:1.8.0")
     implementation("androidx.media3:media3-ui:1.8.0")
     implementation("com.google.android.material:material:1.13.0")
@@ -206,4 +211,18 @@ detekt {
     parallel = true
     config.setFrom(rootProject.file("config/detekt.yml"))
     ignoreFailures = false
+}
+
+// Shared Swift/JVM vectors are external test inputs, not runtime resources.
+tasks.withType<org.gradle.api.tasks.testing.Test>().configureEach {
+    inputs.files(
+        rootProject.file("scripts/tests/fixtures/merch-product-options.json"),
+        rootProject.file("scripts/tests/fixtures/artist-catalog-workspace.json"),
+        rootProject.file("scripts/tests/fixtures/video-catalog-alias-search.json"),
+        rootProject.file("scripts/tests/fixtures/artist-media-return-flow.json"),
+        rootProject.file("scripts/tests/fixtures/song-video-preview-handoff.json"),
+        rootProject.file("scripts/tests/fixtures/youtube-playback-resume.json"),
+        rootProject.file("scripts/tests/fixtures/youtube-playback-activity.json"),
+    )
+        .withPathSensitivity(org.gradle.api.tasks.PathSensitivity.RELATIVE)
 }

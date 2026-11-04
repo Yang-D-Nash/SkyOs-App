@@ -53,6 +53,7 @@ function createMerchCheckoutRequestCleanup({firestore, HttpsError, now = Date.no
     if (!uid || !operationId) throw new HttpsError("failed-precondition", "Löschoperation fehlt.");
     const markerRef = firestore.collection("accountCommerceLifecycle").doc(uid);
     const query = firestore.collection("merchCheckoutRequests").where("ownerUID", "==", uid).limit(100);
+    const directQuery = firestore.collection("merchDirectOrderRequests").where("ownerUID", "==", uid).limit(100);
     const deadline = now() + 15000;
     while (true) {
       if (now() >= deadline) throw new HttpsError("deadline-exceeded", "Anfragebereinigung muss fortgesetzt werden.");
@@ -62,9 +63,11 @@ function createMerchCheckoutRequestCleanup({firestore, HttpsError, now = Date.no
           throw new HttpsError("aborted", "Kontolöschoperation wurde verändert.");
         }
         const page = await tx.get(query);
+        const directPage = await tx.get(directQuery);
         tx.update(markerRef, {leaseUntilMillis: now() + 5 * 60000});
         for (const doc of page.docs) tx.delete(doc.ref);
-        return page.size;
+        for (const doc of directPage.docs) tx.delete(doc.ref);
+        return page.size + directPage.size;
       });
       if (count < 100) return;
     }

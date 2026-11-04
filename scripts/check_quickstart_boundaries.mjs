@@ -14,6 +14,14 @@ for (const name of ['Skydown App/Views/Support/AppQuickStartView.swift','android
   }
 }
 const swiftShell = readFileSync(root+'Skydown App/Views/MainTabView.swift','utf8');
+const swiftGuide = readFileSync(root+'Skydown App/Views/Support/AppQuickStartView.swift','utf8');
+const androidGuide = readFileSync(root+'androidApp/src/main/java/com/nash/skyos/ui/help/AppQuickStart.kt','utf8');
+if (!swiftGuide.includes('quickStartReadingPage(page, count: entries.count)') ||
+    !androidGuide.includes('quickStartReadingPage(page, entries.size)') ||
+    /entries\[page\]/.test(swiftGuide + androidGuide) ||
+    !androidGuide.includes('if (reduceMotion) EnterTransition.None togetherWith ExitTransition.None')) {
+  throw Error('Restored tour reading position must be clamped; reduced motion must suppress page fades');
+}
 const androidActions = readFileSync(root+'androidApp/src/main/java/com/nash/skyos/ui/component/AppTopBarSessionActions.kt','utf8');
 const androidShell = readFileSync(root+'androidApp/src/main/java/com/nash/skyos/ui/SkydownApp.kt','utf8');
 if (!swiftShell.includes('Label("App-Tour öffnen", systemImage: "questionmark.circle")') ||

@@ -61,16 +61,12 @@ final class FirestoreAIConversationSyncService: AIConversationSyncServicing {
         try assertAccount(userID)
         guard sessions.isEmpty && entries.isEmpty else { return }
 
+        // The empty check is only a migration hint, never authority to overwrite a concurrent header.
+        for session in localSessions where session.source == source {
+            try await upsertSession(userID: userID, session: session)
+        }
+        try assertAccount(userID)
         let batch = firestore.batch()
-        localSessions
-            .filter { $0.source == source }
-            .forEach { session in
-                batch.setData(
-                    codec.encodeSession(session),
-                    forDocument: sessionsCollection(for: userID).document(session.id.uuidString),
-                    merge: true
-                )
-            }
         localEntries
             .filter { $0.source == source }
             .forEach { entry in
@@ -83,11 +79,10 @@ final class FirestoreAIConversationSyncService: AIConversationSyncServicing {
         try await batch.commit()
     }
 
-    func upsertSession(userID: String, session: AIScriptHistorySession) async throws {
+    func upsertSession(userID: String, session: AIScriptHistorySession, expectedAutoTitle: String?) async throws {
         try assertAccount(userID)
-        try await sessionsCollection(for: userID)
-            .document(session.id.uuidString)
-            .setData(codec.encodeSession(session), merge: true)
+        try await FirestoreAIConversationSessionWriter(firestore: firestore)
+            .upsert(userID: userID, session: session, expectedAutoTitle: expectedAutoTitle)
     }
 
     func upsertEntry(userID: String, entry: AIScriptHistoryEntry) async throws {

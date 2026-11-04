@@ -44,6 +44,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -64,6 +65,7 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.PlayerView
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nash.skyos.R
 import com.nash.skyos.data.mediaAttributionContext
 import com.nash.skyos.ui.screen.openExternalLink
@@ -74,19 +76,48 @@ fun OriginalVideoViewerDialog(
     url: String,
     title: String,
     onDismiss: () -> Unit,
+    checkpoint: com.nash.skyos.ui.model.NativeVideoPlaybackCheckpoint? = null,
+    workID: String? = null,
 ) {
     val context = LocalContext.current
     val mediaContext = remember(context) { context.mediaAttributionContext() }
     val directVideoUrl = remember(url) { isLikelyDirectVideoUrl(url) }
-    val player = remember(mediaContext, url, directVideoUrl) {
+    val generation by com.nash.skyos.data.AppSessionStore.sessionGeneration.collectAsStateWithLifecycle()
+    val player = remember(mediaContext, url, directVideoUrl, workID) {
         com.nash.skyos.data.createSkydownMediaPlayer(mediaContext, com.nash.skyos.data.SkydownMediaAudio.Video).apply {
-            playWhenReady = directVideoUrl
+            playWhenReady = false
         }
+    }
+    val boundGeneration = remember(player) { com.nash.skyos.data.AppSessionStore.sessionGeneration.value }
+    val playerAlive = remember(player) { java.util.concurrent.atomic.AtomicBoolean(true) }
+    val position = remember(player, checkpoint, workID) { checkpoint?.takeIf { workID != null }?.let {
+        com.nash.skyos.ui.model.NativeVideoPlaybackSession(it, com.nash.skyos.data.music.AndroidNativeVideoPositionSource(player)) {
+            com.nash.skyos.data.AppSessionStore.sessionGeneration.value } } }
+    val dismissWithCheckpoint: () -> Unit = { position?.capture(); onDismiss() }
+    fun ownsOriginalItem(): Boolean = playerAlive.get() && directVideoUrl &&
+        boundGeneration == com.nash.skyos.data.AppSessionStore.sessionGeneration.value &&
+        player.currentMediaItem?.mediaId == (workID ?: url) &&
+        player.currentMediaItem?.localConfiguration?.uri?.toString() == url
+    fun originalPlaybackRequested(): Boolean = player.playWhenReady && player.playerError == null &&
+        player.playbackState in setOf(Player.STATE_BUFFERING, Player.STATE_READY)
+    NativeVideoInterruptionLifecycle(player, ownerKey = Triple(boundGeneration, workID ?: url, url),
+        isCurrent = { ownsOriginalItem() }) { position?.capture() }
+    NativeVideoMediaOwnershipLifecycle(player, ownerKey = Triple(boundGeneration, workID ?: url, url),
+        isCurrent = { ownsOriginalItem() }, capture = { position?.capture() }, isMediaVisible = directVideoUrl)
+    androidx.lifecycle.compose.LifecycleEventEffect(androidx.lifecycle.Lifecycle.Event.ON_PAUSE) {
+        if (playerAlive.get()) { position?.capture(); player.pause() }
     }
     var browserView by remember(url) { mutableStateOf<WebView?>(null) }
     var canGoBack by remember(url) { mutableStateOf(false) }
     var canGoForward by remember(url) { mutableStateOf(false) }
     var isVideoPlaying by remember(url) { mutableStateOf(false) }
+    var initialPlayRequested by rememberSaveable(url, workID) { mutableStateOf(true) }
+
+    LaunchedEffect(generation, player) {
+        if (boundGeneration != com.nash.skyos.data.AppSessionStore.sessionGeneration.value) {
+            position?.close(); player.pause(); isVideoPlaying = false
+        }
+    }
 
     fun syncBrowserActions(view: WebView?) {
         canGoBack = view?.canGoBack() == true
@@ -98,11 +129,15 @@ fun OriginalVideoViewerDialog(
     }
 
     LaunchedEffect(url, directVideoUrl, player) {
-        if (directVideoUrl) {
-            player.setMediaItem(MediaItem.fromUri(url))
+        if (directVideoUrl && boundGeneration == com.nash.skyos.data.AppSessionStore.sessionGeneration.value) {
+            val start = if (position != null && workID != null) position.activate(workID, url) ?: return@LaunchedEffect else 0L
+            player.setMediaItem(MediaItem.Builder().setMediaId(workID ?: url).setUri(url).build(), start)
             player.prepare()
-            player.play()
-            isVideoPlaying = true
+            if (initialPlayRequested) {
+                initialPlayRequested = false
+                player.play()
+            } else { player.pause() }
+            isVideoPlaying = originalPlaybackRequested()
         } else {
             player.stop()
             player.clearMediaItems()
@@ -113,17 +148,23 @@ fun OriginalVideoViewerDialog(
     DisposableEffect(player) {
         val listener = object : Player.Listener {
             override fun onIsPlayingChanged(isPlaying: Boolean) {
-                isVideoPlaying = isPlaying
+                if (ownsOriginalItem() && isPlaying == player.isPlaying) isVideoPlaying = originalPlaybackRequested()
+            }
+
+            override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
+                if (ownsOriginalItem() && playWhenReady == player.playWhenReady) isVideoPlaying = originalPlaybackRequested()
             }
 
             override fun onPlaybackStateChanged(playbackState: Int) {
-                if (playbackState == Player.STATE_ENDED) {
-                    isVideoPlaying = false
+                if (ownsOriginalItem() && playbackState == player.playbackState) {
+                    isVideoPlaying = originalPlaybackRequested()
                 }
             }
         }
         player.addListener(listener)
         onDispose {
+            position?.close()
+            playerAlive.set(false)
             player.removeListener(listener)
             player.release()
         }
@@ -136,7 +177,7 @@ fun OriginalVideoViewerDialog(
     }
 
     Dialog(
-        onDismissRequest = onDismiss,
+        onDismissRequest = dismissWithCheckpoint,
         properties = DialogProperties(usePlatformDefaultWidth = false),
     ) {
         Box(
@@ -248,7 +289,7 @@ fun OriginalVideoViewerDialog(
                 SkydownFullscreenChromeIconButton(
                     imageVector = Icons.Default.Close,
                     contentDescription = stringResource(R.string.video_cd_close_video),
-                    onClick = onDismiss,
+                    onClick = dismissWithCheckpoint,
                     modifier = Modifier.testTag("video.original.viewer.close"),
                 )
             }
@@ -262,19 +303,17 @@ fun OriginalVideoViewerDialog(
                 ) {
                     SkydownFullscreenVideoControlBar(
                         isPlaying = isVideoPlaying,
-                        playbackControlsEnabled = true,
+                        playbackControlsEnabled = generation == boundGeneration,
                         showsClipNavigation = false,
                         onRewind = { player.seekByAppOffset(-10_000L) },
                         onPlayPause = {
-                            if (isVideoPlaying) {
-                                player.pause()
-                            } else {
-                                player.play()
+                            if (ownsOriginalItem()) {
+                                if (player.playWhenReady) player.pause() else player.play()
+                                isVideoPlaying = originalPlaybackRequested()
                             }
-                            isVideoPlaying = player.isPlaying
                         },
                         onForward = { player.seekByAppOffset(10_000L) },
-                        onClose = onDismiss,
+                        onClose = dismissWithCheckpoint,
                     )
                 }
             } else {
@@ -327,7 +366,7 @@ fun OriginalVideoViewerDialog(
                         imageVector = Icons.Default.Close,
                         contentDescription = stringResource(R.string.video_cd_close_video),
                         isProminent = true,
-                        onClick = onDismiss,
+                        onClick = dismissWithCheckpoint,
                         modifier = Modifier.testTag("video.original.viewer.close.bottom"),
                     )
                 }

@@ -6,6 +6,7 @@
 //
 
 import Foundation
+import Combine
 
 @MainActor
 class OrderViewModel: ObservableObject {
@@ -18,19 +19,39 @@ class OrderViewModel: ObservableObject {
     @Published var toastStyle: ToastStyle = .info
     private let orderService: OrderServicing
     private var stopObservingOrders: (() -> Void)?
+    private var generation = UUID()
+    private var sessionObservation: AnyCancellable?
+    private weak var authManager: AuthManager?
+
+    func bind(to authManager: AuthManager) {
+        guard self.authManager !== authManager else { return }
+        self.authManager = authManager
+        sessionObservation = authManager.sessionIdentityChanges.sink { [weak self] event in
+            guard let self else { return }
+            self.generation = UUID()
+            self.stopObservingOrders?(); self.stopObservingOrders = nil
+            self.orders = []; self.errorMessage = nil; self.isLoading = false
+            self.showToast = false; self.toastMessage = ""
+            if event.userID != nil { self.fetchOrders() }
+        }
+    }
 
     init(orderService: OrderServicing = FirebaseOrderService()) {
         self.orderService = orderService
-        fetchOrders()
     }
 
     func fetchOrders() {
+        guard let authManager, authManager.userSession?.id != nil else { return }
+        generation = UUID()
+        let request = generation
+        let epoch = authManager.currentSessionIdentity
         isLoading = true
         errorMessage = nil
         stopObservingOrders?()
 
         stopObservingOrders = orderService.observeOrders { [weak self] result in
-            guard let self else { return }
+            guard let self, self.generation == request,
+                  self.authManager?.currentSessionIdentity == epoch else { return }
             self.isLoading = false
 
             switch result {
@@ -57,13 +78,6 @@ class OrderViewModel: ObservableObject {
             }
         }
         return "Bestellungen konnten gerade nicht geladen werden. Bitte spaeter erneut."
-    }
-
-    private static func hasFinalPaymentStatus(_ status: String?) -> Bool {
-        guard let normalized = status?.trimmingCharacters(in: .whitespacesAndNewlines).lowercased(), !normalized.isEmpty else {
-            return false
-        }
-        return ["confirmed", "paid", "success", "succeeded"].contains(normalized)
     }
 
     deinit {

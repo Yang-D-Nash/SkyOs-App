@@ -15,9 +15,8 @@ struct AIView: View {
     @State private var usageSheetSessionIdentity: UUID?
     @State private var pendingMembershipSessionIdentity: UUID?
     @State private var configuredUsageObservationKey: String?
-    @State private var showingDeleteConversationDialog = false
-    @State private var pendingDeleteSessionID: UUID?
-    @State private var renameDraft = ""
+    @State private var pendingDeleteContext: AIConversationActionContext?
+    @State private var renameEditor = AIConversationRenameDraft()
     @State private var followsLatestMessage = true
     private let showsNavigation: Bool
     @State private var autoPresentedUpgradeHint = false
@@ -114,58 +113,59 @@ struct AIView: View {
         .sheet(isPresented: $showingConversationSessions) {
             AIConversationSessionsSheet(
                 history: viewModel.historyWindow,
+                contextKey: "bot.\(authManager.currentSessionIdentity.uuidString)",
                 title: AppLocalized.text("ai.sessions.list_title", fallback: "Chats"),
                 accent: AppColors.accent(for: colorScheme),
                 colorScheme: colorScheme,
                 sessions: viewModel.sessions,
                 activeSessionID: viewModel.activeSessionID,
-                isBusy: viewModel.phase.isBusy,
-                renameDraft: $renameDraft,
+                isBusy: viewModel.isHistoryActionBusy,
+                renameState: viewModel.titleStore.state,
+                renameEditorSnapshot: currentRenameEditor,
+                renameDraft: Binding(get: { currentRenameEditor.text }, set: { renameEditor = currentRenameEditor.editing($0) }),
                 onSelectSession: { sessionID in
-                    viewModel.openConversation(sessionID)
-                    showingConversationSessions = false
+                    if viewModel.openConversation(sessionID) { showingConversationSessions = false }
                 },
-                onRenameActiveSession: {
-                    viewModel.renameActiveConversation(renameDraft)
-                },
-                onDeleteActiveSession: {
-                    pendingDeleteSessionID = viewModel.activeSessionID
-                    showingDeleteConversationDialog = true
-                }
+                onRenameActiveSession: renameActiveConversation,
+                onDeleteActiveSession: requestConversationDeletion
             )
             .presentationDetents([.medium, .large])
             .presentationDragIndicator(.visible)
         }
         .confirmationDialog(
             AppLocalized.text("agent.delete_chat.title", fallback: "Delete active chat?"),
-            isPresented: $showingDeleteConversationDialog,
-            titleVisibility: .visible
-        ) {
+            isPresented: Binding(get: { pendingDeleteContext != nil }, set: { if !$0 { pendingDeleteContext = nil } }),
+            titleVisibility: .visible,
+            presenting: pendingDeleteContext
+        ) { target in
             Button(AppLocalized.text("agent.delete_chat.confirm", fallback: "Delete"), role: .destructive) {
-                if let pendingDeleteSessionID, pendingDeleteSessionID == viewModel.activeSessionID, !viewModel.phase.isBusy {
-                    viewModel.deleteActiveConversation()
+                if target.allows(current: historyActionContext, busy: viewModel.isHistoryActionBusy), viewModel.deleteActiveConversation() {
                     showingConversationSessions = false
                 }
-                pendingDeleteSessionID = nil
+                pendingDeleteContext = nil
             }
+            .disabled(!target.allows(current: historyActionContext, busy: viewModel.isHistoryActionBusy))
             Button(AppLocalized.text("common.cancel", fallback: "Cancel"), role: .cancel) { }
         }
         .task(id: sessionObservationKey) {
             viewModel.configureUser(user: authManager.userSession)
+            viewModel.bindTitleEpoch(authManager.currentSessionIdentity.uuidString)
             configuredUsageObservationKey = sessionObservationKey
         }
         .onChange(of: authManager.userSession?.id) { _, _ in
-            pendingWelcomeStarter = nil; renameDraft = ""
+            pendingWelcomeStarter = nil; renameEditor = .init()
             showingPromptComposer = false; showingConversationSessions = false
-            showingDeleteConversationDialog = false; promptComposerAwaitingResult = false
+            pendingDeleteContext = nil; promptComposerAwaitingResult = false
         }
         .onChange(of: authManager.currentSessionIdentity) { _, _ in
+            viewModel.bindTitleEpoch(authManager.currentSessionIdentity.uuidString)
+            configuredUsageObservationKey = nil
             showingUsageDetails = false
             usageSheetSessionIdentity = nil
             pendingMembershipSessionIdentity = nil
             autoPresentedUpgradeHint = false
-            showingDeleteConversationDialog = false
-            pendingDeleteSessionID = nil
+            pendingDeleteContext = nil
+            showingConversationSessions = false; renameEditor = .init()
         }
         .onChange(of: viewModel.revenueUsage?.warningLevel) { _, level in
             handleCriticalUsageWarning(level)
@@ -180,17 +180,45 @@ struct AIView: View {
             if phase.presentsCompletedAnswer { showingPromptComposer = false }
         }
         .onAppear {
-            renameDraft = viewModel.activeSessionTitle
+            renameEditor = currentRenameEditor
         }
         .onChange(of: viewModel.activeSessionID) { _, _ in
-            pendingDeleteSessionID = nil
-            showingDeleteConversationDialog = false
-            renameDraft = viewModel.activeSessionTitle
+            pendingDeleteContext = nil
+            renameEditor = currentRenameEditor
             followsLatestMessage = true
         }
-        .onChange(of: viewModel.activeSessionTitle) { _, title in
-            renameDraft = title
+        .onChange(of: viewModel.activeSessionTitle) { _, _ in
+            renameEditor = currentRenameEditor
         }
+    }
+
+    private var historyActionContext: AIConversationActionContext {
+        .init(epoch: authManager.currentSessionIdentity.uuidString, sessionID: viewModel.activeSessionID?.uuidString)
+    }
+    private var currentRenameEditor: AIConversationRenameDraft {
+        renameEditor.synchronizing(context: historyActionContext, title: viewModel.activeSessionTitle)
+    }
+    private func renameActiveConversation(_ editor: AIConversationRenameDraft) async -> Bool {
+        let userID = authManager.userSession?.id
+        guard configuredUsageObservationKey == sessionObservationKey,
+              let context = editor.context, context.allows(current: historyActionContext, busy: viewModel.isHistoryActionBusy),
+              let sessionID = context.sessionID.flatMap(UUID.init(uuidString:)),
+              !Task.isCancelled else { return false }
+        let result = await viewModel.renameActiveConversation(editor.text,
+            expectedTitle: editor.sourceTitle, expectedSessionID: sessionID, epoch: context.epoch)
+        guard !Task.isCancelled, context == historyActionContext,
+              userID == authManager.userSession?.id,
+              configuredUsageObservationKey == sessionObservationKey,
+              case .confirmed(let receipt) = result else { return false }
+        let latest = currentRenameEditor
+        guard latest.editRevision == editor.editRevision, latest.text == editor.text else { return false }
+        renameEditor = latest.acceptingLocalTitle(receipt.title, submitted: editor.text,
+            context: context, submittedRevision: editor.editRevision)
+        return true
+    }
+    private func requestConversationDeletion() {
+        let target = historyActionContext
+        if target.allows(current: historyActionContext, busy: viewModel.isHistoryActionBusy) { pendingDeleteContext = target }
     }
 
     private func handleCriticalUsageWarning(_ level: String?) {
@@ -233,16 +261,13 @@ struct AIView: View {
             subtitle: activeSessionSubtitle,
             accent: AppColors.accent(for: colorScheme),
             colorScheme: colorScheme,
-            isBusy: viewModel.phase.isBusy,
+            isBusy: viewModel.isHistoryActionBusy,
             canDelete: viewModel.activeSessionID != nil,
             showsManagementActions: true,
             compact: true,
             onOpenSessions: { showingConversationSessions = true },
             onRefreshChat: viewModel.refreshActiveConversation,
-            onDeleteChat: {
-                pendingDeleteSessionID = viewModel.activeSessionID
-                showingDeleteConversationDialog = true
-            }
+            onDeleteChat: requestConversationDeletion
         )
 
         return ZStack(alignment: .bottom) {
@@ -724,6 +749,11 @@ private struct AIMessageBubble: View {
         return UIImage(data: imageData)
     }
 
+    private var replyActivity: AIReplyActivityPresentation {
+        .resolve(assistant: !isUser, streaming: message.isStreaming,
+            hasText: !message.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, progressRecord: false)
+    }
+
     var body: some View {
         HStack {
             if isUser { Spacer(minLength: dynamicTypeSize.isAccessibilitySize ? 0 : 24) }
@@ -737,32 +767,19 @@ private struct AIMessageBubble: View {
                     .font(AppTypography.sectionEyebrow)
                     .foregroundColor(AppColors.secondaryText(for: colorScheme))
 
-                if message.isStreaming && message.text.isEmpty {
-                    SkydownPremiumInlineSurface(
-                        colorScheme: colorScheme,
-                        accent: AppColors.accent(for: colorScheme)
-                    ) {
-                        HStack(spacing: SkydownLayout.stackSpacingPill) {
-                            SkydownPremiumCircularProgress(
-                                tint: AppColors.accent(for: colorScheme),
-                                colorScheme: colorScheme,
-                                scale: 0.72
-                            )
-
-                            Text(AppLocalized.text("ai.bot.progress.building", fallback: "22kydwn Bot is drafting a calm answer…"))
-                                .font(.subheadline.weight(.semibold))
-                                .foregroundColor(AppColors.secondaryText(for: colorScheme))
-                        }
-                    }
+                if replyActivity.isPlaceholder {
+                    AIReplyActivityIndicator(activity: replyActivity,
+                        waitingText: AppLocalized.text("ai.bot.progress.building", fallback: "22kydwn Bot is drafting a calm answer…"),
+                        accent: AppColors.accent(for: colorScheme), colorScheme: colorScheme)
                 } else {
                     Text(message.text)
                         .font(AppTypography.body)
                         .foregroundColor(AppColors.text(for: colorScheme))
                         .textSelection(.enabled)
 
-                    if !isUser && message.isStreaming {
-                        Label("Antwort entsteht noch · bisheriger Text ist noch nicht vollständig", systemImage: "ellipsis.bubble")
-                            .font(.caption).foregroundStyle(AppColors.secondaryText(for: colorScheme))
+                    if replyActivity == .partial {
+                        AIReplyActivityIndicator(activity: replyActivity, waitingText: "",
+                            accent: AppColors.accent(for: colorScheme), colorScheme: colorScheme)
                     }
 
                     if let image = generatedImage {

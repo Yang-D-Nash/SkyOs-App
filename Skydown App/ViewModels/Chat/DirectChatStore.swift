@@ -21,6 +21,7 @@ final class DirectChatStore: ObservableObject {
     @Published private(set) var accountRevision = 0
 
     func updateDraft(chatID: String, text: String) {
+        guard !retired else { return }
         // In-memory only; composer enforces send length without truncating a pasted draft.
         drafts[chatID] = text
         if text.isEmpty { drafts.removeValue(forKey: chatID) }
@@ -36,12 +37,15 @@ final class DirectChatStore: ObservableObject {
     private var liveInboxRevision = 0
     private var pendingSend: (chatID: String, text: String, id: String)?
     private var operationGeneration = UUID()
-
+    private var retired = false
     init(service: any DirectChatServing, liveService: (any DirectChatLiveServing)? = nil) {
         self.service = service
         self.liveService = liveService
-        service.setAccountChangeHandler { [weak self] in self?.clearPrivateState() }
+        service.setAccountChangeHandler { [weak self] in self?.retire() }
     }
+
+    func retire() { retired = true; clearPrivateState() }
+    private func clearMessages() { messages = []; messageCursor = nil }
 
     func clearPrivateState() {
         operationGeneration = UUID()
@@ -65,7 +69,9 @@ final class DirectChatStore: ObservableObject {
     }
 
     func startLive(chat: DirectChatSummary? = nil) {
-        guard let profile, !profile.disabled, let liveService else { stopLive(); return }
+        guard !retired, let profile, !profile.disabled, let liveService else { stopLive(); return }
+        // Appearance may precede selection; never reserve a message-less conversation scope.
+        guard chat == nil || selectedID == chat?.id else { return }
         guard !connection.matches(chatID: chat?.id, status: chat?.status) else { return }
         stopLive()
         let generation = connection.begin(chatID: chat?.id, status: chat?.status)
@@ -89,15 +95,13 @@ final class DirectChatStore: ObservableObject {
                 if let chat, let current = chats.first(where: { $0.id == chat.id }), current.status != "active" {
                     connection.cancelMessageObservations()
                     liveConnected = false
-                    messages = []
-                    messageCursor = nil
+                    clearMessages()
                 }
             case .failure:
                 stopLive()
                 inboxLoaded = false
-                chats = []
-                messages = []
-                liveConnected = false
+                chats = []; inboxCursor = nil
+                clearMessages()
                 liveError = "Live-Verbindung unterbrochen. Bitte erneut verbinden oder manuell aktualisieren."
             }
         }
@@ -120,9 +124,7 @@ final class DirectChatStore: ObservableObject {
                 liveError = nil
             case .failure:
                 stopLive()
-                messages = []
-                messageCursor = nil
-                liveConnected = false
+                clearMessages()
                 liveError = "Nachrichten sind live nicht erreichbar. Bitte erneut verbinden."
             }
         }
@@ -130,7 +132,7 @@ final class DirectChatStore: ObservableObject {
     }
 
     private func perform(_ operation: () async throws -> Void) async -> Bool {
-        guard !busy else { return false }
+        guard !retired, !busy else { return false }
         busy = true
         error = nil
         let generation = operationGeneration
@@ -147,6 +149,8 @@ final class DirectChatStore: ObservableObject {
         }
     }
 
+    /// Same-login RAM state can be presented immediately; explicit reload remains available.
+    func loadIfNeeded() async { if !ready { await load() } }
     func load() async {
         let identity = operationGeneration
         _ = await perform {
@@ -224,14 +228,22 @@ final class DirectChatStore: ObservableObject {
     }
 
     func open(_ chat: DirectChatSummary, older: Bool = false) async {
+        guard !retired, !busy else { return }
+        if older { await refreshMessages(chat, older: true); return }
+        if selectedID != chat.id {
+            selectedID = chat.id
+            clearMessages()
+        }
+        if chat.status != "active" { clearMessages() }
+        // Realtime supplies the first authorized page; no duplicate metered message read.
+        if liveService != nil { startLive(chat: chat); return }
+        await refreshMessages(chat)
+    }
+    func refreshMessages(_ chat: DirectChatSummary, older: Bool = false) async {
+        guard selectedID == chat.id else { return }
         let identity = operationGeneration
         _ = await perform {
-            if selectedID != chat.id {
-                selectedID = chat.id
-                messages = []
-                messageCursor = nil
-            }
-            guard chat.status == "active" else { messages = []; messageCursor = nil; return }
+            guard chat.status == "active" else { clearMessages(); return }
             let revision = liveMessagesRevision
             let page = try await service.messages(chatID: chat.id, cursor: older ? messageCursor : nil)
             guard identity == operationGeneration, selectedID == chat.id else { return }

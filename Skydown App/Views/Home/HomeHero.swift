@@ -15,17 +15,13 @@ struct HomeHeroIntroCard: View {
         hidesThirdPartyMediaSurfaces ? nil : viewModel.featuredTrack
     }
 
-    private var featuredArtistPageName: String? {
+    private var featuredArtistPage: ArtistPage? {
         guard let credit = nonempty(featuredTrack?.artistName) else { return nil }
-        let canonicalName = canonicalZweizweiArtistName(credit)
-        let brand = musicCatalogArtistPageBrand(canonicalName)
         // A credit can contain several people. Never infer a profile from one substring.
-        let matches = artistPagesStore.pages.filter { page in
-            !page.isPlaceholder && page.brand == brand &&
-                canonicalZweizweiArtistName(page.artistName).caseInsensitiveCompare(canonicalName) == .orderedSame
-        }
-        guard matches.count == 1 else { return nil }
-        return canonicalZweizweiArtistName(matches[0].artistName)
+        if case .found(let page) = ArtistPageCatalogResolver.resolve(name: credit, pages: artistPagesStore.pages),
+           case .found(let displayMatch) = ArtistPageCatalogResolver.resolve(name: page.artistName, pages: artistPagesStore.pages),
+           displayMatch.id == page.id { return page }
+        return nil
     }
 
     private var dynamicTitle: String {
@@ -80,7 +76,7 @@ struct HomeHeroIntroCard: View {
                     .buttonStyle(HomeCinemaActionStyle())
                     .accessibilityIdentifier("home.music.open")
 
-                    if let artist = featuredArtistPageName, let onOpenArtistPage {
+                    if let artist = featuredArtistPage?.artistName, let onOpenArtistPage {
                         secondaryAction(title: String(format: AppLocalized.text("music.journey.artist_named", fallback: "Zu %@"), artist),
                             icon: "person.crop.circle", action: { onOpenArtistPage(artist) })
                             .accessibilityIdentifier("home.artist.open")
@@ -110,8 +106,8 @@ struct HomeHeroIntroCard: View {
     }
 
     private func openMusic() {
-        if let artist = featuredArtistPageName, let onOpenMusicForArtist {
-            onOpenMusicForArtist(artist)
+        if let page = featuredArtistPage, let onOpenMusicForArtist {
+            onOpenMusicForArtist(page.catalogLookupName)
         } else {
             onOpenTrack()
         }

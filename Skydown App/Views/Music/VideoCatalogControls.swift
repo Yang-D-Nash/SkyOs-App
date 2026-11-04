@@ -5,20 +5,39 @@ struct VideoCatalogControls: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Binding var query: VideoCatalogQuery
     let videos: [SkydownVideoHubItem]
+    let artistIndex: VideoCatalogArtistIndex
     let resultCount: Int
     let colorScheme: ColorScheme
+    var onBrowseRequested: (() -> Void)? = nil
     @State private var showsFilters = false
-    private var detailFilterCount: Int { [query.channel, query.format, query.artist, query.songID].filter { !$0.isEmpty }.count }
+    private var detailFilterCount: Int {
+        [query.channel, query.format, query.songID].filter { !$0.isEmpty }.count +
+            ((!query.artist.isEmpty || !query.artistPageID.isEmpty) ? 1 : 0)
+    }
 
     private var channels: [String] { Array(Set(videos.map(\.catalogChannel).filter { !$0.isEmpty })).sorted() }
-    private var artists: [String] { Array(Set(videos.flatMap(\.catalogArtistLabels))).sorted() }
+    private var artists: [VideoCatalogArtistOption] {
+        artistIndex.options(credits: Array(Set(videos.flatMap(\.catalogArtistLabels))).sorted(),
+                            artist: query.artist, pageID: query.artistPageID)
+    }
+    private var artistSelection: Binding<String> {
+        Binding(get: { artistIndex.selectionID(artist: query.artist, pageID: query.artistPageID) }, set: { id in
+            var updated = query
+            if id.isEmpty { updated.artist = ""; updated.artistPageID = "" }
+            else if let option = artists.first(where: { $0.id == id }) {
+                updated.artist = option.artist; updated.artistPageID = option.pageID
+            } else { return }
+            query = updated
+        })
+    }
     var body: some View {
         VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingCompact) {
             SkydownTextInput(title: AppLocalized.text("video.catalog.search", fallback: "Katalog durchsuchen"),
                 text: $query.text, colorScheme: colorScheme,
                 placeholder: AppLocalized.text("video.catalog.placeholder", fallback: "Song, Artist oder Videotitel"),
                 capitalization: .never)
-            VideoCategoryRail(selection: $query.category, videos: videos, colorScheme: colorScheme)
+            VideoCategoryRail(selection: $query.category, videos: videos, colorScheme: colorScheme,
+                onSelect: onBrowseRequested)
             DisclosureGroup(isExpanded: $showsFilters.animation(reduceMotion ? nil : SkydownMotion.statusTransition)) {
               LazyVGrid(columns: dynamicTypeSize.isAccessibilitySize
                 ? [GridItem(.flexible(), alignment: .leading)]
@@ -31,11 +50,11 @@ struct VideoCatalogControls: View {
                             videos.contains { $0.catalogMetadata.format == format.0 }
                          })
                 if !artists.isEmpty {
-                    selector("Artist", selection: $query.artist, values: artists.map { ($0, $0) })
+                    selector("Artist", selection: artistSelection, values: artists.map { ($0.id, $0.title) })
                 }
                 let songs = Dictionary(grouping: videos.filter { !$0.catalogMetadata.songID.isEmpty },
                                        by: { $0.catalogMetadata.songID })
-                if !songs.isEmpty {
+                if !songs.isEmpty || !query.songID.isEmpty {
                     selector(AppLocalized.text("video.catalog.song_filter", fallback: "Song"), selection: $query.songID,
                              values: songs.map { id, media in
                                  (id, media.first?.catalogMetadata.songTitle ?? id)
@@ -47,16 +66,8 @@ struct VideoCatalogControls: View {
                      (detailFilterCount > 0 ? " (\(detailFilterCount))" : ""))
                     .font(AppTypography.buttonLabel).frame(minHeight: SkydownLayout.minimumTouchTarget)
             }
-            HStack(alignment: .firstTextBaseline) {
-                Text("\(resultCount) / \(videos.count)")
-                    .font(AppTypography.bodyCaption).foregroundStyle(AppColors.secondaryText(for: colorScheme))
-                    .accessibilityLabel(AppLocalized.text("video.catalog.results", fallback: "Treffer") + ": \(resultCount)")
-                Spacer()
-                if query.isActive {
-                    Button(AppLocalized.text("video.catalog.reset", fallback: "Filter zurücksetzen")) { query = .init() }
-                        .font(.subheadline).frame(minHeight: 44)
-                }
-            }
+            VideoCatalogSummary(resultCount: resultCount, loadedCount: videos.count,
+                isFiltered: query.isActive, colorScheme: colorScheme, onReset: { query = .init() })
         }
         .accessibilityIdentifier("video.catalog.controls")
         .transaction { if reduceMotion { $0.animation = nil } }
@@ -67,6 +78,10 @@ struct VideoCatalogControls: View {
             Text(title).font(AppTypography.bodyCaption).foregroundStyle(AppColors.secondaryText(for: colorScheme))
             Picker(title, selection: selection) {
                 Text(AppLocalized.text("video.catalog.all", fallback: "Alle")).tag("")
+                if !selection.wrappedValue.isEmpty, !values.contains(where: { $0.0 == selection.wrappedValue }) {
+                    Text(AppLocalized.text("video.catalog.filter_unavailable", fallback: "No longer in catalog"))
+                        .tag(selection.wrappedValue)
+                }
                 ForEach(values, id: \.0) { value in Text(value.1).tag(value.0) }
             }
             .pickerStyle(.menu).labelsHidden().accessibilityLabel(title)

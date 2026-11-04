@@ -7,28 +7,46 @@ struct HomeCaptureShortcuts: View {
     let onCreateTask: () -> Void
     let onCreateNote: () -> Void
     @Environment(\.dynamicTypeSize) private var typeSize
+    @State private var availableWidth: CGFloat = 320
+    @ScaledMetric(relativeTo: .caption) private var detailRoom: CGFloat = 36
 
     var body: some View {
-        let layout = typeSize.isAccessibilitySize
-            ? AnyLayout(VStackLayout(spacing: 8)) : AnyLayout(HStackLayout(spacing: 8))
+        let compact = availableWidth >= 320 && typeSize <= .xLarge
+        let layout = compact ? AnyLayout(HStackLayout(spacing: 8)) : AnyLayout(VStackLayout(spacing: 8))
         layout {
-            shortcut("home.capture.reminder", fallback: "Erinnerung", icon: "bell.badge", action: onCreateReminder)
-            shortcut("home.capture.task", fallback: "Aufgabe", icon: "checkmark.circle", action: onCreateTask)
-            shortcut("home.capture.note", fallback: "Notiz", icon: "square.and.pencil", action: onCreateNote)
+            shortcut("home.capture.reminder", fallback: "Reminder", detail: "With a time",
+                icon: "bell.badge", compact: compact, action: onCreateReminder)
+            shortcut("home.capture.task", fallback: "Task", detail: "To check off",
+                icon: "checkmark.circle", compact: compact, action: onCreateTask)
+            shortcut("home.capture.note", fallback: "Note", detail: "Capture an idea",
+                icon: "square.and.pencil", compact: compact, action: onCreateNote)
         }
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { availableWidth = $0 }
     }
 
-    private func shortcut(_ key: String, fallback: String, icon: String, action: @escaping () -> Void) -> some View {
+    private func shortcut(_ key: String, fallback: String, detail: String, icon: String,
+                          compact: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            VStack(spacing: 8) {
+            let layout = compact ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8))
+                : AnyLayout(HStackLayout(alignment: .center, spacing: 12))
+            layout {
                 Image(systemName: icon).font(.system(size: 20, weight: .medium))
                     .foregroundStyle(AppColors.accent(for: colorScheme)).accessibilityHidden(true)
-                Text(AppLocalized.text(key, fallback: fallback)).font(.caption.weight(.semibold))
-                    .lineLimit(typeSize.isAccessibilitySize ? nil : 1)
-                    .minimumScaleFactor(0.9)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(AppLocalized.text(key, fallback: fallback)).font(AppTypography.buttonLabel)
+                    Text(AppLocalized.text(key + ".detail", fallback: detail)).font(AppTypography.bodyCaption)
+                        .foregroundStyle(AppColors.secondaryText(for: colorScheme))
+                        .frame(minHeight: compact ? detailRoom : 0, alignment: .topLeading)
+                }
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                if !compact {
+                    Image(systemName: "plus").font(.subheadline)
+                        .foregroundStyle(AppColors.secondaryText(for: colorScheme)).accessibilityHidden(true)
+                }
             }
             .foregroundStyle(AppColors.text(for: colorScheme))
-            .frame(maxWidth: .infinity, minHeight: 64).padding(8)
+            .frame(maxWidth: .infinity, minHeight: compact ? 80 : 48, alignment: .leading).padding(12)
             .skydownPanelSurface(colorScheme: colorScheme, cornerRadius: 14, appearance: .quiet)
             .contentShape(RoundedRectangle(cornerRadius: 14))
         }

@@ -101,7 +101,7 @@ import com.nash.skyos.ui.component.BrandStatusChip
 import com.nash.skyos.ui.component.SkydownCard
 import com.nash.skyos.ui.component.AiConversationSessionStrip
 import com.nash.skyos.ui.component.AiConversationSessionsSheet
-import com.nash.skyos.ui.component.SkydownPremiumCircularProgress
+import com.nash.skyos.ui.component.AiConversationRenameDraftSaver
 import com.nash.skyos.ui.component.SkydownPremiumIconAction
 import com.nash.skyos.ui.component.SkydownPremiumSheetDragHandle
 import com.nash.skyos.ui.component.SkydownPremiumSwitch
@@ -122,6 +122,8 @@ import com.nash.skyos.ui.component.skydownPremiumSheetScrimColor
 import com.nash.skyos.ui.component.skydownPremiumSheetShape
 import com.nash.skyos.ui.component.skydownTopBarColors
 import com.nash.skyos.ui.model.BotInteractionPhase
+import com.nash.skyos.ui.model.AiConversationActionContext
+import com.nash.skyos.ui.model.AiConversationRenameDraft
 import com.nash.skyos.ui.model.AiComposerMode
 import com.nash.skyos.ui.model.AiExperienceLevel
 import com.nash.skyos.ui.model.AiMessage
@@ -191,12 +193,14 @@ fun AiScreen(
             usageSheetContext = null
         }
     }
-    var pendingDeleteContext by remember { mutableStateOf<Pair<Long, String?>?>(null) }
-    var renameDraft by rememberSaveable { mutableStateOf("") }
+    var pendingDeleteContext by remember { mutableStateOf<AiConversationActionContext?>(null) }
+    var renameEditor by rememberSaveable(stateSaver = AiConversationRenameDraftSaver) { mutableStateOf(AiConversationRenameDraft()) }
+    val historyActionContext = AiConversationActionContext("bot:${uiState.accountRevision}", uiState.activeSessionId)
+    val renameDraft = renameEditor.synchronizing(historyActionContext, uiState.activeSessionTitle).text
     LaunchedEffect(uiState.accountRevision) {
         if (uiState.accountRevision > 0) {
             pendingWelcomeStarter = null; pendingImageSave = null; localFeedbackMessage = null
-            renameDraft = ""; showPromptComposer = false; showSessionsSheet = false; promptComposerAwaitingResult = false
+            renameEditor = AiConversationRenameDraft(); showPromptComposer = false; showSessionsSheet = false; promptComposerAwaitingResult = false
             showUsageDetails = false; usageSheetContext = null; pendingDeleteContext = null
         }
     }
@@ -264,8 +268,8 @@ fun AiScreen(
         Unit
     }
     var hasAutoUpgradePrompted by rememberSaveable(uiState.accountRevision) { mutableStateOf(false) }
-    LaunchedEffect(uiState.accountRevision, uiState.activeSessionId) {
-        if (pendingDeleteContext != (uiState.accountRevision to uiState.activeSessionId)) pendingDeleteContext = null
+    LaunchedEffect(historyActionContext) {
+        if (pendingDeleteContext != historyActionContext) pendingDeleteContext = null
     }
 
     LaunchedEffect(conversationEndItemIndex, lastMessageRenderSignature, uiState.isAiEnabled, reduceMotion) {
@@ -306,7 +310,7 @@ fun AiScreen(
     }
 
     LaunchedEffect(uiState.activeSessionId, uiState.activeSessionTitle) {
-        renameDraft = uiState.activeSessionTitle
+        renameEditor = renameEditor.synchronizing(historyActionContext, uiState.activeSessionTitle)
     }
 
     LaunchedEffect(uiState.usageSnapshot?.warningLevel) {
@@ -480,7 +484,7 @@ fun AiScreen(
                             modifier = Modifier.weight(1f),
                             onOpenSessions = { showSessionsSheet = true },
                             onRefreshChat = viewModel::refreshActiveConversation,
-                            onDeleteChat = { pendingDeleteContext = uiState.accountRevision to uiState.activeSessionId },
+                            onDeleteChat = { pendingDeleteContext = historyActionContext },
                         )
                         if (!showTopBar) SkydownPremiumIconAction(icon = Icons.AutoMirrored.Filled.HelpOutline,
                             contentDescription = stringResource(R.string.ai_workspace_help), onClick = { showAppFAQ = true },
@@ -551,23 +555,29 @@ fun AiScreen(
             if (showSessionsSheet) {
                 AiConversationSessionsSheet(
                     title = stringResource(R.string.ai_sessions_title),
+                    contextKey = "bot:${uiState.accountRevision}",
                     sessions = uiState.sessions,
                     activeSessionId = uiState.activeSessionId,
                     renameDraft = renameDraft,
                     accent = MaterialTheme.colorScheme.primary,
                     enabled = !uiState.botPhase.isBusy,
-                    onRenameDraftChanged = { renameDraft = it },
+                    onRenameDraftChanged = { renameEditor = renameEditor.synchronizing(historyActionContext, uiState.activeSessionTitle).editing(it) },
                     onDismiss = { showSessionsSheet = false },
                     onSelectSession = { sessionId ->
-                        viewModel.openConversation(sessionId)
-                        showSessionsSheet = false
+                        if (viewModel.openConversation(sessionId)) showSessionsSheet = false
                     },
                     onRenameActiveSession = {
-                        viewModel.renameActiveConversation(renameDraft)
-                        showSessionsSheet = false
+                        val latest = viewModel.uiState.value
+                        val current = AiConversationActionContext("bot:${latest.accountRevision}", latest.activeSessionId)
+                        if (!historyActionContext.allows(current, latest.botPhase.isBusy)) false else {
+                            val editor = renameEditor.synchronizing(current, latest.activeSessionTitle)
+                            val applied = viewModel.renameActiveConversation(editor.text)
+                            if (applied) renameEditor = editor.acceptingLocalTitle(viewModel.uiState.value.activeSessionTitle, editor.text, current)
+                            applied
+                        }
                     },
                     onDeleteActiveSession = {
-                        pendingDeleteContext = uiState.accountRevision to uiState.activeSessionId
+                        pendingDeleteContext = historyActionContext
                     },
                 )
             }
@@ -598,11 +608,11 @@ fun AiScreen(
             androidx.compose.material3.AlertDialog(onDismissRequest = { pendingDeleteContext = null },
                 title = { Text(stringResource(R.string.ai_session_delete)) },
                 confirmButton = {
-                    androidx.compose.material3.TextButton(enabled = !uiState.botPhase.isBusy && pending == (uiState.accountRevision to uiState.activeSessionId),
+                    androidx.compose.material3.TextButton(enabled = pending.allows(historyActionContext, uiState.botPhase.isBusy),
                         onClick = {
                             val latest = viewModel.uiState.value
-                            if (pending == (latest.accountRevision to latest.activeSessionId) && !latest.botPhase.isBusy) {
-                                viewModel.deleteActiveConversation()
+                            val current = AiConversationActionContext("bot:${latest.accountRevision}", latest.activeSessionId)
+                            if (pending.allows(current, latest.botPhase.isBusy) && viewModel.deleteActiveConversation()) {
                                 showSessionsSheet = false
                             }
                             pendingDeleteContext = null
@@ -1452,6 +1462,8 @@ fun AiMessageBubble(
     val feedbackCopiedText = stringResource(R.string.ai_feedback_copied)
     val feedbackShareOpenedText = stringResource(R.string.ai_feedback_share_opened)
     val isUser = message.role == AiMessageRole.User
+    val replyActivity = com.nash.skyos.ui.model.AiReplyActivityPresentation.resolve(
+        assistant = !isUser, streaming = message.isStreaming, hasText = message.text.isNotBlank(), progressRecord = false)
     var showGeneratedVisualViewer by remember(message.id, message.imageBytes) { mutableStateOf(false) }
     val generatedImageBytes = message.imageBytes?.takeIf { it.isNotEmpty() }
     val bubbleShape = RoundedCornerShape(
@@ -1499,23 +1511,9 @@ fun AiMessageBubble(
                 color = MaterialTheme.colorScheme.primary,
             )
 
-            if (message.isStreaming && message.text.isBlank()) {
-                Row(
-                    modifier = Modifier.padding(top = 10.dp),
-                    horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingPill),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    SkydownPremiumCircularProgress(
-                        modifier = Modifier.size(16.dp),
-                        accent = MaterialTheme.colorScheme.primary,
-                        strokeWidth = 2.dp,
-                    )
-                    Text(
-                        text = stringResource(R.string.ai_streaming_reply),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.72f),
-                    )
-                }
+            if (replyActivity.isPlaceholder) {
+                com.nash.skyos.ui.component.AiReplyActivityIndicator(replyActivity,
+                    stringResource(R.string.ai_streaming_reply), MaterialTheme.colorScheme.primary)
             } else {
                 SelectionContainer {
                     Text(
@@ -1526,11 +1524,8 @@ fun AiMessageBubble(
                     )
                 }
 
-                if (!isUser && message.isStreaming) Text(
-                    "Antwort entsteht noch · bisheriger Text ist noch nicht vollständig",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+                if (replyActivity == com.nash.skyos.ui.model.AiReplyActivityPresentation.Partial)
+                    com.nash.skyos.ui.component.AiReplyActivityIndicator(replyActivity, "", MaterialTheme.colorScheme.primary)
                 if (generatedImageBytes != null) {
                     Box(
                         modifier = Modifier

@@ -5,7 +5,9 @@ const read = file => readFileSync(new URL(`../${file}`, import.meta.url), 'utf8'
 const ios = 'Skydown App/';
 const android = 'androidApp/src/main/java/com/nash/skyos/';
 const detail = read(ios + 'Views/Cart/SubView/MerchandiseDetailView.swift');
-assert(detail.includes('guard selectionProductID != item.id else { return }'), 'Product return must not reset selection');
+assert(detail.includes('guard !didInitializeSelection || selectionProductID != item.id else { return }') &&
+  detail.includes('didInitializeSelection = true') && detail.includes('MerchProductOptions.retained(selectedSize, in: availableSizes)'),
+  'First product presentation including nil IDs must initialize; returning to the same product retains canonical choices');
 assert(detail.includes('availableColors.contains(selectedColor)'), 'Invalid color must not authorize purchase');
 const shop = read(android + 'ui/screen/ShopScreen.kt');
 assert(shop.includes('colorOptions.any { it.equals(selectedColor, ignoreCase = true) }'), 'Android color selection validation missing');
@@ -24,10 +26,16 @@ assert(read(android + 'ui/viewmodel/AiViewModel.kt').match(/draft = it.draft.ifB
 const music = read(android + 'ui/component/ArtistMusicVideoCatalog.kt');
 const cartState = read(android + 'ui/viewmodel/CartViewModel.kt');
 const verification = cartState.split('suspend fun verifyPendingCheckout(')[1]?.split('fun closeUnacceptedCheckout()')[0];
+const checkoutContext = cartState.split('private fun isCurrentCheckoutContext(')[1]?.split('fun currentCheckoutResumeUrl()')[0];
 const recoveryExecution = read(android + 'model/catalog/CheckoutRecoveryExecution.kt');
-assert(verification?.includes('CheckoutRecoveryExecution.run(') && verification.includes('AppCartStore.isCurrent(lease)') &&
+assert(verification?.includes('val appEpoch = AppSessionStore.sessionGeneration.value') &&
+    verification.includes('val isCurrent = { isCurrentCheckoutContext(lease, appEpoch) }') &&
+    verification.includes('CheckoutRecoveryExecution.run(') && verification.includes('isCurrent = isCurrent,') &&
+    verification.includes('check(isCurrent())') && checkoutContext?.includes('AppCartStore.isCurrent(lease)') &&
+    checkoutContext.includes('AppSessionStore.sessionGeneration.value == appEpoch') &&
+    checkoutContext.includes('AppSessionStore.currentUser.value?.id == lease.uid') &&
     recoveryExecution.includes('finally {') && recoveryExecution.includes('if (isCurrent()) onBusy(false)'),
-    'Checkout cancellation must release the busy state only for the current lease');
+    'Checkout cancellation releases busy only through the full current-cart-lease, actual app-epoch and UID chain');
 assert(verification.includes('checkoutRecoveryBusy || _uiState.value.isSubmitting'),
     'Do not reconcile a checkout while its creation is still in flight');
 const chatStore = read(ios + 'ViewModels/Chat/DirectChatStore.swift');
@@ -52,10 +60,10 @@ assert(chatModel.includes('repository.observeAccountChanges') && chatModel.inclu
 for (const file of [ios + 'ViewModels/AI/AIChatViewModel.swift', android + 'ui/viewmodel/AiViewModel.kt']) {
     assert(read(file).match(/draftAfterResponse\(/g)?.length === 2, 'Text and visual server rejections need draft recovery');
 }
-assert(read(ios + 'Views/Chat/DirectChatView.swift').includes('failed: store.error != nil || store.liveError != nil'),
+assert(read(ios + 'Views/Chat/DirectChatConversationView.swift').includes('failed: store.error != nil || store.liveError != nil'),
     'Live failure must not be presented as a new empty conversation');
 assert(read(android + 'ui/screen/DirectChatScreen.kt').includes('state.error != null || state.liveError != null'),
     'Android live failure must not be presented as an empty conversation');
 const artistVideo = read(android + 'ui/component/ArtistVideoCatalogSection.kt');
-assert(music.includes('key(artist, track.trackId)') && artistVideo.includes('key(artist, group.first().catalogSongId'), 'Song/video UI state must follow identity, not position');
+assert(music.includes('key(catalogContextID, track.trackId)') && artistVideo.includes('key(catalogContextID, group.first().catalogSongId'), 'Song/video UI state must follow stable identity, not display name or position');
 console.log('Six-flow recovery source guard passed; not gesture, persistence or device acceptance.');

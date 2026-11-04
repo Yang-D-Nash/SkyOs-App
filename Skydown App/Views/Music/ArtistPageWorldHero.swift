@@ -10,7 +10,9 @@ struct ArtistPageWorldHero: View {
     let tagline: String
     let metaLine: String
     let latestReleaseText: String?
+    var onOpenWorks: (() -> Void)? = nil
     @Environment(\.dynamicTypeSize) private var typeSize
+    @State private var availableWidth: CGFloat = 320
 
     private var hasPhotograph: Bool {
         imageURL?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false
@@ -18,10 +20,15 @@ struct ArtistPageWorldHero: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: SkydownCinemaTokens.worldStageSpacing) {
-            Text(metaLine)
-                .font(.caption.weight(.semibold))
-                .foregroundStyle(AppColors.secondaryText(for: colorScheme))
-                .fixedSize(horizontal: false, vertical: true)
+            HStack(spacing: SkydownLayout.stackSpacingCompact) {
+                SkydownLottieAccent(kind: .horizon, tint: SkydownAtmosphereWorld.music.palette(for: colorScheme).key)
+                    .frame(width: 44, height: 12)
+                if !metaLine.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                    Text(metaLine).font(AppTypography.bodyCaption)
+                        .foregroundStyle(AppColors.secondaryText(for: colorScheme))
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
 
             identityLayout {
                 ArtistPageAvatar(
@@ -38,11 +45,12 @@ struct ArtistPageWorldHero: View {
                         .foregroundStyle(AppColors.text(for: colorScheme))
                         .accessibilityAddTraits(.isHeader)
 
-                    Text(tagline)
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(AppColors.secondaryText(for: colorScheme))
+                    if !tagline.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                        Text(tagline).font(.subheadline.weight(.semibold))
+                            .foregroundStyle(AppColors.secondaryText(for: colorScheme))
+                    }
 
-                    if let latestReleaseText {
+                    if let latestReleaseText, !latestReleaseText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                         Text(latestReleaseText)
                             .font(.caption.weight(.bold))
                             .foregroundStyle(AppColors.secondaryText(for: colorScheme))
@@ -50,6 +58,14 @@ struct ArtistPageWorldHero: View {
                 }
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            if let onOpenWorks {
+                SkydownBrandActionButton(
+                    title: AppLocalized.text("artist.works.explore", fallback: "Explore songs & videos"),
+                    systemImage: "arrow.down", accent: AppColors.accent(for: colorScheme),
+                    colorScheme: colorScheme, role: .muted, action: onOpenWorks
+                )
+                .accessibilityIdentifier("artist.works.explore")
             }
         }
         .multilineTextAlignment(.leading)
@@ -59,6 +75,7 @@ struct ArtistPageWorldHero: View {
             : SkydownCinemaTokens.worldStagePadding)
         .padding(.bottom, SkydownCinemaTokens.worldStagePadding)
         .frame(maxWidth: .infinity, alignment: .leading)
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { availableWidth = $0 }
         .background(alignment: .top) {
             if hasPhotograph {
                 SkydownWorldPhoto(colorScheme: colorScheme, world: .music,
@@ -70,7 +87,7 @@ struct ArtistPageWorldHero: View {
     }
 
     private var identityLayout: AnyLayout {
-        if typeSize.isAccessibilitySize {
+        if typeSize >= .xxLarge || availableWidth < 360 {
             AnyLayout(VStackLayout(alignment: .leading, spacing: SkydownLayout.stackSpacingComfortable))
         } else {
             AnyLayout(HStackLayout(alignment: .bottom, spacing: SkydownLayout.stackSpacingComfortable))

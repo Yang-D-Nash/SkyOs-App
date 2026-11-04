@@ -1,0 +1,151 @@
+{
+  "contract": "Memory-only actual preview session/controller handoff. No provider, native player, video stream or persistence. Position checks cover stable checkpoints, not live progress sampling.",
+  "tracks": {
+    "a": {"trackID": 17, "artistID": 101, "spotifyTrackID": "track-a", "spotifyArtistID": "artist-a", "artistName": "Artist A", "title": "Work A", "url": "https://example.invalid/a.mp3"},
+    "aMetadata": {"trackID": 17, "artistID": 101, "spotifyTrackID": "track-a", "spotifyArtistID": "artist-a", "artistName": "Artist A updated", "title": "Work A updated", "url": "https://example.invalid/a.mp3"},
+    "aNewSource": {"trackID": 17, "artistID": 101, "spotifyTrackID": "track-a", "spotifyArtistID": "artist-a", "artistName": "Artist A", "title": "Work A new source", "url": "https://example.invalid/a-new.mp3"},
+    "bSameInteger": {"trackID": 17, "artistID": 202, "spotifyTrackID": "track-b", "spotifyArtistID": "artist-b", "artistName": "Artist B", "title": "Work B shared integer and URL", "url": "https://example.invalid/a-new.mp3"},
+    "b": {"trackID": 18, "artistID": 202, "spotifyTrackID": "track-b", "spotifyArtistID": "artist-b", "artistName": "Artist B", "title": "Work B", "url": "https://example.invalid/b.mp3"}
+  },
+  "scenarios": [
+    {
+      "id": "retained-transport-video-roundtrip",
+      "actions": [
+        {"kind": "play", "track": "a", "artist": "Artist A", "expected": {"phase": "loading", "track": "a", "positionMillis": 0, "loads": 1, "resumes": 0, "lastStartMillis": 0}},
+        {"kind": "event", "event": "playing", "positionMillis": 7125, "expected": {"phase": "playing", "track": "a"}},
+        {"kind": "pause", "expected": {"phase": "paused", "track": "a", "positionMillis": 7125}},
+        {"kind": "rootVisible", "value": false, "expected": {"phase": "paused", "track": "a", "positionMillis": 7125}},
+        {"kind": "return", "expected": {"phase": "paused", "track": "a", "positionMillis": 7125, "loads": 1, "resumes": 0}},
+        {"kind": "event", "event": "playing", "callbackIndex": 0, "expected": {"phase": "paused", "track": "a", "positionMillis": 7125}},
+        {"kind": "play", "track": "a", "artist": "Artist A", "expected": {"phase": "loading", "track": "a", "positionMillis": 7125, "loads": 1, "resumes": 1}},
+        {"kind": "event", "event": "playing", "expected": {"phase": "playing", "track": "a"}}
+      ]
+    },
+    {
+      "id": "paused-transport-loss-repeated-pause-rebuild",
+      "actions": [
+        {"kind": "play", "track": "a", "expected": {"phase": "loading", "track": "a", "loads": 1, "resumes": 0}},
+        {"kind": "event", "event": "playing", "positionMillis": 8420, "expected": {"phase": "playing", "track": "a"}},
+        {"kind": "pause", "expected": {"phase": "paused", "track": "a", "positionMillis": 8420}},
+        {"kind": "dropTransport", "expected": {"phase": "paused", "track": "a", "positionMillis": 8420}},
+        {"kind": "pause", "expected": {"phase": "paused", "track": "a", "positionMillis": 8420}},
+        {"kind": "foreground", "value": false, "expected": {"phase": "paused", "track": "a", "positionMillis": 8420}},
+        {"kind": "return", "expected": {"phase": "paused", "track": "a", "positionMillis": 8420, "loads": 1, "resumes": 0}},
+        {"kind": "play", "track": "a", "expected": {"phase": "loading", "track": "a", "positionMillis": 8420, "loads": 2, "resumes": 0, "lastStartMillis": 8420}},
+        {"kind": "event", "event": "failed", "callbackIndex": 0, "expected": {"phase": "loading", "track": "a", "positionMillis": 8420}},
+        {"kind": "event", "event": "ended", "callbackIndex": 0, "expected": {"phase": "loading", "track": "a", "loads": 2}},
+        {"kind": "event", "event": "playing", "expected": {"phase": "playing", "track": "a"}}
+      ]
+    },
+    {
+      "id": "failed-video-background-retains-checkpoint-and-retries-fresh",
+      "actions": [
+        {"kind": "play", "track": "a", "expected": {"phase": "loading", "track": "a", "loads": 1}},
+        {"kind": "event", "event": "playing", "positionMillis": 7000, "expected": {"phase": "playing", "track": "a"}},
+        {"kind": "event", "event": "failed", "expected": {"phase": "failed", "track": "a", "positionMillis": 7000}},
+        {"kind": "pause", "expected": {"phase": "failed", "track": "a", "positionMillis": 7000}},
+        {"kind": "dropTransport", "expected": {"phase": "failed", "track": "a", "positionMillis": 7000}},
+        {"kind": "pause", "expected": {"phase": "failed", "track": "a", "positionMillis": 7000}},
+        {"kind": "foreground", "value": false, "expected": {"phase": "failed", "track": "a", "positionMillis": 7000}},
+        {"kind": "rootVisible", "value": false, "expected": {"phase": "failed", "track": "a", "positionMillis": 7000}},
+        {"kind": "return", "expected": {"phase": "failed", "track": "a", "positionMillis": 7000, "loads": 1, "resumes": 0}},
+        {"kind": "play", "track": "a", "expected": {"phase": "loading", "track": "a", "positionMillis": 7000, "loads": 2, "resumes": 0, "lastStartMillis": 7000}},
+        {"kind": "event", "event": "waiting", "callbackIndex": 0, "expected": {"phase": "loading", "track": "a", "positionMillis": 7000}},
+        {"kind": "event", "event": "failed", "callbackIndex": 0, "expected": {"phase": "loading", "track": "a", "positionMillis": 7000}},
+        {"kind": "event", "event": "playing", "expected": {"phase": "playing", "track": "a"}}
+      ]
+    },
+    {
+      "id": "changed-source-or-provider-starts-at-zero",
+      "actions": [
+        {"kind": "play", "track": "a", "expected": {"phase": "loading", "track": "a", "loads": 1}},
+        {"kind": "event", "event": "playing", "positionMillis": 4500, "expected": {"phase": "playing", "track": "a"}},
+        {"kind": "pause", "expected": {"phase": "paused", "track": "a", "positionMillis": 4500}},
+        {"kind": "play", "track": "aNewSource", "expected": {"phase": "loading", "track": "aNewSource", "positionMillis": 0, "loads": 2, "resumes": 0, "lastStartMillis": 0}},
+        {"kind": "event", "event": "playing", "positionMillis": 900, "expected": {"phase": "playing", "track": "aNewSource"}},
+        {"kind": "pause", "expected": {"phase": "paused", "track": "aNewSource", "positionMillis": 900}},
+        {"kind": "play", "track": "bSameInteger", "artist": "Artist A", "expected": {"phase": "loading", "track": "bSameInteger", "positionMillis": 0, "loads": 3, "resumes": 0, "lastStartMillis": 0}},
+        {"kind": "event", "event": "failed", "callbackIndex": 1, "expected": {"phase": "loading", "track": "bSameInteger", "positionMillis": 0}},
+        {"kind": "event", "event": "playing", "expected": {"phase": "playing", "track": "bSameInteger"}}
+      ]
+    },
+    {
+      "id": "same-source-metadata-refresh-keeps-position",
+      "actions": [
+        {"kind": "play", "track": "a", "artist": "Artist A", "expected": {"phase": "loading", "track": "a", "loads": 1}},
+        {"kind": "event", "event": "playing", "positionMillis": 7200, "expected": {"phase": "playing", "track": "a"}},
+        {"kind": "pause", "expected": {"phase": "paused", "track": "a", "positionMillis": 7200}},
+        {"kind": "play", "track": "aMetadata", "artist": "Artist A", "expected": {"phase": "loading", "track": "aMetadata", "positionMillis": 7200, "loads": 1, "resumes": 1}},
+        {"kind": "event", "event": "playing", "expected": {"phase": "playing", "track": "aMetadata"}},
+        {"kind": "pause", "expected": {"phase": "paused", "track": "aMetadata", "positionMillis": 7200}}
+      ]
+    },
+    {
+      "id": "loading-cancellation-and-stale-callbacks-do-not-revive",
+      "actions": [
+        {"kind": "play", "track": "a", "expected": {"phase": "loading", "track": "a", "loads": 1}},
+        {"kind": "setPosition", "positionMillis": 2300, "expected": {"phase": "loading", "track": "a"}},
+        {"kind": "pause", "expected": {"phase": "paused", "track": "a", "positionMillis": 2300}},
+        {"kind": "event", "event": "playing", "callbackIndex": 0, "expected": {"phase": "paused", "track": "a", "positionMillis": 2300}},
+        {"kind": "event", "event": "failed", "callbackIndex": 0, "expected": {"phase": "paused", "track": "a", "positionMillis": 2300}},
+        {"kind": "event", "event": "ended", "callbackIndex": 0, "expected": {"phase": "paused", "track": "a", "positionMillis": 2300}},
+        {"kind": "return", "expected": {"phase": "paused", "track": "a", "loads": 1, "resumes": 0}},
+        {"kind": "play", "track": "a", "expected": {"phase": "loading", "track": "a", "positionMillis": 2300, "loads": 1, "resumes": 1}},
+        {"kind": "event", "event": "ended", "callbackIndex": 0, "expected": {"phase": "loading", "track": "a", "positionMillis": 2300}},
+        {"kind": "event", "event": "playing", "expected": {"phase": "playing", "track": "a"}}
+      ]
+    },
+    {
+      "id": "account-a-b-a-clears-position-and-rejects-old-events",
+      "actions": [
+        {"kind": "play", "track": "a", "expected": {"phase": "loading", "track": "a", "loads": 1}},
+        {"kind": "event", "event": "playing", "positionMillis": 3600, "expected": {"phase": "playing", "track": "a"}},
+        {"kind": "pause", "expected": {"phase": "paused", "track": "a", "positionMillis": 3600}},
+        {"kind": "account", "id": "B", "epoch": 2, "expected": {"phase": "empty", "track": null, "positionMillis": 0, "loads": 1}},
+        {"kind": "play", "track": "b", "expected": {"phase": "loading", "track": "b", "positionMillis": 0, "loads": 2, "lastStartMillis": 0}},
+        {"kind": "event", "event": "playing", "positionMillis": 1500, "expected": {"phase": "playing", "track": "b"}},
+        {"kind": "account", "id": "A", "epoch": 3, "expected": {"phase": "empty", "track": null, "positionMillis": 0, "loads": 2}},
+        {"kind": "event", "event": "playing", "callbackIndex": 0, "expected": {"phase": "empty", "track": null, "positionMillis": 0}},
+        {"kind": "event", "event": "ended", "callbackIndex": 1, "expected": {"phase": "empty", "track": null, "positionMillis": 0}},
+        {"kind": "return", "expected": {"phase": "empty", "track": null, "loads": 2, "resumes": 0}},
+        {"kind": "play", "track": "a", "expected": {"phase": "loading", "track": "a", "positionMillis": 0, "loads": 3, "resumes": 0, "lastStartMillis": 0}}
+      ]
+    },
+    {
+      "id": "artist-permit-root-or-gate-background-and-return",
+      "actions": [
+        {"kind": "play", "track": "a", "expected": {"phase": "loading", "track": "a", "loads": 1}},
+        {"kind": "event", "event": "playing", "positionMillis": 5100, "expected": {"phase": "playing", "track": "a"}},
+        {"kind": "beginArtist", "id": "artist-A", "expected": {"phase": "playing", "track": "a"}},
+        {"kind": "rootVisible", "value": false, "expected": {"phase": "playing", "track": "a", "loads": 1, "resumes": 0}},
+        {"kind": "endArtist", "id": "not-current", "expected": {"phase": "playing", "track": "a"}},
+        {"kind": "foreground", "value": false, "expected": {"phase": "paused", "track": "a", "positionMillis": 5100}},
+        {"kind": "return", "expected": {"phase": "paused", "track": "a", "positionMillis": 5100, "loads": 1, "resumes": 0}},
+        {"kind": "rootVisible", "value": false, "expected": {"phase": "paused", "track": "a", "positionMillis": 5100}},
+        {"kind": "play", "track": "a", "expected": {"phase": "loading", "track": "a", "positionMillis": 5100, "loads": 1, "resumes": 1}},
+        {"kind": "event", "event": "playing", "expected": {"phase": "playing", "track": "a"}},
+        {"kind": "endArtist", "id": "artist-A", "expected": {"phase": "paused", "track": "a", "positionMillis": 5100}},
+        {"kind": "play", "track": "a", "expected": {"phase": "paused", "track": "a", "positionMillis": 5100, "loads": 1, "resumes": 1}},
+        {"kind": "return", "expected": {"phase": "paused", "track": "a", "positionMillis": 5100, "loads": 1, "resumes": 1}},
+        {"kind": "play", "track": "a", "expected": {"phase": "loading", "track": "a", "positionMillis": 5100, "loads": 1, "resumes": 2}}
+      ]
+    },
+    {
+      "id": "account-reset-revokes-hidden-artist-permit",
+      "actions": [
+        {"kind": "rootVisible", "value": false, "expected": {"phase": "empty", "track": null, "positionMillis": 0}},
+        {"kind": "beginArtist", "id": "A-old", "expected": {"phase": "empty", "track": null, "loads": 0}},
+        {"kind": "play", "track": "a", "expected": {"phase": "loading", "track": "a", "loads": 1}},
+        {"kind": "event", "event": "playing", "positionMillis": 4100, "expected": {"phase": "playing", "track": "a"}},
+        {"kind": "account", "id": "B", "epoch": 2, "expected": {"phase": "empty", "track": null, "positionMillis": 0}},
+        {"kind": "play", "track": "b", "expected": {"phase": "empty", "track": null, "positionMillis": 0, "loads": 1, "resumes": 0}},
+        {"kind": "account", "id": "A", "epoch": 3, "expected": {"phase": "empty", "track": null, "positionMillis": 0}},
+        {"kind": "beginArtist", "id": "A-new", "expected": {"phase": "empty", "track": null, "loads": 1}},
+        {"kind": "play", "track": "a", "expected": {"phase": "loading", "track": "a", "positionMillis": 0, "loads": 2, "lastStartMillis": 0}},
+        {"kind": "event", "event": "playing", "expected": {"phase": "playing", "track": "a"}},
+        {"kind": "endArtist", "id": "A-old", "expected": {"phase": "playing", "track": "a"}},
+        {"kind": "endArtist", "id": "A-new", "expected": {"phase": "paused", "track": "a", "positionMillis": 0}}
+      ]
+    }
+  ]
+}

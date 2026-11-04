@@ -23,9 +23,12 @@ struct SupportConversationView: View {
                 .listRowBackground(Color.clear).listRowInsets(EdgeInsets())
             Section {
                 Button("Aktualisieren") { Task { await store.load() } }.disabled(store.busy)
-                if store.busy { SkydownStatePanel(title: sending ? "Nachricht wird verarbeitet" : "Verlauf wird geladen",
-                    message: "Bitte warte auf die Rückmeldung. Eine sofortige Supportantwort ist nicht zugesagt.", colorScheme: scheme, isLoading: true) }
-                if let error = store.error { SkydownStatePanel(title: "Aktion nicht bestätigt", message: error + "\n\nDein Entwurf bleibt erhalten. Aktualisiere zuerst, bevor du erneut sendest.", colorScheme: scheme, tone: .error) }
+                if store.busy || store.error != nil {
+                    SupportOperationFeedback(busy: store.busy, error: store.error, colorScheme: scheme,
+                        busyTitle: sending ? "Nachricht wird verarbeitet" : "Verlauf wird geladen",
+                        busyMessage: "Bitte warte auf die Rückmeldung. Eine sofortige Supportantwort ist nicht zugesagt.",
+                        recoveryMessage: "Prüfe zuerst den Verlauf. Wenn die Nachricht bereits als gesendet bestätigt wurde, sende sie nicht erneut. Bei unklarer Bestätigung erst aktualisieren.")
+                }
                 Link("Alternativ per E-Mail", destination: URL(string: "mailto:skydownent@gmail.com")!)
             }
             if !store.busy && store.error == nil && store.messages.isEmpty && store.status == "in_progress" {

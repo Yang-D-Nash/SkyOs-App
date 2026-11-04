@@ -4,6 +4,29 @@ import {readFileSync} from 'node:fs';
 const read = file => readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
 const ios = 'Skydown App/Views/';
 const android = 'androidApp/src/main/java/com/nash/skyos/ui/';
+const nativeLabel = (locale, key) => read(`Skydown App/${locale}.lproj/Localizable.strings`)
+  .split('\n').find(line => line.startsWith(`"${key}" = `))?.match(/= "(.*)";/)?.[1];
+const androidLabel = (locale, key) => read(`androidApp/src/main/res/${locale === 'en' ? 'values' : 'values-' + locale}/strings.xml`)
+  .match(new RegExp(`<string name="${key}">([^<]*)</string>`))?.[1];
+for (const locale of ['de', 'en']) {
+  for (const area of ['personal', 'studio', 'command']) {
+    assert(nativeLabel(locale, `settings.root.${area}`) === androidLabel(locale, `settings_root_${area}`),
+      `Settings task labels must agree across platforms: ${locale}/${area}`);
+  }
+  for (const phase of ['intent', 'execution', 'resolution']) {
+    assert(nativeLabel(locale, `agent.phase.${phase}`) === androidLabel(locale, `agent_phase_${phase}`),
+      `Agent stage labels must agree across platforms: ${locale}/${phase}`);
+  }
+  assert(nativeLabel(locale, 'profile.ai_status.provider_linked') === androidLabel(locale, 'profile_ai_status_provider_linked'),
+    `Unconfirmed provider linkage has neutral paired copy: ${locale}`);
+}
+const agent = read(android + 'screen/AgentScreen.kt');
+assert(agent.includes('when (stageResource)') && agent.includes('val stage = stringResource(stageResource)') &&
+  !agent.includes('"Intent" ->') && !agent.includes('Memory Layer · 30 Tage pro Konto.'),
+  'Agent presentation uses localized semantic stages, not translated color selectors or unverified retention claims');
+const profileStatus = read(android + 'screen/ProfileScreen.kt').split('val aiStatus = when {')[1]?.split('SkydownCard')[0];
+assert(profileStatus?.includes('profile_ai_status_provider_linked') && !profileStatus.includes('profile_ai_status_premium'),
+  'An Android provider identifier alone must not assert an active paid subscription');
 for (const file of [ios + 'Profile/ProfileHeaderActions.swift', android + 'component/ProfileHeaderActions.kt',
   ios + 'Chat/DirectChatInboxHeader.swift', android + 'component/DirectChatInboxHeader.kt',
   ios + 'Chat/DirectChatSupportLinks.swift', android + 'component/DirectChatSupportLinks.kt',
@@ -51,13 +74,19 @@ assert(read(ios + 'Settings/SettingsHeroCard.swift').includes('SkydownWorldSecti
   read(android + 'component/SettingsHeroCard.kt').includes('SkydownWorldSectionHeader('), 'Settings headers must reuse the integrated world family');
 const swiftChat = read(ios + 'Chat/DirectChatView.swift');
 const androidChat = read(android + 'screen/DirectChatScreen.kt');
-assert(swiftChat.includes('compact: true') && androidChat.includes('compact = true'),
-  'Inbox keeps a compact entry while connecting and does not expand a marketing intro after loading');
+assert(!swiftChat.includes('DirectChatInboxHeader(') && !androidChat.includes('DirectChatInboxHeader(') &&
+  swiftChat.indexOf('chatSection("Gespräche"') < swiftChat.indexOf('chatSection("Anfragen"') &&
+  androidChat.indexOf('"Gespräche" to filtered.filter') < androidChat.indexOf('"Anfragen" to filtered.filter'),
+  'Inbox starts with actual conversations rather than an additional marketing header');
 assert(swiftChat.includes('DirectChatConnectionStatus(') && androidChat.includes('DirectChatConnectionStatus(') &&
   !swiftChat.includes('ProgressView("Chatprofil wird geprüft'),
   'Connection uses the inline status without the duplicate iOS loading overlay');
-for (const source of [swiftChat, androidChat]) {
-  assert(source.includes('DirectChatSupportLinks'), 'Keep support destinations discoverable in a bounded disclosure');
+for (const [source, file] of [[swiftChat, ios + 'Chat/DirectChatInfoSheet.swift'],
+  [androidChat, android + 'component/DirectChatInfoSheet.kt']]) {
+  const info = read(file);
+  assert(source.includes('DirectChatInfoSheet(') && info.includes('DirectChatSupportLinks(') &&
+    info.includes('nicht Ende-zu-Ende-verschlüsselt'),
+    'Keep support/account/privacy destinations available in the explicit messenger info surface');
 }
 for (const file of [ios + 'Chat/DirectChatComposer.swift', android + 'component/DirectChatComposer.kt']) {
   const source = read(file);

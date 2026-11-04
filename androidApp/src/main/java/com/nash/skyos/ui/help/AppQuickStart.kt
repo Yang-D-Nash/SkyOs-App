@@ -1,6 +1,9 @@
 package com.nash.skyos.ui.help
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
@@ -38,6 +41,8 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import com.nash.skyos.ui.component.rememberSkydownReduceMotion
+import com.nash.skyos.ui.component.SkydownMotionTokens
 
 /** Local optional guide, never a permission prompt or an AI request. */
 @Composable
@@ -50,12 +55,14 @@ fun AppQuickStartEntry(title: String = "App kennenlernen") {
 @Composable
 fun AppQuickStart(onClose: () -> Unit) {
     val focus = LocalFocusManager.current
+    val reduceMotion = rememberSkydownReduceMotion()
     val entries = remember { AppFAQCatalog.quickStartIDs.mapNotNull { id -> AppFAQCatalog.entries.firstOrNull { it.id == id } } }
     var page by rememberSaveable { mutableIntStateOf(0) }
     var started by rememberSaveable { mutableStateOf(false) }
     var readingAll by rememberSaveable { mutableStateOf(false) }
     var showPractice by rememberSaveable { mutableStateOf(false) }
     var query by rememberSaveable { mutableStateOf("") }
+    val readingPage = quickStartReadingPage(page, entries.size)
     val term = query.trim()
     val matchingIndices = entries.indices.filter { index ->
         val entry = entries[index]
@@ -108,9 +115,13 @@ fun AppQuickStart(onClose: () -> Unit) {
                     }
                 } else if (entries.isNotEmpty()) {
                     TourReadingMode()
-                    Text(if (readingAll) "${page + 1} von ${entries.size} · ${entries[page].category}" else entries[page].category)
-                    if (readingAll) LinearProgressIndicator(progress = { (page + 1f) / entries.size }, modifier = Modifier.fillMaxWidth())
-                    AnimatedContent(targetState = page, transitionSpec = { fadeIn() togetherWith fadeOut() },
+                    Text(if (readingAll) "${readingPage + 1} von ${entries.size} · ${entries[readingPage].category}" else entries[readingPage].category)
+                    if (readingAll) LinearProgressIndicator(progress = { (readingPage + 1f) / entries.size }, modifier = Modifier.fillMaxWidth())
+                    AnimatedContent(targetState = readingPage, transitionSpec = {
+                        if (reduceMotion) EnterTransition.None togetherWith ExitTransition.None
+                        else fadeIn(tween(SkydownMotionTokens.statusEnterDurationMillis)) togetherWith
+                            fadeOut(tween(SkydownMotionTokens.statusEnterDurationMillis))
+                    },
                         label = "Einstieg", modifier = Modifier.weight(1f)) { index ->
                         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(20.dp)) {
                             TourTopicIcon(entries[index].id)
@@ -124,9 +135,9 @@ fun AppQuickStart(onClose: () -> Unit) {
                     if (readingAll) {
                         TextButton(onClick = { started = false }) { Text("Alle Themen") }
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                            TextButton(onClick = { page-- }, enabled = page > 0) { Text("Zurück") }
-                            Button(onClick = { if (page == entries.lastIndex) started = false else page++ }) {
-                                Text(if (page == entries.lastIndex) "Zur Themenauswahl" else "Nächstes Thema")
+                            TextButton(onClick = { page = readingPage - 1 }, enabled = readingPage > 0) { Text("Zurück") }
+                            Button(onClick = { if (readingPage == entries.lastIndex) started = false else page = readingPage + 1 }) {
+                                Text(if (readingPage == entries.lastIndex) "Zur Themenauswahl" else "Nächstes Thema")
                             }
                         }
                     } else {

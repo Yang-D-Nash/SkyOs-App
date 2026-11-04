@@ -33,6 +33,11 @@ object MerchandiseVariantResolver {
             )
         }
 
+        val ids = item.variants.map { it.id.trim() }
+        if (ids.any(String::isEmpty) || ids.distinct().size != ids.size) {
+            return Result.failure(IllegalStateException(SharedText.MERCH_VARIANT_INVALID_CONFIGURATION))
+        }
+
         val normalizedSize = size.normalizedValue()
             ?: return Result.failure(IllegalArgumentException(SharedText.MERCH_VARIANT_SIZE_REQUIRED))
         val normalizedColor = color.normalizedValue()

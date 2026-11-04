@@ -8,6 +8,7 @@ final class SkydownMediaPlaybackCoordinator {
 
     private var registrations: [UUID: () -> Void] = [:]
     private var activeIdentifier: UUID?
+    private(set) var isForeground = true
 
     private init() {}
 
@@ -18,8 +19,12 @@ final class SkydownMediaPlaybackCoordinator {
     }
 
     fileprivate func activate(_ identifier: UUID) {
+        guard let pause = registrations[identifier] else { return }
+        guard isForeground else { pause(); return }
+        guard activeIdentifier != identifier else { return }
         activeIdentifier = identifier
         for (registeredIdentifier, pause) in registrations where registeredIdentifier != identifier {
+            guard isForeground, activeIdentifier == identifier else { return }
             pause()
         }
     }
@@ -37,6 +42,19 @@ final class SkydownMediaPlaybackCoordinator {
     func stopAll() {
         activeIdentifier = nil
         registrations.values.forEach { $0() }
+    }
+
+    /// Losing the foreground revokes permission before pausing; returning never activates a player.
+    func setForeground(_ active: Bool) {
+        guard isForeground != active else { return }
+        isForeground = active
+        if !active { stopAll() }
+    }
+
+    func pauseActive() {
+        guard let identifier = activeIdentifier else { return }
+        activeIdentifier = nil
+        registrations[identifier]?()
     }
 }
 

@@ -14,9 +14,16 @@ const homeRoot = read('Skydown App/Views/Home/HomeView.swift');
 const nativeAccess = read('Skydown App/Views/Home/HomeComposition.swift');
 const androidAccess = read('androidApp/src/main/java/com/nash/skyos/ui/screen/HomeCompositionSections.kt');
 assert(homeRoot.includes('HomeDestinationAccess(') && homeRoot.includes('onOpenShop: onOpenShop ?? onOpenCart') &&
-  nativeAccess.includes('id: "shop", action: onOpenShop') &&
+  nativeAccess.includes('HomeDestinationButton(') &&
+  nativeAccess.includes('id: "shop", colorScheme: colorScheme, compact: compact, action: onOpenShop') &&
   kotlin.includes('HomeDestinationAccess(') && kotlin.includes('onOpenPieces = onOpenShop ?: onOpenCart') &&
   androidAccess.includes('Icons.Default.Checkroom, onOpenPieces'), 'Shop remains reachable through the compact destination access, not a duplicated hero row');
+const nativeDestination = read('Skydown App/Views/Home/HomeDestinationButton.swift');
+const androidDestination = read('androidApp/src/main/java/com/nash/skyos/ui/screen/HomeDestinationButton.kt');
+assert(nativeDestination.includes('Button(action: action)') &&
+  nativeDestination.includes('accessibilityIdentifier("home.destination.\\(id)")') &&
+  androidDestination.includes('TextButton(onClick = onClick'),
+  'Extracted destination leaves preserve actual callbacks and native destination identity');
 assert(read('Skydown App/Views/Home/HomeView.swift').includes('.padding(.horizontal, -layout.horizontalPadding)') &&
   kotlin.includes('modifier = Modifier.homeCinemaBleed()'), 'Entry must actually extend to the content edges');
 for (const path of ['Skydown App/Views/Home/HomeCinemaBackdrop.swift',

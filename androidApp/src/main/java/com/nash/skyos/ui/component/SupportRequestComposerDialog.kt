@@ -40,18 +40,29 @@ fun SupportRequestComposerDialog(title: String, details: String, wantsLive: Bool
     val focus = LocalFocusManager.current
     val keyboard = LocalSoftwareKeyboardController.current
     val valid = ChatDraftEligibility.support(title, details, busy)
-    Dialog(onDismissRequest = { if (!busy) onClose() }, properties = DialogProperties(usePlatformDefaultWidth = false,
+    val titleIssue = if (title.length > 120) "Kürze den Betreff auf höchstens 120 Zeichen." else null
+    val detailsIssue = if (details.length > 2000) "Kürze dein Anliegen auf höchstens 2000 Zeichen." else null
+    val completionHint = when {
+        title.isBlank() -> "Ergänze einen kurzen Betreff, damit wir deine Anfrage zuordnen können."
+        titleIssue != null -> titleIssue
+        details.isBlank() -> "Beschreibe dein Anliegen, damit wir dir helfen können."
+        else -> detailsIssue ?: "Prüfe deine Angaben. Erst Anfrage senden übermittelt sie."
+    }
+    val close = { focus.clearFocus(force = true); keyboard?.hide(); onClose() }
+    Dialog(onDismissRequest = { if (!busy) close() }, properties = DialogProperties(usePlatformDefaultWidth = false,
         decorFitsSystemWindows = false, dismissOnBackPress = !busy)) {
         Surface(color = Color.Transparent, modifier = Modifier.fillMaxSize()) {
             Column(Modifier.fillMaxSize().skydownAtmosphereBackground(world = SkydownAtmosphereWorld.Connection)
                 .safeDrawingPadding().imePadding().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                TextButton(onClick = onClose, enabled = !busy) { Text("Abbrechen") }
+                TextButton(onClick = close, enabled = !busy) { Text("Schließen") }
                 SkydownWorldSectionHeader(section = "Support", title = "Support anfragen",
                     message = "Beschreibe kurz, wobei du Hilfe brauchst. Bitte keine Passwörter oder Zahlungsdaten senden.",
-                    world = SkydownAtmosphereWorld.Connection) {}
-                SkydownPremiumTextField(value = title, onValueChange = onTitle, label = "Worum geht es?", enabled = !busy, modifier = Modifier.fillMaxWidth())
+                    world = SkydownAtmosphereWorld.Connection, role = SkydownWorldHeaderRole.Workspace) {}
+                SkydownPremiumTextField(value = title, onValueChange = onTitle, label = "Worum geht es? (Pflichtfeld)", enabled = !busy,
+                    isError = titleIssue != null, supportingText = titleIssue, modifier = Modifier.fillMaxWidth())
                 Text("${title.length} / 120", color = if (title.length > 120) scheme.error else scheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
-                SkydownPremiumTextField(value = details, onValueChange = onDetails, label = "Dein Anliegen", enabled = !busy,
+                SkydownPremiumTextField(value = details, onValueChange = onDetails, label = "Dein Anliegen (Pflichtfeld)", enabled = !busy,
+                    isError = detailsIssue != null, supportingText = detailsIssue,
                     singleLine = false, minLines = 4, maxLines = 10, modifier = Modifier.fillMaxWidth())
                 Text("${details.length} / 2000", color = if (details.length > 2000) scheme.error else scheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
                 Row(Modifier.fillMaxWidth().heightIn(min = 48.dp)
@@ -61,9 +72,14 @@ fun SupportRequestComposerDialog(title: String, details: String, wantsLive: Bool
                     Switch(wantsLive, onCheckedChange = null, enabled = !busy, modifier = Modifier.clearAndSetSemantics {})
                 }
                 Text("Die Anfrage wartet auf Übernahme. Eine sofortige Antwort ist nicht garantiert.", style = MaterialTheme.typography.bodySmall)
-                SupportOperationFeedback(busy, error)
+                SupportOperationFeedback(busy, error, busyTitle = "Anfrage wird verarbeitet",
+                    busyMessage = "Bitte nicht mehrfach senden. Noch ist kein Eingang bestätigt.", failureTitle = "Anfrage nicht bestätigt",
+                    recoveryMessage = "Deine Eingaben bleiben erhalten. Prüfe zuerst die Übersicht, bevor du erneut sendest.")
+                if (!busy) Text(completionHint, style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant)
                 BrandActionButton("Anfrage senden", { focus.clearFocus(force = true); keyboard?.hide(); onSend() },
                     scheme.primary, icon = Icons.Default.ArrowUpward, enabled = valid, isLoading = busy, modifier = Modifier.fillMaxWidth())
+                Text("Beim Schließen bleiben deine Eingaben in dieser Übersicht erhalten.",
+                    style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant)
             }
         }
     }

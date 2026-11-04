@@ -9,6 +9,7 @@ import com.skydown.shared.text.SharedText
 class OrderService(
     private val repository: OrderRepository,
 ) {
+    fun acknowledgeDirectOrder(owner: String, orderId: String): Result<Unit> = repository.acknowledgeDirectOrder(owner, orderId)
     suspend fun loadOrders(): Result<List<Order>> = repository.loadOrders()
 
     suspend fun submitOrder(submission: OrderSubmission): Result<String> {

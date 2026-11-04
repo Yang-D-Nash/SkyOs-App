@@ -286,30 +286,35 @@ fun ProfileScreen(
                                 value = uiState.username,
                                 onValueChange = viewModel::updateUsername,
                                 label = stringResource(R.string.settings_profile_username),
+                                enabled = !uiState.isSavingProfile,
                                 modifier = Modifier.fillMaxWidth(),
                             )
                             SkydownPremiumTextField(
                                 value = uiState.profileTagline,
                                 onValueChange = viewModel::updateProfileTagline,
                                 label = stringResource(R.string.settings_profile_tagline),
+                                enabled = !uiState.isSavingProfile,
                                 modifier = Modifier.fillMaxWidth(),
                             )
                             SkydownPremiumTextField(
                                 value = uiState.instagramHandle,
                                 onValueChange = viewModel::updateInstagramHandle,
                                 label = stringResource(R.string.settings_profile_instagram),
+                                enabled = !uiState.isSavingProfile,
                                 modifier = Modifier.fillMaxWidth(),
                             )
                             SkydownPremiumTextField(
                                 value = uiState.whatsApp,
                                 onValueChange = viewModel::updateWhatsApp,
                                 label = stringResource(R.string.settings_profile_whatsapp),
+                                enabled = !uiState.isSavingProfile,
                                 modifier = Modifier.fillMaxWidth(),
                             )
                             SkydownPremiumTextField(
                                 value = uiState.profileBio,
                                 onValueChange = viewModel::updateProfileBio,
                                 label = stringResource(R.string.settings_profile_bio),
+                                enabled = !uiState.isSavingProfile,
                                 modifier = Modifier.fillMaxWidth(),
                                 singleLine = false,
                                 minLines = 4,
@@ -680,7 +685,7 @@ private fun ProfileDashboardCard(
     val aiStatus = when {
         user == null -> stringResource(R.string.profile_ai_status_guest)
         !user.hasAiDataSharingConsent -> stringResource(R.string.profile_ai_status_paused)
-        !user.aiSubscriptionProvider.isNullOrBlank() -> stringResource(R.string.profile_ai_status_premium)
+        !user.aiSubscriptionProvider.isNullOrBlank() -> stringResource(R.string.profile_ai_status_provider_linked)
         else -> stringResource(R.string.profile_ai_status_base)
     }
 

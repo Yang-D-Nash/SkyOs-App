@@ -72,6 +72,96 @@ class DirectChatCancellationTest {
         model.visibility(false)
     }
 
+    @Test fun openingActiveConversationUsesOnlyItsAuthorizedRealtimeFirstPage() = runTest {
+        val repository = MemoryChatRepository()
+        val model = DirectChatViewModel(repository)
+        val chat = ChatSummary("active", ChatProfile("peer_22", "Peer"), "active", false, 1)
+        model.visibility(true); model.loadIfNeeded(); runCurrent()
+        repository.inboxes.single().emit(Result.success(ChatPage(listOf(chat), null))); runCurrent()
+        model.open(chat); runCurrent()
+        assertEquals(0, repository.messageCalls)
+        assertEquals(1, repository.messages.size)
+        assertFalse(model.state.value.busy)
+        repository.messages.single().emit(Result.success(ChatPage(listOf(ChatMessage("first", "Hello", false, 1)), null)))
+        runCurrent()
+        assertEquals("first", model.state.value.messages.single().id)
+        assertTrue(model.state.value.live)
+        model.open(chat); runCurrent()
+        assertEquals(1, repository.messages.size)
+        assertEquals("first", model.state.value.messages.single().id)
+        model.refreshMessages(); runCurrent()
+        assertEquals(1, repository.messageCalls)
+        model.visibility(false)
+    }
+
+    @Test fun acceptedConversationDoesNotDuplicateRealtimeWithCallableMessageRead() = runTest {
+        val repository = MemoryChatRepository()
+        val model = DirectChatViewModel(repository)
+        val requested = ChatSummary("request", ChatProfile("peer_22", "Peer"), "pending", true, 1)
+        val active = requested.copy(status = "active")
+        model.visibility(true); model.loadIfNeeded(); runCurrent()
+        repository.inboxes.single().emit(Result.success(ChatPage(listOf(requested), null))); runCurrent()
+        model.open(requested); runCurrent()
+        repository.inboxPage = ChatPage(listOf(active), null)
+        model.act("accept"); runCurrent()
+        assertEquals("active", model.state.value.selected?.status)
+        assertEquals(0, repository.messageCalls)
+        assertEquals(1, repository.messages.size)
+        assertFalse(model.state.value.busy)
+        model.visibility(false)
+    }
+
+    @Test fun retainedReturnSkipsProfileReadButExplicitLoadStillRechecks() = runTest {
+        val repository = MemoryChatRepository()
+        val model = DirectChatViewModel(repository)
+        model.visibility(true); model.loadIfNeeded(); runCurrent()
+        repository.inboxes.single().emit(Result.success(ChatPage(emptyList(), null))); runCurrent()
+        model.loadIfNeeded(); model.loadIfNeeded(); runCurrent()
+        assertEquals(1, repository.profileCalls)
+        assertEquals(1, repository.inboxes.size)
+        model.visibility(false); runCurrent()
+        model.visibility(true); model.loadIfNeeded(); runCurrent()
+        assertEquals(1, repository.profileCalls)
+        assertEquals(2, repository.inboxes.size)
+        model.load(); runCurrent()
+        assertEquals(2, repository.profileCalls)
+        model.visibility(false)
+    }
+
+    @Test fun accountResetRequiresFreshProfileAndRejectsPreviousInboxOnConditionalLoad() = runTest {
+        val repository = MemoryChatRepository()
+        val model = DirectChatViewModel(repository)
+        model.visibility(true); model.loadIfNeeded(); runCurrent()
+        val old = repository.inboxes.single()
+        repository.accountChanged?.invoke(); runCurrent()
+        model.loadIfNeeded(); runCurrent()
+        assertEquals(2, repository.profileCalls)
+        assertEquals(2, repository.inboxes.size)
+        old.emit(Result.success(ChatPage(listOf(ChatSummary("old", ChatProfile("peer", "Old"), "active", false, 1)), null)))
+        runCurrent()
+        assertTrue(model.state.value.chats.isEmpty())
+        assertFalse(model.state.value.inboxLoaded)
+        model.visibility(false)
+    }
+
+    @Test fun closingOneOfTwoSurfacesKeepsTheSharedLiveSubscriptionUntilTheLastCloses() = runTest {
+        val repository = MemoryChatRepository()
+        val model = DirectChatViewModel(repository)
+        val main = Any()
+        val notification = Any()
+        model.visibility(true, main); model.loadIfNeeded(); runCurrent()
+        val inbox = repository.inboxes.single()
+        model.visibility(true, notification); model.visibility(false, notification); runCurrent()
+        assertEquals(1, repository.inboxes.size)
+        val chat = ChatSummary("fresh", ChatProfile("peer", "Peer"), "active", false, 1)
+        inbox.emit(Result.success(ChatPage(listOf(chat), null))); runCurrent()
+        assertTrue(model.state.value.live)
+        model.visibility(false, main); runCurrent()
+        inbox.emit(Result.success(ChatPage(listOf(chat.copy(id = "stale")), null))); runCurrent()
+        assertFalse(model.state.value.live)
+        assertEquals("fresh", model.state.value.chats.single().id)
+    }
+
     @Test fun accountChangeDuringFirstSnapshotClearsLoadingAndRejectsOldStream() = runTest {
         val repository = MemoryChatRepository()
         val model = DirectChatViewModel(repository)
@@ -217,6 +307,8 @@ private class MemoryChatRepository : DirectChatRepository {
     var profileValue: ChatProfile? = ChatProfile("test_22", "Test")
     var profileCalls = 0
     var inboxCalls = 0
+    var messageCalls = 0
+    var inboxPage = ChatPage<ChatSummary>(emptyList(), null)
     var inboxFailure = false
     var ignoreCancellation = false
     val inboxes = mutableListOf<MutableSharedFlow<Result<ChatPage<ChatSummary>>>>()
@@ -230,9 +322,12 @@ private class MemoryChatRepository : DirectChatRepository {
     override suspend fun inbox(cursor: String?): ChatPage<ChatSummary> {
         inboxCalls++
         check(!inboxFailure) { "Simulated offline read" }
+        return inboxPage
+    }
+    override suspend fun messages(id: String, cursor: String?): ChatPage<ChatMessage> {
+        messageCalls++
         return ChatPage(emptyList(), null)
     }
-    override suspend fun messages(id: String, cursor: String?) = ChatPage<ChatMessage>(emptyList(), null)
     override suspend fun request(handle: String) = Unit
     override suspend fun send(id: String, text: String, messageId: String) = messageId
     override suspend fun act(action: String, id: String, reason: String?) = Unit

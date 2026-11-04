@@ -7,6 +7,16 @@ import java.util.Locale
 enum class CheckoutRedirectStatus { Success, Cancel }
 data class CheckoutRedirectEvent(val status: CheckoutRedirectStatus, val orderId: String? = null, val sessionId: String? = null)
 
+/** Correlation only, never authentication or proof of payment. */
+data class CheckoutReturnContext(val orderId: String, val sessionId: String?) {
+    fun accepts(event: CheckoutRedirectEvent): Boolean {
+        if (orderId.isEmpty() || event.orderId == null && event.sessionId == null) return false
+        if (event.orderId != null && event.orderId != orderId) return false
+        if (event.sessionId != null && event.sessionId != sessionId) return false
+        return true
+    }
+}
+
 /** Correlation only. Neither a valid link nor its status proves payment. */
 object CheckoutReturnLink {
     fun parse(raw: String): CheckoutRedirectEvent? = runCatching {

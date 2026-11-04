@@ -5,11 +5,16 @@ struct AppNotificationCenterView: View {
     let initialEventID: String?
     @StateObject private var store: AppNotificationStore
     @Environment(\.dismiss) private var dismiss
+    @EnvironmentObject private var services: AppServices
+    @EnvironmentObject private var authManager: AuthManager
     @ObservedObject private var permission = NotificationPermissionStore.shared
     @State private var target: AppNotificationTarget?
     @State private var opening = false
     @State private var filter = "all"
     @State private var showsCategories = false
+    @State private var showsReadWarning = false
+    @State private var initialEventSessionID: UUID?
+    @State private var consumedInitialEventID: String?
     @Environment(\.colorScheme) private var scheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     private var visibleItems: [AppNotificationItem] {
@@ -21,6 +26,8 @@ struct AppNotificationCenterView: View {
     }
     var body: some View {
         NavigationStack {
+            Group {
+            if store.isCurrentSession && authManager.userSession?.id == uid {
             List {
                 NotificationInboxHeader(compact: !store.items.isEmpty)
                     .listRowInsets(EdgeInsets()).listRowBackground(Color.clear).listRowSeparator(.hidden)
@@ -90,7 +97,7 @@ struct AppNotificationCenterView: View {
                     }
                     ForEach(visibleItems) { item in
                         HStack(alignment: .top) {
-                        Button { Task { target = await store.open(id: item.id); opening = target != nil } } label: {
+                        Button { Task { await openNotification(id: item.id) } } label: {
                             VStack(alignment: .leading, spacing: 6) {
                                 Label(item.title, systemImage: item.read ? "bell" : "bell.badge").font(.headline)
                                 Text(item.body).font(.subheadline)
@@ -111,6 +118,11 @@ struct AppNotificationCenterView: View {
                     if store.before != nil { Button("Weitere laden") { Task { await store.load(more: true) } }.disabled(store.busy) }
                 }
             }
+            } else {
+                SkydownStatePanel(title: "Benachrichtigungen werden vorbereitet",
+                    message: "Der Verlauf wird für dein aktuelles Konto geprüft.", colorScheme: scheme, isLoading: true)
+            }
+            }
             .scrollContentBackground(.hidden)
             .background(SkydownScreenBackground(colorScheme: scheme, world: .connection))
             .skydownSelectionFeedback(trigger: filter)
@@ -118,18 +130,52 @@ struct AppNotificationCenterView: View {
             .navigationTitle("Benachrichtigungen")
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Schließen", systemImage: "xmark") { dismiss() } } }
             .refreshable { await store.load() }
-            .task {
-                await permission.refresh(); await store.load()
-                if let initialEventID { target = await store.open(id: initialEventID); opening = target != nil }
+            .task(id: authManager.currentSessionIdentity) {
+                let identity = authManager.currentSessionIdentity
+                let account = authManager
+                if initialEventSessionID != identity { initialEventSessionID = identity; consumedInitialEventID = nil }
+                target = nil; opening = false; showsReadWarning = false
+                store.bindSession(id: identity, isCurrent: {
+                    account.userSession?.id == uid && account.currentSessionIdentity == identity
+                })
+                await permission.refresh()
+                guard store.isCurrentSession, authManager.currentSessionIdentity == identity, !Task.isCancelled else { return }
+                await store.load()
+                guard store.isCurrentSession, authManager.currentSessionIdentity == identity, !Task.isCancelled else { return }
+                if let initialEventID, consumedInitialEventID != initialEventID {
+                    consumedInitialEventID = initialEventID; await openNotification(id: initialEventID)
+                }
             }
+            .onDisappear { store.invalidate(); target = nil; opening = false; showsReadWarning = false }
+            .onChange(of: authManager.currentSessionIdentity) { _, _ in target = nil; opening = false; showsReadWarning = false }
+            .alert("Lesestatus nicht bestätigt", isPresented: $showsReadWarning) {
+                Button("Ziel öffnen") {
+                    if let confirmed = store.takePendingTarget() { target = confirmed; opening = true }
+                }
+                Button("In Übersicht bleiben", role: .cancel) { store.cancelPendingTarget() }
+            } message: { Text(store.readWarning ?? "Das Ziel ist verfügbar. Das Markieren als gelesen ist nicht bestätigt.") }
             .sheet(isPresented: $opening) {
-                if let target {
-                    if let chat = target.chat { DirectChatView(uid: uid, initialChat: chat) }
+                if let target, store.isCurrentSession, authManager.userSession?.id == uid {
+                    if let chat = target.chat {
+                        DirectChatWorkspaceView(workspace: services.directChatWorkspace, uid: uid,
+                            epoch: authManager.currentSessionIdentity,
+                            isOwner: authManager.userSession?.isPlatformOwner == true,
+                            canSupport: authManager.userSession?.resolvedRole == .admin, initialChat: chat)
+                            .id(authManager.currentSessionIdentity)
+                    }
                     else if target.type == "order" { OrderView(initialOrderID: target.reference) }
                     else if let support = target.support { NavigationStack { SupportConversationView(uid: uid, item: support) } }
                     else { NavigationStack { SupportRequestsView(uid: uid) } }
                 }
             }
         }
+    }
+    private func openNotification(id: String) async {
+        let identity = authManager.currentSessionIdentity
+        let resolved = await store.open(id: id)
+        guard store.isCurrentSession, authManager.userSession?.id == uid,
+              authManager.currentSessionIdentity == identity, !Task.isCancelled else { return }
+        target = resolved; opening = resolved != nil
+        showsReadWarning = store.readWarning != nil
     }
 }

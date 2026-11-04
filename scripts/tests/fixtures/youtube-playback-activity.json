@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "scenarios": [
+    {"name": "playing-edge-not-periodic", "actions": [
+      {"action": "observe", "state": "ready", "accepts": true, "transition": "none", "active": false},
+      {"action": "observe", "state": "playing", "accepts": true, "transition": "activate", "active": true},
+      {"action": "observe", "state": "playing", "accepts": true, "transition": "none", "active": true},
+      {"action": "observe", "state": "ready", "accepts": true, "transition": "none", "active": true},
+      {"action": "observe", "state": "paused", "accepts": true, "transition": "deactivate", "active": false},
+      {"action": "observe", "state": "paused", "accepts": true, "transition": "none", "active": false},
+      {"action": "observe", "state": "playing", "accepts": true, "transition": "activate", "active": true},
+      {"action": "observe", "state": "ended", "accepts": true, "transition": "deactivate", "active": false}
+    ]},
+    {"name": "takeover-rejects-inflight-playing", "actions": [
+      {"action": "observe", "state": "playing", "accepts": true, "transition": "activate", "active": true},
+      {"action": "pause", "requestID": "capture-A", "active": false, "pending": "capture-A"},
+      {"action": "observe", "state": "playing", "accepts": false, "transition": "none", "active": false, "pending": "capture-A"},
+      {"action": "ack", "requestID": "wrong", "state": "paused", "acknowledged": false, "active": false, "pending": "capture-A"},
+      {"action": "ack", "requestID": "capture-A", "state": "playing", "acknowledged": false, "active": false, "pending": "capture-A"},
+      {"action": "ack", "requestID": "capture-A", "state": "paused", "acknowledged": true, "active": false},
+      {"action": "observe", "state": "playing", "accepts": true, "transition": "activate", "active": true}
+    ]},
+    {"name": "uncorrelated-pause-does-not-release", "actions": [
+      {"action": "pause", "requestID": "capture-A", "active": false, "pending": "capture-A"},
+      {"action": "observe", "state": "paused", "accepts": true, "transition": "none", "active": false, "pending": "capture-A"},
+      {"action": "ack", "state": "paused", "acknowledged": false, "active": false, "pending": "capture-A"},
+      {"action": "observe", "state": "playing", "accepts": false, "transition": "none", "active": false, "pending": "capture-A"},
+      {"action": "ack", "requestID": "capture-A", "state": "ready", "acknowledged": true, "active": false}
+    ]},
+    {"name": "newer-capture-owns-barrier", "actions": [
+      {"action": "pause", "requestID": "capture-A", "active": false, "pending": "capture-A"},
+      {"action": "pause", "requestID": "capture-B", "active": false, "pending": "capture-B"},
+      {"action": "ack", "requestID": "capture-A", "state": "paused", "acknowledged": false, "active": false, "pending": "capture-B"},
+      {"action": "ack", "requestID": "capture-B", "state": "ended", "acknowledged": true, "active": false},
+      {"action": "ack", "requestID": "capture-B", "state": "ended", "acknowledged": false, "active": false},
+      {"action": "observe", "state": "playing", "accepts": true, "transition": "activate", "active": true}
+    ]},
+    {"name": "error-never-releases-takeover", "actions": [
+      {"action": "observe", "state": "playing", "accepts": true, "transition": "activate", "active": true},
+      {"action": "pause", "requestID": "capture-A", "active": false, "pending": "capture-A"},
+      {"action": "ack", "requestID": "capture-A", "state": "error", "acknowledged": false, "active": false, "pending": "capture-A"},
+      {"action": "observe", "state": "error", "accepts": true, "transition": "none", "active": false, "pending": "capture-A"},
+      {"action": "observe", "state": "playing", "accepts": false, "transition": "none", "active": false, "pending": "capture-A"}
+    ]},
+    {"name": "terminal-edge-is-idempotent", "actions": [
+      {"action": "ack", "requestID": "unsolicited", "state": "paused", "acknowledged": false, "active": false},
+      {"action": "observe", "state": "playing", "accepts": true, "transition": "activate", "active": true},
+      {"action": "observe", "state": "error", "accepts": true, "transition": "deactivate", "active": false},
+      {"action": "observe", "state": "error", "accepts": true, "transition": "none", "active": false},
+      {"action": "observe", "state": "ended", "accepts": true, "transition": "none", "active": false}
+    ]}
+  ]
+}

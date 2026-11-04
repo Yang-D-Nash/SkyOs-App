@@ -7,6 +7,8 @@ private final class MemoryChatService: DirectChatServing {
     var profileValue: DirectChatProfile? = .init(handle: "test_22", name: "Test")
     var profileCalls = 0
     var inboxCalls = 0
+    var messageCalls = 0
+    var mutationCalls = 0
     var profileReads: [CheckedContinuation<DirectChatProfile?, Error>] = []
     func setAccountChangeHandler(_ handler: (() -> Void)?) { accountChanged = handler }
     func profile() async throws -> DirectChatProfile? {
@@ -14,12 +16,15 @@ private final class MemoryChatService: DirectChatServing {
         if delayProfiles { return try await withCheckedThrowingContinuation { profileReads.append($0) } }
         return profileValue
     }
-    func setup(handle: String, name: String) async throws {}
+    func setup(handle: String, name: String) async throws { mutationCalls += 1 }
     func inbox(cursor: String?) async throws -> DirectChatPage<DirectChatSummary> { inboxCalls += 1; return .init(items: [], cursor: nil) }
-    func request(handle: String) async throws {}
-    func messages(chatID: String, cursor: String?) async throws -> DirectChatPage<DirectChatMessage> { .init(items: [], cursor: nil) }
-    func send(chatID: String, text: String, messageID: String) async throws -> String { messageID }
-    func act(_ action: String, chatID: String, reason: String?) async throws {}
+    func request(handle: String) async throws { mutationCalls += 1 }
+    func messages(chatID: String, cursor: String?) async throws -> DirectChatPage<DirectChatMessage> {
+        messageCalls += 1
+        return .init(items: [], cursor: nil)
+    }
+    func send(chatID: String, text: String, messageID: String) async throws -> String { mutationCalls += 1; return messageID }
+    func act(_ action: String, chatID: String, reason: String?) async throws { mutationCalls += 1 }
 }
 
 @MainActor
@@ -92,6 +97,48 @@ struct ChatReconnectStateChecks {
         let chat = DirectChatSummary(id: "test-chat", peer: .init(handle: "peer_22", name: "Peer"),
             status: "active", incoming: false, updatedAt: Date())
         let page = DirectChatPage(items: [DirectChatMessage(id: "message", text: "Test", own: false, sentAt: Date())], cursor: nil)
+        // SwiftUI onAppear and task are not ordered: a premature connect must not
+        // reserve a message-less scope which deduplication mistakes for connected.
+        let orderService = MemoryChatService(), orderLive = MemoryChatLive()
+        let orderStore = DirectChatStore(service: orderService, liveService: orderLive)
+        await orderStore.loadIfNeeded()
+        orderStore.startLive(chat: chat)
+        precondition(orderLive.inbox.isEmpty && orderLive.messages.isEmpty)
+        await orderStore.open(chat)
+        precondition(orderStore.selectedID == chat.id && !orderStore.busy)
+        precondition(orderLive.inbox.count == 1 && orderLive.messages.count == 1)
+        precondition(orderService.messageCalls == 0)
+        orderLive.messages[0](.success(page))
+        await orderStore.open(chat); orderStore.startLive(chat: chat)
+        precondition(orderStore.messages.count == 1 && orderLive.messages.count == 1)
+        precondition(orderService.messageCalls == 0)
+        orderStore.stopLive()
+        await orderStore.loadIfNeeded()
+        precondition(orderService.profileCalls == 1 && orderStore.ready)
+        await orderStore.open(chat)
+        precondition(orderLive.messages.count == 2 && orderStore.messages.count == 1)
+        await orderStore.refreshMessages(chat)
+        precondition(orderService.messageCalls == 1)
+        await orderStore.open(chat, older: true)
+        precondition(orderService.messageCalls == 2)
+        let other = DirectChatSummary(id: "other", peer: chat.peer, status: "active", incoming: false, updatedAt: Date())
+        await orderStore.open(other)
+        precondition(orderStore.selectedID == other.id && orderStore.messages.isEmpty)
+        orderLive.messages[0](.success(page))
+        precondition(orderStore.messages.isEmpty)
+        orderService.accountChanged?()
+        precondition(!orderStore.ready && orderStore.messages.isEmpty && orderStore.profile == nil)
+        await orderStore.loadIfNeeded()
+        precondition(orderService.profileCalls == 1 && !orderStore.ready)
+        orderStore.updateDraft(chatID: chat.id, text: "Stale route")
+        await orderStore.open(chat)
+        await orderStore.setup(handle: "stale_22", name: "Stale")
+        let lateSend = await orderStore.send(chat: chat, text: "Must not write")
+        let lateAct = await orderStore.act("block", chat: chat)
+        let lateRequest = await orderStore.request(handle: "peer_22")
+        precondition(!lateSend && !lateAct && !lateRequest && orderService.mutationCalls == 0)
+        precondition(orderStore.drafts.isEmpty && orderStore.selectedID == nil)
+        orderStore.stopLive()
         await store.load()
         await store.open(chat)
         store.updateDraft(chatID: chat.id, text: "Unsent draft")
@@ -129,19 +176,23 @@ struct ChatReconnectStateChecks {
         precondition(store.messages.isEmpty && store.chats.isEmpty && store.drafts.isEmpty)
         precondition(!store.busy && !store.sending && store.error == nil)
         await store.load()
-        precondition(store.ready && store.profile != nil)
-        service.delayProfiles = true
-        let oldRead = Task { await store.load() }
-        while service.profileReads.count < 1 { await Task.yield() }
-        service.accountChanged?()
-        let newRead = Task { await store.load() }
-        while service.profileReads.count < 2 { await Task.yield() }
-        service.profileReads[0].resume(returning: .init(handle: "old_a", name: "Old A"))
+        precondition(!store.ready && store.profile == nil)
+        let delayed = MemoryChatService(); delayed.delayProfiles = true
+        let oldStore = DirectChatStore(service: delayed)
+        let oldRead = Task { await oldStore.load() }
+        while delayed.profileReads.isEmpty { await Task.yield() }
+        delayed.accountChanged?()
+        await oldStore.loadIfNeeded()
+        precondition(delayed.profileCalls == 1)
+        let newStore = DirectChatStore(service: delayed)
+        let newRead = Task { await newStore.load() }
+        while delayed.profileReads.count < 2 { await Task.yield() }
+        delayed.profileReads[0].resume(returning: .init(handle: "old_a", name: "Old A"))
         await oldRead.value
-        precondition(store.profile == nil && store.busy && !store.ready)
-        service.profileReads[1].resume(returning: .init(handle: "new_a", name: "New A"))
+        precondition(oldStore.profile == nil && !oldStore.busy && !oldStore.ready && newStore.busy)
+        delayed.profileReads[1].resume(returning: .init(handle: "new_a", name: "New A"))
         await newRead.value
-        precondition(store.profile?.handle == "new_a" && store.ready && !store.busy)
-        print("Chat startup/reconnect: one profile call, no duplicate initial inbox call/listener, real empty state, manual fallback, disabled/missing profile, scoped navigation, stale replies and account reset passed; production store with memory adapters only.")
+        precondition(newStore.profile?.handle == "new_a" && newStore.ready && !newStore.busy)
+        print("Chat startup/reconnect: both appearance/selection orders, no duplicate initial message call, retained same-login return, explicit refresh/older, stale callbacks, one profile call, inbox fallback, disabled/missing profile and account reset passed; production store with memory adapters only.")
     }
 }

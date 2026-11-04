@@ -42,6 +42,7 @@ Momentaufnahmen ohne private Livekonten und ersetzen keine aktuelle Kostenquelle
 
 | Ziel | Einstieg |
 | --- | --- |
+| Alle Screens und den Skydown-Designausbau nachvollziehen | [Screen-Regie und vollständiger Folgeplan](design/skydown-screen-direction-2026-11-04.md), [aktuelle Ausführungsnachweise](modernization-execution-checklist.md) |
 | Produkt und System verstehen | [architecture.md](architecture.md), [backend.md](backend.md), [ai-guide.md](ai-guide.md) |
 | AI aus Nutzer- und Entwicklersicht verstehen | [ai-guide.md](ai-guide.md), [ai-system.md](ai-system.md), [legal/AI_USAGE_NOTICE.md](legal/AI_USAGE_NOTICE.md) |
 | App lokal bauen oder prüfen | [ios.md](ios.md), [android.md](android.md), [ci.md](ci.md) |

@@ -7,6 +7,7 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import com.nash.skyos.ui.component.skydownTween
 import androidx.compose.ui.res.stringResource
 import com.nash.skyos.R
@@ -44,6 +45,7 @@ import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material3.Button
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -75,9 +77,9 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nash.skyos.data.AppNotificationCoordinator
+import com.nash.skyos.data.AppSessionStore
 import com.nash.skyos.data.NotificationPermissionCoordinator
 import com.nash.skyos.data.repository.FirebaseAppNotificationRepository
-import com.nash.skyos.data.repository.FirebaseDirectChatRepository
 import com.nash.skyos.model.chat.ChatSummary
 import com.nash.skyos.model.chat.SupportTicket
 import com.nash.skyos.data.repository.FirebaseSupportChatRepository
@@ -107,8 +109,11 @@ fun AppNotificationSettingsEntry() {
 }
 
 @Composable
-fun AppNotificationFeature(uid: String?, onOpenOrders: (String) -> Unit, onOpenSupport: () -> Unit) {
+fun AppNotificationFeature(uid: String?, directChatModel: (String) -> DirectChatViewModel?,
+    onOpenOrders: (String) -> Unit, onOpenSupport: () -> Unit) {
     val request by AppNotificationCoordinator.state.collectAsStateWithLifecycle()
+    val sessionEpoch by AppSessionStore.sessionGeneration.collectAsStateWithLifecycle()
+    val canonicalUser by AppSessionStore.currentUser.collectAsStateWithLifecycle()
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { AppNotificationCoordinator.foreground = true; AppNotificationCoordinator.syncDevice() }
     LifecycleEventEffect(Lifecycle.Event.ON_PAUSE) { AppNotificationCoordinator.foreground = false }
     DisposableEffect(Unit) { onDispose { AppNotificationCoordinator.foreground = false } }
@@ -116,33 +121,42 @@ fun AppNotificationFeature(uid: String?, onOpenOrders: (String) -> Unit, onOpenS
     Dialog(onDismissRequest = AppNotificationCoordinator::close,
         properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
         Surface(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
-            if (uid == null || (request.uid != null && request.uid != uid)) {
+            if (uid == null || canonicalUser?.id != uid || (request.uid != null && request.uid != uid)) {
                 Column(Modifier.padding(24.dp)) {
                     Text("Bitte anmelden", style = MaterialTheme.typography.titleLarge)
                     Text("Deine Benachrichtigungen sind nur in deinem angemeldeten Konto sichtbar.")
                     TextButton(onClick = AppNotificationCoordinator::close) { Text("Schließen") }
                 }
-            } else key(uid) {
-                val factory = remember(uid) { NotificationFactory { AppNotificationViewModel(FirebaseAppNotificationRepository(uid)) } }
-                val model: AppNotificationViewModel = androidx.lifecycle.viewmodel.compose.viewModel(key = "notifications:$uid", factory = factory)
-                DisposableEffect(model) { onDispose { model.clearPrivateState() } }
+            } else key(uid, sessionEpoch) {
+                val lease = remember(uid, sessionEpoch) { AppSessionStore.captureSession(uid) }
+                val factory = remember(uid, sessionEpoch) { NotificationFactory {
+                    AppNotificationViewModel(FirebaseAppNotificationRepository(uid)) { lease?.let(AppSessionStore::isCurrent) == true }
+                } }
+                val model: AppNotificationViewModel = androidx.lifecycle.viewmodel.compose.viewModel(key = "notifications:$uid:$sessionEpoch", factory = factory)
+                val inboxState = rememberSaveableStateHolder()
+                DisposableEffect(model, inboxState) {
+                    model.beginPresentation()
+                    onDispose { model.clearPrivateState(); inboxState.removeState("inbox") }
+                }
                 var chat by remember { mutableStateOf<ChatSummary?>(null) }
                 var ticket by remember { mutableStateOf<SupportTicket?>(null) }
                 val selected = chat
                 val selectedTicket = ticket
                 if (selectedTicket != null) {
                     val supportFactory = remember(uid) { NotificationFactory { SupportChatViewModel(FirebaseSupportChatRepository(uid), "listMine") } }
-                    val supportModel: SupportChatViewModel = androidx.lifecycle.viewmodel.compose.viewModel(key = "notification-support:$uid", factory = supportFactory)
+                    val supportModel: SupportChatViewModel = androidx.lifecycle.viewmodel.compose.viewModel(key = "notification-support:$uid:$sessionEpoch", factory = supportFactory)
+                    DisposableEffect(supportModel) { onDispose { supportModel.clearPrivateState() } }
                     SupportChatScreen(supportModel, "listMine", uid, selectedTicket, onClose = { ticket = null })
                 } else if (selected != null) {
-                    val chatFactory = remember(uid) { NotificationFactory { DirectChatViewModel(FirebaseDirectChatRepository(uid)) } }
-                    val chatModel: DirectChatViewModel = androidx.lifecycle.viewmodel.compose.viewModel(key = "notification-chat:$uid", factory = chatFactory)
-                    DirectChatScreen(chatModel, onOpenSupport = { AppNotificationCoordinator.close(); onOpenSupport() },
-                        canSupport = false, isOwner = false, onModeration = {}, initialChat = selected, onClose = { chat = null })
-                } else AppNotificationScreen(model, request.eventId, onOpenChat = { chat = it },
+                    val chatModel = directChatModel(uid)
+                    if (chatModel != null) key(chatModel) {
+                        DirectChatScreen(chatModel, onOpenSupport = { AppNotificationCoordinator.close(); onOpenSupport() },
+                            canSupport = false, isOwner = false, onModeration = {}, initialChat = selected, onClose = { chat = null })
+                    }
+                } else inboxState.SaveableStateProvider("inbox") { AppNotificationScreen(model, request.eventId, onOpenChat = { chat = it },
                     onOpenTicket = { ticket = it },
                     onOpenOrders = { id -> AppNotificationCoordinator.close(); onOpenOrders(id) },
-                    onOpenSupport = { AppNotificationCoordinator.close(); onOpenSupport() })
+                    onOpenSupport = { AppNotificationCoordinator.close(); onOpenSupport() }) }
             }
         }
     }
@@ -154,7 +168,7 @@ private fun AppNotificationScreen(model: AppNotificationViewModel, initialEvent:
     onOpenOrders: (String) -> Unit, onOpenSupport: () -> Unit, onOpenTicket: (SupportTicket) -> Unit) {
     val state by model.state.collectAsStateWithLifecycle()
     val reduceMotion = rememberSkydownReduceMotion()
-    var filter by remember { mutableStateOf("all") }
+    var filter by rememberSaveable { mutableStateOf("all") }
     var showsCategories by rememberSaveable { mutableStateOf(false) }
     val filters = listOf("all" to "Alle", "unread" to "Ungelesen", "chats" to "Chats", "orders" to "Bestellungen", "support" to "Support")
     val visibleItems = state.items.filter { filter == "all" || if (filter == "unread") !it.read else it.category == filter }
@@ -165,15 +179,24 @@ private fun AppNotificationScreen(model: AppNotificationViewModel, initialEvent:
         permissionRefresh++; AppNotificationCoordinator.syncDevice()
     }
     val shouldRequest = remember(permissionRefresh) { NotificationPermissionCoordinator.shouldRequestInContext(context) }
-    val open: (String) -> Unit = { id -> model.open(id) { target ->
+    val navigate: (com.nash.skyos.model.chat.AppNotificationTarget) -> Unit = { target ->
         val chat = target.chat
         if (chat != null) onOpenChat(chat) else if (target.type == "order") onOpenOrders(target.reference)
         else if (target.support != null) onOpenTicket(target.support) else onOpenSupport()
-    } }
-    LaunchedEffect(model) { model.load() }
-    var initialConsumed by remember(initialEvent) { mutableStateOf(false) }
+    }
+    val open: (String) -> Unit = { id -> model.open(id, navigate) }
+    LaunchedEffect(model) { if (!state.loaded) model.load() }
+    var consumedInitialEvent by rememberSaveable { mutableStateOf<String?>(null) }
     LaunchedEffect(state.loaded, state.busy, initialEvent) {
-        if (state.loaded && !state.busy && !initialConsumed && initialEvent != null) { initialConsumed = true; open(initialEvent) }
+        if (state.loaded && !state.busy && initialEvent != null && consumedInitialEvent != initialEvent) {
+            consumedInitialEvent = initialEvent; open(initialEvent)
+        }
+    }
+    state.readWarning?.let { warning ->
+        AlertDialog(onDismissRequest = model::cancelPendingTarget, title = { Text("Lesestatus nicht bestätigt") },
+            text = { Text(warning) }, confirmButton = {
+                TextButton(onClick = { model.takePendingTarget()?.let(navigate) }) { Text("Ziel öffnen") }
+            }, dismissButton = { TextButton(onClick = model::cancelPendingTarget) { Text("In Übersicht bleiben") } })
     }
     Scaffold(containerColor = androidx.compose.ui.graphics.Color.Transparent, topBar = { TopAppBar(title = { Text("Benachrichtigungen") }, colors = skydownTopBarColors(), navigationIcon = {
         IconButton(onClick = AppNotificationCoordinator::close) { Icon(Icons.Default.Close, "Schließen") }

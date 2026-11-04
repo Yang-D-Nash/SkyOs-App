@@ -9,6 +9,7 @@ struct DirectChatMessageSearch: ViewModifier {
     @State private var visible = false
     @State private var query = ""
     @FocusState private var focused: Bool
+    @Environment(\.colorScheme) private var scheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var matches: [DirectChatMessage] {
@@ -27,6 +28,13 @@ struct DirectChatMessageSearch: ViewModifier {
             scroll.scrollTo(matches[target].id, anchor: .center)
         }
     }
+    private func searchAction(_ title: String, symbol: String, enabled: Bool = true,
+                              action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Label(title, systemImage: symbol).labelStyle(.iconOnly)
+                .frame(width: 48, height: 48).contentShape(Rectangle())
+        }.disabled(!enabled)
+    }
     func body(content: Content) -> some View {
         content
             .toolbar {
@@ -43,32 +51,48 @@ struct DirectChatMessageSearch: ViewModifier {
                 if enabled && visible {
                     VStack(alignment: .leading, spacing: 6) {
                         HStack {
-                            TextField("Nachrichten durchsuchen", text: $query)
-                                .textFieldStyle(.roundedBorder).focused($focused)
-                                .submitLabel(.search).onSubmit { jump(0) }
-                            Button("Suche schließen", systemImage: "xmark") {
+                            HStack(spacing: 0) {
+                                TextField("Nachrichten durchsuchen", text: $query)
+                                    .accessibilityLabel("Nachrichten durchsuchen")
+                                    .textFieldStyle(.plain).focused($focused)
+                                    .textInputAutocapitalization(.never).autocorrectionDisabled()
+                                    .submitLabel(.search).onSubmit { jump(0) }
+                                Group {
+                                    if !query.isEmpty {
+                                        searchAction("Suchtext löschen", symbol: "xmark.circle.fill") {
+                                            query = ""; selectedID = nil; focused = true
+                                        }
+                                    } else { Color.clear }
+                                }.frame(width: 48, height: 48).transition(.identity)
+                            }.modifier(SkydownFieldSurface(colorScheme: scheme, isFocused: focused,
+                                horizontalPadding: 12, verticalPadding: 5))
+                            searchAction("Suche schließen", symbol: "xmark") {
                                 visible = false; query = ""; selectedID = nil; focused = false
-                            }.labelStyle(.iconOnly).frame(minWidth: 44, minHeight: 44)
+                            }
                         }
                         VStack(alignment: .leading, spacing: 0) {
                             Text(query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? "Nur geladene Nachrichten" :
                                 matches.isEmpty ? "Kein Treffer in geladenen Nachrichten" : selectedIndex == nil ? "\(matches.count) Treffer · geladen" : "\(index + 1) von \(matches.count) · geladen")
-                                .font(.caption).foregroundStyle(.secondary)
+                                .font(.caption).foregroundStyle(matches.isEmpty ? AppColors.secondaryText(for: scheme) : AppColors.accent(for: scheme))
+                                .contentTransition(.opacity)
+                                .animation(reduceMotion ? nil : SkydownMotion.microInteraction, value: selectedID)
+                                .animation(reduceMotion ? nil : SkydownMotion.microInteraction, value: matches.count)
                             HStack {
                             Spacer(minLength: 0)
-                            Button("Neuerer Treffer", systemImage: "chevron.up") { jump(-1) }
-                                .disabled(matches.isEmpty || index == 0)
-                                .frame(minWidth: 44, minHeight: 44)
-                            Button("Älterer Treffer", systemImage: "chevron.down") { jump(1) }
-                                .disabled(matches.isEmpty || index >= matches.count - 1)
-                                .frame(minWidth: 44, minHeight: 44)
+                            searchAction("Neuerer Treffer", symbol: "chevron.up", enabled: !matches.isEmpty && index > 0) { jump(-1) }
+                            searchAction("Älterer Treffer", symbol: "chevron.down", enabled: !matches.isEmpty && index < matches.count - 1) { jump(1) }
                             if !matches.isEmpty && selectedIndex == nil {
-                                Button("Zeigen") { jump(0) }.labelStyle(.titleOnly).frame(minHeight: 44)
+                                Button { jump(0) } label: {
+                                    Text("Zeigen").frame(minWidth: 48, minHeight: 48).contentShape(Rectangle())
+                                }
                             }
                             }
-                        }.labelStyle(.iconOnly).buttonStyle(.borderless)
+                        }.labelStyle(.iconOnly)
                             .controlSize(.large)
-                    }.padding(.horizontal, 16).padding(.bottom, 8).background(.regularMaterial)
+                    }.padding(12)
+                        .buttonStyle(SkydownTactileButtonStyle())
+                        .skydownPanelSurface(colorScheme: scheme, cornerRadius: SkydownLayout.cardCornerRadius, appearance: .quiet)
+                        .padding(.horizontal, 16).padding(.vertical, 8)
                 }
             }
             .onChange(of: query) { _, _ in selectedID = nil }

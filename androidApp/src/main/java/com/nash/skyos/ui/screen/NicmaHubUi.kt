@@ -2,15 +2,14 @@ package com.nash.skyos.ui.screen
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.text.selection.SelectionContainer
-import androidx.compose.material.icons.filled.ExpandLess
-import androidx.compose.material.icons.filled.ExpandMore
-import androidx.compose.material3.TextButton
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.stateDescription
-import com.nash.skyos.ui.component.skydownContentSizeRevealSpec
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.platform.testTag
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
@@ -29,6 +28,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -129,13 +129,33 @@ fun NicmaProfileSelectorRow(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
 ) {
-    SingleChoiceSegmentedButtonRow(modifier.fillMaxWidth()) {
-        nicmaProfileOptions.forEachIndexed { index, profile ->
-            val selected = profile.equals(selectedProfile, ignoreCase = true)
-            SegmentedButton(selected = selected, enabled = enabled,
-                onClick = { if (!selected && enabled) onSelectProfile(profile) },
-                shape = SegmentedButtonDefaults.itemShape(index, nicmaProfileOptions.size)) {
-                Text(stringResource(if (profile == nicmaProfileMusic) R.string.home_utility_music else R.string.music_hub_studio_title))
+    val scheme = MaterialTheme.colorScheme
+    BoxWithConstraints(modifier.fillMaxWidth().testTag("nicma.profile.selection")) {
+        if (maxWidth < 320.dp || LocalDensity.current.fontScale >= 1.3f) {
+            Column(verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingMicro)) {
+                nicmaProfileOptions.forEach { profile ->
+                    val selected = profile.equals(selectedProfile, ignoreCase = true)
+                    OutlinedButton(onClick = { if (!selected && enabled) onSelectProfile(profile) }, enabled = enabled,
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = scheme.onSurface),
+                        border = BorderStroke(if (selected) 2.dp else 1.dp, scheme.tertiary.copy(alpha = if (selected) 0.65f else 0.12f)),
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).semantics { this.selected = selected }
+                            .testTag("nicma.profile.${profile.replace(" ", "_").lowercase()}")) {
+                        Text(stringResource(if (profile == nicmaProfileMusic) R.string.home_utility_music else R.string.music_hub_studio_title),
+                            modifier = Modifier.weight(1f))
+                        if (selected) Icon(Icons.Default.CheckCircle, contentDescription = null)
+                    }
+                }
+            }
+        } else {
+            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+                nicmaProfileOptions.forEachIndexed { index, profile ->
+                    val selected = profile.equals(selectedProfile, ignoreCase = true)
+                    SegmentedButton(selected = selected, enabled = enabled,
+                        onClick = { if (!selected && enabled) onSelectProfile(profile) },
+                        shape = SegmentedButtonDefaults.itemShape(index, nicmaProfileOptions.size)) {
+                        Text(stringResource(if (profile == nicmaProfileMusic) R.string.home_utility_music else R.string.music_hub_studio_title))
+                    }
+                }
             }
         }
     }
@@ -185,13 +205,15 @@ fun NicmaPriceListCard(
         Text(stringResource(R.string.studio_services_title), style = com.nash.skyos.ui.theme.SkydownSectionTitleTextStyle)
         Text(stringResource(R.string.studio_services_subtitle), style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(stringResource(R.string.studio_services_instructions), style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant)
         Column(
             modifier = Modifier.fillMaxWidth(),
         ) {
             priceList.forEachIndexed { index, item ->
                 Text((index + 1).toString().padStart(2, '0'), style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 20.dp))
-                NicmaPriceRow(item, expandedIndex == index, { expandedIndex = if (expandedIndex == index) null else index })
+                StudioServiceRow(item, expandedIndex == index, { expandedIndex = if (expandedIndex == index) null else index })
                 if (index < priceList.lastIndex) HorizontalDivider()
             }
         }
@@ -378,47 +400,6 @@ fun StudioPriceItemEditorDialog(
             )
         },
     )
-}
-
-@Composable
-private fun NicmaPriceRow(
-    packageItem: NicmaProducerPackage,
-    expanded: Boolean,
-    onToggle: () -> Unit,
-) {
-    val expandedLabel = stringResource(if (expanded) R.string.home_composition_expanded else R.string.home_composition_collapsed)
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .animateContentSize(skydownContentSizeRevealSpec(200))
-            .padding(vertical = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingCompact),
-    ) {
-        TextButton(onClick = onToggle, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
-            .semantics { stateDescription = expandedLabel }) {
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (LocalDensity.current.fontScale >= 1.5f) {
-                    Text(packageItem.title, style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
-                    Text(packageItem.price, style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
-                } else {
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Text(packageItem.title, modifier = Modifier.weight(1f), style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
-                        Text(packageItem.price, style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
-                    }
-                }
-            }
-            Icon(if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore, null)
-        }
-        if (expanded) SelectionContainer { Text(
-            text = packageItem.detail,
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.68f),
-        ) }
-    }
 }
 
 /**

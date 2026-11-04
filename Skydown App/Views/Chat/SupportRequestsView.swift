@@ -27,9 +27,12 @@ struct SupportRequestsView: View {
             Section {
                 Link("Alternativ per E-Mail kontaktieren", destination: URL(string: "mailto:skydownent@gmail.com")!)
             }
-            if store.busy { SkydownStatePanel(title: store.loaded ? "Anfrage wird verarbeitet" : "Anfragen werden geladen",
-                message: "Bitte warte auf die Rückmeldung und wiederhole die Aktion nicht mehrfach.", colorScheme: scheme, isLoading: true) }
-            if let error = store.error { SkydownStatePanel(title: "Aktion nicht bestätigt", message: error + "\n\nAktualisiere zuerst die Übersicht, bevor du erneut anfragst oder zuweist.", colorScheme: scheme, tone: .error) }
+            if store.busy || store.error != nil {
+                SupportOperationFeedback(busy: store.busy, error: store.error, colorScheme: scheme,
+                    busyTitle: store.loaded ? "Anfrage wird verarbeitet" : "Anfragen werden geladen",
+                    busyMessage: "Bitte warte auf die Rückmeldung und wiederhole die Aktion nicht mehrfach.",
+                    recoveryMessage: "Aktualisiere zuerst die Übersicht, bevor du erneut anfragst oder zuweist.")
+            }
             if store.loaded && !store.busy && store.error == nil && store.items.isEmpty {
                 SkydownStatePanel(title: "Noch keine Anfragen in dieser Übersicht",
                     message: queue || assigned ? "Hier erscheinen verfügbare oder dir zugewiesene Anfragen. Aktualisiere bei Bedarf die Übersicht." : "Du kannst dein Anliegen über Neue Anfrage beschreiben. Eine Live-Verbindung wird nicht automatisch gestartet.",

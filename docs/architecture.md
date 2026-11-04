@@ -7,12 +7,14 @@ policy, see [module-boundaries.md](module-boundaries.md). Repository execution r
 keep user experience fast and expressive while moving authority for sensitive behavior into backend
 services, rules, and owner-governed runtime controls.
 
-Architecture checkpoint updated 2026-11-01. The native clients remain SwiftUI and Compose with
+Architecture checkpoint updated 2026-11-05. The native clients remain SwiftUI and Compose with
 focused feature state, SDK adapters and selected shared contracts; no framework replacement is
 implied by the presentation modernization. The latest local hygiene snapshot compiles on iOS
 and Android, but is not a production deployment, remote CI result or functional acceptance.
 Store versions and deployed server configuration are not verified here. Current evidence and
-limits: [preupdate-hygiene-2026-11-01.md](preupdate-hygiene-2026-11-01.md).
+limits: [preupdate-hygiene-2026-11-05.md](preupdate-hygiene-2026-11-05.md).
+The November 1 report remains historical. The latest order-flow evidence is documented in
+[order-flow-final-local-2026-11-05.md](design/order-flow-final-local-2026-11-05.md).
 The [2026-10-15 consolidation](consolidation-2026-10-15.md) remains historical evidence, not the
 latest release status.
 

@@ -10,6 +10,6 @@ struct SkydownWorkspaceHeader: View {
 
     var body: some View {
         SkydownWorldSectionHeader(colorScheme: colorScheme, section: section,
-            title: title, message: message, world: world)
+            title: title, message: message, world: world, role: .workspace)
     }
 }

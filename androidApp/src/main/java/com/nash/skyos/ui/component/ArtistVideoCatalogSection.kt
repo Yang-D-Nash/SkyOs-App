@@ -42,17 +42,18 @@ internal fun ArtistVideoCatalogSection(
     artistContext: Boolean,
     onRetry: () -> Unit,
     onOpenVideo: (VideoHubItem) -> Unit,
+    catalogContextID: String = artist,
 ) {
-    var search by rememberSaveable(artist) { mutableStateOf("") }
-    var limit by rememberSaveable(artist) { mutableIntStateOf(6) }
-    var format by rememberSaveable(artist) { mutableStateOf("") }
-    var category by rememberSaveable(artist) { mutableStateOf("") }
+    var search by rememberSaveable(catalogContextID) { mutableStateOf("") }
+    var limit by rememberSaveable(catalogContextID) { mutableIntStateOf(6) }
+    var format by rememberSaveable(catalogContextID) { mutableStateOf("") }
+    var category by rememberSaveable(catalogContextID) { mutableStateOf("") }
     val availableCategories = listOf("music", "performance", "backstage", "film").filter { value ->
         videos.any { it.catalogCategory.trim() == value }
     }
     // A single category cannot narrow the list. Keep an active filter clearable if data shrinks.
     val showsCategoryPicker = availableCategories.size > 1 || category.isNotBlank()
-    var categoryMenu by remember(artist, showsCategoryPicker) { mutableStateOf(false) }
+    var categoryMenu by remember(catalogContextID, showsCategoryPicker) { mutableStateOf(false) }
     val categories = (availableCategories + category).filter { it.isNotEmpty() }.distinct()
     val availableFormats = listOf("videos", "shorts", "streams").filter { value ->
         videos.any { it.catalogFormat.trim() == value }
@@ -140,7 +141,7 @@ internal fun ArtistVideoCatalogSection(
                     Text(text = stringResource(R.string.artist_catalog_result_summary, results.sumOf { it.size }, results.size),
                         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     results.take(limit).forEach { group ->
-                        key(artist, group.first().catalogSongId.ifBlank { "video:${group.first().id}" }) {
+                        key(catalogContextID, group.first().catalogSongId.ifBlank { "video:${group.first().id}" }) {
                             MusicCatalogSongRow(group, onOpenVideo)
                         }
                     }

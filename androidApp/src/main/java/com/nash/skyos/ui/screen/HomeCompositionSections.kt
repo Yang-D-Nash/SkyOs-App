@@ -1,15 +1,14 @@
 package com.nash.skyos.ui.screen
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Checkroom
 import androidx.compose.material.icons.filled.ExpandLess
@@ -18,7 +17,6 @@ import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.Movie
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
@@ -42,26 +40,26 @@ import com.nash.skyos.ui.component.skydownContentSizeRevealSpec
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun HomeDestinationAccess(onOpenFilm: () -> Unit, onOpenPieces: () -> Unit, onOpenStudio: (() -> Unit)?) {
-    val columns = if (LocalDensity.current.fontScale >= 1.5f) 1 else 3
-    FlowRow(Modifier.fillMaxWidth().testTag("home.destinations"),
-        horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp),
-        maxItemsInEachRow = columns) {
-        val destinations = listOf(
-            Triple(R.string.home_composition_film, Icons.Default.Movie, onOpenFilm),
-            Triple(R.string.home_composition_pieces, Icons.Default.Checkroom, onOpenPieces),
-        ) + listOfNotNull(onOpenStudio?.let { Triple(R.string.home_composition_studio, Icons.Default.Mic, it) })
-        destinations.forEach { (label, icon, action) ->
-            TextButton(onClick = action, contentPadding = PaddingValues(vertical = 10.dp),
-                modifier = Modifier.weight(1f).heightIn(min = 56.dp).testTag("home.destination." + when (label) {
-                    R.string.home_composition_film -> "video"
-                    R.string.home_composition_pieces -> "shop"
-                    else -> "studio"
-                })) {
-                Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Icon(icon, null, Modifier.size(20.dp))
-                    Text(stringResource(label), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurface)
-                    HorizontalDivider(color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.18f))
+    BoxWithConstraints(Modifier.fillMaxWidth().testTag("home.destinations")) {
+        val compact = maxWidth >= 320.dp && LocalDensity.current.fontScale <= 1.15f
+        FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp), maxItemsInEachRow = if (compact) 3 else 1) {
+            val destinations = listOf(
+                Triple(R.string.home_composition_film, Icons.Default.Movie, onOpenFilm),
+                Triple(R.string.home_composition_pieces, Icons.Default.Checkroom, onOpenPieces),
+            ) + listOfNotNull(onOpenStudio?.let { Triple(R.string.home_composition_studio, Icons.Default.Mic, it) })
+            destinations.forEach { (label, icon, action) ->
+                val detail = when (label) {
+                    R.string.home_composition_film -> R.string.home_destination_film_detail
+                    R.string.home_composition_pieces -> R.string.home_destination_shop_detail
+                    else -> R.string.home_destination_studio_detail
                 }
+                HomeDestinationButton(label, detail, icon, compact, action,
+                    Modifier.weight(1f).testTag("home.destination." + when (label) {
+                        R.string.home_composition_film -> "video"
+                        R.string.home_composition_pieces -> "shop"
+                        else -> "studio"
+                    }))
             }
         }
     }

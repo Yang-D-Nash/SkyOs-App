@@ -31,8 +31,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import com.nash.skyos.R
 
 internal object VideoClipSelectionTokens {
     const val iconSize = 20f
@@ -58,10 +60,11 @@ internal fun VideoClipSelectionRow(title: String, project: String, selected: Boo
             RoundedCornerShape(VideoClipSelectionTokens.radius.dp))
         .skydownPressable(interaction)
         .selectable(selected = selected, interactionSource = interaction, indication = LocalIndication.current,
-            role = Role.Button, onClick = { if (!selected) {
-                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+            role = Role.Button, onClick = {
+                // A current row still returns to its player; only a new choice gets selection haptics.
+                if (!selected) haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                 onSelect()
-            } })
+            })
         .padding(horizontal = VideoClipSelectionTokens.horizontalInset.dp, vertical = SkydownUiTokens.stackSpacingCompact)
         .heightIn(min = 48.dp - SkydownUiTokens.stackSpacingCompact * 2),
         verticalAlignment = Alignment.CenterVertically,
@@ -69,6 +72,8 @@ internal fun VideoClipSelectionRow(title: String, project: String, selected: Boo
         Icon(if (selected) Icons.Default.CheckCircle else Icons.Default.Movie, contentDescription = null,
             tint = colors.primary, modifier = Modifier.size(VideoClipSelectionTokens.iconSize.dp))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingMicro)) {
+            if (selected) Text(stringResource(R.string.video_selection_selected),
+                style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
             Text(title, style = MaterialTheme.typography.titleMedium, color = colors.onSurface)
             visibleProject?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant) }
         }

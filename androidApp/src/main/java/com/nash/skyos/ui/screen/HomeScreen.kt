@@ -84,6 +84,7 @@ import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -165,8 +166,6 @@ import com.nash.skyos.ui.component.skydownPremiumSheetShape
 import com.nash.skyos.ui.component.skydownTopBarColors
 import com.nash.skyos.ui.model.FeaturedVideoHighlight
 import com.nash.skyos.ui.model.HomeUiState
-import com.nash.skyos.ui.model.canonicalZweizweiArtistName
-import com.nash.skyos.ui.model.musicCatalogArtistPageBrand
 import com.nash.skyos.ui.theme.InstagramOrange
 import com.nash.skyos.ui.theme.SpotifyGreen
 import com.nash.skyos.ui.theme.skydownAccent
@@ -198,6 +197,7 @@ fun HomeScreen(
     )
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val currentUser by AppContainer.currentUser.collectAsStateWithLifecycle()
+    val ownerSessionGeneration by com.nash.skyos.data.AppSessionStore.sessionGeneration.collectAsStateWithLifecycle()
     val homeProductivitySheetRequest by AppContainer.homeProductivitySheetRequest.collectAsStateWithLifecycle()
     val screenHeaderSettings by AppContainer.screenHeaderSettingsRepository.settings.collectAsStateWithLifecycle()
     val artistPages by ArtistPagesStore.pages.collectAsStateWithLifecycle()
@@ -245,12 +245,38 @@ fun HomeScreen(
     var inAppOriginalVideoTitle by rememberSaveable { mutableStateOf(defaultOriginalVideoTitle) }
     val musicPreview = com.nash.skyos.ui.component.rememberMusicPreviewSession()
     val previewState by musicPreview.state.collectAsStateWithLifecycle()
-    val videoPlayer = remember(mediaContext) {
+    val videoPlayer = remember(mediaContext, ownerSessionGeneration) {
         com.nash.skyos.data.createSkydownMediaPlayer(mediaContext, com.nash.skyos.data.SkydownMediaAudio.Video).apply {
             playWhenReady = false
         }
     }
+    val boundVideoEpoch = remember(videoPlayer) { com.nash.skyos.data.AppSessionStore.sessionGeneration.value }
     var currentVideoId by rememberSaveable { mutableStateOf<String?>(null) }
+    val featuredVideoID = uiState.featuredVideo?.id
+    val featuredVideoSource = uiState.featuredVideo?.nativePlaybackUrl.orEmpty()
+    val currentFeaturedVideo by rememberUpdatedState(uiState.featuredVideo)
+    fun ownsHomeVideoItem(): Boolean {
+        val featured = currentFeaturedVideo ?: return false
+        return boundVideoEpoch == com.nash.skyos.data.AppSessionStore.sessionGeneration.value &&
+            videoPlayer.currentMediaItem?.mediaId == featured.id &&
+            videoPlayer.currentMediaItem?.localConfiguration?.uri?.toString() == featured.nativePlaybackUrl
+    }
+    fun homeVideoPlaybackRequested(): Boolean = videoPlayer.playWhenReady && videoPlayer.playerError == null &&
+        videoPlayer.playbackState in setOf(Player.STATE_BUFFERING, Player.STATE_READY)
+    val homeVideoOwnerCurrent: () -> Boolean = {
+        boundVideoEpoch == com.nash.skyos.data.AppSessionStore.sessionGeneration.value && featuredVideoID != null &&
+            videoPlayer.currentMediaItem?.mediaId == featuredVideoID &&
+            videoPlayer.currentMediaItem?.localConfiguration?.uri?.toString() == featuredVideoSource
+    }
+    com.nash.skyos.ui.component.NativeVideoMediaOwnershipLifecycle(videoPlayer,
+        ownerKey = Triple(boundVideoEpoch, featuredVideoID, featuredVideoSource),
+        isCurrent = homeVideoOwnerCurrent, capture = {}, isMediaVisible = homeVideoSelected && inAppOriginalVideoUrl == null)
+    com.nash.skyos.ui.component.NativeVideoInterruptionLifecycle(videoPlayer,
+        ownerKey = Triple(boundVideoEpoch, featuredVideoID, featuredVideoSource),
+        isCurrent = homeVideoOwnerCurrent, capture = {})
+    androidx.lifecycle.compose.LifecycleEventEffect(androidx.lifecycle.Lifecycle.Event.ON_PAUSE) {
+        videoPlayer.pause(); currentVideoId = null
+    }
     val coroutineScope = rememberCoroutineScope()
     val reduceMotion = rememberSkydownReduceMotion()
     val scrollHomeToMediaCluster: () -> Unit = {
@@ -264,11 +290,11 @@ fun HomeScreen(
     }
     val openMusicDestination: () -> Unit = {
         if (onOpenMusic != null) {
-            videoPlayer.stop()
+            videoPlayer.pause()
             currentVideoId = null
             onOpenMusic()
         } else {
-            videoPlayer.stop()
+            videoPlayer.pause()
             currentVideoId = null
             homeVideoSelected = false
             scrollHomeToMediaCluster()
@@ -277,7 +303,7 @@ fun HomeScreen(
     val openVideoDestination: () -> Unit = {
         if (onOpenVideos != null) {
             musicPreview.pause()
-            videoPlayer.stop()
+            videoPlayer.pause()
             currentVideoId = null
             onOpenVideos()
         } else {
@@ -288,8 +314,21 @@ fun HomeScreen(
     }
 
     DisposableEffect(videoPlayer) {
+        var listening = true
         val listener = object : Player.Listener {
+            override fun onIsPlayingChanged(isPlaying: Boolean) {
+                if (listening && ownsHomeVideoItem() && isPlaying == videoPlayer.isPlaying) {
+                    currentVideoId = currentFeaturedVideo?.id?.takeIf { homeVideoPlaybackRequested() }
+                }
+            }
+            override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
+                if (listening && ownsHomeVideoItem() && playWhenReady == videoPlayer.playWhenReady) {
+                    currentVideoId = currentFeaturedVideo?.id?.takeIf { homeVideoPlaybackRequested() }
+                }
+            }
             override fun onPlaybackStateChanged(playbackState: Int) {
+                if (!listening || !ownsHomeVideoItem() || playbackState != videoPlayer.playbackState) return
+                currentVideoId = currentFeaturedVideo?.id?.takeIf { homeVideoPlaybackRequested() }
                 if (playbackState == Player.STATE_ENDED) {
                     videoPlayer.pause()
                     videoPlayer.seekTo(0)
@@ -300,19 +339,20 @@ fun HomeScreen(
         videoPlayer.addListener(listener)
 
         onDispose {
+            listening = false
             videoPlayer.removeListener(listener)
             videoPlayer.release()
         }
     }
 
-    LaunchedEffect(uiState.featuredVideo?.id, uiState.featuredVideo?.nativePlaybackUrl) {
+    LaunchedEffect(videoPlayer, uiState.featuredVideo?.id, uiState.featuredVideo?.nativePlaybackUrl) {
         val featuredVideo = uiState.featuredVideo
         if (featuredVideo == null || featuredVideo.nativePlaybackUrl.isBlank()) {
             videoPlayer.stop()
             videoPlayer.clearMediaItems()
             currentVideoId = null
         } else {
-            videoPlayer.setMediaItem(MediaItem.fromUri(featuredVideo.nativePlaybackUrl))
+            videoPlayer.setMediaItem(MediaItem.Builder().setMediaId(featuredVideo.id).setUri(featuredVideo.nativePlaybackUrl).build())
             videoPlayer.prepare()
             videoPlayer.pause()
             currentVideoId = null
@@ -322,18 +362,13 @@ fun HomeScreen(
     val activeSignalCount = homeTrackedSignalCount(uiState)
     val featuredHomeTrack = uiState.featuredTrack
     val featuredArtistPageName = featuredHomeTrack?.artistName?.trim()?.takeIf { it.isNotEmpty() }?.let { credit ->
-        val canonicalName = canonicalZweizweiArtistName(credit)
-        val expectedBrand = musicCatalogArtistPageBrand(canonicalName)
-        artistPages.filter { page ->
-            !page.isPlaceholder && page.brand == expectedBrand &&
-                canonicalZweizweiArtistName(page.artistName).equals(canonicalName, ignoreCase = true)
-        }.singleOrNull()?.artistName?.let(::canonicalZweizweiArtistName)
+        com.nash.skyos.data.ArtistPageCatalog.resolve(artistPages, credit)?.artistName
     }
     val openFeaturedMusicDestination: () -> Unit = {
         // The shared Home action opens the catalog, not an explicit replacement of an audible work.
         if (previewState.track == null) featuredHomeTrack?.let { musicPreview.select(it, featuredArtistPageName) }
         if (featuredArtistPageName != null && onOpenMusicForArtist != null) {
-            videoPlayer.stop()
+            videoPlayer.pause()
             currentVideoId = null
             onOpenMusicForArtist(featuredArtistPageName)
         } else {
@@ -360,7 +395,6 @@ fun HomeScreen(
     var founderBriefingFeedbackMessage by rememberSaveable { mutableStateOf<String?>(null) }
     var founderBriefingFeedbackIsError by rememberSaveable { mutableStateOf(false) }
     var founderBriefingRequestToken by remember { mutableStateOf<String?>(null) }
-    val ownerSessionGeneration by com.nash.skyos.data.AppSessionStore.sessionGeneration.collectAsStateWithLifecycle()
     var workspaceExpanded by remember(currentUser?.id, ownerSessionGeneration) { mutableStateOf(false) }
     var worldExpanded by remember(currentUser?.id, ownerSessionGeneration) { mutableStateOf(false) }
     var artistLinksExpanded by remember(currentUser?.id, ownerSessionGeneration) { mutableStateOf(false) }
@@ -537,7 +571,7 @@ fun HomeScreen(
                                         featuredArtistPageName?.let { artist ->
                                             onOpenArtistPage?.let { open ->
                                                 TextButton(onClick = {
-                                                    videoPlayer.stop()
+                                                    videoPlayer.pause()
                                                     currentVideoId = null
                                                     open(artist)
                                                 }, modifier = Modifier.heightIn(min = 48.dp).testTag("home.artist.open")) {
@@ -578,7 +612,7 @@ fun HomeScreen(
                             onSelectVideo = { next ->
                                 if (next != homeVideoSelected) {
                                     if (next) musicPreview.pause()
-                                    videoPlayer.stop()
+                                    videoPlayer.pause()
                                     currentVideoId = null
                                     homeVideoSelected = next
                                 }
@@ -588,23 +622,26 @@ fun HomeScreen(
                             player = videoPlayer,
                             onPlayTrackToggle = { track ->
                                 videoPlayer.pause()
-                                videoPlayer.seekTo(0)
                                 currentVideoId = null
                                 musicPreview.toggle(track, featuredArtistPageName)
                             },
                             onPlayVideoToggle = { video ->
                                 val playbackUrl = video.nativePlaybackUrl
-                                if (playbackUrl.isBlank()) return@HomeMediaCluster
-                                if (currentVideoId == video.id) {
+                                val fresh = viewModel.uiState.value.featuredVideo
+                                if (playbackUrl.isBlank() || !homeVideoSelected ||
+                                    boundVideoEpoch != com.nash.skyos.data.AppSessionStore.sessionGeneration.value ||
+                                    fresh == null || fresh.id != video.id || fresh.nativePlaybackUrl != playbackUrl) return@HomeMediaCluster
+                                if (ownsHomeVideoItem() && videoPlayer.playWhenReady) {
                                     videoPlayer.pause()
-                                    videoPlayer.seekTo(0)
                                     currentVideoId = null
                                 } else {
                                     musicPreview.pause()
-                                    videoPlayer.setMediaItem(MediaItem.fromUri(playbackUrl))
-                                    videoPlayer.prepare()
+                                    if (!ownsHomeVideoItem() || videoPlayer.playerError != null) {
+                                        videoPlayer.setMediaItem(MediaItem.Builder().setMediaId(video.id).setUri(playbackUrl).build())
+                                        videoPlayer.prepare()
+                                    } else if (videoPlayer.playbackState == Player.STATE_IDLE) videoPlayer.prepare()
                                     videoPlayer.play()
-                                    currentVideoId = video.id
+                                    currentVideoId = video.id.takeIf { homeVideoPlaybackRequested() }
                                 }
                             },
                             onOpenSpotify = { track ->
@@ -620,7 +657,6 @@ fun HomeScreen(
                             onOpenVideoHub = { video ->
                                 musicPreview.pause()
                                 videoPlayer.pause()
-                                videoPlayer.seekTo(0)
                                 currentVideoId = null
                                 selectedVideoHubId = video.id
                                 activeDestination = homeDestinationVideoHub
@@ -630,7 +666,6 @@ fun HomeScreen(
                                 if (originalUrl.isBlank()) return@HomeMediaCluster
                                 musicPreview.pause()
                                 videoPlayer.pause()
-                                videoPlayer.seekTo(0)
                                 currentVideoId = null
                                 inAppOriginalVideoTitle = video.title.ifBlank { defaultOriginalVideoTitle }
                                 inAppOriginalVideoUrl = originalUrl
@@ -2678,7 +2713,7 @@ private fun HomeLatestVideoCard(
         if (video.nativePlaybackUrl.isNotBlank()) {
             HomeMediaActionButton(
                 label = if (isPlaying) {
-                    stringResource(R.string.home_media_stop)
+                    stringResource(R.string.track_action_preview_pause)
                 } else {
                     stringResource(R.string.home_media_play)
                 },

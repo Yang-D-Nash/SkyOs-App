@@ -26,8 +26,17 @@ final class FirebaseArtistPagesService: ArtistPagesServicing {
                     return
                 }
 
-                let pages = (snapshot?.documents ?? [])
-                    .compactMap(Self.mapPage(document:))
+                let documents = snapshot?.documents ?? []
+                let versions = Dictionary(uniqueKeysWithValues: documents.map { ($0.documentID, ArtistPageDocumentFingerprint.expected($0)) })
+                let pages = documents.compactMap(Self.mapPage(document:)).map { page in
+                    var result = page
+                    if page.brand == .nicma {
+                        result.mutationVersion?.related = ["nicma-nicma-music", "nicma-nicma-studio"].map {
+                            versions[$0] ?? ArtistPageExpectedDocument(id: $0, exists: false, fingerprint: nil)
+                        }
+                    }
+                    return result
+                }
                 onChange(.success(pages))
             }
         }
@@ -38,78 +47,15 @@ final class FirebaseArtistPagesService: ArtistPagesServicing {
     }
 
     func save(page: ArtistPage) async throws {
-        let payload: [String: Any] = [
-            "slug": artistPageSlug(from: page.artistName),
-            "brand": page.brand.rawValue,
-            "artistName": page.artistName.trimmingCharacters(in: .whitespacesAndNewlines),
-            "tagline": page.tagline?.trimmingCharacters(in: .whitespacesAndNewlines) ?? NSNull(),
-            "bio": page.bio?.trimmingCharacters(in: .whitespacesAndNewlines) ?? NSNull(),
-            "profileImageURL": page.profileImageURL?.trimmingCharacters(in: .whitespacesAndNewlines) ?? NSNull(),
-            "heroImageURL": page.heroImageURL?.trimmingCharacters(in: .whitespacesAndNewlines) ?? NSNull(),
-            "heroVideoURL": page.heroVideoURL?.trimmingCharacters(in: .whitespacesAndNewlines) ?? NSNull(),
-            "instagramURL": page.instagramURL?.trimmingCharacters(in: .whitespacesAndNewlines) ?? NSNull(),
-            "spotifyURL": page.spotifyURL?.trimmingCharacters(in: .whitespacesAndNewlines) ?? NSNull(),
-            "youtubeURL": page.youtubeURL?.trimmingCharacters(in: .whitespacesAndNewlines) ?? NSNull(),
-            "studioPriceList": page.studioPriceList
-                .map { item in
-                    [
-                        "title": item.title.trimmingCharacters(in: .whitespacesAndNewlines),
-                        "detail": item.detail.trimmingCharacters(in: .whitespacesAndNewlines),
-                        "price": item.price.trimmingCharacters(in: .whitespacesAndNewlines)
-                    ]
-                }
-                .filter { entry in
-                    (entry["title"]?.isEmpty == false)
-                    && (entry["detail"]?.isEmpty == false)
-                    && (entry["price"]?.isEmpty == false)
-                },
-            "editorUids": Array(Set(page.editorUids.map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty })).sorted(),
-            "createdAt": Timestamp(date: page.createdAt),
-            "updatedAt": FieldValue.serverTimestamp()
-        ]
-
-        let documentID = artistPageDocumentID(brand: page.brand, artistName: page.artistName)
-        try await firestore.collection(collectionName).document(documentID).setData(payload, merge: true)
-        try await syncMirroredNicmaSocialLinksIfNeeded(page)
+        try await FirebaseArtistPageMutationWriter(firestore: firestore).save(page)
     }
 
     func renameAndSave(previousPage: ArtistPage, updatedPage: ArtistPage) async throws {
-        try await save(page: updatedPage)
-        let previousDocumentID = previousPage.slug
-        let updatedDocumentID = artistPageDocumentID(brand: updatedPage.brand, artistName: updatedPage.artistName)
-        if !previousPage.isPlaceholder, previousDocumentID != updatedDocumentID {
-            try await firestore.collection(collectionName).document(previousDocumentID).delete()
-        }
+        try await FirebaseArtistPageMutationWriter(firestore: firestore).save(updatedPage, previous: previousPage)
     }
 
     func delete(page: ArtistPage) async throws {
-        try await firestore.collection(collectionName).document(page.slug).delete()
-    }
-
-    private func syncMirroredNicmaSocialLinksIfNeeded(_ page: ArtistPage) async throws {
-        guard page.brand == .nicma else { return }
-        let normalizedName = page.artistName.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
-        let targetArtistName: String
-        switch normalizedName {
-        case "nicma music":
-            targetArtistName = "NICMA STUDIO"
-        case "nicma studio":
-            targetArtistName = "NICMA MUSIC"
-        default:
-            return
-        }
-
-        let mirroredPayload: [String: Any] = [
-            "instagramURL": page.instagramURL?.trimmingCharacters(in: .whitespacesAndNewlines) ?? NSNull(),
-            "spotifyURL": page.spotifyURL?.trimmingCharacters(in: .whitespacesAndNewlines) ?? NSNull(),
-            "youtubeURL": page.youtubeURL?.trimmingCharacters(in: .whitespacesAndNewlines) ?? NSNull(),
-            "updatedAt": FieldValue.serverTimestamp()
-        ]
-        let targetDocumentID = artistPageDocumentID(brand: .nicma, artistName: targetArtistName)
-        let targetReference = firestore.collection(collectionName).document(targetDocumentID)
-        let targetSnapshot = try await targetReference.getDocument()
-        guard targetSnapshot.exists else { return }
-        try await targetReference.setData(mirroredPayload, merge: true)
+        try await FirebaseArtistPageMutationWriter(firestore: firestore).delete(page)
     }
 
     private static func firstURLString(_ data: [String: Any], _ keys: String...) -> String? {
@@ -153,7 +99,9 @@ final class FirebaseArtistPagesService: ArtistPagesServicing {
         let trimmed = fieldArtistName.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return nil }
         // Firestore `artistName` can be copy-paste wrong; document ID (same as on save) is source of truth.
-        let artistName = canonicalArtistNameForDocument(
+        let rawHistory = data["catalogArtistNames"] as? [String] ?? []
+        let history = ArtistCatalogIdentity.isValid(rawHistory) ? rawHistory : []
+        let artistName = !history.isEmpty ? trimmed : canonicalArtistNameForDocument(
             brand: brand,
             documentID: document.documentID,
             storedArtistName: trimmed
@@ -177,7 +125,7 @@ final class FirebaseArtistPagesService: ArtistPagesServicing {
             }
 
         return ArtistPage(
-            id: artistPageDocumentID(brand: brand, artistName: artistName),
+            id: document.documentID,
             brand: brand,
             artistName: artistName,
             tagline: (data["tagline"] as? String)?.trimmedNilIfEmpty,
@@ -211,7 +159,9 @@ final class FirebaseArtistPagesService: ArtistPagesServicing {
             editorUids: editorUids,
             createdAt: createdAt,
             updatedAt: updatedAt,
-            isPlaceholder: false
+            isPlaceholder: false,
+            mutationVersion: ArtistPageDocumentFingerprint.version(document, displayedName: artistName),
+            catalogArtistNames: history
         )
     }
 
@@ -309,22 +259,18 @@ final class ArtistPagesStore: ObservableObject {
             }
         }
 
-        var pagesByArtistKey: [String: ArtistPage] = [:]
-        for page in remotePages {
-            let key = musicArtistKey(canonicalZweizweiArtistName(page.artistName))
-            if let existing = pagesByArtistKey[key] {
-                pagesByArtistKey[key] = resolvedPreferredPage(between: existing, and: page)
-            } else {
-                pagesByArtistKey[key] = page
+        var seen = Set<String>()
+        var resolvedPages: [ArtistPage] = []
+        for name in zweizweiCanonicalArtists where ArtistCatalogIdentity.key(name) != "nicmamusic" {
+            switch ArtistPageCatalogResolver.resolve(name: name, brand: brand, pages: remotePages) {
+            case .found(let page):
+                if seen.insert(page.id).inserted { resolvedPages.append(page) }
+            case .missing: resolvedPages.append(versionedDraft(brand: brand, artistName: name))
+            case .ambiguous: break
             }
         }
-
-        var resolvedPages = zweizweiCanonicalArtists.map { artistName in
-            pagesByArtistKey.removeValue(forKey: musicArtistKey(artistName))
-                ?? ArtistPage.draft(brand: .zweizwei, artistName: artistName)
-        }
         resolvedPages.append(
-            contentsOf: pagesByArtistKey.values.sorted {
+            contentsOf: remotePages.filter { !seen.contains($0.id) }.sorted {
                 $0.artistName.localizedCaseInsensitiveCompare($1.artistName) == .orderedAscending
             }
         )
@@ -332,21 +278,23 @@ final class ArtistPagesStore: ObservableObject {
     }
 
     func page(for brand: ArtistPageBrand, artistName: String) -> ArtistPage {
-        let resolvedArtistName = brand == .zweizwei
-            ? canonicalZweizweiArtistName(artistName)
-            : artistName.trimmingCharacters(in: .whitespacesAndNewlines)
-        let slug = artistPageDocumentID(brand: brand, artistName: resolvedArtistName)
-        if let page = pages.first(where: { $0.brand == brand && $0.slug == slug }) {
-            return page
+        switch ArtistPageCatalogResolver.resolve(name: artistName, brand: brand, pages: pages) {
+        case .found(let page): return page
+        case .missing, .ambiguous:
+            return versionedDraft(brand: brand, artistName: artistName.trimmingCharacters(in: .whitespacesAndNewlines))
         }
-        if brand == .zweizwei,
-           let page = pages.first(where: {
-               $0.brand == brand
-               && musicArtistKey(canonicalZweizweiArtistName($0.artistName)) == musicArtistKey(resolvedArtistName)
-           }) {
-            return page
-        }
-        return ArtistPage.draft(brand: brand, artistName: resolvedArtistName)
+    }
+
+    private func versionedDraft(brand: ArtistPageBrand, artistName: String) -> ArtistPage {
+        var draft = ArtistPage.draft(brand: brand, artistName: artistName)
+        let related = brand == .nicma ? ["nicma-nicma-music", "nicma-nicma-studio"].map { id in
+            pages.first(where: { $0.id == id })?.mutationVersion?.source
+                ?? ArtistPageExpectedDocument(id: id, exists: false, fingerprint: nil)
+        } : []
+        draft.mutationVersion = .init(source: .init(id: draft.id, exists: false, fingerprint: nil),
+                                     baselineName: artistName, related: related, storedName: nil, storedSlug: nil,
+                                     createdAtSeconds: nil, createdAtNanoseconds: nil)
+        return draft
     }
 
     func canEdit(_ page: ArtistPage, user: User?) -> Bool {

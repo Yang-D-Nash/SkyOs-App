@@ -167,6 +167,7 @@ class AndroidAuthRepository(
             check((response.data as? Map<*, *>)?.get("deleted") == true) {
                 AppTextResolver.string(R.string.auth_delete_unconfirmed)
             }
+            val directCleanup = runCatching { com.nash.skyos.data.CheckoutPendingStore.removeDeletedDirectOrder(deletingUid) }
             if (auth.currentUser?.uid == deletingUid) {
                 runCatching {
                     GoogleSignInManager.client(auth.app.applicationContext).signOut().await()
@@ -178,7 +179,7 @@ class AndroidAuthRepository(
             } else if (auth.currentUser == null && AppSessionStore.currentUser.value?.id == deletingUid) {
                 AppSessionStore.update(null)
             }
-            Unit
+            directCleanup.getOrThrow()
         }.recoverCatching { error ->
             throw error.toReadableAuthError()
         }

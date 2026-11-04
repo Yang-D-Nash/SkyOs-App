@@ -7,6 +7,7 @@ struct ManualMerchFulfillmentEditor: View {
     @StateObject private var store: ManualMerchFulfillmentStore
     @State private var confirmReload = false
     @State private var showsPrivateCosts = false
+    @State private var lifecycle = ManualFulfillmentEditorLifecycle()
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     init(orderID: String) {
@@ -86,7 +87,8 @@ struct ManualMerchFulfillmentEditor: View {
                     colorScheme: colorScheme, role: .muted, isEnabled: !store.busy,
                     action: {
                         UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
-                        confirmReload = true
+                        if store.hasUnsavedChanges { confirmReload = true }
+                        else { Task { await store.load() } }
                     }
                 )
             }
@@ -129,7 +131,11 @@ struct ManualMerchFulfillmentEditor: View {
         .scrollContentBackground(.hidden)
         .background(SkydownScreenBackground(colorScheme: colorScheme, world: .shop))
         .skydownNavigationChrome(colorScheme: colorScheme)
-        .task { await store.load() }
+        .task {
+            if lifecycle.beginInitialLoad(hasSavedSnapshot: store.savedEditSnapshot != nil) {
+                await store.load()
+            }
+        }
         .onChange(of: store.invalidated) { _, invalidated in
             if invalidated { confirmReload = false; showsPrivateCosts = false; dismiss() }
         }

@@ -20,7 +20,9 @@ const ai = read(swift + 'AI/AIView.swift');
 const androidAI = read(kotlin + 'screen/AiScreen.kt');
 assert(ai.includes('AIRevenueUsageCard(usage: usage') && androidAI.includes('AiRevenueUsageCard(usage, uiState.planLabel)'), 'Actual quota/details cards must remain reachable, not dead definitions');
 assert(ai.includes('AIQuotaExceptionNotice(usage: usage') && androidAI.includes('AiQuotaExceptionNotice(usage,'), 'Exceptional quota/reset/retry notices cannot be buried with optional details');
-assert(ai.includes('pendingDeleteSessionID') && androidAI.includes('pendingDeleteContext'), 'Conversation deletion remains contextual and confirmed');
+assert(ai.includes('pendingDeleteContext') && ai.includes('target.allows(current: historyActionContext') &&
+  androidAI.includes('pendingDeleteContext') && androidAI.includes('pending.allows(current, latest.botPhase.isBusy)'),
+  'Conversation deletion remains contextual, confirmed and rechecked against the current account/session');
 assert(ai.includes('pendingMembershipSessionIdentity') && ai.includes('configuredUsageObservationKey == sessionObservationKey') &&
   androidAI.includes('usageSheetContext == currentUsageContext()'), 'Usage presentation and deferred membership actions stay bound to their originating account context');
 for (const [root, stage] of [[read(swift + 'Cart/SubView/MerchandiseDetailView.swift'), read(swift + 'Shop/MerchSpatialStage.swift')],

@@ -8,5 +8,5 @@ import androidx.compose.ui.Modifier
 fun SkydownWorkspaceHeader(section: String, title: String, message: String,
     modifier: Modifier = Modifier, world: SkydownAtmosphereWorld = SkydownAtmosphereWorld.Administration) {
     SkydownWorldSectionHeader(section = section, title = title, message = message,
-        world = world, modifier = modifier)
+        world = world, modifier = modifier, role = SkydownWorldHeaderRole.Workspace)
 }

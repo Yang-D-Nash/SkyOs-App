@@ -8,12 +8,13 @@ struct NicmaProfileSwitcher: View {
     let onSelect: (String) -> Void
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var typeSize
+    @State private var availableWidth: CGFloat = 320
 
     private let profiles = ["NICMA MUSIC", "NICMA STUDIO"]
 
     var body: some View {
         VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingMicro) {
-            if typeSize.isAccessibilitySize {
+            if typeSize >= .xxLarge || availableWidth < 320 {
                 ForEach(profiles, id: \.self) { profile in
                     let selected = selectedProfile.caseInsensitiveCompare(profile) == .orderedSame
                     Button {
@@ -66,6 +67,7 @@ struct NicmaProfileSwitcher: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { availableWidth = $0 }
         .animation(SkydownMotion.preferredScreenTransition(accessibilityReduceMotion: reduceMotion), value: selectedProfile)
     }
 

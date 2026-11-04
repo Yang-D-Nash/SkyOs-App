@@ -11,14 +11,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -32,12 +30,10 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import kotlinx.coroutines.delay
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.material3.TextButton
 import androidx.compose.ui.res.stringResource
@@ -51,6 +47,9 @@ import com.nash.skyos.R
 import com.nash.skyos.data.resolveYouTubeEmbedUrl
 import com.nash.skyos.data.resolveYouTubeExternalUrl
 import com.nash.skyos.ui.model.VideoYouTubeItem
+import com.nash.skyos.data.AppSessionStore
+import com.nash.skyos.data.resolveYouTubeVideoId
+import kotlinx.coroutines.launch
 
 @Composable
 fun YouTubePlayerDialog(
@@ -67,11 +66,29 @@ fun YouTubePlayerDialog(
     var reloadGeneration by remember(playerIdentity) { mutableIntStateOf(0) }
     var loadState by remember(playerIdentity) { mutableStateOf(EmbeddedMediaLoadState.Loading) }
     var moreMenu by remember(playerIdentity, reloadGeneration) { mutableStateOf(false) }
+    val capture = remember(playerIdentity, reloadGeneration) { YouTubeResumeActions() }
+    val scope = rememberCoroutineScope()
+    var actionPending by remember(playerIdentity) { mutableStateOf(false) }
+    fun afterCapture(action: () -> Unit) {
+        if (actionPending) return
+        val expectedEpoch = AppSessionStore.sessionGeneration.value
+        val attempt = reloadGeneration
+        actionPending = true
+        scope.launch {
+            try {
+                capture.captureAndPause()
+                if (currentPlayerIdentity == playerIdentity && attempt == reloadGeneration &&
+                    expectedEpoch == AppSessionStore.sessionGeneration.value) action()
+            } finally { actionPending = false }
+        }
+    }
     fun reloadPlayer() {
         if (embedUrl == null) return
-        moreMenu = false
-        loadState = EmbeddedMediaLoadState.Loading
-        reloadGeneration++
+        afterCapture {
+            moreMenu = false
+            loadState = EmbeddedMediaLoadState.Loading
+            reloadGeneration++
+        }
     }
     LaunchedEffect(playerIdentity, reloadGeneration, loadState) {
         if (embedUrl != null && loadState == EmbeddedMediaLoadState.Loading) {
@@ -81,7 +98,7 @@ fun YouTubePlayerDialog(
     }
 
     Dialog(
-        onDismissRequest = onDismiss,
+        onDismissRequest = { afterCapture(onDismiss) },
         properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
     ) {
         Column(
@@ -112,7 +129,7 @@ fun YouTubePlayerDialog(
                     DropdownMenu(expanded = moreMenu, onDismissRequest = { moreMenu = false }) {
                         DropdownMenuItem(
                             text = { Text(stringResource(R.string.media_embed_reload)) },
-                            onClick = ::reloadPlayer,
+                            onClick = ::reloadPlayer, enabled = !actionPending,
                             modifier = Modifier.testTag("video.player.menu.reload"),
                         )
                     }
@@ -120,7 +137,7 @@ fun YouTubePlayerDialog(
                 SkydownPremiumIconAction(
                     icon = Icons.Default.Close,
                     contentDescription = stringResource(R.string.common_close),
-                    onClick = onDismiss,
+                    onClick = { afterCapture(onDismiss) },
                     accent = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.testTag("video.player.close"),
                     size = 48.dp,
@@ -150,41 +167,15 @@ fun YouTubePlayerDialog(
                         key(playerIdentity, reloadGeneration) {
                             val requestedIdentity = playerIdentity
                             val attempt = reloadGeneration
-                            ExternalVideoWebPlayer(url = embedUrl,
+                            YouTubeWebPlayer(videoID = checkNotNull(resolveYouTubeVideoId(item.url)), fallbackUrl = embedUrl,
+                                actions = capture,
                                 modifier = Modifier.fillMaxWidth().height(playerHeight),
                                 onLoadState = {
                                     if (requestedIdentity == currentPlayerIdentity && reloadGeneration == attempt) loadState = it
                                 })
                         }
                     }
-                    val status = when (loadState) {
-                        EmbeddedMediaLoadState.Loading -> R.string.media_embed_loading
-                        EmbeddedMediaLoadState.Failed -> R.string.media_embed_failed
-                        EmbeddedMediaLoadState.Slow -> R.string.media_embed_slow
-                        EmbeddedMediaLoadState.Ready -> null
-                    }
-                    status?.let { message ->
-                        Row(horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingCompact),
-                            verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier.semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite }) {
-                            if (loadState == EmbeddedMediaLoadState.Loading || loadState == EmbeddedMediaLoadState.Slow) {
-                                CircularProgressIndicator(Modifier.size(16.dp).clearAndSetSemantics {},
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant, strokeWidth = 2.dp)
-                            }
-                            Text(stringResource(message),
-                                color = if (loadState == EmbeddedMediaLoadState.Failed) MaterialTheme.colorScheme.error
-                                    else MaterialTheme.colorScheme.onSurfaceVariant)
-                        }
-                    }
-                    if (loadState == EmbeddedMediaLoadState.Failed || loadState == EmbeddedMediaLoadState.Slow) {
-                        Text(stringResource(R.string.media_embed_restrictions),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        TextButton(onClick = ::reloadPlayer,
-                            modifier = Modifier.heightIn(min = 48.dp).testTag("video.player.reload")) {
-                            Text(stringResource(R.string.media_embed_reload))
-                        }
-                    }
+                    YouTubePlayerLoadStatus(loadState, !actionPending, ::reloadPlayer)
                 } else {
                     Text(
                         text = stringResource(R.string.youtube_player_unavailable),
@@ -194,11 +185,11 @@ fun YouTubePlayerDialog(
                 }
 
                 if (externalUrl != null) TextButton(
-                    onClick = {
+                    onClick = { afterCapture {
                         onDismiss()
                         musicPreview.pause()
                         onOpenExternal(externalUrl)
-                    },
+                    } }, enabled = !actionPending,
                     modifier = Modifier.heightIn(min = 48.dp).testTag("video.player.external"),
                 ) {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {

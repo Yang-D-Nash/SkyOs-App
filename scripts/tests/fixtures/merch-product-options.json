@@ -1,0 +1,2399 @@
+{
+  "schemaVersion": 1,
+  "note": "Synthetic DTO snapshots; production policies parse URL strings but perform no networking. Preview does not authorize purchase.",
+  "optionCases": [
+    {
+      "id": "case-whitespace-retains-labels",
+      "item": {
+        "id": "piece-1",
+        "name": "Memory piece",
+        "price": 40,
+        "description": "Memory only",
+        "imageURLs": [
+          "https://assets.invalid/generic.jpg"
+        ],
+        "available": true,
+        "currency": "EUR",
+        "availableForSale": true,
+        "isArchived": false,
+        "isVisibleInApp": true,
+        "customImageOverride": "",
+        "variants": [
+          {
+            "id": "black-m",
+            "size": " M ",
+            "color": " Black ",
+            "price": 39.95,
+            "currency": "EUR",
+            "availableForSale": true,
+            "imageURLs": [
+              "https://assets.invalid/black-m.jpg"
+            ]
+          },
+          {
+            "id": "black-l",
+            "size": "L",
+            "color": "BLACK",
+            "price": 41.5,
+            "currency": "EUR",
+            "availableForSale": false,
+            "imageURLs": [
+              "https://assets.invalid/black-l.jpg"
+            ]
+          },
+          {
+            "id": "blue-m",
+            "size": "M",
+            "color": "Blue",
+            "price": 40,
+            "currency": "EUR",
+            "availableForSale": true,
+            "imageURLs": [
+              "https://assets.invalid/blue-m.jpg"
+            ]
+          }
+        ]
+      },
+      "size": " m ",
+      "color": " black ",
+      "expected": {
+        "colors": [
+          "Black",
+          "Blue"
+        ],
+        "sizes": [
+          "M",
+          "L"
+        ],
+        "retainedColor": "Black",
+        "retainedSize": "M",
+        "previewID": "black-m",
+        "previewPrice": 39.95,
+        "previewCurrency": "EUR",
+        "previewAvailable": true,
+        "colorImages": [
+          "https://assets.invalid/black-m.jpg"
+        ],
+        "genericImages": [
+          "https://assets.invalid/generic.jpg"
+        ]
+      }
+    },
+    {
+      "id": "removed-color-and-size-never-substitute",
+      "item": {
+        "id": "piece-1",
+        "name": "Memory piece",
+        "price": 40,
+        "description": "Memory only",
+        "imageURLs": [
+          "https://assets.invalid/generic.jpg"
+        ],
+        "available": true,
+        "currency": "EUR",
+        "availableForSale": true,
+        "isArchived": false,
+        "isVisibleInApp": true,
+        "customImageOverride": "",
+        "variants": [
+          {
+            "id": "black-m",
+            "size": "M",
+            "color": "Black",
+            "price": 40,
+            "currency": "EUR",
+            "availableForSale": true,
+            "imageURLs": [
+              "https://assets.invalid/black-m.jpg"
+            ]
+          }
+        ]
+      },
+      "size": "L",
+      "color": "Blue",
+      "expected": {
+        "colors": [
+          "Black"
+        ],
+        "sizes": [],
+        "retainedColor": "",
+        "retainedSize": "",
+        "previewID": null,
+        "previewPrice": null,
+        "previewCurrency": null,
+        "previewAvailable": null,
+        "colorImages": [],
+        "genericImages": [
+          "https://assets.invalid/generic.jpg"
+        ]
+      }
+    },
+    {
+      "id": "removed-size-retains-color-only",
+      "item": {
+        "id": "piece-1",
+        "name": "Memory piece",
+        "price": 40,
+        "description": "Memory only",
+        "imageURLs": [
+          "https://assets.invalid/generic.jpg"
+        ],
+        "available": true,
+        "currency": "EUR",
+        "availableForSale": true,
+        "isArchived": false,
+        "isVisibleInApp": true,
+        "customImageOverride": "",
+        "variants": [
+          {
+            "id": "blue-m",
+            "size": "M",
+            "color": "Blue",
+            "price": 40,
+            "currency": "EUR",
+            "availableForSale": true,
+            "imageURLs": [
+              "https://assets.invalid/blue-m.jpg"
+            ]
+          }
+        ]
+      },
+      "size": "L",
+      "color": "Blue",
+      "expected": {
+        "colors": [
+          "Blue"
+        ],
+        "sizes": [
+          "M"
+        ],
+        "retainedColor": "Blue",
+        "retainedSize": "",
+        "previewID": null,
+        "previewPrice": null,
+        "previewCurrency": null,
+        "previewAvailable": null,
+        "colorImages": [
+          "https://assets.invalid/blue-m.jpg"
+        ],
+        "genericImages": [
+          "https://assets.invalid/generic.jpg"
+        ]
+      }
+    },
+    {
+      "id": "unavailable-exact-price-still-previewable",
+      "item": {
+        "id": "piece-1",
+        "name": "Memory piece",
+        "price": 40,
+        "description": "Memory only",
+        "imageURLs": [
+          "https://assets.invalid/generic.jpg"
+        ],
+        "available": false,
+        "currency": "EUR",
+        "availableForSale": false,
+        "isArchived": false,
+        "isVisibleInApp": true,
+        "customImageOverride": "",
+        "variants": [
+          {
+            "id": "black-m",
+            "size": "M",
+            "color": "Black",
+            "price": 42.34,
+            "currency": "EUR",
+            "availableForSale": false,
+            "imageURLs": [
+              "https://assets.invalid/black-m.jpg"
+            ]
+          }
+        ]
+      },
+      "size": "M",
+      "color": "Black",
+      "expected": {
+        "colors": [
+          "Black"
+        ],
+        "sizes": [
+          "M"
+        ],
+        "retainedColor": "Black",
+        "retainedSize": "M",
+        "previewID": "black-m",
+        "previewPrice": 42.34,
+        "previewCurrency": "EUR",
+        "previewAvailable": false,
+        "colorImages": [
+          "https://assets.invalid/black-m.jpg"
+        ],
+        "genericImages": [
+          "https://assets.invalid/generic.jpg"
+        ]
+      }
+    },
+    {
+      "id": "blank-unrelated-id-invalidates-preview",
+      "item": {
+        "id": "piece-1",
+        "name": "Memory piece",
+        "price": 40,
+        "description": "Memory only",
+        "imageURLs": [
+          "https://assets.invalid/generic.jpg"
+        ],
+        "available": true,
+        "currency": "EUR",
+        "availableForSale": true,
+        "isArchived": false,
+        "isVisibleInApp": true,
+        "customImageOverride": "",
+        "variants": [
+          {
+            "id": "black-m",
+            "size": "M",
+            "color": "Black",
+            "price": 40,
+            "currency": "EUR",
+            "availableForSale": true,
+            "imageURLs": [
+              "https://assets.invalid/black-m.jpg"
+            ]
+          },
+          {
+            "id": " ",
+            "size": "L",
+            "color": "Blue",
+            "price": 40,
+            "currency": "EUR",
+            "availableForSale": true,
+            "imageURLs": [
+              "https://assets.invalid/ .jpg"
+            ]
+          }
+        ]
+      },
+      "size": "M",
+      "color": "Black",
+      "expected": {
+        "colors": [
+          "Black"
+        ],
+        "sizes": [
+          "M"
+        ],
+        "retainedColor": "Black",
+        "retainedSize": "M",
+        "previewID": null,
+        "previewPrice": null,
+        "previewCurrency": null,
+        "previewAvailable": null,
+        "colorImages": [
+          "https://assets.invalid/black-m.jpg"
+        ],
+        "genericImages": [
+          "https://assets.invalid/generic.jpg"
+        ]
+      }
+    },
+    {
+      "id": "duplicate-unrelated-trimmed-ids-invalidates-preview",
+      "item": {
+        "id": "piece-1",
+        "name": "Memory piece",
+        "price": 40,
+        "description": "Memory only",
+        "imageURLs": [
+          "https://assets.invalid/generic.jpg"
+        ],
+        "available": true,
+        "currency": "EUR",
+        "availableForSale": true,
+        "isArchived": false,
+        "isVisibleInApp": true,
+        "customImageOverride": "",
+        "variants": [
+          {
+            "id": "black-m",
+            "size": "M",
+            "color": "Black",
+            "price": 40,
+            "currency": "EUR",
+            "availableForSale": true,
+            "imageURLs": [
+              "https://assets.invalid/black-m.jpg"
+            ]
+          },
+          {
+            "id": "duplicate",
+            "size": "L",
+            "color": "Blue",
+            "price": 40,
+            "currency": "EUR",
+            "availableForSale": true,
+            "imageURLs": [
+              "https://assets.invalid/duplicate.jpg"
+            ]
+          },
+          {
+            "id": " duplicate ",
+            "size": "S",
+            "color": "Blue",
+            "price": 40,
+            "currency": "EUR",
+            "availableForSale": true,
+            "imageURLs": [
+              "https://assets.invalid/ duplicate .jpg"
+            ]
+          }
+        ]
+      },
+      "size": "M",
+      "color": "Black",
+      "expected": {
+        "colors": [
+          "Black",
+          "Blue"
+        ],
+        "sizes": [
+          "M"
+        ],
+        "retainedColor": "Black",
+        "retainedSize": "M",
+        "previewID": null,
+        "previewPrice": null,
+        "previewCurrency": null,
+        "previewAvailable": null,
+        "colorImages": [
+          "https://assets.invalid/black-m.jpg"
+        ],
+        "genericImages": [
+          "https://assets.invalid/generic.jpg"
+        ]
+      }
+    },
+    {
+      "id": "duplicate-normalized-option-pairs-ambiguous",
+      "item": {
+        "id": "piece-1",
+        "name": "Memory piece",
+        "price": 40,
+        "description": "Memory only",
+        "imageURLs": [
+          "https://assets.invalid/generic.jpg"
+        ],
+        "available": true,
+        "currency": "EUR",
+        "availableForSale": true,
+        "isArchived": false,
+        "isVisibleInApp": true,
+        "customImageOverride": "",
+        "variants": [
+          {
+            "id": "black-m",
+            "size": "M",
+            "color": "Black",
+            "price": 40,
+            "currency": "EUR",
+            "availableForSale": true,
+            "imageURLs": [
+              "https://assets.invalid/black-m.jpg"
+            ]
+          },
+          {
+            "id": "other-id",
+            "size": " m ",
+            "color": " black ",
+            "price": 44,
+            "currency": "EUR",
+            "availableForSale": true,
+            "imageURLs": [
+              "https://assets.invalid/other-id.jpg"
+            ]
+          }
+        ]
+      },
+      "size": "M",
+      "color": "Black",
+      "expected": {
+        "colors": [
+          "Black"
+        ],
+        "sizes": [
+          "M"
+        ],
+        "retainedColor": "Black",
+        "retainedSize": "M",
+        "previewID": null,
+        "previewPrice": null,
+        "previewCurrency": null,
+        "previewAvailable": null,
+        "colorImages": [
+          "https://assets.invalid/black-m.jpg"
+        ],
+        "genericImages": [
+          "https://assets.invalid/generic.jpg"
+        ]
+      }
+    },
+    {
+      "id": "exact-size-images-before-earlier-same-color",
+      "item": {
+        "id": "piece-1",
+        "name": "Memory piece",
+        "price": 40,
+        "description": "Memory only",
+        "imageURLs": [
+          "https://assets.invalid/generic.jpg"
+        ],
+        "available": true,
+        "currency": "EUR",
+        "availableForSale": true,
+        "isArchived": false,
+        "isVisibleInApp": true,
+        "customImageOverride": "",
+        "variants": [
+          {
+            "id": "black-l",
+            "size": "L",
+            "color": "Black",
+            "price": 40,
+            "currency": "EUR",
+            "availableForSale": true,
+            "imageURLs": [
+              "https://assets.invalid/black-l.jpg"
+            ]
+          },
+          {
+            "id": "black-m",
+            "size": "M",
+            "color": "Black",
+            "price": 47.5,
+            "currency": "EUR",
+            "availableForSale": true,
+            "imageURLs": [
+              " https://assets.invalid/black-m.jpg ",
+              "https://assets.invalid/black-m.jpg",
+              "https://user:pass@assets.invalid/private.jpg",
+              "http://assets.invalid/insecure.jpg"
+            ]
+          },
+          {
+            "id": "blue-m",
+            "size": "M",
+            "color": "Blue",
+            "price": 40,
+            "currency": "EUR",
+            "availableForSale": true,
+            "imageURLs": [
+              "https://assets.invalid/blue-m.jpg"
+            ]
+          }
+        ]
+      },
+      "size": "M",
+      "color": "Black",
+      "expected": {
+        "colors": [
+          "Black",
+          "Blue"
+        ],
+        "sizes": [
+          "L",
+          "M"
+        ],
+        "retainedColor": "Black",
+        "retainedSize": "M",
+        "previewID": "black-m",
+        "previewPrice": 47.5,
+        "previewCurrency": "EUR",
+        "previewAvailable": true,
+        "colorImages": [
+          "https://assets.invalid/black-m.jpg"
+        ],
+        "genericImages": [
+          "https://assets.invalid/generic.jpg"
+        ]
+      }
+    },
+    {
+      "id": "same-color-image-fallback-only",
+      "item": {
+        "id": "piece-1",
+        "name": "Memory piece",
+        "price": 40,
+        "description": "Memory only",
+        "imageURLs": [
+          "https://assets.invalid/generic.jpg"
+        ],
+        "available": true,
+        "currency": "EUR",
+        "availableForSale": true,
+        "isArchived": false,
+        "isVisibleInApp": true,
+        "customImageOverride": "",
+        "variants": [
+          {
+            "id": "black-m",
+            "size": "M",
+            "color": "Black",
+            "price": 40,
+            "currency": "EUR",
+            "availableForSale": true,
+            "imageURLs": []
+          },
+          {
+            "id": "black-l",
+            "size": "L",
+            "color": "Black",
+            "price": 40,
+            "currency": "EUR",
+            "availableForSale": true,
+            "imageURLs": [
+              "https://assets.invalid/black-l.jpg"
+            ]
+          },
+          {
+            "id": "blue-m",
+            "size": "M",
+            "color": "Blue",
+            "price": 40,
+            "currency": "EUR",
+            "availableForSale": true,
+            "imageURLs": [
+              "https://assets.invalid/blue-m.jpg"
+            ]
+          }
+        ]
+      },
+      "size": "M",
+      "color": "Black",
+      "expected": {
+        "colors": [
+          "Black",
+          "Blue"
+        ],
+        "sizes": [
+          "M",
+          "L"
+        ],
+        "retainedColor": "Black",
+        "retainedSize": "M",
+        "previewID": "black-m",
+        "previewPrice": 40,
+        "previewCurrency": "EUR",
+        "previewAvailable": true,
+        "colorImages": [
+          "https://assets.invalid/black-l.jpg"
+        ],
+        "genericImages": [
+          "https://assets.invalid/generic.jpg"
+        ]
+      }
+    },
+    {
+      "id": "never-borrow-other-color-image",
+      "item": {
+        "id": "piece-1",
+        "name": "Memory piece",
+        "price": 40,
+        "description": "Memory only",
+        "imageURLs": [
+          "https://assets.invalid/generic.jpg"
+        ],
+        "available": true,
+        "currency": "EUR",
+        "availableForSale": true,
+        "isArchived": false,
+        "isVisibleInApp": true,
+        "customImageOverride": "",
+        "variants": [
+          {
+            "id": "black-m",
+            "size": "M",
+            "color": "Black",
+            "price": 40,
+            "currency": "EUR",
+            "availableForSale": true,
+            "imageURLs": []
+          },
+          {
+            "id": "blue-m",
+            "size": "M",
+            "color": "Blue",
+            "price": 40,
+            "currency": "EUR",
+            "availableForSale": true,
+            "imageURLs": [
+              "https://assets.invalid/blue-m.jpg"
+            ]
+          }
+        ]
+      },
+      "size": "M",
+      "color": "Black",
+      "expected": {
+        "colors": [
+          "Black",
+          "Blue"
+        ],
+        "sizes": [
+          "M"
+        ],
+        "retainedColor": "Black",
+        "retainedSize": "M",
+        "previewID": "black-m",
+        "previewPrice": 40,
+        "previewCurrency": "EUR",
+        "previewAvailable": true,
+        "colorImages": [],
+        "genericImages": [
+          "https://assets.invalid/generic.jpg"
+        ]
+      }
+    },
+    {
+      "id": "generic-https-credentials-dedupe-eight-cap",
+      "item": {
+        "id": "piece-1",
+        "name": "Memory piece",
+        "price": 40,
+        "description": "Memory only",
+        "imageURLs": [
+          "https://user:pass@assets.invalid/private.jpg",
+          "http://assets.invalid/plain.jpg",
+          "https://assets.invalid/override.jpg",
+          "https://assets.invalid/1.jpg",
+          "https://assets.invalid/2.jpg",
+          "https://assets.invalid/3.jpg",
+          "https://assets.invalid/4.jpg",
+          "https://assets.invalid/5.jpg",
+          "https://assets.invalid/6.jpg",
+          "https://assets.invalid/7.jpg",
+          "https://assets.invalid/8.jpg",
+          "https://assets.invalid/9.jpg",
+          "https://assets.invalid/10.jpg",
+          "https:///missing-host.jpg"
+        ],
+        "available": true,
+        "currency": "EUR",
+        "availableForSale": true,
+        "isArchived": false,
+        "isVisibleInApp": true,
+        "customImageOverride": " https://assets.invalid/override.jpg ",
+        "variants": [
+          {
+            "id": "black-m",
+            "size": "M",
+            "color": "Black",
+            "price": 40,
+            "currency": "EUR",
+            "availableForSale": true,
+            "imageURLs": []
+          }
+        ]
+      },
+      "size": "M",
+      "color": "Black",
+      "expected": {
+        "colors": [
+          "Black"
+        ],
+        "sizes": [
+          "M"
+        ],
+        "retainedColor": "Black",
+        "retainedSize": "M",
+        "previewID": "black-m",
+        "previewPrice": 40,
+        "previewCurrency": "EUR",
+        "previewAvailable": true,
+        "colorImages": [],
+        "genericImages": [
+          "https://assets.invalid/override.jpg",
+          "https://assets.invalid/1.jpg",
+          "https://assets.invalid/2.jpg",
+          "https://assets.invalid/3.jpg",
+          "https://assets.invalid/4.jpg",
+          "https://assets.invalid/5.jpg",
+          "https://assets.invalid/6.jpg",
+          "https://assets.invalid/7.jpg"
+        ]
+      }
+    },
+    {
+      "id": "colorless-variant-and-label",
+      "item": {
+        "id": "piece-1",
+        "name": "Memory piece",
+        "price": 40,
+        "description": "Memory only",
+        "imageURLs": [
+          "https://assets.invalid/generic.jpg"
+        ],
+        "available": true,
+        "currency": "EUR",
+        "availableForSale": true,
+        "isArchived": false,
+        "isVisibleInApp": true,
+        "customImageOverride": "",
+        "variants": [
+          {
+            "id": "one-size",
+            "size": " One Size ",
+            "color": null,
+            "price": 28,
+            "currency": "EUR",
+            "availableForSale": true,
+            "imageURLs": [
+              "https://assets.invalid/one-size.jpg"
+            ]
+          }
+        ]
+      },
+      "size": "one size",
+      "color": "  ",
+      "expected": {
+        "colors": [],
+        "sizes": [
+          "One Size"
+        ],
+        "retainedColor": "",
+        "retainedSize": "One Size",
+        "previewID": "one-size",
+        "previewPrice": 28,
+        "previewCurrency": "EUR",
+        "previewAvailable": true,
+        "colorImages": [
+          "https://assets.invalid/one-size.jpg"
+        ],
+        "genericImages": [
+          "https://assets.invalid/generic.jpg"
+        ]
+      }
+    },
+    {
+      "id": "empty-size-never-selects-a-variant",
+      "item": {
+        "id": "piece-1",
+        "name": "Memory piece",
+        "price": 40,
+        "description": "Memory only",
+        "imageURLs": [
+          "https://assets.invalid/generic.jpg"
+        ],
+        "available": true,
+        "currency": "EUR",
+        "availableForSale": true,
+        "isArchived": false,
+        "isVisibleInApp": true,
+        "customImageOverride": "",
+        "variants": [
+          {
+            "id": "black-m",
+            "size": "M",
+            "color": "Black",
+            "price": 40,
+            "currency": "EUR",
+            "availableForSale": true,
+            "imageURLs": [
+              "https://assets.invalid/black-m.jpg"
+            ]
+          }
+        ]
+      },
+      "size": " ",
+      "color": "Black",
+      "expected": {
+        "colors": [
+          "Black"
+        ],
+        "sizes": [
+          "M"
+        ],
+        "retainedColor": "Black",
+        "retainedSize": "",
+        "previewID": null,
+        "previewPrice": null,
+        "previewCurrency": null,
+        "previewAvailable": null,
+        "colorImages": [
+          "https://assets.invalid/black-m.jpg"
+        ],
+        "genericImages": [
+          "https://assets.invalid/generic.jpg"
+        ]
+      }
+    }
+  ],
+  "purchaseCases": [
+    {
+      "id": "identical-source",
+      "shown": {
+        "id": "piece-1",
+        "name": "Memory piece",
+        "price": 40,
+        "description": "Memory only",
+        "imageURLs": [
+          "https://assets.invalid/generic.jpg"
+        ],
+        "available": true,
+        "currency": "EUR",
+        "availableForSale": true,
+        "isArchived": false,
+        "isVisibleInApp": true,
+        "customImageOverride": "",
+        "variants": [
+          {
+            "id": "black-m",
+            "size": "M",
+            "color": "Black",
+            "price": 40,
+            "currency": "EUR",
+            "availableForSale": true,
+            "imageURLs": [
+              "https://assets.invalid/black-m.jpg"
+            ]
+          }
+        ]
+      },
+      "current": {
+        "id": "piece-1",
+        "name": "Memory piece",
+        "price": 40,
+        "description": "Memory only",
+        "imageURLs": [
+          "https://assets.invalid/generic.jpg"
+        ],
+        "available": true,
+        "currency": "EUR",
+        "availableForSale": true,
+        "isArchived": false,
+        "isVisibleInApp": true,
+        "customImageOverride": "",
+        "variants": [
+          {
+            "id": "black-m",
+            "size": "M",
+            "color": "Black",
+            "price": 40,
+            "currency": "EUR",
+            "availableForSale": true,
+            "imageURLs": [
+              "https://assets.invalid/black-m.jpg"
+            ]
+          }
+        ]
+      },
+      "expected": true
+    },
+    {
+      "id": "normalized-currency-only",
+      "shown": {
+        "id": "piece-1",
+        "name": "Memory piece",
+        "price": 40,
+        "description": "Memory only",
+        "imageURLs": [
+          "https://assets.invalid/generic.jpg"
+        ],
+        "available": true,
+        "currency": "EUR",
+        "availableForSale": true,
+        "isArchived": false,
+        "isVisibleInApp": true,
+        "customImageOverride": "",
+        "variants": [
+          {
+            "id": "black-m",
+            "size": "M",
+            "color": "Black",
+            "price": 40,
+            "currency": "EUR",
+            "availableForSale": true,
+            "imageURLs": [
+              "https://assets.invalid/black-m.jpg"
+            ]
+          }
+        ]
+      },
+      "current": {
+        "id": "piece-1",
+        "name": "Memory piece",
+        "price": 40,
+        "description": "Memory only",
+        "imageURLs": [
+          "https://assets.invalid/generic.jpg"
+        ],
+        "available": true,
+        "currency": " eur ",
+        "availableForSale": true,
+        "isArchived": false,
+        "isVisibleInApp": true,
+        "customImageOverride": "",
+        "variants": [
+          {
+            "id": "black-m",
+            "size": "M",
+            "color": "Black",
+            "price": 40,
+            "currency": "EUR",
+            "availableForSale": true,
+            "imageURLs": [
+              "https://assets.invalid/black-m.jpg"
+            ]
+          }
+        ]
+      },
+      "expected": true
+    },
+    {
+      "id": "base-price-changed",
+      "shown": {
+        "id": "piece-1",
+        "name": "Memory piece",
+        "price": 40,
+        "description": "Memory only",
+        "imageURLs": [
+          "https://assets.invalid/generic.jpg"
+        ],
+        "available": true,
+        "currency": "EUR",
+        "availableForSale": true,
+        "isArchived": false,
+        "isVisibleInApp": true,
+        "customImageOverride": "",
+        "variants": [
+          {
+            "id": "black-m",
+            "size": "M",
+            "color": "Black",
+            "price": 40,
+            "currency": "EUR",
+            "availableForSale": true,
+            "imageURLs": [
+              "https://assets.invalid/black-m.jpg"
+            ]
+          }
+        ]
+      },
+      "current": {
+        "id": "piece-1",
+        "name": "Memory piece",
+        "price": 41,
+        "description": "Memory only",
+        "imageURLs": [
+          "https://assets.invalid/generic.jpg"
+        ],
+        "available": true,
+        "currency": "EUR",
+        "availableForSale": true,
+        "isArchived": false,
+        "isVisibleInApp": true,
+        "customImageOverride": "",
+        "variants": [
+          {
+            "id": "black-m",
+            "size": "M",
+            "color": "Black",
+            "price": 40,
+            "currency": "EUR",
+            "availableForSale": true,
+            "imageURLs": [
+              "https://assets.invalid/black-m.jpg"
+            ]
+          }
+        ]
+      },
+      "expected": false
+    },
+    {
+      "id": "currency-changed",
+      "shown": {
+        "id": "piece-1",
+        "name": "Memory piece",
+        "price": 40,
+        "description": "Memory only",
+        "imageURLs": [
+          "https://assets.invalid/generic.jpg"
+        ],
+        "available": true,
+        "currency": "EUR",
+        "availableForSale": true,
+        "isArchived": false,
+        "isVisibleInApp": true,
+        "customImageOverride": "",
+        "variants": [
+          {
+            "id": "black-m",
+            "size": "M",
+            "color": "Black",
+            "price": 40,
+            "currency": "EUR",
+            "availableForSale": true,
+            "imageURLs": [
+              "https://assets.invalid/black-m.jpg"
+            ]
+          }
+        ]
+      },
+      "current": {
+        "id": "piece-1",
+        "name": "Memory piece",
+        "price": 40,
+        "description": "Memory only",
+        "imageURLs": [
+          "https://assets.invalid/generic.jpg"
+        ],
+        "available": true,
+        "currency": "USD",
+        "availableForSale": true,
+        "isArchived": false,
+        "isVisibleInApp": true,
+        "customImageOverride": "",
+        "variants": [
+          {
+            "id": "black-m",
+            "size": "M",
+            "color": "Black",
+            "price": 40,
+            "currency": "EUR",
+            "availableForSale": true,
+            "imageURLs": [
+              "https://assets.invalid/black-m.jpg"
+            ]
+          }
+        ]
+      },
+      "expected": false
+    },
+    {
+      "id": "product-unavailable",
+      "shown": {
+        "id": "piece-1",
+        "name": "Memory piece",
+        "price": 40,
+        "description": "Memory only",
+        "imageURLs": [
+          "https://assets.invalid/generic.jpg"
+        ],
+        "available": true,
+        "currency": "EUR",
+        "availableForSale": true,
+        "isArchived": false,
+        "isVisibleInApp": true,
+        "customImageOverride": "",
+        "variants": [
+          {
+            "id": "black-m",
+            "size": "M",
+            "color": "Black",
+            "price": 40,
+            "currency": "EUR",
+            "availableForSale": true,
+            "imageURLs": [
+              "https://assets.invalid/black-m.jpg"
+            ]
+          }
+        ]
+      },
+      "current": {
+        "id": "piece-1",
+        "name": "Memory piece",
+        "price": 40,
+        "description": "Memory only",
+        "imageURLs": [
+          "https://assets.invalid/generic.jpg"
+        ],
+        "available": false,
+        "currency": "EUR",
+        "availableForSale": true,
+        "isArchived": false,
+        "isVisibleInApp": true,
+        "customImageOverride": "",
+        "variants": [
+          {
+            "id": "black-m",
+            "size": "M",
+            "color": "Black",
+            "price": 40,
+            "currency": "EUR",
+            "availableForSale": true,
+            "imageURLs": [
+              "https://assets.invalid/black-m.jpg"
+            ]
+          }
+        ]
+      },
+      "expected": false
+    },
+    {
+      "id": "product-not-for-sale",
+      "shown": {
+        "id": "piece-1",
+        "name": "Memory piece",
+        "price": 40,
+        "description": "Memory only",
+        "imageURLs": [
+          "https://assets.invalid/generic.jpg"
+        ],
+        "available": true,
+        "currency": "EUR",
+        "availableForSale": true,
+        "isArchived": false,
+        "isVisibleInApp": true,
+        "customImageOverride": "",
+        "variants": [
+          {
+            "id": "black-m",
+            "size": "M",
+            "color": "Black",
+            "price": 40,
+            "currency": "EUR",
+            "availableForSale": true,
+            "imageURLs": [
+              "https://assets.invalid/black-m.jpg"
+            ]
+          }
+        ]
+      },
+      "current": {
+        "id": "piece-1",
+        "name": "Memory piece",
+        "price": 40,
+        "description": "Memory only",
+        "imageURLs": [
+          "https://assets.invalid/generic.jpg"
+        ],
+        "available": true,
+        "currency": "EUR",
+        "availableForSale": false,
+        "isArchived": false,
+        "isVisibleInApp": true,
+        "customImageOverride": "",
+        "variants": [
+          {
+            "id": "black-m",
+            "size": "M",
+            "color": "Black",
+            "price": 40,
+            "currency": "EUR",
+            "availableForSale": true,
+            "imageURLs": [
+              "https://assets.invalid/black-m.jpg"
+            ]
+          }
+        ]
+      },
+      "expected": false
+    },
+    {
+      "id": "product-archived",
+      "shown": {
+        "id": "piece-1",
+        "name": "Memory piece",
+        "price": 40,
+        "description": "Memory only",
+        "imageURLs": [
+          "https://assets.invalid/generic.jpg"
+        ],
+        "available": true,
+        "currency": "EUR",
+        "availableForSale": true,
+        "isArchived": false,
+        "isVisibleInApp": true,
+        "customImageOverride": "",
+        "variants": [
+          {
+            "id": "black-m",
+            "size": "M",
+            "color": "Black",
+            "price": 40,
+            "currency": "EUR",
+            "availableForSale": true,
+            "imageURLs": [
+              "https://assets.invalid/black-m.jpg"
+            ]
+          }
+        ]
+      },
+      "current": {
+        "id": "piece-1",
+        "name": "Memory piece",
+        "price": 40,
+        "description": "Memory only",
+        "imageURLs": [
+          "https://assets.invalid/generic.jpg"
+        ],
+        "available": true,
+        "currency": "EUR",
+        "availableForSale": true,
+        "isArchived": true,
+        "isVisibleInApp": true,
+        "customImageOverride": "",
+        "variants": [
+          {
+            "id": "black-m",
+            "size": "M",
+            "color": "Black",
+            "price": 40,
+            "currency": "EUR",
+            "availableForSale": true,
+            "imageURLs": [
+              "https://assets.invalid/black-m.jpg"
+            ]
+          }
+        ]
+      },
+      "expected": false
+    },
+    {
+      "id": "product-hidden",
+      "shown": {
+        "id": "piece-1",
+        "name": "Memory piece",
+        "price": 40,
+        "description": "Memory only",
+        "imageURLs": [
+          "https://assets.invalid/generic.jpg"
+        ],
+        "available": true,
+        "currency": "EUR",
+        "availableForSale": true,
+        "isArchived": false,
+        "isVisibleInApp": true,
+        "customImageOverride": "",
+        "variants": [
+          {
+            "id": "black-m",
+            "size": "M",
+            "color": "Black",
+            "price": 40,
+            "currency": "EUR",
+            "availableForSale": true,
+            "imageURLs": [
+              "https://assets.invalid/black-m.jpg"
+            ]
+          }
+        ]
+      },
+      "current": {
+        "id": "piece-1",
+        "name": "Memory piece",
+        "price": 40,
+        "description": "Memory only",
+        "imageURLs": [
+          "https://assets.invalid/generic.jpg"
+        ],
+        "available": true,
+        "currency": "EUR",
+        "availableForSale": true,
+        "isArchived": false,
+        "isVisibleInApp": false,
+        "customImageOverride": "",
+        "variants": [
+          {
+            "id": "black-m",
+            "size": "M",
+            "color": "Black",
+            "price": 40,
+            "currency": "EUR",
+            "availableForSale": true,
+            "imageURLs": [
+              "https://assets.invalid/black-m.jpg"
+            ]
+          }
+        ]
+      },
+      "expected": false
+    },
+    {
+      "id": "variant-price-changed",
+      "shown": {
+        "id": "piece-1",
+        "name": "Memory piece",
+        "price": 40,
+        "description": "Memory only",
+        "imageURLs": [
+          "https://assets.invalid/generic.jpg"
+        ],
+        "available": true,
+        "currency": "EUR",
+        "availableForSale": true,
+        "isArchived": false,
+        "isVisibleInApp": true,
+        "customImageOverride": "",
+        "variants": [
+          {
+            "id": "black-m",
+            "size": "M",
+            "color": "Black",
+            "price": 40,
+            "currency": "EUR",
+            "availableForSale": true,
+            "imageURLs": [
+              "https://assets.invalid/black-m.jpg"
+            ]
+          }
+        ]
+      },
+      "current": {
+        "id": "piece-1",
+        "name": "Memory piece",
+        "price": 40,
+        "description": "Memory only",
+        "imageURLs": [
+          "https://assets.invalid/generic.jpg"
+        ],
+        "available": true,
+        "currency": "EUR",
+        "availableForSale": true,
+        "isArchived": false,
+        "isVisibleInApp": true,
+        "customImageOverride": "",
+        "variants": [
+          {
+            "id": "black-m",
+            "size": "M",
+            "color": "Black",
+            "price": 42,
+            "currency": "EUR",
+            "availableForSale": true,
+            "imageURLs": [
+              "https://assets.invalid/black-m.jpg"
+            ]
+          }
+        ]
+      },
+      "expected": false
+    },
+    {
+      "id": "variant-id-changed",
+      "shown": {
+        "id": "piece-1",
+        "name": "Memory piece",
+        "price": 40,
+        "description": "Memory only",
+        "imageURLs": [
+          "https://assets.invalid/generic.jpg"
+        ],
+        "available": true,
+        "currency": "EUR",
+        "availableForSale": true,
+        "isArchived": false,
+        "isVisibleInApp": true,
+        "customImageOverride": "",
+        "variants": [
+          {
+            "id": "black-m",
+            "size": "M",
+            "color": "Black",
+            "price": 40,
+            "currency": "EUR",
+            "availableForSale": true,
+            "imageURLs": [
+              "https://assets.invalid/black-m.jpg"
+            ]
+          }
+        ]
+      },
+      "current": {
+        "id": "piece-1",
+        "name": "Memory piece",
+        "price": 40,
+        "description": "Memory only",
+        "imageURLs": [
+          "https://assets.invalid/generic.jpg"
+        ],
+        "available": true,
+        "currency": "EUR",
+        "availableForSale": true,
+        "isArchived": false,
+        "isVisibleInApp": true,
+        "customImageOverride": "",
+        "variants": [
+          {
+            "id": "new-id",
+            "size": "M",
+            "color": "Black",
+            "price": 40,
+            "currency": "EUR",
+            "availableForSale": true,
+            "imageURLs": [
+              "https://assets.invalid/new-id.jpg"
+            ]
+          }
+        ]
+      },
+      "expected": false
+    },
+    {
+      "id": "variant-currency-changed",
+      "shown": {
+        "id": "piece-1",
+        "name": "Memory piece",
+        "price": 40,
+        "description": "Memory only",
+        "imageURLs": [
+          "https://assets.invalid/generic.jpg"
+        ],
+        "available": true,
+        "currency": "EUR",
+        "availableForSale": true,
+        "isArchived": false,
+        "isVisibleInApp": true,
+        "customImageOverride": "",
+        "variants": [
+          {
+            "id": "black-m",
+            "size": "M",
+            "color": "Black",
+            "price": 40,
+            "currency": "EUR",
+            "availableForSale": true,
+            "imageURLs": [
+              "https://assets.invalid/black-m.jpg"
+            ]
+          }
+        ]
+      },
+      "current": {
+        "id": "piece-1",
+        "name": "Memory piece",
+        "price": 40,
+        "description": "Memory only",
+        "imageURLs": [
+          "https://assets.invalid/generic.jpg"
+        ],
+        "available": true,
+        "currency": "EUR",
+        "availableForSale": true,
+        "isArchived": false,
+        "isVisibleInApp": true,
+        "customImageOverride": "",
+        "variants": [
+          {
+            "id": "black-m",
+            "size": "M",
+            "color": "Black",
+            "price": 40,
+            "currency": "USD",
+            "availableForSale": true,
+            "imageURLs": [
+              "https://assets.invalid/black-m.jpg"
+            ]
+          }
+        ]
+      },
+      "expected": false
+    },
+    {
+      "id": "variant-availability-changed",
+      "shown": {
+        "id": "piece-1",
+        "name": "Memory piece",
+        "price": 40,
+        "description": "Memory only",
+        "imageURLs": [
+          "https://assets.invalid/generic.jpg"
+        ],
+        "available": true,
+        "currency": "EUR",
+        "availableForSale": true,
+        "isArchived": false,
+        "isVisibleInApp": true,
+        "customImageOverride": "",
+        "variants": [
+          {
+            "id": "black-m",
+            "size": "M",
+            "color": "Black",
+            "price": 40,
+            "currency": "EUR",
+            "availableForSale": true,
+            "imageURLs": [
+              "https://assets.invalid/black-m.jpg"
+            ]
+          }
+        ]
+      },
+      "current": {
+        "id": "piece-1",
+        "name": "Memory piece",
+        "price": 40,
+        "description": "Memory only",
+        "imageURLs": [
+          "https://assets.invalid/generic.jpg"
+        ],
+        "available": true,
+        "currency": "EUR",
+        "availableForSale": true,
+        "isArchived": false,
+        "isVisibleInApp": true,
+        "customImageOverride": "",
+        "variants": [
+          {
+            "id": "black-m",
+            "size": "M",
+            "color": "Black",
+            "price": 40,
+            "currency": "EUR",
+            "availableForSale": false,
+            "imageURLs": [
+              "https://assets.invalid/black-m.jpg"
+            ]
+          }
+        ]
+      },
+      "expected": false
+    },
+    {
+      "id": "nil-product-id",
+      "shown": {
+        "id": null,
+        "name": "Memory piece",
+        "price": 40,
+        "description": "Memory only",
+        "imageURLs": [
+          "https://assets.invalid/generic.jpg"
+        ],
+        "available": true,
+        "currency": "EUR",
+        "availableForSale": true,
+        "isArchived": false,
+        "isVisibleInApp": true,
+        "customImageOverride": "",
+        "variants": [
+          {
+            "id": "black-m",
+            "size": "M",
+            "color": "Black",
+            "price": 40,
+            "currency": "EUR",
+            "availableForSale": true,
+            "imageURLs": [
+              "https://assets.invalid/black-m.jpg"
+            ]
+          }
+        ]
+      },
+      "current": {
+        "id": null,
+        "name": "Memory piece",
+        "price": 40,
+        "description": "Memory only",
+        "imageURLs": [
+          "https://assets.invalid/generic.jpg"
+        ],
+        "available": true,
+        "currency": "EUR",
+        "availableForSale": true,
+        "isArchived": false,
+        "isVisibleInApp": true,
+        "customImageOverride": "",
+        "variants": [
+          {
+            "id": "black-m",
+            "size": "M",
+            "color": "Black",
+            "price": 40,
+            "currency": "EUR",
+            "availableForSale": true,
+            "imageURLs": [
+              "https://assets.invalid/black-m.jpg"
+            ]
+          }
+        ]
+      },
+      "expected": false
+    },
+    {
+      "id": "empty-product-id",
+      "shown": {
+        "id": "",
+        "name": "Memory piece",
+        "price": 40,
+        "description": "Memory only",
+        "imageURLs": [
+          "https://assets.invalid/generic.jpg"
+        ],
+        "available": true,
+        "currency": "EUR",
+        "availableForSale": true,
+        "isArchived": false,
+        "isVisibleInApp": true,
+        "customImageOverride": "",
+        "variants": [
+          {
+            "id": "black-m",
+            "size": "M",
+            "color": "Black",
+            "price": 40,
+            "currency": "EUR",
+            "availableForSale": true,
+            "imageURLs": [
+              "https://assets.invalid/black-m.jpg"
+            ]
+          }
+        ]
+      },
+      "current": {
+        "id": "",
+        "name": "Memory piece",
+        "price": 40,
+        "description": "Memory only",
+        "imageURLs": [
+          "https://assets.invalid/generic.jpg"
+        ],
+        "available": true,
+        "currency": "EUR",
+        "availableForSale": true,
+        "isArchived": false,
+        "isVisibleInApp": true,
+        "customImageOverride": "",
+        "variants": [
+          {
+            "id": "black-m",
+            "size": "M",
+            "color": "Black",
+            "price": 40,
+            "currency": "EUR",
+            "availableForSale": true,
+            "imageURLs": [
+              "https://assets.invalid/black-m.jpg"
+            ]
+          }
+        ]
+      },
+      "expected": false
+    },
+    {
+      "id": "blank-product-id",
+      "shown": {
+        "id": " ",
+        "name": "Memory piece",
+        "price": 40,
+        "description": "Memory only",
+        "imageURLs": [
+          "https://assets.invalid/generic.jpg"
+        ],
+        "available": true,
+        "currency": "EUR",
+        "availableForSale": true,
+        "isArchived": false,
+        "isVisibleInApp": true,
+        "customImageOverride": "",
+        "variants": [
+          {
+            "id": "black-m",
+            "size": "M",
+            "color": "Black",
+            "price": 40,
+            "currency": "EUR",
+            "availableForSale": true,
+            "imageURLs": [
+              "https://assets.invalid/black-m.jpg"
+            ]
+          }
+        ]
+      },
+      "current": {
+        "id": " ",
+        "name": "Memory piece",
+        "price": 40,
+        "description": "Memory only",
+        "imageURLs": [
+          "https://assets.invalid/generic.jpg"
+        ],
+        "available": true,
+        "currency": "EUR",
+        "availableForSale": true,
+        "isArchived": false,
+        "isVisibleInApp": true,
+        "customImageOverride": "",
+        "variants": [
+          {
+            "id": "black-m",
+            "size": "M",
+            "color": "Black",
+            "price": 40,
+            "currency": "EUR",
+            "availableForSale": true,
+            "imageURLs": [
+              "https://assets.invalid/black-m.jpg"
+            ]
+          }
+        ]
+      },
+      "expected": false
+    },
+    {
+      "id": "different-product-id",
+      "shown": {
+        "id": "piece-1",
+        "name": "Memory piece",
+        "price": 40,
+        "description": "Memory only",
+        "imageURLs": [
+          "https://assets.invalid/generic.jpg"
+        ],
+        "available": true,
+        "currency": "EUR",
+        "availableForSale": true,
+        "isArchived": false,
+        "isVisibleInApp": true,
+        "customImageOverride": "",
+        "variants": [
+          {
+            "id": "black-m",
+            "size": "M",
+            "color": "Black",
+            "price": 40,
+            "currency": "EUR",
+            "availableForSale": true,
+            "imageURLs": [
+              "https://assets.invalid/black-m.jpg"
+            ]
+          }
+        ]
+      },
+      "current": {
+        "id": "piece-2",
+        "name": "Memory piece",
+        "price": 40,
+        "description": "Memory only",
+        "imageURLs": [
+          "https://assets.invalid/generic.jpg"
+        ],
+        "available": true,
+        "currency": "EUR",
+        "availableForSale": true,
+        "isArchived": false,
+        "isVisibleInApp": true,
+        "customImageOverride": "",
+        "variants": [
+          {
+            "id": "black-m",
+            "size": "M",
+            "color": "Black",
+            "price": 40,
+            "currency": "EUR",
+            "availableForSale": true,
+            "imageURLs": [
+              "https://assets.invalid/black-m.jpg"
+            ]
+          }
+        ]
+      },
+      "expected": false
+    },
+    {
+      "id": "metadata-only-refresh-allowed",
+      "shown": {
+        "id": "piece-1",
+        "name": "Memory piece",
+        "price": 40,
+        "description": "Memory only",
+        "imageURLs": [
+          "https://assets.invalid/generic.jpg"
+        ],
+        "available": true,
+        "currency": "EUR",
+        "availableForSale": true,
+        "isArchived": false,
+        "isVisibleInApp": true,
+        "customImageOverride": "",
+        "variants": [
+          {
+            "id": "black-m",
+            "size": "M",
+            "color": "Black",
+            "price": 40,
+            "currency": "EUR",
+            "availableForSale": true,
+            "imageURLs": [
+              "https://assets.invalid/black-m.jpg"
+            ]
+          }
+        ]
+      },
+      "current": {
+        "id": "piece-1",
+        "name": "New campaign title",
+        "price": 40,
+        "description": "Updated copy",
+        "imageURLs": [
+          "https://assets.invalid/new-generic.jpg"
+        ],
+        "available": true,
+        "currency": "EUR",
+        "availableForSale": true,
+        "isArchived": false,
+        "isVisibleInApp": true,
+        "customImageOverride": "https://assets.invalid/campaign.jpg",
+        "variants": [
+          {
+            "id": "black-m",
+            "size": "M",
+            "color": "Black",
+            "price": 40,
+            "currency": "EUR",
+            "availableForSale": true,
+            "imageURLs": [
+              "https://assets.invalid/black-m.jpg"
+            ]
+          }
+        ],
+        "customBadge": "New",
+        "categoryId": "new-category",
+        "featured": true,
+        "sortOrder": 9
+      },
+      "expected": true
+    }
+  ],
+  "cartCases": [
+    {
+      "id": "finite-unit-price-times-ten-overflows",
+      "oldItem": {
+        "id": "piece-1",
+        "name": "Memory huge piece",
+        "price": 1e+308,
+        "description": "Synthetic finite overflow boundary",
+        "imageURLs": [],
+        "available": true,
+        "currency": "EUR",
+        "availableForSale": true,
+        "isArchived": false,
+        "isVisibleInApp": true,
+        "customImageOverride": "",
+        "variants": [
+          {
+            "id": "black-m",
+            "size": "M",
+            "color": "Black",
+            "price": 1e+308,
+            "currency": "EUR",
+            "availableForSale": true,
+            "imageURLs": []
+          }
+        ]
+      },
+      "currentItem": {
+        "id": "piece-1",
+        "name": "Memory huge piece",
+        "price": 1e+308,
+        "description": "Synthetic finite overflow boundary",
+        "imageURLs": [],
+        "available": true,
+        "currency": "EUR",
+        "availableForSale": true,
+        "isArchived": false,
+        "isVisibleInApp": true,
+        "customImageOverride": "",
+        "variants": [
+          {
+            "id": "black-m",
+            "size": "M",
+            "color": "Black",
+            "price": 1e+308,
+            "currency": "EUR",
+            "availableForSale": true,
+            "imageURLs": []
+          }
+        ]
+      },
+      "oldUnitPrice": 1e+308,
+      "size": "M",
+      "color": "Black",
+      "initiallyEmpty": true,
+      "quantity": 0,
+      "addQuantity": 10,
+      "expected": "blocked"
+    },
+    {
+      "id": "huge-but-finite-single-price-is-not-silently-repriced",
+      "oldItem": {
+        "id": "piece-1",
+        "name": "Memory huge piece",
+        "price": 1e+308,
+        "description": "Synthetic finite overflow boundary",
+        "imageURLs": [],
+        "available": true,
+        "currency": "EUR",
+        "availableForSale": true,
+        "isArchived": false,
+        "isVisibleInApp": true,
+        "customImageOverride": "",
+        "variants": [
+          {
+            "id": "black-m",
+            "size": "M",
+            "color": "Black",
+            "price": 1e+308,
+            "currency": "EUR",
+            "availableForSale": true,
+            "imageURLs": []
+          }
+        ]
+      },
+      "currentItem": {
+        "id": "piece-1",
+        "name": "Memory huge piece",
+        "price": 1e+308,
+        "description": "Synthetic finite overflow boundary",
+        "imageURLs": [],
+        "available": true,
+        "currency": "EUR",
+        "availableForSale": true,
+        "isArchived": false,
+        "isVisibleInApp": true,
+        "customImageOverride": "",
+        "variants": [
+          {
+            "id": "black-m",
+            "size": "M",
+            "color": "Black",
+            "price": 1e+308,
+            "currency": "EUR",
+            "availableForSale": true,
+            "imageURLs": []
+          }
+        ]
+      },
+      "oldUnitPrice": 1e+308,
+      "size": "M",
+      "color": "Black",
+      "initiallyEmpty": true,
+      "quantity": 0,
+      "addQuantity": 1,
+      "expected": "added"
+    },
+    {
+      "id": "prospective-merged-line-overflows",
+      "oldItem": {
+        "id": "piece-1",
+        "name": "Memory huge piece",
+        "price": 1e+308,
+        "description": "Synthetic finite overflow boundary",
+        "imageURLs": [],
+        "available": true,
+        "currency": "EUR",
+        "availableForSale": true,
+        "isArchived": false,
+        "isVisibleInApp": true,
+        "customImageOverride": "",
+        "variants": [
+          {
+            "id": "black-m",
+            "size": "M",
+            "color": "Black",
+            "price": 1e+308,
+            "currency": "EUR",
+            "availableForSale": true,
+            "imageURLs": []
+          }
+        ]
+      },
+      "currentItem": {
+        "id": "piece-1",
+        "name": "Memory huge piece",
+        "price": 1e+308,
+        "description": "Synthetic finite overflow boundary",
+        "imageURLs": [],
+        "available": true,
+        "currency": "EUR",
+        "availableForSale": true,
+        "isArchived": false,
+        "isVisibleInApp": true,
+        "customImageOverride": "",
+        "variants": [
+          {
+            "id": "black-m",
+            "size": "M",
+            "color": "Black",
+            "price": 1e+308,
+            "currency": "EUR",
+            "availableForSale": true,
+            "imageURLs": []
+          }
+        ]
+      },
+      "oldUnitPrice": 1e+308,
+      "size": "M",
+      "color": "Black",
+      "initiallyEmpty": false,
+      "quantity": 1,
+      "addQuantity": 1,
+      "expected": "blocked"
+    },
+    {
+      "id": "same-price-merge-keeps-original-input",
+      "oldItem": {
+        "id": "piece-1",
+        "name": "Memory piece",
+        "price": 40,
+        "description": "Memory only",
+        "imageURLs": [
+          "https://assets.invalid/generic.jpg"
+        ],
+        "available": true,
+        "currency": "EUR",
+        "availableForSale": true,
+        "isArchived": false,
+        "isVisibleInApp": true,
+        "customImageOverride": "",
+        "variants": [
+          {
+            "id": "black-m",
+            "size": "M",
+            "color": "Black",
+            "price": 40,
+            "currency": "EUR",
+            "availableForSale": true,
+            "imageURLs": [
+              "https://assets.invalid/black-m.jpg"
+            ]
+          }
+        ]
+      },
+      "currentItem": {
+        "id": "piece-1",
+        "name": "Memory piece",
+        "price": 40,
+        "description": "Memory only",
+        "imageURLs": [
+          "https://assets.invalid/generic.jpg"
+        ],
+        "available": true,
+        "currency": "EUR",
+        "availableForSale": true,
+        "isArchived": false,
+        "isVisibleInApp": true,
+        "customImageOverride": "",
+        "variants": [
+          {
+            "id": "black-m",
+            "size": "M",
+            "color": "Black",
+            "price": 40,
+            "currency": "EUR",
+            "availableForSale": true,
+            "imageURLs": [
+              "https://assets.invalid/black-m.jpg"
+            ]
+          }
+        ]
+      },
+      "oldUnitPrice": 40,
+      "size": "M",
+      "color": "Black",
+      "quantity": 2,
+      "addQuantity": 3,
+      "expected": "merged"
+    },
+    {
+      "id": "changed-variant-price-blocked",
+      "oldItem": {
+        "id": "piece-1",
+        "name": "Memory piece",
+        "price": 40,
+        "description": "Memory only",
+        "imageURLs": [
+          "https://assets.invalid/generic.jpg"
+        ],
+        "available": true,
+        "currency": "EUR",
+        "availableForSale": true,
+        "isArchived": false,
+        "isVisibleInApp": true,
+        "customImageOverride": "",
+        "variants": [
+          {
+            "id": "black-m",
+            "size": "M",
+            "color": "Black",
+            "price": 40,
+            "currency": "EUR",
+            "availableForSale": true,
+            "imageURLs": [
+              "https://assets.invalid/black-m.jpg"
+            ]
+          }
+        ]
+      },
+      "currentItem": {
+        "id": "piece-1",
+        "name": "Memory piece",
+        "price": 40,
+        "description": "Memory only",
+        "imageURLs": [
+          "https://assets.invalid/generic.jpg"
+        ],
+        "available": true,
+        "currency": "EUR",
+        "availableForSale": true,
+        "isArchived": false,
+        "isVisibleInApp": true,
+        "customImageOverride": "",
+        "variants": [
+          {
+            "id": "black-m",
+            "size": "M",
+            "color": "Black",
+            "price": 42,
+            "currency": "EUR",
+            "availableForSale": true,
+            "imageURLs": [
+              "https://assets.invalid/black-m.jpg"
+            ]
+          }
+        ]
+      },
+      "oldUnitPrice": 40,
+      "size": "M",
+      "color": "Black",
+      "quantity": 2,
+      "addQuantity": 3,
+      "expected": "priceChanged"
+    },
+    {
+      "id": "changed-currency-blocked",
+      "oldItem": {
+        "id": "piece-1",
+        "name": "Memory piece",
+        "price": 40,
+        "description": "Memory only",
+        "imageURLs": [
+          "https://assets.invalid/generic.jpg"
+        ],
+        "available": true,
+        "currency": "EUR",
+        "availableForSale": true,
+        "isArchived": false,
+        "isVisibleInApp": true,
+        "customImageOverride": "",
+        "variants": [
+          {
+            "id": "black-m",
+            "size": "M",
+            "color": "Black",
+            "price": 40,
+            "currency": "EUR",
+            "availableForSale": true,
+            "imageURLs": [
+              "https://assets.invalid/black-m.jpg"
+            ]
+          }
+        ]
+      },
+      "currentItem": {
+        "id": "piece-1",
+        "name": "Memory piece",
+        "price": 40,
+        "description": "Memory only",
+        "imageURLs": [
+          "https://assets.invalid/generic.jpg"
+        ],
+        "available": true,
+        "currency": "USD",
+        "availableForSale": true,
+        "isArchived": false,
+        "isVisibleInApp": true,
+        "customImageOverride": "",
+        "variants": [
+          {
+            "id": "black-m",
+            "size": "M",
+            "color": "Black",
+            "price": 40,
+            "currency": "USD",
+            "availableForSale": true,
+            "imageURLs": [
+              "https://assets.invalid/black-m.jpg"
+            ]
+          }
+        ]
+      },
+      "oldUnitPrice": 40,
+      "size": "M",
+      "color": "Black",
+      "quantity": 2,
+      "addQuantity": 3,
+      "expected": "priceChanged"
+    },
+    {
+      "id": "legacy-base-price-change-blocked",
+      "oldItem": {
+        "id": "piece-1",
+        "name": "Memory piece",
+        "price": 40,
+        "description": "Memory only",
+        "imageURLs": [
+          "https://assets.invalid/generic.jpg"
+        ],
+        "available": true,
+        "currency": "EUR",
+        "availableForSale": true,
+        "isArchived": false,
+        "isVisibleInApp": true,
+        "customImageOverride": "",
+        "variants": []
+      },
+      "currentItem": {
+        "id": "piece-1",
+        "name": "Memory piece",
+        "price": 41,
+        "description": "Memory only",
+        "imageURLs": [
+          "https://assets.invalid/generic.jpg"
+        ],
+        "available": true,
+        "currency": "EUR",
+        "availableForSale": true,
+        "isArchived": false,
+        "isVisibleInApp": true,
+        "customImageOverride": "",
+        "variants": []
+      },
+      "oldUnitPrice": null,
+      "size": "M",
+      "color": "Black",
+      "quantity": 2,
+      "addQuantity": 3,
+      "expected": "priceChanged"
+    },
+    {
+      "id": "normalized-currency-merge-allowed",
+      "oldItem": {
+        "id": "piece-1",
+        "name": "Memory piece",
+        "price": 40,
+        "description": "Memory only",
+        "imageURLs": [
+          "https://assets.invalid/generic.jpg"
+        ],
+        "available": true,
+        "currency": "EUR",
+        "availableForSale": true,
+        "isArchived": false,
+        "isVisibleInApp": true,
+        "customImageOverride": "",
+        "variants": [
+          {
+            "id": "black-m",
+            "size": "M",
+            "color": "Black",
+            "price": 40,
+            "currency": "EUR",
+            "availableForSale": true,
+            "imageURLs": [
+              "https://assets.invalid/black-m.jpg"
+            ]
+          }
+        ]
+      },
+      "currentItem": {
+        "id": "piece-1",
+        "name": "Memory piece",
+        "price": 40,
+        "description": "Memory only",
+        "imageURLs": [
+          "https://assets.invalid/generic.jpg"
+        ],
+        "available": true,
+        "currency": " eur ",
+        "availableForSale": true,
+        "isArchived": false,
+        "isVisibleInApp": true,
+        "customImageOverride": "",
+        "variants": [
+          {
+            "id": "black-m",
+            "size": "M",
+            "color": "Black",
+            "price": 40,
+            "currency": " eur ",
+            "availableForSale": true,
+            "imageURLs": [
+              "https://assets.invalid/black-m.jpg"
+            ]
+          }
+        ]
+      },
+      "oldUnitPrice": 40,
+      "size": "M",
+      "color": "Black",
+      "quantity": 2,
+      "addQuantity": 3,
+      "expected": "merged"
+    },
+    {
+      "id": "metadata-refresh-merge-allowed",
+      "oldItem": {
+        "id": "piece-1",
+        "name": "Memory piece",
+        "price": 40,
+        "description": "Memory only",
+        "imageURLs": [
+          "https://assets.invalid/generic.jpg"
+        ],
+        "available": true,
+        "currency": "EUR",
+        "availableForSale": true,
+        "isArchived": false,
+        "isVisibleInApp": true,
+        "customImageOverride": "",
+        "variants": [
+          {
+            "id": "black-m",
+            "size": "M",
+            "color": "Black",
+            "price": 40,
+            "currency": "EUR",
+            "availableForSale": true,
+            "imageURLs": [
+              "https://assets.invalid/black-m.jpg"
+            ]
+          }
+        ]
+      },
+      "currentItem": {
+        "id": "piece-1",
+        "name": "New campaign",
+        "price": 40,
+        "description": "New copy",
+        "imageURLs": [
+          "https://assets.invalid/generic.jpg"
+        ],
+        "available": true,
+        "currency": "EUR",
+        "availableForSale": true,
+        "isArchived": false,
+        "isVisibleInApp": true,
+        "customImageOverride": "",
+        "variants": [
+          {
+            "id": "black-m",
+            "size": "M",
+            "color": "Black",
+            "price": 40,
+            "currency": "EUR",
+            "availableForSale": true,
+            "imageURLs": [
+              "https://assets.invalid/black-m.jpg"
+            ]
+          }
+        ]
+      },
+      "oldUnitPrice": 40,
+      "size": "M",
+      "color": "Black",
+      "quantity": 2,
+      "addQuantity": 3,
+      "expected": "merged"
+    }
+  ]
+}

@@ -30,7 +30,9 @@ struct MusicFocusWork: View {
               url.scheme?.lowercased() == "https", url.host != nil, url.user == nil else { return false }
         return true
     }
-    private var waiting: Bool { hasPreview && isRequested && !isPlaying && !isPaused && !needsRetry }
+    private var activity: MusicPreviewActivityPresentation {
+        .resolve(requested: isRequested, playing: isPlaying, paused: isPaused, failed: needsRetry)
+    }
     private var actionTitle: String {
         if !hasPreview { return AppLocalized.text("music.scene.original", fallback: "Original öffnen") }
         return AppLocalized.text(needsRetry ? "music.player.retry" :
@@ -85,6 +87,9 @@ struct MusicFocusWork: View {
                     }
                     .fixedSize(horizontal: false, vertical: true)
                     Spacer(minLength: 0)
+                    if hasPreview {
+                        MusicPreviewActivityIndicator(activity: activity, colorScheme: colorScheme)
+                    }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .foregroundStyle(AppColors.text(for: colorScheme))
@@ -109,14 +114,9 @@ struct MusicFocusWork: View {
             Circle().fill(canActivate ? material.surface : AppColors.secondaryBackground(for: colorScheme))
                 .modifier(MusicWorkTransportFinish(rim: canActivate ? material.foreground : AppColors.secondaryText(for: colorScheme),
                     active: hasPreview && canActivate && isRequested && !isPaused && !needsRetry, enabled: canActivate))
-            if waiting {
-                ProgressView().tint(material.foreground)
-                Image(systemName: "pause.fill").font(.system(size: 8, weight: .bold))
-            } else {
-                Image(systemName: !hasPreview ? "arrow.up.right" :
-                    (needsRetry ? "arrow.clockwise" : (isRequested && !isPaused ? "pause.fill" : "play.fill")))
-                    .font(.system(size: MusicFocusWorkTokens.transportIconSize, weight: .semibold))
-            }
+            Image(systemName: !hasPreview ? "arrow.up.right" :
+                (needsRetry ? "arrow.clockwise" : (isRequested && !isPaused ? "pause.fill" : "play.fill")))
+                .font(.system(size: MusicFocusWorkTokens.transportIconSize, weight: .semibold))
         }
         .foregroundStyle(canActivate ? material.foreground : AppColors.secondaryText(for: colorScheme))
         .frame(width: MusicFocusWorkTokens.transportSize, height: MusicFocusWorkTokens.transportSize)

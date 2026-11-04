@@ -346,12 +346,12 @@ struct ShopView: View {
                 .onChange(of: selectedCollabLaneID) { _, _ in piecePage = 0 }
                 .onChange(of: pieceSearch) { _, _ in piecePage = 0 }
                 .onChange(of: viewModel.merchandiseItems.map(\.id)) { _, _ in piecePage = 0 }
-                .onChange(of: authManager.userSession?.id) { _, _ in hasCartAcknowledgement = false }
+                .onChange(of: authManager.currentSessionIdentity) { _, _ in hasCartAcknowledgement = false }
                 .sheet(item: $selectedItem) { item in
                     NavigationStack {
-                        MerchandiseDetailView(
-                            item: item,
-                            storeIsOpen: viewModel.isStoreOpen,
+                        ShopProductDetailDestination(
+                            selectedItem: item,
+                            viewModel: viewModel,
                             onOpenCart: onOpenCart,
                             onAddedToCart: { hasCartAcknowledgement = true }
                         )

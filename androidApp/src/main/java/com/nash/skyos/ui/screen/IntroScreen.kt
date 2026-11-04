@@ -2,10 +2,19 @@ package com.nash.skyos.ui.screen
 
 import android.net.Uri
 import androidx.compose.foundation.background
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -16,10 +25,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -46,7 +57,7 @@ fun IntroScreen(
 ) {
     val context = LocalContext.current
     val playbackLifecycleState by androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle.currentStateFlow.collectAsState()
-    val mediaIsVisible = playbackLifecycleState.isAtLeast(androidx.lifecycle.Lifecycle.State.STARTED)
+    val mediaIsVisible = playbackLifecycleState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)
     val mediaContext = remember(context) { context.mediaAttributionContext() }
     val currentOnFinished = rememberUpdatedState(onFinished)
     var hasFinished by remember { mutableStateOf(false) }
@@ -55,7 +66,7 @@ fun IntroScreen(
     }
     val player = remember(mediaContext, uri) {
         ExoPlayer.Builder(mediaContext).build().apply {
-            setMediaItem(MediaItem.fromUri(uri))
+            setMediaItem(MediaItem.Builder().setMediaId("intro.launch").setUri(uri).build())
             setAudioAttributes(
                 AudioAttributes.Builder()
                     .setUsage(C.USAGE_MEDIA)
@@ -70,37 +81,53 @@ fun IntroScreen(
             prepare()
         }
     }
-    val finishOnce = remember(currentOnFinished.value) {
+    val alive = remember(player) { java.util.concurrent.atomic.AtomicBoolean(true) }
+    var playbackRequested by rememberSaveable { mutableStateOf(true) }
+    val currentIntroSource = { alive.get() && player.currentMediaItem?.mediaId == "intro.launch" &&
+        player.currentMediaItem?.localConfiguration?.uri == uri }
+    val finishOnce = remember(player, uri) {
         {
-            if (!hasFinished) {
+            if (currentIntroSource() && !hasFinished) {
                 hasFinished = true
+                playbackRequested = false
+                player.pause()
                 currentOnFinished.value()
             }
         }
     }
+    com.nash.skyos.ui.component.OneShotMediaPlaybackLifecycle(player, uri, currentIntroSource, finishOnce)
+    com.nash.skyos.ui.component.NativeVideoMediaOwnershipLifecycle(player, uri, currentIntroSource,
+        capture = finishOnce, isMediaVisible = playbackRequested && mediaIsVisible)
+    androidx.lifecycle.compose.LifecycleEventEffect(androidx.lifecycle.Lifecycle.Event.ON_PAUSE) { finishOnce() }
 
     DisposableEffect(player) {
+        var disposed = false
         val listener = object : Player.Listener {
             override fun onPlaybackStateChanged(playbackState: Int) {
-                if (playbackState == Player.STATE_ENDED) {
+                if (!disposed && playbackState == Player.STATE_ENDED && player.playbackState == playbackState) {
                     finishOnce()
                 }
             }
 
             override fun onPlayerError(error: PlaybackException) {
-                finishOnce()
+                if (!disposed && player.playerError === error) finishOnce()
             }
         }
 
         player.addListener(listener)
         onDispose {
+            disposed = true
+            alive.set(false)
             player.removeListener(listener)
             player.release()
         }
     }
 
-    LaunchedEffect(player, mediaIsVisible) {
-        if (mediaIsVisible) player.play() else player.pause()
+    LaunchedEffect(player, mediaIsVisible, playbackRequested) {
+        if (mediaIsVisible && playbackRequested) player.play() else {
+            player.pause()
+            if (!playbackRequested) finishOnce()
+        }
     }
 
     LaunchedEffect(player) {
@@ -124,18 +151,27 @@ fun IntroScreen(
             },
         )
 
+        Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(
+            Color.Black.copy(alpha = 0.10f), Color.Transparent, Color.Black.copy(alpha = 0.18f),
+        ))))
+
         TextButton(
             onClick = finishOnce,
+            colors = ButtonDefaults.textButtonColors(containerColor = Color.Black.copy(alpha = 0.46f),
+                contentColor = Color.White.copy(alpha = 0.94f)),
+            border = BorderStroke(1.dp, Color.White.copy(alpha = 0.20f)),
             modifier = Modifier
                 .align(Alignment.TopEnd)
-                .statusBarsPadding()
+                .safeDrawingPadding()
                 .padding(top = 8.dp, end = 12.dp)
+                .heightIn(min = 48.dp)
                 .testTag("launch.intro.close"),
         ) {
-            Text(
-                text = stringResource(R.string.common_close),
-                color = Color.White,
-            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Default.Close, contentDescription = null)
+                Spacer(Modifier.width(6.dp))
+                Text(text = stringResource(R.string.common_close))
+            }
         }
     }
 }

@@ -40,11 +40,11 @@ final class SupportConversationStore: ObservableObject {
             guard identity == generation else { return }
             update(page, older: older)
         }
-        catch is CancellationError { if identity == generation { canSend = false; messages = [] } }
+        catch is CancellationError { if identity == generation { canSend = false; messages = []; cursor = nil } }
         catch {
             guard identity == generation else { return }
             // A reassignment can revoke access. Never leave an old transcript visible after failure.
-            canSend = false; messages = []; self.error = error.localizedDescription
+            canSend = false; messages = []; cursor = nil; self.error = error.localizedDescription
         }
     }
     func send(text: String) async -> Bool {
@@ -57,15 +57,22 @@ final class SupportConversationStore: ObservableObject {
         do {
             try await service.send(id: id, messageID: pending.id, text: text)
             guard identity == generation else { return false }
-            let page = try await service.messages(id: id, cursor: nil)
-            guard identity == generation else { return false }
-            update(page)
             self.pending = nil
+            do {
+                let page = try await service.messages(id: id, cursor: nil)
+                guard identity == generation else { return false }
+                update(page)
+            } catch {
+                guard identity == generation else { return false }
+                // Reading can fail after reassignment, so do not retain a revoked transcript.
+                canSend = false; messages = []; cursor = nil
+                self.error = "Nachricht gesendet. Der Verlauf konnte noch nicht aktualisiert werden. Bitte lade ihn erneut."
+            }
             return true
-        } catch is CancellationError { if identity == generation { canSend = false; messages = [] }; return false }
+        } catch is CancellationError { if identity == generation { canSend = false; messages = []; cursor = nil }; return false }
         catch {
             guard identity == generation else { return false }
-            canSend = false; messages = []; self.error = error.localizedDescription; return false
+            canSend = false; messages = []; cursor = nil; self.error = error.localizedDescription; return false
         }
     }
 }

@@ -37,7 +37,7 @@ private enum AIHubMode: String, CaseIterable, Identifiable {
     var displayTitle: String {
         switch self {
         case .bot:
-            return AppLocalized.text("ai.hub.mode.core_ai", fallback: "Core AI")
+            return AppLocalized.text("ai.hub.mode.core_ai", fallback: "AI chat")
         case .agent:
             return AppLocalized.text("ai.hub.mode.agent", fallback: "Agent")
         }
@@ -46,9 +46,9 @@ private enum AIHubMode: String, CaseIterable, Identifiable {
     var displaySubtitle: String {
         switch self {
         case .bot:
-            return AppLocalized.text("ai.hub.mode.core_ai.subtitle", fallback: "Fragen und orientieren")
+            return AppLocalized.text("ai.hub.mode.core_ai.subtitle", fallback: "Questions & ideas")
         case .agent:
-            return AppLocalized.text("ai.hub.mode.agent.subtitle", fallback: "Ausfuehren und liefern")
+            return AppLocalized.text("ai.hub.mode.agent.subtitle", fallback: "Plan tasks")
         }
     }
 }
@@ -437,8 +437,10 @@ struct MainTabView: View {
             }
         case .chats:
             if let uid = authManager.userSession?.id {
-                DirectChatView(uid: uid, isOwner: isOwner,
-                    canSupport: authManager.userSession?.resolvedRole == .admin).id(uid)
+                DirectChatWorkspaceView(workspace: services.directChatWorkspace, uid: uid,
+                    epoch: authManager.currentSessionIdentity, isOwner: isOwner,
+                    canSupport: authManager.userSession?.resolvedRole == .admin)
+                    .id(authManager.currentSessionIdentity)
             } else {
                 NavigationStack {
                     ContentUnavailableView {

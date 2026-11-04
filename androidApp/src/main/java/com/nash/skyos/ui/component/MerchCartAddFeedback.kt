@@ -6,13 +6,17 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material.icons.filled.ShoppingCart
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -22,6 +26,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.nash.skyos.R
 import com.nash.skyos.ui.model.MerchCartAddState
+import com.nash.skyos.ui.model.MerchCartConfirmationPolicy
 
 /** Only post-add feedback. Never a second pre-add confirmation or claim that payment succeeded. */
 @Composable
@@ -30,6 +35,11 @@ fun MerchCartAddFeedback(
     onContinueShopping: () -> Unit,
     onGoToCart: () -> Unit,
 ) {
+    var confirmationPolicy by remember {
+        mutableStateOf(MerchCartConfirmationPolicy().appear(state == MerchCartAddState.Added))
+    }
+    SideEffect { confirmationPolicy = confirmationPolicy.observe(state == MerchCartAddState.Added) }
+    DisposableEffect(Unit) { onDispose { confirmationPolicy = confirmationPolicy.disappear() } }
     when (state) {
         MerchCartAddState.Idle, MerchCartAddState.Adding -> Unit
         MerchCartAddState.Added -> Column(
@@ -37,9 +47,9 @@ fun MerchCartAddFeedback(
                 .semantics { liveRegion = LiveRegionMode.Polite },
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Icon(Icons.Default.CheckCircle, contentDescription = null,
-                    modifier = Modifier.size(20.dp), tint = MaterialTheme.colorScheme.primary)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                SkydownLottieAccent(SkydownLottieCue.Confirmation, MaterialTheme.colorScheme.primary,
+                    Modifier.size(20.dp), active = confirmationPolicy.allowsAnimation(isAdded = true))
                 Text(stringResource(R.string.shop_cart_add_success_title),
                     style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
             }
@@ -57,9 +67,9 @@ fun MerchCartAddFeedback(
                 .semantics { liveRegion = LiveRegionMode.Polite },
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Icon(Icons.Default.ErrorOutline, contentDescription = null,
-                    modifier = Modifier.size(20.dp), tint = MaterialTheme.colorScheme.error)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                SkydownLottieAccent(SkydownLottieCue.Attention, MaterialTheme.colorScheme.error,
+                    Modifier.size(20.dp))
                 Text(stringResource(R.string.shop_cart_add_failure_title),
                     style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.error)
             }

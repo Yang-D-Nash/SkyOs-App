@@ -34,6 +34,9 @@ struct ArtistPage: Identifiable, Equatable {
     var createdAt: Date
     var updatedAt: Date
     var isPlaceholder: Bool = false
+    var mutationVersion: ArtistPageMutationVersion? = nil
+    /// Public catalogue identity only; never an account, role or editing permission.
+    var catalogArtistNames: [String] = []
 
     var slug: String {
         id

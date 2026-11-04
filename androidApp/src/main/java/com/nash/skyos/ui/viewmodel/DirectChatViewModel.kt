@@ -35,6 +35,7 @@ class DirectChatViewModel(repository: DirectChatRepository) : ViewModel() {
     private var messagesJob: Job? = null
     private var connectionTimeout: Job? = null
     private var visible = false
+    private val visibilityOwners = mutableSetOf<Any>()
     private var inboxRevision = 0
     private var messagesRevision = 0
     private var connectionGeneration = 0
@@ -56,6 +57,7 @@ class DirectChatViewModel(repository: DirectChatRepository) : ViewModel() {
 
     override fun onCleared() {
         stopAccountObservation()
+        visibilityOwners.clear()
         clearPrivateState()
         super.onCleared()
     }
@@ -77,6 +79,9 @@ class DirectChatViewModel(repository: DirectChatRepository) : ViewModel() {
             catch (error: Exception) { if (generation == operationGeneration) mutable.update { it.copy(error = error.localizedMessage ?: "Chat momentan nicht erreichbar.") } }
             finally { if (generation == operationGeneration) mutable.update { it.copy(busy = false, sending = false) } }
         }
+    }
+    fun loadIfNeeded() {
+        if (!mutable.value.ready) load() else if (visible) connect()
     }
     fun load() = operation {
         val profile = repository.profile()
@@ -122,10 +127,14 @@ class DirectChatViewModel(repository: DirectChatRepository) : ViewModel() {
     }
     fun open(chat: ChatSummary) {
         if (mutable.value.busy) return
+        if (mutable.value.selected?.id == chat.id && mutable.value.selected?.status == chat.status) {
+            if (visible) connect()
+            return
+        }
         messageGeneration++
         messagesJob?.cancel()
         mutable.update { it.copy(selected = chat, messages = emptyList(), messageCursor = null) }
-        refreshMessages()
+        // The realtime first page already includes the initial messages and older-page cursor.
         if (visible) connect()
     }
     fun closeConversation() {
@@ -163,13 +172,13 @@ class DirectChatViewModel(repository: DirectChatRepository) : ViewModel() {
         repository.act(action, chat.id, reason); reloadInbox()
         mutable.update { current -> current.copy(selected = current.chats.firstOrNull { it.id == chat.id },
             messages = if (action == "accept") current.messages else emptyList()) }
-        if (action == "accept") {
-            val page = repository.messages(chat.id)
-            mutable.update { it.copy(messages = page.items, messageCursor = page.cursor) }
-        }
         if (visible) connect()
     }
-    fun visibility(active: Boolean) { visible = active; if (active) connect() else disconnect() }
+    fun visibility(active: Boolean, owner: Any = this) {
+        if (active) visibilityOwners.add(owner) else visibilityOwners.remove(owner)
+        visible = visibilityOwners.isNotEmpty()
+        if (visible) connect() else disconnect()
+    }
     fun disconnect() {
         liveScope = null
         connectionTimeout?.cancel(); connectionTimeout = null

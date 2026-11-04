@@ -41,8 +41,17 @@ internal object SkydownArrivalLightTokens {
     const val topEdgeFraction = 0.35f
 }
 
+internal data class SkydownMotionEnvironment(val foreground: Boolean, val lowPower: Boolean)
+
 @Composable
-private fun rememberArrivalEnergyAllowed(): Boolean {
+internal fun rememberArrivalEnergyAllowed(): Boolean {
+    val environment = rememberSkydownMotionEnvironment()
+    return environment.foreground && !environment.lowPower
+}
+
+/** Background pauses a cue; low-power mode presents its static alternative. */
+@Composable
+internal fun rememberSkydownMotionEnvironment(): SkydownMotionEnvironment {
     val context = LocalContext.current.applicationContext
     val owner = LocalLifecycleOwner.current
     val power = remember(context) { context.getSystemService(PowerManager::class.java) }
@@ -75,7 +84,7 @@ private fun rememberArrivalEnergyAllowed(): Boolean {
             if (registered) context.unregisterReceiver(receiver)
         }
     }
-    return foreground && !lowPower
+    return SkydownMotionEnvironment(foreground = foreground, lowPower = lowPower)
 }
 
 @Composable

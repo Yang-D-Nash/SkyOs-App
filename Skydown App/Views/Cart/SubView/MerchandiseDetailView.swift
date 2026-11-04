@@ -14,6 +14,7 @@ struct MerchandiseDetailView: View {
     @EnvironmentObject var authManager: AuthManager
     let item: MerchandiseItem
     let storeIsOpen: Bool
+    let isContextCurrent: () -> Bool
     let onOpenCart: () -> Void
     let onAddedToCart: () -> Void
 
@@ -30,30 +31,35 @@ struct MerchandiseDetailView: View {
     @State private var selectedColor = ""
     @State private var selectedQuantity = 1
     @State private var selectionProductID: String?
+    @State private var didInitializeSelection = false
+    @State private var selectionSessionIdentity: UUID?
 
     @State private var selectedHeroImageIndex = 0
     @State private var showingFullscreenGallery = false
     @State private var pendingRouteToCart = false
     @State private var pendingRouteAccountID: String?
+    @State private var pendingRouteSessionIdentity: UUID?
 
     init(
         item: MerchandiseItem,
         storeIsOpen: Bool,
+        isContextCurrent: @escaping () -> Bool = { true },
         onOpenCart: @escaping () -> Void = {},
         onAddedToCart: @escaping () -> Void = {}
     ) {
         self.item = item
         self.storeIsOpen = storeIsOpen
+        self.isContextCurrent = isContextCurrent
         self.onOpenCart = onOpenCart
         self.onAddedToCart = onAddedToCart
     }
 
     private var availableSizes: [String] {
-        MerchandiseVariantResolver.availableSizes(for: item, color: selectedColor.trimmedNonEmpty, includeUnavailable: true)
+        MerchProductOptions.sizes(for: item, color: selectedColor)
     }
 
     private var availableColors: [String] {
-        MerchandiseVariantResolver.availableColors(for: item, size: nil, includeUnavailable: true)
+        MerchProductOptions.colors(for: item)
     }
 
     private var resolvedVariant: MerchandiseVariant? {
@@ -67,17 +73,15 @@ struct MerchandiseDetailView: View {
 
     // Browsing a prepared colorway must not imply that it can be purchased.
     private var previewVariant: MerchandiseVariant? {
-        try? MerchandiseVariantResolver.resolveVariant(
-            for: item, size: selectedSize, color: selectedColor.trimmedNonEmpty,
-            requiresAvailability: false
-        )
+        MerchProductOptions.preview(for: item, size: selectedSize, color: selectedColor)
     }
 
     private var isSelectionValid: Bool {
         !selectedSize.isEmpty &&
         (availableColors.isEmpty || availableColors.contains(selectedColor)) &&
-        selectedQuantity > 0 &&
+        (1...10).contains(selectedQuantity) &&
         selectedUnitPrice.isFinite && selectedUnitPrice > 0 &&
+        (selectedUnitPrice * Double(selectedQuantity)).isFinite &&
         selectedCurrency == item.currency.trimmingCharacters(in: .whitespacesAndNewlines).uppercased() &&
         (item.variants.isEmpty || resolvedVariant != nil)
     }
@@ -88,10 +92,22 @@ struct MerchandiseDetailView: View {
         (previewVariant?.currency ?? item.currency).trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
     }
 
+    /// A price can be known while buying is paused; availability is not a pricing identity.
+    private var hasResolvedPrice: Bool {
+        !selectedSize.isEmpty && (availableColors.isEmpty || availableColors.contains(selectedColor)) &&
+        selectedUnitPrice.isFinite && selectedUnitPrice > 0 &&
+        (1...10).contains(selectedQuantity) && (selectedUnitPrice * Double(selectedQuantity)).isFinite &&
+        selectedCurrency == item.currency.trimmingCharacters(in: .whitespacesAndNewlines).uppercased() &&
+        (item.variants.isEmpty || previewVariant != nil)
+    }
+
     private var canOrder: Bool {
         isSelectionValid && authManager.userSession != nil && storeIsOpen && item.available
             && item.availableForSale && !item.isArchived
+            && selectionSessionIdentity == authManager.currentSessionIdentity && isContextCurrent()
     }
+
+    private var publishedForSale: Bool { item.available && item.availableForSale && !item.isArchived }
 
     private var selectionSummary: String {
         var parts = ["\(selectedQuantity)x", selectedSize.isEmpty
@@ -111,11 +127,29 @@ struct MerchandiseDetailView: View {
     }
 
     private var totalPriceLabel: String {
-        (selectedUnitPrice * Double(selectedQuantity)).formatted(.currency(code: selectedCurrency))
+        hasResolvedPrice ? (selectedUnitPrice * Double(selectedQuantity)).formatted(.currency(code: selectedCurrency))
+            : AppLocalized.text("shop.detail.price.after_selection", fallback: "Price after choosing a colour and size.")
+    }
+
+    private var purchaseHoldMessage: String {
+        if authManager.userSession == nil {
+            return AppLocalized.text("shop.detail.notice.login_required", fallback: "Sign in to use cart and checkout in app.")
+        }
+        if !storeIsOpen {
+            return AppLocalized.text("shop.detail.notice.store_paused", fallback: "Store is paused. Products stay visible, checkout is unavailable.")
+        }
+        if !item.available || !item.availableForSale || item.isArchived {
+            return AppLocalized.text("shop.detail.notice.unavailable", fallback: "This drop is currently unavailable for checkout.")
+        }
+        if selectedSize.isEmpty { return AppLocalized.text("shop.selection.choose_size", fallback: "Choose size") }
+        if !item.variants.isEmpty && resolvedVariant == nil {
+            return AppLocalized.text("shop.detail.notice.variant_missing", fallback: "Selected variant is unavailable. Check size and color.")
+        }
+        return AppLocalized.text("shop.detail.footer.prebuy_check", fallback: "Before purchase: check selection and status")
     }
 
     private var availabilityTrustLine: String {
-        if item.available && storeIsOpen {
+        if publishedForSale && storeIsOpen {
             return "Drop aktuell verfuegbar."
         }
         if !storeIsOpen {
@@ -136,32 +170,13 @@ struct MerchandiseDetailView: View {
         // Colour previews do not require a purchasable size selection.
         // Prefer an exact size if selected, then another image-bearing variant
         // of the same colour. Never borrow artwork from a different colour.
-        let matchingColor = item.variants.filter {
-            $0.color?.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
-                == selectedColor.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
-        }
-        let candidates = [previewVariant].compactMap { $0 } + matchingColor
-        for variant in candidates {
-            let images = (variant.imageURLs ?? []).compactMap { value -> String? in
-            let trimmed = value.trimmingCharacters(in: .whitespacesAndNewlines)
-            guard let url = URL(string: trimmed), url.scheme?.lowercased() == "https",
-                  url.host != nil, url.user == nil, url.password == nil else { return nil }
-            return trimmed
-            }
-            if !images.isEmpty { return images }
-        }
-        return []
+        MerchProductOptions.colorImages(for: item, size: selectedSize, color: selectedColor)
     }
 
     private var heroImageURLs: [String] {
         if !selectedVariantImageURLs.isEmpty { return Array(selectedVariantImageURLs.prefix(8)) }
-        let customOverride = item.customImageOverride.trimmedNonEmpty
-        let ordered = item.imageURLs.filter { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
-        guard let customOverride else {
-            return ordered.isEmpty ? [""] : ordered
-        }
-        let deduped = [customOverride] + ordered.filter { $0 != customOverride }
-        return deduped.isEmpty ? [""] : deduped
+        let images = MerchProductOptions.genericImages(for: item)
+        return images.isEmpty ? [""] : images
     }
 
     private var readinessTitle: String {
@@ -174,8 +189,11 @@ struct MerchandiseDetailView: View {
         if !storeIsOpen {
             return AppLocalized.text("shop.detail.readiness.store_paused", fallback: "Store pausiert")
         }
-        if !item.available {
+        if !publishedForSale {
             return AppLocalized.text("shop.detail.readiness.not_live", fallback: "Nicht live")
+        }
+        if previewVariant?.availableForSale == false {
+            return AppLocalized.text("shop.detail.readiness.variant_unavailable", fallback: "Variante nicht verfügbar")
         }
         return AppLocalized.text("shop.detail.readiness.check_selection", fallback: "Auswahl pruefen")
     }
@@ -190,8 +208,11 @@ struct MerchandiseDetailView: View {
         if !storeIsOpen {
             return AppLocalized.text("shop.detail.readiness.detail.store_paused", fallback: "Store pausiert")
         }
-        if !item.available {
+        if !publishedForSale {
             return AppLocalized.text("shop.detail.readiness.detail.not_live", fallback: "Nicht live")
+        }
+        if previewVariant?.availableForSale == false {
+            return AppLocalized.text("shop.detail.readiness.detail.variant_unavailable", fallback: "Du kannst die Farbe ansehen, aber diese Größe derzeit nicht in den Warenkorb legen.")
         }
         return AppLocalized.text("shop.detail.readiness.detail.choose_variant", fallback: "Variante waehlen")
     }
@@ -210,6 +231,10 @@ struct MerchandiseDetailView: View {
             quantity: selectedQuantity,
             storeIsOpen: storeIsOpen
         )
+        guard selectionSessionIdentity == authManager.currentSessionIdentity, isContextCurrent() else {
+            cartAddState = .failed(MerchCartAddFailure.stateChanged.userMessage)
+            return
+        }
         withAnimation(merchFooterAnimation) {
             switch result {
             case .success:
@@ -223,8 +248,9 @@ struct MerchandiseDetailView: View {
     }
 
     private func openCartFromDetail() {
-        guard cartAddState != .adding else { return }
+        guard cartAddState != .adding, selectionSessionIdentity == authManager.currentSessionIdentity else { return }
         pendingRouteAccountID = authManager.userSession?.id
+        pendingRouteSessionIdentity = authManager.currentSessionIdentity
         pendingRouteToCart = true
         dismiss()
     }
@@ -235,12 +261,8 @@ struct MerchandiseDetailView: View {
                 MerchDetailHeroCard(
                     colorScheme: colorScheme,
                     itemName: item.name,
-                    price: selectedUnitPrice,
+                    price: hasResolvedPrice ? selectedUnitPrice : nil,
                     currency: selectedCurrency,
-                    quantity: selectedQuantity,
-                    isLoggedIn: authManager.userSession != nil,
-                    storeIsOpen: storeIsOpen,
-                    isAvailable: item.available,
                     imageURLs: heroImageURLs,
                     selectedImageIndex: $selectedHeroImageIndex,
                     onOpenFullscreen: {
@@ -327,7 +349,7 @@ struct MerchandiseDetailView: View {
                             .font(.body)
                             .foregroundColor(AppColors.secondaryText(for: colorScheme))
                     }
-                } else if !item.available {
+                } else if !publishedForSale {
                     MerchDetailSectionCard(title: AppLocalized.text("shop.detail.section.unavailable", fallback: "Unavailable"), colorScheme: colorScheme) {
                         Text(AppLocalized.text("shop.detail.notice.unavailable", fallback: "This drop is currently unavailable for checkout."))
                             .font(.body)
@@ -367,7 +389,7 @@ struct MerchandiseDetailView: View {
                 .accessibilityIdentifier("shop.merch.detail.close")
             }
         }
-        .safeAreaInset(edge: .bottom, spacing: SkydownLayout.stackSpacingNone) {
+        .modifier(MerchDetailPurchaseViewport {
             VStack(spacing: SkydownLayout.stackSpacingPill) {
                 Divider()
                     .overlay(AppColors.accent(for: colorScheme).opacity(0.12))
@@ -377,24 +399,29 @@ struct MerchandiseDetailView: View {
                     : AnyLayout(HStackLayout(spacing: SkydownLayout.stackSpacingPill))
                 summaryLayout {
                     VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingHairline) {
-                        Text(AppLocalized.text("shop.detail.footer.selection", fallback: "Selection"))
+                        Text(AppLocalized.text("shop.selection.title", fallback: "Your selection"))
                             .font(.caption2.weight(.bold))
                             .foregroundColor(AppColors.secondaryText(for: colorScheme))
                         Text(selectionSummary)
                             .font(.subheadline.weight(.semibold))
                             .foregroundColor(AppColors.text(for: colorScheme))
-                            .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 2)
                             .fixedSize(horizontal: false, vertical: true)
+                        if hasResolvedPrice {
+                            Text("\(selectedQuantity) × \(selectedUnitPrice.formatted(.currency(code: selectedCurrency)))")
+                                .font(.caption).foregroundColor(AppColors.secondaryText(for: colorScheme))
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
                     }
                     if !dynamicTypeSize.isAccessibilitySize { Spacer(minLength: 0) }
                     VStack(alignment: .trailing, spacing: SkydownLayout.stackSpacingHairline) {
-                        Text(AppLocalized.text("shop.detail.footer.total", fallback: "Total"))
+                        Text(AppLocalized.text("orders.meta.total", fallback: "Total"))
                             .font(.caption2.weight(.bold))
                             .foregroundColor(AppColors.secondaryText(for: colorScheme))
                         Text(totalPriceLabel)
-                            .font(.subheadline.weight(.bold))
+                            .font(hasResolvedPrice ? .subheadline.weight(.bold) : .caption)
                             .monospacedDigit()
-                            .foregroundColor(AppColors.accent(for: colorScheme))
+                            .foregroundColor(hasResolvedPrice ? AppColors.accent(for: colorScheme) : AppColors.secondaryText(for: colorScheme))
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                 }
                 .padding(.horizontal, 20)
@@ -421,7 +448,7 @@ struct MerchandiseDetailView: View {
                 Text(
                     canOrder
                         ? AppLocalized.text("shop.cart.add.ready.detail", fallback: "Zum Warenkorb hinzufügen. Noch kein Kauf.")
-                        : AppLocalized.text("shop.detail.footer.prebuy_check", fallback: "Before purchase: check selection and status")
+                        : purchaseHoldMessage
                 )
                     .font(.caption.weight(.semibold))
                     .foregroundColor(AppColors.secondaryText(for: colorScheme))
@@ -436,36 +463,41 @@ struct MerchandiseDetailView: View {
             .animation(merchFooterAnimation, value: selectedSize)
             .animation(merchFooterAnimation, value: selectedColor)
             .animation(merchFooterAnimation, value: cartAddState)
-        }
+        })
         .onAppear {
-            guard selectionProductID != item.id else { return }
+            guard !didInitializeSelection || selectionProductID != item.id else { return }
+            didInitializeSelection = true
             selectionProductID = item.id
+            selectionSessionIdentity = authManager.currentSessionIdentity
             selectedColor = availableColors.first ?? ""
             selectedSize = ""
             selectedQuantity = 1
         }
         .onChange(of: selectedColor) {
             cartAddState = .idle
-            if !availableSizes.contains(selectedSize) {
-                selectedSize = ""
-            }
+            selectedSize = MerchProductOptions.retained(selectedSize, in: availableSizes)
         }
         .onChange(of: availableColors) {
-            if !availableColors.contains(selectedColor) {
-                selectedColor = ""
+            let retainedColor = MerchProductOptions.retained(selectedColor, in: availableColors)
+            if retainedColor.isEmpty && !selectedColor.isEmpty {
                 selectedSize = ""
             }
+            selectedColor = retainedColor
         }
         .onChange(of: availableSizes) {
-            if !availableSizes.contains(selectedSize) { selectedSize = "" }
+            selectedSize = MerchProductOptions.retained(selectedSize, in: availableSizes)
         }
         .onChange(of: selectedSize) { cartAddState = .idle }
         .onChange(of: selectedQuantity) { cartAddState = .idle }
+        .onChange(of: item.variants) { cartAddState = .idle }
+        .onChange(of: selectedUnitPrice) { cartAddState = .idle }
+        .onChange(of: selectedCurrency) { cartAddState = .idle }
         .onChange(of: canOrder) { if !canOrder { cartAddState = .idle } }
-        .onChange(of: authManager.userSession?.id) {
+        .onChange(of: authManager.currentSessionIdentity) {
             cartAddState = .idle
             pendingRouteToCart = false
             pendingRouteAccountID = nil
+            pendingRouteSessionIdentity = nil
         }
         .onChange(of: heroImageURLs) { previous, current in
             let selectedURL = previous.indices.contains(selectedHeroImageIndex) ? previous[selectedHeroImageIndex] : nil
@@ -475,9 +507,12 @@ struct MerchandiseDetailView: View {
             guard pendingRouteToCart else { return }
             pendingRouteToCart = false
             let routeAccountID = pendingRouteAccountID
+            let routeSessionIdentity = pendingRouteSessionIdentity
             pendingRouteAccountID = nil
+            pendingRouteSessionIdentity = nil
             DispatchQueue.main.async {
-                guard authManager.userSession?.id == routeAccountID else { return }
+                guard authManager.userSession?.id == routeAccountID,
+                      authManager.currentSessionIdentity == routeSessionIdentity else { return }
                 onOpenCart()
             }
         }
@@ -571,12 +606,8 @@ private struct MerchDetailHeroCard: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let colorScheme: ColorScheme
     let itemName: String
-    let price: Double
+    let price: Double?
     let currency: String
-    let quantity: Int
-    let isLoggedIn: Bool
-    let storeIsOpen: Bool
-    let isAvailable: Bool
     let imageURLs: [String]
     @Binding var selectedImageIndex: Int
     let onOpenFullscreen: () -> Void
@@ -637,69 +668,24 @@ private struct MerchDetailHeroCard: View {
                 .padding(14)
             }
 
-            HStack(spacing: SkydownLayout.stackSpacingPill) {
-                MerchDetailBadge(text: price.formatted(.currency(code: currency)), colorScheme: colorScheme)
-                MerchDetailBadge(
-                    text: isLoggedIn
-                        ? AppLocalized.text("shop.detail.badge.account_active", fallback: "Account active")
-                        : AppLocalized.text("shop.detail.badge.login_required", fallback: "Login required"),
-                    colorScheme: colorScheme
-                )
-                MerchDetailBadge(
-                    text: storeIsOpen && isAvailable
-                        ? AppLocalized.text("shop.detail.badge.ready", fallback: "Ready")
-                        : AppLocalized.text("shop.detail.badge.check", fallback: "Check"),
-                    colorScheme: colorScheme
-                )
-            }
-
-            HStack(alignment: .top, spacing: SkydownLayout.stackSpacingComfortable) {
-                VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingPill) {
-                    Text(AppLocalized.text("shop.detail.hero.kicker", fallback: "Merch drop"))
-                        .font(.caption.weight(.bold))
-                        .tracking(1.2)
+            VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingPill) {
+                Text(itemName)
+                    .font(AppTypography.sectionTitle)
+                    .foregroundColor(AppColors.text(for: colorScheme))
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityAddTraits(.isHeader)
+                if let price {
+                    Text(price.formatted(.currency(code: currency)))
+                        .font(AppTypography.sectionHeadline)
+                        .monospacedDigit()
                         .foregroundColor(AppColors.accent(for: colorScheme))
-
-                    Text(itemName)
-                        .font(.largeTitle)
-                        .fontWeight(.bold)
-                        .foregroundColor(AppColors.text(for: colorScheme))
-
-                    Text(AppLocalized.text("shop.detail.hero.subtitle", fallback: "Curated selection, ready when you are."))
-                        .font(.body)
-                        .foregroundColor(AppColors.secondaryText(for: colorScheme))
-
-                    HStack(spacing: SkydownLayout.stackSpacingMicro) {
-                        Text(price.formatted(.currency(code: currency)))
-                            .font(.title2.weight(.bold))
-                            .foregroundColor(AppColors.accent(for: colorScheme))
-                        if quantity > 1 {
-                            Text("· \(quantity)x = \((Double(quantity) * price).formatted(.currency(code: currency)))")
-                                .font(.subheadline.weight(.semibold))
-                                .foregroundColor(AppColors.secondaryText(for: colorScheme))
-                        }
-                    }
+                } else {
+                    Text(AppLocalized.text("shop.detail.price.after_selection", fallback: "Price after choosing a colour and size."))
+                        .font(AppTypography.bodyCaption).foregroundColor(AppColors.secondaryText(for: colorScheme))
+                        .fixedSize(horizontal: false, vertical: true)
                 }
-
-                EmptyView()
             }
         }
-        .padding(20)
-        .background(
-            LinearGradient(
-                colors: [
-                    AppColors.cardBackground(for: colorScheme),
-                    AppColors.secondaryBackground(for: colorScheme).opacity(0.92)
-                ],
-                startPoint: .topLeading,
-                endPoint: .bottomTrailing
-            )
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: SkydownLayout.sheetHeroRadius, style: .continuous)
-                .stroke(AppColors.accent(for: colorScheme).opacity(0.18), lineWidth: 1)
-        )
-        .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.sheetHeroRadius, style: .continuous))
         .animation(merchHeroGalleryAnimation, value: selectedImageIndex)
     }
 }

@@ -8,9 +8,11 @@ import com.google.firebase.firestore.FirebaseFirestoreException
 import java.io.IOException
 import com.nash.skyos.data.AppContainer
 import com.nash.skyos.data.AppCartStore
+import com.nash.skyos.data.AppSessionStore
 import com.nash.skyos.data.AppTextResolver
 import com.nash.skyos.R
 import com.nash.skyos.ui.model.ShopUiState
+import com.nash.skyos.ui.model.MerchProductOptions
 import com.skydown.shared.model.MerchandiseItem
 import com.skydown.shared.model.isPlatformOwner
 import com.nash.skyos.model.catalog.MerchCartAccess
@@ -111,14 +113,30 @@ class ShopViewModel : ViewModel() {
         size: String,
         color: String?,
         quantity: Int,
+        expectedAccountID: String?,
+        expectedSessionGeneration: Long,
     ): Result<Unit> {
         return runCatching {
             val uid = AppContainer.currentUser.value?.id
                 ?: throw MerchCartSelectionFailure(MerchCartBlocker.LOGIN_OR_CLOSED)
+            if (uid != expectedAccountID || AppSessionStore.sessionGeneration.value != expectedSessionGeneration) {
+                throw MerchCartSelectionFailure(MerchCartBlocker.STATE_CHANGED)
+            }
+            val currentItem = allItems.singleOrNull { it.id == item.id }
+            val visibleItem = filterVisibleItems(allItems,
+                isAdmin = AppContainer.currentUser.value?.isPlatformOwner == true).singleOrNull { it.id == item.id }
+            if (currentItem == null || !MerchProductOptions.samePurchaseSource(item, currentItem) ||
+                visibleItem == null) {
+                throw MerchCartSelectionFailure(MerchCartBlocker.STATE_CHANGED)
+            }
             AppCartStore.commitAddition(uid) { currentItems ->
+                if (AppContainer.currentUser.value?.id != expectedAccountID ||
+                    AppSessionStore.sessionGeneration.value != expectedSessionGeneration) {
+                    throw MerchCartSelectionFailure(MerchCartBlocker.STATE_CHANGED)
+                }
                 MerchCartSelectionPolicy.addSelection(
                     currentItems = currentItems,
-                    item = item,
+                    item = currentItem,
                     size = size,
                     color = color,
                     quantity = quantity,
@@ -135,6 +153,7 @@ class ShopViewModel : ViewModel() {
                 MerchCartBlocker.PRODUCT_UNAVAILABLE, MerchCartBlocker.VARIANT_UNAVAILABLE -> R.string.shop_detail_blocker_not_available
                 MerchCartBlocker.QUANTITY_LIMIT -> R.string.shop_cart_add_quantity_limit
                 MerchCartBlocker.CAPACITY_LIMIT -> R.string.shop_cart_add_capacity_limit
+                MerchCartBlocker.PRICE_CHANGED -> R.string.shop_cart_add_price_changed
                 MerchCartBlocker.STORAGE -> R.string.shop_cart_add_storage_error
                 null -> null
             }
@@ -179,7 +198,7 @@ class ShopViewModel : ViewModel() {
                 isLoggedIn = user != null,
                 isAdmin = isAdmin,
                 selectedItem = it.selectedItem?.let { selected ->
-                    filteredItems.firstOrNull { item -> item.id == selected.id }
+                    filteredItems.singleOrNull { item -> !selected.id.isNullOrBlank() && item.id == selected.id } ?: selected
                 },
                 errorMessage = when {
                     itemsResult.isFailure -> itemsResult.exceptionOrNull()?.message ?: "Die Kollektion konnte nicht geladen werden."
@@ -208,8 +227,12 @@ class ShopViewModel : ViewModel() {
 
     private fun applyVisibleItems() {
         _uiState.update {
+            val visibleItems = filterVisibleItems(allItems, isAdmin = it.isAdmin)
             it.copy(
-                items = filterVisibleItems(allItems, isAdmin = it.isAdmin),
+                items = visibleItems,
+                selectedItem = it.selectedItem?.let { selected ->
+                    visibleItems.singleOrNull { item -> !selected.id.isNullOrBlank() && item.id == selected.id } ?: selected
+                },
             )
         }
     }

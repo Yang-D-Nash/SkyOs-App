@@ -1,19 +1,15 @@
 package com.nash.skyos.data
 
-import com.google.firebase.Timestamp
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.ListenerRegistration
-import com.google.firebase.firestore.SetOptions
 import com.nash.skyos.ui.model.canonicalZweizweiArtistName
 import com.nash.skyos.ui.model.defaultZweizweiMusicArtists
-import com.nash.skyos.ui.model.musicArtistKey
 import com.skydown.shared.model.User
 import com.skydown.shared.model.isPlatformOwner
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.tasks.await
 
 enum class ArtistPageBrand(val rawValue: String) {
     Zweizwei("zweizwei"),
@@ -33,6 +29,7 @@ data class ArtistPageUi(
     val slug: String,
     val brand: ArtistPageBrand,
     val artistName: String,
+    val catalogArtistNames: List<String> = emptyList(),
     val tagline: String? = null,
     val bio: String? = null,
     val profileImageURL: String? = null,
@@ -46,6 +43,7 @@ data class ArtistPageUi(
     val createdAtEpochMillis: Long = System.currentTimeMillis(),
     val updatedAtEpochMillis: Long = System.currentTimeMillis(),
     val isPlaceholder: Boolean = false,
+    val mutationVersion: ArtistPageMutationVersion? = null,
 ) {
     val hasCustomPresentation: Boolean
         get() = listOf(
@@ -67,7 +65,7 @@ data class StudioPriceItemUi(
     val price: String,
 )
 
-private fun artistPageSlug(artistName: String): String {
+internal fun artistPageSlug(artistName: String): String {
     val normalized = artistName
         .trim()
         .lowercase()
@@ -77,7 +75,7 @@ private fun artistPageSlug(artistName: String): String {
     return normalized.ifBlank { "artist" }
 }
 
-private fun artistPageDocumentId(brand: ArtistPageBrand, artistName: String): String {
+internal fun artistPageDocumentId(brand: ArtistPageBrand, artistName: String): String {
     return "${brand.rawValue}-${artistPageSlug(artistName)}"
 }
 
@@ -118,6 +116,7 @@ private fun draftArtistPage(
     brand: ArtistPageBrand,
     artistName: String,
     now: Long = System.currentTimeMillis(),
+    related: List<ArtistPageExpectedDocument> = emptyList(),
 ): ArtistPageUi {
     return ArtistPageUi(
         slug = artistPageDocumentId(brand, artistName),
@@ -126,6 +125,8 @@ private fun draftArtistPage(
         createdAtEpochMillis = now,
         updatedAtEpochMillis = now,
         isPlaceholder = true,
+        mutationVersion = ArtistPageMutationVersion(
+            ArtistPageExpectedDocument(artistPageDocumentId(brand, artistName), false, null), artistName, related),
     )
 }
 
@@ -142,6 +143,7 @@ object ArtistPagesStore {
     val lastErrorMessage: StateFlow<String?> = _lastErrorMessage.asStateFlow()
 
     private var listener: ListenerRegistration? = null
+    private var expectedDocuments: Map<String, ArtistPageExpectedDocument> = emptyMap()
 
     init {
         startObservation()
@@ -153,24 +155,14 @@ object ArtistPagesStore {
             return remotePages.sortedBy { it.artistName.lowercase() }
         }
 
-        val pagesByArtistKey = linkedMapOf<String, ArtistPageUi>()
-        remotePages.forEach { page ->
-            val key = musicArtistKey(canonicalZweizweiArtistName(page.artistName))
-            val existing = pagesByArtistKey[key]
-            if (existing == null || page.updatedAtEpochMillis > existing.updatedAtEpochMillis) {
-                pagesByArtistKey[key] = page
-            }
+        val ordered = linkedMapOf<String, ArtistPageUi>()
+        for (name in defaultZweizweiMusicArtists) {
+            val matches = remotePages.filter { ArtistCatalogIdentity.matches(name, it.artistName, it.catalogArtistNames) }
+            val page = if (matches.isEmpty()) versionedDraft(brand, name) else matches.singleOrNull()
+            page?.let { ordered[it.slug] = it }
         }
-
-        return buildList {
-            defaultZweizweiMusicArtists.forEach { artistName ->
-                add(
-                    pagesByArtistKey.remove(musicArtistKey(artistName))
-                        ?: draftArtistPage(ArtistPageBrand.Zweizwei, artistName),
-                )
-            }
-            addAll(pagesByArtistKey.values.sortedBy { it.artistName.lowercase() })
-        }
+        remotePages.sortedBy { it.artistName.lowercase() }.forEach { ordered.putIfAbsent(it.slug, it) }
+        return ordered.values.toList()
     }
 
     fun pageFor(brand: ArtistPageBrand, artistName: String): ArtistPageUi {
@@ -179,14 +171,8 @@ object ArtistPagesStore {
         } else {
             artistName.trim()
         }
-        val slug = artistPageDocumentId(brand, resolvedArtistName)
-        return pages.value.firstOrNull { it.brand == brand && it.slug == slug }
-            ?: pages.value.firstOrNull {
-                brand == ArtistPageBrand.Zweizwei &&
-                    it.brand == brand &&
-                    musicArtistKey(canonicalZweizweiArtistName(it.artistName)) == musicArtistKey(resolvedArtistName)
-            }
-            ?: draftArtistPage(brand = brand, artistName = resolvedArtistName)
+        return ArtistPageCatalog.resolve(pages.value, resolvedArtistName, brand)
+            ?: versionedDraft(brand = brand, artistName = resolvedArtistName)
     }
 
     fun documentIdFor(brand: ArtistPageBrand, artistName: String): String =
@@ -202,83 +188,24 @@ object ArtistPagesStore {
     }
 
     suspend fun save(page: ArtistPageUi): Result<Unit> {
-        return runCatching {
-            val documentId = artistPageDocumentId(page.brand, page.artistName)
-            collection.document(documentId).set(
-                mapOf(
-                    "slug" to artistPageSlug(page.artistName),
-                    "brand" to page.brand.rawValue,
-                    "artistName" to page.artistName.trim(),
-                    "tagline" to page.tagline.trimmedOrNull(),
-                    "bio" to page.bio.trimmedOrNull(),
-                    "profileImageURL" to page.profileImageURL.trimmedOrNull(),
-                    "heroImageURL" to page.heroImageURL.trimmedOrNull(),
-                    "heroVideoURL" to page.heroVideoURL.trimmedOrNull(),
-                    "instagramURL" to page.instagramURL.trimmedOrNull(),
-                    "spotifyURL" to page.spotifyURL.trimmedOrNull(),
-                    "youtubeURL" to page.youtubeURL.trimmedOrNull(),
-                    "studioPriceList" to page.studioPriceList
-                        .mapNotNull { item ->
-                            val title = item.title.trimmedOrNull() ?: return@mapNotNull null
-                            val detail = item.detail.trimmedOrNull() ?: return@mapNotNull null
-                            val price = item.price.trimmedOrNull() ?: return@mapNotNull null
-                            mapOf(
-                                "title" to title,
-                                "detail" to detail,
-                                "price" to price,
-                            )
-                        },
-                    "editorUids" to page.editorUids
-                        .mapNotNull { it.trimmedOrNull() }
-                        .distinct()
-                        .sorted(),
-                    "createdAt" to Timestamp(page.createdAtEpochMillis / 1000, 0),
-                    "updatedAt" to Timestamp.now(),
-                ),
-                SetOptions.merge(),
-            ).await()
-            syncMirroredNicmaSocialLinksIfNeeded(page)
-        }
+        return runCatching { FirebaseArtistPageMutationWriter(firestore).save(page) }
     }
 
     suspend fun renameAndSave(previousPage: ArtistPageUi, updatedPage: ArtistPageUi): Result<Unit> {
-        return runCatching {
-            save(updatedPage).getOrThrow()
-            val previousDocumentId = previousPage.slug
-            val updatedDocumentId = artistPageDocumentId(updatedPage.brand, updatedPage.artistName)
-            if (!previousPage.isPlaceholder && previousDocumentId != updatedDocumentId) {
-                collection.document(previousDocumentId).delete().await()
-            }
-        }
+        return runCatching { FirebaseArtistPageMutationWriter(firestore).save(updatedPage, previousPage) }
     }
 
     suspend fun delete(page: ArtistPageUi): Result<Unit> {
-        return runCatching {
-            collection.document(page.slug).delete().await()
-        }
+        return runCatching { FirebaseArtistPageMutationWriter(firestore).delete(page) }
     }
 
-    private suspend fun syncMirroredNicmaSocialLinksIfNeeded(page: ArtistPageUi) {
-        if (page.brand != ArtistPageBrand.Nicma) return
-        val normalizedArtistName = page.artistName.trim().lowercase()
-        val targetArtistName = when (normalizedArtistName) {
-            "nicma music" -> "NICMA STUDIO"
-            "nicma studio" -> "NICMA MUSIC"
-            else -> return
-        }
-        val targetDocumentId = artistPageDocumentId(ArtistPageBrand.Nicma, targetArtistName)
-        val targetReference = collection.document(targetDocumentId)
-        if (!targetReference.get().await().exists()) return
-        targetReference.set(
-            mapOf(
-                "instagramURL" to page.instagramURL.trimmedOrNull(),
-                "spotifyURL" to page.spotifyURL.trimmedOrNull(),
-                "youtubeURL" to page.youtubeURL.trimmedOrNull(),
-                "updatedAt" to Timestamp.now(),
-            ),
-            SetOptions.merge(),
-        ).await()
+    private fun versionedDraft(brand: ArtistPageBrand, artistName: String): ArtistPageUi {
+        val related = if (brand == ArtistPageBrand.Nicma) nicmaRelatedBaselines() else emptyList()
+        return draftArtistPage(brand, artistName, related = related)
     }
+
+    private fun nicmaRelatedBaselines(): List<ArtistPageExpectedDocument> = listOf("nicma-nicma-music", "nicma-nicma-studio")
+        .map { expectedDocuments[it] ?: ArtistPageExpectedDocument(it, false, null) }
 
     private fun startObservation() {
         listener?.remove()
@@ -288,19 +215,26 @@ object ArtistPagesStore {
                 return@addSnapshotListener
             }
 
-            val remotePages = snapshot?.documents.orEmpty()
+            val documents = snapshot?.documents.orEmpty()
+            expectedDocuments = documents.associate { it.id to ArtistPageDocumentFingerprint.expected(it) }
+            val remotePages = documents
                 .mapNotNull { document ->
                     val brand = ArtistPageBrand.entries.firstOrNull {
                         it.rawValue == document.getString("brand")?.trim()?.lowercase()
                     } ?: return@mapNotNull null
                     val rawArtistName = document.getString("artistName")?.trim().orEmpty()
                     if (rawArtistName.isBlank()) return@mapNotNull null
-                    val artistName = canonicalArtistNameForDocument(brand, document.id, rawArtistName)
+                    val rawCatalogNames = document.get("catalogArtistNames")
+                    val catalogNames = if (ArtistCatalogIdentity.validPreserved(rawCatalogNames))
+                        (rawCatalogNames as List<*>).filterIsInstance<String>() else emptyList()
+                    val artistName = if (catalogNames.isNotEmpty()) rawArtistName
+                        else canonicalArtistNameForDocument(brand, document.id, rawArtistName)
 
                     ArtistPageUi(
-                        slug = artistPageDocumentId(brand, artistName),
+                        slug = document.id,
                         brand = brand,
                         artistName = artistName,
+                        catalogArtistNames = catalogNames,
                         tagline = document.getString("tagline")?.trimmedOrNull(),
                         bio = document.getString("bio")?.trimmedOrNull(),
                         profileImageURL = document.getString("profileImageURL")?.trimmedOrNull(),
@@ -330,6 +264,9 @@ object ArtistPagesStore {
                         createdAtEpochMillis = document.getTimestamp("createdAt")?.toDate()?.time ?: System.currentTimeMillis(),
                         updatedAtEpochMillis = document.getTimestamp("updatedAt")?.toDate()?.time ?: System.currentTimeMillis(),
                         isPlaceholder = false,
+                        mutationVersion = ArtistPageDocumentFingerprint.version(document, artistName).let { version ->
+                            if (brand == ArtistPageBrand.Nicma) version.copy(related = nicmaRelatedBaselines()) else version
+                        },
                     )
                 }
 

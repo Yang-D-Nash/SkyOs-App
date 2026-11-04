@@ -167,3 +167,17 @@ test("legacy external lookup opt-in cannot bypass artist identity protection", a
   assert.deepEqual(fetchQueries, []);
   assert.deepEqual(enrichment.music, []);
 });
+
+test("stable artist document IDs report renamed labels but retain the original lookup name", async (t) => {
+  const originalFetch = global.fetch;
+  t.after(() => { global.fetch = originalFetch; });
+  global.fetch = async () => { throw new Error("No provider lookup may be enabled by a rename"); };
+  const enrichment = await loadFounderBriefingEnrichment(fakeFirestore({artistPages: [
+    {id: "zweizwei-janno", data: {brand: "zweizwei", artistName: "New Name", catalogArtistNames: ["JANNO", "New Name"]}},
+    {id: "nicma-nicma-music", data: {brand: "nicma", artistName: "Renamed NICMA", catalogArtistNames: ["NICMA MUSIC", "Renamed NICMA"]}},
+  ]}), {uid: "owner-1", businessDate: "2026-11-04"});
+  assert.deepEqual(enrichment.musicArtists, ["New Name", "Renamed NICMA"]);
+  assert.deepEqual(enrichment.musicArtistLookupNames, ["JANNO", "NICMA MUSIC"]);
+  assert.equal(enrichment.musicLookupStatus, "disabled_name_collision_guard");
+  assert.deepEqual(enrichment.music, []);
+});

@@ -7,6 +7,13 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class AiSessionResetTest {
+    @Test fun productivityResponsesRequireSameAccountGenerationEvenAfterReentry() {
+        val original = ProductivityOperationContext("A", 1)
+        assertTrue(original.isCurrent("A", 1))
+        assertFalse(original.isCurrent("B", 2))
+        assertFalse(original.isCurrent("A", 3))
+        assertFalse(original.isCurrent(null, 4))
+    }
     @Test fun botResetClearsPrivateTextAndFailureButKeepsFeatureGate() {
         val old = AiUiState(draft = "Private draft", errorMessage = "Private diagnostic",
             botPhase = BotInteractionPhase.Streaming, isAiEnabled = false, accountRevision = 2)

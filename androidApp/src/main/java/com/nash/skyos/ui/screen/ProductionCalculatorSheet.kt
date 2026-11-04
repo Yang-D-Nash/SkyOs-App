@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -47,6 +48,8 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.SheetValue
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -62,6 +65,8 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -89,6 +94,10 @@ import com.nash.skyos.ui.component.skydownTween
 import com.nash.skyos.ui.model.ProductionCalculatorCatalog
 import com.nash.skyos.ui.model.ProductionCalculatorStep
 import com.nash.skyos.ui.model.ProductionCalculatorUiState
+import com.nash.skyos.ui.model.ProductionContactReadiness
+import com.nash.skyos.ui.component.ProductionContactHint
+import com.nash.skyos.ui.component.SkydownWorkspaceHeader
+import com.nash.skyos.ui.component.SkydownAtmosphereWorld
 import com.nash.skyos.ui.model.ProductionClientSegmentOption
 import com.nash.skyos.ui.model.ProductionExtraOption
 import com.nash.skyos.ui.model.ProductionProjectOption
@@ -123,10 +132,12 @@ fun ProductionCalculatorSheet(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val reduceMotion = rememberSkydownReduceMotion()
     val accent = MaterialTheme.colorScheme.skydownAccentMystic()
-
-    LaunchedEffect(Unit) {
-        viewModel.startNewQuote()
-    }
+    val focus = LocalFocusManager.current
+    val keyboard = LocalSoftwareKeyboardController.current
+    val endEditing = { focus.clearFocus(); keyboard?.hide(); Unit }
+    val sheetState = rememberModalBottomSheetState(
+        confirmValueChange = { !uiState.isSubmitting || it != SheetValue.Hidden },
+    )
 
     LaunchedEffect(uiState.feedbackMessage) {
         if (!uiState.feedbackMessage.isNullOrBlank() && !uiState.feedbackIsError) {
@@ -136,7 +147,8 @@ fun ProductionCalculatorSheet(
     }
 
     ModalBottomSheet(
-        onDismissRequest = onDismiss,
+        onDismissRequest = { if (!uiState.isSubmitting) { endEditing(); onDismiss() } },
+        sheetState = sheetState,
         shape = skydownPremiumSheetShape(),
         containerColor = skydownPremiumSheetContainerColor(),
         contentColor = skydownPremiumSheetContentColor(),
@@ -149,6 +161,7 @@ fun ProductionCalculatorSheet(
                 .fillMaxWidth()
                 .fillMaxHeight(0.92f)
                 .navigationBarsPadding()
+                .imePadding()
                 .padding(start = 20.dp, end = 20.dp, top = 6.dp, bottom = 18.dp),
             verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingCompact),
         ) {
@@ -252,10 +265,11 @@ fun ProductionCalculatorSheet(
 
             ProductionCalculatorBottomBar(
                 uiState = uiState,
-                onBack = viewModel::previousStep,
-                onNext = viewModel::nextStep,
-                onSubmit = viewModel::submitConsultation,
+                onBack = { endEditing(); viewModel.previousStep() },
+                onNext = { endEditing(); viewModel.nextStep() },
+                onSubmit = { endEditing(); viewModel.submitConsultation() },
                 onDone = {
+                    endEditing()
                     viewModel.resetAfterCompletion()
                     onDismiss()
                 },
@@ -699,16 +713,17 @@ private fun ProductionResultStep(
     ProductionBreakdownCard(uiState = uiState)
 
     Column(verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingDense)) {
-        ProductionQuestionHeader(
-            label = stringResource(R.string.production_calculator_contact_label),
+        SkydownWorkspaceHeader(
+            section = "STUDIO / PROJEKT",
             title = stringResource(R.string.production_calculator_contact_title),
-            subtitle = stringResource(R.string.production_calculator_contact_subtitle),
-            accent = MaterialTheme.colorScheme.skydownAccent(),
+            message = stringResource(R.string.production_calculator_contact_subtitle),
+            world = SkydownAtmosphereWorld.Music,
         )
         SkydownPremiumTextField(
             value = uiState.contactName,
+            enabled = !uiState.isSubmitting,
             onValueChange = onUpdateName,
-            label = stringResource(R.string.production_calculator_field_name),
+            label = stringResource(R.string.production_contact_name_required),
             leadingIcon = Icons.Default.Person,
             keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
                 imeAction = ImeAction.Next,
@@ -716,8 +731,12 @@ private fun ProductionResultStep(
         )
         SkydownPremiumTextField(
             value = uiState.contactEmail,
+            enabled = !uiState.isSubmitting,
             onValueChange = onUpdateEmail,
-            label = stringResource(R.string.production_calculator_field_email),
+            label = stringResource(R.string.production_contact_email_required),
+            isError = uiState.contactEmail.isNotBlank() && !ProductionContactReadiness.isEmailValid(uiState.contactEmail),
+            supportingText = if (uiState.contactEmail.isNotBlank() && !ProductionContactReadiness.isEmailValid(uiState.contactEmail))
+                stringResource(R.string.production_contact_need_email) else null,
             leadingIcon = Icons.Default.Email,
             keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
                 keyboardType = KeyboardType.Email,
@@ -726,6 +745,7 @@ private fun ProductionResultStep(
         )
         SkydownPremiumTextField(
             value = uiState.contactCompany,
+            enabled = !uiState.isSubmitting,
             onValueChange = onUpdateCompany,
             label = if (isPrivateScope) {
                 stringResource(R.string.production_calculator_field_private_context)
@@ -739,6 +759,7 @@ private fun ProductionResultStep(
         )
         SkydownPremiumTextField(
             value = uiState.contactPhone,
+            enabled = !uiState.isSubmitting,
             onValueChange = onUpdatePhone,
             label = stringResource(R.string.production_calculator_field_phone),
             leadingIcon = Icons.Default.Phone,
@@ -749,6 +770,7 @@ private fun ProductionResultStep(
         )
         SkydownPremiumTextField(
             value = uiState.contactMessage,
+            enabled = !uiState.isSubmitting,
             onValueChange = onUpdateMessage,
             label = if (isPrivateScope) {
                 stringResource(R.string.production_calculator_field_private_message)
@@ -765,8 +787,12 @@ private fun ProductionResultStep(
         )
         ProductionConsentRow(
             accepted = uiState.acceptsContact,
+            enabled = !uiState.isSubmitting,
             onToggle = onToggleConsent,
         )
+        if (uiState.submittedRequestId.isNullOrBlank() && !uiState.isSubmitting) {
+            ProductionContactHint(ProductionContactReadiness.evaluate(uiState.contactName, uiState.contactEmail, uiState.acceptsContact))
+        }
     }
 }
 
@@ -1123,6 +1149,7 @@ private fun ProductionBreakdownCard(uiState: ProductionCalculatorUiState) {
 @Composable
 private fun ProductionConsentRow(
     accepted: Boolean,
+    enabled: Boolean,
     onToggle: () -> Unit,
 ) {
     val accent = MaterialTheme.colorScheme.skydownAccentMystic()
@@ -1135,6 +1162,7 @@ private fun ProductionConsentRow(
             .border(1.dp, accent.copy(alpha = 0.18f), RoundedCornerShape(SkydownUiTokens.messageBubbleRadius))
             .skydownPressable(interactionSource = interactionSource, pressedScale = 0.988f)
             .clickable(
+                enabled = enabled,
                 interactionSource = interactionSource,
                 indication = null,
                 onClick = onToggle,
@@ -1235,6 +1263,7 @@ private fun ProductionCalculatorBottomBar(
 ) {
     val accent = MaterialTheme.colorScheme.skydownAccentMystic()
     val isSubmitted = !uiState.submittedRequestId.isNullOrBlank()
+    val contactReadiness = ProductionContactReadiness.evaluate(uiState.contactName, uiState.contactEmail, uiState.acceptsContact)
     val budgetText = if (uiState.selectedProjectId == null) {
         stringResource(R.string.production_calculator_budget_from)
     } else {
@@ -1290,6 +1319,7 @@ private fun ProductionCalculatorBottomBar(
                 if (uiState.step.position > 0 && !isSubmitted) {
                     BrandActionButton(
                         text = stringResource(R.string.production_calculator_back),
+                        enabled = !uiState.isSubmitting,
                         onClick = onBack,
                         accent = accent,
                         filled = false,
@@ -1310,7 +1340,8 @@ private fun ProductionCalculatorBottomBar(
                         uiState.step == ProductionCalculatorStep.RESULT -> onSubmit
                         else -> onNext
                     },
-                    enabled = isSubmitted || uiState.canAdvanceFromCurrentStep(),
+                    enabled = !uiState.isSubmitting && (isSubmitted || if (uiState.step == ProductionCalculatorStep.RESULT)
+                        contactReadiness == ProductionContactReadiness.Ready else uiState.canAdvanceFromCurrentStep()),
                     isLoading = uiState.isSubmitting,
                     accent = accent,
                     icon = if (isSubmitted) Icons.Default.CheckCircle else Icons.AutoMirrored.Filled.ArrowForward,

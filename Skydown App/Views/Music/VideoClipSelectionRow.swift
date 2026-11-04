@@ -23,8 +23,8 @@ struct VideoClipSelectionRow: View {
 
     var body: some View {
         Button {
-            guard !isSelected else { return }
-            SkydownHaptics.selection()
+            // Re-selecting the focused work returns to its player without pretending it is a new choice.
+            if !isSelected { SkydownHaptics.selection() }
             onSelect()
         } label: {
             HStack(alignment: .center, spacing: SkydownLayout.stackSpacingCompact) {
@@ -34,6 +34,11 @@ struct VideoClipSelectionRow: View {
                     .foregroundStyle(AppColors.accent(for: colorScheme))
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingMicro) {
+                    if isSelected {
+                        Text(AppLocalized.text("video.selection.selected", fallback: "Selected"))
+                            .font(AppTypography.bodyCaption)
+                            .foregroundStyle(AppColors.secondaryText(for: colorScheme))
+                    }
                     Text(title)
                         .font(AppTypography.listTitle)
                         .foregroundStyle(AppColors.text(for: colorScheme))

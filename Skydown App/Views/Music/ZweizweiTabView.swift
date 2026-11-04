@@ -217,7 +217,7 @@ struct ZweizweiTabView: View {
                 ArtistPageView(
                     authManager: services.authManager,
                     store: artistPagesStore,
-                    brand: musicCatalogArtistPageBrand(artistName),
+                    brand: ArtistPageCatalogResolver.brand(for: artistName, pages: artistPagesStore.pages, fallback: musicCatalogArtistPageBrand(artistName)),
                     artistName: artistName,
                     onBack: {
                         withAnimation(
@@ -257,7 +257,11 @@ struct ZweizweiTabView: View {
     private func openRequestedCatalogIfNeeded(_ artistName: String?) {
         let requested = artistName?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         guard !requested.isEmpty else { return }
-        catalogInitialArtist = requested
+        if case .ambiguous = ArtistPageCatalogResolver.resolve(name: requested, pages: artistPagesStore.pages) {
+            if let artistName { onConsumeCatalogArtistRequest(artistName) }; return
+        }
+        let pageBrand = ArtistPageCatalogResolver.brand(for: requested, pages: artistPagesStore.pages, fallback: musicCatalogArtistPageBrand(requested))
+        catalogInitialArtist = artistPagesStore.page(for: pageBrand, artistName: requested).artistName
         catalogEntryRequestRevision &+= 1
         highlightedSocialArtist = requested
         withAnimation(SkydownMotion.preferredScreenTransition(accessibilityReduceMotion: accessibilityReduceMotion)) {
@@ -269,15 +273,18 @@ struct ZweizweiTabView: View {
     private func openRequestedArtistPageIfNeeded(_ artistName: String?) {
         let requestedArtist = artistName?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         guard !requestedArtist.isEmpty else { return }
-        highlightedSocialArtist = requestedArtist
+        if case .ambiguous = ArtistPageCatalogResolver.resolve(name: requestedArtist, pages: artistPagesStore.pages) { onConsumeArtistPageRequest(); return }
+        let pageBrand = ArtistPageCatalogResolver.brand(for: requestedArtist, pages: artistPagesStore.pages, fallback: musicCatalogArtistPageBrand(requestedArtist))
+        let requestedPage = artistPagesStore.page(for: pageBrand, artistName: requestedArtist)
+        highlightedSocialArtist = requestedPage.artistName
         withAnimation(
                 SkydownMotion.preferredScreenTransition(accessibilityReduceMotion: accessibilityReduceMotion)
             ) {
-            if requestedArtist.caseInsensitiveCompare("NICMA STUDIO") == .orderedSame {
+            if requestedPage.catalogLookupName.caseInsensitiveCompare("NICMA STUDIO") == .orderedSame {
                 destination = .nicma
             } else {
-                catalogInitialArtist = requestedArtist
-                destination = .artistPage(requestedArtist)
+                catalogInitialArtist = requestedPage.artistName
+                destination = .artistPage(requestedPage.artistName)
             }
         }
         onConsumeArtistPageRequest()
@@ -318,20 +325,16 @@ struct ZweizweiTabView: View {
 
     private var musicHubSocialDestinations: [MusicInstagramDestination] {
         let fallbackByArtistName = artistInstagramDestinations
-        let liveArtistOrder = artistPagesStore.pages(for: .zweizwei)
-            .map { $0.artistName.trimmingCharacters(in: .whitespacesAndNewlines) }
-            .filter { !$0.isEmpty }
-        var uniqueLiveArtistOrder: [String] = []
-        for artistName in liveArtistOrder where !uniqueLiveArtistOrder.contains(artistName) {
-            uniqueLiveArtistOrder.append(artistName)
-        }
-        let preferredArtistOrder = mergeZweizweiArtists(liveArtistOrder.isEmpty ? zweizweiCanonicalArtists : uniqueLiveArtistOrder)
+        var pages = artistPagesStore.pages(for: .zweizwei)
+        if case .found(let producer) = ArtistPageCatalogResolver.resolve(name: "NICMA MUSIC", pages: artistPagesStore.pages) { pages.append(producer) }
+        let preferredArtistOrder = ArtistPageCatalogResolver.orderedNames(pages: pages, seeds: zweizweiCanonicalArtists)
         let dynamicArtists = preferredArtistOrder.map { artistName -> MusicInstagramDestination? in
-            let page = artistPagesStore.page(for: .zweizwei, artistName: artistName)
-            let fallback = fallbackByArtistName[musicArtistKey(artistName)]
+            let pageBrand = ArtistPageCatalogResolver.brand(for: artistName, pages: artistPagesStore.pages, fallback: musicCatalogArtistPageBrand(artistName))
+            let page = artistPagesStore.page(for: pageBrand, artistName: artistName)
+            let fallback = fallbackByArtistName[musicArtistKey(page.catalogLookupName)]
             let resolvedInstagram = page.instagramURL?.trimmingCharacters(in: .whitespacesAndNewlines)
             let resolvedSpotify = page.spotifyURL?.trimmingCharacters(in: .whitespacesAndNewlines)
-            let fallbackURL = instagramSearchURLString(for: artistName)
+            let fallbackURL = instagramSearchURLString(for: page.catalogLookupName)
             return MusicInstagramDestination(
                 id: fallback?.id ?? "artist_\(artistPageSlug(from: artistName))",
                 title: artistName,
@@ -340,7 +343,7 @@ struct ZweizweiTabView: View {
                     ?? artistName,
                 urlString: (resolvedInstagram?.isEmpty == false) ? resolvedInstagram! : (fallback?.urlString ?? fallbackURL),
                 helper: fallback?.helper,
-                spotifyURLString: (resolvedSpotify?.isEmpty == false) ? resolvedSpotify : (fallback?.spotifyURLString ?? spotifySearchURLString(for: artistName)),
+                spotifyURLString: (resolvedSpotify?.isEmpty == false) ? resolvedSpotify : (fallback?.spotifyURLString ?? spotifySearchURLString(for: page.catalogLookupName)),
                 artistPageName: artistName
             )
         }

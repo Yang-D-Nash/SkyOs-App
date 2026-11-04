@@ -74,7 +74,8 @@ fun MusicFocusWork(track: Track, artist: String, requested: Boolean, playing: Bo
         url.scheme.equals("https", ignoreCase = true) && !url.host.isNullOrBlank() && url.userInfo == null
     }.getOrDefault(false) } == true
     val canActivate = if (hasPreview) onActivate != null else onOpenOriginal != null && hasOriginal
-    val waiting = hasPreview && requested && !playing && !paused && !failed
+    val activity = com.nash.skyos.ui.model.MusicPreviewActivityPresentation.resolve(
+        requested = requested, playing = playing, paused = paused, failed = failed)
     val actionTitle = when {
         !hasPreview -> stringResource(R.string.music_scene_original)
         failed -> stringResource(R.string.music_player_retry_preview)
@@ -128,14 +129,13 @@ fun MusicFocusWork(track: Track, artist: String, requested: Boolean, playing: Bo
                 .musicWorkTransportFinish(if (canActivate) foreground else colors.skydownSecondaryText(),
                     active = hasPreview && canActivate && requested && !paused && !failed, enabled = canActivate)
                 .background(if (canActivate) surface else colors.skydownSecondaryBackground(), CircleShape), contentAlignment = Alignment.Center) {
-                if (waiting) SkydownPremiumCircularProgress(Modifier.size(24.dp).clearAndSetSemantics {}, accent = foreground, strokeWidth = 2.dp)
                 Icon(when {
                     !hasPreview -> Icons.AutoMirrored.Filled.OpenInNew
                     failed -> Icons.Default.Refresh
                     requested && !paused -> Icons.Default.Pause
                     else -> Icons.Default.PlayArrow
                 }, contentDescription = null, tint = if (canActivate) foreground else colors.skydownSecondaryText(),
-                    modifier = Modifier.size(if (waiting) 8.dp else MusicFocusWorkTokens.transportIconSize.dp))
+                    modifier = Modifier.size(MusicFocusWorkTokens.transportIconSize.dp))
             }
             Column(Modifier.weight(1f).clearAndSetSemantics {}, verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Crossfade(targetState = actionTitle to status, label = "musicWorkLabels",
@@ -147,6 +147,7 @@ fun MusicFocusWork(track: Track, artist: String, requested: Boolean, playing: Bo
                     }
                 }
             }
+            if (hasPreview) MusicPreviewActivityIndicator(activity)
         }
     }
 }

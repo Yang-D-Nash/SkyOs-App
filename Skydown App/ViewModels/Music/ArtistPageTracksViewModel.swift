@@ -7,11 +7,16 @@ final class ArtistPageTracksViewModel: ObservableObject {
     @Published private(set) var tracks: [Track] = []
     @Published private(set) var isLoading = false
     @Published private(set) var errorMessage: String?
+    @Published private(set) var settledArtist: String?
     private let service: MusicServicing
     private var requestID = UUID()
 
     init(service: MusicServicing = SpotifyMusicService()) {
         self.service = service
+    }
+
+    func hasSettled(for artist: String) -> Bool {
+        settledArtist == artist.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
     func loadTracks(for artist: String) async {
@@ -20,9 +25,15 @@ final class ArtistPageTracksViewModel: ObservableObject {
         let name = artist.trimmingCharacters(in: .whitespacesAndNewlines)
         tracks = []
         errorMessage = nil
+        settledArtist = nil
         isLoading = !name.isEmpty
-        guard !name.isEmpty else { return }
-        defer { if requestID == identity { isLoading = false } }
+        guard !name.isEmpty else { settledArtist = name; return }
+        defer {
+            if requestID == identity {
+                isLoading = false
+                if !Task.isCancelled { settledArtist = name }
+            }
+        }
         do {
             let result = try await service.fetchTracks(for: name)
             guard requestID == identity, !Task.isCancelled else { return }

@@ -1,6 +1,8 @@
 package com.nash.skyos.ui.component
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.snap
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -35,9 +37,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
-import com.nash.skyos.ui.model.musicCatalogArtistPageBrand
 import com.nash.skyos.data.ArtistPagesStore
-import com.nash.skyos.ui.model.musicArtistKey
 
 /** iOS MusicArtistSelector dimensions and selection semantics. */
 @Composable
@@ -62,13 +62,16 @@ fun MusicArtistRail(artists: List<String>, selectedArtist: String, onSelect: (St
         items(artists, key = { it }) { artist ->
             val chosen = artist == selectedArtist
             val interaction = remember(artist) { MutableInteractionSource() }
-            val page = pages.filter { it.brand == musicCatalogArtistPageBrand(artist) &&
-                musicArtistKey(it.artistName) == musicArtistKey(artist) }.maxByOrNull { it.updatedAtEpochMillis }
+            val page = com.nash.skyos.data.ArtistPageCatalog.resolve(pages, artist)
+            val color by animateColorAsState(if (chosen) MaterialTheme.colorScheme.primary.copy(alpha = .10f)
+                else androidx.compose.ui.graphics.Color.Transparent,
+                if (reduceMotion) snap() else skydownTween(SkydownMotionTokens.statusEnterDurationMillis), label = "artistSelectionLight")
+            val rim by animateColorAsState(MaterialTheme.colorScheme.primary.copy(alpha = if (chosen) .55f else 0f),
+                if (reduceMotion) snap() else skydownTween(SkydownMotionTokens.statusEnterDurationMillis), label = "artistSelectionRim")
             Surface(onClick = { onSelect(artist) }, interactionSource = interaction,
                 shape = RoundedCornerShape(SkydownUiTokens.cardCornerRadius),
-                color = if (chosen) MaterialTheme.colorScheme.primary.copy(alpha = .10f)
-                    else androidx.compose.ui.graphics.Color.Transparent,
-                border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary.copy(alpha = if (chosen) .55f else 0f)),
+                color = color,
+                border = BorderStroke(1.5.dp, rim),
                 modifier = Modifier.testTag("music.artist.select.$artist")
                     .skydownPressable(interaction, pressedScale = SkydownActionTokens.pressedScale)
                     .semantics { selected = chosen }) {

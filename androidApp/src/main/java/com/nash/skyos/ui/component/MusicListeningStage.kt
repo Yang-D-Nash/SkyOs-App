@@ -10,11 +10,13 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.MusicNote
@@ -33,9 +35,7 @@ import androidx.compose.ui.semantics.semantics
 import com.nash.skyos.R
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.nash.skyos.ui.model.musicCatalogArtistPageBrand
 import com.nash.skyos.data.ArtistPagesStore
-import com.nash.skyos.ui.model.musicArtistKey
 import com.nash.skyos.ui.screen.openExternalLink
 import com.nash.skyos.ui.theme.SkydownSectionTitleTextStyle
 import com.skydown.shared.model.Track
@@ -58,8 +58,7 @@ data class MusicStageListeningState(
 fun MusicListeningStage(artist: String, spotifyUrl: String, onOpenArtist: (() -> Unit)?,
     fallbackImageUrl: String = "", listening: MusicStageListeningState? = null) {
     val pages by ArtistPagesStore.pages.collectAsState()
-    val page = pages.filter { it.brand == musicCatalogArtistPageBrand(artist) &&
-        musicArtistKey(it.artistName) == musicArtistKey(artist) }.maxByOrNull { it.updatedAtEpochMillis }
+    val page = com.nash.skyos.data.ArtistPageCatalog.resolve(pages, artist)
     val context = LocalContext.current
     val colorScheme = MaterialTheme.colorScheme
     val accessibleType = LocalDensity.current.fontScale >= 1.5f
@@ -87,10 +86,14 @@ fun MusicListeningStage(artist: String, spotifyUrl: String, onOpenArtist: (() ->
             Spacer(Modifier.height(if (accessibleType) 96.dp else 160.dp))
             Column(modifier = Modifier.fillMaxWidth().padding(horizontal = contentPadding).padding(bottom = contentPadding),
                 verticalArrangement = Arrangement.spacedBy(SkydownCinemaTokens.worldStageSpacing.dp)) {
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Text(if (listening?.track == null) stringResource(R.string.music_entry_focus) else artist, color = colorScheme.onSurfaceVariant,
-                        style = MaterialTheme.typography.labelSmall)
-                    Spacer(Modifier.weight(1f))
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingNano)) {
+                        Text(stringResource(if (listening?.track == null) R.string.music_entry_focus
+                            else R.string.music_scene_selected_artist), color = colorScheme.onSurfaceVariant,
+                            style = MaterialTheme.typography.labelSmall)
+                        if (listening?.track != null) Text(artist, style = MaterialTheme.typography.titleMedium,
+                            color = colorScheme.onSurface, modifier = Modifier.testTag("music.stage.selected_artist"))
+                    }
                     Icon(Icons.Default.MusicNote, contentDescription = null,
                         tint = colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
                 }
@@ -112,18 +115,25 @@ fun MusicListeningStage(artist: String, spotifyUrl: String, onOpenArtist: (() ->
                     if (openArtist != null) BrandActionButton(stringResource(R.string.music_entry_artist), openArtist,
                         colorScheme.primary, modifier = Modifier.weight(1f).testTag("music.artist.open_page.$artist"),
                         icon = Icons.AutoMirrored.Filled.ArrowForward, maxLines = Int.MAX_VALUE, filled = listening?.track == null)
-                    BrandActionButton(stringResource(R.string.music_journey_spotify), openSpotify, colorScheme.primary,
-                        modifier = Modifier.weight(1f).testTag("music.artist.open_spotify.$artist"),
-                        icon = Icons.AutoMirrored.Filled.OpenInNew, filled = false, maxLines = Int.MAX_VALUE)
+                    MusicSpotifyAction(openSpotify, Modifier.weight(1f).testTag("music.artist.open_spotify.$artist"))
                 } else Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     if (openArtist != null) BrandActionButton(stringResource(R.string.music_entry_artist), openArtist,
                         colorScheme.primary, modifier = Modifier.fillMaxWidth().testTag("music.artist.open_page.$artist"),
                         icon = Icons.AutoMirrored.Filled.ArrowForward, maxLines = Int.MAX_VALUE, filled = listening?.track == null)
-                    BrandActionButton(stringResource(R.string.music_journey_spotify), openSpotify, colorScheme.primary,
-                        modifier = Modifier.fillMaxWidth().testTag("music.artist.open_spotify.$artist"),
-                        icon = Icons.AutoMirrored.Filled.OpenInNew, filled = false, maxLines = Int.MAX_VALUE)
+                    MusicSpotifyAction(openSpotify, Modifier.fillMaxWidth().testTag("music.artist.open_spotify.$artist"))
                 }
             }
         }
+    }
+}
+
+/** Provider handoff is secondary to the real in-app preview, with an explicit external-link icon. */
+@Composable
+private fun MusicSpotifyAction(onClick: () -> Unit, modifier: Modifier) {
+    TextButton(onClick = onClick, modifier = modifier.heightIn(min = 48.dp)) {
+        Text(stringResource(R.string.music_journey_spotify), modifier = Modifier.weight(1f),
+            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Icon(Icons.AutoMirrored.Filled.OpenInNew, contentDescription = null,
+            modifier = Modifier.padding(start = 6.dp).size(16.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }

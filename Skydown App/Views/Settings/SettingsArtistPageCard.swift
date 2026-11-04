@@ -6,19 +6,21 @@ struct SettingsArtistPageCard: View {
     let users: [User]
     let colorScheme: ColorScheme
     let canDelete: Bool
-    let onSave: (ArtistPage) -> Void
-    let onDelete: () -> Void
+    let onSave: (ArtistPage) async -> Bool
+    let onDelete: (ArtistPage) async -> Bool
 
-    @State private var artistNameDraft: String
-    @State private var selectedEditorUids: Set<String>
+    @State private var draft: ArtistPageEditorDraft
+    @State private var deletion = ArtistPageDeletionState()
+    private var isWorking: Bool { draft.pending != nil || !deletion.allowsEditing }
+    private var selectedEditorUids: Set<String> { draft.values.editorUIDs }
 
     init(
         page: ArtistPage,
         users: [User],
         colorScheme: ColorScheme,
         canDelete: Bool = false,
-        onSave: @escaping (ArtistPage) -> Void,
-        onDelete: @escaping () -> Void = {}
+        onSave: @escaping (ArtistPage) async -> Bool,
+        onDelete: @escaping (ArtistPage) async -> Bool = { _ in false }
     ) {
         self.page = page
         self.users = users
@@ -26,9 +28,8 @@ struct SettingsArtistPageCard: View {
         self.canDelete = canDelete
         self.onSave = onSave
         self.onDelete = onDelete
-        _artistNameDraft = State(initialValue: page.artistName)
         let initialEditors = page.brand == .nicma ? Array(page.editorUids.prefix(1)) : page.editorUids
-        _selectedEditorUids = State(initialValue: Set(initialEditors))
+        _draft = State(initialValue: ArtistPageEditorDraft(name: page.artistName, editorUIDs: Set(initialEditors)))
     }
 
     var body: some View {
@@ -40,7 +41,7 @@ struct SettingsArtistPageCard: View {
                         .accessibilityAddTraits(.isHeader)
                         .foregroundColor(AppColors.text(for: colorScheme))
 
-                    Text(page.hasCustomPresentation ? "Seite hat schon Inhalt." : "Noch als Platzhalter. Nach dem ersten Speichern ist die Artist-Seite live.")
+                    Text(AppLocalized.text("settings.artist_page.metadata_hint", fallback: "Manage the name and editors here. Profile content is edited on the artist page."))
                         .font(.footnote)
                         .foregroundColor(AppColors.secondaryText(for: colorScheme))
                 }
@@ -59,14 +60,10 @@ struct SettingsArtistPageCard: View {
             }
 
             SkydownPremiumTextInput(
-                title: "Artist-Name", text: $artistNameDraft, colorScheme: colorScheme,
+                title: "Artist-Name", text: Binding(get: { draft.values.name }, set: { draft.editName($0) }), colorScheme: colorScheme,
                 autocapitalization: .words, autocorrectionDisabled: true
             )
-                .onChange(of: artistNameDraft) { _, newValue in
-                    if newValue.count > 64 {
-                        artistNameDraft = String(newValue.prefix(64)).trimmingCharacters(in: .whitespacesAndNewlines)
-                    }
-                }
+            .disabled(isWorking)
 
             if users.isEmpty {
                 Text(AppLocalized.text("settings.roles.more_accounts_more_editors", fallback: "More accounts means more editors here."))
@@ -88,15 +85,12 @@ struct SettingsArtistPageCard: View {
                         let isSelected = selectedEditorUids.contains(user.id ?? "")
 
                         Button {
-                            guard let userId = user.id, !userId.isEmpty else { return }
+                            guard !isWorking, let userId = user.id, !userId.isEmpty else { return }
+                            let isCurrentSelected = selectedEditorUids.contains(userId)
                             if page.brand == .nicma {
-                                selectedEditorUids = isSelected ? [] : [userId]
+                                draft.editEditors(isCurrentSelected ? [] : [userId])
                             } else {
-                                if isSelected {
-                                    selectedEditorUids.remove(userId)
-                                } else {
-                                    selectedEditorUids.insert(userId)
-                                }
+                                draft.editEditors(isCurrentSelected ? selectedEditorUids.subtracting([userId]) : selectedEditorUids.union([userId]))
                             }
                         } label: {
                             HStack(spacing: SkydownLayout.stackSpacingDense) {
@@ -120,6 +114,7 @@ struct SettingsArtistPageCard: View {
                             )
                         }
                         .buttonStyle(.plain)
+                        .disabled(isWorking)
                         .frame(minHeight: SkydownLayout.minimumTouchTarget)
                         .accessibilityAddTraits(isSelected ? .isSelected : [])
                         .skydownTactileAction()
@@ -132,57 +127,56 @@ struct SettingsArtistPageCard: View {
                 systemImage: "person.crop.circle.badge.checkmark",
                 accent: AppColors.accent(for: colorScheme),
                 colorScheme: colorScheme,
+                isEnabled: draft.canSave && deletion.allowsEditing,
+                isLoading: draft.pending != nil,
                 font: .subheadline.weight(.semibold),
                 cornerRadius: SkydownLayout.denseRadius,
                 verticalPadding: 11,
-                action: {
-                    let normalizedArtistName = String(
-                        artistNameDraft
-                            .trimmingCharacters(in: .whitespacesAndNewlines)
-                            .prefix(64)
-                    )
-                        .trimmingCharacters(in: .whitespacesAndNewlines)
-                    guard !normalizedArtistName.isEmpty else { return }
-                    onSave(
-                        ArtistPage(
-                            id: artistPageDocumentID(brand: page.brand, artistName: String(normalizedArtistName)),
-                            brand: page.brand,
-                            artistName: String(normalizedArtistName),
-                            tagline: page.tagline,
-                            bio: page.bio,
-                            profileImageURL: page.profileImageURL,
-                            heroImageURL: page.heroImageURL,
-                            heroVideoURL: page.heroVideoURL,
-                            instagramURL: page.instagramURL,
-                            spotifyURL: page.spotifyURL,
-                            youtubeURL: page.youtubeURL,
-                            studioPriceList: page.studioPriceList,
-                            editorUids: page.brand == .nicma
-                                ? Array(selectedEditorUids.prefix(1))
-                                : Array(selectedEditorUids).sorted(),
-                            createdAt: page.createdAt,
-                            updatedAt: .now,
-                            isPlaceholder: false
-                        )
-                    )
-                }
+                action: beginSaving
             )
 
-            if canDelete {
-                SkydownBrandActionButton(
-                    title: "Artist loeschen",
-                    systemImage: "trash",
-                    accent: AppColors.error(for: colorScheme),
-                    colorScheme: colorScheme,
-                    role: .muted,
-                    font: .subheadline.weight(.semibold),
-                    cornerRadius: SkydownLayout.denseRadius,
-                    verticalPadding: 11,
-                    action: onDelete
-                )
+            if draft.saveFailed {
+                SkydownStatusCard(
+                    title: AppLocalized.text("settings.artist_page.save_unconfirmed.title", fallback: "Save not confirmed"),
+                    message: AppLocalized.text("settings.artist_page.save_unconfirmed.body", fallback: "Your draft is still here. Check the current page before trying again."),
+                    systemImage: "exclamationmark.triangle", accent: AppColors.error(for: colorScheme), colorScheme: colorScheme)
+            } else if draft.isDirty && draft.pending == nil {
+                Text(AppLocalized.text("settings.artist_page.unsaved", fallback: "Unsaved changes"))
+                    .font(.footnote).foregroundStyle(AppColors.secondaryText(for: colorScheme))
             }
+
+            SettingsArtistDeleteAction(page: page, colorScheme: colorScheme, allowed: canDelete,
+                saveBusy: draft.pending != nil, state: $deletion, onDelete: onDelete)
         }
         .padding(SkydownLayout.cardPadding)
         .skydownPanelSurface(colorScheme: colorScheme, appearance: .quiet)
+        .onChange(of: page) { _, incoming in
+            draft.refresh(name: incoming.artistName, editorUIDs: Set(incoming.brand == .nicma ? Array(incoming.editorUids.prefix(1)) : incoming.editorUids))
+        }
+    }
+
+    private func beginSaving() {
+        guard deletion.allowsEditing else { return }
+        guard let attempt = draft.beginSave() else { return }
+        SettingsKeyboard.dismiss()
+        let payload = updatedPage(for: attempt)
+        let save = onSave
+        Task {
+            let succeeded = await save(payload)
+            guard !Task.isCancelled else { return }
+            draft.finish(attempt, succeeded: succeeded)
+        }
+    }
+
+    private func updatedPage(for attempt: ArtistPageEditorDraft.Attempt) -> ArtistPage {
+        ArtistPage(
+            id: page.id,
+            brand: page.brand, artistName: attempt.values.name, tagline: page.tagline, bio: page.bio,
+            profileImageURL: page.profileImageURL, heroImageURL: page.heroImageURL, heroVideoURL: page.heroVideoURL,
+            instagramURL: page.instagramURL, spotifyURL: page.spotifyURL, youtubeURL: page.youtubeURL,
+            studioPriceList: page.studioPriceList,
+            editorUids: page.brand == .nicma ? Array(attempt.values.editorUIDs.prefix(1)) : attempt.values.editorUIDs.sorted(),
+            createdAt: page.createdAt, updatedAt: .now, isPlaceholder: false, mutationVersion: page.mutationVersion,
+            catalogArtistNames: page.catalogArtistNames)
     }
 }

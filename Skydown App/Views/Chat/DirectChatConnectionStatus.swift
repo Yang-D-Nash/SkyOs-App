@@ -11,14 +11,13 @@ struct DirectChatConnectionStatus: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 10) {
-                Group {
-                    if loading && !reduceMotion { ProgressView().tint(AppColors.accent(for: scheme)) }
-                    else { Image(systemName: loading ? "hourglass" : "wifi.exclamationmark") }
-                }
-                .frame(width: 20, height: 20).accessibilityHidden(true)
+                SkydownLottieAccent(kind: loading ? .pending : .attention,
+                    tint: loading ? AppColors.accent(for: scheme) : AppColors.error(for: scheme))
+                    .frame(width: 20, height: 20).transition(.identity).accessibilityHidden(true)
+                    .transaction { $0.animation = nil }
                 Text(AppLocalized.text(loading ? "chat.connection.connecting" : "chat.connection.unavailable",
                     fallback: loading ? "Connecting…" : "Check connection"))
-                    .font(.subheadline.weight(.medium)).fixedSize(horizontal: false, vertical: true)
+                    .font(.subheadline.weight(.medium)).contentTransition(.opacity).fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 0)
             }
             if let detail, !detail.isEmpty {

@@ -17,6 +17,7 @@ const components = new Map([
   ['StripeBackendSecretsCard.swift', 120],
   ['BankTransferSettingsCard.swift', 130],
   ['SettingsArtistPageCard.swift', 220],
+  ['SettingsArtistDeleteAction.swift', 100],
   ['SettingsArtistPageCreateCard.swift', 80],
   ['SettingsInputFields.swift', 180],
   ['SettingsProfileEditorCard.swift', 120],
@@ -27,6 +28,37 @@ const components = new Map([
   ['SettingsAdminWorkspaceNavigation.swift', 300],
 ]);
 const errors = [];
+for (const [file, budget] of [
+  ['Skydown App/Models/Settings/ArtistPageEditorDraft.swift', 100],
+  ['androidApp/src/main/java/com/nash/skyos/ui/model/ArtistPageEditorDraft.kt', 80],
+  ['Skydown App/Models/Settings/ArtistPageDeletionState.swift', 60],
+  ['androidApp/src/main/java/com/nash/skyos/ui/model/ArtistPageDeletionState.kt', 60],
+  ['Skydown App/ViewModels/Settings/ArtistPageEditorCommand.swift', 60],
+]) {
+  const source = readFileSync(resolve(root, file), 'utf8');
+  if (source.split('\n').length > budget || /import .*firebase|import SwiftUI|import androidx|URLSession/.test(source)) {
+    errors.push(`${file}: editor draft policy must stay bounded and SDK/UI independent`);
+  }
+}
+const nativeArtistEdit = readFileSync(resolve(root, 'Skydown App/Views/Settings/SettingsArtistPageCard.swift'), 'utf8');
+const androidArtistEdit = readFileSync(resolve(root, 'androidApp/src/main/java/com/nash/skyos/ui/screen/SettingsArtistEditors.kt'), 'utf8');
+const nativeDelete = readFileSync(resolve(root, 'Skydown App/Views/Settings/SettingsArtistDeleteAction.swift'), 'utf8');
+const androidDelete = readFileSync(resolve(root, 'androidApp/src/main/java/com/nash/skyos/ui/screen/SettingsArtistDeleteAction.kt'), 'utf8');
+if (!nativeArtistEdit.includes('deletion.allowsEditing') || !androidArtistEdit.includes('deletion.value.allowsEditing') ||
+    !nativeDelete.includes('.confirmationDialog(') || !androidDelete.includes('AlertDialog(') ||
+    !nativeDelete.includes('await remove(confirmedTarget.page)') || !androidDelete.includes('remove(confirmedTarget.second)') ||
+    !nativeDelete.includes('ArtistPageDeletionState.receiptMatches(') || !androidDelete.includes('ArtistPageDeletionState.receiptMatches(')) {
+  errors.push('Artist deletion must be named/confirmed, mutually exclusive with saving and scoped to the observed target version');
+}
+if (!nativeArtistEdit.includes('async -> Bool') || !nativeArtistEdit.includes('draft.beginSave()') ||
+    !nativeArtistEdit.includes('let save = onSave') || !nativeArtistEdit.includes('await save(payload)') || !nativeArtistEdit.includes('draft.refresh(') ||
+    !androidArtistEdit.includes('suspend (ArtistPageUi) -> Boolean') || !androidArtistEdit.includes('draft.startingSave()') ||
+    !androidArtistEdit.includes('val succeeded = save(updatedPage)') || !androidArtistEdit.includes('rememberArtistEditorDraft(')) {
+  errors.push('Artist metadata editing must reserve one awaited save and retain dirty draft fields on refresh');
+}
+if (nativeArtistEdit.includes('.task(id: draft.pending)') || nativeArtistEdit.includes('.onDisappear { draft.cancel() }')) {
+  errors.push('Artist editor must not replay/cancel a submitted save merely on viewport disappearance');
+}
 for (const file of [
   'Skydown App/Models/Settings/ArtistCreationAttempt.swift',
   'androidApp/src/main/java/com/nash/skyos/ui/model/ArtistCreationAttempt.kt',
@@ -107,6 +139,8 @@ for (const [file, budget] of [
   ['SettingsAdminNavigation.kt', 220],
   ['SettingsArtistEditors.kt', 280],
   ['SettingsArtistCreateCard.kt', 120],
+  ['SettingsArtistEditorDraftState.kt', 80],
+  ['SettingsArtistDeleteAction.kt', 110],
 ]) {
   const source = readFileSync(resolve(root, 'androidApp/src/main/java/com/nash/skyos/ui/screen', file), 'utf8');
   if (source.split('\n').length > budget || /import .*firebase|ViewModel|addSnapshotListener|invokeCallable|println\s*\(|Log\./.test(source)) {

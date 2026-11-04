@@ -20,9 +20,11 @@ private enum VideoHubSectionAnchor: String {
 
 struct VideoHubView: View {
     @EnvironmentObject private var authManager: AuthManager
+    @EnvironmentObject private var musicPreview: MusicPreviewSession
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @ObservedObject private var screenHeaderSettingsStore = ScreenHeaderSettingsStore.shared
+    @ObservedObject private var artistPagesStore = ArtistPagesStore.shared
     @StateObject private var viewModel = SkydownVideoHubViewModel()
     @StateObject private var playbackManager = VideoPlaybackManager()
     @State private var showingUploadComposer = false
@@ -39,6 +41,9 @@ struct VideoHubView: View {
     @State private var showsClipSelection = false
     @State private var clipPage = 0
     @State private var catalogQuery = VideoCatalogQuery()
+    @State private var catalogSearchSnapshot = VideoCatalogSearchSnapshot()
+    @State private var artistPresentation = ArtistMediaPresentationState()
+    @State private var artistContextObservation: NSObjectProtocol?
     @State private var catalogAccountID: String?
     @State private var adminCatalogPage = 0
     @State private var showsCollaborations = false
@@ -71,12 +76,14 @@ struct VideoHubView: View {
         return reelVideos.firstIndex { $0.id == selectedVideo.id } ?? 0
     }
 
-    private var catalogResults: [SkydownVideoHubItem] { catalogQuery.results(in: viewModel.videos) }
+    private var catalogArtistIndex: VideoCatalogArtistIndex { catalogSearchSnapshot.index }
+    private var catalogResults: [SkydownVideoHubItem] { catalogQuery.results(in: viewModel.videos, artistIndex: catalogArtistIndex) }
     private var clipPageCount: Int { max(1, (catalogResults.count + 5) / 6) }
     private var currentClipPage: Int { min(clipPage, clipPageCount - 1) }
 
     var body: some View {
-        ScrollViewReader { scrollProxy in
+        let presentedArtistID = artistPresentation.presentationID
+        return ScrollViewReader { scrollProxy in
             ScrollView {
                 VStack(alignment: .leading, spacing: SkydownLayout.sectionSpacing) {
                     heroCard(
@@ -100,7 +107,9 @@ struct VideoHubView: View {
                     )
                     if !viewModel.videos.isEmpty {
                         VideoCatalogControls(query: $catalogQuery, videos: viewModel.videos,
-                            resultCount: catalogResults.count, colorScheme: colorScheme)
+                            artistIndex: catalogArtistIndex,
+                            resultCount: catalogResults.count, colorScheme: colorScheme,
+                            onBrowseRequested: { clipPage = 0; showsClipSelection = true })
                     }
                     playerCard
                         .id(VideoHubSectionAnchor.player.rawValue)
@@ -117,7 +126,9 @@ struct VideoHubView: View {
                                         message: AppLocalized.text("video.catalog.empty_hint", fallback: "Ändere deine Suche oder setze die Filter zurück."),
                                         colorScheme: colorScheme, systemImage: "magnifyingglass",
                                         actionTitle: AppLocalized.text("video.catalog.reset", fallback: "Filter zurücksetzen"),
-                                        action: { catalogQuery = .init() })
+                                        action: { catalogQuery = .init() }, statusIndicator: AnyView(
+                                            SkydownLottieAccent(kind: .guidance, tint: AppColors.accent(for: colorScheme))
+                                                .frame(width: 24, height: 24)))
                                 }
                                 ForEach(Array(catalogResults.dropFirst(currentClipPage * 6).prefix(6))) { video in
                                     VideoClipSelectionRow(
@@ -125,7 +136,7 @@ struct VideoHubView: View {
                                         isSelected: selectedVideo?.id == video.id,
                                         colorScheme: colorScheme,
                                         onSelect: {
-                                            selectVideo(video)
+                                            guard selectVideo(video) else { return }
                                             showsClipSelection = false
                                             withAnimation(SkydownMotion.preferredSmoothScroll(accessibilityReduceMotion: reduceMotion)) {
                                                 scrollProxy.scrollTo(VideoHubSectionAnchor.player.rawValue, anchor: .top)
@@ -253,9 +264,15 @@ struct VideoHubView: View {
             viewModel.configure(currentUser: authManager.userSession)
             activateInitialSelectionIfNeeded(with: viewModel.videos)
         }
+        .onAppear {
+            if artistContextObservation == nil {
+                artistContextObservation = OwnerSessionContext.observe { resetArtistHandoff() }
+            }
+        }
         .onReceive(authManager.$userSession) { user in
             if catalogAccountID != user?.id {
                 catalogAccountID = user?.id
+                resetArtistHandoff()
                 closeSelectedVideoPlayback(forced: true)
                 catalogQuery = .init()
                 showingAdminEditor = false
@@ -266,6 +283,7 @@ struct VideoHubView: View {
         }
         .onChange(of: viewModel.isAdmin) { _, isAdmin in
             if !isAdmin {
+                resetArtistHandoff()
                 closeSelectedVideoPlayback(forced: true)
                 catalogQuery = .init()
                 showingAdminEditor = false
@@ -273,7 +291,7 @@ struct VideoHubView: View {
             }
         }
         .onReceive(viewModel.$videos) { videos in
-            let pages = max(1, (catalogQuery.results(in: videos).count + 5) / 6)
+            let pages = max(1, (catalogQuery.results(in: videos, artistIndex: catalogArtistIndex).count + 5) / 6)
             clipPage = min(clipPage, pages - 1)
             adminCatalogPage = min(adminCatalogPage, pages - 1)
         }
@@ -293,8 +311,16 @@ struct VideoHubView: View {
             adminCatalogPage = 0
             showsClipSelection = true
         }
+        .onReceive(artistPagesStore.$pages) { pages in
+            if catalogSearchSnapshot.receive(pages: pages, isEditing: editingVideoID != nil) { clampCatalogPages() }
+        }
+        .onChange(of: editingVideoID) { _, editingID in
+            if editingID == nil && catalogSearchSnapshot.editingEnded() { clampCatalogPages() }
+        }
         .onDisappear {
-            playbackManager.stop()
+            resetArtistHandoff()
+            if let observer = artistContextObservation { NotificationCenter.default.removeObserver(observer); artistContextObservation = nil }
+            if !showingReelViewer && originalViewerTarget == nil { playbackManager.pauseForNavigation() }
         }
         .fancyToast(
             isPresented: $viewModel.showToast,
@@ -306,6 +332,18 @@ struct VideoHubView: View {
             case .youTube(let item):
                 YouTubeEmbedPlayerView(item: item)
             }
+        }
+        .sheet(item: artistHandoffBinding, onDismiss: { finishArtistDismissal(requestID: presentedArtistID) }) { handoff in
+            ArtistMediaDestinationView(handoff: handoff,
+                sourceSnapshot: ArtistVideoCatalogSnapshot(videos: viewModel.videos, loading: viewModel.isLoadingVideos,
+                    failed: viewModel.videoLoadFailed, revision: viewModel.videoCatalogRevision),
+                onRetrySource: {
+                    if artistPresentation.active?.id == handoff.id { viewModel.retryLoadingVideos() }
+                }, authManager: authManager, store: artistPagesStore,
+                onClose: { closeArtistHandoff(requestID: handoff.id) })
+                .id(handoff.id)
+                .presentationDetents([.large])
+                .presentationDragIndicator(.visible)
         }
         .sheet(item: $selectedEquipmentItem) { item in
             VideoEquipmentDetailSheet(
@@ -371,6 +409,7 @@ struct VideoHubView: View {
                 VideoReelViewer(
                     videos: reelVideos,
                     initialIndex: selectedVideoIndex,
+                    playbackManager: playbackManager,
                     onSelectVideo: selectReelVideo
                 )
             }
@@ -378,10 +417,66 @@ struct VideoHubView: View {
         .fullScreenCover(item: $originalViewerTarget) { target in
             SkydownOriginalVideoDestinationView(
                 urlString: target.urlString,
-                title: target.title
+                title: target.title,
+                playbackOwner: playbackManager,
+                sourceVideoID: target.catalogVideoID,
+                sourceIsCurrent: {
+                    guard let id = target.catalogVideoID,
+                          let current = viewModel.videos.first(where: { $0.id == id }),
+                          current.isPublic || authManager.userSession?.canManageVideos == true else { return false }
+                    return current.inAppOriginalURLString.trimmingCharacters(in: .whitespacesAndNewlines) == target.urlString
+                }
             )
         }
         .skydownKeyboardDismissToolbar()
+    }
+
+    private func clampCatalogPages() {
+        let count = max(1, (catalogResults.count + 5) / 6)
+        clipPage = min(clipPage, count - 1)
+        adminCatalogPage = min(adminCatalogPage, count - 1)
+    }
+
+    private var artistHandoffBinding: Binding<ArtistMediaHandoff?> {
+        let requestID = artistPresentation.presentationID
+        return Binding(get: { artistPresentation.active }, set: { value in
+            if value == nil, let requestID { closeArtistHandoff(requestID: requestID) }
+        })
+    }
+
+    private func openArtist(_ link: ArtistMediaLink, sourceVideoID: String, context: (uid: String?, revision: UInt64)) {
+        let requestID = UUID().uuidString
+        guard context.uid == authManager.userSession?.id, context.revision == OwnerSessionContext.revision,
+              !selectedVideoUnavailable, !showingAdminEditor,
+              sheetPresentation.activeItem == nil, !showingReelViewer, originalViewerTarget == nil,
+              selectedVideoID == sourceVideoID,
+              let source = viewModel.videos.first(where: { $0.id == sourceVideoID }),
+              source.isPublic || authManager.userSession?.canManageVideos == true,
+              source.catalogArtistLabels.contains(link.credit), let pageID = link.pageID,
+              artistPresentation.open(requestID: requestID, sourceVideoID: sourceVideoID,
+                  credit: link.credit, pageID: pageID, pages: artistPagesStore.pages) else {
+            viewModel.toastMessage = AppLocalized.text("artist.media.open_failed", fallback: "The artist page could not be opened. Check your selection and try again.")
+            viewModel.toastStyle = .info; viewModel.showToast = true
+            return
+        }
+        playbackManager.pauseForNavigation()
+        SkydownMediaPlaybackCoordinator.shared.pauseActive()
+        musicPreview.beginArtistPresentation(id: requestID)
+    }
+
+    private func closeArtistHandoff(requestID: String) {
+        guard artistPresentation.close(requestID: requestID) else { return }
+        musicPreview.endArtistPresentation(id: requestID)
+    }
+
+    private func finishArtistDismissal(requestID: String?) {
+        guard let requestID, artistPresentation.finishDismissal(requestID: requestID) else { return }
+        musicPreview.endArtistPresentation(id: requestID)
+    }
+
+    private func resetArtistHandoff() {
+        let requestID = artistPresentation.reset()
+        if let requestID { musicPreview.endArtistPresentation(id: requestID) }
     }
 
     private var activePresentedSheetBinding: Binding<VideoHubPresentedSheet?> {
@@ -404,9 +499,11 @@ struct VideoHubView: View {
             activateInitialSelectionIfNeeded(with: viewModel.videos)
             return
         }
-        selectVideo(video)
+        guard sameVideoSource(video, proposedVideo) else { videoSourceChanged(); return }
+        guard selectVideo(video) else { return }
+        playbackManager.pauseForNavigation()
+        SkydownMediaPlaybackCoordinator.shared.pauseActive()
         if let youTubeItem = video.youTubeItem {
-            playbackManager.player.pause()
             originalViewerTarget = nil
             presentSheet(.youTube(youTubeItem))
             return
@@ -421,7 +518,6 @@ struct VideoHubView: View {
 
         let trimmedURL = video.inAppOriginalURLString.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmedURL.isEmpty, let url = URL(string: trimmedURL) else { return }
-        playbackManager.player.pause()
 
         activePresentedSheetBinding.wrappedValue = nil
         originalViewerTarget = VideoOriginalViewerTarget(
@@ -564,30 +660,49 @@ struct VideoHubView: View {
                 viewModel.showToast = true
             }
         } else if let selectedVideo {
-            if playbackManager.selectedVideoID != selectedVideo.id { playbackManager.load(video: selectedVideo) }
+            playbackManager.load(video: selectedVideo)
             if decision.shouldAutoplayInitialSelection { openOriginalVideo(selectedVideo) }
         }
     }
 
-    private func selectVideo(_ video: SkydownVideoHubItem) {
-        let wasConfirmedMissing = selectedVideoUnavailable && selectedVideoID == video.id
-        selectedVideoID = video.id
-        selectedVideoUnavailable = viewModel.isVideoCatalogAuthoritative
-            ? !viewModel.videos.contains(where: { $0.id == video.id }) : wasConfirmedMissing
+    @discardableResult
+    private func selectVideo(_ video: SkydownVideoHubItem) -> Bool {
+        guard !(selectedVideoUnavailable && selectedVideoID == video.id && !viewModel.isVideoCatalogAuthoritative),
+              let current = viewModel.videos.first(where: { $0.id == video.id }),
+              current.isPublic || authManager.userSession?.canManageVideos == true,
+              sameVideoSource(current, video) else { videoSourceChanged(); return false }
+        selectedVideoID = current.id
+        selectedVideoUnavailable = false
         hasHandledInitialSelection = true
-        if !selectedVideoUnavailable && playbackManager.selectedVideoID != video.id { playbackManager.load(video: video) }
+        playbackManager.load(video: current)
+        return true
     }
 
     private func selectReelVideo(_ video: SkydownVideoHubItem) -> Bool {
-        guard viewModel.videos.contains(where: { $0.id == video.id }) else {
+        guard let current = viewModel.videos.first(where: { $0.id == video.id }),
+              current.isPublic || authManager.userSession?.canManageVideos == true else {
             selectedVideoID = video.id
             hasHandledInitialSelection = true
             showingReelViewer = false
             activateInitialSelectionIfNeeded(with: viewModel.videos)
             return false
         }
-        selectVideo(video)
-        return true
+        guard sameVideoSource(current, video) else {
+            showingReelViewer = false
+            videoSourceChanged()
+            return false
+        }
+        return selectVideo(current)
+    }
+
+    private func sameVideoSource(_ lhs: SkydownVideoHubItem, _ rhs: SkydownVideoHubItem) -> Bool {
+        lhs.id == rhs.id && lhs.nativePlaybackURLString == rhs.nativePlaybackURLString &&
+            lhs.embedURL == rhs.embedURL && lhs.inAppOriginalURLString == rhs.inAppOriginalURLString
+    }
+
+    private func videoSourceChanged() {
+        viewModel.toastMessage = AppLocalized.text("video.selection.source_changed", fallback: "The video source changed. Open the current clip again; nothing started automatically.")
+        viewModel.toastStyle = .info; viewModel.showToast = true
     }
 
     private func closeSelectedVideoPlayback(forced: Bool = false) {
@@ -642,13 +757,13 @@ struct VideoHubView: View {
             artDirection: .film,
             onSurfaceTap: {
                 if let heroVideoURL, !heroVideoURL.isEmpty {
-                    playbackManager.player.pause()
+                    playbackManager.pauseForNavigation()
                     originalViewerTarget = VideoOriginalViewerTarget(
                         urlString: heroVideoURL,
                         title: heroTitle
                     )
                 } else if let heroMediaURL, !heroMediaURL.isEmpty, skydownIsLikelyDirectVideoURL(heroMediaURL) {
-                    playbackManager.player.pause()
+                    playbackManager.pauseForNavigation()
                     originalViewerTarget = VideoOriginalViewerTarget(
                         urlString: heroMediaURL,
                         title: heroTitle
@@ -659,10 +774,6 @@ struct VideoHubView: View {
             }
         ) {
             ScrollView(.horizontal, showsIndicators: false) {
-                Text(AppLocalized.text("videohub.social.section_title", fallback: "Links"))
-                    .font(.caption2.weight(.semibold))
-                    .foregroundColor(AppColors.secondaryText(for: colorScheme))
-
                 HStack(spacing: SkydownLayout.stackSpacingMicro) {
                     MusicBadge(
                         text: AppLocalized.text("videohub.badge.videos", fallback: "Videos"),
@@ -936,7 +1047,8 @@ struct VideoHubView: View {
                                 }
                             }
                         } else if selectedVideo.usesEmbeddedPreview {
-                            ExternalVideoEmbedSurface(urlString: selectedVideo.embedURL)
+                            ExternalVideoEmbedSurface(urlString: selectedVideo.embedURL,
+                                mediaIsVisible: artistPresentation.presentationID == nil)
                         } else if selectedVideo.isPlayable {
                             VideoPlayer(player: playbackManager.player)
                         } else {
@@ -969,6 +1081,15 @@ struct VideoHubView: View {
                     notes: selectedVideo.notes, colorScheme: colorScheme
                 )
                 .id(selectedVideo.id)
+
+                if selectedVideo.isPublic || authManager.userSession?.canManageVideos == true {
+                    let context = (uid: authManager.userSession?.id, revision: OwnerSessionContext.revision)
+                    VideoArtistLinks(links: ArtistMediaHandoff.links(credits: selectedVideo.catalogArtistLabels,
+                        pages: artistPagesStore.pages), colorScheme: colorScheme) { link in
+                            openArtist(link, sourceVideoID: selectedVideo.id, context: context)
+                        }
+                        .id("video-artists-\(selectedVideo.id)")
+                }
 
                 if selectedVideo.supportsInlinePlayback && selectedVideo.youTubeItem == nil {
                     SkydownBrandActionButton(
@@ -1124,6 +1245,7 @@ struct VideoHubView: View {
                 )
             } else {
                 VideoCatalogControls(query: $catalogQuery, videos: viewModel.videos,
+                    artistIndex: catalogArtistIndex,
                     resultCount: catalogResults.count, colorScheme: colorScheme)
                     .disabled(editingVideoID != nil)
                 if catalogResults.isEmpty {
@@ -1141,7 +1263,10 @@ struct VideoHubView: View {
                         rowIndex: index,
                         presentation: .secondary,
                         onSelect: { selectVideo(video) },
-                        onPlayToggle: { selectVideo(video); if !selectedVideoUnavailable { playbackManager.togglePlayback(for: video) } },
+                        onPlayToggle: {
+                            guard selectVideo(video), let current = viewModel.videos.first(where: { $0.id == video.id }) else { return }
+                            playbackManager.togglePlayback(for: current)
+                        },
                         onOpenReel: {
                             showingAdminEditor = false
                             openOriginalVideo(video)
@@ -2095,12 +2220,17 @@ private struct VideoReelViewer: View {
     let videos: [SkydownVideoHubItem]
     let initialIndex: Int
     let onSelectVideo: (SkydownVideoHubItem) -> Bool
+    @ObservedObject private var playbackManager: VideoPlaybackManager
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var currentIndex: Int
-    @State private var player = AVPlayer()
+    @State private var playbackTicket: NativeVideoPlaybackPolicy.Ticket?
+    @State private var didRequestInitialPlayback = false
     @State private var isTransitioning = false
-    @State private var isPlaying = false
+    private var player: AVPlayer { playbackManager.player }
+    private var isPlaying: Bool {
+        videos.indices.contains(currentIndex) && playbackManager.isCurrent(videos[currentIndex]) && playbackManager.playingVideoID == videos[currentIndex].id
+    }
 
     private var reelPreparingOverlayShowAnimation: Animation {
         SkydownMotion.preferredEmphasizedTransition(accessibilityReduceMotion: reduceMotion)
@@ -2113,10 +2243,12 @@ private struct VideoReelViewer: View {
     init(
         videos: [SkydownVideoHubItem],
         initialIndex: Int,
+        playbackManager: VideoPlaybackManager,
         onSelectVideo: @escaping (SkydownVideoHubItem) -> Bool
     ) {
         self.videos = videos
         self.initialIndex = initialIndex
+        _playbackManager = ObservedObject(wrappedValue: playbackManager)
         self.onSelectVideo = onSelectVideo
         _currentIndex = State(initialValue: initialIndex)
     }
@@ -2312,6 +2444,8 @@ private struct VideoReelViewer: View {
             }
         }
         .onAppear {
+            guard !didRequestInitialPlayback else { return }
+            didRequestInitialPlayback = true
             withAnimation(reelPreparingOverlayShowAnimation) {
                 isTransitioning = true
             }
@@ -2336,26 +2470,24 @@ private struct VideoReelViewer: View {
             }
         }
         .onDisappear {
-            player.pause()
-            player.replaceCurrentItem(with: nil)
-            isPlaying = false
+            playbackManager.pauseIfCurrent(playbackTicket)
         }
     }
 
     private var currentVideoSupportsAppControls: Bool {
         guard videos.indices.contains(currentIndex) else { return false }
         let video = videos[currentIndex]
-        return video.isPlayable && !video.usesEmbeddedPreview
+        return video.isPlayable && !video.usesEmbeddedPreview && playbackManager.isCurrent(video)
     }
 
     private func togglePlayback() {
-        guard currentVideoSupportsAppControls else { return }
+        guard videos.indices.contains(currentIndex), videos[currentIndex].isPlayable,
+              !videos[currentIndex].usesEmbeddedPreview else { return }
         if isPlaying {
-            player.pause()
-            isPlaying = false
+            playbackManager.pauseForNavigation()
         } else {
-            player.play()
-            isPlaying = true
+            guard videos.indices.contains(currentIndex), onSelectVideo(videos[currentIndex]) else { return }
+            playbackTicket = playbackManager.play(video: videos[currentIndex])
         }
     }
 
@@ -2371,40 +2503,16 @@ private struct VideoReelViewer: View {
 
     private func seekCurrentVideo(by seconds: Double) {
         guard currentVideoSupportsAppControls else { return }
-        let currentSeconds = player.currentTime().seconds
-        guard currentSeconds.isFinite else { return }
-
-        var targetSeconds = currentSeconds + seconds
-        if let durationSeconds = player.currentItem?.duration.seconds,
-           durationSeconds.isFinite,
-           durationSeconds > 0 {
-            targetSeconds = min(targetSeconds, durationSeconds)
-        }
-        targetSeconds = max(0, targetSeconds)
-
-        player.seek(
-            to: CMTime(seconds: targetSeconds, preferredTimescale: 600),
-            toleranceBefore: .zero,
-            toleranceAfter: .zero
-        )
+        playbackTicket = playbackManager.seek(by: seconds, video: videos[currentIndex]) ?? playbackTicket
     }
 
     private func playCurrent() {
         guard videos.indices.contains(currentIndex),
-              onSelectVideo(videos[currentIndex]),
-              let url = URL(string: videos[currentIndex].nativePlaybackURLString),
-              !videos[currentIndex].nativePlaybackURLString.isEmpty else {
-            player.pause()
-            player.replaceCurrentItem(with: nil)
-            isPlaying = false
+              onSelectVideo(videos[currentIndex]) else {
+            playbackManager.pauseIfCurrent(playbackTicket)
             return
         }
-
-        player.pause()
-        player.replaceCurrentItem(with: AVPlayerItem(url: url))
-        player.seek(to: .zero)
-        player.play()
-        isPlaying = true
+        playbackTicket = playbackManager.play(video: videos[currentIndex])
     }
 }
 
@@ -3026,110 +3134,6 @@ struct SkydownSelectedVideoRow: View {
     }
 }
 
-final class VideoPlaybackManager: ObservableObject {
-    @Published var selectedVideoID: String?
-    @Published var playingVideoID: String?
-    let player = AVPlayer()
-    private var playbackObserver: NSObjectProtocol?
-    private lazy var playbackRegistration = SkydownMediaPlaybackCoordinator.shared.makeRegistration { [weak self] in
-        self?.stopFromCoordinator()
-    }
-
-    deinit {
-        stop()
-    }
-
-    func load(video: SkydownVideoHubItem?) {
-        clearPlaybackObserver()
-        player.pause()
-
-        guard let video else {
-            player.replaceCurrentItem(with: nil)
-            selectedVideoID = nil
-            playingVideoID = nil
-            return
-        }
-
-        guard let url = URL(string: video.nativePlaybackURLString), !video.nativePlaybackURLString.isEmpty else {
-            player.replaceCurrentItem(with: nil)
-            selectedVideoID = video.id
-            playingVideoID = nil
-            return
-        }
-
-        if selectedVideoID != video.id || player.currentItem == nil {
-            player.replaceCurrentItem(with: AVPlayerItem(url: url))
-        }
-
-        selectedVideoID = video.id
-        playingVideoID = nil
-        player.seek(to: .zero)
-    }
-
-    func togglePlayback(for video: SkydownVideoHubItem) {
-        guard video.isPlayable else { return }
-
-        if selectedVideoID != video.id || player.currentItem == nil {
-            play(video: video)
-            return
-        }
-
-        if playingVideoID == video.id {
-            player.pause()
-            playingVideoID = nil
-            playbackRegistration.deactivate()
-        } else {
-            observePlaybackFinished()
-            playbackRegistration.activate()
-            player.play()
-            playingVideoID = video.id
-        }
-    }
-
-    func play(video: SkydownVideoHubItem) {
-        guard video.isPlayable else { return }
-        load(video: video)
-        observePlaybackFinished()
-        playbackRegistration.activate()
-        player.play()
-        playingVideoID = video.id
-    }
-
-    func stop() {
-        playbackRegistration.deactivate()
-        stopFromCoordinator()
-    }
-
-    private func stopFromCoordinator() {
-        player.pause()
-        player.replaceCurrentItem(with: nil)
-        clearPlaybackObserver()
-        selectedVideoID = nil
-        playingVideoID = nil
-    }
-
-    private func observePlaybackFinished() {
-        clearPlaybackObserver()
-        guard let currentItem = player.currentItem else { return }
-        playbackObserver = NotificationCenter.default.addObserver(
-            forName: .AVPlayerItemDidPlayToEndTime,
-            object: currentItem,
-            queue: .main
-        ) { [weak self] _ in
-            self?.player.seek(to: .zero)
-            self?.player.pause()
-            self?.playingVideoID = nil
-        }
-    }
-
-    private func clearPlaybackObserver() {
-        if let playbackObserver {
-            NotificationCenter.default.removeObserver(playbackObserver)
-            self.playbackObserver = nil
-        }
-    }
-}
-
 private enum VideoHubPresentedSheet: Identifiable, Equatable {
     case youTube(SkydownYouTubeVideoItem)
 
@@ -3161,8 +3165,22 @@ struct SkydownOriginalVideoDestinationView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.openURL) private var openURL
     @Environment(\.colorScheme) private var colorScheme
-    @State private var player = AVPlayer()
-    @State private var isPlaying = false
+    @StateObject private var playbackOwner: VideoPlaybackManager
+    @State private var playbackTicket: NativeVideoPlaybackPolicy.Ticket?
+    @State private var didRequestInitialPlayback = false
+    private let sourceVideoID: String
+    private let sourceIsCurrent: (() -> Bool)?
+    private var player: AVPlayer { playbackOwner.player }
+    private var source: NativeVideoPlaybackPolicy.Identity { .init(id: sourceVideoID, sourceURL: urlString) }
+    private var isPlaying: Bool { playbackOwner.isCurrent(source: source) && playbackOwner.playingVideoID == sourceVideoID }
+
+    init(urlString: String, title: String, playbackOwner: VideoPlaybackManager? = nil,
+         sourceVideoID: String? = nil, sourceIsCurrent: (() -> Bool)? = nil) {
+        self.urlString = urlString; self.title = title
+        self.sourceVideoID = sourceVideoID ?? "original:" + urlString
+        self.sourceIsCurrent = sourceIsCurrent
+        _playbackOwner = StateObject(wrappedValue: playbackOwner ?? VideoPlaybackManager())
+    }
 
     private var directVideoURL: URL? {
         guard skydownIsLikelyDirectVideoURL(urlString) else { return nil }
@@ -3175,7 +3193,7 @@ struct SkydownOriginalVideoDestinationView: View {
 
     var body: some View {
         Group {
-            if let directVideoURL {
+            if directVideoURL != nil && (sourceIsCurrent?() ?? true) {
                 GeometryReader { proxy in
                     ZStack(alignment: .top) {
                         Color.black
@@ -3184,11 +3202,9 @@ struct SkydownOriginalVideoDestinationView: View {
                         SkydownInlineVideoSurface(player: player)
                             .ignoresSafeArea()
                             .onAppear {
-                                player.pause()
-                                player.replaceCurrentItem(with: AVPlayerItem(url: directVideoURL))
-                                player.seek(to: .zero)
-                                player.play()
-                                isPlaying = true
+                                guard !didRequestInitialPlayback, sourceIsCurrent?() ?? true else { return }
+                                didRequestInitialPlayback = true
+                                playbackTicket = playbackOwner.play(source: source)
                             }
 
                         LinearGradient(
@@ -3251,11 +3267,11 @@ struct SkydownOriginalVideoDestinationView: View {
                                         isPrimary: false
                                     ) {
                                         if isPlaying {
-                                            player.pause()
+                                            playbackOwner.pauseForNavigation()
                                         } else {
-                                            player.play()
+                                            guard sourceIsCurrent?() ?? true else { return }
+                                            playbackTicket = playbackOwner.play(source: source)
                                         }
-                                        isPlaying.toggle()
                                     }
 
                                     SkydownViewerToolbarButton(
@@ -3292,7 +3308,7 @@ struct SkydownOriginalVideoDestinationView: View {
                         .zIndex(1_100)
                     }
                 }
-            } else if let resolvedURL {
+            } else if let resolvedURL, sourceIsCurrent?() ?? true {
                 SkydownManagedBrowserView(
                     url: resolvedURL,
                     title: title
@@ -3330,9 +3346,7 @@ struct SkydownOriginalVideoDestinationView: View {
             }
         }
         .onDisappear {
-            player.pause()
-            player.replaceCurrentItem(with: nil)
-            isPlaying = false
+            playbackOwner.pauseIfCurrent(playbackTicket)
         }
     }
 }

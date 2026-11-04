@@ -86,21 +86,11 @@ struct MerchandiseItemView: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
 
-                HStack(spacing: SkydownLayout.stackSpacingMicro) {
-                    Text(item.hasCuratedMerchCategory ? item.merchCategorySubtitle : "House line")
-                        .font(AppTypography.listMeta)
-                        .foregroundColor(AppColors.secondaryText(for: colorScheme))
-                        .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
-                        .fixedSize(horizontal: false, vertical: true)
-
-                    Spacer(minLength: 6)
-
-                    Label("Details", systemImage: "chevron.right")
-                        .font(AppTypography.buttonLabel)
-                        .labelStyle(.titleAndIcon)
-                        .foregroundColor(priceAccentColor)
-                        .lineLimit(1)
-                }
+                Text(item.hasCuratedMerchCategory ? item.merchCategorySubtitle : "House line")
+                    .font(AppTypography.listMeta)
+                    .foregroundColor(AppColors.secondaryText(for: colorScheme))
+                    .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -158,24 +148,18 @@ struct MerchandiseItemView: View {
                     .stroke(AppColors.accent(for: colorScheme).opacity(0.12), lineWidth: 1)
             )
 
-            LinearGradient(
-                colors: [
-                    .clear,
-                    Color.black.opacity(0.10)
-                ],
-                startPoint: .center,
-                endPoint: .bottom
-            )
-            .clipShape(RoundedRectangle(cornerRadius: imageCorner, style: .continuous))
-
             if safeImageURLs.count > 1 {
                 HStack(spacing: SkydownLayout.stackSpacingNano) {
                     ForEach(safeImageURLs.indices, id: \.self) { index in
                         Capsule(style: .continuous)
-                            .fill(index == selectedImageIndex ? Color.white : Color.white.opacity(0.42))
+                            .fill(index == selectedImageIndex ? AppColors.accent(for: colorScheme)
+                                  : AppColors.secondaryText(for: colorScheme).opacity(0.45))
                             .frame(width: index == selectedImageIndex ? 12 : 5, height: 5)
                     }
                 }
+                .padding(.horizontal, 8)
+                .padding(.vertical, 5)
+                .background(AppColors.cardBackground(for: colorScheme).opacity(0.94), in: Capsule())
                 .padding(.bottom, 8)
             }
 

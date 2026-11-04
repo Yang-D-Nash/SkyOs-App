@@ -15,6 +15,8 @@ struct MusicPreviewIdentity: Equatable {
 @MainActor protocol MusicPreviewPlaybackAdapter: AnyObject {
     var onEvent: ((MusicPreviewEvent, UInt64) -> Void)? { get set }
     var position: TimeInterval { get }
+    /// Local transport ownership only; never probes a server or prepares a player.
+    func retains(url: URL) -> Bool
     func play(url: URL, generation: UInt64, startPosition: TimeInterval)
     func resume(generation: UInt64)
     func pause()
@@ -29,10 +31,15 @@ struct MusicPreviewIdentity: Equatable {
     private(set) var phase: MusicPreviewPhase = .idle
     private(set) var generation: UInt64 = 0
     var onChange: (() -> Void)?
-    var position: TimeInterval { adapter.position }
+    var position: TimeInterval {
+        guard phase == .playing || phase == .loading else { return retainedPosition }
+        let current = adapter.position
+        return current.isFinite && current >= 0 ? current : retainedPosition
+    }
     private let adapter: any MusicPreviewPlaybackAdapter
     private let artistKey: (String) -> String
     private var loadedIdentity: MusicPreviewIdentity?
+    private var retainedPosition: TimeInterval = 0
     private var accountID: String?
     private var hasBoundAccount = false
     private var isForeground = true
@@ -56,6 +63,7 @@ struct MusicPreviewIdentity: Equatable {
         generation &+= 1
         adapter.clear()
         loadedIdentity = nil
+        retainedPosition = 0
         selectedTrack = track
         artistContext = artist
         identity = next
@@ -67,16 +75,18 @@ struct MusicPreviewIdentity: Equatable {
         guard isForeground else { return }
         let next = workIdentity(track, artist: artist)
         if identity == next && (phase == .playing || phase == .loading) { pause(); return }
-        let canResume = identity == next && loadedIdentity == next && phase == .paused
-        let retryPosition = identity == next && phase == .failed ? adapter.position : 0
-        let startPosition = retryPosition.isFinite ? max(0, retryPosition) : 0
+        let url = track.audioPreviewURL
+        let startPosition = identity == next ? position : 0
+        let canResume = identity == next && loadedIdentity == next && phase == .paused &&
+            url.map { adapter.retains(url: $0) } == true
         generation &+= 1
         let attempt = generation
         if !canResume { adapter.clear(); loadedIdentity = nil }
         selectedTrack = track
         artistContext = artist
         identity = next
-        guard let url = track.audioPreviewURL else { phase = .failed; onChange?(); return }
+        retainedPosition = startPosition
+        guard let url else { phase = .failed; onChange?(); return }
         phase = .loading
         onChange?()
         if canResume { adapter.resume(generation: attempt) }
@@ -85,6 +95,7 @@ struct MusicPreviewIdentity: Equatable {
 
     func pause() {
         guard identity != nil, phase == .playing || phase == .loading else { return }
+        retainedPosition = position
         generation &+= 1
         phase = .paused
         adapter.pause()
@@ -95,6 +106,7 @@ struct MusicPreviewIdentity: Equatable {
         generation &+= 1
         adapter.clear()
         loadedIdentity = nil
+        retainedPosition = 0
         selectedTrack = nil
         identity = nil
         artistContext = ""
@@ -125,6 +137,7 @@ struct MusicPreviewIdentity: Equatable {
         case .playing: phase = .playing
         case .waiting: phase = .loading
         case .failed:
+            retainedPosition = position
             self.generation &+= 1
             phase = .failed
             adapter.pause()

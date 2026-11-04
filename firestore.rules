@@ -1004,6 +1004,7 @@ service cloud.firestore {
         "slug",
         "brand",
         "artistName",
+        "catalogArtistNames",
         "tagline",
         "bio",
         "profileImageURL",
@@ -1022,6 +1023,7 @@ service cloud.firestore {
       && request.resource.data.brand in ["zweizwei", "skydown", "nicma"]
       && request.resource.data.brand + "-" + request.resource.data.slug == artistId
       && requiredString(request.resource.data.artistName, 1, 64)
+      && validArtistCatalogNames(request.resource.data)
       && optionalMapString(request.resource.data, "tagline", 80)
       && optionalMapString(request.resource.data, "bio", 600)
       && optionalMapShortUrl(request.resource.data, "profileImageURL")
@@ -1035,6 +1037,35 @@ service cloud.firestore {
       && request.resource.data.editorUids.size() <= 12
       && request.resource.data.createdAt is timestamp
       && request.resource.data.updatedAt is timestamp;
+    }
+
+    function validArtistCatalogNameAt(names, index) {
+      return names.size() <= index || validArtistCatalogName(names[index]);
+    }
+
+    function validArtistCatalogName(name) {
+      return name is string && name.size() <= 64 && name.trim().size() > 0;
+    }
+
+    function validArtistCatalogNames(data) {
+      return !data.keys().hasAny(["catalogArtistNames"]) || (
+        data.catalogArtistNames is list
+        && data.catalogArtistNames.size() >= 1 && data.catalogArtistNames.size() <= 12
+        && data.catalogArtistNames.toSet().size() == data.catalogArtistNames.size()
+        && validArtistCatalogNameAt(data.catalogArtistNames, 0) && validArtistCatalogNameAt(data.catalogArtistNames, 1)
+        && validArtistCatalogNameAt(data.catalogArtistNames, 2) && validArtistCatalogNameAt(data.catalogArtistNames, 3)
+        && validArtistCatalogNameAt(data.catalogArtistNames, 4) && validArtistCatalogNameAt(data.catalogArtistNames, 5)
+        && validArtistCatalogNameAt(data.catalogArtistNames, 6) && validArtistCatalogNameAt(data.catalogArtistNames, 7)
+        && validArtistCatalogNameAt(data.catalogArtistNames, 8) && validArtistCatalogNameAt(data.catalogArtistNames, 9)
+        && validArtistCatalogNameAt(data.catalogArtistNames, 10) && validArtistCatalogNameAt(data.catalogArtistNames, 11)
+      );
+    }
+
+    function retainedArtistCatalogNames() {
+      let previous = resource.data.get("catalogArtistNames", []);
+      let next = request.resource.data.get("catalogArtistNames", []);
+      return previous is list && next is list && previous.size() <= 12 && next.size() >= previous.size()
+        && (previous.size() == 0 || next[0:previous.size()] == previous);
     }
 
     function optionalStudioPriceList(data, key) {
@@ -1260,25 +1291,28 @@ service cloud.firestore {
     }
 
     match /artistPages/{artistId} {
+      function mayUpdateArtistPage() {
+        return isOwner() ? (
+          retainedArtistCatalogNames() && validArtistPagePayload(artistId)
+        ) : (
+          signedIn()
+          && resource.data.editorUids is list
+          && resource.data.editorUids.hasAny([request.auth.uid])
+          && !request.resource.data.diff(resource.data).affectedKeys().hasAny(["catalogArtistNames"])
+          && request.resource.data.slug == resource.data.slug
+          && request.resource.data.brand == resource.data.brand
+          && request.resource.data.artistName == resource.data.artistName
+          && request.resource.data.editorUids == resource.data.editorUids
+          && request.resource.data.createdAt == resource.data.createdAt
+          && validArtistPagePayload(artistId)
+        );
+      }
       allow read: if true;
 
       allow create: if isOwner()
         && validArtistPagePayload(artistId);
 
-      allow update: if (
-        isOwner()
-        && validArtistPagePayload(artistId)
-      ) || (
-        signedIn()
-        && resource.data.editorUids is list
-        && resource.data.editorUids.hasAny([request.auth.uid])
-        && validArtistPagePayload(artistId)
-        && request.resource.data.slug == resource.data.slug
-        && request.resource.data.brand == resource.data.brand
-        && request.resource.data.artistName == resource.data.artistName
-        && request.resource.data.editorUids == resource.data.editorUids
-        && request.resource.data.createdAt == resource.data.createdAt
-      );
+      allow update: if mayUpdateArtistPage();
 
       allow delete: if isOwner();
     }

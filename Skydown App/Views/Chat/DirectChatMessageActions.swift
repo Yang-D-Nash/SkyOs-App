@@ -1,23 +1,19 @@
 import SwiftUI
+import UIKit
 
+/// Context-menu content, never a permanently visible control on every message.
 struct DirectChatMessageActions: View {
     let text: String
-    let sentAt: Date
-    @State private var copied = false
     var body: some View {
-        HStack(spacing: 6) {
-            if copied { Text("Kopiert").font(.caption2).accessibilityAddTraits(.updatesFrequently) }
-            else { Text(sentAt, style: .time).font(.caption2.monospacedDigit()) }
-            Menu {
-                Button("Kopieren", systemImage: "doc.on.doc") { ChatMessageClipboard.copy(text); copied = true }
-                ShareLink(item: text) { Label("Teilen", systemImage: "square.and.arrow.up") }
-            } label: {
-                Image(systemName: "ellipsis").frame(width: 44, height: 44).contentShape(Rectangle())
-            }.accessibilityLabel("Nachrichtenaktionen")
-        }.foregroundStyle(.secondary)
-        .task(id: copied) {
-            guard copied else { return }
-            do { try await Task.sleep(for: .seconds(2)); copied = false } catch {}
+        Group {
+            Button(AppLocalized.text("share.copy_text", fallback: "Copy text"), systemImage: "doc.on.doc") { Self.copy(text) }
+            ShareLink(item: text) { Label(AppLocalized.text("share.title", fallback: "Share"), systemImage: "square.and.arrow.up") }
         }
+    }
+
+    static func copy(_ text: String) {
+        ChatMessageClipboard.copy(text)
+        UIAccessibility.post(notification: .announcement,
+            argument: AppLocalized.text("share.text_copied", fallback: "Text copied"))
     }
 }

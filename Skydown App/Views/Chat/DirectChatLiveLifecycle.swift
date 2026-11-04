@@ -7,6 +7,16 @@ struct DirectChatLiveLifecycle: ViewModifier {
     @Environment(\.scenePhase) private var scenePhase
     @State private var visible = false
 
+    private var showsStatus: Bool {
+        guard visible, scenePhase == .active, store.profile != nil, store.profile?.disabled != true,
+              !store.liveConnected || store.liveError != nil else { return false }
+        if let chat {
+            return store.selectedID == chat.id && (store.liveError != nil || !store.messages.isEmpty)
+        }
+        // The initial inbox already has one connection row in its content.
+        return store.inboxLoaded
+    }
+
     private func connect() {
         guard visible, scenePhase == .active else { return }
         store.startLive(chat: chat)
@@ -15,19 +25,8 @@ struct DirectChatLiveLifecycle: ViewModifier {
     func body(content: Content) -> some View {
         content
             .safeAreaInset(edge: .top, spacing: 0) {
-                if store.profile != nil && store.profile?.disabled != true {
-                HStack(spacing: 8) {
-                    Image(systemName: store.liveConnected ? "bolt.horizontal.circle.fill" : "arrow.triangle.2.circlepath")
-                    Text(store.liveError ?? (store.liveConnected ? "Live verbunden" : "Verbindung wird hergestellt …"))
-                        .font(.caption).fixedSize(horizontal: false, vertical: true)
-                    Spacer(minLength: 0)
-                    if store.liveError != nil {
-                        Button("Verbinden") { connect() }.font(.caption)
-                            .frame(minHeight: 44)
-                    }
-                }
-                .foregroundStyle(.secondary).padding(.horizontal).padding(.vertical, 4)
-                .background(.regularMaterial)
+                if showsStatus {
+                    DirectChatLiveStatus(connected: store.liveConnected, error: store.liveError, onReconnect: connect)
                 }
             }
             .onAppear { visible = true; connect() }

@@ -1,5 +1,54 @@
 # Lokale Geräteinstallation — 16.10.2026
 
+## Neuester Stand: Medien-Hintergrund und Audiofokus — 04.11.2026
+
+Auf erneuten ausdrücklichen Installationswunsch aktuellen lokalen main-Arbeitsstand
+als iOS-Debugversion **1.0.7 (10059)** gerätebezogen signiert gebaut und auf
+„iPhone von Yang D. Nash“ (iPhone 16 Pro) installiert. `devicectl` bestätigt
+`com.skydown.ios`, Exit0. Keine Deinstallation, bewusste Datenrücksetzung oder
+anschließender Prozessstart. Keine Git-/Cloud-/Rules-/Storeveröffentlichung.
+
+Enthält den aktuellen [Hintergrund-/Audiofokuspass](design/skydown-media-background-focus-2026-11-04.md)
+mit Musik, nativen Videos/Reels, Home, Künstlerfilmen, Agentmedien und einmaligem
+Intro. Signierter Build und strenge tiefe Signaturprüfung erfolgreich. Belege auf
+Yotta: `IDE/CI-2026-11-04/background-focus/device-install/` mit `build-signed.log`,
+`signature.log`, `installation.json` und `installation.log`.
+
+Installation ist keine funktionale Geräteabnahme. Telefon/Bluetooth/Kopfhörer,
+native Steuerelemente, Wiederkehr und visuelle Darstellung prüft der Betreiber.
+Normale Appdienste können beim späteren manuellen Öffnen angesprochen werden;
+die App wurde durch diesen Installationsschritt nicht gestartet.
+
+## Aktuell: Rive-Home-Pilot — 04.11.2026
+
+Auf erneuten ausdrücklichen Nutzerwunsch aktueller lokaler `main`-Arbeitsstand als
+iOS-Debugversion **1.0.7 (10059)** vollständig signiert gebaut und auf „iPhone von
+Yang D. Nash“ (iPhone 16 Pro) installiert. `devicectl` bestätigt `com.skydown.ios`,
+Exitcode 0. Keine Deinstallation, Datenrücksetzung oder anschließender Prozessstart.
+
+Die neue eigene Rive-Lichtschicht ist im Debugbuild aktiv. Das installierte Appbundle
+enthält dieselbe 1.519-Byte-Grafik wie die Quelldatei; SHA-256
+`9359e0d4ec7bf8a61579a5d316fcd861c099ac4bf0d0338599c83f952cdab569`.
+Reduzierte Bewegung und Energiesparen zeigen bewusst den nativen Fallback.
+
+Für den vollständigen Build wurden die fehlenden iOS-Anbindungen der begonnenen
+Cloudtitel-Pipeline geschlossen: Combine-Import, awaited UI mit synchronem
+Gesten-Snapshot, erforderlicher Session-/Epochprüfung, passender Entwurfsrevision
+und echter Receipt-Rückmeldung. Konflikte werden nicht automatisch überschrieben
+oder erneut gesendet; neuere Texte bleiben erhalten. Android-Cloudtitel und weitere
+Echo-/Aufbewahrungsfragen bleiben WIP, keine volle Funktionsabnahme behauptet.
+
+Belege auf Yotta unter `IDE/CI-2026-11-04/rive-home/device-install/`:
+`build-installed.log` (`BUILD SUCCEEDED`), `signature-verification.log` (strict/deep
+gültig), `installation.json` und `installation.log` (erfolgreiche Installation),
+`source-checks.log` (60 Quellguards und Apple-Ressourcensyntax erfolgreich).
+Frühere fehlgeschlagene Zwischenbuilds sind erhalten, nicht als Erfolg verwendet.
+
+Kein Commit/Push, Server-/Rules-/Store-Update, Rive-Abo oder echter Chat-/Kauf-/
+Modellaufruf durch diesen Installationsschritt. Normale Appdienste können beim späteren
+manuellen Öffnen angesprochen werden. Native Darstellung, Interaktionen, Accessibility,
+GPU/Energie und tatsächliche Mehrgeräte-/Cloudfälle bleiben Betreiberprüfung.
+
 ## Neuester Stand: Full-Zip tatsächlich gespeichert, SKU-Abgleich
 
 Nach tatsächlicher Firebase-Ergänzung der 18 Full-Zip-Varianten samt SKUs und

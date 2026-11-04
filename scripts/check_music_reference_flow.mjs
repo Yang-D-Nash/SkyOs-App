@@ -11,7 +11,9 @@ for (const source of [home, androidHome]) {
     assert(source.includes('home.music.open'), 'Home needs an independently addressable music action');
     assert(source.includes('onOpenMusicForArtist'), 'Home must carry canonical artist context to music');
 }
-assert(home.includes('matches.count == 1') && androidHome.includes('.singleOrNull()'),
+assert(home.includes('ArtistPageCatalogResolver.resolve(name: credit') &&
+    read(ios + 'Models/Music/ArtistPageCatalogResolver.swift').includes('guard unique.count <= 1') &&
+    androidHome.includes('ArtistPageCatalog.resolve'),
     'Ambiguous credits must not guess an artist page');
 assert(read(ios + 'Views/Home/HomeMediaCluster.swift').includes('HomeReleasePlaybackCompanion') &&
     androidHome.includes('HomeReleasePlaybackCompanion'), 'Current release playback must remain available below CMS hero copy');
@@ -26,7 +28,7 @@ assert(root.includes('pendingZweizweiCatalogArtistRequest == consumed') &&
 assert(read(ios + 'Views/Music/ZweizweiTabView.swift').includes('catalogInitialArtist = highlightedSocialArtist') &&
     androidRoot.includes('catalogInitialArtist = highlightedSocialArtist'),
     'Leaving music for Studio must retain the latest selected artist');
-assert(read(ios + 'Views/Music/ZweizweiTabView.swift').includes('brand: musicCatalogArtistPageBrand(artistName)'),
+assert(read(ios + 'Views/Music/ZweizweiTabView.swift').includes('brand: ArtistPageCatalogResolver.brand(for: artistName'),
     'Direct Home artist routes must resolve the same brand/profile as music, including NICMA');
 assert(androidRoot.includes('catalogStateHolder.SaveableStateProvider("music.catalog")'),
     'Artist/Studio return must restore Android catalog search, list position and expanded state');
@@ -48,15 +50,20 @@ assert(music.indexOf('listeningStage\n') < music.indexOf('discoveryShelf\n') &&
 assert(music.includes('trackReloadRevision') && music.includes('artist.catalog.retry') &&
     androidMusic.includes('onRetryTracks'), 'Song-load failure needs explicit recovery, not forced artist changes');
 const androidCatalog = read(android + 'ui/component/ArtistMusicVideoCatalog.kt');
-assert(androidCatalog.includes('onRetryTracks') && androidCatalog.includes('LaunchedEffect(credited.map { it.id }, loading, failed)'),
+assert(androidCatalog.includes('onRetryTracks') &&
+    androidCatalog.includes('LaunchedEffect(credited.map { it.id to it.openUrl }, loading, failed, source.snapshot.revision)') &&
+    androidCatalog.includes('it.id == opened.id && it.openUrl == opened.openUrl'),
     'Keep song retry and disappearance of the selected loaded video distinct');
 assert(!androidCatalog.includes('createSkydownMediaPlayer(') &&
     androidCatalog.includes('rememberMusicPreviewSession()') &&
     read(android + 'data/music/AndroidMusicPreviewPlayer.kt').includes('createSkydownMediaPlayer('),
     'Listening stage and song rows must borrow the app feature session, not create a local preview player');
-const artistVideos = read(ios + 'Views/Music/ArtistVideoCatalogSection.swift');
-assert(artistVideos.includes('@ObservedObject var model: ArtistVideoCatalogViewModel') &&
-    !artistVideos.includes('ArtistVideoCatalogViewModel()') && !artistVideos.includes('model.cancel()') &&
+const artistVideosWrapper = read(ios + 'Views/Music/ArtistVideoCatalogSection.swift');
+const artistVideos = read(ios + 'Views/Music/ArtistVideoCatalogContent.swift');
+assert(artistVideosWrapper.includes('@ObservedObject var model: ArtistVideoCatalogViewModel') &&
+    artistVideos.includes('@ObservedObject var model: ArtistVideoCatalogViewModel') &&
+    artistVideosWrapper.includes('ArtistVideoCatalogContent(artistPageID: artistPageID, model: model') &&
+    !/ArtistVideoCatalogViewModel\(\)|model\.cancel\(\)/.test(artistVideosWrapper + artistVideos) &&
     music.includes('model: videoCatalogViewModel') &&
     read(ios + 'Views/Music/ArtistPageView.swift').includes('model: videoCatalogViewModel'),
     'Visible videos and linked song videos must share the feature-owned model, not competing child listeners');
@@ -65,7 +72,7 @@ assert(artistVideos.includes('ArtistVideoCategoryPicker') && artistVideos.includ
 assert(artistVideos.includes('.onChange(of: model.contentRevision)') && artistVideos.includes('unavailableVideoTitle'),
     'Removed loaded catalog links must not silently substitute another video');
 const androidVideoSection = read(android + 'ui/component/ArtistVideoCatalogSection.kt');
-assert(androidVideoSection.includes('rememberSaveable(artist)') && androidVideoSection.includes('+ category'),
+assert(androidVideoSection.includes('rememberSaveable(catalogContextID)') && androidVideoSection.includes('+ category'),
     'Artist filtering must survive a player return and retain an emptied category');
 const categoryPicker = read(ios + 'Views/Music/ArtistVideoCategoryPicker.swift');
 assert(categoryPicker.includes('availableCategories.count > 1 || !selection.isEmpty') &&
@@ -95,10 +102,22 @@ assert(swiftRow.includes('alwaysDisclose: true') && androidRow.includes('alwaysD
 assert(read(ios + 'Views/Music/MusicRelatedVideoPicker.swift').includes('items.count == 1 && !alwaysDisclose') &&
     read(android + 'ui/component/MusicRelatedVideoPicker.kt').includes('!alwaysDisclose && videos.size == 1'),
     'A single alternate must not bypass the work disclosure');
-assert(read(ios + 'Views/Music/ArtistPageView.swift').includes('showsArtistStory = false') &&
-    read(android + 'ui/screen/ArtistPageScreen.kt').includes('videosFirst = true'),
-    'Artist works should precede an expanded biography');
+const swiftArtist = read(ios + 'Views/Music/ArtistPageView.swift');
+const swiftWorkspace = read(ios + 'Views/Music/ArtistCatalogWorkspace.swift');
 const androidArtist = read(android + 'ui/screen/ArtistPageScreen.kt');
+assert(swiftArtist.includes('showsArtistStory = false') && swiftArtist.includes('ArtistCatalogWorkspace(contextID: context') &&
+    swiftWorkspace.includes('if workspace.pane == .songs { songs($workspace) }') &&
+    swiftWorkspace.includes('else { videos($videoPresentation) }') &&
+    androidArtist.includes('artistContext = true') && androidCatalog.includes('if (artistContext) {') &&
+    androidCatalog.includes('ArtistCatalogWorkspace(state = workspace'),
+    'Artist works use the retained two-pane workspace, not a legacy videosFirst switch');
+const swiftArtistBody = swiftArtist.split('var body: some View {')[1]?.split('.interactiveDismissDisabled')[0] ?? '';
+assert(swiftArtistBody.indexOf('catalogWorkspace') >= 0 &&
+    swiftArtistBody.indexOf('catalogWorkspace') < swiftArtistBody.indexOf('artistDetailsCard') &&
+    androidArtist.indexOf('com.nash.skyos.ui.component.ArtistMusicVideoCatalog(') >= 0 &&
+    androidArtist.indexOf('com.nash.skyos.ui.component.ArtistMusicVideoCatalog(') <
+        androidArtist.indexOf('ArtistPageStoryCard(page = displayPage'),
+    'The actual Artist workspace must precede biography/story content on both platforms');
 assert(androidArtist.includes('BackHandler(onBack = { requestLeave() })') &&
     androidArtist.includes('onClick = { requestLeave() }'),
     'Hardware and visible Artist return must share the edit-aware path');
@@ -115,10 +134,11 @@ for (const source of [swiftPlayer, androidPlayer]) {
 assert(swiftPlayer.includes('world: .video') && androidPlayer.includes('SkydownAtmosphereWorld.Video') &&
     androidPlayer.includes('systemBarsPadding()'), 'The viewer must continue the film world and respect native safe areas');
 assert(swiftPlayer.includes('loadSlow || loadError != nil') &&
-    androidPlayer.includes('loadState == EmbeddedMediaLoadState.Failed || loadState == EmbeddedMediaLoadState.Slow'),
+    androidPlayer.includes('YouTubePlayerLoadStatus(') &&
+    read(android + 'ui/component/YouTubePlayerLoadStatus.kt').includes('state == EmbeddedMediaLoadState.Failed || state == EmbeddedMediaLoadState.Slow'),
     'Recovery warnings must not be the default healthy playback presentation');
-assert((swiftPlayer.match(/guard attempt == reloadID/g) ?? []).length === 2,
-    'Both iOS WebView callbacks must reject an old reload attempt');
+assert((swiftPlayer.match(/guard attempt == reloadID, account == session.accountRevision/g) ?? []).length === 3,
+    'Load, error and close-action callbacks must reject old reload and account contexts');
 assert(read(ios + 'Views/Home/HomeReleaseMetadata.swift').includes('skydownReleaseDateText') &&
     read(ios + 'Views/Music/ArtistPageView.swift').includes('skydownLatestReleaseDateText') &&
     read(android + 'ui/screen/ArtistPageScreen.kt').includes('skydownLatestReleaseDateText'),

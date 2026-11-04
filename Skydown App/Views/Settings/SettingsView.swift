@@ -1304,21 +1304,8 @@ struct SettingsView: View {
     }
 
     private var managedShowcasePages: [ArtistPage] {
-        let existingZweizweiPages = artistPagesStore.pages(for: .zweizwei)
-        var zweizweiBySlug: [String: ArtistPage] = [:]
-        for page in existingZweizweiPages {
-            zweizweiBySlug[page.slug] = page
-        }
-        for artistName in zweizweiCanonicalArtists {
-            let draft = artistPagesStore.page(for: .zweizwei, artistName: artistName)
-            zweizweiBySlug[draft.slug] = zweizweiBySlug[draft.slug] ?? draft
-        }
-        let orderedZweizwei = mergeZweizweiArtists(
-            Array(Set(existingZweizweiPages.map(\.artistName) + zweizweiCanonicalArtists))
-        ).compactMap { artistName in
-            zweizweiBySlug[artistPageDocumentID(brand: .zweizwei, artistName: artistName)]
-        }
-
+        // Store resolves canonical seeds through retained identities; do not recreate them by name.
+        let orderedZweizwei = artistPagesStore.pages(for: .zweizwei)
         let existingPages = orderedZweizwei + artistPagesStore.pages(for: .nicma)
         let requiredNicmaPages = ["NICMA MUSIC", "NICMA STUDIO"].map { name in
             artistPagesStore.page(for: .nicma, artistName: name)
@@ -1328,20 +1315,17 @@ struct SettingsView: View {
             pagesBySlug[page.slug] = page
         }
 
-        let zweizweiOrder = mergeZweizweiArtists(
-            Array(Set(orderedZweizwei.map(\.artistName) + zweizweiCanonicalArtists))
-        )
         var zweizweiOrderIndex: [String: Int] = [:]
-        for (index, artistName) in zweizweiOrder.enumerated() where zweizweiOrderIndex[artistName] == nil {
-            zweizweiOrderIndex[artistName] = index
+        for (index, page) in orderedZweizwei.enumerated() {
+            zweizweiOrderIndex[page.id] = index
         }
         return pagesBySlug.values.sorted { lhs, rhs in
             if lhs.brand != rhs.brand {
                 return lhs.brand.displayTitle < rhs.brand.displayTitle
             }
             if lhs.brand == .zweizwei {
-                let lhsIndex = zweizweiOrderIndex[lhs.artistName] ?? Int.max
-                let rhsIndex = zweizweiOrderIndex[rhs.artistName] ?? Int.max
+                let lhsIndex = zweizweiOrderIndex[lhs.id] ?? Int.max
+                let rhsIndex = zweizweiOrderIndex[rhs.id] ?? Int.max
                 if lhsIndex != rhsIndex {
                     return lhsIndex < rhsIndex
                 }
@@ -1779,23 +1763,25 @@ struct SettingsView: View {
                     }
 
                     VStack(spacing: SkydownLayout.stackSpacingCompact) {
+                        let creatorContext = (uid: authManager.userSession?.id, revision: OwnerSessionContext.revision)
                         SettingsArtistPageCreateCard(colorScheme: effectiveColorScheme) { newPage in
-                            await createArtistPage(newPage)
+                            await createArtistPage(newPage, context: creatorContext)
                         }
                         .id("artist-create-\(authManager.userSession?.id ?? "guest")-\(OwnerSessionContext.revision)")
 
                         ForEach(managedShowcasePages) { page in
+                            let context = (uid: authManager.userSession?.id, revision: OwnerSessionContext.revision)
                             SettingsArtistPageCard(
                                 page: page,
                                 users: adminUserManagementStore.users.filter { !$0.isPlatformOwner },
                                 colorScheme: effectiveColorScheme,
                                 canDelete: page.brand == .zweizwei
                             ) { updatedPage in
-                                saveArtistPage(previousPage: page, updatedPage: updatedPage)
-                            } onDelete: {
-                                deleteArtistPage(page)
+                                await saveArtistPage(previousPage: page, updatedPage: updatedPage, context: context)
+                            } onDelete: { target in
+                                await deleteArtistPage(target, context: context)
                             }
-                            .id(page.slug + "-" + page.editorUids.joined(separator: ","))
+                            .id("\(context.uid ?? "guest")-\(context.revision)-\(page.slug)")
                         }
                     }
                 }
@@ -4290,7 +4276,7 @@ struct SettingsView: View {
                     if section == .commerce { SettingsCommerceAreaPicker(selection: $commerceArea) }
                 }
                 .background(SkydownScreenBackground(colorScheme: effectiveColorScheme, world: .administration))
-                .navigationTitle(section.rawValue)
+                .navigationTitle(section.displayTitle)
                 .navigationBarTitleDisplayMode(.inline)
                 .skydownNavigationChrome(colorScheme: effectiveColorScheme)
                 .toolbar {
@@ -4414,49 +4400,28 @@ struct SettingsView: View {
         }
     }
 
-    private func saveArtistPage(previousPage: ArtistPage, updatedPage: ArtistPage) {
-        Task {
-            do {
-                try await artistPagesStore.renameAndSave(previousPage: previousPage, updatedPage: updatedPage)
-                let previousName = previousPage.artistName.trimmingCharacters(in: .whitespacesAndNewlines)
-                let updatedName = updatedPage.artistName.trimmingCharacters(in: .whitespacesAndNewlines)
-                if previousName.caseInsensitiveCompare(updatedName) != .orderedSame {
-                    showToastMessage("Artist umbenannt: \(updatedPage.artistName)", style: .success)
-                } else {
-                    showToastMessage("Artist gespeichert: \(updatedPage.artistName)", style: .success)
-                }
-            } catch {
-                showToastMessage("Artist-Seite konnte nicht gespeichert werden: \(error.localizedDescription)", style: .error)
-            }
-        }
+    @MainActor private func saveArtistPage(previousPage: ArtistPage, updatedPage: ArtistPage, context: (uid: String?, revision: UInt64)) async -> Bool {
+        await ArtistPageEditorCommand.run(
+            isCurrent: { context.uid != nil && context.uid == authManager.userSession?.id && context.revision == OwnerSessionContext.revision },
+            operation: { try await artistPagesStore.renameAndSave(previousPage: previousPage, updatedPage: updatedPage) },
+            onSuccess: { showToastMessage("Artist gespeichert: \(updatedPage.artistName)", style: .success) },
+            onFailure: { showToastMessage("Artist-Seite: Speichern nicht bestätigt. \($0.localizedDescription)", style: .error) })
     }
 
-    private func createArtistPage(_ page: ArtistPage) async -> Bool {
-        let revision = OwnerSessionContext.revision
-        guard let userID = authManager.userSession?.id else { return false }
-        do {
-            try await artistPagesStore.save(page)
-            guard !Task.isCancelled, revision == OwnerSessionContext.revision,
-                  userID == authManager.userSession?.id else { return false }
-            showToastMessage("Artist hinzugefuegt: \(page.artistName)", style: .success)
-            return true
-        } catch {
-            guard !Task.isCancelled, revision == OwnerSessionContext.revision,
-                  userID == authManager.userSession?.id else { return false }
-            showToastMessage("Artist-Seite konnte nicht erstellt werden: \(error.localizedDescription)", style: .error)
-            return false
-        }
+    private func createArtistPage(_ page: ArtistPage, context: (uid: String?, revision: UInt64)) async -> Bool {
+        await ArtistPageEditorCommand.run(
+            isCurrent: { context.uid != nil && context.uid == authManager.userSession?.id && context.revision == OwnerSessionContext.revision },
+            operation: { try await artistPagesStore.save(page) },
+            onSuccess: { showToastMessage("Artist hinzugefügt: \(page.artistName)", style: .success) },
+            onFailure: { showToastMessage("Artist-Seite: Erstellen nicht bestätigt. \($0.localizedDescription)", style: .error) })
     }
 
-    private func deleteArtistPage(_ page: ArtistPage) {
-        Task {
-            do {
-                try await artistPagesStore.delete(page)
-                showToastMessage("Artist geloescht: \(page.artistName)", style: .success)
-            } catch {
-                showToastMessage("Artist-Seite konnte nicht geloescht werden: \(error.localizedDescription)", style: .error)
-            }
-        }
+    private func deleteArtistPage(_ page: ArtistPage, context: (uid: String?, revision: UInt64)) async -> Bool {
+        guard page.brand == .zweizwei else { return false }
+        return await ArtistPageEditorCommand.run(
+            isCurrent: { context.uid != nil && context.uid == authManager.userSession?.id && context.revision == OwnerSessionContext.revision },
+            operation: { try await artistPagesStore.delete(page) },
+            onSuccess: {}, onFailure: { _ in })
     }
 
     private func saveAutomationSettings() {

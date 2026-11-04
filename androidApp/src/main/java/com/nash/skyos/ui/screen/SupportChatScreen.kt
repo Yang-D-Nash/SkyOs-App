@@ -80,7 +80,12 @@ fun SupportChatScreen(model: SupportChatViewModel, mode: String, uid: String,
             }
             LazyColumn(Modifier.weight(1f).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 item { SupportInboxHeader(queue = mode == "queue", assigned = mode == "assigned", compact = state.items.isNotEmpty()) }
-                if (state.busy || state.error != null) item("support.feedback") { SupportOperationFeedback(state.busy, state.error) }
+                if (state.busy || state.error != null) item("support.feedback") {
+                    SupportOperationFeedback(state.busy, state.error,
+                        busyTitle = if (state.loaded) "Anfrage wird verarbeitet" else "Anfragen werden geladen",
+                        busyMessage = "Bitte warte auf die Rückmeldung und wiederhole die Aktion nicht mehrfach.",
+                        recoveryMessage = "Aktualisiere zuerst die Übersicht, bevor du erneut anfragst oder zuweist.")
+                }
                 if (state.loaded && !state.busy && state.error == null && state.items.isEmpty()) item {
                     SkydownPremiumStatePanel(title = "Noch keine Anfragen in dieser Übersicht",
                         body = "Eine Live-Verbindung wird nicht automatisch gestartet. Du kannst uns auch per E-Mail kontaktieren.")
@@ -99,7 +104,12 @@ fun SupportChatScreen(model: SupportChatViewModel, mode: String, uid: String,
                     TextButton(onClick = { model.messages() }, enabled = !state.busy) { Text("Aktualisieren") }
                     TextButton(onClick = { context.startActivity(Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:skydownent@gmail.com"))) }) { Text("Alternativ per E-Mail kontaktieren") }
                 }
-                if (state.busy || state.error != null) item("support.feedback") { SupportOperationFeedback(state.busy, state.error) }
+                if (state.busy || state.error != null) item("support.feedback") {
+                    SupportOperationFeedback(state.busy, state.error,
+                        busyTitle = if (state.sending) "Nachricht wird verarbeitet" else "Verlauf wird geladen",
+                        busyMessage = "Bitte warte auf die Rückmeldung. Eine sofortige Supportantwort ist nicht zugesagt.",
+                        recoveryMessage = "Prüfe zuerst den Verlauf. Wenn die Nachricht bereits als gesendet bestätigt wurde, sende sie nicht erneut. Bei unklarer Bestätigung erst aktualisieren.")
+                }
                 if (!state.busy && state.error == null && state.messages.isEmpty() && state.status == "in_progress") item {
                     SkydownPremiumStatePanel(title = "Noch keine Nachrichten sichtbar",
                         body = "Die Anfrage ist übernommen. Eine laufende Live-Verbindung oder ständige Besetzung ist damit nicht bestätigt.")

@@ -32,6 +32,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 
 /** Bundled vector cues only; no network media or execution. */
+internal fun quickStartReadingPage(proposed: Int, count: Int): Int =
+    if (count > 0) proposed.coerceIn(0, count - 1) else 0
+
 @Composable
 fun TourTopicIcon(topic: String) {
     val icon = when (topic) {

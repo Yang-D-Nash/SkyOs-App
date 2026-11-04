@@ -3,7 +3,9 @@ package com.nash.skyos.ui.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.nash.skyos.R
-import com.nash.skyos.data.AppContainer
+import com.nash.skyos.data.AppSessionStore
+import com.nash.skyos.data.AppRequestSubmissionResult
+import com.skydown.shared.model.User
 import com.nash.skyos.data.AppRequestSubmissionClient
 import com.nash.skyos.data.AppTextResolver
 import com.nash.skyos.data.ProductionConsultationSubmission
@@ -11,6 +13,7 @@ import com.nash.skyos.data.toAppCheckVerificationMessage
 import com.nash.skyos.ui.model.ProductionCalculatorCatalog
 import com.nash.skyos.ui.model.ProductionCalculatorStep
 import com.nash.skyos.ui.model.ProductionCalculatorUiState
+import com.nash.skyos.ui.model.ProductionContactReadiness
 import com.nash.skyos.ui.model.canAdvanceFromCurrentStep
 import com.nash.skyos.ui.model.selectedExtras
 import com.nash.skyos.ui.model.selectedProjectOption
@@ -19,18 +22,31 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.CancellationException
 
 class ProductionCalculatorViewModel(
-    private val submissionClient: AppRequestSubmissionClient = AppRequestSubmissionClient(),
+    private val submit: suspend (ProductionConsultationSubmission) -> AppRequestSubmissionResult = {
+        AppRequestSubmissionClient().submitProductionConsultation(it)
+    },
+    private val users: StateFlow<User?> = AppSessionStore.currentUser,
+    private val sessions: StateFlow<Long> = AppSessionStore.sessionGeneration,
+    private val text: (Int) -> String = { AppTextResolver.string(it) },
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(ProductionCalculatorUiState())
     val uiState: StateFlow<ProductionCalculatorUiState> = _uiState.asStateFlow()
+    private var context = users.value?.id to sessions.value
+    private var requestRevision = 0L
+    private var submissionJob: Job? = null
 
     init {
         viewModelScope.launch {
-            AppContainer.currentUser.collectLatest { user ->
+            combine(users, sessions) { _, _ -> Unit }.collectLatest {
+                synchronizeContext()
+                val user = users.value
                 if (user == null) return@collectLatest
                 _uiState.update { state ->
                     state.copy(
@@ -44,6 +60,8 @@ class ProductionCalculatorViewModel(
     }
 
     fun selectSegment(segmentId: String) {
+        synchronizeContext()
+        if (_uiState.value.isSubmitting) return
         _uiState.update { state ->
             val selectedProject = state.selectedProjectOption()
             state.copy(
@@ -56,6 +74,10 @@ class ProductionCalculatorViewModel(
     }
 
     fun selectProject(projectId: String) {
+        synchronizeContext()
+        if (_uiState.value.isSubmitting) return
+        val project = ProductionCalculatorCatalog.projectOptions.firstOrNull { it.id == projectId } ?: return
+        if (_uiState.value.selectedSegmentId?.let { it != project.segmentId } == true) return
         _uiState.update {
             it.copy(
                 selectedSegmentId = it.selectedSegmentId
@@ -68,6 +90,8 @@ class ProductionCalculatorViewModel(
     }
 
     fun setShootDays(days: Int) {
+        synchronizeContext()
+        if (_uiState.value.isSubmitting) return
         _uiState.update {
             it.copy(
                 shootDays = days.coerceIn(
@@ -85,6 +109,8 @@ class ProductionCalculatorViewModel(
     }
 
     fun toggleExtra(extraId: String) {
+        synchronizeContext()
+        if (_uiState.value.isSubmitting) return
         _uiState.update { state ->
             val nextExtras = if (extraId in state.selectedExtraIds) {
                 state.selectedExtraIds - extraId
@@ -100,26 +126,38 @@ class ProductionCalculatorViewModel(
     }
 
     fun updateContactName(value: String) {
+        synchronizeContext()
+        if (_uiState.value.isSubmitting) return
         _uiState.update { it.copy(contactName = value, feedbackMessage = null) }
     }
 
     fun updateContactEmail(value: String) {
+        synchronizeContext()
+        if (_uiState.value.isSubmitting) return
         _uiState.update { it.copy(contactEmail = value, feedbackMessage = null) }
     }
 
     fun updateContactCompany(value: String) {
+        synchronizeContext()
+        if (_uiState.value.isSubmitting) return
         _uiState.update { it.copy(contactCompany = value, feedbackMessage = null) }
     }
 
     fun updateContactPhone(value: String) {
+        synchronizeContext()
+        if (_uiState.value.isSubmitting) return
         _uiState.update { it.copy(contactPhone = value, feedbackMessage = null) }
     }
 
     fun updateContactMessage(value: String) {
+        synchronizeContext()
+        if (_uiState.value.isSubmitting) return
         _uiState.update { it.copy(contactMessage = value, feedbackMessage = null) }
     }
 
     fun toggleAcceptsContact() {
+        synchronizeContext()
+        if (_uiState.value.isSubmitting) return
         _uiState.update {
             it.copy(
                 acceptsContact = !it.acceptsContact,
@@ -129,13 +167,15 @@ class ProductionCalculatorViewModel(
     }
 
     fun nextStep() {
+        synchronizeContext()
+        if (_uiState.value.isSubmitting) return
         val state = _uiState.value
         if (!state.canAdvanceFromCurrentStep()) {
             showFeedback(
                 message = if (state.step == ProductionCalculatorStep.CLIENT) {
-                    AppTextResolver.string(R.string.production_calculator_validation_segment)
+                    text(R.string.production_calculator_validation_segment)
                 } else {
-                    AppTextResolver.string(R.string.production_calculator_validation_project)
+                    text(R.string.production_calculator_validation_project)
                 },
                 isError = true,
             )
@@ -153,6 +193,8 @@ class ProductionCalculatorViewModel(
     }
 
     fun previousStep() {
+        synchronizeContext()
+        if (_uiState.value.isSubmitting) return
         _uiState.value.step.previous()?.let { previous ->
             _uiState.update {
                 it.copy(
@@ -164,28 +206,29 @@ class ProductionCalculatorViewModel(
     }
 
     fun submitConsultation() {
+        synchronizeContext()
         val state = _uiState.value
         val project = state.selectedProjectOption()
         val segmentId = state.selectedSegmentId ?: project?.segmentId
         when {
             segmentId == null -> {
-                showFeedback(AppTextResolver.string(R.string.production_calculator_validation_segment), true)
+                showFeedback(text(R.string.production_calculator_validation_segment), true)
                 return
             }
             project == null -> {
-                showFeedback(AppTextResolver.string(R.string.production_calculator_validation_project), true)
+                showFeedback(text(R.string.production_calculator_validation_project), true)
                 return
             }
             state.contactName.trim().isBlank() -> {
-                showFeedback(AppTextResolver.string(R.string.production_calculator_validation_name), true)
+                showFeedback(text(R.string.production_calculator_validation_name), true)
                 return
             }
-            !state.contactEmail.trim().isValidEmail() -> {
-                showFeedback(AppTextResolver.string(R.string.production_calculator_validation_email), true)
+            !ProductionContactReadiness.isEmailValid(state.contactEmail) -> {
+                showFeedback(text(R.string.production_calculator_validation_email), true)
                 return
             }
             !state.acceptsContact -> {
-                showFeedback(AppTextResolver.string(R.string.production_calculator_validation_consent), true)
+                showFeedback(text(R.string.production_calculator_validation_consent), true)
                 return
             }
             state.isSubmitting -> return
@@ -199,9 +242,11 @@ class ProductionCalculatorViewModel(
             )
         }
 
-        viewModelScope.launch {
+        val attempt = ++requestRevision
+        val requestContext = context
+        submissionJob = viewModelScope.launch {
             runCatching {
-                submissionClient.submitProductionConsultation(
+                submit(
                     ProductionConsultationSubmission(
                         clientSegmentId = segmentId,
                         projectTypeId = project.id,
@@ -216,19 +261,21 @@ class ProductionCalculatorViewModel(
                     ),
                 )
             }.onSuccess { result ->
+                if (!accepts(attempt, requestContext)) return@onSuccess
                 _uiState.update {
                     it.copy(
                         isSubmitting = false,
                         submittedRequestId = result.requestId,
-                        feedbackMessage = AppTextResolver.string(R.string.production_calculator_success),
+                        feedbackMessage = text(R.string.production_calculator_success),
                         feedbackIsError = false,
                     )
                 }
             }.onFailure { error ->
-                val message = error.toAppCheckVerificationMessage(
-                    AppTextResolver.string(R.string.production_calculator_retry_action),
+                if (!accepts(attempt, requestContext)) return@onFailure
+                val message = if (error is CancellationException) text(R.string.production_contact_unconfirmed) else error.toAppCheckVerificationMessage(
+                    text(R.string.production_calculator_retry_action),
                 ) ?: error.localizedMessage
-                ?: AppTextResolver.string(R.string.production_calculator_error_submit)
+                ?: text(R.string.production_calculator_error_submit)
                 _uiState.update {
                     it.copy(
                         isSubmitting = false,
@@ -245,6 +292,9 @@ class ProductionCalculatorViewModel(
     }
 
     fun startNewQuote() {
+        cancelPending()
+        synchronizeContext()
+        if (_uiState.value.isSubmitting) return
         _uiState.update {
             ProductionCalculatorUiState(
                 contactName = it.contactName,
@@ -256,6 +306,9 @@ class ProductionCalculatorViewModel(
     }
 
     fun resetAfterCompletion() {
+        cancelPending()
+        synchronizeContext()
+        if (_uiState.value.isSubmitting) return
         _uiState.update {
             ProductionCalculatorUiState(
                 contactName = it.contactName,
@@ -274,9 +327,22 @@ class ProductionCalculatorViewModel(
             )
         }
     }
-}
 
-private fun String.isValidEmail(): Boolean {
-    val value = trim()
-    return value.contains("@") && value.substringAfter("@").contains(".")
+    private fun synchronizeContext() {
+        val next = users.value?.id to sessions.value
+        if (context == next) return
+        cancelPending()
+        context = next
+        _uiState.value = ProductionCalculatorUiState()
+    }
+
+    private fun cancelPending() {
+        requestRevision++
+        submissionJob?.cancel()
+        submissionJob = null
+        _uiState.update { it.copy(isSubmitting = false) }
+    }
+
+    private fun accepts(attempt: Long, captured: Pair<String?, Long>): Boolean =
+        attempt == requestRevision && captured == context && captured == (users.value?.id to sessions.value)
 }

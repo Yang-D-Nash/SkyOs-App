@@ -14,35 +14,67 @@ struct SupportRequestDraftForm: View {
     private var valid: Bool {
         ChatDraftEligibility.support(title: title, details: details, busy: busy)
     }
+    private var titleIssue: String? {
+        title.utf16.count > 120 ? "Kürze den Betreff auf höchstens 120 Zeichen." : nil
+    }
+    private var detailsIssue: String? {
+        details.utf16.count > 2000 ? "Kürze dein Anliegen auf höchstens 2000 Zeichen." : nil
+    }
+    private var completionHint: String {
+        if title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            return "Ergänze einen kurzen Betreff, damit wir deine Anfrage zuordnen können."
+        }
+        if let titleIssue { return titleIssue }
+        if details.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            return "Beschreibe dein Anliegen, damit wir dir helfen können."
+        }
+        return detailsIssue ?? "Prüfe deine Angaben. Erst Anfrage senden übermittelt sie."
+    }
     var body: some View {
         NavigationStack {
             Form {
                 SkydownWorldSectionHeader(colorScheme: scheme, section: "Support", title: "Support anfragen",
                     message: "Beschreibe kurz, wobei du Hilfe brauchst. Bitte keine Passwörter oder Zahlungsdaten senden.",
-                    world: .connection) { EmptyView() }
+                    world: .connection, role: .workspace) { EmptyView() }
                     .listRowInsets(EdgeInsets()).listRowBackground(Color.clear)
                 Section("Dein Anliegen") {
-                    SkydownTextInput(title: "Worum geht es?", text: $title, colorScheme: scheme, placeholder: "Kurzer Betreff", showsKeyboardDone: false)
+                    SkydownTextInput(title: "Worum geht es? (Pflichtfeld)", text: $title, colorScheme: scheme, placeholder: "Kurzer Betreff", errorMessage: titleIssue, showsKeyboardDone: false)
                     Text("\(title.utf16.count) / 120").font(.caption).foregroundStyle(title.utf16.count > 120 ? AppColors.error(for: scheme) : AppColors.secondaryText(for: scheme))
-                    SkydownTextInput(title: "Dein Anliegen", text: $details, colorScheme: scheme, placeholder: "Was ist passiert?", axis: .vertical, visibleLines: 4...10, showsKeyboardDone: false)
+                    SkydownTextInput(title: "Dein Anliegen (Pflichtfeld)", text: $details, colorScheme: scheme, placeholder: "Was ist passiert?", errorMessage: detailsIssue, axis: .vertical, visibleLines: 4...10, showsKeyboardDone: false)
                     Text("\(details.utf16.count) / 2000").font(.caption).foregroundStyle(details.utf16.count > 2000 ? AppColors.error(for: scheme) : AppColors.secondaryText(for: scheme))
                     Toggle("Live-Unterstützung anfragen", isOn: $wantsLive)
                     Text("Die Anfrage wartet auf Übernahme. Eine sofortige Antwort ist nicht garantiert.").font(.caption).foregroundStyle(.secondary)
                 }
-                if busy { SkydownStatePanel(title: "Anfrage wird verarbeitet", message: "Bitte nicht mehrfach senden. Noch ist kein Eingang bestätigt.", colorScheme: scheme, isLoading: true) }
-                if let error { SkydownStatePanel(title: "Anfrage nicht bestätigt", message: error + "\n\nDeine Eingaben bleiben erhalten. Prüfe zuerst die Übersicht, bevor du erneut sendest.", colorScheme: scheme, tone: .error) }
+                if busy || error != nil {
+                    SupportOperationFeedback(busy: busy, error: error, colorScheme: scheme,
+                        busyTitle: "Anfrage wird verarbeitet", busyMessage: "Bitte nicht mehrfach senden. Noch ist kein Eingang bestätigt.",
+                        failureTitle: "Anfrage nicht bestätigt",
+                        recoveryMessage: "Deine Eingaben bleiben erhalten. Prüfe zuerst die Übersicht, bevor du erneut sendest.")
+                }
+                if !busy {
+                    Text(completionHint).font(.footnote).foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
                 SkydownBrandActionButton(title: "Anfrage senden", systemImage: "arrow.up", accent: AppColors.accent(for: scheme),
                     colorScheme: scheme, isEnabled: valid, isLoading: busy) {
                     UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
                     onSend()
                 }
+                Text("Beim Schließen bleiben deine Eingaben in dieser Übersicht erhalten.")
+                    .font(.caption).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             .disabled(busy).scrollContentBackground(.hidden)
             .background(SkydownScreenBackground(colorScheme: scheme, world: .connection))
             .scrollDismissesKeyboard(.interactively).skydownKeyboardDismissToolbar()
             .navigationTitle("Support anfragen").navigationBarTitleDisplayMode(.inline)
             .skydownNavigationChrome(colorScheme: scheme)
-            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Abbrechen", action: onClose).disabled(busy) } }
+            .toolbar { ToolbarItem(placement: .cancellationAction) {
+                Button("Schließen") {
+                    UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+                    onClose()
+                }.disabled(busy)
+            } }
         }
         .interactiveDismissDisabled(busy)
     }

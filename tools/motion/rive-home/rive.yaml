@@ -1,0 +1,4 @@
+name: skydown_home_world
+main: SkydownLightWorld
+output:
+  dir: build

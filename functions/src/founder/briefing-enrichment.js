@@ -5,6 +5,7 @@
 "use strict";
 
 const {logger} = require("firebase-functions");
+const {artistPageIdentity} = require("./artist-page-identity");
 
 const ITUNES_TIMEOUT_MS = 8_000;
 const MAX_FOUNDER_MUSIC_ARTISTS = 8;
@@ -47,20 +48,6 @@ function uniqueArtistNames(values) {
     artists.push(artistName);
   }
   return artists;
-}
-
-function canonicalArtistNameFromPage(documentId, data) {
-  const storedName = nonEmptyString(data?.artistName);
-  const brand = nonEmptyString(data?.brand).toLowerCase();
-  if (brand === "nicma") {
-    if (documentId === "nicma-nicma-music") {
-      return "NICMA MUSIC";
-    }
-    if (documentId === "nicma-nicma-studio") {
-      return "NICMA STUDIO";
-    }
-  }
-  return storedName;
 }
 
 function timestampLikeMillis(value) {
@@ -190,11 +177,9 @@ async function loadFounderBriefingArtistPageArtists(firestore) {
     if (!snap || snap.empty) {
       return [];
     }
-    return uniqueArtistNames(
-        snap.docs
-            .map((doc) => canonicalArtistNameFromPage(doc.id, doc.data() || {}))
-            .filter(Boolean),
-    ).slice(0, MAX_FOUNDER_MUSIC_ARTISTS);
+    const identities = snap.docs.map(doc => artistPageIdentity(doc.data() || {})).filter(Boolean);
+    const names = uniqueArtistNames(identities.map(item => item.displayName)).slice(0, MAX_FOUNDER_MUSIC_ARTISTS);
+    return names.map(name => identities.find(item => normalizedArtistIdentity(item.displayName) === normalizedArtistIdentity(name)));
   } catch (e) {
     logger.warn("founder_briefing.artistPages_read_failed", {
       err: e instanceof Error ? e.message : String(e),
@@ -271,6 +256,7 @@ async function loadFounderBriefingEnrichment(firestore, {uid, businessDate}) {
     orderLines: [],
     sources: [],
     musicArtists: [],
+    musicArtistLookupNames: [],
     musicArtistSource: "none",
     musicLookupStatus: "disabled_name_collision_guard",
     users: buildFounderUserSnapshot(null),
@@ -287,13 +273,15 @@ async function loadFounderBriefingEnrichment(firestore, {uid, businessDate}) {
   const configArtists = configuredArtistSettings.artists || [];
   const artists = artistPageArtists.length ?
     uniqueArtistNames([
-      ...artistPageArtists,
+      ...artistPageArtists.map(item => item.displayName),
       ...(configuredArtistSettings.includeConfiguredWithArtistPages ? configArtists : []),
     ]).slice(0, MAX_FOUNDER_MUSIC_ARTISTS) :
     configArtists.slice(0, MAX_FOUNDER_MUSIC_ARTISTS);
   const musicArtistSource = artistPageArtists.length ?
     "artistPages" :
     (configArtists.length ? "appConfig/founderBriefing" : "none");
+  const lookupNames = artists.map(name => artistPageArtists.find(item =>
+    normalizedArtistIdentity(item.displayName) === normalizedArtistIdentity(name))?.lookupName || name);
   // An exact name is not an identity: different artists can share it.
   // Legacy config may not re-enable this lookup. Require provider-ID linkage first.
   const externalMusicLookupEnabled = false;
@@ -381,13 +369,13 @@ async function loadFounderBriefingEnrichment(firestore, {uid, businessDate}) {
   let musicErrors = 0;
   if (externalMusicLookupEnabled) {
     const seenMusic = new Set();
-    await Promise.all(artists.map(async (a) => {
-      const row = await fetchLatestItunesTrackForArtist(a);
+    await Promise.all(artists.map(async (a, index) => {
+      const row = await fetchLatestItunesTrackForArtist(lookupNames[index]);
       if (row) {
         const key = `${row.artistName}|${row.trackName}`.toLowerCase();
         if (!seenMusic.has(key)) {
           seenMusic.add(key);
-          music.push(row);
+          music.push({...row, queryArtist: a});
         }
       } else {
         musicErrors += 1;
@@ -418,6 +406,7 @@ async function loadFounderBriefingEnrichment(firestore, {uid, businessDate}) {
     orderLines,
     sources,
     musicArtists: artists,
+    musicArtistLookupNames: lookupNames,
     musicArtistSource,
     musicLookupStatus: externalMusicLookupEnabled ? "itunes_exact_artist_match" : "disabled_name_collision_guard",
     users: buildFounderUserSnapshot(usersSnapshot),

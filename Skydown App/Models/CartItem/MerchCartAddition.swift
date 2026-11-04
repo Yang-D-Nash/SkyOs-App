@@ -1,7 +1,7 @@
 import Foundation
 
 enum MerchCartAddFailure: Error, Equatable {
-    case stateChanged, unavailable, quantityLimit, capacityLimit, storage
+    case stateChanged, unavailable, quantityLimit, capacityLimit, storage, priceChanged
     case selection(String)
 }
 
@@ -33,7 +33,7 @@ enum MerchCartAddition {
         } catch { return .failure(.selection(error.localizedDescription)) }
         let price = variant?.price ?? item.price
         let currency = (variant?.currency ?? item.currency).trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
-        guard price.isFinite, price > 0,
+        guard price.isFinite, price > 0, (price * Double(selection.quantity)).isFinite,
               currency == item.currency.trimmingCharacters(in: .whitespacesAndNewlines).uppercased() else {
             return .failure(.unavailable)
         }
@@ -43,7 +43,14 @@ enum MerchCartAddition {
                 $0.size.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() == size.lowercased() &&
                 $0.color?.lowercased() == normalizedColor?.lowercased()
         }) {
-            guard updated[index].quantity <= 10 - selection.quantity else { return .failure(.quantityLimit) }
+            guard updated[index].effectiveUnitPrice == price,
+                  updated[index].item.currency.trimmingCharacters(in: .whitespacesAndNewlines).uppercased() == currency else {
+                return .failure(.priceChanged)
+            }
+            guard (1...10).contains(updated[index].quantity), updated[index].quantity <= 10 - selection.quantity else {
+                return .failure(.quantityLimit)
+            }
+            guard (price * Double(updated[index].quantity + selection.quantity)).isFinite else { return .failure(.unavailable) }
             updated[index].quantity += selection.quantity
         } else {
             guard updated.count < 100 else { return .failure(.capacityLimit) }

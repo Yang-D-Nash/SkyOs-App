@@ -6,6 +6,7 @@ private struct AIRequestFeedback {
     let message: String
     var tone: SkydownFeedbackTone = .neutral
     var loading = false
+    var needsApproval = false
 
     static let busyMessage = "Du musst nicht erneut senden. Noch ist kein fertiges Ergebnis bestätigt."
     static let resultMessage = "Prüfe die Antwort und den Status einzelner Aktionen. Eine Antwort allein bestätigt keine gespeicherte Aufgabe oder Zahlung."
@@ -33,8 +34,8 @@ private struct AIRequestFeedback {
         case .externalRunning: return .init(title: "Externer Dienst arbeitet", message: busyMessage, loading: true)
         case .executing: return .init(title: "Auftrag wird verarbeitet", message: busyMessage, loading: true)
         case .toolPending: return .init(title: "Werkzeug wird vorbereitet", message: busyMessage, loading: true)
-        case .awaitingExternalAuth: return .init(title: "Verbindung braucht deine Freigabe", message: "Prüfe die Anmeldung beim angebundenen Dienst. Zugangsdaten gehören nicht in den Chat.", tone: .warning)
-        case .awaitingConfirmation: return .init(title: "Deine Bestätigung fehlt noch", message: "Prüfe die vorgeschlagenen Schritte, bevor du sie ausdrücklich bestätigst.", tone: .warning)
+        case .awaitingExternalAuth: return .init(title: "Verbindung braucht deine Freigabe", message: "Prüfe die Anmeldung beim angebundenen Dienst. Zugangsdaten gehören nicht in den Chat.", tone: .warning, needsApproval: true)
+        case .awaitingConfirmation: return .init(title: "Deine Bestätigung fehlt noch", message: "Prüfe die vorgeschlagenen Schritte, bevor du sie ausdrücklich bestätigst.", tone: .warning, needsApproval: true)
         case .waitingReconnect: return .init(title: "Auftrag wartet auf Verbindung", message: "Der Auftrag wartet lokal und kann bei Verbindung fortgesetzt werden. Bitte nicht doppelt senden.", tone: .warning)
         case .completed: return .init(title: "Ergebnis liegt vor", message: resultMessage)
         case .externalCompleted: return .init(title: "Externer Dienst meldet Abschluss", message: "Prüfe den zurückgemeldeten Status und die Ergebnisse. Das ist keine unabhängige Bestätigung jeder Aktion.")
@@ -50,17 +51,21 @@ private struct AIRequestFeedback {
 
 struct AIRequestStatusCard: View {
     private let feedback: AIRequestFeedback?
+    private let phaseKey: String
     let colorScheme: ColorScheme
     init(phase: BotInteractionPhase, colorScheme: ColorScheme) {
         feedback = AIRequestFeedback.bot(phase); self.colorScheme = colorScheme
+        phaseKey = "bot.\(String(describing: phase))"
     }
     init(phase: AgentInteractionPhase, colorScheme: ColorScheme) {
         feedback = AIRequestFeedback.agent(phase); self.colorScheme = colorScheme
+        phaseKey = "agent.\(String(describing: phase))"
     }
     var body: some View {
         if let feedback {
-            SkydownStatePanel(title: feedback.title, message: feedback.message, colorScheme: colorScheme,
-                             systemImage: "info.circle", isLoading: feedback.loading, tone: feedback.tone)
+            AIRequestStatusNotice(title: feedback.title, message: feedback.message, loading: feedback.loading,
+                needsApproval: feedback.needsApproval, tone: feedback.tone, colorScheme: colorScheme)
+                .id(phaseKey + feedback.title)
         }
     }
 }

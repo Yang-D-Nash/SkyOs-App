@@ -33,56 +33,69 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.nash.skyos.data.ArtistPagesStore
+import com.nash.skyos.ui.model.VideoCatalogArtistIndex
+import com.nash.skyos.ui.model.VideoCatalogQuery
+import com.nash.skyos.R
 
 /** Bounded customer catalogue with the same metadata dimensions as iOS. */
 @Composable
 fun VideoCatalogBrowser(videos: List<VideoHubItem>, selectedId: String?,
     playerContent: @Composable () -> Unit = {}, onSelect: (VideoHubItem) -> Unit) {
+    val artistPages by ArtistPagesStore.pages.collectAsStateWithLifecycle()
+    val artistIndex = remember(artistPages) { VideoCatalogArtistIndex(artistPages) }
     var query by rememberSaveable { mutableStateOf("") }
     var format by rememberSaveable { mutableStateOf("") }
     var artist by rememberSaveable { mutableStateOf("") }
+    var artistPageID by rememberSaveable { mutableStateOf("") }
     var channel by rememberSaveable { mutableStateOf("") }
     var category by rememberSaveable { mutableStateOf("") }
     var song by rememberSaveable { mutableStateOf("") }
     var page by rememberSaveable { mutableIntStateOf(0) }
     var showsClips by rememberSaveable { mutableStateOf(false) }
     var showsFilters by rememberSaveable { mutableStateOf(false) }
-    val detailFilterCount = listOf(format, artist, channel, song).count { it.isNotBlank() }
-    LaunchedEffect(query, format, artist, channel, category, song) { page = 0 }
-    val results = videos.filter { video ->
-        val text = "${video.title} ${video.catalogSongTitle} ${video.catalogArtists.joinToString()} ${video.notes}"
-        com.nash.skyos.ui.model.VideoCatalogSearch.matches(query, text) &&
-            (format.isBlank() || video.catalogFormat == format) &&
-            (artist.isBlank() || artist in video.catalogArtists) &&
-            (channel.isBlank() || video.catalogChannel.ifBlank { video.projectName } == channel) &&
-            (category.isBlank() || video.catalogCategory == category) &&
-            (song.isBlank() || video.catalogSongId == song)
+    val detailFilterCount = listOf(format, artist.ifEmpty { artistPageID }, channel, song).count { it.isNotBlank() }
+    LaunchedEffect(query, format, artist, artistPageID, channel, category, song) { page = 0 }
+    val results = remember(videos, artistIndex, query, format, artist, artistPageID, channel, category, song) {
+        VideoCatalogQuery(query, channel, format, category, artist, song, artistPageID).results(videos, artistIndex)
     }
     val lastPage = ((results.size - 1).coerceAtLeast(0) / 6)
+    LaunchedEffect(lastPage) { page = page.coerceIn(0, lastPage) }
     val current = page.coerceIn(0, lastPage)
-    SkydownCard {
-        Text("Videos entdecken", style = MaterialTheme.typography.titleMedium)
-        SkydownPremiumTextField(query, { query = it }, label = "Song, Artist oder Videotitel", modifier = Modifier.fillMaxWidth())
-        VideoCategoryRail(videos, category) { category = it }
-        VideoDisclosureSection(title = androidx.compose.ui.res.stringResource(com.nash.skyos.R.string.video_detail_filters) +
+    val showResults = { page = 0; showsClips = true }
+    val resetFilters = { query = ""; format = ""; artist = ""; artistPageID = ""; channel = ""; category = ""; song = ""; showResults() }
+    Column(verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingCompact)) {
+        if (videos.isNotEmpty()) {
+        SkydownPremiumTextField(query, { query = it; showResults() }, label = stringResource(R.string.video_catalog_search),
+            placeholderContent = { Text(stringResource(R.string.video_catalog_placeholder)) }, modifier = Modifier.fillMaxWidth())
+        VideoCategoryRail(videos, category) { category = it; showResults() }
+        VideoDisclosureSection(title = stringResource(R.string.video_detail_filters) +
             (if (detailFilterCount > 0) " ($detailFilterCount)" else ""),
             expanded = showsFilters, onToggle = { showsFilters = !showsFilters }) {
         BoxWithConstraints(Modifier.fillMaxWidth()) {
             val columns = if (LocalDensity.current.fontScale >= 1.5f) 1 else
                 ((maxWidth + 8.dp) / 153.dp).toInt().coerceAtLeast(1)
             val choices = buildList<Pair<String, @Composable () -> Unit>> {
-                add("channel" to { BrowserChoice("Kanal", channel, videos.map { it.catalogChannel.ifBlank { it.projectName } }
-                    .filter { it.isNotBlank() }.distinct().sorted().map { it to it }) { channel = it } })
-                add("format" to { BrowserChoice("Format", format,
-                    listOf("videos" to "Videos", "shorts" to "Shorts", "streams" to "Livestreams")
-                        .filter { option -> videos.any { it.catalogFormat == option.first } }) { format = it } })
-                val artists = videos.flatMap { it.catalogArtists }.distinct().sorted().map { it to it }
-                if (artists.isNotEmpty()) add("artist" to { BrowserChoice("Artist", artist, artists) { artist = it } })
+                add("channel" to { BrowserChoice(stringResource(R.string.video_catalog_channel), channel, videos.map { VideoCatalogQuery.channel(it) }
+                    .filter { it.isNotBlank() }.distinct().sorted().map { it to it }) { channel = it; showResults() } })
+                add("format" to { BrowserChoice(stringResource(R.string.video_catalog_format), format,
+                    listOf("videos" to stringResource(R.string.media_catalog_videos), "shorts" to stringResource(R.string.media_catalog_shorts),
+                        "streams" to stringResource(R.string.video_catalog_streams))
+                        .filter { option -> videos.any { it.catalogFormat == option.first } }) { format = it; showResults() } })
+                val artists = artistIndex.options(videos.flatMap { VideoCatalogQuery.labels(it) }, artist, artistPageID)
+                if (artists.isNotEmpty()) add("artist" to { BrowserChoice("Artist", artistIndex.selectionID(artist, artistPageID),
+                    artists.map { it.id to it.title }) { selected ->
+                    if (selected.isEmpty()) { artist = ""; artistPageID = "" }
+                    else artists.firstOrNull { it.id == selected }?.let { option -> artist = option.artist; artistPageID = option.pageID }
+                    showResults()
+                } })
                 val songs = videos.filter { it.catalogSongId.isNotBlank() }.distinctBy { it.catalogSongId }
                     .map { it.catalogSongId to it.catalogSongTitle.ifBlank { it.title } }.sortedBy { it.second }
-                if (songs.isNotEmpty()) add("song" to { BrowserChoice("Song", song, songs) { song = it } })
+                if (songs.isNotEmpty() || song.isNotEmpty()) add("song" to { BrowserChoice(stringResource(R.string.video_catalog_song_filter), song, songs) { song = it; showResults() } })
             }
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 choices.chunked(columns).forEach { row ->
@@ -94,18 +107,16 @@ fun VideoCatalogBrowser(videos: List<VideoHubItem>, selectedId: String?,
             }
         }
         }
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text("${results.size} / ${videos.size}", style = MaterialTheme.typography.bodySmall,
-                modifier = Modifier.semantics { stateDescription = "${results.size} Treffer" })
-            if (listOf(query, format, artist, channel, category, song).any { it.isNotBlank() }) {
-                TextButton(onClick = { query = ""; format = ""; artist = ""; channel = ""; category = ""; song = ""; page = 0 }) { Text("Filter zurücksetzen") }
-            }
+        VideoCatalogSummary(results.size, videos.size,
+            filtered = VideoCatalogQuery(query, channel, format, category, artist, song, artistPageID).isActive, onReset = resetFilters)
         }
         playerContent()
+        if (videos.isNotEmpty()) {
+        val expansionLabel = stringResource(if (showsClips) R.string.music_related_expanded else R.string.music_related_collapsed)
         TextButton(onClick = { showsClips = !showsClips }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
-            .semantics { stateDescription = if (showsClips) "Ausgeklappt" else "Eingeklappt" }) {
+            .semantics { stateDescription = expansionLabel }) {
             Column(Modifier.weight(1f)) {
-                Text("Film auswählen", style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.video_selection_title), style = MaterialTheme.typography.titleMedium)
                 videos.firstOrNull { it.id == selectedId }?.let { Text(it.title, style = MaterialTheme.typography.bodySmall) }
             }
             Icon(if (showsClips) Icons.Default.ExpandLess else Icons.Default.ExpandMore, contentDescription = null)
@@ -117,12 +128,17 @@ fun VideoCatalogBrowser(videos: List<VideoHubItem>, selectedId: String?,
                 selected = video.id == selectedId, identifier = "video.clip.select.${video.id}",
                 onSelect = { showsClips = false; onSelect(video) })
         }
-        if (results.isEmpty()) Text("Keine passenden Videos.")
+        if (results.isEmpty()) SkydownPremiumStatePanel(title = stringResource(R.string.media_catalog_no_results),
+            body = stringResource(R.string.video_catalog_empty_hint), actionLabel = stringResource(R.string.media_catalog_reset),
+            onAction = resetFilters, statusIndicator = {
+                SkydownLottieAccent(SkydownLottieCue.Guidance, MaterialTheme.colorScheme.primary, Modifier.size(24.dp))
+            })
         if (lastPage > 0) FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            TextButton(onClick = { page = current - 1 }, enabled = current > 0) { Text("Zurück") }
+            TextButton(onClick = { page = current - 1 }, enabled = current > 0) { Text(stringResource(R.string.video_catalog_previous_page)) }
             Text("${current + 1} / ${lastPage + 1}")
-            TextButton(onClick = { page = current + 1 }, enabled = current < lastPage) { Text("Weiter") }
+            TextButton(onClick = { page = current + 1 }, enabled = current < lastPage) { Text(stringResource(R.string.video_catalog_next_page)) }
+        }
         }
         }
         }
@@ -136,11 +152,14 @@ private fun BrowserChoice(title: String, value: String, options: List<Pair<Strin
         Text(title, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Box {
         OutlinedButton(onClick = { open = true }, modifier = Modifier.fillMaxWidth().heightIn(min = 44.dp)) {
-            Text(options.firstOrNull { it.first == value }?.second ?: "Alle", modifier = Modifier.weight(1f))
+            Text(options.firstOrNull { it.first == value }?.second ?: stringResource(if (value.isEmpty())
+                R.string.media_catalog_all else R.string.video_catalog_filter_unavailable), modifier = Modifier.weight(1f))
             Icon(Icons.Default.ExpandMore, contentDescription = null, modifier = Modifier.size(18.dp))
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-            DropdownMenuItem(text = { Text("Alle") }, onClick = { open = false; onChange("") })
+            DropdownMenuItem(text = { Text(stringResource(R.string.media_catalog_all)) }, onClick = { open = false; onChange("") })
+            if (value.isNotEmpty() && options.none { it.first == value }) DropdownMenuItem(
+                text = { Text(stringResource(R.string.video_catalog_filter_unavailable)) }, enabled = false, onClick = {})
             options.forEach { (id, label) -> DropdownMenuItem(text = { Text(label) }, onClick = { open = false; onChange(id) }) }
         }
         }

@@ -1,0 +1,117 @@
+{
+  "schemaVersion": 1,
+  "contract": "A fresh request ID represents a real tap. Open while active is ignored. Close requires the active request ID; immediate replay of the last closed event is rejected, but a new event for the same artist is allowed. Open validates unique credit attribution and actual non-placeholder page ID. After acceptance, target lookup uses only that ID: rename/ambiguity does not retarget; removal is unavailable without automatic closure. Reset clears the active cover and registry updates never revive it. No provider, playback or navigation IO belongs to this state.",
+  "sourceState": {
+    "query": {"text":"midnight live","artist":"JANNO","artistPageID":"zweizwei-janno","channel":"ZweiZwei","format":"videos","category":"music","songID":"song:midnight"},
+    "clipPage": 2,
+    "selectedVideoID": "video-8",
+    "disclosures": {"filters":true,"clips":true,"equipment":false,"collaborations":false},
+    "note": "Read-only external source state. None of the handoff actions changes it or automatically resumes playback; removed-video behavior remains VideoHubSelectionDecision's contract."
+  },
+  "scenarios": [
+    {
+      "id": "normal-open-back-and-new-tap-same-artist",
+      "pages": [{"id":"zweizwei-janno","name":"Neuer Name","aliases":["JANNO","Neuer Name"]}],
+      "actions": [
+        {"kind":"open","requestID":"00000000-0000-0000-0000-000000000001","sourceVideoID":"video-8","credit":"JANNO","pageID":"zweizwei-janno","expectedAccepted":true,"expectedActiveID":"00000000-0000-0000-0000-000000000001","expectedTargetID":"zweizwei-janno","expectedTargetName":"Neuer Name"},
+        {"kind":"close","requestID":"00000000-0000-0000-0000-000000000001","expectedAccepted":true,"expectedActiveID":null,"expectedTargetID":null,"expectedTargetName":null},
+        {"kind":"open","requestID":"00000000-0000-0000-0000-000000000001","sourceVideoID":"video-8","credit":"JANNO","pageID":"zweizwei-janno","expectedAccepted":false,"expectedActiveID":null,"expectedTargetID":null,"expectedTargetName":null},
+        {"kind":"open","requestID":"00000000-0000-0000-0000-000000000002","sourceVideoID":"video-8","credit":"JANNO","pageID":"zweizwei-janno","expectedAccepted":true,"expectedActiveID":"00000000-0000-0000-0000-000000000002","expectedTargetID":"zweizwei-janno","expectedTargetName":"Neuer Name"},
+        {"kind":"close","requestID":"00000000-0000-0000-0000-000000000002","expectedAccepted":true,"expectedActiveID":null,"expectedTargetID":null,"expectedTargetName":null}
+      ]
+    },
+    {
+      "id": "duplicate-open-and-stale-close-do-not-replace-cover",
+      "pages": [{"id":"a","name":"Artist A","aliases":["Original A"]},{"id":"b","name":"Artist B","aliases":["Original B"]}],
+      "actions": [
+        {"kind":"open","requestID":"00000000-0000-0000-0000-000000000001","sourceVideoID":"video-8","credit":"Original A","pageID":"a","expectedAccepted":true,"expectedActiveID":"00000000-0000-0000-0000-000000000001","expectedTargetID":"a","expectedTargetName":"Artist A"},
+        {"kind":"open","requestID":"00000000-0000-0000-0000-000000000001","sourceVideoID":"video-8","credit":"Original A","pageID":"a","expectedAccepted":false,"expectedActiveID":"00000000-0000-0000-0000-000000000001","expectedTargetID":"a","expectedTargetName":"Artist A"},
+        {"kind":"open","requestID":"00000000-0000-0000-0000-000000000002","sourceVideoID":"video-9","credit":"Original B","pageID":"b","expectedAccepted":false,"expectedActiveID":"00000000-0000-0000-0000-000000000001","expectedTargetID":"a","expectedTargetName":"Artist A"},
+        {"kind":"close","requestID":"00000000-0000-0000-0000-000000000002","expectedAccepted":false,"expectedActiveID":"00000000-0000-0000-0000-000000000001","expectedTargetID":"a","expectedTargetName":"Artist A"},
+        {"kind":"close","requestID":"00000000-0000-0000-0000-000000000001","expectedAccepted":true,"expectedActiveID":null,"expectedTargetID":null,"expectedTargetName":null},
+        {"kind":"open","requestID":"00000000-0000-0000-0000-000000000002","sourceVideoID":"video-9","credit":"Original B","pageID":"b","expectedAccepted":true,"expectedActiveID":"00000000-0000-0000-0000-000000000002","expectedTargetID":"b","expectedTargetName":"Artist B"},
+        {"kind":"close","requestID":"00000000-0000-0000-0000-000000000001","expectedAccepted":false,"expectedActiveID":"00000000-0000-0000-0000-000000000002","expectedTargetID":"b","expectedTargetName":"Artist B"}
+      ]
+    },
+    {
+      "id": "accepted-target-renames-and-later-credit-ambiguity-does-not-retarget",
+      "pages": [{"id":"a","name":"Original","aliases":[]}],
+      "actions": [
+        {"kind":"open","requestID":"00000000-0000-0000-0000-000000000001","sourceVideoID":"video-8","credit":"Original","pageID":"a","expectedAccepted":true,"expectedActiveID":"00000000-0000-0000-0000-000000000001","expectedTargetID":"a","expectedTargetName":"Original"},
+        {"kind":"pages","pages":[{"id":"a","name":"New Name","aliases":["Original","New Name"]}],"expectedActiveID":"00000000-0000-0000-0000-000000000001","expectedTargetID":"a","expectedTargetName":"New Name"},
+        {"kind":"pages","pages":[{"id":"a","name":"New Name","aliases":["Original","New Name"]},{"id":"b","name":"Other","aliases":["Original","Other"]}],"expectedActiveID":"00000000-0000-0000-0000-000000000001","expectedTargetID":"a","expectedTargetName":"New Name"},
+        {"kind":"close","requestID":"00000000-0000-0000-0000-000000000001","expectedAccepted":true,"expectedActiveID":null,"expectedTargetID":null,"expectedTargetName":null},
+        {"kind":"open","requestID":"00000000-0000-0000-0000-000000000002","sourceVideoID":"video-8","credit":"Original","pageID":"a","expectedAccepted":false,"expectedActiveID":null,"expectedTargetID":null,"expectedTargetName":null}
+      ]
+    },
+    {
+      "id": "shared-current-label-after-open-keeps-actual-id",
+      "pages": [{"id":"a","name":"Original One","aliases":[]},{"id":"b","name":"Original Two","aliases":[]}],
+      "actions": [
+        {"kind":"open","requestID":"00000000-0000-0000-0000-000000000001","sourceVideoID":"video-8","credit":"Original One","pageID":"a","expectedAccepted":true,"expectedActiveID":"00000000-0000-0000-0000-000000000001","expectedTargetID":"a","expectedTargetName":"Original One"},
+        {"kind":"pages","pages":[{"id":"a","name":"Twin","aliases":["Original One","Twin"]},{"id":"b","name":"Twin","aliases":["Original Two","Twin"]}],"expectedActiveID":"00000000-0000-0000-0000-000000000001","expectedTargetID":"a","expectedTargetName":"Twin"},
+        {"kind":"close","requestID":"00000000-0000-0000-0000-000000000001","expectedAccepted":true,"expectedActiveID":null,"expectedTargetID":null,"expectedTargetName":null},
+        {"kind":"open","requestID":"00000000-0000-0000-0000-000000000002","sourceVideoID":"video-8","credit":"Twin","pageID":"a","expectedAccepted":false,"expectedActiveID":null,"expectedTargetID":null,"expectedTargetName":null}
+      ]
+    },
+    {
+      "id": "removed-placeholder-and-readded-target-while-cover-stays-active",
+      "pages": [{"id":"a","name":"Current","aliases":["Original","Current"]}],
+      "actions": [
+        {"kind":"open","requestID":"00000000-0000-0000-0000-000000000001","sourceVideoID":"video-8","credit":"Original","pageID":"a","expectedAccepted":true,"expectedActiveID":"00000000-0000-0000-0000-000000000001","expectedTargetID":"a","expectedTargetName":"Current"},
+        {"kind":"pages","pages":[],"expectedActiveID":"00000000-0000-0000-0000-000000000001","expectedTargetID":null,"expectedTargetName":null},
+        {"kind":"pages","pages":[{"id":"a","name":"Current","aliases":["Original","Current"],"placeholder":true}],"expectedActiveID":"00000000-0000-0000-0000-000000000001","expectedTargetID":null,"expectedTargetName":null},
+        {"kind":"pages","pages":[{"id":"a","name":"Readded","aliases":["Original","Current","Readded"]}],"expectedActiveID":"00000000-0000-0000-0000-000000000001","expectedTargetID":"a","expectedTargetName":"Readded"},
+        {"kind":"reset","expectedActiveID":null,"expectedTargetID":null,"expectedTargetName":null},
+        {"kind":"pages","pages":[{"id":"a","name":"Readded Again","aliases":["Original","Readded Again"]}],"expectedActiveID":null,"expectedTargetID":null,"expectedTargetName":null}
+      ]
+    },
+    {
+      "id": "unknown-credit-wrong-id-and-ambiguous-credit-are-not-linked",
+      "pages": [{"id":"a","name":"Artist A","aliases":["Shared"]},{"id":"b","name":"Artist B","aliases":["Shared"]}],
+      "actions": [
+        {"kind":"open","requestID":"00000000-0000-0000-0000-000000000001","sourceVideoID":"video-8","credit":"Unknown","pageID":"a","expectedAccepted":false,"expectedActiveID":null,"expectedTargetID":null,"expectedTargetName":null},
+        {"kind":"open","requestID":"00000000-0000-0000-0000-000000000002","sourceVideoID":"video-8","credit":"Artist A","pageID":"missing","expectedAccepted":false,"expectedActiveID":null,"expectedTargetID":null,"expectedTargetName":null},
+        {"kind":"open","requestID":"00000000-0000-0000-0000-000000000003","sourceVideoID":"video-8","credit":"Shared","pageID":"a","expectedAccepted":false,"expectedActiveID":null,"expectedTargetID":null,"expectedTargetName":null},
+        {"kind":"open","requestID":"00000000-0000-0000-0000-000000000004","sourceVideoID":"video-8","credit":"Artist A","pageID":"b","expectedAccepted":false,"expectedActiveID":null,"expectedTargetID":null,"expectedTargetName":null},
+        {"kind":"open","requestID":"00000000-0000-0000-0000-000000000005","sourceVideoID":"video-8","credit":"Artist A","pageID":"a","expectedAccepted":true,"expectedActiveID":"00000000-0000-0000-0000-000000000005","expectedTargetID":"a","expectedTargetName":"Artist A"}
+      ]
+    },
+    {
+      "id": "placeholder-does-not-authorize-an-open",
+      "pages": [{"id":"zweizwei-janno","name":"JANNO","aliases":[],"placeholder":true}],
+      "actions": [
+        {"kind":"open","requestID":"00000000-0000-0000-0000-000000000001","sourceVideoID":"video-8","credit":"JANNO","pageID":"zweizwei-janno","expectedAccepted":false,"expectedActiveID":null,"expectedTargetID":null,"expectedTargetName":null},
+        {"kind":"pages","pages":[{"id":"zweizwei-janno","name":"JANNO","aliases":[]}],"expectedActiveID":null,"expectedTargetID":null,"expectedTargetName":null},
+        {"kind":"open","requestID":"00000000-0000-0000-0000-000000000002","sourceVideoID":"video-8","credit":"JANNO","pageID":"zweizwei-janno","expectedAccepted":true,"expectedActiveID":"00000000-0000-0000-0000-000000000002","expectedTargetID":"zweizwei-janno","expectedTargetName":"JANNO"}
+      ]
+    },
+    {
+      "id": "actual-legacy-document-id-is-not-derived-from-current-name",
+      "pages": [{"id":"zweizwei-legacy-alias","name":"Neuer Name","aliases":["JANNO","Neuer Name"]}],
+      "actions": [
+        {"kind":"open","requestID":"00000000-0000-0000-0000-000000000001","sourceVideoID":"video-8","credit":"JANNO","pageID":"zweizwei-janno","expectedAccepted":false,"expectedActiveID":null,"expectedTargetID":null,"expectedTargetName":null},
+        {"kind":"open","requestID":"00000000-0000-0000-0000-000000000002","sourceVideoID":"video-8","credit":"JANNO","pageID":"zweizwei-legacy-alias","expectedAccepted":true,"expectedActiveID":"00000000-0000-0000-0000-000000000002","expectedTargetID":"zweizwei-legacy-alias","expectedTargetName":"Neuer Name"},
+        {"kind":"pages","pages":[{"id":"zweizwei-legacy-alias","name":"Brand Two","aliases":["JANNO","Neuer Name","Brand Two"]}],"expectedActiveID":"00000000-0000-0000-0000-000000000002","expectedTargetID":"zweizwei-legacy-alias","expectedTargetName":"Brand Two"}
+      ]
+    },
+    {
+      "id": "session-or-dispose-reset-removes-cover-without-registry-revival",
+      "pages": [{"id":"a","name":"Artist A","aliases":["Original"]}],
+      "actions": [
+        {"kind":"open","requestID":"00000000-0000-0000-0000-000000000001","sourceVideoID":"video-8","credit":"Original","pageID":"a","expectedAccepted":true,"expectedActiveID":"00000000-0000-0000-0000-000000000001","expectedTargetID":"a","expectedTargetName":"Artist A"},
+        {"kind":"reset","expectedActiveID":null,"expectedTargetID":null,"expectedTargetName":null},
+        {"kind":"pages","pages":[{"id":"a","name":"Artist A","aliases":["Original"]}],"expectedActiveID":null,"expectedTargetID":null,"expectedTargetName":null},
+        {"kind":"close","requestID":"00000000-0000-0000-0000-000000000001","expectedAccepted":false,"expectedActiveID":null,"expectedTargetID":null,"expectedTargetName":null},
+        {"kind":"open","requestID":"00000000-0000-0000-0000-000000000002","sourceVideoID":"video-8","credit":"Original","pageID":"a","expectedAccepted":true,"expectedActiveID":"00000000-0000-0000-0000-000000000002","expectedTargetID":"a","expectedTargetName":"Artist A"}
+      ]
+    }
+  ],
+  "previewGateCases": [
+    {"id":"visible-root-without-cover","rootVisible":true,"actions":[],"expectedActiveID":null,"expectedAllows":true},
+    {"id":"artist-permit-enables-hidden-root-preview","rootVisible":false,"actions":[{"kind":"begin","requestID":"00000000-0000-0000-0000-000000000001"}],"expectedActiveID":"00000000-0000-0000-0000-000000000001","expectedAllows":true},
+    {"id":"closing-cover-does-not-activate-hidden-root","rootVisible":false,"actions":[{"kind":"begin","requestID":"00000000-0000-0000-0000-000000000001"},{"kind":"end","requestID":"00000000-0000-0000-0000-000000000001"}],"expectedActiveID":null,"expectedAllows":false},
+    {"id":"stale-end-cannot-release-new-cover","rootVisible":false,"actions":[{"kind":"begin","requestID":"00000000-0000-0000-0000-000000000001"},{"kind":"end","requestID":"00000000-0000-0000-0000-000000000001"},{"kind":"begin","requestID":"00000000-0000-0000-0000-000000000002"},{"kind":"end","requestID":"00000000-0000-0000-0000-000000000001"}],"expectedActiveID":"00000000-0000-0000-0000-000000000002","expectedAllows":true},
+    {"id":"reset-clears-active-preview-gate","rootVisible":false,"actions":[{"kind":"begin","requestID":"00000000-0000-0000-0000-000000000001"},{"kind":"reset"}],"expectedActiveID":null,"expectedAllows":false}
+  ]
+}

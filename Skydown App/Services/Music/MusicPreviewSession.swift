@@ -7,6 +7,7 @@ import Foundation
     private var accountObservation: AnyCancellable?
     private var appIsActive = true
     private var mediaRootVisible = false
+    private var artistPresentation = ArtistMediaPreviewGate()
     var selectedTrack: Track? { controller.selectedTrack }
     var artistContext: String { controller.artistContext }
     var phase: MusicPreviewPhase { controller.phase }
@@ -27,7 +28,10 @@ import Foundation
 
     func bindAccounts(_ accounts: AnyPublisher<String?, Never>) {
         accountObservation = accounts.removeDuplicates().receive(on: DispatchQueue.main).sink { [weak self] id in
-            self?.controller.bindAccount(id)
+            guard let self else { return }
+            self.artistPresentation.reset()
+            self.controller.bindAccount(id)
+            self.updateForeground()
         }
     }
 
@@ -41,10 +45,21 @@ import Foundation
     func stop() { controller.clear() }
     func setAppActive(_ active: Bool) {
         appIsActive = active
-        controller.setForeground(appIsActive && mediaRootVisible)
+        updateForeground()
     }
     func setMediaRootVisible(_ visible: Bool) {
         mediaRootVisible = visible
-        controller.setForeground(appIsActive && mediaRootVisible)
+        updateForeground()
+    }
+    func beginArtistPresentation(id: String) {
+        artistPresentation.begin(id: id)
+        updateForeground()
+    }
+    func endArtistPresentation(id: String) {
+        artistPresentation.end(id: id)
+        updateForeground()
+    }
+    private func updateForeground() {
+        controller.setForeground(appIsActive && artistPresentation.allows(rootVisible: mediaRootVisible))
     }
 }

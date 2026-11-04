@@ -1,28 +1,27 @@
 package com.nash.skyos.ui.component
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowUpward
-import androidx.compose.material.icons.filled.HourglassEmpty
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -36,7 +35,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.colorspace.ColorSpaces
 import com.nash.skyos.R
-import com.nash.skyos.ui.theme.skydownCardBackground
 import com.nash.skyos.ui.theme.skydownSecondaryBackground
 
 internal object DirectChatComposerTokens {
@@ -53,39 +51,39 @@ fun DirectChatComposer(draft: String, busy: Boolean, sending: Boolean,
     onDraft: (String) -> Unit, onSend: () -> Unit) {
     val remaining = DirectChatComposerTokens.maxUnits - draft.length
     val canSend = !busy && !sending && draft.isNotBlank() && remaining >= 0
-    val reduceMotion = rememberSkydownReduceMotion()
     val scheme = MaterialTheme.colorScheme
     val surface = scheme.primary.compositeOver(scheme.skydownSecondaryBackground().copy(alpha = 1f)).convert(ColorSpaces.Srgb)
     val ink = if (SkydownActionTokens.labelUsesWhite(surface.red, surface.green, surface.blue)) Color.White else Color.Black
+    val reduceMotion = rememberSkydownReduceMotion()
+    val sendSurface by animateColorAsState(if (canSend || sending) surface else scheme.skydownSecondaryBackground(),
+        animationSpec = if (reduceMotion) snap() else tween(SkydownMotionTokens.microInteractionMillis), label = "chatSendSurface")
+    val sendInk by animateColorAsState(if (canSend || sending) ink else scheme.onSurfaceVariant,
+        animationSpec = if (reduceMotion) snap() else tween(SkydownMotionTokens.microInteractionMillis), label = "chatSendInk")
     val sendingLabel = stringResource(R.string.chat_composer_sending)
-    Surface(modifier = Modifier.fillMaxWidth().imePadding().padding(horizontal = 16.dp, vertical = 8.dp),
-        color = MaterialTheme.colorScheme.skydownCardBackground(), tonalElevation = 0.dp,
-        shape = RoundedCornerShape(SkydownUiTokens.sheetHeroRadius), border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)) {
-        Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                SkydownPremiumTextField(value = draft, onValueChange = onDraft,
-                    modifier = Modifier.weight(1f), placeholderContent = { Text(stringResource(R.string.chat_composer_message)) },
-                    singleLine = false, minLines = 1, maxLines = DirectChatComposerTokens.visibleLines, cornerRadius = SkydownUiTokens.sheetHeroRadius, isError = remaining < 0,
-                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences))
-                FilledIconButton(onClick = onSend, shape = CircleShape, modifier = Modifier.size(DirectChatComposerTokens.actionSize.dp),
-                    enabled = canSend, colors = IconButtonDefaults.filledIconButtonColors(containerColor = surface, contentColor = ink,
-                        disabledContainerColor = if (sending) surface else scheme.skydownSecondaryBackground(),
-                        disabledContentColor = if (sending) ink else scheme.onSurfaceVariant)) {
-                    if (sending && !reduceMotion) CircularProgressIndicator(Modifier.size(DirectChatComposerTokens.activitySize.dp)
-                        .semantics { contentDescription = sendingLabel }, color = ink, strokeWidth = 2.dp)
-                    else Icon(if (sending) Icons.Default.HourglassEmpty else Icons.Default.ArrowUpward,
-                        if (sending) sendingLabel else stringResource(R.string.chat_composer_send))
-                }
+    Column(Modifier.fillMaxWidth().imePadding().padding(horizontal = 16.dp, vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            SkydownPremiumTextField(value = draft, onValueChange = onDraft,
+                modifier = Modifier.weight(1f), placeholderContent = { Text(stringResource(R.string.chat_composer_message)) },
+                singleLine = false, minLines = 1, maxLines = DirectChatComposerTokens.visibleLines, cornerRadius = SkydownUiTokens.sheetHeroRadius, isError = remaining < 0,
+                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences))
+            FilledIconButton(onClick = onSend, shape = CircleShape, modifier = Modifier.size(DirectChatComposerTokens.actionSize.dp)
+                .border(1.dp, scheme.primary.copy(alpha = if (canSend || sending) 0.5f else 0.12f), CircleShape)
+                .semantics { if (sending) contentDescription = sendingLabel },
+                enabled = canSend, colors = IconButtonDefaults.filledIconButtonColors(containerColor = sendSurface, contentColor = sendInk,
+                    disabledContainerColor = sendSurface, disabledContentColor = sendInk)) {
+                if (sending) SkydownLottieAccent(SkydownLottieCue.Pending, sendInk,
+                    Modifier.size(DirectChatComposerTokens.activitySize.dp))
+                else Icon(Icons.Default.ArrowUpward, stringResource(R.string.chat_composer_send), Modifier.size(DirectChatComposerTokens.activitySize.dp))
             }
-            if (remaining < 0) Text(stringResource(R.string.chat_composer_too_long),
-                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error,
-                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
-            else if (remaining <= DirectChatComposerTokens.countdownThreshold) Text("${draft.length} / ${DirectChatComposerTokens.maxUnits}", style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Text(stringResource(if (sending) R.string.chat_composer_sending_help
-                else if (busy) R.string.chat_composer_busy_help else R.string.chat_composer_ready_help),
-                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.heightIn(min = 28.dp).semantics { liveRegion = LiveRegionMode.Polite })
         }
+        if (remaining < 0) Text(stringResource(R.string.chat_composer_too_long),
+            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error,
+            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+        else if (remaining <= DirectChatComposerTokens.countdownThreshold) Text("${draft.length} / ${DirectChatComposerTokens.maxUnits}", style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant)
+        if (sending || busy) Text(stringResource(if (sending) R.string.chat_composer_sending_help else R.string.chat_composer_busy_help),
+            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
     }
 }

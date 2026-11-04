@@ -33,6 +33,16 @@ assert(appleEligibility.includes('note.utf16.count <= 300') && googleEligibility
 assert(read(swift + 'SupportConversationView.swift').includes('.id(item.id)') &&
   androidInbox.includes('key(selected.id) { SupportConversationSummary'), 'Summary expansion must belong to its request');
 const draft = read(android + 'component/SupportRequestComposerDialog.kt');
+const swiftDraft = read(swift + 'SupportRequestDraftForm.swift');
+for (const code of [draft, swiftDraft]) {
+  assert(code.includes('completionHint') && code.includes('titleIssue') && code.includes('detailsIssue') &&
+    code.includes('Worum geht es? (Pflichtfeld)') && code.includes('Dein Anliegen (Pflichtfeld)') &&
+    code.includes('in dieser Übersicht erhalten.'), 'Support explains missing/oversized inputs and scopes draft retention honestly');
+}
+assert(swiftDraft.includes('errorMessage: titleIssue') && swiftDraft.includes('errorMessage: detailsIssue') &&
+  draft.includes('isError = titleIssue != null, supportingText = titleIssue') &&
+  draft.includes('isError = detailsIssue != null, supportingText = detailsIssue'),
+  'Oversized support inputs must use the shared field error presentation on both platforms');
 assert(draft.includes('role = Role.Switch') && draft.includes('onCheckedChange = null') && draft.includes('isLoading = busy'),
   'Live support request uses a single accessible row action and actual busy feedback');
 const nativeOps = read(swift + 'ChatOperationsView.swift');

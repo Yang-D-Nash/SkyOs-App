@@ -7,11 +7,9 @@ struct DirectChatMessageBubble: View {
     var highlighted = false
     @Environment(\.colorScheme) private var scheme
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        let metadataLayout = typeSize.isAccessibilitySize
-            ? AnyLayout(VStackLayout(alignment: .trailing, spacing: 4))
-            : AnyLayout(HStackLayout(spacing: 8))
         VStack(spacing: 14) {
             if startsDay {
                 Text(message.sentAt, format: .dateTime.day().month(.wide).year())
@@ -23,29 +21,31 @@ struct DirectChatMessageBubble: View {
             HStack {
                 if message.own { Spacer(minLength: typeSize.isAccessibilitySize ? 12 : 40) }
                 VStack(alignment: .trailing, spacing: 6) {
-                    Text(message.text).font(AppTypography.body).foregroundStyle(AppColors.text(for: scheme)).textSelection(.enabled)
+                    Text(message.text).font(AppTypography.body).foregroundStyle(AppColors.text(for: scheme))
                         .fixedSize(horizontal: false, vertical: true)
                         .accessibilityLabel("\(message.own ? "Du" : peerName): \(message.text)")
                         .accessibilityValue("\(message.sentAt.formatted(date: .abbreviated, time: .shortened))\(highlighted ? ", Ausgewählter Suchtreffer" : "")")
-                    metadataLayout {
+                    HStack(spacing: 4) {
+                        Text(message.sentAt, format: .dateTime.hour().minute())
+                            .font(.caption2.monospacedDigit())
                         if message.own {
-                            Label("Gesendet", systemImage: "checkmark")
-                                .font(.caption2).foregroundStyle(AppColors.secondaryText(for: scheme))
+                            Image(systemName: "checkmark").font(.caption2.weight(.semibold))
+                                .accessibilityLabel("Vom Server bestätigt")
                                 .accessibilityHint("Vom Server bestätigt. Keine Zustell- oder Lesebestätigung.")
                         }
-                        DirectChatMessageActions(text: message.text, sentAt: message.sentAt)
                     }
+                    .foregroundStyle(AppColors.secondaryText(for: scheme))
                 }
-                .padding(12)
-                .background {
-                    ZStack {
-                        RoundedRectangle(cornerRadius: 18).fill(AppColors.cardBackground(for: scheme))
-                        if message.own {
-                            RoundedRectangle(cornerRadius: 18).fill(AppColors.accent(for: scheme).opacity(0.14))
-                        }
-                    }
+                .padding(.horizontal, 12).padding(.vertical, 8)
+                .background(message.own ? AppColors.accent(for: scheme).opacity(0.12)
+                    : AppColors.secondaryBackground(for: scheme), in: RoundedRectangle(cornerRadius: 18))
+                .overlay(RoundedRectangle(cornerRadius: 18).stroke(highlighted ? AppColors.accent(for: scheme) : .clear, lineWidth: 2)
+                    .allowsHitTesting(false).accessibilityHidden(true))
+                .contextMenu { DirectChatMessageActions(text: message.text) }
+                .accessibilityAction(named: Text(AppLocalized.text("share.copy_text", fallback: "Copy text"))) {
+                    DirectChatMessageActions.copy(message.text)
                 }
-                .overlay(RoundedRectangle(cornerRadius: 18).stroke(AppColors.accent(for: scheme), lineWidth: highlighted ? 2 : 0))
+                .animation(reduceMotion ? nil : SkydownMotion.microInteraction, value: highlighted)
                 .frame(maxWidth: 320, alignment: message.own ? .trailing : .leading)
                 if !message.own { Spacer(minLength: typeSize.isAccessibilitySize ? 12 : 40) }
             }

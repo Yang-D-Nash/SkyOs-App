@@ -22,7 +22,6 @@ import androidx.compose.ui.res.stringResource
 import com.nash.skyos.R
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.nash.skyos.ui.model.VideoHubItem
 import com.nash.skyos.ui.model.VideoYouTubeItem
 import com.nash.skyos.ui.screen.openExternalLink
@@ -30,6 +29,12 @@ import com.nash.skyos.ui.viewmodel.ArtistVideoCatalogViewModel
 import com.skydown.shared.model.Track
 import com.nash.skyos.ui.model.MusicPreviewIdentity
 import com.nash.skyos.ui.model.MusicPreviewPhase
+import com.nash.skyos.data.ArtistPagesStore
+import com.nash.skyos.data.ArtistPageCatalog
+import com.nash.skyos.ui.model.ArtistVideoCatalogSnapshot
+import com.nash.skyos.ui.model.SongVideoHandoff
+import com.nash.skyos.ui.model.ArtistCatalogTrackSource
+import com.nash.skyos.ui.model.ArtistCatalogWorkspaceState
 
 /** Shared music/artist catalogue. Firebase reads remain owned by the feature model. */
 @Composable
@@ -39,7 +44,7 @@ fun ArtistMusicVideoCatalog(
     tracksLoading: Boolean = false,
     tracksError: String? = null,
     onBeforeVideo: () -> Unit = {},
-    model: ArtistVideoCatalogViewModel = viewModel(),
+    model: ArtistVideoCatalogViewModel? = null,
     listeningStage: (@Composable (MusicStageListeningState) -> Unit)? = null,
     afterListeningStage: (@Composable () -> Unit)? = null,
     artistContext: Boolean = false,
@@ -47,81 +52,123 @@ fun ArtistMusicVideoCatalog(
     onRetryTracks: (() -> Unit)? = null,
     showsCatalog: Boolean = true,
     showsActiveTransport: Boolean = true,
+    catalogContextID: String = artist,
+    artistPageID: String? = null,
+    videoSnapshot: ArtistVideoCatalogSnapshot? = null,
+    onRetryVideos: (() -> Unit)? = null,
+    onTrackSourceChanged: (() -> Unit)? = null,
+    isArtistContextCurrent: () -> Boolean = { true },
 ) {
-    val videos by model.videos.collectAsStateWithLifecycle()
-    val loading by model.isLoading.collectAsStateWithLifecycle()
-    val failed by model.loadFailed.collectAsStateWithLifecycle()
+    val source = artistVideoCatalogBinding(videoSnapshot, model, onRetryVideos)
+    val videos = source.snapshot.videos
+    val pages by ArtistPagesStore.pages.collectAsStateWithLifecycle()
+    val loading = source.snapshot.isLoading
+    val failed = source.snapshot.failed
     val context = LocalContext.current
     val preview = rememberMusicPreviewSession()
     val playback by preview.state.collectAsStateWithLifecycle()
-    var selected by remember(artist) { mutableStateOf<VideoHubItem?>(null) }
-    var trackLimit by rememberSaveable(artist) { mutableIntStateOf(4) }
-    var unavailableVideoTitle by remember(artist) { mutableStateOf<String?>(null) }
-    val credited = remember(videos, artist) { ArtistVideoCatalogViewModel.forArtist(videos, artist) }
-    LaunchedEffect(credited.map { it.id }, loading, failed) {
+    var selected by remember(catalogContextID) { mutableStateOf<VideoHubItem?>(null) }
+    var trackLimit by rememberSaveable(catalogContextID) { mutableIntStateOf(4) }
+    val workspaceSaver = remember(catalogContextID) { artistCatalogWorkspaceSaver(catalogContextID) }
+    var workspace by rememberSaveable(catalogContextID, stateSaver = workspaceSaver) {
+        mutableStateOf(ArtistCatalogWorkspaceState(catalogContextID))
+    }
+    var unavailableVideoTitle by remember(catalogContextID) { mutableStateOf<String?>(null) }
+    val page = if (artistPageID != null) pages.singleOrNull { !it.isPlaceholder && it.slug == artistPageID }
+        else ArtistPageCatalog.resolve(pages, artist)
+    val catalogNames = page?.catalogArtistNames.orEmpty()
+    val credited = remember(videos, artist, catalogNames, pages, artistPageID) {
+        ArtistVideoCatalogViewModel.forArtist(videos, artist, catalogNames, pages, artistPageID) }
+    val currentCredited = androidx.compose.runtime.rememberUpdatedState(credited)
+    val currentTracks = androidx.compose.runtime.rememberUpdatedState(tracks)
+    val currentContext = androidx.compose.runtime.rememberUpdatedState(catalogContextID)
+    val tracksReady = !tracksLoading && tracksError == null
+    val currentTracksReady = androidx.compose.runtime.rememberUpdatedState(tracksReady)
+    val allowsArtistAction = { currentContext.value == catalogContextID && isArtistContextCurrent() }
+    LaunchedEffect(credited.map { it.id to it.openUrl }, loading, failed, source.snapshot.revision) {
         val opened = selected
-        if (!loading && !failed && opened != null && credited.none { it.id == opened.id }) {
+        if (!loading && !failed && opened != null && credited.none { it.id == opened.id && it.openUrl == opened.openUrl }) {
             unavailableVideoTitle = opened.title
             selected = null
         }
     }
     val openVideo: (VideoHubItem) -> Unit = {
-        unavailableVideoTitle = null
-        preview.pause(); onBeforeVideo(); selected = it
+        if (!artistContext || allowsArtistAction()) {
+            val current = SongVideoHandoff.currentVideo(it, currentCredited.value)
+            if (current == null) unavailableVideoTitle = it.title
+            else { unavailableVideoTitle = null; preview.pause(); onBeforeVideo(); selected = current }
+        }
     }
     val activateTrack: (Track) -> Unit = { track ->
-        if (MusicPreviewIdentity.hasPreview(track)) { onBeforeVideo(); preview.toggle(track, artist) }
+        val current = if (artistContext && allowsArtistAction())
+            ArtistCatalogTrackSource.current(track, currentTracks.value, currentTracksReady.value)
+            else track.takeUnless { artistContext }
+        if (current == null && artistContext && allowsArtistAction()) onTrackSourceChanged?.invoke()
+        if (current != null && MusicPreviewIdentity.hasPreview(current)) { onBeforeVideo(); preview.toggle(current, artist) }
     }
     val openOriginalTrack: (Track) -> Unit = { track ->
-        preview.pause()
-        track.externalUrl?.let { openExternalLink(context, it) }
+        val current = if (artistContext && allowsArtistAction())
+            ArtistCatalogTrackSource.current(track, currentTracks.value, currentTracksReady.value)
+            else track.takeUnless { artistContext }
+        val destination = current?.let { if (artistContext) ArtistCatalogTrackSource.originalURL(it) else it.externalUrl }
+        if (destination == null && artistContext && allowsArtistAction()) onTrackSourceChanged?.invoke()
+        if (destination != null) { preview.pause(); if (artistContext) onBeforeVideo(); openExternalLink(context, destination) }
     }
-    val focusedTrack = playback.track?.takeIf { playback.belongsTo(artist, tracks) } ?: tracks.firstOrNull()
+    val focusedTrack = if (artistContext) ArtistCatalogTrackSource.focused(tracks, tracksReady, playback)
+        else playback.track?.takeIf { playback.belongsTo(artist, tracks) } ?: tracks.firstOrNull()
+    val trackWindow = if (artistContext) workspace.trackLimit else trackLimit
 
     val tracksContent: @Composable () -> Unit = {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             if (tracksLoading) {
-                SkydownPremiumStatePanel(title = "Songs werden geladen", body = "Die Songauswahl wird abgerufen. Es startet keine Wiedergabe.", loading = true)
+                SkydownPremiumStatePanel(title = if (artistContext) stringResource(R.string.artist_workspace_loading_title) else "Songs werden geladen",
+                    body = if (artistContext) stringResource(R.string.artist_workspace_loading_body) else "Die Songauswahl wird abgerufen. Es startet keine Wiedergabe.", loading = true)
             } else if (tracksError != null) {
-                SkydownPremiumStatePanel(title = "Songs konnten nicht geladen werden", body = tracksError + "\n\nDu kannst weiterhin die verknüpften Videos prüfen.",
+                SkydownPremiumStatePanel(title = if (artistContext) stringResource(R.string.artist_workspace_error_title) else "Songs konnten nicht geladen werden",
+                    body = if (artistContext) stringResource(R.string.artist_workspace_error_body) else tracksError + "\n\nDu kannst weiterhin die verknüpften Videos prüfen.",
                     actionLabel = if (onRetryTracks != null) stringResource(R.string.media_catalog_retry) else null,
                     onAction = onRetryTracks,
                     tone = SkydownFeedbackTone.Error)
             } else if (tracks.isNotEmpty()) {
                 Text(stringResource(R.string.media_catalog_tracks), style = MaterialTheme.typography.titleMedium)
-                tracks.take(trackLimit).forEach { track ->
-                    key(artist, track.trackId) {
+                tracks.take(if (artistContext) workspace.visibleTrackCount(tracks.size) else trackLimit).forEach { track ->
+                    key(catalogContextID, track.trackId) {
                     MusicPreviewSongRow(track = track, artist = artist,
                         requested = playback.isTrack(track) && playback.active,
                         playing = playback.isTrack(track) && playback.phase == MusicPreviewPhase.Playing,
-                        waiting = playback.isTrack(track) && playback.phase == MusicPreviewPhase.Loading,
                         failed = playback.isTrack(track) && playback.phase == MusicPreviewPhase.Failed,
                         paused = playback.isTrack(track) && playback.phase == MusicPreviewPhase.Paused,
                         onActivate = { activateTrack(track) },
                         onOpenOriginal = { openOriginalTrack(track) })
-                    val related = credited.filter {
-                        it.catalogSongTitle.isNotBlank() && ArtistVideoCatalogViewModel.key(it.catalogSongTitle) ==
-                            ArtistVideoCatalogViewModel.key(track.trackName)
+                    val related = SongVideoHandoff.relatedVideos(track, credited)
+                    if (related.isNotEmpty()) MusicRelatedVideoPicker(related) { video ->
+                        SongVideoHandoff.resolve(video, track, currentTracks.value, currentCredited.value)?.let(openVideo)
                     }
-                    if (related.isNotEmpty()) MusicRelatedVideoPicker(related, openVideo)
                     }
                 }
-                if (tracks.size > trackLimit) TextButton(onClick = { trackLimit = (trackLimit + 6).coerceAtMost(tracks.size) },
+                if (tracks.size > trackWindow) TextButton(onClick = {
+                    if (artistContext) workspace = workspace.showMore(tracks.size)
+                    else trackLimit = (trackLimit + 6).coerceAtMost(tracks.size)
+                },
                     modifier = Modifier.heightIn(min = 48.dp)) {
-                    Text(stringResource(R.string.music_tracks_more))
+                    Text(stringResource(if (artistContext) R.string.artist_workspace_more else R.string.music_tracks_more))
                 }
-                if (trackLimit > 4) TextButton(onClick = { trackLimit = 4 }, modifier = Modifier.heightIn(min = 48.dp)) {
-                    Text(stringResource(R.string.music_tracks_less))
+                if (trackWindow > 4) TextButton(onClick = {
+                    if (artistContext) workspace = workspace.showFewer() else trackLimit = 4
+                }, modifier = Modifier.heightIn(min = 48.dp)) {
+                    Text(stringResource(if (artistContext) R.string.artist_workspace_fewer else R.string.music_tracks_less))
                 }
             } else {
-                SkydownPremiumStatePanel(title = "Keine Songs sichtbar",
-                    body = "Für diese Auswahl werden gerade keine Songs angezeigt. Artist-Seite und Spotify bleiben verfügbar.")
+                SkydownPremiumStatePanel(title = if (artistContext) stringResource(R.string.artist_workspace_empty_title) else "Keine Songs sichtbar",
+                    body = if (artistContext) stringResource(R.string.artist_workspace_empty_body)
+                        else "Für diese Auswahl werden gerade keine Songs angezeigt. Artist-Seite und Spotify bleiben verfügbar.")
             }
         }
     }
     val videosContent: @Composable () -> Unit = {
         ArtistVideoCatalogSection(artist = artist, videos = credited, loading = loading, failed = failed,
-            artistContext = artistContext, onRetry = model::reload, onOpenVideo = openVideo)
+            catalogContextID = catalogContextID,
+            artistContext = artistContext, onRetry = source.retry, onOpenVideo = openVideo)
     }
 
     Column(modifier = Modifier.fillMaxWidth(),
@@ -145,7 +192,21 @@ fun ArtistMusicVideoCatalog(
                     body = "$title ist nicht mehr in dieser geladenen Artist-Auswahl verfügbar. Deine Filter bleiben erhalten.",
                     actionLabel = "Hinweis schließen", onAction = { unavailableVideoTitle = null })
             }
-            if (videosFirst) {
+            if (artistContext) {
+                ArtistCatalogWorkspace(state = workspace, onSelect = { workspace = workspace.select(it) },
+                    songs = {
+                        focusedTrack?.let { current ->
+                            val presented = ArtistCatalogTrackSource.presentation(current)
+                            MusicFocusWork(track = presented, artist = artist,
+                                requested = playback.isTrack(current) && playback.active,
+                                playing = playback.isTrack(current) && playback.phase == MusicPreviewPhase.Playing,
+                                failed = playback.isTrack(current) && playback.phase == MusicPreviewPhase.Failed,
+                                paused = playback.isTrack(current) && playback.phase == MusicPreviewPhase.Paused,
+                                onActivate = { activateTrack(current) }, onOpenOriginal = { openOriginalTrack(current) })
+                        }
+                        tracksContent()
+                    }, videos = videosContent)
+            } else if (videosFirst) {
                 videosContent()
                 tracksContent()
             } else {
@@ -157,6 +218,8 @@ fun ArtistMusicVideoCatalog(
     selected?.let { video ->
         YouTubePlayerDialog(item = VideoYouTubeItem(id = video.id, title = video.title,
             subtitle = video.catalogSongTitle, url = video.openUrl),
-            onDismiss = { selected = null }, onOpenExternal = { preview.pause(); openExternalLink(context, it) })
+            onDismiss = { selected = null }, onOpenExternal = {
+                if (!artistContext || allowsArtistAction()) { preview.pause(); openExternalLink(context, it) }
+            })
     }
 }

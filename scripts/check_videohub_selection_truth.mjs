@@ -18,6 +18,7 @@ for (const code of [swift, android]) {
 require(swift, 'availableIDs: videos.map(\\.id)');
 require(android, 'uiState.videos.map { it.id }');
 require(swift, 'guard let selectedVideo else { return }');
+require(swift, 'guard !(selectedVideoUnavailable && selectedVideoID == video.id && !viewModel.isVideoCatalogAuthoritative)');
 require(swift, 'catalogVideoID: video.id,');
 require(swift, 'init(catalogVideoID: String? = nil, urlString: String, title: String)');
 require(swift, 'else if let targetID = originalViewerTarget?.catalogVideoID, targetID == selectedVideoID');

@@ -13,8 +13,12 @@ struct StudioWorldStage: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text("NICMA / STUDIO").font(AppTypography.sectionEyebrow)
-                .foregroundStyle(AppColors.secondaryText(for: colorScheme))
+            HStack(spacing: SkydownLayout.stackSpacingCompact) {
+                SkydownLottieAccent(kind: .horizon, tint: AppColors.accentMystic(for: colorScheme))
+                    .frame(width: 44, height: 12)
+                Text("NICMA / STUDIO").font(AppTypography.sectionEyebrow)
+                    .foregroundStyle(AppColors.secondaryText(for: colorScheme))
+            }
             Spacer(minLength: typeSize.isAccessibilitySize ? 36 : 88)
             Text(title).font(AppTypography.cinemaEditorialTitle)
                 .foregroundStyle(AppColors.text(for: colorScheme)).accessibilityAddTraits(.isHeader)
@@ -24,23 +28,28 @@ struct StudioWorldStage: View {
                 .font(AppTypography.bodyCaption).foregroundStyle(AppColors.secondaryText(for: colorScheme))
             Rectangle().fill(LinearGradient(colors: [AppColors.accentMystic(for: colorScheme).opacity(0.55), .clear],
                 startPoint: .leading, endPoint: .trailing)).frame(height: 1).accessibilityHidden(true)
-            Text(biography).font(AppTypography.body)
-                .foregroundStyle(AppColors.secondaryText(for: colorScheme)).textSelection(.enabled)
-                .lineLimit(showsBiography || biography.utf16.count <= 180 ? nil : 3)
-            if biography.utf16.count > 180 {
-                Button(AppLocalized.text(showsBiography ? "studio.world.about_less" : "studio.world.about_more",
-                    fallback: showsBiography ? "Show less" : "More about the studio")) {
-                    withAnimation(reduceMotion ? nil : SkydownMotion.statusTransition) { showsBiography.toggle() }
+            if !biography.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                DisclosureGroup(isExpanded: $showsBiography) {
+                    Text(biography).font(AppTypography.body)
+                        .foregroundStyle(AppColors.secondaryText(for: colorScheme)).textSelection(.enabled)
+                        .fixedSize(horizontal: false, vertical: true).padding(.top, 8)
+                } label: {
+                    Text(AppLocalized.text(showsBiography ? "studio.world.about_less" : "studio.world.about_more",
+                        fallback: showsBiography ? "Show less" : "More about the studio"))
+                        .font(AppTypography.buttonLabel)
+                        .frame(maxWidth: .infinity, minHeight: SkydownLayout.minimumTouchTarget, alignment: .leading)
                 }
-                .font(AppTypography.buttonLabel).frame(minHeight: SkydownLayout.minimumTouchTarget)
-                .buttonStyle(SkydownTactileButtonStyle()).accessibilityIdentifier("studio.biography.expand")
+                .tint(AppColors.accentMystic(for: colorScheme))
+                .animation(reduceMotion ? nil : SkydownMotion.statusTransition, value: showsBiography)
+                .accessibilityIdentifier("studio.biography.expand")
             }
         }
         .fixedSize(horizontal: false, vertical: true)
         .padding(24).frame(maxWidth: .infinity, alignment: .leading)
         .background(alignment: .top) {
             SkydownWorldPhoto(colorScheme: colorScheme, world: .music, imageURL: imageURL,
-                imageName: nil, artDirection: .artist).frame(height: 320)
+                imageName: nil, artDirection: .artist).frame(height: typeSize.isAccessibilitySize
+                    ? SkydownCinemaTokens.worldPhotoAccessibleHeight : SkydownCinemaTokens.worldPhotoHeight)
         }
         .background {
             GeometryReader { geometry in

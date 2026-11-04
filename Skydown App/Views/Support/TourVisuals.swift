@@ -1,5 +1,10 @@
 import SwiftUI
 
+/// Catalog changes between launches must not restore an out-of-range reading position.
+func quickStartReadingPage(_ proposed: Int, count: Int) -> Int {
+    count > 0 ? min(max(proposed, 0), count - 1) : 0
+}
+
 /// Local vector cues; no media downloads or execution.
 struct TourTopicIcon: View {
     let topic: String

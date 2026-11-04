@@ -1,6 +1,5 @@
 package com.nash.skyos.ui.screen
 
-import android.content.Intent
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.rememberScrollState
@@ -21,11 +20,11 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.AddComment
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -52,7 +51,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -90,6 +88,7 @@ fun DirectChatScreen(viewModel: DirectChatViewModel, onOpenSupport: (String) -> 
     var recipient by rememberSaveable { mutableStateOf("") }
     var composing by rememberSaveable { mutableStateOf(false) }
     var faq by remember { mutableStateOf(false) }
+    var info by remember { mutableStateOf(false) }
     var menu by remember { mutableStateOf(false) }
     var action by remember { mutableStateOf<String?>(null) }
     var reason by rememberSaveable { mutableStateOf("") }
@@ -102,7 +101,6 @@ fun DirectChatScreen(viewModel: DirectChatViewModel, onOpenSupport: (String) -> 
     val isAtLatest by remember(listState) {
         derivedStateOf { listState.firstVisibleItemIndex == 0 && listState.firstVisibleItemScrollOffset < 8 }
     }
-    val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val dayStarts = remember(state.messages) {
         val zone = ZoneId.systemDefault()
@@ -111,21 +109,22 @@ fun DirectChatScreen(viewModel: DirectChatViewModel, onOpenSupport: (String) -> 
             if (index == 0 || day != Instant.ofEpochMilli(state.messages[index - 1].sentAt).atZone(zone).toLocalDate()) message.id else null
         }.toSet()
     }
-    LaunchedEffect(viewModel) { viewModel.load() }
+    val visibilityOwner = remember(viewModel) { Any() }
+    LaunchedEffect(viewModel) { viewModel.loadIfNeeded() }
     var initialConsumed by remember(initialChat?.id) { mutableStateOf(false) }
     LaunchedEffect(state.sessionRevision) {
         if (state.sessionRevision > 0) {
             recipient = ""; name = ""; handle = ""; query = ""; reason = ""
-            composing = false; action = null; menu = false; searching = false; selectedSearchId = null
+            composing = false; action = null; menu = false; info = false; searching = false; selectedSearchId = null
             initialConsumed = true
         }
     }
     LaunchedEffect(state.ready, state.busy, initialChat?.id) {
         if (state.ready && !state.busy && !initialConsumed && initialChat != null) { initialConsumed = true; viewModel.open(initialChat) }
     }
-    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.visibility(true) }
-    LifecycleEventEffect(Lifecycle.Event.ON_PAUSE) { viewModel.visibility(false) }
-    DisposableEffect(viewModel) { onDispose { viewModel.visibility(false) } }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.visibility(true, visibilityOwner) }
+    LifecycleEventEffect(Lifecycle.Event.ON_PAUSE) { viewModel.visibility(false, visibilityOwner) }
+    DisposableEffect(viewModel) { onDispose { viewModel.visibility(false, visibilityOwner) } }
     BackHandler(chat != null) { viewModel.closeConversation() }
     LaunchedEffect(chat?.id) { listState.scrollToItem(0) }
     LaunchedEffect(chat?.id, state.messages.lastOrNull()?.id) {
@@ -153,6 +152,7 @@ fun DirectChatScreen(viewModel: DirectChatViewModel, onOpenSupport: (String) -> 
                     Icon(if (chat == null) Icons.Default.Close else Icons.AutoMirrored.Filled.ArrowBack, "Zurück")
                 }
             }, actions = {
+                IconButton(onClick = { info = true }) { Icon(Icons.Default.Info, "Hilfe & Chat-Infos") }
                 if (chat?.status == "active") IconButton(onClick = { searching = !searching; selectedSearchId = null }) {
                     Icon(Icons.Default.Search, "Nachrichten durchsuchen")
                 }
@@ -184,10 +184,9 @@ fun DirectChatScreen(viewModel: DirectChatViewModel, onOpenSupport: (String) -> 
         },
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding)) {
-            if (state.profile != null && state.profile?.disabled != true) Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text(state.liveError ?: if (state.live) "Live verbunden" else "Verbindung wird hergestellt …", style = MaterialTheme.typography.labelSmall,
-                    modifier = Modifier.weight(1f))
-                if (state.liveError != null) TextButton(onClick = viewModel::connect) { Text("Verbinden") }
+            if (state.profile != null && state.profile?.disabled != true &&
+                ((chat == null && state.inboxLoaded) || (chat != null && (state.messages.isNotEmpty() || state.liveError != null)))) {
+                com.nash.skyos.ui.component.DirectChatLiveStatus(state.live, state.liveError, viewModel::connect)
             }
             state.error?.let { DirectChatNotice(it) }
             if (chat != null) {
@@ -216,6 +215,9 @@ fun DirectChatScreen(viewModel: DirectChatViewModel, onOpenSupport: (String) -> 
                     if (state.messageCursor != null) item {
                         TextButton(onClick = { viewModel.refreshMessages(older = true) }, enabled = !state.busy) { Text("Ältere Nachrichten laden") }
                     }
+                    if (state.messages.isNotEmpty() && state.busy && !state.sending) item(key = "chat.history.activity") {
+                        com.nash.skyos.ui.component.DirectChatHistoryActivity()
+                    }
                 }
                 if ((!isAtLatest || selectedSearchId != null) && state.messages.isNotEmpty()) {
                     FilledTonalButton(onClick = {
@@ -226,11 +228,7 @@ fun DirectChatScreen(viewModel: DirectChatViewModel, onOpenSupport: (String) -> 
                     }
                 }
                 }
-            } else LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                item { com.nash.skyos.ui.component.DirectChatInboxHeader(!state.busy && state.profile != null && state.profile?.disabled != true, compact = true,
-                    onCompose = { viewModel.prepareRequest(); composing = true }) }
-                item { com.nash.skyos.ui.component.DirectChatSupportLinks(canSupport, isOwner,
-                    onFAQ = { faq = true }, onSupport = onOpenSupport, onModeration = onModeration) }
+            } else LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 if (!state.ready) item {
                     com.nash.skyos.ui.component.DirectChatConnectionStatus(loading = state.error == null, onRetry = viewModel::load)
                 }
@@ -245,36 +243,41 @@ fun DirectChatScreen(viewModel: DirectChatViewModel, onOpenSupport: (String) -> 
                 } else {
                     item {
                         if (state.profile?.disabled == true) Text("Dein Chatkonto ist gesperrt. Bitte kontaktiere den Support.")
-                        TextButton(onClick = {
-                            context.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).apply {
-                                type = "text/plain"; putExtra(Intent.EXTRA_TEXT, state.profile?.handle)
-                            }, "Chatname teilen"))
-                        }) { Text("@${state.profile?.handle} · Teilen") }
-                        OutlinedTextField(query, { query = it }, label = { Text("Geladene Chats durchsuchen") }, modifier = Modifier.fillMaxWidth())
+                        OutlinedTextField(query, { query = it }, label = { Text("Chats durchsuchen") },
+                            singleLine = true, modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp))
                     }
-                    val filtered = state.chats.filter { query.isBlank() || it.peer.name.contains(query, true) || it.peer.handle.contains(query, true) }
+                    val term = query.trim()
+                    val filtered = state.chats.filter { term.isEmpty() || it.peer.name.contains(term, true) || it.peer.handle.contains(term, true) }
                     if (!state.inboxLoaded && state.profile?.disabled != true) item {
                         com.nash.skyos.ui.component.DirectChatConnectionStatus(loading = state.inboxLoading,
                             detail = state.liveError, onRetry = viewModel::refreshInbox)
                     }
-                    if (state.inboxLoaded && filtered.isEmpty()) item { Text(if (query.isBlank()) "Noch keine Gespräche. Starte mit einem Chatnamen." else "Kein Treffer") }
+                    if (state.inboxLoaded && filtered.isEmpty()) item {
+                        com.nash.skyos.ui.component.DirectChatInboxEmptyState(
+                            com.nash.skyos.ui.model.DirectChatInboxPresentation.resolve(state.busy,
+                                state.error != null || state.profile?.disabled == true, term.isNotEmpty()),
+                            hasMore = state.inboxCursor != null, canCompose = state.profile?.disabled != true,
+                            onClearSearch = { query = "" }, onCompose = { viewModel.prepareRequest(); composing = true })
+                    }
                     for ((label, rows) in listOf(
-                        "Anfragen" to filtered.filter { it.status == "pending" && it.incoming },
                         "Gespräche" to filtered.filter { it.status == "active" },
+                        "Anfragen" to filtered.filter { it.status == "pending" && it.incoming },
                         "Gesendete Anfragen" to filtered.filter { it.status == "pending" && !it.incoming },
                         "Blockiert" to filtered.filter { it.status == "blocked" },
                     )) {
-                        if (rows.isNotEmpty()) item { Text(label, style = MaterialTheme.typography.titleSmall) }
+                        if (rows.isNotEmpty() && label != "Gespräche") item { Text(label,
+                            style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 12.dp, bottom = 4.dp)) }
                         items(rows, key = { it.id }) { row ->
                             com.nash.skyos.ui.component.DirectChatInboxRow(row, !state.drafts[row.id].isNullOrEmpty()) { viewModel.open(row) }
                         }
                     }
                     if (state.inboxCursor != null) item { TextButton(onClick = viewModel::moreChats, enabled = !state.busy) { Text("Weitere Chats laden") } }
-                    item { Text("Cloud-Chat · nicht Ende-zu-Ende-verschlüsselt. Live bei geöffneter Ansicht. Push und Lesebestätigungen sind noch nicht verfügbar.", style = MaterialTheme.typography.bodySmall) }
                 }
             }
         }
     }
+    if (info) com.nash.skyos.ui.component.DirectChatInfoSheet(state.profile, canSupport, isOwner,
+        onFAQ = { faq = true }, onSupport = onOpenSupport, onModeration = onModeration, onClose = { info = false })
     if (faq) AppFAQDialog { faq = false }
     if (composing) DirectChatRequestDialog(recipient, state.profile?.handle, state.busy, state.error,
         onChange = { recipient = it }, onSend = { viewModel.request(recipient) { composing = false; recipient = "" } },

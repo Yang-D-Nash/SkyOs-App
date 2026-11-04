@@ -6,12 +6,18 @@
 //
 
 import Foundation
+import Combine
 
 @MainActor
 class AuthManager: ObservableObject {
     private var sessionGeneration = UUID()
+    private let sessionIdentitySubject = PassthroughSubject<(userID: String?, epoch: UUID), Never>()
     /// Read-only lifecycle identity, not an authentication token or permission grant.
     var currentSessionIdentity: UUID { sessionGeneration }
+    /// Emitted after didSet so consumers cannot combine a new UID with the previous epoch.
+    var sessionIdentityChanges: AnyPublisher<(userID: String?, epoch: UUID), Never> {
+        sessionIdentitySubject.prepend((userID: userSession?.id, epoch: sessionGeneration)).eraseToAnyPublisher()
+    }
     @Published var userSession: User? {
         didSet {
             if oldValue?.id != userSession?.id || oldValue?.email != userSession?.email ||
@@ -19,6 +25,7 @@ class AuthManager: ObservableObject {
                 sessionGeneration = UUID()
                 OwnerSessionContext.invalidate()
             }
+            sessionIdentitySubject.send((userID: userSession?.id, epoch: sessionGeneration))
         }
     }
     private let authService: AuthServicing

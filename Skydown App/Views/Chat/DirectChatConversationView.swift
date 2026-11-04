@@ -1,0 +1,133 @@
+import SwiftUI
+
+struct DirectChatConversationView: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.colorScheme) private var scheme
+    @ObservedObject var store: DirectChatStore
+    let original: DirectChatSummary
+    var onInfo: (() -> Void)? = nil
+    @State private var reportReason = ""
+    @State private var reporting = false
+    @State private var confirmingBlock = false
+    @State private var followingLatest = true
+    @State private var selectedSearchID: String?
+    @State private var timelinePosition = DirectChatTimelinePosition()
+
+    private var chat: DirectChatSummary { store.chats.first { $0.id == original.id } ?? original }
+    private var isSelected: Bool { store.selectedID == original.id }
+    private var scopedMessages: [DirectChatMessage] { isSelected ? store.messages : [] }
+    private var draft: String { store.drafts[original.id, default: ""] }
+    private var draftBinding: Binding<String> {
+        Binding(get: { store.drafts[original.id, default: ""] },
+                set: { store.updateDraft(chatID: original.id, text: $0) })
+    }
+
+    var body: some View {
+        ScrollViewReader { scroll in
+        List {
+            if let error = store.error {
+                DirectChatNotice(message: error).listRowBackground(Color.clear).listRowSeparator(.hidden)
+            }
+            if chat.status != "active" {
+                DirectChatRelationshipCard(chat: chat, busy: store.busy, accountDisabled: store.profile?.disabled == true,
+                    onAccept: { Task {
+                        if await store.act("accept", chat: chat), let accepted = store.chats.first(where: { $0.id == chat.id }) {
+                            await store.open(accepted)
+                        }
+                    } }, onBlock: { confirmingBlock = true }).listRowBackground(Color.clear).listRowSeparator(.hidden)
+            } else {
+                if isSelected && store.messageCursor != nil {
+                    Button("Ältere Nachrichten laden") { Task { await store.open(chat, older: true) } }
+                        .disabled(store.busy).listRowBackground(Color.clear)
+                }
+                if !scopedMessages.isEmpty && store.busy && !store.sending {
+                    DirectChatHistoryActivity().listRowBackground(Color.clear).listRowSeparator(.hidden)
+                }
+                ForEach(Array(scopedMessages.enumerated()), id: \.element.id) { index, message in
+                    DirectChatMessageBubble(message: message, peerName: chat.peer.name,
+                        startsDay: index == 0 || !Calendar.current.isDate(scopedMessages[index - 1].sentAt, inSameDayAs: message.sentAt), highlighted: selectedSearchID == message.id)
+                    .listRowInsets(EdgeInsets(top: 3, leading: 16, bottom: 3, trailing: 16))
+                    .listRowBackground(Color.clear).listRowSeparator(.hidden)
+                    .id(message.id)
+                }
+                if scopedMessages.isEmpty {
+                    DirectChatEmptyConversation(busy: !isSelected || store.busy || (!store.liveConnected && store.liveError == nil),
+                        failed: store.error != nil || store.liveError != nil).listRowBackground(Color.clear).listRowSeparator(.hidden)
+                }
+                Color.clear.frame(height: 1).id("chat.bottom")
+                    .listRowBackground(Color.clear).listRowSeparator(.hidden)
+                    .onAppear { followingLatest = true; timelinePosition.reachedLatest() }
+                    .onDisappear { followingLatest = false }
+            }
+        }
+        .listStyle(.plain)
+        .scrollContentBackground(.hidden)
+        .background(SkydownScreenBackground(colorScheme: scheme, world: .connection)).skydownNavigationChrome(colorScheme: scheme)
+        .scrollDismissesKeyboard(.interactively)
+        .defaultScrollAnchor(.bottom)
+        .overlay(alignment: .bottomTrailing) {
+            if (!followingLatest || selectedSearchID != nil) && !scopedMessages.isEmpty {
+                Button {
+                    selectedSearchID = nil; timelinePosition.reachedLatest()
+                    withAnimation(reduceMotion ? nil : .easeOut(duration: 0.2)) { scroll.scrollTo("chat.bottom", anchor: .bottom) }
+                } label: { Label(timelinePosition.hasNewMessages ? "Neue Nachrichten" : "Neueste Nachrichten", systemImage: "arrow.down") }
+                .font(.caption.weight(.semibold)).padding(12)
+                .background(.regularMaterial, in: Capsule()).padding()
+            }
+        }
+        .onChange(of: scopedMessages.last?.id) { _, _ in
+            guard timelinePosition.update(scopedMessages, followingLatest: followingLatest, sending: store.sending, searching: selectedSearchID != nil) else { return }
+            withAnimation(reduceMotion ? nil : .easeOut(duration: 0.2)) { scroll.scrollTo("chat.bottom", anchor: .bottom) }
+        }
+        .navigationTitle(chat.peer.name)
+        .navigationBarTitleDisplayMode(.inline)
+        .refreshable { await store.refreshMessages(chat) }
+        .task(id: chat.id) { await store.open(chat) }
+        .modifier(DirectChatLiveLifecycle(store: store, chat: chat))
+        .modifier(DirectChatMessageSearch(messages: scopedMessages, enabled: isSelected && chat.status == "active", scroll: scroll, selectedID: $selectedSearchID))
+        .safeAreaInset(edge: .bottom) {
+            if chat.status == "active" && store.profile?.disabled != true {
+                DirectChatComposer(draft: draftBinding, busy: store.busy || !isSelected, sending: store.sending && isSelected) {
+                    let text = draft
+                    Task { if await store.send(chat: chat, text: text) { store.clearDraft(chatID: original.id, ifMatching: text) } }
+                }
+            }
+        }
+        .toolbar {
+            ToolbarItem(placement: .principal) {
+                HStack(spacing: 8) {
+                    Text(String(chat.peer.name.prefix(1)).uppercased()).font(.subheadline.weight(.semibold))
+                        .frame(width: 32, height: 32)
+                        .background(AppColors.secondaryBackground(for: scheme), in: Circle())
+                        .accessibilityHidden(true)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(chat.peer.name).font(.headline).lineLimit(1)
+                        Text("@\(chat.peer.handle)").font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                    }
+                }.accessibilityElement(children: .combine)
+            }
+            ToolbarItem(placement: .primaryAction) {
+                Menu("Chataktionen", systemImage: "ellipsis.circle") {
+                    Button("Aktualisieren", systemImage: "arrow.clockwise") { Task { await store.refreshMessages(chat) } }
+                    if let onInfo { Button("Chat-Info & Hilfe", systemImage: "info.circle", action: onInfo) }
+                    Divider()
+                    Button("Blockieren", systemImage: "hand.raised", role: .destructive) { confirmingBlock = true }
+                    Button("Melden und blockieren", systemImage: "flag", role: .destructive) { reporting = true }
+                }.disabled(store.busy)
+            }
+        }
+        .confirmationDialog("Kontakt blockieren?", isPresented: $confirmingBlock, titleVisibility: .visible) {
+            Button("Blockieren", role: .destructive) { Task { _ = await store.act("block", chat: chat) } }
+        } message: { Text("Weitere Nachrichten werden gesperrt. Entsperren ist derzeit noch nicht verfügbar.") }
+        .alert("Melden und blockieren", isPresented: $reporting) {
+            TextField("Grund der Meldung", text: $reportReason)
+            Button("Meldung senden", role: .destructive) {
+                Task { _ = await store.act("report", chat: chat, reason: reportReason) }
+            }.disabled(store.busy || reportReason.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || reportReason.utf16.count > 500)
+            Button("Abbrechen", role: .cancel) {}
+        } message: {
+            Text("Dein Grund und bis zu fünf letzte Nachrichten werden zur Prüfung übermittelt. Der Kontakt wird blockiert.")
+        }
+        }
+    }
+}

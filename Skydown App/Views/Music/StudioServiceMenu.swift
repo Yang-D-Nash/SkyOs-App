@@ -16,6 +16,9 @@ struct StudioServiceMenu: View {
                 colorScheme: colorScheme,
                 subtitle: AppLocalized.text("studio.services.subtitle", fallback: "Production · Recording · Mixing · Mastering")
             )
+            Text(AppLocalized.text("studio.services.instructions", fallback: "Tap a service to see its scope and details."))
+                .font(AppTypography.bodyCaption).foregroundStyle(AppColors.secondaryText(for: colorScheme))
+                .fixedSize(horizontal: false, vertical: true)
             VStack(alignment: .leading, spacing: 0) {
                 ForEach(Array(packages.enumerated()), id: \.offset) { index, package in
                     VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingCompact) {
@@ -31,15 +34,16 @@ struct StudioServiceMenu: View {
                                 .fixedSize(horizontal: false, vertical: true)
                                 .textSelection(.enabled).padding(.top, 8)
                         } label: {
-                            SkydownActionGroup {
+                            VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingDense) {
                                 Text(package.title)
                                     .font(AppTypography.cardTitle)
                                     .foregroundStyle(AppColors.text(for: colorScheme))
                                     .frame(maxWidth: .infinity, alignment: .leading)
                                     .accessibilityAddTraits(.isHeader)
                                 Text(package.price)
-                                    .font(AppTypography.metricLabel)
-                                    .foregroundStyle(AppColors.text(for: colorScheme))
+                                    .font(AppTypography.listTitle)
+                                    .foregroundStyle(expandedIndex == index
+                                        ? AppColors.text(for: colorScheme) : AppColors.secondaryText(for: colorScheme))
                                     .fixedSize(horizontal: false, vertical: true)
                             }
                             .frame(minHeight: SkydownLayout.minimumTouchTarget)
@@ -47,6 +51,11 @@ struct StudioServiceMenu: View {
                         .tint(AppColors.accentMystic(for: colorScheme))
                     }
                     .padding(.vertical, SkydownLayout.cardPadding)
+                    .padding(.leading, SkydownLayout.stackSpacingCompact)
+                    .overlay(alignment: .leading) {
+                        Rectangle().fill(AppColors.accentMystic(for: colorScheme).opacity(expandedIndex == index ? 0.6 : 0.12))
+                            .frame(width: 2).allowsHitTesting(false).accessibilityHidden(true)
+                    }
                     if index < packages.count - 1 { Divider() }
                 }
             }

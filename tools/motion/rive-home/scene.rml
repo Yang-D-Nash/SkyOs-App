@@ -1,0 +1,178 @@
+<Rive version="1" kind="fragment">
+  <!-- Original local Skydown artwork. Native controls own interaction and accessibility. -->
+  <Artboard name="SkydownLightWorld" id="0:1" width="960" height="480"
+            defaultStateMachineId="0:10" viewModelId="0:2" viewModelInstanceId="0:3" styleId="0:7" clip="true">
+    <LayoutComponentStyle id="0:7"/>
+    <StateMachine name="LightWorld" id="0:10">
+      <StateMachineLayer name="NativePress" id="0:11">
+        <AnyState id="0:13" x="-200" y="-160"/>
+        <ExitState id="0:14" x="600" y="-160"/>
+        <EntryState id="0:12" x="-200" y="0"><StateTransition stateToId="0:15"/></EntryState>
+        <AnimationState id="0:15" animationId="0:20" x="0" y="0">
+          <StateTransition stateToId="0:16" duration="180">
+            <TransitionViewModelCondition>
+              <TransitionPropertyViewModelComparator><BindablePropertyBoolean>
+                <DataBindContext sourcePathIds="0:2-0:4" propertyKey="634"/>
+              </BindablePropertyBoolean></TransitionPropertyViewModelComparator>
+              <TransitionValueBooleanComparator value="true"/>
+            </TransitionViewModelCondition>
+          </StateTransition>
+        </AnimationState>
+        <AnimationState id="0:16" animationId="0:21" x="300" y="0">
+          <StateTransition stateToId="0:15" duration="240">
+            <TransitionViewModelCondition>
+              <TransitionPropertyViewModelComparator><BindablePropertyBoolean>
+                <DataBindContext sourcePathIds="0:2-0:4" propertyKey="634"/>
+              </BindablePropertyBoolean></TransitionPropertyViewModelComparator>
+              <TransitionValueBooleanComparator value="false"/>
+            </TransitionViewModelCondition>
+          </StateTransition>
+        </AnimationState>
+      </StateMachineLayer>
+      <StateMachineLayer name="NativeTheme" id="0:30">
+        <AnyState id="0:32" x="-200" y="-160"/>
+        <ExitState id="0:33" x="600" y="-160"/>
+        <EntryState id="0:31" x="-200" y="0"><StateTransition stateToId="0:34"/></EntryState>
+        <AnimationState id="0:34" animationId="0:40" x="0" y="0">
+          <StateTransition stateToId="0:35" duration="240">
+            <TransitionViewModelCondition>
+              <TransitionPropertyViewModelComparator><BindablePropertyBoolean>
+                <DataBindContext sourcePathIds="0:2-0:5" propertyKey="634"/>
+              </BindablePropertyBoolean></TransitionPropertyViewModelComparator>
+              <TransitionValueBooleanComparator value="true"/>
+            </TransitionViewModelCondition>
+          </StateTransition>
+        </AnimationState>
+        <AnimationState id="0:35" animationId="0:41" x="300" y="0">
+          <StateTransition stateToId="0:34" duration="240">
+            <TransitionViewModelCondition>
+              <TransitionPropertyViewModelComparator><BindablePropertyBoolean>
+                <DataBindContext sourcePathIds="0:2-0:5" propertyKey="634"/>
+              </BindablePropertyBoolean></TransitionPropertyViewModelComparator>
+              <TransitionValueBooleanComparator value="false"/>
+            </TransitionViewModelCondition>
+          </StateTransition>
+        </AnimationState>
+      </StateMachineLayer>
+      <StateMachineLayer name="NativeActivity" id="0:50">
+        <AnyState id="0:52" x="-200" y="-160"/>
+        <ExitState id="0:53" x="600" y="-160"/>
+        <EntryState id="0:51" x="-200" y="0"><StateTransition stateToId="0:55"/></EntryState>
+        <AnimationState id="0:54" animationId="0:60" x="0" y="0">
+          <StateTransition stateToId="0:55" duration="180">
+            <TransitionViewModelCondition>
+              <TransitionPropertyViewModelComparator><BindablePropertyBoolean>
+                <DataBindContext sourcePathIds="0:2-0:6" propertyKey="634"/>
+              </BindablePropertyBoolean></TransitionPropertyViewModelComparator>
+              <TransitionValueBooleanComparator value="true"/>
+            </TransitionViewModelCondition>
+          </StateTransition>
+        </AnimationState>
+        <AnimationState id="0:55" animationId="0:61" x="300" y="0">
+          <StateTransition stateToId="0:54" duration="180">
+            <TransitionViewModelCondition>
+              <TransitionPropertyViewModelComparator><BindablePropertyBoolean>
+                <DataBindContext sourcePathIds="0:2-0:6" propertyKey="634"/>
+              </BindablePropertyBoolean></TransitionPropertyViewModelComparator>
+              <TransitionValueBooleanComparator value="false"/>
+            </TransitionViewModelCondition>
+          </StateTransition>
+        </AnimationState>
+      </StateMachineLayer>
+    </StateMachine>
+    <!-- These timelines are static poses. Only real input changes blend between them. -->
+    <LinearAnimation name="Rest" id="0:20" fps="30" duration="1">
+      <KeyedObject objectId="0:110">
+        <KeyedProperty property="opacity"><KeyFrameDouble frame="0" value="0.48"/></KeyedProperty>
+        <KeyedProperty property="scaleX"><KeyFrameDouble frame="0" value="1"/></KeyedProperty>
+        <KeyedProperty property="y"><KeyFrameDouble frame="0" value="0"/></KeyedProperty>
+      </KeyedObject>
+    </LinearAnimation>
+    <LinearAnimation name="Pressed" id="0:21" fps="30" duration="1">
+      <KeyedObject objectId="0:110">
+        <KeyedProperty property="opacity"><KeyFrameDouble frame="0" value="0.96"/></KeyedProperty>
+        <KeyedProperty property="scaleX"><KeyFrameDouble frame="0" value="1.06"/></KeyedProperty>
+        <KeyedProperty property="y"><KeyFrameDouble frame="0" value="-8"/></KeyedProperty>
+      </KeyedObject>
+    </LinearAnimation>
+    <LinearAnimation name="Dark" id="0:40" fps="30" duration="1">
+      <KeyedObject objectId="0:120"><KeyedProperty property="opacity"><KeyFrameDouble frame="0" value="0.40"/></KeyedProperty></KeyedObject>
+      <KeyedObject objectId="0:130"><KeyedProperty property="opacity"><KeyFrameDouble frame="0" value="0.64"/></KeyedProperty></KeyedObject>
+    </LinearAnimation>
+    <LinearAnimation name="Light" id="0:41" fps="30" duration="1">
+      <KeyedObject objectId="0:120"><KeyedProperty property="opacity"><KeyFrameDouble frame="0" value="0.74"/></KeyedProperty></KeyedObject>
+      <KeyedObject objectId="0:130"><KeyedProperty property="opacity"><KeyFrameDouble frame="0" value="0.36"/></KeyedProperty></KeyedObject>
+    </LinearAnimation>
+    <LinearAnimation name="Inactive" id="0:60" fps="30" duration="1">
+      <KeyedObject objectId="0:100"><KeyedProperty property="opacity"><KeyFrameDouble frame="0" value="0.30"/></KeyedProperty></KeyedObject>
+    </LinearAnimation>
+    <LinearAnimation name="Active" id="0:61" fps="30" duration="1">
+      <KeyedObject objectId="0:100"><KeyedProperty property="opacity"><KeyFrameDouble frame="0" value="1"/></KeyedProperty></KeyedObject>
+    </LinearAnimation>
+    <Node name="World" id="0:100">
+      <Node name="Response" id="0:110" opacity="0.48">
+        <Shape name="HorizonCore" x="480" y="254" scaleY="0.008">
+          <Ellipse name="Core" width="900" height="900"/>
+          <Fill><RadialGradient startX="0" startY="0" endX="450" endY="0">
+            <GradientStop colorValue="D9E7E3D8" position="0"/>
+            <GradientStop colorValue="7AB6C3C8" position="0.48"/>
+            <GradientStop colorValue="008F9DA9" position="1"/>
+          </RadialGradient></Fill>
+        </Shape>
+        <Shape name="NearReflection" x="502" y="310" scaleY="0.19">
+          <Ellipse name="Reflection" width="740" height="740"/>
+          <Fill><RadialGradient startX="0" startY="0" endX="370" endY="0">
+            <GradientStop colorValue="5AC4CBD0" position="0"/>
+            <GradientStop colorValue="1D778E9E" position="0.45"/>
+            <GradientStop colorValue="00556472" position="1"/>
+          </RadialGradient></Fill>
+        </Shape>
+        <Node name="WarmKey" id="0:120" opacity="0.40">
+          <Shape name="DistantKey" x="684" y="164" scaleY="0.50" rotation="-0.14">
+            <Ellipse name="Key" width="540" height="540"/>
+            <Fill><RadialGradient startX="0" startY="0" endX="270" endY="0">
+              <GradientStop colorValue="A8D9C9AD" position="0"/>
+              <GradientStop colorValue="38AA9C85" position="0.46"/>
+              <GradientStop colorValue="007D817F" position="1"/>
+            </RadialGradient></Fill>
+          </Shape>
+          <Shape name="LensThread" x="684" y="164" scaleX="0.016">
+            <Ellipse name="Thread" width="280" height="280"/>
+            <Fill><RadialGradient startX="0" startY="0" endX="140" endY="0">
+              <GradientStop colorValue="C7ECE4CF" position="0"/>
+              <GradientStop colorValue="00D9C9AD" position="1"/>
+            </RadialGradient></Fill>
+          </Shape>
+        </Node>
+        <Node name="ColdDepth" id="0:130" opacity="0.64">
+          <Shape name="FarAtmosphere" x="254" y="190" scaleY="0.54" rotation="0.16">
+            <Ellipse name="Atmosphere" width="680" height="680"/>
+            <Fill><RadialGradient startX="0" startY="0" endX="340" endY="0">
+              <GradientStop colorValue="6697B1C1" position="0"/>
+              <GradientStop colorValue="1E526875" position="0.50"/>
+              <GradientStop colorValue="002A3541" position="1"/>
+            </RadialGradient></Fill>
+          </Shape>
+          <Shape name="LowHorizon" x="480" y="254" scaleY="0.068">
+            <Ellipse name="Haze" width="960" height="960"/>
+            <Fill><RadialGradient startX="0" startY="0" endX="480" endY="0">
+              <GradientStop colorValue="667C99AD" position="0"/>
+              <GradientStop colorValue="1D455969" position="0.5"/>
+              <GradientStop colorValue="00202D38" position="1"/>
+            </RadialGradient></Fill>
+          </Shape>
+        </Node>
+      </Node>
+    </Node>
+  </Artboard>
+  <ViewModel name="LightWorldState" id="0:2" defaultInstanceId="0:3">
+    <ViewModelPropertyBoolean name="pressed" id="0:4"/>
+    <ViewModelPropertyBoolean name="lightTheme" id="0:5"/>
+    <ViewModelPropertyBoolean name="active" id="0:6"/>
+    <ViewModelInstance name="Default" id="0:3" exports="true">
+      <ViewModelInstanceBoolean viewModelPropertyId="0:4" propertyValue="false"/>
+      <ViewModelInstanceBoolean viewModelPropertyId="0:5" propertyValue="false"/>
+      <ViewModelInstanceBoolean viewModelPropertyId="0:6" propertyValue="true"/>
+    </ViewModelInstance>
+  </ViewModel>
+</Rive>

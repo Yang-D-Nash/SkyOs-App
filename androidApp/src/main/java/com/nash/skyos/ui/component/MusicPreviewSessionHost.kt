@@ -12,7 +12,6 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
@@ -61,19 +60,14 @@ fun rememberAppMusicPreviewSession(): MusicPreviewSession {
     LaunchedEffect(owner, accountGeneration) { owner.session.bindAccount(accountGeneration) }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     DisposableEffect(owner, lifecycle) {
-        owner.session.setForeground(lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED))
-        val observer = LifecycleEventObserver { _, event ->
-            when (event) {
-                Lifecycle.Event.ON_START -> owner.session.setForeground(true)
-                Lifecycle.Event.ON_STOP -> owner.session.setForeground(false)
-                else -> Unit
-            }
-        }
+        val observer = MediaForegroundObserver({ lifecycle.currentState }, owner.session::setForeground)
+        observer.synchronize()
         lifecycle.addObserver(observer)
-        onDispose { lifecycle.removeObserver(observer); owner.session.setForeground(false) }
+        onDispose { observer.close(); lifecycle.removeObserver(observer) }
     }
     return owner.session
 }
+
 
 /** Production borrows the injected owner. Standalone screens share their ViewModelStore; previews do no IO. */
 @Composable
@@ -88,6 +82,7 @@ private class PreviewOnlyTransport : MusicPreviewTransport {
     override fun resume(observer: (MusicPreviewEvent) -> Unit) = Unit
     override fun pause() = Unit
     override fun positionMillis() = 0L
+    override fun retains(identity: MusicPreviewIdentity) = false
     override fun clear() = Unit
     override fun close() = Unit
 }

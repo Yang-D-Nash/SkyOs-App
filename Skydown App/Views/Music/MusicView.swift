@@ -99,6 +99,7 @@ struct MusicView: View {
     @Binding private var handledEntryRequestRevision: Int
     @State private var artistRailPosition: String?
     @State private var sheetPresentation = SkydownQueuedPresentation<MusicPresentedSheet>()
+    @State private var relatedVideoTrack: Track?
     @EnvironmentObject private var services: AppServices
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.openURL) private var openURL
@@ -149,18 +150,27 @@ struct MusicView: View {
     }
 
     private var artists: [String] {
-        let liveArtists = artistPagesStore.pages(for: brand.artistPageBrand)
-            .map { $0.artistName.trimmingCharacters(in: .whitespacesAndNewlines) }
-            .filter { !$0.isEmpty }
-        var uniqueLiveArtists: [String] = []
-        for artist in liveArtists where !uniqueLiveArtists.contains(artist) {
-            uniqueLiveArtists.append(artist)
+        var pages = artistPagesStore.pages(for: brand.artistPageBrand)
+        for seed in brand.artists {
+            if case .found(let page) = ArtistPageCatalogResolver.resolve(name: seed, pages: artistPagesStore.pages),
+               !pages.contains(where: { $0.id == page.id }) { pages.append(page) }
         }
-        let available = mergeZweizweiArtists(uniqueLiveArtists.isEmpty ? brand.artists : uniqueLiveArtists)
+        let available = ArtistPageCatalogResolver.orderedNames(pages: pages, seeds: brand.artists)
+        let currentName = selectedCatalogPage.artistName
+        if case .ambiguous = ArtistPageCatalogResolver.resolve(name: currentName, pages: artistPagesStore.pages) { return available }
         // A returning catalog keeps its focus even while live artist pages refresh.
-        return available.contains(where: { musicArtistKey($0) == musicArtistKey(selectedArtist) })
-            ? available : available + [selectedArtist]
+        return available.contains(where: { ArtistCatalogIdentity.key($0) == ArtistCatalogIdentity.key(currentName) })
+            ? available : available + [currentName]
     }
+
+    private func catalogPage(for name: String) -> ArtistPage {
+        let fallback = musicCatalogArtistPageBrand(name, fallback: brand.artistPageBrand)
+        let pageBrand = ArtistPageCatalogResolver.brand(for: name, pages: artistPagesStore.pages, fallback: fallback)
+        return artistPagesStore.page(for: pageBrand, artistName: name)
+    }
+    private var selectedCatalogPage: ArtistPage { catalogPage(for: selectedArtist) }
+    private var catalogLookupName: String { ArtistPageCatalogResolver.providerLookup(for: selectedCatalogPage, pages: artistPagesStore.pages) ?? "" }
+    private var catalogVideoNames: [String] { ArtistPageCatalogResolver.acceptedNames(for: selectedCatalogPage, pages: artistPagesStore.pages) }
 
     var body: some View {
         GeometryReader { proxy in
@@ -180,7 +190,7 @@ struct MusicView: View {
                             if artistSearch.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                                 musicMasthead
                             }
-                            if audioManager.selectedTrack != nil, audioManager.track(for: selectedArtist) == nil {
+                            if audioManager.selectedTrack != nil, audioManager.track(for: catalogLookupName) == nil {
                                 MusicActivePreviewBar()
                             }
                             if artistSearch.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
@@ -192,7 +202,8 @@ struct MusicView: View {
                             if artistSearch.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                                 trackShelf
                                 if !AppleReviewCompliance.hidesThirdPartyMediaSurfaces,
-                                   let catalogArtistID = ArtistVideoCatalog.artistPageID(for: selectedArtist) {
+                                   !catalogVideoNames.isEmpty {
+                                    let catalogArtistID = selectedCatalogPage.id
                                     ArtistVideoCatalogSection(artistPageID: catalogArtistID,
                                         model: videoCatalogViewModel)
                                 }
@@ -254,20 +265,19 @@ struct MusicView: View {
                         }
                     }
                     .onChange(of: selectedArtist) { _, newArtist in
-                        trackLimit = 4
                         onArtistContextChange?(newArtist)
                     }
+                    .onChange(of: selectedCatalogPage.id) { _, _ in trackLimit = 4; closeRelatedVideo() }
+                    .onChange(of: videoCatalogViewModel.contentRevision) { _, _ in validateRelatedVideo() }
+                    .onChange(of: viewModel.isLoadingTracks) { _, loading in if !loading { validateRelatedVideo() } }
                     .onChange(of: MusicEntryRequestID(artist: initialArtist, revision: entryRequestRevision), initial: true) { _, request in
                         guard let decision = MusicCatalogEntryDecision.resolve(requestedArtist: request.artist,
                             selectedArtist: selectedArtist, requestRevision: request.revision,
                             handledRevision: handledEntryRequestRevision,
-                            identity: { musicArtistKey(canonicalZweizweiArtistName($0)) }) else { return }
+                            identity: { catalogPage(for: $0).id }) else { return }
                         handledEntryRequestRevision = decision.handledRevision
                         if decision.shouldSelectArtist {
-                            let canonical = canonicalZweizweiArtistName(decision.requestedArtist)
-                            selectedArtist = brand.artists.first {
-                                musicArtistKey($0) == musicArtistKey(canonical)
-                            } ?? canonical
+                            selectedArtist = catalogPage(for: decision.requestedArtist).artistName
                         }
                         if decision.shouldResetContext {
                             artistSearch = ""
@@ -280,19 +290,15 @@ struct MusicView: View {
                             scrollProxy.scrollTo("music.catalog.start", anchor: .top)
                         }
                     }
-                    .task(id: MusicTrackRequestID(artist: selectedArtist, revision: trackReloadRevision)) {
-                        let requestedArtist = selectedArtist
+                    .onChange(of: ArtistVideoCatalogIdentity(pageID: selectedCatalogPage.id, names: catalogVideoNames), initial: true) { _, identity in
+                        videoCatalogViewModel.load(artistPageID: identity.pageID, artistNames: identity.names)
+                    }
+                    .task(id: MusicTrackRequestID(artist: catalogLookupName, revision: trackReloadRevision)) {
+                        let requestedArtist = catalogLookupName
                         let requestedRevision = trackReloadRevision
                         trackLoadFailed = false
-                        if let catalogArtistID = ArtistVideoCatalog.artistPageID(for: selectedArtist) {
-                            if videoCatalogViewModel.artistPageID != catalogArtistID {
-                                videoCatalogViewModel.load(artistPageID: catalogArtistID)
-                            }
-                        } else {
-                            videoCatalogViewModel.cancel()
-                        }
-                        await viewModel.fetchTracks(for: selectedArtist)
-                        guard !Task.isCancelled, requestedArtist == selectedArtist,
+                        await viewModel.fetchTracks(for: requestedArtist)
+                        guard !Task.isCancelled, requestedArtist == catalogLookupName,
                               requestedRevision == trackReloadRevision else { return }
                         if case .error = viewModel.toastStyle {
                             trackLoadFailed = true
@@ -315,7 +321,7 @@ struct MusicView: View {
                 ArtistPageView(
                     authManager: services.authManager,
                     store: artistPagesStore,
-                    brand: musicCatalogArtistPageBrand(selectedArtist, fallback: brand.artistPageBrand),
+                    brand: selectedCatalogPage.brand,
                     artistName: selectedArtist
                 )
             case .youTube(let item):
@@ -327,7 +333,7 @@ struct MusicView: View {
     private var activePresentedSheetBinding: Binding<MusicPresentedSheet?> {
         Binding(
             get: { sheetPresentation.activeItem },
-            set: { sheetPresentation.updatePresentedItem($0) }
+            set: { sheetPresentation.updatePresentedItem($0); if $0 == nil { relatedVideoTrack = nil } }
         )
     }
 
@@ -358,23 +364,23 @@ struct MusicView: View {
     }
 
     private var listeningStage: some View {
-        let page = artistPagesStore.page(for: musicCatalogArtistPageBrand(selectedArtist, fallback: brand.artistPageBrand), artistName: selectedArtist)
-        let track = audioManager.track(for: selectedArtist) ?? viewModel.tracks.first
-        let isSessionTrack = track.map { audioManager.isSelected($0, artist: selectedArtist) } ?? false
+        let page = selectedCatalogPage
+        let track = audioManager.track(for: catalogLookupName) ?? viewModel.tracks.first
+        let isSessionTrack = track.map { audioManager.isSelected($0, artist: catalogLookupName) } ?? false
         let image = [page.heroImageURL, page.profileImageURL, track?.artworkUrl100, screenHeaderSettingsStore.settings.resolvedMusicHubImageURL]
             .compactMap { $0?.trimmingCharacters(in: .whitespacesAndNewlines) }
             .first { !$0.isEmpty }
         let spotifyURL = spotifyURLForArtist(selectedArtist).flatMap(URL.init(string:))
         return MusicListeningStage(
-            artist: selectedArtist, tagline: page.tagline, imageURL: image,
+            artist: page.artistName, tagline: page.tagline, imageURL: image,
             colorScheme: colorScheme,
-            onOpenArtist: brand.showsArtistPages ? { presentSheet(.artistPage) } : nil,
+            onOpenArtist: brand.showsArtistPages && !catalogLookupName.isEmpty ? { presentSheet(.artistPage) } : nil,
             onOpenSpotify: spotifyURL.map { url in { audioManager.pause(); openURL(url) } }, compact: true,
             track: track,
             isTrackRequested: isSessionTrack,
             isTrackPlaying: isSessionTrack && audioManager.isPlaying,
             trackNeedsRetry: isSessionTrack && audioManager.playbackFailed,
-            onActivateTrack: track.map { selectedTrack in { audioManager.playPreview(for: selectedTrack, artist: selectedArtist) } },
+            onActivateTrack: track.map { selectedTrack in { audioManager.playPreview(for: selectedTrack, artist: catalogLookupName) } },
             onOpenOriginalTrack: track?.externalURL.flatMap(URL.init(string:)).map { url in {
                 audioManager.pause()
                 openURL(url)
@@ -385,12 +391,12 @@ struct MusicView: View {
 
     /// Searching artists does not discard the in-screen preview; its stop action stays visible.
     @ViewBuilder private var searchPlayback: some View {
-        if let track = audioManager.track(for: selectedArtist) {
+        if let track = audioManager.track(for: catalogLookupName) {
             MusicPreviewTrackRow(title: track.trackName, collection: track.collectionName ?? selectedArtist,
                 imageURL: track.artworkUrl100, hasPreview: track.audioPreviewURL != nil,
                 isRequested: !audioManager.playbackFailed, isPlaying: audioManager.isPlaying,
                 needsRetry: audioManager.playbackFailed, colorScheme: colorScheme,
-                onActivate: { audioManager.playPreview(for: track, artist: selectedArtist) },
+                onActivate: { audioManager.playPreview(for: track, artist: catalogLookupName) },
                 onOpenOriginal: track.externalURL.flatMap(URL.init(string:)).map { url in {
                     audioManager.pause(); openURL(url)
                 } }, isPaused: audioManager.isPaused)
@@ -439,12 +445,12 @@ struct MusicView: View {
                         collection: track.collectionName ?? selectedArtist,
                         imageURL: track.artworkUrl100,
                         hasPreview: track.audioPreviewURL != nil,
-                        isRequested: audioManager.isSelected(track, artist: selectedArtist) && !audioManager.playbackFailed,
-                        isPlaying: audioManager.isSelected(track, artist: selectedArtist) && audioManager.isPlaying,
-                        needsRetry: audioManager.isSelected(track, artist: selectedArtist) && audioManager.playbackFailed,
+                        isRequested: audioManager.isSelected(track, artist: catalogLookupName) && !audioManager.playbackFailed,
+                        isPlaying: audioManager.isSelected(track, artist: catalogLookupName) && audioManager.isPlaying,
+                        needsRetry: audioManager.isSelected(track, artist: catalogLookupName) && audioManager.playbackFailed,
                         colorScheme: colorScheme,
                         onActivate: {
-                            audioManager.playPreview(for: track, artist: selectedArtist)
+                            audioManager.playPreview(for: track, artist: catalogLookupName)
                         },
                         onOpenOriginal: track.externalURL.flatMap(URL.init(string:)).map { url in {
                             audioManager.pause()
@@ -452,11 +458,11 @@ struct MusicView: View {
                         } },
                         relatedVideoCount: relatedVideos.count,
                         onOpenRelatedVideo: relatedVideos.first?.youTubeItem.map { item in
-                            { presentVideo(item) }
+                            { presentVideo(item, for: track) }
                         },
                         relatedVideoItems: relatedVideos.compactMap(\.youTubeItem),
-                        onSelectRelatedVideo: presentVideo,
-                        isPaused: audioManager.isSelected(track, artist: selectedArtist) && audioManager.isPaused
+                        onSelectRelatedVideo: { presentVideo($0, for: track) },
+                        isPaused: audioManager.isSelected(track, artist: catalogLookupName) && audioManager.isPaused
                     )
                     if track.trackId != viewModel.tracks.prefix(trackLimit).last?.trackId {
                         Divider().overlay(AppColors.secondaryText(for: colorScheme).opacity(0.14))
@@ -506,7 +512,7 @@ struct MusicView: View {
     }
 
     private var filteredArtists: [String] {
-        MusicArtistSearch.filter(artists, query: artistSearch)
+        artists.filter { !MusicArtistSearch.filter(catalogPage(for: $0).catalogNames, query: artistSearch).isEmpty }
     }
 
     private var artistPageCount: Int { max(1, (filteredArtists.count + 5) / 6) }
@@ -518,10 +524,10 @@ struct MusicView: View {
     private var discoveryShelf: some View {
         VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingRelaxed) {
             SkydownScreenHeading(
-                title: AppLocalized.text("music.artists.heading", fallback: "Discover artists"),
+                title: AppLocalized.text("music.scene.choose_artist", fallback: "Choose an artist"),
                 colorScheme: colorScheme,
                 subtitle: artistSearch.isEmpty
-                    ? AppLocalized.text("music.experience.shelf_hint", fallback: "Choose a name. Discover their world.") : nil
+                    ? AppLocalized.text("music.scene.choose_artist.detail", fallback: "Choose a name for songs and related videos.") : nil
             )
             if filteredArtists.isEmpty {
                 SkydownStatePanel(
@@ -534,7 +540,7 @@ struct MusicView: View {
                 .accessibilityIdentifier("music.search.empty")
             } else if !artistSearch.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                 ForEach(visibleArtists, id: \.self) { artist in
-                    let page = artistPagesStore.page(for: musicCatalogArtistPageBrand(artist, fallback: brand.artistPageBrand), artistName: artist)
+                    let page = catalogPage(for: artist)
                     let spotifyURL = spotifyURLForArtist(artist).flatMap(URL.init(string:))
                     if brand.showsArtistPages {
                         MusicArtistDiscoveryCard(
@@ -565,7 +571,7 @@ struct MusicView: View {
                 ScrollView(.horizontal, showsIndicators: false) {
                     LazyHStack(alignment: .top, spacing: SkydownLayout.stackSpacingCompact) {
                         ForEach(filteredArtists, id: \.self) { artist in
-                            let page = artistPagesStore.page(for: musicCatalogArtistPageBrand(artist, fallback: brand.artistPageBrand), artistName: artist)
+                            let page = catalogPage(for: artist)
                             MusicArtistSelector(
                                 artist: artist, imageURL: page.profileImageURL ?? page.heroImageURL,
                                 isSelected: selectedArtist == artist, colorScheme: colorScheme,
@@ -588,7 +594,11 @@ struct MusicView: View {
             }
         }
         .onChange(of: artistSearch) { _, _ in artistPage = 0 }
-        .onChange(of: artists) { _, _ in artistPage = 0 }
+        .onChange(of: artists, initial: true) { _, _ in
+            artistPage = 0
+            if case .found(let page) = ArtistPageCatalogResolver.resolve(name: selectedArtist, pages: artistPagesStore.pages),
+               page.artistName != selectedArtist { selectedArtist = page.artistName }
+        }
         .onChange(of: selectedArtist) { _, artist in
             withAnimation(SkydownMotion.preferredStatusTransition(accessibilityReduceMotion: reduceMotion)) {
                 artistRailPosition = artist
@@ -607,23 +617,46 @@ struct MusicView: View {
         .ignoresSafeArea()
     }
 
-    private func presentVideo(_ item: SkydownYouTubeVideoItem) {
+    private func presentVideo(_ item: SkydownYouTubeVideoItem, for track: Track) {
+        guard sheetPresentation.activeItem == nil else { return }
+        guard !viewModel.isLoadingTracks, videoCatalogViewModel.artistPageID == selectedCatalogPage.id,
+              !videoCatalogViewModel.isLoading, !videoCatalogViewModel.failed,
+              let current = SongVideoHandoff.resolve(video: item, track: track,
+                currentTracks: viewModel.tracks, songs: videoCatalogViewModel.songs) else {
+            viewModel.toastMessage = AppLocalized.text("video.selection.source_changed", fallback: "Die Videoquelle hat sich geändert. Bitte erneut auswählen.")
+            viewModel.toastStyle = .info; viewModel.showToast = true
+            return
+        }
+        relatedVideoTrack = track
         audioManager.pause()
-        // A video is presented in-app so music context remains intact when the
-        // listener returns to their current artist and track.
-        sheetPresentation.request(.youTube(item))
+        sheetPresentation.request(.youTube(current))
+    }
+
+    private func validateRelatedVideo() {
+        guard let track = relatedVideoTrack, case .youTube(let item) = sheetPresentation.activeItem,
+              !viewModel.isLoadingTracks, !trackLoadFailed, !videoCatalogViewModel.isLoading,
+              !videoCatalogViewModel.failed, videoCatalogViewModel.artistPageID == selectedCatalogPage.id else { return }
+        if SongVideoHandoff.resolve(video: item, track: track, currentTracks: viewModel.tracks,
+            songs: videoCatalogViewModel.songs) == nil { closeRelatedVideo() }
+    }
+
+    private func closeRelatedVideo() {
+        guard relatedVideoTrack != nil else { return }
+        relatedVideoTrack = nil
+        sheetPresentation = .init()
     }
 
 
     private func spotifyURLForArtist(_ artist: String) -> String? {
-        let page = artistPagesStore.page(for: musicCatalogArtistPageBrand(artist, fallback: brand.artistPageBrand), artistName: artist)
+        if case .ambiguous = ArtistPageCatalogResolver.resolve(name: artist, pages: artistPagesStore.pages) { return nil }
+        let page = catalogPage(for: artist)
         if let savedSpotify = page.spotifyURL?.trimmingCharacters(in: .whitespacesAndNewlines), !savedSpotify.isEmpty {
             return savedSpotify
         }
-        if let knownArtistID = SpotifyMusicConstants.artistIDs[artist] {
+        if let knownArtistID = SpotifyMusicConstants.artistIDs[page.catalogLookupName] {
             return "https://open.spotify.com/artist/\(knownArtistID)"
         }
-        let query = artist.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? artist
+        let query = page.catalogLookupName.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? page.catalogLookupName
         return "https://open.spotify.com/search/\(query)"
     }
 

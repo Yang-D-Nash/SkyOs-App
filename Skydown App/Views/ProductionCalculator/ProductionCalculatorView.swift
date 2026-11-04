@@ -5,18 +5,14 @@ struct ProductionCalculatorView: View {
     @StateObject private var viewModel: ProductionCalculatorViewModel
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.colorScheme) private var colorScheme
-    @State private var contactDraft = ProductionLeadContactDraft()
+    @StateObject private var leadSubmission: ProductionLeadSubmissionStore
     @State private var showingLeadCapture = false
     @State private var showingLeadConfirmation = false
     @State private var leadConfirmationMessage = ""
-    @State private var isSubmittingLead = false
-    @State private var leadSubmissionError: String?
-
-    private let requestService: AppRequestSubmissionServicing
 
     init(requestService: AppRequestSubmissionServicing = FirebaseAppRequestSubmissionService()) {
         _viewModel = StateObject(wrappedValue: ProductionCalculatorViewModel())
-        self.requestService = requestService
+        _leadSubmission = StateObject(wrappedValue: ProductionLeadSubmissionStore(service: requestService))
     }
 
     init(
@@ -24,7 +20,7 @@ struct ProductionCalculatorView: View {
         requestService: AppRequestSubmissionServicing = FirebaseAppRequestSubmissionService()
     ) {
         _viewModel = StateObject(wrappedValue: viewModel)
-        self.requestService = requestService
+        _leadSubmission = StateObject(wrappedValue: ProductionLeadSubmissionStore(service: requestService))
     }
 
     var body: some View {
@@ -91,11 +87,11 @@ struct ProductionCalculatorView: View {
             if let quote = viewModel.leadDraft {
                 ProductionLeadCaptureSheet(
                     quote: quote,
-                    contactDraft: $contactDraft,
+                    contactDraft: $leadSubmission.contactDraft,
                     colorScheme: colorScheme,
-                    isSubmitting: isSubmittingLead,
-                    submissionError: leadSubmissionError,
-                    onSubmit: submitConsultationRequest
+                    isSubmitting: leadSubmission.isSubmitting,
+                    submissionError: leadSubmission.submissionError,
+                    onSubmit: leadSubmission.submit
                 )
             }
         }
@@ -104,6 +100,18 @@ struct ProductionCalculatorView: View {
         } message: {
             Text(leadConfirmationMessage)
         }
+        .onReceive(leadSubmission.$receiptMessage.compactMap { $0 }) { message in
+            SkydownHaptics.notification(.success)
+            completeLeadCapture(message: message)
+        }
+        .onChange(of: leadSubmission.contextRevision) { _, _ in
+            showingLeadCapture = false
+            showingLeadConfirmation = false
+            leadConfirmationMessage = ""
+            viewModel.reset()
+        }
+        .onAppear { leadSubmission.synchronizeContext() }
+        .onDisappear { leadSubmission.cancelPending() }
     }
 
     private var stepAnimation: Animation {
@@ -213,31 +221,8 @@ struct ProductionCalculatorView: View {
             }
         case .result:
             guard viewModel.leadDraft != nil else { return }
-            leadSubmissionError = nil
+            leadSubmission.prepareCapture()
             showingLeadCapture = true
-        }
-    }
-
-    private func submitConsultationRequest(_ request: ProductionConsultationRequest) {
-        guard !isSubmittingLead else { return }
-
-        leadSubmissionError = nil
-        isSubmittingLead = true
-
-        Task {
-            do {
-                let receipt = try await requestService.submitProductionConsultation(request)
-                contactDraft = ProductionLeadContactDraft()
-                isSubmittingLead = false
-                SkydownHaptics.notification(.success)
-                completeLeadCapture(
-                    message: "Danke, \(request.contact.trimmedName). Deine Anfrage ist eingegangen. Referenz: \(receipt.requestID)."
-                )
-            } catch {
-                isSubmittingLead = false
-                leadSubmissionError = error.localizedDescription
-                SkydownHaptics.notification(.error)
-            }
         }
     }
 

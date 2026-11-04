@@ -8,6 +8,7 @@ struct DirectChatRelationshipCard: View {
     let onAccept: () -> Void
     let onBlock: () -> Void
     @Environment(\.colorScheme) private var scheme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     private var pending: Bool { chat.status == "pending" }
     private var title: String {
         if pending { return chat.incoming ? "Du entscheidest, wer dir schreibt" : "Anfrage gesendet" }
@@ -23,18 +24,27 @@ struct DirectChatRelationshipCard: View {
     }
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Image(systemName: pending ? "person.crop.circle.badge.questionmark" : "hand.raised")
-                .font(.title2).foregroundStyle(AppColors.accent(for: scheme)).accessibilityHidden(true)
+            SkydownLottieAccent(kind: busy ? .pending : pending ? .guidance : .attention,
+                tint: !busy && !pending ? AppColors.error(for: scheme) : AppColors.accent(for: scheme))
+                .frame(width: 24, height: 24).transition(.identity).transaction { $0.animation = nil }
             Text(title).font(.headline).foregroundStyle(AppColors.text(for: scheme)).accessibilityAddTraits(.isHeader)
+                .contentTransition(.opacity).animation(reduceMotion ? nil : SkydownMotion.statusTransition, value: title)
             Text(explanation).font(AppTypography.body).foregroundStyle(AppColors.secondaryText(for: scheme))
                 .fixedSize(horizontal: false, vertical: true)
+                .contentTransition(.opacity).animation(reduceMotion ? nil : SkydownMotion.statusTransition, value: explanation)
             if pending {
                 if chat.incoming {
-                    Button("Anfrage annehmen", action: onAccept).buttonStyle(.borderedProminent)
-                        .disabled(busy || accountDisabled)
+                    SkydownBrandActionButton(title: "Anfrage annehmen", accent: AppColors.accent(for: scheme),
+                        colorScheme: scheme, isEnabled: !busy && !accountDisabled, verticalPadding: 14) {
+                        guard pending, chat.incoming, !busy, !accountDisabled else { return }
+                        onAccept()
+                    }
                 }
-                Button("Kontakt blockieren", role: .destructive, action: onBlock)
-                    .buttonStyle(.bordered).disabled(busy)
+                SkydownBrandActionButton(title: "Kontakt blockieren", accent: AppColors.error(for: scheme),
+                    colorScheme: scheme, role: .muted, isEnabled: !busy, verticalPadding: 14) {
+                    guard pending, !busy else { return }
+                    onBlock()
+                }
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading).padding(16)
@@ -48,15 +58,23 @@ struct DirectChatEmptyConversation: View {
     @Environment(\.colorScheme) private var scheme
     var body: some View {
         SkydownStatePanel(
-            title: busy ? "Nachrichten werden geladen …" : failed ? "Noch keine Nachrichten sichtbar" : "Euer Gespräch beginnt hier",
-            message: busy ? "Der Verlauf wird abgerufen. Bitte warte einen Moment." : failed
+            title: busy ? "Gespräch wird aktualisiert …" : failed ? "Noch keine Nachrichten sichtbar" : "Euer Gespräch beginnt hier",
+            message: busy ? "Bitte warte auf die Rückmeldung des laufenden Vorgangs." : failed
                 ? "Prüfe den Hinweis über dem Gespräch. Eine fehlgeschlagene Aktion wird nicht automatisch wiederholt."
                 : "Sag Hallo. Deine Nachricht wird erst gesendet, wenn du auf den Sendepfeil tippst.",
             colorScheme: scheme,
             systemImage: failed ? "exclamationmark.bubble" : "bubble.left.and.bubble.right",
             isLoading: busy,
-            tone: failed && !busy ? .error : .neutral
+            tone: failed && !busy ? .error : .neutral,
+            activityIndicator: busy ? indicator : nil,
+            statusIndicator: busy ? nil : indicator
         )
         .padding(.vertical, 8)
+    }
+
+    private var indicator: AnyView {
+        AnyView(SkydownLottieAccent(kind: busy ? .pending : failed ? .attention : .guidance,
+            tint: failed && !busy ? AppColors.error(for: scheme) : AppColors.accent(for: scheme))
+            .frame(width: 24, height: 24).transition(.identity).transaction { $0.animation = nil })
     }
 }

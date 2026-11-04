@@ -16,7 +16,8 @@ fun SettingsHeroCard(username: String?, isLoggedIn: Boolean, isOwner: Boolean, a
     val scheme = MaterialTheme.colorScheme
     SkydownWorldSectionHeader(section = "22KYDWN / ACCOUNT",
         title = username?.trim()?.takeIf { isLoggedIn && it.isNotEmpty() } ?: stringResource(R.string.settings_hero_title),
-        message = stringResource(R.string.settings_hero_subtitle), world = SkydownAtmosphereWorld.Administration) {
+        message = stringResource(R.string.settings_hero_subtitle), world = SkydownAtmosphereWorld.Administration,
+        role = SkydownWorldHeaderRole.Workspace) {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             BrandStatusChip(stringResource(if (isLoggedIn) R.string.settings_hero_signed_in else R.string.settings_hero_guest), scheme.primary)
             BrandStatusChip(appearance, scheme.primary)

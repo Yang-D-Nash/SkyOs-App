@@ -1,0 +1,20 @@
+{
+  "purpose": "Local unsigned script-free Home pilot; not a published editor export",
+  "cliVersion": "1.8.0",
+  "artboard": "SkydownLightWorld",
+  "stateMachine": "LightWorld",
+  "viewModel": "LightWorldState",
+  "instance": "Default",
+  "booleanProperties": [
+    "pressed",
+    "lightTheme",
+    "active"
+  ],
+  "sourceSha256": "64603b65edb8f727339e3376e633059ddb44c31889f889855c90749610e794ea",
+  "assetSha256": "9359e0d4ec7bf8a61579a5d316fcd861c099ac4bf0d0338599c83f952cdab569",
+  "assetBytes": 1519,
+  "runtimePins": {
+    "apple": "6.29.0",
+    "androidDebug": "11.16.0"
+  }
+}

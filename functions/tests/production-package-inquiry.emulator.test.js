@@ -8,12 +8,17 @@ const test = require("node:test");
 const vm = require("node:vm");
 const admin = require("firebase-admin");
 const {HttpsError} = require("firebase-functions/v2/https");
+const {assertAppCheck} = require("../src/security/app-check");
+const {DEFAULT_RUNTIME_CONFIG} = require("../src/security/constants");
 const {normalizePackageInquiry, formatPackageNotification} = require("../src/requests/production-package-inquiry");
 const {reserveProjectRequestAllowance} = require("../src/requests/project-request-limits");
-const {createProjectNotificationJob, processProjectNotificationJobs} = require("../src/requests/project-notification-outbox");
+const {createProjectNotificationJob, processProjectNotificationJobs, projectSmtpOptions} = require("../src/requests/project-notification-outbox");
 
 const projectId = "demo-skydown-production-package";
-let db, submit;
+let db, submit, schedule;
+const env = {PROJECT_INQUIRIES_ENABLED: "true", PROJECT_INQUIRY_NOTIFICATIONS_ENABLED: "true"};
+const runtime = {...DEFAULT_RUNTIME_CONFIG};
+const sent = [];
 const auth = {uid: randomUUID(), token: {email: `sample-${randomUUID()}@example.test`, email_verified: true}};
 const sample = () => ({
   packageId: "mv-essentials", catalogVersion: "2026-12-02", clientRequestId: randomUUID(),
@@ -29,27 +34,38 @@ test.before(() => {
   db = admin.firestore();
   const source = fs.readFileSync(path.resolve(__dirname, "../index.js"), "utf8");
   const entry = source.match(/^exports\.submitAppRequest = onCall\([\s\S]*?^\}\);/m)?.[0];
+  const scheduler = source.match(/^exports\.processProjectInquiryNotifications = onSchedule\([\s\S]*?^\}\);/m)?.[0];
+  const guard = source.match(/^async function assertCallableSecurity\([\s\S]*?^\}/m)?.[0];
   assert.ok(entry, "Production callable must be present");
+  assert.ok(scheduler && guard, "Production scheduler and security guard must be present");
   const context = {
-    exports: {}, onCall: (_, fn) => fn, smtpConnectionUrl: null, HttpsError,
+    exports: {}, onCall: (_, fn) => fn, onSchedule: (_, fn) => fn,
+    smtpConnectionUrl: {value: () => "smtp://fake.invalid:587"}, HttpsError,
     // The Admin SDK checks Promise identity; adapt the isolated VM's Promise
     // to the host realm without replacing the real Firestore transaction.
     admin: {firestore: () => ({
       collection: db.collection.bind(db),
       runTransaction: (callback) => db.runTransaction(async (transaction) => callback(transaction)),
     })},
-    assertCallableSecurity: async () => ({verified: true}),
-    getRuntimeConfig: async () => ({}),
+    assertAppCheck, getRuntimeConfig: async () => runtime,
     normalizeAppRequestPayload: (data, verifiedAuth) => normalizePackageInquiry(data, verifiedAuth),
     APP_REQUEST_KINDS: {project: "project_inquiry", productionPackage: "production_package_inquiry"},
     APP_REQUEST_STATUSES: {received: "received"},
     APP_REQUESTS_COLLECTION: "appRequests",
-    process: {env: {PROJECT_INQUIRIES_ENABLED: "true"}},
+    process: {env},
     crypto: {createHash}, reserveProjectRequestAllowance, createProjectNotificationJob,
+    processProjectNotificationJobs, projectSmtpOptions,
+    DEFAULT_SUPPORT_EMAIL: "skydownent@gmail.com",
+    formatAppRequestNotification: formatPackageNotification,
+    logger: {info() {}, error() {}},
+    nodemailer: {createTransport: () => ({
+      sendMail: async (message) => { sent.push(message); return {accepted: [message.to], rejected: []}; },
+    })},
     sendAppRequestNotification: () => assert.fail("Package path must not use a live transport"),
   };
-  vm.runInNewContext(entry, context);
+  vm.runInNewContext([guard, entry, scheduler].join("\n"), context);
   submit = context.exports.submitAppRequest;
+  schedule = context.exports.processProjectInquiryNotifications;
 });
 
 test.after(async () => { if (db) await db.terminate(); });
@@ -84,6 +100,38 @@ test("rejects stale catalog, unknown package, wrong fields and unverified email"
     data, auth: {uid: auth.uid, token: {...auth.token, email_verified: false}}, app: {appId: "fixture"},
   }), {code: "failed-precondition"});
   await assert.rejects(submit({data, auth}), {code: "failed-precondition"});
+  await assert.rejects(submit({data, app: {appId: "fixture"}}), {code: "failed-precondition"});
+});
+
+test("runtime locks, feature switches and scheduler address are honored", async () => {
+  const data = sample();
+  const principal = {uid: randomUUID(), token: {...auth.token, email: `${randomUUID()}@example.test`}};
+  const request = () => submit({data, auth: principal, app: {appId: "fixture"}});
+  try {
+    runtime.lockdown = true;
+    await assert.rejects(request(), {code: "failed-precondition"});
+    runtime.lockdown = false;
+    env.PROJECT_INQUIRIES_ENABLED = "false";
+    await assert.rejects(request(), {code: "failed-precondition"});
+    env.PROJECT_INQUIRIES_ENABLED = "true";
+    const receipt = await request();
+    env.PROJECT_INQUIRY_NOTIFICATIONS_ENABLED = "false";
+    await schedule();
+    assert.equal((await job(receipt.requestId)).data().status, "queued");
+    env.PROJECT_INQUIRY_NOTIFICATIONS_ENABLED = "true";
+    await schedule();
+    await schedule();
+    const messages = sent.filter((mail) => mail.messageId.includes(receipt.requestId));
+    assert.equal(messages.length, 1);
+    assert.equal(messages[0].to, "skydownent@gmail.com");
+    assert.equal(messages[0].replyTo, principal.token.email);
+    assert.match(messages[0].subject, /SKYDOWN-Anfrage/);
+    assert.equal((await snapshot(receipt.requestId)).data().notificationStatus, "sent");
+  } finally {
+    runtime.lockdown = false;
+    env.PROJECT_INQUIRIES_ENABLED = "true";
+    env.PROJECT_INQUIRY_NOTIFICATIONS_ENABLED = "true";
+  }
 });
 
 test("remote validation and price-on-request snapshot", async () => {

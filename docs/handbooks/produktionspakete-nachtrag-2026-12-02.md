@@ -39,9 +39,13 @@ Anfragereferenz prüfen, nicht als Zustellbestätigung ausgeben.
   Schalter `PROJECT_INQUIRIES_ENABLED`, App-Verifizierung, Kontingent,
   atomare Speicherung und Benachrichtigungs-Outbox. Keine Aktivierung erfolgt.
 - Lokal geprüft: iOS-Simulatorbuild, Android-Debug-Kotlin und Katalogressourcen.
-  Vier gezielte Firestore-Emulatorfälle prüfen den transaktionalen Callable-Pfad,
-  Wiederholungen, Eingabeablehnung, Preisstand und Outbox. Auth/App Check und
-  SMTP sind dabei simuliert; keine Aussage über echte Mailzustellung.
+  Fünf gezielte Firestore-Emulatorfälle und sechs App-Check-Policyfälle prüfen
+  Callable, Wiederholungen, Eingabeablehnung, Preisstand, Sperrschalter und
+  Scheduler. Auth-Claims und App-Check-App-ID sind Testwerte; geprüft wird
+  die produktive App-Check-Policy, nicht die Geräteattestierung. Der simulierte
+  Scheduler adressiert standardmäßig skydownent@gmail.com; Produktionswerte
+  können über APP_REQUEST_NOTIFICATION_TO bzw. den Support-Fallback abweichen.
+  SMTP ist ein Mock, keine Aussage über echte Mailzustellung.
 - Offene Abnahme: native Darstellung und Barrierefreiheit auf beiden Geräten,
   integrierter App-/Callable-Lauf und Anbieterabnahme für Mail. Die Schriftproben sind nicht als
   native Bodoni/Barlow/Inter-Familien eingebettet; der lokale Stand nutzt

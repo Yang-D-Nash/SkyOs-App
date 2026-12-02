@@ -77,6 +77,15 @@ final class FirebaseAppRequestSubmissionService: AppRequestSubmissionServicing {
         return try Self.receipt(from: result)
     }
 
+    func submitProductionPackage(id: String, version: String, requestID: UUID, fields: [String: String]) async throws -> AppRequestReceipt {
+        let result = try await functions.invokeCallable("submitAppRequest", payload: [
+            "kind": "production_package_inquiry", "source": "ios_production_package",
+            "packageId": id, "catalogVersion": version,
+            "clientRequestId": requestID.uuidString, "fields": fields
+        ])
+        return try Self.receipt(from: result)
+    }
+
     static func productionConsultationPayload(for request: ProductionConsultationRequest) -> [String: Any] {
         [
             "kind": AppRequestKind.productionConsultation.rawValue,

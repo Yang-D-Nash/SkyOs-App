@@ -69,7 +69,7 @@ async function processProjectNotificationJobs({firestore, send, configured, allo
       const job = jobSnapshot.data();
       const due = job.dueAt?.toMillis?.();
       if (!Number.isFinite(due) || due > now) return null;
-      if (!request.exists || request.data().kind !== "project_inquiry") {
+      if (!request.exists || !["project_inquiry", "production_package_inquiry"].includes(request.data().kind)) {
         transaction.update(entry.ref, {status: "request_missing", dueAt: admin.firestore.FieldValue.delete()});
         return {review: true};
       }

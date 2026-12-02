@@ -1,0 +1,46 @@
+# SKYDOWN Filmproduktion · Nachtrag zu den Handbüchern
+
+Stand: lokal vorbereiteter Quellcode. Keine Store-Veröffentlichung oder
+Serverfreigabe. Das abgenommene Portfolio-PDF bleibt unverändert.
+
+## Für Nutzer
+
+Im Videobereich **Filmproduktion entdecken** öffnen. **Dreh vor Ort** wählen,
+wenn SKYDOWN filmen soll, oder **Schnitt & Grading auf Distanz**, wenn das Material
+schon vorhanden ist. Die Paketkarten zeigen Preisorientierung, fertige Fassungen,
+Umfang, Korrekturen und Einschränkungen. Hochzeit steht unter Events & Foto.
+
+Paket auswählen und Projekt, gewünschte Fassungen und Termin angeben. Vor Ort
+kommen Ort und Beteiligte hinzu, auf Distanz Rohminuten und Kamerazahl. Es gibt
+keinen Datei-Upload. Zum Senden ist ein Konto mit bestätigter E-Mail nötig; diese
+ist die Rückantwortadresse. Angaben prüfen und **Unverbindlich anfragen** wählen.
+Erst die angezeigte Referenz bestätigt, dass die Anfrage gespeichert wurde.
+Das ist keine Buchung oder Zahlung.
+
+## Für den Owner
+
+Die Benachrichtigung enthält Paket, Orientierungspreis aus dem serverseitigen
+Schnappschuss und die Projektangaben. Umfang, Termin und Endpreis separat
+bestätigen. Der Preisstand in einer Anfrage ändert sich durch spätere
+Katalogrevisionen nicht. Unklare Benachrichtigungszustände anhand der
+Anfragereferenz prüfen, nicht als Zustellbestätigung ausgeben.
+
+## Für Entwickler und Freigabe
+
+- Die freigegebene Redaktion liegt in
+  `docs/design/skydown-pakete-2026-12.json`. iOS, Android und Functions haben
+  je eine verpackte Kopie. Bei Änderungen Daten und Katalogversion gemeinsam
+  aktualisieren und die Kopien strukturell vergleichen.
+- `submitAppRequest` akzeptiert zusätzlich `production_package_inquiry`.
+  Der Client sendet Paket-ID, Katalogversion, Anfragekennung und die fünf
+  Pfadfelder. Preis, Währung und Konditionen kommen aus der Serverkopie.
+  Keine Migration; `production_consultation` bleibt für alte Clients bestehen.
+- Der neue Pfad nutzt dieselbe Schutzschiene wie allgemeine Projektanfragen:
+  Schalter `PROJECT_INQUIRIES_ENABLED`, App-Verifizierung, Kontingent,
+  atomare Speicherung und Benachrichtigungs-Outbox. Keine Aktivierung erfolgt.
+- Offene Abnahme: native Builds, korrekter Einbau der Bundle-Ressourcen,
+  Darstellung und Barrierefreiheit auf beiden Geräten, Emulator-Abnahme
+  der Anfrage und Outbox. Die Schriftproben aus dem Buch sind nicht als
+  native Bodoni/Barlow/Inter-Familien eingebettet; der lokale Stand nutzt
+  Systemserif und vorhandenes Logo. PDF-Handbücher erst beim freigegebenen
+  Dokumentationsstand neu exportieren.

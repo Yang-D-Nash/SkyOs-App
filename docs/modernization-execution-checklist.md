@@ -2194,3 +2194,8 @@ Aktuelles Paket: verbleibende Release-Risiken schrittweise schließen. Bestell-/
 - [x] Beide sichtbaren Profilraster geprüft: 24 Nash-/14 Skydown-Positionen, 36 unterschiedliche Beitragsseiten plus ein zusätzliches Reel. Kein vollständiger Archiv-/Story-Audit behauptet.
 - [x] Firebase: Kazzal und Benji7 ergänzt; Adnan-/J3r-ry-Instagram-Links und drei Live-Clip-Credits korrigiert. Cop nach Owner-Bestätigung ausschließlich Adnan zugeordnet. Vier Dokumente atomar geändert und zurückgelesen; erneuter Dry-Run ohne Änderungen.
 - [ ] Weitere Festival-Auftritts-Credits von direkten Partnerschaften unterscheiden; Blank ist inzwischen als Anzeigename vom Owner bestätigt, öffentliche Erfassung noch offen; mehrere Werke pro Collaborator zugänglich machen. Details und Quellen: `docs/instagram-portfolio-audit-2026-10-24.md`.
+
+### Produktionspakete 2026-12-02 (lokaler Quellstand)
+
+- [x] Zwei native Paketeinstiege und paketgebundener Serververtrag im Quellcode ergänzt; keine Migration bestehender Anfragen. [Handbuch-Nachtrag](handbooks/produktionspakete-nachtrag-2026-12-02.md).
+- [ ] Native Builds, genaue Schriften und visuelle Parität, Emulator-/Geräteabnahme, PDF-Export und getrennte Rolloutfreigabe stehen aus.

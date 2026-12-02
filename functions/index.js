@@ -26,6 +26,7 @@ const {assertMerchLaunchPolicy} = require("./src/payments/merch-launch-policy");
 const {estimateFulfillmentShipping} = require("./src/payments/fulfillment-shipping-estimate");
 const net = require("node:net");
 const {normalizeProjectRequest, formatProjectRequestNotification} = require("./src/requests/project-request");
+const {KIND: PRODUCTION_PACKAGE_KIND, normalizePackageInquiry, formatPackageNotification} = require("./src/requests/production-package-inquiry");
 const {reserveProjectRequestAllowance} = require("./src/requests/project-request-limits");
 const {createProjectNotificationJob, processProjectNotificationJobs, projectSmtpOptions} = require("./src/requests/project-notification-outbox");
 const {applySubscriptionUpdateOrReview} = require("./src/payments/subscription-account-review");
@@ -128,6 +129,7 @@ const APP_REQUESTS_COLLECTION = "appRequests";
 const APP_REQUEST_KINDS = Object.freeze({
   project: "project_inquiry",
   productionConsultation: "production_consultation",
+  productionPackage: PRODUCTION_PACKAGE_KIND,
   support: "support",
 });
 const APP_REQUEST_STATUSES = Object.freeze({
@@ -12255,6 +12257,16 @@ function normalizeAppRequestPayload(data, auth, appCheckState) {
   if (kind === APP_REQUEST_KINDS.productionConsultation) {
     return normalizeProductionConsultationRequestPayload(payload, auth, appCheckState);
   }
+  if (kind === APP_REQUEST_KINDS.productionPackage) {
+    return {
+      ...normalizePackageInquiry(payload, auth),
+      status: APP_REQUEST_STATUSES.new,
+      source: normalizeAppRequestSource(payload.source, "production_package"),
+      appCheck: appCheckState || null,
+      createdAt: admin.firestore.FieldValue.serverTimestamp(),
+      updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+    };
+  }
   if (kind === APP_REQUEST_KINDS.support) {
     return normalizeSupportRequestPayload(payload, auth, appCheckState);
   }
@@ -12336,6 +12348,9 @@ ${support.message || "Keine Nachricht."}
 }
 
 function formatAppRequestNotification(requestId, data) {
+  if (data.kind === APP_REQUEST_KINDS.productionPackage) {
+    return formatPackageNotification(requestId, data);
+  }
   if (data.kind === APP_REQUEST_KINDS.project) {
     return formatProjectRequestNotification(requestId, data);
   }
@@ -12401,7 +12416,7 @@ exports.submitAppRequest = onCall({
 
   const appRequestData = normalizeAppRequestPayload(request.data, request.auth, appCheckState);
   let requestRef;
-  if (appRequestData.kind === APP_REQUEST_KINDS.project) {
+  if ([APP_REQUEST_KINDS.project, APP_REQUEST_KINDS.productionPackage].includes(appRequestData.kind)) {
     // New flow is deliberately opt-in until clients and abuse/recovery policies are verified.
     if (process.env.PROJECT_INQUIRIES_ENABLED !== "true") {
       throw new HttpsError("failed-precondition", "Projektanfragen sind noch nicht freigeschaltet.");
@@ -12411,13 +12426,17 @@ exports.submitAppRequest = onCall({
     }
     const fingerprint = crypto.createHash("sha256").update(JSON.stringify({
       contact: appRequestData.contact,
-      project: appRequestData.project,
+      project: appRequestData.project ?? {
+        packageId: appRequestData.packageSnapshot.id,
+        fields: appRequestData.fields,
+      },
       authUid: appRequestData.authUid,
     })).digest("hex");
     const documentId = crypto.createHash("sha256").update(JSON.stringify([
       appRequestData.contact.email, appRequestData.clientRequestId,
     ])).digest("hex");
-    requestRef = admin.firestore().collection(APP_REQUESTS_COLLECTION).doc(`project_${documentId}`);
+    const prefix = appRequestData.kind === APP_REQUEST_KINDS.productionPackage ? "package" : "project";
+    requestRef = admin.firestore().collection(APP_REQUESTS_COLLECTION).doc(`${prefix}_${documentId}`);
     const limitTime = Date.now();
     const existingReceipt = await admin.firestore().runTransaction(async (transaction) => {
       const existing = await transaction.get(requestRef);
@@ -12510,7 +12529,7 @@ exports.processProjectInquiryNotifications = onSchedule({
     firestore: admin.firestore(), configured: Boolean(transporter), limit: 3,
     allowed: notificationsAllowed,
     send: async (requestId, data) => {
-      const message = formatProjectRequestNotification(requestId, data);
+      const message = formatAppRequestNotification(requestId, data);
       const result = await transporter.sendMail({from, to: recipient, replyTo: message.replyTo,
         subject: message.subject, text: message.text,
         messageId: `<${requestId}@project-requests.skydown.invalid>`,

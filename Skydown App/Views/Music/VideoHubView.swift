@@ -153,9 +153,9 @@ struct VideoHubView: View {
                         .accessibilityIdentifier("video.clip.selection")
                     }
                     NavigationLink {
-                        ProductionCalculatorView()
+                        ProductionPackageView()
                     } label: {
-                        ProductionCalculatorEntryCard(colorScheme: colorScheme)
+                        Label("Filmproduktion entdecken", systemImage: "movieclapper")
                     }
                     .buttonStyle(.plain)
                     .accessibilityIdentifier("video.production.open")

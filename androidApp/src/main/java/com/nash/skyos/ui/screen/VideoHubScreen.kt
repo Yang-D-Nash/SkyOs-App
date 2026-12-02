@@ -60,6 +60,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -684,7 +685,9 @@ fun VideoHubScreen(
                     }
                 }
                 item {
-                    ProductionCalculatorEntryCard(onOpen = { showProductionCalculatorSheet = true })
+                    OutlinedButton(onClick = { showProductionCalculatorSheet = true }) {
+                        Text("Filmproduktion entdecken")
+                    }
                 }
                 item {
                     com.nash.skyos.ui.component.VideoDisclosureSection(
@@ -810,7 +813,7 @@ fun VideoHubScreen(
             }
 
             if (showProductionCalculatorSheet) {
-                ProductionCalculatorSheet(
+                ProductionPackageSheet(
                     onDismiss = { showProductionCalculatorSheet = false },
                 )
             }

@@ -25,6 +25,25 @@ data class AppRequestSubmissionResult(
 class AppRequestSubmissionClient(
     private val functions: FirebaseFunctions = FirebaseFunctions.getInstance("us-central1"),
 ) {
+    suspend fun submitProductionPackage(
+        id: String,
+        version: String,
+        requestId: String,
+        fields: Map<String, String>,
+    ): String {
+        check(AppNetworkMonitor.isOnline.value)
+        val result = functions.callWithAppCheckRetry(
+            functionName = "submitAppRequest",
+            payload = mapOf(
+                "kind" to "production_package_inquiry", "source" to "android_production_package",
+                "packageId" to id, "catalogVersion" to version,
+                "clientRequestId" to requestId, "fields" to fields,
+            ),
+        )
+        return (result.data as? Map<*, *>)?.get("requestId") as? String
+            ?: error("Keine Referenz-ID")
+    }
+
     suspend fun submitProductionConsultation(
         submission: ProductionConsultationSubmission,
     ): AppRequestSubmissionResult {

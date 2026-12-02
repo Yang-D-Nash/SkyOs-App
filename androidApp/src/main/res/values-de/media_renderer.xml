@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="media_renderer_unavailable">Player gestoppt</string>
+    <string name="media_renderer_unavailable_body">Der eingebettete Player wurde beendet. Schließe und öffne ihn erneut oder öffne das Video extern. Die Wiedergabe startet nicht automatisch neu.</string>
+</resources>

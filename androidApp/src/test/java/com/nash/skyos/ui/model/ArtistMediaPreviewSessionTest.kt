@@ -1,7 +1,8 @@
 package com.nash.skyos.ui.model
 
 import com.skydown.shared.model.Track
-import org.junit.Assert.*
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Test
 
 /** Actual preview state owner, using a memory transport. Grants are never play or network commands. */

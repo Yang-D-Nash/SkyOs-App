@@ -87,7 +87,7 @@ extension FirebaseMerchCatalogWriter {
         }) as NSDictionary
         let savedPayload = payload
         let savedCostPayload = costPayload
-        let categoryReference = product.isVisibleInApp && !product.categoryId.isEmpty
+        let categoryReference = !product.categoryId.isEmpty
             ? firestore.collection("merchCategories").document(product.categoryId) : nil
         _ = try await firestore.runTransaction { transaction, errorPointer in
             do {
@@ -95,7 +95,7 @@ extension FirebaseMerchCatalogWriter {
                 let currentCosts = try transaction.getDocument(costsReference)
                 if let categoryReference {
                     let category = try transaction.getDocument(categoryReference)
-                    guard let data = category.data(), (data["isVisibleInApp"] as? Bool ?? true) else {
+                    guard let data = category.data(), !product.isVisibleInApp || (data["isVisibleInApp"] as? Bool ?? true) else {
                         throw NSError(domain: "MerchCatalog", code: 409, userInfo: [NSLocalizedDescriptionKey: "Die Kategorie fehlt inzwischen oder ist ausgeblendet. Bitte neu laden und das Piece als Entwurf speichern."])
                     }
                 }

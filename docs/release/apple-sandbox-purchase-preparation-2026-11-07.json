@@ -1,0 +1,117 @@
+{
+  "schemaVersion": 1,
+  "localDate": "2026-11-07",
+  "timezone": "Europe/Berlin",
+  "status": "PREPARED_NOT_EXECUTION_APPROVED_ISOLATED_CLIENT_REQUIRED",
+  "releaseApproved": false,
+  "appleConsole": {
+    "targetAppId": "6761268946",
+    "readOnly": true,
+    "testflight": {
+      "version": "1.0.8",
+      "build": "10060",
+      "statusLabel": "Ready to Submit",
+      "expiryLabel": "Expires in 88 days",
+      "internalGroupMainObserved": true,
+      "newWipBinaryVerified": false
+    },
+    "subscriptionGroup": {
+      "id": "22098231",
+      "referenceName": "22kydwn AI Memberships",
+      "headerStatusLabel": "Prepare for Submission",
+      "products": [
+        {"productId": "com.skydown.ai.creator", "duration": "1 month", "status": "Approved", "level": 1},
+        {"productId": "com.skydown.ai.studio", "duration": "1 month", "status": "Approved", "level": 2}
+      ],
+      "intendedLevelOrderReviewRequired": true,
+      "levelOrderChanged": false,
+      "realDeviceProductFetchPerformed": false
+    },
+    "distributionVersion108Label": "Pending Developer Release",
+    "sandboxAccountInventory": "NOT_VERIFIED; page did not render a reliable tester view",
+    "accountCreated": false,
+    "reviewPublishOrTestGroupChange": false
+  },
+  "cloudMetadata": {
+    "observedAtUTC": "2026-11-07T00:18:43.171Z",
+    "purchaseGateHTTP": 404,
+    "iosSyncHTTP": 200,
+    "iosSyncState": "ACTIVE",
+    "iosSyncUpdatedAtUTC": "2026-10-13T20:34:24.660509937Z",
+    "runtime": "nodejs22",
+    "newSecretBound": false,
+    "cloudWrites": 0,
+    "secretPayloadReads": 0
+  },
+  "sourceReview": {
+    "currentNativeFlowReservesOnServerBeforePurchase": true,
+    "currentNativeFlowSyncsAfterVerifiedPurchase": true,
+    "ownerCanPurchaseInCurrentPolicy": false,
+    "productionRootAllowsSandbox": false,
+    "currentSourceContractProvenForBuild10060": false,
+    "firebaseIsolationProvenForExistingTestflightApp": false
+  },
+  "proposedTest": {
+    "phaseA": "separate_storekit_only_apple_sandbox_receipt_capture_no_firebase",
+    "phaseB": "separately_approved_single_operator_status_read",
+    "phaseC": "separately_approved_isolated_full_app_server_acceptance",
+    "productId": "com.skydown.ai.creator",
+    "period": "month",
+    "storefront": "DE",
+    "environment": "Sandbox",
+    "maxUserInitiatedPurchaseAttempts": 1,
+    "identityEmailSelected": false,
+    "sandboxAccountCreated": false,
+    "firebaseTestAccountCreated": false,
+    "isolatedClientImplemented": false,
+    "purchaseApproved": false,
+    "deviceInstallationApproved": false,
+    "serverActivationApproved": false,
+    "deploymentApproved": false,
+    "businessDataWritesApproved": false,
+    "autoRenewalEventsMustBeTrackedSeparately": true
+  },
+  "legacySecurityFinding": {
+    "path": "functions/scripts/bootstrap-apple-reviewer.mjs",
+    "sha256": "ebf34883af19ee0f5d4069e134cb69600eb2f28a9ce09c578c3fe95ffec3599e",
+    "literalPasswordFallbackInWorktreeAndHead": true,
+    "globalRuntimeMutationPathPresent": true,
+    "unmaskedUserProfileReplacementPathPresent": true,
+    "mustNotBeUsedForSandboxPreparation": true,
+    "credentialValueInThisReport": false,
+    "executed": false,
+    "modified": false,
+    "affectedAccountUsageVerified": false,
+    "credentialRotationPerformed": false,
+    "separateRemediationRequired": true
+  },
+  "execution": {
+    "purchases": 0,
+    "realPayments": 0,
+    "appleStatusRequests": 0,
+    "testReceiptReads": 0,
+    "secretPayloadReads": 0,
+    "cloudWrites": 0,
+    "accountCreates": 0,
+    "activations": 0,
+    "deployments": 0,
+    "installations": 0,
+    "builds": 0,
+    "functionalSuites": 0,
+    "emulatorRuns": 0,
+    "modelRequests": 0,
+    "gitCommits": 0,
+    "gitPushes": 0,
+    "githubActions": 0
+  },
+  "local": {
+    "branch": "main",
+    "baseCommit": "78b2a29275e2a63de4ac06e35c7755ed6d644fd6",
+    "runtimeSourceFingerprint": "d872fa886f174cb0082bf7b5d89443aa78021d31717964f2695c05409487f7ed",
+    "fingerprintedFiles": 151,
+    "protectedBuild": 10060,
+    "ipaSHA256": "73c5fee84da7a8c4006f97a64f90d23bbf2e4f226a53d72b200ec1890636afb9",
+    "aabSHA256": "9b238f34e5ecfffde438d26b90fa1274afc93a8f4a70025c491e21fec8a0cca5",
+    "releaseDecision": "NO_GO"
+  }
+}

@@ -3,6 +3,8 @@ package com.nash.skyos.ui.component
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -13,7 +15,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.nash.skyos.R
 
 /** Native presentation only: no transport until the original intent is explicitly confirmed. */
 @Composable
@@ -21,23 +26,25 @@ fun DirectOrderRecoveryCard(context: String, requestID: String?, summary: String
     canResume: Boolean, onRefresh: () -> Unit, onResume: (String) -> Unit, onOrders: () -> Unit) {
     var confirmation by remember(context, requestID) { mutableStateOf<String?>(null) }
     confirmation?.let { expected ->
-        AlertDialog(onDismissRequest = { if (!busy) confirmation = null }, title = { Text("Ursprüngliche Bestellanfrage fortsetzen?") },
-            text = { Text("Ist sie noch nicht angenommen, kann dadurch die gezeigte Bestellung angelegt werden. Es gelten die gesicherten Angaben oben, nicht zwischenzeitliche Formularänderungen. Das ist keine Zahlungsbestätigung. Es wird dieselbe Vorgangs-ID verwendet.") },
+        AlertDialog(onDismissRequest = { if (!busy) confirmation = null }, title = { Text(stringResource(R.string.cart_direct_recovery_confirm_title)) },
+            text = { Text(stringResource(R.string.cart_direct_recovery_confirm_body)) },
             confirmButton = { TextButton(enabled = canResume && !busy, onClick = {
                 confirmation = null
                 if (requestID == expected) onResume(expected)
-            }) { Text("Ursprüngliche Anfrage senden") } },
-            dismissButton = { TextButton(onClick = { confirmation = null }, enabled = !busy) { Text("Abbrechen") } })
+            }) { Text(stringResource(R.string.cart_direct_recovery_confirm_action)) } },
+            dismissButton = { TextButton(onClick = { confirmation = null }, enabled = !busy) { Text(stringResource(R.string.common_cancel)) } })
     }
-    SkydownCard(appearance = SkydownPanelAppearance.Quiet) {
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("Gesicherte Bestellanfrage", style = MaterialTheme.typography.titleMedium)
-            Text(summary)
-            Text(message ?: "Diese ursprüngliche Anfrage ist noch gesichert. Fortsetzen verwendet dieselbe Vorgangs-ID, nicht eine neue Bestellung.")
-            BrandActionButton("Gesicherte Anfrage fortsetzen", { confirmation = requestID },
+    SkydownCard(appearance = SkydownPanelAppearance.Quiet, contentPadding = PaddingValues(14.dp)) {
+        Column(Modifier.testTag("cart.direct.recovery"), verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingCompact)) {
+            CartRecoveryHeader(stringResource(R.string.cart_direct_recovery_title), summary,
+                message ?: stringResource(R.string.cart_direct_recovery_hint), busy)
+            BrandActionButton(stringResource(if (busy) R.string.cart_recovery_busy else R.string.cart_direct_recovery_resume), { confirmation = requestID },
                 accent = MaterialTheme.colorScheme.primary, enabled = canResume && !busy, isLoading = busy, modifier = Modifier.fillMaxWidth())
-            TextButton(onClick = onRefresh, enabled = !busy) { Text("Sicherung erneut laden") }
-            TextButton(onClick = onOrders) { Text("Bestellungen ansehen") }
+            BrandActionButton(stringResource(R.string.cart_resume_orders), onOrders,
+                accent = MaterialTheme.colorScheme.primary, filled = false, modifier = Modifier.fillMaxWidth())
+            TextButton(onClick = onRefresh, enabled = !busy, modifier = Modifier.fillMaxWidth().heightIn(min = SkydownActionTokens.minimumTarget)) {
+                Text(stringResource(R.string.cart_direct_recovery_reload))
+            }
         }
     }
 }

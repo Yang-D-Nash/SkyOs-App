@@ -5,6 +5,8 @@ struct NativeAISubscriptionStatusCard: View {
     let user: User
     let planTitle: (UserQuotaPlan) -> String
     let products: [NativeAISubscriptionProduct]
+    let selectedPeriod: MembershipBillingPeriod
+    let onSelectPeriod: (MembershipBillingPeriod) -> Void
     let isStorefrontReady: Bool
     let isLoadingProducts: Bool
     let isSyncing: Bool
@@ -16,6 +18,9 @@ struct NativeAISubscriptionStatusCard: View {
     let onPurchase: (UserQuotaPlan) -> Void
     let onRestore: () -> Void
     let onManage: () -> Void
+    let onReload: () -> Void
+    let recoveryState: MembershipRecoveryState
+    let onCheckPurchase: () -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingCompact) {
@@ -39,6 +44,7 @@ struct NativeAISubscriptionStatusCard: View {
                 )
             }
 
+            SkydownToggleRow(title: "Jährliche Laufzeit", isOn: Binding(get: { selectedPeriod == .yearly }, set: { onSelectPeriod($0 ? .yearly : .monthly) }), colorScheme: colorScheme).disabled(isLoadingProducts || isSyncing || activePurchasePlan != nil)
             Text("\(AppLocalized.text("settings.ai_plan.current_quota_plan_prefix", fallback: "Current quota plan")): \(planTitle(user.resolvedQuotaPlan))")
                 .font(.footnote)
                 .foregroundColor(AppColors.secondaryText(for: colorScheme))
@@ -60,6 +66,7 @@ struct NativeAISubscriptionStatusCard: View {
                     .font(.footnote)
                     .foregroundColor(AppColors.error(for: colorScheme))
             }
+            MembershipRecoveryPanel(state: recoveryState, isBusy: isSyncing || activePurchasePlan != nil, colorScheme: colorScheme, onCheck: onCheckPurchase)
 
             if isLoadingProducts || isSyncing {
                 SkydownActionGroup {
@@ -72,9 +79,9 @@ struct NativeAISubscriptionStatusCard: View {
                         .font(.footnote)
                         .foregroundColor(AppColors.secondaryText(for: colorScheme))
                 }
-            } else if isStorefrontReady && !products.isEmpty {
+            } else if isStorefrontReady && products.contains(where: { $0.period == selectedPeriod }) {
                 VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingPill) {
-                    ForEach(products) { product in
+                    ForEach(products.filter { $0.period == selectedPeriod }) { product in
                         VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingMicro) {
                             SkydownActionGroup {
                                 VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingHairline) {
@@ -90,7 +97,7 @@ struct NativeAISubscriptionStatusCard: View {
 
                                 Spacer()
 
-                                if user.hasActiveAISubscription && user.resolvedAISubscriptionPlan == product.plan {
+                                if user.hasActiveAISubscription && user.aiSubscriptionProductID == product.productID {
                                     SettingsBadge(text: "Aktiv", colorScheme: colorScheme)
                                 }
                             }
@@ -107,7 +114,7 @@ struct NativeAISubscriptionStatusCard: View {
                                     : "\(planTitle(product.plan)) im App Store aktivieren",
                                 accent: AppColors.accent(for: colorScheme),
                                 colorScheme: colorScheme,
-                                isEnabled: activePurchasePlan == nil && purchaseDisabledReason == nil,
+                                isEnabled: activePurchasePlan == nil && purchaseDisabledReason == nil && !recoveryState.blocksPurchase,
                                 isLoading: activePurchasePlan == product.plan,
                                 font: .subheadline.weight(.semibold),
                                 cornerRadius: SkydownLayout.denseRadius,
@@ -137,6 +144,7 @@ struct NativeAISubscriptionStatusCard: View {
                     accent: AppColors.error(for: colorScheme), colorScheme: colorScheme
                 )
             }
+            Button("Storepreise neu laden", action: onReload).disabled(isSyncing || isLoadingProducts || activePurchasePlan != nil)
 
             SkydownActionGroup {
                 SkydownBrandActionButton(
@@ -144,6 +152,7 @@ struct NativeAISubscriptionStatusCard: View {
                     accent: AppColors.accent(for: colorScheme),
                     colorScheme: colorScheme,
                     role: .muted,
+                    isEnabled: !isSyncing && activePurchasePlan == nil,
                     font: .subheadline.weight(.semibold),
                     cornerRadius: SkydownLayout.denseRadius,
                     verticalPadding: 11,
@@ -157,7 +166,7 @@ struct NativeAISubscriptionStatusCard: View {
                     accent: AppColors.accent(for: colorScheme),
                     colorScheme: colorScheme,
                     role: .muted,
-                    isEnabled: isStorefrontReady,
+                    isEnabled: !isSyncing && activePurchasePlan == nil,
                     font: .subheadline.weight(.semibold),
                     cornerRadius: SkydownLayout.denseRadius,
                     verticalPadding: 11,

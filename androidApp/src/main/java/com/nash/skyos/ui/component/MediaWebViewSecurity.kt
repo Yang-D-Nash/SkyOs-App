@@ -7,6 +7,7 @@ import android.webkit.WebResourceRequest
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import android.webkit.RenderProcessGoneDetail
 
 private val SkydownAllowedWebViewSchemes = setOf("https", "http", "about")
 
@@ -38,6 +39,10 @@ internal fun WebView.applySkydownMediaWebViewDefaults() {
 }
 
 internal open class SkydownMediaWebViewClient : WebViewClient() {
+    override fun onRenderProcessGone(view: WebView?, detail: RenderProcessGoneDetail?): Boolean {
+        view?.disposeSkydownWebView(rendererGone = true)
+        return true
+    }
     override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
         val targetUri = request?.url ?: return false
         return !targetUri.isSkydownAllowedWebViewNavigation()
@@ -45,6 +50,7 @@ internal open class SkydownMediaWebViewClient : WebViewClient() {
 }
 
 internal fun WebView.loadSkydownWebUrl(url: String, headers: Map<String, String> = emptyMap()) {
+    if (isSkydownDisposed()) return
     if (!url.isSkydownAllowedWebViewNavigation()) {
         if (this.url != "about:blank") {
             loadUrl("about:blank")

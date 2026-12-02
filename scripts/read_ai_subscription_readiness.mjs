@@ -1,4 +1,4 @@
-// Read-only masked subscription configuration. Never reads users, prompts or credentials.
+// Read-only masked subscription configuration/aggregate. No user/request content; never prints credentials.
 import {createRequire} from 'node:module';
 const requireCLI = createRequire(new URL('../functions/node_modules/firebase-tools/package.json', import.meta.url));
 const {Command} = requireCLI('./lib/command.js');
@@ -16,9 +16,14 @@ const specs = [
   ['appConfig/paymentMethods',['aiSubscriptions']],
   ['adminConfig/aiRuntime',['costGuardEnabled','hardDailyCaps','globalDailyCaps','costGuardrails',
     'planRouting','costEstimates','agentProvider','fallbackAgentProvider']],
+  ['adminConfig/aiPaidPolicy',['enabled','schemaVersion','currency','revision','plans']],
+  [`aiTextRouteBudgets/${new Date().toISOString().slice(0,7)}`,
+    ['currency','month','revision','reservedEurMicros','limitEurMicros','model','location']],
 ];
 const command = new Command('operator:read-ai-subscription-readiness').before(requireAuth).action(async()=>{
   const client = new Client({urlPrefix:'https://firestore.googleapis.com',apiVersion:'v1'});
+  console.log(JSON.stringify({observedAt:new Date().toISOString(),project:'skydown-a6add',readOnly:true,
+    documentTargets:specs.length,readsRequestsOrUsers:false,providerCalls:0,configurationWrites:0}));
   for (const [doc,paths] of specs) {
     try {
       const {body} = await client.get('/projects/skydown-a6add/databases/(default)/documents/'+doc+'?'+paths.map(p=>'mask.fieldPaths='+encodeURIComponent(p)).join('&'));

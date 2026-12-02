@@ -1,0 +1,172 @@
+{
+  "limits": [
+    {
+      "raw": "",
+      "value": null,
+      "issue": "required"
+    },
+    {
+      "raw": " \n",
+      "value": null,
+      "issue": "required"
+    },
+    {
+      "raw": "1",
+      "value": 1,
+      "issue": null
+    },
+    {
+      "raw": "100000",
+      "value": 100000,
+      "issue": null
+    },
+    {
+      "raw": " 00240\n",
+      "value": 240,
+      "issue": null
+    },
+    {
+      "raw": "0",
+      "value": null,
+      "issue": "range"
+    },
+    {
+      "raw": "100001",
+      "value": null,
+      "issue": "range"
+    },
+    {
+      "raw": "99999999999999999999999999",
+      "value": null,
+      "issue": "range"
+    },
+    {
+      "raw": "-1",
+      "value": null,
+      "issue": "wholeNumber"
+    },
+    {
+      "raw": "+1",
+      "value": null,
+      "issue": "wholeNumber"
+    },
+    {
+      "raw": "1.5",
+      "value": null,
+      "issue": "wholeNumber"
+    },
+    {
+      "raw": "1,5",
+      "value": null,
+      "issue": "wholeNumber"
+    },
+    {
+      "raw": "1e3",
+      "value": null,
+      "issue": "wholeNumber"
+    },
+    {
+      "raw": "１２",
+      "value": null,
+      "issue": "wholeNumber"
+    },
+    {
+      "raw": "١٢",
+      "value": null,
+      "issue": "wholeNumber"
+    },
+    {
+      "raw": "😀",
+      "value": null,
+      "issue": "wholeNumber"
+    }
+  ],
+  "plans": {
+    "owner": [
+      "owner_unlimited"
+    ],
+    "admin": [
+      "internal_team",
+      "free",
+      "creator",
+      "studio"
+    ],
+    "subadmin": [
+      "creator",
+      "studio"
+    ],
+    "user": [
+      "free",
+      "creator",
+      "studio"
+    ],
+    "unknown": [
+      "free"
+    ]
+  },
+  "images": [
+    {
+      "id": "a",
+      "token": "opening-1",
+      "url": "https://example.invalid/original",
+      "currentId": "a",
+      "currentToken": "opening-1",
+      "currentURL": "https://example.invalid/original",
+      "accepted": true
+    },
+    {
+      "id": "a",
+      "token": "opening-1",
+      "url": "",
+      "currentId": "a",
+      "currentToken": "opening-1",
+      "currentURL": "",
+      "accepted": true
+    },
+    {
+      "id": "a",
+      "token": "opening-1",
+      "url": "",
+      "currentId": "b",
+      "currentToken": "opening-2",
+      "currentURL": "",
+      "accepted": false
+    },
+    {
+      "id": "a",
+      "token": "opening-1",
+      "url": "",
+      "currentId": "a",
+      "currentToken": "opening-3",
+      "currentURL": "",
+      "accepted": false
+    },
+    {
+      "id": "a",
+      "token": "opening-1",
+      "url": "",
+      "currentId": "a",
+      "currentToken": "opening-1",
+      "currentURL": "https://example.invalid/newer",
+      "accepted": false
+    },
+    {
+      "id": "a",
+      "token": "opening-1",
+      "url": "é",
+      "currentId": "a",
+      "currentToken": "opening-1",
+      "currentURL": "é",
+      "accepted": false
+    },
+    {
+      "id": "é",
+      "token": "opening-1",
+      "url": "",
+      "currentId": "é",
+      "currentToken": "opening-1",
+      "currentURL": "",
+      "accepted": false
+    }
+  ]
+}

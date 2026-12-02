@@ -1,0 +1,1281 @@
+{
+  "schemaVersion": 1,
+  "scenarios": [
+    {
+      "id": "page_and_details_return",
+      "ids": [
+        "o0",
+        "o1",
+        "o2",
+        "o3",
+        "o4",
+        "o5",
+        "o6",
+        "o7",
+        "o8",
+        "o9",
+        "o10",
+        "o11",
+        "o12",
+        "o13"
+      ],
+      "actions": [
+        {
+          "kind": "observe",
+          "expected": {
+            "page": 0,
+            "expanded": [],
+            "focused": null,
+            "pages": 3,
+            "range": [
+              0,
+              6
+            ],
+            "keys": [
+              "order:o0",
+              "order:o1",
+              "order:o2",
+              "order:o3",
+              "order:o4",
+              "order:o5",
+              "order:o6",
+              "order:o7",
+              "order:o8",
+              "order:o9",
+              "order:o10",
+              "order:o11",
+              "order:o12",
+              "order:o13"
+            ]
+          }
+        },
+        {
+          "kind": "move",
+          "page": 1,
+          "expected": {
+            "page": 1,
+            "expanded": [],
+            "focused": null,
+            "pages": 3,
+            "range": [
+              6,
+              12
+            ],
+            "keys": [
+              "order:o0",
+              "order:o1",
+              "order:o2",
+              "order:o3",
+              "order:o4",
+              "order:o5",
+              "order:o6",
+              "order:o7",
+              "order:o8",
+              "order:o9",
+              "order:o10",
+              "order:o11",
+              "order:o12",
+              "order:o13"
+            ]
+          }
+        },
+        {
+          "kind": "toggle",
+          "key": "order:o8",
+          "expected": {
+            "page": 1,
+            "expanded": [
+              "order:o8"
+            ],
+            "focused": null,
+            "pages": 3,
+            "range": [
+              6,
+              12
+            ],
+            "keys": [
+              "order:o0",
+              "order:o1",
+              "order:o2",
+              "order:o3",
+              "order:o4",
+              "order:o5",
+              "order:o6",
+              "order:o7",
+              "order:o8",
+              "order:o9",
+              "order:o10",
+              "order:o11",
+              "order:o12",
+              "order:o13"
+            ]
+          }
+        },
+        {
+          "kind": "move",
+          "page": 2,
+          "expected": {
+            "page": 2,
+            "expanded": [
+              "order:o8"
+            ],
+            "focused": null,
+            "pages": 3,
+            "range": [
+              12,
+              14
+            ],
+            "keys": [
+              "order:o0",
+              "order:o1",
+              "order:o2",
+              "order:o3",
+              "order:o4",
+              "order:o5",
+              "order:o6",
+              "order:o7",
+              "order:o8",
+              "order:o9",
+              "order:o10",
+              "order:o11",
+              "order:o12",
+              "order:o13"
+            ]
+          }
+        },
+        {
+          "kind": "move",
+          "page": -1,
+          "expected": {
+            "page": 0,
+            "expanded": [
+              "order:o8"
+            ],
+            "focused": null,
+            "pages": 3,
+            "range": [
+              0,
+              6
+            ],
+            "keys": [
+              "order:o0",
+              "order:o1",
+              "order:o2",
+              "order:o3",
+              "order:o4",
+              "order:o5",
+              "order:o6",
+              "order:o7",
+              "order:o8",
+              "order:o9",
+              "order:o10",
+              "order:o11",
+              "order:o12",
+              "order:o13"
+            ]
+          }
+        },
+        {
+          "kind": "toggle",
+          "key": "order:o8",
+          "expected": {
+            "page": 0,
+            "expanded": [],
+            "focused": null,
+            "pages": 3,
+            "range": [
+              0,
+              6
+            ],
+            "keys": [
+              "order:o0",
+              "order:o1",
+              "order:o2",
+              "order:o3",
+              "order:o4",
+              "order:o5",
+              "order:o6",
+              "order:o7",
+              "order:o8",
+              "order:o9",
+              "order:o10",
+              "order:o11",
+              "order:o12",
+              "order:o13"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "notification_is_one_shot_until_target_changes",
+      "ids": [
+        "o0",
+        "o1",
+        "o2",
+        "o3",
+        "o4",
+        "o5",
+        "o6",
+        "o7",
+        "o8"
+      ],
+      "actions": [
+        {
+          "kind": "focus",
+          "target": "o8",
+          "expected": {
+            "page": 1,
+            "expanded": [
+              "order:o8"
+            ],
+            "focused": 8,
+            "pages": 2,
+            "range": [
+              6,
+              9
+            ],
+            "keys": [
+              "order:o0",
+              "order:o1",
+              "order:o2",
+              "order:o3",
+              "order:o4",
+              "order:o5",
+              "order:o6",
+              "order:o7",
+              "order:o8"
+            ]
+          }
+        },
+        {
+          "kind": "move",
+          "page": 0,
+          "expected": {
+            "page": 0,
+            "expanded": [
+              "order:o8"
+            ],
+            "focused": null,
+            "pages": 2,
+            "range": [
+              0,
+              6
+            ],
+            "keys": [
+              "order:o0",
+              "order:o1",
+              "order:o2",
+              "order:o3",
+              "order:o4",
+              "order:o5",
+              "order:o6",
+              "order:o7",
+              "order:o8"
+            ]
+          }
+        },
+        {
+          "kind": "focus",
+          "target": "o8",
+          "expected": {
+            "page": 0,
+            "expanded": [
+              "order:o8"
+            ],
+            "focused": null,
+            "pages": 2,
+            "range": [
+              0,
+              6
+            ],
+            "keys": [
+              "order:o0",
+              "order:o1",
+              "order:o2",
+              "order:o3",
+              "order:o4",
+              "order:o5",
+              "order:o6",
+              "order:o7",
+              "order:o8"
+            ]
+          }
+        },
+        {
+          "kind": "focus",
+          "target": "o2",
+          "expected": {
+            "page": 0,
+            "expanded": [
+              "order:o2",
+              "order:o8"
+            ],
+            "focused": 2,
+            "pages": 2,
+            "range": [
+              0,
+              6
+            ],
+            "keys": [
+              "order:o0",
+              "order:o1",
+              "order:o2",
+              "order:o3",
+              "order:o4",
+              "order:o5",
+              "order:o6",
+              "order:o7",
+              "order:o8"
+            ]
+          }
+        },
+        {
+          "kind": "focus",
+          "target": null,
+          "expected": {
+            "page": 0,
+            "expanded": [
+              "order:o2",
+              "order:o8"
+            ],
+            "focused": null,
+            "pages": 2,
+            "range": [
+              0,
+              6
+            ],
+            "keys": [
+              "order:o0",
+              "order:o1",
+              "order:o2",
+              "order:o3",
+              "order:o4",
+              "order:o5",
+              "order:o6",
+              "order:o7",
+              "order:o8"
+            ]
+          }
+        },
+        {
+          "kind": "focus",
+          "target": "o8",
+          "expected": {
+            "page": 1,
+            "expanded": [
+              "order:o2",
+              "order:o8"
+            ],
+            "focused": 8,
+            "pages": 2,
+            "range": [
+              6,
+              9
+            ],
+            "keys": [
+              "order:o0",
+              "order:o1",
+              "order:o2",
+              "order:o3",
+              "order:o4",
+              "order:o5",
+              "order:o6",
+              "order:o7",
+              "order:o8"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "missing_notification_waits_for_settled_source",
+      "ids": [
+        "a",
+        "b"
+      ],
+      "actions": [
+        {
+          "kind": "focus",
+          "target": "wanted",
+          "expected": {
+            "page": 0,
+            "expanded": [],
+            "focused": null,
+            "pages": 1,
+            "range": [
+              0,
+              2
+            ],
+            "keys": [
+              "order:a",
+              "order:b"
+            ]
+          }
+        },
+        {
+          "kind": "reconcile",
+          "ids": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e",
+            "f",
+            "wanted"
+          ],
+          "expected": {
+            "page": 0,
+            "expanded": [],
+            "focused": null,
+            "pages": 2,
+            "range": [
+              0,
+              6
+            ],
+            "keys": [
+              "order:a",
+              "order:b",
+              "order:c",
+              "order:d",
+              "order:e",
+              "order:f",
+              "order:wanted"
+            ]
+          }
+        },
+        {
+          "kind": "focus",
+          "target": "wanted",
+          "expected": {
+            "page": 1,
+            "expanded": [
+              "order:wanted"
+            ],
+            "focused": 6,
+            "pages": 2,
+            "range": [
+              6,
+              7
+            ],
+            "keys": [
+              "order:a",
+              "order:b",
+              "order:c",
+              "order:d",
+              "order:e",
+              "order:f",
+              "order:wanted"
+            ]
+          }
+        },
+        {
+          "kind": "focus",
+          "target": "wanted",
+          "expected": {
+            "page": 1,
+            "expanded": [
+              "order:wanted"
+            ],
+            "focused": null,
+            "pages": 2,
+            "range": [
+              6,
+              7
+            ],
+            "keys": [
+              "order:a",
+              "order:b",
+              "order:c",
+              "order:d",
+              "order:e",
+              "order:f",
+              "order:wanted"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "removed_orders_clamp_and_forget_details",
+      "ids": [
+        "o0",
+        "o1",
+        "o2",
+        "o3",
+        "o4",
+        "o5",
+        "o6",
+        "o7",
+        "o8",
+        "o9",
+        "o10",
+        "o11"
+      ],
+      "actions": [
+        {
+          "kind": "focus",
+          "target": "o8",
+          "expected": {
+            "page": 1,
+            "expanded": [
+              "order:o8"
+            ],
+            "focused": 8,
+            "pages": 2,
+            "range": [
+              6,
+              12
+            ],
+            "keys": [
+              "order:o0",
+              "order:o1",
+              "order:o2",
+              "order:o3",
+              "order:o4",
+              "order:o5",
+              "order:o6",
+              "order:o7",
+              "order:o8",
+              "order:o9",
+              "order:o10",
+              "order:o11"
+            ]
+          }
+        },
+        {
+          "kind": "reconcile",
+          "ids": [
+            "a"
+          ],
+          "expected": {
+            "page": 0,
+            "expanded": [],
+            "focused": null,
+            "pages": 1,
+            "range": [
+              0,
+              1
+            ],
+            "keys": [
+              "order:a"
+            ]
+          }
+        },
+        {
+          "kind": "focus",
+          "target": "o8",
+          "expected": {
+            "page": 0,
+            "expanded": [],
+            "focused": null,
+            "pages": 1,
+            "range": [
+              0,
+              1
+            ],
+            "keys": [
+              "order:a"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "missing_and_ambiguous_ids_do_not_alias",
+      "ids": [
+        null,
+        "",
+        "dup",
+        "dup",
+        "missing:0",
+        "ok"
+      ],
+      "actions": [
+        {
+          "kind": "focus",
+          "target": "dup",
+          "expected": {
+            "page": 0,
+            "expanded": [],
+            "focused": null,
+            "pages": 1,
+            "range": [
+              0,
+              6
+            ],
+            "keys": [
+              "missing:0",
+              "missing:1",
+              "ambiguous:2",
+              "ambiguous:3",
+              "order:missing:0",
+              "order:ok"
+            ]
+          }
+        },
+        {
+          "kind": "focus",
+          "target": "missing:0",
+          "expected": {
+            "page": 0,
+            "expanded": [
+              "order:missing:0"
+            ],
+            "focused": 4,
+            "pages": 1,
+            "range": [
+              0,
+              6
+            ],
+            "keys": [
+              "missing:0",
+              "missing:1",
+              "ambiguous:2",
+              "ambiguous:3",
+              "order:missing:0",
+              "order:ok"
+            ]
+          }
+        },
+        {
+          "kind": "toggle",
+          "key": "missing:0",
+          "expected": {
+            "page": 0,
+            "expanded": [
+              "missing:0",
+              "order:missing:0"
+            ],
+            "focused": null,
+            "pages": 1,
+            "range": [
+              0,
+              6
+            ],
+            "keys": [
+              "missing:0",
+              "missing:1",
+              "ambiguous:2",
+              "ambiguous:3",
+              "order:missing:0",
+              "order:ok"
+            ]
+          }
+        },
+        {
+          "kind": "toggle",
+          "key": "ambiguous:2",
+          "expected": {
+            "page": 0,
+            "expanded": [
+              "ambiguous:2",
+              "missing:0",
+              "order:missing:0"
+            ],
+            "focused": null,
+            "pages": 1,
+            "range": [
+              0,
+              6
+            ],
+            "keys": [
+              "missing:0",
+              "missing:1",
+              "ambiguous:2",
+              "ambiguous:3",
+              "order:missing:0",
+              "order:ok"
+            ]
+          }
+        },
+        {
+          "kind": "reconcile",
+          "ids": [
+            null,
+            "",
+            "dup",
+            "dup",
+            "missing:0",
+            "ok"
+          ],
+          "expected": {
+            "page": 0,
+            "expanded": [
+              "order:missing:0"
+            ],
+            "focused": null,
+            "pages": 1,
+            "range": [
+              0,
+              6
+            ],
+            "keys": [
+              "missing:0",
+              "missing:1",
+              "ambiguous:2",
+              "ambiguous:3",
+              "order:missing:0",
+              "order:ok"
+            ]
+          }
+        },
+        {
+          "kind": "focus",
+          "target": "missing:1",
+          "expected": {
+            "page": 0,
+            "expanded": [
+              "order:missing:0"
+            ],
+            "focused": null,
+            "pages": 1,
+            "range": [
+              0,
+              6
+            ],
+            "keys": [
+              "missing:0",
+              "missing:1",
+              "ambiguous:2",
+              "ambiguous:3",
+              "order:missing:0",
+              "order:ok"
+            ]
+          }
+        },
+        {
+          "kind": "focus",
+          "target": "ok",
+          "expected": {
+            "page": 0,
+            "expanded": [
+              "order:missing:0",
+              "order:ok"
+            ],
+            "focused": 5,
+            "pages": 1,
+            "range": [
+              0,
+              6
+            ],
+            "keys": [
+              "missing:0",
+              "missing:1",
+              "ambiguous:2",
+              "ambiguous:3",
+              "order:missing:0",
+              "order:ok"
+            ]
+          }
+        },
+        {
+          "kind": "toggle",
+          "key": "",
+          "expected": {
+            "page": 0,
+            "expanded": [
+              "order:missing:0",
+              "order:ok"
+            ],
+            "focused": null,
+            "pages": 1,
+            "range": [
+              0,
+              6
+            ],
+            "keys": [
+              "missing:0",
+              "missing:1",
+              "ambiguous:2",
+              "ambiguous:3",
+              "order:missing:0",
+              "order:ok"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "fresh_account_scope_forgets_viewport_and_details",
+      "ids": [
+        "o0",
+        "o1",
+        "o2",
+        "o3",
+        "o4",
+        "o5",
+        "o6",
+        "o7"
+      ],
+      "actions": [
+        {
+          "kind": "focus",
+          "target": "o7",
+          "expected": {
+            "page": 1,
+            "expanded": [
+              "order:o7"
+            ],
+            "focused": 7,
+            "pages": 2,
+            "range": [
+              6,
+              8
+            ],
+            "keys": [
+              "order:o0",
+              "order:o1",
+              "order:o2",
+              "order:o3",
+              "order:o4",
+              "order:o5",
+              "order:o6",
+              "order:o7"
+            ]
+          }
+        },
+        {
+          "kind": "fresh",
+          "ids": [
+            "b0"
+          ],
+          "expected": {
+            "page": 0,
+            "expanded": [],
+            "focused": null,
+            "pages": 1,
+            "range": [
+              0,
+              1
+            ],
+            "keys": [
+              "order:b0"
+            ]
+          }
+        },
+        {
+          "kind": "focus",
+          "target": "o7",
+          "expected": {
+            "page": 0,
+            "expanded": [],
+            "focused": null,
+            "pages": 1,
+            "range": [
+              0,
+              1
+            ],
+            "keys": [
+              "order:b0"
+            ]
+          }
+        },
+        {
+          "kind": "fresh",
+          "ids": [
+            "o0",
+            "o1",
+            "o2",
+            "o3",
+            "o4",
+            "o5",
+            "o6",
+            "o7"
+          ],
+          "expected": {
+            "page": 0,
+            "expanded": [],
+            "focused": null,
+            "pages": 2,
+            "range": [
+              0,
+              6
+            ],
+            "keys": [
+              "order:o0",
+              "order:o1",
+              "order:o2",
+              "order:o3",
+              "order:o4",
+              "order:o5",
+              "order:o6",
+              "order:o7"
+            ]
+          }
+        },
+        {
+          "kind": "focus",
+          "target": "o7",
+          "expected": {
+            "page": 1,
+            "expanded": [
+              "order:o7"
+            ],
+            "focused": 7,
+            "pages": 2,
+            "range": [
+              6,
+              8
+            ],
+            "keys": [
+              "order:o0",
+              "order:o1",
+              "order:o2",
+              "order:o3",
+              "order:o4",
+              "order:o5",
+              "order:o6",
+              "order:o7"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "reordered_list_retains_id_not_index",
+      "ids": [
+        "o0",
+        "o1",
+        "o2",
+        "o3",
+        "o4",
+        "o5",
+        "o6",
+        "o7",
+        "o8",
+        "o9",
+        "o10",
+        "o11"
+      ],
+      "actions": [
+        {
+          "kind": "focus",
+          "target": "o8",
+          "expected": {
+            "page": 1,
+            "expanded": [
+              "order:o8"
+            ],
+            "focused": 8,
+            "pages": 2,
+            "range": [
+              6,
+              12
+            ],
+            "keys": [
+              "order:o0",
+              "order:o1",
+              "order:o2",
+              "order:o3",
+              "order:o4",
+              "order:o5",
+              "order:o6",
+              "order:o7",
+              "order:o8",
+              "order:o9",
+              "order:o10",
+              "order:o11"
+            ]
+          }
+        },
+        {
+          "kind": "move",
+          "page": 0,
+          "expected": {
+            "page": 0,
+            "expanded": [
+              "order:o8"
+            ],
+            "focused": null,
+            "pages": 2,
+            "range": [
+              0,
+              6
+            ],
+            "keys": [
+              "order:o0",
+              "order:o1",
+              "order:o2",
+              "order:o3",
+              "order:o4",
+              "order:o5",
+              "order:o6",
+              "order:o7",
+              "order:o8",
+              "order:o9",
+              "order:o10",
+              "order:o11"
+            ]
+          }
+        },
+        {
+          "kind": "reconcile",
+          "ids": [
+            "o11",
+            "o10",
+            "o9",
+            "o8",
+            "o7",
+            "o6",
+            "o5",
+            "o4",
+            "o3",
+            "o2",
+            "o1",
+            "o0"
+          ],
+          "expected": {
+            "page": 0,
+            "expanded": [
+              "order:o8"
+            ],
+            "focused": null,
+            "pages": 2,
+            "range": [
+              0,
+              6
+            ],
+            "keys": [
+              "order:o11",
+              "order:o10",
+              "order:o9",
+              "order:o8",
+              "order:o7",
+              "order:o6",
+              "order:o5",
+              "order:o4",
+              "order:o3",
+              "order:o2",
+              "order:o1",
+              "order:o0"
+            ]
+          }
+        },
+        {
+          "kind": "focus",
+          "target": "o8",
+          "expected": {
+            "page": 0,
+            "expanded": [
+              "order:o8"
+            ],
+            "focused": null,
+            "pages": 2,
+            "range": [
+              0,
+              6
+            ],
+            "keys": [
+              "order:o11",
+              "order:o10",
+              "order:o9",
+              "order:o8",
+              "order:o7",
+              "order:o6",
+              "order:o5",
+              "order:o4",
+              "order:o3",
+              "order:o2",
+              "order:o1",
+              "order:o0"
+            ]
+          }
+        },
+        {
+          "kind": "toggle",
+          "key": "order:o8",
+          "expected": {
+            "page": 0,
+            "expanded": [],
+            "focused": null,
+            "pages": 2,
+            "range": [
+              0,
+              6
+            ],
+            "keys": [
+              "order:o11",
+              "order:o10",
+              "order:o9",
+              "order:o8",
+              "order:o7",
+              "order:o6",
+              "order:o5",
+              "order:o4",
+              "order:o3",
+              "order:o2",
+              "order:o1",
+              "order:o0"
+            ]
+          }
+        },
+        {
+          "kind": "focus",
+          "target": "o9",
+          "expected": {
+            "page": 0,
+            "expanded": [
+              "order:o9"
+            ],
+            "focused": 2,
+            "pages": 2,
+            "range": [
+              0,
+              6
+            ],
+            "keys": [
+              "order:o11",
+              "order:o10",
+              "order:o9",
+              "order:o8",
+              "order:o7",
+              "order:o6",
+              "order:o5",
+              "order:o4",
+              "order:o3",
+              "order:o2",
+              "order:o1",
+              "order:o0"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "empty_and_blank_inputs_remain_bounded",
+      "ids": [],
+      "actions": [
+        {
+          "kind": "observe",
+          "expected": {
+            "page": 0,
+            "expanded": [],
+            "focused": null,
+            "pages": 1,
+            "range": [
+              0,
+              0
+            ],
+            "keys": []
+          }
+        },
+        {
+          "kind": "move",
+          "page": 999,
+          "expected": {
+            "page": 0,
+            "expanded": [],
+            "focused": null,
+            "pages": 1,
+            "range": [
+              0,
+              0
+            ],
+            "keys": []
+          }
+        },
+        {
+          "kind": "toggle",
+          "key": "",
+          "expected": {
+            "page": 0,
+            "expanded": [],
+            "focused": null,
+            "pages": 1,
+            "range": [
+              0,
+              0
+            ],
+            "keys": []
+          }
+        },
+        {
+          "kind": "focus",
+          "target": null,
+          "expected": {
+            "page": 0,
+            "expanded": [],
+            "focused": null,
+            "pages": 1,
+            "range": [
+              0,
+              0
+            ],
+            "keys": []
+          }
+        },
+        {
+          "kind": "reconcile",
+          "ids": [
+            "a"
+          ],
+          "expected": {
+            "page": 0,
+            "expanded": [],
+            "focused": null,
+            "pages": 1,
+            "range": [
+              0,
+              1
+            ],
+            "keys": [
+              "order:a"
+            ]
+          }
+        },
+        {
+          "kind": "focus",
+          "target": "",
+          "expected": {
+            "page": 0,
+            "expanded": [],
+            "focused": null,
+            "pages": 1,
+            "range": [
+              0,
+              1
+            ],
+            "keys": [
+              "order:a"
+            ]
+          }
+        },
+        {
+          "kind": "focus",
+          "target": "a",
+          "expected": {
+            "page": 0,
+            "expanded": [
+              "order:a"
+            ],
+            "focused": 0,
+            "pages": 1,
+            "range": [
+              0,
+              1
+            ],
+            "keys": [
+              "order:a"
+            ]
+          }
+        },
+        {
+          "kind": "reconcile",
+          "ids": [],
+          "expected": {
+            "page": 0,
+            "expanded": [],
+            "focused": null,
+            "pages": 1,
+            "range": [
+              0,
+              0
+            ],
+            "keys": []
+          }
+        }
+      ]
+    }
+  ]
+}

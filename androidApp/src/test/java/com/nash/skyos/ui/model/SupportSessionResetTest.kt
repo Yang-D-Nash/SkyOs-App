@@ -19,6 +19,7 @@ import org.junit.After
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -135,6 +136,18 @@ class SupportSessionResetTest {
         assertEquals(1, completions)
         assertEquals(2, source.sentIDs.size)
         assertEquals(source.sentIDs[0], source.sentIDs[1])
+    }
+    @Test fun leavingDuringReadCannotRestoreTheClosedTranscript() = runTest {
+        val source = MemorySupportRepository()
+        val response = CompletableDeferred<SupportMessages>(); source.messageGate = response
+        val model = SupportChatViewModel(source, "listMine")
+        model.open(source.ticket); runCurrent()
+        assertTrue(model.state.value.busy)
+        model.back()
+        assertNull(model.state.value.selected)
+        response.complete(SupportMessages(listOf(ChatMessage("late", "Private", false, 2)), 42, "in_progress", true)); runCurrent()
+        assertNull(model.state.value.selected); assertNull(model.state.value.cursor)
+        assertTrue(model.state.value.messages.isEmpty()); assertFalse(model.state.value.canSend || model.state.value.busy)
     }
     @Test fun delayedOldReadFailureCannotClearTheNewAccountsWindowOrReleaseBusy() = runTest {
         val source = MemorySupportRepository()

@@ -150,7 +150,7 @@ fun ShopScreen(
     val lastPiecePage = (filteredItems.size - 1).coerceAtLeast(0) / 6
     val currentPiecePage = piecePage.coerceIn(0, lastPiecePage)
     val visiblePieces = filteredItems.drop(currentPiecePage * 6).take(6)
-    LaunchedEffect(pieceSearch, selectedCollabLaneId) { piecePage = 0 }
+    com.nash.skyos.ui.component.SkydownResetOnRealChange("$pieceSearch\u0001$selectedCollabLaneId") { piecePage = 0 }
     val selectedCollabLane = remember(collabLanes, selectedCollabLaneId, uiState.items) {
         collabLanes.firstOrNull { lane -> lane.id == selectedCollabLaneId }
             ?: collabLanes.firstOrNull()
@@ -515,6 +515,8 @@ private fun ShopAdminControlsCard(
         onRefreshCatalog()
     })
     var showsPaymentReview by rememberSaveable { mutableStateOf(false) }
+    var showsNetReview by remember { mutableStateOf(false) }
+    if (showsNetReview) OwnerNetReviewDialog(onDismiss = { showsNetReview = false })
     if (showsPaymentReview) SubscriptionReviewAdminDialog(onDismiss = { showsPaymentReview = false })
     var showsProjectOutbox by rememberSaveable { mutableStateOf(false) }
     if (showsProjectOutbox) SubscriptionReviewAdminDialog(onDismiss = { showsProjectOutbox = false }, projectOutbox = true)
@@ -593,6 +595,8 @@ private fun ShopAdminControlsCard(
                 filled = false,
                 modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("shop.admin.payment_review"),
             )
+            BrandActionButton(text = stringResource(R.string.owner_net_title), onClick = { showsNetReview = true },
+                accent = MaterialTheme.colorScheme.primary, filled = false, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp))
             BrandActionButton(text = "Katalogpflege · Bestand & Texte",
                 onClick = { showsCatalogMaintenance = true }, accent = MaterialTheme.colorScheme.primary,
                 filled = false, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp))
@@ -1004,22 +1008,21 @@ private fun MerchandiseDetailSheet(
 
     Dialog(
         onDismissRequest = onDismiss,
-        properties = DialogProperties(usePlatformDefaultWidth = false),
+        properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
     ) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .testTag("shop.merch.detail.root")
-                .background(MaterialTheme.colorScheme.scrim.copy(alpha = 0.52f))
-                .padding(12.dp)
-                .clip(RoundedCornerShape(SkydownUiTokens.heroCornerRadius))
-                .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.99f)),
+                .skydownAtmosphereBackground(world = SkydownAtmosphereWorld.Shop, includeScreenGradient = false)
+                .statusBarsPadding(),
         ) {
             Column(Modifier.weight(1f).verticalScroll(scrollState),
                 verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingSection)) {
                 com.nash.skyos.ui.component.MerchProductHero(
                     name = item.name, price = if (hasResolvedPrice) formattedPrice else stringResource(R.string.shop_detail_price_after_selection),
                     images = heroImages, pager = pagerState,
+                    priceKnown = hasResolvedPrice,
                     onDismiss = onDismiss, onFullscreen = { fullscreenGalleryInitialPage = pagerState.currentPage },
                 )
                 if (selectedColor.isNotBlank() && selectedColorImages.isEmpty()) {

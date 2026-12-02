@@ -1,4 +1,5 @@
 package com.nash.skyos.ui.screen
+import com.nash.skyos.ui.component.AiMembershipSheet
 
 import android.content.Context
 import android.content.Intent
@@ -110,7 +111,6 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.nash.skyos.ui.component.AgentInlineMediaPlayer
 import androidx.core.text.HtmlCompat
 import com.nash.skyos.data.AiMembershipCoordinator
-import com.nash.skyos.data.AiMembershipUiState
 import com.nash.skyos.data.AgentOutboundAttachment
 import com.nash.skyos.data.AgentResultEntry
 import com.nash.skyos.data.AppContainer
@@ -181,6 +181,8 @@ fun AgentScreen(
     val context = LocalContext.current
     val composeScope = rememberCoroutineScope()
     val membershipCoordinator = remember(context) { AiMembershipCoordinator(context.applicationContext) }
+    val membershipActivity = androidx.activity.compose.LocalActivity.current
+    androidx.compose.runtime.DisposableEffect(membershipCoordinator) { onDispose { membershipCoordinator.dispose() } }
     val membershipState by membershipCoordinator.uiState.collectAsStateWithLifecycle()
     var inputAttachments by remember { mutableStateOf<List<AgentInputAttachment>>(emptyList()) }
     var pickerRevision by remember { mutableLongStateOf(uiState.accountRevision) }
@@ -896,21 +898,23 @@ fun AgentScreen(
                 state = membershipState,
                 onDismiss = { membershipCoordinator.closeMembership() },
                 onToggleAnnual = { membershipCoordinator.setAnnualOption(it) },
-                onUpgradePro = {
-                    val activity = context as? android.app.Activity ?: return@AiMembershipSheet
-                    membershipCoordinator.purchaseSelectedPlan(activity, "Pro") {
-                        AppContainer.refreshCurrentUser()
-                    }
-                },
                 onUpgradeCreator = {
-                    val activity = context as? android.app.Activity ?: return@AiMembershipSheet
+                    val activity = membershipActivity ?: run { membershipCoordinator.hostUnavailable(); return@AiMembershipSheet }
                     membershipCoordinator.purchaseSelectedPlan(activity, "Creator") {
                         AppContainer.refreshCurrentUser()
                     }
                 },
-                onRestore = {
-                    membershipCoordinator.restore { AppContainer.refreshCurrentUser() }
+                onUpgradeStudio = {
+                    val activity = membershipActivity ?: run { membershipCoordinator.hostUnavailable(); return@AiMembershipSheet }
+                    membershipCoordinator.purchaseSelectedPlan(activity, "Studio") {
+                        AppContainer.refreshCurrentUser()
+                    }
                 },
+                onRestore = {
+                    membershipCoordinator.restore()
+                },
+                onManage = { membershipActivity?.let(membershipCoordinator::manageSubscriptions) ?: membershipCoordinator.hostUnavailable() },
+                onReload = membershipCoordinator::reloadProducts,
             )
         }
     }
@@ -1061,95 +1065,6 @@ private fun LinearUsageBar(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun AiMembershipSheet(
-    state: AiMembershipUiState,
-    onDismiss: () -> Unit,
-    onToggleAnnual: (Boolean) -> Unit,
-    onUpgradePro: () -> Unit,
-    onUpgradeCreator: () -> Unit,
-    onRestore: () -> Unit,
-) {
-    val proProduct = state.products.firstOrNull { it.planLabel == "Pro" }
-    val creatorProduct = state.products.firstOrNull { it.planLabel == "Creator" }
-    val proAvailable = proProduct?.let { if (state.selectedAnnual) it.yearly != null else it.monthly != null } == true
-    val creatorAvailable = creatorProduct?.let { if (state.selectedAnnual) it.yearly != null else it.monthly != null } == true
-
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        shape = skydownPremiumSheetShape(),
-        containerColor = skydownPremiumSheetContainerColor(),
-        contentColor = skydownPremiumSheetContentColor(),
-        scrimColor = skydownPremiumSheetScrimColor(),
-        tonalElevation = 0.dp,
-        dragHandle = { SkydownPremiumSheetDragHandle() },
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 16.dp, vertical = 10.dp),
-            verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingPill),
-        ) {
-            Text(stringResource(R.string.ai_membership_sheet_title), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Black)
-            Text(stringResource(R.string.ai_membership_sheet_subtitle), style = MaterialTheme.typography.bodyMedium)
-            com.nash.skyos.ui.component.AiMembershipFeedback(state)
-            Text("Ein Startbutton allein bestätigt noch keinen Kauf. Verbindlich sind der Store-Dialog und der anschließend geprüfte Kontostatus.", style = MaterialTheme.typography.bodySmall)
-            Text(
-                stringResource(R.string.agent_membership_trigger, state.reason.name.lowercase()),
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
-            )
-            Text(stringResource(R.string.ai_membership_free_detail), style = MaterialTheme.typography.labelMedium)
-            Text(stringResource(R.string.ai_membership_pro_detail), style = MaterialTheme.typography.labelMedium)
-            Text(stringResource(R.string.ai_membership_creator_detail), style = MaterialTheme.typography.labelMedium)
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingMicro)) {
-                Text(stringResource(R.string.membership_annual_option), style = MaterialTheme.typography.labelMedium)
-                SkydownPremiumSwitch(
-                    checked = state.selectedAnnual,
-                    onCheckedChange = onToggleAnnual,
-                    enabled = !state.isPurchasing && !state.isLoading,
-                )
-            }
-            if (state.annualDiscountCopy.isNotBlank()) {
-                Text(state.annualDiscountCopy, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.72f))
-            }
-            BrandActionButton(
-                text = stringResource(R.string.membership_pro_activate),
-                onClick = onUpgradePro,
-                accent = MaterialTheme.colorScheme.tertiary,
-                modifier = Modifier.fillMaxWidth(),
-                isLoading = state.isPurchasing,
-                enabled = proAvailable && !state.isPurchasing && !state.isLoading,
-            )
-            BrandActionButton(
-                text = stringResource(R.string.membership_creator_activate),
-                onClick = onUpgradeCreator,
-                accent = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.fillMaxWidth(),
-                isLoading = state.isPurchasing,
-                enabled = creatorAvailable && !state.isPurchasing && !state.isLoading,
-            )
-            BrandActionButton(
-                text = stringResource(R.string.membership_restore),
-                onClick = onRestore,
-                enabled = !state.isPurchasing,
-                accent = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.fillMaxWidth(),
-                filled = false,
-            )
-            BrandActionButton(
-                text = stringResource(R.string.membership_decide_later),
-                onClick = onDismiss,
-                accent = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.fillMaxWidth(),
-                filled = false,
-            )
-            Spacer(modifier = Modifier.height(6.dp))
-        }
-    }
-}
 
 @Composable
 private fun AgentEmptyStateHeader() {

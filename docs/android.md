@@ -17,7 +17,7 @@ Important paths:
 ## 2. Requirements
 
 - Android Studio and Android SDK
-- JDK 17
+- compatible Gradle JDK (the current SSD wrapper selects JDK 21); JVM bytecode target 17 is a separate setting
 - `androidApp/google-services.json` for the intended Firebase project
 - release signing material through `keystore.properties` or `SKYOS_UPLOAD_*` environment variables
   (`SKYDOWN_UPLOAD_*` remains accepted for older local setups)
@@ -123,7 +123,7 @@ adb shell dumpsys device_state
 The Android app includes:
 
 - Compose screens for Home, AI, Agent, Music, Video, Shop, Orders, Profile, and Settings
-- repositories for legal content, Shopify, payment methods, membership ops, AI runtime, and upload flows
+- repositories for legal content, the own merchandise catalog, payment methods, membership ops, AI runtime, and upload flows
 - Firebase App Check integration
 - Firestore offline caching configuration
 - hosted checkout handling and store subscription sync paths
@@ -148,12 +148,14 @@ The server path is `users/{uid}/reminders/{id}` -> `processDueReminders` -> FCM.
 uses local alarms for reminders created directly on device, but workflow-created reminders depend
 on the synced FCM token.
 
-If owner-only Shopify calls such as `syncShopifyMerch` or `listShopifyCollections` fail with app verification errors on a test device:
+If an authorised callable fails App Check on a development device, verify the correct environment
+and use only a deliberately approved debug setup. Shopify is not a supported catalog flow.
+Debug tokens are sensitive development credentials, never a production attestation bypass:
 
 1. Start the app once on the device.
 2. Read logcat and copy the debug secret printed by `DebugAppCheckProvider`.
 3. Register that secret in Firebase Console under App Check for the Android app `com.nash.skyos`.
-4. Retry the Shopify sync or collection load after the token is allow-listed.
+4. Retry the intended development callable after the token is allow-listed. Do not weaken production enforcement.
 
 **Ohne Browser (lokal, einmal):** Wenn `gcloud` installiert und mit deinem Google-Konto angemeldet ist (`gcloud auth login`), kannst du denselben Debug-Secret per API eintragen:
 

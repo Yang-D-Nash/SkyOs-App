@@ -111,6 +111,7 @@ private struct SkydownLaunchShell: View {
         }
         .onChange(of: scenePhase) { _, phase in
             services.mediaForegroundLifecycle.setSceneActive(phase == .active)
+            if phase == .active { Task { await services.aiSubscriptionStore.resumeOpenPurchases(foreground: true) } }
         }
         .onDisappear { services.mediaForegroundLifecycle.setSceneActive(false) }
     }

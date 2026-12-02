@@ -170,3 +170,22 @@ test("actor lifecycle is checked again before completion commit", async () => {
   release(); await assert.rejects(result, e => e.details.claimsPending === true);
   assert.equal(f.db.data.get("users/target").managedRoleSyncStatus, "pending");
 });
+test("a normal user can retain a verified paid quota without gaining staff or changing entitlement", async () => {
+  const f = fixture();
+  const entitlement = {status: "active", plan: "creator", periodEndEpochSeconds: Date.now() / 1000 + 3600};
+  f.db.data.set("users/target/entitlements/ai", entitlement);
+  await f.call({...f.data, role: "user", settings: {...settings(), quotaPlan: "creator"}});
+  const profile = f.db.data.get("users/target");
+  assert.equal(profile.role, "user"); assert.equal(profile.quotaPlan, "creator");
+  assert.equal(profile.canManageMusicCatalog, false); assert.equal(profile.canModerateProfiles, false);
+  assert.equal(f.claims[0].values.isStaff, false);
+  assert.deepEqual(f.db.data.get("users/target/entitlements/ai"), entitlement);
+});
+test("managed daily-limit bounds reject invalid values before dispatching any claims", async () => {
+  const f = fixture();
+  for (const limit of [0, -1, 100001, 1.5, Infinity, "240"]) {
+    await assert.rejects(f.call({...f.data, settings: {...settings(), aiTextRequestsPerDay: limit}}), error => error.code === "invalid-argument");
+  }
+  assert.equal(f.claims.length, 0);
+  assert.equal(f.db.data.get("users/target").role, "user");
+});

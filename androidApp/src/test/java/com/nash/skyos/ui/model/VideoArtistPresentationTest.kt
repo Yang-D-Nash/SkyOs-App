@@ -4,7 +4,10 @@ import com.nash.skyos.data.ArtistPageBrand
 import com.nash.skyos.data.ArtistPageUi
 import com.nash.skyos.ui.component.VideoArtistPresentation
 import com.skydown.shared.model.Track
-import org.junit.Assert.*
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /** Production presentation owner with in-memory account epochs, public pages and preview transport. */

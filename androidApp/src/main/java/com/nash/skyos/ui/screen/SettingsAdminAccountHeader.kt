@@ -22,6 +22,7 @@ import com.nash.skyos.ui.component.SkydownPremiumCircularProgress
 import com.nash.skyos.ui.component.SkydownUiTokens
 import com.nash.skyos.ui.component.SkydownWorldHeaderRole
 import com.nash.skyos.ui.component.SkydownWorldSectionHeader
+import com.nash.skyos.ui.component.SkydownCinemaHorizon
 
 /** Account identity and draft feedback only; no role or save decisions. */
 @OptIn(ExperimentalLayoutApi::class)
@@ -35,6 +36,7 @@ internal fun SettingsAdminAccountHeader(
     hasPendingChanges: Boolean,
     hasSaved: Boolean,
 ) {
+    SkydownCinemaHorizon(world = SkydownAtmosphereWorld.Administration)
     SkydownWorldSectionHeader(
         section = "22KYDWN / ACCOUNT",
         title = username,

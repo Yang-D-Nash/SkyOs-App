@@ -16,6 +16,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -35,6 +36,7 @@ import com.nash.skyos.ui.model.ArtistVideoCatalogSnapshot
 import com.nash.skyos.ui.model.SongVideoHandoff
 import com.nash.skyos.ui.model.ArtistCatalogTrackSource
 import com.nash.skyos.ui.model.ArtistCatalogWorkspaceState
+import com.nash.skyos.ui.model.ArtistVideoSelection
 
 /** Shared music/artist catalogue. Firebase reads remain owned by the feature model. */
 @Composable
@@ -68,6 +70,9 @@ fun ArtistMusicVideoCatalog(
     val preview = rememberMusicPreviewSession()
     val playback by preview.state.collectAsStateWithLifecycle()
     var selected by remember(catalogContextID) { mutableStateOf<VideoHubItem?>(null) }
+    val selectionSaver = remember { listSaver<ArtistVideoSelection, String>(
+        save = { listOf(it.id, it.url) }, restore = { ArtistVideoSelection().select(it.getOrElse(0) { "" }, it.getOrElse(1) { "" }) }) }
+    var videoSelection by rememberSaveable(catalogContextID, stateSaver = selectionSaver) { mutableStateOf(ArtistVideoSelection()) }
     var trackLimit by rememberSaveable(catalogContextID) { mutableIntStateOf(4) }
     val workspaceSaver = remember(catalogContextID) { artistCatalogWorkspaceSaver(catalogContextID) }
     var workspace by rememberSaveable(catalogContextID, stateSaver = workspaceSaver) {
@@ -86,6 +91,7 @@ fun ArtistMusicVideoCatalog(
     val currentTracksReady = androidx.compose.runtime.rememberUpdatedState(tracksReady)
     val allowsArtistAction = { currentContext.value == catalogContextID && isArtistContextCurrent() }
     LaunchedEffect(credited.map { it.id to it.openUrl }, loading, failed, source.snapshot.revision) {
+        videoSelection = videoSelection.reconcile(credited.map { it.id to it.openUrl }, settled = !loading && !failed)
         val opened = selected
         if (!loading && !failed && opened != null && credited.none { it.id == opened.id && it.openUrl == opened.openUrl }) {
             unavailableVideoTitle = opened.title
@@ -96,7 +102,11 @@ fun ArtistMusicVideoCatalog(
         if (!artistContext || allowsArtistAction()) {
             val current = SongVideoHandoff.currentVideo(it, currentCredited.value)
             if (current == null) unavailableVideoTitle = it.title
-            else { unavailableVideoTitle = null; preview.pause(); onBeforeVideo(); selected = current }
+            else {
+                unavailableVideoTitle = null
+                videoSelection = videoSelection.select(current.id, current.openUrl)
+                preview.pause(); onBeforeVideo(); selected = current
+            }
         }
     }
     val activateTrack: (Track) -> Unit = { track ->
@@ -112,7 +122,11 @@ fun ArtistMusicVideoCatalog(
             else track.takeUnless { artistContext }
         val destination = current?.let { if (artistContext) ArtistCatalogTrackSource.originalURL(it) else it.externalUrl }
         if (destination == null && artistContext && allowsArtistAction()) onTrackSourceChanged?.invoke()
-        if (destination != null) { preview.pause(); if (artistContext) onBeforeVideo(); openExternalLink(context, destination) }
+        if (destination != null) {
+            preview.pause()
+            if (artistContext) { onBeforeVideo() }
+            openExternalLink(context, destination)
+        }
     }
     val focusedTrack = if (artistContext) ArtistCatalogTrackSource.focused(tracks, tracksReady, playback)
         else playback.track?.takeIf { playback.belongsTo(artist, tracks) } ?: tracks.firstOrNull()
@@ -141,7 +155,7 @@ fun ArtistMusicVideoCatalog(
                         onActivate = { activateTrack(track) },
                         onOpenOriginal = { openOriginalTrack(track) })
                     val related = SongVideoHandoff.relatedVideos(track, credited)
-                    if (related.isNotEmpty()) MusicRelatedVideoPicker(related) { video ->
+                    if (related.isNotEmpty()) MusicRelatedVideoPicker(related, selection = videoSelection) { video ->
                         SongVideoHandoff.resolve(video, track, currentTracks.value, currentCredited.value)?.let(openVideo)
                     }
                     }
@@ -168,6 +182,7 @@ fun ArtistMusicVideoCatalog(
     val videosContent: @Composable () -> Unit = {
         ArtistVideoCatalogSection(artist = artist, videos = credited, loading = loading, failed = failed,
             catalogContextID = catalogContextID,
+            selection = videoSelection,
             artistContext = artistContext, onRetry = source.retry, onOpenVideo = openVideo)
     }
 
@@ -218,6 +233,7 @@ fun ArtistMusicVideoCatalog(
     selected?.let { video ->
         YouTubePlayerDialog(item = VideoYouTubeItem(id = video.id, title = video.title,
             subtitle = video.catalogSongTitle, url = video.openUrl),
+            originArtist = if (artistContext) artist else "",
             onDismiss = { selected = null }, onOpenExternal = {
                 if (!artistContext || allowsArtistAction()) { preview.pause(); openExternalLink(context, it) }
             })

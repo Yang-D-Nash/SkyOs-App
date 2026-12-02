@@ -1,11 +1,6 @@
 package com.nash.skyos.ui.screen
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -19,6 +14,9 @@ import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Close
 import com.nash.skyos.ui.component.FulfillmentContextCard
 import com.nash.skyos.ui.component.FulfillmentCustomerPreview
+import com.nash.skyos.ui.component.FulfillmentJourneyCard
+import com.nash.skyos.ui.component.FulfillmentEditorSection
+import com.nash.skyos.ui.model.FulfillmentJourneyPresentation
 import com.nash.skyos.ui.component.BrandActionButton
 import com.nash.skyos.ui.component.skydownAtmosphereBackground
 import com.nash.skyos.ui.component.SkydownAtmosphereWorld
@@ -58,13 +56,12 @@ import androidx.lifecycle.ViewModelStoreOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.nash.skyos.ui.viewmodel.ManualFulfillmentViewModel
+import com.nash.skyos.ui.viewmodel.ManualFulfillmentFeedback
 import com.nash.skyos.ui.model.ManualFulfillmentEditorAction
 import com.nash.skyos.ui.model.ManualFulfillmentEditorContext
 import com.nash.skyos.ui.model.ManualFulfillmentEditorIntent
 import com.nash.skyos.ui.component.SkydownPremiumStatePanel
 import com.nash.skyos.ui.component.SkydownFeedbackTone
-import com.nash.skyos.ui.component.skydownCrossfadeSpec
-import com.nash.skyos.ui.component.skydownContentSizeRevealSpec
 import java.util.UUID
 
 @Composable
@@ -88,8 +85,6 @@ fun ManualFulfillmentDialog(orderID: String, onClose: () -> Unit) {
     LaunchedEffect(state.invalidated) {
         if (state.invalidated) { confirmation = null; showCosts = false }
     }
-    val fadeSpec = skydownCrossfadeSpec()
-    val sizeSpec = skydownContentSizeRevealSpec()
     fun close() {
         val latest = currentModel.state.value
         if (editorContext != currentContext || latest.busy) return
@@ -107,43 +102,59 @@ fun ManualFulfillmentDialog(orderID: String, onClose: () -> Unit) {
                 }
                 Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     FulfillmentContextCard(orderID)
+                    FulfillmentJourneyCard(FulfillmentJourneyPresentation(state.saved?.status, state.draft.status, state.loaded))
                     if (state.busy) SkydownPremiumStatePanel(title = "Serverabgleich läuft",
                         body = "Bitte warte auf die Rückmeldung. Diese Ansicht löst keine neue PODpartner-Bestellung aus.", loading = true)
-                    state.message?.let { SkydownPremiumStatePanel(
-                        title = if (state.invalidated || !state.loaded && !state.busy) "Bearbeitung prüfen" else "Letzte Rückmeldung zur Abwicklung",
-                        body = if (state.dirty) "Aktuelle Eingaben sind noch nicht dokumentiert.\n\n$it" else it,
-                        tone = if (state.invalidated || !state.loaded && !state.busy) SkydownFeedbackTone.Error else SkydownFeedbackTone.Neutral,
-                    ) }
                     if (!state.invalidated) {
-                        Text("Bearbeitung · Revision ${state.revision}", style = MaterialTheme.typography.titleMedium)
-                        com.nash.skyos.ui.component.ManualFulfillmentStatusPicker(state.draft.status, state.saved?.status, state.loaded && !state.busy) { value -> model.edit { it.copy(status = value) } }
-                        Text("Schritte einzeln speichern. Keine Rücksetzung; falsche externe Referenzen sind ein Supportfall.")
                         @Composable fun field(label: String, value: String, keyboard: KeyboardType = KeyboardType.Ascii, change: (String) -> Unit) {
                             com.nash.skyos.ui.component.SkydownPremiumTextField(value, change, label = label, modifier = Modifier.fillMaxWidth(),
                                 enabled = state.loaded && !state.busy, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = keyboard))
                         }
-                        field("PODpartner-Bestellnummer", state.draft.reference) { value -> model.edit { it.copy(reference = value) } }
-                        TextButton(onClick = { showCosts = !showCosts }) { Text(if (showCosts) "Private Kosten zuklappen" else "Private Kosten bearbeiten (optional)") }
-                        AnimatedVisibility(visible = showCosts, enter = fadeIn(fadeSpec) + expandVertically(animationSpec = sizeSpec),
-                            exit = fadeOut(fadeSpec) + shrinkVertically(animationSpec = sizeSpec)) {
-                            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                            field("Kostenwährung (z. B. EUR)", state.draft.currency) { value -> model.edit { it.copy(currency = value) } }
-                            field("Produktion", state.draft.production, KeyboardType.Decimal) { value -> model.edit { it.copy(production = value) } }
-                            field("Lieferantenversand", state.draft.shipping, KeyboardType.Decimal) { value -> model.edit { it.copy(shipping = value) } }
-                            field("Weitere Kosten / Abgaben", state.draft.other, KeyboardType.Decimal) { value -> model.edit { it.copy(other = value) } }
-                            Text("Leer = unbekannt, 0 = ausdrücklich keine Kosten. Belegwährung verwenden. Keine Vorsteueraufteilung oder endgültige Gewinnabrechnung.")
+                        FulfillmentEditorSection("Manuelle PODpartner-Abwicklung") {
+                            com.nash.skyos.ui.component.ManualFulfillmentStatusPicker(state.draft.status, state.saved?.status, state.loaded && !state.busy) { value -> model.edit { it.copy(status = value) } }
+                            field("PODpartner-Bestellnummer", state.draft.reference) { value -> model.edit { it.copy(reference = value) } }
+                            Text("Erst die externe Bestellung prüfen und dann dokumentieren. Schritte einzeln speichern; keine Rücksetzung und keine neue Bestellung durch diese Ansicht.",
+                                style = com.nash.skyos.ui.theme.SkydownBodyCaptionTextStyle)
+                        }
+                        FulfillmentEditorSection("Versand") {
+                            com.nash.skyos.ui.component.ManualFulfillmentCarrierPicker(state.draft.carrier, state.loaded && !state.busy) { value -> model.edit { it.copy(carrier = value) } }
+                            field("Sendungsnummer", state.draft.tracking) { value -> model.edit { it.copy(tracking = value) } }
+                            field("Tracking-Link (HTTPS)", state.draft.trackingURL, KeyboardType.Uri) { value -> model.edit { it.copy(trackingURL = value) } }
+                        }
+                        FulfillmentCustomerPreview(com.nash.skyos.data.ManualFulfillmentPresentation.title(state.draft.status), state.draft.tracking)
+                        FulfillmentEditorSection("Tatsächliche Lieferantenkosten") {
+                            com.nash.skyos.ui.component.VideoDisclosureSection(title = "Private Kosten bearbeiten (optional)", expanded = showCosts,
+                                onToggle = { showCosts = !showCosts }) {
+                                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                                    field("Kostenwährung (z. B. EUR)", state.draft.currency) { value -> model.edit { it.copy(currency = value) } }
+                                    field("Produktion", state.draft.production, KeyboardType.Decimal) { value -> model.edit { it.copy(production = value) } }
+                                    field("Lieferantenversand", state.draft.shipping, KeyboardType.Decimal) { value -> model.edit { it.copy(shipping = value) } }
+                                    field("Weitere Kosten / Abgaben", state.draft.other, KeyboardType.Decimal) { value -> model.edit { it.copy(other = value) } }
+                                    Text("Leer = unbekannt, 0 = ausdrücklich keine Kosten. Belegwährung verwenden. Keine Vorsteueraufteilung oder endgültige Gewinnabrechnung.",
+                                        style = com.nash.skyos.ui.theme.SkydownBodyCaptionTextStyle)
+                                }
                             }
                         }
-                        com.nash.skyos.ui.component.ManualFulfillmentCarrierPicker(state.draft.carrier, state.loaded && !state.busy) { value -> model.edit { it.copy(carrier = value) } }
-                        field("Sendungsnummer", state.draft.tracking) { value -> model.edit { it.copy(tracking = value) } }
-                        field("Tracking-Link (HTTPS)", state.draft.trackingURL, KeyboardType.Uri) { value -> model.edit { it.copy(trackingURL = value) } }
-                        FulfillmentCustomerPreview(com.nash.skyos.data.ManualFulfillmentPresentation.title(state.draft.status), state.draft.tracking)
                         if (state.loaded && state.dirty) SkydownPremiumStatePanel(title = "Änderungen noch nicht dokumentiert",
                             body = "Status, Sendungsnummer und Kosten sind bisher nur dein Entwurf. Erst bestätigtes Speichern aktualisiert die Bestellung.",
                             tone = SkydownFeedbackTone.Warning)
                         if (!state.loaded && !state.busy) SkydownPremiumStatePanel(title = "Bearbeitung noch nicht verfügbar",
                             body = "Prüfe Verbindung, Owner-Berechtigung und Serverfreigabe. Bei unklarer Speicherantwort zuerst den Serverstand neu laden, nicht erneut beim Lieferanten bestellen.",
                             tone = SkydownFeedbackTone.Warning)
+                    }
+                    state.message?.takeUnless { state.feedback == ManualFulfillmentFeedback.Success && state.dirty }?.let { SkydownPremiumStatePanel(
+                        title = when (state.feedback) {
+                            ManualFulfillmentFeedback.Information -> "Serverstand"
+                            ManualFulfillmentFeedback.Success -> "Änderungen dokumentiert"
+                            ManualFulfillmentFeedback.Error -> "Bearbeitung prüfen"
+                        }, body = it,
+                        tone = when (state.feedback) {
+                            ManualFulfillmentFeedback.Information -> SkydownFeedbackTone.Neutral
+                            ManualFulfillmentFeedback.Success -> SkydownFeedbackTone.Success
+                            ManualFulfillmentFeedback.Error -> SkydownFeedbackTone.Error
+                        },
+                    ) }
+                    if (!state.invalidated) {
                         BrandActionButton("Änderungen dokumentieren", onClick = { endEditing(); model.save() }, accent = MaterialTheme.colorScheme.primary,
                             icon = Icons.Default.Save, enabled = state.loaded && !state.busy && state.dirty, modifier = Modifier.fillMaxWidth())
                         BrandActionButton("Gespeicherten Stand neu laden", onClick = {

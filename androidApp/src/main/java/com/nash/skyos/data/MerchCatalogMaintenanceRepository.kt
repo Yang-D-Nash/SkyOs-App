@@ -8,6 +8,7 @@ import kotlinx.coroutines.tasks.await
 import com.skydown.shared.model.MerchSizeGuide
 import com.skydown.shared.model.MerchSizeGuideRow
 import com.nash.skyos.model.catalog.MerchCategoryInput
+import com.nash.skyos.model.catalog.CategoryReferenceSummary
 
 data class MerchMaintenanceRecord(val id: String, val name: String, val description: String,
     val category: String, val colors: Int, val variants: Int, val images: Int,
@@ -16,7 +17,7 @@ data class MerchMaintenanceRecord(val id: String, val name: String, val descript
     val sizeGuide: MerchSizeGuide? = null)
 
 data class MerchMaintenanceCategory(val id: String, val name: String, val visible: Boolean,
-    val subtitle: String = "", val sortOrder: Int = 0, val imageURL: String = "", val slug: String = "")
+    val subtitle: String = "", val sortOrder: Int = 0, val imageURL: String = "", val slug: String = "", val loadedRevision: String = "")
 data class MerchMaintenanceCatalog(val records: List<MerchMaintenanceRecord>, val categories: List<MerchMaintenanceCategory>)
 
 data class MerchMaintenanceOption(val id: String, val color: String, val size: String,
@@ -28,6 +29,7 @@ class MerchCatalogMaintenanceRepository {
     private val auth = FirebaseAuth.getInstance()
     private var originals = emptyMap<String, Map<String, Any>>()
     private var originalCategories = emptyMap<String, Map<String, Any>>()
+    private var categoryRevisions = emptyMap<String, String>()
 
     suspend fun archive(uid: String, id: String) {
         val expected = originals[id] ?: error("Bitte Bestand neu laden.")
@@ -83,6 +85,7 @@ class MerchCatalogMaintenanceRepository {
         check(!categories.metadata.isFromCache && !categories.metadata.hasPendingWrites()) { "Vollständige Kategorien fehlen." }
         originals = snapshot.documents.associate { it.id to it.data.orEmpty() }
         originalCategories = categories.documents.associate { it.id to it.data.orEmpty() }
+        categoryRevisions = originalCategories.keys.associateWith { java.util.UUID.randomUUID().toString() }
         val records = originals.map { (id, data) ->
             val variants = (data["variants"] as? List<*>)?.filterIsInstance<Map<*, *>>().orEmpty()
             MerchMaintenanceRecord(id, data["name"] as? String ?: "", data["description"] as? String ?: "",
@@ -105,9 +108,9 @@ class MerchCatalogMaintenanceRepository {
                 })
         }.sortedBy { it.name.lowercase() }
         return MerchMaintenanceCatalog(records, categories.documents.map {
-            MerchMaintenanceCategory(it.id, it.getString("name") ?: it.id, it.getBoolean("isVisibleInApp") == true,
+            MerchMaintenanceCategory(it.id, it.getString("name") ?: it.id, it.getBoolean("isVisibleInApp") ?: true,
                 it.getString("subtitle").orEmpty(), (it.getLong("sortOrder") ?: 0).toInt(),
-                it.getString("imageURL").orEmpty(), it.getString("slug").orEmpty())
+                it.getString("imageURL").orEmpty(), it.getString("slug").orEmpty(), categoryRevisions.getValue(it.id))
         }.sortedWith(compareBy<MerchMaintenanceCategory> { it.sortOrder }.thenBy { it.name.lowercase() }))
     }
 
@@ -122,6 +125,9 @@ class MerchCatalogMaintenanceRepository {
         }
         val expected = originalCategories[category.id]
         check(creating || expected != null) { "Kategorie bitte neu laden." }
+        check(creating || CategoryReferenceSummary.matchesLoadedRevision(category.loadedRevision, categoryRevisions[category.id])) {
+            "Der geladene Katalogstand hat sich geändert. Kategorie schließen und neu öffnen; Entwurf vorher sichern."
+        }
         val reference = db.collection("merchCategories").document(category.id)
         db.runTransaction { transaction ->
             check(auth.currentUser?.uid == uid) { "Konto hat sich geändert." }
@@ -129,11 +135,7 @@ class MerchCatalogMaintenanceRepository {
             check(if (creating) !current.exists() else current.exists() && current.data == expected) {
                 "Kategorie wurde inzwischen geändert. Bitte neu laden."
             }
-            // Do not hide an existing category without a server-owned product-reference
-            // protocol; visible products may have been assigned concurrently.
-            check(creating || expected?.get("isVisibleInApp") != true || category.visible) {
-                "Ausblenden bestehender Kategorien ist hier noch nicht freigegeben."
-            }
+            // Soft visibility only: keep the category document and every product reference.
             val payload = mapOf("name" to category.name.trim(), "subtitle" to category.subtitle.trim(),
                 "slug" to MerchCategoryInput.slug(category.slug, category.name, category.id), "imageURL" to category.imageURL.trim(),
                 "sortOrder" to category.sortOrder, "isVisibleInApp" to category.visible,
@@ -196,7 +198,7 @@ class MerchCatalogMaintenanceRepository {
             if (categoryId.isNotBlank()) {
                 val category = transaction.get(db.collection("merchCategories").document(categoryId))
                 check(category.exists()) { "Kategorie wurde entfernt. Bitte neu laden." }
-                check(expected["isVisibleInApp"] != true || category.getBoolean("isVisibleInApp") == true) {
+                check(expected["isVisibleInApp"] != true || category.getBoolean("isVisibleInApp") != false) {
                     "Sichtbare Pieces benötigen eine sichtbare Kategorie."
                 }
             }

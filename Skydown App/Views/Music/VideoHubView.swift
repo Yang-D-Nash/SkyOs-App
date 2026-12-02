@@ -109,7 +109,7 @@ struct VideoHubView: View {
                         VideoCatalogControls(query: $catalogQuery, videos: viewModel.videos,
                             artistIndex: catalogArtistIndex,
                             resultCount: catalogResults.count, colorScheme: colorScheme,
-                            onBrowseRequested: { clipPage = 0; showsClipSelection = true })
+                            onBrowseRequested: { showsClipSelection = true })
                     }
                     playerCard
                         .id(VideoHubSectionAnchor.player.rawValue)

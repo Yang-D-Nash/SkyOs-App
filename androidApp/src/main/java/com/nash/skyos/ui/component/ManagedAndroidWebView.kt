@@ -2,6 +2,7 @@ package com.nash.skyos.ui.component
 
 import android.content.Context
 import android.webkit.WebView
+import android.view.ViewGroup
 import androidx.compose.runtime.Composable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.getValue
@@ -13,6 +14,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.nash.skyos.ui.model.WebViewRetirement
+
+private val retiredWebViews = WebViewRetirement()
+internal fun WebView.isSkydownDisposed(): Boolean = retiredWebViews.isRetired(this)
 
 @Composable
 fun ManagedAndroidWebView(
@@ -32,6 +37,7 @@ fun ManagedAndroidWebView(
         modifier = modifier,
         factory = factory,
         update = { view ->
+            if (view.isSkydownDisposed()) return@AndroidView
             if (isMediaVisible) {
                 if (wasPresentationHidden) view.onResume()
                 wasPresentationHidden = false
@@ -47,12 +53,21 @@ fun ManagedAndroidWebView(
 }
 
 fun WebView.disposeSkydownWebView() {
-    webViewClient = android.webkit.WebViewClient()
+    disposeSkydownWebView(rendererGone = false)
+}
+
+internal fun WebView.disposeSkydownWebView(rendererGone: Boolean) {
+    if (!retiredWebViews.retire(this)) return
+    (parent as? ViewGroup)?.removeView(this)
+    webViewClient = SkydownMediaWebViewClient()
     webChromeClient = null
-    runCatching { stopLoading() }
-    runCatching { loadUrl("about:blank") }
-    runCatching { onPause() }
-    runCatching { clearHistory() }
+    // A dead renderer must never receive JS, navigation, pause or history requests.
+    if (!rendererGone) {
+        runCatching { stopLoading() }
+        runCatching { loadUrl("about:blank") }
+        runCatching { onPause() }
+        runCatching { clearHistory() }
+    }
     runCatching { removeAllViews() }
     runCatching { destroy() }
 }

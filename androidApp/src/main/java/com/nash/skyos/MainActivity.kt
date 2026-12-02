@@ -38,6 +38,14 @@ import com.skydown.shared.model.UserRole
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
+    override fun onResume() {
+        super.onResume()
+        com.nash.skyos.data.AiSubscriptionRecovery.get(applicationContext).setForeground(true)
+    }
+    override fun onPause() {
+        com.nash.skyos.data.AiSubscriptionRecovery.get(applicationContext).setForeground(false)
+        super.onPause()
+    }
     companion object {
         const val EXTRA_UI_TEST_SKIP_INTRO = "ui_test_skip_intro"
         const val EXTRA_UI_TEST_START_ROUTE = "ui_test_start_route"

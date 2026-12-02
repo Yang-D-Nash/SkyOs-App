@@ -2,9 +2,9 @@ import SwiftUI
 
 /// Native implementation of the approved photographic "Filmischer Eintritt".
 enum HomeOpeningSceneTokens {
-    static let photoHeight: CGFloat = 440
+    static let photoHeight: CGFloat = 580
     static let accessiblePhotoHeight: CGFloat = 320
-    static let sceneWidthScale: CGFloat = 1.12
+    static let sceneWidthScale: CGFloat = 1.5
     static let readingInset: CGFloat = 56
     static let accessibleReadingInset: CGFloat = 24
     static let markWidth: CGFloat = 32
@@ -13,8 +13,8 @@ enum HomeOpeningSceneTokens {
     static let brandSpacing: CGFloat = 12
     static let contentSpacing: CGFloat = 12
     static let headlineMinimum: CGFloat = 30
-    static let headlineMaximum: CGFloat = 48
-    static let headlineWidthScale: CGFloat = 0.115
+    static let headlineMaximum: CGFloat = 60
+    static let headlineWidthScale: CGFloat = 0.15
 }
 
 struct HomeOpeningScene<Actions: View>: View {
@@ -77,10 +77,11 @@ struct HomeOpeningScene<Actions: View>: View {
             Spacer(minLength: typeSize.isAccessibilitySize
                 ? HomeOpeningSceneTokens.accessibleReadingInset : HomeOpeningSceneTokens.readingInset)
             VStack(alignment: .leading, spacing: HomeOpeningSceneTokens.contentSpacing) {
+                SkydownCinemaHorizon(colorScheme: .dark)
                 Text(eyebrow).font(AppTypography.sectionEyebrow)
                     .fixedSize(horizontal: false, vertical: true)
                 Text(title).font(AppTypography.cinemaEntryTitle(size: headlineSize))
-                    .tracking(-headlineSize * 0.05).lineSpacing(-6)
+                    .tracking(-headlineSize * 0.01).lineSpacing(-4)
                     .shadow(color: .black.opacity(0.48), radius: HomeCinemaFinishTokens.titleShadow, y: 2)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityAddTraits(.isHeader)
@@ -98,6 +99,8 @@ struct HomeOpeningScene<Actions: View>: View {
         .foregroundStyle(Color.white)
         .contentShape(Rectangle())
         .background { HomeCinemaBackdrop(imageURL: imageURL) }
+        // SKYDOWN Deep: camera viewfinder over the opening photograph.
+        .overlay { SkydownCameraHUD() }
         .overlay(alignment: .bottom) {
             LinearGradient(colors: [.clear, AppColors.primaryBackground(for: colorScheme)],
                 startPoint: .top, endPoint: .bottom)

@@ -62,9 +62,9 @@ function evaluatePaidAiReservation({policy, entitlement, ledger, priorRequest, k
 }
 
 function paidAiDenial(reason) {
-  if (reason === 'paid_request_already_reserved') return {code:'already-exists',
+  if (['paid_request_already_reserved','text_request_already_reserved'].includes(reason)) return {code:'already-exists',
     message:'Diese KI-Anfrage wurde bereits angenommen. Es wird kein zweiter kostenpflichtiger Lauf gestartet.'};
-  if (['paid_period_quota_reached','paid_period_budget_reached'].includes(reason)) return {code:'resource-exhausted',
+  if (['paid_period_quota_reached','paid_period_budget_reached','paid_funding_exhausted','text_monthly_budget_reached'].includes(reason)) return {code:'resource-exhausted',
     message:'Dein KI-Kontingent für diesen Abo-Zeitraum ist aufgebraucht. Gespeicherte Inhalte bleiben erhalten.'};
   return {code:'failed-precondition',message:'Dein KI-Abo muss vor der nächsten kostenpflichtigen Anfrage sicher abgeglichen werden.'};
 }

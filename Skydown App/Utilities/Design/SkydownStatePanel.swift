@@ -25,60 +25,65 @@ struct SkydownStatePanel: View {
         let layout = dynamicTypeSize >= .xxxLarge
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12))
             : AnyLayout(HStackLayout(alignment: .top, spacing: 14))
-        layout {
-            Group {
-                if isLoading, let activityIndicator {
-                    activityIndicator
-                } else if !isLoading, let statusIndicator {
-                    statusIndicator
-                } else if isLoading && !reduceMotion {
-                    ProgressView()
-                } else {
-                    Image(systemName: isLoading ? "hourglass" : systemImage == "info.circle" ? tone.symbol : systemImage)
-                        .font(.title2)
-                        .accessibilityHidden(true)
+        VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingCompact) {
+            layout {
+                Group {
+                    if isLoading, !reduceMotion, let activityIndicator {
+                        activityIndicator
+                    } else if !isLoading, !reduceMotion, let statusIndicator {
+                        statusIndicator
+                    } else if isLoading && !reduceMotion {
+                        ProgressView()
+                    } else {
+                        Image(systemName: isLoading ? "hourglass" : systemImage == "info.circle" ? tone.symbol : systemImage)
+                            .font(.system(size: SkydownLayout.stateIconContentSize, weight: .medium))
+                            .accessibilityHidden(true)
+                    }
                 }
+                .foregroundStyle(accent)
+                .frame(width: SkydownLayout.stateIconSurfaceSize, height: SkydownLayout.stateIconSurfaceSize)
+                .accessibilityHidden(true)
+                .background(accent.opacity(0.12), in: RoundedRectangle(cornerRadius: 12))
+                VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingPill) {
+                    Text(title)
+                        .contentTransition(.opacity)
+                        .font(AppTypography.sectionHeadline)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .foregroundStyle(AppColors.text(for: colorScheme))
+                        .accessibilityAddTraits(.isHeader)
+                    if !message.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                        Text(message)
+                            .contentTransition(.opacity)
+                            .font(AppTypography.body)
+                            .foregroundStyle(AppColors.secondaryText(for: colorScheme))
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .foregroundStyle(accent)
-            .frame(width: 48, height: 48)
-            .accessibilityHidden(true)
-            .background(accent.opacity(0.12), in: RoundedRectangle(cornerRadius: 12))
-            VStack(alignment: .leading, spacing: 10) {
-                Text(title)
-                    .contentTransition(.opacity)
-                    .font(AppTypography.sectionHeadline)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .foregroundStyle(AppColors.text(for: colorScheme))
-                    .accessibilityAddTraits(.isHeader)
-                Text(message)
-                    .contentTransition(.opacity)
-                    .font(AppTypography.body)
-                    .foregroundStyle(AppColors.secondaryText(for: colorScheme))
-                    .fixedSize(horizontal: false, vertical: true)
-                if let actionTitle, let action {
-                    SkydownBrandActionButton(
-                        title: actionTitle,
-                        accent: AppColors.accent(for: colorScheme),
-                        colorScheme: colorScheme,
-                        role: .primary,
-                        isEnabled: !isLoading,
-                        action: action
-                    )
-                }
-                if let secondaryActionTitle, let secondaryAction {
-                    SkydownBrandActionButton(
-                        title: secondaryActionTitle,
-                        accent: AppColors.accentMystic(for: colorScheme),
-                        colorScheme: colorScheme,
-                        role: .muted,
-                        isEnabled: !isLoading,
-                        action: secondaryAction
-                    )
-                }
+            // Actions use the whole panel width, not the narrow column beside its icon.
+            if let actionTitle, let action {
+                SkydownBrandActionButton(
+                    title: actionTitle,
+                    accent: AppColors.accent(for: colorScheme),
+                    colorScheme: colorScheme,
+                    role: .primary,
+                    isEnabled: !isLoading,
+                    action: action
+                )
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
+            if let secondaryActionTitle, let secondaryAction {
+                SkydownBrandActionButton(
+                    title: secondaryActionTitle,
+                    accent: AppColors.accentMystic(for: colorScheme),
+                    colorScheme: colorScheme,
+                    role: .muted,
+                    isEnabled: !isLoading,
+                    action: secondaryAction
+                )
+            }
         }
-        .padding(SkydownLayout.cardPadding)
+        .padding(SkydownLayout.panelPadding)
         .frame(maxWidth: .infinity, alignment: .leading)
         .skydownPanelSurface(colorScheme: colorScheme, cornerRadius: SkydownLayout.cardCornerRadius, appearance: .quiet)
         .overlay {

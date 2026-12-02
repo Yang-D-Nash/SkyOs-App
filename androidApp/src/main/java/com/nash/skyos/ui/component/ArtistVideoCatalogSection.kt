@@ -43,6 +43,7 @@ internal fun ArtistVideoCatalogSection(
     onRetry: () -> Unit,
     onOpenVideo: (VideoHubItem) -> Unit,
     catalogContextID: String = artist,
+    selection: com.nash.skyos.ui.model.ArtistVideoSelection = com.nash.skyos.ui.model.ArtistVideoSelection(),
 ) {
     var search by rememberSaveable(catalogContextID) { mutableStateOf("") }
     var limit by rememberSaveable(catalogContextID) { mutableIntStateOf(6) }
@@ -77,11 +78,9 @@ internal fun ArtistVideoCatalogSection(
     val categoryCount = if (category.isBlank()) videos.size else videos.count { it.catalogCategory.trim() == category }
 
     Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text(text = if (artistContext) "Videos von $artist" else stringResource(R.string.media_catalog_title),
+        // The Artist workspace already names the person, pane and purpose.
+        if (!artistContext) Text(text = stringResource(R.string.media_catalog_title),
             style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
-        if (artistContext) Text(
-            text = stringResource(R.string.artist_catalog_context),
-            style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         when {
             loading -> SkydownPremiumStatePanel(title = "Songs & Videos werden geladen",
                 body = "Die Verknüpfungen werden abgerufen. Es startet keine Wiedergabe.", loading = true)
@@ -142,7 +141,7 @@ internal fun ArtistVideoCatalogSection(
                         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     results.take(limit).forEach { group ->
                         key(catalogContextID, group.first().catalogSongId.ifBlank { "video:${group.first().id}" }) {
-                            MusicCatalogSongRow(group, onOpenVideo)
+                            MusicCatalogSongRow(group, selection, onOpenVideo)
                         }
                     }
                     if (results.isEmpty()) {

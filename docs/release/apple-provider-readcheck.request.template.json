@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "purpose": "single_isolated_apple_status_readcheck_not_full_purchase_acceptance",
+  "status": "NOT_APPROVED_NOT_RUN",
+  "instructions": "Keep this repository template empty. Store an approved run copy and private evidence references outside Git/chat. Never place raw transaction IDs, UIDs, JWS, JWT, private keys or credential payloads here.",
+  "approval": {
+    "secretPayloadRead": false,
+    "realAppleRequest": false,
+    "explicitTemporaryProcessActivation": false,
+    "explicitEnvironmentScope": false,
+    "reviewer": null,
+    "approvedAtUTC": null
+  },
+  "inputs": {
+    "environment": null,
+    "secureOwnedVerifiedTransactionAnchorReference": null,
+    "secureExpectedAccountBindingReference": null,
+    "verifiedProductMappingReference": null,
+    "approvedSourceFingerprint": null,
+    "secretVersion": "1",
+    "bundleId": "com.skydown.ios",
+    "appAppleId": 6761268946
+  },
+  "limits": {
+    "secretPayloadReads": 1,
+    "appleStatusGets": 1,
+    "totalTimeoutMillis": 12000,
+    "maxHttpBodyBytes": 600000,
+    "maxStatusRows": 16,
+    "maxJwsBytes": 512000,
+    "automaticRetries": 0,
+    "redirects": false,
+    "environmentFallback": false,
+    "businessDataWrites": false,
+    "cloudActivation": false,
+    "serviceAccountImpersonation": false
+  },
+  "evidence": {
+    "startedAtUTC": null,
+    "httpStatus": null,
+    "realJwsVerified": null,
+    "appEnvironmentAnchorProductAccountBindingVerified": null,
+    "currentStateAndFreshnessVerified": null,
+    "redactedEvidenceReference": null,
+    "result": "not_run",
+    "failureOrBlockedReason": null
+  }
+}

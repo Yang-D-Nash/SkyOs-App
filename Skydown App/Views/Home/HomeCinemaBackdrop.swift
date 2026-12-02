@@ -6,10 +6,12 @@ enum HomeCinemaLightTokens {
     static let coolX: CGFloat = 0.10
     static let coolY: CGFloat = 0.42
     static let radiusScale: CGFloat = 0.75
-    static let warmOpacity = 0.32
-    static let coolOpacity = 0.22
-    static let pressedWarmOpacity = 0.48
-    static let pressedCoolOpacity = 0.32
+    static let warmOpacity = 0.18
+    static let coolOpacity = 0.14
+    static let pressedWarmOpacity = 0.30
+    static let pressedCoolOpacity = 0.22
+    static let readingKnee = 0.48
+    static let readingInk = 0.46
 }
 
 /// Full-width photographic scene. The scrim protects white text in both appearances.
@@ -52,13 +54,14 @@ struct HomeCinemaBackdrop: View {
                 LinearGradient(stops: [
                     .init(color: .black.opacity(0.55), location: 0),
                     .init(color: .black.opacity(0.10), location: 0.28),
-                    .init(color: .black.opacity(0.62), location: 0.38),
-                    .init(color: .black.opacity(0.82), location: 0.70),
+                    .init(color: .black.opacity(HomeCinemaLightTokens.readingInk), location: HomeCinemaLightTokens.readingKnee),
+                    .init(color: .black.opacity(0.82), location: 0.72),
                     .init(color: .black.opacity(0.96), location: 1)
                 ], startPoint: .top, endPoint: .bottom)
             }
         }
         .background(Color.black)
+        .skydownCinematicArrival()
         .animation(reduceMotion ? nil : HomeCinemaFinishTokens.pressAnimation, value: pressed)
         .allowsHitTesting(false)
         .accessibilityHidden(true)

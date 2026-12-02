@@ -12,14 +12,12 @@ enum AppTypography {
 
         var postScriptName: String {
             switch self {
-            case .regular:
-                return "Syne-Regular"
-            case .medium:
-                return "Syne-Medium"
-            case .semibold:
-                return "Syne-SemiBold"
+            // SKYDOWN Deep: Bodoni Moda (as in the offer book) for editorial roles.
+            // ExtraBold stays the shared Syne poster face of the Home opening.
+            case .regular, .medium, .semibold:
+                return "SKYBodoni-Mid"
             case .bold:
-                return "Syne-Bold"
+                return "SKYBodoni-DisplayBold"
             case .extraBold:
                 return "Syne-ExtraBold"
             }
@@ -107,6 +105,11 @@ enum AppTypography {
         ("Syne-SemiBold", "ttf"),
         ("Syne-Bold", "ttf"),
         ("Syne-ExtraBold", "ttf"),
+        ("SKYBodoni-DisplayBold", "ttf"),
+        ("SKYBodoni-DisplayItalic", "ttf"),
+        ("SKYBodoni-Mid", "ttf"),
+        ("SKYBarlowCondensed-SemiBold", "ttf"),
+        ("SKYBarlowCondensed-Bold", "ttf"),
     ]
 
     static func configure() {
@@ -115,11 +118,19 @@ enum AppTypography {
     }
 
     static var heroEyebrow: Font {
-        displayFont(size: 12.5, relativeTo: .caption, weight: .bold)
+        labelFont(size: 14, relativeTo: .caption, postScriptName: "BarlowCondensed-Bold")
     }
 
     static var sectionEyebrow: Font {
-        displayFont(size: 11.5, relativeTo: .caption, weight: .semibold)
+        labelFont(size: 13, relativeTo: .caption, postScriptName: "BarlowCondensed-SemiBold")
+    }
+
+    /// Condensed camera-slate labels (Barlow Condensed), falling back to the system face.
+    private static func labelFont(size: CGFloat, relativeTo textStyle: Font.TextStyle, postScriptName: String) -> Font {
+        if UIFont(name: postScriptName, size: size) != nil {
+            return .custom(postScriptName, size: size, relativeTo: textStyle)
+        }
+        return .system(textStyle, design: .default).weight(.semibold)
     }
 
     static var heroTitle: Font {
@@ -132,8 +143,9 @@ enum AppTypography {
     static var cinemaEditorialTitle: Font {
         displayFont(size: SkydownCinemaTokens.editorialTitleSize, relativeTo: .largeTitle, weight: .bold)
     }
+    /// SKYDOWN Deep: the Home opening headline uses Bodoni Moda Display, like the offer book.
     static func cinemaEntryTitle(size: CGFloat) -> Font {
-        displayFont(size: size, relativeTo: .largeTitle, weight: .extraBold)
+        displayFont(size: size, relativeTo: .largeTitle, weight: .bold)
     }
 
     static var heroSubtitle: Font {
@@ -141,7 +153,7 @@ enum AppTypography {
     }
 
     static var sectionTitle: Font {
-        displayFont(size: 26, relativeTo: .title2, weight: .bold)
+        displayFont(size: 31, relativeTo: .title2, weight: .bold)
     }
 
     static var sectionHeadline: Font {
@@ -153,7 +165,7 @@ enum AppTypography {
     }
 
     static var cardTitle: Font {
-        displayFont(size: 20, relativeTo: .title3, weight: .semibold)
+        displayFont(size: 22, relativeTo: .title3, weight: .semibold)
     }
 
     /// Kompaktes Awergy-Brush-Label (Music-Katalog: Künstlernamen-Buttons).
@@ -171,6 +183,9 @@ enum AppTypography {
 
     static var buttonLabel: Font {
         interfaceFont(size: 14.2, relativeTo: .subheadline, weight: .semibold)
+    }
+    static var primaryAction: Font {
+        interfaceFont(size: 17, relativeTo: .body, weight: .semibold)
     }
 
     static var metricLabel: Font {

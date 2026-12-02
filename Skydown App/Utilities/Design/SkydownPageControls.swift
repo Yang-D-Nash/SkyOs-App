@@ -10,7 +10,7 @@ struct SkydownPageControls: View {
     var body: some View {
         HStack {
             Button { page = max(0, current - 1) } label: {
-                Image(systemName: "chevron.left").frame(minWidth: 44, minHeight: 44)
+                Image(systemName: "chevron.backward").frame(minWidth: SkydownActionTokens.minimumTarget, minHeight: SkydownActionTokens.minimumTarget)
             }
             .accessibilityLabel(AppLocalized.text("pagination.previous", fallback: "Previous page"))
             .disabled(current == 0)
@@ -20,7 +20,7 @@ struct SkydownPageControls: View {
                 .accessibilityLabel(AppLocalized.text("pagination.page", fallback: "Page") + " \(current + 1) / \(count)")
             Spacer()
             Button { page = min(count - 1, current + 1) } label: {
-                Image(systemName: "chevron.right").frame(minWidth: 44, minHeight: 44)
+                Image(systemName: "chevron.forward").frame(minWidth: SkydownActionTokens.minimumTarget, minHeight: SkydownActionTokens.minimumTarget)
             }
             .accessibilityLabel(AppLocalized.text("pagination.next", fallback: "Next page"))
             .disabled(current == count - 1)

@@ -10,7 +10,7 @@ struct DirectChatInboxRow: View {
     private var activityText: String {
         let calendar = Calendar.current
         if calendar.isDateInToday(chat.updatedAt) { return chat.updatedAt.formatted(date: .omitted, time: .shortened) }
-        if calendar.isDateInYesterday(chat.updatedAt) { return "Gestern" }
+        if calendar.isDateInYesterday(chat.updatedAt) { return AppLocalized.text("chat.inbox.yesterday", fallback: "Yesterday") }
         if calendar.component(.year, from: chat.updatedAt) != calendar.component(.year, from: Date()) {
             return chat.updatedAt.formatted(.dateTime.day().month(.abbreviated).year())
         }
@@ -18,9 +18,17 @@ struct DirectChatInboxRow: View {
     }
 
     private var status: String {
-        if chat.status == "blocked" { return "Blockiert" }
-        if chat.status == "pending" { return chat.incoming ? "Möchte mit dir schreiben" : "Wartet auf Annahme" }
-        return chat.status == "active" ? (hasDraft ? "Entwurf" : "") : "Status unbekannt"
+        if chat.status == "blocked" { return AppLocalized.text("chat.inbox.blocked", fallback: "Blocked") }
+        if chat.status == "pending" {
+            return chat.incoming ? AppLocalized.text("chat.inbox.request_incoming", fallback: "Wants to chat with you")
+                : AppLocalized.text("chat.inbox.request_outgoing", fallback: "Waiting for acceptance")
+        }
+        return chat.status == "active" ? (hasDraft ? AppLocalized.text("chat.inbox.draft", fallback: "Draft") : "")
+            : AppLocalized.text("chat.inbox.status_unknown", fallback: "Status unknown")
+    }
+    private var activityAccessibilityLabel: String {
+        String(format: AppLocalized.text("chat.inbox.last_activity", fallback: "Last activity: %@"),
+            chat.updatedAt.formatted(date: .abbreviated, time: .shortened))
     }
     private var detail: String { status.isEmpty ? "@\(chat.peer.handle)" : "\(status) · @\(chat.peer.handle)" }
     var body: some View {
@@ -39,13 +47,13 @@ struct DirectChatInboxRow: View {
                 if typeSize >= .xxxLarge {
                     Text(chat.peer.name).font(.headline).fixedSize(horizontal: false, vertical: true)
                     Text(activityText).font(.caption2).foregroundStyle(.secondary)
-                        .accessibilityLabel("Letzte Aktivität \(chat.updatedAt.formatted(date: .abbreviated, time: .shortened))")
+                        .accessibilityLabel(activityAccessibilityLabel)
                 } else { HStack(alignment: .firstTextBaseline) {
                     Text(chat.peer.name).font(.headline).lineLimit(2).layoutPriority(1)
                     Spacer(minLength: 8)
                     Text(activityText).fixedSize(horizontal: true, vertical: false)
                         .font(.caption2).foregroundStyle(.secondary)
-                        .accessibilityLabel("Letzte Aktivität \(chat.updatedAt.formatted(date: .abbreviated, time: .shortened))")
+                        .accessibilityLabel(activityAccessibilityLabel)
                 } }
                 Text(detail).font(.subheadline).lineLimit(typeSize.isAccessibilitySize ? nil : 2)
                     .foregroundStyle(hasDraft && chat.status == "active" ? AppColors.accent(for: scheme) : .secondary)

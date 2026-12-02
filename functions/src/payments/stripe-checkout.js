@@ -244,6 +244,7 @@ async function createAiSubscriptionCheckoutSession({
   plan,
   priceId,
   platform,
+  purchaseRequestID,
 }) {
   const normalizedUserId = nonEmptyString(userId);
   if (!normalizedUserId) {
@@ -294,6 +295,7 @@ async function createAiSubscriptionCheckoutSession({
   params.append("metadata[userId]", normalizedUserId);
   params.append("metadata[plan]", normalizedPlan);
   params.append("metadata[priceId]", normalizedPriceId);
+  if (purchaseRequestID) params.append("metadata[purchaseRequestID]", purchaseRequestID);
   params.append("subscription_data[metadata][type]", "ai_subscription");
   params.append("subscription_data[metadata][userId]", normalizedUserId);
   params.append("subscription_data[metadata][plan]", normalizedPlan);
@@ -303,6 +305,7 @@ async function createAiSubscriptionCheckoutSession({
     path: "checkout/sessions",
     secretKey,
     params,
+    idempotencyKey: purchaseRequestID ? `ai-sub:${normalizedUserId}:${purchaseRequestID}` : undefined,
   });
 
   const checkoutUrl = nonEmptyString(session?.url);

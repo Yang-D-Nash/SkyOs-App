@@ -1,86 +1,9 @@
 import Combine
 import CryptoKit
 import FirebaseAuth
-import FirebaseFunctions
 import StoreKit
 import UIKit
 
-struct NativeAISubscriptionProduct: Identifiable, Equatable {
-    let plan: UserQuotaPlan
-    let productID: String
-    let displayName: String
-    let displayPrice: String
-    let description: String
-
-    var id: UserQuotaPlan { plan }
-}
-
-enum NativeAISubscriptionPurchaseOutcome: Equatable {
-    case success(plan: UserQuotaPlan)
-    case pending
-    case cancelled
-}
-
-struct AISubscriptionSyncResult: Equatable {
-    let status: String
-    let plan: UserQuotaPlan?
-    let provider: String?
-    let currentPeriodEndEpochSeconds: Int?
-}
-
-protocol AISubscriptionSyncServicing {
-    func syncIOSSubscription(signedTransactions: [String]) async throws -> AISubscriptionSyncResult
-}
-
-enum AISubscriptionSyncError: LocalizedError {
-    case invalidResponse
-    case missingSignedTransaction
-    case missingCurrentUser
-    case missingWindowScene
-    case productNotConfigured
-
-    var errorDescription: String? {
-        switch self {
-        case .invalidResponse:
-            return "Das KI-Abo konnte serverseitig nicht bestaetigt werden."
-        case .missingSignedTransaction:
-            return "StoreKit hat keine signierte Transaktion geliefert."
-        case .missingCurrentUser:
-            return "Bitte melde dich an, bevor du ein KI-Abo startest."
-        case .missingWindowScene:
-            return "Die Abo-Verwaltung konnte gerade nicht geoeffnet werden."
-        case .productNotConfigured:
-            return "Der gewaehlte KI-Plan ist in StoreKit noch nicht fertig konfiguriert."
-        }
-    }
-}
-
-struct FirebaseAISubscriptionSyncService: AISubscriptionSyncServicing {
-    private let functions: Functions
-
-    init(functions: Functions = Functions.functions(region: "us-central1")) {
-        self.functions = functions
-    }
-
-    func syncIOSSubscription(signedTransactions: [String]) async throws -> AISubscriptionSyncResult {
-        let result = try await functions.invokeCallable(
-            "syncIosAiSubscriptionStatus",
-            payload: ["signedTransactions": signedTransactions]
-        )
-
-        guard let payload = result.data as? [String: Any],
-              let status = (payload["status"] as? String)?.trimmedNonEmpty else {
-            throw AISubscriptionSyncError.invalidResponse
-        }
-
-        return AISubscriptionSyncResult(
-            status: status,
-            plan: (payload["plan"] as? String)?.trimmedNonEmpty.flatMap { UserQuotaPlan(rawValue: $0) },
-            provider: (payload["provider"] as? String)?.trimmedNonEmpty,
-            currentPeriodEndEpochSeconds: (payload["currentPeriodEndEpochSeconds"] as? NSNumber)?.intValue
-        )
-    }
-}
 
 @MainActor
 final class NativeAISubscriptionStore: ObservableObject {
@@ -89,32 +12,75 @@ final class NativeAISubscriptionStore: ObservableObject {
     @Published private(set) var isSyncing = false
     @Published private(set) var activePurchasePlan: UserQuotaPlan?
     @Published private(set) var lastErrorMessage: String?
+    @Published private(set) var selectedPeriod: MembershipBillingPeriod = .monthly
+    @Published private(set) var recoveryState = MembershipRecoveryState()
+    private var hasSelectedPeriod = false
 
     private let paymentSettingsStore: PaymentMethodSettingsStore
     private let syncService: AISubscriptionSyncServicing
+    private let admission: MembershipPurchaseAdmissionServing
     private let onSubscriptionSynced: (@Sendable () async -> Void)?
     private var settingsCancellable: AnyCancellable?
     private var transactionUpdatesTask: Task<Void, Never>?
     private var currentConfig: NativeAISubscriptionConfig
-    private var loadedProductCatalog: [UserQuotaPlan: Product] = [:]
-    private var lastSyncedEntitlementSignature = ""
+    private var loadedProductCatalog: [String: Product] = [:]
+    private var actionGate = MembershipOperationGate()
+    private var configRevision = 0
+    private var productRevision = 0
+    private var authListener: AuthStateDidChangeListenerHandle?
+    private var observedUID: String?
+    private var accountRevision = 0
+    private let syncWindow = MembershipSyncWindow<AISubscriptionSyncResult>()
+    private var syncActivity: UUID?
+    private var lastRecoveryResult: AISubscriptionSyncResult?
+    private var recoveryContext: MembershipRecoveryContext? {
+        currentUserID.map { .init(accountID: $0, revision: "\(accountRevision)|\(configRevision)") }
+    }
+    private lazy var recoveryService = NativeMembershipRecoveryService(admission: admission, current: { [weak self] in self?.recoveryContext }, read: { [weak self] in
+        guard let self, let uid = self.currentUserID else { throw AISubscriptionSyncError.missingCurrentUser }
+        let origin = self.operationContext
+        return try await NativeAISubscriptionReceipts.collect(config: self.currentConfig, uid: uid,
+            isCurrent: { MembershipFlowPolicy.sameContext(origin, self.operationContext) })
+    }, send: { [weak self] proofs, uid in
+        guard let self, MembershipFlowPolicy.sameContext(uid, self.currentUserID ?? "") else { throw CancellationError() }
+        let result = try await self.syncSignedTransactions(proofs, forceEmptySync: false)
+        self.lastRecoveryResult = result; return result
+    })
+    private lazy var recovery: MembershipRecoveryStore = {
+        let store = MembershipRecoveryStore(service: recoveryService, current: { [weak self] in self?.recoveryContext },
+            binding: { try NativeAISubscriptionReceipts.accountToken($0).uuidString }, configured: { [weak self] in self?.currentConfig.productIDs ?? [] }, provider: "app_store")
+        store.onChange = { [weak self] in self?.recoveryState = $0 }; return store
+    }()
 
     init(
         paymentSettingsStore: PaymentMethodSettingsStore? = nil,
         syncService: AISubscriptionSyncServicing = FirebaseAISubscriptionSyncService(),
+        admission: MembershipPurchaseAdmissionServing = FirebaseMembershipPurchaseAdmission(),
         onSubscriptionSynced: (@Sendable () async -> Void)? = nil
     ) {
         self.paymentSettingsStore = paymentSettingsStore ?? .shared
         self.syncService = syncService
+        self.admission = admission
         self.onSubscriptionSynced = onSubscriptionSynced
         self.currentConfig = NativeAISubscriptionConfig(settings: self.paymentSettingsStore.settings)
+        self.selectedPeriod = currentConfig.defaultAnnual ? .yearly : .monthly
+        self.observedUID = Auth.auth().currentUser?.uid
+        authListener = Auth.auth().addStateDidChangeListener { [weak self] _, user in
+            Task { @MainActor in
+                guard let self, !MembershipFlowPolicy.sameContext(self.observedUID ?? "", user?.uid ?? "") else { return }
+                self.observedUID = user?.uid; self.accountRevision += 1; self.resetAccountContext()
+                await self.resumeOpenPurchases()
+            }
+        }
         observePaymentSettings()
         startTransactionUpdatesListenerIfNeeded()
+        Task { [weak self] in await self?.resumeOpenPurchases() }
     }
 
     deinit {
         settingsCancellable?.cancel()
         transactionUpdatesTask?.cancel()
+        if let authListener { Auth.auth().removeStateDidChangeListener(authListener) }
     }
 
     var isStorefrontReady: Bool {
@@ -122,28 +88,50 @@ final class NativeAISubscriptionStore: ObservableObject {
     }
 
     func product(for plan: UserQuotaPlan) -> NativeAISubscriptionProduct? {
-        products.first(where: { $0.plan == plan })
+        products.first(where: { $0.plan == plan && $0.period == selectedPeriod })
+    }
+    func selectPeriod(_ period: MembershipBillingPeriod) {
+        guard !isSyncing, !isLoadingProducts, activePurchasePlan == nil else { return }
+        hasSelectedPeriod = true; selectedPeriod = period
+    }
+    func reloadProducts() async {
+        guard !isSyncing, !isLoadingProducts, activePurchasePlan == nil else { return }
+        await refreshProductsIfNeeded(force: true)
     }
 
     func prepareStorefront(for user: User?) async {
+        let origin = operationContext
         await refreshProductsIfNeeded(force: false)
 
-        guard currentConfig.isStoreKitReady else {
+        guard !Task.isCancelled, origin == operationContext, currentUserID != nil, user?.id == currentUserID, currentConfig.hasProductMapping else {
             return
         }
 
-        let shouldForceEmptySync = user?.normalizedAISubscriptionProvider == "app_store"
-        do {
-            _ = try await synchronizeCurrentEntitlements(forceEmptySync: shouldForceEmptySync)
-        } catch {
-            lastErrorMessage = error.localizedDescription
-        }
+        await resumeOpenPurchases()
     }
 
-    func purchase(plan: UserQuotaPlan) async throws -> NativeAISubscriptionPurchaseOutcome {
-        await refreshProductsIfNeeded(force: false)
+    func resumeOpenPurchases(manual: Bool = false, foreground: Bool = false) async {
+        guard currentUserID != nil, activePurchasePlan == nil else { return }
+        guard currentConfig.hasProductMapping else { recoveryState = .init(phase: .review); return }
+        await recovery.resume(manual ? .manual : foreground ? .event : .automatic)
+    }
 
-        guard let product = loadedProductCatalog[plan] else {
+    func purchase(plan: UserQuotaPlan, accountRole: String?) async throws -> NativeAISubscriptionPurchaseOutcome {
+        guard currentUserID != nil else { throw AISubscriptionSyncError.missingCurrentUser }
+        guard MembershipFlowPolicy.mayPurchase(role: accountRole) else { throw AISubscriptionSyncError.managedAccount }
+        guard !isSyncing, let ticket = actionGate.begin(context: operationContext, id: UUID().uuidString) else { throw AISubscriptionSyncError.operationBusy }
+        guard let recoveryTicket = recovery.beginPurchase() else { _ = actionGate.end(ticket); throw AISubscriptionSyncError.accountReview }
+        activePurchasePlan = plan
+        defer {
+            if actionGate.end(ticket) { activePurchasePlan = nil }
+            recovery.endPurchase(recoveryTicket)
+            Task { [weak self] in await self?.resumeOpenPurchases() }
+        }
+        await refreshProductsIfNeeded(force: false)
+        try requireCurrent(ticket)
+
+        let chosenPeriod = selectedPeriod
+        guard currentConfig.isStoreKitReady, let id = currentConfig.productID(plan: plan, period: chosenPeriod), let product = loadedProductCatalog[id] else {
             throw AISubscriptionSyncError.productNotConfigured
         }
 
@@ -152,13 +140,18 @@ final class NativeAISubscriptionStore: ObservableObject {
         }
 
         let appAccountToken = try Self.deterministicAppAccountToken(for: currentUserID)
-        activePurchasePlan = plan
-        defer { activePurchasePlan = nil }
-
+        guard try await collectCurrentEntitlementJWS().isEmpty else { throw AISubscriptionSyncError.accountReview }
+        try requireCurrent(ticket)
+        let intent = MembershipPurchaseIntent(accountID: currentUserID, requestID: UUID().uuidString, provider: "app_store", plan: plan.rawValue,
+            period: chosenPeriod.rawValue, productID: product.id)
+        try await admission.reserve(intent)
+        try requireCurrent(ticket)
         let result = try await product.purchase(options: [.appAccountToken(appAccountToken)])
+        try requireCurrent(ticket)
         switch result {
         case .success(let verificationResult):
-            guard case .verified(let transaction) = verificationResult else {
+            guard case .verified(let transaction) = verificationResult,
+                  transaction.productID == product.id, transaction.appAccountToken == appAccountToken else {
                 throw AISubscriptionSyncError.missingSignedTransaction
             }
 
@@ -167,21 +160,46 @@ final class NativeAISubscriptionStore: ObservableObject {
                 throw AISubscriptionSyncError.missingSignedTransaction
             }
 
-            _ = try await syncSignedTransactions([jwsRepresentation], forceEmptySync: false)
-            await transaction.finish()
-            return .success(plan: plan)
+            let synced = try await syncSignedTransactions([jwsRepresentation], forceEmptySync: false)
+            try requireCurrent(ticket)
+            recovery.recordVerified(recoveryTicket, proofs: [jwsRepresentation], result: .init(status: synced.status, provider: synced.provider, plan: synced.plan?.rawValue))
+            if MembershipFlowPolicy.mayFinishReceipt(status: synced.status) { await transaction.finish() }
+            try requireCurrent(ticket)
+            if MembershipFlowPolicy.isActive(synced.status), let actualPlan = synced.plan, [.creator, .studio].contains(actualPlan) { return .success(plan: actualPlan) }
+            return .received(status: synced.status, plan: synced.plan)
         case .pending:
             return .pending
         case .userCancelled:
+            try await admission.cancel(intent)
+            try requireCurrent(ticket)
             return .cancelled
         @unknown default:
             throw AISubscriptionSyncError.invalidResponse
         }
     }
 
-    func restorePurchases(forceEmptySync: Bool = false) async throws {
+    @discardableResult func restorePurchases(forceEmptySync: Bool = false) async throws -> AISubscriptionSyncResult? {
+        guard currentConfig.hasProductMapping else { throw AISubscriptionSyncError.productNotConfigured }
+        guard currentUserID != nil else { throw AISubscriptionSyncError.missingCurrentUser }
+        guard !isSyncing, let ticket = actionGate.begin(context: operationContext, id: UUID().uuidString) else { throw AISubscriptionSyncError.operationBusy }
+        guard let restoreTicket = recovery.beginRestore() else { actionGate.end(ticket); throw AISubscriptionSyncError.operationBusy }
+        var restored = false
+        isSyncing = true
+        defer { if !restored { recovery.endPurchase(restoreTicket) }; if actionGate.end(ticket) { isSyncing = false } }
         try await AppStore.sync()
-        _ = try await synchronizeCurrentEntitlements(forceEmptySync: forceEmptySync)
+        try requireCurrent(ticket)
+        recovery.endPurchase(restoreTicket); restored = true
+        lastRecoveryResult = nil
+        await recovery.resume(.manual)
+        try requireCurrent(ticket)
+        switch recoveryState.phase {
+        case .retry, .review: throw AISubscriptionSyncError.accountReview
+        case .pending, .unresolved: return .init(status: recoveryState.phase.rawValue, plan: nil, provider: "app_store", currentPeriodEndEpochSeconds: nil)
+        case .none where forceEmptySync:
+            let result = try await syncSignedTransactions([], forceEmptySync: true)
+            try requireCurrent(ticket); return result
+        default: return lastRecoveryResult
+        }
     }
 
     func manageSubscriptions() async throws {
@@ -209,18 +227,20 @@ final class NativeAISubscriptionStore: ObservableObject {
         }
 
         currentConfig = updatedConfig
-        lastSyncedEntitlementSignature = ""
+        if !hasSelectedPeriod { selectedPeriod = updatedConfig.defaultAnnual ? .yearly : .monthly }
+        configRevision += 1; resetAccountContext()
 
         if !updatedConfig.isStoreKitReady {
-            stopTransactionUpdatesListener()
+            if !updatedConfig.hasProductMapping { stopTransactionUpdatesListener() }
             loadedProductCatalog = [:]
             products = []
             lastErrorMessage = nil
-            return
+            startTransactionUpdatesListenerIfNeeded(); await resumeOpenPurchases(); return
         }
 
         startTransactionUpdatesListenerIfNeeded()
         await refreshProductsIfNeeded(force: true)
+        await resumeOpenPurchases()
     }
 
     private func refreshProductsIfNeeded(force: Bool) async {
@@ -230,28 +250,29 @@ final class NativeAISubscriptionStore: ObservableObject {
             return
         }
 
-        guard force || loadedProductCatalog.keys.sortedByRawValue != currentConfig.productIDsByPlan.keys.sortedByRawValue else {
+        guard force || Set(loadedProductCatalog.keys) != currentConfig.productIDs else {
             return
         }
 
+        productRevision += 1; let revision = productRevision; let config = currentConfig
         isLoadingProducts = true
-        defer { isLoadingProducts = false }
+        defer { if revision == productRevision { isLoadingProducts = false } }
 
         do {
-            let productIDs = Array(currentConfig.productIDsByPlan.values)
+            let productIDs = Array(config.productIDs)
             let loadedProducts = try await Product.products(for: productIDs)
-            var catalog: [UserQuotaPlan: Product] = [:]
-
-            for product in loadedProducts {
-                if let plan = currentConfig.plan(for: product.id) {
-                    catalog[plan] = product
-                }
+            guard !Task.isCancelled, revision == productRevision, config == currentConfig else { return }
+            let available = loadedProducts.filter { config.matches($0) }
+            guard MembershipCatalogPolicy.safeGroups(available.map { $0.subscription?.subscriptionGroupID ?? "" }) else {
+                loadedProductCatalog = [:]; products = []; lastErrorMessage = "Storeangebote fehlen oder liegen nicht in einer gemeinsamen Abo-Gruppe. Konfiguration prüfen; kein Kauf gestartet."; return
             }
+            let catalog = Dictionary(uniqueKeysWithValues: available.map { ($0.id, $0) })
 
             loadedProductCatalog = catalog
             products = currentConfig.displayProducts(from: catalog)
             lastErrorMessage = nil
         } catch {
+            guard !Task.isCancelled, revision == productRevision, config == currentConfig else { return }
             loadedProductCatalog = [:]
             products = []
             lastErrorMessage = "StoreKit-Produkte konnten nicht geladen werden: \(error.localizedDescription)"
@@ -259,7 +280,7 @@ final class NativeAISubscriptionStore: ObservableObject {
     }
 
     private func startTransactionUpdatesListenerIfNeeded() {
-        guard currentConfig.isStoreKitReady, transactionUpdatesTask == nil else {
+        guard currentConfig.hasProductMapping, transactionUpdatesTask == nil else {
             return
         }
 
@@ -278,42 +299,32 @@ final class NativeAISubscriptionStore: ObservableObject {
     }
 
     private func handleTransactionUpdate(_ result: VerificationResult<Transaction>) async {
-        guard currentConfig.isStoreKitReady else {
+        guard currentConfig.hasProductMapping, currentUserID != nil else {
             return
         }
 
+        let origin = operationContext
         switch result {
         case .verified(let transaction):
             guard currentConfig.plan(for: transaction.productID) != nil,
+                  let uid = currentUserID, transaction.appAccountToken == (try? Self.deterministicAppAccountToken(for: uid)),
                   let jwsRepresentation = result.jwsRepresentation.trimmedNonEmpty else {
                 return
             }
 
-            do {
-                _ = try await syncSignedTransactions([jwsRepresentation], forceEmptySync: false)
-                await transaction.finish()
-            } catch {
-                lastErrorMessage = error.localizedDescription
-            }
+            _ = jwsRepresentation
+            guard origin == operationContext else { return }
+            await recovery.resume(.event)
         case .unverified:
             lastErrorMessage = "Eine StoreKit-Transaktion konnte nicht verifiziert werden."
         }
-    }
-
-    private func synchronizeCurrentEntitlements(forceEmptySync: Bool) async throws -> AISubscriptionSyncResult? {
-        let signedTransactions = await collectCurrentEntitlementJWS()
-        if signedTransactions.isEmpty && !forceEmptySync {
-            return nil
-        }
-
-        return try await syncSignedTransactions(signedTransactions, forceEmptySync: forceEmptySync)
     }
 
     private func syncSignedTransactions(
         _ signedTransactions: [String],
         forceEmptySync: Bool
     ) async throws -> AISubscriptionSyncResult {
-        guard currentConfig.isStoreKitReady else {
+        guard currentConfig.hasProductMapping else {
             throw AISubscriptionSyncError.productNotConfigured
         }
 
@@ -326,48 +337,43 @@ final class NativeAISubscriptionStore: ObservableObject {
         }
 
         let signature = ([currentUserID] + signedTransactions.sorted()).joined(separator: "|")
-        if signature == lastSyncedEntitlementSignature && !forceEmptySync {
-            return AISubscriptionSyncResult(
-                status: "cached",
-                plan: nil,
-                provider: nil,
-                currentPeriodEndEpochSeconds: nil
-            )
-        }
-
-        isSyncing = true
-        defer { isSyncing = false }
-
-        let result = try await syncService.syncIOSSubscription(signedTransactions: signedTransactions)
-        lastSyncedEntitlementSignature = signature
+        let origin = operationContext
+        let ownsWindow = !syncWindow.isRunning; let activity = UUID()
+        if ownsWindow { isSyncing = true; syncActivity = activity }
+        defer { if ownsWindow, syncActivity == activity { syncActivity = nil; isSyncing = false } }
+        let result = try await syncWindow.run(context: origin, signature: signature, current: { self.operationContext },
+            send: { try await self.syncService.syncIOSSubscription(signedTransactions: signedTransactions) })
+        guard !Task.isCancelled, origin == operationContext else { throw CancellationError() }
         lastErrorMessage = nil
-        if let onSubscriptionSynced {
+        if ownsWindow, let onSubscriptionSynced {
             await onSubscriptionSynced()
         }
+        guard !Task.isCancelled, origin == operationContext else { throw CancellationError() }
         return result
     }
 
-    private func collectCurrentEntitlementJWS() async -> [String] {
-        guard currentConfig.isStoreKitReady else {
-            return []
-        }
-
-        var signedTransactions: [String] = []
-        for await result in Transaction.currentEntitlements {
-            guard case .verified(let transaction) = result,
-                  currentConfig.plan(for: transaction.productID) != nil,
-                  let jwsRepresentation = result.jwsRepresentation.trimmedNonEmpty else {
-                continue
-            }
-
-            signedTransactions.append(jwsRepresentation)
-        }
-
-        return signedTransactions
+    private func collectCurrentEntitlementJWS() async throws -> [String] {
+        let origin = operationContext
+        guard let uid = currentUserID else { throw AISubscriptionSyncError.missingCurrentUser }
+        return try await NativeAISubscriptionReceipts.collect(config: currentConfig, uid: uid,
+            isCurrent: { MembershipFlowPolicy.sameContext(origin, self.operationContext) }).receipts.map(\.proof)
     }
 
     private var currentUserID: String? {
         Auth.auth().currentUser?.uid.trimmedNonEmpty
+    }
+    private var operationContext: String {
+        guard let uid = currentUserID else { return "" }
+        return "\(uid)|\(accountRevision)|\(configRevision)"
+    }
+    private func requireCurrent(_ ticket: MembershipOperationGate.Ticket) throws {
+        guard !Task.isCancelled, actionGate.accepts(ticket, context: operationContext) else { throw CancellationError() }
+    }
+    private func resetAccountContext() {
+        actionGate.invalidate(); productRevision += 1; activePurchasePlan = nil
+        syncWindow.invalidate(); syncActivity = nil
+        isSyncing = false; isLoadingProducts = false; lastErrorMessage = nil
+        lastRecoveryResult = nil; recovery.invalidate(); recoveryService.invalidate()
     }
 
     private var currentWindowScene: UIWindowScene? {
@@ -390,98 +396,10 @@ final class NativeAISubscriptionStore: ObservableObject {
     }
 
     private static func deterministicAppAccountToken(for userID: String) throws -> UUID {
-        guard let namespace = UUID(uuidString: "8fadb2be-b2a4-4cd4-b17d-7aa3c3ddf4e5") else {
-            throw AISubscriptionSyncError.invalidResponse
-        }
-
-        var data = Data()
-        var namespaceBytes = namespace.uuid
-        withUnsafeBytes(of: &namespaceBytes) { data.append(contentsOf: $0) }
-        data.append(contentsOf: userID.utf8)
-
-        let digest = Insecure.SHA1.hash(data: data)
-        var bytes = Array(digest.prefix(16))
-        bytes[6] = (bytes[6] & 0x0F) | 0x50
-        bytes[8] = (bytes[8] & 0x3F) | 0x80
-
-        return UUID(uuid: (
-            bytes[0], bytes[1], bytes[2], bytes[3],
-            bytes[4], bytes[5], bytes[6], bytes[7],
-            bytes[8], bytes[9], bytes[10], bytes[11],
-            bytes[12], bytes[13], bytes[14], bytes[15]
-        ))
+        try NativeAISubscriptionReceipts.accountToken(userID)
     }
 }
 
-private struct NativeAISubscriptionConfig: Equatable {
-    let isEnabled: Bool
-    let creatorProductID: String
-    let studioProductID: String
-    let appleAppID: String
-
-    init(settings: PaymentMethodSettings) {
-        let aiSubscriptions = settings.aiSubscriptions
-        let configuredCreatorProductID = aiSubscriptions.iosCreatorProductID.trimmed
-        let configuredStudioProductID = aiSubscriptions.iosStudioProductID.trimmed
-        let configuredAppleAppID = aiSubscriptions.iosAppAppleID.trimmed
-
-        self.creatorProductID = configuredCreatorProductID.isEmpty
-            ? "com.skydown.ai.creator"
-            : configuredCreatorProductID
-        self.studioProductID = configuredStudioProductID.isEmpty
-            ? "com.skydown.ai.studio"
-            : configuredStudioProductID
-        self.appleAppID = configuredAppleAppID.isEmpty
-            ? "6761268946"
-            : configuredAppleAppID
-        self.isEnabled = aiSubscriptions.enabled || aiSubscriptions.isIOSConfigured
-    }
-
-    var isStoreKitReady: Bool {
-        isEnabled &&
-        !creatorProductID.isEmpty &&
-        !studioProductID.isEmpty &&
-        !appleAppID.isEmpty
-    }
-
-    var productIDsByPlan: [UserQuotaPlan: String] {
-        var values: [UserQuotaPlan: String] = [:]
-        if !creatorProductID.isEmpty {
-            values[.creator] = creatorProductID
-        }
-        if !studioProductID.isEmpty {
-            values[.studio] = studioProductID
-        }
-        return values
-    }
-
-    func plan(for productID: String) -> UserQuotaPlan? {
-        productIDsByPlan.first(where: { $0.value == productID })?.key
-    }
-
-    func displayProducts(from catalog: [UserQuotaPlan: Product]) -> [NativeAISubscriptionProduct] {
-        let orderedPlans: [UserQuotaPlan] = [.creator, .studio]
-        return orderedPlans.compactMap { plan in
-            guard let product = catalog[plan] else {
-                return nil
-            }
-
-            return NativeAISubscriptionProduct(
-                plan: plan,
-                productID: product.id,
-                displayName: product.displayName,
-                displayPrice: product.displayPrice,
-                description: product.description
-            )
-        }
-    }
-}
-
-private extension Collection where Element == UserQuotaPlan {
-    var sortedByRawValue: [UserQuotaPlan] {
-        sorted { $0.rawValue < $1.rawValue }
-    }
-}
 
 private extension String {
     var trimmed: String {

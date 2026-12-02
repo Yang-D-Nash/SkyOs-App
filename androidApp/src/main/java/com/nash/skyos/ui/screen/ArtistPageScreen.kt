@@ -251,7 +251,10 @@ fun ArtistPageScreen(
         com.nash.skyos.ui.component.NativeVideoMediaOwnershipLifecycle(heroVideoPlayer, heroOwnerKey,
             heroContextIsCurrent, capture = { heroVideoRequested = false }, isMediaVisible = heroVideoRequested && mediaIsVisible)
     }
-    fun pauseHeroForHandoff() { if (heroPlayerAlive.get()) heroVideoPlayer.pause(); if (!heroAutoplayAllowed) heroVideoRequested = false }
+    fun pauseHeroForHandoff() {
+        if (heroPlayerAlive.get()) { heroVideoPlayer.pause() }
+        if (!heroAutoplayAllowed) { heroVideoRequested = false }
+    }
 
     val nicmaStudioPage = remember(pages) {
         ArtistPagesStore.pageFor(ArtistPageBrand.Nicma, "NICMA STUDIO")
@@ -1083,6 +1086,7 @@ fun ArtistPageScreen(
     selectedYouTubeItem?.let { item ->
         YouTubePlayerDialog(
             item = item,
+            originArtist = displayPage.artistName,
             onDismiss = { selectedYouTubeItem = null },
             onOpenExternal = { url -> musicPreview.pause(); openExternalLink(context, url) },
         )

@@ -2,6 +2,7 @@ package com.nash.skyos.ui.component
 
 import androidx.compose.runtime.Composable
 import com.nash.skyos.data.AiMembershipUiState
+import com.nash.skyos.data.membershipOffer
 
 /** Price/read/verification feedback only; never confirms payment or grants an entitlement. */
 @Composable
@@ -15,7 +16,7 @@ fun AiMembershipFeedback(state: AiMembershipUiState) {
             body = state.errorMessage + "\n\nPrüfe Store und Kontostatus, bevor du einen Kauf oder eine Wiederherstellung wiederholst.", tone = SkydownFeedbackTone.Error)
         state.successMessage.isNotBlank() -> SkydownPremiumStatePanel(title = "Rückmeldung zum Abo",
             body = state.successMessage + "\n\nVerbindlich bleibt der geprüfte Kontostatus.")
-        state.products.none { if (state.selectedAnnual) it.yearly != null else it.monthly != null } ->
+        state.products.none { (if (state.selectedAnnual) it.yearly else it.monthly)?.membershipOffer(state.selectedAnnual) != null } ->
             SkydownPremiumStatePanel(title = "Gewählte Laufzeit noch nicht verfügbar",
                 body = "Für diese Laufzeit liegt derzeit kein Store-Angebot vor. Prüfe die andere Laufzeit oder versuche es später erneut.", tone = SkydownFeedbackTone.Warning)
     }

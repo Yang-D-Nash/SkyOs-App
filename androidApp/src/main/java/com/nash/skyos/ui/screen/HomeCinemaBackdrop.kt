@@ -20,6 +20,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.runtime.getValue
 import com.nash.skyos.ui.component.rememberSkydownReduceMotion
 import com.nash.skyos.ui.component.SkydownMotionTokens
+import com.nash.skyos.ui.component.skydownCinematicArrival
 
 internal object HomeCinemaLightTokens {
     const val warmX = 0.82f
@@ -27,10 +28,12 @@ internal object HomeCinemaLightTokens {
     const val coolX = 0.10f
     const val coolY = 0.42f
     const val radiusScale = 0.75f
-    const val warmOpacity = 0.32f
-    const val coolOpacity = 0.22f
-    const val pressedWarmOpacity = 0.48f
-    const val pressedCoolOpacity = 0.32f
+    const val warmOpacity = 0.18f
+    const val coolOpacity = 0.14f
+    const val pressedWarmOpacity = 0.30f
+    const val pressedCoolOpacity = 0.22f
+    const val readingKnee = 0.48f
+    const val readingInk = 0.46f
 }
 
 /** Own photograph, not a tiny album thumbnail. White ink uses the same protected scrim as iOS. */
@@ -50,7 +53,7 @@ internal fun HomeCinemaBackdrop(
         val uri = java.net.URI(raw)
         uri.scheme == "https" && !uri.host.isNullOrBlank() && uri.userInfo == null
     }.getOrDefault(false) }
-    Box(modifier.background(Color.Black)) {
+    Box(modifier.background(Color.Black).skydownCinematicArrival()) {
         if (remote == null) {
             Image(fallback, contentDescription = null, contentScale = ContentScale.Crop,
                 modifier = Modifier.matchParentSize())
@@ -73,7 +76,8 @@ internal fun HomeCinemaBackdrop(
         lightWorld()
         Box(Modifier.matchParentSize().background(Brush.verticalGradient(
             0f to Color.Black.copy(alpha = 0.55f), 0.28f to Color.Black.copy(alpha = 0.10f),
-            0.38f to Color.Black.copy(alpha = 0.62f), 0.70f to Color.Black.copy(alpha = 0.82f),
+            HomeCinemaLightTokens.readingKnee to Color.Black.copy(alpha = HomeCinemaLightTokens.readingInk),
+            0.72f to Color.Black.copy(alpha = 0.82f),
             1f to Color.Black.copy(alpha = 0.96f))))
     }
 }

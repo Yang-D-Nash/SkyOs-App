@@ -213,26 +213,6 @@ final class FirestorePaymentMethodSettingsService: PaymentMethodSettingsServicin
                 "bankName": settings.bankTransfer.bankName.trimmed,
                 "paymentInstructions": settings.bankTransfer.paymentInstructions.trimmed
             ],
-            "aiSubscriptions": [
-                "enabled": settings.aiSubscriptions.enabled,
-                "creatorPriceId": settings.aiSubscriptions.creatorPriceID.trimmed,
-                "studioPriceId": settings.aiSubscriptions.studioPriceID.trimmed,
-                "iosCreatorProductId": settings.aiSubscriptions.iosCreatorProductID.trimmed,
-                "iosStudioProductId": settings.aiSubscriptions.iosStudioProductID.trimmed,
-                "iosAppAppleId": settings.aiSubscriptions.iosAppAppleID.trimmed,
-                "androidCreatorProductId": settings.aiSubscriptions.androidCreatorProductID.trimmed,
-                "androidStudioProductId": settings.aiSubscriptions.androidStudioProductID.trimmed,
-                "iosCreatorYearlyProductId": settings.aiSubscriptions.iosCreatorYearlyProductID.trimmed,
-                "iosStudioYearlyProductId": settings.aiSubscriptions.iosStudioYearlyProductID.trimmed,
-                "androidCreatorYearlyProductId": settings.aiSubscriptions.androidCreatorYearlyProductID.trimmed,
-                "androidStudioYearlyProductId": settings.aiSubscriptions.androidStudioYearlyProductID.trimmed,
-                "annualDiscountCopy": settings.aiSubscriptions.annualDiscountCopy.trimmed,
-                "planOrder": settings.aiSubscriptions.planOrder,
-                "defaultAnnualToggle": settings.aiSubscriptions.defaultAnnualToggle,
-                "highlightedPlan": settings.aiSubscriptions.highlightedPlan.trimmed,
-                "warningThresholdPercent": settings.aiSubscriptions.warningThresholdPercent,
-                "criticalThresholdPercent": settings.aiSubscriptions.criticalThresholdPercent
-            ],
             "updatedAt": FieldValue.serverTimestamp()
         ]
     }

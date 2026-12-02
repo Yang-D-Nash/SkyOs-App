@@ -7,7 +7,6 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -17,7 +16,6 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -31,12 +29,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
-import coil3.compose.AsyncImage
 import com.nash.skyos.data.ArtistPagesStore
 
 /** iOS MusicArtistSelector dimensions and selection semantics. */
@@ -77,10 +73,8 @@ fun MusicArtistRail(artists: List<String>, selectedArtist: String, onSelect: (St
                     .semantics { selected = chosen }) {
                 Column(modifier = Modifier.padding(10.dp).width(132.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Box(modifier = Modifier.size(112.dp).clip(RoundedCornerShape(14.dp)), contentAlignment = Alignment.Center) {
-                        Icon(Icons.Default.MusicNote, contentDescription = null)
                         val image = page?.profileImageURL?.takeIf { it.isNotBlank() } ?: page?.heroImageURL
-                        if (!image.isNullOrBlank()) AsyncImage(model = image, contentDescription = null,
-                            modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                        MusicArtworkThumbnail(url = image, modifier = Modifier.matchParentSize())
                         if (chosen) Surface(shape = androidx.compose.foundation.shape.CircleShape,
                             color = MaterialTheme.colorScheme.surface,
                             modifier = Modifier.align(Alignment.BottomEnd).padding(6.dp)) {

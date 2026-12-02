@@ -98,8 +98,7 @@ internal fun YouTubeResumeWebPlayer(videoID: String, modifier: Modifier = Modifi
                     if (request?.isForMainFrame == true && (response?.statusCode ?: 0) >= 400) controller.fail()
                 }
                 override fun onRenderProcessGone(view: WebView?, detail: RenderProcessGoneDetail?): Boolean {
-                    controller.fail()
-                    view?.let(controller::release)
+                    view?.let(controller::rendererGone)
                     return true
                 }
             }

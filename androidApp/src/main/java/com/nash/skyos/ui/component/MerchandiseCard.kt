@@ -45,6 +45,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.nash.skyos.R
+import com.nash.skyos.ui.theme.SkydownListTitleTextStyle
+import com.nash.skyos.ui.theme.SkydownPrimaryActionTextStyle
 import com.skydown.shared.model.MerchandiseItem
 import com.skydown.shared.model.hasCuratedMerchCategory
 import com.skydown.shared.model.merchCategorySubtitle
@@ -213,15 +215,13 @@ fun MerchandiseCard(
 
                 Text(
                     text = item.name,
-                    style = MaterialTheme.typography.titleMedium,
+                    style = SkydownListTitleTextStyle,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurface,
-                    maxLines = if (largeText) Int.MAX_VALUE else 2,
-                    overflow = TextOverflow.Ellipsis,
                 )
                 Text(
                     text = formattedPrice,
-                    style = MaterialTheme.typography.titleMedium,
+                    style = SkydownPrimaryActionTextStyle,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.primary,
                 )
@@ -273,7 +273,7 @@ fun MerchandiseCard(
             .heightIn(min = SkydownActionTokens.minimumTarget).testTag("shop.product.choose_options")) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Default.Tune, contentDescription = null)
-                Text("Farbe, Größe & Anzahl wählen", style = MaterialTheme.typography.labelLarge)
+                Text(stringResource(R.string.shop_product_choose_options), style = MaterialTheme.typography.labelLarge)
             }
         }
     }

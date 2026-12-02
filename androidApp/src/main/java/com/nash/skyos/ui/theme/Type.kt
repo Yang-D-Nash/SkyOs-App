@@ -8,14 +8,22 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import com.nash.skyos.R
+import com.nash.skyos.ui.component.SkydownCinemaTokens
 
+/** SKYDOWN Deep: Bodoni Moda (as in the offer book); ExtraBold stays the shared Syne poster face. */
 private val SyneTitleFontFamily = FontFamily(
-    Font(R.font.syne_regular, FontWeight.Normal),
-    Font(R.font.syne_medium, FontWeight.Medium),
-    Font(R.font.syne_semibold, FontWeight.SemiBold),
-    Font(R.font.syne_bold, FontWeight.Bold),
+    Font(R.font.sky_bodoni_mid, FontWeight.Normal),
+    Font(R.font.sky_bodoni_mid, FontWeight.Medium),
+    Font(R.font.sky_bodoni_mid, FontWeight.SemiBold),
+    Font(R.font.sky_bodoni_display_bold, FontWeight.Bold),
     Font(R.font.syne_extrabold, FontWeight.ExtraBold),
     Font(R.font.syne_extrabold, FontWeight.Black),
+)
+
+/** Condensed camera-slate labels, same files as Swift `BarlowCondensed-*`. */
+private val SkydownLabelFontFamily = FontFamily(
+    Font(R.font.sky_barlow_condensed_semibold, FontWeight.SemiBold),
+    Font(R.font.sky_barlow_condensed_bold, FontWeight.Bold),
 )
 
 private val AwergyDisplayFontFamily = FontFamily(
@@ -25,12 +33,17 @@ private val AwergyDisplayFontFamily = FontFamily(
 private val TightPlatformStyle = PlatformTextStyle(includeFontPadding = false)
 
 val SkydownHeroEyebrowTextStyle = TextStyle(
-    fontFamily = SyneTitleFontFamily,
+    fontFamily = SkydownLabelFontFamily,
     fontWeight = FontWeight.Bold,
-    fontSize = 12.5.sp,
+    fontSize = 14.sp,
     lineHeight = 15.sp,
     letterSpacing = 2.4.sp,
     platformStyle = TightPlatformStyle,
+)
+
+val SkydownSectionEyebrowTextStyle = TextStyle(
+    fontFamily = SkydownLabelFontFamily, fontWeight = FontWeight.SemiBold,
+    fontSize = 13.sp, lineHeight = 16.sp, letterSpacing = 1.6.sp, platformStyle = TightPlatformStyle,
 )
 
 val SkydownHeroTitleTextStyle = TextStyle(
@@ -89,8 +102,8 @@ val SkydownBodyCaptionTextStyle = TextStyle(
 val SkydownCardTitleTextStyle = TextStyle(
     fontFamily = SyneTitleFontFamily,
     fontWeight = FontWeight.SemiBold,
-    fontSize = 20.sp,
-    lineHeight = 25.sp,
+    fontSize = 22.sp,
+    lineHeight = 27.sp,
     letterSpacing = 0.sp,
     platformStyle = TightPlatformStyle,
 )
@@ -98,11 +111,27 @@ val SkydownCardTitleTextStyle = TextStyle(
 val SkydownSectionTitleTextStyle = TextStyle(
     fontFamily = SyneTitleFontFamily,
     fontWeight = FontWeight.Bold,
-    fontSize = 26.sp,
-    lineHeight = 30.sp,
+    fontSize = 31.sp,
+    lineHeight = 35.sp,
     letterSpacing = 0.sp,
     platformStyle = TightPlatformStyle,
 )
+
+/** The same Syne editorial role as Swift AppTypography.cinemaEditorialTitle. */
+internal val SkydownCinemaEditorialTextStyle = SkydownSectionTitleTextStyle.copy(
+    fontSize = SkydownCinemaTokens.editorialTitleSize.sp, lineHeight = 52.sp,
+)
+val SkydownPrimaryActionTextStyle = TextStyle(
+    fontFamily = FontFamily.Default, fontWeight = FontWeight.SemiBold,
+    fontSize = 17.sp, lineHeight = 22.sp, platformStyle = TightPlatformStyle,
+)
+/** Native interface section role, matching Swift AppTypography.sectionHeadline. */
+val SkydownSectionHeadlineTextStyle = SkydownPrimaryActionTextStyle.copy(fontSize = 18.5.sp, lineHeight = 24.sp)
+val SkydownListTitleTextStyle = TextStyle(
+    fontFamily = FontFamily.Default, fontWeight = FontWeight.SemiBold,
+    fontSize = 16.2.sp, lineHeight = 21.sp, platformStyle = TightPlatformStyle,
+)
+val SkydownListMetaTextStyle = SkydownBodyCaptionTextStyle.copy(fontSize = 12.8.sp, lineHeight = 17.sp)
 
 val SkydownPanelTitleTextStyle = TextStyle(
     fontFamily = SyneTitleFontFamily,

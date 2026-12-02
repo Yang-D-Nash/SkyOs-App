@@ -9,6 +9,7 @@ extension String {
             .trimmingCharacters(in: CharacterSet(charactersIn: "-"))
     }
     var adminDouble: Double? { Double(replacingOccurrences(of: ",", with: ".").trimmedAdmin) }
+    var adminNonNegativeAmount: Double? { adminDouble.flatMap { $0.isFinite && $0 >= 0 ? $0 : nil } }
     /// Mirrors existing editor guards; empty optional values remain unknown, not zero.
     var adminMoneyInputError: String? {
         guard !trimmedAdmin.isEmpty else { return nil }

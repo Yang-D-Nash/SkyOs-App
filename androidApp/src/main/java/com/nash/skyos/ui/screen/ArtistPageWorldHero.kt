@@ -18,6 +18,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDownward
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -38,13 +39,13 @@ import com.nash.skyos.ui.component.SkydownAtmosphereWorld
 import com.nash.skyos.ui.component.SkydownCinemaTokens
 import com.nash.skyos.ui.component.SkydownUiTokens
 import com.nash.skyos.ui.component.SkydownWorldPhoto
+import com.nash.skyos.ui.component.SkydownImageTintWash
+import com.nash.skyos.ui.component.rememberSkydownImageTint
 import com.nash.skyos.ui.component.SkydownPhotoArtDirection
-import com.nash.skyos.ui.component.SkydownLottieAccent
-import com.nash.skyos.ui.component.SkydownLottieCue
-import com.nash.skyos.ui.component.palette
+import com.nash.skyos.ui.component.skydownCinematicArrival
 import com.nash.skyos.ui.component.normalizedHeroComparisonText
-import com.nash.skyos.ui.theme.SkydownSectionTitleTextStyle
-import com.nash.skyos.ui.theme.skydownIsDarkPalette
+import com.nash.skyos.ui.theme.SkydownCinemaEditorialTextStyle
+import com.nash.skyos.ui.theme.SkydownBodyCaptionTextStyle
 
 /** Decorative photograph and unmixed artist identity; footer actions remain independent. */
 @Composable
@@ -70,17 +71,26 @@ internal fun ArtistPageWorldHero(
     BoxWithConstraints(modifier = modifier.fillMaxWidth()) {
         val stackedIdentity = maxWidth < 360.dp || LocalDensity.current.fontScale >= 1.3f
         if (remoteImage != null) {
-            // Fixed decoration bounds: expanded copy never stretches the photo's mask.
-            SkydownWorldPhoto(
-                world = SkydownAtmosphereWorld.Music,
-                artDirection = SkydownPhotoArtDirection.Artist,
-                backgroundImageUrl = remoteImage,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height((if (largeText) SkydownCinemaTokens.worldPhotoAccessibleHeight
-                        else SkydownCinemaTokens.worldPhotoHeight).dp)
-                    .align(Alignment.TopCenter),
+            val photoHeight = if (largeText) SkydownCinemaTokens.portraitPhotoAccessibleHeight
+                else SkydownCinemaTokens.portraitPhotoHeight
+            // Like Apple Music: the photograph's own tone colours the page beneath it.
+            SkydownImageTintWash(
+                tint = rememberSkydownImageTint(remoteImage),
+                modifier = Modifier.fillMaxWidth().height((photoHeight * 1.5f).dp).align(Alignment.TopCenter),
             )
+            // Fixed decoration bounds: expanded copy never stretches the photo's mask.
+            key(artistName) {
+                SkydownWorldPhoto(
+                    world = SkydownAtmosphereWorld.Music,
+                    artDirection = SkydownPhotoArtDirection.Portrait,
+                    backgroundImageUrl = remoteImage,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height((if (largeText) SkydownCinemaTokens.portraitPhotoAccessibleHeight
+                            else SkydownCinemaTokens.portraitPhotoHeight).dp)
+                        .align(Alignment.TopCenter).skydownCinematicArrival(),
+                )
+            }
         }
         Column(
             modifier = Modifier
@@ -88,7 +98,8 @@ internal fun ArtistPageWorldHero(
                 .padding(horizontal = SkydownCinemaTokens.worldStagePadding.dp)
                 // Artist photography recedes before the opaque identity/avatar reading plane.
                 .padding(top = if (remoteImage != null) {
-                    if (largeText) 96.dp else 160.dp
+                    (if (largeText) SkydownCinemaTokens.portraitAccessibleReadingTop
+                        else SkydownCinemaTokens.portraitReadingTop).dp
                 } else SkydownCinemaTokens.worldStagePadding.dp,
                     bottom = SkydownCinemaTokens.worldStagePadding.dp),
             verticalArrangement = Arrangement.spacedBy(SkydownCinemaTokens.worldStageSpacing.dp),
@@ -97,14 +108,10 @@ internal fun ArtistPageWorldHero(
                 modifier = Modifier.fillMaxWidth(),
                 verticalArrangement = Arrangement.spacedBy(SkydownCinemaTokens.worldStageSpacing.dp),
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingCompact)) {
-                    SkydownLottieAccent(SkydownLottieCue.Horizon,
-                        SkydownAtmosphereWorld.Music.palette(MaterialTheme.colorScheme.skydownIsDarkPalette()).key,
-                        Modifier.size(width = 44.dp, height = 12.dp))
-                    if (metaLine.isNotBlank()) Text(metaLine, style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
-                }
+                com.nash.skyos.ui.component.SkydownCinemaHorizon(world = SkydownAtmosphereWorld.Music)
+                // SKYDOWN Deep: camera-slate meta line.
+                if (metaLine.isNotBlank()) Text(metaLine.uppercase(), style = com.nash.skyos.ui.theme.SkydownHeroEyebrowTextStyle,
+                    letterSpacing = 3.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 if (stackedIdentity) {
                     Column(verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingComfortable)) {
                         ArtistIdentityAvatar(profileImageUrl, artistName)
@@ -152,10 +159,7 @@ private fun ArtistIdentityCopy(
     ) {
         Text(
             text = artistName,
-            style = SkydownSectionTitleTextStyle.copy(
-                fontSize = SkydownCinemaTokens.editorialTitleSize.sp,
-                lineHeight = 44.sp,
-            ),
+            style = SkydownCinemaEditorialTextStyle,
             color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.semantics { heading() },
         )
@@ -168,8 +172,7 @@ private fun ArtistIdentityCopy(
         if (!latestReleaseText.isNullOrBlank()) {
             Text(
                 text = latestReleaseText,
-                style = MaterialTheme.typography.labelMedium,
-                fontWeight = FontWeight.Bold,
+            style = SkydownBodyCaptionTextStyle,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }

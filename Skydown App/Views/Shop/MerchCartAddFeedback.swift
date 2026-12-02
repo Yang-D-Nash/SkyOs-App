@@ -22,12 +22,12 @@ struct MerchCartAddFeedback: View {
                         active: confirmationPolicy.allowsAnimation(isAdded: true))
                         .frame(width: 20, height: 20)
                     Text(AppLocalized.text("shop.cart.add.success.title", fallback: "Im Warenkorb"))
-                        .font(.subheadline.weight(.bold))
+                        .font(AppTypography.listTitle)
                         .foregroundStyle(AppColors.accent(for: colorScheme))
                 }
                 Text(AppLocalized.text("shop.cart.add.success.detail",
                      fallback: "Deine Auswahl ist gespeichert. Bezahlt wird erst im Checkout."))
-                    .font(.caption)
+                    .font(AppTypography.bodyCaption)
                     .foregroundStyle(AppColors.secondaryText(for: colorScheme))
                     .fixedSize(horizontal: false, vertical: true)
                 VStack(spacing: SkydownLayout.stackSpacingPill) {
@@ -50,9 +50,9 @@ struct MerchCartAddFeedback: View {
                     SkydownLottieAccent(kind: .attention, tint: AppColors.error(for: colorScheme))
                         .frame(width: 20, height: 20)
                     Text(AppLocalized.text("shop.cart.add.failure.title", fallback: "Nicht hinzugefügt"))
-                        .font(.subheadline.weight(.bold))
+                        .font(AppTypography.listTitle)
                 }
-                Text(message).font(.caption).fixedSize(horizontal: false, vertical: true)
+                Text(message).font(AppTypography.bodyCaption).fixedSize(horizontal: false, vertical: true)
                 SkydownBrandActionButton(
                     title: AppLocalized.text("shop.cart.add.action.open_cart", fallback: "Zum Warenkorb"),
                     systemImage: "cart", accent: AppColors.accent(for: colorScheme),

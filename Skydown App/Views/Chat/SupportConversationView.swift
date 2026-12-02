@@ -6,8 +6,17 @@ struct SupportConversationView: View {
     @StateObject private var store: SupportConversationStore
     @State private var draft = ""
     @State private var sending = false
+    @State private var pendingLeave: ChatWorkspaceLeaveRequest?
     @Environment(\.colorScheme) private var scheme
     @Environment(\.dismiss) private var dismiss
+    private var context: ChatWorkspaceContext { .init(id: item.id, accessRevision: store.accountRevision) }
+    private func leave() {
+        switch ChatWorkspaceLeaveRequest.outcome(draft: draft, busy: sending) {
+        case .blocked: return
+        case .leave: dismiss()
+        case .confirmDiscard: pendingLeave = .init(context: context, draft: draft)
+        }
+    }
 
     init(uid: String, item: SupportRequestItem, world: SkydownAtmosphereWorld = .connection) {
         self.item = item
@@ -47,6 +56,13 @@ struct SupportConversationView: View {
         .skydownNavigationChrome(colorScheme: scheme)
         .navigationTitle("Supportunterhaltung")
         .navigationBarTitleDisplayMode(.inline)
+        .navigationBarBackButtonHidden(true)
+        .interactiveDismissDisabled(sending || !draft.isEmpty)
+        .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Zurück", action: leave).disabled(sending) } }
+        .scrollDismissesKeyboard(.interactively)
+        .background(ChatWorkspaceDiscardConfirmation(pending: $pendingLeave, busy: sending,
+            canDiscard: { $0.canDiscard(context: context, draft: draft, busy: sending) },
+            onDiscard: { draft = ""; dismiss() }))
         .safeAreaInset(edge: .bottom) {
             if store.canSend {
                 DirectChatComposer(draft: $draft, busy: store.busy, sending: sending) {
@@ -60,6 +76,6 @@ struct SupportConversationView: View {
             }
         }
         .task { await store.load() }
-        .onChange(of: store.accountRevision) { _, _ in draft = ""; sending = false; dismiss() }
+        .onChange(of: store.accountRevision) { _, _ in draft = ""; sending = false; pendingLeave = nil; dismiss() }
     }
 }

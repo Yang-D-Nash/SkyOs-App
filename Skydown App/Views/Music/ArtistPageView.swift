@@ -47,6 +47,7 @@ struct ArtistPageView: View {
     @State private var isMiniBarDismissed = false
     @State private var sheetPresentation = SkydownQueuedPresentation<ArtistPagePresentedSheet>()
     @State private var relatedVideoTrack: Track?
+    @State private var videoPresentation = ArtistVideoCatalogPresentation()
     @State private var activeImageUploadTarget: ArtistPageEditableImageTarget?
     @State private var isUploadingHeroVideo = false
     @State private var editingBaseProfileImageURL = ""
@@ -415,10 +416,11 @@ struct ArtistPageView: View {
             closeRelatedVideo()
             configureHeroVideoPlayer(for: displayPage.heroVideoURL)
         }
+        .onChange(of: artistCatalogContextID) { _, _ in videoPresentation = .init() }
         .sheet(item: activePresentedSheetBinding) { sheet in
             switch sheet {
             case .youTube(let item):
-                YouTubeEmbedPlayerView(item: item)
+                YouTubeEmbedPlayerView(item: item, originArtist: displayPage.artistName)
             case .editableImage(let target):
                 SingleImagePicker { provider in
                     handleEditableImageProvider(provider, for: target)
@@ -923,7 +925,7 @@ struct ArtistPageView: View {
 
     private var catalogWorkspace: some View {
         let context = artistCatalogContextID
-        return ArtistCatalogWorkspace(contextID: context, colorScheme: colorScheme) { workspace in
+        return ArtistCatalogWorkspace(contextID: context, colorScheme: colorScheme, videoPresentation: $videoPresentation) { workspace in
             ArtistCatalogSongs(isLoading: catalogSongsLoading, failed: tracksViewModel.errorMessage != nil,
                 isEmpty: tracksViewModel.tracks.isEmpty, colorScheme: colorScheme,
                 onRetry: {
@@ -1044,6 +1046,8 @@ struct ArtistPageView: View {
                 { presentRelatedVideo(item, for: track, context: context) }
             },
             relatedVideoItems: relatedVideos.compactMap(\.youTubeItem),
+            relatedVideoSelection: videoPresentation.selection,
+            relatedVideoWindow: $videoPresentation.relatedWindow(for: "track:\(track.trackId)"),
             onSelectRelatedVideo: { presentRelatedVideo($0, for: track, context: context) }, isPaused: isSelected && audioManager.isPaused
         )
         .accessibilityIdentifier("artist.track.preview.\(track.trackId)")
@@ -1061,10 +1065,14 @@ struct ArtistPageView: View {
             return
         }
         relatedVideoTrack = track
+        videoPresentation.enter(artistPageID: page.id)
+        videoPresentation.selection.select(id: current.id, url: current.urlString)
         presentSheet(.youTube(current))
     }
 
     private func validateRelatedVideo() {
+        videoPresentation.selection.reconcile(sources: videoCatalogViewModel.songs.flatMap(\.videos).compactMap(\.youTubeItem).map { ($0.id, $0.urlString) },
+            settled: videoCatalogViewModel.artistPageID == page.id && !videoCatalogViewModel.isLoading && !videoCatalogViewModel.failed)
         guard let track = relatedVideoTrack, case .youTube(let item) = sheetPresentation.activeItem,
               !tracksViewModel.isLoading, tracksViewModel.errorMessage == nil, !videoCatalogViewModel.isLoading,
               !videoCatalogViewModel.failed, videoCatalogViewModel.artistPageID == page.id else { return }

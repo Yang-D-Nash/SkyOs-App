@@ -1,0 +1,128 @@
+{
+  "schemaVersion": 1,
+  "localDate": "2026-11-07",
+  "timezone": "Europe/Berlin",
+  "snapshotUtc": "2026-11-07T09:22:33.968Z",
+  "status": "DEVICE_PREPARATION_COMPLETE_DATA_PRESERVATION_UNVERIFIED_INSTALL_NO_GO",
+  "previousReport": "apple-sandbox-client-signed-sealed-2026-11-07.json",
+  "releaseApproved": false,
+  "target": {
+    "alias": "Nash",
+    "model": "iPhone 16 Pro",
+    "os": "27.0.1 (24A446)",
+    "exactPinnedDeviceAvailable": true,
+    "rawDeviceIdentifiersRedacted": true
+  },
+  "installedApp": {
+    "name": "22kydwn",
+    "bundleID": "com.skydown.ios",
+    "version": "1.0.6",
+    "build": "10058",
+    "builtByDeveloper": false,
+    "containerAccessible": false,
+    "storeOrTestflightOriginIndependentlyVerified": false,
+    "appDataContentsRead": false,
+    "containerExportAttempted": false
+  },
+  "testArtifact": {
+    "version": "0.0.1",
+    "build": "1",
+    "bundleID": "com.skydown.ios",
+    "signedBundleFingerprint": "dd417766e70218fe4fc3bb0b1af7d1c1c737e1a4454f899ea36ca05e0f87f1b3",
+    "strictSignatureAndPinnedSignerRechecked": true,
+    "purchaseGateConstantFalse": true,
+    "sameBundleIdCollision": true,
+    "installationApproved": false,
+    "launchApproved": false,
+    "purchaseApproved": false
+  },
+  "backupEvidence": {
+    "knownFinderRootPresent": true,
+    "knownFinderRootSymlink": false,
+    "metadataEnumerationError": "EPERM_macOS_privacy",
+    "matchingBackupExists": null,
+    "backupDate": null,
+    "encrypted": null,
+    "completeSnapshotConfirmed": false,
+    "passwordRecoveryConfirmed": false,
+    "coverageConfirmed": false,
+    "restoreProven": false,
+    "iCloudBackupStatus": null,
+    "noUsableOwnerConfirmationYet": true,
+    "privacyPermissionChangedOrBypassed": false,
+    "privateBackupContentsRead": false
+  },
+  "storageSnapshot": {
+    "freeMacGiBApprox": 42,
+    "freeWorkspaceImageGiBApprox": 92,
+    "workspaceImageCapacityGiBApprox": 128,
+    "freeYottaVolumeGiBApprox": 772,
+    "requiredBackupSizeKnown": false,
+    "backupCapacitySufficiencyProven": false,
+    "mobileSyncLocationChanged": false
+  },
+  "returnPath": {
+    "localInspectionScope": "known IDE Release directories and own-app archive metadata under the local Xcode Archives path",
+    "releaseDirectoriesObservedBuilds": [10059, 10060],
+    "matching10058ArchiveFoundInInspectedScopes": false,
+    "wholeDiskSearched": false,
+    "current10058StoreOrTestflightAvailabilityVerified": false,
+    "exactOldBuildRestoreProven": false,
+    "protected10060ArtifactsAreDeviceDataBackup": false,
+    "credibleReturnPathConfirmed": false
+  },
+  "verification": {
+    "command": "node scripts/prepare_apple_sandbox_device_acceptance.mjs",
+    "inspectorSHA256": "fe2a60328984a7563f09f3849a09898c73dd58a9e4161a4806575e77797f7ed1",
+    "inspectorReadOnly": true,
+    "newFunctionalTests": 0,
+    "deviceAcceptanceExecuted": false,
+    "dataPreservationProven": false,
+    "approvalTemplate": "apple-sandbox-device-acceptance.request.template.json",
+    "approvalTemplateApproved": false
+  },
+  "openGates": [
+    "current_encrypted_backup_evidence",
+    "backup_storage_capacity_and_password_recovery",
+    "app_data_and_keychain_coverage",
+    "credible_app_return_path",
+    "separate_device_installation_authority"
+  ],
+  "execution": {
+    "installations": 0,
+    "appStarts": 0,
+    "appUninstallsOrOffloads": 0,
+    "backupsCreated": 0,
+    "backupsDeletedOrArchived": 0,
+    "appContainersCopied": 0,
+    "restores": 0,
+    "deviceAccountOrSettingsChanges": 0,
+    "passwordReadsOrCreates": 0,
+    "purchases": 0,
+    "storeKitCalls": 0,
+    "appleStatusCalls": 0,
+    "firebaseCloudWrites": 0,
+    "activations": 0,
+    "deployments": 0,
+    "gitCommits": 0,
+    "gitPushes": 0,
+    "githubActions": 0
+  },
+  "production": {
+    "branch": "main",
+    "baseCommit": "78b2a29275e2a63de4ac06e35c7755ed6d644fd6",
+    "clientSourceFingerprint": "dcd79ebb017dd17807f89508a142ab386a5c4a9d81289e3b64a7cadac4b782e8",
+    "runtimeSourceFingerprint": "d872fa886f174cb0082bf7b5d89443aa78021d31717964f2695c05409487f7ed",
+    "protectedBuild": 10060,
+    "ipaSHA256": "73c5fee84da7a8c4006f97a64f90d23bbf2e4f226a53d72b200ec1890636afb9",
+    "aabSHA256": "9b238f34e5ecfffde438d26b90fa1274afc93a8f4a70025c491e21fec8a0cca5",
+    "budgetsChanged": false,
+    "fullProviderCasesExecuted": 0,
+    "releaseDecision": "NO_GO"
+  },
+  "primarySources": [
+    "https://support.apple.com/de-de/108771",
+    "https://support.apple.com/en-ca/108353",
+    "https://support.apple.com/en-au/108809"
+  ]
+}

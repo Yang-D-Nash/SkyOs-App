@@ -13,6 +13,9 @@ import UIKit
 enum SkydownLayout {
     /// Minimum interactive size; visual chrome may remain compact.
     static let minimumTouchTarget: CGFloat = 44
+    /// Decorative status glyph, not an interactive target; paired with Android.
+    static let stateIconSurfaceSize: CGFloat = 42
+    static let stateIconContentSize: CGFloat = 20
     /// Visible Home destinations, shared rather than screen-local sizing.
     static let destinationCardMinimumHeight: CGFloat = 64
     static let destinationCardIconWidth: CGFloat = 28

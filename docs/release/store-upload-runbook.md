@@ -1,7 +1,38 @@
 # 22kydwn Store Upload Runbook
 
-Last updated: 2026-11-01 Europe/Berlin (settings/admin checkpoint and Apple update preparation).
+Last updated: 2026-11-07 Europe/Berlin (local Apple authentication follow-up; no new store read/write or publication).
+The [three-endpoint preparation](commerce-endpoint-preparation-2026-11-06.md) now has local/emulator
+evidence; no server was deployed and no newer Store status was read. Existing historical upload
+statements below are not reverified publication claims.
 Owner: Release Engineering
+
+Local server/payment follow-up, 06.11.2026: [reconciliation corrections and bounded evidence](payment-compatibility-2026-11-06.md).
+No new console read, deployment, signing, upload, installation or publication in that pass.
+Build-10060-originals remain unchanged; this is not a change to the live Store status.
+
+Latest local successor: [Stripe period payload compatibility](stripe-period-adapter-2026-11-06.md).
+77 focused Stripe cases within 232 local payment cases pass, alongside 100 source guards and
+133 parsed modules. No actual Stripe setting, provider delivery, cloud runtime or Store status was verified.
+
+Earlier local successor: [Apple current status, expiry and revocation](apple-current-status-2026-11-06.md).
+81 Apple cases within 301 payment cases, 101 source guards and 137 parsed modules pass.
+Latest [authenticated-source successor, 2026-11-07](apple-status-auth-source-2026-11-07.md):
+reader bound in code; 53 auth cases within 122 Apple/342 payment cases, 101 guards and 139 modules pass.
+Actual credential/revision/rights/provider acceptance is still missing. **Do not deploy or
+auto-create/enable the new secret before approval.** No new real Apple/Store call or closed-app
+revocation worker. Store publication state and original build 10060 remain untouched.
+
+Fresh [Apple credential/rights preflight, 2026-11-07](apple-provider-preflight-2026-11-07.md):
+correct signed-in app and Account Holder label observed; IAP keys `Active (0)`, required server
+secret HTTP 404 and not bound to deployed iOS sync. Live runtime metadata is Node 22 with
+max instances 20 versus local target 3; broad Editor binding reviewed but not changed.
+No genuine status requests/purchases or Store mutations. Provider acceptance stays blocked.
+
+Next operational plan: [ten-target, four-stage server rollout](compatible-server-rollout-runbook-2026-11-06.md)
+and [37 provider acceptance cases](payment-provider-acceptance-2026-11-06.md), all still not run.
+Thirteen approval/evidence gates remain unresolved. No deployment, provider purchase, secret/price change
+or signing/upload is performed by the offline preparation tool. Actual Stripe period/API compatibility,
+Apple current-status policy and isolated testing must be resolved before the affected payment paths are approved.
 
 Single source of truth for current release state: this file.
 If any other release note conflicts with this runbook, follow this runbook.
@@ -11,18 +42,149 @@ If any other release note conflicts with this runbook, follow this runbook.
 ### iOS
 - Bundle ID: `com.skydown.ios`
 - Display Name: `22kydwn` (from `SkydownApp-Info.plist`)
-- Version: `1.0.7` (App Store Connect draft `Prepare for Submission`, verified 01.11.2026; not published)
-- Build: `10059` (submitted with 1.0.7 on 01.11.2026; Waiting for Review, manual release)
+- Version: `1.0.8` (Applebinary uploaded; distribution-version draft not inspected)
+- Build: `10060` (upload succeeded 05.11.2026; uploader reports processing, no review/publication)
 - Team ID: `F3BNLG6L7P`
 
 ### Android
 - Application ID: `com.nash.skyos`
 - App Label: `22kydwn`
-- versionName: `1.0.7` (local candidate)
-- versionCode: `10059` (Play availability not yet checked)
+- versionName: `1.0.8` (local candidate)
+- versionCode: `10060` (Play availability not yet checked; not uploaded)
 - Play Billing Library: `8.3.0`
 
 ## Current Release Status
+
+### 2026-11-06: new local WIP is not yet release-approved
+
+Follow-up: [72 Detekt findings and nine Lint warnings locally addressed](local-hygiene-lint-2026-11-06.md).
+This supersedes only the hygiene findings below, not the missing-backend or signed-release gates.
+
+Read-only Firebase inventory confirms 76 functions but no `aiSubscriptionPurchaseGate`,
+`startMerchCheckoutV2` or `recoverMerchCheckoutRequest`, which current native source needs.
+Broader local Android quality gate failed with 72 Detekt findings. Earlier debug/test/source
+passes are not a full release pass. New net-revenue owner transport remains disabled.
+No deployment, installation, push, store read/write or new artifact upload in this audit;
+existing 10060 IPA/AAB hashes unchanged. [Evidence and blockers](release-readiness-2026-11-06.md).
+
+### 2026-11-05: approved Google Alpha10060 published to selected testers
+
+Owner requested publication and renewed the request after pending review. Fresh console
+readback showed exactly one approved publishable change, closed Alpha10060 (1.0.8),
+no remaining review item. Published that single change and confirmed the irreversible
+publication dialog. Overview now says last published November5 with no pending publishable
+changes. Alpha track readback: active latest10060 (1.0.8), **Für ausgewählte Tester verfügbar**,
+published November5. Not Android production; no production promotion, tester/group/country
+changes or GitHub Actions. Managed publishing remains enabled.
+
+Apple session expired on refresh (login page). No current Apple review result confirmed
+and no Apple release action taken. Requires owner login before inspecting/releasing 10060.
+
+### 2026-11-05: Google closed-test 10060 submitted for review
+
+Owner explicitly authorized review submission of Alpha 1.0.8/10060, no public release.
+Verified exact app/track/build and unchanged 100% closed-track rollout scope; saved release
+preview into publishing overview. Overview contained exactly one unsent change, Alpha
+10060 (1.0.8); managed publishing was already enabled and left unchanged. Clicked the
+single-change review action and confirmed its dialog. No unrelated changes batched.
+
+Readback: **Änderungen, die überprüft werden**, Alpha10060; automatic prechecks running,
+UI says submission proceeds after those checks (up to14minutes displayed). This is acceptance
+of the send request, not proof prechecks passed, human review started or approval. Managed
+publishing remains enabled, no publication/production/tester/key/Actions changes performed.
+Existing ready-to-publish items remained collapsed and were not published or modified.
+
+### 2026-11-05: native-symbol warning investigated, remains advisory
+
+All eight native SOs in 10060 are pre-stripped AndroidX libraries with no `.symtab`/`.debug_*`;
+matching merged inputs are byte-identical to uploaded AAB. No genuine matching debug package
+available locally. Added FULL symbol collection for future releases; Gradle task configuration
+passed, no NDK installed or new10060 artifact uploaded. Rechecked Play preview: still exactly
+one missing-native-symbols warning, no displayed blocking error. No rollout/submission.
+[Evidence and limits](native-symbol-warning-10060.md). Later preview lists two release-note
+languages; earlier one-language readback was a transient observation, not proof English was lost.
+
+### 2026-11-05: Google Play Alpha 10060 uploaded and saved as draft
+
+Downloaded the public upload certificate from the signed-in app's signing management,
+not the distinct Google app-signing certificate. SHA-256 exactly matches the signed AAB:
+`30:97:60:91:6B:65:9D:AC:44:0F:D4:33:56:04:88:57:1E:F4:21:BE:33:E9:D5:F1:AD:0B:78:2C:14:63:99:46`.
+No key/reset/signing setting changed. Uploaded exact AAB hash documented in candidate report.
+
+No existing release draft was found in Alpha or internal testing. Created a new draft in
+the existing closed Alpha track (4698845272042113285), release 5. Saved 10060 (1.0.8),
+target SDK37/min26. Preview shows one warning, missing native debug symbols; no blocking
+error displayed. No loss of supported devices reported. Did not click final preview Save,
+send changes for review or start rollout. Track readback confirms **10060 (1.0.8) Entwurf**;
+old 10058 (1.0.6) remains available to selected testers. Tester/group/country settings unchanged.
+Only German notes persisted after reload; do not claim English notes or a new locale saved.
+Dashboard directly shows 3 of 12 required opted-in testers; production remains inactive.
+
+### 2026-11-05: 1.0.8/build 10060 submitted for review
+
+Owner explicitly authorized review submission. Rechecked version 1.0.8/build 10060 and
+MANUAL release, clicked Add for Review, verified the single draft item 1.0.8 (10060),
+then Submit for Review. Console confirms **Waiting for Review**, **1 Item Submitted**,
+**Draft Submissions (0)** and MANUAL release still selected. No public release performed;
+public 1.0.6 remains Ready for Distribution. Google Play, backend and GitHub unchanged.
+
+### 2026-11-05: 1.0.7 replaced by prepared 1.0.8/10060 draft
+
+Owner confirmed personal agreement acceptance and explicitly authorized replacing the
+pending 1.0.7 release. Cancel Release confirmed; 1.0.7 temporarily became Developer Rejected.
+Detached old 10059 build, changed editable version to 1.0.8 and assigned processed build
+10060. Updated German What's New and replaced stale review notes referencing 1.0.4/1.0.5
+and automatic release. Existing review credentials/contact and other product metadata kept.
+
+Saved and reloaded console readback: **1.0.8 Prepare for Submission**, build **10060**,
+**MANUAL** release selected, Save disabled, Add for Review enabled, no visible alerts.
+Review credentials/contact fields present (contents not logged, authentication not tested).
+Public 1.0.6 remains Ready for Distribution. No Add for Review click, review submission,
+public release, installation, backend deployment or GitHub Actions. Local documentation
+and release changes remain uncommitted; do not imply GitHub is updated for this step.
+
+### 2026-11-05: processing confirmed in signed-in console
+
+TestFlight iOS directly shows 1.0.8/build 10060 **Ready to Submit**, internal group Main.
+App overview shows older 1.0.7 **Pending Developer Release** and an updated Developer Program
+License Agreement notice. Owner must personally review/accept the current agreement.
+No distribution assignment, review, withdrawal or release action performed in this check.
+
+### 2026-11-05: Apple upload succeeded; existing Android upload key recovered
+
+Owner separately authorized Applebinary upload and finding the existing Android upload key.
+`ios-upload.log` confirms `Uploaded Skydown App` / `EXPORT SUCCEEDED`, package processing,
+for 1.0.8/10060. No distribution draft modified, review submitted/withdrawn or public release.
+App Store Connect processing/selectability has not been independently verified in console.
+
+Existing Android upload key and properties recovered from a prior local build cache, copied
+with restricted permissions outside Git to `/Volumes/SkyOS-Workspace/Signing/Android/`.
+Certificate fingerprint matches that cache's old signed AAB; console upload-certificate
+matching is still required before Play upload. No new key, password disclosure or debug signing.
+First signed Release attempt exposed an R8-generated non-local-return marker in the external
+video player. Equivalent if/else branch replaces the inline-block early return; optimized,
+signed release retried successfully: AAB/APK 1.0.8/10060 and R8mapping copied to
+`/Volumes/SkyOS-Workspace/IDE/Release-1.0.8-10060/android/`. Version/APK signature verified;
+AAB jarsigner verification succeeds with documented certificate/ZIP-stream warnings.
+No Playupload or Playvalidation claimed. Follow [candidate evidence](update-1.0.8-10060.md).
+
+### 2026-11-05: new local candidate, no store changes
+
+Source checkpoint `78b2a292` is synchronized on GitHub main, committed with `[skip ci]`.
+New local version metadata is 1.0.8/10060 on both platforms, following the recorded
+1.0.7/10059 Apple submission. Current console/review state and number availability have
+not been reverified; historical November 1 status below is not a current live readback.
+No review withdrawn, submitted or publicly released. No upload, installation, backend
+deployment, new certificate or paid Actions run. Candidate evidence and blockers:
+[update-1.0.8-10060.md](update-1.0.8-10060.md).
+
+iOS local archive and App Store Connect export succeeded. Verified distribution IPA:
+`/Volumes/SkyOS-Workspace/IDE/Release-1.0.8-10060/export/22kydwn.ipa`.
+Version/build 1.0.8/10060, com.skydown.ios, team F3BNLG6L7P; deep/strict signature,
+production APNs, Apple Sign-In and non-debug entitlements verified. Not uploaded.
+Android release compilation succeeds, but signed AAB/APK creation is blocked by missing
+existing upload-keystore configuration. No debug-signing fallback or replacement key.
+Identity/static checks pass; native/provider acceptance and deployment compatibility remain open.
 
 ### 2026-11-01: submitted to Apple review
 

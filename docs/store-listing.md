@@ -1,5 +1,10 @@
 # Skydown x 22 / 22kydwn Store Listing
 
+**Historical copy, not the current upload package.** The 1.0.5 text below is retained
+for traceability. Use the [27 November 2026 refresh package](../store-assets/refresh-2026-11-27/README.md)
+and [current preparation status](release/store-refresh-2026-11-27.md). Do not copy older
+availability promises into a new listing without candidate acceptance.
+
 Status: `1.0.5 release-candidate copy · 10 August 2026`
 
 This document contains production-grade listing copy for App Store and Google Play, optimized for premium branding, clarity, and conversion.

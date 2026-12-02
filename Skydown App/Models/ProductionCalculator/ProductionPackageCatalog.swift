@@ -22,6 +22,20 @@ struct ProductionPackageCatalog: Decodable {
         let immer: [String]
         let vorOrt: [String]
         let aufDistanz: [String]
+
+        static func fieldError(_ key: String, _ value: String) -> String? {
+            let limits = ["project": 1200, "deliverables": 600, "date": 120, "location": 200,
+                          "participants": 300, "rawMinutes": 5, "cameraCount": 2]
+            guard !value.isEmpty else { return "Bitte ausfüllen." }
+            guard let max = limits[key], value.utf16.count <= max, !value.contains("\u{0}") else {
+                return "Bitte kürzer eingeben und Sondersteuerzeichen entfernen."
+            }
+            if ["rawMinutes", "cameraCount"].contains(key),
+               value.range(of: "^[1-9][0-9]*$", options: .regularExpression) == nil {
+                return "Bitte eine ganze Zahl größer als null eingeben."
+            }
+            return nil
+        }
     }
 
     struct Package: Decodable, Identifiable {

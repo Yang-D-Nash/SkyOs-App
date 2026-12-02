@@ -47,12 +47,16 @@ import androidx.compose.ui.window.DialogProperties
 import coil3.compose.AsyncImage
 import com.nash.skyos.data.MerchMaintenanceCategory
 import com.nash.skyos.model.catalog.MerchCategoryInput
+import com.nash.skyos.model.catalog.CategoryReferenceSummary
 import java.util.UUID
+import com.nash.skyos.ui.model.CatalogEditorAttempt
+import com.nash.skyos.ui.model.CatalogImageDraftCheckpoint
 
 /** Only a confirmed save callback closes the editor; never infer success from busy=false. */
 @Composable
 fun MerchCategoryMaintenance(categories: List<MerchMaintenanceCategory>, busy: Boolean, feedback: String?,
     onSave: (MerchMaintenanceCategory, Boolean, () -> Unit) -> Unit,
+    references: (String) -> CategoryReferenceSummary,
     onUpload: (String, Uri, (String) -> Unit) -> Unit) {
     var expanded by rememberSaveable { mutableStateOf(false) }
     var selected by remember { mutableStateOf<MerchMaintenanceCategory?>(null) }
@@ -64,18 +68,27 @@ fun MerchCategoryMaintenance(categories: List<MerchMaintenanceCategory>, busy: B
     var order by remember { mutableStateOf("0") }
     var visible by remember { mutableStateOf(false) }
     var confirmDiscard by remember { mutableStateOf(false) }
+    var pendingHide by remember { mutableStateOf<MerchMaintenanceCategory?>(null) }
     var pickedFor by remember { mutableStateOf<String?>(null) }
+    var editorToken by remember { mutableStateOf(UUID.randomUUID().toString()) }
+    var pickedCheckpoint by remember { mutableStateOf<CatalogImageDraftCheckpoint?>(null) }
     val focus = LocalFocusManager.current
     val keyboard = LocalSoftwareKeyboardController.current
     fun endEditing() { focus.clearFocus(force = true); keyboard?.hide() }
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         val id = pickedFor; pickedFor = null
-        if (uri != null && id != null && selected?.id == id) onUpload(id, uri) { url -> if (selected?.id == id) image = url }
+        val checkpoint = pickedCheckpoint; pickedCheckpoint = null
+        if (uri != null && id != null && selected?.id == id && checkpoint != null && checkpoint.attempt == CatalogEditorAttempt(id, editorToken)) {
+            onUpload(id, uri) { url ->
+                if (selected?.id == id && checkpoint.canApply(CatalogEditorAttempt(id, editorToken), image)) image = url
+            }
+        }
     }
     val dirty = selected?.let { it.name != name || it.subtitle != subtitle || it.imageURL != image || it.slug != slug ||
         it.sortOrder.toString() != order || it.visible != visible } == true
     fun open(category: MerchMaintenanceCategory, isNew: Boolean) {
-        selected = category; creating = isNew; name = category.name; subtitle = category.subtitle
+        editorToken = UUID.randomUUID().toString()
+        pendingHide = null; selected = category; creating = isNew; name = category.name; subtitle = category.subtitle
         image = category.imageURL; slug = category.slug; order = category.sortOrder.toString(); visible = category.visible
     }
     VideoDisclosureSection("Kategorien pflegen · ${categories.size}", expanded, { expanded = !expanded }) {
@@ -87,6 +100,16 @@ fun MerchCategoryMaintenance(categories: List<MerchMaintenanceCategory>, busy: B
         }
     }
     selected?.let { original ->
+        val summary = references(original.id)
+        fun currentDraft() = original.copy(name = name, subtitle = subtitle, imageURL = image, slug = slug,
+            sortOrder = order.toIntOrNull() ?: -1, visible = visible)
+        fun persist(value: MerchMaintenanceCategory) {
+            if (busy || !summary.complete || selected?.id != original.id || value != currentDraft()) return
+            val submittedToken = editorToken
+            onSave(value, creating) { if (selected?.id == original.id) {
+                if (editorToken == submittedToken) selected = null
+            } }
+        }
         fun dismiss() { if (!busy) { if (dirty) confirmDiscard = true else selected = null } }
         val slugValue = runCatching { MerchCategoryInput.slug(slug, name, original.id) }
         Dialog(onDismissRequest = { dismiss() }, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false, dismissOnBackPress = !busy)) {
@@ -94,6 +117,7 @@ fun MerchCategoryMaintenance(categories: List<MerchMaintenanceCategory>, busy: B
                 Column(Modifier.fillMaxSize().skydownAtmosphereBackground(world = SkydownAtmosphereWorld.Shop).safeDrawingPadding().imePadding()
                     .verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     TextButton(onClick = { dismiss() }, enabled = !busy) { Text("Abbrechen") }
+                    SkydownCinemaHorizon(world = SkydownAtmosphereWorld.Shop)
                     SkydownWorkspaceHeader(section = "Shop · Kategorien", title = if (creating) "Neue Kategorie" else "Kategorie bearbeiten",
                         message = "Name, Bild und Reihenfolge gestalten deinen Katalog. Sichtbarkeit vor dem Speichern prüfen.", world = SkydownAtmosphereWorld.Shop)
                     SkydownPremiumTextField(name, { name = it }, label = "Name", enabled = !busy, modifier = Modifier.fillMaxWidth())
@@ -103,31 +127,39 @@ fun MerchCategoryMaintenance(categories: List<MerchMaintenanceCategory>, busy: B
                     SkydownPremiumTextField(subtitle, { subtitle = it }, label = "Untertitel", enabled = !busy, singleLine = false, minLines = 2, modifier = Modifier.fillMaxWidth())
                     if (image.isNotBlank()) AsyncImage(image, "Kategoriebild-Entwurf",
                         modifier = Modifier.fillMaxWidth().height(180.dp).clip(RoundedCornerShape(10.dp)))
-                    TextButton(onClick = { endEditing(); pickedFor = original.id; picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }, enabled = !busy) { Text("Kategoriebild auswählen") }
+                    TextButton(onClick = { endEditing(); pickedFor = original.id
+                        pickedCheckpoint = CatalogImageDraftCheckpoint(CatalogEditorAttempt(original.id, editorToken), image)
+                        picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }, enabled = !busy) { Text("Kategoriebild auswählen") }
                     Text("Der Upload startet sofort. Die Kategorie ändert sich erst beim Speichern; unzugeordnete Bilder können im Speicher verbleiben.", style = MaterialTheme.typography.bodySmall)
                     SkydownPremiumTextField(image, { image = it }, label = "HTTPS-Bildadresse", enabled = !busy, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri), modifier = Modifier.fillMaxWidth())
                     SkydownPremiumTextField(order, { order = it }, label = "Sortierung · kleinere Zahl zuerst", enabled = !busy,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
                         keyboardActions = KeyboardActions(onDone = { endEditing() }), modifier = Modifier.fillMaxWidth())
                     Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).toggleable(value = visible,
-                        enabled = !busy && (creating || !original.visible), role = Role.Switch, onValueChange = { visible = it }),
+                        enabled = !busy && summary.complete, role = Role.Switch, onValueChange = { visible = it }),
                         verticalAlignment = Alignment.CenterVertically) {
                         Text("In der App sichtbar", Modifier.weight(1f))
-                        Switch(visible, onCheckedChange = null, enabled = !busy && (creating || !original.visible),
+                        Switch(visible, onCheckedChange = null, enabled = !busy && summary.complete,
                             modifier = Modifier.clearAndSetSemantics {})
                     }
-                    if (!creating && original.visible) Text("Ausblenden/Löschen bleibt bis zur sicheren Referenzprüfung gesperrt. Zuordnungen bestehender Pieces werden hier nicht automatisch verändert.", style = MaterialTheme.typography.bodySmall)
+                    Text(summary.message, style = MaterialTheme.typography.bodySmall)
+                    Text(CategoryReferenceSummary.deletionBlocked, style = MaterialTheme.typography.bodySmall)
                     feedback?.let { SkydownPremiumStatePanel(title = "Letzte Rückmeldung", body = it) }
                     if (busy) SkydownPremiumStatePanel(title = "Serverabgleich läuft", body = "Bitte auf die Bestätigung warten.", loading = true)
                     if (dirty && !busy) SkydownPremiumStatePanel(title = "Kategorieentwurf geändert", body = "Noch nicht gespeichert. Ein Upload allein veröffentlicht keine Kategorie.", tone = SkydownFeedbackTone.Warning)
                     BrandActionButton("Kategorie speichern", {
                         endEditing()
-                        onSave(original.copy(name = name, subtitle = subtitle, imageURL = image, slug = slug,
-                            sortOrder = order.toIntOrNull() ?: -1, visible = visible), creating) { if (selected?.id == original.id) selected = null }
-                    }, MaterialTheme.colorScheme.primary, enabled = !busy && name.isNotBlank() && slugValue.isSuccess &&
+                        val submitted = currentDraft()
+                        if (CategoryReferenceSummary.needsHideConfirmation(original.visible, visible)) pendingHide = submitted else persist(submitted)
+                    }, MaterialTheme.colorScheme.primary, enabled = !busy && summary.complete && name.isNotBlank() && slugValue.isSuccess &&
                         (order.toIntOrNull() ?: -1) in 0..100000 && (dirty || creating), modifier = Modifier.fillMaxWidth())
                 }
             }
+            pendingHide?.let { submitted -> AlertDialog(onDismissRequest = { pendingHide = null },
+                title = { Text("Kategorie mit ihren Pieces ausblenden?") },
+                text = { Text("Zugeordnete Pieces verschwinden aus dem Kundenshop. Produkte, Zuordnungen und Bestellungen werden nicht gelöscht. " + summary.message) },
+                confirmButton = { TextButton(onClick = { pendingHide = null; persist(submitted) }, enabled = !busy && summary.complete) { Text("Kategorie ausblenden") } },
+                dismissButton = { TextButton(onClick = { pendingHide = null }) { Text("Weiter bearbeiten") } }) }
             if (confirmDiscard) AlertDialog(onDismissRequest = { confirmDiscard = false }, title = { Text("Änderungen verwerfen?") },
                 text = { Text("Bereits hochgeladene Bilder werden dadurch nicht aus dem Speicher gelöscht.") },
                 confirmButton = { TextButton(onClick = { confirmDiscard = false; selected = null }) { Text("Verwerfen") } },

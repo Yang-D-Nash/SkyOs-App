@@ -30,6 +30,9 @@ struct MusicListeningStage: View {
             )
             .frame(height: typeSize.isAccessibilitySize
                 ? SkydownCinemaTokens.worldPhotoAccessibleHeight : SkydownCinemaTokens.worldPhotoHeight)
+            .skydownCinematicArrival()
+            // Reset the decorative shot only; never remount the catalog or playback session.
+            .id(artist)
 
             VStack(alignment: .leading, spacing: 0) {
                 // Identity meets the protected photo tail; listening remains in the open room.
@@ -55,6 +58,7 @@ struct MusicListeningStage: View {
                     }
                     .foregroundStyle(AppColors.secondaryText(for: colorScheme))
 
+                    SkydownCinemaHorizon(colorScheme: colorScheme, world: .music)
                     if track == nil { VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingCompact) {
                         Text(artist)
                             .font(AppTypography.cinemaEditorialTitle)
@@ -77,29 +81,8 @@ struct MusicListeningStage: View {
                             onOpenOriginal: onOpenOriginalTrack, isPaused: isTrackPaused)
                     }
 
-                    SkydownActionGroup {
-                        if let onOpenArtist {
-                            SkydownBrandActionButton(
-                                title: AppLocalized.text("music.experience.enter", fallback: "Explore artist"),
-                                systemImage: "arrow.right",
-                                accent: AppColors.accent(for: colorScheme), colorScheme: colorScheme,
-                                role: track == nil ? .primary : .muted, action: onOpenArtist
-                            )
-                            .accessibilityIdentifier("music.artist.open_page.\(artist)")
-                        }
-                        if let onOpenSpotify {
-                            Button(action: onOpenSpotify) {
-                                Label(AppLocalized.text("music.journey.spotify", fallback: "Auf Spotify öffnen"),
-                                    systemImage: "arrow.up.right")
-                                    .font(AppTypography.bodyCaption)
-                                    .fixedSize(horizontal: false, vertical: true)
-                                    .frame(maxWidth: .infinity, minHeight: SkydownLayout.minimumTouchTarget)
-                            }
-                            .foregroundStyle(AppColors.secondaryText(for: colorScheme))
-                            .buttonStyle(SkydownTactileButtonStyle())
-                            .accessibilityIdentifier("music.artist.open_spotify.\(artist)")
-                        }
-                    }
+                    MusicStageActions(artist: artist, hasSong: track != nil, colorScheme: colorScheme,
+                        onOpenArtist: onOpenArtist, onOpenSpotify: onOpenSpotify)
                 }
                 .padding(.horizontal, compact ? SkydownLayout.cardPadding : SkydownCinemaTokens.worldStagePadding)
                 .padding(.bottom, compact ? SkydownLayout.cardPadding : SkydownCinemaTokens.worldStagePadding)

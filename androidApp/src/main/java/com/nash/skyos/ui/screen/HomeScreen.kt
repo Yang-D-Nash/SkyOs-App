@@ -563,8 +563,8 @@ fun HomeScreen(
                                             modifier = Modifier.fillMaxWidth().heightIn(min = 54.dp).testTag("home.music.open"),
                                             contentPadding = PaddingValues(vertical = 12.dp)) {
                                             Text(stringResource(R.string.home_cinema_action_music),
-                                                color = colorScheme.onSurface, fontSize = 17.sp,
-                                                fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                                                color = colorScheme.onSurface, style = com.nash.skyos.ui.theme.SkydownPrimaryActionTextStyle,
+                                                modifier = Modifier.weight(1f))
                                             HomeCinemaActionIndicator(cinemaActionInteraction)
                                         }
                                         androidx.compose.material3.HorizontalDivider(color = colorScheme.onSurfaceVariant.copy(alpha = 0.25f))
@@ -574,8 +574,15 @@ fun HomeScreen(
                                                     videoPlayer.pause()
                                                     currentVideoId = null
                                                     open(artist)
-                                                }, modifier = Modifier.heightIn(min = 48.dp).testTag("home.artist.open")) {
-                                                    Text(stringResource(R.string.music_journey_artist_named, artist))
+                                                }, modifier = Modifier.fillMaxWidth().heightIn(min = com.nash.skyos.ui.component.SkydownActionTokens.minimumTarget)
+                                                    .testTag("home.artist.open"), contentPadding = PaddingValues(0.dp)) {
+                                                    Icon(Icons.Default.Person, contentDescription = null,
+                                                        modifier = Modifier.size(18.dp), tint = colorScheme.onSurfaceVariant)
+                                                    Text(stringResource(R.string.music_journey_artist_named, artist),
+                                                        modifier = Modifier.weight(1f).padding(horizontal = SkydownUiTokens.stackSpacingCompact),
+                                                        style = com.nash.skyos.ui.theme.SkydownBodyCaptionTextStyle, color = colorScheme.onSurfaceVariant)
+                                                    Icon(Icons.Default.ChevronRight, contentDescription = null,
+                                                        modifier = Modifier.size(18.dp), tint = colorScheme.onSurfaceVariant)
                                                 }
                                             }
                                         }

@@ -2,7 +2,9 @@ package com.nash.skyos.ui.model
 
 import androidx.media3.common.Player
 import com.nash.skyos.data.music.AndroidMusicPreviewObserver
-import org.junit.Assert.*
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /** Actual listener and opaque error identity port; no ExoPlayer, Android clock, native focus or stream. */

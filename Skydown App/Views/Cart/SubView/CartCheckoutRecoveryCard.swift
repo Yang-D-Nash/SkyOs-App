@@ -15,17 +15,16 @@ struct CartCheckoutRecoveryCard: View {
     var body: some View {
         let context = store.actionContext
         VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingComfortable) {
-            SkydownStatusCard(title: text("cart.resume.title", "Checkout sicher fortsetzen"),
+            CartRecoveryHeader(title: text("cart.resume.title", "Checkout sicher fortsetzen"),
                 message: store.message ?? text("cart.resume.message", "Prüfe zuerst den Status deines gespeicherten Checkouts."),
-                systemImage: "arrow.uturn.backward.circle", accent: AppColors.accent(for: colorScheme), colorScheme: colorScheme)
-            Text(text("cart.resume.return_hint", "Die Rückkehr aus dem Zahlungsfenster bestätigt weder Zahlung noch Stornierung."))
-                .font(AppTypography.bodyCaption).foregroundStyle(AppColors.secondaryText(for: colorScheme))
-            if let localError { Text(localError).font(AppTypography.bodyCaption).foregroundStyle(.red) }
+                hint: text("cart.resume.return_hint", "Die Rückkehr aus dem Zahlungsfenster bestätigt weder Zahlung noch Stornierung."),
+                busy: busy, colorScheme: colorScheme)
+            if let localError { Text(localError).font(AppTypography.bodyCaption).foregroundStyle(AppColors.error(for: colorScheme)) }
             if store.pending {
-                SkydownBrandActionButton(title: text(store.checking ? "cart.resume.checking" : "cart.resume.check",
-                    store.checking ? "Status wird geprüft …" : "Zahlungsstatus prüfen"), systemImage: "arrow.clockwise",
+                SkydownBrandActionButton(title: text(busy ? "cart.recovery.busy" : "cart.resume.check",
+                    busy ? "Bitte kurz warten …" : "Zahlungsstatus prüfen"), systemImage: "arrow.clockwise",
                     accent: AppColors.accent(for: colorScheme), colorScheme: colorScheme, role: store.canRestore ? .muted : .primary,
-                    isEnabled: !busy, isLoading: store.checking) {
+                    isEnabled: !busy, isLoading: busy) {
                     Task { guard store.actionContext == context else { return }; await store.refresh() }
                 }
             }
@@ -34,22 +33,31 @@ struct CartCheckoutRecoveryCard: View {
                     accent: AppColors.accent(for: colorScheme), colorScheme: colorScheme, isEnabled: !busy && !store.storageBlocked) {
                     guard store.actionContext == context else { return }; onRestore()
                 }.accessibilityIdentifier("cart.checkout.recover")
-                Button(text("cart.resume.discard", "Gesicherte Auswahl verwerfen")) { closing = false; confirmationContext = context }
-                    .frame(minHeight: SkydownLayout.minimumTouchTarget).disabled(busy || store.storageBlocked)
             }
             if let url = store.resumeURL, !store.storageBlocked {
-                Button(text("cart.resume.open", "Bestehenden Checkout öffnen"), systemImage: "arrow.up.forward.square") {
+                SkydownBrandActionButton(title: text("cart.resume.open", "Bestehenden Checkout öffnen"), systemImage: "arrow.up.forward.square",
+                    accent: AppColors.accent(for: colorScheme), colorScheme: colorScheme, role: .muted, isEnabled: !busy) {
                     guard store.actionContext == context, store.resumeURL == url else { return }; openURL(url)
-                }.frame(minHeight: SkydownLayout.minimumTouchTarget).disabled(busy)
+                }.accessibilityIdentifier("cart.checkout.resume")
             }
+            SkydownBrandActionButton(title: text("cart.resume.orders", "Bestellungen ansehen"), systemImage: "shippingbox",
+                accent: AppColors.accent(for: colorScheme), colorScheme: colorScheme,
+                role: !store.pending && !store.canRestore && !busy ? .primary : .muted) {
+                guard store.actionContext == context else { return }; onOpenOrders()
+            }.accessibilityIdentifier("cart.checkout.orders")
             if store.canCloseUnknownRequest {
                 Button(text("cart.resume.close", "Vorgang sicher schließen")) { closing = true; confirmationContext = context }
-                    .frame(minHeight: SkydownLayout.minimumTouchTarget).disabled(busy)
+                    .font(AppTypography.buttonLabel)
+                    .frame(minHeight: SkydownActionTokens.minimumTarget).disabled(busy)
             }
-            Button(text("cart.resume.orders", "Bestellungen ansehen"), systemImage: "shippingbox") {
-                guard store.actionContext == context else { return }; onOpenOrders()
-            }.frame(minHeight: SkydownLayout.minimumTouchTarget)
+            if store.canRestore {
+                Button(text("cart.resume.discard", "Gesicherte Auswahl verwerfen")) { closing = false; confirmationContext = context }
+                    .font(AppTypography.buttonLabel)
+                    .frame(minHeight: SkydownActionTokens.minimumTarget).disabled(busy || store.storageBlocked)
+            }
         }
+        .padding(14).skydownPanelSurface(colorScheme: colorScheme, appearance: .quiet)
+        .accessibilityIdentifier("cart.checkout.recovery")
         .onChange(of: store.actionContext) { _, _ in confirmationContext = nil; localError = nil }
         .confirmationDialog(text(closing ? "cart.resume.close.title" : "cart.resume.discard.title", "Gesicherten Vorgang prüfen?"),
             isPresented: Binding(get: { confirmationContext != nil }, set: { if !$0 { confirmationContext = nil } }), titleVisibility: .visible) {

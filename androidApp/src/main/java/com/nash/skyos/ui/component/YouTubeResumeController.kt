@@ -3,6 +3,7 @@ package com.nash.skyos.ui.component
 import android.webkit.WebView
 import androidx.webkit.WebMessageCompat
 import androidx.webkit.WebViewCompat
+import androidx.webkit.WebViewFeature
 import com.nash.skyos.ui.model.YouTubePlaybackCheckpoint
 import com.nash.skyos.ui.model.YouTubePlaybackMessage
 import com.nash.skyos.ui.model.YouTubePlaybackSession
@@ -35,6 +36,7 @@ internal class YouTubeResumeController(private val session: YouTubePlaybackSessi
 
     fun attach(webView: WebView): YouTubePlaybackCheckpoint.Lease? {
         check(view == null && !released)
+        if (!WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) return null
         val acquired = session.begin(videoID, UUID.randomUUID().toString()) ?: return null
         lease = acquired
         observation = YouTubePlaybackObservation(session, acquired)
@@ -151,19 +153,30 @@ internal class YouTubeResumeController(private val session: YouTubePlaybackSessi
         nativeFailed = true; pauseForHidden(); report(EmbeddedMediaLoadState.Failed)
     }
 
-    fun release(source: WebView) {
+    fun rendererGone(source: WebView) {
+        val owned = source === view && !released
+        if (owned) { nativeFailed = true; verified = false }
+        releaseView(source, rendererGone = true)
+        if (owned) report(EmbeddedMediaLoadState.Failed)
+    }
+
+    fun release(source: WebView) { releaseView(source, rendererGone = false) }
+
+    private fun releaseView(source: WebView, rendererGone: Boolean) {
         if (releasedView === source) return
+        if (source !== view) { source.disposeSkydownWebView(rendererGone); return }
         released = true
         registration?.close(); registration = null
         releasedView = source
-        if (source !== view) { source.disposeSkydownWebView(); return }
-        runCatching { source.evaluateJavascript("window.SkydownYouTube && window.SkydownYouTube.dispose()", null) }
+        if (!rendererGone) runCatching { source.evaluateJavascript("window.SkydownYouTube && window.SkydownYouTube.dispose()", null) }
         pauseTimeout?.let(source::removeCallbacks); pauseTimeout = null
         lease?.let(session::close)
-        runCatching { WebViewCompat.removeWebMessageListener(source, "skydownYouTube") }
+        if (!rendererGone && WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) {
+            runCatching { WebViewCompat.removeWebMessageListener(source, "skydownYouTube") }
+        }
         view = null
         lease = null
         observation = null
-        source.disposeSkydownWebView()
+        source.disposeSkydownWebView(rendererGone)
     }
 }

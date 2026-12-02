@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 1,
+  "purpose": "future_sealed_nash_device_check_not_purchase_authorization",
+  "approved": false,
+  "target": {
+    "alias": "Nash",
+    "deviceIdSHA256": "95cf45750918b4a01ab75e691e4fde870842c2a3052f2f24d162d59baf1df2cd",
+    "model": "iPhone 16 Pro",
+    "expectedInstalledBundleId": "com.skydown.ios",
+    "recordedInstalledVersion": "1.0.6",
+    "recordedInstalledBuild": "10058",
+    "freshBaselineRecheckRequired": true
+  },
+  "testArtifact": {
+    "appPath": "/Volumes/SkyOS-Workspace/IDE/AppleSandboxSignedSealed.S7FpYJ/Signed-LocalManaged-DerivedData/Build/Products/Debug-iphoneos/AppleSandboxClient.app",
+    "signedBundleFingerprint": "dd417766e70218fe4fc3bb0b1af7d1c1c737e1a4454f899ea36ca05e0f87f1b3",
+    "purchaseGateMustRemainClosed": true,
+    "sameBundleIdCollisionAcknowledged": false
+  },
+  "dataRetentionEvidence": {
+    "currentBackupExists": null,
+    "matchingDeviceConfirmed": false,
+    "encrypted": null,
+    "backupCompletedAtUtc": null,
+    "completeSnapshotConfirmed": false,
+    "archivedAgainstOverwrite": false,
+    "protectedLocationReference": null,
+    "capacityCheckedForActualBackupSize": false,
+    "passwordRecoveryConfirmedWithoutDisclosure": false,
+    "appDataCoverageReviewed": false,
+    "keychainAndExcludedDataLimitationsReviewed": false,
+    "cloudDataNotMistakenForFullLocalBackup": false,
+    "appReturnPathAvailable": false,
+    "appReturnPathReference": null,
+    "exactOldBuildRestoreProven": false,
+    "remainingRestoreRiskAcceptedExplicitlyByOwner": false
+  },
+  "separatePermissions": {
+    "createWholeDeviceBackup": false,
+    "changeBackupEncryption": false,
+    "moveSystemBackupLocation": false,
+    "copyAppContainer": false,
+    "installSealedClient": false,
+    "launchSealedClient": false,
+    "uninstallExistingApp": false,
+    "restoreWholeDevice": false,
+    "changeDeviceAccountsOrDeveloperMode": false,
+    "purchase": false,
+    "activateRuntimeOrPurchaseGate": false,
+    "deploy": false,
+    "gitPush": false
+  },
+  "stopConditions": [
+    "backup_missing_unknown_old_incomplete_or_unencrypted",
+    "backup_password_or_capacity_unconfirmed",
+    "app_return_path_unavailable",
+    "device_baseline_or_test_artifact_changed",
+    "any_installation_requires_uninstall_or_data_deletion",
+    "device_account_or_developer_setting_change_needed",
+    "purchase_gate_or_private_run_approval_present",
+    "unexpected_store_backend_or_authentication_action"
+  ],
+  "templateIsNotExecutionAuthority": true
+}

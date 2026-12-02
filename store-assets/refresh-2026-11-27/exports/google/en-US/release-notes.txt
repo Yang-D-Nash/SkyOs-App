@@ -1,0 +1,4 @@
+• Refined entry and clearer navigation through the Skydown world.
+• Easier discovery of music, artists and related videos.
+• Clearer product details and variant selection.
+• Improved return navigation, loading and error states, and account switching.

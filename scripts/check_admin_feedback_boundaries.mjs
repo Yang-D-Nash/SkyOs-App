@@ -10,9 +10,12 @@ for (const file of ['androidApp/src/main/java/com/nash/skyos/ui/component/AiMemb
 }
 for (const name of ['AiScreen.kt', 'AgentScreen.kt']) {
   const code = read(`androidApp/src/main/java/com/nash/skyos/ui/screen/${name}`);
-  if (!code.includes('if (state.selectedAnnual) it.yearly != null else it.monthly != null') ||
-      !code.includes('AiMembershipFeedback(state)')) throw Error(`Membership must respect selected term: ${name}`);
+  if (!code.includes('import com.nash.skyos.ui.component.AiMembershipSheet') ||
+      code.includes('private fun AiMembershipSheet(')) throw Error(`Membership must delegate to shared period/price presentation: ${name}`);
 }
+const membership = read('androidApp/src/main/java/com/nash/skyos/ui/component/AiMembershipSheet.kt');
+if (!membership.includes('if (state.selectedAnnual) it.yearly else it.monthly') || !membership.includes('membershipOffer(state.selectedAnnual)') ||
+    !membership.includes('AiMembershipFeedback(state)')) throw Error('Membership must display the exact selected period/offer and retain operational feedback');
 const orders = read('androidApp/src/main/java/com/nash/skyos/ui/screen/OrderScreen.kt');
 if (orders.includes('LaunchedEffect(uiState.errorMessage, uiState.successMessage)') ||
     !orders.includes('viewModel.uiState.value.errorMessage == null')) throw Error('Order errors must not auto-expire into an empty result');

@@ -29,7 +29,8 @@ const {normalizeProjectRequest, formatProjectRequestNotification} = require("./s
 const {KIND: PRODUCTION_PACKAGE_KIND, normalizePackageInquiry, formatPackageNotification} = require("./src/requests/production-package-inquiry");
 const {reserveProjectRequestAllowance} = require("./src/requests/project-request-limits");
 const {createProjectNotificationJob, processProjectNotificationJobs, projectSmtpOptions} = require("./src/requests/project-notification-outbox");
-const {applySubscriptionUpdateOrReview} = require("./src/payments/subscription-account-review");
+const {createSubscriptionEventReconciler} = require("./src/payments/subscription-account-review");
+const {stripeCheckoutSubscriptionStatus} = require("./src/payments/stripe-subscription-state");
 const {
   readOrderLifecycle, recordOrderLifecycle, beginAccountDeletion, finishAccountDeletion,
   assertAccountWritesAllowed,
@@ -41,9 +42,10 @@ const {readOwnerAiBudget, ownerAiBudgetLedger} = require("./src/security/owner-a
 const {estimatedAiUnitCost} = require("./src/security/estimated-ai-cost");
 const {generateBoundedVertexText} = require("./src/security/vertex-text-transport");
 const {MODEL: CURRENT_TEXT_MODEL, resolveTextRouteModel, boundedTextRequest,
-  reserveTextRoute, presentTextRouteError, RESERVATION_EUR_MICROS: TEXT_ROUTE_RESERVATION} = require("./src/security/vertex-text-route");
-const {preparePaidAiReservation} = require("./src/security/paid-ai-reservation");
+  presentTextRouteError, RESERVATION_EUR_MICROS: TEXT_ROUTE_RESERVATION} = require("./src/security/vertex-text-route");
+const {prepareAiFundingAdmission} = require("./src/security/ai-funding-admission");
 const {paidAiDenial} = require("./src/security/paid-ai-policy");
+const {normalizePaidPeriod} = require("./src/security/paid-ai-period");
 const {runAuthorizedAiText, deliverAiTextChunk} = require("./src/security/ai-text-stream");
 const {
   BILLING_LOCKDOWN_REASON_PREFIX,
@@ -72,12 +74,26 @@ const {
 const {requestUploadSlot} = require("./src/security/upload-slots");
 const {
   decodeAppStoreTransactions,
-  resolveAppStoreSubscriptionState,
+  createDeterministicAppAccountToken,
+  verifyAppStoreStatusPayload,
 } = require("./src/payments/app-store-subscriptions");
 const {
   acknowledgeGooglePlaySubscriptionPurchase,
   fetchGooglePlaySubscriptionPurchase,
+  fetchGooglePlayOrder,
 } = require("./src/payments/google-play-subscriptions");
+const {assertGoogleSubscriptionAccount} = require("./src/payments/native-subscription-account");
+const {resolveGooglePlaySubscriptionState} = require("./src/payments/google-play-state");
+const {createPlayAccountRegistry} = require("./src/payments/google-play-account-registry");
+const {createGooglePlayRtdnExports} = require("./src/payments/google-play-rtdn-exports");
+const {createGooglePlayNativeStore} = require("./src/payments/google-play-native-store");
+const {nativeSubscriptionProductMap} = require("./src/payments/native-subscription-catalog");
+const {createSubscriptionPurchaseHandlers} = require("./src/payments/subscription-purchase-exports");
+const {createAppleNativeStore} = require("./src/payments/apple-native-store");
+const {createAppleCurrentStatusSync} = require("./src/payments/apple-current-status-sync");
+const {createAuthenticatedAppleStatusReader} = require("./src/payments/apple-status-source");
+const {createStripeMerchReconciler} = require("./src/payments/stripe-merch-reconciler");
+const {createStripeWebhookHandler} = require("./src/payments/stripe-webhook-handler");
 const {
   createAiSubscriptionCheckoutSession,
   deriveStripeCheckoutStatus,
@@ -104,6 +120,41 @@ const {resolveFacebookPageContextForAgent} = require("./src/agent/meta-facebook-
 const {fetchTikTokHandlePublicSummary} = require("./src/agent/tiktok-enrichment");
 
 admin.initializeApp();
+const applySubscriptionUpdateOrReview = createSubscriptionEventReconciler({db: admin.firestore(),
+  timestamp: () => admin.firestore.FieldValue.serverTimestamp(), deleteField: () => admin.firestore.FieldValue.delete(),
+  resolveRole: resolveUserRole, canonicalPayload: entitlementPayloadFromState, capabilities: resolveAiCapabilities,
+  limitsForPlan: resolveAiLimitsUpdateForPlan, limitsForRole: resolveAiLimitsUpdateForRole, recordLifecycle: recordAccountWriteLifecycle});
+const appleNativeStore = createAppleNativeStore({db: admin.firestore(), HttpsError,
+  readLifecycle: readAccountWriteLifecycle, recordLifecycle: recordAccountWriteLifecycle, resolveRole: resolveUserRole,
+  timestamp: () => admin.firestore.FieldValue.serverTimestamp(), deleteField: () => admin.firestore.FieldValue.delete(),
+  canonicalPayload: entitlementPayloadFromState, capabilities: resolveAiCapabilities,
+  limitsForPlan: resolveAiLimitsUpdateForPlan, limitsForRole: resolveAiLimitsUpdateForRole});
+// Lazy function-scoped secret binding. Missing/disabled/unapproved credentials never fall back to client receipts.
+const appleCurrentStatusSync = createAppleCurrentStatusSync({verifyPayload: verifyAppStoreStatusPayload,
+  readStatus: createAuthenticatedAppleStatusReader({readCredential: () => appleStatusCredentials.value()}),
+  appAccountToken: createDeterministicAppAccountToken,
+  errorFactory: (code, reason) => new HttpsError(code, "Der aktuelle App-Store-Abgleich ist noch nicht verfügbar. Bitte erneut versuchen oder Support kontaktieren; nicht erneut kaufen.", {reason})});
+const registerVerifiedPlayAccount = createPlayAccountRegistry({db: admin.firestore(), readLifecycle: readAccountWriteLifecycle,
+  recordLifecycle: recordAccountWriteLifecycle, timestamp: () => admin.firestore.FieldValue.serverTimestamp()});
+const googlePlayNativeStore = createGooglePlayNativeStore({db: admin.firestore(), HttpsError,
+  fetchOrder: fetchGooglePlayOrder,
+  paidPolicyEnabled: process.env.AI_PAID_POLICY_V1_ENABLED === "true",
+  readLifecycle: readAccountWriteLifecycle, recordLifecycle: recordAccountWriteLifecycle, resolveRole: resolveUserRole,
+  timestamp: () => admin.firestore.FieldValue.serverTimestamp(), deleteField: () => admin.firestore.FieldValue.delete(),
+  canonicalPayload: entitlementPayloadFromState, capabilities: resolveAiCapabilities,
+  limitsForPlan: resolveAiLimitsUpdateForPlan, limitsForRole: resolveAiLimitsUpdateForRole});
+Object.assign(exports, createGooglePlayRtdnExports({onMessagePublished, deps: {db: admin.firestore(),
+  readLifecycle: readAccountWriteLifecycle, recordLifecycle: recordAccountWriteLifecycle, resolveRole: resolveUserRole,
+  timestamp: () => admin.firestore.FieldValue.serverTimestamp(), deleteField: () => admin.firestore.FieldValue.delete(),
+  canonicalPayload: entitlementPayloadFromState, capabilities: resolveAiCapabilities,
+  limitsForPlan: resolveAiLimitsUpdateForPlan, limitsForRole: resolveAiLimitsUpdateForRole,
+  fetchPurchase: fetchGooglePlaySubscriptionPurchase, acknowledge: acknowledgeGooglePlaySubscriptionPurchase,
+  fetchOrder: fetchGooglePlayOrder,
+  paidPolicyEnabled: process.env.AI_PAID_POLICY_V1_ENABLED === "true",
+  onRejected: reason => logger.warn("Google Play RTDN rejected.", {reason})}}));
+const subscriptionPurchase = createSubscriptionPurchaseHandlers({db: admin.firestore(), HttpsError,
+  resolveRole: resolveUserRole, readLifecycle: readAccountWriteLifecycle, recordLifecycle: recordAccountWriteLifecycle,
+  timestamp: () => admin.firestore.FieldValue.serverTimestamp()});
 const canonicalPrivilegedAccess = createCanonicalPrivilegedAccess({readUser: async uid => {
   const snapshot = await admin.firestore().doc(`users/${uid}`).get();
   return snapshot.exists ? snapshot.data() : null;
@@ -120,6 +171,7 @@ const ai = genkit({
 const smtpConnectionUrl = defineSecret("SMTP_CONNECTION_URL");
 const stripeSecretKey = defineSecret("STRIPE_SECRET_KEY");
 const stripeWebhookSecret = defineSecret("STRIPE_WEBHOOK_SECRET");
+const appleStatusCredentials = defineSecret("APPLE_STATUS_CREDENTIALS");
 const manusApiKey = defineSecret("MANUS_API_KEY");
 const xaiApiKey = defineSecret("XAI_API_KEY");
 const agentRunCallbackSecret = defineSecret("AGENT_RUN_CALLBACK_SECRET");
@@ -929,6 +981,8 @@ function resolveCanonicalAiEntitlement(data = {}) {
     environment,
     originalTransactionId,
     purchaseReference,
+    playPurchaseTokenHash: nonEmptyString(data.playPurchaseTokenHash) || "",
+    paidAiPeriod: normalizePaidPeriod(data.paidAiPeriod),
     updatedAtEpochMillis: Number(data.updatedAtEpochMillis || Date.now()) || Date.now(),
     version: Number(data.version || 1) || 1,
     originEventId: nonEmptyString(data.originEventId) || "",
@@ -953,6 +1007,8 @@ function entitlementPayloadFromState(state, {
     environment: normalized.environment || admin.firestore.FieldValue.delete(),
     originalTransactionId: normalized.originalTransactionId || admin.firestore.FieldValue.delete(),
     purchaseReference: normalized.purchaseReference || admin.firestore.FieldValue.delete(),
+    playPurchaseTokenHash: normalized.playPurchaseTokenHash || admin.firestore.FieldValue.delete(),
+    paidAiPeriod: normalized.paidAiPeriod || admin.firestore.FieldValue.delete(),
     updatedAtEpochMillis: Number(normalized.updatedAtEpochMillis || Date.now()) || Date.now(),
     originEventId: originEventId || normalized.originEventId || admin.firestore.FieldValue.delete(),
     version: Number.isFinite(version) && version > 0 ? Math.floor(version) : 1,
@@ -1054,18 +1110,8 @@ function applyEntitlementToUserData(userData = {}, entitlementState = null) {
   };
 }
 
-function resolveAiSubscriptionStatusFromCheckoutEvent(eventType) {
-  if (eventType === "checkout.session.completed" ||
-    eventType === "checkout.session.async_payment_succeeded") {
-    return "active";
-  }
-  if (eventType === "checkout.session.async_payment_failed") {
-    return "past_due";
-  }
-  if (eventType === "checkout.session.expired") {
-    return "expired";
-  }
-  return "checkout_pending";
+function resolveAiSubscriptionStatusFromCheckoutEvent(eventType, session) {
+  return stripeCheckoutSubscriptionStatus(eventType, session);
 }
 
 function resolveAiSubscriptionStatusFromLifecycleEvent(eventType, subscriptionObject = {}) {
@@ -6760,6 +6806,7 @@ async function authorizeAiUsage({
   resultType = "text",
   allowDegrade = true,
   estimateCurrency = process.env.AI_ESTIMATE_CURRENCY,
+  boundedTextRoute = false,
 }) {
   if (!Object.values(AI_USAGE_KINDS).includes(kind)) {
     throw new HttpsError("invalid-argument", "Unbekannte KI-Aktion.");
@@ -6877,9 +6924,12 @@ async function authorizeAiUsage({
     const currentGlobalData = globalSnapshot.exists ? (globalSnapshot.data() || {}) : {};
     const currentMonthlyData = monthlySnapshot.exists ? (monthlySnapshot.data() || {}) : {};
     const currentBurnData = burnSnapshot.exists ? (burnSnapshot.data() || {}) : {};
-    const paidBudget = await preparePaidAiReservation({transaction,firestore:admin.firestore(),uid:auth.uid,
-      enabled:process.env.AI_PAID_POLICY_V1_ENABLED === "true" && !profile.isStaff,
-      now:Date.now(),request:{kind,requestId:nonEmptyString(requestId) || "",estimatedUnitMicros:normalizedEstimatedCostMicros,
+    const paidBudget = await prepareAiFundingAdmission({transaction,firestore:admin.firestore(),uid:auth.uid,
+      expectedRole:profile.role,expectedPlan:effectiveEntitlement.plan,boundedTextRoute,
+      fundingEnabled:process.env.AI_REVENUE_FUNDING_ENABLED === "true",
+      paidPolicyEnabled:process.env.AI_PAID_POLICY_V1_ENABLED === "true",
+      resolveRole:resolveUserRole,readAccountWriteLifecycle,recordAccountWriteLifecycle,
+      now:Date.now(),request:{kind,requestId:normalizedRequestId,estimatedUnitMicros:normalizedEstimatedCostMicros,
         estimateCurrency,weight:normalizedWeight,
         expectedPlan:effectiveEntitlement.plan,provider:normalizedProvider,model:normalizedModel}});
     if (!paidBudget.allowed) {
@@ -6968,6 +7018,7 @@ async function authorizeAiUsage({
     const nextBurnMicros = currentBurnMicros + (normalizedEstimatedCostMicros * normalizedWeight);
     if (runtimeSettings.costGuardEnabled &&
       !isOwnerUnlimitedUsage &&
+      !paidBudget.revenueFunded &&
       runtimeSettings.costGuardrails.dailyBurnCapMicros > 0 &&
       nextBurnMicros > runtimeSettings.costGuardrails.dailyBurnCapMicros) {
       denyReasonInTransaction = "daily_burn_cap_reached";
@@ -7083,7 +7134,7 @@ async function authorizeAiUsage({
       lastUpdatedAt: admin.firestore.FieldValue.serverTimestamp(),
     }, {merge: true});
 
-    transaction.set(burnGuardRef, {
+    if (!paidBudget.revenueFunded) transaction.set(burnGuardRef, {
       dateKey,
       totalEstimatedCostMicros: nextBurnMicros,
       lastRequestId: normalizedRequestId,
@@ -9579,29 +9630,7 @@ function resolveAiSubscriptionPriceId(paymentSettings, plan) {
 }
 
 function buildIosAiSubscriptionProductMap(paymentSettings) {
-  const config = paymentSettings?.aiSubscriptions || {};
-  if (config.enabled !== true) {
-    return {};
-  }
-
-  const mapping = {};
-  const creatorProductId = nonEmptyString(config.iosCreatorProductId);
-  const studioProductId = nonEmptyString(config.iosStudioProductId);
-  const creatorYearlyProductId = nonEmptyString(config.iosCreatorYearlyProductId);
-  const studioYearlyProductId = nonEmptyString(config.iosStudioYearlyProductId);
-  if (creatorProductId) {
-    mapping[creatorProductId] = USER_QUOTA_PLANS.creator;
-  }
-  if (studioProductId) {
-    mapping[studioProductId] = USER_QUOTA_PLANS.studio;
-  }
-  if (creatorYearlyProductId) {
-    mapping[creatorYearlyProductId] = USER_QUOTA_PLANS.creator;
-  }
-  if (studioYearlyProductId) {
-    mapping[studioYearlyProductId] = USER_QUOTA_PLANS.studio;
-  }
-  return mapping;
+  return nativeSubscriptionProductMap(paymentSettings, "ios");
 }
 
 function resolveIosAiAppAppleId(paymentSettings) {
@@ -9610,29 +9639,7 @@ function resolveIosAiAppAppleId(paymentSettings) {
 }
 
 function buildAndroidAiSubscriptionProductMap(paymentSettings) {
-  const config = paymentSettings?.aiSubscriptions || {};
-  if (config.enabled !== true) {
-    return {};
-  }
-
-  const mapping = {};
-  const creatorProductId = nonEmptyString(config.androidCreatorProductId);
-  const studioProductId = nonEmptyString(config.androidStudioProductId);
-  const creatorYearlyProductId = nonEmptyString(config.androidCreatorYearlyProductId);
-  const studioYearlyProductId = nonEmptyString(config.androidStudioYearlyProductId);
-  if (creatorProductId) {
-    mapping[creatorProductId] = USER_QUOTA_PLANS.creator;
-  }
-  if (studioProductId) {
-    mapping[studioProductId] = USER_QUOTA_PLANS.studio;
-  }
-  if (creatorYearlyProductId) {
-    mapping[creatorYearlyProductId] = USER_QUOTA_PLANS.creator;
-  }
-  if (studioYearlyProductId) {
-    mapping[studioYearlyProductId] = USER_QUOTA_PLANS.studio;
-  }
-  return mapping;
+  return nativeSubscriptionProductMap(paymentSettings, "android");
 }
 
 function hasConfiguredAiPlanProductMapping(productIdToPlan) {
@@ -9642,109 +9649,6 @@ function hasConfiguredAiPlanProductMapping(productIdToPlan) {
           .filter(Boolean),
   );
   return AI_SUBSCRIPTION_PLANS.every((plan) => configuredPlans.has(plan));
-}
-
-function parseIsoEpochSeconds(value) {
-  const normalizedValue = nonEmptyString(value);
-  if (!normalizedValue) {
-    return 0;
-  }
-  const parsed = Date.parse(normalizedValue);
-  return Number.isFinite(parsed) && parsed > 0 ? Math.floor(parsed / 1000) : 0;
-}
-
-function resolveGooglePlaySubscriptionState({
-  purchase = {},
-  requestedProductId = "",
-  productIdToPlan = {},
-  nowEpochSeconds = Math.floor(Date.now() / 1000),
-}) {
-  const lineItems = Array.isArray(purchase.lineItems) ? purchase.lineItems : [];
-  const normalizedRequestedProductId = nonEmptyString(requestedProductId) || "";
-  const resolvedItems = lineItems
-      .map((lineItem) => {
-        const productId = nonEmptyString(lineItem?.productId) || "";
-        const plan = productIdToPlan[productId] || null;
-        if (!productId || !plan) {
-          return null;
-        }
-        return {
-          productId,
-          plan,
-          expiryEpochSeconds: parseIsoEpochSeconds(lineItem?.expiryTime),
-          latestSuccessfulOrderId: nonEmptyString(lineItem?.latestSuccessfulOrderId) || "",
-          autoRenewEnabled: lineItem?.autoRenewingPlan?.autoRenewEnabled === true,
-        };
-      })
-      .filter(Boolean)
-      .sort((left, right) => right.expiryEpochSeconds - left.expiryEpochSeconds);
-
-  const matchedItem = resolvedItems.find((item) => item.productId === normalizedRequestedProductId) ||
-    resolvedItems[0] ||
-    null;
-  const subscriptionState = nonEmptyString(purchase.subscriptionState) || "";
-  const currentPeriodEndEpochSeconds = matchedItem?.expiryEpochSeconds || 0;
-  const hasFutureEntitlement = currentPeriodEndEpochSeconds > nowEpochSeconds;
-  const acknowledgementState = nonEmptyString(purchase.acknowledgementState) || "";
-  const latestOrderId =
-    nonEmptyString(purchase.latestOrderId) ||
-    matchedItem?.latestSuccessfulOrderId ||
-    "";
-  let status = "inactive";
-  let cancelAtPeriodEnd = false;
-  let shouldGrantEntitlement = false;
-
-  switch (subscriptionState) {
-    case "SUBSCRIPTION_STATE_ACTIVE":
-      status = "active";
-      shouldGrantEntitlement = true;
-      break;
-    case "SUBSCRIPTION_STATE_IN_GRACE_PERIOD":
-      status = "active";
-      shouldGrantEntitlement = true;
-      break;
-    case "SUBSCRIPTION_STATE_PENDING":
-      status = "pending";
-      break;
-    case "SUBSCRIPTION_STATE_ON_HOLD":
-      status = "past_due";
-      break;
-    case "SUBSCRIPTION_STATE_CANCELED":
-      cancelAtPeriodEnd = hasFutureEntitlement;
-      status = hasFutureEntitlement ? "active" : "canceled";
-      shouldGrantEntitlement = hasFutureEntitlement;
-      break;
-    case "SUBSCRIPTION_STATE_PAUSED":
-      status = "paused";
-      break;
-    case "SUBSCRIPTION_STATE_EXPIRED":
-      status = "inactive";
-      break;
-    default:
-      status = hasFutureEntitlement ? "active" : "inactive";
-      shouldGrantEntitlement = hasFutureEntitlement;
-      break;
-  }
-
-  return {
-    status,
-    plan: matchedItem?.plan || null,
-    productId: matchedItem?.productId || normalizedRequestedProductId,
-    provider: "play_store",
-    sourcePlatform: "android",
-    currentPeriodEndEpochSeconds,
-    purchaseReference: latestOrderId,
-    environment: purchase?.testPurchase ? "test" : "production",
-    rawState: subscriptionState,
-    linkedPurchaseToken: nonEmptyString(purchase.linkedPurchaseToken) || "",
-    acknowledgementState,
-    cancelAtPeriodEnd,
-    shouldGrantEntitlement,
-    needsAcknowledgement:
-      acknowledgementState === "ACKNOWLEDGEMENT_STATE_PENDING" &&
-      subscriptionState !== "SUBSCRIPTION_STATE_PENDING" &&
-      !!matchedItem?.productId,
-  };
 }
 
 function buildRevenueCatEntitlementPlanMap(paymentSettings) {
@@ -10723,11 +10627,11 @@ async function processAiSubscriptionCheckoutWebhook(eventType, stripeObject = {}
   const userData = userDocument.snapshot.data() || {};
   const role = resolveUserRole(userData.role, userData.isAdmin === true, userData.email);
   const previouslySubscriptionActive = isAiSubscriptionStatusActive(userData.aiSubscriptionStatus);
-  const plan = metadata.plan ||
+  let plan = metadata.plan ||
     normalizeAiSubscriptionPlan(userData.aiSubscriptionPlan) ||
     normalizeAiSubscriptionPlan(userData.quotaPlan) ||
     USER_QUOTA_PLANS.creator;
-  const status = resolveAiSubscriptionStatusFromCheckoutEvent(eventType);
+  let status = resolveAiSubscriptionStatusFromCheckoutEvent(eventType, stripeObject);
   const checkoutExpires = Number(stripeObject?.expires_at);
   const updates = {
     aiSubscriptionStatus: status,
@@ -10763,6 +10667,8 @@ async function processAiSubscriptionCheckoutWebhook(eventType, stripeObject = {}
     updates, event: verifiedEvent, object: stripeObject,
   });
   if (reconciliation.reviewRequired) return {handled: true, status: "review_required"};
+  plan = reconciliation.plan;
+  status = reconciliation.status;
 
   if (
     isAiSubscriptionStatusActive(status) &&
@@ -10834,12 +10740,11 @@ async function processAiSubscriptionLifecycleWebhook(eventType, stripeObject = {
   const userData = userDocument.snapshot.data() || {};
   const role = resolveUserRole(userData.role, userData.isAdmin === true, userData.email);
   const previouslySubscriptionActive = isAiSubscriptionStatusActive(userData.aiSubscriptionStatus);
-  const plan = metadata.plan ||
+  let plan = metadata.plan ||
     normalizeAiSubscriptionPlan(userData.aiSubscriptionPlan) ||
     normalizeAiSubscriptionPlan(userData.quotaPlan) ||
     USER_QUOTA_PLANS.creator;
-  const status = resolveAiSubscriptionStatusFromLifecycleEvent(eventType, stripeObject);
-  const currentPeriodEnd = Number(stripeObject?.current_period_end);
+  let status = resolveAiSubscriptionStatusFromLifecycleEvent(eventType, stripeObject);
   const updates = {
     aiSubscriptionStatus: status,
     aiSubscriptionPlan: plan,
@@ -10851,9 +10756,6 @@ async function processAiSubscriptionLifecycleWebhook(eventType, stripeObject = {
       admin.firestore.FieldValue.delete(),
     aiSubscriptionStripeSubscriptionId: nonEmptyString(stripeObject?.id) ||
       nonEmptyString(userData.aiSubscriptionStripeSubscriptionId) ||
-      admin.firestore.FieldValue.delete(),
-    aiSubscriptionCurrentPeriodEndEpochSeconds: Number.isFinite(currentPeriodEnd) && currentPeriodEnd > 0 ?
-      Math.floor(currentPeriodEnd) :
       admin.firestore.FieldValue.delete(),
     aiSubscriptionCancelAtPeriodEnd: stripeObject?.cancel_at_period_end === true,
     aiSubscriptionUpdatedAt: admin.firestore.FieldValue.serverTimestamp(),
@@ -10871,6 +10773,8 @@ async function processAiSubscriptionLifecycleWebhook(eventType, stripeObject = {
     updates, event: verifiedEvent, object: stripeObject,
   });
   if (reconciliation.reviewRequired) return {handled: true, status: "review_required"};
+  plan = reconciliation.plan;
+  status = reconciliation.status;
 
   const stripeSubscriptionId =
     nonEmptyString(stripeObject?.id) || nonEmptyString(stripeObject?.subscription);
@@ -11674,6 +11578,7 @@ exports.configureStripeBackendSecrets = onCall({
 exports.syncAndroidAiSubscriptionStatus = onCall({
   region: "us-central1",
   timeoutSeconds: 60,
+  enforceAppCheck: true, maxInstances: 3,
 }, async (request) => {
   await assertCallableSecurity(request, "syncAndroidAiSubscriptionStatus");
   await assertAccountWritesAllowed(request.auth?.uid);
@@ -11688,9 +11593,7 @@ exports.syncAndroidAiSubscriptionStatus = onCall({
   }
 
   const paymentSettings = await loadPaymentMethodSettings();
-  if (paymentSettings?.aiSubscriptions?.enabled !== true) {
-    throw new HttpsError("failed-precondition", "KI-Abos sind serverseitig noch nicht live geschaltet.");
-  }
+  // Reconcile verified, already-paid receipts even when new storefront sales are paused.
 
   const androidProductIdToPlan = buildAndroidAiSubscriptionProductMap(paymentSettings);
   if (!hasConfiguredAiPlanProductMapping(androidProductIdToPlan)) {
@@ -11703,7 +11606,6 @@ exports.syncAndroidAiSubscriptionStatus = onCall({
   const productId = nonEmptyString(request.data?.productId);
   const purchaseToken = nonEmptyString(request.data?.purchaseToken);
   const packageName = nonEmptyString(request.data?.packageName) || "";
-  const orderId = nonEmptyString(request.data?.orderId) || "";
   if (!productId || !purchaseToken) {
     throw new HttpsError("invalid-argument", "productId und purchaseToken sind erforderlich.");
   }
@@ -11743,10 +11645,12 @@ exports.syncAndroidAiSubscriptionStatus = onCall({
     throw new HttpsError("internal", message);
   }
 
+  assertGoogleSubscriptionAccount({uid, purchase: purchaseData, errorFactory: (code, message) => new HttpsError(code, message)});
   const resolvedState = resolveGooglePlaySubscriptionState({
     purchase: purchaseData,
     requestedProductId: productId,
     productIdToPlan: androidProductIdToPlan,
+    errorFactory: reason => new HttpsError("failed-precondition", "Der Play-Store-Status ist nicht eindeutig. Bitte Status erneut prüfen; nicht erneut kaufen.", {reason}),
   });
   if (!resolvedState.plan) {
     throw new HttpsError(
@@ -11754,6 +11658,8 @@ exports.syncAndroidAiSubscriptionStatus = onCall({
         "Der bestaetigte Play-Store-Kauf passt zu keinem konfigurierten 22kydwn KI-Plan.",
     );
   }
+  await registerVerifiedPlayAccount(uid);
+  const preparedReconciliation = await googlePlayNativeStore.prepare({uid, packageName, purchaseToken, purchase: purchaseData, state: resolvedState});
 
   if (resolvedState.needsAcknowledgement) {
     try {
@@ -11781,92 +11687,7 @@ exports.syncAndroidAiSubscriptionStatus = onCall({
 
   const role = resolveUserRole(userData.role, userData.isAdmin === true, userData.email);
   const previouslySubscriptionActive = isAiSubscriptionStatusActive(userData.aiSubscriptionStatus);
-  const currentProvider = nonEmptyString(userData.aiSubscriptionProvider)?.toLowerCase() || "";
-  const userRef = admin.firestore().doc(`users/${uid}`);
-  const updates = {
-    aiSubscriptionUpdatedAt: admin.firestore.FieldValue.serverTimestamp(),
-  };
-
-  if (resolvedState.shouldGrantEntitlement) {
-    Object.assign(updates, resolveAiLimitsUpdateForPlan(resolvedState.plan));
-    Object.assign(updates, {
-      aiSubscriptionStatus: resolvedState.status,
-      aiSubscriptionPlan: resolvedState.plan,
-      aiSubscriptionProvider: resolvedState.provider,
-      aiSubscriptionSourcePlatform: resolvedState.sourcePlatform,
-      aiSubscriptionProductId: resolvedState.productId || admin.firestore.FieldValue.delete(),
-      aiSubscriptionStoreEnvironment: resolvedState.environment || admin.firestore.FieldValue.delete(),
-      aiSubscriptionOriginalTransactionId: admin.firestore.FieldValue.delete(),
-      aiSubscriptionTransactionId: admin.firestore.FieldValue.delete(),
-      aiSubscriptionPriceId: admin.firestore.FieldValue.delete(),
-      aiSubscriptionCurrentPeriodEndEpochSeconds:
-        resolvedState.currentPeriodEndEpochSeconds || admin.firestore.FieldValue.delete(),
-      aiSubscriptionCheckoutExpiresAtEpochSeconds: admin.firestore.FieldValue.delete(),
-      aiSubscriptionCancelAtPeriodEnd: resolvedState.cancelAtPeriodEnd === true,
-      aiSubscriptionActivatedAt: admin.firestore.FieldValue.serverTimestamp(),
-    });
-  } else if (currentProvider === "play_store") {
-    Object.assign(updates, resolveAiLimitsUpdateForRole(role));
-    Object.assign(updates, {
-      aiSubscriptionStatus: resolvedState.status,
-      aiSubscriptionPlan: resolvedState.plan || admin.firestore.FieldValue.delete(),
-      aiSubscriptionProvider: resolvedState.provider || admin.firestore.FieldValue.delete(),
-      aiSubscriptionSourcePlatform: resolvedState.sourcePlatform || admin.firestore.FieldValue.delete(),
-      aiSubscriptionProductId: resolvedState.productId || admin.firestore.FieldValue.delete(),
-      aiSubscriptionStoreEnvironment: resolvedState.environment || admin.firestore.FieldValue.delete(),
-      aiSubscriptionOriginalTransactionId: admin.firestore.FieldValue.delete(),
-      aiSubscriptionTransactionId: admin.firestore.FieldValue.delete(),
-      aiSubscriptionPriceId: admin.firestore.FieldValue.delete(),
-      aiSubscriptionCurrentPeriodEndEpochSeconds:
-        resolvedState.currentPeriodEndEpochSeconds || admin.firestore.FieldValue.delete(),
-      aiSubscriptionCheckoutExpiresAtEpochSeconds: admin.firestore.FieldValue.delete(),
-      aiSubscriptionCancelAtPeriodEnd: resolvedState.cancelAtPeriodEnd === true,
-    });
-  } else {
-    return {
-      status: resolvedState.status,
-      provider: resolvedState.provider,
-      plan: resolvedState.plan,
-      currentPeriodEndEpochSeconds: resolvedState.currentPeriodEndEpochSeconds || null,
-      reason: "no_play_store_entitlements",
-    };
-  }
-
-  await updateExistingAccountData(uid, updates);
-  const syncEvent = await saveCanonicalAiEntitlement(uid, {
-    plan: resolvedState.plan,
-    status: resolvedState.status,
-    provider: resolvedState.provider,
-    source: resolvedState.sourcePlatform,
-    productId: resolvedState.productId,
-    periodEndEpochSeconds: resolvedState.currentPeriodEndEpochSeconds || 0,
-    environment: resolvedState.environment,
-    purchaseReference: resolvedState.purchaseReference,
-    capabilities: resolveAiCapabilities({
-      plan: resolvedState.plan,
-      status: resolvedState.status,
-      role,
-    }),
-  }, {
-    externalEventId:
-      resolvedState.purchaseReference ||
-      `android_${productId}_${purchaseToken.slice(-12)}`,
-    eventType: "android_sync",
-    eventSource: "syncAndroidAiSubscriptionStatus",
-    metadata: {
-      status: resolvedState.status,
-      rawState: resolvedState.rawState,
-      requestedPlan: resolvedPlan,
-      packageName,
-      orderId: orderId || resolvedState.purchaseReference || "",
-      purchaseTokenPreview: purchaseToken.slice(-8),
-      productId: resolvedState.productId || productId,
-      linkedPurchaseTokenPreview:
-        resolvedState.linkedPurchaseToken ? resolvedState.linkedPurchaseToken.slice(-8) : "",
-      acknowledgementState: resolvedState.acknowledgementState,
-    },
-    rawRef: "play_purchase_token",
-  });
+  const syncEvent = await googlePlayNativeStore.apply(preparedReconciliation);
 
   logger.info("Android AI subscription sync requested.", {
     uid,
@@ -12568,6 +12389,13 @@ exports.recoverMerchCheckoutRequest = onCall({
   maxInstances: 3, secrets: [stripeSecretKey],
 }, merchCheckoutHandlers.recover);
 
+exports.aiSubscriptionPurchaseGate = onCall({
+  region: "us-central1", timeoutSeconds: 60, enforceAppCheck: true, maxInstances: 3,
+}, async (request) => {
+  await assertCallableSecurity(request, "aiSubscriptionPurchaseGate");
+  return subscriptionPurchase.handle(request);
+});
+
 exports.startAiSubscriptionCheckout = onCall({
   region: "us-central1",
   timeoutSeconds: 60,
@@ -12592,24 +12420,6 @@ exports.startAiSubscriptionCheckout = onCall({
 
   if (!profile.aiAccessEnabled) {
     throw new HttpsError("failed-precondition", "Die KI ist fuer dein Konto aktuell pausiert.");
-  }
-
-  const subscriptionStatus = normalizeAiSubscriptionStatus(userData.aiSubscriptionStatus, "");
-  if (["active", "trialing", "past_due", "unpaid"].includes(subscriptionStatus)) {
-    throw new HttpsError(
-        "failed-precondition",
-        "Auf diesem Konto existiert bereits ein KI-Abo. Verwaltung und Planwechsel folgen im naechsten Schritt.",
-    );
-  }
-
-  const checkoutExpiresAt = Number(userData.aiSubscriptionCheckoutExpiresAtEpochSeconds || 0);
-  const nowEpochSeconds = Math.floor(Date.now() / 1000);
-  if (subscriptionStatus === "checkout_pending" &&
-    (!Number.isFinite(checkoutExpiresAt) || checkoutExpiresAt > nowEpochSeconds)) {
-    throw new HttpsError(
-        "failed-precondition",
-        "Fuer dieses Konto ist bereits ein offener Stripe-Checkout aktiv.",
-    );
   }
 
   const requestedPlan = normalizeAiSubscriptionPlan(request.data?.plan);
@@ -12645,6 +12455,9 @@ exports.startAiSubscriptionCheckout = onCall({
     );
   }
 
+  const reservation = await subscriptionPurchase.gate.reserve({uid, requestID: request.data?.purchaseRequestID || crypto.randomUUID(),
+    provider: "stripe", plan: requestedPlan, period: "monthly", productID: priceId});
+  if (!reservation.launchAllowed) return {checkoutUrl: reservation.checkout.checkoutUrl, sessionId: reservation.checkout.sessionId, plan: requestedPlan};
   const checkoutSession = await createAiSubscriptionCheckoutSession({
     secretKey,
     projectId,
@@ -12654,9 +12467,10 @@ exports.startAiSubscriptionCheckout = onCall({
     plan: requestedPlan,
     priceId,
     platform,
+    purchaseRequestID: reservation.requestID,
   });
 
-  await updateExistingAccountData(uid, {
+  await subscriptionPurchase.gate.attachCheckout({uid, requestID: reservation.requestID, checkout: checkoutSession, profileUpdates: {
     aiSubscriptionStatus: "checkout_pending",
     aiSubscriptionPlan: requestedPlan,
     aiSubscriptionPriceId: priceId,
@@ -12671,7 +12485,7 @@ exports.startAiSubscriptionCheckout = onCall({
       admin.firestore.FieldValue.delete(),
     aiSubscriptionCheckoutExpiresAtEpochSeconds: checkoutSession.expiresAtEpochSeconds || admin.firestore.FieldValue.delete(),
     aiSubscriptionUpdatedAt: admin.firestore.FieldValue.serverTimestamp(),
-  });
+  }});
 
   logger.info("AI subscription checkout created.", {
     uid,
@@ -12691,6 +12505,8 @@ exports.startAiSubscriptionCheckout = onCall({
 exports.syncIosAiSubscriptionStatus = onCall({
   region: "us-central1",
   timeoutSeconds: 60,
+  secrets: [appleStatusCredentials],
+  enforceAppCheck: true, maxInstances: 3,
 }, async (request) => {
   await assertCallableSecurity(request, "syncIosAiSubscriptionStatus");
   await assertAccountWritesAllowed(request.auth?.uid);
@@ -12713,9 +12529,7 @@ exports.syncIosAiSubscriptionStatus = onCall({
   }
 
   const paymentSettings = await loadPaymentMethodSettings();
-  if (paymentSettings?.aiSubscriptions?.enabled !== true) {
-    throw new HttpsError("failed-precondition", "KI-Abos sind serverseitig noch nicht live geschaltet.");
-  }
+  // Reconcile verified, already-paid receipts even when new storefront sales are paused.
 
   const iosProductIdToPlan = buildIosAiSubscriptionProductMap(paymentSettings);
   if (!hasConfiguredAiPlanProductMapping(iosProductIdToPlan)) {
@@ -12745,6 +12559,7 @@ exports.syncIosAiSubscriptionStatus = onCall({
     bundleId: IOS_APP_BUNDLE_ID,
     appAppleId: iosAppAppleId,
     enableOnlineChecks: false,
+    errorFactory: message => new HttpsError("invalid-argument", message),
   });
 
   if (decodeResult.receivedTransactionCount > 0 && decodeResult.decodedTransactions.length === 0) {
@@ -12754,86 +12569,14 @@ exports.syncIosAiSubscriptionStatus = onCall({
     );
   }
 
-  const resolvedState = resolveAppStoreSubscriptionState(decodeResult.decodedTransactions);
+  const resolvedState = await appleCurrentStatusSync.resolve({uid, decodedTransactions: decodeResult.decodedTransactions,
+    previous: await loadCanonicalAiEntitlement(uid) || {}, productIdToPlan: iosProductIdToPlan,
+    bundleId: IOS_APP_BUNDLE_ID, appAppleId: iosAppAppleId});
   const role = resolveUserRole(userData.role, userData.isAdmin === true, userData.email);
   const previouslySubscriptionActive = isAiSubscriptionStatusActive(userData.aiSubscriptionStatus);
-  const currentProvider = nonEmptyString(userData.aiSubscriptionProvider)?.toLowerCase() || "";
-  const userRef = admin.firestore().doc(`users/${uid}`);
-  const updates = {
-    aiSubscriptionUpdatedAt: admin.firestore.FieldValue.serverTimestamp(),
-  };
-
-  if (resolvedState.status === "active") {
-    Object.assign(updates, resolveAiLimitsUpdateForPlan(resolvedState.plan));
-    Object.assign(updates, {
-      aiSubscriptionStatus: resolvedState.status,
-      aiSubscriptionPlan: resolvedState.plan,
-      aiSubscriptionProvider: resolvedState.provider,
-      aiSubscriptionSourcePlatform: resolvedState.sourcePlatform,
-      aiSubscriptionProductId: resolvedState.productId || admin.firestore.FieldValue.delete(),
-      aiSubscriptionStoreEnvironment: resolvedState.environment || admin.firestore.FieldValue.delete(),
-      aiSubscriptionOriginalTransactionId: resolvedState.originalTransactionId || admin.firestore.FieldValue.delete(),
-      aiSubscriptionTransactionId: resolvedState.transactionId || admin.firestore.FieldValue.delete(),
-      aiSubscriptionPriceId: admin.firestore.FieldValue.delete(),
-      aiSubscriptionCurrentPeriodEndEpochSeconds: resolvedState.currentPeriodEndEpochSeconds || admin.firestore.FieldValue.delete(),
-      aiSubscriptionCheckoutExpiresAtEpochSeconds: admin.firestore.FieldValue.delete(),
-      aiSubscriptionCancelAtPeriodEnd: false,
-      aiSubscriptionActivatedAt: admin.firestore.FieldValue.serverTimestamp(),
-    });
-  } else if (currentProvider === "app_store") {
-    Object.assign(updates, resolveAiLimitsUpdateForRole(role));
-    Object.assign(updates, {
-      aiSubscriptionStatus: resolvedState.status === "inactive" ? "inactive" : resolvedState.status,
-      aiSubscriptionPlan: resolvedState.plan || admin.firestore.FieldValue.delete(),
-      aiSubscriptionProvider: resolvedState.provider || admin.firestore.FieldValue.delete(),
-      aiSubscriptionSourcePlatform: resolvedState.sourcePlatform || admin.firestore.FieldValue.delete(),
-      aiSubscriptionProductId: resolvedState.productId || admin.firestore.FieldValue.delete(),
-      aiSubscriptionStoreEnvironment: resolvedState.environment || admin.firestore.FieldValue.delete(),
-      aiSubscriptionOriginalTransactionId: resolvedState.originalTransactionId || admin.firestore.FieldValue.delete(),
-      aiSubscriptionTransactionId: resolvedState.transactionId || admin.firestore.FieldValue.delete(),
-      aiSubscriptionPriceId: admin.firestore.FieldValue.delete(),
-      aiSubscriptionCurrentPeriodEndEpochSeconds: resolvedState.currentPeriodEndEpochSeconds || admin.firestore.FieldValue.delete(),
-      aiSubscriptionCheckoutExpiresAtEpochSeconds: admin.firestore.FieldValue.delete(),
-      aiSubscriptionCancelAtPeriodEnd: false,
-    });
-  } else {
-    return {
-      status: "ignored",
-      reason: "no_app_store_entitlements",
-      matchedTransactionCount: decodeResult.decodedTransactions.length,
-    };
-  }
-
-  await updateExistingAccountData(uid, updates);
-  await saveCanonicalAiEntitlement(uid, {
-    plan: resolvedState.plan || null,
-    status: resolvedState.status || "inactive",
-    provider: "app_store",
-    source: resolvedState.sourcePlatform || "ios",
-    productId: resolvedState.productId || "",
-    periodStartEpochSeconds: resolvedState.currentPeriodStartEpochSeconds || 0,
-    periodEndEpochSeconds: resolvedState.currentPeriodEndEpochSeconds || 0,
-    environment: resolvedState.environment || "",
-    originalTransactionId: resolvedState.originalTransactionId || "",
-    purchaseReference: resolvedState.transactionId || "",
-    capabilities: resolveAiCapabilities({
-      plan: resolvedState.plan || null,
-      status: resolvedState.status || "inactive",
-      role,
-    }),
-  }, {
-    externalEventId:
-      nonEmptyString(resolvedState.transactionId) ||
-      nonEmptyString(resolvedState.originalTransactionId) ||
-      `ios_${uid}_${Date.now()}`,
-    eventType: "ios_sync",
-    eventSource: "syncIosAiSubscriptionStatus",
-    metadata: {
-      matchedTransactionCount: decodeResult.decodedTransactions.length,
-      sourcePlatform: resolvedState.sourcePlatform || "ios",
-    },
-    rawRef: "app_store_server_validation",
-  });
+  const syncEvent = await appleNativeStore.apply({uid, state: resolvedState});
+  if (syncEvent.ignored) return {status: "ignored", reason: "no_app_store_entitlements",
+    matchedTransactionCount: decodeResult.decodedTransactions.length};
 
   if (
     resolvedState.status === "active" &&
@@ -12868,14 +12611,14 @@ exports.syncIosAiSubscriptionStatus = onCall({
 
   logger.info("iOS AI subscription status synced.", {
     uid,
-    status: updates.aiSubscriptionStatus,
+    status: resolvedState.status,
     plan: resolvedState.plan || null,
     provider: resolvedState.provider || null,
     matchedTransactionCount: decodeResult.decodedTransactions.length,
   });
 
   return {
-    status: updates.aiSubscriptionStatus,
+    status: resolvedState.status,
     plan: resolvedState.plan || null,
     provider: resolvedState.provider || null,
     sourcePlatform: resolvedState.sourcePlatform || null,
@@ -12976,233 +12719,16 @@ exports.stripeCheckoutReturn = onRequest({
 });
 
 exports.stripeMerchWebhook = onRequest({
-  region: "us-central1",
-  timeoutSeconds: 60,
-  secrets: [stripeWebhookSecret],
-}, async (request, response) => {
-  if (request.method !== "POST") {
-    response.status(405).send("Method Not Allowed");
-    return;
-  }
-
-  const webhookSecret = loadStripeWebhookSecret();
-  if (!webhookSecret) {
-    logger.error("Stripe webhook secret missing.");
-    response.status(500).send("Stripe webhook secret missing.");
-    return;
-  }
-
-  try {
-    verifyStripeWebhookSignature({
-      payloadBuffer: request.rawBody,
-      signatureHeader: request.headers["stripe-signature"],
-      endpointSecret: webhookSecret,
-    });
-  } catch (error) {
-    logger.error("Stripe webhook signature verification failed.", {
-      error: error instanceof Error ? error.message : "unknown_error",
-    });
-    response.status(400).send("Invalid signature");
-    return;
-  }
-
-  const event = JSON.parse(request.rawBody.toString("utf8"));
-  const eventType = nonEmptyString(event?.type) || "";
-  const stripeObject = event?.data?.object || {};
-
-  const aiCheckoutResult = await processAiSubscriptionCheckoutWebhook(eventType, stripeObject, event);
-  if (aiCheckoutResult.handled) {
-    response.status(200).json({received: true, aiSubscription: true, status: aiCheckoutResult.status || "ignored"});
-    return;
-  }
-
-  const aiLifecycleResult = await processAiSubscriptionLifecycleWebhook(eventType, stripeObject, event);
-  if (aiLifecycleResult.handled) {
-    response.status(200).json({received: true, aiSubscription: true, status: aiLifecycleResult.status || "ignored"});
-    return;
-  }
-
-  const session = stripeObject;
-  const orderId = nonEmptyString(session?.metadata?.orderId) || nonEmptyString(session?.client_reference_id);
-
-  if (!orderId) {
-    logger.warn("Stripe webhook received without order metadata.", {
-      eventType,
-      sessionId: nonEmptyString(session?.id),
-    });
-    response.status(200).json({received: true, ignored: true});
-    return;
-  }
-
-  const orderRef = admin.firestore().doc(`orders/${orderId}`);
-  const orderSnapshot = await orderRef.get();
-  if (!orderSnapshot.exists) {
-    logger.warn("Stripe webhook received for unknown order.", {
-      eventType,
-      orderId,
-      sessionId: nonEmptyString(session?.id),
-    });
-    response.status(503).json({received: false, retry: true});
-    return;
-  }
-
-  const orderData = orderSnapshot.data() || {};
-  const identifiers = extractStripeCheckoutIdentifiers(session);
-  const stripeCheckoutStatus = deriveStripeCheckoutStatus(eventType, session);
-  const shippingUpdate = formatStripeShippingAddress(session?.shipping_details);
-
-  if (orderData.paymentProvider !== "stripe") {
-    response.status(200).json({received: true, ignored: true});
-    return;
-  }
-  if (!orderData.stripeCheckoutSessionId && orderData.stripeCheckoutStatus === "creating") {
-    response.status(503).json({received: false, retry: true});
-    return;
-  }
-  if (nonEmptyString(session?.id) !== nonEmptyString(orderData.stripeCheckoutSessionId)) {
-    logger.error("Stripe event does not belong to the stored checkout session.", {orderId, eventType});
-    response.status(200).json({received: true, ignored: true});
-    return;
-  }
-
-  // Late or duplicate events must not regress payment or restart fulfillment.
-  if (["confirmed", "inventory_review_required"].includes(orderData.paymentStatus)) {
-    response.status(200).json({received: true, duplicate: true});
-    return;
-  }
-
-  if (shouldConfirmPaymentFromStripeEvent(eventType, session)) {
-    const expectedAmountMinor = Math.round(roundCurrency(orderData.totalAmount) * 100);
-    const receivedAmountMinor = Number(session?.amount_total);
-    const expectedCurrency = `${orderData.currency || "EUR"}`.trim().toLowerCase();
-    const receivedCurrency = `${session?.currency || ""}`.trim().toLowerCase();
-    const expectedSessionId = nonEmptyString(orderData.stripeCheckoutSessionId);
-    const sessionMatches = Boolean(expectedSessionId && identifiers.sessionId === expectedSessionId);
-    const amountMatches = Number.isInteger(receivedAmountMinor) && receivedAmountMinor === expectedAmountMinor;
-    const currencyMatches = Boolean(receivedCurrency && receivedCurrency === expectedCurrency);
-
-    if (!sessionMatches || !amountMatches || !currencyMatches) {
-      await admin.firestore().runTransaction(async (transaction) => {
-        const current = await transaction.get(orderRef);
-        if (current.data()?.paymentStatus === "confirmed") return;
-        transaction.set(orderRef, {
-        paymentStatus: "verification_failed",
-        paymentFailureReason: "Stripe-Betrag, Waehrung oder Checkout-Session stimmen nicht mit der Bestellung ueberein.",
-        stripeCheckoutStatus: "verification_failed",
-        paymentVerification: {
-          sessionMatches,
-          amountMatches,
-          currencyMatches,
-          receivedAmountMinor: Number.isFinite(receivedAmountMinor) ? receivedAmountMinor : null,
-          expectedAmountMinor,
-          receivedCurrency,
-          expectedCurrency,
-          checkedAt: admin.firestore.FieldValue.serverTimestamp(),
-        },
-        }, {merge: true});
-      });
-      logger.error("Stripe merch payment verification failed.", {
-        eventType,
-        orderId,
-        sessionMatches,
-        amountMatches,
-        currencyMatches,
-      });
-      response.status(200).json({received: true, confirmed: false, verificationFailed: true});
-      return;
-    }
-
-    const paymentMethod = normalizeHostedCheckoutMethod(session?.metadata?.paymentMethod)
-      || normalizeHostedCheckoutMethod(orderData.paymentMethod)
-      || "Stripe";
-    const confirmedUpdate = {
-      paymentMethod,
-      paymentProvider: "stripe",
-      paymentStatus: "confirmed",
-      paymentConfirmedAt: admin.firestore.FieldValue.serverTimestamp(),
-      paymentConfirmedByUid: admin.firestore.FieldValue.delete(),
-      paymentConfirmedByEmail: admin.firestore.FieldValue.delete(),
-      paymentReference: identifiers.paymentIntentId || identifiers.sessionId || admin.firestore.FieldValue.delete(),
-      stripeCheckoutSessionId: identifiers.sessionId || orderData.stripeCheckoutSessionId || admin.firestore.FieldValue.delete(),
-      stripePaymentIntentId: identifiers.paymentIntentId || orderData.stripePaymentIntentId || admin.firestore.FieldValue.delete(),
-      stripeCheckoutStatus,
-      paymentFailureReason: admin.firestore.FieldValue.delete(),
-      ...shippingUpdate,
-    };
-
-    const confirmed = await admin.firestore().runTransaction(async (transaction) => {
-      const current = await transaction.get(orderRef);
-      if (current.data()?.paymentStatus === "confirmed") return true;
-      if (current.data()?.inventoryReservationStatus === "released") {
-        transaction.set(orderRef, {paymentStatus: "inventory_review_required",
-          paymentReference: identifiers.paymentIntentId || identifiers.sessionId,
-          paymentFailureReason: "Zahlung nach Bestandsfreigabe eingegangen. Bestand und Erstattung manuell pruefen."}, {merge: true});
-        return false;
-      }
-      transaction.set(orderRef, confirmedUpdate, {merge: true});
-      transaction.set(orderRef, {inventoryReservationStatus: "consumed"}, {merge: true});
-      transaction.set(admin.firestore().collection("orderFinancials").doc(orderId), {
-        paymentStatus: "confirmed",
-        paymentProvider: "stripe",
-        paymentMethod,
-        verifiedAmountMinor: receivedAmountMinor,
-        verifiedCurrency: receivedCurrency,
-        paymentVerifiedAt: admin.firestore.FieldValue.serverTimestamp(),
-        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
-      }, {merge: true});
-      return true;
-    });
-
-    logger.info("Stripe payment confirmed via webhook.", {
-      eventType,
-      orderId,
-      paymentMethod,
-      sessionId: identifiers.sessionId,
-      paymentIntentId: identifiers.paymentIntentId,
-    });
-
-    response.status(200).json({received: true, confirmed: confirmed === true,
-      inventoryReviewRequired: confirmed === false});
-    return;
-  }
-
-  if (["checkout.session.async_payment_failed", "checkout.session.expired"].includes(eventType)) {
-    await admin.firestore().runTransaction(async (transaction) => {
-      const current = await transaction.get(orderRef);
-      if (current.data()?.paymentStatus === "confirmed") return;
-      const released = eventType === "checkout.session.expired" ?
-        await releaseMerchInventory(transaction, current.data() || {}) : false;
-      transaction.set(orderRef, {
-      ...(released ? {inventoryReservationStatus: "released"} : {}),
-      paymentStatus: eventType === "checkout.session.expired" ? "expired" : "failed",
-      paymentFailureReason: eventType === "checkout.session.expired" ?
-        "Stripe Checkout ist abgelaufen." :
-        "Stripe oder Klarna konnten die Zahlung nicht abschliessen.",
-      stripeCheckoutSessionId: identifiers.sessionId || orderData.stripeCheckoutSessionId || admin.firestore.FieldValue.delete(),
-      stripePaymentIntentId: identifiers.paymentIntentId || orderData.stripePaymentIntentId || admin.firestore.FieldValue.delete(),
-      stripeCheckoutStatus,
-      }, {merge: true});
-    });
-
-    logger.warn("Stripe payment not completed.", {
-      eventType,
-      orderId,
-      sessionId: identifiers.sessionId,
-      paymentIntentId: identifiers.paymentIntentId,
-    });
-
-    response.status(200).json({received: true, confirmed: false});
-    return;
-  }
-
-  await orderRef.set({
-    stripeCheckoutSessionId: identifiers.sessionId || orderData.stripeCheckoutSessionId || admin.firestore.FieldValue.delete(),
-    stripePaymentIntentId: identifiers.paymentIntentId || orderData.stripePaymentIntentId || admin.firestore.FieldValue.delete(),
-    stripeCheckoutStatus,
-  }, {merge: true});
-
-  response.status(200).json({received: true, ignored: true});
-});
+  region: "us-central1", timeoutSeconds: 60, secrets: [stripeWebhookSecret],
+}, createStripeWebhookHandler({
+  loadSecret: loadStripeWebhookSecret, verifySignature: verifyStripeWebhookSignature,
+  processCheckoutSubscription: processAiSubscriptionCheckoutWebhook,
+  processSubscriptionLifecycle: processAiSubscriptionLifecycleWebhook,
+  reconcileMerch: createStripeMerchReconciler({db: admin.firestore(),
+    timestamp: () => admin.firestore.FieldValue.serverTimestamp(), deleteField: () => admin.firestore.FieldValue.delete(),
+    releaseInventory: releaseMerchInventory}),
+  logger,
+}));
 
 exports.triggerWorkflowAutomation = onCall({
   region: "us-central1",
@@ -14881,8 +14407,7 @@ exports.generateAiText = onCall({
   const aiLevel = normalizeAiExperienceLevel(input.aiLevel);
   const selectedModel = resolveAiTextModelForLevel(aiLevel, runtimeSettings);
   const {usage, result: textResult} = await runAuthorizedAiText({
-    authorize: async () => {
-      const usage = await authorizeAiUsage({
+    authorize: () => authorizeAiUsage({
       auth: request.auth,
       kind: AI_USAGE_KINDS.text,
       provider: "google_vertex",
@@ -14896,15 +14421,9 @@ exports.generateAiText = onCall({
       aiLevel,
       estimatedCostMicros: TEXT_ROUTE_RESERVATION,
       estimateCurrency: "EUR",
+      boundedTextRoute: true,
       requestId: nonEmptyString(request.data?.requestId) || "",
-      });
-      try {
-        await reserveTextRoute({firestore:admin.firestore(),uid:request.auth.uid,
-          requestId:nonEmptyString(request.data?.requestId) || crypto.randomUUID(),
-          readAccountWriteLifecycle,recordAccountWriteLifecycle});
-      } catch (error) { throw presentTextRouteError(error,HttpsError); }
-      return usage;
-    },
+      }),
     generate: (usage) => generateAiTextReply({
       prompt: input.prompt,
       mode: input.mode,
@@ -17896,6 +17415,7 @@ exports.deleteCurrentUserAccount = onCall({
     await createDirectChatPurger({firestore, HttpsError})({uid, operationId: operation.operationId});
     await createNotificationPurger({firestore, HttpsError})({uid, operationId: operation.operationId});
     await createMerchCheckoutRequestCleanup({firestore, HttpsError})({uid, operationId: operation.operationId});
+    await subscriptionPurchase.gate.cleanupDeletedAccount({uid, operationID: operation.operationId});
     deletionSummary = await purgeCurrentUserAccountData(uid, email);
     try {
       await admin.auth().deleteUser(uid);

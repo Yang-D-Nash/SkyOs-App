@@ -1,0 +1,32 @@
+// Static composition and boundary evidence, not receipt authenticity or runtime acceptance.
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import textRoute from '../functions/src/security/vertex-text-route.js';
+const read = p => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
+for (const name of ['ai-funding-admission', 'paid-ai-funding-policy', 'paid-ai-funding-recorder']) {
+  const s = read(`functions/src/security/${name}.js`);
+  assert(s.trimEnd().split('\n').length <= 150, `${name}: focused module budget`);
+  assert(!/require\(["'](?:firebase|google-auth)|\bfetch\(/.test(s), `${name}: injected IO only`);
+}
+const root = read('functions/index.js');
+assert(!root.includes('await reserveTextRoute('), 'no second independent text reservation after quota commit');
+assert(root.includes('prepareAiFundingAdmission({transaction,firestore:admin.firestore()'));
+assert(root.includes('fundingEnabled:process.env.AI_REVENUE_FUNDING_ENABLED === "true"'));
+assert(root.includes('paidPolicyEnabled:process.env.AI_PAID_POLICY_V1_ENABLED === "true"'));
+assert(root.includes('boundedTextRoute: true,'));
+assert(root.indexOf('paidBudget.commit();') < root.indexOf('transaction.set(usageRef, {'));
+assert(root.includes('if (!paidBudget.revenueFunded) transaction.set(burnGuardRef, {'));
+const admission = read('functions/src/security/ai-funding-admission.js');
+assert(admission.includes('role !== expectedRole') && admission.includes('paid_entitlement_changed'));
+assert(admission.includes('pool === "paid" && !paidPolicyEnabled') && admission.includes('requireFunding: pool === "paid"'));
+assert(admission.includes('transaction.create(admissionRef,') && admission.includes('paid.commit(); operator?.commit();'));
+const recorder = read('functions/src/security/paid-ai-funding-recorder.js');
+assert(recorder.includes('tx.create(claimRef,') && recorder.includes('tx.create(ref,'));
+assert(recorder.includes('funding_claim_conflict_or_missing_state') && recorder.includes('status: "frozen"'));
+assert(!root.includes('exports.recordVerifiedFunding'), 'receipt import must not become an unverified public top-up');
+for (const path of ['match /users/{uid}/aiPaidFunding/', 'match /aiFundingReceiptClaims/', 'match /aiFundingEvidenceClaims/', 'match /aiRequestAdmissions/'])
+  assert(read('firestore.rules').includes(path));
+assert.equal(textRoute.MONTHLY_EUR_MICROS, 2000000); assert.equal(textRoute.RESERVATION_EUR_MICROS, 30000);
+assert(read('functions/src/security/owner-ai-budget.js').includes('MONTHLY_LIMIT_EUR_MICROS = 15_000_000'));
+assert.equal(JSON.parse(read('functions/config/operating-cost-policy.json')).ownerContribution.monthlyTargetEurMicros, 5000000);
+console.log('AI funding: default-off paid net-receipt pool, unchanged operator cap, single prepared transaction, durable admissions and receipt claims. Source evidence only.');

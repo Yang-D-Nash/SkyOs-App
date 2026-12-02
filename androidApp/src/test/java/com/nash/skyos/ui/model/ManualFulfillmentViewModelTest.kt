@@ -27,6 +27,7 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
+import com.nash.skyos.ui.viewmodel.ManualFulfillmentFeedback
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class ManualFulfillmentViewModelTest {
@@ -77,6 +78,7 @@ class ManualFulfillmentViewModelTest {
         assertTrue(f.model.state.value.loaded)
         assertEquals(1, f.model.state.value.revision)
         assertEquals("POD-1", f.model.state.value.saved?.reference)
+        assertEquals(ManualFulfillmentFeedback.Success, f.model.state.value.feedback)
         assertTrue(f.model.state.value.historyBusy && f.model.state.value.notificationBusy)
         f.model.edit { it.copy(tracking = "Next draft") }
         assertEquals("Next draft", f.model.state.value.draft.tracking)
@@ -182,6 +184,7 @@ class ManualFulfillmentViewModelTest {
         f.repository.saves.single().second.cancel(); runCurrent()
         assertFalse(f.model.state.value.busy || f.model.state.value.loaded)
         assertEquals("POD-uncertain", f.model.state.value.draft.reference)
+        assertEquals(ManualFulfillmentFeedback.Error, f.model.state.value.feedback)
         assertEquals("", f.model.state.value.saved?.reference)
         assertTrue(f.model.state.value.dirty)
         f.model.refreshHistory(); f.model.refreshNotificationStatus(); runCurrent()
@@ -222,6 +225,19 @@ class ManualFulfillmentViewModelTest {
         f.repository.loads[1].complete(ManualFulfillmentRecord(revision = 2)); runCurrent()
         assertTrue(f.model.state.value.loaded)
         assertEquals(2, f.model.state.value.revision)
+        f.close(); runCurrent()
+    }
+
+    @Test fun invalidShippingFieldsKeepDraftAndReportAnErrorWithoutSaving() = runTest {
+        val f = FulfillmentFixture(); runCurrent()
+        f.repository.loads.single().complete(ManualFulfillmentRecord()); runCurrent()
+        f.model.edit { it.copy(tracking = "draft-number", trackingURL = "http://invalid.example/track") }
+        f.model.save(); runCurrent()
+        assertEquals(ManualFulfillmentFeedback.Error, f.model.state.value.feedback)
+        assertTrue(f.model.state.value.loaded && f.model.state.value.dirty)
+        assertEquals("draft-number", f.model.state.value.draft.tracking)
+        assertEquals("", f.model.state.value.saved?.tracking)
+        assertTrue(f.repository.saves.isEmpty())
         f.close(); runCurrent()
     }
 

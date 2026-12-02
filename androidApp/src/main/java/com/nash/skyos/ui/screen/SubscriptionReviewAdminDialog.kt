@@ -7,6 +7,13 @@ import com.nash.skyos.ui.component.SkydownPremiumTextField
 import com.nash.skyos.ui.component.SkydownPremiumStatePanel
 import com.nash.skyos.ui.component.SkydownFeedbackTone
 import com.nash.skyos.ui.component.BrandActionButton
+import com.nash.skyos.ui.component.OwnerReviewRecordCard
+import com.nash.skyos.ui.component.SkydownPageControls
+import com.nash.skyos.ui.component.SkydownCinemaHorizon
+import com.nash.skyos.ui.component.SkydownUiTokens
+import com.nash.skyos.ui.theme.SkydownBodyCaptionTextStyle
+import com.nash.skyos.ui.model.OwnerReviewRecord
+import com.nash.skyos.ui.model.OwnerReviewWindow
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -17,14 +24,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.text.selection.SelectionContainer
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -38,7 +41,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
@@ -57,7 +59,8 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.tasks.await
 
 private data class SubscriptionReviewRow(val id: String, val data: Map<String, Any>) {
-    fun text(key: String): String = data[key] as? String ?: "—"
+    val record: OwnerReviewRecord get() = OwnerReviewRecord(id,
+        data.mapNotNull { (key, value) -> (value as? String)?.let { key to it } }.toMap(), data["livemode"] as? Boolean)
 }
 
 /** Server-only reads; no mutations, provider links or retained saveable financial data. */
@@ -80,8 +83,7 @@ private fun OwnerRecordDialog(onDismiss: () -> Unit, projectOutbox: Boolean) {
     var cursor by remember(uid) { mutableStateOf<com.google.firebase.firestore.DocumentSnapshot?>(null) }
     var hasMore by remember(uid) { mutableStateOf(false) }
     var loadMore by remember(uid) { mutableStateOf(false) }
-    val fields = if (projectOutbox) listOf("status", "requestId") else
-        listOf("status", "providerEventId", "customerId", "subscriptionId", "objectId", "expectedUid", "resolvedUid")
+    var window by remember(uid) { mutableStateOf(OwnerReviewWindow()) }
     val collection = if (projectOutbox) "projectInquiryOutbox" else "aiSubscriptionReview"
     val dateField = if (projectOutbox) "createdAt" else "receivedAt"
 
@@ -110,11 +112,10 @@ private fun OwnerRecordDialog(onDismiss: () -> Unit, projectOutbox: Boolean) {
     }
     if (uid == null) return
     val query = search.trim()
-    val filtered = rows.filter { row ->
-        val mode = row.data["livemode"] as? Boolean
-        (query.isEmpty() || (listOf(row.id) + fields.map(row::text)).any { it.contains(query, ignoreCase = true) }) &&
-            (projectOutbox || modeFilter == "all" || modeFilter == "live" && mode == true ||
-                modeFilter == "test" && mode == false || modeFilter == "unknown" && mode == null)
+    val filtered = rows.filter { it.record.matches(query, modeFilter, projectOutbox) }
+    LaunchedEffect(query, modeFilter) { window = window.move(0, filtered.size) }
+    LaunchedEffect(rows, loading) {
+        if (!loading) window = window.reconcile(rows.map { it.id }, filtered.size)
     }
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
@@ -124,21 +125,26 @@ private fun OwnerRecordDialog(onDismiss: () -> Unit, projectOutbox: Boolean) {
                 }
                 LazyColumn(modifier = Modifier.weight(1f).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                     item {
-                        SkydownWorkspaceHeader(section = "Owner · Nur lesen",
-                            title = stringResource(if (projectOutbox) R.string.project_outbox_title else R.string.billing_review_title),
-                            message = stringResource(if (projectOutbox) R.string.project_outbox_notice else R.string.billing_review_notice))
-                        val filters = listOf("all" to R.string.billing_review_filter_all,
-                            "live" to R.string.billing_review_filter_live, "test" to R.string.billing_review_filter_test,
-                            "unknown" to R.string.billing_review_filter_unknown)
-                        if (!projectOutbox) SkydownEditorChoiceField(
-                            label = stringResource(R.string.billing_review_filter_title), value = modeFilter,
-                            choices = filters.map { it.first to stringResource(it.second) }, onChange = { modeFilter = it })
-                        Text(stringResource(R.string.billing_review_count, filtered.size, rows.size), style = MaterialTheme.typography.bodySmall)
-                        SkydownPremiumTextField(search, onValueChange = { search = it },
-                            label = stringResource(R.string.billing_review_search), modifier = Modifier.fillMaxWidth())
-                        BrandActionButton(stringResource(R.string.billing_review_refresh),
-                            onClick = { loadMore = false; reload++ }, accent = MaterialTheme.colorScheme.primary,
-                            enabled = !loading, isLoading = loading, filled = false, modifier = Modifier.fillMaxWidth())
+                        Column(verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingCompact)) {
+                            SkydownCinemaHorizon(world = SkydownAtmosphereWorld.Administration)
+                            SkydownWorkspaceHeader(section = "Owner · Nur lesen",
+                                title = stringResource(if (projectOutbox) R.string.project_outbox_title else R.string.billing_review_title),
+                                message = stringResource(if (projectOutbox) R.string.project_outbox_notice else R.string.billing_review_notice))
+                            val filters = listOf("all" to R.string.billing_review_filter_all,
+                                "live" to R.string.billing_review_filter_live, "test" to R.string.billing_review_filter_test,
+                                "unknown" to R.string.billing_review_filter_unknown)
+                            if (!projectOutbox) SkydownEditorChoiceField(
+                                label = stringResource(R.string.billing_review_filter_title), value = modeFilter,
+                                choices = filters.map { it.first to stringResource(it.second) }, onChange = { modeFilter = it })
+                            Text(stringResource(R.string.owner_review_match_count, filtered.size, rows.size), style = MaterialTheme.typography.bodySmall)
+                            Text(stringResource(R.string.owner_review_search_scope), style = SkydownBodyCaptionTextStyle,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            SkydownPremiumTextField(search, onValueChange = { search = it },
+                                label = stringResource(R.string.billing_review_search), modifier = Modifier.fillMaxWidth())
+                            BrandActionButton(stringResource(R.string.billing_review_refresh),
+                                onClick = { loadMore = false; reload++ }, accent = MaterialTheme.colorScheme.primary,
+                                enabled = !loading, isLoading = loading, filled = false, modifier = Modifier.fillMaxWidth())
+                        }
                     }
                     if (loading) {
                         item { SkydownPremiumStatePanel(title = stringResource(R.string.feedback_state_loading),
@@ -149,48 +155,19 @@ private fun OwnerRecordDialog(onDismiss: () -> Unit, projectOutbox: Boolean) {
                             body = stringResource(R.string.billing_review_error), tone = SkydownFeedbackTone.Error) }
                     }
                     if (filtered.isEmpty() && !loading && !failed) item {
-                            Text(stringResource(if (projectOutbox) R.string.project_outbox_empty else if (query.isEmpty() && modeFilter == "all") R.string.billing_review_empty else R.string.billing_review_no_match))
-                        }
-                        items(filtered, key = { it.id }) { row ->
-                            Column(Modifier.fillMaxWidth().testTag("${if (projectOutbox) "project.outbox" else "billing.review"}.entry.${row.id}"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                if (projectOutbox) {
-                                    Text(stringResource(outboxStatusTitle(row.text("status"))), style = MaterialTheme.typography.titleMedium)
-                                    (row.data["attempts"] as? Number)?.let { count ->
-                                        Text(stringResource(R.string.project_outbox_attempts, count.toInt()), style = MaterialTheme.typography.bodySmall)
-                                    }
-                                    (row.data["dueAt"] as? Timestamp)?.toDate()?.let { due ->
-                                        Text(stringResource(R.string.project_outbox_due), style = MaterialTheme.typography.labelSmall)
-                                        Text(DateFormat.getDateTimeInstance().format(due), style = MaterialTheme.typography.bodySmall)
-                                    }
-                                } else {
-                                Text(row.text("eventType"), style = MaterialTheme.typography.titleMedium)
-                                Text(stringResource(when (row.text("reason")) {
-                                    "account_missing" -> R.string.billing_review_reason_missing
-                                    "account_lifecycle_blocked" -> R.string.billing_review_reason_blocked
-                                    "account_mapping_conflict" -> R.string.billing_review_reason_conflict
-                                    else -> R.string.billing_review_reason_unknown
-                                }))
-                                Text(when (row.data["livemode"] as? Boolean) { true -> "LIVE"; false -> "TEST"; null -> "—" })
-                                }
-                                (row.data[dateField] as? Timestamp)?.toDate()?.let { date ->
-                                    Text(DateFormat.getDateTimeInstance().format(date), style = MaterialTheme.typography.bodySmall)
-                                }
-                                fields.forEach { field ->
-                                    Text(stringResource(when (field) {
-                                        "status" -> R.string.billing_review_field_status
-                                        "requestId" -> R.string.project_outbox_reference
-                                        "providerEventId" -> R.string.billing_review_field_event
-                                        "customerId" -> R.string.billing_review_field_customer
-                                        "subscriptionId" -> R.string.billing_review_field_subscription
-                                        "objectId" -> R.string.billing_review_field_object
-                                        "expectedUid" -> R.string.billing_review_field_expected
-                                        else -> R.string.billing_review_field_resolved
-                                    }), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                    SelectionContainer { Text(row.text(field), style = MaterialTheme.typography.bodySmall) }
-                                }
-                                HorizontalDivider()
-                            }
-                        }
+                        Text(stringResource(if (projectOutbox) R.string.project_outbox_empty else if (query.isEmpty() && modeFilter == "all") R.string.billing_review_empty else R.string.billing_review_no_match))
+                    }
+                    items(window.visibleRange(filtered.size).map { filtered[it] }, key = { it.id }) { row ->
+                        OwnerReviewRecordCard(row.record, projectOutbox,
+                            date = (row.data[dateField] as? Timestamp)?.toDate()?.let { DateFormat.getDateTimeInstance().format(it) },
+                            due = if (projectOutbox) (row.data["dueAt"] as? Timestamp)?.toDate()?.let { DateFormat.getDateTimeInstance().format(it) } else null,
+                            attempts = (row.data["attempts"] as? Number)?.toInt(), expanded = row.id in window.expanded,
+                            onToggle = { window = window.toggle(row.id) })
+                    }
+                    if (window.pageCount(filtered.size) > 1) item {
+                        SkydownPageControls(window.currentPage(filtered.size), window.pageCount(filtered.size),
+                            onPageChange = { window = window.move(it, filtered.size) })
+                    }
                     if (hasMore && !loading) item {
                         TextButton(onClick = { loadMore = true; reload++ }, modifier = Modifier.heightIn(min = 48.dp)) {
                             Text(stringResource(R.string.billing_review_more))
@@ -201,14 +178,4 @@ private fun OwnerRecordDialog(onDismiss: () -> Unit, projectOutbox: Boolean) {
             }
         }
     }
-}
-
-private fun outboxStatusTitle(status: String): Int = when (status) {
-    "queued", "retry_wait" -> R.string.project_outbox_queued
-    "smtp_missing" -> R.string.project_outbox_smtp_missing
-    "sending" -> R.string.project_outbox_sending
-    "sent" -> R.string.project_outbox_sent
-    "delivery_unknown" -> R.string.project_outbox_unknown
-    "request_missing" -> R.string.project_outbox_missing
-    else -> R.string.project_outbox_other
 }

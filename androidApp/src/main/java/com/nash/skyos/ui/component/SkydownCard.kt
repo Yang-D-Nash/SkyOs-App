@@ -80,6 +80,13 @@ fun Modifier.skydownPanelSurface(
 
     if (appearance == SkydownPanelAppearance.Quiet) {
         background(colorScheme.skydownCardBackground().copy(alpha = 1f), shape)
+            .background(
+                Brush.verticalGradient(
+                    0f to colorScheme.skydownLuminanceLift().copy(alpha = if (isDarkPalette) 0.05f else 0.18f),
+                    0.5f to Color.Transparent,
+                ),
+                shape,
+            )
             .border(1.dp, resolvedAccent.copy(alpha = 0.14f), shape)
             .clip(shape)
     } else shadow(
@@ -98,7 +105,7 @@ fun Modifier.skydownPanelSurface(
         .drawWithContent {
             val edgeLight = Brush.verticalGradient(
                 colors = listOf(
-                    colorScheme.skydownLuminanceLift().copy(alpha = if (isDarkPalette) 0.055f else 0.22f),
+                    colorScheme.skydownLuminanceLift().copy(alpha = if (isDarkPalette) 0.09f else 0.30f),
                     Color.Transparent,
                     colorScheme.skydownCinematicShadow().copy(alpha = if (isDarkPalette) 0.12f else 0.035f),
                 ),
@@ -106,7 +113,7 @@ fun Modifier.skydownPanelSurface(
             )
             val keyLight = Brush.radialGradient(
                 colors = listOf(
-                    resolvedAccent.copy(alpha = if (isDarkPalette) 0.10f else 0.055f),
+                    resolvedAccent.copy(alpha = if (isDarkPalette) 0.16f else 0.08f),
                     Color.Transparent,
                 ),
                 center = Offset(
@@ -126,8 +133,8 @@ fun Modifier.skydownPanelSurface(
             width = SkydownUiTokens.elevationHairline,
             brush = Brush.linearGradient(
                 colors = listOf(
-                    colorScheme.skydownLuminanceLift().copy(alpha = if (isDarkPalette) 0.24f else 0.88f),
-                    resolvedAccent.copy(alpha = if (isDarkPalette) 0.22f else 0.16f),
+                    colorScheme.skydownLuminanceLift().copy(alpha = if (isDarkPalette) 0.36f else 0.92f),
+                    resolvedAccent.copy(alpha = if (isDarkPalette) 0.28f else 0.18f),
                     colorScheme.skydownCinematicShadow().copy(alpha = if (isDarkPalette) 0.48f else 0.16f),
                 ),
             ),

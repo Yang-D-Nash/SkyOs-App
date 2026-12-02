@@ -14,19 +14,26 @@ struct MusicArtworkThumbnail: View {
     let size: CGFloat
     let fallbackSymbol: String
     let colorScheme: ColorScheme
+    var aspectRatio: CGFloat = 1
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var url: URL? {
         guard let raw = imageURL?.trimmingCharacters(in: .whitespacesAndNewlines),
-              let url = URL(string: raw), ["https", "http"].contains(url.scheme?.lowercased() ?? "") else { return nil }
+              let url = URL(string: raw), url.host?.isEmpty == false,
+              ["https", "http"].contains(url.scheme?.lowercased() ?? "") else { return nil }
         return url
     }
 
-    private var placeholder: some View {
+    private func placeholder(loading: Bool = false) -> some View {
         ZStack {
             AppColors.secondaryBackground(for: colorScheme)
-            Image(systemName: fallbackSymbol)
-                .font(.title2.weight(.medium))
-                .foregroundStyle(AppColors.secondaryText(for: colorScheme))
+            if loading && !reduceMotion {
+                ProgressView().tint(AppColors.secondaryText(for: colorScheme))
+            } else {
+                Image(systemName: loading ? "hourglass" : fallbackSymbol)
+                    .font(.title2.weight(.medium))
+                    .foregroundStyle(AppColors.secondaryText(for: colorScheme))
+            }
         }
     }
 
@@ -34,17 +41,20 @@ struct MusicArtworkThumbnail: View {
         Group {
             if let url {
                 AsyncImage(url: url) { phase in
-                    if case .success(let image) = phase {
+                    switch phase {
+                    case .success(let image):
                         image.resizable().scaledToFill()
-                    } else {
-                        placeholder
+                    case .empty:
+                        placeholder(loading: true)
+                    default:
+                        placeholder()
                     }
                 }
             } else {
-                placeholder
+                placeholder()
             }
         }
-        .frame(width: size, height: size)
+        .frame(width: size * aspectRatio, height: size)
         .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.compactRadius, style: .continuous))
         .accessibilityHidden(true)
     }

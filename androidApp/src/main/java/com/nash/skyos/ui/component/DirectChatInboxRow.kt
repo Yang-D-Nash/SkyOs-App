@@ -33,6 +33,8 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
+import com.nash.skyos.R
 import com.nash.skyos.model.chat.ChatSummary
 import java.text.DateFormat
 import java.util.Date
@@ -50,15 +52,19 @@ fun DirectChatInboxRow(chat: ChatSummary, hasDraft: Boolean, onOpen: () -> Unit)
     val largeText = LocalDensity.current.fontScale >= 1.3f
     val activityText = when (activityDate) {
         today -> DateFormat.getTimeInstance(DateFormat.SHORT).format(Date(chat.updatedAt))
-        today.minusDays(1) -> "Gestern"
+        today.minusDays(1) -> stringResource(R.string.chat_inbox_yesterday)
         else -> activityDate.format(DateTimeFormatter.ofPattern(if (activityDate.year == today.year) "d MMM" else "d MMM yyyy", Locale.getDefault()))
     }
     val status = when (chat.status) {
-        "blocked" -> "Blockiert"
-        "pending" -> if (chat.incoming) "Möchte mit dir schreiben" else "Wartet auf Annahme"
-        "active" -> if (hasDraft) "Entwurf" else "@${chat.peer.handle}"
-        else -> "Status unbekannt"
+        "blocked" -> stringResource(R.string.chat_inbox_blocked)
+        "pending" -> stringResource(if (chat.incoming) R.string.chat_inbox_request_incoming else R.string.chat_inbox_request_outgoing)
+        "active" -> if (hasDraft) stringResource(R.string.chat_inbox_draft) else ""
+        else -> stringResource(R.string.chat_inbox_status_unknown)
     }
+    val activityAccessibilityLabel = stringResource(R.string.chat_inbox_last_activity,
+        DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(Date(chat.updatedAt)))
+    // Keep the contact identity visible in request/draft/blocked states, as on iOS.
+    val detail = if (status.isEmpty()) "@${chat.peer.handle}" else "$status · @${chat.peer.handle}"
     val statusIcon = when (chat.status) {
         "blocked" -> Icons.Default.Block
         "pending" -> if (chat.incoming) Icons.Default.MailOutline else Icons.Default.Schedule
@@ -82,17 +88,19 @@ fun DirectChatInboxRow(chat: ChatSummary, hasDraft: Boolean, onOpen: () -> Unit)
                 if (largeText) {
                     Text(chat.peer.name, style = MaterialTheme.typography.titleMedium)
                     Text(activityText, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.semantics { contentDescription = "Letzte Aktivität " + DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(Date(chat.updatedAt)) })
-                } else Row(verticalAlignment = Alignment.CenterVertically) {
+                        modifier = Modifier.semantics { contentDescription = activityAccessibilityLabel })
+                } else Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(chat.peer.name, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
                     Text(activityText,
                         style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.semantics { contentDescription = "Letzte Aktivität " + DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(Date(chat.updatedAt)) })
+                        modifier = Modifier.semantics { contentDescription = activityAccessibilityLabel })
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
                     val statusColor = if (hasDraft && chat.status == "active") MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
                     if (statusIcon != null) Icon(statusIcon, contentDescription = null, tint = statusColor, modifier = Modifier.size(14.dp))
-                    Text(status, style = MaterialTheme.typography.bodyMedium, color = statusColor)
+                    Text(detail, style = MaterialTheme.typography.bodyMedium, color = statusColor,
+                        modifier = Modifier.weight(1f), maxLines = if (largeText) Int.MAX_VALUE else 2,
+                        overflow = TextOverflow.Ellipsis)
                 }
             }
         }

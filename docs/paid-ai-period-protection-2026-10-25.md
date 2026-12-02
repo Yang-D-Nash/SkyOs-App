@@ -1,5 +1,10 @@
 # Abo-Kostensicherung: implementierter Kern, noch kein Live-Rollout
 
+Folgecheckpoint 06.11.2026: Der nachfolgende Bericht bleibt historisch. Ein zusätzlicher lokal
+implementierter Schema-2-Vertrag unterstützt Monat/Jahr, feste Konto-Monatsanker, parallele
+Monats-/Laufzeitgrenzen und verifizierte native Preis-/Periodenbelege. Kein Live-Rollout oder
+automatischer Wechsel bestehender Verträge. [Aktueller Vertrag und Betriebsgates](design/paid-ai-monthly-annual-contract-2026-11-06.md).
+
 ## Auftrag und Autorisierung
 
 Professionelle Zusammenführung von Preisen, Leistungsumfang, Modellpfaden und Verbrauchsschutz. Der Betreiber hat ausdrücklich **gezielte lokale und Firebase-Emulator-Tests** freigegeben, ohne echte Käufe, Modellaufrufe oder Livekontoänderungen. Storepreise und Bestandsverträge werden nicht stillschweigend verändert. Billingexport bleibt ausgeschaltet.

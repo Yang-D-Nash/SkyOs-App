@@ -1,7 +1,8 @@
 package com.nash.skyos.ui.model
 
 import com.nash.skyos.data.MediaPlaybackArbitrator
-import org.junit.Assert.*
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class MediaPlaybackArbitratorTest {

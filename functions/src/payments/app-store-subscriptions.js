@@ -3,6 +3,8 @@
 const crypto = require("node:crypto");
 const fs = require("node:fs");
 const path = require("node:path");
+const {applePaidPeriod} = require("./paid-ai-store-receipt");
+const {boundedAppleReceiptBatch, latestAppleTransactionRevisions} = require("./apple-receipt-batch");
 const {
   Environment,
   SignedDataVerifier,
@@ -148,10 +150,9 @@ async function decodeAppStoreTransactions({
   bundleId,
   appAppleId,
   enableOnlineChecks = false,
+  errorFactory,
 }) {
-  const normalizedSignedTransactions = (Array.isArray(signedTransactions) ? signedTransactions : [signedTransactions])
-      .map((value) => nonEmptyString(value))
-      .filter(Boolean);
+  const normalizedSignedTransactions = boundedAppleReceiptBatch(signedTransactions, errorFactory);
   const expectedAppAccountToken = createDeterministicAppAccountToken(userId).toLowerCase();
   const knownProductIds = new Set(Object.keys(productIdToPlan || {}));
   const decodedTransactions = [];
@@ -225,7 +226,7 @@ function resolveAppStoreSubscriptionState(decodedTransactions, nowMs = Date.now(
     return {status: "inactive"};
   }
 
-  const resolvedTransactions = decodedTransactions.map((entry) => {
+  const resolvedTransactions = latestAppleTransactionRevisions(decodedTransactions.map((entry) => {
     const payload = entry.payload || {};
     const expiresDateMs = Number(payload.expiresDate || 0);
     const purchaseDateMs = Number(payload.purchaseDate || 0);
@@ -241,21 +242,25 @@ function resolveAppStoreSubscriptionState(decodedTransactions, nowMs = Date.now(
       expiresDateMs: Number.isFinite(expiresDateMs) && expiresDateMs > 0 ? Math.floor(expiresDateMs) : 0,
       purchaseDateMs: Number.isFinite(purchaseDateMs) && purchaseDateMs > 0 ? Math.floor(purchaseDateMs) : 0,
       signedDateMs: Number.isFinite(signedDateMs) && signedDateMs > 0 ? Math.floor(signedDateMs) : 0,
+      isUpgraded: payload.isUpgraded === true,
       revocationDateMs: Number.isFinite(revocationDateMs) && revocationDateMs > 0 ? Math.floor(revocationDateMs) : 0,
+      paidAiPeriod: applePaidPeriod(entry),
     };
-  });
+  }));
 
   const activeTransaction = sortResolvedTransactions(
-      resolvedTransactions.filter((entry) => entry.revocationDateMs <= 0 && entry.expiresDateMs > nowMs),
+      resolvedTransactions.filter((entry) => !entry.isUpgraded && entry.revocationDateMs <= 0 && entry.expiresDateMs > nowMs),
   )[0];
   if (activeTransaction) {
     return {
       status: "active",
+      paidAiPeriod: activeTransaction.paidAiPeriod,
       plan: activeTransaction.plan,
       productId: activeTransaction.productId,
       transactionId: activeTransaction.transactionId,
       originalTransactionId: activeTransaction.originalTransactionId,
       environment: activeTransaction.environment,
+      signedAtEpochMillis: activeTransaction.signedDateMs,
       currentPeriodStartEpochSeconds: activeTransaction.purchaseDateMs > 0 && activeTransaction.purchaseDateMs <= nowMs ?
         Math.floor(activeTransaction.purchaseDateMs / 1000) : null,
       currentPeriodEndEpochSeconds: Math.floor(activeTransaction.expiresDateMs / 1000),
@@ -282,6 +287,7 @@ function resolveAppStoreSubscriptionState(decodedTransactions, nowMs = Date.now(
     transactionId: latestTransaction.transactionId,
     originalTransactionId: latestTransaction.originalTransactionId,
     environment: latestTransaction.environment,
+    signedAtEpochMillis: latestTransaction.signedDateMs,
     currentPeriodStartEpochSeconds: latestTransaction.purchaseDateMs > 0 && latestTransaction.purchaseDateMs <= nowMs ?
       Math.floor(latestTransaction.purchaseDateMs / 1000) : null,
     currentPeriodEndEpochSeconds: latestTransaction.expiresDateMs > 0 ?
@@ -292,8 +298,16 @@ function resolveAppStoreSubscriptionState(decodedTransactions, nowMs = Date.now(
   };
 }
 
+async function verifyAppStoreStatusPayload({kind, signedPayload, environment, bundleId, appAppleId}) {
+  if (![Environment.PRODUCTION, Environment.SANDBOX].includes(environment) || !["transaction", "renewal"].includes(kind))
+    throw Error("apple_status_verifier_scope_invalid");
+  const verifier = getVerifier({environment, bundleId, appAppleId, enableOnlineChecks: false});
+  return kind === "transaction" ? verifier.verifyAndDecodeTransaction(signedPayload) : verifier.verifyAndDecodeRenewalInfo(signedPayload);
+}
+
 module.exports = {
   createDeterministicAppAccountToken,
   decodeAppStoreTransactions,
   resolveAppStoreSubscriptionState,
+  verifyAppStoreStatusPayload,
 };

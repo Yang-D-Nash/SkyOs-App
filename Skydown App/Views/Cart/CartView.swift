@@ -70,6 +70,8 @@ private struct CartSessionContent: View {
     @State private var shippingCountry = AppLocalized.text("cart.default.country", fallback: "Deutschland")
     @State private var message = AppLocalized.text("cart.default.message", fallback: "Ich interessiere mich fuer die Artikel in meinem Warenkorb.")
     @State private var showCheckoutConfirmSheet = false
+    @State private var reviewSubmission = CartReviewSubmissionState(contextID: UUID().uuidString)
+    @State private var reviewSource: CartReviewSourceSnapshot<CommerceSettings, PaymentMethodSettings>?
     @State private var isSubmitting = false
     @State private var sheetPresentation = SkydownQueuedPresentation<CartPresentedSheet>()
     @State private var selectedPaymentMethod = ""
@@ -516,7 +518,11 @@ private struct CartSessionContent: View {
             .scrollIndicators(.hidden)
             .scrollDismissesKeyboard(.interactively)
             .skydownDismissKeyboardOnTap()
-            .background(backgroundGradient.ignoresSafeArea())
+            .background {
+                AppColors.primaryBackground(for: colorScheme)
+                    .overlay { SkydownAtmosphereBackdrop(colorScheme: colorScheme, world: .shop) }
+                    .ignoresSafeArea()
+            }
             .navigationTitle(AppLocalized.text("cart_title", fallback: "Warenkorb"))
             .navigationBarTitleDisplayMode(.inline)
             .skydownNavigationChrome(colorScheme: colorScheme)
@@ -571,7 +577,14 @@ private struct CartSessionContent: View {
                         isSubmitting: isSubmitting
                     ) {
                         guard isCurrentFormSession, !isSubmitting, canSubmitOrder else { return }
+                        guard let snapshot = currentReviewSource else {
+                            cartVM.showUserToast(AppLocalized.text("cart.review.source_unavailable",
+                                fallback: "The review could not be opened. Check your selection; nothing was started."), style: .error)
+                            return
+                        }
+                        reviewSource = snapshot
                         SkydownHaptics.selection()
+                        reviewSubmission = CartReviewSubmissionState(contextID: UUID().uuidString)
                         showCheckoutConfirmSheet = true
                     }
                 }
@@ -628,25 +641,42 @@ private struct CartSessionContent: View {
                 colorScheme: colorScheme,
                 items: cartVM.items,
                 totalPrice: pricingSummary.total,
+                customer: [name, email, whatsApp].filter { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }.joined(separator: "\n"),
+                address: composedShippingAddress,
+                payment: selectedPaymentMethod.isEmpty
+                    ? AppLocalized.text("cart.review.payment_fallback", fallback: "Arrange with the team") : selectedPaymentMethod,
                 isHostedCheckout: isHostedCheckoutSelection,
                 isZeroCostOrder: isZeroCostHostedCheckout,
-                isSubmitting: isSubmitting,
+                isSubmitting: isSubmitting || reviewSubmission.isSubmitting,
+                requiresReview: reviewSubmission.requiresReview,
                 onCancel: {
+                    guard reviewSubmission.canDismiss, !isSubmitting else { return }
+                    reviewSubmission.invalidate()
                     showCheckoutConfirmSheet = false
                 },
                 onConfirm: {
+                    guard isCurrentFormSession, !isSubmitting else { return }
+                    let context = reviewSubmission.contextID
+                    let attempt = UUID().uuidString
+                    guard reviewSubmission.start(attemptID: attempt) else { return }
                     Task {
                         guard isCurrentFormSession else { return }
+                        guard !Task.isCancelled, let reviewSource, reviewSource.matches(currentReviewSource) else {
+                            reviewSubmission.finish(contextID: context, attemptID: attempt, completed: false)
+                            return
+                        }
                         let didSubmit = await submitOrderAsync()
                         guard isCurrentFormSession else { return }
+                        guard reviewSubmission.finish(contextID: context, attemptID: attempt, completed: didSubmit) else { return }
                         if didSubmit {
                             showCheckoutConfirmSheet = false
                         }
                     }
                 }
             )
-            .interactiveDismissDisabled(isSubmitting)
-            .presentationDetents([.height(420), .medium])
+            .id(reviewSubmission.contextID)
+            .interactiveDismissDisabled(isSubmitting || reviewSubmission.isSubmitting)
+            .presentationDetents([.large])
             .presentationDragIndicator(.visible)
             .presentationCornerRadius(28)
         }
@@ -665,6 +695,17 @@ private struct CartSessionContent: View {
     private func presentSheet(_ sheet: CartPresentedSheet) {
         guard isCurrentFormSession else { return }
         sheetPresentation.request(sheet)
+    }
+
+    private var currentReviewSource: CartReviewSourceSnapshot<CommerceSettings, PaymentMethodSettings>? {
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = .sortedKeys
+        guard let selection = try? encoder.encode(cartVM.items.map(CheckoutResumeLine.init)) else { return nil }
+        return CartReviewSourceSnapshot(selection: selection,
+            form: [name, email, whatsApp, shippingStreet, shippingAddressExtra, shippingPostalCode,
+                   shippingCity, shippingCountry, message, selectedPaymentMethod],
+            commerce: commerceSettingsStore.settings, payments: paymentMethodSettingsStore.settings,
+            flags: [isCheckoutAvailable, isAdmin])
     }
 
     private func submitOrderAsync() async -> Bool {
@@ -781,19 +822,6 @@ private struct CartSessionContent: View {
         return [topLine, extraLine, postalAndCity, country]
             .filter { !$0.isEmpty }
             .joined(separator: "\n")
-    }
-
-    private var backgroundGradient: LinearGradient {
-        LinearGradient(
-            colors: [
-                AppColors.primaryBackground(for: colorScheme),
-                AppColors.accent(for: colorScheme).opacity(0.14),
-                AppColors.accentMystic(for: colorScheme).opacity(0.10),
-                AppColors.primaryBackground(for: colorScheme)
-            ],
-            startPoint: .top,
-            endPoint: .bottom
-        )
     }
 
     private var supportMailbox: String {
@@ -1247,67 +1275,45 @@ private struct CartHeroCard: View {
     let isLoggedIn: Bool
 
     var body: some View {
-        HStack(alignment: .top, spacing: SkydownLayout.stackSpacingComfortable) {
-            VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingPill) {
-                Text(AppLocalized.text("cart_title", fallback: "Cart"))
-                    .font(.largeTitle)
-                    .fontWeight(.bold)
-                    .foregroundColor(AppColors.text(for: colorScheme))
-
-                Text(AppLocalized.text("cart.hero.subtitle", fallback: "Review calmly, finish securely."))
-                    .font(.body)
-                    .foregroundColor(AppColors.secondaryText(for: colorScheme))
-            }
-
-            ZStack {
-                RoundedRectangle(cornerRadius: SkydownLayout.cardCornerRadius, style: .continuous)
-                    .fill(AppColors.accent(for: colorScheme).opacity(0.16))
-                    .frame(width: 58, height: 58)
-
+        VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingCompact) {
+            SkydownCinemaHorizon(colorScheme: colorScheme, world: .shop)
+            HStack(alignment: .top, spacing: SkydownLayout.stackSpacingComfortable) {
+                VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingPill) {
+                    Text(AppLocalized.text("cart_title", fallback: "Cart"))
+                        .font(AppTypography.cinemaEditorialTitle)
+                        .foregroundStyle(AppColors.text(for: colorScheme))
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityAddTraits(.isHeader)
+                    Text(AppLocalized.text("cart.hero.subtitle", fallback: "Review calmly, finish securely."))
+                        .font(AppTypography.body)
+                        .foregroundStyle(AppColors.secondaryText(for: colorScheme))
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Spacer(minLength: 0)
                 Image(systemName: "bag.fill")
                     .font(.title2)
-                    .foregroundColor(AppColors.accent(for: colorScheme))
+                    .foregroundStyle(AppColors.accent(for: colorScheme))
+                    .frame(width: SkydownActionTokens.minimumTarget, height: SkydownActionTokens.minimumTarget)
+                    .background(AppColors.accent(for: colorScheme).opacity(0.12), in: Circle())
+                    .accessibilityHidden(true)
+            }
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: SkydownLayout.stackSpacingPill) { statusBadges }.fixedSize(horizontal: true, vertical: false)
+                VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingPill) { statusBadges }
             }
         }
-        .padding(20)
-        .background(cardBackground)
-        .overlay(
-            RoundedRectangle(cornerRadius: SkydownLayout.sheetHeroRadius, style: .continuous)
-                .stroke(AppColors.accent(for: colorScheme).opacity(0.18), lineWidth: 1)
-        )
-        .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.sheetHeroRadius, style: .continuous))
-        .shadow(color: .black.opacity(colorScheme == .dark ? 0.14 : 0.08), radius: 12, y: 5)
-        .overlay(alignment: .bottomLeading) {
-            HStack(spacing: SkydownLayout.stackSpacingCompact) {
-                CartBadge(
-                    text: AppLocalized.text("cart.items.count_format", fallback: "%d items")
-                        .replacingOccurrences(of: "%d", with: "\(itemCount)"),
-                    colorScheme: colorScheme
-                )
-                CartBadge(
-                    text: isLoggedIn
-                        ? AppLocalized.text("cart.account.active", fallback: "Account active")
-                        : AppLocalized.text("cart.account.guest", fallback: "Guest"),
-                    colorScheme: colorScheme
-                )
-                if itemCount > 0 {
-                    CartBadge(text: String(format: "EUR %.2f", totalPrice), colorScheme: colorScheme)
-                }
-            }
-            .padding(.horizontal, 20)
-            .padding(.bottom, 18)
-        }
+        .accessibilityIdentifier("cart.scene.opening")
     }
 
-    private var cardBackground: some View {
-        LinearGradient(
-            colors: [
-                AppColors.cardBackground(for: colorScheme),
-                AppColors.secondaryBackground(for: colorScheme).opacity(0.92)
-            ],
-            startPoint: .topLeading,
-            endPoint: .bottomTrailing
-        )
+    @ViewBuilder private var statusBadges: some View {
+        CartBadge(text: AppLocalized.text("cart.items.count_format", fallback: "%d items")
+            .replacingOccurrences(of: "%d", with: "\(itemCount)"), colorScheme: colorScheme)
+        CartBadge(text: isLoggedIn
+            ? AppLocalized.text("cart.account.active", fallback: "Account active")
+            : AppLocalized.text("cart.account.guest", fallback: "Guest"), colorScheme: colorScheme)
+        if itemCount > 0 {
+            CartBadge(text: String(format: "EUR %.2f", totalPrice), colorScheme: colorScheme)
+        }
     }
 }
 
@@ -1324,16 +1330,16 @@ private struct CartHandoverStrip: View {
                 .padding(.top, 1)
             VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingNano) {
                 Text(AppLocalized.text("cart.handover.just_added", fallback: "Just added"))
-                    .font(.caption2.weight(.bold))
+                    .font(AppTypography.bodyCaption)
                     .foregroundColor(AppColors.secondaryText(for: colorScheme))
                 Text(itemName)
-                    .font(.subheadline.weight(.semibold))
+                    .font(AppTypography.listTitle)
                     .foregroundColor(AppColors.text(for: colorScheme))
-                    .lineLimit(2)
+                    .fixedSize(horizontal: false, vertical: true)
                 Text(variantSummary)
-                    .font(.caption.weight(.medium))
+                    .font(AppTypography.bodyCaption)
                     .foregroundColor(AppColors.secondaryText(for: colorScheme))
-                    .lineLimit(1)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 0)
         }
@@ -1406,49 +1412,43 @@ private struct CartInlineStatusStrip<Content: View>: View {
 
 private struct CartItemCard: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @State private var availableWidth: CGFloat = 390
     let cartItem: CartItem
     let colorScheme: ColorScheme
     let onQuantityChange: (Int) -> Void
     let onRemove: () -> Void
+    private var stacksContent: Bool { dynamicTypeSize.isAccessibilitySize || availableWidth < 340 }
 
     var body: some View {
         VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingPill) {
-            let summaryLayout = dynamicTypeSize.isAccessibilitySize
+            let summaryLayout = stacksContent
                 ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12))
                 : AnyLayout(HStackLayout(alignment: .top, spacing: 12))
             summaryLayout {
                 VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingDense) {
                     Text(cartItem.item.name)
-                        .font(.subheadline.weight(.semibold))
+                        .font(AppTypography.listTitle)
                         .foregroundColor(AppColors.text(for: colorScheme))
-                        .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 2)
                         .fixedSize(horizontal: false, vertical: true)
 
-                    let badgeLayout = dynamicTypeSize.isAccessibilitySize
-                        ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6))
-                        : AnyLayout(HStackLayout(spacing: 8))
-                    badgeLayout {
-                        CartBadge(text: cartItem.size, colorScheme: colorScheme)
-                        if let color = cartItem.color?.takeIfNotBlank() {
-                            CartBadge(text: color, colorScheme: colorScheme)
-                        }
-                        CartBadge(text: "x\(cartItem.quantity)", colorScheme: colorScheme, isEmphasized: true)
+                    ViewThatFits(in: .horizontal) {
+                        HStack(spacing: 8) { variantBadges }.fixedSize(horizontal: true, vertical: false)
+                        VStack(alignment: .leading, spacing: 6) { variantBadges }
                     }
                 }
 
-                if !dynamicTypeSize.isAccessibilitySize { Spacer() }
+                if !stacksContent { Spacer() }
 
-                VStack(alignment: .trailing, spacing: SkydownLayout.stackSpacingNano) {
+                VStack(alignment: stacksContent ? .leading : .trailing, spacing: SkydownLayout.stackSpacingNano) {
                     Text(String(format: "EUR %.2f", cartItem.effectiveUnitPrice * Double(cartItem.quantity)))
-                        .font(.headline.weight(.bold))
+                        .font(AppTypography.primaryAction)
                         .foregroundColor(AppColors.accent(for: colorScheme))
                     Text(String(format: "EUR %.2f / Stk", cartItem.effectiveUnitPrice))
-                        .font(.caption2)
+                        .font(AppTypography.listMeta)
                         .foregroundColor(AppColors.secondaryText(for: colorScheme))
                 }
             }
-
-            let quantityLayout = dynamicTypeSize.isAccessibilitySize
+            let quantityLayout = stacksContent
                 ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10))
                 : AnyLayout(HStackLayout(spacing: 10))
             quantityLayout {
@@ -1457,21 +1457,21 @@ private struct CartItemCard: View {
                     onQuantityChange(-1)
                 }
                 Text("\(cartItem.quantity)")
-                    .font(.caption.weight(.bold))
+                    .font(AppTypography.primaryAction)
                     .foregroundColor(AppColors.text(for: colorScheme))
                     .frame(minWidth: 24)
                 quantityStepperButton(systemName: "plus") {
                     onQuantityChange(1)
                 }
                 }
-                if !dynamicTypeSize.isAccessibilitySize { Spacer() }
+                if !stacksContent { Spacer() }
                 SkydownBrandActionButton(
                     title: AppLocalized.text("cart.line_item.remove", fallback: "Entfernen"),
                     systemImage: "trash",
                     accent: AppColors.accent(for: colorScheme),
                     colorScheme: colorScheme,
                     role: .muted,
-                    font: .caption2.weight(.semibold),
+                    font: AppTypography.buttonLabel,
                     cornerRadius: SkydownLayout.tightRadius,
                     verticalPadding: 6,
                     expandToFullWidth: false,
@@ -1481,6 +1481,8 @@ private struct CartItemCard: View {
                 .accessibilityHint("Entfernt den Artikel aus dem Warenkorb")
             }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { availableWidth = $0 }
         .padding(.horizontal, 14)
         .padding(.vertical, 12)
         .background(AppColors.secondaryBackground(for: colorScheme))
@@ -1491,14 +1493,23 @@ private struct CartItemCard: View {
         )
     }
 
+    @ViewBuilder private var variantBadges: some View {
+        CartBadge(text: cartItem.size, colorScheme: colorScheme)
+        if let color = cartItem.color?.takeIfNotBlank() {
+            CartBadge(text: color, colorScheme: colorScheme)
+        }
+        CartBadge(text: "x\(cartItem.quantity)", colorScheme: colorScheme, isEmphasized: true)
+    }
+
     @ViewBuilder
     private func quantityStepperButton(systemName: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(systemName: systemName)
                 .font(.caption.weight(.bold))
-                .frame(width: 44, height: 44)
+                .frame(width: SkydownActionTokens.minimumTarget, height: SkydownActionTokens.minimumTarget)
         }
         .buttonStyle(.plain)
+        .disabled(systemName == "minus" ? cartItem.quantity <= 1 : cartItem.quantity >= 10)
         .background(
             Circle()
                 .fill(AppColors.cardBackground(for: colorScheme))
@@ -1508,6 +1519,7 @@ private struct CartItemCard: View {
                 .stroke(AppColors.accent(for: colorScheme).opacity(0.14), lineWidth: 1)
         )
         .foregroundColor(AppColors.text(for: colorScheme))
+        .opacity((systemName == "minus" ? cartItem.quantity > 1 : cartItem.quantity < 10) ? 1 : 0.38)
         .accessibilityLabel(systemName == "minus" ? "Menge reduzieren" : "Menge erhoehen")
     }
 }
@@ -1629,7 +1641,7 @@ private struct CartBadge: View {
 
     var body: some View {
         Text(text)
-            .font(.caption2.weight(.semibold))
+            .font(AppTypography.bodyCaption)
             .foregroundColor(
                 isEmphasized
                     ? AppColors.accent(for: colorScheme)

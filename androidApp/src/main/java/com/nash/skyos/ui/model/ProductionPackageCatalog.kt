@@ -21,6 +21,21 @@ internal data class ProductionPackage(
 
 internal data class ProductionPackageGroup(val route: String, val name: String, val packages: List<ProductionPackage>)
 
+private val inquiryLimits = mapOf(
+    "project" to 1200, "deliverables" to 600, "date" to 120, "location" to 200,
+    "participants" to 300, "rawMinutes" to 5, "cameraCount" to 2,
+)
+private val positiveCount = Regex("[1-9][0-9]*")
+
+internal fun packageInquiryFieldError(key: String, value: String): String? = when {
+    value.isEmpty() -> "Bitte ausfüllen."
+    value.length > (inquiryLimits[key] ?: 0) || '\u0000' in value ->
+        "Bitte kürzer eingeben und Sondersteuerzeichen entfernen."
+    key in setOf("rawMinutes", "cameraCount") && !positiveCount.matches(value) ->
+        "Bitte eine ganze Zahl größer als null eingeben."
+    else -> null
+}
+
 internal class ProductionPackageCatalog(json: JSONObject) {
     val version: String = json.getString("stand")
     val notice: String = json.getString("hinweis")

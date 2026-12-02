@@ -5,7 +5,9 @@ import androidx.lifecycle.LifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import com.nash.skyos.ui.component.MediaForegroundObserver
 import com.skydown.shared.model.Track
-import org.junit.Assert.*
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /** Actual lifecycle observer + music session with memory ports; no Activity, native player or stream. */

@@ -3,7 +3,9 @@ package com.nash.skyos.ui.model
 import androidx.media3.common.Player
 import com.nash.skyos.data.MediaPlaybackArbitrator
 import com.nash.skyos.ui.component.NativeVideoMediaOwnershipObserver
-import org.junit.Assert.*
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /** Actual scoped observer/session/checkpoint/arbiter, memory ports only; no native player or stream. */

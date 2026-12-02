@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "edition": "2026.11-D01",
+  "date": "2026-11-06",
+  "scope": "local_documented_source_not_store_or_server_approval",
+  "books": [
+    {"id":"user-de","source":"de/nutzung.md","output":"22kydwn-nutzerhandbuch.pdf","title":"Dein Weg durch Skydown","audience":"Nutzerhandbuch","language":"de","visibility":"public","subtitle":"Musik. Film. Pieces. Dein eigener Weg."},
+    {"id":"ai-de","source":"de/ki.md","output":"22kydwn-ki-handbuch.pdf","title":"Von der Idee zum nächsten Schritt","audience":"KI, Agent & Workflows","language":"de","visibility":"public","subtitle":"Verstehen. Vorbereiten. Bewusst entscheiden."},
+    {"id":"developer-de","source":"de/entwicklung.md","output":"22kydwn-technik-handbuch.pdf","title":"System und Auslieferung","audience":"Entwicklung · intern","language":"de","visibility":"internal","subtitle":"Architektur. Verträge. Nachweise. Release."},
+    {"id":"owner-de","source":"de/betrieb.md","output":"22kydwn-owner-handbuch.pdf","title":"Verantwortung und Betrieb","audience":"Owner & Betrieb · intern","language":"de","visibility":"internal","subtitle":"Angebot, Abwicklung und Freigabe im Griff."},
+    {"id":"cost-de","source":"de/kosten.md","output":"22kydwn-kosten-handbuch.pdf","title":"Kosten ohne Nebel","audience":"Kosten & Finanzierung · intern","language":"de","visibility":"internal","subtitle":"Verbrauch von Reservierung und Erlösen trennen."},
+    {"id":"user-en","source":"en/user.md","output":"22kydwn-user-handbook-en.pdf","title":"Your way through Skydown","audience":"User handbook","language":"en","visibility":"public","subtitle":"Music. Film. Pieces. Your own way."},
+    {"id":"ai-en","source":"en/ai.md","output":"22kydwn-ai-handbook-en.pdf","title":"From an idea to your next step","audience":"AI, Agent & workflows","language":"en","visibility":"public","subtitle":"Understand. Prepare. Decide deliberately."}
+  ]
+}

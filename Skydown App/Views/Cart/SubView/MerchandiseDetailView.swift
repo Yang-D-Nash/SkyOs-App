@@ -369,21 +369,20 @@ struct MerchandiseDetailView: View {
         }
         .scrollIndicators(.hidden)
         .accessibilityIdentifier("shop.merch.detail.root")
-        .background(backgroundGradient.ignoresSafeArea())
+        .background {
+            AppColors.primaryBackground(for: colorScheme)
+                .overlay { SkydownAtmosphereBackdrop(colorScheme: colorScheme, world: .shop) }
+                .ignoresSafeArea()
+        }
         .navigationTitle(item.name)
         .navigationBarTitleDisplayMode(.inline)
         .skydownNavigationChrome(colorScheme: colorScheme)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                SkydownBrandActionButton(
+                SkydownToolbarAction(
                     title: AppLocalized.text("common.close", fallback: "Close"),
-                    accent: AppColors.accent(for: colorScheme),
-                    colorScheme: colorScheme,
-                    role: .muted,
-                    font: .subheadline.weight(.semibold),
-                    cornerRadius: SkydownLayout.denseRadius,
-                    verticalPadding: 8,
-                    expandToFullWidth: false,
+                    systemImage: "xmark",
+                    prefersIconOnly: true,
                     action: { dismiss() }
                 )
                 .accessibilityIdentifier("shop.merch.detail.close")
@@ -400,25 +399,25 @@ struct MerchandiseDetailView: View {
                 summaryLayout {
                     VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingHairline) {
                         Text(AppLocalized.text("shop.selection.title", fallback: "Your selection"))
-                            .font(.caption2.weight(.bold))
+                            .font(AppTypography.bodyCaption)
                             .foregroundColor(AppColors.secondaryText(for: colorScheme))
                         Text(selectionSummary)
-                            .font(.subheadline.weight(.semibold))
+                            .font(AppTypography.listTitle)
                             .foregroundColor(AppColors.text(for: colorScheme))
                             .fixedSize(horizontal: false, vertical: true)
                         if hasResolvedPrice {
                             Text("\(selectedQuantity) × \(selectedUnitPrice.formatted(.currency(code: selectedCurrency)))")
-                                .font(.caption).foregroundColor(AppColors.secondaryText(for: colorScheme))
+                                .font(AppTypography.listMeta).foregroundColor(AppColors.secondaryText(for: colorScheme))
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                     }
                     if !dynamicTypeSize.isAccessibilitySize { Spacer(minLength: 0) }
                     VStack(alignment: .trailing, spacing: SkydownLayout.stackSpacingHairline) {
                         Text(AppLocalized.text("orders.meta.total", fallback: "Total"))
-                            .font(.caption2.weight(.bold))
+                            .font(AppTypography.bodyCaption)
                             .foregroundColor(AppColors.secondaryText(for: colorScheme))
                         Text(totalPriceLabel)
-                            .font(hasResolvedPrice ? .subheadline.weight(.bold) : .caption)
+                            .font(hasResolvedPrice ? AppTypography.primaryAction : AppTypography.bodyCaption)
                             .monospacedDigit()
                             .foregroundColor(hasResolvedPrice ? AppColors.accent(for: colorScheme) : AppColors.secondaryText(for: colorScheme))
                             .fixedSize(horizontal: false, vertical: true)
@@ -546,19 +545,6 @@ struct MerchandiseDetailView: View {
         }
     }
 
-    private var backgroundGradient: LinearGradient {
-        LinearGradient(
-            colors: [
-                AppColors.primaryBackground(for: colorScheme),
-                AppColors.accent(for: colorScheme).opacity(0.14),
-                AppColors.accentMystic(for: colorScheme).opacity(0.10),
-                AppColors.primaryBackground(for: colorScheme)
-            ],
-            startPoint: .top,
-            endPoint: .bottom
-        )
-    }
-
     private var orderButtonTitle: String {
         if authManager.userSession == nil {
             return AppLocalized.text("shop.detail.cta.account_required", fallback: "Account required")
@@ -604,6 +590,9 @@ private extension String {
 
 private struct MerchDetailHeroCard: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
+    @State private var availableWidth: CGFloat = ShopCollectionSceneTokens.galleryMaximumHeight
     let colorScheme: ColorScheme
     let itemName: String
     let price: Double?
@@ -611,6 +600,15 @@ private struct MerchDetailHeroCard: View {
     let imageURLs: [String]
     @Binding var selectedImageIndex: Int
     let onOpenFullscreen: () -> Void
+
+    private var galleryHeight: CGFloat {
+        if dynamicTypeSize.isAccessibilitySize || verticalSizeClass == .compact {
+            return ShopCollectionSceneTokens.galleryMinimumHeight
+        }
+        return min(ShopCollectionSceneTokens.galleryMaximumHeight,
+                   max(ShopCollectionSceneTokens.galleryMinimumHeight,
+                       availableWidth * ShopCollectionSceneTokens.galleryWidthScale))
+    }
 
     private var merchHeroGalleryAnimation: Animation {
         reduceMotion ? .linear(duration: 0.01) : .easeInOut(duration: 0.22)
@@ -630,7 +628,7 @@ private struct MerchDetailHeroCard: View {
                     }
                 }
                 .tabViewStyle(.page(indexDisplayMode: .never))
-                .frame(height: 390)
+                .frame(height: galleryHeight)
                 .background { MerchSpatialStage(colorScheme: colorScheme, selection: selectedImageIndex) }
                 .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.elevatedPanelRadius, style: .continuous))
                 .overlay(
@@ -642,27 +640,22 @@ private struct MerchDetailHeroCard: View {
                     Button(action: onOpenFullscreen) {
                         Image(systemName: "arrow.up.left.and.arrow.down.right")
                             .font(.caption2.weight(.bold))
-                            .foregroundColor(.white)
-                            .frame(minWidth: 44, minHeight: 44)
-                            .background(Color.black.opacity(0.34))
+                            .foregroundColor(AppColors.text(for: colorScheme))
+                            .frame(minWidth: SkydownActionTokens.minimumTarget, minHeight: SkydownActionTokens.minimumTarget)
+                            .background(AppColors.cardBackground(for: colorScheme))
                             .clipShape(Circle())
                     }
                     .buttonStyle(.plain)
                     .skydownTactileAction()
                     .accessibilityLabel(AppLocalized.text("shop.image.inspect", fallback: "Produktbild ansehen"))
+                    .accessibilityIdentifier("shop.merch.fullscreen.open")
 
                     if imageURLs.count > 1 {
-                        HStack(spacing: SkydownLayout.stackSpacingNano) {
-                            ForEach(imageURLs.indices, id: \.self) { index in
-                                Capsule(style: .continuous)
-                                    .fill(index == selectedImageIndex ? Color.white : Color.white.opacity(0.42))
-                                    .frame(width: index == selectedImageIndex ? 13 : 6, height: 6)
-                            }
-                        }
-                        .padding(.horizontal, 8)
-                        .padding(.vertical, 6)
-                        .background(Color.black.opacity(0.26))
-                        .clipShape(Capsule(style: .continuous))
+                        Text("\(selectedImageIndex + 1) / \(imageURLs.count)")
+                            .font(AppTypography.bodyCaption).monospacedDigit()
+                            .foregroundStyle(AppColors.text(for: colorScheme))
+                            .padding(8)
+                            .background(AppColors.cardBackground(for: colorScheme), in: Capsule())
                     }
                 }
                 .padding(14)
@@ -670,13 +663,13 @@ private struct MerchDetailHeroCard: View {
 
             VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingPill) {
                 Text(itemName)
-                    .font(AppTypography.sectionTitle)
+                    .font(AppTypography.cinemaEditorialTitle)
                     .foregroundColor(AppColors.text(for: colorScheme))
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityAddTraits(.isHeader)
                 if let price {
                     Text(price.formatted(.currency(code: currency)))
-                        .font(AppTypography.sectionHeadline)
+                        .font(AppTypography.primaryAction)
                         .monospacedDigit()
                         .foregroundColor(AppColors.accent(for: colorScheme))
                 } else {
@@ -686,6 +679,7 @@ private struct MerchDetailHeroCard: View {
                 }
             }
         }
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { availableWidth = $0 }
         .animation(merchHeroGalleryAnimation, value: selectedImageIndex)
     }
 }

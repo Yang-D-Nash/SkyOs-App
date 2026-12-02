@@ -7,7 +7,7 @@ const android = readFileSync('androidApp/src/main/java/com/nash/skyos/ui/compone
 const names = ['screenHorizontalPadding', 'screenTopPadding', 'cardPadding', 'panelPadding',
   'heroPadding', 'cardCornerRadius', 'heroCornerRadius', 'buttonCornerRadius',
   'iconActionSurfaceSize', 'iconActionContentSize', 'compactRadius', 'tightRadius',
-  'denseRadius', 'messageBubbleRadius', 'catalogCornerRadius'];
+  'denseRadius', 'messageBubbleRadius', 'catalogCornerRadius', 'stateIconSurfaceSize', 'stateIconContentSize'];
 for (const name of names) {
   const a = ios.match(new RegExp(`static let ${name}: CGFloat = (\\d+)`));
   const b = android.match(new RegExp(`val ${name} = (\\d+)\\.dp`));

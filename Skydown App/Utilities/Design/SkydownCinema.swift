@@ -12,33 +12,64 @@ enum SkydownCinemaTokens {
     static let openingAccessibleMinHeight: CGFloat = 320
     static let openingImageRoom: CGFloat = 112
     static let openingAccessibleImageRoom: CGFloat = 64
-    static let editorialTitleSize: CGFloat = 36
-    static let openingRevealMillis: Double = 320
+    static let editorialTitleSize: CGFloat = 46
     static let worldPhotoHeight: CGFloat = 320
     static let worldPhotoAccessibleHeight: CGFloat = 180
-    static let photoTopFull: CGFloat = 0.14
-    static let photoFadeStart: CGFloat = 0.40
-    static let photoBottomClear: CGFloat = 0.70
+    static let photoTopFull: CGFloat = 0.06
+    static let photoFadeStart: CGFloat = 0.44
+    static let photoBottomClear: CGFloat = 0.72
     static let photoSideFull: CGFloat = 0.08
-    static let photoInk: Double = 0.18
-    static let photoWorldLight: Double = 0.10
+    static let photoInk: Double = 0.10
+    static let photoWorldLight: Double = 0.06
     static let photoVerticalAnchor: CGFloat = 0.38
     static let worldStagePadding: CGFloat = 24
     static let worldStageSpacing: CGFloat = 16
     static let worldLogoWidth: CGFloat = 68
     static let worldLogoHeight: CGFloat = 80
+    // SKYDOWN Deep launch: the skyline mark is the hero of the arrival.
+    static let openingMarkWidth: CGFloat = 220
+    static let openingMarkHeight: CGFloat = 260
     static let releasePhotoAnchor: CGFloat = 0.44
-    static let releasePhotoFadeStart: CGFloat = 0.48
-    static let releasePhotoBottomClear: CGFloat = 0.84
+    static let releasePhotoFadeStart: CGFloat = 0.54
+    static let releasePhotoBottomClear: CGFloat = 0.82
     static let releasePhotoSideFull: CGFloat = 0.04
     static let artistPhotoAnchor: CGFloat = 0.30
-    static let artistPhotoFadeStart: CGFloat = 0.26
-    static let artistPhotoBottomClear: CGFloat = 0.58
+    static let artistPhotoFadeStart: CGFloat = 0.34
+    static let artistPhotoBottomClear: CGFloat = 0.55
     static let artistPhotoSideFull: CGFloat = 0.06
+    // Artist page portrait: taller stage, identity starts only after the photo has nearly dissolved.
+    static let portraitPhotoHeight: CGFloat = 560
+    static let portraitPhotoAccessibleHeight: CGFloat = 260
+    static let portraitReadingTop: CGFloat = 470
+    static let portraitAccessibleReadingTop: CGFloat = 230
+    static let portraitPhotoAnchor: CGFloat = 0.28
+    static let portraitPhotoFadeStart: CGFloat = 0.58
+    static let portraitPhotoBottomClear: CGFloat = 0.92
+    static let portraitPhotoSideFull: CGFloat = 0.01
     static let filmPhotoAnchor: CGFloat = 0.50
-    static let filmPhotoFadeStart: CGFloat = 0.52
-    static let filmPhotoBottomClear: CGFloat = 0.86
-    static let filmPhotoSideFull: CGFloat = 0.03
+    static let filmPhotoFadeStart: CGFloat = 0.58
+    static let filmPhotoBottomClear: CGFloat = 0.82
+    static let filmPhotoSideFull: CGFloat = 0.01
+    static let horizonLength: CGFloat = 64
+    static let horizonHeight: CGFloat = 12
+}
+
+/// A quiet light seam connecting the photographic scene to its reading plane.
+/// Decorative only: no progress, interaction, extra renderer or ambient animation.
+struct SkydownCinemaHorizon: View {
+    let colorScheme: ColorScheme
+    var world: SkydownAtmosphereWorld = .home
+    var body: some View {
+        HStack(spacing: 0) {
+            LinearGradient(colors: [AppColors.text(for: colorScheme), world.palette(for: colorScheme).key],
+                startPoint: .leading, endPoint: .trailing)
+                .frame(width: SkydownCinemaTokens.horizonLength, height: 2)
+            LinearGradient(colors: [world.palette(for: colorScheme).key.opacity(0.28), .clear],
+                startPoint: .leading, endPoint: .trailing).frame(height: 1)
+        }
+        .frame(height: SkydownCinemaTokens.horizonHeight)
+        .allowsHitTesting(false).accessibilityHidden(true)
+    }
 }
 
 /// Static viewfinder-like edge cues. Decorative and deliberately absent from utility screens.

@@ -77,14 +77,6 @@ struct SettingsView: View {
     @State private var stripeAccountHintDraft = ""
     @State private var stripeSecretKeyDraft = ""
     @State private var stripeWebhookSecretDraft = ""
-    @State private var aiSubscriptionsEnabledDraft = false
-    @State private var aiCreatorPriceIDDraft = ""
-    @State private var aiStudioPriceIDDraft = ""
-    @State private var aiIOSCreatorProductIDDraft = ""
-    @State private var aiIOSStudioProductIDDraft = ""
-    @State private var aiIOSAppAppleIDDraft = ""
-    @State private var aiAndroidCreatorProductIDDraft = ""
-    @State private var aiAndroidStudioProductIDDraft = ""
     @State private var paypalAccountHintDraft = ""
     @State private var klarnaAccountHintDraft = ""
     @State private var bankAccountHolderDraft = ""
@@ -1439,6 +1431,7 @@ struct SettingsView: View {
                             user: user,
                             planTitle: { $0.displayTitle },
                             products: aiSubscriptionStore.products,
+                            selectedPeriod: aiSubscriptionStore.selectedPeriod, onSelectPeriod: aiSubscriptionStore.selectPeriod,
                             isStorefrontReady: aiSubscriptionStore.isStorefrontReady,
                             isLoadingProducts: aiSubscriptionStore.isLoadingProducts,
                             isSyncing: aiSubscriptionStore.isSyncing,
@@ -1449,7 +1442,8 @@ struct SettingsView: View {
                             purchaseDisabledReason: aiSubscriptionPurchaseBlockedReason(for: user),
                             onPurchase: { plan in purchaseAISubscription(plan) },
                             onRestore: { restoreAISubscriptionPurchases() },
-                            onManage: { manageAISubscription() }
+                            onManage: { manageAISubscription() }, onReload: { Task { await aiSubscriptionStore.reloadProducts() } },
+                            recoveryState: aiSubscriptionStore.recoveryState, onCheckPurchase: { Task { await aiSubscriptionStore.resumeOpenPurchases(manual: true) } }
                         )
                     } else {
                         SettingsLockedHintCard(
@@ -2028,19 +2022,7 @@ struct SettingsView: View {
                         saveStripeBackendSecrets()
                     }
 
-                    AISubscriptionPricingCard(
-                        colorScheme: effectiveColorScheme,
-                        isEnabled: $aiSubscriptionsEnabledDraft,
-                        creatorPriceID: $aiCreatorPriceIDDraft,
-                        studioPriceID: $aiStudioPriceIDDraft,
-                        iosCreatorProductID: $aiIOSCreatorProductIDDraft,
-                        iosStudioProductID: $aiIOSStudioProductIDDraft,
-                        iosAppAppleID: $aiIOSAppAppleIDDraft,
-                        androidCreatorProductID: $aiAndroidCreatorProductIDDraft,
-                        androidStudioProductID: $aiAndroidStudioProductIDDraft
-                    ) {
-                        saveAISubscriptionPricing()
-                    }
+                    StoreProductConfigurationPanel(store: FirebaseStoreProductConfigurationService.makeStore(isOwner: { authManager.userSession?.isPlatformOwner == true }))
 
                     PaymentProviderSettingsCard(
                         colorScheme: effectiveColorScheme,
@@ -3915,14 +3897,6 @@ struct SettingsView: View {
 
     private func syncPaymentDrafts(with settings: PaymentMethodSettings) {
         stripeAccountHintDraft = settings.stripe.accountHint
-        aiSubscriptionsEnabledDraft = settings.aiSubscriptions.enabled
-        aiCreatorPriceIDDraft = settings.aiSubscriptions.creatorPriceID
-        aiStudioPriceIDDraft = settings.aiSubscriptions.studioPriceID
-        aiIOSCreatorProductIDDraft = settings.aiSubscriptions.iosCreatorProductID
-        aiIOSStudioProductIDDraft = settings.aiSubscriptions.iosStudioProductID
-        aiIOSAppAppleIDDraft = settings.aiSubscriptions.iosAppAppleID
-        aiAndroidCreatorProductIDDraft = settings.aiSubscriptions.androidCreatorProductID
-        aiAndroidStudioProductIDDraft = settings.aiSubscriptions.androidStudioProductID
         paypalAccountHintDraft = settings.paypal.accountHint
         klarnaAccountHintDraft = settings.klarna.accountHint
         bankAccountHolderDraft = settings.bankTransfer.accountHolder
@@ -4880,46 +4854,9 @@ struct SettingsView: View {
         }
     }
 
-    private func saveAISubscriptionPricing() {
-        let creatorPriceID = aiCreatorPriceIDDraft.trimmingCharacters(in: .whitespacesAndNewlines)
-        let studioPriceID = aiStudioPriceIDDraft.trimmingCharacters(in: .whitespacesAndNewlines)
-        let iosCreatorProductID = aiIOSCreatorProductIDDraft.trimmingCharacters(in: .whitespacesAndNewlines)
-        let iosStudioProductID = aiIOSStudioProductIDDraft.trimmingCharacters(in: .whitespacesAndNewlines)
-        let iosAppAppleID = aiIOSAppAppleIDDraft.trimmingCharacters(in: .whitespacesAndNewlines)
-        let androidCreatorProductID = aiAndroidCreatorProductIDDraft.trimmingCharacters(in: .whitespacesAndNewlines)
-        let androidStudioProductID = aiAndroidStudioProductIDDraft.trimmingCharacters(in: .whitespacesAndNewlines)
-
-        if aiSubscriptionsEnabledDraft &&
-            (creatorPriceID.isEmpty ||
-             studioPriceID.isEmpty ||
-             iosCreatorProductID.isEmpty ||
-             iosStudioProductID.isEmpty ||
-             iosAppAppleID.isEmpty) {
-            showToastMessage("Bitte Stripe-Price-IDs, iOS-Produkt-IDs und die Apple App ID eintragen, bevor du KI-Abo aktivierst.", style: .error)
-            return
-        }
-
-        Task {
-            var updated = paymentMethodSettingsStore.settings
-            updated.aiSubscriptions.enabled = aiSubscriptionsEnabledDraft
-            updated.aiSubscriptions.creatorPriceID = creatorPriceID
-            updated.aiSubscriptions.studioPriceID = studioPriceID
-            updated.aiSubscriptions.iosCreatorProductID = iosCreatorProductID
-            updated.aiSubscriptions.iosStudioProductID = iosStudioProductID
-            updated.aiSubscriptions.iosAppAppleID = iosAppAppleID
-            updated.aiSubscriptions.androidCreatorProductID = androidCreatorProductID
-            updated.aiSubscriptions.androidStudioProductID = androidStudioProductID
-
-            do {
-                try await paymentMethodSettingsStore.save(updated)
-                showToastMessage("KI-Abo-Konfiguration gespeichert.", style: .success)
-            } catch {
-                showToastMessage("KI-Abo-Konfiguration konnte nicht gespeichert werden: \(error.localizedDescription)", style: .error)
-            }
-        }
-    }
 
     private func purchaseAISubscription(_ plan: UserQuotaPlan) {
+        let origin = authManager.currentSessionIdentity
         if let user = authManager.userSession,
            let blockedReason = aiSubscriptionPurchaseBlockedReason(for: user) {
             showToastMessage(blockedReason, style: .error)
@@ -4928,29 +4865,36 @@ struct SettingsView: View {
 
         Task {
             do {
-                let outcome = try await aiSubscriptionStore.purchase(plan: plan)
+                let outcome = try await aiSubscriptionStore.purchase(plan: plan, accountRole: authManager.userSession?.resolvedRole.rawValue)
+                guard origin == authManager.currentSessionIdentity else { return }
                 switch outcome {
                 case .success(let activatedPlan):
                     showToastMessage("\(activatedPlan.displayTitle) wurde im App Store aktiviert.", style: .success)
+                case .received(let status, let actualPlan):
+                    showToastMessage(MembershipFlowPolicy.purchaseMessage(status: status, plan: actualPlan?.rawValue), style: .info)
                 case .pending:
                     showToastMessage("Der Kauf wartet noch auf die Freigabe im App Store.", style: .info)
                 case .cancelled:
                     showToastMessage("Der App-Store-Kauf wurde abgebrochen.", style: .info)
                 }
             } catch {
+                guard origin == authManager.currentSessionIdentity else { return }
                 showToastMessage("Das KI-Abo konnte nicht gestartet werden: \(error.localizedDescription)", style: .error)
             }
         }
     }
 
     private func restoreAISubscriptionPurchases() {
+        let origin = authManager.currentSessionIdentity
         let shouldForceEmptySync = authManager.userSession?.normalizedAISubscriptionProvider == "app_store"
 
         Task {
             do {
-                try await aiSubscriptionStore.restorePurchases(forceEmptySync: shouldForceEmptySync)
-                showToastMessage("App-Store-Kaeufe wurden synchronisiert.", style: .success)
+                let result = try await aiSubscriptionStore.restorePurchases(forceEmptySync: shouldForceEmptySync)
+                guard origin == authManager.currentSessionIdentity else { return }
+                showToastMessage(MembershipFlowPolicy.restoreMessage(statuses: result.map { [$0.status] } ?? []), style: result.map { MembershipFlowPolicy.isActive($0.status) } == true ? .success : .info)
             } catch {
+                guard origin == authManager.currentSessionIdentity else { return }
                 showToastMessage("Die App-Store-Synchronisierung ist fehlgeschlagen: \(error.localizedDescription)", style: .error)
             }
         }
@@ -5222,6 +5166,10 @@ private struct SettingsAdminUserCard: View {
     @State private var isSaving = false
     @State private var saveErrorMessage: String?
     @State private var saveSuccessCount = 0
+    @State private var showsEditor = false
+    @State private var openingRevision: Int?
+    @State private var hydratingRole: UserRole?
+    @State private var hydratingPlan: UserQuotaPlan?
 
     init(
         user: User,
@@ -5233,6 +5181,7 @@ private struct SettingsAdminUserCard: View {
         self.isCurrentUser = isCurrentUser
         self.colorScheme = colorScheme
         self.onSave = onSave
+        _openingRevision = State(initialValue: user.managedSettingsRevision)
 
         _draftRole = State(initialValue: user.resolvedRole)
         _draftQuotaPlan = State(initialValue: user.resolvedQuotaPlan)
@@ -5273,8 +5222,10 @@ private struct SettingsAdminUserCard: View {
     }
 
     private var hasPendingChanges: Bool {
-        user.managedRoleSyncStatus == "pending" || managedUserSettingsSignature(for: draftUser) != managedUserSettingsSignature(for: user)
+        user.managedRoleSyncStatus == "pending" || !hasValidLimits || managedUserSettingsSignature(for: draftUser) != managedUserSettingsSignature(for: user)
     }
+    private var hasValidLimits: Bool { ManagedAccountEditorInput.valid(textLimitDraft, visualLimitDraft, agentLimitDraft) }
+    private var hasCurrentRevision: Bool { ManagedAccountEditorInput.revisionMatches(opening: openingRevision, current: user.managedSettingsRevision) }
 
     var body: some View {
         VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingRelaxed) {
@@ -5284,171 +5235,131 @@ private struct SettingsAdminUserCard: View {
                 hasPendingChanges: hasPendingChanges, hasSaved: saveSuccessCount > 0,
                 colorScheme: colorScheme
             )
+            if !hasCurrentRevision && !isSaving {
+                SettingsManagedReloadAction(colorScheme: colorScheme, onReload: adoptLoadedProfile)
+            }
 
-            VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingMicro) {
-                Text(AppLocalized.text("settings.user.role_label", fallback: "Role"))
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundColor(AppColors.text(for: colorScheme))
+            SkydownDisclosureSection(title: user.managedRoleSyncStatus == "pending" ? "Rollenabgleich prüfen" : hasPendingChanges ? "Entwurf weiter bearbeiten" : "Rolle, Kontingent & Limits",
+                systemImage: "slider.horizontal.3", colorScheme: colorScheme, isExpanded: $showsEditor) {
+                VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingRelaxed) {
+                    SettingsManagedAccountSummary(savedRole: user.resolvedRole.displayTitle, savedPlan: user.resolvedQuotaPlan.displayTitle,
+                        draftRole: draftRole.displayTitle, draftPlan: draftUser.resolvedQuotaPlan.displayTitle, colorScheme: colorScheme)
 
-                Menu {
-                    ForEach(UserRole.allCases, id: \.self) { role in
-                        Button(role.displayTitle) {
-                            draftRole = role
+                    VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingMicro) {
+                        SettingsManagedRoleSelection(value: draftRole.rawValue,
+                            choices: UserRole.allCases.filter { $0 == draftRole || !isRoleSelectionDisabled($0) }.map { .init(id: $0.rawValue, title: $0.displayTitle) },
+                            enabled: !isSaving && !user.isPlatformOwner && !isCurrentUser,
+                            onChange: { raw in if let role = UserRole(rawValue: raw), !isRoleSelectionDisabled(role) { draftRole = role } }, colorScheme: colorScheme)
+                        Text("Ein Rollenwechsel setzt die vorgeschlagenen Limits und das Kontingent zurück. Bestehende bezahlte Abos werden dadurch nicht gekündigt.")
+                            .font(AppTypography.bodyCaption).foregroundStyle(.secondary)
+
+                        if user.isPlatformOwner {
+                            Text(AppLocalized.text("settings.user.owner_fixed_account", fallback: "Owner is fixed to nash.lioncorna@gmail.com"))
+                                .font(.footnote)
+                                .foregroundColor(AppColors.secondaryText(for: colorScheme))
+                        } else if isCurrentUser {
+                            Text(AppLocalized.text("settings.user.self_account_role_protected", fallback: "Your account keeps a protected role. Limits are adjustable."))
+                                .font(.footnote)
+                                .foregroundColor(AppColors.secondaryText(for: colorScheme))
+                        } else if !canAssignOwnerRoleToUser {
+                            Text(AppLocalized.text("settings.user.owner_main_account_only_ai_admin_required", fallback: "Owner is only for the main account. AI requires admin and explicit access."))
+                                .font(.footnote)
+                                .foregroundColor(AppColors.secondaryText(for: colorScheme))
                         }
-                        .disabled(isRoleSelectionDisabled(role))
                     }
-                } label: {
-                    HStack {
-                        Text(draftRole.displayTitle)
-                        Spacer()
-                        Image(systemName: "chevron.up.chevron.down")
-                            .font(.caption.weight(.bold))
+
+                    if draftRole == .owner {
+                        ownerControlNote
+                    } else {
+                        if draftRole == .admin {
+                            adminCapabilitiesSection
+                        }
+                        quotaPlanSection
                     }
-                    .padding(.horizontal, 14)
-                    .padding(.vertical, 14)
-                    .background(AppColors.cardBackground(for: colorScheme))
-                    .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.denseRadius, style: .continuous))
-                    .overlay(
-                        RoundedRectangle(cornerRadius: SkydownLayout.denseRadius, style: .continuous)
-                            .stroke(AppColors.accent(for: colorScheme).opacity(0.14), lineWidth: 1)
-                    )
-                }
-                .buttonStyle(.plain)
-                .skydownTactileAction()
 
-                if user.isPlatformOwner {
-                    Text(AppLocalized.text("settings.user.owner_fixed_account", fallback: "Owner is fixed to nash.lioncorna@gmail.com"))
-                        .font(.footnote)
-                        .foregroundColor(AppColors.secondaryText(for: colorScheme))
-                } else if isCurrentUser {
-                    Text(AppLocalized.text("settings.user.self_account_role_protected", fallback: "Your account keeps a protected role. Limits are adjustable."))
-                        .font(.footnote)
-                        .foregroundColor(AppColors.secondaryText(for: colorScheme))
-                } else if !canAssignOwnerRoleToUser {
-                    Text(AppLocalized.text("settings.user.owner_main_account_only_ai_admin_required", fallback: "Owner is only for the main account. AI requires admin and explicit access."))
-                        .font(.footnote)
-                        .foregroundColor(AppColors.secondaryText(for: colorScheme))
-                }
-            }
-
-            if draftRole == .owner {
-                ownerControlNote
-            } else {
-                if draftRole == .admin {
-                    adminCapabilitiesSection
-                }
-                quotaPlanSection
-            }
-
-            SettingsToggleCard(
-                colorScheme: colorScheme,
-                title: "KI fuer dieses Konto aktiv",
-                subtitle: "Aus = Bot, Visuals, Agent gesperrt.",
-                isOn: $aiAccessEnabled
-            )
-
-            VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingPill) {
-                Text(AppLocalized.text("settings.user.daily_limits", fallback: "Daily limits"))
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundColor(AppColors.text(for: colorScheme))
-
-                SkydownActionGroup {
-                    SettingsFormInputField(
-                        title: "Bot",
-                        text: $textLimitDraft,
+                    SettingsToggleCard(
                         colorScheme: colorScheme,
-                        placeholder: "\(draftRole.defaultAITextRequestsPerDay)",
-                        keyboardType: .numberPad
+                        title: "KI fuer dieses Konto aktiv",
+                        subtitle: "Aus = Bot, Visuals, Agent gesperrt.",
+                        isOn: $aiAccessEnabled
                     )
-                    SettingsFormInputField(
-                        title: "Visuals",
-                        text: $visualLimitDraft,
+
+                    SettingsManagedLimitFields(text: $textLimitDraft, visual: $visualLimitDraft, agent: $agentLimitDraft, colorScheme: colorScheme)
+
+                    VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingMicro) {
+                        Text(AppLocalized.text("settings.user.history_retention", fallback: "History retention"))
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundColor(AppColors.text(for: colorScheme))
+
+                        SkydownPremiumSegmentedPicker(
+                            title: "History-Aufbewahrung",
+                            selection: $historyRetentionDays,
+                            options: [
+                                (1, AppLocalized.text("settings.user.retention_1_day", fallback: "1 day")),
+                                (3, AppLocalized.text("settings.user.retention_3_days", fallback: "3 days")),
+                                (7, AppLocalized.text("settings.user.retention_7_days", fallback: "7 days")),
+                                (30, AppLocalized.text("settings.user.retention_30_days", fallback: "30 days"))
+                            ],
+                            colorScheme: colorScheme,
+                            accent: AppColors.accentMystic(for: colorScheme)
+                        )
+                    }
+
+                    SkydownBrandActionButton(
+                        title: isSaving ? "Speichert..." : user.managedRoleSyncStatus == "pending" ? "Rollenabgleich prüfen" : "Konto speichern",
+                        systemImage: isSaving ? "hourglass" : "checkmark.circle.fill",
+                        accent: AppColors.accent(for: colorScheme),
                         colorScheme: colorScheme,
-                        placeholder: "\(draftRole.defaultAIVisualRequestsPerDay)",
-                        keyboardType: .numberPad
-                    )
-                    SettingsFormInputField(
-                        title: "Agent",
-                        text: $agentLimitDraft,
-                        colorScheme: colorScheme,
-                        placeholder: "\(draftRole.defaultAIAgentRequestsPerDay)",
-                        keyboardType: .numberPad
-                    )
-                }
-            }
+                        isEnabled: !isSaving && hasPendingChanges && hasValidLimits && hasCurrentRevision,
+                        isLoading: isSaving,
+                        font: .subheadline.weight(.semibold),
+                        cornerRadius: SkydownLayout.denseRadius,
+                        verticalPadding: 12,
+                        action: {
+                            guard !isSaving, hasPendingChanges, hasValidLimits, hasCurrentRevision else { return }
 
-            VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingMicro) {
-                Text(AppLocalized.text("settings.user.history_retention", fallback: "History retention"))
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundColor(AppColors.text(for: colorScheme))
+                            isSaving = true
+                            saveErrorMessage = nil
+                            let pendingUser = draftUser
 
-                SkydownPremiumSegmentedPicker(
-                    title: "History-Aufbewahrung",
-                    selection: $historyRetentionDays,
-                    options: [
-                        (1, AppLocalized.text("settings.user.retention_1_day", fallback: "1 day")),
-                        (3, AppLocalized.text("settings.user.retention_3_days", fallback: "3 days")),
-                        (7, AppLocalized.text("settings.user.retention_7_days", fallback: "7 days")),
-                        (30, AppLocalized.text("settings.user.retention_30_days", fallback: "30 days"))
-                    ],
-                    colorScheme: colorScheme,
-                    accent: AppColors.accentMystic(for: colorScheme)
-                )
-            }
-
-            SkydownBrandActionButton(
-                title: isSaving ? "Speichert..." : user.managedRoleSyncStatus == "pending" ? "Rollenabgleich prüfen" : "Konto speichern",
-                systemImage: isSaving ? "hourglass" : "checkmark.circle.fill",
-                accent: AppColors.accent(for: colorScheme),
-                colorScheme: colorScheme,
-                isEnabled: !isSaving && hasPendingChanges,
-                isLoading: isSaving,
-                font: .subheadline.weight(.semibold),
-                cornerRadius: SkydownLayout.denseRadius,
-                verticalPadding: 12,
-                action: {
-                    guard !isSaving, hasPendingChanges else { return }
-
-                    isSaving = true
-                    saveErrorMessage = nil
-                    let pendingUser = draftUser
-
-                    Task {
-                        let result = await onSave(pendingUser)
-                        await MainActor.run {
-                            isSaving = false
-                            switch result {
-                            case .success:
-                                saveSuccessCount += 1
-                                saveErrorMessage = nil
-                            case .failure(let error):
-                                saveErrorMessage = error.localizedDescription
+                            Task {
+                                let result = await onSave(pendingUser)
+                                await MainActor.run {
+                                    isSaving = false
+                                    switch result {
+                                    case .success:
+                                        saveSuccessCount += 1
+                                        saveErrorMessage = nil
+                                    case .failure(let error):
+                                        saveErrorMessage = error.localizedDescription
+                                    }
+                                }
                             }
                         }
+                    )
+
+                    if let saveErrorMessage {
+                        SkydownStatusCard(title: "Konto speichern", message: saveErrorMessage,
+                            systemImage: "exclamationmark.triangle",
+                            accent: AppColors.error(for: colorScheme), colorScheme: colorScheme)
+                    } else if isSaving {
+                        Text(AppLocalized.text("settings.user.syncing_role_rights_limits", fallback: "Role, permissions, and AI limits are syncing server-side."))
+                            .font(.footnote)
+                            .foregroundColor(AppColors.secondaryText(for: colorScheme))
+                    } else if user.managedRoleSyncStatus == "pending" {
+                        Text(AppLocalized.text("settings.user.role_projection_pending", fallback: "Profile and limits are saved. Check role synchronization. A running or uncertain operation requires owner diagnosis; do not resend."))
+                            .font(.footnote)
+                            .foregroundColor(AppColors.secondaryText(for: colorScheme))
+                    } else if hasPendingChanges {
+                        Text(AppLocalized.text("settings.user.unsaved_claims_limits", fallback: "Unsaved changes. Save to update live claims and limits."))
+                            .font(.footnote)
+                            .foregroundColor(AppColors.secondaryText(for: colorScheme))
+                    } else if saveSuccessCount > 0 {
+                        Text(AppLocalized.text("settings.user.saved_server_confirmed", fallback: "Saved. The latest change is confirmed server-side."))
+                            .font(.footnote)
+                            .foregroundColor(AppColors.accent(for: colorScheme))
                     }
                 }
-            )
-
-            if let saveErrorMessage {
-                SkydownStatusCard(title: "Konto speichern", message: saveErrorMessage,
-                    systemImage: "exclamationmark.triangle",
-                    accent: AppColors.error(for: colorScheme), colorScheme: colorScheme)
-            } else if isSaving {
-                Text(AppLocalized.text("settings.user.syncing_role_rights_limits", fallback: "Role, permissions, and AI limits are syncing server-side."))
-                    .font(.footnote)
-                    .foregroundColor(AppColors.secondaryText(for: colorScheme))
-            } else if user.managedRoleSyncStatus == "pending" {
-                Text(AppLocalized.text("settings.user.role_projection_pending", fallback: "Profile and limits are saved. Check role synchronization. A running or uncertain operation requires owner diagnosis; do not resend."))
-                    .font(.footnote)
-                    .foregroundColor(AppColors.secondaryText(for: colorScheme))
-            } else if hasPendingChanges {
-                Text(AppLocalized.text("settings.user.unsaved_claims_limits", fallback: "Unsaved changes. Save to update live claims and limits."))
-                    .font(.footnote)
-                    .foregroundColor(AppColors.secondaryText(for: colorScheme))
-            } else if saveSuccessCount > 0 {
-                Text(AppLocalized.text("settings.user.saved_server_confirmed", fallback: "Saved. The latest change is confirmed server-side."))
-                    .font(.footnote)
-                    .foregroundColor(AppColors.accent(for: colorScheme))
             }
         }
         .padding(SkydownLayout.cardPadding)
@@ -5464,7 +5375,10 @@ private struct SettingsAdminUserCard: View {
                 .padding(10)
             }
         }
+        .disabled(isSaving)
         .onChange(of: draftRole) { _, newRole in
+            let restoringRole = hydratingRole == newRole; hydratingRole = nil
+            if restoringRole { return }
             let recommendedPlan = UserQuotaPlan.defaultPlan(for: newRole)
             switch newRole {
             case .owner:
@@ -5473,16 +5387,12 @@ private struct SettingsAdminUserCard: View {
                 canManageVideoCatalog = true
                 canModerateProfiles = true
             case .admin:
-                if draftQuotaPlan == .ownerUnlimited || draftQuotaPlan == .internalTeam || draftQuotaPlan == .free {
-                    draftQuotaPlan = .creator
-                }
+                draftQuotaPlan = .internalTeam
                 canManageMusicCatalog = user.canManageMusicCatalog
                 canManageVideoCatalog = user.canManageVideoCatalog
                 canModerateProfiles = user.canModerateProfiles
             case .subadmin:
-                if draftQuotaPlan == .ownerUnlimited || draftQuotaPlan == .internalTeam || draftQuotaPlan == .free {
-                    draftQuotaPlan = .creator
-                }
+                draftQuotaPlan = .creator
                 canManageMusicCatalog = false
                 canManageVideoCatalog = false
                 canModerateProfiles = false
@@ -5498,6 +5408,8 @@ private struct SettingsAdminUserCard: View {
             historyRetentionDays = recommendedPlan.aiHistoryRetentionDays
         }
         .onChange(of: draftQuotaPlan) { _, newPlan in
+            let restoringPlan = hydratingPlan == newPlan; hydratingPlan = nil
+            if restoringPlan { return }
             guard draftRole == .admin || draftRole == .subadmin || draftRole == .user else { return }
             textLimitDraft = String(newPlan.aiTextRequestsPerDay)
             visualLimitDraft = String(newPlan.aiVisualRequestsPerDay)
@@ -5513,6 +5425,7 @@ private struct SettingsAdminUserCard: View {
 
     private func buildUpdatedUser() -> User {
         var updatedUser = user
+        updatedUser.managedSettingsRevision = openingRevision
         updatedUser.role = draftRole.rawValue
         updatedUser.isAdmin = draftRole.hasStaffAccess
         let finalQuotaPlan: UserQuotaPlan
@@ -5523,7 +5436,7 @@ private struct SettingsAdminUserCard: View {
             updatedUser.canManageVideoCatalog = true
             updatedUser.canModerateProfiles = true
         case .admin:
-            finalQuotaPlan = draftQuotaPlan == .studio ? .studio : .creator
+            finalQuotaPlan = UserQuotaPlan(rawValue: ManagedAccountEditorInput.plan(role: draftRole.rawValue, selected: draftQuotaPlan.rawValue)) ?? .internalTeam
             updatedUser.canManageMusicCatalog = canManageMusicCatalog
             updatedUser.canManageVideoCatalog = canManageVideoCatalog
             updatedUser.canModerateProfiles = canModerateProfiles
@@ -5533,43 +5446,35 @@ private struct SettingsAdminUserCard: View {
             updatedUser.canManageVideoCatalog = false
             updatedUser.canModerateProfiles = false
         case .user:
-            finalQuotaPlan = .free
+            finalQuotaPlan = UserQuotaPlan(rawValue: ManagedAccountEditorInput.plan(role: draftRole.rawValue, selected: draftQuotaPlan.rawValue)) ?? .free
             updatedUser.canManageMusicCatalog = false
             updatedUser.canManageVideoCatalog = false
             updatedUser.canModerateProfiles = false
         }
         updatedUser.quotaPlan = finalQuotaPlan.rawValue
         updatedUser.aiAccessEnabled = aiAccessEnabled
-        updatedUser.aiTextRequestsPerDay = sanitizedLimit(textLimitDraft, fallback: finalQuotaPlan.aiTextRequestsPerDay)
-        updatedUser.aiVisualRequestsPerDay = sanitizedLimit(visualLimitDraft, fallback: finalQuotaPlan.aiVisualRequestsPerDay)
-        updatedUser.aiAgentRequestsPerDay = sanitizedLimit(agentLimitDraft, fallback: finalQuotaPlan.aiAgentRequestsPerDay)
+        updatedUser.aiTextRequestsPerDay = ManagedAccountEditorInput.limit(textLimitDraft) ?? finalQuotaPlan.aiTextRequestsPerDay
+        updatedUser.aiVisualRequestsPerDay = ManagedAccountEditorInput.limit(visualLimitDraft) ?? finalQuotaPlan.aiVisualRequestsPerDay
+        updatedUser.aiAgentRequestsPerDay = ManagedAccountEditorInput.limit(agentLimitDraft) ?? finalQuotaPlan.aiAgentRequestsPerDay
         updatedUser.aiHistoryRetentionDays = historyRetentionDays
         return updatedUser
     }
 
-    private func sanitizedLimit(_ draft: String, fallback: Int) -> Int {
-        let trimmed = draft.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard let value = Int(trimmed), value > 0 else {
-            return fallback
-        }
-
-        return value
+    private func adoptLoadedProfile() {
+        guard !isSaving else { return }
+        hydratingRole = draftRole != user.resolvedRole ? user.resolvedRole : nil
+        hydratingPlan = draftQuotaPlan != user.resolvedQuotaPlan ? user.resolvedQuotaPlan : nil
+        openingRevision = user.managedSettingsRevision
+        draftRole = user.resolvedRole; draftQuotaPlan = user.resolvedQuotaPlan
+        aiAccessEnabled = user.aiAccessEnabled
+        textLimitDraft = String(user.resolvedAITextRequestsPerDay); visualLimitDraft = String(user.resolvedAIVisualRequestsPerDay)
+        agentLimitDraft = String(user.resolvedAIAgentRequestsPerDay); historyRetentionDays = user.resolvedAIHistoryRetentionDays
+        canManageMusicCatalog = user.canManageMusicCatalog; canManageVideoCatalog = user.canManageVideoCatalog
+        canModerateProfiles = user.canModerateProfiles
+        saveErrorMessage = nil; saveSuccessCount = 0
     }
 
-    private func managedUserSettingsSignature(for user: User) -> String {
-        [
-            user.resolvedRole.rawValue,
-            user.resolvedQuotaPlan.rawValue,
-            String(user.aiAccessEnabled),
-            String(max(1, user.aiTextRequestsPerDay)),
-            String(max(1, user.aiVisualRequestsPerDay)),
-            String(max(1, user.aiAgentRequestsPerDay)),
-            String(user.resolvedAIHistoryRetentionDays),
-            String(user.canManageMusicCatalog),
-            String(user.canManageVideoCatalog),
-            String(user.canModerateProfiles),
-        ].joined(separator: "|")
-    }
+    private func managedUserSettingsSignature(for user: User) -> String { SettingsManagedUserSnapshot.signature(user) }
 
     private var ownerControlNote: some View {
         SettingsOwnerControlNote(colorScheme: colorScheme)
@@ -5615,7 +5520,7 @@ private extension UserRole {
         case .subadmin:
             return "Externe Premium-Konten mit buchbarem Kontingentmodell. Kein Admin-Workspace, keine Owner-Rechte."
         case .user:
-            return "Normales Nutzerkonto mit Free-Kontingent. Nicht eingeloggte Leute sind zusaetzlich Gast-Nutzer ohne gespeichertes Konto."
+            return "Normales Nutzerkonto ohne Teamrechte. Free oder serverbestätigtes bezahltes Kontingent; Gäste haben kein gespeichertes Konto."
         }
     }
 }

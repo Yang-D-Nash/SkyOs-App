@@ -133,9 +133,10 @@ for (const source of [swiftPlayer, androidPlayer]) {
 }
 assert(swiftPlayer.includes('world: .video') && androidPlayer.includes('SkydownAtmosphereWorld.Video') &&
     androidPlayer.includes('systemBarsPadding()'), 'The viewer must continue the film world and respect native safe areas');
-assert(swiftPlayer.includes('loadSlow || loadError != nil') &&
+assert(swiftPlayer.includes('YouTubePlayerLoadStatus(') &&
+    read(ios + 'Models/Music/YouTubePlayerLoadPresentation.swift').includes('self == .failed || self == .slow') &&
     androidPlayer.includes('YouTubePlayerLoadStatus(') &&
-    read(android + 'ui/component/YouTubePlayerLoadStatus.kt').includes('state == EmbeddedMediaLoadState.Failed || state == EmbeddedMediaLoadState.Slow'),
+    read(android + 'ui/component/YouTubePlayerLoadStatus.kt').includes('presentation.showsRecovery'),
     'Recovery warnings must not be the default healthy playback presentation');
 assert((swiftPlayer.match(/guard attempt == reloadID, account == session.accountRevision/g) ?? []).length === 3,
     'Load, error and close-action callbacks must reject old reload and account contexts');
@@ -145,7 +146,7 @@ assert(read(ios + 'Views/Home/HomeReleaseMetadata.swift').includes('skydownRelea
     'Home and Artist must share the release date policy rather than display raw timestamps');
 const swiftClip = read(ios + 'Views/Music/MusicVideoClipRow.swift');
 const androidClip = read(android + 'ui/component/MusicVideoClipRow.kt');
-for (const [token, expected] of Object.entries({titleSize: 17, metadataSize: 13.4, artworkSize: 56, playIconSize: 24})) {
+for (const [token, expected] of Object.entries({titleSize: 17, metadataSize: 13.4, artworkWidth: 96, artworkHeight: 54, compactBreakpoint: 300, playIconSize: 24})) {
     const pattern = new RegExp(`(?:let|val) ${token}(?::[^=]+)? = ([0-9.]+)`);
     assert.equal(Number(swiftClip.match(pattern)?.[1]), expected, `Swift clip ${token}`);
     assert.equal(Number(androidClip.match(pattern)?.[1]), expected, `Android clip ${token}`);

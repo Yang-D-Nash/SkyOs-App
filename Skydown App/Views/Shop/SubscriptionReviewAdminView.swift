@@ -5,13 +5,9 @@ import FirebaseFirestore
 private struct SubscriptionReviewEntry: Identifiable {
     let id: String
     let data: [String: Any]
-    func text(_ key: String) -> String { data[key] as? String ?? "—" }
     var receivedAt: Date? { (data["receivedAt"] as? Timestamp)?.dateValue() }
     var mode: Bool? { data["livemode"] as? Bool }
-    func matches(_ query: String) -> Bool {
-        query.isEmpty || ([id] + ["providerEventId", "objectId", "customerId", "subscriptionId", "expectedUid", "resolvedUid", "requestId", "status"]
-            .map { text($0) }).contains { $0.localizedStandardContains(query) }
-    }
+    var record: OwnerReviewRecord { .init(id: id, values: data.compactMapValues { $0 as? String }, mode: mode) }
 }
 
 @MainActor
@@ -79,6 +75,7 @@ struct ProjectNotificationAdminView: View {
     @EnvironmentObject private var authManager: AuthManager
     @StateObject private var reader = SubscriptionReviewReader(collection: "projectInquiryOutbox", dateField: "createdAt")
     @State private var search = ""
+    @State private var window = OwnerReviewWindow()
 
     private var ownerUID: String? {
         authManager.userSession?.isPlatformOwner == true ? authManager.userSession?.id : nil
@@ -92,6 +89,7 @@ struct ProjectNotificationAdminView: View {
             if let uid = ownerUID {
                 List {
                     Section {
+                        SkydownCinemaHorizon(colorScheme: colorScheme, world: .administration)
                         SkydownWorkspaceHeader(section: "Owner · Nur lesen", title: copy("title", "Project notifications"),
                             message: copy("notice", "Read-only notification queue. SMTP acceptance is not proof of inbox delivery. Unknown outcomes require review, not blind resending."), colorScheme: colorScheme)
                         SkydownBrandActionButton(title: AppLocalized.text("billing.review.refresh", fallback: "Reload"),
@@ -110,39 +108,42 @@ struct ProjectNotificationAdminView: View {
                             message: AppLocalized.text("billing.review.error", fallback: "Records could not be loaded. Check access and connection."),
                             colorScheme: colorScheme, tone: .error)
                     }
-                    let entries = reader.entries.filter { $0.matches(search.trimmingCharacters(in: .whitespacesAndNewlines)) }
-                    Text(String(format: AppLocalized.text("billing.review.count", fallback: "%d shown · %d loaded"), entries.count, reader.entries.count))
+                    let entries = reader.entries.filter { $0.record.matches(query: search, environment: "all", projectOutbox: true) }
+                    Text(String(format: AppLocalized.text("owner.review.match_count", fallback: "%d matches · %d loaded"), entries.count, reader.entries.count))
                         .font(.caption).foregroundStyle(.secondary)
+                    Text(AppLocalized.text("owner.review.search.scope", fallback: "Search covers loaded records only."))
+                        .font(AppTypography.bodyCaption).foregroundStyle(.secondary)
                     if entries.isEmpty && !reader.loading && !reader.failed {
                         Text(copy("empty", "No matches among the loaded notification jobs."))
                     }
-                    ForEach(entries) { entry in
-                        VStack(alignment: .leading, spacing: 8) {
-                            Text(statusTitle(entry.text("status"))).font(AppTypography.sectionHeadline)
-                            Text(entry.text("status")).font(.caption.monospaced()).foregroundStyle(.secondary)
-                            Text(copy("reference", "Request reference")).font(.caption)
-                            Text(entry.text("requestId")).font(.caption.monospaced()).textSelection(.enabled)
-                            if let attempts = entry.data["attempts"] as? NSNumber {
-                                Text(String(format: copy("attempts", "%d transport attempts"), attempts.intValue)).font(.caption)
-                            }
-                            if let date = (entry.data["createdAt"] as? Timestamp)?.dateValue() {
-                                Text(date, format: .dateTime).font(.caption)
-                            }
-                            if let date = (entry.data["dueAt"] as? Timestamp)?.dateValue() {
-                                Text(copy("check_after", "Next processing check / lease deadline")).font(.caption)
-                                Text(date, format: .dateTime).font(.caption)
-                            }
-                        }
-                        .padding(.vertical, 6)
-                        .accessibilityIdentifier("project.outbox.entry.\(entry.id)")
+                    ForEach(window.visibleRange(entries.count).map { entries[$0] }) { entry in
+                        OwnerReviewRecordCard(record: entry.record, projectOutbox: true,
+                            date: (entry.data["createdAt"] as? Timestamp)?.dateValue(),
+                            due: (entry.data["dueAt"] as? Timestamp)?.dateValue(), attempts: (entry.data["attempts"] as? NSNumber)?.intValue,
+                            expanded: Binding(get: { window.expanded.contains(entry.id) }, set: { value in
+                                if value != window.expanded.contains(entry.id) { window.toggle(entry.id) }
+                            }))
+                            .listRowInsets(EdgeInsets(top: 8, leading: 0, bottom: 8, trailing: 0))
+                            .listRowBackground(Color.clear).listRowSeparator(.hidden)
+                    }
+                    if window.pageCount(entries.count) > 1 {
+                        SkydownPageControls(page: Binding(get: { window.currentPage(entries.count) },
+                            set: { window.move($0, total: entries.count) }), pageCount: window.pageCount(entries.count))
                     }
                     if reader.hasMore && !reader.loading {
                         Button(AppLocalized.text("billing.review.more", fallback: "Load older records")) {
                             Task { await reader.load(ownerUID: uid, more: true) }
-                        }.frame(minHeight: 44)
+                        }.frame(minHeight: SkydownActionTokens.minimumTarget)
                     }
                 }
                 .searchable(text: $search, prompt: AppLocalized.text("billing.review.search", fallback: "Search loaded references"))
+                .onChange(of: search) { _, _ in window.move(0, total: entriesCount) }
+                .onChange(of: reader.loading) { _, loading in
+                    if !loading { window.reconcile(loadedIDs: reader.entries.map(\.id), filteredCount: entriesCount) }
+                }
+                .onChange(of: reader.entries.map(\.id)) { _, ids in
+                    if !reader.loading { window.reconcile(loadedIDs: ids, filteredCount: entriesCount) }
+                }
             } else {
                 Text(AppLocalized.text("billing.review.owner_only", fallback: "Only the owner can view these records."))
             }
@@ -155,22 +156,13 @@ struct ProjectNotificationAdminView: View {
         .task(id: ownerUID) {
             reader.reset()
             search = ""
+            window = OwnerReviewWindow()
             if let uid = ownerUID { await reader.load(ownerUID: uid) }
         }
         .onDisappear { reader.reset() }
     }
 
-    private func statusTitle(_ value: String) -> String {
-        switch value {
-        case "queued", "retry_wait": return copy("queued", "Waiting for processing")
-        case "smtp_missing": return copy("smtp_missing", "Mail configuration missing or invalid")
-        case "sending": return copy("sending", "Transport attempt claimed")
-        case "sent": return copy("sent", "Accepted by mail transport")
-        case "delivery_unknown": return copy("unknown", "Delivery uncertain — review required")
-        case "request_missing": return copy("missing", "Request missing — review required")
-        default: return copy("other", "Unknown state — review required")
-        }
-    }
+    private var entriesCount: Int { reader.entries.filter { $0.record.matches(query: search, environment: "all", projectOutbox: true) }.count }
 }
 
 /// Read-only, owner-gated inspection; no financial changes or provider links/actions.
@@ -181,6 +173,7 @@ struct SubscriptionReviewAdminView: View {
     @StateObject private var reader = SubscriptionReviewReader()
     @State private var search = ""
     @State private var modeFilter = "all"
+    @State private var window = OwnerReviewWindow()
 
     private var ownerUID: String? {
         authManager.userSession?.isPlatformOwner == true ? authManager.userSession?.id : nil
@@ -194,6 +187,7 @@ struct SubscriptionReviewAdminView: View {
             if let uid = ownerUID {
                 List {
                     Section {
+                        SkydownCinemaHorizon(colorScheme: colorScheme, world: .administration)
                         SkydownWorkspaceHeader(section: "Owner · Nur lesen", title: copy("title", "Payment review"),
                             message: copy("notice", "Read-only: up to 100 recent review records. These are not automatically refunds, cancellations or resolved cases."), colorScheme: colorScheme)
                         SkydownEditorChoiceField(label: copy("filter.title", "Payment environment"), selection: $modeFilter,
@@ -218,42 +212,42 @@ struct SubscriptionReviewAdminView: View {
                     }
                     Group {
                         let query = search.trimmingCharacters(in: .whitespacesAndNewlines)
-                        let entries = reader.entries.filter {
-                            $0.matches(query) && (modeFilter == "all" ||
-                                (modeFilter == "live" && $0.mode == true) ||
-                                (modeFilter == "test" && $0.mode == false) ||
-                                (modeFilter == "unknown" && $0.mode == nil))
-                        }
-                        Text(String(format: copy("count", "%d shown · %d loaded"), entries.count, reader.entries.count))
+                        let entries = reader.entries.filter { $0.record.matches(query: query, environment: modeFilter, projectOutbox: false) }
+                        Text(String(format: AppLocalized.text("owner.review.match_count", fallback: "%d matches · %d loaded"), entries.count, reader.entries.count))
                             .font(.caption).foregroundStyle(.secondary)
+                        Text(AppLocalized.text("owner.review.search.scope", fallback: "Search covers loaded records only."))
+                            .font(AppTypography.bodyCaption).foregroundStyle(.secondary)
                         if entries.isEmpty && !reader.loading && !reader.failed {
                             Text(query.isEmpty && modeFilter == "all" ? copy("empty", "No records in this query.") : copy("no_match", "No matches among the loaded records."))
                                 .foregroundStyle(.secondary)
                         }
-                        ForEach(entries) { entry in
-                            VStack(alignment: .leading, spacing: 8) {
-                                Text(entry.text("eventType")).font(AppTypography.sectionHeadline)
-                                Text(reason(entry.text("reason"))).font(AppTypography.bodyCaption)
-                                Text(entry.mode == true ? "LIVE" : entry.mode == false ? "TEST" : "—")
-                                    .font(.caption.weight(.semibold))
-                                if let date = entry.receivedAt { Text(date, format: .dateTime).font(.caption) }
-                                ForEach(["status", "providerEventId", "customerId", "subscriptionId", "objectId", "expectedUid", "resolvedUid"], id: \.self) { key in
-                                    VStack(alignment: .leading, spacing: 2) {
-                                        Text(fieldTitle(key)).font(.caption).foregroundStyle(.secondary)
-                                        Text(entry.text(key)).font(.caption.monospaced()).textSelection(.enabled)
-                                    }
-                                }
-                            }
-                            .padding(.vertical, 6)
-                            .accessibilityIdentifier("billing.review.entry.\(entry.id)")
+                        ForEach(window.visibleRange(entries.count).map { entries[$0] }) { entry in
+                            OwnerReviewRecordCard(record: entry.record, projectOutbox: false, date: entry.receivedAt,
+                                expanded: Binding(get: { window.expanded.contains(entry.id) }, set: { value in
+                                    if value != window.expanded.contains(entry.id) { window.toggle(entry.id) }
+                                }))
+                                .listRowInsets(EdgeInsets(top: 8, leading: 0, bottom: 8, trailing: 0))
+                                .listRowBackground(Color.clear).listRowSeparator(.hidden)
+                        }
+                        if window.pageCount(entries.count) > 1 {
+                            SkydownPageControls(page: Binding(get: { window.currentPage(entries.count) },
+                                set: { window.move($0, total: entries.count) }), pageCount: window.pageCount(entries.count))
                         }
                     }
                     if reader.hasMore && !reader.loading {
                         Button(copy("more", "Load older records")) { Task { await reader.load(ownerUID: uid, more: true) } }
-                            .frame(minHeight: 44)
+                            .frame(minHeight: SkydownActionTokens.minimumTarget)
                     }
                 }
                 .searchable(text: $search, prompt: copy("search", "Search loaded references"))
+                .onChange(of: search) { _, _ in window.move(0, total: entriesCount) }
+                .onChange(of: modeFilter) { _, _ in window.move(0, total: entriesCount) }
+                .onChange(of: reader.loading) { _, loading in
+                    if !loading { window.reconcile(loadedIDs: reader.entries.map(\.id), filteredCount: entriesCount) }
+                }
+                .onChange(of: reader.entries.map(\.id)) { _, ids in
+                    if !reader.loading { window.reconcile(loadedIDs: ids, filteredCount: entriesCount) }
+                }
             } else {
                 Text(copy("owner_only", "Only the owner can view these records."))
             }
@@ -267,32 +261,11 @@ struct SubscriptionReviewAdminView: View {
             reader.reset()
             search = ""
             modeFilter = "all"
+            window = OwnerReviewWindow()
             if let uid = ownerUID { await reader.load(ownerUID: uid) }
         }
         .onDisappear { reader.reset() }
     }
 
-    private func reason(_ code: String) -> String {
-        switch code {
-        case "account_missing": return copy("reason.missing", "Account could not be found.")
-        case "account_lifecycle_blocked": return copy("reason.blocked", "Account is blocked for deletion or review.")
-        case "account_mapping_conflict": return copy("reason.conflict", "Provider references and account assignment conflict.")
-        default: return copy("reason.unknown", "Unknown review reason; inspect the original provider event.")
-        }
-    }
-
-    private func fieldTitle(_ key: String) -> String {
-        let fallback: String
-        switch key {
-        case "status": fallback = "Review status"
-        case "providerEventId": fallback = "Stripe event"
-        case "customerId": fallback = "Stripe customer"
-        case "subscriptionId": fallback = "Stripe subscription"
-        case "objectId": fallback = "Provider object"
-        case "expectedUid": fallback = "Account in event metadata"
-        case "resolvedUid": fallback = "Matched account"
-        default: fallback = key
-        }
-        return copy("field.\(key)", fallback)
-    }
+    private var entriesCount: Int { reader.entries.filter { $0.record.matches(query: search, environment: modeFilter, projectOutbox: false) }.count }
 }

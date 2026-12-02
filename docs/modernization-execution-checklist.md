@@ -1,5 +1,523 @@
 # Modernisierung: verbindliche Umsetzungsliste
 
+
+
+
+
+
+## Kompiliernachweis SKYDOWN Deep — 03.12.2026 00:28
+
+- [x] Android `:androidApp:compileDebugKotlin` BUILD SUCCESSFUL (29 s) mit allen Änderungen bis 00:22 (Reel-Navigation, Schnitt, Kamera-HUD, Einstieg, Bildfarbe, Schriften, Shotlist). Aufruf auf diesem Mac: `JAVA_HOME="$HOME/.gradle/jdks/jetbrains_s_r_o_-21-aarch64-os_x.2/jbrsdk_jcef-21.0.10-osx-aarch64-b1163.110/Contents/Home"` plus `-Dorg.gradle.java.installations.paths="$JAVA_HOME"`, weil `scripts/gradle_local_ssd.sh` `rg` voraussetzt (nicht im Login-PATH) und Gradle mit SSD-Cache `~/.gradle/jdks` nicht selbst findet; Android Studio bringt JBR 25 mit.
+- [x] iOS: Läufe im Simulator bis 00:16 ohne Fehler; Einstieg vom Owner per Screenshot abgenommen („gut top“).
+- [ ] iOS-Lauf nach Künstler/Shotlist/Video-HUD (ab 00:18) noch nicht bestätigt.
+
+## SKYDOWN Deep — Schritt 1: Fundament — 02.12.2026
+
+Referenz: Design-Prototyp „SKYDOWN Deep“ (Claude-Design-Canvas), freigegeben vom Owner als Richtung.
+- [x] Marken-Schriften wie im Angebotsbuch auf beiden Plattformen: Bodoni Moda (SKYBodoni-DisplayBold/-DisplayItalic/-Mid) und Barlow Condensed (SemiBold/Bold), identische Dateien iOS `Resources/Fonts/SKY*` und Android `res/font/sky_*`; Lizenzen `docs/fonts/bodoni-moda|barlow-condensed/OFL.txt`, Herkunft `docs/fonts/SKYDOWN-DEEP-FONTS.txt`.
+- [x] Typorollen: Display-Rollen (Regular–Bold) → Bodoni; ExtraBold bleibt gemeinsames Syne-Posterface der Home-Eröffnung (check_film_entry/cinema). Eyebrows → Barlow Condensed 14/13.
+- [x] Filmkorn: statische Kachel `SkydownFilmGrain` (iOS-Asset) / `skydown_film_grain` (Android), Overlay 10 % dunkel / 6 % hell, aus bei erhöhtem Kontrast/reduzierter Transparenz (iOS); keine Animation.
+- [x] Logo-Farben: Akzent hell #2E4A6B / dunkel #9FB8CF, Nachtbasis dunkel #04060B, Container angepasst; Kontrast- und Paritätsvertrag grün. Welt-Keylights unverändert (Vertrag).
+- [x] Vorher in dieser Sitzung: Raumlicht deutlich verstärkt, größere Titel (Editorial 46, Section 31, Card 22); `check_media_visual_hierarchy` auf lineHeight 52 nachgezogen.
+- [ ] iOS-Build und Android-Kompilierung; gerenderte Abnahme hell/dunkel.
+- [x] Schritt 2: Reel-Navigation. iOS `SkydownReelNavigation.swift` ersetzt auf dem iPhone die System-Tab-Leiste (`safeAreaInset`, iPad/Mac behalten die System-Leiste, im AI-Tab weiter ausgeblendet); Android `SkydownReelNavigation.kt` ersetzt das schwebende Dock (`SkydownFloatingBottomDock` bleibt vorerst ungenutzt im Code), Test-Tags `bottomDock.<route>` erhalten. Harter Schnitt mit Letterbox-Balken bei Weltwechsel (`skydownCutTransition` / `SkydownCutTransition`), aus bei „Bewegung reduzieren“, ohne Touch-Abfang. Tabs mit Tab-/Auswahl-Semantik.
+- [ ] Schritt 2 bauen und auf Gerät prüfen (VoiceOver/TalkBack, große Schrift, Gesten-Leiste Android).
+- [x] Schritt 3a Home: Eröffnungsbühne 440→580 (Breitenfaktor 1.12→1.5), Headline in Bodoni Display (iOS `cinemaEntryTitle` .bold, Android `sky_bodoni_display_bold`), max. 60, Laufweite −1 %; neues Kamera-HUD (`SkydownCameraHUD.swift/.kt`: Sucher-Ecken, REC, „4K · S-LOG3“, dekorativ, ohne Timer). `check_cinema_contract` auf die neue Android-Schrift nachgezogen; Syne-Datei-Parität (`check_film_entry`) unverändert.
+- [x] Schritt 3b Einstieg nach Prototyp (Owner-Screenshot 00:13 → „gut top“): immer Nacht (Logo-Farben, Filmkorn), Skyline-Mark mittig, Slate-Tagline, „Eintreten“-Pille, Direktwege als Textlinks; alle Einstiege erreichbar. Neue Keys `launch.arrival.tagline/enter` (de/en; Android `arrival_tagline/enter`). Bodoni-Instanzen neu (opsz 18/14, straffe Zeilenmetrik), Glow ohne Kanten, Architekturlicht und dunkles Keylight zurückgenommen.
+- [x] Schritt 3c Künstler: Meta-Zeile als Slate (Barlow, Versalien) zusätzlich zu Vollbild-Hero und Bildfarbe.
+- [x] Schritt 3d Paket-Shotlist: Gruppen als Slate-Label, Pakete nummeriert „SH 01…“, Name/Preis in Bodoni, ruhige Panels (iOS/Android).
+- [ ] Schritt 3e Drop mit Countdown: wartet auf echtes Drop-Datum/Produkt aus dem Shop-Datenmodell (keine erfundenen Daten).
+
+## Künstlerseite: Vollbild-Hero mit Bildfarbe — 02.12.2026 (Referenz Apple Music)
+
+- [x] Portrait-Bühne beider Plattformen: Foto 460→560, Lesestart 360→470 (groß: 200→230), Ausblendung 0.52/0.80→0.58/0.92, Seitenfeder 0.04→0.01; Film-Seitenfeder 0.03→0.01. Cinema-Vertrag (Lesefläche ≤ 25 % Bilddeckung) grün.
+- [x] Neu `SkydownImageTint` (iOS `Utilities/Design/SkydownImageTint.swift`, Android `ui/component/SkydownImageTint.kt`): Durchschnittsfarbe des Künstlerfotos färbt die Seite unter dem Hero; Dunkelmodus begrenzt Helligkeit (max. Kanal 0.45) für Textkontrast, aus bei erhöhtem Kontrast (iOS), ohne Animation bei „Bewegung reduzieren“. Rein dekorativ; Fehler/Ladeabbruch lassen die Weltfarben stehen.
+- [x] `VideoCatalogBrowser.kt`: eigene Kategorie-Zeile auf eine Zeile verdichtet (186→182). Das Budget von 180 Zeilen (`check_video_catalog_alias_search`) bleibt durch die vorhandene Player-Messung um 2 Zeilen überschritten.
+- [ ] Bekannte rote statische Checks, die nicht aus diesem Durchgang stammen: `check_experience_scenes` (erwartet `video.id`, Code nutzt `current.id`), `check_skydown_lottie_assets` (State-Panel-Ladeindikator), `check_apple_sandbox_*` (Umgebung).
+- [ ] iOS-Build (⌘B/⌘R) und Android-Kompilierung für `SkydownImageTint` ausstehend; gerenderte Abnahme hell/dunkel.
+
+## Globale Oberflächen-Steigerung — 02.12.2026
+
+- [x] Raumlicht auf beiden Plattformen synchron verstärkt (`SkydownAtmosphereLighting`): darkKey 0.40→0.50, lightKey 0.18→0.22, darkRim 0.12→0.18, lightRim 0.08→0.10, darkPerspective 0.18→0.22. Vordergrund-Abdunklung unverändert, damit Lesbarkeit hinter Inhalten gleich bleibt.
+- [x] Cinematic-Panels (iOS `SkydownPanelSurface`, Android `skydownPanelSurface`): stärkere obere Lichtkante, kräftigeres Akzent-Keylight, hellere Rand-Lichtkante. Lesefläche bleibt opak.
+- [x] Quiet-Panels: opake Fläche plus weiche Lichtkante oben statt flacher Fläche; iOS flach bei erhöhtem Kontrast/reduzierter Transparenz.
+- [x] Statische Checks grün (spatial colour contract, refined brand surfaces, platform design parity, settings boundaries, action interactions, screen components, cinema, workspaces, media discovery).
+- [ ] Gerenderte Abnahme hell/dunkel auf beiden Plattformen; Werte sind nach Code gewählt, nicht nach Screenshot verifiziert.
+- [ ] Android noch nicht kompiliert; iOS nach dieser Änderung neu bauen (⌘B).
+
+## Eingaben, Rückweg und Fehlerzustände — 02.12.2026, lokal, Folgedurchgang
+
+- [x] Android-Paketanfrage: Route, gewähltes Paket, alle Formularfelder, Prüfschritt und Hinweisblock überstehen jetzt das Drehen. Eine bereits bestätigte Anfrage bleibt nach dem Drehen als „Anfrage gesendet“ sichtbar (nur für dasselbe Konto), damit nicht versehentlich doppelt gesendet wird. Kontowechsel leert weiterhin alles.
+- [x] Android-Paketanfrage: Die System-Zurück-Geste geht innerhalb des Blatts einen Schritt zurück (Prüfen → Formular → Paketübersicht, Eingaben bleiben) statt das Blatt samt Entwurf zu schließen. Während des Sendens und nach der Bestätigung greift das normale Schließen.
+- [x] Paketkatalog-Ladefehler auf beiden Plattformen als Fehler-Statuspanel mit klarer Aussage („Es wurde nichts gesendet“) statt unformatiertem Text.
+- [x] Android-Direktchat: Geöffnete Nachrichtensuche, Suchtext und markierter Treffer überstehen das Drehen, weiter getrennt pro Unterhaltung. iOS hält dies bereits im View-Zustand.
+- [x] Statisch grün: `git diff --check`, Chat-Boundaries, Chat-/Support-Copy, Media-Discovery, Music-Reference-Flow, Screen-Components, Plattform-Parität, Cinema.
+- [ ] Hinweis: Beim Suchen nach Chat-Checks wurden versehentlich `scripts/activate_chat_realtime.mjs` und `scripts/activate_owner_confirmed_chat.mjs` ohne Argumente gestartet. Beide brechen nachweislich an der Argumentprüfung vor jedem Netzwerkzugriff ab und schreiben ohne `--apply` nichts; die Prüf-VM hat keinen Firebase-Login. Keine Liveänderung.
+- [x] Android-Paketanfrage: Anfrage-ID und die dafür gesendeten Angaben überstehen das Drehen (nur dasselbe Konto). Ein durch Drehen abgebrochener Sendevorgang zeigt „Senden unterbrochen“; erneutes Senden derselben Angaben nutzt dieselbe ID, der Server (`project_inquiry`-Transaktion, Fingerprint) antwortet mit der bestehenden Quittung ohne zweite Benachrichtigung. Geänderte Angaben erhalten eine neue ID.
+- [x] iOS-Paketanfrage: `onDisappear` leerte Entwurf, Prüfschritt und Quittung auch beim Tabwechsel; eine laufende Sendung hätte danach eine neue Anfrage-ID erhalten. Jetzt hört `onDisappear` nur auf zu beobachten; beim Wiedererscheinen bleiben Entwurf, Anfrage-ID und Quittung für dasselbe Konto erhalten, ein anderes Konto leert alles. Beim Verlassen (Pop) verwirft SwiftUI View und Store wie bisher. Android entspricht dem (Blatt ist modal, Drehen abgesichert).
+- [x] iOS-Build mit allen Änderungen dieses Durchgangs: Xcode auf dem Mac, Schema `Skydown App`, Ziel iPhone 18 Pro Simulator, 02.12.2026 23:10 „Build succeeded, No issues“ (95,8 s). Vorher scheiterte die Paketauflösung an einem veralteten lokalen Lottie-Cache (`Couldn't get revision '4.6.1^{commit}'`; Tag 4.6.1 = `f4db77d` existiert upstream); behoben durch Löschen von `~/Library/Caches/org.swift.swiftpm/repositories/lottie-ios-*`, keine Projektänderung.
+- [ ] Befund ohne Änderung: Betreiberformulare `MerchCategoryMaintenance` und `ChatOperationsScreen` verlieren Eingaben beim Drehen; Chat-Betrieb leert bewusst bei Rechtewechsel. Nur nach Produktentscheidung anpassen.
+- [ ] Offen: Android-Kompilierung auf dem Mac (`scripts/gradle_local_ssd.sh :androidApp:compileDebugKotlin`), praktische Prüfung von Drehen/Zurück-Geste im Paketblatt (inkl. Predictive Back) und eines während des Drehens laufenden Sendevorgangs gegen den Emulator. Kein Commit, Push, keine Installation.
+
+## Videokatalog / Rückweg und erhaltene Ergebnisseiten — 02.12.2026, lokal
+
+- [x] Player-Sprung im Code geprüft. Android misst den Player-Anker im Katalog-Item, bevor die Clipliste einklappt; die Liste liegt unterhalb des Players, der Offset bleibt beim Einklappen gültig. Filter und Schriftgröße oberhalb werden bei jeder Platzierung neu gemessen. iOS springt zum eigenen Player-Anker. Kein weiterer Codefehler belegt.
+- [x] Android: Die Video-Ergebnisseite blieb bisher nicht erhalten, wenn das Katalog-Item aus dem Bild gescrollt, das Gerät gedreht oder der Screen neu betreten wurde, weil ein `LaunchedEffect` bei jedem Eintritt auf Seite 1 zurücksetzte. Neuer Baustein `SkydownResetOnRealChange` setzt nur bei echter Filteränderung zurück. Die Seitenbegrenzung greift nur noch bei geladenem Katalog.
+- [x] Dasselbe Muster auf Android übertragen: Künstlerliste in Musik (Rückweg Künstler → Musik), Shop-Stücke, Profil-Galerie. iOS behält diese Seiten bereits über `onChange`; keine iOS-Änderung nötig.
+- [x] Veralteten Mediencheck (`check_media_discovery_direction.mjs`, Stand 05.11.) auf den gewollten Vertrag gezogen: Erneutes Antippen der Kategorie öffnet die Liste ohne Seitenreset; Android-Seite bleibt beim Wiedereintritt erhalten.
+- [x] Statisch grün: `git diff --check`, Media-Discovery-, Music-Reference-Flow-, Shop-Boundary-, Shop-Selection-, Screen-Component-, Workspace-, Film-Entry-, Editorial-, Cinema- und Plattform-Paritätscheck.
+- [ ] **Android-Kompilierung in diesem Durchgang nicht gelaufen**: Die Prüfumgebung war eine Linux-VM ohne macOS-JDK 21 und Android-SDK. Vor Abnahme `bash scripts/gradle_local_ssd.sh :androidApp:compileDebugKotlin --no-daemon --max-workers=2 --console=plain` auf dem Mac ausführen.
+- [ ] Praktisch offen auf beiden Plattformen: tatsächliche Scrollposition bei kleiner Höhe und großer Schrift, Fokusführung, Wiedergabeposition nach Künstler → zurück, Verhalten bei während der Ansicht entfernter Quelle. Kein Push, keine Installation, keine Liveänderung, kein Commit.
+
+## Street Set / gemeinsamer SKYDOWN-Spielstand — 28.11.2026
+
+- [x] Firestore-Quelle bindet ein einzelnes Karriere-Dokument an die bestehende Konto-ID. Die Regel prüft erlaubte Felder, Wertebereiche und die nächste Revision. Account-Lebenszyklus und bestehender Schreibmodus gelten auch für diesen Pfad.
+- [x] Isolierte Street-Set-Regel auf Basis der aktiven Firestore-Quelle bereitgestellt. Die Rules-API hat die Quelle ohne Diagnose akzeptiert und die veröffentlichte Ruleset-ID `14fc42e1-cc15-49db-98c1-1c9a07646682` bestätigt. Die Veröffentlichung umfasst den Street-Set-Block.
+- [x] Signierten Street-Set-Build auf Yangs iPhone installiert und App-Registrierung bestätigt.
+- [ ] Der Gerätewechsel mit einem echten SKYDOWN-Konto bleibt zur Bedienerabnahme offen.
+
+## Gradle-Arbeitsweg / Chat, Support und Studio — 27.11.2026, Folgedurchgang
+
+- [x] [Projektbezogener SSD-Launcher und Screenpolitur](design/gradle-and-screen-polish-2026-11-27.md): eigener Gradle-/Projekt-/Tempcache, frischer funktionierender Configuration-Cache-Keystore, Foojay aufgelöst; fehlende gepinnte Abhängigkeiten werden ergänzt. Keine Plugins entfernt, alte Caches nicht gelöscht.
+- [x] 24 DE/EN-Ressourcen für Chat und Support auf beiden Plattformen abgeglichen; Studio ohne leere Fotofläche bei fehlendem Bild, gemeinsame Cinema-Typografie/Lichtkante; Statussymbol- und Textgeometrie angeglichen.
+- [x] Zwölf gezielte Quellguards, sechs Swift-Syntaxprüfungen, String-/XML-/Bashsyntax und Whitespaceprüfung erfolgreich; 17 Layouttokens und 20 Farbrollen abgeglichen. Keine native Sicht-/Funktionsabnahme daraus ableiten.
+- [x] Android-Debug-Kompilierung 5:25 min erfolgreich, Offline-Wiederholung 40 s erfolgreich, identischer Offline-Folgelauf 13 s mit wiederverwendetem Configuration Cache erfolgreich. SDK-XML-Warnung bleibt offen; kein SDK-/Versionsupgrade.
+- [x] Vollständiger Quellrunner: 102 eindeutige Quellprüfungen und alle zehn Apple-Stringdateien/Privacy-Manifest syntaktisch gültig. 10060-Original-IPA/AAB erneut SHA-256-identisch; `main`/`78b2a292`, kein Commit, Push oder Livewrite.
+- [ ] iOS-Vollbuild, native Sicht-/Funktionsprüfung und übrige individuelle Screenabnahmen weiter offen. Keine Appinstallation, echten Nachrichten, Käufe oder Modellaufrufe.
+
+## Apppolitur mit laufenden Kataloguploads — 27.11.2026, lokal
+
+- [x] Gemeinsame Statuskarten: Aktionen über volle Panelbreite, kein leerer Beschreibungstext, vorhandene Ladesperren und große Schrift erhalten; iOS-/Android-Außenabstand auf vorhandenen Paneltoken ausgerichtet.
+- [x] Bilddarstellung: iOS-Musikthumbnail und kuratierte Shopbilder unterscheiden Laden/Bild/Fallback; Android-Musikbilder als fokussierte gemeinsame Präsentation in Künstlerleiste, Songzeile, Fokuswerk und Videovorschau verdrahtet. Reduzierte Bewegung zeigt statischen Ladehinweis. Keine neuen Bilddateien oder Katalogschreibvorgänge.
+- [x] Veralteten Betreibernamen in der lokalen Impressumsdokumentation an vorhandene native Quellen angeglichen; Dokument nicht länger als Nachweis veröffentlichter Angaben bezeichnet.
+- [x] Neun gezielte Quellguards, Syntax der drei bearbeiteten Swiftdateien und Whitespaceprüfung erfolgreich. Vier gebündelte Fotos und drei Logos bytegleich zwischen Plattformen; ZweiZwei-Logo abweichend, nicht überschrieben.
+- [ ] Android-Kompilierung nicht bestätigt: zuerst Wrapper-/Configuration-Cache-Probleme, anschließend mit vorhandener Laufzeit und deaktiviertem Configuration Cache am offline fehlenden Foojay-Plugin 1.0.0 gescheitert. Keine echte Funktions-/Sichtabnahme aus Quellguards ableiten.
+- [ ] [Gesamtumfang und offene Abnahmen](design/app-polish-content-refresh-2026-11-27.md): aktuelle Uploads werden nicht blockiert/überschrieben; vollständige Bildschirmabnahme, frische Screenshots, rechtliche Bestätigung und Releasegates bleiben offen. Keine Installation, kein Push, keine Liveänderung oder neue Releaseidentität.
+
+## Storeauftritt — 27.11.2026, lokale Vorbereitung
+
+- [x] [Store-Refresh vorbereitet](release/store-refresh-2026-11-27.md): 20 DE/EN-Copydateien, acht Bildmotive samt Alt-Texten, 35 alte Bilddateien inventarisiert. Alte 1.0.5-/SkyOS-Unterlagen als historisch gekennzeichnet. Zeichen-/Strukturprüfung und blockierender Bereitschaftsguard vorhanden.
+- [ ] 0 frische Screenshots; Aufnahme, aktuelle Marken-Grafiken, Kandidaten-/Datenschutz-/Altersreview und frische Konsolenprüfung offen. Kein Upload, Build, UI-Test, Installation oder Storewrite. Version/Build 10060 unverändert.
+
+## Zahlungsflows — 22.11.2026, im isolierten Lab geprüft
+
+- [x] [34 Emulatorfälle bestanden](release/local-payment-flows-2026-11-22.md): Checkout-Recovery (5), Kaufsperren (7), atomarer Zahlungsabgleich (14), simulierte Google-RTDN-/ACK-Flows (8), keine übersprungenen Fälle. Daten-/Rechte-Smoke ebenfalls erneut erfolgreich.
+- [x] Automatische Cloud-Metadatenerkennung nur im Lab deaktiviert; vollständiger Abschlusslauf ohne MetadataLookup-Warnung. Netzprofile, Rules, Backendfingerprint und Originalpakete 10060 unverändert. Eigener Emulator beendet.
+- [ ] 37 echte Anbieterfälle bleiben unverändert `not_run`. Lokale Teilaspekt-Nachweise sind keine Anbieter-/Geräte-/Cloudfreigabe. Kein Deployment, Push, Kauf oder Installation.
+
+## Release/Zahlungen — 09.11.2026, ausschließlich lokal erneut geprüft
+
+- [x] 342 gezielte Zahlungsfälle und 86 lokale Sandboxclient-Zustands-/Speicherfälle bestanden; Netzwerk für Testprozesse gesperrt, keine echten Belege, Käufe, Konten oder Serveraufrufe. [Aktueller Nachweis und Grenzen](release/local-payment-recheck-2026-11-09.md).
+- [x] Vier fokussierte Quellguards, Syntax von 139 Backendmodulen und Offline-Rolloutvertrag erfolgreich; Runtimefingerprint vor/nach Node-Prüfblock identisch. 10060-Original-IPA/AAB SHA256-identisch.
+- [x] [Lokale Prüfung unter Node 22.23.4](release/local-payment-node22-2026-11-09.md): dieselben 342 Zahlungsfälle, vier Quellprüfungen und 139 Syntaxprüfungen bestanden. Portable Laufzeit nur auf Yotta; kein Systemwechsel. 10060-Pakete unverändert.
+- [x] [Isoliertes Zahlungslab auf Yotta vorbereitet](release/local-payment-provider-lab-2026-11-09.md): 37 Fälle unverändert offen, lokale Prüfreferenzen und nicht sendende Sinks, Firestore-Start und Loopback-Listener geprüft. Kein dauerhafter Prozess.
+- [x] [Lokaler Firestore-Daten-/Rechte-Smoke bestanden](release/local-payment-firestore-smoke-2026-11-09.md): Kaltstart der vollständigen Rules separat abgewartet, Netzprofile unverändert; synthetische Daten lesbar im erlaubten Umfang, sieben Operationen verweigert, Zustände nach Schreibversuchen unverändert. Kein laufender Emulator.
+- [ ] Echte Anbieterfälle 0/37, isolierte Testumgebung, Cloud-Runtime-Abnahme und kompatibler Serverrollout weiter offen. Kein Gesamt-GO, kein neuer nativer Build, keine Installation, kein Push und keine Liveänderung.
+
+## Sandboxaktionen — 08.11.2026, Sperrdarstellung lokal überarbeitet
+
+- [x] Drei Aktionen mit gemeinsamer Schloss-/Text-/Sperrgrunddarstellung, neutralen Farben, ausdrücklichem Abschnittshinweis und Accessibility-Wert umgesetzt. Ursprüngliche Deaktivierungsbedingungen, Dialog und Kauf-/Speicherlogik unverändert. [Änderung und Grenzen](release/apple-sandbox-disabled-actions-2026-11-08.md).
+- [x] Sourceguard erweitert/grün, unsignierter arm64-iOS-Build mit null Compiler-/Analyzerwarnungen erfolgreich; neues Binarykaufgate weiterhin konstant false, Run/Ablauf leer, Käufer NO. Alter Signierungscheckpoint weist neue Quellen erwartungsgemäß zurück; nicht gelockert. Originales signiertes Bundle und 10060-IPA/AAB hashidentisch.
+- [ ] Neue Darstellung noch nicht gerendert/auf Gerät/mit VoiceOver abgenommen. Nash behält den alten installierten Client; keine Installation, Kauf, Signierung, Deployment oder Push. Spätere Signierungs-/Gerätefreigabe gesondert erforderlich.
+
+## Nash-Sandbox — 08.11.2026, untere Aktionen und Kaltstart geprüft
+
+- [x] Unveränderten gesperrten Client erneut bestätigt; nur dessen Prozess 56760 beendet und Abwesenheit geprüft, erfolgreichen Wiederstart mit neuer PID 56768 belegt. Kein Reinstall/Löschen. Stabiler Screenshot zeigt unteren Sperrstatus und alle drei Aktionen; Owner bestätigt nach Antippen alle ohne Wirkung. [Fortgesetzter Gerätenachweis](release/apple-sandbox-sealed-device-check-2026-11-08.md).
+- [x] Hintergrundrückkehr getrennt vom Kaltstart manuell durch Owner bestätigt: Home ohne Wegwischen, wieder geöffnet; Käufer-Schalter aus, drei Buttons wirkungslos, Sperrstatus erhalten. Angefragter gesperrter Prüfungsumfang abgeschlossen, keine allgemeine Lifecycle-/Accessibility-/Anbieterabnahme.
+- [ ] UX-Fund: technisch gesperrte Aktionen wirken optisch noch aktiv (weiße Schrift/blaue Icons). Unter diesem Prüfauftrag nicht verändert.
+- [x] 10060-Original-IPA/AAB erneut hashidentisch. Kein Kauf, Accountwechsel, Löschen, Restore, Aktivieren, Deployment, Commit/Push oder Actions. Backupabbild bleibt geschlossen. Ältere offene Unterbutton-Befunde nachfolgend historisch.
+
+## Nash-Sandbox — 08.11.2026, gesperrten Client auf Nash gestartet
+
+- [x] Nach ausdrücklicher Installations-/Startfreigabe und akzeptiertem Datenrestrisiko unverändertes gepinntes Artefakt genau einmal installiert: `Skydown Sandbox Lab` 0.0.1 (1), gleiche Bundle-ID ersetzt normale Appzuordnung. Keine separate Deinstallation/Datenlöschung. Vorherige Appbaseline 1.0.6 (10058), 10060-Originale unverändert.
+- [x] Lokalen CLI-Parserfehler bei leerer Umgebungsangabe ohne Neuinstallation korrigiert; echter Start erfolgreich. Screenshot auf Nash bestätigt Titel/Sperrhinweis/Initialstatus und ausgeschalteten Käufer-Schalter. [Gerätenachweis und präzise Sichtprüfungsgrenzen](release/apple-sandbox-sealed-device-check-2026-11-08.md).
+- [ ] Untere Aktionsbuttons/Scrollen/Lifecycle/Bedienbarkeit nicht vollständig auf dem Gerät geprüft. Kein Sandboxlogin, Produktabruf, Kauf, Beleg oder Providercheck. Rückkehr zur normalen App und spätere Kaufabnahme separat; keine Wiederherstellung, Cloudaktivierung, Deployment oder Push. Nachfolgende fehlende Installationsfreigaben sind historische Vorbereitungsstände.
+
+## Nash-Sandbox — 08.11.2026, nächster gesperrter Geräteschritt vorbereitet
+
+- [x] Exaktes Nash erneut nur lesend: normale App unverändert 1.0.6 (10058), signierter Testclient unverändert/kaufgesperrt, 10060-Originalartefakte bytegleich. Drei eigene Schlüsselbundeinträge nur per Metadaten gefunden; keine Passwortpayloads. Backupabbild bleibt geschlossen. Öffentlicher DE-Lookup bestätigt normale App 1.0.6/0 EUR, keinen Build-/Restorebeweis.
+- [x] [Konkreter Ablauf für gesperrte Sichtprüfung, Rückweg und spätere getrennte Kaufphase](release/apple-sandbox-next-device-step-2026-11-08.md) vorbereitet. Gleiche Bundle-ID kann normale App ersetzen; keine Deinstallation/Zurücksetzung als Fehlerausweg. Vorhandene Backupbelege nicht mit den unbekannten Feldern des reinen Geräteinspectors verwechseln.
+- [ ] Ownerentscheidung zu verbleibenden Datenrisiken und separate Installation-/Startfreigabe fehlen. Kein Gerätelauf, Kauf, Aktivieren, Deployment, Commit/Push oder Actions. Keine Wiederherstellung verlangt oder automatisch eingeplant. Build 10060 bleibt geschützt; Gesamtanbieterabnahme offen.
+
+## Nash-Sicherung — 08.11.2026, verschlüsselt auf Yotta abgeschlossen
+
+- [x] Nach eigener macOS-Freigabe Zugriff wirksam; Originalordner frisch leer, als `Backup.before-Yotta-2026-11-08` erhalten. Zielvolume APFS/AES-CBC/256 Bit geöffnet, Speicher geprüft, globalen Backup-Symlink ausschließlich auf das gemountete Ziel gesetzt und vor Start validiert. Eigenes Finderbackupkennwort separat im Schlüsselbund gespeichert; keine Passwortwerte ausgegeben.
+- [x] Finder-Verschlüsselung eingeschaltet und genau einmal bestätigt; neues Verzeichnis gehört zum exakten Nash, Finder meldet laufendes Backup. Erste Statusmetadaten `IsFullBackup: true`, `SnapshotState: uploading`; alter Ordner bleibt leer. [Aktueller Ablauf und Schutzgrenzen](release/apple-sandbox-backup-run-2026-11-08.md).
+- [x] Abschluss nachgewiesen: `SnapshotState: finished`, Manifest verschlüsselt/BackupKeyBag vorhanden, Gerätezuordnung passend; Finder zeigt Nash mit Schloss und „Heute, 00:33“. Rund 23,7 GiB auf Yotta. Finales `IsFullBackup: false` unverändert dokumentiert, keine Vollabdeckung/Wiederherstellbarkeit behauptet. Zusätzliche Archivierung nicht bestätigt, keine Backupdateien manuell umbenannt.
+- [x] Sicher beendet: Finder ohne Backupfortschritt, Verwaltung geschlossen, eigener Wachhalteprozess beendet, ausschließlich Backupabbild ohne Force ausgehängt. Arbeitsabbild/Yotta bleiben verbunden; Original-10060-IPA/AAB-Hashes unverändert. Keine Installation, Wiederherstellung, Veröffentlichung oder Push.
+- [ ] Wiederherstellungs-/Appdatenabnahme und unabhängige Kennwortwiederherstellung bleiben offen. Kein Installations-GO. Globaler Backup-Symlink bleibt bestehen und benötigt für künftige Backups Yotta samt entsperrtem Backupabbild. Keine Appinstallation/Wiederherstellung, Käufe, Server-/Storeänderung oder Push; Build 10060 bleibt geschützt. Nachfolgende Stände historisch.
+
+## Nash-Sicherung — 08.11.2026, Durchführung freigegeben, macOS-Zugriff offen
+
+- [x] Owner hat globale Finder-Backup-Pfadumstellung auf die verschlüsselte Yotta-Ablage und anschließende verschlüsselte Nash-Sicherung ausdrücklich bestätigt; bisherigen Ordner erhalten. Keine Appinstallation oder Wiederherstellung. Exaktes Nash verfügbar per USB, Yotta/Abbild vorhanden. [Fortsetzungsstand](release/apple-sandbox-backup-run-2026-11-08.md).
+- [ ] MobileSync-Ordnerauflistung weiterhin EPERM. Host ist ChatGPT.app; Owner wählt eigene Festplattenvollzugriffsfreigabe oder manuelle Finder-Einrichtung. Keine Berechtigung umgangen/gesetzt, keine Ordner-/Pfadänderung oder Sicherung gestartet. Backup bleibt unbewiesen; 10060, Installation, Kauf, Aktivierung, Deployment und Push bleiben außerhalb. Nachfolgende Stände historisch.
+
+## Nash: Rückweg und Backup-Ablage — 07.11.2026, kein iPhonebackup
+
+- [x] Regulären App-Rückweg frisch belegt: Apple-Lookup DE/US 1.0.6, deutscher Preis 0 EUR; veröffentlichte Connect-Version Ready for Distribution bindet tatsächlich Build 10058. 10060 bleibt Pending Developer Release, nichts veröffentlicht. [Aktueller Befund und sichere Fortsetzung](release/apple-sandbox-backup-resolution-2026-11-07.md).
+- [x] Nach USB-Verbindung durch Owner normale Finder-Metadaten geprüft: 0 lokale Backupzeilen, Verschlüsselung aus, ca. 101 GB Telefonbelegung versus 42 GiB frei am Mac. Keine privaten Backupinhalte/Datenschutzumgehung; keine Sicherung gestartet.
+- [x] Nach separater Freigabe nur verschlüsselte Yotta-Ablage erstellt: Sparsebundle/APFS, maximal 256 GiB, zunächst ca. 157 MiB, eigenes Kennwort im Mac-Schlüsselbund. Geöffnet, leeres Backupziel/0700 und vorbereitenden Marker geprüft, anschließend nur eigenes Abbild sauber ausgehängt. Keine MobileSync-Verknüpfung oder Finder-Einstellungsänderung.
+- [ ] Noch kein iPhonebackup, keine gesicherte Datenrückkehr. Zielanbindung, Finder-Verschlüsselung/Passwortwiederauffindbarkeit, expliziter Backupstart und vollständiger Snapshot bleiben separat. Owner hat Telefon abgezogen; danach keine Geräteabfrage. Keine Installation/Käufe/Server-/Storeänderung/Push, 10060 unverändert; NO-GO für Appersetzung. Folgende Einträge historisch.
+
+## Nash-Geräteabnahme — 07.11.2026, vorbereitet, Datenerhalt offen
+
+- [x] Exaktes Nash nur lesend geprüft: iPhone 16 Pro / iOS 27.0.1, vorhandene App **1.0.6 (10058)**, nicht 10060. Container nicht zugänglich; kein Kopieren oder Ersetzen als Zugriffstrick. Signierter gesperrter Testclient hat gleiche Bundle-ID. [Befund, Backup-/Rückwegplan und Abnahmegrenzen](release/apple-sandbox-device-preparation-2026-11-07.md).
+- [x] Nur lesenden Geräte-Preflight und nicht freigegebene Vorlage vorbereitet: Signatur/Gate/Artefakt, exaktes Gerät, Ziel-Appbaseline und 10060-Hashes prüfen; kein Install-/Backup-/Restoremodus. macOS verweigert Backupauflistung (EPERM), nicht umgangen. Backupbestand/Datum/Verschlüsselung unbekannt, kein leerer Bestand behauptet.
+- [ ] Aktuelle verschlüsselte Sicherung, passende Kapazität/Passwortablage, App-/Keychainabdeckung und glaubwürdiger Rückweg zur normalen App fehlen als Nachweis. Keine Installation oder Geräteabnahmefreigabe; kein Backup erstellt, keine Daten/Accounts/Settings verändert. 10060 unverändert, Quellenfingerprints gleich. NO-GO für Appersetzung auf Nash; nachfolgende Einträge historisch.
+
+## Isolierter Sandboxclient — 07.11.2026, development-signiert und weiterhin gesperrt
+
+- [x] Separaten arm64-Debugclient auf Yotta mit vorhandener Developmentidentität und lokalem Xcode-verwaltetem Profil signiert; keine Provisionierungsupdates, neuen Profile oder Projektänderungen. Erfolgreicher Build mit null Compilerfehler/-warnungen. Frühere unsignierte bzw. wegen Profilmodus fehlgeschlagene Läufe erhalten. [Artefakt und exakte Prüfnachweise](release/apple-sandbox-client-signed-sealed-2026-11-07.md).
+- [x] Strenge Deep-Signaturprüfung und Apple-Anker/Leaf-Pinning erfolgreich; alle drei Binärdateien einzeln geprüft. Eingebettetes Profil/Zertifikat/Team/Nash-Einschluss und genau vier tatsächliche Entitlements abgeglichen. Signierter Arm64-Gategetter konstant false; Run/Ablauf leer, Käufer NO. Neuer nur lesender Artefaktinspector, keine Funktionssuite.
+- [ ] Keine Installation, Appausführung, Sandbox-/Kauf-/Geräteabnahme oder Freigabe. Vertrags-/Portalstatus, Testgerät/Datenerhalt und weitere Entscheidungen separat; gleiche Bundle-ID kann normale App ersetzen. Kein Kauf, Aktivieren, Deployment, Commit oder Push. Original-10060 und Quellenfingerprints unverändert; Gesamtstand weiter NO-GO. Folgende Einträge sind historische Stände.
+
+## Eigener Sandboxkäufer und Signierung — 07.11.2026, vorbereitet
+
+- [x] Nach delegierter Adresswahl genau einen eigenen Sandboxkäufer „Skydown Sandbox“ / Deutschland angelegt; exakten eigenen Alias über Listen-GET und sichtbare Zeile nach Reload bestätigt. Passwort neu im lokalen Mac-Schlüsselbund gespeichert/rückgelesen, kein Passwortwert in Chat/Git/Dateien. Keine bestehenden Konten oder Historien geändert. [Befund und sichere Zuordnung](release/apple-sandbox-account-signing-2026-11-07.md).
+- [x] Bestehende gültige Development-Identität, Team-OU, explizites Profil, enthaltenes Zertifikat und Nash-iPhone abgeglichen. Separate minimale Konfiguration/Entitlements auf Yotta von Xcode eingelesen und gegen Profil geprüft; Signierung NO, Kaufgate aus, keine Runfreigabe, keine Projekteinstellung geändert.
+- [ ] Apple zeigt erneut Vertragshinweis; Account Holder muss Status/Zustimmung selbst prüfen. Online-Capability-/Signaturabnahme, gesonderte Signierungs-/Geräte-/Datenerhalt-/Installations-/Kauffreigaben und echter Beleg fehlen weiterhin. Keine Käufe, signierten Clients, Installation, Aktivierung, Deployment, Commit oder Push. Original-10060 und Quellenfingerprints unverändert; Gesamtstand NO-GO. Folgende Stände historisch.
+
+## Isolierter StoreKit-Testclient — 07.11.2026, lokale Zustands-/Speicherprüfung
+
+- [x] Echte Ablauf-/Codec-/Speicherregeln über schmale Ports prüfbar gemacht; elf fokussierte Module. App-Einstieg verdrahtet ausschließlich die realen, weiterhin gesperrten Geräteadapter. Testfakes/Runner gehören nicht zum App-Target. [Nachweis und Abnahmegrenzen](release/apple-sandbox-client-local-tests-2026-11-07.md).
+- [x] 86 synthetische Fälle grün: 31 Policy, 35 Workflow, 14 Speicherfake, sechs temporäre SSD-Dateifälle. Zeitfenster nach wartenden Checks abgesichert; falsches Produkt, Fremdbeleg, Doppeltippen, Pending/Timeout und verspätete Antworten geschlossen behandeln. 64 parallele Fake-Reservierungen / 16 konkurrierende Dateischreiber geprüft.
+- [x] Drei erneute gesperrte arm64-Builds erfolgreich, jeweils null Compilerfehler/-warnungen. Direkte Frameworklinkage, Artefaktplists und Signierungszustand geprüft. Haupt-App/Backendfingerprint und Original-10060-IPA/AAB unverändert.
+- [ ] Keine echte Apple-/Keychain-/iOS-Data-Protection-/Geräte-/Crashabnahme. Eigener Käufer und weitere Signierungs-/Installations-/Kauffreigaben fehlen. Keine Appausführung, Käufe, Aktivierung, Deployment, Installation, Commit, Push oder Actions. Gesamtstand weiter NO-GO. Folgende Einträge sind historische Stände.
+
+## Isolierter StoreKit-Testclient — 07.11.2026, lokal implementiert/kompiliert
+
+- [x] Separates Build-only-Xcodeprojekt mit sechs fokussierten Swiftmodulen, ein Target/null Pakete, keine Produktions-/Firebase-/Genkit-/Transportreferenz. Standard-Bundle-ID getrennt, Codesigning aus, keine Launch-/Test-/Archive-Aktion oder aktive private Freigabe. [Implementierung, Schutzverträge und Grenzen](release/apple-sandbox-client-2026-11-07.md).
+- [x] Geschlossener Compiler-/Run-/Sandbox-/Kontotoken-/Storefrontvertrag, ausdrücklicher Einmalversuch mit Keychain-CAS vor StoreKit, kontextgebundene Wiederaufnahme, geschützter lokaler Beleg mit Readback vor Abschluss. Kein Reset, Teilen, Logging, Upload oder automatischer Startzugriff. Das ist implementiert, noch nicht funktional/auf Gerät bewiesen.
+- [x] Finaler Simulator-Debug-/iPhone-Debug-/iPhone-Releasebuild arm64 erfolgreich, jeweils 0 Compilerfehler/-warnungen. Artefaktplists geschlossen, nur Apple-/eigene Linkage; iPhone unsigniert, Simulator nur Linker-Ad-hoc ohne Team. Source-/Projektguard erfolgreich; generischer Xcode-Zielmetadatenhinweis bleibt. Frühere Compilefehler korrigiert, fehlgeschlagene Nachweise erhalten.
+- [ ] Eigene lokale Zustands-/Adaptertests und tatsächliche Keychain-/Dateischutz-/Unterbrechungs-/StoreKitabnahme separat freigeben. Noch kein Käufer, Signing-/Installations-/Kaufauftrag oder Beleg. App nie gestartet, 0 Käufe/Cloudwrites/Secretreads/Deployment/Installation/Commit/Push/Actions. Haupt-App/Backendfingerprint und Original-10060 unverändert; Gesamtstand NO-GO.
+
+## Kontrollierter Apple-Sandbox-Testkauf — 07.11.2026, nur vorbereitet
+
+- [x] Apple-Primärquellen und angemeldete Konsole frisch geprüft: TestFlight 10060 sichtbar, zwei Monatsprodukte Approved, aktuelle Level Creator 1/Studio 2 nur dokumentiert. Sandboxkontenansicht nicht belastbar gerendert, Bestand nicht als leer ausgegeben. [Konkreter Konto-/Beleg-/Isolationsplan](release/apple-sandbox-purchase-preparation-2026-11-07.md).
+- [x] Kaufgate weiterhin HTTP 404, iOS-Sync unverändert/ungebunden. Aktuelle iOS-Quelle reserviert vor StoreKit auf dem Server und synchronisiert danach; daher kein normaler Appkauf als angeblich isolierter Test. Separater Firebase-freier Belegclient vorgeschlagen, noch nicht implementiert, keine Installation/Apple-/Firebasekontoanlage.
+- [x] Unsicheren Reviewbootstrap mit festem Passwort auch in HEAD und globalen Runtime-/Profilwrites erkannt, nicht ausgeführt oder als Testkonto wiederverwendet. Credentialrotation/gezielte Bereinigung bleiben gesonderter Sicherheitsauftrag; keine Passwortwerte im neuen Bericht.
+- [ ] Eigene unbenutzte Testadresse, sichere Ablage, separater Client und dessen Prüf-/Installations-/Kauf-/Belegsicherungsfreigaben fehlen. Ein-Kauf-Vorlage bleibt false/null; 0 Käufe/Belege/Statusaufrufe/Secretreads/Cloudwrites, Build 10060 unverändert. Kein Aktivieren/Deployment/Commit/Push/Actions; NO-GO für Ausführung und Gesamtstand.
+
+## Eigener Appleanker und bedingter Einmal-Lesecheck — 07.11.2026
+
+- [x] Nach Freigabe nur das kanonische eigene Ownerkonto exakt aufgelöst: verifiziert/nicht gesperrt, Profilmail passend und Rolle owner. Eigenes Profil/Canonical und feste Paymentkonfiguration maskiert gelesen; keine Appletransaktionsreferenz/Umgebung oder Apple-Proofbindung. [Befund und präziser Suchumfang](release/apple-owner-anchor-check-2026-11-07.md).
+- [x] Eigene serverseitige `entitlementEvents` mit Apple-Providerfilter, Feldprojektion und Limit 10 geprüft: HTTP 200, 0 Treffer. Keine fremden Konten-/Kaufbestände durchsucht; kein Secretpayload, JWT, Apple-Statusrequest oder Cloudwrite.
+- [ ] Einmaliger echter Lesecheck ausdrücklich bedingt freigegeben, aber **blockiert: kein eigener verifizierter Appleanker in den geprüften Quellen**. Kein falsches passed und keine geratene/fremde ID. Anderes konkretes eigenes Testkonto mit bestehendem Beleg bestätigen oder separaten kontrollierten Sandbox-Kaufweg freigeben; jetzt kein Kauf/Installation/Deployment/Aktivierung/Push. Build 10060 unverändert.
+
+## Eigene Apple-Runtimeidentität — 07.11.2026, gezielt eingerichtet, nicht zugewiesen
+
+- [x] Nach gesonderter Freigabe `skyos-apple-status` und eigene Vier-Rechte-Rolle angelegt; bedingter Grant nur für Firestore `(default)` und Secret-Accessor nur an `APPLE_STATUS_CREDENTIALS`. Keine Lösch-/Query-/KI-/Storage-/Adminrechte, keine Servicekontoschlüssel. [Quellbegründung, tatsächliche Einrichtung und Abnahmegrenzen](release/apple-dedicated-runtime-2026-11-07.md).
+- [x] Policies mit Etag/Version 3 ergänzt und zurückgelesen; alle bisherigen Bindings und Auditkonfiguration erhalten, altes gemeinsames Runtimekonto unverändert. Neue Identität keiner regionalen Funktion zugewiesen; Live-Sync und Secretversion 1 unverändert, Anwendung weiterhin deaktiviert.
+- [x] Leere, ausdrücklich nicht freigegebene [Ein-GET-Prüfvorlage](release/apple-provider-readcheck.request.template.json) vorbereitet. Operator besitzt bereits ActAs, nicht GetAccessToken; keine Impersonation/Rechteumgehung. Keine Secretpayloads, Applebelege oder Kundenbestände gelesen, kein Funktionstestlauf.
+- [ ] Effektive Secret-/Firestorezugriffsabnahme, Coldstart/App Check/Node 22, eigener Transaktionsanker/Umgebung, echte Anbieterprüfung und spätere gezielte Quellverdrahtung/Aktivierung/Bereitstellung bleiben offen. NO-GO, kein Deployment/Installation/Commit/Push/Actions; Original-Build 10060 unverändert. Folgende älteren Einträge sind historische Prüfstände.
+
+## Apple-Runtimezugriff und Aktivierungsfolge — 07.11.2026, nur lesend/vorbereitet
+
+- [x] Funktions- und Cloud-Run-Identität/Revision frisch abgeglichen. Secretpolicy ohne Bindings, acht direkte Projektrollen samt vollständigen Rollendefinitionen ohne Payloadzugriff; kein Projektparent, keine indirekten/öffentlichen Projektbindings beobachtet. [Befund und konkreter Aktivierungs-/Anbieterplan](release/apple-runtime-access-2026-11-07.md).
+- [x] Effektiver IAM-Troubleshooter liefert HTTP 403 / `SERVICE_DISABLED`, keine Zugriffsentscheidung; weder aktiviert noch durch Impersonation umgangen. Keine Runtime-Payloadabnahme behauptet. Regionale Inventur: 75 von 76 Functions teilen diese Identität; deshalb keine automatische gemeinsame Secretfreigabe.
+- [x] Eigene Apple-Runtime als Empfehlung, Secret-spezifischen Minimalrechte-/Etagplan, isolierten echten Ein-GET-Lesecheck und spätere Aktivierungs-/Rücknahmefolge vorbereitet. Keine Rechte oder API aktiviert, kein Secretpayload/Applebeleg gelesen, Version 1/Livefunktion/Original-10060 unverändert.
+- [ ] Identitätsentscheidung und exakte Abhängigkeiten/Rechte, freigegebener Transaktionsanker/Umgebung, echter Runtime-/Providercheck und separater Aktivierungs-/Rolloutentscheid fehlen weiterhin. 37 Anbieterfälle nicht ausgeführt; NO-GO. Kein Commit, Gitpush, Installation oder Deployment.
+
+## Apple-IAP-Schlüssel und Statussecret — 07.11.2026, gezielt eingerichtet
+
+- [x] Nach ausdrücklicher Freigabe genau einen IAP-Schlüssel erstellt und einmalig heruntergeladen; EC-P-256-/PKCS8- und lokale Signaturprüfung erfolgreich. Private Sicherung außerhalb von Git auf Yotta, Rechte 0700/0600; danach nur die überflüssige Download-Kopie entfernt. Keine Schlüsselwerte oder Tokens ausgegeben. [Einrichtung und Grenzen](release/apple-iap-secret-provisioning-2026-11-07.md).
+- [x] `APPLE_STATUS_CREDENTIALS` in `skydown-a6add` neu mit genau Version 1 gespeichert und bytegleich zurückgelesen. Anwendungsfreigabe **`enabled: false`**, echte lokale Sperrprüfung erfolgreich. Keine IAM-/Scope-/Budgetänderung, keine Anbieteranfrage oder neue funktionale Suite.
+- [x] Funktionsmetadaten danach unverändert: letzte Änderung 13.10., Node 22, maximal 20, noch keine Secretbindung. Runtimefingerprint und Original-10060-Artefakte unverändert; kein Deployment, Installation, Commit oder Gitpush.
+- [ ] Runtimezugriff, gesonderte Aktivierungs-/Rolloutfreigabe und echte Anbieterabnahme bleiben offen; Gesamtstand weiter NO-GO. Nachfolgende Read-only-Befunde sind der historische Zustand **vor** dieser genehmigten Einrichtung.
+
+## Apple-Zugänge, Rechte und Anbieter-Vorabprüfung — 07.11.2026, lesend
+
+- [x] Angemeldete Apple-Konsole tatsächlich geprüft: Zielapp sichtbar, Account-Holder-Label, Connect-Team-Key `Active (1)`, dedizierte IAP-Keyseite `Active (0)` und freigeschaltete Generate-Schaltfläche. Nicht betätigt, nichts erstellt/heruntergeladen/widerrufen. [Befund und konkrete Abnahmestufen](release/apple-provider-preflight-2026-11-07.md).
+- [x] Cloudmetadaten/IAM und fünf feste iOS-Konfigurationsfelder frisch gelesen: Statussecret HTTP 404, keine Livebindung, vorhandener Sync `ACTIVE`/Node 22 mit Maximalinstanzen 20 statt lokal 3, breite direkte Editorrolle. Zwei Monatskennungen vorhanden, Jahreskennungen leer. Kein Payloadzugriff, kein effektives Secretrecht behauptet und nichts geändert.
+- [x] Nach gesonderter Freigabe vorhandenes Yotta-Arbeitsabbild wieder eingebunden. Runtimefingerprint unverändert; begrenzte statische Checks und Original-10060-Hashes erneut bestätigt. Nur Dokumentation ergänzt, keine neuen Funktionstests oder Anbieterfälle.
+- [ ] Damals fehlten IAP-Key und Serversecret; im obenstehenden Nachfolger genehmigt angelegt, jedoch deaktiviert und ungebunden. Echter Status-API-/Kauf-/Restore-/Widerrufsnachweis sowie Runtime-/Test-/Kostenfreigabe weiter offen. Kein Deployment, Gitpush, Installation oder Änderung von Build 10060.
+
+## Authentifizierte Apple-Statusquelle — 07.11.2026, lokal
+
+- [x] Authentifizierten Reader im tatsächlichen Root verdrahtet: lazy `APPLE_STATUS_CREDENTIALS`, nur am iOS-Synccallable gebunden, strikter App-/Umgebungs-/Zweck-/P-256-Vertrag, neue ES256-JWTs mit fünf Minuten TTL. Keine Credentialsuche, Client-/Finance-/Belegfallback oder neue SDK-Abhängigkeit. [Vertrag und Nachweise](release/apple-status-auth-source-2026-11-07.md).
+- [x] 53 Authfälle innerhalb von 122 Applefällen und 342 lokalen Zahlungsfällen bestanden; 101 Quellguards und Syntax von 139 Modulen grün. Drei ältere VM-Mocks für den neuen Secrethandle nachgeführt; ursprünglicher Fehllauf erhalten. Nur temporäre Testschlüssel und simulierte Anbieterantworten, keine echten Secret-/Provider-/Emulatoraufrufe.
+- [ ] Lokale Bindungslücke geschlossen, echte Secret-/Rechte-/Revisions-/Kosten-/Reviewfreigabe und Anbieterabnahme weiter offen. Rolloutmanifest v2 enthält nur die zusätzliche Secretreferenz am bestehenden Ziel, keine Bereitstellungsfreigabe. Hintergrundwiderruf und Node-22-Cloudabnahme separat. Keine Installation, Gitpush, Liveänderung, Budgeterhöhung oder Änderung von Build 10060.
+
+## Apple: aktueller Status, Ablauf und Widerrufe — 06.11.2026, lokal
+
+- [x] Injizierten aktuellen Statusvertrag vor dem atomaren Store verdrahtet: gepinnte Transaktions-/Renewalprüfung, UID-/Produkt-/Umgebungsbindung, Status 1–5, Grace ohne erfundene bezahlte KI-Laufzeit, Frische-/Race-/Wiederholungsschutz. Alte Clientbelege sind keine aktuelle Statusquelle. [Vertrag und Grenzen](release/apple-current-status-2026-11-06.md).
+- [x] 81 gezielte Applefälle, enthalten in 301 lokalen Zahlungsfällen, erfolgreich; 101 Quellguards und Syntax von 137 Produktionsmodulen grün. Nur simulierte API-/Positivsignaturen und Speicherdaten, echte Offline-Negativverifikation, keine neuen Emulator- oder Provideraufrufe. Node 24 lokal, nicht Node-22-Cloudabnahme.
+- [ ] Harte Rolloutsperre: authentifizierter Reader im Root absichtlich ungebunden, kein Receipt-Fallback. Vor Deployment von `syncIosAiSubscriptionStatus` Credentials/Rechte, Quelle, Review-/Sandboxpolitik, echte Anbieterabnahme und Hintergrundwiderrufs-/Frischekonzept klären. Keine Installation, Push, Liveänderung, Budgeterhöhung oder Änderung von Build 10060.
+
+## Stripe-Periodenadapter und API-Payloads — 06.11.2026, lokal
+
+- [x] SDKfreien Adapter für alte Subscription-Level- und neue Item-Level-Perioden integriert; einzelne Position/Produktbindung, API-Marker, widersprüchliche/partielle Daten und Checkout ohne Laufzeit streng behandeln. Alte Periodenextraktion im Composition Root entfernt. [Vertrag und Nachweise](release/stripe-period-adapter-2026-11-06.md).
+- [x] 77 gezielte Stripefälle, enthalten in 232 lokalen Zahlungsfällen, erfolgreich; 100 Quellguards und Syntax von 133 Produktionsmodulen grün. Nur synthetische Snapshots/Speicheradapter, keine erneuten Emulatorfälle oder Anbieteraufrufe. Lokaler Node 24.21.0 ist keine Node-22-Cloudabnahme.
+- [ ] Kombiniertes Stripe-Releasegate bleibt bis zu tatsächlichem Endpoint-/API-Abgleich und echter isolierter Anbieterabnahme offen; ebenso Apple-Statuspolitik und weitere Releasegates. Keine Installation, Gitpush, Liveänderung, Preis-/Budgetänderung oder Änderung von Build 10060.
+
+## Kompatibler Serverrollout und Anbieter-Abnahme — 06.11.2026, nur vorbereitet
+
+- [x] Zehn Funktionsziele in vier abhängigen Gruppen festgehalten, einschließlich bestehender Sync-/Webhook-/Löschpfade; Voraussetzungen, Verkaufspause ohne Aussperren offener Zahlungen, Rücknahme und Abbruchkriterien beschrieben. [Rollout-Arbeitsfolge](release/compatible-server-rollout-runbook-2026-11-06.md).
+- [x] Offline-Prüfer für Exportoptionen, begrenzten Zielumfang und lokalen Runtime-Fingerprint ergänzt. Kein Applymodus, SDKstart, Secretinhalt, Providerkontakt oder automatischer Freigabeentscheid.
+- [x] 37 konkrete Anbieter-/Betriebsfälle mit erwarteten Invarianten und leerer Nachweisvorlage vorbereitet. [Apple / Google / Stripe](release/payment-provider-acceptance-2026-11-06.md). **0 echte Anbieterfälle ausgeführt**; lokale Tests aus dem vorherigen Checkpoint nicht erneut als Anbieterabnahme gezählt.
+- [ ] 13 Freigabe-/Nachweisgates bleiben offen. Insbesondere isoliertes Testziel, tatsächliche Stripe-API-/Periodenkompatibilität, aktueller Apple-Status, Altclientverträglichkeit, Runtime-/Angebotskonfiguration und verantwortliche Kosten-/Rechnungs-/Kandidatenfreigabe nachweisen. Kein Deployment, Installation, Gitpush, Budgetanstieg oder Eingriff in Build 10060; weiterhin NO-GO.
+
+## Serverkompatibilität und Zahlungsflows — 06.11.2026, lokal
+
+- [x] Apple-/Stripe-Aboübernahme auf gemeinsame atomare Profil-/Canonical-/Ereignis-/Admissionwrites umgestellt; frische Kontorechte, Anbieter-/Beleg-/Produktbindung und Wiederholung prüfen. Leerer Clientbeleg ist kein Widerruf. Unbezahlter Stripeabschluss bleibt ausstehend.
+- [x] Merch-Webhookzustand einschließlich Session/Betrag/Währung/Finanzbeleg im Commit prüfen; späte/parallel eintreffende Ereignisse, einmalige Bestandsfreigabe und Reparaturfälle abgesichert. Native Syncs erhalten explizites SDK-App-Check-Enforcement. [Vertrag und Grenzen](release/payment-compatibility-2026-11-06.md).
+- [x] 162 lokale Nodefälle, 34 Firestore-Emulatorfälle, 100 Quellguards und Syntax von 132 Modulen grün. Ausschließlich Fakebelege/-anbieter und Demo-Firestore. Frühere pauschale 99-Guard-Aussagen für Endpoint-/Handbuchpass korrigiert; fehlerhafte Logs bleiben unverändert erhalten.
+- [ ] Reale App-Check-/Store-/Webhook-/Ablauf-/Widerrufs-/Umgebungsabnahme, kompatibler gezielt freigegebener Serverrollout, Rechts-/Rechnungs- und neuer Kandidatencheckpoint bleiben offen. Kein Commit/Push, Installation, Livewrite, Budgetanstieg oder Änderung von Build 10060.
+
+## Unternehmensdokumentation und Handbücher — 06.11.2026, lokal
+
+- [x] Sieben neue PDF-Ausgaben aus gepflegten Markdownquellen: App-/KI-Nutzung DE/EN, Entwicklung, Owner/Betrieb und Kosten DE; 58 Seiten mit Inhaltsverzeichnis, Lesezeichen und Unicode-Schriften. Öffentliche und interne Zielgruppen getrennt. [Bücher und Sprachen](handbooks/README.md).
+- [x] Quellen-/Ausgabehashes, Kapitel-/Text-/Befehlvollständigkeit und Seitengeometrie geprüft; alle Seiten gerendert und in Übersichten gesichtet, Inhalts-/Technikdetail geprüft. Whitespace erfolgreich; ursprünglicher statischer Formatguardfehler ist im obenstehenden Zahlungsnachfolger behoben, nicht rückwirkend als grün gewertet. [Prüfumfang und Grenzen](handbooks/verification-2026-11-06.md).
+- [x] Dokumentationseinstiege aktualisiert, überholte Shopify-Verweise in Plattformanleitungen bereinigt und JDK-/JVM-Ziel getrennt. [Unternehmens-Releaseakte](release/company-release-dossier-2026-11-06.md) benennt Nachweise, Zuständigkeiten und offene Freigabegates.
+- [ ] Öffentliche Buchweitergabe mit tatsächlichem Releasekandidaten abgleichen. Neue App bleibt NO-GO bis zu kompatiblem Serverrollout, Angebots-/Rechts-/Zahlungsabnahme und signiertem Kandidaten. Keine Installation, Gitpush, Liveänderung oder Budgeterhöhung; 10060-Artefakte unverändert.
+
+## Compilerabschluss und drei Server-Einstiege — 06.11.2026, nur lokal
+
+- [x] Beide unnötigen Safe-Calls nach dem Null-/Disposalguard entfernt. Frisches kombiniertes Androidgate grün: Detekt, 475 JVM-Tests in 92 Suiten, Lint, Testquellen und Sharedkompilierung. Keine Kotlinhinweise im Lauf, separater SDK-XML-v3/v4-Toolinghinweis bleibt.
+- [x] Vorhandene Exporte `aiSubscriptionPurchaseGate`, `startMerchCheckoutV2`, `recoverMerchCheckoutRequest` lokal geprüft; Abo-Gate erhält explizit 60 Sekunden Timeout. Testbarer Checkout-Providerport hat weiterhin denselben Produktionsstandardadapter. Keine Änderung von Preisen, Limits, Modellen oder Liveflags.
+- [x] 87 lokale Nodefälle und 20 Firestore-Emulatorfälle grün, einschließlich tatsächlicher Exportverdrahtung, paralleler Starts, verlorener Providerantwort, unveränderlicher Wiederholung, Abschluss-/Löschrennen und privater Rules. Nur Demo-/Speicherdaten und Fakeprovider; keine echte Zahlung oder App-Check-Tokenabnahme. [Vertrag, Prüfkommandos und gestufte Freigabegates](release/commerce-endpoint-preparation-2026-11-06.md).
+- [ ] Kompatiblen Serverrollout separat freigeben: drei neue Namen allein reichen ohne geprüfte bestehende Apple-/Google-/Webhook-/Löschpfade nicht. Produktkennungen/Anbieterkonfiguration, signierter Kandidat und reale Abnahme bleiben offen. Kein Push, Installation, Deployment oder Budgetanstieg; Build 10060 unverändert.
+
+## Lokale Hygiene und WebView-Lint — 06.11.2026
+
+- [x] 72 ursprüngliche Detektfunde bereinigt: 62 Sternchenimporte ersetzt, sechs klare Kontrollflüsse, vier fokussierte Validierungs-/Quittungspfade. Keine Regeln abgeschaltet, Fehler ignoriert oder Sicherheits-/Finanzprüfungen entfernt. [Änderungen und Nachweise](release/local-hygiene-lint-2026-11-06.md).
+- [x] Neun Lintwarnungen im stabilen separaten Lauf beseitigt: Bridge-Featurechecks direkt am APIaufruf, exakte Rendererinstanz entfernen/zerstören, doppelte/späte Freigaben sperren, sichtbarer Fehler statt automatischem Neuladen. Drei zusätzliche Compilerhinweise bereinigt.
+- [x] 475 lokale JVM-Tests in 92 Testsuiten, Detekt, native Android-/Testquellen-/Sharedkompilierung und 99 Quellguards erfolgreich. Kein echter Rendererabsturz, Stream, Firebase-/Modellaufruf oder Geräte-/Cloudabnahme.
+- [x] Kombiniertes Abschlussgate nach letzter Callbackabsicherung und anschließender Compilerbereinigung erfolgreich. Drei Serverendpunkte aus vorheriger Liveinventur und signierter Releasecheckpoint bleiben separate Freigabepunkte. Keine Installation, Push, Liveänderung oder Budgeterhöhung; Build 10060 unverändert.
+
+## Tatsächliche Releaseprüfung — 06.11.2026: NO-GO
+
+- [x] 76 Livefunktionen read-only inventarisiert; native Pflichtendpunkte `aiSubscriptionPurchaseGate`, `startMerchCheckoutV2`, `recoverMerchCheckoutRequest` fehlen. Vier feste Konfigurationen maskiert gelesen: Paid-Policy und Monatsledger fehlen, Android-/Jahreskennungen nicht vollständig. Keine echten Funktions-/Modell-/Kaufaufrufe oder Livewrites. [Befunde und Freigabereihenfolge](release/release-readiness-2026-11-06.md).
+- [x] Releaseidentität geprüft und lokalen Änderungsstand separat auf SSD gesichert; bisheriger Gitcheckpoint bleibt `78b2a292`, kein Commit/Push. 10060-IPA-/AAB-Hashes unverändert.
+- [x] Neu gefundenen Android-Lintfehler beim Bestätigungstext im Warenkorb lokal auf Compose-Ressourcen umgestellt. 23 gezielte Warenkorbtests und 98 Quellguards erfolgreich; separate Lint-/Testquellen-/Sharedkompilierung grün, neun WebView-Warnungen bleiben offen. Preis-/Zahlungsberechnung unverändert.
+- [x] Ursprünglich fehlgeschlagenes Androidgate im oben verlinkten Hygienenachfolger behoben: 72 Detektfunde und neun Lintwarnungen bereinigt, kombiniertes lokales Gate grün. Keine Kauf-/Recovery-Sicherheit für einen Legacy-Fallback entfernt.
+- [ ] Abgestimmter Releaseumfang, gesondert autorisierter kompatibler Serverrollout, Kandidatenabnahme und neue signierte Releasepakete bleiben offen. Lokale Hygiene abgeschlossen, keine Veröffentlichung beauftragt/ausgeführt.
+
+## Owner-Nettoerlösprüfung — Android/iOS lokal vorbereitet 06.11.2026
+
+- [x] Gleicher Apple-Poolprüfablauf mit begrenzter Berichtsliste, getrennten Nettowerten/Reserven/Belegungen, Produktdetails, zwei Erklärungen und nativer Rückfrage. Keine editierbaren Finanzbeträge oder Kundengutschrift. Standardadapter bleiben aus. [Vertrag, UI-/Kostenumfang und Grenzen](design/owner-net-review-2026-11-06.md).
+- [x] Konto-/Generationsbindung, Doppeltippsperre, zeitlich abgelaufener Prüfstand, unklarer Schreibausgang und passende Serverbestätigung getrennt. Privater vorbereiteter App-Check-/Ownerhandler delegiert an atomare Freigabe; kein Functionexport, Polling oder Rollout.
+- [x] 244 lokale Nodefälle, 61 Emulatorfälle, 26 Swift-Assertions, sechs JVM-Tests und beide nativen Debugkompilierungen erfolgreich. 98 Quellguards, Syntax von 126 Backendmodulen und Whitespaceprüfung ohne Befund. Build-10060-Hashes unverändert.
+- [ ] Reale Netto-/Policyabnahme, sichere Callable-/Transportanbindung und ausdrückliche Aktivierung bleiben erforderlich. Geräte-/Cloudabnahme, Google-Erlösoberfläche und vollständige Sprachabdeckung sind nicht aus dieser lokalen Apple-Vorbereitung abzuleiten. Kein Budget erhöht, Commit/Push, Installation oder Livewrite.
+
+## Apple-Nettoallokation — lokal vorbereiteter Vertrag 06.11.2026
+
+- [x] Standardmäßig ausgeschaltete Ownerfreigabe mit exakten Berichts-/Allokations-/KI-Policyhashes, getrenntem Berichts-/Produktsaldo und globalen Fiskalquellenclaims implementiert. Gemeinsame Finanzierung statt erfundener Kundenerlöse; keine Änderung des Betreiberbudgets. [Vertrag und Grenzen](design/apple-net-allocation-contract-2026-11-06.md).
+- [x] Kauf-/Periodenbindung, atomare Saldenbelegung/Guthaben/Belege/Anfragejournale, Wiederholungsschutz ohne Auffüllung und prüfpflichtige Teilzustände. Berichtskorrekturen sperren auch weitere finanzierte KI-Annahmen; bereits finanzierte Jahreslaufzeiten verlieren durch reines Quellenalter kein Guthaben.
+- [x] 234 lokale Nodefälle, 57 Firestore-Emulatorfälle, 97 Quellguards und Syntax von 123 Produktionsmodulen erfolgreich. Build-10060-IPA-/AAB-Hashes unverändert. Kein echter Anbieter-/Modellaufruf oder Livewrite.
+- [ ] Reale Vendor-/Produkt-/Reportabnahme, konkrete genehmigte Policies/Reserven, ausdrückliche Entscheidung für Poolfinanzierung, Aufbewahrung/Refundabstimmung und gesicherte Aufrufanbindung bleiben vor Livefreigabe erforderlich. Kein Commit/Push, keine Installation oder Bereitstellung.
+
+## Echte Apple-/Google-Nettoquellen — lokale Vorbereitung 06.11.2026
+
+- [x] Offizielle Finance-/Orderformate geprüft; standardmäßig ausgeschaltete, injizierte Importwege mit explizitem gemeinschaftlichem API-Tageskontingent und privaten Operationsjournalen implementiert. Keine neue Cloud-/Storefreigabe. [Quellen, Abläufe und Grenzen](design/store-net-revenue-preparation-2026-11-06.md).
+- [x] Google: Anbieter-Netto statt Brutto/Prozentsatz, Konto-/Token-/Produkt-/Periodenbindung und frischer Recordervergleich; Wiederholungsschutz, Refundsperre ohne erfundene Netto-Null. Apple: authentifizierten begrenzten gzip-/TSV-Download, produktspezifische private Berichtsablage und revisionsgebundene Prüffälle vorbereitet.
+- [x] 208 lokale Nodefälle, 45 Firestore-Emulatorfälle, 96 Quellguards und Syntaxprüfung von 117 Backendmodulen erfolgreich. Whitespaceprüfung ohne Befund; 10060-IPA-/AAB-Hashes unverändert. Keine echten Anbieter-/Konto-/Modellanfragen oder Livewrites.
+- [ ] Reale Credentials/Rechte, aktive sichere Aufrufanbindung, tatsächliche Anbieter-/Auszahlungsabnahme und Aufbewahrung bleiben gesondert. Apples aggregierte Berichte enthalten keine sichere Einzelkundenattribution: keine automatische Kundengutschrift ohne zusätzlichen geprüften Allokationsvertrag. Betreiberbudget und Build 10060 unverändert; keine Installation/Pushs/Livewrites.
+
+## Getrennte KI-Finanzierung und atomare Annahme — 06.11.2026
+
+- [x] Neue standardmäßig ausgeschaltete Quellenaufteilung implementiert: unveränderter Betreiber-/Team-Textpool versus private echte Nettoerlösfinanzierung, ohne Paid→Betreiber-Fallback. Bestätigte Rollen-/Plankontexte, Schema-2-Monats-/Laufzeitgrenzen und geprüfte Reservevorgaben bleiben erforderlich. [Vertrag, Umfang und Grenzen](design/ai-funded-pools-atomic-admission-2026-11-06.md).
+- [x] Zweite eigenständige Textreservierung aus dem Generationseinstieg entfernt; vorbereitete Text-/Paid-/Finanzierungs-/Anfragereservierung wird mit vorhandenen Tages-/Globalzählern gemeinsam geschrieben. Abgelehnte/später fehlgeschlagene Writes verbrauchen nicht schon vorher Kundenkontingente. Erlösroute belastet nicht den Betreiber-Burnzähler.
+- [x] Interner Nettoimport-Speicheradapter, eindeutige globale Kauf- **und Finanzzeilenclaims**, Refundsperre, dauerhafte Anfrageannahmen und private Rules lokal implementiert. Kein öffentlicher Top-up und kein echter Reportimport angeschlossen. Betreiberlimits unverändert.
+- [x] 175 lokale Nodefälle, 51 Firestore-Emulatorfälle, 95 Quellguards und Syntaxprüfung von 107 Produktions-Backendmodulen erfolgreich. Whitespaceprüfung ohne Befund; 10060-IPA-/AAB-Hashes unverändert. Kein neuer App-Build, Modellaufruf oder Livewrite.
+- [ ] Reale authentifizierte Nettoerlös-/Refundanbindung, aktuelle genehmigte Preis-/Reserve-/Leistungswerte, Migration/Aufbewahrung und tatsächliche Cloud-/Storeabnahme bleiben vor Aktivierung erforderlich. Keine Flags, Konten, Preise oder Livebestände verändert; kein Commit/Push oder Installation.
+
+## Abo-Wirtschaftlichkeit und tatsächliche Konfiguration — 06.11.2026
+
+- [x] Vier feste Firebase-Konfigurations-/Aggregatpfade authentifiziert mit Feldmasken gelesen: iOS-Monatskennungen vorhanden; Android-/Jahreskennungen leer; Paid-Policy und November-Textbudgetdatensatz fehlen (404), keine angenommenen Nullkosten. [Quellen, Kalkulation und Entscheidungen](design/ai-subscription-economics-review-2026-11-06.md).
+- [x] Offizielle Modell-/Storequellen und lokale Kosten-/Gewichtungsgrenzen abgeglichen: gemeinsamer 2-€-Pool erlaubt im Quellvertrag höchstens 66 Textläufe insgesamt, nicht je Kunde; getrennte Reservierungstransaktionen können angenommene Kundenbudgets vor globalem Stopp belasten. Historische Applepreise/Erlöse und unbestätigte Szenarien klar getrennt.
+- [ ] Keine neuen bezahlten Kontingente freigeben, bevor Finanzierung des Paid-Pools, gemeinsame Annahme/Kompensation, aktuelle eigene Storeproceeds und verständliche Leistungsanzeige bestätigt sind. Keine Preise, Limits, Cloudflags oder Kundenverträge geändert; keine Installation/Pushs/Livewrites.
+
+## KI-Budgetvertrag für Monats- und Jahresabos — 06.11.2026
+
+- [x] Schema-2-Vertrag mit verifizierter bezahlter Laufzeit, festem Konto-Monatsanker, gleichzeitigen Monats-/Laufzeitgrenzen und privaten festgeschriebenen Bedingungen implementiert. Kein Jahresbudget vorziehen, keine Verbrauchsnullung bei Plan-/Anbieterwechsel, keine automatische Schema-1-Migration. [Vertrag, Kosten und Grenzen](design/paid-ai-monthly-annual-contract-2026-11-06.md).
+- [x] Signierten Apple-Preis-/Zeitraumnachweis und optionalen Google-Bestellabgleich lokal verdrahtet. Fehlende Kostendaten blockieren KI-Reservierung, nicht die sonst gültige Google-Kaufbestätigung; späteres Nachweisergänzen setzt keine individuellen Kontolimits zurück. RTDN reserviert konservativ vier API-Aufrufe je Versuch.
+- [x] 148 lokale Nodefälle, 34 Firestore-Emulatorfälle, 94 Quellguards und Syntaxprüfung von 104 Backendmodulen erfolgreich. Whitespaceprüfung ohne Befund; 10060-IPA-/AAB-Hashes unverändert. Kein neuer App-Build, Commit/Push, echte Provideranfrage oder Livewrite.
+- [ ] Keine Aktivierung: echte genehmigte Preis-/Netto-/Modellwerte, native Kundeninformation, Bestandsmigration, `orders.get`-Rechte und reale Store-/Cloud-/Refundabnahme bleiben gesonderte Betriebsgates. Build 10060 und Livekonfiguration bleiben unverändert.
+
+## Google-Play-Abgleich bei geschlossener App — 06.11.2026
+
+- [x] Standardmäßig nicht exportierten RTDN-Worker mit privatem Kontohashindex, Paket-/Quellenprüfung, APIverifiziertem Status, Deduplikation, gefencetem Lease, begrenzten Versuchen und expliziter API-Tagesreservierung lokal vorbereitet. Keine Cloudressource aktiviert. [Vertrag und Grenzen](design/google-play-rtdn-preparation-2026-11-06.md).
+- [x] Nativer Android-Abgleich und RTDN verwenden denselben atomaren Profil-/Canonical-/Admission-Schreibweg; unbekannte Google-Zustände/SKU-Ausweichpfade entfernt. Kein erfundener KI-Budgetzeitraum, keine Abo-/KI-Preisänderung. Private Regeln, Prüfliste und Löschbereinigung vorbereitet.
+- [x] 119 lokale Backendfälle, 24 Firestore-Emulatorfälle, 93 Quellguards und Syntaxprüfung von 99 Backendmodulen erfolgreich. Whitespaceprüfung ohne Befund; 10060-IPA-/AAB-Hashes unverändert. Keine neuen nativen Builds, echten Provideraufrufe oder GitHub Actions.
+- [ ] Live-IAM-/Topic-/Play-Einrichtung, Legacy-Migration, betriebliche Review-/Wiederholungsfähigkeit, genehmigte reale Paid-AI-Preiskontingente und echte Store-/Cloudabnahme bleiben vor Aktivierung zwingend. Der Periodenvertrag ist im Folgecheckpoint oben lokal umgesetzt, nicht aktiviert. [Spätere Aktivierungscheckliste](release/google-play-rtdn-activation-runbook.md). Ohne Installation, Gitpush, Geräte-Push, Deployment oder Liveänderung.
+
+## Pending und Wiederaufnahme nativer Abokäufe — 06.11.2026
+
+- [x] Zentraler Android-Play-Listener bleibt nach Schließen der Kaufansicht aktiv; Vordergrund/Neustart und spätere Storeereignisse führen in einen gemeinsamen Wiederaufnahmepfad. iOS sammelt aktuelle/unfertige StoreKit-Belege und gleicht bei Vordergrundrückkehr ab. [Vertrag, Kosten und Grenzen](design/pending-membership-recovery-2026-11-06.md).
+- [x] Native Statuspanels in KI-/Agent-Membership und persönlichen Membership-Einstellungen, neuer „Kaufstatus prüfen“-Rückweg, readonly eigene Serverprojektion, kein automatisches Neu-Bezahlen/Stornieren/Leeren. Scope-Leases, Event-Nachlauf und kurzer verifizierter Cache separat lokal prüfbar.
+- [x] 44 Recovery- und 94 + 47 Swift-Regressionsassertions, 28 Android-JVM-, 63 lokale Node- und 16 Emulatorfälle bestanden. Android Debug/Release, unsigned iOS-Debugbuild, 92 Quellguards und 89 Backendmodul-Syntaxprüfungen erfolgreich; 10060-Exporthashes unverändert.
+- [ ] Server-Rollout, echte Store-/Prozessabbruchabnahme, Legacy-Migration und Support-Reconciliation bleiben offen. Serverseitige Verarbeitung bei dauerhaft geschlossener App/Play-RTDN ist nicht neu aktiviert. Keine Installation, Pushs oder Liveänderungen.
+
+## Jahresangebote und gemeinsame Kaufzulassung — 06.11.2026
+
+- [x] iOS-Monat/Jahr in Bot/Agent und Einstellungen, echte Perioden/Storepreise, gemeinsame Apple-Abo-Gruppe; Android-Laufzeitwahl bei Konfigurationsupdates erhalten. Jahreskennungen in beiden Owner-Editoren, keine mehrdeutige Plan-/Periodenzuordnung. Keine Storepreise oder Livekonfiguration geändert.
+- [x] Neue verpflichtende, kontogebundene Kaufzulassung vor beiden nativen Bezahldialogen; gemeinsame transaktionale Reservierung für Apple/Play/Stripe, konservative Profil-/Canonical-Prüfung, keine Freigabe bei Timeout. Stripe-Idempotenz, passende verifizierte Abschlussereignisse, private Rules und operationsgebundene Löschbereinigung lokal verdrahtet.
+- [x] Tatsächlicher nativer Receipt-Katalog von Neuverkaufsschalter getrennt; bestehende bezahlte Belege bleiben bei Verkaufspause abgleichbar. Pure Tests und Emulatorkonkurrenz getrennt von nativer Kompilierung; [Vertrag, Nachweise und Grenzen](design/annual-subscription-admission-2026-11-06.md).
+- [x] 94 + 47 Swift-Assertions, 17 Android-JVM-Tests, 61 lokale Backendfälle, 15 Emulatorfälle; Android Debug/Release, unsigned iOS-Debugbuild, 91 Quellguards und 88 Produktionsmodul-Syntaxprüfungen bestanden. 10060-Exports unverändert gehasht. Keine Store-Kaufabnahme daraus abgeleitet.
+- [ ] Gezielter späterer Backend-/Rules-Rollout, echte Store-Sandboxabnahme, 10060-/Legacy-Play-Migration und geprüftes Support-Reconciliation-Werkzeug bleiben Release-Gates. Externe Käufe/alte Clients/manipulierte Abbruchmeldungen sind keine pauschal verhinderbaren Doppelabos. Kein Push, Installation oder Liveänderung in diesem Durchgang.
+
+## Katalog- und native Abo-Flows — 06.11.2026
+
+- [x] Neue Pieces auf Android schließen erst nach ausdrücklichem passendem Receipt, Entwurf/ID bleiben bei Fehlern erhalten. iOS-Bildupload gegen veralteten Owner-/Bildkontext geschützt; vorhandene Zahlenprüfung wiederverwendet. [Umfang und Grenzen](design/catalog-membership-flows-2026-11-06.md).
+- [x] Canonical Creator/Studio, ausdrückliche Neuverkaufsfreigabe, exakte Laufzeit/Storepreise ohne Fallback, getrennte Pending-/Abbruch-/Serverzustände, bewusster Preis-Retry und Storeverwaltung. Native Tickets/Sync-Window verhindern Doppelstart und alte Kontextantworten.
+- [x] Lokale Serverpräambeln erlauben verifizierten nativen Wiederabgleich unabhängig vom Neuverkaufsflag; neue Google-Kontobindung vor Acknowledge/Freigabe, fehlende Legacy-Bindung führt zur Prüfung. Keine Liveänderung. Migration von Build 10060 ist ein ausdrückliches Release-Gate.
+- [x] 64 Swift-Assertions, 43 Android-JVM-Tests, 53 lokale Backend-Testfälle und 17 Emulatorfälle erfolgreich; keine echten Konten, Käufe oder Provideranfragen.
+- [x] Android Debug-/Release-Kotlin, unsigned iOS-Debugbuild, 90 Quellguards und Whitespaceprüfung erfolgreich; 10060-IPA-/AAB-Hashes unverändert. Uncommitted auf main ohne Push, Installation oder Deployment; keine GitHub Actions.
+- [ ] Legacy-/Store-/Geräteabnahme, providerübergreifende Migration und vollständige Katalogpublikation/Archiv-Recovery bleiben offen. Jahresauswahl/gemeinsame Kaufzulassung und native Pending-Wiederaufnahme lokal in den Folgeabschnitten oben ergänzt; keine vollständige 1:1- oder Rolloutfreigabe.
+
+## Storeproduktkennungen und Kategorieverweise — 06.11.2026
+
+- [x] Fokussierten Android-Kennungseditor ergänzt und iOS auf denselben Entwurfs-/Serverstand-/Konfliktablauf umgestellt. Jahres-/unbekannte Konfiguration bleibt erhalten; allgemeine iOS-Zahlungswrites ändern nicht länger Abokennungen. [Umfang, Kosten und Grenzen](design/store-category-parity-2026-11-06.md).
+- [x] Kategorie-Zuordnungen als geladene Momentaufnahme, bestätigtes Soft-Hide/Restore, vollständige Lesegates und unveränderte Entwurfsbestätigung angeglichen. Alten iOS-Löschpfad entfernt; lokal vorbereitete Rules blockieren physische Kategorielöschung und fehlende/unerlaubte Produktzuordnungen.
+- [x] Lokale Speicher-/Zustandsprüfungen: 43 Swift-Assertions, 37 Android-JVM-Tests, 17 Emulator-Regel-/Transaktionstests erfolgreich. Keine echten Konten, Produkte, Zahlungen oder Serveraufrufe.
+- [x] Android Debug-/Release-Kotlin, unsigned iOS-Debugbuild, 89 Quellguards und Whitespaceprüfung erfolgreich; geschützte 10060-IPA-/AAB-Hashes unverändert. Weiterhin uncommitted lokal ohne Push, Installation oder Liveänderung.
+- [ ] Separater Rules-Rollout mit Altclient-/Admin-SDK-Kompatibilitätsprüfung sowie native Bedien-/Accessibility-/Mehrgeräteabnahme offen. Kein allgemeiner Katalog-CRUD-, Storeprodukt- oder Kaufabnahmenachweis.
+
+## Katalog, Konten und Kontingente — 06.11.2026
+
+- [x] Shop-/Account-Welten weiter angeglichen: Horizont/Workspaceheader, optionale private Basiskosten, gezielt aufklappbare Kontoeditoren, klarer Profilstand/Entwurf sowie gemeinsame benannte Rollen-/Kontingent-/Limitfelder. [Umfang und Grenzen](design/catalog-account-world-2026-11-06.md).
+- [x] Strikte Limits 1–100.000, keine stillen Invalid-Fallback-Writes; gültige Team-/bezahlte Kontingente erhalten, kein Kauf/keine Abo-Kündigung durch Rollenpflege. Erste Androidkomposition setzt keine individuellen Werte zurück. Bestehende Backend-Entitlement-/Claimschecks bleiben erhalten.
+- [x] Öffnungsgebundene Kategorie-Bild-/Speicherantworten; Kontoentwurf trägt ursprüngliche Profilrevision, neuere Stände werden nur ausdrücklich und bestätigt übernommen. Draftfelder bleiben beim Einklappen erhalten.
+- [x] Autorisierte lokale Prüfung: Swift: 152 Assertions plus tatsächliche Rollen-/Membership-Stores, Android: 32 JVM-Tests, Backend: 17 Memory-Tests erfolgreich. Keine echten Konten, Produkte, Preise, Uploads oder Zahlungen.
+- [x] Android Debug-/Release-Kotlin, unsigned iOS-Debugbuild, 88 Quellguards und Whitespaceprüfung erfolgreich; geschützte 10060-IPA-/AAB-Hashes unverändert. Weiterhin uncommitted lokal auf main ohne Commit/Push, Installation oder Liveänderung. Native Erstöffnungs-/Übernahmeeffekte sind nicht durch UI-Tests belegt.
+- [ ] Native Darstellung/Ereignisreihenfolge/Accessibility/Picker sowie echte SDK-/Rules-/Mehrgeräteabnahme offen. Separate Android-Storeprodukt-Konfiguration und Katalog-Referenz-/CRUD-Lücken sind nicht als vollständig erledigt markiert.
+
+## Moderation und Support — 06.11.2026
+
+- [x] Gemeinsame Skydown-Arbeitswelt: Header/Horizont, lesbare Report-/Supportkarten, vollständige Anliegen aufklappbar und Aktualisieren am Support-Einstieg. Unbekannte Zustände sind keine Freigabe für Ticketaktionen. [Umfang und Grenzen](design/moderation-support-world-2026-11-06.md).
+- [x] Moderationsbestätigung an Meldung/Revision/Zugriff/Begründung gebunden und vor Dispatch verbraucht; bestätigter Write bleibt von fehlgeschlagenem Folgeabruf unterscheidbar. Supportnachrichten/Moderationsnotizen erhalten einen kontext- und textgebundenen Discard-Rückweg.
+- [x] Autorisierte lokale Tests: Swift293 Policyassertions, tatsächliche Moderations-/Supportstores gegen Speichertransporte; Android15 gezielte JVM-Tests einschließlich Doppeltippen, spätem Ergebnis, Unicode, unklarem Write, Konto-/Rechtewechsel und Rückkehr während Read erfolgreich.
+- [x] 87 Quellguards und Whitespaceprüfung, Android Debug-/Release-Kotlin und unsigned iOS-Debugbuild erfolgreich. 10060-IPA-/AAB-Hashes unverändert. Weiterhin uncommitted lokal auf main ohne Push, Installation oder Liveänderung.
+- [ ] Native Darstellung/Accessibility/Tastatur/Dialoge/Gesten sowie echte Rules-/Backend-/Mehrgeräte-Abnahme offen. Keine dauerhafte Autosave- oder neue Live-Support-/Pushzusage.
+
+## Weitere Adminflows: Zahlungsprüfung und Projektprotokolle — 06.11.2026
+
+- [x] Beide rein lesenden Owneransichten an die Administration-Lichtwelt angeglichen: ruhige Datensatzkarten, klare Live-/Test-/Unbekannt-Kennung, vollständige kopierbare Referenzen über explizite Details. [Umfang und Grenzen](design/admin-records-world-2026-11-06.md).
+- [x] Geladene Suche auf beiden Plattformen vereinheitlicht, sechs Datensätze pro UI-Seite, erhaltene Disclosures bei Filterwechsel und begrenzte Fenster nach abgeschlossenen Ladevorgängen. Keine Cloudabfrage durch Aufklappen/Suche/Seitenwechsel; bestehendes 100er-Serverpaging unverändert.
+- [x] Autorisierte lokale Prüfung: 16 gemeinsame Suchvektoren, Swift177 Assertions und Android3 gezielte JVM-Tests erfolgreich. Nur erfundene lokale Werte, kein Firebase-/Provider-/Kontozugriff.
+- [x] 86 Quellguards, Whitespaceprüfung, Android Debug-/Release-Kotlin und unsigned iOS-Debugbuild erfolgreich. 10060-IPA-/AAB-Hashes unverändert. Weiterhin uncommitted lokal auf main, ohne Push, Installation oder Liveänderung.
+- [ ] Native Darstellung/Accessibility/Tastatur, echte Account-/SDK-Abnahme und weitere Adminblöcke (Moderation/Support, Katalog, Rollen/Abos) bleiben separat offen.
+
+## Owner-Bestellpflege und Versand — 06.11.2026
+
+- [x] Gemeinsame Abwicklungsreihenfolge: Kontext/gespeicherter Stand/Entwurf, Bearbeitung, Versand, Kundenvorschau, optionale private Kosten, Bestätigung und optionale Protokolle. Shop-Horizont/Workspaceheader/Tokens statt zusätzlicher Dekoration. [Umfang und Grenzen](design/owner-fulfillment-world-2026-11-06.md).
+- [x] Verwaltungsaktion innerhalb der passenden Bestellkarte; bestehende Rechte-/Zahlungs-/Provider-/ID-Gates erhalten. Typisierte Android-Rückmeldung und ausgeblendete alte Erfolgsmeldung bei neuen Entwürfen. Keine neue Produktion, Zahlung oder Nachsendung.
+- [x] Autorisierte lokale Speicherprüfungen: Swift589 Orientierungsassertions und tatsächlicher Store gegen Speicheradapter; Android18 gezielte JVM-Tests inklusive verspäteter Antworten, unklarer Speicherung, Versandvalidierung und Kontextwechseln erfolgreich.
+- [x] Android Debug-/Release-Kotlin, unsigned iOS-Debugbuild, 85 Quellguards und Whitespaceprüfung erfolgreich. 10060-IPA-/AAB-Hashes unverändert; nur lokal auf main, ohne Commit/Push, Installation oder Liveänderung.
+- [ ] Native Sicht-/Tastatur-/Großschrift-/Accessibility-/Navigationsabnahme offen; kein Pixelidentitäts- oder vollständiger Backend-/Listenparitätsnachweis.
+
+## Bestellübersicht und Bestelldetails — 06.11.2026
+
+- [x] Skydown-Orders-Einstieg mit transparentem Originallogo, gemeinsamer Titelrolle/Horizontnaht; kompakte Karten mit getrennten Zahlungs-/Versandfakten und ausdrücklich geöffneten vollständigen Details. Tracking direkt erreichbar, vorhandene HTTPS-/Ownergates erhalten. [Details und Grenzen](design/orders-world-2026-11-06.md).
+- [x] Beide Plattformen: sechs geladene Bestellungen pro Seite, ID-basierter Detailzustand, eindeutig geladener Benachrichtigungsfokus ohne erneutes Springen; neuer UI-Scope bei Kontowechsel. Neue native Summary-/Itemblätter und ausgelagerter Android-Card statt mehr Featurelogik im Screen.
+- [x] Autorisierte Speicherprüfungen: 8 gemeinsame Szenarien/46 Übergänge, Swift325 Assertions, Android4 gezielte JVM-Tests erfolgreich. Keine echten Bestellungen, Firebase-/Provider-/Trackingaufrufe oder Konten.
+- [x] 84 Quellguards, Android Debug/Release-Kotlin und unsigned iOS-Debugbuild erfolgreich. Limits im iOS-Orderroot/Card verschärft, 10060-IPA/AAB unverändert. Lokal auf main ohne Commit/Push, Installation, Export oder Liveänderungen.
+- [ ] Native Sicht-/Scroll-/Disclosure-/Sprach-/Accountwechsel-/Benachrichtigungs-/Trackingabnahme offen. UI-Seiten sind keine Datenbankpagination oder Rechnungseinsparung; keine pixelidentische Gesamtapp-Abnahme.
+
+## Rückkehr- und Wiederaufnahmeoberflächen — 06.11.2026
+
+- [x] Gemeinsamer rein darstellender Recoveryheader und Quietflächen für Checkout und gesicherte Direktanfrage; klare Priorität von Status/Restore, bestehendem Checkout und Bestellungen vor bestätigungspflichtigem Cleanup. [Details und Grenzen](design/recovery-presentation-2026-11-06.md).
+- [x] Android-Aktivität von Auth-/Aktionssperre getrennt, kein falscher Spinner bei fehlender Anmeldung. Direktanfrage/Bestätigungswarnung DE/EN angeglichen; ursprüngliche Vorgangs-ID und vorhandene Session-/Speicher-/Resumeprüfungen erhalten.
+- [x] 83 Quellguards, Android Debug/Release-Kotlin und unsigned iOS-Debugbuild erfolgreich. Keine neuen Funktionstests, keine zusätzlichen automatischen Abfragen; 10060-IPA/AAB-Hashes unverändert. Nur lokal ohne Commit/Push, Installation oder Liveeingriff.
+- [ ] Native Browser-/E-Mail-/Gesten-/Sprach-/Speicher-/Accountwechsel-/Zahlungsabnahme offen. Kartenlayout und Rollen ersetzen keine Status-/Journal-/Providerverifikation.
+
+## Bestätigen und unklarer Ausgang — 06.11.2026
+
+- [x] SDK-freie native Review-Zulassung: synchroner einmaliger Start, kontext-/kennungsgleicher Abschluss, alte/doppelte Antworten abgewiesen. Android hält die Übersicht während des Aufrufs offen; Schließen/Bestätigung sind währenddessen gesperrt. [Details und Grenzen](design/review-submission-state-2026-11-06.md).
+- [x] Bestehender Pendingakzent nur während Vorbereitung, keine falsche Prozent-/Zahlungsbestätigung. Bei Fehler/unklarem Ausgang kein direkter Retry, Rückweg zur bestehenden Statusprüfung; iOS-Anzeige ab Tipp stabil, große Präsentation und Quellgleichheitsprüfung vor Dispatch.
+- [x] Autorisierte lokale Prüfungen: 7 gemeinsame Szenarien/47 Übergänge, Swift299 Assertions, Android8 gezielte JVM-Tests erfolgreich. Keine echten Konten, Nachrichten, Bestellungen, Firebase-/Provider-/Modellaufrufe.
+- [x] 82 Quellguards, Android Debug/Release-Kotlin und unsigned iOS-Debugbuild erfolgreich; 10060-IPA/AAB-Hashes unverändert. Nur lokal auf main, kein Commit/Push, Installation, Export oder Liveeingriff.
+- [ ] Native Gesten-/Hintergrund-/SDK-Cancellation-/Accountwechsel-/Zahlungsabnahme bleibt offen. UI-Zulassung ersetzt keine serverseitige Idempotenz; die vor dem Tipp sichtbare Snapshot-Lebensdauer bleibt nativ unterschiedlich.
+
+## Native Bestellübersicht vor Checkout — 06.11.2026
+
+- [x] Android-Alert durch eigene Shop-Lichtwelt ersetzt; gemeinsame Reihenfolge Auswahl/Kontakt/Adresse/Zahlart/Gesamtbetrag/Hauptaktion/Rückweg. iOS zeigt jetzt ebenfalls Kontakt-/Adress-/Zahlartwerte. [Details und Grenzen](design/checkout-review-parity-2026-11-06.md).
+- [x] Neue kleine `CartCheckoutReviewItems`-Blätter auf beiden Plattformen: vollständige Menge/Größe/Farbe/Name/Zeilensumme, alle Zeilen über explizite Dreierseiten erreichbar, bei Listenänderung begrenzt. Vorhandene Seitenkontrollen und Tokens statt neuer Bibliothek.
+- [x] DE-/EN-Texte, eindeutiges „Zurück zum Warenkorb“, Zahlungsschritt vs. direkte Bestätigung klar benannt. Vorhandene Submit-/Session-/Zahlungsautorität bleibt beim Featureowner, keine neuen IO-Pfade.
+- [x] 81 Quellguards, Android Debug/Release-Kotlin und unsigned iOS-Debugbuild erfolgreich. Keine neuen Funktionstests; 10060-IPA/AAB-Hashes unverändert, nur lokal ohne Commit/Push, Installation oder Liveänderungen.
+- [ ] Native Sicht-/Gesten-/Kontowechsel-/Checkoutabnahme offen. Der Submit-Fortschritt und die Review-Snapshot-Lebensdauer sind weiterhin nicht vollständig plattformgleich.
+
+## Warenkorb-Gestaltung und Post-add-Feedback — 06.11.2026
+
+- [x] Warenkorb an Shop-Lichtwelt und gemeinsame Editorialrolle angeschlossen; iOS-Einstieg-Badges ohne Textoverlay, beide Plattformen mit umbruchfähigem Status. [Umfang und offene Unterschiede](design/cart-visual-continuity-2026-11-06.md).
+- [x] Artikel-/Variantenzeilen reagieren auf verfügbare Breite/große Schrift, gemeinsame Namen-/Preisrollen, mindestens 48er-Mengenaktionen und sichtbare Grenzen 1–10. Bestehende Mengenvalidierung, Persistenz, Bestell-/Checkoutautorität unverändert.
+- [x] Erfolgs-/Fehlertexte beim Hinzufügen gemeinsam lesbarer; vorhandene begrenzte Lottie-Bestätigung und primärer Warenkorbrückweg erhalten. Kein Zahlungserfolg aus lokalem Hinzufügen abgeleitet.
+- [x] 80 Quellguards, Android Debug/Release-Kotlin und unsigned iOS-Debugbuild erfolgreich. Keine neuen Funktionstests, 10060-IPA/AAB-Hashes unverändert; nur lokal auf main ohne Commit/Push, Installation oder Liveänderungen.
+- [ ] Native Sicht-/Gesten-/Screenreader-/Zahlungsabnahme bleibt offen; Checkoutsektion und Review-Detailtiefe sind noch nicht vollständig plattformgleich.
+
+## Shop-Gestaltung und Produktansichten — 06.11.2026
+
+- [x] Shop-Einstieg mit gemeinsamer Titelrolle/Horizontnaht und begrenztem Kampagnen-Motivzug; kuratierte Pieces/Katalogzeilen mit lesbaren, nicht zweizeilig gekürzten Namen und gemeinsamem Preisstil. Auswahlaktion DE/EN lokalisiert. [Umfang und Grenzen](design/shop-visual-hierarchy-2026-11-06.md).
+- [x] Produktdetails nutzen die Shop-Lichtwelt statt zusätzlichem Android-Dialograhmen; adaptive 240–390er-Galerie, numerische Bildposition, mindestens 48er-Vollbildziel, gemeinsame Produkttitel-/Preis-/Kaufbereichsrollen. Echte Produktbilder bleiben vollständig eingepasst und ungefärbt; Varianten-/Preis-/Bestelllogik unverändert.
+- [x] 79 Quellguards, Android Debug/Release-Kotlin und unsigned iOS-Debugbuild erfolgreich, keine neuen Funktionstests. 10060-IPA/AAB-Hashes unverändert; lokal auf main, kein Commit/Push, Installation oder Liveeingriff.
+- [ ] Native Sicht-/Gesten-/Systemleisten-/Screenreader-/Performanceabnahme offen. Keine pixelidentische Shop- oder Gesamtapp-Abnahme behauptet.
+
+## Zusammenhängender Medien-Gestaltungspass — 06.11.2026
+
+- [x] Home- und Musik-Hauptaktionen auf gemeinsame17er-Rolle gebracht; Androids Musik-/Künstler-/Videotitel nutzen eine Editorialrolle statt einzelner42/44er-Kopien. Credits/Release-Metadaten angeglichen. [Details](design/media-visual-hierarchy-2026-11-06.md).
+- [x] Clip-Vorschauen96×54 statt quadratisch, adaptive Bild-/Textstapelung bei schmaler Fläche/großer Schrift, keine Zweizeilen-Abschneidung der Clipmetadaten. Cover bleiben standardmäßig quadratisch; ein Klickziel je Clip und echte Auswahlsemantik bleiben.
+- [x]78 Quellguards, Android Debug/Release-Kotlin und unsigned iOS-Debugbuild erfolgreich; keine neuen Funktionstests.10060-IPA/AAB unverändert, nur lokal ohne Commit/Push, Installation oder Liveänderungen.
+- [ ] Native Sicht-/Screenreader-/Kontrast-/Performanceabnahme offen. Keine pixelidentische Gesamtheit, fertige Wowwirkung oder Übertragung auf sämtliche übrigen Bereiche behauptet.
+
+## Verbindlicher Erlebnis-Masterplan — 05.11.2026
+
+- [x] C2/D-Playerzustände lokal angeglichen: Pendingakzent nur bei echtem Laden, ruhiges Slow-/Fehlerfeedback, klare Recovery und kundengerechter ungültiger Link. Android-Playeridentität zusätzlich kontogebunden; beide Slowfristen kontextgeprüft. [Belege und Grenzen](design/player-load-states-2026-11-05.md).
+- [x] Swift-Status18/Session231 Assertions, Android8 gezielte JVM-Tests, Wrapper339 Assertions erfolgreich.77 Quellguards und beide nativen Builds grün;10060-IPA/AAB unverändert. Keine Installation, Push, Actions oder Liveänderung.
+- [ ] Native Player-/Netzwerk-/Kontowechsel-/Gesture-/Screenreader-/Sichtabnahme weiterhin offen; Quellfences und Speichertests sind kein vollständiger Dialog-/Providerbeleg.
+- [x] C2-Fortsetzung lokal: weitere Videoversionen in3er-Seiten statt wachsender Liste, gewählten Clip beim Aufklappen sichtbar machen, optionaler „Auswahl anzeigen“-Rückweg ohne Wiedergabe. iOS-Fenster oberhalb der Pane behalten, Android-Saver/Seitenkontrollen angeglichen. [Details und Grenzen](design/related-video-window-2026-11-05.md).
+- [x] Gemeinsame9 Szenarien/34 Übergänge: Swift173 Policy-/8 Binding-Assertions, ergänzte Präsentationsprüfung50 Assertions, Android8 gezielte JVM-Tests erfolgreich.76 Quellguards, Android Debug/Release-Kotlin und unsigned iOS-Debugbuild grün;10060-IPA/AAB unverändert. Keine Installation, Push oder Liveänderung.
+- [ ] Native Sicht-/Gesture-/Screenreader-/Restore-/Performanceabnahme dieser Seitenauswahl offen; kein Nachweis kleinerer Firebaseabfragen oder appweiter Fertigstellung.
+- [x] C2 lokal: Artist → Video → zurück mit Film-vor-Text, Herkunftskünstler, benanntem Capture-Rückweg und erhaltener/markierter exakter Videoauswahl über beide Pane. Fehlende/ersetzte Quellen nicht still neu gewählt; vorhandene RAM-Positionssicherung weitergenutzt. [Details](design/artist-video-return-scene-2026-11-05.md).
+- [x] Autorisierte lokale Prüfungen: Swift Präsentation48/Workspace295/YouTube231/Activity135 Assertions, Android22 gezielte JVM-Tests, gemeinsamer Wrapper339 Assertions erfolgreich.75 Quellguards und beide nativen Builds grün. Keine Streams, Installation, Push, Cloud-/Storeänderung;10060-Artefakte unverändert.
+- [ ] C2 native Gesten-/Provider-/Zugänglichkeits-/Performance- und Sichtabnahme bleibt offen. RAM-Checkpoint ist kein dauerhafter oder framegenauer geräteübergreifender Verlauf.
+- [x] B/C1 lokal fortgeführt: Einstieglogo oben verankert, doppelte Horizontdekoration entfernt; Home-Künstlerlink vollflächig; Musik-Künstlerweg vor klar getrenntem Spotifyweg. Motivzug auf dekorative Musik-/Künstler-/WorldHero-Fotos übertragen, nicht auf Katalog-/Playerzustand. [Details und Grenzen](design/music-scene-hierarchy-2026-11-05.md).
+- [x] Finaler Android-Debug/Release-Kotlinbuild und vollständiger unsigned iOS-Debugbuild erfolgreich;74 Quellguards und Strings-/Plistprüfung grün. Keine neuen Funktionstests.10060-Artefakte unverändert, lokal auf main ohne Commit/Push, Installation oder Liveänderung.
+- [ ] B/C1/C2 native Sicht-/Zugänglichkeits-/Performanceabnahme offen; C2 lokal inzwischen umgesetzt. Keine gesamte Plattformparität oder appweite Fertigstellung aus den Schritten abgeleitet.
+- [x] A-Kerninventur der fünf Szenen/Hauptaktionen quellenbasiert dokumentiert; [Matrix](design/reference-scenes-action-matrix-2026-11-05.md). Native Vollinventur/Randdialoge und visuelle Abnahme bleiben offen.
+- [x] B-Prototyp lokal: Ganzszenen-Fade entfernt, gemeinsamer einmaliger680ms-Motivzug nur auf Arrivalfoto/Homehintergrund; Text/Buttons bleiben sofort sichtbar. Keine neue Navigation, Player oder Cloudquelle. [Bewegungsvertrag](design/arrival-home-motion-prototype-2026-11-05.md).
+- [ ] B/C1 visuell bestätigen; C1-Hierarchie ist jetzt lokal umgesetzt, nicht gerätebasiert abgenommen. Keine globale Zustandserledigung oder Wowfreigabe behauptet.
+
+- [x] [Masterplan](design/skydown-experience-masterplan-2026-11-05.md) festgehalten: A Bestandsaufnahme, B Auftakt, C Medienablauf, D Interaktionssystem, E gesamte App, F Abnahme/Hygiene. Ergebnisse und Gates statt weiterer pauschaler Effektpässe.
+- [ ] A: tatsächliche Szenen-/Aktionsmatrix der fünf Referenzscreens vollständig erfassen.
+- [ ] B: unverwechselbaren Arrival-/Homeauftakt sichtbar abstimmen, einschließlich Bewegung und Zugänglichkeit.
+- [ ] C/D: Medienablauf und echte Zustandsverträge auf beiden Plattformen umsetzen und im vereinbarten Rahmen prüfen.
+- [ ] E/F: restliche fünf Produktabläufe übertragen, Parität/Native-/Performanceabnahmen und Releaseumfang abschließen.
+- [x] Plan ist keine Implementationserledigung. Kein neuer Build, Funktionstest, Installation, Push oder Store-/Servereingriff in diesem Planungsschritt.
+
+## Nächstes Update: filmischer Referenzablauf — lokal 05.11.2026
+
+- [x] Einstieg/Home/Musik/Künstler/Video mit gemeinsamer nativer Lichtkante verbunden; Home DE/EN kompaktere Zweizeilen-Headline, spätere gezielte Belichtung statt früher Dunkel-/Farbfläche. Fototokens rollenbezogen angepasst, bestehende Leseschutzgrenzen weiter geprüft.
+- [x] Beide Plattformen kompiliert (Android Debug/Release-Kotlin, unsigned iOS-Debug), statische Verdrahtungs-/Token-/Ressourcenprüfungen grün. Nur Präsentation; Navigation/Player-/Auswahlzustände unverändert. [Belege und Grenzen](design/cinematic-reference-pass-2026-11-05.md).
+- [x] Gesicherte IPA/AAB von10060 per Hash unverändert; keine Installation, Releaseartefakterzeugung, Store-/Liveänderung oder Push. iOS-Prüfbefehl lokal mit1.0.9/10061, Projektversionsdateien nicht weiter verändert.
+- [ ] Echte native Bild-/Motion-/Kontrast-/Performanceabnahme offen; erster Gestaltungspass, keine vollständige 1:1- oder Premiumfreigabe behauptet.
+
+## Lokale Store-Updatevorbereitung — 05.11.2026
+
+- [x] Nach ausdrücklicher Veröffentlichungsfreigabe genehmigten Google-Alpha10060/1.0.8 als exakt eine Änderung veröffentlicht. Direkter Trackreadback: aktiv, für ausgewählte Tester verfügbar. Keine Androidproduktion/Testeränderung/Actions. Apple erneut Login erforderlich, dort nichts veröffentlicht.
+
+- [x] Google-Alpha1.0.8/build10060 nach separater Autorisierung zur Überprüfung gesendet; exakt eine Änderung bestätigt. Konsole: Änderungen, die überprüft werden, automatische Vorabprüfungen laufen. Verwaltete Veröffentlichung bereits aktiviert und unverändert, nichts öffentlich freigegeben/produktiv ausgerollt. Keine Actions; Symbolwarnung bleibt dokumentiert.
+
+- [x] Native Symbolwarnung fachlich untersucht: acht vorab gestrippte AndroidX-SOs ohne Debugdaten, bytegleich mit Upload. FULL-Sammelkonfiguration für Zukunft ergänzt, Gradlekonfiguration grün; kein Dummy-Symbolupload oder Ersatzbinary10060.
+- [ ] Warnung in bestehendem10060 bleibt: passende Herstellersymbole fehlen. Playvorschau erneut nur eine Warnung, keine angezeigte Blockade. [Belege und Grenzen](release/native-symbol-warning-10060.md). Keine Einreichung/Veröffentlichung/Actions.
+
+- [x] Google-Play-Uploadzertifikat heruntergeladen und exakt mit signierter AAB abgeglichen. Neuer Entwurf im bestehenden Alpha-Track, da kein alter offen war; 10060/1.0.8 hochgeladen, verarbeitet und gespeichert. Nach Reload/Trackreadback Entwurf, aktiver10058 unverändert.
+- [x] Playvorschau geprüft: eine Warnung zu fehlenden nativen Debug-Symbolen, keine angezeigten blockierenden Fehler oder verlorenen Geräte. DE-Notizen gespeichert; EN nach Reload nicht erhalten, keine zusätzliche Lokalisierung behauptet. Keine abschließende Vorschau-Bestätigung, Revieweinsendung, Rollout oder Veröffentlichung. Aktuell3/12 Tester; Details im Kandidatenbericht.
+
+- [x] Nach ausdrücklicher Einreichungsfreigabe 1.0.8/build10060 zur Review gesendet. Konsole bestätigt Waiting for Review, 1 Item Submitted, Draft Submissions (0), weiterhin MANUAL. Keine Veröffentlichung; öffentliche 1.0.6 unverändert.
+
+- [x] Nach separater Autorisierung alte wartende 1.0.7-Freigabe zurückgenommen und durch gespeicherten 1.0.8-Entwurf mit Build10060 ersetzt. Nach Reload: Prepare for Submission, MANUAL, Save deaktiviert, Add for Review aktiv. DE-Update-/Prüfertext aktuell, bestehende Zugänge/Kontakte beibehalten. Noch keine Revieweinreichung oder öffentliche Freigabe.
+
+- [x] Separat autorisierter Applebinaryupload 1.0.8/10060 erfolgreich; Paket wird laut Uploader verarbeitet. Keine Review, Veröffentlichung oder Console-Buildzuordnung. Kein Actions-Lauf.
+- [x] Vorhandenen Android-Uploadkey samt Konfiguration gefunden, geschützt außerhalb Git gesichert; Zertifikat entspricht altem lokalem AAB. Play-Konsolenabgleich separat. R8-Fehler im Video-Composeblock gezielt behoben, signierter Build erneut gestartet.
+- [x] Signierter optimierter Android-Releasebuild erfolgreich: AAB/APK 1.0.8/10060, R8mapping, Versions-/APK-Signaturprüfung und Hashes gesichert. AAB-jarsignerwarnungen dokumentiert; Playvalidierung/Zertifikatsabgleich und Upload weiterhin separat.
+
+- [x] GitHubcheckpoint `78b2a292` als Basis; neuer lokaler Kandidat 1.0.8/10060 auf beiden Plattformen, keine Wiederverwendung des dokumentierten Appleuploads 10059. Storeverfügbarkeit noch nicht live verifiziert.
+- [x] Update-Texte DE/EN, Freigabepunkte und Runbook vorbereitet. Kein Upload, Review, Veröffentlichung oder GitHub-Actions-Lauf.
+- [x] iOS-Releasearchiv und lokale Distributions-IPA 1.0.8/10060 erstellt; Signatur, Identität, Produktions-Push-/Apple-Sign-In-Entitlements und Hash geprüft. Android-Release-Kotlin, Identitäts- und Quellprüfungen grün; keine neuen Funktionstests oder Geräteabnahme.
+- [x] Ursprünglichen Signierungsblocker durch Fund und geschützte Wiederverwendung des vorhandenen Keys aufgelöst; kein Debugsignatur-Bypass oder Ersatzkey. Play-Zertifikatsabgleich und Upload separat. [Kandidat und Blocker](release/update-1.0.8-10060.md).
+- [ ] Tatsächlichen Server-/Altclientkompatibilitätsstand, Nativeabnahme und Storeangaben vor späterem Upload bestätigen. Lokale Clients sind keine Deploymentbestätigung.
+
 ## Gesamtdiff-Hygiene und Updatevorbereitung — lokal 05.11.2026
 
 - [x] Gesamten Änderungsbestand inventarisiert, einschließlich neuer Einzeldateien; keine pauschale Git-/Datenbereinigung. Unversioniert bedeutet nicht auf GitHub gesichert.

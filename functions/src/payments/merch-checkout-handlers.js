@@ -10,7 +10,7 @@ function createMerchCheckoutHandlers({firestore, HttpsError, assertCallableSecur
   assertAccountWritesAllowed, getRuntimeConfig, loadPaymentMethodSettings, isHostedPaymentMethodEnabled,
   loadStripeSecretKey, resolveProjectId, normalizeOrderSubmissionPayload, isZeroCostOrder,
   applyZeroCostOrderState, persistOrderWithFinancialSnapshot, readOrderLifecycle, recordOrderLifecycle, recordAccountWriteLifecycle,
-  now = Date.now}) {
+  now = Date.now, createCheckoutSession = createHostedCheckoutSession}) {
   const fail = (code, message) => { throw new HttpsError(code, message); };
   const requests = firestore.collection(policy.COLLECTION);
   const allowed = (config) => config.lockdown !== true && config.userWritesEnabled !== false;
@@ -48,7 +48,7 @@ function createMerchCheckoutHandlers({firestore, HttpsError, assertCallableSecur
       fail("failed-precondition", "Die Zahlungsanbindung hat sich geändert. Bitte Support kontaktieren.");
     }
     // Immutable provider input + stable key; never recompute from today's catalog/prices.
-    const result = await createHostedCheckoutSession({...data.providerInput, secretKey,
+    const result = await createCheckoutSession({...data.providerInput, secretKey,
       idempotencyKey: `merch-checkout-v${policy.PROVIDER_VERSION}-${ref.id}`});
     const response = {orderId: orderRef.id, checkoutUrl: result.checkoutUrl, sessionId: result.sessionId};
     return firestore.runTransaction(async (tx) => {

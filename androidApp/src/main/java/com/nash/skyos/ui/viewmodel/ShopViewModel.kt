@@ -108,6 +108,15 @@ class ShopViewModel : ViewModel() {
         clearTransientMessages(clearError = false, clearToast = true)
     }
 
+    private fun cartSelectionAccountID(): String = AppContainer.currentUser.value?.id
+        ?: throw MerchCartSelectionFailure(MerchCartBlocker.LOGIN_OR_CLOSED)
+
+    private fun requireCartSelectionSession(uid: String, expectedAccountID: String?, expectedSessionGeneration: Long) {
+        if (uid != expectedAccountID || AppContainer.currentUser.value?.id != expectedAccountID || AppSessionStore.sessionGeneration.value != expectedSessionGeneration) {
+            throw MerchCartSelectionFailure(MerchCartBlocker.STATE_CHANGED)
+        }
+    }
+
     fun addSelectionToCart(
         item: MerchandiseItem,
         size: String,
@@ -117,11 +126,8 @@ class ShopViewModel : ViewModel() {
         expectedSessionGeneration: Long,
     ): Result<Unit> {
         return runCatching {
-            val uid = AppContainer.currentUser.value?.id
-                ?: throw MerchCartSelectionFailure(MerchCartBlocker.LOGIN_OR_CLOSED)
-            if (uid != expectedAccountID || AppSessionStore.sessionGeneration.value != expectedSessionGeneration) {
-                throw MerchCartSelectionFailure(MerchCartBlocker.STATE_CHANGED)
-            }
+            val uid = cartSelectionAccountID()
+            requireCartSelectionSession(uid, expectedAccountID, expectedSessionGeneration)
             val currentItem = allItems.singleOrNull { it.id == item.id }
             val visibleItem = filterVisibleItems(allItems,
                 isAdmin = AppContainer.currentUser.value?.isPlatformOwner == true).singleOrNull { it.id == item.id }
@@ -130,10 +136,7 @@ class ShopViewModel : ViewModel() {
                 throw MerchCartSelectionFailure(MerchCartBlocker.STATE_CHANGED)
             }
             AppCartStore.commitAddition(uid) { currentItems ->
-                if (AppContainer.currentUser.value?.id != expectedAccountID ||
-                    AppSessionStore.sessionGeneration.value != expectedSessionGeneration) {
-                    throw MerchCartSelectionFailure(MerchCartBlocker.STATE_CHANGED)
-                }
+                requireCartSelectionSession(uid, expectedAccountID, expectedSessionGeneration)
                 MerchCartSelectionPolicy.addSelection(
                     currentItems = currentItems,
                     item = currentItem,

@@ -40,6 +40,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.nash.skyos.data.FirestoreMerchPriceGateway
 import com.nash.skyos.data.MerchPriceEditorRepository
 import com.nash.skyos.ui.component.SkydownWorkspaceHeader
+import com.nash.skyos.ui.component.SkydownCinemaHorizon
 import com.nash.skyos.ui.component.BrandActionButton
 import com.nash.skyos.ui.component.SkydownAtmosphereWorld
 import com.nash.skyos.ui.component.SkydownFeedbackTone
@@ -62,6 +63,7 @@ fun MerchPriceEditorDialog(productId: String, onClose: (Boolean) -> Unit) {
     val state by model.state.collectAsStateWithLifecycle()
     var confirmation by remember { mutableStateOf<String?>(null) }
     var committed by remember(productId) { mutableStateOf(false) }
+    var showsPrivateCosts by remember(productId) { mutableStateOf(false) }
     LaunchedEffect(state.saved) { if (state.saved) committed = true }
     val saving = state.busy && state.window != null
     fun close() { if (!saving) { if (state.dirty) confirmation = "close" else onClose(committed || state.saved) } }
@@ -75,6 +77,7 @@ fun MerchPriceEditorDialog(productId: String, onClose: (Boolean) -> Unit) {
                 .safeDrawingPadding().imePadding(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 item {
                     TextButton(onClick = { close() }, enabled = !saving) { Text("Schließen") }
+                    SkydownCinemaHorizon(world = SkydownAtmosphereWorld.Shop)
                     SkydownWorkspaceHeader(section = "Shop · Preise & Kosten", title = "Preise & private Kosten",
                         message = state.window?.name ?: "Vollständiger Serverstand erforderlich", world = SkydownAtmosphereWorld.Shop)
                     Text("Kundenpreise sind brutto. Kosten bleiben privat. Speichern ändert keine Bestände oder Verkaufsfreigaben.", style = MaterialTheme.typography.bodySmall)
@@ -94,10 +97,14 @@ fun MerchPriceEditorDialog(productId: String, onClose: (Boolean) -> Unit) {
                             enabled = editable && runCatching { MerchPriceAmount.minor(draft.gross) }.isSuccess) { Text("Grundpreis auf Varianten gleicher Währung übernehmen") }
                     }
                     item {
+                        com.nash.skyos.ui.component.VideoDisclosureSection("Private Basiskosten (optional)", showsPrivateCosts, { showsPrivateCosts = !showsPrivateCosts }) {
+                        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         Text("Nur Owner · ${window.costCurrency}", style = MaterialTheme.typography.titleMedium)
                         SkydownPremiumTextField(draft.unitCost, { text -> model.edit { it.copy(unitCost = text) } }, label = "Interne Stückkosten (${window.costCurrency}, optional)", enabled = editable, keyboardOptions = moneyKeyboard, modifier = Modifier.fillMaxWidth())
                         SkydownPremiumTextField(draft.minimumContribution, { text -> model.edit { it.copy(minimumContribution = text) } }, label = "Mindestdeckungsbeitrag (${window.costCurrency}, optional)", enabled = editable, keyboardOptions = moneyKeyboard, modifier = Modifier.fillMaxWidth())
                         Text("Leer = unbekannt, 0 = ausdrücklich keine Kosten. Vorhandene Preisplanung bleibt unverändert; Kosten, Versand, Gebühren und Steuern vor Verkauf neu prüfen. Kein endgültiger Gewinnnachweis.", style = MaterialTheme.typography.bodySmall)
+                        }
+                        }
                     }
                     items(draft.variants, key = { it.id }) { row ->
                         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {

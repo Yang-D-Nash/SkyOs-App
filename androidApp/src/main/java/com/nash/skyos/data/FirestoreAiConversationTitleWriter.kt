@@ -2,6 +2,7 @@ package com.nash.skyos.data
 
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FieldValue
+import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.Source
 import com.nash.skyos.model.ai.AiConversationTitleException
@@ -42,8 +43,16 @@ class FirestoreAiConversationTitleWriter(private val firestore: FirebaseFirestor
             transaction.update(document.reference, mapOf("title" to request.newTitle, "updatedAt" to FieldValue.serverTimestamp()))
             TransactionResult(document.id)
         }.await()
+        return readReceipt(request, committedDocumentID(result))
+    }
+
+    private fun committedDocumentID(result: TransactionResult): String {
         if (result.failure != null) throw AiConversationTitleException(result.failure, result.cloudTitle)
-        val documentId = result.documentId ?: throw AiConversationTitleException(AiConversationTitleFailure.Unavailable)
+        return result.documentId ?: throw AiConversationTitleException(AiConversationTitleFailure.Unavailable)
+    }
+
+    private suspend fun readReceipt(request: AiConversationTitleRequest, documentId: String): AiConversationTitleReceipt {
+        val target = request.target
         // Completion acknowledges the transaction. Only a fresh server read supplies the visible receipt.
         val document = try {
             currentCoroutineContext().ensureActive(); assertAccount(request)
@@ -51,15 +60,25 @@ class FirestoreAiConversationTitleWriter(private val firestore: FirebaseFirestor
         } catch (cancelled: CancellationException) { throw cancelled }
         catch (_: Exception) { throw AiConversationTitleException(AiConversationTitleFailure.VerificationUnavailable, commitAcknowledged = true) }
         assertAccount(request)
+        return receipt(request, documentId, document)
+    }
+
+    private fun receipt(request: AiConversationTitleRequest, documentId: String, document: DocumentSnapshot): AiConversationTitleReceipt {
+        val target = request.target
         if (!document.exists() || document.metadata.isFromCache || document.metadata.hasPendingWrites()) {
             throw AiConversationTitleException(AiConversationTitleFailure.VerificationUnavailable, commitAcknowledged = true)
         }
-        if (document.getString("source") != target.source) throw AiConversationTitleException(AiConversationTitleFailure.WrongSource, commitAcknowledged = true)
-        val title = document.getString("title")
-        if (title != request.newTitle) throw AiConversationTitleException(AiConversationTitleFailure.Conflict, title, commitAcknowledged = true)
-        val updated = document.getTimestamp("updatedAt")?.toDate()?.time
-            ?: throw AiConversationTitleException(AiConversationTitleFailure.VerificationUnavailable, commitAcknowledged = true)
-        return AiConversationTitleReceipt(target, documentId, title, updated)
+        val sourceMatches = document.getString("source") == target.source
+        val title = if (sourceMatches) document.getString("title") else null
+        val updated = if (sourceMatches && title == request.newTitle) document.getTimestamp("updatedAt")?.toDate()?.time else null
+        val failure = when {
+            !sourceMatches -> AiConversationTitleException(AiConversationTitleFailure.WrongSource, commitAcknowledged = true)
+            title != request.newTitle -> AiConversationTitleException(AiConversationTitleFailure.Conflict, title, commitAcknowledged = true)
+            updated == null -> AiConversationTitleException(AiConversationTitleFailure.VerificationUnavailable, commitAcknowledged = true)
+            else -> null
+        }
+        if (failure != null) throw failure
+        return AiConversationTitleReceipt(target, documentId, request.newTitle, checkNotNull(updated))
     }
 
     private fun assertAccount(request: AiConversationTitleRequest) {

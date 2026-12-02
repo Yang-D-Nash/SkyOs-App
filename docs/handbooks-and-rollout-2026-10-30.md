@@ -1,5 +1,10 @@
 # Einstieg, Handbücher und gezielter Serverrollout
 
+Historischer Checkpoint vom 30.10.2026. Die frühere Vier-Bücher-Ausgabe wurde durch
+[sieben neue Ausgaben, Edition 2026.11-D01](handbooks/README.md), ersetzt. Aktueller
+[Releasebefund und offene Freigaben](release/company-release-dossier-2026-11-06.md).
+Die nachfolgenden Zahlen und damaligen Freigaben gelten nicht automatisch für den neuen Stand.
+
 ## Umfang und Freigabe
 
 Owner übernimmt die Geräteabnahme. Keine weitere Installation oder Storeveröffentlichung in diesem Schritt. Commit/Push und gezielte Serverfreigabe für Chat/Bestellhinweise wurden am 30.10.2026 ausdrücklich angefordert. Geräteabnahme ist Betreiberaufgabe, kein automatisch abgeleiteter Beleg für neu hinzugefügte Tour/Pushfunktionen.

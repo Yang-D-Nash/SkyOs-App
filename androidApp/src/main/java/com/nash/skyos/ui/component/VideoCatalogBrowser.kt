@@ -27,6 +27,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.unit.dp
 import com.nash.skyos.ui.model.VideoHubItem
 import androidx.compose.material.icons.Icons
@@ -41,11 +43,14 @@ import com.nash.skyos.data.ArtistPagesStore
 import com.nash.skyos.ui.model.VideoCatalogArtistIndex
 import com.nash.skyos.ui.model.VideoCatalogQuery
 import com.nash.skyos.R
+import kotlin.math.roundToInt
 
 /** Bounded customer catalogue with the same metadata dimensions as iOS. */
 @Composable
 fun VideoCatalogBrowser(videos: List<VideoHubItem>, selectedId: String?,
-    playerContent: @Composable () -> Unit = {}, onSelect: (VideoHubItem) -> Unit) {
+    playerContent: @Composable () -> Unit = {},
+    onRevealPlayer: (offsetPx: Int) -> Unit,
+    onSelect: (VideoHubItem) -> Boolean) {
     val artistPages by ArtistPagesStore.pages.collectAsStateWithLifecycle()
     val artistIndex = remember(artistPages) { VideoCatalogArtistIndex(artistPages) }
     var query by rememberSaveable { mutableStateOf("") }
@@ -58,13 +63,14 @@ fun VideoCatalogBrowser(videos: List<VideoHubItem>, selectedId: String?,
     var page by rememberSaveable { mutableIntStateOf(0) }
     var showsClips by rememberSaveable { mutableStateOf(false) }
     var showsFilters by rememberSaveable { mutableStateOf(false) }
+    var playerOffsetPx by remember { mutableIntStateOf(0) }
     val detailFilterCount = listOf(format, artist.ifEmpty { artistPageID }, channel, song).count { it.isNotBlank() }
-    LaunchedEffect(query, format, artist, artistPageID, channel, category, song) { page = 0 }
+    SkydownResetOnRealChange(listOf(query, format, artist, artistPageID, channel, category, song).joinToString("\u0001")) { page = 0 }
     val results = remember(videos, artistIndex, query, format, artist, artistPageID, channel, category, song) {
         VideoCatalogQuery(query, channel, format, category, artist, song, artistPageID).results(videos, artistIndex)
     }
     val lastPage = ((results.size - 1).coerceAtLeast(0) / 6)
-    LaunchedEffect(lastPage) { page = page.coerceIn(0, lastPage) }
+    LaunchedEffect(lastPage, videos.isNotEmpty()) { if (videos.isNotEmpty()) page = page.coerceIn(0, lastPage) }
     val current = page.coerceIn(0, lastPage)
     val showResults = { page = 0; showsClips = true }
     val resetFilters = { query = ""; format = ""; artist = ""; artistPageID = ""; channel = ""; category = ""; song = ""; showResults() }
@@ -72,7 +78,7 @@ fun VideoCatalogBrowser(videos: List<VideoHubItem>, selectedId: String?,
         if (videos.isNotEmpty()) {
         SkydownPremiumTextField(query, { query = it; showResults() }, label = stringResource(R.string.video_catalog_search),
             placeholderContent = { Text(stringResource(R.string.video_catalog_placeholder)) }, modifier = Modifier.fillMaxWidth())
-        VideoCategoryRail(videos, category) { category = it; showResults() }
+        VideoCategoryRail(videos, category) { if (category != it) page = 0; category = it; showsClips = true }
         VideoDisclosureSection(title = stringResource(R.string.video_detail_filters) +
             (if (detailFilterCount > 0) " ($detailFilterCount)" else ""),
             expanded = showsFilters, onToggle = { showsFilters = !showsFilters }) {
@@ -110,7 +116,11 @@ fun VideoCatalogBrowser(videos: List<VideoHubItem>, selectedId: String?,
         VideoCatalogSummary(results.size, videos.size,
             filtered = VideoCatalogQuery(query, channel, format, category, artist, song, artistPageID).isActive, onReset = resetFilters)
         }
-        playerContent()
+        Column(
+            modifier = Modifier.onPlaced { playerOffsetPx = it.positionInParent().y.roundToInt() },
+            verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingCompact),
+            content = { playerContent() },
+        )
         if (videos.isNotEmpty()) {
         val expansionLabel = stringResource(if (showsClips) R.string.music_related_expanded else R.string.music_related_collapsed)
         TextButton(onClick = { showsClips = !showsClips }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
@@ -126,7 +136,12 @@ fun VideoCatalogBrowser(videos: List<VideoHubItem>, selectedId: String?,
         results.drop(current * 6).take(6).forEach { video ->
             VideoClipSelectionRow(title = video.title, project = video.catalogChannel.ifBlank { video.projectName },
                 selected = video.id == selectedId, identifier = "video.clip.select.${video.id}",
-                onSelect = { showsClips = false; onSelect(video) })
+                onSelect = {
+                    if (onSelect(video)) {
+                        showsClips = false
+                        onRevealPlayer(playerOffsetPx)
+                    }
+                })
         }
         if (results.isEmpty()) SkydownPremiumStatePanel(title = stringResource(R.string.media_catalog_no_results),
             body = stringResource(R.string.video_catalog_empty_hint), actionLabel = stringResource(R.string.media_catalog_reset),

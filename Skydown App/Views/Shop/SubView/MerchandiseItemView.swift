@@ -62,11 +62,10 @@ struct MerchandiseItemView: View {
                 Text(item.name)
                     .font(AppTypography.listTitle)
                     .foregroundColor(AppColors.text(for: colorScheme))
-                    .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 2)
                     .fixedSize(horizontal: false, vertical: true)
 
                 Text(item.price.formatted(.currency(code: item.currency.trimmingCharacters(in: .whitespacesAndNewlines).uppercased())))
-                    .font(AppTypography.sectionHeadline)
+                    .font(AppTypography.primaryAction)
                     .foregroundColor(priceAccentColor)
 
                 if !item.description.isEmpty {

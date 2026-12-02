@@ -2,7 +2,8 @@ package com.nash.skyos.ui.model
 
 import androidx.media3.common.Player
 import com.nash.skyos.ui.component.NativeVideoInterruptionObserver
-import org.junit.Assert.*
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Test
 
 /** Production listener with callback ports only, not an ExoPlayer, stream, audio focus request or device test. */

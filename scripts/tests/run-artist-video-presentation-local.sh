@@ -8,6 +8,9 @@ cd "$repo_root"
 mkdir -p "$test_output/module-cache"
 xcrun swiftc -swift-version 5 -parse-as-library -module-cache-path "$test_output/module-cache" \
   'Skydown App/Models/Music/Tracks.swift' \
+  'Skydown App/Models/Music/ArtistVideoSelection.swift' \
+  'Skydown App/Models/Music/MusicRelatedVideoWindow.swift' \
+  'Skydown App/Models/Music/YouTubePlaybackCheckpoint.swift' \
   'Skydown App/Models/Music/ArtistVideoCatalogPresentation.swift' \
   'Skydown App/Models/Music/ArtistCatalogFocusSource.swift' \
   scripts/tests/artist-video-presentation.swift \

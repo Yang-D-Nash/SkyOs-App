@@ -33,6 +33,230 @@ The guard is targeted text inspection, not whole-repository dependency analysis.
 
 ## Architecture checkpoints and remaining work
 
+Isolated Apple sandbox client (2026-11-07, local): `tools/AppleSandboxClient` is an independent
+build-only iPhone project, not a product feature/target or production-source dependency. Eleven
+focused native modules separate authorization/context and receipt contracts, journal/codec/filesystem
+policy, actual Keychain/iOS-protection/StoreKit adapters, orchestration, composition and presentation.
+No Firebase/Genkit/packages, HTTP client, customer grants, startup observers or export/reset path.
+App composition only wires sealed device adapters; test fakes never enter its target. An explicit
+source-allowlisted macOS CLI tests the real policy/state/codec/filesystem layers with synthetic
+adapters and temporary SSD files; no real StoreKit, Security or app entrypoint is linked. 86 cases
+and three renewed sealed builds pass. No device Keychain, iOS protection, true crash or provider
+acceptance claimed. No activation, installation, app execution or deployment.
+[Latest test scope and evidence](release/apple-sandbox-client-local-tests-2026-11-07.md).
+
+Apple authenticated-source follow-up (2026-11-07, local): a lazy function-scoped SecretParam
+feeds strict app/environment/purpose/P-256 validation and fresh five-minute ES256 tokens.
+Only the iOS sync callable declares this secret. The composition root now binds the injected
+GET reader; no credentials loaded at initialization or from files/client payloads. Existing
+status policy/store remain authoritative; token sign/transport stays outside transactions.
+No real credential creation, provider call, deploy or budget change. [Contract and evidence](release/apple-status-auth-source-2026-11-07.md).
+
+Earlier Apple current-status checkpoint (2026-11-06, local): SDK-free payload policy and UID-bound proof
+validation separate current status from old client receipts. An injected bounded reader/verifier
+orchestrator precedes the existing atomic store; provider IO never enters transactions. The
+composition root requires this current path but leaves its authenticated reader deliberately
+unbound, so deployment is blocked pending approved credentials/source and provider acceptance.
+Prepared fixed-host GET transport uses an injected token port. No Notification handler, scheduler,
+provider request, budget increase or live activation. [Contract and evidence](release/apple-current-status-2026-11-06.md).
+
+Stripe period compatibility follow-up (2026-11-06, local): one SDK-free payload adapter validates
+legacy subscription periods and modern single-item periods, product/list integrity and version markers.
+Checkout retains only the same evidenced purchase period; no guessed expiry or provider fetch.
+The existing transactional store consumes the result; duplicate legacy extraction is removed from
+the composition root. New event metadata is bounded version/source evidence, not funding or quota.
+[Local tests, exact contract and unverified provider/runtime gates](release/stripe-period-adapter-2026-11-06.md).
+
+Payment compatibility follow-up (2026-11-06, local): injected Apple/Stripe reconciliation
+stores own atomic profile/canonical/event/admission writes; pure receipt/state policy owns
+freshness and bounded input. Merch reconciliation reads current session/amount/currency and
+private financial binding inside its transaction. HTTP transport verifies signature before
+dispatch; no provider IO in these stores. Roots delegate, native adapters remain unchanged.
+Source guards follow the extracted period/proof paths instead of relying on formatting.
+[Evidence, prior guard correction and remaining live/provider gates](release/payment-compatibility-2026-11-06.md).
+
+Commerce endpoint preparation (2026-11-06, local): the existing checkout factory accepts a
+provider port defaulting to the unchanged Stripe implementation; no public dependency injection
+or additional feature logic in the composition root. Actual export expressions are tested without
+initializing the live root; memory and demo-Firestore tests share production persistence and scoped
+lifecycle boundaries. Explicit 60-second admission timeout changes only the local export options.
+The three missing names are not an isolated deployment: verified-store settlement, webhooks and
+deletion must retain compatible contracts. No credentials, deployment, native change or budget increase.
+[Preparation, evidence and coordinated rollout gates](release/commerce-endpoint-preparation-2026-11-06.md).
+
+Android hygiene/WebView follow-up (2026-11-06, local): explicit imports and focused validation/
+receipt helpers retain financial and account boundaries. SDK-free weak identity retirement
+feeds the existing native WebView adapters, not a global navigation or player service. Renderer
+termination is view-scoped, cannot re-use a destroyed instance and never auto-reloads playback.
+Source guard follows the extracted cart session assertion and verifies both commit checkpoints.
+No rules disabled, provider SDK changes, cloud writes or iOS runtime modifications.
+[Verification and remaining native/release limits](release/local-hygiene-lint-2026-11-06.md).
+
+Owner net review follow-up (2026-11-06, local): paired SDK-free DTO/state stores bind private
+RAM state to account generations. Native review/detail leaves consume supplied values and
+reuse design components; disabled injected gateways initialize no SDK. Internal backend
+context handler, bounded read-only report reader and pure projection delegate pool approval to
+the existing atomic contract. No customer top-up, public endpoint or live activation.
+[Flow, costs, verification and remaining binding](design/owner-net-review-2026-11-06.md).
+
+Apple pooled allocation follow-up (2026-11-06, local): SDK-free policy/fingerprint validation,
+owner approval, fiscal-source claims and injected report/cohort allocation transactions are split
+from the AI source guard. Aggregate financing uses `allocatedNetEurMicros`, never invented
+customer proceeds. Changed report gates stop subsequent funded admissions in their existing
+transaction; no user scan, source reapproval reset, operator subsidy or public export.
+Policies and factories remain default-off; authentic report/owner model approval and cloud
+acceptance remain separate gates. [Contract and evidence](design/apple-net-allocation-contract-2026-11-06.md).
+
+Store net-source preparation (2026-11-06, local): default-off injected importers split bounded
+HTTP/download transport, pure provider money/TSV interpretation, shared API-admission journals
+and private report storage. Google verifies subscription/account/order facts before the existing
+net-funding recorder; a fresh period comparison prevents late attribution, negative evidence
+can freeze only an existing bound balance without inventing zero revenue. Apple financial
+aggregates are quarantined, not silently distributed to users. No importer Function export,
+scheduler, credential provision, net allocation, operator limit increase or live activation.
+[Evidence, primary sources and remaining allocation gate](design/store-net-revenue-preparation-2026-11-06.md).
+
+Revenue-funded AI admission follow-up (2026-11-06, local): injected admission composes the
+existing operator text allowance, paid period allowances, private net funding and durable request
+identity before the parent's daily/global commit. No provider IO in transactions; the former second
+text reservation is removed. Separate pure funding validation and an unexported trusted-import
+storage port claim both receipts and unique financial evidence lines, freeze changed evidence and
+never refill an existing balance. Operator limits remain unchanged. Real revenue import, retention,
+customer migration and live acceptance remain explicit gates, not inferred from a simulated proof.
+[Contract and verification](design/ai-funded-pools-atomic-admission-2026-11-06.md).
+
+Paid-AI month/year follow-up (2026-11-06, local): pure period/terms/allocation modules
+separate verified funded store terms from the stable account monthly allowance. The injected
+allocation store joins both counters, pinned terms, request identity and lifecycle in the existing
+authorization transaction. Native Apple proof and opt-in Google order IO feed a minimal canonical
+receipt; missing cost proof does not strand financial ACK or reset owner-customized limits.
+No price, live flag, customer migration, deployment or model call was activated.
+[Contract, evidence, costs and gates](design/paid-ai-monthly-annual-contract-2026-11-06.md).
+
+Play RTDN preparation (2026-11-06, local): default-off Pub/Sub export factory wires injected
+intake policy, private account registry, fenced event/API-reservation ledger and verified provider IO.
+The native callable and closed-app worker use one strict pure state resolver and one atomic
+financial projection/CAS store; neither message type nor an old client response grants new rights.
+The composition root delegates instead of duplicating the legacy Google status/writer bodies.
+No trigger, IAM permission, topic, provider call, customer change or paid-AI budget opening was
+activated. Legacy binding, true cloud acceptance and operational review/redrive remain release gates.
+[Contract, local evidence and cost limits](design/google-play-rtdn-preparation-2026-11-06.md).
+
+Pending recovery (2026-11-06, local): paired SDK-free `MembershipRecoveryStore` and models
+own state, context leases, event follow-up and a short verified-result cache. The app-owned
+Android service holds the shared Play connection; native panels accept supplied state/actions.
+iOS receipt collection/finishing stays in a focused StoreKit adapter. A read-only injected
+backend module projects only the authenticated account's existing admission; it never releases
+a reservation or grants entitlement. Native adapters retain provider IO and context-checked
+profile publication. No new scheduler, background guarantee or live activation is implied.
+[Evidence, operation/cost contract and release gates](design/pending-membership-recovery-2026-11-06.md).
+
+Annual/native admission (2026-11-06, local): SDK-free period/intent models validate exact
+selection and server response; native payment adapters own mandatory reserve/cancel IO, not
+entitlements. Injected backend policy/gate/handler modules serialize app-initiated purchases
+across providers with the account lifecycle barrier. Index wires them to verified receipts,
+Stripe checkout and reviewed deletion; it does not own the admission policy. New-sale pause
+is separate from receipt reconciliation. External/legacy purchase and client-reported cancel
+limits remain explicit, not a guarantee of globally atomic provider billing.
+[Contract, costs, tests and rollout gates](design/annual-subscription-admission-2026-11-06.md).
+
+Catalog/native-membership follow-up (2026-11-06, local): paired SDK-free membership policies
+own exact scope admission/status/mapping semantics, never entitlement authority. A focused
+Swift sync window coalesces same-context receipts; StoreKit/Firebase adapters retain transport.
+Android shares one native membership presentation for Bot/Agent and exact offer selection.
+Catalog creation closes on a context-bound explicit acknowledgement, not global busy/error.
+New backend account binding is a pure verified-response check, wired before Play acknowledgement;
+paused native reconciliation remains distinct from new sales. Annual iOS selection is locally
+extended in the follow-up above; legacy compatibility and remaining catalog publication flows
+are release gaps, not silently enabled functionality.
+[Evidence, migration gate and cost limits](design/catalog-membership-flows-2026-11-06.md).
+
+Store/category follow-up (2026-11-06, local): paired SDK-free configuration codec/mutation
+contracts and injected editor stores own loaded snapshots, draft validation and request lifetime.
+Focused Firebase adapters alone own the public fixed-path transaction; unrelated iOS payment
+saves no longer serialize subscription settings. Native panels accept state/actions. Category
+reference summaries are loaded-only orientation, not deletion permission. Soft hide retains
+the category; the obsolete native delete route is removed and prepared Rules deny deletion,
+validate after-state references and remain undeployed. Swift root ratchet is 5570; Android5880.
+[Scope, costs, local tests and rollout limits](design/store-category-parity-2026-11-06.md).
+
+Catalog/account follow-up (2026-11-06, local): paired SDK-free `ManagedAccountEditorInput`
+owns editor limit/compatible-plan/revision eligibility only; `CatalogEditorAttempt` and image
+checkpoints own local opening/URL identity. Native control/reload leaves receive bindings and
+callbacks. Root drafts retain opening revisions and require explicit confirmed adoption of newer
+loaded profiles, not silent field/reset/CAS rebinding. Existing services retain real authority.
+Root ceilings are tightened to Swift5640/Android5880, not clean-architecture completion.
+[Evidence, costs and remaining Store-config/category parity](design/catalog-account-world-2026-11-06.md).
+
+Moderation/support follow-up (2026-11-06, local): paired SDK-free Chatworkspace contexts,
+leave requests and frozen moderation decisions own UI identity/draft checks only. Native
+report/discard leaves reuse existing rooms, surfaces and transitions. Store/ViewModel retain
+revision-bound writes; acknowledged moderation writes are distinct from following list reads.
+Support navigation allows unfinished reads to return without reopening their transcript.
+No new IO, backend authority or durable draft storage. Actual memory tests and native limits:
+[moderation/support world](design/moderation-support-world-2026-11-06.md).
+
+Read-only owner queues (2026-11-06, local): paired SDK-free `OwnerReviewRecord` and
+`OwnerReviewWindow` own loaded-only search, status-copy keys and six-record disclosure/page
+state. Native `OwnerReviewRecordCard` leaves consume values/callbacks, not IO or permissions.
+Existing legacy server readers remain in their original roots with their prior owner/session
+and cursor gates; no new persistence, transport or financial authority. Scope, costs and
+unaccepted native/SDK boundaries: [admin records world](design/admin-records-world-2026-11-06.md).
+
+Owner fulfillment presentation (2026-11-06, local): paired SDK-free
+`FulfillmentJourneyPresentation` and native leaves render exact saved/draft orientation,
+never write/transition eligibility. Native roots retain existing stores, context-bound discard,
+revision checks and private-cost boundaries. Android feedback is typed in its existing feature
+state; the order card accepts a supplied management callback rather than owning permissions or IO.
+Shared tokens/workspace headers, shipping-first sections and optional logs are documented in
+[owner fulfillment world](design/owner-fulfillment-world-2026-11-06.md). No deployment or native acceptance.
+
+Orders presentation follow-up (2026-11-06, local): paired SDK-free `OrdersPresentationState`
+owns six-record viewport, ID-bound disclosure and unique loaded notification focus only.
+Native roots retain data/permission ownership and reconcile settled results; detail UI resets
+with the existing account lifetime. `OrdersOrderSummary`/`OrdersItemList` render supplied
+customer facts. Android's extracted `OrdersOrderCard` accepts a tracking callback instead of
+owning platform navigation. Payment/shipping remain separate stored facts; private costs and
+financial authority do not enter the new leaves. Memory/source/build evidence, UI-only paging
+and native acceptance limits: [orders world](design/orders-world-2026-11-06.md).
+
+Recovery presentation follow-up (2026-11-06, local): paired `CartRecoveryHeader` leaves
+consume supplied copy/activity, without actions, observers or status decisions. Native checkout
+and original-direct-intent cards keep their existing recovery/confirmation/context ownership;
+orders precede optional cleanup. Android activity is separate from authentication/action gating.
+No automatic polling, new transport or journal/storage change. Source/build evidence and native
+acceptance limits: [recovery presentation](design/recovery-presentation-2026-11-06.md).
+
+Review submission follow-up (2026-11-06, local): paired SDK-free admission contracts
+separate ready, submitting and needs-review UI phases using per-review/per-attempt identity.
+Roots reserve before dispatch and retain existing account/cart fences; feedback owns no retry,
+transport or payment-success decision. iOS compares a generic in-memory opening-source snapshot
+before dispatch and freezes visible review values during reservation; Android retains its
+existing frozen source. The Android review now stays open while pending. These source/memory
+contracts are not a distributed lock or real SDK-cancellation acceptance.
+[Actual tests, compilation and native limits](design/review-submission-state-2026-11-06.md).
+
+Checkout review presentation (2026-11-06, local): native review roots compose supplied
+values and existing callbacks. Small `CartCheckoutReviewItems` leaves own only a bounded
+three-line display window through the existing page controls; no catalog/network/submit
+authority. Both expose full variants and the same detail-section order; iOS receives existing
+contact/address/payment form values. The native roots retain their different review-source
+and submitting lifetimes, not a new cross-platform transaction contract. Source/compilation
+evidence and unaccepted gesture/session/payment limits:
+[checkout review](design/checkout-review-parity-2026-11-06.md).
+
+Artist/video return presentation (2026-11-05, local): paired SDK-free
+`ArtistVideoSelection` retains exact public source focus independently from provider position.
+iOS Artist owns its video-presentation binding above both panes; Android retains small source
+values with a context-keyed saver. Full settled catalogs reconcile focus, never filtered or
+loading/error subsets. Native scene headings and explicit origin-return chrome own no player
+or IO; existing bounded capture and account/lease checkpoints remain authoritative.
+[Memory/source/build evidence and native limits](design/artist-video-return-scene-2026-11-05.md).
+Related-version follow-up: a separate SDK-free window owns three-clip pages, reveal and
+source-list bounds. Artist-scoped iOS bindings and a two-value Compose saver retain only UI
+state; native navigation leaves dispatch no player/provider action. No extra catalog IO.
+[Shared vectors, actual binding/saver evidence and limits](design/related-video-window-2026-11-05.md).
+
 Saved direct-order recovery UI checkpoint (2026-11-05, local): Cart owners orchestrate
 account-bound recovery state, existing protected journals remain adapter-owned. Small native
 cards present saved intent and explicit confirmation, not transport or price authority.

@@ -55,6 +55,8 @@ data class ManualFulfillmentDraft(
     }
 }
 
+enum class ManualFulfillmentFeedback { Information, Success, Error }
+
 data class ManualFulfillmentState(
     val draft: ManualFulfillmentDraft = ManualFulfillmentDraft(),
     val saved: ManualFulfillmentDraft? = null, val revision: Int = 0,
@@ -62,6 +64,7 @@ data class ManualFulfillmentState(
     val message: String? = null, val history: List<ManualFulfillmentHistory> = emptyList(),
     val historyMessage: String? = null, val notification: String = "Noch nicht geladen.",
     val historyBusy: Boolean = false, val notificationBusy: Boolean = false, val notificationMessage: String? = null,
+    val feedback: ManualFulfillmentFeedback = ManualFulfillmentFeedback.Information,
 ) { val dirty get() = saved != null && draft != saved }
 
 class ManualFulfillmentViewModel(
@@ -91,7 +94,7 @@ class ManualFulfillmentViewModel(
     private fun invalidate() {
         if (mutable.value.invalidated) return
         operation++; primaryJob?.cancel(); cancelAuxiliary()
-        mutable.value = ManualFulfillmentState(invalidated = true, message = "Konto oder Rolle geändert. Ansicht schließen.")
+        mutable.value = ManualFulfillmentState(invalidated = true, message = "Konto oder Rolle geändert. Ansicht schließen.", feedback = ManualFulfillmentFeedback.Error)
     }
 
     private fun cancelAuxiliary() {
@@ -113,7 +116,7 @@ class ManualFulfillmentViewModel(
         if (!valid() || mutable.value.busy) return
         val captured = ++operation
         cancelAuxiliary()
-        mutable.update { it.copy(busy = true, loaded = false, message = null) }
+        mutable.update { it.copy(busy = true, loaded = false, message = null, feedback = ManualFulfillmentFeedback.Information) }
         primaryJob = viewModelScope.launch {
             var refresh = false
             try {
@@ -123,12 +126,12 @@ class ManualFulfillmentViewModel(
                 val draft = ManualFulfillmentDraft(record.status, record.supplierReference, record.trackingNumber,
                     record.trackingURL, record.currency, amount(record.productionMinor), amount(record.shippingMinor), amount(record.otherMinor), carrier = record.shippingCarrier)
                 mutable.update { it.copy(draft = draft, saved = draft, revision = record.revision, loaded = true,
-                    message = "Serverstand geladen · Revision ${record.revision}") }
+                    message = "Serverstand geladen · Revision ${record.revision}", feedback = ManualFulfillmentFeedback.Information) }
                 refresh = true
             } catch (error: CancellationException) {
-                if (current(captured)) mutable.update { it.copy(message = "Serverstand nicht bestätigt. Deine Eingaben bleiben erhalten; bitte bewusst erneut laden.") }
+                if (current(captured)) mutable.update { it.copy(message = "Serverstand nicht bestätigt. Deine Eingaben bleiben erhalten; bitte bewusst erneut laden.", feedback = ManualFulfillmentFeedback.Error) }
                 throw error
-            } catch (error: Exception) { if (current(captured) && valid(error)) mutable.update { it.copy(message = error.localizedMessage ?: "Serverstand nicht verfügbar.") } }
+            } catch (error: Exception) { if (current(captured) && valid(error)) mutable.update { it.copy(message = error.localizedMessage ?: "Serverstand nicht verfügbar.", feedback = ManualFulfillmentFeedback.Error) } }
             finally {
                 if (current(captured)) {
                     mutable.update { it.copy(busy = false) }
@@ -142,25 +145,25 @@ class ManualFulfillmentViewModel(
         val snapshot = mutable.value
         if (!valid() || snapshot.busy || !snapshot.loaded) return
         val record = try { snapshot.draft.record(snapshot.revision) }
-        catch (error: Exception) { mutable.update { it.copy(message = error.message) }; return }
+        catch (error: Exception) { mutable.update { it.copy(message = error.message, feedback = ManualFulfillmentFeedback.Error) }; return }
         val captured = ++operation
         cancelAuxiliary()
-        mutable.update { it.copy(busy = true, message = null) }
+        mutable.update { it.copy(busy = true, message = null, feedback = ManualFulfillmentFeedback.Information) }
         primaryJob = viewModelScope.launch {
             var refresh = false
             try {
                 val revision = repository.save(orderID, record)
                 if (!current(captured)) return@launch
                 mutable.update { it.copy(revision = revision, saved = snapshot.draft,
-                    message = "Dokumentiert · Revision $revision. Keine Produktion oder Zahlung ausgelöst.") }
+                    message = "Dokumentiert · Revision $revision. Keine Produktion oder Zahlung ausgelöst.", feedback = ManualFulfillmentFeedback.Success) }
                 refresh = true
             } catch (error: CancellationException) {
-                if (current(captured)) mutable.update { it.copy(loaded = false, message = "Nicht bestätigt: Der Server kann die Änderung erhalten haben. Zuerst neu laden, nicht erneut extern bestellen.") }
+                if (current(captured)) mutable.update { it.copy(loaded = false, message = "Nicht bestätigt: Der Server kann die Änderung erhalten haben. Zuerst neu laden, nicht erneut extern bestellen.", feedback = ManualFulfillmentFeedback.Error) }
                 throw error
             }
             catch (error: Exception) {
                 if (current(captured) && valid(error)) mutable.update { it.copy(loaded = false,
-                    message = "Nicht bestätigt: ${error.localizedMessage}. Zuerst neu laden, nicht erneut extern bestellen.") }
+                    message = "Nicht bestätigt: ${error.localizedMessage}. Zuerst neu laden, nicht erneut extern bestellen.", feedback = ManualFulfillmentFeedback.Error) }
             } finally {
                 if (current(captured)) {
                     mutable.update { it.copy(busy = false) }

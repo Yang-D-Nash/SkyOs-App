@@ -30,13 +30,15 @@ for (const path of ['Skydown App/Views/Home/HomeCinemaBackdrop.swift',
   'androidApp/src/main/java/com/nash/skyos/ui/screen/HomeCinemaBackdrop.kt']) {
   const code = read(path);
   assert(!/repeatForever|infiniteRepeatable|Timer|Firestore|createSkydownMediaPlayer|URLSession/.test(code), 'Backdrop cannot add polling, player or SDK ownership');
-  for (const opacity of ['0.55', '0.10', '0.62', '0.82', '0.96']) assert(code.includes(opacity), 'Keep the paired text-protection scrim');
+  for (const opacity of ['0.55', '0.10', '0.82', '0.96']) assert(code.includes(opacity), 'Keep the paired top/bottom text-protection scrim');
+  assert(code.includes('HomeCinemaLightTokens.readingKnee') && code.includes('HomeCinemaLightTokens.readingInk'),
+    'An authored exposure knee replaces the old early opaque wash');
 }
 assert(hash('Skydown App/Assets.xcassets/SkydownCollectiveHome.imageset/collective-home.jpg') ===
   hash('androidApp/src/main/res/drawable-nodpi/skydown_collective_home.jpg'), 'Same original photograph on both platforms');
 const nativeLight = read('Skydown App/Views/Home/HomeCinemaBackdrop.swift');
 const androidLight = read('androidApp/src/main/java/com/nash/skyos/ui/screen/HomeCinemaBackdrop.kt');
-for (const token of ['warmX', 'warmY', 'coolX', 'coolY', 'radiusScale', 'warmOpacity', 'coolOpacity', 'pressedWarmOpacity', 'pressedCoolOpacity']) {
+for (const token of ['warmX', 'warmY', 'coolX', 'coolY', 'radiusScale', 'warmOpacity', 'coolOpacity', 'pressedWarmOpacity', 'pressedCoolOpacity', 'readingKnee', 'readingInk']) {
   const a = Number(nativeLight.match(new RegExp(`static let ${token}[^=\\n]*= (\\d+(?:\\.\\d+)?)`))?.[1]);
   const b = Number(androidLight.match(new RegExp(`val ${token} = (\\d+(?:\\.\\d+)?)`))?.[1]);
   assert(Number.isFinite(a) && a === b, `Paired directional-light token: ${token}`);

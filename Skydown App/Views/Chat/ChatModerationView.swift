@@ -19,6 +19,8 @@ struct ChatModerationView: View {
     var body: some View {
         NavigationStack {
             List {
+                    SkydownCinemaHorizon(colorScheme: scheme, world: .administration)
+                        .listRowInsets(EdgeInsets()).listRowBackground(Color.clear).listRowSeparator(.hidden)
                     SkydownWorkspaceHeader(section: "Chat · Moderation", title: "Chat-Meldungen",
                         message: "Nur ausdrücklich gemeldete Ausschnitte. Kein Zugriff auf vollständige private Chats.", colorScheme: scheme)
                         .listRowInsets(EdgeInsets()).listRowBackground(Color.clear).listRowSeparator(.hidden)
@@ -42,15 +44,16 @@ struct ChatModerationView: View {
                     Label("Nur ausdrücklich gemeldete Ausschnitte", systemImage: "hand.raised")
                         .font(.footnote).foregroundStyle(.secondary)
                     Picker("Meldungen", selection: $showResolved) {
-                        Text("Offen").tag(false)
+                        Text("Zu prüfen").tag(false)
                         Text("Bearbeitet").tag(true)
                     }.pickerStyle(.segmented)
                 } footer: { Text("Filter beziehen sich auf geladene Meldungen. Kein Zugriff auf vollständige private Chats.") }
                 if let error = store.error {
                     Section {
-                        SkydownStatePanel(title: "Aktion nicht bestätigt",
-                            message: error + "\n\nPrüfe den Serverstand, bevor du ein Prüfergebnis erneut bestätigst.",
-                            colorScheme: scheme, tone: .error)
+                        SkydownStatePanel(title: store.resolutionConfirmed ? "Prüfergebnis gespeichert" : "Aktion nicht bestätigt",
+                            message: store.resolutionConfirmed ? "Die Entscheidung wurde bestätigt. Die Übersicht konnte noch nicht aktualisiert werden. Lade sie erneut; bestätige die Entscheidung nicht nochmals."
+                                : error + "\n\nPrüfe den Serverstand, bevor du ein Prüfergebnis erneut bestätigst.",
+                            colorScheme: scheme, tone: store.resolutionConfirmed ? .warning : .error)
                         Button("Erneut laden") { Task { await store.load() } }
                     }
                 }
@@ -63,11 +66,10 @@ struct ChatModerationView: View {
                     NavigationLink {
                         ChatReportDetailView(store: store, reportID: report.id)
                     } label: {
-                        VStack(alignment: .leading, spacing: 6) {
-                            Text(report.reason).font(.headline).lineLimit(3)
-                            Text(report.createdAt, style: .date).font(.caption).foregroundStyle(.secondary)
-                        }.padding(.vertical, 4)
+                        ChatModerationReportCard(reason: report.reason, status: report.status, date: report.createdAt)
                     }
+                    .listRowBackground(Color.clear).listRowSeparator(.hidden)
+                    .listRowInsets(EdgeInsets(top: 6, leading: 0, bottom: 6, trailing: 0))
                 }
                 if store.cursor != nil {
                     Button("Weitere Meldungen laden") { Task { await store.load(more: true) } }
@@ -96,13 +98,31 @@ private struct ChatReportDetailView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.colorScheme) private var scheme
     @State private var note = ""
-    @State private var decision: String?
+    @State private var decision: ChatModerationDecision?
+    @State private var pendingLeave: ChatWorkspaceLeaveRequest?
+    private var context: ChatWorkspaceContext { .init(id: reportID, accessRevision: store.accessRevision) }
+    private func leave() {
+        endEditing()
+        switch ChatWorkspaceLeaveRequest.outcome(draft: note, busy: store.busy) {
+        case .blocked: return
+        case .leave: dismiss()
+        case .confirmDiscard: pendingLeave = .init(context: context, draft: note)
+        }
+    }
+    private func prepare(_ value: String, report: ChatReport) {
+        endEditing()
+        decision = ChatModerationDecision.prepare(context: context, revision: report.revision,
+            status: report.status, decision: value, note: note, busy: store.busy)
+    }
     private func endEditing() {
         UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
     }
 
     var body: some View {
         Form {
+            SkydownWorkspaceHeader(section: "Chat · Moderation", title: "Meldung prüfen",
+                message: "Nur der eingereichte Ausschnitt ist sichtbar. Eine Sperre betrifft den Chat, nicht Shop oder übrige App.", colorScheme: scheme)
+                .listRowInsets(EdgeInsets()).listRowBackground(Color.clear)
             Section {
                 Label("Prüfen → begründen → bestätigen", systemImage: "checklist")
                     .font(.subheadline.weight(.semibold))
@@ -143,8 +163,9 @@ private struct ChatReportDetailView: View {
                             .font(.caption).foregroundStyle(note.utf16.count > 500 ? AppColors.error(for: scheme) : AppColors.secondaryText(for: scheme))
                         Group {
                             SkydownBrandActionButton(title: "Ohne Kontosperre abschließen", accent: AppColors.accent(for: scheme),
-                                colorScheme: scheme) { endEditing(); decision = "dismiss" }
-                            Button("Chatkonto sperren und abschließen", role: .destructive) { endEditing(); decision = "suspend" }
+                                colorScheme: scheme) { prepare("dismiss", report: report) }
+                            Button("Chatkonto sperren und abschließen", role: .destructive) { prepare("suspend", report: report) }
+                                .frame(minHeight: SkydownActionTokens.minimumTarget)
                         }
                         .disabled(store.busy || note.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || note.utf16.count > 500)
                     } header: {
@@ -153,7 +174,7 @@ private struct ChatReportDetailView: View {
                         Text("Eine Chatkontosperre verhindert neue Kontaktanfragen und Nachrichten dieses Kontos. Shop und übrige App bleiben unverändert. Entsperren benötigt derzeit Support.")
                     }
                 } else {
-                    Section("Abgeschlossen") {
+                    Section(report.status == "resolved" ? "Abgeschlossen" : "Serverstatus prüfen") {
                         SkydownStatePanel(title: report.status == "resolved" ? "Prüfergebnis gespeichert" : "Status prüfen",
                             message: report.status != "resolved" ? "Lade den Serverstand neu, bevor du ein Ergebnis annimmst."
                                 : report.decision == "suspend" ? "Chatkonto gesperrt" : "Ohne Kontosperre abgeschlossen",
@@ -170,18 +191,30 @@ private struct ChatReportDetailView: View {
         .skydownNavigationChrome(colorScheme: scheme)
         .navigationTitle("Meldung prüfen")
         .navigationBarTitleDisplayMode(.inline)
+        .navigationBarBackButtonHidden(true)
+        .interactiveDismissDisabled(store.busy || !note.isEmpty)
+        .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Zurück", action: leave).disabled(store.busy) } }
         .task(id: reportID) { await store.open(id: reportID) }
-        .onChange(of: store.accessRevision) { _, _ in note = ""; decision = nil; dismiss() }
+        .onChange(of: store.accessRevision) { _, _ in note = ""; decision = nil; pendingLeave = nil; dismiss() }
         .confirmationDialog("Prüfergebnis speichern?", isPresented: Binding(
             get: { decision != nil }, set: { if !$0 { decision = nil } }
         ), titleVisibility: .visible) {
-            if let decision, let report = store.detail, report.id == reportID {
-                Button(decision == "suspend" ? "Chatkonto sperren" : "Abschließen",
-                       role: decision == "suspend" ? .destructive : nil) {
-                    Task { if await store.resolve(report: report, decision: decision, note: note) { dismiss() } }
+            if let pending = decision {
+                Button(pending.decision == "suspend" ? "Chatkonto sperren" : "Abschließen",
+                       role: pending.decision == "suspend" ? .destructive : nil) {
+                    let submitted = decision
+                    decision = nil
+                    guard let submitted, let report = store.detail,
+                          submitted.isCurrent(context: context, revision: report.revision, status: report.status, note: note, busy: store.busy),
+                          report.id == reportID else { return }
+                    Task { if await store.resolve(report: report, decision: submitted.decision, note: submitted.note) { note = ""; dismiss() } }
                 }
+                .disabled(store.busy)
             }
             Button("Abbrechen", role: .cancel) { decision = nil }
         }
+        .background(ChatWorkspaceDiscardConfirmation(pending: $pendingLeave, busy: store.busy,
+            canDiscard: { $0.canDiscard(context: context, draft: note, busy: store.busy) },
+            onDiscard: { note = ""; dismiss() }))
     }
 }

@@ -12,9 +12,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.Crossfade
 import androidx.compose.material3.Icon
@@ -24,8 +22,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -33,7 +29,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.res.stringResource
-import coil3.compose.AsyncImage
 import com.nash.skyos.R
 import com.nash.skyos.ui.model.MusicPreviewActivityPresentation
 import com.skydown.shared.model.Track
@@ -69,11 +64,7 @@ fun MusicPreviewSongRow(track: Track, artist: String, requested: Boolean, playin
             onClick = if (preview) onActivate else onOpenOriginal)
         .padding(vertical = 8.dp).heightIn(min = SkydownActionTokens.minimumTarget),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        Box(modifier = Modifier.size(44.dp).clip(RoundedCornerShape(12.dp)), contentAlignment = Alignment.Center) {
-            Icon(Icons.Default.MusicNote, contentDescription = null)
-            AsyncImage(model = track.artworkUrl100, contentDescription = null,
-                contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
-        }
+        MusicArtworkThumbnail(url = track.artworkUrl100, modifier = Modifier.size(44.dp))
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(track.trackName, fontSize = 16.2.sp, fontWeight = FontWeight.SemiBold,
                 maxLines = if (largeText) Int.MAX_VALUE else 2, overflow = TextOverflow.Ellipsis)

@@ -7,15 +7,16 @@
 
 import SwiftUI
 
+/// SKYDOWN Deep: accent and night base come from the SKYDOWN skyline logo (steel / cloud / night).
 struct AppColors {
     static func accent(for colorScheme: ColorScheme) -> Color {
         switch colorScheme {
         case .light:
-            return Color(red: 36/255, green: 70/255, blue: 200/255)
+            return Color(red: 46/255, green: 74/255, blue: 107/255)
         case .dark:
-            return Color(red: 120/255, green: 159/255, blue: 255/255)
+            return Color(red: 159/255, green: 184/255, blue: 207/255)
         @unknown default:
-            return Color(red: 36/255, green: 70/255, blue: 200/255)
+            return Color(red: 46/255, green: 74/255, blue: 107/255)
         }
     }
 
@@ -68,7 +69,7 @@ struct AppColors {
         case .light:
             return Color(red: 246/255, green: 243/255, blue: 238/255)
         case .dark:
-            return Color(red: 5/255, green: 8/255, blue: 17/255)
+            return Color(red: 4/255, green: 6/255, blue: 11/255)
         @unknown default:
             return Color(red: 246/255, green: 243/255, blue: 238/255)
         }

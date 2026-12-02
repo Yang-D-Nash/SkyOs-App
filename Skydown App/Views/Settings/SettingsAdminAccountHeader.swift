@@ -20,6 +20,7 @@ struct SettingsAdminAccountHeader: View {
             }
         }
         .textSelection(.enabled)
+        .background(alignment: .top) { SkydownCinemaHorizon(colorScheme: colorScheme, world: .administration).allowsHitTesting(false) }
     }
 
     @ViewBuilder private var badges: some View {

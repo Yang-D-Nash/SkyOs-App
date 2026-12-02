@@ -1,0 +1,108 @@
+{
+  "schemaVersion": 1,
+  "localDate": "2026-11-07",
+  "timezone": "Europe/Berlin",
+  "verifiedAtUTC": "2026-11-07T00:03:49.612Z",
+  "status": "DEDICATED_IDENTITY_AND_NARROW_GRANTS_CONFIGURED_NOT_ASSIGNED",
+  "releaseApproved": false,
+  "project": "skydown-a6add",
+  "identity": {
+    "accountId": "skyos-apple-status",
+    "displayName": "SkyOS Apple status runtime",
+    "principalSHA256": "d83c6d6a722d63805df7c2133c909966fcac53ba9604c3cdd4779226503b985a",
+    "created": true,
+    "userManagedKeyCount": 0,
+    "ownPolicyBindingCount": 0,
+    "operatorCanActAs": true,
+    "operatorCanGetAccessToken": false,
+    "regionalFunctionAssignments": 0,
+    "regionalInventoryComplete": true
+  },
+  "firestoreRole": {
+    "name": "projects/skydown-a6add/roles/skyosAppleStatusRuntimeV1",
+    "created": true,
+    "stage": "GA",
+    "includedPermissions": [
+      "datastore.databases.get",
+      "datastore.entities.create",
+      "datastore.entities.get",
+      "datastore.entities.update"
+    ],
+    "bindingScope": "project_with_database_condition",
+    "condition": "resource.name == \"projects/skydown-a6add/databases/(default)\"",
+    "sourcePathReviewed": true,
+    "liveDataOperationsPerformed": false,
+    "collectionOrFieldIsolationProvidedByIam": false,
+    "runtimeExecutionVerified": false
+  },
+  "secretBinding": {
+    "secret": "APPLE_STATUS_CREDENTIALS",
+    "role": "roles/secretmanager.secretAccessor",
+    "scope": "single_secret",
+    "payloadRead": false,
+    "versionAdded": false,
+    "versionsObserved": [{"version": "1", "state": "ENABLED"}],
+    "lastVerifiedApplicationEnabled": false,
+    "effectiveRuntimeReadVerified": false
+  },
+  "policyWrites": {
+    "accountCreates": 1,
+    "customRoleCreates": 1,
+    "conditionalProjectBindingAdditions": 1,
+    "secretBindingAdditions": 1,
+    "etagsUsed": true,
+    "existingBindingsPreservedOnReadback": true,
+    "projectAuditConfigsPreservedOnReadback": true,
+    "projectPolicyEtagSHA256": "79d4abbe6e90a9fd74f6a3ab90cbabc98355c4dd60e5941be1843fd9c6af85bb",
+    "secretPolicyEtagSHA256": "efa6897ff47ee0f69461896cc3cfa6206764953e2e8c0c4e683e821c1696aa49",
+    "oldRuntimeGrantsChanged": false,
+    "automaticWriteRetries": 0
+  },
+  "liveFunction": {
+    "name": "syncIosAiSubscriptionStatus",
+    "state": "ACTIVE",
+    "runtime": "nodejs22",
+    "updatedAtUTC": "2026-10-13T20:34:24.660509937Z",
+    "principalSHA256": "36bf9d0b663ee7bdcac166c1e17857a93cc0d854f7f49314c6885b71e3aa5e2e",
+    "newIdentityAssigned": false,
+    "newSecretBound": false,
+    "maxInstances": 20,
+    "localPlannedMaxInstances": 3
+  },
+  "exclusions": {
+    "activationPerformed": false,
+    "deploymentPerformed": false,
+    "installationPerformed": false,
+    "apiEnabled": false,
+    "serviceAccountKeyCreated": false,
+    "serviceAccountImpersonated": false,
+    "jwtGenerated": false,
+    "appleStatusCallsMade": false,
+    "liveCustomerDataReadOrWritten": false,
+    "budgetsChanged": false,
+    "runtimeSourceChanged": false,
+    "functionalTestsRun": false,
+    "emulatorTestsRun": false,
+    "gitCommitCreated": false,
+    "gitPushed": false,
+    "githubActionsStarted": false
+  },
+  "acceptance": {
+    "operatorReadcheckRequest": "apple-provider-readcheck.request.template.json",
+    "operatorReadcheckStatus": "NOT_APPROVED_NOT_RUN",
+    "transactionAnchor": "NOT_SELECTED",
+    "environment": "NOT_SELECTED",
+    "realProviderCasesPrepared": 37,
+    "realProviderCasesRun": 0,
+    "releaseDecision": "NO_GO"
+  },
+  "local": {
+    "branch": "main",
+    "baseCommit": "78b2a29275e2a63de4ac06e35c7755ed6d644fd6",
+    "runtimeSourceFingerprint": "d872fa886f174cb0082bf7b5d89443aa78021d31717964f2695c05409487f7ed",
+    "fingerprintedFiles": 151,
+    "protectedBuild": 10060,
+    "ipaSHA256": "73c5fee84da7a8c4006f97a64f90d23bbf2e4f226a53d72b200ec1890636afb9",
+    "aabSHA256": "9b238f34e5ecfffde438d26b90fa1274afc93a8f4a70025c491e21fec8a0cca5"
+  }
+}

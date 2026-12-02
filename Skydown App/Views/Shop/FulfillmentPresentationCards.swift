@@ -6,11 +6,15 @@ struct FulfillmentContextCard: View {
     @Environment(\.colorScheme) private var scheme
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
+            SkydownCinemaHorizon(colorScheme: scheme, world: .shop)
             SkydownWorkspaceHeader(section: "Shop · Bestellungen",
                 title: AppLocalized.text("fulfillment.context.title", fallback: "Manage fulfillment"),
                 message: AppLocalized.text("fulfillment.context.subtitle", fallback: "Order externally at PODpartner, then document it here. This screen does not order or pay."),
                 colorScheme: scheme, world: .shop)
-            Text(orderID).font(.caption.monospaced()).textSelection(.enabled)
+            Text(AppLocalized.text("orders.scene.reference", fallback: "Order reference"))
+                .font(AppTypography.bodyCaption).foregroundStyle(AppColors.secondaryText(for: scheme))
+                .padding(.horizontal, 16)
+            Text(orderID).font(AppTypography.bodyCaption.monospaced()).textSelection(.enabled)
                 .fixedSize(horizontal: false, vertical: true)
                 .foregroundStyle(AppColors.secondaryText(for: scheme)).padding(.horizontal, 16)
         }

@@ -26,6 +26,16 @@ struct SupportRequestsView: View {
                 .listRowInsets(EdgeInsets()).listRowBackground(Color.clear).listRowSeparator(.hidden)
             Section {
                 Link("Alternativ per E-Mail kontaktieren", destination: URL(string: "mailto:skydownent@gmail.com")!)
+                HStack {
+                    Button("Aktualisieren", systemImage: "arrow.clockwise") { Task { await store.load() } }
+                        .frame(minHeight: SkydownActionTokens.minimumTarget)
+                    Spacer()
+                    if !queue && !assigned {
+                        Button("Neue Anfrage", systemImage: "square.and.pencil") { composing = true }
+                            .frame(minHeight: SkydownActionTokens.minimumTarget)
+                    }
+                }
+                .buttonStyle(.borderless)
             }
             if store.busy || store.error != nil {
                 SupportOperationFeedback(busy: store.busy, error: store.error, colorScheme: scheme,
@@ -48,17 +58,15 @@ struct SupportRequestsView: View {
             Section {
                 Text("Letzte 30 Anfragen, manuell aktualisiert. Nachrichten nach Übernahme; noch keine automatische Aktualisierung, Push- oder Wartezeitgarantie.")
                     .font(.footnote).foregroundStyle(.secondary)
-                Button("Aktualisieren") { Task { await store.load() } }
             }
         }
         .scrollContentBackground(.hidden)
         .background(SkydownScreenBackground(colorScheme: scheme, world: world))
         .skydownNavigationChrome(colorScheme: scheme)
+        .scrollDismissesKeyboard(.interactively)
+        .skydownKeyboardDismissToolbar()
         .navigationTitle(queue ? "Support-Eingang" : (assigned ? "Mir zugewiesen" : "Kontakt & Support"))
         .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            if !queue && !assigned { ToolbarItem(placement: .primaryAction) { Button("Neue Anfrage", systemImage: "square.and.pencil") { composing = true } } }
-        }
         .disabled(store.busy)
         .task { await store.load() }
         .navigationDestination(isPresented: $opening) {

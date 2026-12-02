@@ -32,7 +32,7 @@ struct MerchandiseRowView: View {
             SkydownHaptics.selection()
             onTap(item)
         } label: {
-            Label("Farbe, Größe & Anzahl wählen", systemImage: "slider.horizontal.3")
+            Label(AppLocalized.text("shop.product.choose_options", fallback: "Choose colour, size & quantity"), systemImage: "slider.horizontal.3")
                 .font(AppTypography.buttonLabel)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, minHeight: SkydownLayout.minimumTouchTarget, alignment: .leading)

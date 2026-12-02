@@ -1,5 +1,17 @@
 # Store Console Submission Worksheet
 
+Current local candidate (05.11.2026): **1.0.8 (10060)** on Android and iOS.
+Use [current preparation and blockers](update-1.0.8-10060.md) and the
+[runbook](store-upload-runbook.md) before entering any version/build. The October identity,
+public-state and review examples below are historical, not current console evidence.
+Applebinary 10060 subsequently uploaded successfully on 05.11.2026, processing per uploader;
+no console build assignment, review submission or publication performed. Playupload pending.
+
+Subsequent authorized preparation: processed 10060 assigned to saved 1.0.8 draft after
+cancelling older 1.0.7 release. Reload confirms Prepare for Submission, MANUAL release,
+German update notes and current review notes. Add for Review not clicked; no submission
+or publication. Previous upload-only wording above describes the earlier checkpoint.
+
 Last documentation audit: 2026-10-16 CEST. Candidate-wide device/release acceptance still pending.
 
 Use this worksheet while filling App Store Connect and Google Play Console. It is intentionally

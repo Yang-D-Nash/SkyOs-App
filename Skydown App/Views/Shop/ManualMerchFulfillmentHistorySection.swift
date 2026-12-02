@@ -7,9 +7,11 @@ struct ManualMerchFulfillmentHistorySection: View {
     let message: String?
     let onRefresh: () -> Void
     @Environment(\.colorScheme) private var scheme
+    @State private var isExpanded = false
 
     var body: some View {
             Section("Bearbeitungshistorie") {
+                DisclosureGroup("Gespeicherte Bearbeitung anzeigen", isExpanded: $isExpanded) {
                 if isLoading {
                     SkydownStatePanel(title: "Bearbeitungshistorie wird geladen",
                         message: "Vorhandene Einträge bleiben sichtbar. Es wird keine Bestellung verändert.",
@@ -34,16 +36,11 @@ struct ManualMerchFulfillmentHistorySection: View {
                     .disabled(isLoading)
                 Text("Dokumentiert Eingaben in der App, nicht die tatsächliche Ausführung beim Lieferanten. Änderungen im gleichen Status bleiben ebenfalls nachvollziehbar.")
                     .font(.caption).foregroundStyle(.secondary)
+                }
             }
     }
 
     private func historyStatus(_ value: String) -> String {
-        switch value {
-        case "preparing": return "Vorbereitung"
-        case "ordered": return "Bei PODpartner bestellt"
-        case "shipped": return "Versendet"
-        case "completed": return "Abgeschlossen"
-        default: return "Unbekannter Zustand"
-        }
+        ManualFulfillmentPresentation.title(value)
     }
 }

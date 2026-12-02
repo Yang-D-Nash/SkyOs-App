@@ -1,0 +1,102 @@
+{
+  "schemaVersion": 1,
+  "localDate": "2026-11-07",
+  "timezone": "Europe/Berlin",
+  "verifiedAtUTC": "2026-11-07T00:10:22.383Z",
+  "status": "BLOCKED_NO_OWN_VERIFIED_APPLE_ANCHOR",
+  "releaseApproved": false,
+  "authorization": {
+    "ownVerifiedAnchorSearch": true,
+    "singleAppleReadWithThatAnchor": true,
+    "conditionalOnVerifiedOwnedAnchor": true,
+    "activation": false,
+    "deployment": false,
+    "installation": false,
+    "gitPush": false,
+    "newPurchase": false,
+    "otherUserSearch": false
+  },
+  "ownerResolution": {
+    "source": "canonical_source_owner_fallback_no_live_function_override",
+    "exactAuthLookups": 2,
+    "matchedAccountsPerLookup": 1,
+    "emailVerified": true,
+    "disabled": false,
+    "profileEmailMatches": true,
+    "profileRole": "owner",
+    "identityValuesEmitted": false
+  },
+  "ownFixedDocuments": {
+    "profileHTTP": 200,
+    "canonicalHTTP": 200,
+    "profileAppleProvider": false,
+    "profileOriginalTransactionPresent": false,
+    "profileTransactionPresent": false,
+    "profileKnownAppleEnvironment": false,
+    "canonicalAppleProvider": false,
+    "canonicalOriginalTransactionPresent": false,
+    "canonicalPurchaseReferencePresent": false,
+    "canonicalKnownAppleEnvironment": false,
+    "canonicalServerEventReferencePresent": true,
+    "canonicalAppleProofMarkerPresent": false
+  },
+  "ownHistoricalQuery": {
+    "scope": "users/{verifiedOwnUid}/entitlementEvents only",
+    "providerFilter": "app_store",
+    "fieldProjectionApplied": true,
+    "http": 200,
+    "limit": 10,
+    "documentsReturned": 0,
+    "transactionReferencesFound": 0,
+    "queryLimitReached": false,
+    "collectionGroupScan": false
+  },
+  "fixedPublicConfiguration": {
+    "path": "appConfig/paymentMethods",
+    "fieldMaskApplied": true,
+    "http": 200,
+    "appAppleIdMatches": true,
+    "creatorMonthlyConfigured": true,
+    "studioMonthlyConfigured": true,
+    "actualAppleOfferAvailabilityVerified": false
+  },
+  "execution": {
+    "ownFixedFirestoreDocumentReads": 2,
+    "publicConfigurationDocumentReads": 1,
+    "ownHistoricalQueries": 1,
+    "otherUserDocumentsRead": 0,
+    "secretPayloadReads": 0,
+    "jwtGenerated": false,
+    "appleStatusRequests": 0,
+    "privateKeyFileRead": false,
+    "cloudWrites": 0,
+    "serviceAccountImpersonation": false,
+    "functionalTestSuitesRun": false,
+    "emulatorTestsRun": false,
+    "providerCasesRun": 0
+  },
+  "limitsOfConclusion": [
+    "Only the canonical verified owner account and its bounded server-side sources were checked",
+    "No claim that the owner never purchased; other owned accounts or unpersisted device receipts remain unknown",
+    "No guessed transaction, foreign account, new purchase or fallback provider request attempted",
+    "No new live function/secret/IAM inventory inferred from this anchor search"
+  ],
+  "nextRequiredInput": "Confirm another specific owned app account with an existing Apple test purchase, or separately authorize a controlled sandbox purchase workflow",
+  "local": {
+    "branch": "main",
+    "baseCommit": "78b2a29275e2a63de4ac06e35c7755ed6d644fd6",
+    "runtimeSourceChanged": false,
+    "runtimeSourceFingerprint": "d872fa886f174cb0082bf7b5d89443aa78021d31717964f2695c05409487f7ed",
+    "fingerprintedFiles": 151,
+    "protectedBuild": 10060,
+    "ipaSHA256": "73c5fee84da7a8c4006f97a64f90d23bbf2e4f226a53d72b200ec1890636afb9",
+    "aabSHA256": "9b238f34e5ecfffde438d26b90fa1274afc93a8f4a70025c491e21fec8a0cca5",
+    "gitCommitCreated": false,
+    "gitPushed": false,
+    "githubActionsStarted": false,
+    "installationPerformed": false,
+    "deploymentPerformed": false,
+    "activationPerformed": false,
+    "releaseDecision": "NO_GO"
+  }
+}

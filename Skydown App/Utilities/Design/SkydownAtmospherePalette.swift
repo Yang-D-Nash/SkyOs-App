@@ -99,17 +99,17 @@ struct SkydownAtmosphereGeometry {
 
 /// Shared field strengths; the opaque three-plane base carries the room's identity.
 enum SkydownAtmosphereLighting {
-    static let darkKeyAlpha = 0.40
-    static let lightKeyAlpha = 0.18
-    static let darkRimAlpha = 0.12
-    static let lightRimAlpha = 0.08
-    static let darkArchitectureAlpha = 0.18
-    static let lightArchitectureAlpha = 0.10
-    static let darkHorizonAlpha = 0.12
-    static let lightHorizonAlpha = 0.10
-    static let darkForegroundAlpha = 0.76
-    static let lightForegroundAlpha = 0.42
+    static let darkKeyAlpha = 0.58
+    static let lightKeyAlpha = 0.34
+    static let darkRimAlpha = 0.32
+    static let lightRimAlpha = 0.16
+    static let darkArchitectureAlpha = 0.14
+    static let lightArchitectureAlpha = 0.08
+    static let darkHorizonAlpha = 0.20
+    static let lightHorizonAlpha = 0.14
+    static let darkForegroundAlpha = 0.58
+    static let lightForegroundAlpha = 0.32
     static let horizonBandFraction: CGFloat = 0.14
-    static let darkPerspectiveAlpha = 0.18
-    static let lightPerspectiveAlpha = 0.12
+    static let darkPerspectiveAlpha = 0.34
+    static let lightPerspectiveAlpha = 0.18
 }

@@ -4,6 +4,7 @@ import android.webkit.WebView
 
 /** Best-effort pause of this view only. No reload, seek, global timers or automatic return playback. */
 internal fun WebView.pauseSkydownMediaWhenHidden() {
+    if (isSkydownDisposed()) return
     runCatching { evaluateJavascript("""
         (function() {
           document.querySelectorAll('video,audio').forEach(function(media) { media.pause(); });

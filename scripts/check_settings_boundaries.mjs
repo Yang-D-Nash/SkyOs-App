@@ -4,6 +4,8 @@ import { resolve } from 'node:path';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const components = new Map([
+  ['SettingsManagedAccountControls.swift', 130],
+  ['SettingsManagedReloadAction.swift', 70],
   ['SettingsOwnerControlNote.swift', 40],
   ['SettingsQuotaPlanSelection.swift', 80],
   ['SettingsAdminCapabilities.swift', 60],
@@ -12,7 +14,7 @@ const components = new Map([
   ['SettingsNotificationCard.swift', 100],
   ['SettingsAdminAccountHeader.swift', 80],
   ['NativeAISubscriptionStatusCard.swift', 210],
-  ['AISubscriptionPricingCard.swift', 170],
+  ['StoreProductConfigurationPanel.swift', 100],
   ['PaymentProviderSettingsCard.swift', 130],
   ['StripeBackendSecretsCard.swift', 120],
   ['BankTransferSettingsCard.swift', 130],
@@ -123,10 +125,10 @@ if (/notificationsToggleBinding/.test(settings)) {
 if (validator.split('\n').length > 80 || /^import (SwiftUI|UIKit)\b/m.test(validator)) {
   errors.push('FirebaseManusKeyValidator: keep transport focused and UI independent');
 }
-if (settings.split('\n').length > 5700) errors.push('SettingsView: legacy root must not grow beyond 5700 lines');
+if (settings.split('\n').length > 5570) errors.push('SettingsView: legacy root must not grow beyond 5570 lines');
 const roleGuide = readFileSync(resolve(root, 'androidApp/src/main/java/com/nash/skyos/ui/screen/SettingsRoleGuide.kt'), 'utf8');
 const androidSettings = readFileSync(resolve(root, 'androidApp/src/main/java/com/nash/skyos/ui/screen/SettingsScreen.kt'), 'utf8');
-if (androidSettings.split('\n').length > 5945) errors.push('SettingsScreen: legacy root must not grow beyond 5945 lines');
+if (androidSettings.split('\n').length > 5880) errors.push('SettingsScreen: legacy root must not grow beyond 5880 lines');
 for (const [file, budget] of [
   ['SettingsPaymentProviderCard.kt', 170],
   ['SettingsStripeSecretsCard.kt', 160],
@@ -134,6 +136,8 @@ for (const [file, budget] of [
   ['SettingsBadge.kt', 110],
   ['SettingsToggleRow.kt', 90],
   ['SettingsAdminCapabilities.kt', 70],
+  ['SettingsManagedAccountControls.kt', 130],
+  ['SettingsManagedReloadAction.kt', 70],
   ['SettingsOwnerCommandCenter.kt', 230],
   ['SettingsAppearanceChoice.kt', 120],
   ['SettingsAdminNavigation.kt', 220],

@@ -70,7 +70,13 @@ fun SkydownWorldHeroStage(
                 .fillMaxWidth()
                 .height((if (large) SkydownCinemaTokens.worldPhotoAccessibleHeight
                     else SkydownCinemaTokens.worldPhotoHeight).dp)
-                .align(Alignment.TopCenter),
+                .align(Alignment.TopCenter).skydownCinematicArrival(),
+        )
+        // SKYDOWN Deep: the film world looks through a viewfinder.
+        if (world == SkydownAtmosphereWorld.Video) SkydownCameraHUD(
+            Modifier.fillMaxWidth().height((if (large) SkydownCinemaTokens.worldPhotoAccessibleHeight
+                else SkydownCinemaTokens.worldPhotoHeight).dp).align(Alignment.TopCenter),
+            showsFormat = false,
         )
         Column(
             modifier = Modifier
@@ -111,6 +117,7 @@ fun SkydownWorldHeroStage(
                         ),
                     )
                 }
+                SkydownCinemaHorizon(world = world)
                 if (shouldShowEyebrow) {
                     Text(
                         text = eyebrow.uppercase(),

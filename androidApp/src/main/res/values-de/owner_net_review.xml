@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="owner_net_title">Apple-Nettoerlöse</string>
+    <string name="owner_net_intro">Prüfe gemeldete Erlöse, bevor du einen Finanzierungspool freigibst. Dabei erhält noch kein Kunde Guthaben.</string>
+    <string name="owner_net_owner_only">Nur der Owner kann diese Nachweise öffnen.</string>
+    <string name="owner_net_reload">Berichte neu laden</string>
+    <string name="owner_net_scope">Bis zu 10 aktuelle Berichte. Aktualisierung nur beim Neuladen.</string>
+    <string name="owner_net_empty">Keine importierten Berichte in dieser Abfrage.</string>
+    <string name="owner_net_unavailable">Noch nicht angebunden</string>
+    <string name="owner_net_unavailable_body">Nur lokal vorbereitet. Es wurden keine Erlöse oder Auszahlungen geprüft. Die Freigabe bleibt deaktiviert.</string>
+    <string name="owner_net_failed">Laden nicht möglich</string>
+    <string name="owner_net_failed_body">Prüfe Zugriff und Verbindung. Der Fehler bedeutet nicht, dass keine Berichte vorhanden sind.</string>
+    <string name="owner_net_needs_check">Ergebnis erst prüfen</string>
+    <string name="owner_net_needs_check_body">Die Freigabe könnte gespeichert worden sein. Prüfe den Bericht vor einer weiteren Aktion erneut. Keine automatische Wiederholung.</string>
+    <string name="owner_net_confirmed">Poolfreigabe bestätigt</string>
+    <string name="owner_net_confirmed_body">Der Server hat den Pool bestätigt. Es wurde weder Kundenguthaben vergeben noch ein Budget erhöht.</string>
+    <string name="owner_net_checking">Serverstand wird geprüft</string>
+    <string name="owner_net_wait">Bitte warten. Wiederhole diese Aktion nicht.</string>
+    <string name="owner_net_pooled">Ich genehmige die gemeinsame Finanzierung verifizierter Käufe, keine Zuordnung von Einzelerlösen.</string>
+    <string name="owner_net_not_payout">Mir ist klar, dass gemeldetes Netto kein bestätigter Bankeingang ist.</string>
+    <string name="owner_net_approve">Finanzierungspool freigeben</string>
+    <string name="owner_net_confirm">Diesen Finanzierungspool freigeben?</string>
+    <string name="owner_net_confirm_body">Keine Kundengutschrift. Keine Budgeterhöhung. Der Server prüft genau diesen Bericht und diese Regeln erneut.</string>
+    <string name="owner_net_not_bank">Gemeldete Erlöse · kein Bankeingang oder Gewinn</string>
+    <string name="owner_net_blocked">Freigabe gesperrt</string>
+    <string name="owner_net_already">Pool bereits freigegeben</string>
+    <string name="owner_net_net">Gemeldetes EUR-Netto</string>
+    <string name="owner_net_reserve">Berichtsreserve</string>
+    <string name="owner_net_limit">Poollimit</string>
+    <string name="owner_net_allocated">Bereits zugeteilt</string>
+    <string name="owner_net_remaining">Noch nicht zugeteilt</string>
+    <string name="owner_net_new_until">Quellenfrist für neue Zuteilungen</string>
+    <string name="owner_net_details">Produkte und Quellnachweise</string>
+    <string name="owner_net_unknown">Nicht verfügbar</string>
+    <string name="owner_net_reason_old">Die Quelle ist für neue Zuteilungen zu alt oder ihr Fiskaldatum ist ungültig.</string>
+    <string name="owner_net_reason_net">Das geprüfte EUR-Netto deckt die erforderliche Reserve nicht.</string>
+    <string name="owner_net_reason_claimed">Diese Fiskalquelle wurde bereits verwendet. Erst abstimmen, keinen weiteren Pool anlegen.</string>
+    <string name="owner_net_reason_policy">Finanzierungs- oder KI-Regeln fehlen, sind inaktiv oder nicht geprüft.</string>
+    <string name="owner_net_reason_review">Quelle oder Regeln erfordern eine Prüfung. Es werden keine Mittel freigegeben.</string>
+    <string name="owner_net_expired">Prüfstand abgelaufen</string>
+    <string name="owner_net_expired_body">Prüfe diesen Bericht vor der Freigabe erneut. Es wurde nichts übermittelt.</string>
+</resources>

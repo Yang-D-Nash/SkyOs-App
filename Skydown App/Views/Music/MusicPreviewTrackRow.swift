@@ -1,5 +1,4 @@
 import SwiftUI
-
 /// Playback presentation only. The feature owns the audio manager and request state.
 struct MusicPreviewTrackRow: View {
     let title: String
@@ -15,6 +14,8 @@ struct MusicPreviewTrackRow: View {
     var relatedVideoCount = 0
     var onOpenRelatedVideo: (() -> Void)? = nil
     var relatedVideoItems: [SkydownYouTubeVideoItem] = []
+    var relatedVideoSelection = ArtistVideoSelection()
+    var relatedVideoWindow: Binding<MusicRelatedVideoWindow>? = nil
     var onSelectRelatedVideo: ((SkydownYouTubeVideoItem) -> Void)? = nil
     var isPaused = false
     var animatesLayout = true
@@ -49,7 +50,6 @@ struct MusicPreviewTrackRow: View {
         .resolve(requested: isRequested, playing: isPlaying, paused: isPaused, failed: needsRetry)
     }
     private var actionSymbol: String { activity.actionSymbol(hasPreview: hasPreview, hasOriginal: onOpenOriginal != nil) }
-
     var body: some View {
         VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingNano) {
             Button(action: { if hasPreview { onActivate() } else { onOpenOriginal?() } }) {
@@ -96,8 +96,9 @@ struct MusicPreviewTrackRow: View {
             .accessibilityLabel([title, collection, status].compactMap { $0 }.joined(separator: ", "))
             .accessibilityHint(actionTitle)
             if relatedVideoCount > 0, let onOpenRelatedVideo {
-                if relatedVideoItems.count > 1, let onSelectRelatedVideo {
-                    MusicRelatedVideoPicker(items: relatedVideoItems, onSelect: onSelectRelatedVideo)
+                if !relatedVideoItems.isEmpty, let onSelectRelatedVideo {
+                    MusicRelatedVideoPicker(items: relatedVideoItems, selection: relatedVideoSelection,
+                        retainedWindow: relatedVideoWindow, onSelect: onSelectRelatedVideo)
                 } else {
                     Button(action: onOpenRelatedVideo) { relatedVideoLabel }
                     .buttonStyle(SkydownTactileButtonStyle())

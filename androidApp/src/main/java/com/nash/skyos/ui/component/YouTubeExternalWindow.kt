@@ -41,7 +41,8 @@ internal class YouTubeExternalWindow(private val open: (String) -> Unit) : WebCh
                     if (url != "about:blank") resolve(view, url)
                 }
                 override fun onRenderProcessGone(view: WebView?, detail: RenderProcessGoneDetail?): Boolean {
-                    close()
+                    if (pending === view) pending = null
+                    view?.disposeSkydownWebView(rendererGone = true)
                     return true
                 }
             }

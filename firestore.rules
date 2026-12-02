@@ -1143,6 +1143,38 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // Street Set uses a single private career document per SKYDOWN account.
+    match /users/{uid}/streetSet/{slot} {
+      function canAccessCareer() {
+        let lifecycle = /databases/$(database)/documents/accountCommerceLifecycle/$(uid);
+        return slot == "career" && isSelf(uid) && currentUserDocExists()
+          && (!exists(lifecycle) || get(lifecycle).data.status == "active");
+      }
+
+      function validCareer(data) {
+        let fields = ["version", "revision", "season", "venue", "cornerWins", "clubWins",
+          "roofWins", "fans", "previousFans", "cashCents", "finale"];
+        return data.keys().hasOnly(fields) && data.keys().hasAll(fields)
+          && data.version == 1
+          && data.revision is int && data.revision > 0 && data.revision <= 1000000000
+          && data.season is int && data.season >= 1 && data.season <= 100000
+          && data.venue is int && data.venue >= 1 && data.venue <= 3
+          && data.cornerWins is int && data.cornerWins >= 0 && data.cornerWins <= 1000000
+          && data.clubWins is int && data.clubWins >= 0 && data.clubWins <= 1000000
+          && data.roofWins is int && data.roofWins >= 0 && data.roofWins <= 1000000
+          && data.fans is int && data.fans >= 0 && data.fans <= 100000000
+          && data.previousFans is int && data.previousFans >= 0 && data.previousFans <= 100000000
+          && data.cashCents is int && data.cashCents >= 0 && data.cashCents <= 100000000000000000
+          && data.finale is int && (data.finale == 0 || (data.finale == 1 && data.venue == 3));
+      }
+
+      allow get: if canAccessCareer();
+      allow create: if canAccessCareer() && regularUserWriteAllowed() && validCareer(request.resource.data)
+        && request.resource.data.revision == 1;
+      allow update: if canAccessCareer() && regularUserWriteAllowed() && validCareer(request.resource.data)
+        && request.resource.data.revision == resource.data.revision + 1;
+    }
+
     match /users/{uid}/texts/{textId} {
       allow read: if isSelf(uid) || isOwner();
       allow create, update, delete: if (isSelf(uid) && regularUserWriteAllowed()) || ownerAccountWriteAllowed(uid);
@@ -1175,6 +1207,26 @@ service cloud.firestore {
       allow read: if isSelf(uid) || isOwner();
       allow create, update, delete: if false;
     }
+
+    // Financial allocations/terms are server-only, including for the owner's client.
+    match /users/{uid}/aiPaidContracts/{id} { allow read, write: if false; }
+    match /users/{uid}/aiPaidTerms/{id} { allow read, write: if false; }
+    match /users/{uid}/aiPaidTermBudgets/{id} { allow read, write: if false; }
+    match /users/{uid}/aiPaidFunding/{id} { allow read, write: if false; }
+    match /aiFundingReceiptClaims/{id} { allow read, write: if false; }
+    match /aiFundingEvidenceClaims/{id} { allow read, write: if false; }
+    match /storeNetImportAttempts/{id} { allow read, write: if false; }
+    match /storeNetImportBudgets/{id} { allow read, write: if false; }
+    match /storeProceedsReports/{id} { allow read, write: if false; }
+    match /storeProceedsReportVersions/{id} { allow read, write: if false; }
+    match /storeProceedsReportGates/{id} { allow read, write: if false; }
+    match /appleNetAllocationReports/{id} { allow read, write: if false; }
+    match /appleNetAllocationCohorts/{id} { allow read, write: if false; }
+    match /appleNetAllocationApprovals/{id} { allow read, write: if false; }
+    match /appleNetAllocations/{id} { allow read, write: if false; }
+    match /appleNetAllocationRequests/{id} { allow read, write: if false; }
+    match /appleNetAllocationPeriodClaims/{id} { allow read, write: if false; }
+    match /aiRequestAdmissions/{id} { allow read, write: if false; }
 
     match /users/{uid}/entitlementEvents/{eventId} {
       allow read: if isSelf(uid) || isOwner();
@@ -1322,13 +1374,29 @@ service cloud.firestore {
     }
 
     match /merchandise/{itemId} {
+      function validCategoryReference() {
+        let data = request.resource.data;
+        let id = data.get('categoryId', '');
+        let reassigned = !exists(/databases/$(database)/documents/merchandise/$(itemId))
+          || id != resource.data.get('categoryId', '')
+          || (data.get('isVisibleInApp', false) == true && resource.data.get('isVisibleInApp', false) != true);
+        return id is string && id.size() <= 200 && (id == '' || (
+          id.matches('^[^/]+$')
+          && existsAfter(/databases/$(database)/documents/merchCategories/$(id))
+          && (!reassigned || data.get('isVisibleInApp', false) != true
+            || getAfter(/databases/$(database)/documents/merchCategories/$(id)).data.get('isVisibleInApp', true) == true)
+        ));
+      }
       allow read: if true;
-      allow create, update, delete: if isOwner();
+      allow create, update: if isOwner() && validCategoryReference();
+      allow delete: if isOwner();
     }
 
     match /merchCategories/{categoryId} {
       allow read: if true;
-      allow create, update, delete: if isOwner();
+      allow create, update: if isOwner();
+      // Soft visibility changes retain references, including concurrent product assignments.
+      allow delete: if false;
     }
 
     match /merchandiseCosts/{itemId} {
@@ -1348,6 +1416,17 @@ service cloud.firestore {
     match /accountCommerceLifecycle/{uid} {
       allow read, write: if false;
     }
+
+    // Server-owned admission shared by all subscription providers. Not an entitlement.
+    match /aiSubscriptionPurchaseGates/{uid} {
+      allow read, write: if false;
+    }
+
+    // Server-only Google account binding, RTDN leases/deduplication and API allowances.
+    match /playSubscriptionAccounts/{accountHash} { allow read, write: if false; }
+    match /googlePlayRtdnEvents/{eventId} { allow read, write: if false; }
+    match /googlePlayRtdnTokens/{tokenHash} { allow read, write: if false; }
+    match /googlePlayRtdnBudgets/{day} { allow read, write: if false; }
 
     // Verified billing events needing reconciliation; never editable by clients.
     match /aiSubscriptionReview/{eventId} {

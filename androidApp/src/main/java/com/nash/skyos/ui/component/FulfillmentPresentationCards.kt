@@ -19,9 +19,12 @@ import com.nash.skyos.R
 fun FulfillmentContextCard(orderID: String) {
     val scheme = MaterialTheme.colorScheme
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        SkydownCinemaHorizon(world = SkydownAtmosphereWorld.Shop)
         SkydownWorkspaceHeader(section = "Shop · Bestellungen", title = stringResource(R.string.fulfillment_context_title),
             message = stringResource(R.string.fulfillment_context_subtitle), world = SkydownAtmosphereWorld.Shop)
-        SelectionContainer { Text(orderID, style = MaterialTheme.typography.labelMedium, fontFamily = FontFamily.Monospace,
+        Text(stringResource(R.string.orders_scene_reference), style = com.nash.skyos.ui.theme.SkydownBodyCaptionTextStyle,
+            color = scheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 16.dp))
+        SelectionContainer { Text(orderID, style = com.nash.skyos.ui.theme.SkydownBodyCaptionTextStyle, fontFamily = FontFamily.Monospace,
             color = scheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 16.dp)) }
     }
 }

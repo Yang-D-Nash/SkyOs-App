@@ -46,15 +46,18 @@ assert(googleRail.includes('constraints.hasBoundedWidth') && googleRail.includes
 const appleControls = read(ios + 'Views/Music/VideoCatalogControls.swift');
 const googleBrowser = read(ui + 'component/VideoCatalogBrowser.kt');
 assert(appleRail.includes('selection = id; onSelect?()') && appleControls.includes('onSelect: onBrowseRequested') &&
-  read(ios + 'Views/Music/VideoHubView.swift').includes('onBrowseRequested: { clipPage = 0; showsClipSelection = true }'),
-  'Re-selecting the current category also reveals its results, without requiring a changed query or autoplay');
+  read(ios + 'Views/Music/VideoHubView.swift').includes('onBrowseRequested: { showsClipSelection = true }') &&
+  googleBrowser.includes('if (category != it) page = 0') && googleBrowser.includes('showsClips = true'),
+  'Re-selecting the current category reveals its results again without resetting the page or starting playback');
+assert(googleBrowser.includes('SkydownResetOnRealChange(') && !/LaunchedEffect\(query, format/.test(googleBrowser),
+  'Android keeps the result page when the catalogue item re-enters composition; only real filter changes reset it');
 assert(appleControls.includes('if !songs.isEmpty || !query.songID.isEmpty') &&
   googleBrowser.includes('if (songs.isNotEmpty() || song.isNotEmpty())'),
   'An active song filter remains inspectable when its entire option list disappears');
 assert(appleControls.includes('video.catalog.filter_unavailable') && appleControls.includes('.tag(selection.wrappedValue)') &&
   googleBrowser.includes('video_catalog_filter_unavailable') && googleBrowser.includes('options.none { it.first == value }'),
   'Unavailable saved values stay truthful instead of being labeled All');
-assert(googleBrowser.includes('query = it; showResults()') && googleBrowser.includes('category = it; showResults()') &&
+assert(googleBrowser.includes('query = it; showResults()') && googleBrowser.includes('category = it') &&
   googleBrowser.includes('playerContent()') && googleBrowser.includes('if (videos.isNotEmpty())'),
   'Actual search/filter actions reveal results; loading/empty player feedback remains independent');
 for (const source of [read(ios + 'Views/Music/VideoCatalogSummary.swift'), read(ui + 'component/VideoCatalogSummary.kt')]) {
@@ -62,11 +65,12 @@ for (const source of [read(ios + 'Views/Music/VideoCatalogSummary.swift'), read(
   assert(!/Firebase|Firestore|URLSession|Timer|Task\.sleep|delay\(|\.confirmation|Cue.Confirmation/.test(source));
 }
 for (const [path, selected, horizon] of [
-  [ios + 'Views/Music/ArtistPageWorldHero.swift', 'typeSize >= .xxLarge || availableWidth < 360', 'kind: .horizon'],
-  [ui + 'screen/ArtistPageWorldHero.kt', 'maxWidth < 360.dp || LocalDensity.current.fontScale >= 1.3f', 'SkydownLottieCue.Horizon'],
+  [ios + 'Views/Music/ArtistPageWorldHero.swift', 'typeSize >= .xxLarge || availableWidth < 360', 'SkydownCinemaHorizon('],
+  [ui + 'screen/ArtistPageWorldHero.kt', 'maxWidth < 360.dp || LocalDensity.current.fontScale >= 1.3f', 'SkydownCinemaHorizon('],
 ]) {
   const source = read(path);
   assert(source.includes(selected) && source.includes(horizon), 'Artist identity adapts before names are squeezed');
+  assert(!source.includes('SkydownLottieAccent('), 'One scene seam, not a second decorative horizon above the identity');
 }
 assert(read(ios + 'Views/Music/StudioServiceMenu.swift').includes('studio.services.instructions') &&
   read(ui + 'screen/NicmaHubUi.kt').includes('studio_services_instructions') &&

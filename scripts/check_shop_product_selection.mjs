@@ -97,8 +97,14 @@ const androidAdd = between(shopModel, 'fun addSelectionToCart(', '\n    fun refr
 assert(androidAdd.includes('allItems.singleOrNull { it.id == item.id }') &&
   androidAdd.includes('filterVisibleItems(allItems,') && androidAdd.includes('isAdmin = AppContainer.currentUser.value?.isPlatformOwner == true') &&
   precedes(androidAdd, 'MerchProductOptions.samePurchaseSource(item, currentItem)', 'AppCartStore.commitAddition(uid)') &&
-  precedes(androidAdd, 'AppSessionStore.sessionGeneration.value != expectedSessionGeneration', 'AppCartStore.commitAddition(uid)') &&
+  precedes(androidAdd, 'requireCartSelectionSession(uid, expectedAccountID, expectedSessionGeneration)', 'AppCartStore.commitAddition(uid)') &&
   androidAdd.includes('item = currentItem'), 'Android addition rejects stale/ambiguous/hidden snapshots and former account epochs without another read');
+const cartSession = between(shopModel, 'private fun requireCartSelectionSession(', '\n    fun addSelectionToCart(');
+assert(cartSession.includes('uid != expectedAccountID') && cartSession.includes('AppContainer.currentUser.value?.id != expectedAccountID') &&
+  cartSession.includes('AppSessionStore.sessionGeneration.value != expectedSessionGeneration') &&
+  cartSession.includes('throw MerchCartSelectionFailure(MerchCartBlocker.STATE_CHANGED)') &&
+  androidAdd.split('requireCartSelectionSession(uid, expectedAccountID, expectedSessionGeneration)').length === 3,
+  'The shared session assertion retains identity/epoch checks before and inside the cart commit');
 assert(shop.includes('val detailAccountID = currentUser?.id') && shop.includes('val detailSessionGeneration = sessionGeneration') &&
   shop.includes('expectedAccountID = detailAccountID') && shop.includes('expectedSessionGeneration = detailSessionGeneration') &&
   shop.includes('AppSessionStore.sessionGeneration.value == sessionGeneration') &&

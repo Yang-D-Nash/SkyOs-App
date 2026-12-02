@@ -6,6 +6,8 @@ struct ArtistVideoCatalogPresentation: Equatable {
     var category = ""
     var visibleCount = 6
     var unavailableVideoTitle: String?
+    var selection = ArtistVideoSelection()
+    var relatedWindows: [String: MusicRelatedVideoWindow] = [:]
 
     mutating func enter(artistPageID: String) {
         guard self.artistPageID != artistPageID else { return }

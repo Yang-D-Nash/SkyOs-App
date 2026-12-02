@@ -1,9 +1,10 @@
 "use strict";
 const {paidAiWindow,evaluatePaidAiReservation,paidRequestKey} = require('./paid-ai-policy');
+const {prepareAllocation} = require('./paid-ai-allocation-store');
 
 /** Prepare all reads first; commit into the same transaction as the existing daily/global counters. */
-async function preparePaidAiReservation({transaction,firestore,uid,request,enabled,now}) {
-  if (enabled !== true) return {allowed:true,disabled:true,commit() {}};
+async function preparePaidAiReservation({transaction,firestore,uid,request,enabled,now,requireFunding=false}) {
+  if (enabled !== true) return requireFunding ? {allowed:false,reason:'paid_policy_not_enabled'} : {allowed:true,disabled:true,commit() {}};
   const policyRef = firestore.doc('adminConfig/aiPaidPolicy');
   const entitlementRef = firestore.doc(`users/${uid}/entitlements/ai`);
   const lifecycleRef = firestore.doc(`accountCommerceLifecycle/${uid}`);
@@ -13,6 +14,12 @@ async function preparePaidAiReservation({transaction,firestore,uid,request,enabl
     return {allowed:false,reason:'paid_account_unavailable'};
   if (!config.exists || config.data().enabled !== true) return {allowed:false,reason:'paid_policy_not_enabled'};
   const state = entitlement.data() || {};
+  if (config.data().schemaVersion === 2) {
+    if (typeof request.requestId !== 'string' || !/^[a-zA-Z0-9_.:-]{1,120}$/.test(request.requestId))
+      return {allowed:false,reason:'paid_request_invalid'};
+    return prepareAllocation({transaction,firestore,uid,request,policy:config.data(),entitlement:state,now,requireFunding});
+  }
+  if (requireFunding) return {allowed:false,reason:'paid_funding_requires_schema2'};
   const window = paidAiWindow(state,now);
   if (!window) return {allowed:false,reason:'paid_period_unverified'};
   if (typeof request.requestId !== 'string' || !/^[a-zA-Z0-9_.:-]{1,120}$/.test(request.requestId))

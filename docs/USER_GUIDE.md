@@ -1,6 +1,6 @@
 # SkyOS User Guide
 
-Documented local source: **1 November 2026**. This guide describes the current native iOS/Android implementation, not a claim that every feature is enabled in the public store build. An earlier `1.0.7 (10059)` was installed on the owner's iPhone; later interaction and hygiene changes were not installed by those passes. Installation, server rollout and store release are separate decisions. See the [current UX checkpoint](design/CONSUMER_SPATIAL_UX_2026-11-01.md) and [verification record](preupdate-hygiene-2026-11-01.md).
+Current edition: **6 November 2026**. The newly maintained guides are [Deutsch](handbooks/de/nutzung.md) and [English](handbooks/en/user.md), with separate [AI/Agent/workflow guidance](handbooks/README.md) and downloadable PDFs. The detailed older overview below remains for existing links, not as the current release certificate. [Release gates and actual evidence](release/company-release-dossier-2026-11-06.md) remain open; no installation or public rollout is implied.
 
 SkyOS is designed to feel like a calm operating surface for creator work. Most users should be able to move through Home, AI, Music, Profile, Membership, Settings, Shop, Orders, and Support without needing internal product knowledge.
 

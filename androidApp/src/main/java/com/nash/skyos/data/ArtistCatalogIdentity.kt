@@ -39,11 +39,13 @@ object ArtistCatalogIdentity {
 
     /** A regular legacy save keeps the field absent. Existing raw prefix is never normalized or truncated. */
     fun preserving(previous: String, stored: List<String>?, desired: String): List<String>? {
-        if (stored != null && !validPreserved(stored)) throw ArtistCatalogIdentityFailure.Invalid
         val baseline = previous.trim()
         val next = desired.trim()
+        if (stored != null && !validPreserved(stored) ||
+            baseline != next && (!validPreserved(listOf(baseline)) || !validPreserved(listOf(next)))) {
+            throw ArtistCatalogIdentityFailure.Invalid
+        }
         if (baseline == next) return stored
-        if (!validPreserved(listOf(baseline)) || !validPreserved(listOf(next))) throw ArtistCatalogIdentityFailure.Invalid
         val result = stored.orEmpty().toMutableList()
         for (name in listOf(baseline, next)) if (result.none { key(it) == key(name) }) result += name
         if (result.size > maximumNames) throw ArtistCatalogIdentityFailure.Full

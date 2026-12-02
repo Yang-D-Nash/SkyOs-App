@@ -4,17 +4,21 @@ import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.ListenerRegistration
 
 data class AiMembershipRuntimeConfig(
+    val enabled: Boolean = false,
     val androidProMonthlySku: String = "",
     val androidProYearlySku: String = "",
     val androidCreatorMonthlySku: String = "",
     val androidCreatorYearlySku: String = "",
-    val annualDiscountCopy: String = "Mit Jahresplan sparst du und bleibst im Flow.",
+    val annualDiscountCopy: String = "Abrechnung für die gewählte Laufzeit. Maßgeblich sind die Storepreise.",
     val planOrder: List<String> = listOf("free", "pro", "creator"),
     val defaultAnnualToggle: Boolean = false,
     val highlightedPlan: String = "creator",
     val warningThresholdPercent: Int = 70,
     val criticalThresholdPercent: Int = 90,
-)
+) {
+    val canSell: Boolean get() = com.nash.skyos.model.MembershipFlowPolicy.canSell(enabled, listOf(androidProMonthlySku, androidCreatorMonthlySku)) &&
+        com.nash.skyos.model.MembershipFlowPolicy.separatePlans(listOf(androidProMonthlySku, androidProYearlySku), listOf(androidCreatorMonthlySku, androidCreatorYearlySku))
+}
 
 class AiMembershipRuntimeConfigRepository(
     private val firestore: FirebaseFirestore = FirebaseFirestore.getInstance(),
@@ -40,11 +44,12 @@ private fun Map<String, Any>.toMembershipRuntimeConfig(): AiMembershipRuntimeCon
         ?: listOf("free", "pro", "creator")
 
     return AiMembershipRuntimeConfig(
+        enabled = bool("enabled", false),
         androidProMonthlySku = string("androidCreatorProductId", ""),
         androidProYearlySku = string("androidCreatorYearlyProductId", ""),
         androidCreatorMonthlySku = string("androidStudioProductId", ""),
         androidCreatorYearlySku = string("androidStudioYearlyProductId", ""),
-        annualDiscountCopy = string("annualDiscountCopy", "Mit Jahresplan sparst du und bleibst im Flow."),
+        annualDiscountCopy = string("annualDiscountCopy", "Abrechnung für die gewählte Laufzeit. Maßgeblich sind die Storepreise."),
         planOrder = planOrder,
         defaultAnnualToggle = bool("defaultAnnualToggle", false),
         highlightedPlan = string("highlightedPlan", "creator").lowercase(),

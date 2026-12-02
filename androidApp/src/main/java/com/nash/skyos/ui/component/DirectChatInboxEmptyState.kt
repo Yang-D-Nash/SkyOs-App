@@ -6,6 +6,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
+import com.nash.skyos.R
 import com.nash.skyos.ui.model.DirectChatInboxPresentation
 
 /** Describes the loaded window; no global count, auto-fetch or fabricated presence. */
@@ -13,17 +15,17 @@ import com.nash.skyos.ui.model.DirectChatInboxPresentation
 internal fun DirectChatInboxEmptyState(mode: DirectChatInboxPresentation, hasMore: Boolean, canCompose: Boolean,
     onClearSearch: () -> Unit, onCompose: () -> Unit) {
     val title = when (mode) {
-        DirectChatInboxPresentation.Working -> "Chatvorgang wird bearbeitet"
-        DirectChatInboxPresentation.Unavailable -> "Chatübersicht prüfen"
-        DirectChatInboxPresentation.NoResults -> "Kein passender Chat in dieser Ansicht"
-        DirectChatInboxPresentation.Empty -> "Hier sind noch keine Gespräche"
+        DirectChatInboxPresentation.Working -> stringResource(R.string.chat_inbox_working)
+        DirectChatInboxPresentation.Unavailable -> stringResource(R.string.chat_inbox_unavailable)
+        DirectChatInboxPresentation.NoResults -> stringResource(R.string.chat_inbox_no_results)
+        DirectChatInboxPresentation.Empty -> stringResource(R.string.chat_inbox_empty)
     }
-    val more = if (hasMore) " Weitere Chats kannst du unten bewusst laden." else ""
+    val more = if (hasMore) " " + stringResource(R.string.chat_inbox_more_body) else ""
     val message = when (mode) {
-        DirectChatInboxPresentation.Working -> "Bitte warte auf die Rückmeldung und löse die Aktion nicht mehrfach aus."
-        DirectChatInboxPresentation.Unavailable -> "Prüfe den Hinweis über dieser Übersicht. Die geladene Ansicht ist leer; eine vollständige Aktualisierung ist damit nicht bestätigt."
-        DirectChatInboxPresentation.NoResults -> "Die Suche umfasst nur die bereits geladenen Chats. Passe den Namen an oder lösche den Suchtext." + more
-        DirectChatInboxPresentation.Empty -> "Starte mit einem exakten Chatnamen. Neue Kontakte erscheinen zuerst als Anfrage." + more
+        DirectChatInboxPresentation.Working -> stringResource(R.string.chat_inbox_working_body)
+        DirectChatInboxPresentation.Unavailable -> stringResource(R.string.chat_inbox_unavailable_body)
+        DirectChatInboxPresentation.NoResults -> stringResource(R.string.chat_inbox_search_body) + more
+        DirectChatInboxPresentation.Empty -> stringResource(R.string.chat_inbox_empty_body) + more
     }
     val cue = when (mode) {
         DirectChatInboxPresentation.Working -> SkydownLottieCue.Pending
@@ -36,7 +38,8 @@ internal fun DirectChatInboxEmptyState(mode: DirectChatInboxPresentation, hasMor
         SkydownPremiumStatePanel(title = title, body = message,
             loading = mode == DirectChatInboxPresentation.Working,
             tone = if (mode == DirectChatInboxPresentation.Unavailable) SkydownFeedbackTone.Error else SkydownFeedbackTone.Neutral,
-            actionLabel = if (mode.canClearSearch) "Suchtext löschen" else if (mode.canCompose(canCompose)) "Mit Chatnamen starten" else null,
+            actionLabel = if (mode.canClearSearch) stringResource(R.string.chat_inbox_clear_search)
+                else if (mode.canCompose(canCompose)) stringResource(R.string.chat_inbox_start) else null,
             onAction = if (mode.canClearSearch) onClearSearch else if (mode.canCompose(canCompose)) onCompose else null,
             activityIndicator = if (mode == DirectChatInboxPresentation.Working) indicator else null,
             statusIndicator = if (mode == DirectChatInboxPresentation.Working) null else indicator)

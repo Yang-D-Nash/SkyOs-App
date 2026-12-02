@@ -372,13 +372,31 @@ struct MainTabView: View {
                 .tabItem { Label(localized("tabs.tools", "AI"), systemImage: "sparkles") }
                 .tag(MainTab.tools)
             }
+            // SKYDOWN Deep: on iPhone the reel below replaces the system tab bar.
             .skydownTabBarChrome(
                 colorScheme: currentScheme,
                 accent: selectedTabAccent,
-                isVisible: selectedTab != .tools || SkydownPlatform.isDesktop
+                isVisible: SkydownPlatform.isDesktop
             )
         }
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            if !SkydownPlatform.isDesktop && selectedTab != .tools {
+                SkydownReelNavigation(items: reelItems, selection: selectedTabBinding, colorScheme: currentScheme)
+            }
+        }
+        .skydownCutTransition(trigger: selectedTab)
         .skydownSelectionFeedback(trigger: selectedTab)
+    }
+
+    /// Same worlds and order as the TabView; media worlds follow the review-compliance flag.
+    private var reelItems: [SkydownReelItem<MainTab>] {
+        let showsMedia = !AppleReviewCompliance.hidesThirdPartyMediaSurfaces
+        var items = [SkydownReelItem(id: MainTab.merch, title: localized("tabs.merch", "Merch"))]
+        if showsMedia { items.append(SkydownReelItem(id: .zweizwei, title: localized("tabs.music", "Music"))) }
+        items.append(SkydownReelItem(id: .hub, title: localized("tabs.home", "Home")))
+        if showsMedia { items.append(SkydownReelItem(id: .skydown, title: localized("tabs.videos", "Videos"))) }
+        items.append(SkydownReelItem(id: .tools, title: localized("tabs.tools", "AI")))
+        return items
     }
 
     private var selectedTabBinding: Binding<MainTab> {
@@ -1218,8 +1236,7 @@ private struct AIHubView: View {
                 isLoadingProducts: aiSubscriptionStore.isLoadingProducts,
                 isSyncing: aiSubscriptionStore.isSyncing,
                 activePurchasePlan: aiSubscriptionStore.activePurchasePlan,
-                creatorProduct: aiSubscriptionStore.product(for: .creator),
-                studioProduct: aiSubscriptionStore.product(for: .studio),
+                products: aiSubscriptionStore.products, selectedPeriod: aiSubscriptionStore.selectedPeriod, onSelectPeriod: aiSubscriptionStore.selectPeriod,
                 productLoadError: aiSubscriptionStore.lastErrorMessage,
                 onSelectPlan: { plan in
                     Task { await purchaseMembership(plan: plan) }
@@ -1229,7 +1246,8 @@ private struct AIHubView: View {
                 },
                 onManage: {
                     Task { await manageMembership() }
-                }
+                }, onReload: { Task { await aiSubscriptionStore.reloadProducts() } },
+                recoveryState: aiSubscriptionStore.recoveryState, onCheckPurchase: { Task { await aiSubscriptionStore.resumeOpenPurchases(manual: true) } }
             )
             .presentationDetents([.medium, .large])
         } else {
@@ -1238,8 +1256,7 @@ private struct AIHubView: View {
                 isLoadingProducts: aiSubscriptionStore.isLoadingProducts,
                 isSyncing: aiSubscriptionStore.isSyncing,
                 activePurchasePlan: aiSubscriptionStore.activePurchasePlan,
-                creatorProduct: aiSubscriptionStore.product(for: .creator),
-                studioProduct: aiSubscriptionStore.product(for: .studio),
+                products: aiSubscriptionStore.products, selectedPeriod: aiSubscriptionStore.selectedPeriod, onSelectPeriod: aiSubscriptionStore.selectPeriod,
                 productLoadError: aiSubscriptionStore.lastErrorMessage,
                 onSelectPlan: { plan in
                     Task { await purchaseMembership(plan: plan) }
@@ -1249,13 +1266,15 @@ private struct AIHubView: View {
                 },
                 onManage: {
                     Task { await manageMembership() }
-                }
+                }, onReload: { Task { await aiSubscriptionStore.reloadProducts() } },
+                recoveryState: aiSubscriptionStore.recoveryState, onCheckPurchase: { Task { await aiSubscriptionStore.resumeOpenPurchases(manual: true) } }
             )
             .presentationDetents([.medium, .large])
         }
     }
 
     private func purchaseMembership(plan: UserQuotaPlan) async {
+        let origin = authManager.currentSessionIdentity
         membershipCoordinator.track("plan_selected", ["plan": plan.rawValue])
         membershipCoordinator.track("purchase_started", ["plan": plan.rawValue])
         if mode == .bot {
@@ -1277,9 +1296,10 @@ private struct AIHubView: View {
         )
 
         do {
-            let outcome = try await aiSubscriptionStore.purchase(plan: plan)
+            let outcome = try await aiSubscriptionStore.purchase(plan: plan, accountRole: authManager.userSession?.resolvedRole.rawValue)
+            guard origin == authManager.currentSessionIdentity else { return }
             switch outcome {
-            case .success:
+            case .success(let activatedPlan):
                 membershipCoordinator.track("purchase_success", ["plan": plan.rawValue])
                 MembershipAnalyticsTracker().track(
                     "purchase_success",
@@ -1288,15 +1308,18 @@ private struct AIHubView: View {
                     surface: membershipCoordinator.surface,
                     currentPlan: membershipCoordinator.currentPlanCache.rawValue
                 )
-                await membershipCoordinator.postPurchaseRefresh(plan: plan) {
+                await membershipCoordinator.postPurchaseRefresh(plan: activatedPlan) {
                     _ = await authManager.refreshCurrentUser()
                 }
+                guard origin == authManager.currentSessionIdentity else { return }
                 showMembershipToast(
                     mode == .bot
                         ? "Upgrade erfolgreich aktiviert."
                         : AppLocalized.text("membership.upgrade.success", fallback: "Upgrade activated successfully."),
                     style: .success
                 )
+            case .received(let status, let actualPlan):
+                showMembershipToast(MembershipFlowPolicy.purchaseMessage(status: status, plan: actualPlan?.rawValue), style: .info)
             case .pending:
                 showMembershipToast(
                     mode == .bot
@@ -1321,6 +1344,7 @@ private struct AIHubView: View {
                 )
             }
         } catch {
+            guard origin == authManager.currentSessionIdentity else { return }
             showMembershipToast(
                 mode == .bot
                     ? "Upgrade konnte nicht gestartet werden: \(error.localizedDescription)"
@@ -1331,19 +1355,21 @@ private struct AIHubView: View {
     }
 
     private func restoreMembership() async {
+        let origin = authManager.currentSessionIdentity
         do {
             let shouldForceEmptySync = authManager.userSession?.normalizedAISubscriptionProvider == "app_store"
-            try await aiSubscriptionStore.restorePurchases(forceEmptySync: shouldForceEmptySync)
+            let result = try await aiSubscriptionStore.restorePurchases(forceEmptySync: shouldForceEmptySync)
+            guard origin == authManager.currentSessionIdentity else { return }
             await membershipCoordinator.restore {
                 _ = await authManager.refreshCurrentUser()
             }
+            guard origin == authManager.currentSessionIdentity else { return }
             showMembershipToast(
-                mode == .bot
-                    ? "App-Store-Kaeufe synchronisiert."
-                    : AppLocalized.text("membership.restore.success", fallback: "App Store purchases synced."),
-                style: .success
+                MembershipFlowPolicy.restoreMessage(statuses: result.map { [$0.status] } ?? []),
+                style: result.map { MembershipFlowPolicy.isActive($0.status) } == true ? .success : .info
             )
         } catch {
+            guard origin == authManager.currentSessionIdentity else { return }
             showMembershipToast(
                 mode == .bot
                     ? "Synchronisierung fehlgeschlagen: \(error.localizedDescription)"

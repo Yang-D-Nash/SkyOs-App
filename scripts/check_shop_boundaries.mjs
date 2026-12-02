@@ -71,7 +71,7 @@ for (const [id, guide] of Object.entries(guideManifest.guides)) {
   }
 }
 for (const [file, budget] of [
-  ['OrderView.swift', 220], ['OrdersOrderCard.swift', 400],
+  ['OrderView.swift', 200], ['OrdersOrderCard.swift', 330],
   ['OrdersOverviewComponents.swift', 150], ['OrdersDetailComponents.swift', 100],
 ]) {
   const source = readFileSync(path.join(root, 'Skydown App/Views/Orders', file), 'utf8');
@@ -161,6 +161,7 @@ for (const relative of [
   "Skydown App/Views/Orders/OrderView.swift",
   "Skydown App/Views/Orders/OrdersOrderCard.swift",
   "androidApp/src/main/java/com/nash/skyos/ui/screen/OrderScreen.kt",
+  "androidApp/src/main/java/com/nash/skyos/ui/component/OrdersOrderCard.kt",
 ]) {
   const source = readFileSync(path.join(root, relative), "utf8");
   if (/onConfirmPayment|onToggleCompleted|onDelete|showingDeleteAlert|orderToDelete/.test(source)) {

@@ -1,0 +1,9 @@
+// Build-only defaults. Nothing in this file authorizes a purchase or device installation.
+PRODUCT_BUNDLE_IDENTIFIER = com.skydown.sandbox-receipt-client
+CODE_SIGNING_ALLOWED = NO
+CODE_SIGN_STYLE = Manual
+SKYOS_SANDBOX_RUN_ID =
+SKYOS_SANDBOX_APPROVED_UNTIL =
+SKYOS_SANDBOX_OWN_BUYER_CONFIRMED = NO
+// No private file exists in the prepared checkout. A future approved operator build is separate.
+#include? "SandboxAuthorization.local.xcconfig"

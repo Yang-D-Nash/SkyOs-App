@@ -119,7 +119,15 @@ if not errors:
 sys.exit(1 if errors else 0)
 PY
 
-build_settings="$(xcodebuild -project "Skydown App.xcodeproj" -scheme "Skydown App" -configuration Release -destination "generic/platform=iOS" -showBuildSettings 2>/dev/null)"
+settings_paths=()
+if [[ -n "${SKYOS_RELEASE_DERIVED_DATA_DIR:-}" ]]; then
+  settings_paths+=(-derivedDataPath "$SKYOS_RELEASE_DERIVED_DATA_DIR")
+fi
+if [[ -n "${SKYOS_RELEASE_PACKAGE_DIR:-}" ]]; then
+  settings_paths+=(-clonedSourcePackagesDirPath "$SKYOS_RELEASE_PACKAGE_DIR")
+fi
+build_settings="$(xcodebuild -project "Skydown App.xcodeproj" -scheme "Skydown App" -configuration Release -destination "generic/platform=iOS" \
+  ${settings_paths[@]+"${settings_paths[@]}"} -disableAutomaticPackageResolution -skipPackageUpdates -showBuildSettings 2>/dev/null)"
 ios_bundle_id="$(awk -F= '/^[[:space:]]*PRODUCT_BUNDLE_IDENTIFIER[[:space:]]=/ {gsub(/^[[:space:]]+|[[:space:]]+$/, "", $2); print $2; exit}' <<<"$build_settings")"
 ios_marketing_version="$(awk -F= '/^[[:space:]]*MARKETING_VERSION[[:space:]]=/ {gsub(/^[[:space:]]+|[[:space:]]+$/, "", $2); print $2; exit}' <<<"$build_settings")"
 ios_build_number="$(awk -F= '/^[[:space:]]*CURRENT_PROJECT_VERSION[[:space:]]=/ {gsub(/^[[:space:]]+|[[:space:]]+$/, "", $2); print $2; exit}' <<<"$build_settings")"

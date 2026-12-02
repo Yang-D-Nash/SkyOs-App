@@ -1,0 +1,41 @@
+{
+  "review": {
+    "schemaVersion": 1,
+    "currency": "EUR",
+    "reportKey": "f110784f88d28a084ec33793172f8c6f1026fc8faf1c4e5eb35bb5cff05aaf67",
+    "reportMonth": "2026-01",
+    "reviewedAtMillis": 1770724800000,
+    "status": "ready",
+    "reason": "approval_required",
+    "products": [
+      {
+        "productId": "app_store.creator.month",
+        "netEurMicros": 5880000,
+        "limitEurMicros": 5880000,
+        "allocatedEurMicros": 0
+      }
+    ],
+    "reportHash": "04f797e42e091858f446571915faa2cf1d10ee55c3d2c99e359acd3995105eb4",
+    "policyHash": "bcc77fdddeca1240f338f9bf75ed289c012c5bd7ee84731e25754160e5186d67",
+    "aiPolicyHash": "a68b4e08d38839ceaa7f78ce60440dcc05a839500d3e5c0e5e79b91e2ba72eef",
+    "policyRevision": "local_review_1",
+    "reportNetEurMicros": 5880000,
+    "reserveEurMicros": 0,
+    "limitEurMicros": 5880000,
+    "allocatedEurMicros": 0,
+    "remainingEurMicros": 5880000,
+    "validUntilMillis": 1772409600000
+  },
+  "list": {
+    "schemaVersion": 1,
+    "status": "available",
+    "limitedTo": 10,
+    "reports": [
+      {
+        "reportKey": "f110784f88d28a084ec33793172f8c6f1026fc8faf1c4e5eb35bb5cff05aaf67",
+        "reportMonth": "2026-01",
+        "status": "unallocated_requires_review"
+      }
+    ]
+  }
+}

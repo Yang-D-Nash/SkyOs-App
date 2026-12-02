@@ -2,7 +2,9 @@ package com.nash.skyos.ui.model
 
 import com.nash.skyos.data.ArtistPageBrand
 import com.nash.skyos.data.ArtistPageUi
-import org.junit.Assert.*
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class VideoCatalogArtistIndexTest {

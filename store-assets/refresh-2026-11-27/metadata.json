@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "status": "editorial_draft_not_uploaded",
+  "apple": {
+    "de-DE": {
+      "name": "Skydown x 22",
+      "subtitle": "Musik, Filme und deine Welt",
+      "promotionalText": "Entdecke Musik, Videos und Pieces aus der Skydown-Welt. Künstler, Werke und Kollektionen gehören zusammen – klar, direkt und mit eigenem Blick.",
+      "keywords": "musik,künstler,musikvideos,filme,kollektion,merch,studio,entdecken,22kydwn,skydown",
+      "description": "Musik. Filme. Eine Welt mit eigenem Blick.\n\n22kydwn verbindet die Arbeiten und Menschen hinter Skydown: Musik von ZweiZwei, Videos von Skydown Entertainment und eigene Merch-Kollektionen. Entdecke Künstler, finde zugehörige Werke und bleib in derselben Welt, wenn du vom Song zum Video wechselst.\n\nMUSIK UND KÜNSTLER\nEntdecke die im Katalog hinterlegten Artists und ihre Werke. Künstlerseiten bündeln zugeordnete Songs, Videos und öffentliche Links.\n\nVIDEOS MIT KONTEXT\nFinde Videos über Kategorien und Suche. Verknüpfte Inhalte machen sichtbar, welche Künstler und Songs zu einem Werk gehören. Die Wiedergabe und Verfügbarkeit verlinkter Medien richten sich auch nach dem jeweiligen Anbieter.\n\nEIGENE PIECES\nSieh dir die verfügbaren Kollektionen und Produktdetails an. Welche Farben und Größen angeboten werden, zeigt der jeweilige Artikel. Ob Bestellungen möglich sind, wird im Shop angezeigt.\n\nKONTO UND KONTAKT\nVerwalte dein Konto, finde die verfügbaren Kontakt- und Supportwege und lies die Hinweise zu Datenschutz und Nutzung direkt in der App. Manche Bereiche erfordern eine Anmeldung.\n\n22kydwn bietet keinen offenen Drittanbieter-Streamingkatalog und verkauft keinen Zugriff auf Spotify, YouTube oder andere Medienkataloge. Inhalte, Funktionen und Angebote können sich je nach veröffentlichtem Appstand und Verfügbarkeit unterscheiden.\n\nDatenschutz: https://skydown-a6add.web.app/legal/privacy\nNutzungsbedingungen: https://skydown-a6add.web.app/legal/terms\nApple-Standard-EULA: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/",
+      "releaseNotes": "• Überarbeiteter Einstieg und klarere Navigation durch die Skydown-Welt.\n• Musik, Künstler und zugehörige Videos lassen sich leichter finden.\n• Übersichtlichere Produktdetails und Variantenauswahl.\n• Verbesserte Rückwege, Lade- und Fehleranzeigen sowie Kontowechsel."
+    },
+    "en-US": {
+      "name": "Skydown x 22",
+      "subtitle": "Music, films and your world",
+      "promotionalText": "Explore music, videos and pieces from the Skydown world. Discover the artists, stories and collections behind the work.",
+      "keywords": "music,artists,musicvideos,films,collections,merch,studio,discovery,22kydwn,skydown",
+      "description": "Music. Films. A world with its own perspective.\n\n22kydwn connects the work and people behind Skydown: music from ZweiZwei, videos from Skydown Entertainment and original merch collections. Discover artists, find related work and stay in the same world as you move from a song to its video.\n\nMUSIC AND ARTISTS\nExplore the artists and work featured in the catalog. Artist pages bring together linked songs, videos and public profiles.\n\nVIDEOS IN CONTEXT\nFind videos through categories and search. Related content helps you discover the artists and songs behind each work. Playback and availability of linked media also depend on the relevant provider.\n\nORIGINAL PIECES\nBrowse available collections and product details. Each item shows its available colors and sizes. The shop indicates whether orders are currently open.\n\nACCOUNT AND CONTACT\nManage your account, find available contact and support options, and access privacy and usage information in the app. Some areas require sign-in.\n\n22kydwn is not an open third-party streaming catalog and does not sell access to Spotify, YouTube or other media catalogs. Content, features and offers may vary with the released app version and availability.\n\nPrivacy: https://skydown-a6add.web.app/legal/privacy\nTerms: https://skydown-a6add.web.app/legal/terms\nApple standard EULA: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/",
+      "releaseNotes": "• Refined entry and clearer navigation through the Skydown world.\n• Easier discovery of music, artists and related videos.\n• Clearer product details and variant selection.\n• Improved return navigation, loading and error states, and account switching."
+    }
+  },
+  "googlePlay": {
+    "de-DE": {
+      "name": "22kydwn",
+      "shortDescription": "Musik, Videos und eigener Merch. Entdecke die Skydown-Welt.",
+      "descriptionFromAppleLocale": "de-DE",
+      "releaseNotesFromAppleLocale": "de-DE"
+    },
+    "en-US": {
+      "name": "22kydwn",
+      "shortDescription": "Music, videos and original merch. Explore the Skydown world.",
+      "descriptionFromAppleLocale": "en-US",
+      "releaseNotesFromAppleLocale": "en-US"
+    }
+  },
+  "conditionalCopyNotForUpload": {
+    "chat": {
+      "de-DE": "Bleib in Kontakt: Gespräche und neue Nachrichten an einem Ort. Erfordert Anmeldung; die Verfügbarkeit richtet sich nach der Chatfreigabe.",
+      "en-US": "Stay in touch with conversations and new messages in one place. Sign-in is required; availability depends on chat access being enabled.",
+      "requires": ["candidate_chat_flow_acceptance", "moderation_and_support_review", "notification_delivery_acceptance"]
+    },
+    "ai": {
+      "de-DE": "Besprich Fragen und Ideen im KI-Chat. Die Nutzung setzt die angezeigte Datenfreigabe voraus und unterliegt den verfügbaren Kontingenten. KI-Antworten können Fehler enthalten.",
+      "en-US": "Discuss questions and ideas in AI chat. Use requires the displayed data-sharing consent and is subject to available allowances. AI responses can contain errors.",
+      "requires": ["candidate_ai_acceptance", "consent_and_cost_review", "subscription_provider_acceptance_if_offered"]
+    },
+    "studio": {
+      "de-DE": "Entdecke den Studiobereich und die dort verfügbaren Kontakt- und Projektmöglichkeiten.",
+      "en-US": "Explore the studio area and its available contact and project options.",
+      "requires": ["candidate_studio_flow_acceptance", "service_attribution_review"]
+    }
+  }
+}

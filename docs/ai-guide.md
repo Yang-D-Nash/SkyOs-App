@@ -1,5 +1,10 @@
 # SkyOS AI-Anleitung
 
+Aktuelle Nutzeranleitungen, Edition 06.11.2026: [Deutsch](handbooks/de/ki.md),
+[English](handbooks/en/ai.md), [PDF-/Sprachindex](handbooks/README.md).
+Die folgende technische Übersicht bleibt ergänzend; ein sichtbarer oder beschriebener Weg ist
+keine Freischaltung, Kosten- oder Ausführungsgarantie. [Aktuelle Releasegates](release/company-release-dossier-2026-11-06.md).
+
 Diese Anleitung erklärt SkyOS AI aus zwei Perspektiven:
 
 - **Für Nutzer:** Was kann ich mit AI, Bot und Agent machen, was darf ich erwarten und wo liegen die Grenzen?

@@ -106,65 +106,7 @@ test("checkout completion without payment does not confirm payment", () => {
   assert.equal(shouldConfirmPaymentFromStripeEvent("checkout.session.completed", {payment_status: "paid"}), true);
 });
 
-async function runMerchWebhook({eventType, amount = 5950, currency = "eur", sessionId = "cs_expected", raceConfirmed = false, missing = false, reservationStatus}) {
-  let order = {
-    paymentStatus: "pending", paymentProvider: "stripe", totalAmount: 59.5,
-    currency: "EUR", stripeCheckoutSessionId: "cs_expected", fulfillmentProvider: "manual",
-    inventoryReservationStatus: reservationStatus,
-    inventoryReservations: [],
-  };
-  let ledger = {};
-  const reference = {get: async () => ({exists: !missing, data: () => order}),
-    set: async (updates) => { order = {...order, ...updates}; }};
-  const database = {
-    doc: () => reference,
-    collection: () => ({doc: () => ({ledger: true})}),
-    runTransaction: async (callback) => {
-      if (raceConfirmed) order.paymentStatus = "confirmed";
-      return await callback({
-        get: async () => ({exists: true, data: () => order}),
-        set: (target, updates) => {
-          if (target.ledger) ledger = {...ledger, ...updates};
-          else order = {...order, ...updates};
-        },
-      });
-    },
-  };
-  const firestore = () => database;
-  firestore.FieldValue = {serverTimestamp: () => "timestamp", delete: () => null};
-  const webhookContext = {
-    exports: {}, onRequest: (_config, handler) => handler,
-    stripeWebhookSecret: "secret", loadStripeWebhookSecret: () => "secret",
-    verifyStripeWebhookSignature: () => {},
-    logger: {error() {}, warn() {}, info() {}},
-    nonEmptyString: (value) => typeof value === "string" && value.trim() ? value.trim() : null,
-    processAiSubscriptionCheckoutWebhook: async () => ({handled: false}),
-    processAiSubscriptionLifecycleWebhook: async () => ({handled: false}),
-    extractStripeCheckoutIdentifiers: (session) => ({sessionId: session.id, paymentIntentId: "pi_test"}),
-    deriveStripeCheckoutStatus: () => "complete", formatStripeShippingAddress: () => ({}),
-    shouldConfirmPaymentFromStripeEvent, normalizeHostedCheckoutMethod,
-    roundCurrency: context.roundCurrency, admin: {firestore},
-  };
-  vm.createContext(webhookContext);
-  const releaseStart = source.indexOf("async function releaseMerchInventory(");
-  const releaseEnd = source.indexOf("function normalizeFulfillmentProvider(", releaseStart);
-  vm.runInContext(source.slice(releaseStart, releaseEnd), webhookContext);
-  const start = source.indexOf("exports.stripeMerchWebhook = onRequest(");
-  const end = source.indexOf("exports.triggerWorkflowAutomation =", start);
-  vm.runInContext(source.slice(start, end), webhookContext);
-  const response = {statusCode: null, body: null,
-    status(code) { this.statusCode = code; return this; },
-    json(body) { this.body = body; return this; },
-    send(body) { this.body = body; return this; },
-  };
-  await webhookContext.exports.stripeMerchWebhook({method: "POST", headers: {},
-    rawBody: Buffer.from(JSON.stringify({type: eventType, data: {object: {
-      id: sessionId, metadata: {orderId: "order1"}, payment_status: "paid",
-      amount_total: amount, currency,
-    }}})),
-  }, response);
-  return {order, ledger, response};
-}
+const {runMerchWebhook} = require("./helpers/stripe-merch-fixtures");
 
 test("webhook confirms only the stored session with exact amount and currency", async () => {
   const valid = await runMerchWebhook({eventType: "checkout.session.completed"});
@@ -173,7 +115,7 @@ test("webhook confirms only the stored session with exact amount and currency", 
   for (const overrides of [{amount: 1}, {currency: "usd"}, {sessionId: "cs_other"}]) {
     const invalid = await runMerchWebhook({eventType: "checkout.session.completed", ...overrides});
     assert.notEqual(invalid.order.paymentStatus, "confirmed");
-    assert.equal(invalid.ledger.paymentStatus, undefined);
+    assert.equal(invalid.ledger.paymentStatus, invalid.order.paymentStatus);
   }
 });
 
@@ -234,5 +176,5 @@ test("expired checkout releases a reservation and late payment requires review",
   assert.equal(late.order.paymentStatus, "inventory_review_required");
   assert.equal(late.response.body.confirmed, false);
   assert.equal(late.response.body.inventoryReviewRequired, true);
-  assert.equal(late.ledger.paymentStatus, undefined);
+  assert.equal(late.ledger.paymentStatus, "inventory_review_required");
 });

@@ -42,7 +42,7 @@ class AndroidAuthRepository(
         if (generation != AppSessionStore.sessionGeneration.value || auth.currentUser?.uid != authUser.uid) {
             throw kotlinx.coroutines.CancellationException("Account session changed")
         }
-        // This read has one caller: AppContainer owns publishing the refreshed session.
+        // Callers own context-checked publication; this repository read never publishes the session.
         return resolved
     }
 

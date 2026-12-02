@@ -6,56 +6,24 @@ struct SettingsQuotaPlanSelection: View {
     @Binding var draftQuotaPlan: UserQuotaPlan
     let titleForPlan: (UserQuotaPlan) -> String
     let summaryForPlan: (UserQuotaPlan) -> String
+    private var selectedPlan: UserQuotaPlan {
+        UserQuotaPlan(rawValue: ManagedAccountEditorInput.plan(role: draftRole.rawValue, selected: draftQuotaPlan.rawValue)) ?? .free
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingPill) {
-            Text((draftRole == .admin || draftRole == .subadmin) ? "Abo-Modell" : "Kontingent")
+            Text("KI-Kontingent · kein Abo-Kauf")
                 .font(.subheadline.weight(.semibold))
                 .foregroundColor(AppColors.text(for: colorScheme))
 
-            if draftRole == .user {
-                HStack(spacing: SkydownLayout.stackSpacingPill) {
-                    SettingsBadge(text: titleForPlan(.free), colorScheme: colorScheme)
-                    Text(summaryForPlan(.free))
-                        .font(.footnote)
-                        .foregroundColor(AppColors.secondaryText(for: colorScheme))
-                }
-            } else {
-                Menu {
-                    ForEach([UserQuotaPlan.creator, UserQuotaPlan.studio], id: \.self) { plan in
-                        Button(titleForPlan(plan)) {
-                            draftQuotaPlan = plan
-                        }
-                    }
-                } label: {
-                    HStack {
-                        Text(titleForPlan(draftQuotaPlan))
-                        Spacer()
-                        Image(systemName: "chevron.up.chevron.down")
-                            .font(.caption.weight(.bold))
-                    }
-                    .padding(.horizontal, 14)
-                    .padding(.vertical, 14)
-                    .background(AppColors.cardBackground(for: colorScheme))
-                    .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.denseRadius, style: .continuous))
-                    .overlay(
-                        RoundedRectangle(cornerRadius: SkydownLayout.denseRadius, style: .continuous)
-                            .stroke(AppColors.accent(for: colorScheme).opacity(0.14), lineWidth: 1)
-                    )
-                }
-                .buttonStyle(.plain)
-                .skydownTactileAction()
-
-                Text(summaryForPlan(draftQuotaPlan))
-                    .font(.footnote)
-                    .foregroundColor(AppColors.secondaryText(for: colorScheme))
-
-                if draftRole == .admin {
-                    Text(AppLocalized.text("settings.user.admin_ai_quota_alignment", fallback: "Admin AI remains aligned to Creator and Studio quotas."))
-                        .font(.footnote)
-                        .foregroundColor(AppColors.secondaryText(for: colorScheme))
-                }
-            }
+            SkydownEditorChoiceField(label: "Kontingentmodell", selection: Binding(get: { selectedPlan.rawValue }, set: { raw in
+                if ManagedAccountEditorInput.planChoices(role: draftRole.rawValue).contains(raw), let plan = UserQuotaPlan(rawValue: raw) { draftQuotaPlan = plan }
+            }), choices: ManagedAccountEditorInput.planChoices(role: draftRole.rawValue).compactMap { raw in
+                UserQuotaPlan(rawValue: raw).map { SkydownEditorChoice(id: raw, title: titleForPlan($0)) }
+            }, colorScheme: colorScheme)
+            Text(summaryForPlan(selectedPlan))
+                .font(.footnote)
+                .foregroundColor(AppColors.secondaryText(for: colorScheme))
         }
     }
 }

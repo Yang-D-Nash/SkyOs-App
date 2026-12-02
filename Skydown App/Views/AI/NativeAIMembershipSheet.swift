@@ -5,12 +5,16 @@ struct NativeAIMembershipSheet: View {
     let isLoadingProducts: Bool
     let isSyncing: Bool
     let activePurchasePlan: UserQuotaPlan?
-    let creatorProduct: NativeAISubscriptionProduct?
-    let studioProduct: NativeAISubscriptionProduct?
+    let products: [NativeAISubscriptionProduct]
+    let selectedPeriod: MembershipBillingPeriod
+    let onSelectPeriod: (MembershipBillingPeriod) -> Void
     let productLoadError: String?
     let onSelectPlan: (UserQuotaPlan) -> Void
     let onRestore: () -> Void
     let onManage: () -> Void
+    let onReload: () -> Void
+    let recoveryState: MembershipRecoveryState
+    let onCheckPurchase: () -> Void
 
     let subtitle: String
     var closeAccent: Color? = nil
@@ -28,21 +32,14 @@ struct NativeAIMembershipSheet: View {
         if let productLoadError, !productLoadError.isEmpty {
             return productLoadError
         }
-        if creatorProduct == nil || studioProduct == nil {
+        if product(for: .creator) == nil || product(for: .studio) == nil {
             return AppLocalized.text("membership.products.unavailable", fallback: "Membership prices are not available yet. Please try again shortly.")
         }
         return nil
     }
 
     private func product(for plan: UserQuotaPlan) -> NativeAISubscriptionProduct? {
-        switch plan {
-        case .creator:
-            return creatorProduct
-        case .studio:
-            return studioProduct
-        default:
-            return nil
-        }
+        products.first { $0.plan == plan && $0.period == selectedPeriod }
     }
 
     private func priceText(for plan: UserQuotaPlan) -> String {
@@ -72,9 +69,12 @@ struct NativeAIMembershipSheet: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingCompact) {
+                    SkydownToggleRow(title: "Jährliche Laufzeit", isOn: Binding(get: { selectedPeriod == .yearly }, set: { onSelectPeriod($0 ? .yearly : .monthly) }), colorScheme: colorScheme).disabled(!planActionsEnabled)
                     Text(subtitle)
                         .font(.subheadline.weight(.semibold))
                         .foregroundColor(AppColors.secondaryText(for: colorScheme))
+                    MembershipRecoveryPanel(state: recoveryState, isBusy: isSyncing || activePurchasePlan != nil,
+                        colorScheme: colorScheme, onCheck: onCheckPurchase)
 
                     if let productStatusText {
                         SkydownStatePanel(
@@ -84,6 +84,7 @@ struct NativeAIMembershipSheet: View {
                             tone: isLoadingProducts ? .neutral : productLoadError?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false ? .error : .warning
                         )
                     }
+                    Button("Storepreise neu laden", action: onReload).disabled(!planActionsEnabled)
                     if isSyncing || activePurchasePlan != nil {
                         SkydownStatePanel(title: isSyncing ? "Kontostatus wird abgeglichen" : "Kauf wird verarbeitet",
                             message: "Prüfe gegebenenfalls den Store-Dialog. Erst die Bestätigung im Konto zeigt deine Freigabe; bitte nicht erneut starten.",
@@ -108,7 +109,7 @@ struct NativeAIMembershipSheet: View {
                         price: priceText(for: .studio),
                         colorScheme: colorScheme
                     )
-                    Text(AppLocalized.text("ai.membership.manage_subscriptions_note", fallback: "Monthly plans are managed through App Store subscriptions."))
+                    Text("Die gewählte Laufzeit wird im Store bestätigt und verlängert sich gemäß dessen Bedingungen. Abos im ursprünglichen Store verwalten.")
                         .font(.caption)
                         .foregroundColor(AppColors.secondaryText(for: colorScheme))
                     Text("Ein Startbutton allein bestätigt noch keinen Kauf. Verbindlich sind der Store-Dialog und der anschließend geprüfte Kontostatus.")
@@ -125,7 +126,7 @@ struct NativeAIMembershipSheet: View {
                         accent: AppColors.accent(for: colorScheme),
                         colorScheme: colorScheme,
                         role: .muted,
-                        isEnabled: planActionsEnabled && creatorProduct != nil,
+                        isEnabled: planActionsEnabled && product(for: .creator) != nil && !recoveryState.blocksPurchase,
                         font: .subheadline.weight(.semibold),
                         cornerRadius: SkydownLayout.denseRadius,
                         verticalPadding: 11,
@@ -141,7 +142,7 @@ struct NativeAIMembershipSheet: View {
                         ),
                         accent: AppColors.accent(for: colorScheme),
                         colorScheme: colorScheme,
-                        isEnabled: planActionsEnabled && studioProduct != nil,
+                        isEnabled: planActionsEnabled && product(for: .studio) != nil && !recoveryState.blocksPurchase,
                         font: .subheadline.weight(.semibold),
                         cornerRadius: SkydownLayout.denseRadius,
                         verticalPadding: 11,

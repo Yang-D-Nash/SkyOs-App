@@ -11,18 +11,26 @@ struct MerchCategoryEditor: View {
     @State private var isSaving = false
     @State private var errorMessage: String?
     @State private var initialSnapshot: String?
+    @State private var editorToken = UUID().uuidString
+    @State private var pendingHide: MerchandiseCategory?
     private let isNew: Bool
+    private let wasVisible: Bool
+    let references: CategoryReferenceSummary
     let onSave: (MerchandiseCategory) async throws -> Void
 
-    init(category: MerchandiseCategory, isNew: Bool = false, onSave: @escaping (MerchandiseCategory) async throws -> Void) {
+    init(category: MerchandiseCategory, isNew: Bool = false, references: CategoryReferenceSummary, onSave: @escaping (MerchandiseCategory) async throws -> Void) {
         _draft = State(initialValue: category)
         self.isNew = isNew
+        self.wasVisible = category.isVisibleInApp
+        self.references = references
         self.onSave = onSave
     }
 
     var body: some View {
         NavigationStack {
             Form {
+                SkydownCinemaHorizon(colorScheme: colorScheme, world: .shop)
+                    .listRowInsets(EdgeInsets()).listRowBackground(Color.clear)
                 SkydownWorkspaceHeader(section: "Shop · Kategorien", title: isNew ? "Neue Kategorie" : "Kategorie bearbeiten",
                     message: "Name, Bild und Reihenfolge gestalten deinen Katalog. Sichtbarkeit vor dem Speichern prüfen.",
                     colorScheme: colorScheme, world: .shop)
@@ -43,10 +51,12 @@ struct MerchCategoryEditor: View {
                     Text("Der Upload startet sofort. Die Kategorie ändert sich erst beim Speichern. Nicht gespeicherte Bilder können im Speicher verbleiben.")
                         .font(.caption).foregroundStyle(.secondary)
                     SkydownTextInput(title: "Bild-URL", text: $draft.imageURL, colorScheme: colorScheme, placeholder: "https://…", keyboardType: .URL, showsKeyboardDone: false)
-                    Stepper("Sortierung: \(draft.sortOrder)", value: $draft.sortOrder, in: 0...10_000)
+                    Stepper("Sortierung: \(draft.sortOrder)", value: $draft.sortOrder, in: 0...100_000)
                     Text("Kleine Zahl = weiter vorne. Nutze zum Beispiel 10, 20, 30.")
                         .font(.caption).foregroundStyle(.secondary)
                     SkydownToggleRow(title: "In der App sichtbar", isOn: $draft.isVisibleInApp, colorScheme: colorScheme)
+                    Text(references.message).font(.caption).foregroundStyle(.secondary)
+                    Text(CategoryReferenceSummary.deletionBlocked).font(.caption).foregroundStyle(.secondary)
                     Text("Eine ausgeblendete Kategorie blendet auch ihre zugeordneten Pieces für Kunden aus. Das Veröffentlichen der Kategorie macht einzelne ausgeblendete oder pausierte Pieces nicht automatisch verkäuflich.")
                         .font(.caption).foregroundStyle(.secondary)
                 }
@@ -59,11 +69,17 @@ struct MerchCategoryEditor: View {
             .interactiveDismissDisabled(isSaving || isUploadingImage || hasUnsavedChanges)
             .onChange(of: selectedPhoto) { _, photo in
                 guard let photo, !isUploadingImage, !isSaving else { return }
+                let checkpoint = CatalogImageDraftCheckpoint(attempt: .init(id: draft.id, token: editorToken), originalURL: draft.imageURL)
+                let ownerRevision = OwnerSessionContext.revision
                 isUploadingImage = true
                 Task { @MainActor in
                     defer { isUploadingImage = false; selectedPhoto = nil }
-                    do { draft.imageURL = try await MerchAdminPhotoUpload.upload(photo).absoluteString }
-                    catch { errorMessage = error.localizedDescription }
+                    do {
+                        let url = try await MerchAdminPhotoUpload.upload(photo).absoluteString
+                        if !Task.isCancelled, ownerRevision == OwnerSessionContext.revision,
+                           checkpoint.canApply(to: .init(id: draft.id, token: editorToken), imageURL: draft.imageURL) { draft.imageURL = url }
+                    }
+                    catch { if ownerRevision == OwnerSessionContext.revision { errorMessage = error.localizedDescription } }
                 }
             }
             .navigationBarTitleDisplayMode(.inline)
@@ -84,12 +100,18 @@ struct MerchCategoryEditor: View {
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button(isSaving ? "Speichert …" : "Speichern") { save() }
-                        .disabled(isSaving || isUploadingImage || draft.name.trimmedAdmin.isEmpty)
+                        .disabled(isSaving || isUploadingImage || !references.complete || draft.name.trimmedAdmin.isEmpty)
                 }
             }
             .alert("Speichern fehlgeschlagen", isPresented: Binding(get: { errorMessage != nil }, set: { if !$0 { errorMessage = nil } })) {
                 Button("OK", role: .cancel) {}
             } message: { Text(errorMessage ?? "Unbekannter Fehler") }
+            .confirmationDialog("Kategorie mit ihren Pieces ausblenden?", isPresented: Binding(get: { pendingHide != nil }, set: { if !$0 { pendingHide = nil } }), titleVisibility: .visible) {
+                Button("Kategorie ausblenden", role: .destructive) {
+                    guard let value = pendingHide else { return }; pendingHide = nil; persist(value)
+                }
+                Button("Weiter bearbeiten", role: .cancel) { pendingHide = nil }
+            } message: { Text("Zugeordnete Pieces verschwinden aus dem Kundenshop. Produkte, Zuordnungen und Bestellungen werden nicht gelöscht. " + references.message) }
         }
     }
 
@@ -98,11 +120,18 @@ struct MerchCategoryEditor: View {
     }
 
     private func save() {
-        guard !isSaving, !isUploadingImage, !draft.name.trimmedAdmin.isEmpty else { return }
+        guard !isSaving, !isUploadingImage, references.complete, !draft.name.trimmedAdmin.isEmpty else { return }
+        if CategoryReferenceSummary.needsHideConfirmation(wasVisible: wasVisible, willBeVisible: draft.isVisibleInApp) { pendingHide = draft }
+        else { persist(draft) }
+    }
+
+    private func persist(_ value: MerchandiseCategory) {
+        guard !isSaving, !isUploadingImage, references.complete,
+              MerchEditorSnapshot.encoded(value) == MerchEditorSnapshot.encoded(draft) else { return }
         UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
         isSaving = true
         Task {
-            do { try await onSave(draft); dismiss() }
+            do { try await onSave(value); dismiss() }
             catch { errorMessage = error.localizedDescription; isSaving = false }
         }
     }

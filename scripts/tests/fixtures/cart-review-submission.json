@@ -1,0 +1,651 @@
+{
+  "schemaVersion": 1,
+  "scenarios": [
+    {
+      "id": "single_admission_and_duplicate_completion",
+      "context": "A/review-1",
+      "actions": [
+        {
+          "kind": "start",
+          "attempt": "one",
+          "accepted": true,
+          "expected": {
+            "phase": "submitting",
+            "canConfirm": false,
+            "isSubmitting": true,
+            "requiresReview": false,
+            "canDismiss": false
+          }
+        },
+        {
+          "kind": "start",
+          "attempt": "two",
+          "accepted": false,
+          "expected": {
+            "phase": "submitting",
+            "canConfirm": false,
+            "isSubmitting": true,
+            "requiresReview": false,
+            "canDismiss": false
+          }
+        },
+        {
+          "kind": "finish",
+          "context": "A/review-1",
+          "attempt": "two",
+          "completed": true,
+          "accepted": false,
+          "expected": {
+            "phase": "submitting",
+            "canConfirm": false,
+            "isSubmitting": true,
+            "requiresReview": false,
+            "canDismiss": false
+          }
+        },
+        {
+          "kind": "finish",
+          "context": "A/review-1",
+          "attempt": "one",
+          "completed": true,
+          "accepted": true,
+          "expected": {
+            "phase": "completed",
+            "canConfirm": false,
+            "isSubmitting": false,
+            "requiresReview": false,
+            "canDismiss": true
+          }
+        },
+        {
+          "kind": "finish",
+          "context": "A/review-1",
+          "attempt": "one",
+          "completed": true,
+          "accepted": false,
+          "expected": {
+            "phase": "completed",
+            "canConfirm": false,
+            "isSubmitting": false,
+            "requiresReview": false,
+            "canDismiss": true
+          }
+        },
+        {
+          "kind": "start",
+          "attempt": "three",
+          "accepted": false,
+          "expected": {
+            "phase": "completed",
+            "canConfirm": false,
+            "isSubmitting": false,
+            "requiresReview": false,
+            "canDismiss": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "failure_requires_status_review_not_retry",
+      "context": "A/review-1",
+      "actions": [
+        {
+          "kind": "start",
+          "attempt": "one",
+          "accepted": true,
+          "expected": {
+            "phase": "submitting",
+            "canConfirm": false,
+            "isSubmitting": true,
+            "requiresReview": false,
+            "canDismiss": false
+          }
+        },
+        {
+          "kind": "finish",
+          "context": "A/review-1",
+          "attempt": "one",
+          "completed": false,
+          "accepted": true,
+          "expected": {
+            "phase": "needsReview",
+            "canConfirm": false,
+            "isSubmitting": false,
+            "requiresReview": true,
+            "canDismiss": true
+          }
+        },
+        {
+          "kind": "start",
+          "attempt": "two",
+          "accepted": false,
+          "expected": {
+            "phase": "needsReview",
+            "canConfirm": false,
+            "isSubmitting": false,
+            "requiresReview": true,
+            "canDismiss": true
+          }
+        },
+        {
+          "kind": "finish",
+          "context": "A/review-1",
+          "attempt": "one",
+          "completed": true,
+          "accepted": false,
+          "expected": {
+            "phase": "needsReview",
+            "canConfirm": false,
+            "isSubmitting": false,
+            "requiresReview": true,
+            "canDismiss": true
+          }
+        },
+        {
+          "kind": "fresh",
+          "context": "A/review-2",
+          "accepted": true,
+          "expected": {
+            "phase": "ready",
+            "canConfirm": true,
+            "isSubmitting": false,
+            "requiresReview": false,
+            "canDismiss": true
+          }
+        },
+        {
+          "kind": "start",
+          "attempt": "one",
+          "accepted": true,
+          "expected": {
+            "phase": "submitting",
+            "canConfirm": false,
+            "isSubmitting": true,
+            "requiresReview": false,
+            "canDismiss": false
+          }
+        },
+        {
+          "kind": "finish",
+          "context": "A/review-1",
+          "attempt": "one",
+          "completed": true,
+          "accepted": false,
+          "expected": {
+            "phase": "submitting",
+            "canConfirm": false,
+            "isSubmitting": true,
+            "requiresReview": false,
+            "canDismiss": false
+          }
+        },
+        {
+          "kind": "finish",
+          "context": "A/review-2",
+          "attempt": "one",
+          "completed": true,
+          "accepted": true,
+          "expected": {
+            "phase": "completed",
+            "canConfirm": false,
+            "isSubmitting": false,
+            "requiresReview": false,
+            "canDismiss": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "rapid_A_B_A_with_reused_attempt_labels",
+      "context": "A/epoch-1",
+      "actions": [
+        {
+          "kind": "start",
+          "attempt": "same-label",
+          "accepted": true,
+          "expected": {
+            "phase": "submitting",
+            "canConfirm": false,
+            "isSubmitting": true,
+            "requiresReview": false,
+            "canDismiss": false
+          }
+        },
+        {
+          "kind": "fresh",
+          "context": "B/epoch-2",
+          "accepted": true,
+          "expected": {
+            "phase": "ready",
+            "canConfirm": true,
+            "isSubmitting": false,
+            "requiresReview": false,
+            "canDismiss": true
+          }
+        },
+        {
+          "kind": "start",
+          "attempt": "same-label",
+          "accepted": true,
+          "expected": {
+            "phase": "submitting",
+            "canConfirm": false,
+            "isSubmitting": true,
+            "requiresReview": false,
+            "canDismiss": false
+          }
+        },
+        {
+          "kind": "finish",
+          "context": "A/epoch-1",
+          "attempt": "same-label",
+          "completed": true,
+          "accepted": false,
+          "expected": {
+            "phase": "submitting",
+            "canConfirm": false,
+            "isSubmitting": true,
+            "requiresReview": false,
+            "canDismiss": false
+          }
+        },
+        {
+          "kind": "fresh",
+          "context": "A/epoch-3",
+          "accepted": true,
+          "expected": {
+            "phase": "ready",
+            "canConfirm": true,
+            "isSubmitting": false,
+            "requiresReview": false,
+            "canDismiss": true
+          }
+        },
+        {
+          "kind": "start",
+          "attempt": "same-label",
+          "accepted": true,
+          "expected": {
+            "phase": "submitting",
+            "canConfirm": false,
+            "isSubmitting": true,
+            "requiresReview": false,
+            "canDismiss": false
+          }
+        },
+        {
+          "kind": "finish",
+          "context": "A/epoch-1",
+          "attempt": "same-label",
+          "completed": false,
+          "accepted": false,
+          "expected": {
+            "phase": "submitting",
+            "canConfirm": false,
+            "isSubmitting": true,
+            "requiresReview": false,
+            "canDismiss": false
+          }
+        },
+        {
+          "kind": "finish",
+          "context": "B/epoch-2",
+          "attempt": "same-label",
+          "completed": true,
+          "accepted": false,
+          "expected": {
+            "phase": "submitting",
+            "canConfirm": false,
+            "isSubmitting": true,
+            "requiresReview": false,
+            "canDismiss": false
+          }
+        },
+        {
+          "kind": "finish",
+          "context": "A/epoch-3",
+          "attempt": "same-label",
+          "completed": true,
+          "accepted": true,
+          "expected": {
+            "phase": "completed",
+            "canConfirm": false,
+            "isSubmitting": false,
+            "requiresReview": false,
+            "canDismiss": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "cancellation_invalidates_late_replies",
+      "context": "A/review-1",
+      "actions": [
+        {
+          "kind": "start",
+          "attempt": "one",
+          "accepted": true,
+          "expected": {
+            "phase": "submitting",
+            "canConfirm": false,
+            "isSubmitting": true,
+            "requiresReview": false,
+            "canDismiss": false
+          }
+        },
+        {
+          "kind": "invalidate",
+          "accepted": true,
+          "expected": {
+            "phase": "needsReview",
+            "canConfirm": false,
+            "isSubmitting": false,
+            "requiresReview": true,
+            "canDismiss": true
+          }
+        },
+        {
+          "kind": "finish",
+          "context": "A/review-1",
+          "attempt": "one",
+          "completed": true,
+          "accepted": false,
+          "expected": {
+            "phase": "needsReview",
+            "canConfirm": false,
+            "isSubmitting": false,
+            "requiresReview": true,
+            "canDismiss": true
+          }
+        },
+        {
+          "kind": "finish",
+          "context": "A/review-1",
+          "attempt": "one",
+          "completed": false,
+          "accepted": false,
+          "expected": {
+            "phase": "needsReview",
+            "canConfirm": false,
+            "isSubmitting": false,
+            "requiresReview": true,
+            "canDismiss": true
+          }
+        },
+        {
+          "kind": "start",
+          "attempt": "two",
+          "accepted": false,
+          "expected": {
+            "phase": "needsReview",
+            "canConfirm": false,
+            "isSubmitting": false,
+            "requiresReview": true,
+            "canDismiss": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "malformed_or_unstarted_admission",
+      "context": "",
+      "actions": [
+        {
+          "kind": "start",
+          "attempt": "one",
+          "accepted": false,
+          "expected": {
+            "phase": "ready",
+            "canConfirm": false,
+            "isSubmitting": false,
+            "requiresReview": false,
+            "canDismiss": true
+          }
+        },
+        {
+          "kind": "fresh",
+          "context": "A/review-1",
+          "accepted": true,
+          "expected": {
+            "phase": "ready",
+            "canConfirm": true,
+            "isSubmitting": false,
+            "requiresReview": false,
+            "canDismiss": true
+          }
+        },
+        {
+          "kind": "start",
+          "attempt": "",
+          "accepted": false,
+          "expected": {
+            "phase": "ready",
+            "canConfirm": true,
+            "isSubmitting": false,
+            "requiresReview": false,
+            "canDismiss": true
+          }
+        },
+        {
+          "kind": "start",
+          "attempt": "   ",
+          "accepted": false,
+          "expected": {
+            "phase": "ready",
+            "canConfirm": true,
+            "isSubmitting": false,
+            "requiresReview": false,
+            "canDismiss": true
+          }
+        },
+        {
+          "kind": "finish",
+          "context": "A/review-1",
+          "attempt": "one",
+          "completed": true,
+          "accepted": false,
+          "expected": {
+            "phase": "ready",
+            "canConfirm": true,
+            "isSubmitting": false,
+            "requiresReview": false,
+            "canDismiss": true
+          }
+        },
+        {
+          "kind": "start",
+          "attempt": "one",
+          "accepted": true,
+          "expected": {
+            "phase": "submitting",
+            "canConfirm": false,
+            "isSubmitting": true,
+            "requiresReview": false,
+            "canDismiss": false
+          }
+        },
+        {
+          "kind": "finish",
+          "context": "",
+          "attempt": "one",
+          "completed": true,
+          "accepted": false,
+          "expected": {
+            "phase": "submitting",
+            "canConfirm": false,
+            "isSubmitting": true,
+            "requiresReview": false,
+            "canDismiss": false
+          }
+        },
+        {
+          "kind": "finish",
+          "context": "A/review-1",
+          "attempt": "",
+          "completed": true,
+          "accepted": false,
+          "expected": {
+            "phase": "submitting",
+            "canConfirm": false,
+            "isSubmitting": true,
+            "requiresReview": false,
+            "canDismiss": false
+          }
+        },
+        {
+          "kind": "finish",
+          "context": "A/review-1",
+          "attempt": "one",
+          "completed": false,
+          "accepted": true,
+          "expected": {
+            "phase": "needsReview",
+            "canConfirm": false,
+            "isSubmitting": false,
+            "requiresReview": true,
+            "canDismiss": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "cancel_before_confirmation_has_no_submission",
+      "context": "A/review-1",
+      "actions": [
+        {
+          "kind": "invalidate",
+          "accepted": true,
+          "expected": {
+            "phase": "needsReview",
+            "canConfirm": false,
+            "isSubmitting": false,
+            "requiresReview": true,
+            "canDismiss": true
+          }
+        },
+        {
+          "kind": "start",
+          "attempt": "one",
+          "accepted": false,
+          "expected": {
+            "phase": "needsReview",
+            "canConfirm": false,
+            "isSubmitting": false,
+            "requiresReview": true,
+            "canDismiss": true
+          }
+        },
+        {
+          "kind": "fresh",
+          "context": "A/review-2",
+          "accepted": true,
+          "expected": {
+            "phase": "ready",
+            "canConfirm": true,
+            "isSubmitting": false,
+            "requiresReview": false,
+            "canDismiss": true
+          }
+        },
+        {
+          "kind": "finish",
+          "context": "A/review-1",
+          "attempt": "one",
+          "completed": true,
+          "accepted": false,
+          "expected": {
+            "phase": "ready",
+            "canConfirm": true,
+            "isSubmitting": false,
+            "requiresReview": false,
+            "canDismiss": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "reopened_review_does_not_consume_old_success",
+      "context": "A/review-1",
+      "actions": [
+        {
+          "kind": "start",
+          "attempt": "one",
+          "accepted": true,
+          "expected": {
+            "phase": "submitting",
+            "canConfirm": false,
+            "isSubmitting": true,
+            "requiresReview": false,
+            "canDismiss": false
+          }
+        },
+        {
+          "kind": "fresh",
+          "context": "A/review-2",
+          "accepted": true,
+          "expected": {
+            "phase": "ready",
+            "canConfirm": true,
+            "isSubmitting": false,
+            "requiresReview": false,
+            "canDismiss": true
+          }
+        },
+        {
+          "kind": "finish",
+          "context": "A/review-1",
+          "attempt": "one",
+          "completed": true,
+          "accepted": false,
+          "expected": {
+            "phase": "ready",
+            "canConfirm": true,
+            "isSubmitting": false,
+            "requiresReview": false,
+            "canDismiss": true
+          }
+        },
+        {
+          "kind": "start",
+          "attempt": "two",
+          "accepted": true,
+          "expected": {
+            "phase": "submitting",
+            "canConfirm": false,
+            "isSubmitting": true,
+            "requiresReview": false,
+            "canDismiss": false
+          }
+        },
+        {
+          "kind": "finish",
+          "context": "A/review-1",
+          "attempt": "one",
+          "completed": true,
+          "accepted": false,
+          "expected": {
+            "phase": "submitting",
+            "canConfirm": false,
+            "isSubmitting": true,
+            "requiresReview": false,
+            "canDismiss": false
+          }
+        },
+        {
+          "kind": "finish",
+          "context": "A/review-2",
+          "attempt": "two",
+          "completed": true,
+          "accepted": true,
+          "expected": {
+            "phase": "completed",
+            "canConfirm": false,
+            "isSubmitting": false,
+            "requiresReview": false,
+            "canDismiss": true
+          }
+        }
+      ]
+    }
+  ]
+}

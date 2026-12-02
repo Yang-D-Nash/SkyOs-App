@@ -1,0 +1,20 @@
+{
+  "statuses": [
+    {"value": "active", "active": true, "finish": true},
+    {"value": " ACTIVE ", "active": true, "finish": true},
+    {"value": "pending", "active": false, "finish": false},
+    {"value": "inactive", "active": false, "finish": true},
+    {"value": "expired", "active": false, "finish": true},
+    {"value": "cancelled", "active": false, "finish": true},
+    {"value": "cached", "active": false, "finish": false},
+    {"value": "", "active": false, "finish": false},
+    {"value": "unknown", "active": false, "finish": false}
+  ],
+  "mapping": [
+    {"enabled": true, "ids": ["creator", "studio"], "sell": true},
+    {"enabled": false, "ids": ["creator", "studio"], "sell": false},
+    {"enabled": true, "ids": ["", "studio"], "sell": false},
+    {"enabled": true, "ids": ["same", " same "], "sell": false},
+    {"enabled": true, "ids": [], "sell": false}
+  ]
+}

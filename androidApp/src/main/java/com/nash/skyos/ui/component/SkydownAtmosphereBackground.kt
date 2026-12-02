@@ -15,6 +15,13 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.ImageShader
+import androidx.compose.ui.graphics.ShaderBrush
+import androidx.compose.ui.graphics.TileMode
+import androidx.compose.ui.res.imageResource
+import com.nash.skyos.R
 import com.nash.skyos.ui.theme.skydownIsDarkPalette
 import com.nash.skyos.ui.theme.skydownPrimaryBackground
 
@@ -54,11 +61,13 @@ fun Modifier.skydownAtmosphereBackground(
     val rimSpread = animateFloatAsState(geometry.rimSpread, floatSpec, label = "room-rim-spread")
     val horizon = animateFloatAsState(world.horizon, floatSpec, label = "room-horizon")
     val intensity = animateFloatAsState(world.lightIntensity, floatSpec, label = "room-intensity")
+    val grain = ImageBitmap.imageResource(R.drawable.skydown_film_grain)
     return withBase.drawWithCache {
         val w = size.width
         val h = size.height
         // Paths are cached per room/size. No network, shader, blur or ambient frame loop.
         val architecture = world.lightArchitecture(size)
+        val grainBrush = ShaderBrush(ImageShader(grain, TileMode.Repeated, TileMode.Repeated))
         val perspective = Path().apply {
             for (side in listOf(.04f, .96f)) {
                 moveTo(w * side, h * .12f)
@@ -111,6 +120,8 @@ fun Modifier.skydownAtmosphereBackground(
                         Color.Black.copy(alpha = if (isDark) .10f else .035f)),
                     startY = 0f, endY = maxOf(h, 1f)))
             }
+            // SKYDOWN Deep: static film grain, same texture and strength as the Swift backdrop.
+            drawRect(grainBrush, alpha = if (isDark) .10f else .06f, blendMode = BlendMode.Overlay)
         }
     }
 }

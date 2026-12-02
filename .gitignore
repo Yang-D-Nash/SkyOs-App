@@ -10,7 +10,17 @@ DerivedData/
 **/DerivedData/
 dist/
 .venv-icon/
-store-assets/
+# Keep raw capture material local; version the reviewed refresh source and text exports only.
+/store-assets/*
+!/store-assets/refresh-2026-11-27/
+/store-assets/refresh-2026-11-27/*
+!/store-assets/refresh-2026-11-27/README.md
+!/store-assets/refresh-2026-11-27/metadata.json
+!/store-assets/refresh-2026-11-27/screenshots.json
+!/store-assets/refresh-2026-11-27/exports/
+/store-assets/refresh-2026-11-27/exports/**
+!/store-assets/refresh-2026-11-27/exports/**/
+!/store-assets/refresh-2026-11-27/exports/**/*.txt
 backup/
 node_modules/
 **/node_modules/

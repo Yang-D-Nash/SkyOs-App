@@ -19,9 +19,10 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.nash.skyos.R
-import com.nash.skyos.ui.theme.SkydownSectionTitleTextStyle
+import com.nash.skyos.ui.theme.SkydownCinemaEditorialTextStyle
+import com.nash.skyos.ui.theme.SkydownSectionEyebrowTextStyle
+import com.nash.skyos.ui.theme.SkydownBodyCaptionTextStyle
 import com.nash.skyos.ui.theme.skydownSecondaryText
 import com.nash.skyos.ui.theme.skydownText
 
@@ -34,6 +35,9 @@ object ShopCollectionSceneTokens {
     val thumbnailHeight = 112.dp
     val shelfWidth = 144.dp
     val accessibleShelfWidth = 200.dp
+    val galleryMaximumHeight = 390.dp
+    val galleryMinimumHeight = 240.dp
+    const val galleryWidthScale = 1f
 }
 
 /** Collection identity, not operations. Product selection follows immediately. */
@@ -45,22 +49,22 @@ fun ShopCollectionOpeningHeader(eyebrow: String, title: String, subtitle: String
     androidx.compose.foundation.layout.Box(Modifier.fillMaxWidth().testTag("shop.collection.opening")) {
         if (hasCampaign) SkydownWorldPhoto(world = SkydownAtmosphereWorld.Shop,
             backgroundImageUrl = backgroundImageUrl,
-            modifier = Modifier.fillMaxWidth().height(ShopCollectionSceneTokens.campaignHeight))
+            modifier = Modifier.fillMaxWidth().height(ShopCollectionSceneTokens.campaignHeight).skydownCinematicArrival())
         Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             if (hasCampaign) Spacer(Modifier.height(ShopCollectionSceneTokens.campaignLead))
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Image(painterResource(R.drawable.skydown_x22_brand_logo), contentDescription = null,
                     contentScale = ContentScale.Fit, modifier = Modifier.size(ShopCollectionSceneTokens.markSize))
-                Text(eyebrow, style = MaterialTheme.typography.labelSmall,
+                Text(eyebrow, style = SkydownSectionEyebrowTextStyle,
                     color = scheme.skydownSecondaryText())
             }
-            Text(title, style = SkydownSectionTitleTextStyle.copy(
-                fontSize = SkydownCinemaTokens.editorialTitleSize.sp, lineHeight = 44.sp),
+            SkydownCinemaHorizon(world = SkydownAtmosphereWorld.Shop)
+            Text(title, style = SkydownCinemaEditorialTextStyle,
                 color = scheme.skydownText(), modifier = Modifier.semantics { heading() })
             Text(subtitle, style = MaterialTheme.typography.bodyLarge,
                 color = scheme.skydownSecondaryText())
-            if (!detail.isNullOrBlank()) Text(detail, style = MaterialTheme.typography.bodySmall,
+            if (!detail.isNullOrBlank()) Text(detail, style = SkydownBodyCaptionTextStyle,
                 color = scheme.skydownSecondaryText())
         }
     }

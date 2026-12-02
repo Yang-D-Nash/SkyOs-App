@@ -6,10 +6,11 @@ const kotlin = read('androidApp/src/main/java/com/nash/skyos/ui/component/Skydow
 const tokens = ['imageBreathingRoom', 'accessibleBreathingRoom', 'topInk', 'middleInk',
   'bottomInk', 'lightEdge',
   'openingMinHeight', 'openingAccessibleMinHeight', 'openingImageRoom', 'openingAccessibleImageRoom',
-  'editorialTitleSize', 'openingRevealMillis', 'worldPhotoHeight', 'worldPhotoAccessibleHeight',
+  'editorialTitleSize', 'worldPhotoHeight', 'worldPhotoAccessibleHeight',
   'photoTopFull', 'photoFadeStart', 'photoBottomClear', 'photoSideFull', 'photoInk', 'photoWorldLight',
-  'photoVerticalAnchor', 'worldStagePadding', 'worldStageSpacing', 'worldLogoWidth', 'worldLogoHeight',
-  ...['release', 'artist', 'film'].flatMap(role => ['Anchor', 'FadeStart', 'BottomClear', 'SideFull'].map(field => `${role}Photo${field}`))];
+  'photoVerticalAnchor', 'worldStagePadding', 'worldStageSpacing', 'worldLogoWidth', 'worldLogoHeight', 'horizonLength', 'horizonHeight',
+  'portraitPhotoHeight', 'portraitPhotoAccessibleHeight', 'portraitReadingTop', 'portraitAccessibleReadingTop',
+  ...['release', 'artist', 'portrait', 'film'].flatMap(role => ['Anchor', 'FadeStart', 'BottomClear', 'SideFull'].map(field => `${role}Photo${field}`))];
 const values = {};
 for (const token of tokens) {
   const apple = Number(swift.match(new RegExp(`let ${token}: [\\w]+ = ([\\d.]+)`))?.[1]);
@@ -41,12 +42,12 @@ for (const file of ['Skydown App/Views/SkydownOpeningStage.swift',
   'androidApp/src/main/java/com/nash/skyos/ui/component/SkydownOpeningStage.kt']) {
   const stage = read(file);
   for (const token of ['openingMinHeight', 'openingAccessibleMinHeight', 'openingImageRoom',
-    'openingAccessibleImageRoom', 'editorialTitleSize', 'openingRevealMillis']) {
+    'openingAccessibleImageRoom', 'editorialTitleSize']) {
     // Swift typography owns the title token; the leaf consumes that named type style.
     if (token === 'editorialTitleSize' && file.endsWith('.swift')) continue;
     if (!stage.includes(`SkydownCinemaTokens.${token}`)) throw new Error(`Missing opening token ${token}: ${file}`);
   }
-  if (!stage.includes('SkydownWorldPhoto') || !stage.includes('reduceMotion'))
+  if (!stage.includes('SkydownWorldPhoto') || !stage.includes('skydownCinematicArrival()'))
     throw new Error(`Missing contrast/motion policy: ${file}`);
   if (/Rounded(Rectangle|CornerShape)|clipShape|\.clip\(|\.background\(Color\.Black/.test(stage))
     throw new Error(`Opening must dissolve into its parent, not clip to a card: ${file}`);
@@ -88,13 +89,17 @@ for (const file of ['Skydown App/Utilities/Design/SkydownWorldPhoto.swift',
     throw new Error(`Photo must reveal the real parent world, without a new room/renderer loop: ${file}`);
   if (photo.split('\n').length > 120) throw new Error(`Photo decoration exceeds presentation budget: ${file}`);
 }
-for (const role of ['release', 'artist', 'film']) {
+for (const role of ['release', 'artist', 'portrait', 'film']) {
   const fade = values[`${role}PhotoFadeStart`], clear = values[`${role}PhotoBottomClear`];
   assertArt(0 < values.photoTopFull && values.photoTopFull < fade && fade < clear && clear < 1, role);
   assertArt(values[`${role}PhotoAnchor`] >= 0 && values[`${role}PhotoAnchor`] <= 1, role);
   assertArt(values[`${role}PhotoSideFull`] > 0 && values[`${role}PhotoSideFull`] < .5, role);
-  for (const [height, reading] of [[values.worldPhotoHeight, role === 'artist' ? 160 : 248],
-    [values.worldPhotoAccessibleHeight, role === 'artist' ? 96 : 200]]) {
+  const stages = role === 'portrait'
+    ? [[values.portraitPhotoHeight, values.portraitReadingTop],
+      [values.portraitPhotoAccessibleHeight, values.portraitAccessibleReadingTop]]
+    : [[values.worldPhotoHeight, role === 'artist' ? 160 : 248],
+      [values.worldPhotoAccessibleHeight, role === 'artist' ? 96 : 200]];
+  for (const [height, reading] of stages) {
     const y = reading / height;
     const alpha = y >= clear ? 0 : y >= fade ? (clear - y) / (clear - fade) : 1;
     assertArt(alpha <= .251, `${role} reading tail`);
@@ -113,7 +118,7 @@ for (const file of ['Skydown App/Views/SkydownLaunchArrivalView.swift',
 if (!read('Skydown App/Views/Home/HomeHero.swift').includes('HomeOpeningScene(') ||
     !read('androidApp/src/main/java/com/nash/skyos/ui/screen/HomeScreen.kt').includes('HomeOpeningScene(') ||
     !read('Skydown App/Views/Home/HomeOpeningScene.swift').includes('AppTypography.cinemaEntryTitle') ||
-    !read('androidApp/src/main/java/com/nash/skyos/ui/screen/HomeOpeningScene.kt').includes('R.font.syne_extrabold'))
+    !read('androidApp/src/main/java/com/nash/skyos/ui/screen/HomeOpeningScene.kt').includes('R.font.sky_bodoni_display_bold'))
   throw new Error('Home must use its dedicated, paired editorial cinema scene');
 for (const file of ['Skydown App/Views/Music/ZweizweiTabView.swift',
   'Skydown App/Views/Music/VideoHubView.swift']) {

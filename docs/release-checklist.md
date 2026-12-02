@@ -6,6 +6,122 @@ Single source of truth for live release state is `docs/release/store-upload-runb
 
 ## Current RC Snapshot
 
+The [company release dossier](release/company-release-dossier-2026-11-06.md) assigns evidence,
+responsibilities and remaining gates. The [new handbooks](handbooks/README.md) are locally
+prepared and checked; documentation completion alone is not product release approval.
+
+### Current local candidate — 2026-11-06: NO-GO
+
+Local [payment/server follow-up](release/payment-compatibility-2026-11-06.md) now has atomic
+Apple/Stripe/merch reconciliation and 162 Node / 34 emulator cases, 100 source guards and
+132 parsed modules. No deployed compatibility, real provider acceptance or signed candidate
+is inferred from these passes; the historical 99-guard claim is corrected there.
+
+The [Stripe-period successor](release/stripe-period-adapter-2026-11-06.md) now passes 77 focused
+Stripe cases within 232 local payment cases, 100 source guards and syntax of 133 modules.
+Old/new period payloads are handled locally; actual endpoint versions and Node-22/cloud/provider
+acceptance remain unverified. Earlier emulator results were not rerun in this successor.
+
+Earlier [Apple current-status successor](release/apple-current-status-2026-11-06.md): 81 focused
+Apple cases within 301 local payment cases, 101 source guards and 137 parsed modules pass.
+Latest [authenticated-source successor, 2026-11-07](release/apple-status-auth-source-2026-11-07.md):
+53 authentication cases within 122 Apple/342 payment cases, 101 guards and 139 parsed modules pass.
+Reader is now bound in source with a function-scoped secret; actual credential/revision/rights/provider
+acceptance remains missing. **Do not deploy before approval or auto-create/enable credentials.**
+No live Apple call or automatic closed-app revocation processing; local Node 24 is not Cloud Node-22 acceptance.
+
+Fresh [credential/rights preflight, 2026-11-07](release/apple-provider-preflight-2026-11-07.md) confirms
+the app/Account Holder UI access; the dedicated IAP key and target secret were absent at that time.
+Existing runtime metadata is Node 22, not new-code execution acceptance. Actual max instances 20
+and broad runtime Editor rights remain unchanged review points. No real provider cases executed.
+
+Later, explicitly authorized [IAP credential provisioning](release/apple-iap-secret-provisioning-2026-11-07.md)
+created one dedicated key and secret version 1 with verified readback. Application `enabled` remains
+`false`; the deployed function has no new binding. No IAM change, activation or deployment, no
+real provider case. Credential storage is complete; runtime access and release gates remain open.
+
+Latest [runtime access audit and activation preparation](release/apple-runtime-access-2026-11-07.md):
+function/Run identity and revision match; no payload grant in the reviewed secret/project policies
+or eight direct role definitions. The principal is shared by 75/76 regional functions. Do not
+automatically grant it access: review a dedicated runtime first. IAM Troubleshooter returned
+`SERVICE_DISABLED`, not a runtime access verdict. No impersonation, API enablement, IAM/secret
+change or Apple status read. One-request provider check, activation and rollback are prepared only.
+
+Subsequent explicitly authorized [dedicated Apple identity provisioning](release/apple-dedicated-runtime-2026-11-07.md):
+one account and four-permission custom data role, conditioned on the default database, plus
+Secret Accessor on the single target secret. Readback preserved unrelated grants/audit configs;
+old runtime unchanged, new identity assigned to zero regional functions. No user-managed keys,
+secret activation or deployment. Effective runtime/provider acceptance remains open; the
+[single-read approval template](release/apple-provider-readcheck.request.template.json) is not approved or executed.
+
+Subsequent [owner-anchor search](release/apple-owner-anchor-check-2026-11-07.md) was explicitly
+authorized together with one conditional provider read. The verified canonical owner profile and
+entitlement contain no Apple transaction anchor; the bounded own Apple-event query returned zero.
+The condition was not met: **no Apple request or secret payload read**, not a passed acceptance case.
+Confirm another specific owned test account or separately approve a sandbox purchase workflow;
+do not search other customers or invent an anchor.
+
+Next, [controlled sandbox purchase preparation](release/apple-sandbox-purchase-preparation-2026-11-07.md)
+verified TestFlight build 10060 and two approved monthly Apple products read-only. Current source
+performs Firebase admission/sync around StoreKit; gate endpoint remains HTTP 404. Prepare a separate
+Firebase-free receipt capture client first; it is not implemented/approved here. Account creation,
+installation, purchase and capture all remain unapproved in the separate empty template. Do not use
+the legacy reviewer bootstrap with a literal password and global runtime/profile mutation paths.
+
+Later [isolated StoreKit client implementation](release/apple-sandbox-client-2026-11-07.md) now
+provides a separate six-module, zero-package build-only project. Three sealed arm64 builds pass
+(simulator Debug, device Debug/Release), built plists are closed and linkage contains no Firebase.
+Local one-shot and protected receipt adapters are implemented, not functionally accepted. No app
+launch, install, purchase, activation or deployment; separately authorized state/storage tests remain open.
+
+Latest [local state/storage follow-up](release/apple-sandbox-client-local-tests-2026-11-07.md):
+86 explicitly authorized synthetic cases pass, including temporary SSD file IO; eleven modules
+separate the actual device adapters from tested policy/orchestration. Three renewed sealed builds
+pass with zero compiler errors/warnings. Real Keychain, iOS file protection, crash recovery and
+Apple signatures/provider calls are not accepted by these tests. No app launch, install or purchase.
+
+Latest [owned sandbox account and signing preparation](release/apple-sandbox-account-signing-2026-11-07.md):
+one own DEU sandbox buyer created and read back; new password only in local Mac Keychain.
+Existing developer identity, explicit profile, team and Nash device match locally. Minimal external
+configuration read by Xcode, signing and purchase gates remain disabled; no signed client or install.
+Updated license banner observed: Account Holder review and actual signature/provider acceptance remain open.
+
+Latest [development-signed sealed client](release/apple-sandbox-client-signed-sealed-2026-11-07.md):
+signed arm64 Debug build passes strict/deep verification and pinned Apple development leaf checks;
+three binaries, embedded profile and four claimed entitlements match. Existing Xcode-managed
+profile selected locally without provisioning updates. Compiled purchase getter is constant false,
+run/expiry empty, buyer confirmation NO. No install/start/purchase or provider/device acceptance.
+
+Latest [Nash device/data-retention preparation](release/apple-sandbox-device-preparation-2026-11-07.md):
+targeted live metadata shows **1.0.6 / 10058** installed, inaccessible app container. Signed test
+client collides on the same bundle ID. macOS blocks local backup enumeration; backup existence,
+date and encryption are unknown, not absent. Read-only preflight and unapproved template prepared.
+Encrypted backup evidence, capacity/password/coverage and credible app return path are still required;
+no replacement, backup operation, install or launch authorized/executed.
+
+Latest [backup/normal-app resolution](release/apple-sandbox-backup-resolution-2026-11-07.md):
+public DE/US availability plus Connect deliverable version confirm 1.0.6 / 10058; no publication.
+Owner connected Nash by USB; Finder shows zero local backups and encryption unchecked. Separately
+approved empty encrypted Yotta storage created, opened, checked and detached. No MobileSync
+binding, Finder encryption change, iPhone backup, installation or launch. Phone then disconnected;
+data-preservation gate remains open despite the confirmed normal-app download path.
+
+The [compatible rollout plan](release/compatible-server-rollout-runbook-2026-11-06.md) now names
+ten functions in four stages. The [provider acceptance pack](release/payment-provider-acceptance-2026-11-06.md)
+defines 37 cases, **none executed against a real provider**. Offline preparation validation is not
+GO: isolated testing, actual Stripe API/item periods, Apple current-status policy, legacy compatibility,
+runtime/configuration and acceptance signoff remain open. No cloud or Store change is authorized by this plan.
+
+The new local WIP is not release-approved: the last authenticated live inventory lacks the native
+subscription-admission and V2 checkout/recovery endpoints. The original 72 Detekt findings
+and nine Lint warnings have since been [locally addressed](release/local-hygiene-lint-2026-11-06.md).
+Local passes do not close cloud/version/acceptance gates. Build 10060 artifacts remain unchanged;
+no new signed candidate, deployment or push.
+[Current evidence and release sequence](release/release-readiness-2026-11-06.md).
+[Local endpoint contracts, tests and coupled rollout gates](release/commerce-endpoint-preparation-2026-11-06.md)
+are prepared, not deployed. The explicit gate timeout does not raise the operator budget or certify costs.
+The dated store/archive snapshots below are historical and do not certify this WIP.
+
 ### Update preparation — 2026-10-16
 
 Existing Apple app update: public 1.0.4 → source 1.0.5 (10053), same `com.skydown.ios`.

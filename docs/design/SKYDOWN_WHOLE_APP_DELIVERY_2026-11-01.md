@@ -3,6 +3,11 @@
 Begonnen 01.11.2026, appweiter Umsetzungsstand ergänzt am 04.11.2026.
 Verbindlicher Arbeitsumfang, keine Fertig- oder Releasefreigabe.
 
+Aktueller Erlebnis-/Gestaltungsplan für das nächste Update:
+[Skydown Experience Masterplan, 05.11.2026](skydown-experience-masterplan-2026-11-05.md).
+Er ordnet die folgende technische Historie in abnehmbare Gestaltungspakete ein. Frühere
+Einzelpässe sind keine visuelle Freigabe der Gesamtapp; Build10060 bleibt separat.
+
 ## Fortsetzung: Warenkorb und Checkout-Rückkehr — lokal 04.11.2026
 
 Der [Checkoutpass](skydown-cart-checkout-return-2026-11-04.md) bindet Formulare, Reviews und

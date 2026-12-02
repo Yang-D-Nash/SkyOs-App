@@ -9,6 +9,9 @@ enum ShopCollectionSceneTokens {
     static let thumbnailHeight: CGFloat = 112
     static let shelfWidth: CGFloat = 144
     static let accessibleShelfWidth: CGFloat = 200
+    static let galleryMaximumHeight: CGFloat = 390
+    static let galleryMinimumHeight: CGFloat = 240
+    static let galleryWidthScale: CGFloat = 1
 }
 
 /// Collection identity, not an operational dashboard. Product selection follows immediately.
@@ -40,6 +43,7 @@ struct ShopCollectionOpeningHeader: View {
                     .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 0)
             }
+            SkydownCinemaHorizon(colorScheme: colorScheme, world: .shop)
             Text(title)
                 .font(AppTypography.cinemaEditorialTitle)
                 .foregroundStyle(AppColors.text(for: colorScheme))
@@ -62,6 +66,7 @@ struct ShopCollectionOpeningHeader: View {
                 SkydownWorldPhoto(colorScheme: colorScheme, world: .shop,
                     imageURL: backgroundImageURL, imageName: nil)
                     .frame(height: ShopCollectionSceneTokens.campaignHeight)
+                    .skydownCinematicArrival()
             }
         }
         .accessibilityIdentifier("shop.collection.opening")

@@ -18,6 +18,7 @@ internal fun SettingsAdminCapabilities(
     onMusicChange: (Boolean) -> Unit,
     onVideoChange: (Boolean) -> Unit,
     onProfilesChange: (Boolean) -> Unit,
+    enabled: Boolean = true,
 ) {
     Text(
         text = stringResource(R.string.settings_managed_user_assigned_features),
@@ -31,6 +32,7 @@ internal fun SettingsAdminCapabilities(
         body = stringResource(R.string.settings_subadmin_music_body),
         checked = canManageMusicCatalog,
         onCheckedChange = onMusicChange,
+        enabled = enabled,
         modifier = Modifier.padding(top = 10.dp),
     )
     SettingsToggleRow(
@@ -38,6 +40,7 @@ internal fun SettingsAdminCapabilities(
         body = stringResource(R.string.settings_subadmin_video_body),
         checked = canManageVideoCatalog,
         onCheckedChange = onVideoChange,
+        enabled = enabled,
         modifier = Modifier.padding(top = 10.dp),
     )
     SettingsToggleRow(
@@ -45,6 +48,7 @@ internal fun SettingsAdminCapabilities(
         body = stringResource(R.string.settings_subadmin_profile_body),
         checked = canModerateProfiles,
         onCheckedChange = onProfilesChange,
+        enabled = enabled,
         modifier = Modifier.padding(top = 10.dp),
     )
 }

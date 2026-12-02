@@ -1,20 +1,14 @@
-import FirebaseAuth
 import SwiftUI
 
 struct ProductionPackageView: View {
+    @Environment(\.colorScheme) private var colorScheme
     @State private var catalog = ProductionPackageCatalog.load()
     @State private var remote: Bool?
     @State private var selected: ProductionPackageCatalog.Package?
     @State private var fields: [String: String] = [:]
     @State private var review = false
-    @State private var listener: AuthStateDidChangeListenerHandle?
-    @State private var accountUID: String?
     @StateObject private var store = ProductionPackageInquiryStore()
 
-    private let navy = Color(red: 7/255, green: 19/255, blue: 31/255)
-    private let steel = Color(red: 16/255, green: 35/255, blue: 50/255)
-    private let ice = Color(red: 232/255, green: 242/255, blue: 252/255)
-    private let accent = Color(red: 140/255, green: 181/255, blue: 212/255)
     private var keys: [String] {
         ["project", "deliverables", "date"] + (remote == true
             ? ["rawMinutes", "cameraCount"] : ["location", "participants"])
@@ -22,31 +16,35 @@ struct ProductionPackageView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
-                Text("Filmproduktion").font(.system(.largeTitle, design: .serif).bold())
+            LazyVStack(alignment: .leading, spacing: SkydownLayout.screenHorizontalPadding) {
                 if let catalog {
                     if let receipt = store.receipt {
-                        Text("Anfrage gesendet").font(.title2.bold())
-                        Text("SKYDOWN bestätigt Umfang, Termin und Endpreis, bevor du verbindlich annimmst.")
+                        SkydownStatePanel(
+                            title: "Anfrage gesendet",
+                            message: "SKYDOWN bestätigt Umfang, Termin und Endpreis, bevor du verbindlich annimmst.",
+                            colorScheme: colorScheme, tone: .success
+                        )
                         Text(receipt.requestID).font(.caption).textSelection(.enabled)
                         Button("Zur Paketübersicht") { resetSelection() }
                     } else if let selected {
                         packageCard(selected)
                         form(catalog)
                     } else {
+                        ProductionPackageHero(colorScheme: colorScheme)
                         routes
                         Text(catalog.hinweis).font(.footnote)
                         if let remote {
                             ForEach(catalog.bereiche.filter { $0.bereich == (remote ? "Auf Distanz" : "Vor Ort") },
                                     id: \.gruppe) { group in
-                                Text(group.gruppe).font(.title2.bold()).accessibilityAddTraits(.isHeader)
-                                ForEach(group.pakete) { package in
-                                    VStack(alignment: .leading, spacing: 10) {
-                                        packageCard(package)
-                                        Button("Paket auswählen") {
-                                            selected = package
-                                            store.reset(account: accountUID)
-                                        }.buttonStyle(.bordered)
+                                // SKYDOWN Deep: slate group label, numbered shots.
+                                Text(group.gruppe.uppercased()).font(AppTypography.heroEyebrow).tracking(3)
+                                    .foregroundStyle(AppColors.accent(for: colorScheme))
+                                    .padding(.top, SkydownLayout.stackSpacingCompact)
+                                    .accessibilityAddTraits(.isHeader)
+                                ForEach(Array(group.pakete.enumerated()), id: \.element.id) { index, package in
+                                    packageCard(package, shot: index + 1) {
+                                        selected = package
+                                        store.resetDraft()
                                     }
                                 }
                             }
@@ -61,32 +59,22 @@ struct ProductionPackageView: View {
                         }
                     }
                 } else {
-                    Text("Paketkatalog konnte nicht geladen werden.")
+                    SkydownStatePanel(title: "Paketkatalog konnte nicht geladen werden",
+                                      message: "Es wurde nichts gesendet. Gehe zurück und öffne die Seite erneut.",
+                                      colorScheme: colorScheme, tone: .error)
                 }
                 Image("SkydownBrandLogo").resizable().scaledToFit()
                     .frame(width: 92, height: 35).accessibilityLabel("SKYDOWN")
                     .frame(maxWidth: .infinity, alignment: .trailing)
-            }.padding(20).frame(maxWidth: 700)
+            }.padding(SkydownLayout.screenHorizontalPadding).frame(maxWidth: 700)
         }
-        .background(navy.ignoresSafeArea()).foregroundStyle(ice).tint(accent)
-        .environment(\.colorScheme, .dark)
+        .background { SkydownScreenBackground(colorScheme: colorScheme) }
+        .foregroundStyle(AppColors.text(for: colorScheme))
+        .tint(AppColors.accent(for: colorScheme))
         .navigationTitle("SKYDOWN")
-        .onAppear {
-            guard listener == nil else { return }
-            listener = Auth.auth().addStateDidChangeListener { _, user in
-                let uid = user?.uid
-                Task { @MainActor in
-                    guard accountUID != uid else { return }
-                    accountUID = uid
-                    resetSelection()
-                }
-            }
-        }
-        .onDisappear {
-            if let listener { Auth.auth().removeStateDidChangeListener(listener) }
-            listener = nil
-            resetSelection()
-        }
+        .onAppear { store.observeAccounts { resetSelection() } }
+        // No reset here: onDisappear also fires on a tab switch. Popping the screen discards its state anyway.
+        .onDisappear { store.stopObserving() }
     }
 
     private var routes: some View {
@@ -105,22 +93,42 @@ struct ProductionPackageView: View {
         }
     }
 
-    private func packageCard(_ package: ProductionPackageCatalog.Package) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text(package.name).font(.system(.title2, design: .serif)).accessibilityAddTraits(.isHeader)
+    private func packageCard(_ package: ProductionPackageCatalog.Package, shot: Int? = nil,
+                             select: (() -> Void)? = nil) -> some View {
+        VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingRelaxed) {
+            if let shot {
+                Text(String(format: "SH %02d", shot)).font(AppTypography.sectionEyebrow).tracking(2)
+                    .foregroundStyle(AppColors.accent(for: colorScheme)).accessibilityHidden(true)
+            }
+            Text(package.name).font(AppTypography.cardTitle).accessibilityAddTraits(.isHeader)
             HStack(alignment: .firstTextBaseline, spacing: 5) {
                 if package.ab { Text("ab").italic().font(.caption) }
-                Text(package.amount).font(.system(.title3, design: .serif).weight(.semibold))
+                Text(package.amount).font(AppTypography.sectionTitle)
             }
-            if !package.steuer.isEmpty { Text(package.steuer).font(.caption).foregroundStyle(accent) }
-            Text("Du bekommst").bold()
-            Text(package.lieferung)
-            Text("Umfang").bold()
-            Text(package.umfang)
-            Text("Korrekturen: \(package.korrekturen == "–" ? "wird im konkreten Angebot festgelegt" : package.korrekturen)")
-            if !package.hinweis.isEmpty { Text(package.hinweis).font(.footnote) }
-        }.frame(maxWidth: .infinity, alignment: .leading).padding(16)
-            .background(steel, in: RoundedRectangle(cornerRadius: 16))
+            if !package.steuer.isEmpty {
+                Text(package.steuer).font(.caption).foregroundStyle(AppColors.secondaryText(for: colorScheme))
+            }
+            VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingMicro) {
+                Text("Du bekommst").bold()
+                Text(package.lieferung)
+            }
+            Divider()
+            VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingMicro) {
+                Text("Umfang").bold()
+                Text(package.umfang)
+                Text("Korrekturen: \(package.korrekturen == "–" ? "wird im konkreten Angebot festgelegt" : package.korrekturen)")
+                if !package.hinweis.isEmpty { Text(package.hinweis).font(.footnote) }
+            }.foregroundStyle(AppColors.secondaryText(for: colorScheme))
+            if let select {
+                Button(action: select) {
+                    Text("Paket auswählen").frame(maxWidth: .infinity)
+                }.buttonStyle(.borderedProminent)
+                    .accessibilityLabel("Paket auswählen: \(package.name)")
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(SkydownLayout.panelPadding)
+        .skydownPanelSurface(colorScheme: colorScheme, cornerRadius: SkydownLayout.elevatedPanelRadius, appearance: .quiet)
     }
 
     private func form(_ catalog: ProductionPackageCatalog) -> some View {
@@ -130,14 +138,19 @@ struct ProductionPackageView: View {
             Text(review ? "Angaben prüfen" : "Unverbindliche Anfrage").font(.title2.bold())
             ForEach(Array(zip(keys, labels)), id: \.0) { key, label in
                 VStack(alignment: .leading, spacing: 5) {
-                    Text(label).bold()
                     if review {
+                        Text(label).bold()
                         Text(values[key] ?? "")
                     } else {
-                        TextField(label, text: Binding(get: { fields[key] ?? "" }, set: { fields[key] = $0 }),
-                                  axis: .vertical)
-                            .keyboardType(["rawMinutes", "cameraCount"].contains(key) ? .numberPad : .default)
-                            .textFieldStyle(.roundedBorder)
+                        let number = ["rawMinutes", "cameraCount"].contains(key)
+                        let value = values[key, default: ""]
+                        SkydownTextInput(title: label,
+                                         text: Binding(get: { fields[key] ?? "" }, set: { fields[key] = $0 }),
+                                         colorScheme: colorScheme, placeholder: "",
+                                         keyboardType: number ? .numberPad : .default,
+                                         errorMessage: value.isEmpty ? nil : ProductionPackageCatalog.Inquiry.fieldError(key, value),
+                                         axis: number ? .horizontal : .vertical,
+                                         visibleLines: number ? 1...1 : 1...4)
                     }
                 }
             }
@@ -147,12 +160,20 @@ struct ProductionPackageView: View {
                     guard let selected else { return }
                     Task { await store.submit(package: selected.id, version: catalog.stand, fields: values) }
                 }.buttonStyle(.borderedProminent).disabled(store.sending)
-                if store.sending { ProgressView("Anfrage wird gesendet") }
-                if let error = store.error { Text(error) }
+                if store.sending {
+                    SkydownStatePanel(title: "Anfrage wird gesendet", message: "",
+                                      colorScheme: colorScheme, isLoading: true)
+                }
+                if let error = store.error {
+                    SkydownStatePanel(title: "Anfrage nicht bestätigt", message: error,
+                                      colorScheme: colorScheme, tone: .error)
+                }
                 Button("Angaben ändern") { review = false }.disabled(store.sending)
             } else {
                 Button("Angaben prüfen") { review = true }.buttonStyle(.borderedProminent)
-                    .disabled(keys.count != labels.count || keys.contains { values[$0, default: ""].isEmpty })
+                    .disabled(keys.count != labels.count || keys.contains {
+                        ProductionPackageCatalog.Inquiry.fieldError($0, values[$0, default: ""]) != nil
+                    })
                 Button("Zur Paketübersicht") { resetSelection() }
             }
         }
@@ -162,6 +183,6 @@ struct ProductionPackageView: View {
         selected = nil
         fields = [:]
         review = false
-        store.reset(account: accountUID)
+        store.resetDraft()
     }
 }

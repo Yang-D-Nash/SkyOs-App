@@ -1,14 +1,19 @@
 package com.nash.skyos.ui.screen
 
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.unit.sp
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.listSaver
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontFamily
@@ -16,18 +21,25 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.unit.dp
-import com.google.firebase.auth.FirebaseAuth
 import com.nash.skyos.R
+import com.nash.skyos.ui.component.SkydownCard
+import com.nash.skyos.ui.component.SkydownFeedbackTone
+import com.nash.skyos.ui.component.SkydownPanelAppearance
+import com.nash.skyos.ui.component.SkydownPremiumSheetDragHandle
+import com.nash.skyos.ui.component.SkydownPremiumStatePanel
+import com.nash.skyos.ui.component.SkydownPremiumTextField
+import com.nash.skyos.ui.component.SkydownUiTokens
+import com.nash.skyos.ui.component.skydownPremiumSheetContainerColor
+import com.nash.skyos.ui.component.skydownPremiumSheetContentColor
+import com.nash.skyos.ui.component.skydownPremiumSheetScrimColor
+import com.nash.skyos.ui.component.skydownPremiumSheetShape
+import com.nash.skyos.ui.theme.skydownSecondaryText
 import com.nash.skyos.ui.model.ProductionPackage
 import com.nash.skyos.ui.model.ProductionPackageCatalog
+import com.nash.skyos.ui.model.packageInquiryFieldError
 import com.nash.skyos.ui.viewmodel.ProductionPackageRequestState
 import kotlinx.coroutines.launch
 import org.json.JSONObject
-
-private val packageNavy = Color(0xFF07131F)
-private val packageSteel = Color(0xFF102332)
-private val packageIce = Color(0xFFE8F2FC)
-private val packageAccent = Color(0xFF8CB5D4)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -40,51 +52,85 @@ internal fun ProductionPackageSheet(onDismiss: () -> Unit) {
             }
         }.getOrNull()
     }
-    val auth = remember { FirebaseAuth.getInstance() }
     val state = remember { ProductionPackageRequestState() }
     val scope = rememberCoroutineScope()
-    var account by remember { mutableStateOf(auth.currentUser?.uid) }
-    var remote by remember { mutableStateOf<Boolean?>(null) }
-    var selected by remember { mutableStateOf<ProductionPackage?>(null) }
-    var fields by remember { mutableStateOf(mapOf<String, String>()) }
-    var review by remember { mutableStateOf(false) }
-    var conditions by remember { mutableStateOf(false) }
+    // Draft, step and confirmed receipt survive rotation; an account switch still clears them.
+    var remote by rememberSaveable { mutableStateOf<Boolean?>(null) }
+    var selectedId by rememberSaveable { mutableStateOf<String?>(null) }
+    val selected = selectedId?.let { id -> catalog?.groups?.flatMap { it.packages }?.firstOrNull { it.id == id } }
+    val fieldsSaver = remember { listSaver<Map<String, String>, String>(
+        save = { map -> map.flatMap { listOf(it.key, it.value) } },
+        restore = { list -> list.chunked(2).filter { it.size == 2 }.associate { it[0] to it[1] } }) }
+    var fields by rememberSaveable(stateSaver = fieldsSaver) { mutableStateOf(mapOf<String, String>()) }
+    var review by rememberSaveable { mutableStateOf(false) }
+    var conditions by rememberSaveable { mutableStateOf(false) }
+    var savedReceipt by rememberSaveable { mutableStateOf<String?>(null) }
+    var savedReceiptUid by rememberSaveable { mutableStateOf<String?>(null) }
+    var pendingId by rememberSaveable { mutableStateOf<String?>(null) }
+    var pendingFields by rememberSaveable(stateSaver = fieldsSaver) { mutableStateOf(mapOf<String, String>()) }
+    var pendingUid by rememberSaveable { mutableStateOf<String?>(null) }
     fun reset() {
-        selected = null
+        selectedId = null
         fields = emptyMap()
         review = false
+        savedReceipt = null
+        savedReceiptUid = null
+        pendingId = null
+        pendingFields = emptyMap()
+        pendingUid = null
         state.reset()
     }
-    DisposableEffect(auth) {
-        val observer = FirebaseAuth.AuthStateListener {
-            val uid = it.currentUser?.uid
-            if (account != uid) {
-                account = uid
-                reset()
-            }
+    DisposableEffect(state) {
+        val stop = state.observeAccounts { reset() }
+        savedReceipt?.let { state.restoreReceipt(it, savedReceiptUid) }
+        pendingId?.let { state.restorePending(it, pendingFields, pendingUid) }
+        onDispose { stop() }
+    }
+    LaunchedEffect(state.sending) {
+        if (state.sending) state.pendingRequest?.let { (id, sent) ->
+            pendingId = id; pendingFields = sent; pendingUid = state.accountUid
         }
-        auth.addAuthStateListener(observer)
-        onDispose { auth.removeAuthStateListener(observer); state.reset() }
+    }
+    LaunchedEffect(state.receipt) {
+        state.receipt?.let { savedReceipt = it; savedReceiptUid = state.accountUid }
     }
     val keys = listOf("project", "deliverables", "date") +
         if (remote == true) listOf("rawMinutes", "cameraCount") else listOf("location", "participants")
     val labels = catalog?.labels(remote == true).orEmpty()
     val chosen = selected
     val values = fields.mapValues { it.value.trim() }
-    ModalBottomSheet(onDismissRequest = onDismiss, containerColor = packageNavy, contentColor = packageIce) {
-        MaterialTheme(colorScheme = darkColorScheme(primary = packageAccent, surface = packageNavy, onSurface = packageIce)) {
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        shape = skydownPremiumSheetShape(),
+        containerColor = skydownPremiumSheetContainerColor(),
+        contentColor = skydownPremiumSheetContentColor(),
+        scrimColor = skydownPremiumSheetScrimColor(),
+        dragHandle = { SkydownPremiumSheetDragHandle() },
+    ) {
+            // Registered inside the sheet window: system back goes one step back instead of discarding the draft.
+            BackHandler(enabled = state.receipt == null && !state.sending && (review || selectedId != null)) {
+                if (review) review = false else { selectedId = null; state.reset() }
+            }
             LazyColumn(
-                modifier = Modifier.fillMaxWidth().background(packageNavy).imePadding(),
-                contentPadding = PaddingValues(20.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
+                modifier = Modifier.fillMaxWidth().imePadding(),
+                contentPadding = PaddingValues(SkydownUiTokens.screenHorizontalPadding),
+                verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingComfortable),
             ) {
-                item { Text("Filmproduktion", style = MaterialTheme.typography.headlineLarge, fontFamily = FontFamily.Serif) }
                 if (catalog == null) {
-                    item { Text("Paketkatalog konnte nicht geladen werden.") }
+                    item {
+                        SkydownPremiumStatePanel(
+                            title = "Paketkatalog konnte nicht geladen werden",
+                            body = "Es wurde nichts gesendet. Schließe das Blatt und öffne es erneut.",
+                            tone = SkydownFeedbackTone.Error,
+                        )
+                    }
                 } else if (state.receipt != null) {
                     item {
-                        Text("Anfrage gesendet", style = MaterialTheme.typography.titleLarge)
-                        Text("SKYDOWN bestätigt Umfang, Termin und Endpreis, bevor du verbindlich annimmst.")
+                        SkydownPremiumStatePanel(
+                            title = "Anfrage gesendet",
+                            body = "SKYDOWN bestätigt Umfang, Termin und Endpreis, bevor du verbindlich annimmst.",
+                            tone = SkydownFeedbackTone.Success,
+                        )
                         Text(state.receipt.orEmpty(), style = MaterialTheme.typography.labelSmall)
                         TextButton(onClick = { reset() }) { Text("Zur Paketübersicht") }
                     }
@@ -100,12 +146,19 @@ internal fun ProductionPackageSheet(onDismiss: () -> Unit) {
                                 Text(label, style = MaterialTheme.typography.labelLarge)
                                 Text(values[key].orEmpty())
                             } else {
-                                OutlinedTextField(
+                                val value = values[key].orEmpty()
+                                val fieldError = value.takeIf { it.isNotEmpty() }?.let { packageInquiryFieldError(key, it) }
+                                val number = key in listOf("rawMinutes", "cameraCount")
+                                SkydownPremiumTextField(
                                     value = fields[key].orEmpty(),
                                     onValueChange = { fields = fields + (key to it) },
-                                    label = { Text(label) },
+                                    label = label,
+                                    isError = fieldError != null,
+                                    supportingText = fieldError,
+                                    singleLine = number,
+                                    maxLines = if (number) 1 else 4,
                                     keyboardOptions = KeyboardOptions(keyboardType =
-                                        if (key in listOf("rawMinutes", "cameraCount")) KeyboardType.Number else KeyboardType.Text),
+                                        if (number) KeyboardType.Number else KeyboardType.Text),
                                     modifier = Modifier.fillMaxWidth(),
                                 )
                             }
@@ -116,20 +169,38 @@ internal fun ProductionPackageSheet(onDismiss: () -> Unit) {
                             Text(catalog.notice, style = MaterialTheme.typography.bodySmall)
                             Button(
                                 enabled = !state.sending,
-                                onClick = { scope.launch { state.send(chosen.id, catalog.version, values, account) } },
+                                onClick = { scope.launch { state.send(chosen.id, catalog.version, values) } },
                             ) { Text("Unverbindlich anfragen") }
-                            if (state.sending) Text("Anfrage wird gesendet")
-                            state.error?.let { Text(it) }
+                            if (state.sending) SkydownPremiumStatePanel(
+                                title = "Anfrage wird gesendet", body = "", loading = true,
+                            )
+                            state.error?.let {
+                                SkydownPremiumStatePanel(
+                                    title = "Anfrage nicht bestätigt", body = it, tone = SkydownFeedbackTone.Error,
+                                )
+                            }
+                            if (state.error == null && !state.sending && pendingId != null &&
+                                state.pendingRequest?.first == pendingId) {
+                                SkydownPremiumStatePanel(
+                                    title = "Senden unterbrochen",
+                                    body = "Ob die Anfrage angekommen ist, ist noch nicht bestätigt. Sendest du dieselben " +
+                                        "Angaben erneut, entsteht keine doppelte Anfrage.",
+                                    tone = SkydownFeedbackTone.Warning,
+                                )
+                            }
                             TextButton(enabled = !state.sending, onClick = { review = false }) { Text("Angaben ändern") }
                         } else {
                             Button(
-                                enabled = keys.size == labels.size && keys.all { !values[it].isNullOrEmpty() },
+                                enabled = keys.size == labels.size && keys.all {
+                                    packageInquiryFieldError(it, values[it].orEmpty()) == null
+                                },
                                 onClick = { review = true },
                             ) { Text("Angaben prüfen") }
                             TextButton(onClick = { reset() }) { Text("Zur Paketübersicht") }
                         }
                     }
                 } else {
+                    item { ProductionPackageHero() }
                     item {
                         listOf(false, true).forEach { value ->
                             FilterChip(
@@ -143,11 +214,15 @@ internal fun ProductionPackageSheet(onDismiss: () -> Unit) {
                     }
                     remote?.let { route ->
                         catalog.groups.filter { it.route == if (route) "Auf Distanz" else "Vor Ort" }.forEach { group ->
-                            item { Text(group.name, style = MaterialTheme.typography.titleLarge) }
-                            group.packages.forEach { pack ->
+                            // SKYDOWN Deep: slate group label, numbered shots.
+                            item {
+                                Text(group.name.uppercase(), style = com.nash.skyos.ui.theme.SkydownHeroEyebrowTextStyle,
+                                    letterSpacing = 3.sp, color = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.padding(top = 8.dp).semantics { heading() })
+                            }
+                            group.packages.forEachIndexed { index, pack ->
                                 item(pack.id) {
-                                    ProductionPackageCard(pack)
-                                    OutlinedButton(onClick = { state.reset(); selected = pack }) { Text("Paket auswählen") }
+                                    ProductionPackageCard(pack, shot = index + 1, onSelect = { state.reset(); selectedId = pack.id })
                                 }
                             }
                         }
@@ -168,27 +243,32 @@ internal fun ProductionPackageSheet(onDismiss: () -> Unit) {
                     }
                 }
             }
-        }
     }
 }
 
 @Composable
-private fun ProductionPackageCard(pack: ProductionPackage) {
-    Card(colors = CardDefaults.cardColors(containerColor = packageSteel, contentColor = packageIce)) {
-        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
-            Text(pack.name, style = MaterialTheme.typography.titleLarge, fontFamily = FontFamily.Serif)
+private fun ProductionPackageCard(pack: ProductionPackage, shot: Int? = null, onSelect: (() -> Unit)? = null) {
+    SkydownCard(appearance = SkydownPanelAppearance.Quiet) {
+        Column(verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingMicro)) {
+            if (shot != null) Text("SH %02d".format(shot), style = com.nash.skyos.ui.theme.SkydownSectionEyebrowTextStyle,
+                color = MaterialTheme.colorScheme.primary, modifier = Modifier.clearAndSetSemantics {})
+            Text(pack.name, style = com.nash.skyos.ui.theme.SkydownCardTitleTextStyle, modifier = Modifier.semantics { heading() })
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                 if (pack.ab) Text("ab", fontStyle = FontStyle.Italic)
-                Text(pack.amount, style = MaterialTheme.typography.titleMedium, fontFamily = FontFamily.Serif)
+                Text(pack.amount, style = com.nash.skyos.ui.theme.SkydownSectionTitleTextStyle)
             }
-            if (pack.steuer.isNotEmpty()) Text(pack.steuer, color = packageAccent)
+            if (pack.steuer.isNotEmpty()) Text(pack.steuer, color = MaterialTheme.colorScheme.skydownSecondaryText())
             Text("Du bekommst", style = MaterialTheme.typography.labelLarge)
             Text(pack.lieferung)
+            HorizontalDivider()
             Text("Umfang", style = MaterialTheme.typography.labelLarge)
             Text(pack.umfang)
             val corrections = if (pack.korrekturen == "–") "wird im konkreten Angebot festgelegt" else pack.korrekturen
             Text("Korrekturen: $corrections")
             if (pack.hinweis.isNotEmpty()) Text(pack.hinweis, style = MaterialTheme.typography.bodySmall)
+            if (onSelect != null) {
+                Button(onClick = onSelect, modifier = Modifier.fillMaxWidth()) { Text("Paket auswählen") }
+            }
         }
     }
 }

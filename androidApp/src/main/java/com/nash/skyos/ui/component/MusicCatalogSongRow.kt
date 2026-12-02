@@ -19,7 +19,9 @@ import com.nash.skyos.ui.theme.skydownCardBackground
 
 /** One work, one primary action; alternate clips never block playback. */
 @Composable
-internal fun MusicCatalogSongRow(videos: List<VideoHubItem>, onSelect: (VideoHubItem) -> Unit) {
+internal fun MusicCatalogSongRow(videos: List<VideoHubItem>,
+    selection: com.nash.skyos.ui.model.ArtistVideoSelection = com.nash.skyos.ui.model.ArtistVideoSelection(),
+    onSelect: (VideoHubItem) -> Unit) {
     val primary = videos.firstOrNull() ?: return
     val scheme = MaterialTheme.colorScheme
     val format = when (primary.catalogFormat.trim()) {
@@ -33,9 +35,11 @@ internal fun MusicCatalogSongRow(videos: List<VideoHubItem>, onSelect: (VideoHub
         Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             MusicVideoClipRow(title = primary.catalogSongTitle.ifBlank { primary.title }, metadata = format,
                 artworkUrl = resolveYouTubeThumbnailUrl(primary.openUrl), identifier = "music.catalog.play.${primary.id}",
+                isSelected = selection.matches(primary.id, primary.openUrl),
                 onSelect = { onSelect(primary) })
             if (videos.size > 1) MusicRelatedVideoPicker(videos.drop(1),
-                alwaysDisclose = true, disclosureTitle = stringResource(R.string.music_catalog_versions), onSelect = onSelect)
+                alwaysDisclose = true, disclosureTitle = stringResource(R.string.music_catalog_versions),
+                selection = selection, onSelect = onSelect)
         }
     }
 }

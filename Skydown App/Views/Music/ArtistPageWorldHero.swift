@@ -13,6 +13,7 @@ struct ArtistPageWorldHero: View {
     var onOpenWorks: (() -> Void)? = nil
     @Environment(\.dynamicTypeSize) private var typeSize
     @State private var availableWidth: CGFloat = 320
+    @StateObject private var imageTint = SkydownImageTintModel()
 
     private var hasPhotograph: Bool {
         imageURL?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false
@@ -20,16 +21,13 @@ struct ArtistPageWorldHero: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: SkydownCinemaTokens.worldStageSpacing) {
-            HStack(spacing: SkydownLayout.stackSpacingCompact) {
-                SkydownLottieAccent(kind: .horizon, tint: SkydownAtmosphereWorld.music.palette(for: colorScheme).key)
-                    .frame(width: 44, height: 12)
-                if !metaLine.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                    Text(metaLine).font(AppTypography.bodyCaption)
-                        .foregroundStyle(AppColors.secondaryText(for: colorScheme))
-                        .fixedSize(horizontal: false, vertical: true)
-                }
+            SkydownCinemaHorizon(colorScheme: colorScheme, world: .music)
+            if !metaLine.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                // SKYDOWN Deep: camera-slate meta line.
+                Text(metaLine.uppercased()).font(AppTypography.heroEyebrow).tracking(3)
+                    .foregroundStyle(AppColors.secondaryText(for: colorScheme))
+                    .fixedSize(horizontal: false, vertical: true)
             }
-
             identityLayout {
                 ArtistPageAvatar(
                     imageURL: profileImageURL,
@@ -52,7 +50,7 @@ struct ArtistPageWorldHero: View {
 
                     if let latestReleaseText, !latestReleaseText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                         Text(latestReleaseText)
-                            .font(.caption.weight(.bold))
+                            .font(AppTypography.bodyCaption)
                             .foregroundStyle(AppColors.secondaryText(for: colorScheme))
                     }
                 }
@@ -71,19 +69,32 @@ struct ArtistPageWorldHero: View {
         .multilineTextAlignment(.leading)
         .padding(.horizontal, SkydownCinemaTokens.worldStagePadding)
         // Artist photography recedes before the opaque identity/avatar reading plane.
-        .padding(.top, hasPhotograph ? (typeSize.isAccessibilitySize ? 96 : 160)
+        .padding(.top, hasPhotograph ? (typeSize.isAccessibilitySize
+            ? SkydownCinemaTokens.portraitAccessibleReadingTop : SkydownCinemaTokens.portraitReadingTop)
             : SkydownCinemaTokens.worldStagePadding)
         .padding(.bottom, SkydownCinemaTokens.worldStagePadding)
         .frame(maxWidth: .infinity, alignment: .leading)
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { availableWidth = $0 }
         .background(alignment: .top) {
             if hasPhotograph {
-                SkydownWorldPhoto(colorScheme: colorScheme, world: .music,
-                    imageURL: imageURL, imageName: nil, artDirection: .artist)
-                    .frame(height: typeSize.isAccessibilitySize
-                        ? SkydownCinemaTokens.worldPhotoAccessibleHeight : SkydownCinemaTokens.worldPhotoHeight)
+                ZStack(alignment: .top) {
+                    // Like Apple Music: the photograph's own tone colours the page beneath it.
+                    SkydownImageTintWash(tint: imageTint.color, colorScheme: colorScheme)
+                        .frame(height: photoHeight * 1.5)
+                    SkydownWorldPhoto(colorScheme: colorScheme, world: .music,
+                        imageURL: imageURL, imageName: nil, artDirection: .portrait)
+                        .frame(height: photoHeight)
+                        .skydownCinematicArrival()
+                        .id(artistName)
+                }
             }
         }
+        .task(id: imageURL) { await imageTint.load(imageURL) }
+    }
+
+    private var photoHeight: CGFloat {
+        typeSize.isAccessibilitySize
+            ? SkydownCinemaTokens.portraitPhotoAccessibleHeight : SkydownCinemaTokens.portraitPhotoHeight
     }
 
     private var identityLayout: AnyLayout {

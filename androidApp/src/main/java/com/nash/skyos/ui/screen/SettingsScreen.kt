@@ -1390,6 +1390,11 @@ fun SettingsScreen(
 
 
             AdminWorkspaceSection.Payments -> {
+                if (uiState.isOwner) key(ownerSessionEpoch) {
+                    val products: com.nash.skyos.ui.viewmodel.StoreProductConfigurationViewModel = viewModel(key = "store-products-$ownerSessionEpoch")
+                    val productState by products.state.collectAsStateWithLifecycle()
+                    StoreProductConfigurationPanel(productState, products::edit, products::load, products::save)
+                }
                 Text(
                     text = stringResource(R.string.settings_admin_payments_intro),
                     modifier = Modifier.padding(top = 16.dp),
@@ -4380,32 +4385,11 @@ fun SettingsScreen(
                                     .padding(top = 12.dp),
                                 verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingPill),
                             ) {
-                                BrandActionButton(
-                                    text = if (uiState.isOwner) {
-                                        stringResource(R.string.settings_membership_plan_manage, membershipState)
-                                    } else {
-                                        stringResource(R.string.settings_membership_billing_help, membershipState)
-                                    },
-                                    onClick = {
-                                        if (uiState.isOwner) {
-                                            activeAdminWorkspaceKey = AdminWorkspaceSection.MembershipOps.name
-                                            showAdminWorkspaceSheet = true
-                                        } else {
-                                            openSupportEmail(
-                                                context = context,
-                                                userEmail = uiState.email,
-                                                userName = uiState.username,
-                                                supportEmail = uiState.legalContentSettings.resolvedSupportEmail,
-                                            )
-                                        }
-                                    },
-                                    accent = MaterialTheme.colorScheme.skydownAccent(),
-                                    modifier = Modifier.fillMaxWidth(),
-                                    filled = false,
-                                )
-                                BrandActionButton(
-                                    text = stringResource(R.string.settings_check_restore),
-                                    onClick = {
+                                com.nash.skyos.ui.component.SettingsMembershipControls(
+                                    isOwner = uiState.isOwner, membershipState = membershipState,
+                                    recovery = com.nash.skyos.data.AiSubscriptionRecovery.get(context.applicationContext),
+                                    onManage = { activeAdminWorkspaceKey = AdminWorkspaceSection.MembershipOps.name; showAdminWorkspaceSheet = true },
+                                    onSupport = {
                                         openSupportEmail(
                                             context = context,
                                             userEmail = uiState.email,
@@ -4413,9 +4397,6 @@ fun SettingsScreen(
                                             supportEmail = uiState.legalContentSettings.resolvedSupportEmail,
                                         )
                                     },
-                                    accent = MaterialTheme.colorScheme.skydownAccent(),
-                                    modifier = Modifier.fillMaxWidth(),
-                                    filled = false,
                                 )
                             }
                         } else {
@@ -5362,37 +5343,37 @@ private fun AdminManagedUserCard(
 ) {
     val isCurrentUser = user.id == currentUserId
     val coroutineScope = rememberCoroutineScope()
-    var selectedRole by rememberSaveable(user.id, user.role) {
+    var selectedRole by rememberSaveable(user.id) {
         mutableStateOf(user.resolvedRole.rawValue)
     }
-    var selectedQuotaPlan by rememberSaveable(user.id, user.quotaPlan) {
+    var selectedQuotaPlan by rememberSaveable(user.id) {
         mutableStateOf(user.resolvedQuotaPlan.rawValue)
     }
-    var aiAccessEnabled by rememberSaveable(user.id, user.aiAccessEnabled) {
+    var aiAccessEnabled by rememberSaveable(user.id) {
         mutableStateOf(user.aiAccessEnabled)
     }
-    var textLimitDraft by rememberSaveable(user.id, user.aiTextRequestsPerDay) {
+    var textLimitDraft by rememberSaveable(user.id) {
         mutableStateOf(user.resolvedAiTextRequestsPerDay.toString())
     }
-    var visualLimitDraft by rememberSaveable(user.id, user.aiVisualRequestsPerDay) {
+    var visualLimitDraft by rememberSaveable(user.id) {
         mutableStateOf(user.resolvedAiVisualRequestsPerDay.toString())
     }
-    var agentLimitDraft by rememberSaveable(user.id, user.aiAgentRequestsPerDay) {
+    var agentLimitDraft by rememberSaveable(user.id) {
         mutableStateOf(user.resolvedAiAgentRequestsPerDay.toString())
     }
-    var historyRetentionDays by rememberSaveable(user.id, user.aiHistoryRetentionDays) {
+    var historyRetentionDays by rememberSaveable(user.id) {
         mutableIntStateOf(user.resolvedAiHistoryRetentionDays)
     }
-    var canManageMusicCatalog by rememberSaveable(user.id, user.canManageMusicCatalog) {
+    var canManageMusicCatalog by rememberSaveable(user.id) {
         mutableStateOf(user.canManageMusicCatalog)
     }
-    var canManageVideoCatalog by rememberSaveable(user.id, user.canManageVideoCatalog) {
+    var canManageVideoCatalog by rememberSaveable(user.id) {
         mutableStateOf(user.canManageVideoCatalog)
     }
-    var canModerateProfiles by rememberSaveable(user.id, user.canModerateProfiles) {
+    var canModerateProfiles by rememberSaveable(user.id) {
         mutableStateOf(user.canModerateProfiles)
     }
-    var isSaving by rememberSaveable(user.id) {
+    var isSaving by remember(user.id) {
         mutableStateOf(false)
     }
     var saveErrorMessage by remember(user.id) {
@@ -5401,8 +5382,14 @@ private fun AdminManagedUserCard(
     var successfulSaveCount by rememberSaveable(user.id) {
         mutableIntStateOf(0)
     }
+    var showsEditor by remember(user.id) { mutableStateOf(false) }
+    var openingRevision by rememberSaveable(user.id) { mutableStateOf(user.managedSettingsRevision) }
+    val currentRevision = com.nash.skyos.ui.model.ManagedAccountEditorInput.revisionMatches(openingRevision, user.managedSettingsRevision)
     val resolvedRole = UserRole.resolve(selectedRole, user.isAdmin, user.email)
     val resolvedQuotaPlan = UserQuotaPlan.resolve(selectedQuotaPlan, resolvedRole)
+    val validLimits = com.nash.skyos.ui.model.ManagedAccountEditorInput.valid(textLimitDraft, visualLimitDraft, agentLimitDraft)
+    var roleInitialized by remember(user.id) { mutableStateOf(false) }
+    var planInitialized by remember(user.id) { mutableStateOf(false) }
     val canAssignOwnerRoleToUser = user.email.trim().lowercase() == UserRole.OWNER_EMAIL
     val draftUser = remember(
         user,
@@ -5419,16 +5406,17 @@ private fun AdminManagedUserCard(
     ) {
         val finalQuotaPlan = when (resolvedRole) {
             UserRole.Owner -> UserQuotaPlan.OwnerUnlimited
-            UserRole.Admin -> UserQuotaPlan.InternalTeam
+            UserRole.Admin -> UserQuotaPlan.resolve(com.nash.skyos.ui.model.ManagedAccountEditorInput.plan(resolvedRole.rawValue, resolvedQuotaPlan.rawValue), resolvedRole)
             UserRole.Subadmin -> if (resolvedQuotaPlan == UserQuotaPlan.Studio) {
                 UserQuotaPlan.Studio
             } else {
                 UserQuotaPlan.Creator
             }
-            UserRole.User -> UserQuotaPlan.Free
+            UserRole.User -> UserQuotaPlan.resolve(com.nash.skyos.ui.model.ManagedAccountEditorInput.plan(resolvedRole.rawValue, resolvedQuotaPlan.rawValue), resolvedRole)
         }
 
         user.copy(
+            managedSettingsRevision = openingRevision,
             isAdmin = resolvedRole.hasStaffAccess,
             role = resolvedRole.rawValue,
             quotaPlan = finalQuotaPlan.rawValue,
@@ -5460,7 +5448,7 @@ private fun AdminManagedUserCard(
             },
         )
     }
-    val hasPendingChanges = user.managedRoleSyncStatus == "pending" || draftUser != user
+    val hasPendingChanges = user.managedRoleSyncStatus == "pending" || !validLimits || draftUser != user
 
     SkydownCard(
         modifier = modifier,
@@ -5475,260 +5463,204 @@ private fun AdminManagedUserCard(
             hasPendingChanges = hasPendingChanges,
             hasSaved = successfulSaveCount > 0,
         )
-
-        Text(
-            text = stringResource(R.string.settings_managed_user_role_label),
-            modifier = Modifier.padding(top = 14.dp),
-            style = MaterialTheme.typography.labelLarge,
-            fontWeight = FontWeight.SemiBold,
-        )
-
-        LazyRow(
-            modifier = Modifier.padding(top = 10.dp),
-            horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingMicro),
-        ) {
-            items(UserRole.entries.toList()) { role ->
-                val selected = resolvedRole == role
-                val roleSelectionEnabled = !isCurrentUser &&
-                    !user.isPlatformOwner &&
-                    (role != UserRole.Owner || canAssignOwnerRoleToUser)
-                BrandActionButton(
-                    text = role.displayTitle,
-                    onClick = { selectedRole = role.rawValue },
-                    accent = MaterialTheme.colorScheme.primary,
-                    icon = if (!selected && !roleSelectionEnabled) Icons.Default.Lock else null,
-                    filled = selected,
-                    compact = true,
-                    enabled = selected || roleSelectionEnabled,
-                    modifier = Modifier.clip(RoundedCornerShape(SkydownUiTokens.fullCapsuleRadius)),
-                )
+        if (!currentRevision && !isSaving) SettingsManagedReloadAction {
+            if (!isSaving) {
+                if (selectedRole != user.resolvedRole.rawValue) roleInitialized = false
+                if (selectedQuotaPlan != user.resolvedQuotaPlan.rawValue) planInitialized = false
+                openingRevision = user.managedSettingsRevision
+                selectedRole = user.resolvedRole.rawValue; selectedQuotaPlan = user.resolvedQuotaPlan.rawValue
+                aiAccessEnabled = user.aiAccessEnabled
+                textLimitDraft = user.resolvedAiTextRequestsPerDay.toString(); visualLimitDraft = user.resolvedAiVisualRequestsPerDay.toString()
+                agentLimitDraft = user.resolvedAiAgentRequestsPerDay.toString(); historyRetentionDays = user.resolvedAiHistoryRetentionDays
+                canManageMusicCatalog = user.canManageMusicCatalog; canManageVideoCatalog = user.canManageVideoCatalog
+                canModerateProfiles = user.canModerateProfiles; saveErrorMessage = null; successfulSaveCount = 0
             }
         }
+        com.nash.skyos.ui.component.VideoDisclosureSection(
+            if (user.managedRoleSyncStatus == "pending") "Rollenabgleich prüfen" else if (hasPendingChanges) "Entwurf weiter bearbeiten" else "Rolle, Kontingent & Limits",
+            showsEditor, { if (!isSaving) showsEditor = !showsEditor }) {
+            Column(verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingCompact)) {
+                SettingsManagedAccountSummary(user.resolvedRole.displayTitle, user.resolvedQuotaPlan.displayTitle,
+                    resolvedRole.displayTitle, draftUser.resolvedQuotaPlan.displayTitle)
 
-        if (user.isPlatformOwner) {
-            Text(
-                text = stringResource(R.string.settings_managed_user_owner_bound, UserRole.OWNER_EMAIL),
-                modifier = Modifier.padding(top = 10.dp),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.72f),
-            )
-        } else if (isCurrentUser) {
-            Text(
-                text = stringResource(R.string.settings_managed_user_self_protected),
-                modifier = Modifier.padding(top = 10.dp),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.72f),
-            )
-        } else if (!canAssignOwnerRoleToUser) {
-            Text(
-                text = stringResource(R.string.settings_managed_user_owner_only),
-                modifier = Modifier.padding(top = 10.dp),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.72f),
-            )
-        }
+                SettingsManagedRoleSelection(resolvedRole.rawValue,
+                    UserRole.entries.filter { it == resolvedRole || (!isCurrentUser && !user.isPlatformOwner && (it != UserRole.Owner || canAssignOwnerRoleToUser)) }
+                        .map { it.rawValue to it.displayTitle }, !isSaving && !isCurrentUser && !user.isPlatformOwner) { raw ->
+                    val role = UserRole.entries.firstOrNull { it.rawValue == raw }
+                    if (role != null && !isSaving && !isCurrentUser && !user.isPlatformOwner && (role != UserRole.Owner || canAssignOwnerRoleToUser)) selectedRole = raw
+                }
+                Text("Ein Rollenwechsel setzt die vorgeschlagenen Limits und das Kontingent zurück. Bestehende bezahlte Abos werden dadurch nicht gekündigt.", style = MaterialTheme.typography.bodySmall)
 
-        when (resolvedRole) {
-            UserRole.Owner -> {
-                Text(
-                    text = stringResource(R.string.settings_managed_user_owner_control_blurb),
-                    modifier = Modifier.padding(top = 10.dp),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.72f),
+                if (user.isPlatformOwner) {
+                    Text(
+                        text = stringResource(R.string.settings_managed_user_owner_bound, UserRole.OWNER_EMAIL),
+                        modifier = Modifier.padding(top = 10.dp),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.72f),
+                    )
+                } else if (isCurrentUser) {
+                    Text(
+                        text = stringResource(R.string.settings_managed_user_self_protected),
+                        modifier = Modifier.padding(top = 10.dp),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.72f),
+                    )
+                } else if (!canAssignOwnerRoleToUser) {
+                    Text(
+                        text = stringResource(R.string.settings_managed_user_owner_only),
+                        modifier = Modifier.padding(top = 10.dp),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.72f),
+                    )
+                }
+
+                when (resolvedRole) {
+                    UserRole.Owner -> {
+                        Text(
+                            text = stringResource(R.string.settings_managed_user_owner_control_blurb),
+                            modifier = Modifier.padding(top = 10.dp),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.72f),
+                        )
+                    }
+
+                    UserRole.Admin -> {
+                        SettingsAdminCapabilities(
+                            canManageMusicCatalog = canManageMusicCatalog,
+                            canManageVideoCatalog = canManageVideoCatalog,
+                            canModerateProfiles = canModerateProfiles,
+                            onMusicChange = { canManageMusicCatalog = it },
+                            onVideoChange = { canManageVideoCatalog = it },
+                            onProfilesChange = { canModerateProfiles = it },
+                            enabled = !isSaving,
+                        )
+                        SettingsManagedPlanSelection(resolvedRole.rawValue, resolvedQuotaPlan.rawValue,
+                            { UserQuotaPlan.resolve(it, resolvedRole).displayTitle }, { UserQuotaPlan.resolve(it, resolvedRole).planSummary }, !isSaving) { selectedQuotaPlan = it }
+                    }
+
+                    UserRole.Subadmin, UserRole.User -> {
+                        Text(
+                            text = if (resolvedRole == UserRole.Subadmin) {
+                                stringResource(R.string.settings_managed_user_quota_heading_subadmin)
+                            } else {
+                                stringResource(R.string.settings_managed_user_quota_heading_user)
+                            },
+                            modifier = Modifier.padding(top = 14.dp),
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.SemiBold,
+                        )
+
+                        SettingsManagedPlanSelection(resolvedRole.rawValue, resolvedQuotaPlan.rawValue,
+                            { UserQuotaPlan.resolve(it, resolvedRole).displayTitle }, { UserQuotaPlan.resolve(it, resolvedRole).planSummary }, !isSaving) { selectedQuotaPlan = it }
+                    }
+                }
+
+                SettingsToggleRow(
+                    title = stringResource(R.string.settings_ai_account_toggle_title),
+                    body = stringResource(R.string.settings_ai_account_toggle_body),
+                    checked = aiAccessEnabled,
+                    onCheckedChange = { aiAccessEnabled = it },
+                    enabled = !isSaving,
+                    modifier = Modifier.padding(top = 14.dp),
                 )
-            }
 
-            UserRole.Admin -> {
-                SettingsAdminCapabilities(
-                    canManageMusicCatalog = canManageMusicCatalog,
-                    canManageVideoCatalog = canManageVideoCatalog,
-                    canModerateProfiles = canModerateProfiles,
-                    onMusicChange = { canManageMusicCatalog = it },
-                    onVideoChange = { canManageVideoCatalog = it },
-                    onProfilesChange = { canModerateProfiles = it },
-                )
-            }
+                SettingsManagedLimitFields(textLimitDraft, visualLimitDraft, agentLimitDraft, !isSaving,
+                    { textLimitDraft = it }, { visualLimitDraft = it }, { agentLimitDraft = it })
 
-            UserRole.Subadmin, UserRole.User -> {
                 Text(
-                    text = if (resolvedRole == UserRole.Subadmin) {
-                        stringResource(R.string.settings_managed_user_quota_heading_subadmin)
-                    } else {
-                        stringResource(R.string.settings_managed_user_quota_heading_user)
-                    },
+                    text = stringResource(R.string.settings_managed_user_history_retention),
                     modifier = Modifier.padding(top = 14.dp),
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.SemiBold,
                 )
 
-                if (resolvedRole == UserRole.User) {
-                    Text(
-                        text = UserQuotaPlan.Free.planSummary,
-                        modifier = Modifier.padding(top = 10.dp),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.72f),
-                    )
-                } else {
-                    LazyRow(
-                        modifier = Modifier.padding(top = 10.dp),
-                        horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingMicro),
-                    ) {
-                        items(listOf(UserQuotaPlan.Creator, UserQuotaPlan.Studio)) { plan ->
-                            val isSelected = resolvedQuotaPlan == plan
-                            BrandActionButton(
-                                text = plan.displayTitle,
-                                onClick = { selectedQuotaPlan = plan.rawValue },
-                                accent = MaterialTheme.colorScheme.primary,
-                                filled = isSelected,
-                                compact = true,
-                                modifier = Modifier.clip(RoundedCornerShape(SkydownUiTokens.fullCapsuleRadius)),
-                            )
-                        }
+                LazyRow(
+                    modifier = Modifier.padding(top = 10.dp),
+                    horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingMicro),
+                ) {
+                    items(listOf(1, 3, 7, 30)) { option ->
+                        val isSelected = historyRetentionDays == option
+                        BrandActionButton(
+                            text = historyOptionLabel(option),
+                            onClick = { historyRetentionDays = option },
+                            accent = MaterialTheme.colorScheme.primary,
+                            filled = isSelected,
+                            compact = true,
+                            enabled = !isSaving,
+                            modifier = Modifier.clip(RoundedCornerShape(SkydownUiTokens.fullCapsuleRadius)),
+                        )
                     }
-
-                    Text(
-                        text = resolvedQuotaPlan.planSummary,
-                        modifier = Modifier.padding(top = 10.dp),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.72f),
-                    )
                 }
-            }
-        }
 
-        SettingsToggleRow(
-            title = stringResource(R.string.settings_ai_account_toggle_title),
-            body = stringResource(R.string.settings_ai_account_toggle_body),
-            checked = aiAccessEnabled,
-            onCheckedChange = { aiAccessEnabled = it },
-            modifier = Modifier.padding(top = 14.dp),
-        )
-
-        Text(
-            text = stringResource(R.string.settings_managed_user_daily_limits),
-            modifier = Modifier.padding(top = 14.dp),
-            style = MaterialTheme.typography.labelLarge,
-            fontWeight = FontWeight.SemiBold,
-        )
-
-        SettingsPremiumTextField(
-            value = textLimitDraft,
-            onValueChange = { textLimitDraft = it },
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = 10.dp),
-            label = { Text(stringResource(R.string.settings_admin_limit_bot)) },
-            singleLine = true,
-        )
-        SettingsPremiumTextField(
-            value = visualLimitDraft,
-            onValueChange = { visualLimitDraft = it },
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = 10.dp),
-            label = { Text(stringResource(R.string.settings_admin_limit_visuals)) },
-            singleLine = true,
-        )
-        SettingsPremiumTextField(
-            value = agentLimitDraft,
-            onValueChange = { agentLimitDraft = it },
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = 10.dp),
-            label = { Text(stringResource(R.string.settings_admin_limit_agent)) },
-            singleLine = true,
-        )
-
-        Text(
-            text = stringResource(R.string.settings_managed_user_history_retention),
-            modifier = Modifier.padding(top = 14.dp),
-            style = MaterialTheme.typography.labelLarge,
-            fontWeight = FontWeight.SemiBold,
-        )
-
-        LazyRow(
-            modifier = Modifier.padding(top = 10.dp),
-            horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingMicro),
-        ) {
-            items(listOf(1, 3, 7, 30)) { option ->
-                val isSelected = historyRetentionDays == option
                 BrandActionButton(
-                    text = historyOptionLabel(option),
-                    onClick = { historyRetentionDays = option },
-                    accent = MaterialTheme.colorScheme.primary,
-                    filled = isSelected,
-                    compact = true,
-                    modifier = Modifier.clip(RoundedCornerShape(SkydownUiTokens.fullCapsuleRadius)),
-                )
-            }
-        }
-
-        BrandActionButton(
-            text = stringResource(if (user.managedRoleSyncStatus == "pending") R.string.settings_managed_role_sync_finish else R.string.common_save),
-            onClick = {
-                if (!isSaving && hasPendingChanges) {
-                    isSaving = true
-                    saveErrorMessage = null
-                    coroutineScope.launch {
-                        val result = onSave(draftUser)
-                        isSaving = false
-                        if (result.isSuccess) {
-                            successfulSaveCount += 1
+                    text = stringResource(if (user.managedRoleSyncStatus == "pending") R.string.settings_managed_role_sync_finish else R.string.common_save),
+                    onClick = {
+                        if (!isSaving && hasPendingChanges && validLimits && currentRevision) {
+                            val submitted = draftUser
+                            isSaving = true
                             saveErrorMessage = null
-                        } else {
-                            saveErrorMessage = result.exceptionOrNull()?.message
-                                ?: "Konto konnte nicht gespeichert werden."
+                            coroutineScope.launch {
+                                val result = onSave(submitted)
+                                isSaving = false
+                                if (result.isSuccess) {
+                                    successfulSaveCount += 1
+                                    saveErrorMessage = null
+                                } else {
+                                    saveErrorMessage = result.exceptionOrNull()?.message
+                                        ?: "Konto konnte nicht gespeichert werden."
+                                }
+                            }
                         }
+                    },
+                    accent = MaterialTheme.colorScheme.skydownAccent(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 14.dp),
+                    enabled = !isSaving && hasPendingChanges && validLimits && currentRevision,
+                    isLoading = isSaving,
+                )
+
+                when {
+                    saveErrorMessage != null -> {
+                        Text(
+                            text = saveErrorMessage.orEmpty(),
+                            modifier = Modifier.padding(top = 10.dp),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.error,
+                        )
+                    }
+
+                    isSaving -> {
+                        Text(
+                            text = stringResource(R.string.settings_managed_user_sync_pending),
+                            modifier = Modifier.padding(top = 10.dp),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.72f),
+                        )
+                    }
+
+                    user.managedRoleSyncStatus == "pending" -> {
+                        Text(text = stringResource(R.string.settings_managed_role_projection_pending),
+                            modifier = Modifier.padding(top = 10.dp), style = MaterialTheme.typography.bodySmall)
+                    }
+                    hasPendingChanges -> {
+                        Text(
+                            text = stringResource(R.string.settings_managed_user_unsaved),
+                            modifier = Modifier.padding(top = 10.dp),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.72f),
+                        )
+                    }
+
+                    successfulSaveCount > 0 -> {
+                        Text(
+                            text = stringResource(R.string.settings_managed_user_saved_confirmed),
+                            modifier = Modifier.padding(top = 10.dp),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.primary,
+                        )
                     }
                 }
-            },
-            accent = MaterialTheme.colorScheme.skydownAccent(),
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = 14.dp),
-            enabled = !isSaving && hasPendingChanges,
-            isLoading = isSaving,
-        )
-
-        when {
-            saveErrorMessage != null -> {
-                Text(
-                    text = saveErrorMessage.orEmpty(),
-                    modifier = Modifier.padding(top = 10.dp),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.error,
-                )
-            }
-
-            isSaving -> {
-                Text(
-                    text = stringResource(R.string.settings_managed_user_sync_pending),
-                    modifier = Modifier.padding(top = 10.dp),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.72f),
-                )
-            }
-
-            user.managedRoleSyncStatus == "pending" -> {
-                Text(text = stringResource(R.string.settings_managed_role_projection_pending),
-                    modifier = Modifier.padding(top = 10.dp), style = MaterialTheme.typography.bodySmall)
-            }
-            hasPendingChanges -> {
-                Text(
-                    text = stringResource(R.string.settings_managed_user_unsaved),
-                    modifier = Modifier.padding(top = 10.dp),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.72f),
-                )
-            }
-
-            successfulSaveCount > 0 -> {
-                Text(
-                    text = stringResource(R.string.settings_managed_user_saved_confirmed),
-                    modifier = Modifier.padding(top = 10.dp),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.primary,
-                )
             }
         }
     }
@@ -5740,6 +5672,7 @@ private fun AdminManagedUserCard(
     }
 
     LaunchedEffect(resolvedRole) {
+        if (!roleInitialized) { roleInitialized = true; return@LaunchedEffect }
         when (resolvedRole) {
             UserRole.Owner -> {
                 selectedQuotaPlan = UserQuotaPlan.OwnerUnlimited.rawValue
@@ -5762,12 +5695,14 @@ private fun AdminManagedUserCard(
                 historyRetentionDays = UserQuotaPlan.InternalTeam.aiHistoryRetentionDays
             }
             UserRole.Subadmin -> {
-                if (resolvedQuotaPlan !in listOf(UserQuotaPlan.Creator, UserQuotaPlan.Studio)) {
-                    selectedQuotaPlan = UserQuotaPlan.Creator.rawValue
-                }
+                selectedQuotaPlan = UserQuotaPlan.Creator.rawValue
                 canManageMusicCatalog = false
                 canManageVideoCatalog = false
                 canModerateProfiles = false
+                textLimitDraft = UserQuotaPlan.Creator.aiTextRequestsPerDay.toString()
+                visualLimitDraft = UserQuotaPlan.Creator.aiVisualRequestsPerDay.toString()
+                agentLimitDraft = UserQuotaPlan.Creator.aiAgentRequestsPerDay.toString()
+                historyRetentionDays = UserQuotaPlan.Creator.aiHistoryRetentionDays
             }
             UserRole.User -> {
                 selectedQuotaPlan = UserQuotaPlan.Free.rawValue
@@ -5782,8 +5717,9 @@ private fun AdminManagedUserCard(
         }
     }
 
-    LaunchedEffect(selectedQuotaPlan, resolvedRole) {
-        if (resolvedRole == UserRole.Subadmin) {
+    LaunchedEffect(selectedQuotaPlan) {
+        if (!planInitialized) { planInitialized = true; return@LaunchedEffect }
+        if (resolvedRole != UserRole.Owner) {
             val plan = UserQuotaPlan.resolve(selectedQuotaPlan, resolvedRole)
             textLimitDraft = plan.aiTextRequestsPerDay.toString()
             visualLimitDraft = plan.aiVisualRequestsPerDay.toString()
@@ -5806,7 +5742,7 @@ private val UserRole.roleSummary: String
         UserRole.Owner -> "Festes Hauptkonto der App. Fuer diese App ist ${UserRole.OWNER_EMAIL} immer der Owner. Root-Zugriff auf Katalog, Zahlungen, Rollen, KI-Defaults und Recovery."
         UserRole.Admin -> "Teaminterne Leute. Der Owner weist ihnen gezielt Funktionen wie Music, Video oder Profil-Moderation zu. Kein Zugriff auf Owner-Systembereiche."
         UserRole.Subadmin -> "Externe Premium-Konten mit buchbarem Kontingentmodell. Kein Admin-Workspace, keine Owner-Rechte."
-        UserRole.User -> "Normales Nutzerkonto mit Free-Kontingent. Nicht eingeloggte Leute sind zusaetzlich Gast-Nutzer ohne gespeichertes Konto."
+        UserRole.User -> "Normales Nutzerkonto ohne Teamrechte. Free oder serverbestätigtes bezahltes Kontingent; Gäste haben kein gespeichertes Konto."
     }
 
 private val UserQuotaPlan.displayTitle: String

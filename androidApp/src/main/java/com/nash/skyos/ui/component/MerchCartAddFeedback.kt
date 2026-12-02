@@ -27,6 +27,8 @@ import androidx.compose.ui.unit.dp
 import com.nash.skyos.R
 import com.nash.skyos.ui.model.MerchCartAddState
 import com.nash.skyos.ui.model.MerchCartConfirmationPolicy
+import com.nash.skyos.ui.theme.SkydownListTitleTextStyle
+import com.nash.skyos.ui.theme.SkydownBodyCaptionTextStyle
 
 /** Only post-add feedback. Never a second pre-add confirmation or claim that payment succeeded. */
 @Composable
@@ -51,9 +53,9 @@ fun MerchCartAddFeedback(
                 SkydownLottieAccent(SkydownLottieCue.Confirmation, MaterialTheme.colorScheme.primary,
                     Modifier.size(20.dp), active = confirmationPolicy.allowsAnimation(isAdded = true))
                 Text(stringResource(R.string.shop_cart_add_success_title),
-                    style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
+                    style = SkydownListTitleTextStyle, color = MaterialTheme.colorScheme.primary)
             }
-            Text(stringResource(R.string.shop_cart_add_success_detail), style = MaterialTheme.typography.bodySmall,
+            Text(stringResource(R.string.shop_cart_add_success_detail), style = SkydownBodyCaptionTextStyle,
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 BrandActionButton(stringResource(R.string.shop_cart_add_action_open_cart), onGoToCart,
@@ -71,10 +73,10 @@ fun MerchCartAddFeedback(
                 SkydownLottieAccent(SkydownLottieCue.Attention, MaterialTheme.colorScheme.error,
                     Modifier.size(20.dp))
                 Text(stringResource(R.string.shop_cart_add_failure_title),
-                    style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.error)
+                    style = SkydownListTitleTextStyle, color = MaterialTheme.colorScheme.error)
             }
             Text(state.message.ifBlank { stringResource(R.string.shop_error_variant_add_failed) },
-                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+                style = SkydownBodyCaptionTextStyle, color = MaterialTheme.colorScheme.error)
             BrandActionButton(stringResource(R.string.shop_cart_add_action_open_cart), onGoToCart,
                 accent = MaterialTheme.colorScheme.primary, modifier = Modifier.fillMaxWidth(),
                 icon = Icons.Default.ShoppingCart, filled = false)

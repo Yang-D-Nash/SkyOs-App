@@ -1,5 +1,10 @@
 # KI-Abos: tatsächliche Preise, wirtschaftliche Grenzen und Freigabeplan
 
+Aktueller Folgecheck 06.11.2026: [Preis-/Kontingent-/Finanzierungsprüfung](design/ai-subscription-economics-review-2026-11-06.md).
+Die Preis-/Proceedswerte unten bleiben Beobachtungen vom 25.10., nicht heute erneut bestätigte Storepreise.
+Der neue Check bestätigt fehlende Paid-Policy und Android-/Jahreskennungen in Firebase sowie den Konflikt
+zwischen Kundenkontingenten und gemeinsamem 2-€-Textpool. Kein Live-Rollout.
+
 Stand 25.10.2026. Nur lesende Konsolen-/Konfigurationsprüfung und lokale Kalkulationsvorbereitung. Keine Preisänderung, kein neuer Storeartikel, Händlervertrag oder Billingexport, keine Cloudbereitstellung und kein Modellaufruf.
 
 ## Bestätigte Store-/Livekonfiguration

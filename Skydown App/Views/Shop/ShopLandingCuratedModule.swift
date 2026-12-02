@@ -37,12 +37,12 @@ struct ShopLandingCuratedModule: View {
                             .fixedSize(horizontal: false, vertical: true)
                         if featuredItem.price.isFinite && featuredItem.price > 0 {
                             Text(featuredItem.price, format: .currency(code: featuredItem.currency))
-                                .font(.headline)
+                                .font(AppTypography.primaryAction)
                                 .foregroundStyle(AppColors.secondaryText(for: colorScheme))
                         }
                         HStack {
                             Text(AppLocalized.text("shop.scene.open", fallback: "Piece ansehen"))
-                                .font(AppTypography.buttonLabel)
+                                .font(AppTypography.primaryAction)
                             Spacer(minLength: 8)
                             Image(systemName: "arrow.right").accessibilityHidden(true)
                         }
@@ -70,9 +70,8 @@ struct ShopLandingCuratedModule: View {
                                     )
                                     .frame(height: ShopCollectionSceneTokens.thumbnailHeight)
                                     Text(item.name)
-                                        .font(AppTypography.listMeta)
+                                        .font(AppTypography.listTitle)
                                         .foregroundStyle(AppColors.text(for: colorScheme))
-                                        .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 2)
                                         .fixedSize(horizontal: false, vertical: true)
                                 }
                                 .frame(width: dynamicTypeSize.isAccessibilitySize

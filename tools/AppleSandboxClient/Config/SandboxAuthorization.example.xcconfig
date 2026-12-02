@@ -1,0 +1,5 @@
+// Reference only; not included in the build. No authorization, real identities or tokens here.
+// A future approved device build also needs the separately reviewed DEBUG compilation gate.
+SKYOS_SANDBOX_RUN_ID =
+SKYOS_SANDBOX_APPROVED_UNTIL =
+SKYOS_SANDBOX_OWN_BUYER_CONFIRMED = NO

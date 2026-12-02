@@ -622,9 +622,17 @@ fun VideoHubScreen(
                     )
                 }
 
-                item {
+                item(key = "video.catalog") {
                     com.nash.skyos.ui.component.VideoCatalogBrowser(
                         uiState.videos, selectedVideo?.id,
+                        onRevealPlayer = reveal@{ offsetPx ->
+                            val item = listState.layoutInfo.visibleItemsInfo.firstOrNull { it.key == "video.catalog" }
+                                ?: return@reveal
+                            coroutineScope.launch {
+                                if (reduceMotion) listState.scrollToItem(item.index, offsetPx)
+                                else listState.animateScrollToItem(item.index, offsetPx)
+                            }
+                        },
                         playerContent = {
                     if (uiState.isLoadingVideos && uiState.videos.isEmpty()) {
                         SkydownPremiumStatePanel(title = "Videos werden geladen",
@@ -676,12 +684,22 @@ fun VideoHubScreen(
                         }
                     }
                         },
-                    ) { video ->
-                        if (selectedVideoId != video.id) { nativePosition.capture(); player.pause() }
-                        selectVideo(video)
-                        coroutineScope.launch {
-                            if (reduceMotion) listState.scrollToItem(1) else listState.animateScrollToItem(1)
+                    ) selectClip@{ video ->
+                        val fresh = viewModel.uiState.value
+                        val current = fresh.videos.singleOrNull { it.id == video.id }
+                        if (current == null || (!current.isPublic && !fresh.isAdmin) ||
+                            (selectedVideoUnavailable && selectedVideoId == video.id && !fresh.isVideoCatalogAuthoritative) ||
+                            current.nativePlaybackUrl != video.nativePlaybackUrl ||
+                            current.embedUrl != video.embedUrl ||
+                            current.inAppOriginalUrl != video.inAppOriginalUrl
+                        ) {
+                            selectionNoticeMessage = resources.getString(R.string.video_selection_unavailable_message)
+                            return@selectClip false
                         }
+                        if (selectedVideoId != current.id) { nativePosition.capture(); player.pause() }
+                        selectionNoticeMessage = null
+                        selectVideo(current)
+                        true
                     }
                 }
                 item {

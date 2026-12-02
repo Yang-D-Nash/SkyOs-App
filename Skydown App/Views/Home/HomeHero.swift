@@ -50,7 +50,7 @@ struct HomeHeroIntroCard: View {
             eyebrow: screenHeaderSettingsStore.settings.resolvedHomeEyebrow
                 ?? AppLocalized.text("home.cinema.eyebrow", fallback: "Musik · Film · Eigene Wege"),
             title: screenHeaderSettingsStore.settings.resolvedHomeTitle ?? (hidesThirdPartyMediaSurfaces ? dynamicTitle
-                : AppLocalized.text("home.cinema.title", fallback: "WENN\nDER\nHIMMEL\nFÄLLT.")),
+                : AppLocalized.text("home.cinema.title", fallback: "WENN DER\nHIMMEL FÄLLT.")),
             subtitle: screenHeaderSettingsStore.settings.resolvedHomeSubtitle ?? (hidesThirdPartyMediaSurfaces ? dynamicSubtitle
                 : AppLocalized.text("home.cinema.subtitle", fallback: "Öffnet sich ein neuer Horizont.\nWillkommen in unserer Welt.")),
             detail: screenHeaderSettingsStore.settings.resolvedHomeDetail ?? (hidesThirdPartyMediaSurfaces ? dynamicDetail : ""),
@@ -62,7 +62,7 @@ struct HomeHeroIntroCard: View {
                     Button(action: openMusic) {
                         HStack {
                             Text(AppLocalized.text("home.cinema.action.music", fallback: "Die Musik entdecken"))
-                                .font(AppTypography.buttonLabel)
+                                .font(AppTypography.primaryAction)
                             Spacer(minLength: 12)
                             HomeCinemaActionIndicator(colorScheme: colorScheme)
                         }
@@ -90,12 +90,16 @@ struct HomeHeroIntroCard: View {
 
     private func secondaryAction(title: String, icon: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Label(title, systemImage: icon)
-                .font(AppTypography.buttonLabel)
-                .foregroundStyle(AppColors.text(for: colorScheme))
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(minHeight: SkydownActionTokens.minimumTarget, alignment: .leading)
-                .contentShape(Rectangle())
+            HStack(spacing: SkydownLayout.stackSpacingCompact) {
+                Image(systemName: icon).accessibilityHidden(true)
+                Text(title).fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: SkydownLayout.stackSpacingCompact)
+                Image(systemName: "chevron.forward").accessibilityHidden(true)
+            }
+            .font(AppTypography.bodyCaption)
+            .foregroundStyle(AppColors.secondaryText(for: colorScheme))
+            .frame(maxWidth: .infinity, minHeight: SkydownActionTokens.minimumTarget, alignment: .leading)
+            .contentShape(Rectangle())
         }
         .buttonStyle(SkydownTactileButtonStyle())
     }

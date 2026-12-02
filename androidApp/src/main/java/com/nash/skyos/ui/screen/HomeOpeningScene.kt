@@ -46,9 +46,9 @@ import com.nash.skyos.ui.theme.SkydownHeroSubtitleTextStyle
 import com.nash.skyos.ui.theme.SkydownBodyCaptionTextStyle
 
 internal object HomeOpeningSceneTokens {
-    const val photoHeight = 440f
+    const val photoHeight = 580f
     const val accessiblePhotoHeight = 320f
-    const val sceneWidthScale = 1.12f
+    const val sceneWidthScale = 1.5f
     const val readingInset = 56f
     const val accessibleReadingInset = 24f
     const val markWidth = 32f
@@ -57,8 +57,8 @@ internal object HomeOpeningSceneTokens {
     const val brandSpacing = 12f
     const val contentSpacing = 12f
     const val headlineMinimum = 30f
-    const val headlineMaximum = 48f
-    const val headlineWidthScale = 0.115f
+    const val headlineMaximum = 60f
+    const val headlineWidthScale = 0.15f
 }
 /** Full-width scene within Home's otherwise inset catalog; no negative padding or new IO. */
 internal fun Modifier.homeCinemaBleed(): Modifier = layout { measurable, constraints ->
@@ -80,7 +80,8 @@ internal fun HomeOpeningScene(
     actions: @Composable ColumnScope.() -> Unit,
 ) {
     val largeText = LocalDensity.current.fontScale >= 1.5f
-    val displayFont = remember { FontFamily(Font(R.font.syne_extrabold, FontWeight.ExtraBold)) }
+    // SKYDOWN Deep: Bodoni Moda Display like the offer book (same file as Swift SKYBodoni-DisplayBold).
+    val displayFont = remember { FontFamily(Font(R.font.sky_bodoni_display_bold, FontWeight.ExtraBold)) }
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     val posterAlpha by homeCinemaPosterAlpha(pressed)
@@ -95,6 +96,8 @@ internal fun HomeOpeningScene(
             HomeCinemaBackdrop(imageUrl, Modifier.matchParentSize(), pressed = pressed) {
                 if (HomeRivePilotEnabled) HomeRiveLightWorld(pressed, Modifier.matchParentSize())
             }
+            // SKYDOWN Deep: camera viewfinder over the opening photograph.
+            com.nash.skyos.ui.component.SkydownCameraHUD(Modifier.matchParentSize())
             val sceneHeight = if (largeText) HomeOpeningSceneTokens.accessiblePhotoHeight
                 else (maxWidth.value * HomeOpeningSceneTokens.sceneWidthScale)
                     .coerceIn(HomeOpeningSceneTokens.accessiblePhotoHeight, HomeOpeningSceneTokens.photoHeight)
@@ -105,10 +108,11 @@ internal fun HomeOpeningScene(
                 Spacer(Modifier.weight(1f).heightIn(min = (if (largeText)
                     HomeOpeningSceneTokens.accessibleReadingInset else HomeOpeningSceneTokens.readingInset).dp))
                 Column(verticalArrangement = Arrangement.spacedBy(HomeOpeningSceneTokens.contentSpacing.dp)) {
+                    com.nash.skyos.ui.component.SkydownCinemaHorizon(onDarkPhotograph = true)
                     Text(eyebrow, style = SkydownHeroEyebrowTextStyle, color = Color.White)
                     Text(title, fontFamily = displayFont, fontWeight = FontWeight.ExtraBold,
                         fontSize = headline.sp, lineHeight = (headline * 1.05f).sp,
-                        letterSpacing = (-headline * 0.05f).sp, color = Color.White,
+                        letterSpacing = (-headline * 0.01f).sp, color = Color.White,
                         style = TextStyle(shadow = with(LocalDensity.current) {
                             Shadow(Color.Black.copy(alpha = 0.48f), Offset(0f, 2.dp.toPx()),
                                 HomeCinemaFinishTokens.titleShadow.dp.toPx())

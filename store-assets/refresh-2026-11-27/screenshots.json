@@ -1,0 +1,74 @@
+{
+  "schemaVersion": 1,
+  "edition": "store-refresh-2026-11-27",
+  "protectedBuild": 10060,
+  "candidateVersion": null,
+  "candidateBuild": null,
+  "candidateSourceFingerprint": null,
+  "captureAuthorization": "not_granted_in_this_step",
+  "uploadApproved": false,
+  "releaseApproved": false,
+  "locales": ["de-DE", "en-US"],
+  "formats": {
+    "apple-iphone-medium": {"width": 1206, "height": 2622, "format": "PNG_RGB", "status": "planned_pending_console_slot_check"},
+    "google-phone": {"width": 1080, "height": 1920, "format": "PNG_RGB", "status": "planned"}
+  },
+  "additionalDeviceFamilies": "Determine from the actual app target and console; never stretch phone captures into tablet assets.",
+  "shots": [
+    {
+      "id": "01-home", "required": true, "screen": "Home, clean customer entry",
+      "de-DE": {"headline": "Deine Welt. Dein Horizont.", "subline": "Musik, Filme und Pieces von Skydown.", "alt": "22kydwn-Startseite mit Zugängen zu Musik, Videos und Kollektionen."},
+      "en-US": {"headline": "Your world. Your horizon.", "subline": "Music, films and pieces by Skydown.", "alt": "22kydwn home with entries to music, videos and collections."},
+      "acceptance": ["customer_account_not_owner", "current_home_design", "no_internal_metrics", "navigation_readable"]
+    },
+    {
+      "id": "02-music", "required": true, "screen": "Music and artist selection",
+      "de-DE": {"headline": "Musik mit eigener Handschrift.", "subline": "Artists und ihre Werke entdecken.", "alt": "Musikbereich mit Künstlerauswahl und zugeordneten Songs."},
+      "en-US": {"headline": "Music with its own voice.", "subline": "Discover artists and their work.", "alt": "Music area showing artist selection and related songs."},
+      "acceptance": ["approved_artist_images", "real_catalog_relationships", "selected_artist_consistent", "studio_entry_reachable"]
+    },
+    {
+      "id": "03-video", "required": true, "screen": "Video categories and one related work",
+      "de-DE": {"headline": "Jeder Film öffnet einen Blick.", "subline": "Videos, Künstler und Songs verbunden.", "alt": "Videokatalog mit Kategorien und einem zugeordneten Werk aus der Skydown-Welt."},
+      "en-US": {"headline": "Every film opens a perspective.", "subline": "Videos, artists and songs connected.", "alt": "Video catalog with categories and a related work from the Skydown world."},
+      "acceptance": ["video_link_still_available", "no_false_playing_state", "no_unapproved_third_party_branding"]
+    },
+    {
+      "id": "04-merch", "required": true, "screen": "Product detail with actual available variants",
+      "de-DE": {"headline": "Pieces mit eigenem Charakter.", "subline": "Kollektionen und Details entdecken.", "alt": "Merch-Produktansicht mit verfügbaren Farben, Größen und Produktdetails."},
+      "en-US": {"headline": "Pieces with their own character.", "subline": "Explore collections and details.", "alt": "Merch product view showing available colors, sizes and product details."},
+      "acceptance": ["actual_color_image", "actual_size_variants", "shop_state_truthful", "no_checkout_success_without_acceptance", "no_supplier_costs"]
+    },
+    {
+      "id": "05-chat", "required": false, "screen": "Direct conversation with synthetic display identities",
+      "de-DE": {"headline": "Im Gespräch bleiben.", "subline": "Deine Unterhaltungen an einem Ort.", "alt": "Chatansicht mit einem fiktiven Gespräch und sichtbarem Nachrichtenstatus."},
+      "en-US": {"headline": "Keep the conversation going.", "subline": "Your conversations in one place.", "alt": "Chat view with a fictional conversation and visible message status."},
+      "acceptance": ["candidate_chat_flow_acceptance", "no_real_messages_or_identities", "truthful_delivery_state", "no_e2ee_claim"]
+    },
+    {
+      "id": "06-ai", "required": false, "screen": "AI chat after relevant consent, no action execution",
+      "de-DE": {"headline": "Raum für deine nächste Idee.", "subline": "Fragen und Gedanken im KI-Chat.", "alt": "KI-Chat mit einer fiktiven Frage und klaren Bedienelementen."},
+      "en-US": {"headline": "Space for your next idea.", "subline": "Questions and thoughts in AI chat.", "alt": "AI chat with a fictional question and clear controls."},
+      "acceptance": ["candidate_ai_acceptance", "consent_and_limits_visible", "synthetic_example_not_real_model_call", "no_unlimited_free_claim", "paid_features_clearly_identified_if_shown"]
+    },
+    {
+      "id": "07-studio", "required": false, "screen": "Studio services entry",
+      "de-DE": {"headline": "Aus Ideen werden Projekte.", "subline": "Studio und kreative Zusammenarbeit.", "alt": "Studiobereich mit verfügbaren Angeboten und Kontaktmöglichkeiten."},
+      "en-US": {"headline": "Ideas become projects.", "subline": "Studio and creative collaboration.", "alt": "Studio area showing available services and contact options."},
+      "acceptance": ["service_attribution_review", "nicma_mix_master_not_misattributed", "candidate_studio_flow_acceptance", "no_unverified_price_promises"]
+    },
+    {
+      "id": "08-account", "required": true, "screen": "Account and support, user perspective",
+      "de-DE": {"headline": "Klar, wo du hingehörst.", "subline": "Konto und Hilfe direkt erreichbar.", "alt": "Kontoeinstellungen mit erreichbarer Hilfe und Datenschutzhinweisen."},
+      "en-US": {"headline": "Find your way with confidence.", "subline": "Account and help within reach.", "alt": "Account settings with accessible help and privacy information."},
+      "acceptance": ["no_owner_tools", "no_personal_email_or_address", "support_route_works", "no_certificate_or_compliance_claim"]
+    }
+  ],
+  "captures": [],
+  "manualReviewRequired": ["brand_and_legibility", "actual_ui_matches_candidate", "available_features_and_content", "privacy_and_media_rights", "locale_and_device_family", "no_paid_feature_ambiguity"],
+  "reviewApproved": false,
+  "graphics": [
+    {"id": "google-icon", "width": 512, "height": 512, "format": "PNG_RGBA", "status": "pending_current_brand_review", "file": null},
+    {"id": "google-feature", "width": 1024, "height": 500, "format": "PNG_RGB", "status": "pending_current_brand_review", "file": null}
+  ]
+}

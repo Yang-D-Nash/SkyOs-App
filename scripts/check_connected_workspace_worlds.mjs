@@ -51,8 +51,11 @@ for (const [apple, google] of [
   ['Views/AI/PromptStageHeader.swift', 'component/PromptStageHeader.kt'],
   ['Utilities/Design/SkydownWorkspaceHeader.swift', 'component/SkydownWorkspaceHeader.kt'],
 ]) {
-  assert(read(ios + apple).includes('SkydownWorldSectionHeader(') &&
-    read(android + google).includes('SkydownWorldSectionHeader('), `Missing shared workspace orientation: ${apple}/${google}`);
+  // Support now intentionally uses the compact wrapper, whose workspace role and
+  // WorldSectionHeader delegation are verified above, including when populated.
+  const header = apple === 'Views/Chat/SupportInboxHeader.swift' ? 'SkydownWorkspaceHeader(' : 'SkydownWorldSectionHeader(';
+  assert(read(ios + apple).includes(header) && read(android + google).includes(header),
+    `Missing shared workspace orientation: ${apple}/${google}`);
 }
 for (const file of ['AIView.swift', 'AgentView.swift']) {
   assert(read(ios + 'Views/AI/' + file).includes('SkydownWorldSectionHeader('), `Missing Intelligence orientation: ${file}`);

@@ -9,7 +9,6 @@ import SwiftUI
 
 struct OrderView: View {
     let initialOrderID: String?
-    @State private var initialOrderFocused = false
     init(initialOrderID: String? = nil) { self.initialOrderID = initialOrderID }
     @StateObject private var viewModel = OrderViewModel()
     @EnvironmentObject private var authManager: AuthManager
@@ -18,9 +17,14 @@ struct OrderView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @AppStorage("orders.postCheckoutHighlight") private var postCheckoutHighlight = ""
     private let sectionSpacing: CGFloat = 14
-    @State private var orderPage = 0
-    private var orderPageCount: Int { max(1, (viewModel.orders.count + 5) / 6) }
-    private var currentOrderPage: Int { min(max(0, orderPage), orderPageCount - 1) }
+    @State private var presentation = OrdersPresentationState()
+    @State private var scrollTarget: String?
+    private var orderPageCount: Int { presentation.pageCount(total: viewModel.orders.count) }
+    private var orderKeys: [String] { OrdersPresentationState.entryKeys(ids: viewModel.orders.map(\.id)) }
+    private var pageBinding: Binding<Int> {
+        Binding(get: { presentation.currentPage(total: viewModel.orders.count) },
+            set: { presentation.move(to: $0, total: viewModel.orders.count); scrollTarget = "orders.overview" })
+    }
 
     private var orderContentStateAnimation: Animation {
         SkydownMotion.preferredContentReveal(accessibilityReduceMotion: reduceMotion)
@@ -51,6 +55,7 @@ struct OrderView: View {
                             orderCount: viewModel.orders.count,
                             completedCount: viewModel.orders.filter { $0.isCompleted }.count
                         )
+                        .id("orders.overview")
                     }
 
                     if !postCheckoutHighlight.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
@@ -66,7 +71,7 @@ struct OrderView: View {
                     if viewModel.isLoading {
                         SkydownStatePanel(
                             title: AppLocalized.text("orders.loading.title", fallback: "Updating"),
-                            message: "Bestellungen werden abgerufen. Bereits geladene Einträge können älter sein; der Ladevorgang bestätigt keine Zahlung.",
+                            message: AppLocalized.text("orders.scene.loading_hint", fallback: "Loading does not confirm payment."),
                             colorScheme: colorScheme, isLoading: true
                         )
                         .transition(orderStripTransition)
@@ -90,31 +95,42 @@ struct OrderView: View {
                         .transition(orderStripTransition)
                     }
                     if !viewModel.orders.isEmpty {
-                        ForEach(Array(viewModel.orders.dropFirst(currentOrderPage * 6).prefix(6).enumerated()), id: \.offset) { index, order in
+                        ForEach(Array(presentation.visibleRange(total: viewModel.orders.count)), id: \.self) { index in
+                            let order = viewModel.orders[index]
+                            let key = orderKeys[index]
                             OrdersOrderCard(
                                 order: order,
                                 colorScheme: colorScheme,
-                                canManageOrders: canManageOrders
+                                canManageOrders: canManageOrders,
+                                isExpanded: Binding(get: { presentation.expanded.contains(key) }, set: { value in
+                                    if value != presentation.expanded.contains(key) { presentation.toggle(key: key) }
+                                })
                             )
-                            .id(order.id ?? "unidentified-order-\(currentOrderPage * 6 + index)")
+                            .id(authManager.currentSessionIdentity)
+                            .id(key)
                             .transition(orderCardTransition)
-                            .animation(orderRowInsertionAnimation(index: index), value: viewModel.orders.count)
+                            .animation(orderRowInsertionAnimation(index: index % OrdersPresentationState.pageSize), value: viewModel.orders.count)
                         }
                         if orderPageCount > 1 {
-                            SkydownPageControls(page: $orderPage, pageCount: orderPageCount)
+                            SkydownPageControls(page: pageBinding, pageCount: orderPageCount)
                         }
                     }
                 }
+                .scrollTargetLayout()
             }
+            .scrollPosition(id: $scrollTarget, anchor: .top)
             .padding(.horizontal, SkydownLayout.screenHorizontalPadding)
             .padding(.top, SkydownLayout.screenTopPadding)
             .padding(.bottom, SkydownLayout.screenBottomPadding)
             .scrollIndicators(.hidden)
             .onAppear { viewModel.bind(to: authManager) }
             .onChange(of: viewModel.orders.map(\.id), initial: true) { _, _ in
-                if let initialOrderID, !initialOrderFocused, let index = viewModel.orders.firstIndex(where: { $0.id == initialOrderID }) {
-                    orderPage = index / 6; initialOrderFocused = true
-                } else if initialOrderID == nil { orderPage = 0 }
+                reconcilePresentation()
+            }
+            .onChange(of: viewModel.isLoading) { _, _ in reconcilePresentation() }
+            .onChange(of: initialOrderID) { _, _ in reconcilePresentation() }
+            .onChange(of: authManager.currentSessionIdentity) { _, _ in
+                presentation = OrdersPresentationState(); scrollTarget = nil; postCheckoutHighlight = ""
             }
             .refreshable {
                 viewModel.fetchOrders()
@@ -125,15 +141,9 @@ struct OrderView: View {
             .skydownNavigationChrome(colorScheme: colorScheme)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    SkydownBrandActionButton(
-                        title: AppLocalized.text("common.done", fallback: "Fertig"),
-                        accent: AppColors.accent(for: colorScheme),
-                        colorScheme: colorScheme,
-                        role: .muted,
-                        font: .subheadline.weight(.semibold),
-                        cornerRadius: SkydownLayout.denseRadius,
-                        verticalPadding: 8,
-                        expandToFullWidth: false,
+                    SkydownToolbarAction(
+                        title: AppLocalized.text("common.close", fallback: "Close"),
+                        systemImage: "xmark", prefersIconOnly: true,
                         action: { dismiss() }
                     )
                 }
@@ -150,6 +160,15 @@ struct OrderView: View {
 
     private var canManageOrders: Bool {
         authManager.userSession?.isPlatformOwner == true
+    }
+
+    private func reconcilePresentation() {
+        guard !viewModel.isLoading, viewModel.errorMessage == nil else { return }
+        let ids = viewModel.orders.map(\.id)
+        presentation.reconcile(ids: ids)
+        if let index = presentation.focus(id: initialOrderID, ids: ids) {
+            scrollTarget = OrdersPresentationState.entryKeys(ids: ids)[index]
+        }
     }
 
 }

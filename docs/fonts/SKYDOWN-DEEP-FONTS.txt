@@ -1,0 +1,5 @@
+SKYDOWN Deep brand fonts (static instances, renamed with SKY prefix).
+Bodoni Moda — SIL OFL 1.1, see bodoni-moda/OFL.txt. App instances from the upstream variable font (google/fonts ofl/bodonimoda):
+  SKYBodoni-DisplayBold opsz 18 / wght 700, SKYBodoni-Mid opsz 14 / wght 500, SKYBodoni-DisplayItalic opsz 18 / wght 500.
+  Screen-sturdy optical sizes (display opsz lost hairlines on screen, e.g. H read as Il). Line metrics tightened: ascender 1800, descender -500, line gap 0 (UPM 2000).
+Barlow Condensed — SIL OFL 1.1, see barlow-condensed/OFL.txt (same files as the 2026-12 offer book build).

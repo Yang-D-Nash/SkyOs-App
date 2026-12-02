@@ -1,19 +1,21 @@
 import SwiftUI
 
-/// Interactive arrival after the OS launch screen; no startup fetch or forced video.
+/// SKYDOWN Deep arrival: the skyline mark over a night sky, one way in, quiet direct routes.
+/// Interactive after the OS launch screen; no startup fetch, forced video or timed delay.
 struct SkydownLaunchArrivalView: View {
     let onOpenHome: () -> Void
     let onOpenMusic: () -> Void
     let onOpenVideography: () -> Void
     let onOpenShop: () -> Void
     let onReplayIntro: () -> Void
-    @AppStorage("colorScheme") private var appearance = "system"
-    @Environment(\.colorScheme) private var systemScheme
     @Environment(\.dynamicTypeSize) private var typeSize
 
-    private var scheme: ColorScheme {
-        appearance == "light" ? .light : (appearance == "dark" ? .dark : systemScheme)
-    }
+    /// The arrival is always night: brand colours from the SKYDOWN skyline logo.
+    private let scheme: ColorScheme = .dark
+    private static let night = Color(red: 4 / 255, green: 6 / 255, blue: 11 / 255)
+    private static let navy = Color(red: 10 / 255, green: 22 / 255, blue: 38 / 255)
+    private static let dusk = Color(red: 20 / 255, green: 39 / 255, blue: 61 / 255)
+    private static let cloud = Color(red: 201 / 255, green: 216 / 255, blue: 230 / 255)
 
     var body: some View {
         GeometryReader { geometry in
@@ -21,47 +23,39 @@ struct SkydownLaunchArrivalView: View {
             let horizontalDestinations = geometry.size.width - layout.horizontalPadding * 2 >= 312
                 && typeSize < .xxLarge
             ScrollView {
-                VStack(alignment: .leading, spacing: SkydownLayout.sectionSpacing) {
+                VStack(spacing: SkydownLayout.sectionSpacing) {
                     arrivalHeader
-
+                    Spacer(minLength: 0)
                     SkydownOpeningStage(
-                        title: AppLocalized.text("home.hero.business.subtitle", fallback: "Between the street and the horizon."),
-                        message: AppLocalized.text("launch.arrival.body", fallback: "Film, music, digital ideas and pieces. Discover the world of Skydown."))
-
-                    SkydownBrandActionButton(
-                        title: AppLocalized.text("landing.home.open", fallback: "Open Home"),
-                        systemImage: "house",
-                        accent: AppColors.text(for: scheme),
-                        colorScheme: scheme,
-                        action: onOpenHome
-                    )
-                    .accessibilityIdentifier("launch.open_home")
-
-                    VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingCompact) {
-                        Text(AppLocalized.text("launch.arrival.explore", fallback: "Or go directly to"))
-                            .font(.subheadline)
-                            .foregroundStyle(AppColors.secondaryText(for: scheme))
-                        if horizontalDestinations {
-                            HStack(alignment: .top, spacing: SkydownLayout.stackSpacingCompact) {
-                                destinations(compact: true)
-                            }
-                        } else {
-                            VStack(spacing: SkydownLayout.stackSpacingCompact) {
-                                destinations(compact: false)
-                            }
-                        }
-                    }
+                        title: AppLocalized.text("launch.arrival.tagline", fallback: "Film & post-production · Hamburg"),
+                        message: "")
+                    enterButton
+                    destinations(horizontal: horizontalDestinations)
                 }
-                .frame(maxWidth: min(layout.contentMaxWidth, 620), alignment: .leading)
+                .frame(maxWidth: min(layout.contentMaxWidth, 620))
+                .frame(minHeight: max(0, geometry.size.height - 48))
                 .padding(.horizontal, layout.horizontalPadding)
                 .padding(.top, 16)
                 .padding(.bottom, 32)
                 .frame(maxWidth: .infinity)
             }
-            .background(SkydownScreenBackground(colorScheme: scheme, world: .home))
+            .background { nightSky(height: geometry.size.height) }
         }
-        .preferredColorScheme(appearance == "system" ? nil : scheme)
+        .environment(\.colorScheme, scheme)
+        .preferredColorScheme(.dark)
         .accessibilityIdentifier("launch.arrival")
+    }
+
+    private func nightSky(height: CGFloat) -> some View {
+        ZStack {
+            Self.night
+            RadialGradient(stops: [.init(color: Self.dusk, location: 0), .init(color: Self.navy, location: 0.45),
+                                   .init(color: Self.night, location: 1)],
+                           center: .init(x: 0.5, y: 0.36), startRadius: 0, endRadius: max(height * 0.62, 1))
+            Image("SkydownFilmGrain").resizable(resizingMode: .tile).blendMode(.overlay).opacity(0.10)
+        }
+        .ignoresSafeArea()
+        .accessibilityHidden(true)
     }
 
     private var arrivalHeader: some View {
@@ -80,7 +74,7 @@ struct SkydownLaunchArrivalView: View {
     }
 
     private var brandLabel: some View {
-        Text("22KYDWN / SKYDOWN").font(AppTypography.sectionEyebrow).tracking(1.2)
+        Text("22KYDWN / SKYDOWN").font(AppTypography.sectionEyebrow).tracking(1.6)
     }
 
     private var introAction: some View {
@@ -89,62 +83,48 @@ struct SkydownLaunchArrivalView: View {
                 .font(.subheadline)
                 .padding(.horizontal, SkydownLayout.inlineSurfacePadding)
                 .frame(minHeight: SkydownLayout.minimumTouchTarget)
-                .skydownCapsuleSurface(colorScheme: scheme, accent: AppColors.secondaryText(for: scheme))
         }
         .buttonStyle(SkydownTactileButtonStyle())
         .accessibilityIdentifier("launch.replay_intro")
     }
 
-    @ViewBuilder
-    private func destinations(compact: Bool) -> some View {
-        destination("home.utility.music", fallback: "Music", icon: "music.note",
-                    detail: "home.explore.music.detail", fallbackDetail: "Artists & releases",
-                    world: .music, compact: compact, id: "launch.open_music", action: onOpenMusic)
-        destination("home.utility.videos", fallback: "Videos", icon: "play.rectangle",
-                    detail: "home.explore.video.detail", fallbackDetail: "Films & projects",
-                    world: .video, compact: compact, id: "launch.open_video", action: onOpenVideography)
-        destination("home.utility.merch", fallback: "Merch", icon: "bag",
-                    detail: "home.explore.shop.detail", fallbackDetail: "Collections & pieces",
-                    world: .shop, compact: compact, id: "launch.open_merch", action: onOpenShop)
+    private var enterButton: some View {
+        Button(action: onOpenHome) {
+            Text(AppLocalized.text("launch.arrival.enter", fallback: "Enter"))
+                .font(.body.weight(.semibold))
+                .foregroundStyle(Self.night)
+                .padding(.horizontal, 32)
+                .frame(minWidth: 220, minHeight: 54)
+                .background(Capsule().fill(Self.cloud))
+        }
+        .buttonStyle(SkydownTactileButtonStyle())
+        .accessibilityIdentifier("launch.open_home")
     }
 
-    private func destination(_ key: String, fallback: String, icon: String,
-                             detail: String, fallbackDetail: String, world: SkydownAtmosphereWorld,
-                             compact: Bool, id: String,
+    @ViewBuilder
+    private func destinations(horizontal: Bool) -> some View {
+        let routes = Group {
+            destination("home.utility.music", fallback: "Music", id: "launch.open_music", action: onOpenMusic)
+            destination("home.utility.videos", fallback: "Videos", id: "launch.open_video", action: onOpenVideography)
+            destination("home.utility.merch", fallback: "Merch", id: "launch.open_merch", action: onOpenShop)
+        }
+        if horizontal {
+            HStack(spacing: SkydownLayout.stackSpacingRelaxed) { routes }
+        } else {
+            VStack(spacing: SkydownLayout.stackSpacingMicro) { routes }
+        }
+    }
+
+    private func destination(_ key: String, fallback: String, id: String,
                              action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingCompact) {
-                if compact {
-                    HStack {
-                        Image(systemName: icon).font(.title3).accessibilityHidden(true)
-                        Spacer(minLength: 0)
-                        Image(systemName: "arrow.up.right").font(.caption).accessibilityHidden(true)
-                    }
-                    destinationLabel(key, fallback: fallback, detail: detail, fallbackDetail: fallbackDetail)
-                        .frame(minHeight: SkydownLayout.destinationCardMinimumHeight, alignment: .topLeading)
-                } else {
-                    HStack(spacing: SkydownLayout.cardPadding) {
-                        Image(systemName: icon).frame(width: 24).accessibilityHidden(true)
-                        destinationLabel(key, fallback: fallback, detail: detail, fallbackDetail: fallbackDetail)
-                        Image(systemName: "arrow.up.right").accessibilityHidden(true)
-                    }.frame(minHeight: SkydownLayout.destinationCardMinimumHeight)
-                }
-                Rectangle().fill(LinearGradient(colors: [world.palette(for: scheme).rim, .clear],
-                    startPoint: .leading, endPoint: .trailing)).frame(height: 1).accessibilityHidden(true)
-            }
-            .padding(.vertical, SkydownLayout.stackSpacingMicro)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .foregroundStyle(AppColors.text(for: scheme)).contentShape(Rectangle())
+            Text(AppLocalized.text(key, fallback: fallback).uppercased())
+                .font(AppTypography.sectionEyebrow).tracking(2.4)
+                .foregroundStyle(AppColors.secondaryText(for: scheme))
+                .frame(minHeight: SkydownLayout.minimumTouchTarget)
+                .contentShape(Rectangle())
         }
         .buttonStyle(SkydownTactileButtonStyle())
         .accessibilityIdentifier(id)
-    }
-
-    private func destinationLabel(_ key: String, fallback: String, detail: String, fallbackDetail: String) -> some View {
-        VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingNano) {
-            Text(AppLocalized.text(key, fallback: fallback)).font(AppTypography.listTitle)
-            Text(AppLocalized.text(detail, fallback: fallbackDetail)).font(AppTypography.bodyCaption)
-                .foregroundStyle(AppColors.secondaryText(for: scheme))
-        }.frame(maxWidth: .infinity, alignment: .leading).fixedSize(horizontal: false, vertical: true)
     }
 }

@@ -1,0 +1,5 @@
+Config/*.local.xcconfig
+Private/
+Evidence/
+build/
+DerivedData/

@@ -1,5 +1,8 @@
 # Skydown x 22 App Store Listing
 
+**Historical text.** Use the [27 November 2026 metadata package](../../store-assets/refresh-2026-11-27/README.md)
+for new preparation. The live-function claims and 1.0.5 notes below do not certify a new candidate.
+
 This document defines the App Store presence for the 22kydwn product experience by Skydown.
 It follows the naming lock in `docs/store-listing.md`.
 

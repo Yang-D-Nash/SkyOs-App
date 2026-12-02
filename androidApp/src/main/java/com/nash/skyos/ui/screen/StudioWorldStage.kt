@@ -1,6 +1,7 @@
 package com.nash.skyos.ui.screen
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -16,7 +17,6 @@ import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.GraphicEq
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -42,7 +42,6 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.nash.skyos.ui.component.SkydownCinemaTokens
 import com.nash.skyos.R
 import com.nash.skyos.ui.component.SkydownAtmosphereWorld
@@ -50,7 +49,7 @@ import com.nash.skyos.ui.component.SkydownPhotoArtDirection
 import com.nash.skyos.ui.component.SkydownWorldPhoto
 import com.nash.skyos.ui.component.SkydownLottieAccent
 import com.nash.skyos.ui.component.SkydownLottieCue
-import com.nash.skyos.ui.theme.SkydownSectionTitleTextStyle
+import com.nash.skyos.ui.theme.SkydownCinemaEditorialTextStyle
 import com.nash.skyos.ui.theme.skydownIsDarkPalette
 
 /** Single unframed studio stage with bounded, static light. No new player, timer or IO owner. */
@@ -60,6 +59,7 @@ internal fun StudioWorldStage(title: String, tagline: String, biography: String,
     val scheme = MaterialTheme.colorScheme
     val largeText = LocalDensity.current.fontScale >= 1.5f
     val dark = scheme.skydownIsDarkPalette()
+    val hasPhotograph = !imageUrl.isNullOrBlank()
     Box(Modifier.fillMaxWidth().testTag("studio.world.stage").drawWithCache {
         val key = scheme.tertiary
         val light = Brush.radialGradient(listOf(key.copy(alpha = if (dark) 0.18f else 0.08f), Color.Transparent),
@@ -70,7 +70,7 @@ internal fun StudioWorldStage(title: String, tagline: String, biography: String,
             drawLine(key.copy(alpha = 0.12f), Offset(size.width * 0.92f, size.height * 0.96f), Offset(size.width * 0.55f, size.height * 0.58f))
         }
     }) {
-        SkydownWorldPhoto(backgroundImageUrl = imageUrl, modifier = Modifier.fillMaxWidth().height(
+        if (hasPhotograph) SkydownWorldPhoto(backgroundImageUrl = imageUrl, modifier = Modifier.fillMaxWidth().height(
             (if (largeText) SkydownCinemaTokens.worldPhotoAccessibleHeight else SkydownCinemaTokens.worldPhotoHeight).dp),
             world = SkydownAtmosphereWorld.Music, artDirection = SkydownPhotoArtDirection.Artist)
         Column(Modifier.fillMaxWidth().animateContentSize(skydownContentSizeRevealSpec(200)).padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -78,12 +78,12 @@ internal fun StudioWorldStage(title: String, tagline: String, biography: String,
                 SkydownLottieAccent(SkydownLottieCue.Horizon, scheme.tertiary, Modifier.size(width = 44.dp, height = 12.dp))
                 Text("NICMA / STUDIO", style = MaterialTheme.typography.labelSmall, color = scheme.onSurfaceVariant)
             }
-            Spacer(Modifier.height(if (largeText) 36.dp else 88.dp))
-            Text(title, style = SkydownSectionTitleTextStyle.copy(fontSize = SkydownCinemaTokens.editorialTitleSize.sp, lineHeight = 42.sp),
-                modifier = Modifier.semantics { heading() })
-            Text(tagline, style = MaterialTheme.typography.titleMedium)
+            Spacer(Modifier.height(if (hasPhotograph) { if (largeText) 36.dp else 88.dp } else 0.dp))
+            Text(title, style = SkydownCinemaEditorialTextStyle, modifier = Modifier.semantics { heading() })
+            if (tagline.isNotBlank()) Text(tagline, style = MaterialTheme.typography.titleMedium)
             Text(stringResource(R.string.studio_world_credit), style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant)
-            HorizontalDivider(color = scheme.tertiary.copy(alpha = 0.35f))
+            Box(Modifier.fillMaxWidth().height(1.dp).background(
+                Brush.horizontalGradient(listOf(scheme.tertiary.copy(alpha = 0.55f), Color.Transparent))))
             if (biography.isNotBlank()) {
                 val expandedState = stringResource(if (showsBiography) R.string.home_composition_expanded else R.string.home_composition_collapsed)
                 TextButton(onClick = { showsBiography = !showsBiography },

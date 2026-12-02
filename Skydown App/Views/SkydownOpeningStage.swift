@@ -6,39 +6,47 @@ struct SkydownOpeningStage: View {
     let message: String
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.dynamicTypeSize) private var typeSize
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var visible = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: SkydownCinemaTokens.worldStageSpacing) {
-            Color.clear.frame(height: typeSize.isAccessibilitySize
-                ? SkydownCinemaTokens.openingAccessibleImageRoom : SkydownCinemaTokens.openingImageRoom).accessibilityHidden(true)
+        VStack(alignment: .center, spacing: SkydownCinemaTokens.worldStageSpacing) {
+            // SKYDOWN Deep: the skyline mark rises as the hero of the arrival (finite, reduced-motion aware).
             Image("SkydownBrandLogo").resizable().renderingMode(.original).scaledToFit()
-                .frame(width: SkydownCinemaTokens.worldLogoWidth, height: SkydownCinemaTokens.worldLogoHeight).accessibilityHidden(true)
-            Text(title).font(AppTypography.cinemaEditorialTitle).foregroundStyle(AppColors.text(for: colorScheme))
+                .frame(width: typeSize.isAccessibilitySize ? SkydownCinemaTokens.worldLogoWidth : SkydownCinemaTokens.openingMarkWidth,
+                       height: typeSize.isAccessibilitySize ? SkydownCinemaTokens.worldLogoHeight : SkydownCinemaTokens.openingMarkHeight)
+                .frame(maxWidth: .infinity)
+                .skydownCinematicArrival()
+                .accessibilityHidden(true)
+            Color.clear.frame(height: typeSize.isAccessibilitySize
+                ? SkydownCinemaTokens.openingAccessibleImageRoom : 8).accessibilityHidden(true)
+            SkydownCinemaHorizon(colorScheme: colorScheme).frame(width: SkydownCinemaTokens.openingMarkWidth * 0.6)
+            // SKYDOWN Deep: a camera-slate tagline under the mark; an optional statement below it.
+            Text(title.uppercased()).font(AppTypography.heroEyebrow).tracking(3.2)
+                .foregroundStyle(AppColors.secondaryText(for: colorScheme))
                 .fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader)
-            Text(message).font(AppTypography.body).foregroundStyle(AppColors.secondaryText(for: colorScheme))
-                .fixedSize(horizontal: false, vertical: true)
+            if !message.isEmpty {
+                Text(message).font(AppTypography.cinemaEditorialTitle).foregroundStyle(AppColors.text(for: colorScheme))
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Color.clear.frame(height: typeSize.isAccessibilitySize ? 0 : SkydownCinemaTokens.openingImageRoom / 4)
+                .accessibilityHidden(true)
         }
         .padding(SkydownCinemaTokens.worldStagePadding)
+        .multilineTextAlignment(.center)
         .frame(maxWidth: .infinity, minHeight: typeSize.isAccessibilitySize
-            ? SkydownCinemaTokens.openingAccessibleMinHeight : SkydownCinemaTokens.openingMinHeight, alignment: .bottomLeading)
+            ? SkydownCinemaTokens.openingAccessibleMinHeight : SkydownCinemaTokens.openingMinHeight, alignment: .center)
         .background(alignment: .top) {
-            SkydownWorldPhoto(colorScheme: colorScheme, imageName: "SkydownStreetArrival")
-                .frame(height: typeSize.isAccessibilitySize
-                    ? SkydownCinemaTokens.worldPhotoAccessibleHeight : SkydownCinemaTokens.worldPhotoHeight)
-                .overlay(alignment: .top) {
-                    SkydownLottieAccent(kind: .horizon, tint: AppColors.accent(for: colorScheme))
-                        .frame(maxWidth: .infinity).frame(height: SkydownCinemaTokens.worldLogoHeight)
-                        .padding(.top, SkydownCinemaTokens.worldStagePadding + (typeSize.isAccessibilitySize
-                            ? SkydownCinemaTokens.openingAccessibleImageRoom : SkydownCinemaTokens.openingImageRoom))
-                        .opacity(0.65)
-                }
-        }
-        .opacity(reduceMotion || visible ? 1 : 0)
-        .onAppear {
-            withAnimation(reduceMotion ? nil : .easeOut(duration: SkydownCinemaTokens.openingRevealMillis / 1_000)) {
-                visible = true
+            if typeSize.isAccessibilitySize {
+                SkydownWorldPhoto(colorScheme: colorScheme, imageName: "SkydownStreetArrival")
+                    .frame(height: SkydownCinemaTokens.worldPhotoAccessibleHeight)
+                    .skydownCinematicArrival()
+            } else {
+                // SKYDOWN Deep: no photo behind the mark, only a soft cloud light around it.
+                // The light fades out well inside its frame, so no edge of the frame is ever visible.
+                RadialGradient(colors: [AppColors.accent(for: colorScheme).opacity(colorScheme == .dark ? 0.28 : 0.16), .clear],
+                               center: .center, startRadius: 0, endRadius: SkydownCinemaTokens.openingMarkWidth * 0.75)
+                    .frame(width: SkydownCinemaTokens.openingMarkWidth * 1.6, height: SkydownCinemaTokens.openingMarkHeight * 1.6)
+                    .offset(y: SkydownCinemaTokens.worldStagePadding - SkydownCinemaTokens.openingMarkHeight * 0.3)
+                    .accessibilityHidden(true)
             }
         }
     }

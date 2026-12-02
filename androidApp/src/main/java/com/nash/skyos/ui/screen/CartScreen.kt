@@ -4,11 +4,13 @@ import android.content.Context
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -22,10 +24,13 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.Login
 import androidx.compose.material.icons.filled.DeleteOutline
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material.icons.filled.PauseCircle
 import androidx.compose.material.icons.filled.ShoppingBag
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -43,12 +48,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -67,6 +72,14 @@ import com.nash.skyos.ui.component.SkydownPremiumIconAction
 import com.nash.skyos.ui.component.SkydownPremiumTextField
 import com.nash.skyos.ui.component.SkydownTopBarTitle
 import com.nash.skyos.ui.component.SkydownUiTokens
+import com.nash.skyos.ui.component.SkydownActionTokens
+import com.nash.skyos.ui.component.SkydownAtmosphereWorld
+import com.nash.skyos.ui.component.SkydownCinemaHorizon
+import com.nash.skyos.ui.component.skydownAtmosphereBackground
+import com.nash.skyos.ui.theme.SkydownCinemaEditorialTextStyle
+import com.nash.skyos.ui.theme.SkydownPrimaryActionTextStyle
+import com.nash.skyos.ui.theme.SkydownListTitleTextStyle
+import com.nash.skyos.ui.theme.SkydownBodyCaptionTextStyle
 import com.nash.skyos.ui.component.skydownContentSizeRevealSpec
 import com.nash.skyos.ui.component.ToastHost
 import com.nash.skyos.ui.component.ToastType
@@ -193,31 +206,62 @@ fun CartScreen(
     pendingReview?.let { review ->
         val source = review.source
         val isHosted = source.selectedPaymentMethod in listOf("Stripe", "Klarna", "PayPal")
+        var submission by remember(review) { mutableStateOf(
+            com.nash.skyos.ui.model.CartReviewSubmissionState(java.util.UUID.randomUUID().toString())) }
         CartCheckoutReviewDialog(items = source.items,
             customer = listOf(source.name, source.email, source.whatsApp).filter(String::isNotBlank).joinToString("\n"),
             address = listOf(source.shippingStreet, source.shippingAddressExtra,
                 listOf(source.shippingPostalCode, source.shippingCity).filter(String::isNotBlank).joinToString(" "),
                 source.shippingCountry).filter(String::isNotBlank).joinToString("\n"),
-            payment = source.selectedPaymentMethod.ifBlank { stringResource(R.string.cart_payment_callback) },
-            total = review.total, hosted = isHosted, onDismiss = { pendingReview = null },
+            payment = source.selectedPaymentMethod.ifBlank { stringResource(R.string.cart_review_payment_fallback) },
+            total = review.total, hosted = isHosted, zeroCost = cartPricingSummary(source).total <= 0.01,
+            isSubmitting = submission.isSubmitting || uiState.isSubmitting, requiresReview = submission.requiresReview,
+            onDismiss = {
+                if (submission.canDismiss && !uiState.isSubmitting) {
+                    submission = submission.invalidate()
+                    pendingReview = null
+                }
+            },
             onConfirm = confirm@ {
-                if (pendingReview !== review) return@confirm
-                pendingReview = null
+                if (pendingReview !== review || uiState.isSubmitting) return@confirm
+                val context = submission.contextID
+                val attempt = java.util.UUID.randomUUID().toString()
+                submission = submission.start(attempt) ?: return@confirm
                 coroutineScope.launch {
                     val isCurrentReviewSession = {
                         AppSessionStore.currentUser.value?.id == review.accountID &&
                             AppSessionStore.sessionGeneration.value == review.accountGeneration &&
                             AppCartStore.sessionGeneration.value == review.cartGeneration
                     }
-                    if (!isCurrentReviewSession()) return@launch
-                    if (isHosted) {
-                        val result = viewModel.startHostedCheckout(source, review.accountID, review.accountGeneration, review.cartGeneration)
-                        if (isCurrentReviewSession()) result.getOrNull()?.let { session ->
-                            if (viewModel.currentCheckoutResumeUrl() == session.checkoutUrl) openExternalUrl(appContext, session.checkoutUrl)
+                    var completed = false
+                    try {
+                        if (!isCurrentReviewSession()) return@launch
+                        if (isHosted) {
+                            val result = viewModel.startHostedCheckout(source, review.accountID, review.accountGeneration, review.cartGeneration)
+                            if (isCurrentReviewSession()) result.getOrNull()?.let { session ->
+                                if (viewModel.currentCheckoutResumeUrl() == session.checkoutUrl) {
+                                    completed = true
+                                    openExternalUrl(appContext, session.checkoutUrl)
+                                }
+                            }
+                        } else {
+                            val result = viewModel.submitOrder(source, review.accountID, review.accountGeneration, review.cartGeneration)
+                            if (result.isSuccess && isCurrentReviewSession()) {
+                                completed = true
+                                openOrderEmail(appContext, source)
+                            }
                         }
-                    } else {
-                        val result = viewModel.submitOrder(source, review.accountID, review.accountGeneration, review.cartGeneration)
-                        if (result.isSuccess && isCurrentReviewSession()) openOrderEmail(appContext, source)
+                    } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                        throw cancelled
+                    } catch (_: Exception) {
+                        // An interrupted handoff never proves that no order was created.
+                    } finally {
+                        if (isCurrentReviewSession() && pendingReview === review) {
+                            submission.finish(context, attempt, completed)?.let { settled ->
+                                submission = settled
+                                if (completed) pendingReview = null
+                            }
+                        }
                     }
                 }
             })
@@ -264,16 +308,7 @@ fun CartScreen(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(
-                    Brush.verticalGradient(
-                        colors = listOf(
-                            MaterialTheme.colorScheme.background,
-                            MaterialTheme.colorScheme.primary.copy(alpha = 0.06f),
-                            MaterialTheme.colorScheme.secondary.copy(alpha = 0.05f),
-                            MaterialTheme.colorScheme.background,
-                        ),
-                    ),
-                ),
+                .skydownAtmosphereBackground(world = SkydownAtmosphereWorld.Shop, includeScreenGradient = false),
         ) {
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
@@ -323,6 +358,7 @@ fun CartScreen(
                         AppSessionStore.sessionGeneration.value == recoveryAppGeneration }
                     CartCheckoutRecoveryCard(contextKey = "$recoveryGeneration|$recoveryAppGeneration", pending = uiState.hasPendingCheckout,
                         busy = uiState.checkoutRecoveryBusy || uiState.isSubmitting || !uiState.isLoggedIn,
+                        working = uiState.checkoutRecoveryBusy || uiState.isSubmitting,
                         canRestore = uiState.checkoutCanRestore, canCloseUnknown = uiState.checkoutCanCloseUnknown,
                         resumeUrl = uiState.checkoutResumeUrl, message = uiState.checkoutRecoveryMessage,
                         onCheck = { coroutineScope.launch {
@@ -626,6 +662,7 @@ fun CartScreen(
                                     CartInfoPill(text = stringResource(R.string.cart_items_count, uiState.items.size))
                                 }
 
+                                val reviewTotalLabel = stringResource(R.string.order_price_eur, formatCurrency(cartPricingSummary(uiState).total))
                                 BrandActionButton(
                                     text = if (uiState.isSubmitting) {
                                         stringResource(R.string.cart_action_preparing)
@@ -641,7 +678,7 @@ fun CartScreen(
                                             val source = uiState
                                             pendingReview = PendingCartReview(source, uid,
                                                 AppSessionStore.sessionGeneration.value, AppCartStore.sessionGeneration.value,
-                                                appContext.getString(R.string.order_price_eur, formatCurrency(cartPricingSummary(source).total)))
+                                                reviewTotalLabel)
                                         }
                                     },
                                     accent = MaterialTheme.colorScheme.primary,
@@ -733,7 +770,9 @@ private fun CartOverviewCard(
     totalPrice: Double,
     isLoggedIn: Boolean,
 ) {
-    SkydownCard(contentPadding = PaddingValues(20.dp)) {
+    Column(Modifier.fillMaxWidth().testTag("cart.scene.opening"),
+        verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingCompact)) {
+        SkydownCinemaHorizon(world = SkydownAtmosphereWorld.Shop)
         Row(
             horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingComfortable),
             verticalAlignment = Alignment.Top,
@@ -744,29 +783,21 @@ private fun CartOverviewCard(
             ) {
                 Text(
                     text = stringResource(R.string.cart_title),
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.Bold,
+                    style = SkydownCinemaEditorialTextStyle,
                 )
                 Text(
                     text = stringResource(R.string.cart_subtitle),
+                    style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.72f),
                 )
-                Row(horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingMicro)) {
-                    CartInfoPill(text = stringResource(R.string.cart_items_count, itemCount))
-                    CartInfoPill(text = if (isLoggedIn) stringResource(R.string.cart_account_active) else stringResource(R.string.cart_guest))
-                    if (itemCount > 0) {
-                        CartInfoPill(
-                            text = stringResource(R.string.order_price_eur, formatCurrency(totalPrice)),
-                        )
-                    }
-                }
             }
 
             Box(
                 modifier = Modifier
+                    .size(SkydownActionTokens.minimumTarget)
                     .clip(CircleShape)
                     .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f))
-                    .padding(14.dp),
+                    .padding(12.dp),
             ) {
                 Icon(
                     imageVector = Icons.Default.ShoppingBag,
@@ -774,6 +805,12 @@ private fun CartOverviewCard(
                     tint = MaterialTheme.colorScheme.primary,
                 )
             }
+        }
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingPill),
+            verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingPill)) {
+            CartInfoPill(text = stringResource(R.string.cart_items_count, itemCount))
+            CartInfoPill(text = if (isLoggedIn) stringResource(R.string.cart_account_active) else stringResource(R.string.cart_guest))
+            if (itemCount > 0) CartInfoPill(text = stringResource(R.string.order_price_eur, formatCurrency(totalPrice)))
         }
     }
 }
@@ -1244,58 +1281,48 @@ private fun CartItemCard(
     onRemove: () -> Unit,
 ) {
     SkydownCard {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.Top,
-        ) {
-            Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingMicro),
-            ) {
-                Text(
-                    text = name,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
-                )
-                Row(horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingMicro)) {
-                    CartInfoPill(text = stringResource(R.string.cart_size_value, size))
-                    color?.takeIf { it.isNotBlank() }?.let {
-                        CartInfoPill(text = it)
+        BoxWithConstraints(Modifier.fillMaxWidth().testTag("cart.line.item")) {
+            val stacked = LocalDensity.current.fontScale >= 1.5f || maxWidth < 340.dp
+            val identity: @Composable () -> Unit = {
+                Column(verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingMicro)) {
+                    Text(text = name, style = SkydownListTitleTextStyle)
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingMicro),
+                        verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingMicro)) {
+                        CartInfoPill(text = stringResource(R.string.cart_size_value, size))
+                        color?.takeIf { it.isNotBlank() }?.let { CartInfoPill(text = it) }
+                        CartInfoPill(text = stringResource(R.string.cart_quantity_value, quantity), emphasized = true)
                     }
-                    CartInfoPill(text = stringResource(R.string.cart_quantity_value, quantity))
                 }
             }
-            Text(
-                text = stringResource(R.string.order_price_eur, formatCurrency(price)),
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.primary,
-            )
+            val amount: @Composable () -> Unit = {
+                Text(text = stringResource(R.string.order_price_eur, formatCurrency(price)),
+                    style = SkydownPrimaryActionTextStyle, color = MaterialTheme.colorScheme.primary)
+            }
+            if (stacked) Column(verticalArrangement = Arrangement.spacedBy(12.dp)) { identity(); amount() }
+            else Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.Top) {
+                Column(Modifier.weight(1f)) { identity() }
+                amount()
+            }
         }
 
-        Row(
+        FlowRow(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(top = 14.dp),
             horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingPill),
-            verticalAlignment = Alignment.CenterVertically,
+            verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingPill),
         ) {
-            BrandActionButton(
-                text = stringResource(R.string.cart_quantity_decrease),
-                onClick = { onQuantityChange(-1) },
-                accent = MaterialTheme.colorScheme.tertiary,
-                filled = false,
-                compact = true,
-                enabled = editable && quantity > 1,
-            )
-            BrandActionButton(
-                text = stringResource(R.string.cart_quantity_increase),
-                onClick = { onQuantityChange(1) },
-                accent = MaterialTheme.colorScheme.tertiary,
-                filled = false,
-                compact = true,
-                enabled = editable && quantity < 10,
-            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                IconButton(onClick = { onQuantityChange(-1) }, enabled = editable && quantity > 1,
+                    modifier = Modifier.size(SkydownActionTokens.minimumTarget)) {
+                    Icon(Icons.Default.Remove, stringResource(R.string.cart_quantity_decrease))
+                }
+                Text("$quantity", style = SkydownPrimaryActionTextStyle)
+                IconButton(onClick = { onQuantityChange(1) }, enabled = editable && quantity < 10,
+                    modifier = Modifier.size(SkydownActionTokens.minimumTarget)) {
+                    Icon(Icons.Default.Add, stringResource(R.string.cart_quantity_increase))
+                }
+            }
             BrandActionButton(
                 text = stringResource(R.string.common_remove),
                 onClick = onRemove,
@@ -1304,25 +1331,25 @@ private fun CartItemCard(
                 icon = Icons.Default.DeleteOutline,
                 filled = false,
                 compact = true,
-                modifier = Modifier.weight(1f),
             )
         }
     }
 }
 
 @Composable
-private fun CartInfoPill(text: String) {
+private fun CartInfoPill(text: String, emphasized: Boolean = false) {
     Box(
         modifier = Modifier
             .clip(RoundedCornerShape(SkydownUiTokens.fullCapsuleRadius))
-            .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f))
+            .background(if (emphasized) MaterialTheme.colorScheme.primary.copy(alpha = 0.14f) else MaterialTheme.colorScheme.surface)
+            .border(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = if (emphasized) 0.3f else 0.1f), CircleShape)
             .animateContentSize(animationSpec = skydownContentSizeRevealSpec())
-            .padding(horizontal = 12.dp, vertical = 7.dp),
+            .padding(horizontal = 8.dp, vertical = 5.dp),
     ) {
         Text(
             text = text,
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.primary,
+            style = SkydownBodyCaptionTextStyle,
+            color = if (emphasized) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
 }

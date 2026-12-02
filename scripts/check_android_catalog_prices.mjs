@@ -16,8 +16,9 @@ const policy = read('model/catalog/MerchPriceMutation.kt');
 assert(policy.includes('actual.product == expected.product && actual.costs == expected.costs'), 'Protect complete public/private snapshots');
 assert(policy.includes('old.filterKeys { it !in privateKeys }') && policy.includes('legacyPublicCostBackup'), 'Keep private costs out of public variants; preserve removed legacy values privately');
 const category = read('ui/component/MerchCategoryMaintenance.kt');
-assert(!category.includes('if (error == null) selected = null') && category.includes('if (selected?.id == original.id) selected = null'), 'Category closes only on the bound successful save callback');
-assert(category.includes('slug = slug') && category.includes('onUpload(id, uri)') && category.includes('creating || !original.visible'), 'Category metadata/uploads must preserve the reference-safety gate');
+assert(!category.includes('if (error == null) selected = null') && category.includes('if (selected?.id == original.id) {') &&
+  category.includes('if (editorToken == submittedToken) selected = null'), 'Category closes only on a successful save for the same category and editor opening');
+assert(category.includes('slug = slug') && category.includes('onUpload(id, uri)') && category.includes('summary.complete') && category.includes('CategoryReferenceSummary.needsHideConfirmation'), 'Soft visibility requires loaded reference orientation and explicit hide confirmation; no hard deletion');
 assert(category.includes('role = Role.Switch') && category.includes('onCheckedChange = null') &&
   category.includes('ImeAction.Done') && category.includes('endEditing(); pickedFor = original.id'),
   'Category controls keep one accessible visibility action and explicit keyboard/picker handoff');

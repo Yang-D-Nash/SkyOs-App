@@ -20,6 +20,7 @@ struct MerchProductEditor: View {
     @State private var errorMessage: String?
     @State private var initialSnapshot: [String]?
     @State private var editorArea: MerchEditorArea = .piece
+    @State private var showsPrivateCosts = false
     let categories: [MerchandiseCategory]
     let onSave: (MerchandiseItem) async throws -> Void
 
@@ -41,6 +42,8 @@ struct MerchProductEditor: View {
                     SkydownStatePanel(title: "Entwurf geändert", message: "Deine Änderungen sind noch nicht gespeichert. Bereits gestartete Bilduploads sind davon getrennt.",
                         colorScheme: colorScheme, tone: .warning)
                 }
+                SkydownCinemaHorizon(colorScheme: colorScheme, world: .shop)
+                    .listRowInsets(EdgeInsets()).listRowBackground(Color.clear)
                 SkydownWorkspaceHeader(section: "Shop · \(editorArea.rawValue)", title: editorArea == .pricing ? "Preise & private Kosten" : "Piece bearbeiten",
                     message: "Texte, Bilder und Varianten vorbereiten. Prüfe Preise und Verkaufsfreigaben bewusst vor dem Speichern.",
                     colorScheme: colorScheme, world: .shop)
@@ -171,27 +174,29 @@ struct MerchProductEditor: View {
                         Text("Die direkte Lieferantenanbindung ist noch nicht freigegeben. Dieses Piece nicht zum Verkauf veröffentlichen.")
                             .font(.caption).foregroundStyle(.orange)
                     }
-                    SkydownTextInput(title: "Stückkosten (netto)", text: $costText, colorScheme: colorScheme, placeholder: "Unbekannt", keyboardType: .decimalPad, errorMessage: costText.adminMoneyInputError, showsKeyboardDone: false)
-                    SkydownTextInput(title: "Mindest-Deckungsbeitrag je Stück", text: $minimumProfitText, colorScheme: colorScheme, placeholder: "Unbekannt", keyboardType: .decimalPad, errorMessage: minimumProfitText.adminMoneyInputError, showsKeyboardDone: false)
-                    SkydownTextInput(title: "Kostenwährung", text: $draft.costCurrency, colorScheme: colorScheme, placeholder: "EUR", keyboardType: .asciiCapable, capitalization: .characters, showsKeyboardDone: false)
+                    DisclosureGroup("Private Basiskosten (optional)", isExpanded: $showsPrivateCosts) {
+                        SkydownTextInput(title: "Stückkosten (netto)", text: $costText, colorScheme: colorScheme, placeholder: "Unbekannt", keyboardType: .decimalPad, errorMessage: costText.adminMoneyInputError, showsKeyboardDone: false)
+                        SkydownTextInput(title: "Mindest-Deckungsbeitrag je Stück", text: $minimumProfitText, colorScheme: colorScheme, placeholder: "Unbekannt", keyboardType: .decimalPad, errorMessage: minimumProfitText.adminMoneyInputError, showsKeyboardDone: false)
+                        SkydownTextInput(title: "Kostenwährung", text: $draft.costCurrency, colorScheme: colorScheme, placeholder: "EUR", keyboardType: .asciiCapable, capitalization: .characters, showsKeyboardDone: false)
+                    }
                     SkydownToggleRow(title: "Bestand überwachen", isOn: $draft.trackInventory, colorScheme: colorScheme)
                     if draft.trackInventory {
                         SkydownTextInput(title: "Bestand", text: $stockText, colorScheme: colorScheme, placeholder: "Bestand", keyboardType: .numberPad, errorMessage: stockText.adminStockInputError, showsKeyboardDone: false)
                     }
-                    if parsedCost == nil {
+                    if costText.adminNonNegativeAmount == nil {
                         Label("Ohne Stückkosten kann der Margenschutz nicht sicher rechnen.", systemImage: "exclamationmark.triangle.fill")
                             .font(.caption).foregroundStyle(.orange)
                     }
                 }
 
                 Section("Interne Preisvorschau · Deutschland, 19 %") {
-                    if draft.currency.uppercased() == "EUR", let gross = parsedPrice {
+                    if draft.currency.uppercased() == "EUR", let gross = priceText.adminNonNegativeAmount {
                         let grossCents = (gross * 100).rounded()
                         let netCents = (grossCents / 1.19).rounded()
                         LabeledContent("Kundenpreis brutto", value: (grossCents / 100).formatted(.currency(code: "EUR")))
                         LabeledContent("Darin Umsatzsteuer (19 %)", value: ((grossCents - netCents) / 100).formatted(.currency(code: "EUR")))
                         LabeledContent("Erlös netto", value: (netCents / 100).formatted(.currency(code: "EUR")))
-                        if let cost = parsedCost, draft.costCurrency.uppercased() == "EUR" {
+                        if let cost = costText.adminNonNegativeAmount, draft.costCurrency.uppercased() == "EUR" {
                             let remaining = (netCents - (cost * 100).rounded()) / 100
                             LabeledContent("Nach Stückkosten, vor weiteren Kosten", value: remaining.formatted(.currency(code: "EUR")))
                             if remaining <= 0 {
@@ -284,7 +289,7 @@ struct MerchProductEditor: View {
                         }
                     }
                     Button("Variante hinzufügen") {
-                        draft.variants.append(MerchandiseVariant(title: "", price: parsedPrice ?? draft.price, currency: draft.currency, availableForSale: false))
+                        draft.variants.append(MerchandiseVariant(title: "", price: priceText.adminNonNegativeAmount ?? draft.price, currency: draft.currency, availableForSale: false))
                     }
                     Text("Jede Größe/Farbe erhält eine eigene Variante und SKU. Neue Varianten starten nicht verkäuflich. Leere Variantenkosten verwenden bei der Kalkulation die Basis-Stückkosten. Bei Bestandsüberwachung muss jeder Variantenbestand ausdrücklich angegeben werden; 0 bedeutet ausverkauft.")
                         .font(.caption).foregroundStyle(.secondary)
@@ -319,7 +324,7 @@ struct MerchProductEditor: View {
                 ToolbarItem(placement: .confirmationAction) {
                     SkydownToolbarAction(
                         title: "Speichern", systemImage: "checkmark",
-                        isEnabled: !isSaving && !isUploadingImage && !draft.name.trimmedAdmin.isEmpty && parsedPrice != nil,
+                        isEnabled: !isSaving && !isUploadingImage && !draft.name.trimmedAdmin.isEmpty && priceText.adminNonNegativeAmount != nil,
                         isLoading: isSaving, prefersIconOnly: true,
                         action: save
                     )
@@ -360,8 +365,8 @@ struct MerchProductEditor: View {
 
     private var publicationDraft: MerchandiseItem {
         var product = draft
-        product.price = parsedPrice ?? .nan
-        product.unitCost = parsedCost
+        product.price = priceText.adminNonNegativeAmount ?? .nan
+        product.unitCost = costText.adminNonNegativeAmount
         product.minimumProfitAmount = minimumProfitText.adminDouble
         product.imageURLs = editorImageURLs
         product.stockQuantity = Int(stockText.trimmedAdmin)
@@ -377,23 +382,24 @@ struct MerchProductEditor: View {
 
     private func uploadPhoto(_ photo: PhotosPickerItem) {
         guard !isUploadingImage, !isSaving else { return }
+        let ownerRevision = OwnerSessionContext.revision
+        let originalImages = imageURLsText
         isUploadingImage = true
         Task { @MainActor in
             defer { isUploadingImage = false; selectedPhoto = nil }
             do {
                 let url = try await MerchAdminPhotoUpload.upload(photo)
+                guard !Task.isCancelled, ownerRevision == OwnerSessionContext.revision, originalImages == imageURLsText else { return }
                 imageURLsText = ([imageURLsText.trimmedAdmin, url.absoluteString].filter { !$0.isEmpty }).joined(separator: "\n")
             } catch {
-                errorMessage = error.localizedDescription
+                if ownerRevision == OwnerSessionContext.revision { errorMessage = error.localizedDescription }
             }
         }
     }
 
-    private var parsedPrice: Double? { priceText.adminDouble.flatMap { $0.isFinite && $0 >= 0 ? $0 : nil } }
-    private var parsedCost: Double? { costText.adminDouble.flatMap { $0.isFinite && $0 >= 0 ? $0 : nil } }
 
     private func save() {
-        guard !isSaving, !isUploadingImage, let price = parsedPrice else { return }
+        guard !isSaving, !isUploadingImage, let price = priceText.adminNonNegativeAmount else { return }
         UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
         let optionalMoney = [costText, minimumProfitText]
         guard optionalMoney.allSatisfy({ $0.trimmedAdmin.isEmpty || ($0.adminDouble.map { $0.isFinite && $0 >= 0 } == true) }),
@@ -428,7 +434,7 @@ struct MerchProductEditor: View {
             var product = draft
             product.variants = validatedVariants
             product.price = price
-            product.unitCost = parsedCost
+            product.unitCost = costText.adminNonNegativeAmount
             product.minimumProfitAmount = minimumProfitText.adminDouble
             product.stockQuantity = Int(stockText.trimmedAdmin)
             product.imageURLs = imageURLsText.components(separatedBy: .newlines).map(\.trimmedAdmin).filter { !$0.isEmpty }

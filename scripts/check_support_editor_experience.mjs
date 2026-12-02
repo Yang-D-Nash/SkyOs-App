@@ -55,8 +55,11 @@ assert(nativeModeration.includes('.pickerStyle(.segmented)') && androidModeratio
 assert(nativeModeration.includes('appearance: .quiet') && androidModeration.includes('appearance = SkydownPanelAppearance.Quiet') &&
   androidModeration.includes('timeFormat.format(Date(message.sentAt))'), 'Submitted excerpts have readable paired metadata planes');
 assert(nativeModeration.includes('Prüfergebnis speichern?') && androidModeration.includes('Prüfergebnis speichern?') &&
-  nativeModeration.includes('store.resolve(report: report, decision: decision, note: note)') &&
-  androidModeration.includes('model.resolve(value, note)'), 'Presentation retains explicit confirmation and existing resolution commands');
+  nativeModeration.includes('store.resolve(report: report, decision: submitted.decision, note: submitted.note)') &&
+  androidModeration.includes('model.resolve(submitted.decision, submitted.note, report)') &&
+  nativeModeration.includes('decision = nil') && androidModeration.includes('decision = null') &&
+  nativeModeration.includes('submitted.isCurrent(') && androidModeration.includes('submitted.isCurrent('),
+  'Explicit confirmation consumes the frozen decision against current report/context before the revision-checked resolution command');
 const androidOps = read(android + 'screen/ChatOperationsScreen.kt');
 assert(nativeOps.includes('SkydownWorkspaceHeader(') && androidOps.includes('SkydownWorkspaceHeader(') &&
   nativeOps.includes('world: .administration') && androidOps.includes('SkydownAtmosphereWorld.Administration'),

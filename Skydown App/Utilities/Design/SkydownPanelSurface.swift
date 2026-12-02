@@ -23,8 +23,8 @@ struct SkydownPanelSurfaceModifier: ViewModifier {
     private var strokeGradient: LinearGradient {
         LinearGradient(
             colors: [
-                AppColors.luminanceLift(for: colorScheme).opacity(colorScheme == .dark ? 0.24 : 0.88),
-                resolvedAccent.opacity(colorScheme == .dark ? 0.22 : 0.16),
+                AppColors.luminanceLift(for: colorScheme).opacity(colorScheme == .dark ? 0.36 : 0.92),
+                resolvedAccent.opacity(colorScheme == .dark ? 0.28 : 0.18),
                 AppColors.cinematicShadow(for: colorScheme).opacity(colorScheme == .dark ? 0.48 : 0.16)
             ],
             startPoint: .topLeading,
@@ -38,7 +38,14 @@ struct SkydownPanelSurfaceModifier: ViewModifier {
         let tokens = SkydownPanelTokens(colorScheme: colorScheme, accent: resolvedAccent, increasedContrast: contrast == .increased)
         if appearance == .quiet || reduceTransparency || contrast == .increased {
             content
-                .background(tokens.background, in: shape)
+                .background {
+                    ZStack {
+                        shape.fill(tokens.background)
+                        if appearance == .quiet && contrast != .increased && !reduceTransparency {
+                            shape.fill(LinearGradient(colors: [AppColors.luminanceLift(for: colorScheme).opacity(colorScheme == .dark ? 0.05 : 0.18), .clear], startPoint: .top, endPoint: .center))
+                        }
+                    }
+                }
                 .overlay {
                     shape.stroke(tokens.border, lineWidth: tokens.borderWidth)
                         .allowsHitTesting(false)
@@ -54,7 +61,7 @@ struct SkydownPanelSurfaceModifier: ViewModifier {
                         shape.fill(
                             LinearGradient(
                                 colors: [
-                                    AppColors.luminanceLift(for: colorScheme).opacity(colorScheme == .dark ? 0.055 : 0.22),
+                                    AppColors.luminanceLift(for: colorScheme).opacity(colorScheme == .dark ? 0.09 : 0.30),
                                     .clear,
                                     AppColors.cinematicShadow(for: colorScheme).opacity(colorScheme == .dark ? 0.12 : 0.035)
                                 ],
@@ -66,7 +73,7 @@ struct SkydownPanelSurfaceModifier: ViewModifier {
                         shape.fill(
                             RadialGradient(
                                 colors: [
-                                    resolvedAccent.opacity(colorScheme == .dark ? 0.10 : 0.055),
+                                    resolvedAccent.opacity(colorScheme == .dark ? 0.16 : 0.08),
                                     .clear
                                 ],
                                 center: .topTrailing,

@@ -1,6 +1,7 @@
 "use strict";
 
 const {GoogleAuth} = require("google-auth-library");
+const {assertPackage} = require("./google-play-contract");
 
 const GOOGLE_PLAY_SCOPE = "https://www.googleapis.com/auth/androidpublisher";
 const GOOGLE_PLAY_API_BASE_URL = "https://androidpublisher.googleapis.com/androidpublisher/v3";
@@ -39,18 +40,14 @@ async function googlePlayRequest(path, {
       "Content-Type": "application/json",
     },
     body: body ? JSON.stringify(body) : undefined,
+    signal: AbortSignal.timeout(15_000),
   });
 
   if (!response.ok) {
-    const errorPayload = await response.json().catch(async () => ({
-      error: {
-        message: await response.text().catch(() => "Google Play API Fehler."),
-      },
-    }));
-    const message = nonEmptyString(errorPayload?.error?.message) || "Google Play API Fehler.";
+    // Provider payloads may contain token-bearing URLs; never expose them to clients/logs.
+    const message = `Google Play API Fehler (${response.status}).`;
     const error = new Error(message);
     error.status = response.status;
-    error.payload = errorPayload;
     throw error;
   }
 
@@ -70,6 +67,7 @@ async function fetchGooglePlaySubscriptionPurchase({
   if (!normalizedPackageName || !normalizedPurchaseToken) {
     throw new Error("packageName oder purchaseToken fehlt fuer die Play-Store-Pruefung.");
   }
+  assertPackage(normalizedPackageName);
 
   return googlePlayRequest(
       `applications/${encodeURIComponent(normalizedPackageName)}` +
@@ -89,6 +87,7 @@ async function acknowledgeGooglePlaySubscriptionPurchase({
   if (!normalizedPackageName || !normalizedSubscriptionId || !normalizedPurchaseToken) {
     throw new Error("packageName, subscriptionId oder purchaseToken fehlt fuer das Play-Acknowledge.");
   }
+  assertPackage(normalizedPackageName);
 
   const body = {};
   const normalizedPayload = nonEmptyString(developerPayload);
@@ -107,7 +106,14 @@ async function acknowledgeGooglePlaySubscriptionPurchase({
   );
 }
 
+async function fetchGooglePlayOrder({packageName, orderId}) {
+  assertPackage(packageName);
+  if (typeof orderId !== "string" || !/^[A-Za-z0-9_.-]{1,200}$/.test(orderId)) throw new Error("Google Play order reference invalid.");
+  return googlePlayRequest(`applications/${encodeURIComponent(packageName)}/orders/${encodeURIComponent(orderId)}`);
+}
+
 module.exports = {
   acknowledgeGooglePlaySubscriptionPurchase,
   fetchGooglePlaySubscriptionPurchase,
+  fetchGooglePlayOrder,
 };

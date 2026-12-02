@@ -3,6 +3,8 @@ import SwiftUI
 /// One explicit primary action; related clips stay secondary, not a prerequisite to playback.
 struct MusicCatalogSongRow: View {
     let song: ArtistVideoCatalog.Song
+    var selection = ArtistVideoSelection()
+    var relatedWindow: Binding<MusicRelatedVideoWindow>? = nil
     let onSelect: (SkydownYouTubeVideoItem) -> Void
     @Environment(\.colorScheme) private var colorScheme
 
@@ -16,10 +18,12 @@ struct MusicCatalogSongRow: View {
                         : primary.catalogMetadata.format == "shorts" ? "YouTube · Shorts" : "YouTube · Video",
                     artworkURL: skydownYouTubeThumbnailURL(from: item.urlString)?.absoluteString,
                     identifier: "music.catalog.play.\(primary.id)", colorScheme: colorScheme,
+                    isSelected: selection.matches(id: item.id, url: item.urlString),
                     onSelect: { onSelect(item) })
                 if playable.count > 1 {
                     MusicRelatedVideoPicker(items: playable.dropFirst().compactMap(\.youTubeItem), alwaysDisclose: true,
-                        disclosureTitle: AppLocalized.text("music.catalog.versions", fallback: "Weitere Versionen"), onSelect: onSelect)
+                        disclosureTitle: AppLocalized.text("music.catalog.versions", fallback: "Weitere Versionen"),
+                        selection: selection, retainedWindow: relatedWindow, onSelect: onSelect)
                 }
             }
             .padding(14)

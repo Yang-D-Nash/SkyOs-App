@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "status": "PREPARATION_ONLY_NOT_APPROVED_NOT_RUN",
+  "purpose": "one_owned_apple_sandbox_receipt_capture_without_production_firebase",
+  "instructions": "Use a separate private run copy outside Git. Do not insert account emails, passwords, UIDs, tokens, transaction IDs or signed receipts into this repository template.",
+  "proposedScope": {
+    "environment": "Sandbox",
+    "bundleId": "com.skydown.ios",
+    "appAppleId": 6761268946,
+    "productId": "com.skydown.ai.creator",
+    "period": "month",
+    "storefront": "DE",
+    "maxUserInitiatedPurchaseAttempts": 1,
+    "realPaymentAllowed": false,
+    "productionFirebaseAccessAllowed": false,
+    "cloudSecretActivationAllowed": false,
+    "appStoreBuild10060MutationAllowed": false
+  },
+  "approvals": {
+    "ownedSandboxAccountCreation": false,
+    "isolatedTestClientImplementationAndLocalChecks": false,
+    "deviceInstallation": false,
+    "deviceAccountSettingsChanges": false,
+    "sandboxPurchase": false,
+    "protectedLocalReceiptCapture": false,
+    "sandboxRenewalCancellationAfterCapture": false
+  },
+  "requiredEvidenceBeforePurchase": {
+    "secureOwnedTestMailboxReference": null,
+    "securePasswordManagerReference": null,
+    "secureLocalTestIdentityAndExpectedAccountTokenReference": null,
+    "approvedIsolatedClientSourceAndSigningReference": null,
+    "sandboxEnvironmentAndBuyerVerified": null,
+    "noProductionBackendReachabilityVerified": null,
+    "protectedReceiptSinkVerified": null,
+    "deviceDataPreservationAndOperatorReference": null
+  },
+  "run": {
+    "startedAtUTC": null,
+    "outcome": "not_run",
+    "realStorekitVerificationPassed": null,
+    "sandboxBundleProductAccountBindingPassed": null,
+    "secureReceiptEvidenceReference": null,
+    "transactionFinishedAfterSafeCapture": null,
+    "renewalControlEvidenceReference": null,
+    "failureOrBlockedReason": null
+  },
+  "separateApprovalStillRequired": [
+    "Apple status API readcheck",
+    "runtime impersonation or effective IAM test",
+    "Firebase test project or app account provisioning",
+    "full application/server purchase flow",
+    "activation, deployment, production data mutation or release"
+  ]
+}

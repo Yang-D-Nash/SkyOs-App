@@ -93,8 +93,8 @@ fun DirectChatScreen(viewModel: DirectChatViewModel, onOpenSupport: (String) -> 
     var action by remember { mutableStateOf<String?>(null) }
     var reason by rememberSaveable { mutableStateOf("") }
     val chat = state.selected
-    var searching by remember(chat?.id) { mutableStateOf(false) }
-    var selectedSearchId by remember(chat?.id) { mutableStateOf<String?>(null) }
+    var searching by rememberSaveable(chat?.id) { mutableStateOf(false) }
+    var selectedSearchId by rememberSaveable(chat?.id) { mutableStateOf<String?>(null) }
     var timelinePosition by remember(chat?.id) { mutableStateOf(DirectChatTimelinePosition()) }
     val draft = state.drafts[chat?.id].orEmpty()
     val listState = rememberLazyListState()

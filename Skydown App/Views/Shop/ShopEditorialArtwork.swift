@@ -5,6 +5,7 @@ struct ShopEditorialArtwork: View {
     let urlString: String
     let colorScheme: ColorScheme
     var blendsWithWorld: Bool = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         if blendsWithWorld {
@@ -20,11 +21,19 @@ struct ShopEditorialArtwork: View {
     private var fittedArtwork: some View {
         GeometryReader { geometry in
             ZStack {
-                if let url = URL(string: urlString), ["https", "http"].contains(url.scheme?.lowercased() ?? "") {
+                if let url = URL(string: urlString.trimmingCharacters(in: .whitespacesAndNewlines)),
+                   url.host?.isEmpty == false, ["https", "http"].contains(url.scheme?.lowercased() ?? "") {
                     AsyncImage(url: url) { phase in
-                        if let image = phase.image {
+                        switch phase {
+                        case .success(let image):
                             image.resizable().scaledToFit().padding(8)
-                        } else {
+                        case .empty:
+                            if reduceMotion {
+                                Image(systemName: "hourglass").foregroundStyle(AppColors.secondaryText(for: colorScheme))
+                            } else {
+                                ProgressView().tint(AppColors.secondaryText(for: colorScheme))
+                            }
+                        default:
                             placeholder
                         }
                     }

@@ -28,6 +28,10 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.nash.skyos.R
 import com.nash.skyos.ui.model.MerchCartAddState
+import com.nash.skyos.ui.theme.SkydownBodyCaptionTextStyle
+import com.nash.skyos.ui.theme.SkydownListTitleTextStyle
+import com.nash.skyos.ui.theme.SkydownListMetaTextStyle
+import com.nash.skyos.ui.theme.SkydownPrimaryActionTextStyle
 
 /** Values and callbacks only. This footer neither resolves a variant nor authorizes a purchase. */
 @Composable
@@ -48,21 +52,21 @@ internal fun MerchDetailPurchaseBar(
             HorizontalDivider()
             val selectionContent: @Composable () -> Unit = {
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text(stringResource(R.string.shop_selection_title), style = MaterialTheme.typography.labelSmall,
+                    Text(stringResource(R.string.shop_selection_title), style = SkydownBodyCaptionTextStyle,
                         color = scheme.onSurfaceVariant)
-                    Text(selection, style = MaterialTheme.typography.titleSmall)
-                    if (priceKnown) Text("$quantity × $unitPrice", style = MaterialTheme.typography.bodySmall,
+                    Text(selection, style = SkydownListTitleTextStyle)
+                    if (priceKnown) Text("$quantity × $unitPrice", style = SkydownListMetaTextStyle,
                         color = scheme.onSurfaceVariant)
                 }
             }
             val priceContent: @Composable () -> Unit = {
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text(stringResource(R.string.order_total), style = MaterialTheme.typography.labelSmall,
+                    Text(stringResource(R.string.order_total), style = SkydownBodyCaptionTextStyle,
                         color = scheme.onSurfaceVariant)
                     if (priceKnown) {
-                        Text(totalPrice, style = MaterialTheme.typography.titleMedium, color = scheme.primary)
+                        Text(totalPrice, style = SkydownPrimaryActionTextStyle, color = scheme.primary)
                     } else Text(stringResource(R.string.shop_detail_price_after_selection),
-                        style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant)
+                        style = SkydownBodyCaptionTextStyle, color = scheme.onSurfaceVariant)
                 }
             }
             if (largeText) Column(verticalArrangement = Arrangement.spacedBy(8.dp)) { selectionContent(); priceContent() }

@@ -1,154 +1,110 @@
 import SwiftUI
 
-/// Native supplied-value review. The cart owner retains submission and current-account checks.
+/// Values and callbacks only. The cart owner retains review validation and submission.
 struct CartCheckoutConfirmSheet: View {
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @State private var submittedDisplay: CartReviewDisplay?
     let colorScheme: ColorScheme
     let items: [CartItem]
     let totalPrice: Double
+    let customer: String
+    let address: String
+    let payment: String
     let isHostedCheckout: Bool
     let isZeroCostOrder: Bool
     let isSubmitting: Bool
+    let requiresReview: Bool
     let onCancel: () -> Void
     let onConfirm: () -> Void
 
-    private var totalQuantity: Int {
-        items.reduce(0) { $0 + $1.quantity }
+    private var display: CartReviewDisplay {
+        submittedDisplay ?? CartReviewDisplay(items: items, totalPrice: totalPrice, customer: customer,
+            address: address, payment: payment, hosted: isHostedCheckout, zeroCost: isZeroCostOrder)
     }
-
-    private var summaryItems: [CartItem] {
-        Array(items.prefix(3))
+    private var continuesToPayment: Bool { display.hosted && !display.zeroCost }
+    private var confirmTitle: String {
+        AppLocalized.text(continuesToPayment ? "cart.review.proceed" : "cart.review.submit",
+            fallback: continuesToPayment ? "Continue to payment" : "Confirm order")
     }
 
     var body: some View {
         NavigationStack {
             ScrollView {
-            VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingComfortable) {
-            VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingDense) {
-                Text(
-                    isZeroCostOrder
-                        ? "Fuer diesen 0-EUR-Testartikel wird die Bestellung direkt bestaetigt."
-                        : (isHostedCheckout ? "Du wirst danach sicher zum Checkout weitergeleitet." : "Danach uebermitteln wir deine Bestellung sicher an das Team.")
-                )
-                    .font(.footnote)
-                    .foregroundColor(AppColors.secondaryText(for: colorScheme))
-            }
-
-            VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingPill) {
-                HStack {
-                    Text("\(items.count) Artikel")
-                    Spacer()
-                    Text("\(totalQuantity)x Gesamtmenge")
-                }
-                .font(.caption.weight(.semibold))
-                .foregroundColor(AppColors.secondaryText(for: colorScheme))
-
-                ForEach(summaryItems) { item in
-                    let itemLayout = dynamicTypeSize.isAccessibilitySize
-                        ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6))
-                        : AnyLayout(HStackLayout(alignment: .top, spacing: 8))
-                    itemLayout {
-                        Text(item.item.name)
-                            .font(.subheadline.weight(.semibold))
-                            .foregroundColor(AppColors.text(for: colorScheme))
-                            .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 2)
-                            .fixedSize(horizontal: false, vertical: true)
-                        if !dynamicTypeSize.isAccessibilitySize { Spacer(minLength: 8) }
-                        Text("x\(item.quantity) · \(String(format: "EUR %.2f", item.effectiveUnitPrice * Double(item.quantity)))")
-                            .font(.caption.weight(.semibold))
-                            .foregroundColor(AppColors.secondaryText(for: colorScheme))
+                VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingComfortable) {
+                    SkydownCinemaHorizon(colorScheme: colorScheme, world: .shop)
+                    Text(AppLocalized.text(continuesToPayment ? "cart.review.hint.hosted" : "cart.review.hint.direct",
+                        fallback: "Check your selection and details before continuing."))
+                        .font(AppTypography.bodyCaption).foregroundStyle(AppColors.secondaryText(for: colorScheme))
+                        .fixedSize(horizontal: false, vertical: true)
+                    SkydownSectionCard(title: AppLocalized.text("cart.review.selection", fallback: "Your selection"), colorScheme: colorScheme) {
+                        CartCheckoutReviewItems(items: display.items, colorScheme: colorScheme)
                     }
+                    reviewDetail("cart.review.contact", fallback: "Contact details", value: display.customer)
+                    reviewDetail("cart.review.address", fallback: "Delivery address", value: display.address)
+                    reviewDetail("cart.review.payment", fallback: "Payment method", value: display.payment)
+                    VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingPill) {
+                        Text(AppLocalized.text("cart.review.total", fallback: "Total")).font(AppTypography.bodyCaption)
+                        Text(display.totalPrice.formatted(.currency(code: "EUR")))
+                            .font(AppTypography.primaryAction).monospacedDigit()
+                            .foregroundStyle(AppColors.accent(for: colorScheme))
+                        Text(AppLocalized.text("cart.review.safety", fallback: "Payment status appears in your orders."))
+                            .font(AppTypography.bodyCaption).foregroundStyle(AppColors.secondaryText(for: colorScheme))
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    CartReviewSubmissionFeedback(isSubmitting: isSubmitting, requiresReview: requiresReview, colorScheme: colorScheme)
+                    if !requiresReview {
+                    SkydownBrandActionButton(
+                        title: isSubmitting ? AppLocalized.text("cart.review.preparing", fallback: "Preparing…") : confirmTitle,
+                        accent: AppColors.accent(for: colorScheme), colorScheme: colorScheme,
+                        isEnabled: !isSubmitting, isLoading: isSubmitting,
+                        font: AppTypography.primaryAction, verticalPadding: 14, action: {
+                            guard !isSubmitting, !requiresReview else { return }
+                            submittedDisplay = display
+                            onConfirm()
+                        })
+                        .accessibilityIdentifier("cart.checkout.review.confirm")
+                    }
+                    SkydownBrandActionButton(
+                        title: AppLocalized.text("cart.review.back", fallback: "Back to cart"),
+                        accent: AppColors.accent(for: colorScheme), colorScheme: colorScheme,
+                        role: .muted, isEnabled: !isSubmitting,
+                        font: AppTypography.buttonLabel, verticalPadding: 12, action: onCancel)
+                        .accessibilityIdentifier("cart.checkout.review.back")
                 }
-
-                if items.count > summaryItems.count {
-                    Text("+\(items.count - summaryItems.count) weitere Artikel")
-                        .font(.caption)
-                        .foregroundColor(AppColors.secondaryText(for: colorScheme))
-                }
-
-                Divider()
-                    .overlay(AppColors.accent(for: colorScheme).opacity(0.12))
-
-                HStack {
-                    Text("Gesamt")
-                        .font(.subheadline.weight(.bold))
-                        .foregroundColor(AppColors.text(for: colorScheme))
-                    Spacer()
-                    Text(String(format: "EUR %.2f", totalPrice))
-                        .font(.headline.weight(.bold))
-                        .foregroundColor(AppColors.accent(for: colorScheme))
-                }
+                .padding(20)
+                .accessibilityIdentifier("cart.checkout.review")
             }
-            .padding(14)
-            .background(AppColors.secondaryBackground(for: colorScheme))
-            .overlay(
-                RoundedRectangle(cornerRadius: SkydownLayout.denseRadius, style: .continuous)
-                    .stroke(AppColors.accent(for: colorScheme).opacity(0.12), lineWidth: 1)
-            )
-            .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.denseRadius, style: .continuous))
-
-            Text(AppLocalized.text("cart.confirm.safety_hint", fallback: "Secure flow, clear feedback, and support when needed."))
-                .font(.caption.weight(.medium))
-                .foregroundColor(AppColors.secondaryText(for: colorScheme))
-
-            let actionLayout = dynamicTypeSize.isAccessibilitySize
-                ? AnyLayout(VStackLayout(spacing: 12))
-                : AnyLayout(HStackLayout(spacing: 12))
-            actionLayout {
-                SkydownBrandActionButton(
-                    title: AppLocalized.text("common.cancel", fallback: "Cancel"),
-                    accent: AppColors.accent(for: colorScheme),
-                    colorScheme: colorScheme,
-                    role: .muted,
-                    isEnabled: !isSubmitting,
-                    font: .subheadline.weight(.semibold),
-                    cornerRadius: SkydownLayout.denseRadius,
-                    verticalPadding: 14,
-                    expandToFullWidth: true,
-                    action: onCancel
-                )
-                .frame(maxWidth: .infinity, alignment: .leading)
-
-                SkydownBrandActionButton(
-                    title: isZeroCostOrder
-                        ? "Bestellung bestaetigen"
-                        : (isHostedCheckout ? "Sicher fortfahren" : "Bestellung senden"),
-                    accent: AppColors.accent(for: colorScheme),
-                    colorScheme: colorScheme,
-                    isLoading: isSubmitting,
-                    font: .subheadline.weight(.bold),
-                    cornerRadius: SkydownLayout.denseRadius,
-                    verticalPadding: 14,
-                    expandToFullWidth: true,
-                    action: onConfirm
-                )
-                .frame(maxWidth: .infinity, alignment: .leading)
+            .background {
+                AppColors.primaryBackground(for: colorScheme)
+                    .overlay { SkydownAtmosphereBackdrop(colorScheme: colorScheme, world: .shop) }
+                    .ignoresSafeArea()
             }
-            }
-            .padding(.horizontal, 20)
-            .padding(.top, 20)
-            .padding(.bottom, SkydownLayout.cardPadding)
-            }
-            .background(AppColors.cardBackground(for: colorScheme))
-            .navigationTitle(AppLocalized.text("cart.confirm.title", fallback: "Confirm order"))
+            .navigationTitle(AppLocalized.text("cart.review.title", fallback: "Review order"))
             .navigationBarTitleDisplayMode(.inline)
             .skydownNavigationChrome(colorScheme: colorScheme)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    SkydownBrandActionButton(
-                        title: AppLocalized.text("common.done", fallback: "Done"),
-                        accent: AppColors.accent(for: colorScheme),
-                        colorScheme: colorScheme,
-                        role: .muted,
-                        isEnabled: !isSubmitting,
-                        font: .subheadline.weight(.semibold),
-                        cornerRadius: SkydownLayout.denseRadius,
-                        verticalPadding: 8,
-                        expandToFullWidth: false,
-                        action: onCancel
-                    )
+                    SkydownToolbarAction(title: AppLocalized.text("cart.review.back", fallback: "Back to cart"),
+                        systemImage: "xmark", isEnabled: !isSubmitting, prefersIconOnly: true, action: onCancel)
                 }
             }
         }
     }
+
+    private func reviewDetail(_ key: String, fallback: String, value: String) -> some View {
+        SkydownSectionCard(title: AppLocalized.text(key, fallback: fallback), colorScheme: colorScheme) {
+            Text(value).font(AppTypography.body).foregroundStyle(AppColors.text(for: colorScheme))
+                .fixedSize(horizontal: false, vertical: true).textSelection(.enabled)
+        }
+    }
+}
+
+/// Stabilizes only visible values during reservation. Never authorizes submission.
+private struct CartReviewDisplay {
+    let items: [CartItem]
+    let totalPrice: Double
+    let customer: String
+    let address: String
+    let payment: String
+    let hosted: Bool
+    let zeroCost: Bool
 }

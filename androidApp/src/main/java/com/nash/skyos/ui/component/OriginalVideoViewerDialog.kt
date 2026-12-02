@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.graphics.Bitmap
 import android.webkit.WebChromeClient
 import android.webkit.WebView
+import android.webkit.RenderProcessGoneDetail
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -108,6 +109,7 @@ fun OriginalVideoViewerDialog(
         if (playerAlive.get()) { position?.capture(); player.pause() }
     }
     var browserView by remember(url) { mutableStateOf<WebView?>(null) }
+    var browserFailed by remember(url) { mutableStateOf(false) }
     var canGoBack by remember(url) { mutableStateOf(false) }
     var canGoForward by remember(url) { mutableStateOf(false) }
     var isVideoPlaying by remember(url) { mutableStateOf(false) }
@@ -120,6 +122,7 @@ fun OriginalVideoViewerDialog(
     }
 
     fun syncBrowserActions(view: WebView?) {
+        if (view?.isSkydownDisposed() == true) return
         canGoBack = view?.canGoBack() == true
         canGoForward = view?.canGoForward() == true
     }
@@ -207,6 +210,14 @@ fun OriginalVideoViewerDialog(
                             WebView(webContext).apply {
                                 browserView = this
                                 webViewClient = object : SkydownMediaWebViewClient() {
+                                    override fun onRenderProcessGone(view: WebView?, detail: RenderProcessGoneDetail?): Boolean {
+                                        val owned = view != null && browserView === view && !view.isSkydownDisposed()
+                                        super.onRenderProcessGone(view, detail)
+                                        if (owned) {
+                                            browserView = null; canGoBack = false; canGoForward = false; browserFailed = true
+                                        }
+                                        return true
+                                    }
                                     override fun onPageStarted(view: WebView?, url: String?, favicon: Bitmap?) {
                                         syncBrowserActions(view)
                                     }
@@ -237,6 +248,11 @@ fun OriginalVideoViewerDialog(
                 }
             }
 
+            if (browserFailed && !directVideoUrl) {
+                SkydownPremiumStatePanel(title = stringResource(R.string.media_renderer_unavailable),
+                    body = stringResource(R.string.media_renderer_unavailable_body), tone = SkydownFeedbackTone.Error,
+                    modifier = Modifier.align(Alignment.Center).padding(20.dp))
+            }
             Box(
                 modifier = Modifier
                     .align(Alignment.TopCenter)

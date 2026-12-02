@@ -85,6 +85,11 @@ async function beginAccountDeletion(firestore, uid, email, now = Date.now()) {
     }
     const user = await transaction.get(firestore.collection("users").doc(uid));
     const entitlement = await transaction.get(firestore.collection("users").doc(uid).collection("entitlements").doc("ai"));
+    const admission = await transaction.get(firestore.collection("aiSubscriptionPurchaseGates").doc(uid));
+    if (admission.exists && !["confirmed", "canceled"].includes(admission.data().status)) {
+      throw new HttpsError("failed-precondition", "Offenen Storevorgang zuerst wiederherstellen bzw. über Support prüfen.",
+          {reason: "account_deletion_requires_subscription_review"});
+    }
     assertSubscriptionDeletionReviewed(user.data() || {}, entitlement.data() || {}, now);
     transaction.set(ref, {
       status: "deleting",

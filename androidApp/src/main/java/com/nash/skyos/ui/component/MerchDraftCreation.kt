@@ -19,7 +19,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -29,11 +29,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.nash.skyos.data.MerchMaintenanceCategory
 import java.util.UUID
+import kotlinx.coroutines.launch
+import com.nash.skyos.model.catalog.CatalogCreateReceipt
 
 /** Creates only hidden, unsellable products; never treats missing costs as zero. */
 @Composable
 fun MerchDraftCreation(categories: List<MerchMaintenanceCategory>, busy: Boolean, error: String?,
-    onCreate: (String, String, String, List<String>, List<String>, String) -> Unit) {
+    onCreate: suspend (String, String, String, List<String>, List<String>, String) -> Boolean) {
     var open by rememberSaveable { mutableStateOf(false) }
     var id by rememberSaveable { mutableStateOf("") }
     var name by rememberSaveable { mutableStateOf("") }
@@ -43,31 +45,28 @@ fun MerchDraftCreation(categories: List<MerchMaintenanceCategory>, busy: Boolean
     var categoryId by rememberSaveable { mutableStateOf("") }
     var categoryMenu by remember { mutableStateOf(false) }
     var submitted by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
     var discard by remember { mutableStateOf(false) }
-    LaunchedEffect(busy, error) {
-        if (submitted && !busy) {
-            if (error == null) { open = false }
-            submitted = false
-        }
-    }
     Button(onClick = {
+        if (busy || submitted) return@Button
         id = "draft-${UUID.randomUUID()}"; name = ""; description = ""; colors = ""; sizes = ""; categoryId = ""; open = true
-    }, enabled = !busy, modifier = Modifier.fillMaxWidth()) { Text("Neues Piece anlegen") }
+    }, enabled = !busy && !submitted, modifier = Modifier.fillMaxWidth()) { Text("Neues Piece anlegen") }
     if (discard) AlertDialog(onDismissRequest = { discard = false }, title = { Text("Entwurf verwerfen?") },
         confirmButton = { TextButton(onClick = { discard = false; open = false }) { Text("Verwerfen") } },
         dismissButton = { TextButton(onClick = { discard = false }) { Text("Weiter bearbeiten") } })
     if (open) {
+        val locked = busy || submitted
         val dismiss = { if (name.isNotBlank() || description.isNotBlank() || colors.isNotBlank() || sizes.isNotBlank() || categoryId.isNotBlank()) discard = true else open = false }
-        AlertDialog(onDismissRequest = { if (!busy) dismiss() }, title = { Text("Neues Piece · Entwurf") },
+        AlertDialog(onDismissRequest = { if (!locked) dismiss() }, title = { Text("Neues Piece · Entwurf") },
             text = { Column(Modifier.heightIn(max = 440.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text("Startet ausgeblendet und unverkäuflich. Preise, Kosten, Bilder und Freigaben müssen anschließend gepflegt werden.")
-                OutlinedTextField(name, { name = it }, label = { Text("Produktname") }, enabled = !busy)
-                OutlinedTextField(description, { description = it }, label = { Text("Beschreibung") }, enabled = !busy, minLines = 2)
-                OutlinedTextField(colors, { colors = it }, label = { Text("Farben · eine pro Zeile") }, enabled = !busy, minLines = 2)
-                OutlinedTextField(sizes, { sizes = it }, label = { Text("Größen · eine pro Zeile") }, enabled = !busy, minLines = 2)
+                OutlinedTextField(name, { name = it }, label = { Text("Produktname") }, enabled = !locked)
+                OutlinedTextField(description, { description = it }, label = { Text("Beschreibung") }, enabled = !locked, minLines = 2)
+                OutlinedTextField(colors, { colors = it }, label = { Text("Farben · eine pro Zeile") }, enabled = !locked, minLines = 2)
+                OutlinedTextField(sizes, { sizes = it }, label = { Text("Größen · eine pro Zeile") }, enabled = !locked, minLines = 2)
                 Text("Für jede Farbe wird jede eingegebene Größe angelegt. Nur tatsächlich angebotene Kombinationen vorbereiten.")
                 Box {
-                    OutlinedButton(onClick = { categoryMenu = true }, enabled = !busy) {
+                    OutlinedButton(onClick = { categoryMenu = true }, enabled = !locked) {
                         Text(categories.firstOrNull { it.id == categoryId }?.name ?: "Kategorie wählen · optional")
                     }
                     DropdownMenu(categoryMenu, { categoryMenu = false }) {
@@ -77,13 +76,20 @@ fun MerchDraftCreation(categories: List<MerchMaintenanceCategory>, busy: Boolean
                     }
                 }
                 error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-                if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
+                if (locked) LinearProgressIndicator(Modifier.fillMaxWidth())
             } },
             confirmButton = { TextButton(onClick = {
+                if (busy || submitted) return@TextButton
                 submitted = true
-                onCreate(id, name, description, colors.lines().map(String::trim).filter(String::isNotEmpty),
-                    sizes.lines().map(String::trim).filter(String::isNotEmpty), categoryId)
-            }, enabled = !busy && name.isNotBlank() && colors.isNotBlank() && sizes.isNotBlank()) { Text("Entwurf anlegen") } },
-            dismissButton = { TextButton(onClick = dismiss, enabled = !busy) { Text("Abbrechen") } })
+                val submittedId = id; val savedName = name; val savedDescription = description
+                val savedColors = colors.lines().map(String::trim).filter(String::isNotEmpty)
+                val savedSizes = sizes.lines().map(String::trim).filter(String::isNotEmpty); val savedCategory = categoryId
+                val create = onCreate
+                scope.launch {
+                    try { if (CatalogCreateReceipt.mayClose(submittedId, id, create(submittedId, savedName, savedDescription, savedColors, savedSizes, savedCategory))) open = false }
+                    finally { submitted = false }
+                }
+            }, enabled = !locked && name.isNotBlank() && colors.isNotBlank() && sizes.isNotBlank()) { Text("Entwurf anlegen") } },
+            dismissButton = { TextButton(onClick = dismiss, enabled = !locked) { Text("Abbrechen") } })
     }
 }

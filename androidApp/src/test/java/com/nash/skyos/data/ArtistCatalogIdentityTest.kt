@@ -1,6 +1,12 @@
 package com.nash.skyos.data
 
-import org.junit.Assert.*
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertSame
+import org.junit.Assert.assertTrue
+import org.junit.Assert.fail
 import org.junit.Test
 
 class ArtistCatalogIdentityTest {
@@ -37,6 +43,8 @@ class ArtistCatalogIdentityTest {
         assertEquals(listOf("Current"), ArtistCatalogIdentity.names("Current", listOf(" padded ")))
         assertEquals("Current", ArtistCatalogIdentity.lookupName("Current", listOf(" padded ")))
         rejected { ArtistCatalogIdentity.preserving("A", emptyList(), "B") }
+        rejected { ArtistCatalogIdentity.preserving("Same", emptyList(), "Same") }
+        rejected { ArtistCatalogIdentity.preserving("Same", listOf(" padded "), "Same") }
     }
 
     @Test fun boundedHistoryRejectsOverflowWithoutTruncationAndCountsUtf16Units() {

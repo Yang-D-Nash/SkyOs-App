@@ -1,7 +1,7 @@
 package com.nash.skyos.ui.model
 
 import com.skydown.shared.model.Track
-import org.junit.Assert.*
+import org.junit.Assert.assertEquals
 import org.junit.Test
 
 /** Actual session with a memory transport; no players, streams, provider SDKs or accounts. */

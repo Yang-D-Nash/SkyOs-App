@@ -43,8 +43,8 @@ internal class FirebaseArtistPageMutationWriter(private val firestore: FirebaseF
         }
     }
     private suspend fun transaction(operation: (Transaction, () -> Unit) -> Unit) {
-        val uid = FirebaseAuth.getInstance().currentUser?.uid ?: throw CancellationException("Account changed")
-        val lease = AppSessionStore.captureSession(uid) ?: throw CancellationException("Account changed")
+        val uid = FirebaseAuth.getInstance().currentUser?.uid
+        val lease = uid?.let(AppSessionStore::captureSession) ?: throw CancellationException("Account changed")
         val job = currentCoroutineContext()[Job]
         val check: () -> Unit = {
             job?.ensureActive()

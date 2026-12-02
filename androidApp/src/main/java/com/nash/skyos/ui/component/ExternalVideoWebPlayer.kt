@@ -2,6 +2,7 @@ package com.nash.skyos.ui.component
 
 import android.annotation.SuppressLint
 import android.graphics.Bitmap
+import android.webkit.RenderProcessGoneDetail
 import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
@@ -52,7 +53,9 @@ internal fun UnprivilegedExternalVideoWebPlayer(url: String, modifier: Modifier,
     key(playerSource.renderKey) {
     var requestedMount by remember { mutableStateOf(isMediaVisible) }
     SideEffect { if (isMediaVisible) requestedMount = true }
-    if (!requestedMount) { Box(modifier); return@key }
+    if (!requestedMount) {
+        Box(modifier)
+    } else {
     ManagedAndroidWebView(
         modifier = modifier,
         isMediaVisible = isMediaVisible,
@@ -60,22 +63,32 @@ internal fun UnprivilegedExternalVideoWebPlayer(url: String, modifier: Modifier,
             WebView(playerContext).apply {
                 webViewClient = object : SkydownMediaWebViewClient() {
                     private var mainFrameFailed = false
+                    override fun onRenderProcessGone(view: WebView?, detail: RenderProcessGoneDetail?): Boolean {
+                        val active = view != null && !view.isSkydownDisposed()
+                        super.onRenderProcessGone(view, detail)
+                        if (active) { mainFrameFailed = true; report.value(EmbeddedMediaLoadState.Failed) }
+                        return true
+                    }
                     override fun onPageStarted(view: WebView?, url: String?, favicon: Bitmap?) {
-                        if (!visible.value) view?.pauseSkydownMediaWhenHidden()
+                        if (view?.isSkydownDisposed() != false) return
+                        if (!visible.value) view.pauseSkydownMediaWhenHidden()
                         mainFrameFailed = false
                         report.value(EmbeddedMediaLoadState.Loading)
                     }
                     override fun onPageFinished(view: WebView?, url: String?) {
-                        if (!visible.value) view?.pauseSkydownMediaWhenHidden()
+                        if (view?.isSkydownDisposed() != false) return
+                        if (!visible.value) view.pauseSkydownMediaWhenHidden()
                         if (!mainFrameFailed) report.value(EmbeddedMediaLoadState.Ready)
                     }
                     override fun onReceivedError(view: WebView?, request: WebResourceRequest?, error: WebResourceError?) {
+                        if (view?.isSkydownDisposed() != false) return
                         if (request?.isForMainFrame == true) {
                             mainFrameFailed = true
                             report.value(EmbeddedMediaLoadState.Failed)
                         }
                     }
                     override fun onReceivedHttpError(view: WebView?, request: WebResourceRequest?, response: WebResourceResponse?) {
+                        if (view?.isSkydownDisposed() != false) return
                         if (request?.isForMainFrame == true && (response?.statusCode ?: 0) >= 400) {
                             mainFrameFailed = true
                             report.value(EmbeddedMediaLoadState.Failed)
@@ -98,6 +111,7 @@ internal fun UnprivilegedExternalVideoWebPlayer(url: String, modifier: Modifier,
             }
         },
     )
+    }
     }
 }
 

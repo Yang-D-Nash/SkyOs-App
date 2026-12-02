@@ -33,6 +33,9 @@ struct SkydownWorldHeroStage<Footer: View>: View {
                 imageName: imageName, artDirection: artDirection)
                 .frame(height: typeSize.isAccessibilitySize
                     ? SkydownCinemaTokens.worldPhotoAccessibleHeight : SkydownCinemaTokens.worldPhotoHeight)
+                .skydownCinematicArrival()
+                // SKYDOWN Deep: the film world looks through a viewfinder.
+                .overlay { if world == .video { SkydownCameraHUD(showsFormat: false) } }
         }
     }
 
@@ -47,6 +50,7 @@ struct SkydownWorldHeroStage<Footer: View>: View {
                 }
             }
             .frame(width: SkydownCinemaTokens.worldLogoWidth, height: SkydownCinemaTokens.worldLogoHeight).accessibilityHidden(true)
+            SkydownCinemaHorizon(colorScheme: colorScheme, world: world)
             if !eyebrow.isEmpty && !title.lowercased().hasPrefix(eyebrow.lowercased()) {
                 Text(eyebrow.uppercased()).font(AppTypography.heroEyebrow).tracking(1.15)
                     .foregroundStyle(AppColors.secondaryText(for: colorScheme))

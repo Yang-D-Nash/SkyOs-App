@@ -2,7 +2,7 @@ package com.nash.skyos.ui.model
 
 import androidx.media3.common.Player
 import com.nash.skyos.ui.component.OneShotMediaPlaybackObserver
-import org.junit.Assert.*
+import org.junit.Assert.assertEquals
 import org.junit.Test
 
 /** Actual listener with readonly ports only; no native player, UI lifecycle, asset or provider. */

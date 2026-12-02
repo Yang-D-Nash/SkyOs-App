@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "note": "Pure presentation windows only. Sources, totals and selection indexes are simulated; no playback or accounts.",
+  "scenarios": [
+    {"id": "open-selected-later-page", "actions": [
+      {"kind": "toggle", "total": 11, "selectedIndex": 8, "expected": {"expanded": true, "page": 2, "pages": 4, "range": [6,9]}},
+      {"kind": "move", "total": 11, "page": 3, "expected": {"expanded": true, "page": 3, "pages": 4, "range": [9,11]}},
+      {"kind": "toggle", "total": 11, "selectedIndex": 8, "expected": {"expanded": false, "page": 3, "pages": 4, "range": [9,11]}},
+      {"kind": "toggle", "total": 11, "selectedIndex": 8, "expected": {"expanded": true, "page": 2, "pages": 4, "range": [6,9]}}
+    ]},
+    {"id": "unselected-browse-return-keeps-page", "actions": [
+      {"kind": "toggle", "total": 10, "expected": {"expanded": true, "page": 0, "pages": 4, "range": [0,3]}},
+      {"kind": "move", "total": 10, "page": 1, "expected": {"expanded": true, "page": 1, "pages": 4, "range": [3,6]}},
+      {"kind": "toggle", "total": 10, "expected": {"expanded": false, "page": 1, "pages": 4, "range": [3,6]}},
+      {"kind": "toggle", "total": 10, "expected": {"expanded": true, "page": 1, "pages": 4, "range": [3,6]}},
+      {"kind": "enter", "total": 10, "expected": {"expanded": true, "page": 1, "pages": 4, "range": [3,6]}}
+    ]},
+    {"id": "catalog-shrinks-clamp-page", "actions": [
+      {"kind": "restore", "total": 8, "expanded": true, "page": 2, "expected": {"expanded": true, "page": 2, "pages": 3, "range": [6,8]}},
+      {"kind": "reconcile", "total": 2, "previous": ["a","b","c","d","e","f","g","h"], "current": ["a","b"], "expected": {"expanded": true, "page": 0, "pages": 1, "range": [0,2]}}
+    ]},
+    {"id": "reorder-follows-visible-anchor", "actions": [
+      {"kind": "restore", "total": 6, "expanded": true, "page": 1, "expected": {"expanded": true, "page": 1, "pages": 2, "range": [3,6]}},
+      {"kind": "reconcile", "total": 9, "previous": ["a","b","c","d","e","f"], "current": ["x","y","z","a","b","c","d","e","f"], "expected": {"expanded": true, "page": 2, "pages": 3, "range": [6,9]}}
+    ]},
+    {"id": "different-group-resets-disclosure", "actions": [
+      {"kind": "toggle", "total": 5, "selectedIndex": 4, "expected": {"expanded": true, "page": 1, "pages": 2, "range": [3,5]}},
+      {"kind": "reconcile", "total": 3, "previous": ["a","b","c","d","e"], "current": ["x","y","z"], "expected": {"expanded": false, "page": 0, "pages": 1, "range": [0,3]}}
+    ]},
+    {"id": "invalid-and-oversized-restoration", "actions": [
+      {"kind": "restore", "total": 8, "expanded": true, "page": -1, "expected": {"expanded": false, "page": 0, "pages": 3, "range": [0,3]}},
+      {"kind": "restore", "total": 8, "expanded": true, "page": 2147483647, "expected": {"expanded": true, "page": 2, "pages": 3, "range": [6,8]}},
+      {"kind": "enter", "total": 8, "expected": {"expanded": true, "page": 2, "pages": 3, "range": [6,8]}},
+      {"kind": "move", "total": 8, "page": -2147483648, "expected": {"expanded": true, "page": 0, "pages": 3, "range": [0,3]}},
+      {"kind": "toggle", "total": 8, "selectedIndex": 100, "expected": {"expanded": false, "page": 0, "pages": 3, "range": [0,3]}},
+      {"kind": "toggle", "total": 8, "selectedIndex": -1, "expected": {"expanded": true, "page": 0, "pages": 3, "range": [0,3]}}
+    ]},
+    {"id": "empty-negative-and-integer-boundaries", "actions": [
+      {"kind": "observe", "total": 0, "expected": {"expanded": false, "page": 0, "pages": 1, "range": [0,0]}},
+      {"kind": "toggle", "total": -1, "selectedIndex": 0, "expected": {"expanded": true, "page": 0, "pages": 1, "range": [0,0]}},
+      {"kind": "move", "total": 2147483647, "page": 2147483647, "expected": {"expanded": true, "page": 715827882, "pages": 715827883, "range": [2147483646,2147483647]}},
+      {"kind": "move", "total": 0, "page": -2147483648, "expected": {"expanded": true, "page": 0, "pages": 1, "range": [0,0]}}
+    ]},
+    {"id": "remount-focuses-selection-without-stealing-browse", "actions": [
+      {"kind": "restore", "total": 9, "expanded": true, "page": 0, "expected": {"expanded": true, "page": 0, "pages": 3, "range": [0,3]}},
+      {"kind": "enter", "total": 9, "selectedIndex": 7, "expected": {"expanded": true, "page": 2, "pages": 3, "range": [6,9]}},
+      {"kind": "move", "total": 9, "page": 1, "expected": {"expanded": true, "page": 1, "pages": 3, "range": [3,6]}},
+      {"kind": "observe", "total": 9, "selectedIndex": 7, "expected": {"expanded": true, "page": 1, "pages": 3, "range": [3,6]}},
+      {"kind": "enter", "total": 9, "selectedIndex": 7, "expected": {"expanded": true, "page": 2, "pages": 3, "range": [6,9]}},
+      {"kind": "restore", "total": 9, "expanded": false, "page": 1, "expected": {"expanded": false, "page": 1, "pages": 3, "range": [3,6]}},
+      {"kind": "enter", "total": 9, "selectedIndex": 7, "expected": {"expanded": false, "page": 1, "pages": 3, "range": [3,6]}}
+    ]},
+    {"id": "same-work-copy-change-keeps-window", "actions": [
+      {"kind": "toggle", "total": 4, "selectedIndex": 3, "expected": {"expanded": true, "page": 1, "pages": 2, "range": [3,4]}},
+      {"kind": "reconcile", "total": 4, "previous": ["a","b","c","d"], "current": ["a","b","c","d"], "expected": {"expanded": true, "page": 1, "pages": 2, "range": [3,4]}}
+    ]}
+  ]
+}

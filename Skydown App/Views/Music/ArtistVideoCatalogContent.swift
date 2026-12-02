@@ -35,17 +35,10 @@ struct ArtistVideoCatalogContent: View {
     }
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingDense) {
-                Text(artistName.isEmpty
-                    ? AppLocalized.text("artist.catalog.title", fallback: "Songs & Videos")
-                    : String(format: AppLocalized.text("artist.catalog.artist_videos", fallback: "Videos von %@"), artistName))
-                    .font(AppTypography.sectionHeadline)
-                    .foregroundStyle(AppColors.text(for: scheme))
-                    .accessibilityAddTraits(.isHeader)
-                Text(AppLocalized.text("artist.catalog.context", fallback: "Musikvideos, Live-Momente und weitere Clips."))
-                    .font(AppTypography.bodyCaption)
-                    .foregroundStyle(AppColors.secondaryText(for: scheme))
-                    .fixedSize(horizontal: false, vertical: true)
+            // The Artist workspace already names the person, pane and purpose.
+            if artistName.isEmpty {
+                SkydownScreenHeading(title: AppLocalized.text("artist.catalog.title", fallback: "Songs & Videos"),
+                    colorScheme: scheme, subtitle: AppLocalized.text("artist.catalog.context", fallback: "Music videos, live moments and more clips."))
             }
             if let unavailableVideoTitle {
                 SkydownStatePanel(title: "Video nicht mehr im Katalog", message: "\(unavailableVideoTitle) ist nicht mehr in dieser geladenen Artist-Auswahl verfügbar. Deine Filter bleiben erhalten.",
@@ -78,7 +71,8 @@ struct ArtistVideoCatalogContent: View {
                         actionTitle: AppLocalized.text("video.catalog.reset", fallback: "Filter zurücksetzen"), action: resetFilters)
                 }
                 ForEach(results.prefix(visibleCount)) { song in
-                    MusicCatalogSongRow(song: song) { item in
+                    MusicCatalogSongRow(song: song, selection: presentation.selection,
+                        relatedWindow: $presentation.relatedWindow(for: "song:" + song.id)) { item in
                         guard isContextCurrent(), presentation.artistPageID == artistPageID else { return }
                         guard model.artistPageID == artistPageID, !model.isLoading, !model.failed,
                               let current = SongVideoHandoff.currentVideo(item, songs: model.songs) else {
@@ -86,6 +80,7 @@ struct ArtistVideoCatalogContent: View {
                             return
                         }
                         presentation.unavailableVideoTitle = nil
+                        presentation.selection.select(id: current.id, url: current.urlString)
                         onOpenVideo?()
                         selectedVideo = current
                     }
@@ -98,21 +93,26 @@ struct ArtistVideoCatalogContent: View {
             }
         }
         .padding(.vertical, SkydownLayout.stackSpacingCompact)
-        .onAppear { presentation.enter(artistPageID: artistPageID) }
+        .onAppear { presentation.enter(artistPageID: artistPageID); reconcileSelection() }
         .onChange(of: artistPageID) { _, next in
             presentation.enter(artistPageID: next)
             selectedVideo = nil
         }
         .onChange(of: [search, format.rawValue, category]) { _, _ in presentation.visibleCount = 6 }
         .onChange(of: model.contentRevision) { _, _ in
+            reconcileSelection()
             guard model.artistPageID == artistPageID, !model.isLoading, !model.failed,
                   let selectedVideo,
                   SongVideoHandoff.currentVideo(selectedVideo, songs: model.songs) == nil else { return }
             presentation.unavailableVideoTitle = selectedVideo.title
             self.selectedVideo = nil
         }
-        .sheet(item: $selectedVideo) { YouTubeEmbedPlayerView(item: $0) }
+        .sheet(item: $selectedVideo) { YouTubeEmbedPlayerView(item: $0, originArtist: artistName) }
     }
 
     private func resetFilters() { presentation.resetFilters() }
+    private func reconcileSelection() {
+        presentation.selection.reconcile(sources: videos.compactMap(\.youTubeItem).map { ($0.id, $0.urlString) },
+            settled: model.artistPageID == artistPageID && !model.isLoading && !model.failed)
+    }
 }

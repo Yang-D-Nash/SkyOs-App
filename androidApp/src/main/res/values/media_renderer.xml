@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="media_renderer_unavailable">Player stopped</string>
+    <string name="media_renderer_unavailable_body">The embedded player stopped. Close and reopen it or open the video externally. Playback will not restart automatically.</string>
+</resources>

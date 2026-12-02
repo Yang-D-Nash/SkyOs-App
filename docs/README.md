@@ -20,23 +20,94 @@ Die wichtigsten Prinzipien:
 - Owner und Betrieb sollen wissen, wo Live-Konfiguration, Release-Checks und Notfallsteuerung liegen.
 - Recht, Datenschutz, Billing und AI-Nutzung sollen nicht in stillen Annahmen versteckt sein.
 
-## Aktueller Einstieg - 01.11.2026
+## Aktueller Einstieg - 06.11.2026
 
-Der [Gesamtstand](project-status-2026-11-01.md) trennt Quellcode, lokale Prüfungen, letzte
-Installation und Server-/Storefreigabe. Die eingetragene Build-Identität ist **1.0.7 (10059)**
-für iOS und Android; sie bestätigt keinen öffentlichen Storestand. Datierten älteren Berichten
-kommt historische, nicht automatisch aktuelle Gültigkeit zu.
+Die [Unternehmens-Releaseakte](release/company-release-dossier-2026-11-06.md) trennt Quellcode,
+lokale Prüfungen, Cloudfreigabe und Storestand. Eingetragene Quellen-/Originalartefaktidentität:
+**1.0.8 (10060)**; das ist kein neu signierter Kandidat des aktuellen WIP und keine Bestätigung
+der öffentlichen Version. Der neue Gesamtstand bleibt bis zu den dokumentierten Gates NO-GO.
+Der [Gesamtstand vom 01.11.](project-status-2026-11-01.md) ist historisch.
+Neuester lokaler Servernachweis: [atomare Zahlungsflows und offene Anbieter-/Cloudgates](release/payment-compatibility-2026-11-06.md).
+Nachfolger: [Stripe-Periodenadapter, 77 gezielte Fälle und 232 lokale Zahlungsfälle](release/stripe-period-adapter-2026-11-06.md);
+keine echte Anbieter- oder Cloudabnahme.
+Aktueller Nachfolger: [Apple-Status-/Grace-/Widerrufsvertrag, 81 Applefälle in 301 lokalen Zahlungsfällen](release/apple-current-status-2026-11-06.md).
+Neuester Nachfolger vom 07.11.: [authentifizierte Applequelle lokal angebunden, 53 Auth-/122 Applefälle innerhalb von 342 Zahlungsfällen](release/apple-status-auth-source-2026-11-07.md).
+Echte Runtimeberechtigung und Anbieterabnahme sind weiter offen; vor deren Freigabe den neuen Apple-Sync nicht deployen.
+Frisch lesend geprüft am 07.11.: [Apple-Zugänge, Rollen und konkrete Abnahmevorbereitung](release/apple-provider-preflight-2026-11-07.md).
+Damals fehlten IAP-Schlüssel und Zielsecret. Anschließend ausdrücklich genehmigt:
+[IAP-Schlüssel erstellt, Secretversion 1 sicher gespeichert und rückgelesen](release/apple-iap-secret-provisioning-2026-11-07.md).
+Anwendung bleibt deaktiviert (`enabled: false`), keine Live-Funktionsbindung, kein Deployment oder echter Anbieterfall.
+Neueste [Runtimezugriffsprüfung und konkrete Aktivierungsfolge](release/apple-runtime-access-2026-11-07.md):
+keine Payloadfreigabe in den geprüften Policies/Rollen; 75 von 76 regionalen Funktionen teilen das
+Runtimekonto. Eigene Apple-Identität empfohlen, nicht angelegt; Troubleshooter deaktiviert, keine
+effektive Runtimeabnahme oder Rechteänderung. Begrenzter echter Lesecheck nur vorbereitet.
+Danach separat genehmigt: [eigene Apple-Identität und zwei Minimalgrants eingerichtet](release/apple-dedicated-runtime-2026-11-07.md).
+Vier Datenrechte nur für `(default)`, Secretzugriff nur am Zielsecret; keine aktiven Funktionszuweisungen,
+keine Aktivierung/Anbieterabnahme. [Freigabevorlage für einen echten isolierten Lesecheck](release/apple-provider-readcheck.request.template.json).
+Danach [eigene Apple-Ankersuche tatsächlich ausgeführt](release/apple-owner-anchor-check-2026-11-07.md):
+verifiziertes Ownerprofil/Canonical ohne Appleanker, eigene Apple-Kaufhistorie leer. Bedingt genehmigter
+Einmal-Lesecheck bleibt deshalb blockiert; keine Secretreads, echten Apple-Statusaufrufe oder Cloudwrites.
+Neuester Schritt: [kontrollierten Sandbox-Testkauf vorbereitet](release/apple-sandbox-purchase-preparation-2026-11-07.md),
+mit [leerer separater Freigabevorlage](release/apple-sandbox-purchase.request.template.json). Produkte/Build
+lesend bestätigt; Testkonto/isolierter Client/Kauf noch nicht eingerichtet. Sandbox ersetzt keine
+Firebaseisolation; unsicheren alten Reviewbootstrap nicht verwenden.
+Nachfolgend [isolierten StoreKit-Client lokal umgesetzt und in drei gesperrten Varianten kompiliert](release/apple-sandbox-client-2026-11-07.md).
+Eigenes Target ohne Pakete/Firebase, Einmaljournal und geschützte Belegaufnahme vorbereitet;
+Standardfreigabe bleibt geschlossen. Keine Appausführung, Funktions-/Geräte-/Kaufabnahme oder Installation.
+Aktuell danach: [86 gezielte lokale Zustands-/Speichertests plus drei erneute Builds bestanden](release/apple-sandbox-client-local-tests-2026-11-07.md).
+Elf Module mit getrennten Testports/Geräteadaptern. Nur synthetische Daten und temporäre
+Mac-Dateien; keine echte Keychain-/iOS-Dateischutz-/StoreKitabnahme. Keine Installation oder Aktivierung.
+Danach [eigenen Sandboxkäufer angelegt und vorhandene Development-Signierung konkret vorbereitet](release/apple-sandbox-account-signing-2026-11-07.md):
+Passwort nur im lokalen Mac-Schlüsselbund; Konto/DEU zurückgelesen. Profil/Zertifikat/Nash-Gerät
+passen lokal zusammen, minimale externe Konfiguration eingelesen, aber Signierung/Kaufgate aus.
+Apple-Vertragshinweis durch Owner prüfen; kein Kauf, signierter Client oder Installation.
+Neuester Schritt: [isolierten Client tatsächlich development-signiert und streng geprüft](release/apple-sandbox-client-signed-sealed-2026-11-07.md).
+Vorhandenes Xcode-verwaltetes Profil lokal gewählt, drei Binärsignaturen/Entitlements geprüft,
+kompiliertes Kaufgate konstant aus. Kein Kauf oder Appstart/Installation; gleicher Quellenstand,
+Original-10060 unverändert, keine Freigabe aus dem Signiernachweis.
+Aktuell [Nash-Geräteabnahme mit Datenerhalt vorbereitet](release/apple-sandbox-device-preparation-2026-11-07.md):
+auf Nash tatsächlich 1.0.6 (10058), Containerzugriff gesperrt; keine direkte Containersicherung.
+Backupmetadaten durch macOS-Datenschutz nicht lesbar, Bestand/Verschlüsselung unbekannt.
+Sicherungs-/Rückwegplan und rein lesender Gerätecheck vorhanden; **keine Installation**, bis Belege und separate Freigabe vorliegen.
+Danach [normalen App-Rückweg 1.0.6 / 10058 bestätigt und verschlüsselte Yotta-Ablage vorbereitet](release/apple-sandbox-backup-resolution-2026-11-07.md).
+Finder nach USB-Verbindung: 0 lokale Backups, Verschlüsselung aus. Nach eigener Freigabe nur
+leeres verschlüsseltes Speicherabbild erstellt/geprüft/geschlossen; kein iPhonebackup oder Pfadwechsel.
+Diese Ablagevorbereitung war noch kein Backup. Neuester Stand:
+[verschlüsselte Nash-Sicherung am 08.11.2026 auf Yotta abgeschlossen](release/apple-sandbox-backup-run-2026-11-08.md),
+rund 23,7 GiB, Finder-Schlosssymbol und fertiger verschlüsselter Snapshot bestätigt.
+Originalordner erhalten, globaler Backup-Symlink eingerichtet; künftige lokale Backups
+benötigen Yotta samt entsperrtem Backupabbild. Abbild danach sauber ausgehängt.
+Keine Wiederherstellung geprüft, keine zusätzliche Archivierung bestätigt und keine
+Installations-/Kauffreigabe daraus ableiten. Build 10060 unverändert.
+Darauf aufbauend [nächste gesperrte Nash-Sichtprüfung konkret vorbereitet](release/apple-sandbox-next-device-step-2026-11-08.md):
+frische Geräte-/Signatur-/Kennwortmetadaten und öffentlicher App-Rückweg abgeglichen;
+kein Installieren/Starten/Kaufen freigegeben. Datenrisikoentscheidung und spätere Kaufphase getrennt.
+Neuester Schritt nach separater Freigabe: [gesperrten Client auf Nash installiert und gestartet](release/apple-sandbox-sealed-device-check-2026-11-08.md).
+Sperrbildschirm im Screenshot bestätigt, normale Appkennung jetzt mit Testclient 0.0.1 (1) belegt.
+Kein Kauf/Beleg/Servercheck oder automatische Rückinstallation; Build 10060 unverändert.
+Anschließend untere Aktionen, Kaltstart und Hintergrundrückkehr für den gesperrten Client
+geprüft: Sperren bleiben erhalten (Bediennachweise durch Owner, Screenshot/Kaltstart durch Agent).
+Optisch zu aktiv wirkende gesperrte Buttons als offener UX-Punkt dokumentiert.
+Dieser Punkt ist inzwischen [lokal mit eindeutiger Sperrdarstellung überarbeitet](release/apple-sandbox-disabled-actions-2026-11-08.md)
+und ohne Signierung sauber kompiliert. Noch keine neue Installation oder gerenderte Abnahme;
+Nash behält den alten Client, der frühere Signierungscheckpoint bleibt unverändert geschlossen.
+Konkrete nächste Arbeitsfolge: [kompatibler Rollout in vier Gruppen](release/compatible-server-rollout-runbook-2026-11-06.md)
+und [37 vorbereitete Anbieterfälle](release/payment-provider-acceptance-2026-11-06.md).
+Offline prüfbar mit `node scripts/prepare_payment_rollout.mjs`; kein Deploymodus, keine automatische Freigabe.
+Die Handbücher bleiben datierte Editionen; späterer Codefortschritt wird nicht als bereits installierte Funktion ausgegeben.
 
 | Perspektive | Verständlicher Einstieg |
 | --- | --- |
-| Nutzer | [App-Anleitung](USER_GUIDE.md), [Nutzerbuch als PDF](../output/pdf/22kydwn-nutzerhandbuch.pdf) |
+| Nutzer | [Neue App-Anleitung DE](handbooks/de/nutzung.md), [EN](handbooks/en/user.md), [Nutzerbuch als PDF](../output/pdf/22kydwn-nutzerhandbuch.pdf) |
+| KI-Nutzer | [KI, Agent und Workflows DE](handbooks/de/ki.md), [EN](handbooks/en/ai.md), [KI-Buch als PDF](../output/pdf/22kydwn-ki-handbuch.pdf) |
 | Product Owner / Betrieb | [Owner-Anleitung](owner-admin.md), [Ownerbuch](../output/pdf/22kydwn-owner-handbuch.pdf), [Kostenbuch](../output/pdf/22kydwn-kosten-handbuch.pdf) |
-| Entwicklung | [Architektur](architecture.md), [Modulgrenzen](module-boundaries.md), [CI](ci.md), [Technikbuch](../output/pdf/22kydwn-technik-handbuch.pdf) |
-| Updateentscheidung | [Hygienenachweis](preupdate-hygiene-2026-11-01.md), [aktuelle UX](design/CONSUMER_SPATIAL_UX_2026-11-01.md), [Ausführungscheckliste](modernization-execution-checklist.md) |
+| Entwicklung | [Entwickleranleitung](handbooks/de/entwicklung.md), [Architektur](architecture.md), [Modulgrenzen](module-boundaries.md), [Technikbuch](../output/pdf/22kydwn-technik-handbuch.pdf) |
+| Updateentscheidung | [Releaseakte](release/company-release-dossier-2026-11-06.md), [Hygienenachweis](release/local-hygiene-lint-2026-11-06.md), [Ausführungscheckliste](modernization-execution-checklist.md) |
 
-Die PDF-Quellen liegen im reproduzierbaren lokalen Generator `scripts/build_handbooks.py`;
-öffentliche FAQ-Texte stammen aus `functions/src/help/app-faq.json`. Bücher sind
-Momentaufnahmen ohne private Livekonten und ersetzen keine aktuelle Kostenquelle.
+Die [sieben Handbuchausgaben und Sprachabdeckung](handbooks/README.md) werden aus gepflegtem
+Markdown unter `docs/handbooks/` mit `scripts/build_handbooks.py` erzeugt. Öffentliche FAQ-Texte
+bleiben separat in `functions/src/help/app-faq.json`. Bücher sind Momentaufnahmen ohne private
+Livekonten; sie ersetzen weder Kostenquelle noch Rechts-/Releasefreigabe.
 
 ## Schnellstart nach Ziel
 
@@ -84,10 +155,10 @@ Momentaufnahmen ohne private Livekonten und ersetzen keine aktuelle Kostenquelle
 
 ## Release und Store
 
-Der Quellcodestand vom 01.11.2026 trägt `1.0.7`: iOS Build `10059`, Android `versionCode 10059`.
-Ein Update wurde durch die Dokumentations-/Sicherungsarbeit nicht in einen Store hochgeladen
-oder veröffentlicht. Die aktuelle öffentliche Version muss für den nächsten Release gesondert
-in den Store-Konsolen bestätigt werden; alte August-Angaben sind keine aktuelle Prüfung.
+Die Quellenmetadaten stehen auf `1.0.8 / 10060`; die Originalartefakte bleiben unverändert.
+Der neue lokale Gesamtstand benötigt einen eigenen signierten Kandidaten. Diese Dokumentationsarbeit
+lädt nichts hoch und veröffentlicht nichts. Die aktuelle öffentliche Version muss für den nächsten
+Release gesondert in den Store-Konsolen bestätigt werden; historische Angaben sind keine aktuelle Prüfung.
 Für Android wird keine öffentliche Google-Play-Verfügbarkeit behauptet.
 
 Der finale öffentliche Rollout wird weiterhin in den Store-Konsolen gesteuert. Dieses Repository

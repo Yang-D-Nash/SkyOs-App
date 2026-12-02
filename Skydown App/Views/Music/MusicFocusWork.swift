@@ -80,7 +80,7 @@ struct MusicFocusWork: View {
                 HStack(spacing: SkydownLayout.stackSpacingComfortable) {
                     transportSymbol
                     VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingNano) {
-                        Text(actionTitle).font(.headline).contentTransition(.opacity)
+                        Text(actionTitle).font(AppTypography.primaryAction).contentTransition(.opacity)
                         Text(status).font(AppTypography.bodyCaption)
                             .contentTransition(.opacity)
                             .foregroundStyle(needsRetry ? AppColors.error(for: colorScheme) : AppColors.secondaryText(for: colorScheme))

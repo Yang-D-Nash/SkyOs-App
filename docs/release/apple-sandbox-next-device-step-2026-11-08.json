@@ -1,0 +1,74 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-11-08",
+  "timezone": "Europe/Berlin",
+  "status": "SEALED_DEVICE_CHECK_PREPARED_NOT_AUTHORIZED",
+  "deviceObservationUtc": "2026-11-07T23:41:27.116Z",
+  "target": {
+    "alias": "Nash",
+    "exactPinnedDeviceConfirmed": true,
+    "installedVersion": "1.0.6",
+    "installedBuild": "10058",
+    "containerAccessible": false,
+    "sameBundleIdCollision": true
+  },
+  "artifact": {
+    "signedBundleFingerprint": "dd417766e70218fe4fc3bb0b1af7d1c1c737e1a4454f899ea36ca05e0f87f1b3",
+    "clientSourceFingerprint": "dcd79ebb017dd17807f89508a142ab386a5c4a9d81289e3b64a7cadac4b782e8",
+    "signatureVerified": true,
+    "purchaseGateConstantFalse": true,
+    "privateApprovalFilePresent": false
+  },
+  "backup": {
+    "evidenceReference": "apple-sandbox-backup-run-2026-11-08.md",
+    "priorRunCompletedEncrypted": true,
+    "backupKiB": 24841672,
+    "imageExists": true,
+    "imageMounted": false,
+    "contentsReadThisStep": false,
+    "archiveConfirmed": false,
+    "restoreTested": false,
+    "specificAppAndKeychainCoverageConfirmed": false
+  },
+  "credentials": {
+    "imageMetadataEntryFound": true,
+    "finderBackupMetadataEntryFound": true,
+    "sandboxBuyerMetadataEntryFound": true,
+    "payloadsRequestedThisStep": false,
+    "independentRecoveryWithoutThisMacConfirmed": false
+  },
+  "normalAppReturn": {
+    "source": "https://itunes.apple.com/lookup?id=6761268946&country=de",
+    "observedAtUtc": "2026-11-07T23:41:53.063Z",
+    "publicVersion": "1.0.6",
+    "priceEUR": 0,
+    "binaryBuildExposedByLookup": false,
+    "losslessReinstallationProven": false
+  },
+  "nextStep": {
+    "purpose": "sealed_ui_and_lifecycle_check_only",
+    "ownerAcceptedRemainingDataRisk": false,
+    "installApproved": false,
+    "launchApproved": false,
+    "deviceAccountOrDeveloperModeChangeApproved": false,
+    "purchaseApproved": false,
+    "runtimeActivationApproved": false,
+    "deployApproved": false,
+    "pushApproved": false,
+    "templateIsNotExecutionAuthority": true
+  },
+  "protectedBuild10060Unchanged": true,
+  "actualOperationsThisStep": {
+    "appStarts": 0,
+    "installations": 0,
+    "purchases": 0,
+    "backupsCreated": 0,
+    "restores": 0,
+    "secretPayloadReads": 0,
+    "providerTransactionReads": 0,
+    "cloudWrites": 0,
+    "deployments": 0,
+    "pushes": 0
+  },
+  "fullProviderAcceptanceCasesExecuted": 0
+}

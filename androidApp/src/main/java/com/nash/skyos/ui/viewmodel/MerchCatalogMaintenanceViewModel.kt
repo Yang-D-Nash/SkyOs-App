@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import android.content.ContentResolver
@@ -25,7 +26,7 @@ data class MerchMaintenanceState(val records: List<MerchMaintenanceRecord> = emp
     val busy: Boolean = true, val invalidated: Boolean = false, val message: String? = null,
     val editing: MerchMaintenanceRecord? = null, val name: String = "", val description: String = "",
     val options: List<MerchMaintenanceOption> = emptyList(), val categoryId: String = "",
-    val categories: List<MerchMaintenanceCategory> = emptyList(), val productImages: List<String> = emptyList(),
+    val categories: List<MerchMaintenanceCategory> = emptyList(), val referencesReady: Boolean = false, val productImages: List<String> = emptyList(),
     val coverImage: String = "", val sizeGuide: MerchSizeGuide? = null)
 
 class MerchCatalogMaintenanceViewModel : ViewModel() {
@@ -35,6 +36,7 @@ class MerchCatalogMaintenanceViewModel : ViewModel() {
     private val uid = auth.currentUser?.uid
     private val openingLease = uid?.let(AppSessionStore::captureSession)
     private val mutable = MutableStateFlow(MerchMaintenanceState())
+    private var catalogLoadInFlight = false
     val state = mutable.asStateFlow()
     private val listener = FirebaseAuth.AuthStateListener {
         if (it.currentUser?.uid != uid) mutable.value = MerchMaintenanceState(busy = false, invalidated = true,
@@ -61,17 +63,18 @@ class MerchCatalogMaintenanceViewModel : ViewModel() {
         AppSessionStore.currentUser.value?.isPlatformOwner == true
     }
     fun reload() {
-        if (!active()) return
-        mutable.value = mutable.value.copy(busy = true, editing = null, message = null)
+        if (!active() || catalogLoadInFlight) return
+        catalogLoadInFlight = true
+        mutable.value = mutable.value.copy(busy = true, referencesReady = false, editing = null, message = null)
         viewModelScope.launch {
             try {
                 val catalog = repository.load(requireNotNull(uid))
                 if (active()) mutable.value = MerchMaintenanceState(records = catalog.records,
-                    categories = catalog.categories, busy = false)
+                    categories = catalog.categories, referencesReady = true, busy = false)
             } catch (error: Exception) {
                 if (error is CancellationException) throw error
                 if (active(error)) mutable.value = mutable.value.copy(busy = false, message = error.localizedMessage)
-            }
+            } finally { catalogLoadInFlight = false }
         }
     }
     fun edit(record: MerchMaintenanceRecord?) {
@@ -174,7 +177,7 @@ class MerchCatalogMaintenanceViewModel : ViewModel() {
         }
     }
     fun saveCategory(category: MerchMaintenanceCategory, creating: Boolean, completed: () -> Unit) {
-        if (!active() || mutable.value.busy || mutable.value.editing != null) return
+        if (!active() || mutable.value.busy || !mutable.value.referencesReady || mutable.value.editing != null) return
         mutable.value = mutable.value.copy(busy = true, message = null)
         viewModelScope.launch {
             try {
@@ -205,17 +208,17 @@ class MerchCatalogMaintenanceViewModel : ViewModel() {
             }
         }
     }
-    fun createDraft(id: String, name: String, description: String, colors: List<String>, sizes: List<String>, categoryId: String) {
-        if (!active() || mutable.value.busy || mutable.value.editing != null) return
+    suspend fun createDraft(id: String, name: String, description: String, colors: List<String>, sizes: List<String>, categoryId: String): Boolean {
+        if (!active() || mutable.value.busy || mutable.value.editing != null) return false
         mutable.value = mutable.value.copy(busy = true, message = null)
-        viewModelScope.launch {
-            try {
-                repository.createDraft(requireNotNull(uid), id, name, description, colors, sizes, categoryId)
-                if (active()) reload()
-            } catch (error: Exception) {
-                if (error is CancellationException) throw error
-                if (active(error)) mutable.value = mutable.value.copy(busy = false, message = error.localizedMessage)
-            }
+        return try {
+            repository.createDraft(requireNotNull(uid), id, name, description, colors, sizes, categoryId)
+            kotlinx.coroutines.currentCoroutineContext().ensureActive()
+            if (active()) { reload(); true } else false
+        } catch (error: Exception) {
+            if (active(error)) mutable.value = mutable.value.copy(busy = false, message = "Anlegen nicht bestätigt. Entwurf bleibt erhalten; Serverbestand vor Wiederholung prüfen. " + error.localizedMessage)
+            if (error is CancellationException) throw error
+            false
         }
     }
     fun archive() {

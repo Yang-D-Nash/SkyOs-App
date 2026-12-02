@@ -28,6 +28,9 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.nash.skyos.R
 import com.nash.skyos.ui.theme.SkydownSectionTitleTextStyle
+import com.nash.skyos.ui.theme.SkydownSectionEyebrowTextStyle
+import com.nash.skyos.ui.theme.SkydownPrimaryActionTextStyle
+import com.nash.skyos.ui.theme.SkydownListTitleTextStyle
 import com.nash.skyos.ui.theme.skydownAccentHighlight
 import com.nash.skyos.ui.theme.skydownSecondaryText
 import com.nash.skyos.ui.theme.skydownText
@@ -55,16 +58,16 @@ fun ShopLandingCuratedModule(featuredItem: MerchandiseItem?, editorialPicks: Lis
                     modifier = Modifier.fillMaxWidth().height(if (largeType)
                         ShopCollectionSceneTokens.accessibleFeaturedHeight else ShopCollectionSceneTokens.featuredHeight))
                 Text(stringResource(R.string.shop_scene_featured),
-                    style = MaterialTheme.typography.labelSmall, color = accent)
+                    style = SkydownSectionEyebrowTextStyle, color = accent)
                 Text(item.name, style = SkydownSectionTitleTextStyle, color = scheme.skydownText())
                 if (item.price.isFinite() && item.price > 0) Text(
                     remember(item.price, item.currency) {
                         runCatching { java.text.NumberFormat.getCurrencyInstance().apply {
                             currency = java.util.Currency.getInstance(item.currency)
                         }.format(item.price) }.getOrElse { "${item.currency} ${item.price}" }
-                    }, style = MaterialTheme.typography.titleMedium, color = scheme.skydownSecondaryText())
+                    }, style = SkydownPrimaryActionTextStyle, color = scheme.skydownSecondaryText())
                 Row(Modifier.fillMaxWidth().heightIn(min = SkydownActionTokens.minimumTarget)) {
-                    Text(stringResource(R.string.shop_scene_open), style = MaterialTheme.typography.labelLarge, color = accent)
+                    Text(stringResource(R.string.shop_scene_open), style = SkydownPrimaryActionTextStyle, color = accent)
                     Spacer(Modifier.weight(1f))
                     Icon(Icons.AutoMirrored.Filled.ArrowForward, null, tint = accent)
                 }
@@ -83,8 +86,7 @@ fun ShopLandingCuratedModule(featuredItem: MerchandiseItem?, editorialPicks: Lis
                         ShopEditorialArtwork(urlString = item.customImageOverride.takeIf { it.isNotBlank() }
                             ?: item.imageUrls.firstOrNull().orEmpty(),
                             modifier = Modifier.fillMaxWidth().height(ShopCollectionSceneTokens.thumbnailHeight))
-                        Text(item.name, style = MaterialTheme.typography.bodyMedium, color = scheme.skydownText(),
-                            maxLines = if (largeType) Int.MAX_VALUE else 2)
+                        Text(item.name, style = SkydownListTitleTextStyle, color = scheme.skydownText())
                     }
                 }
             }

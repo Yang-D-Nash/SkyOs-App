@@ -273,6 +273,8 @@ fun SkydownPremiumStatePanel(
 ) {
     val colorScheme = MaterialTheme.colorScheme
     val resolvedAccent = tone.accent(colorScheme, accent)
+    val reduceMotion = rememberSkydownReduceMotion()
+    val showActivityArtwork = loading && !reduceMotion && activityIndicator != null
     val stacked = LocalDensity.current.fontScale >= 1.3f
     val stateLabel = stringResource(if (loading) R.string.feedback_state_loading else tone.descriptionResource)
     SkydownCard(
@@ -287,11 +289,11 @@ fun SkydownPremiumStatePanel(
         val indicator: @Composable () -> Unit = {
             SkydownPremiumIconSurface(
                 accent = resolvedAccent,
-                loading = loading && activityIndicator == null,
+                loading = loading && !showActivityArtwork,
                 modifier = Modifier.clearAndSetSemantics {},
             ) {
-                if (loading && activityIndicator != null) activityIndicator()
-                else if (!loading && statusIndicator != null) statusIndicator() else Icon(
+                if (showActivityArtwork) activityIndicator?.invoke()
+                else if (!loading && !reduceMotion && statusIndicator != null) statusIndicator() else Icon(
                     imageVector = if (icon == Icons.Filled.Info) tone.symbol else icon,
                     contentDescription = null,
                     modifier = Modifier.size(SkydownUiTokens.stateIconContentSize),
@@ -300,34 +302,21 @@ fun SkydownPremiumStatePanel(
         }
         val panelBody: @Composable () -> Unit = {
             Column(
-                verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingDense),
+                modifier = if (reduceMotion) Modifier
+                else Modifier.animateContentSize(animationSpec = skydownContentSizeRevealSpec()),
+                verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingPill),
             ) {
-                Column(modifier = Modifier.animateContentSize(animationSpec = skydownContentSizeRevealSpec()),
-                    verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingDense)) {
                 Text(
                     text = title,
                     style = SkydownCardTitleTextStyle,
                     color = colorScheme.skydownText(),
                     modifier = Modifier.semantics { heading() },
                 )
-                Text(
+                if (body.isNotBlank()) Text(
                     text = body,
                     style = MaterialTheme.typography.bodyLarge,
                     color = colorScheme.skydownSecondaryText(),
                 )
-                }
-                if (actionLabel != null && onAction != null) {
-                    // Actions stay outside the animated text group: no duplicated retry targets.
-                    BrandActionButton(
-                        text = actionLabel,
-                        onClick = onAction,
-                        accent = accent,
-                        filled = true,
-                        compact = false,
-                        enabled = !loading,
-                        modifier = Modifier.fillMaxWidth().padding(top = SkydownUiTokens.stackSpacingNano),
-                    )
-                }
             }
         }
         if (stacked) Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -336,6 +325,18 @@ fun SkydownPremiumStatePanel(
         } else Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.Top) {
             indicator()
             Box(Modifier.weight(1f)) { panelBody() }
+        }
+        // Actions span the panel, independent of the icon/text row and its animated content.
+        if (actionLabel != null && onAction != null) {
+            BrandActionButton(
+                text = actionLabel,
+                onClick = onAction,
+                accent = accent,
+                filled = true,
+                compact = false,
+                enabled = !loading,
+                modifier = Modifier.fillMaxWidth().padding(top = SkydownUiTokens.stackSpacingCompact),
+            )
         }
     }
 }

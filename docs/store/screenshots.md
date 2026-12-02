@@ -1,5 +1,9 @@
 # 22kydwn Screenshot Story
 
+**Historical sequence, not current candidate approval.** Use the
+[27 November 2026 storyboard and capture checklist](../../store-assets/refresh-2026-11-27/README.md).
+Existing images and old count/path claims below must not be treated as fresh captures.
+
 Screenshots should sell one idea: 22kydwn feels like one premium product, not a bag of modules.
 
 ## Core Principle

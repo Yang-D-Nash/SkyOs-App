@@ -2,6 +2,12 @@ package com.nash.skyos.ui.screen
 import com.nash.skyos.ui.component.SkydownWorkspaceHeader
 import com.nash.skyos.ui.component.BrandActionButton
 import com.nash.skyos.ui.component.SkydownPremiumTextField
+import com.nash.skyos.ui.component.ChatModerationReportCard
+import com.nash.skyos.ui.component.ChatWorkspaceDiscardConfirmation
+import com.nash.skyos.ui.component.SkydownCinemaHorizon
+import com.nash.skyos.ui.model.ChatWorkspaceContext
+import com.nash.skyos.ui.model.ChatWorkspaceLeaveRequest
+import com.nash.skyos.ui.model.ChatModerationDecision
 import com.nash.skyos.ui.component.skydownAtmosphereBackground
 import com.nash.skyos.ui.component.SkydownAtmosphereWorld
 import androidx.compose.foundation.text.selection.SelectionContainer
@@ -30,13 +36,11 @@ import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -63,17 +67,27 @@ fun ChatAdministrationScreen(model: ChatAdministrationViewModel, onOperations: (
     var showResolved by rememberSaveable { mutableStateOf(false) }
     var selected by rememberSaveable { mutableStateOf<String?>(null) }
     var note by rememberSaveable(selected) { mutableStateOf("") }
-    var decision by remember { mutableStateOf<String?>(null) }
+    var decision by remember { mutableStateOf<ChatModerationDecision?>(null) }
+    var pendingLeave by remember { mutableStateOf<ChatWorkspaceLeaveRequest?>(null) }
+    fun leave() {
+        endEditing()
+        val latest = model.state.value
+        when (ChatWorkspaceLeaveRequest.outcome(note, latest.busy)) {
+            ChatWorkspaceLeaveRequest.Outcome.Blocked -> Unit
+            ChatWorkspaceLeaveRequest.Outcome.Leave -> { if (selected == null) onClose() else selected = null }
+            ChatWorkspaceLeaveRequest.Outcome.ConfirmDiscard -> pendingLeave = ChatWorkspaceLeaveRequest(ChatWorkspaceContext(selected.orEmpty(), latest.accessRevision), note)
+        }
+    }
     LaunchedEffect(state.accessRevision) {
-        if (state.accessRevision > 0) { selected = null; note = ""; decision = null; showResolved = false }
+        if (state.accessRevision > 0) { selected = null; note = ""; decision = null; pendingLeave = null; showResolved = false }
     }
     val reduceMotion = rememberSkydownReduceMotion()
     LaunchedEffect(model) { model.reports() }
-    BackHandler(selected != null) { selected = null }
+    BackHandler { leave() }
     Column(Modifier.fillMaxSize().skydownAtmosphereBackground(world = SkydownAtmosphereWorld.Administration).safeDrawingPadding().imePadding().padding(16.dp).skydownSelectionFeedback(showResolved), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row {
             Text(if (selected == null) "Chat-Meldungen" else "Meldung prüfen", style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
-            TextButton(onClick = { if (selected == null) onClose() else selected = null }) { Text("Zurück") }
+            TextButton(onClick = { leave() }, enabled = !state.busy) { Text("Zurück") }
         }
         LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             if (state.busy) item {
@@ -81,11 +95,13 @@ fun ChatAdministrationScreen(model: ChatAdministrationViewModel, onOperations: (
                     body = "Der Serverstand wird verarbeitet. Bitte nicht mehrfach bestätigen.", loading = true)
             }
             state.error?.let { error -> item {
-                SkydownPremiumStatePanel(title = "Aktion nicht bestätigt",
-                    body = error + "\n\nPrüfe den Serverstand, bevor du ein Prüfergebnis erneut bestätigst.", tone = SkydownFeedbackTone.Error)
+                SkydownPremiumStatePanel(title = if (state.resolutionConfirmed) "Prüfergebnis gespeichert" else "Aktion nicht bestätigt",
+                    body = if (state.resolutionConfirmed) error else error + "\n\nPrüfe den Serverstand, bevor du ein Prüfergebnis erneut bestätigst.",
+                    tone = if (state.resolutionConfirmed) SkydownFeedbackTone.Warning else SkydownFeedbackTone.Error)
             } }
             if (selected == null) {
                 item {
+                    SkydownCinemaHorizon(world = SkydownAtmosphereWorld.Administration)
                     SkydownWorkspaceHeader(section = "Chat · Moderation", title = "Chat-Meldungen",
                         message = "Nur ausdrücklich gemeldete Ausschnitte. Kein Zugriff auf vollständige private Chats.")
                 }
@@ -95,7 +111,7 @@ fun ChatAdministrationScreen(model: ChatAdministrationViewModel, onOperations: (
                     Text("Nur ausdrücklich gemeldete Ausschnitte. Kein Zugriff auf vollständige private Chats.", style = MaterialTheme.typography.bodySmall)
                     SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
                         SegmentedButton(selected = !showResolved, onClick = { showResolved = false },
-                            shape = SegmentedButtonDefaults.itemShape(0, 2)) { Text("Offen") }
+                            shape = SegmentedButtonDefaults.itemShape(0, 2)) { Text("Zu prüfen") }
                         SegmentedButton(selected = showResolved, onClick = { showResolved = true },
                             shape = SegmentedButtonDefaults.itemShape(1, 2)) { Text("Bearbeitet") }
                     }
@@ -107,18 +123,22 @@ fun ChatAdministrationScreen(model: ChatAdministrationViewModel, onOperations: (
                         body = "Der Filter betrifft nur geladene Einträge, nicht sämtliche privaten Chats.")
                 }
                 items(filtered, key = { it.id }) { report ->
-                    OutlinedButton(onClick = { selected = report.id; model.open(report.id) }, enabled = !state.busy,
+                    ChatModerationReportCard(report.reason, report.status,
+                        DateFormat.getDateTimeInstance().format(Date(report.createdAt)), state.busy,
+                        onOpen = { selected = report.id; model.open(report.id) },
                         modifier = Modifier.fillMaxWidth().animateItem(
                             fadeInSpec = if (reduceMotion) null else skydownTween(SkydownMotionTokens.statusEnterDurationMillis),
                             placementSpec = if (reduceMotion) null else skydownTween(SkydownMotionTokens.statusEnterDurationMillis),
                             fadeOutSpec = if (reduceMotion) null else skydownTween(SkydownMotionTokens.statusExitDurationMillis),
-                        )) { Text(report.reason) }
+                        ))
                 }
                 if (state.cursor != null) item { TextButton(onClick = { model.reports(true) }, enabled = !state.busy) { Text("Weitere Meldungen laden") } }
             } else {
                 val report = state.detail?.takeIf { it.id == selected }
                 if (report != null) {
                     item {
+                        SkydownWorkspaceHeader(section = "Chat · Moderation", title = "Meldung prüfen",
+                            message = "Nur der eingereichte Ausschnitt ist sichtbar. Eine Sperre betrifft den Chat, nicht Shop oder übrige App.")
                         Text("Prüfen → begründen → bestätigen", style = MaterialTheme.typography.titleSmall)
                         Text("Deine Begründung ist zunächst ein Entwurf. Erst das bestätigte Prüfergebnis wird übermittelt.", style = MaterialTheme.typography.bodySmall)
                     }
@@ -146,9 +166,11 @@ fun ChatAdministrationScreen(model: ChatAdministrationViewModel, onOperations: (
                             Text("${note.length} / 500 Zeichen · Noch nicht gespeichert", style = MaterialTheme.typography.bodySmall,
                                 color = if (note.length > 500) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant)
                             val valid = !state.busy && note.isNotBlank() && note.length <= 500
-                            BrandActionButton("Ohne Kontosperre abschließen", { endEditing(); decision = "dismiss" }, MaterialTheme.colorScheme.primary,
+                            BrandActionButton("Ohne Kontosperre abschließen", { endEditing(); decision = ChatModerationDecision.prepare(
+                                ChatWorkspaceContext(report.id, state.accessRevision), report.revision, report.status, "dismiss", note, model.state.value.busy) }, MaterialTheme.colorScheme.primary,
                                 enabled = valid, modifier = Modifier.fillMaxWidth())
-                            TextButton(onClick = { endEditing(); decision = "suspend" }, enabled = valid) { Text("Chatkonto sperren und abschließen", color = MaterialTheme.colorScheme.error) }
+                            TextButton(onClick = { endEditing(); decision = ChatModerationDecision.prepare(
+                                ChatWorkspaceContext(report.id, state.accessRevision), report.revision, report.status, "suspend", note, model.state.value.busy) }, enabled = valid) { Text("Chatkonto sperren und abschließen", color = MaterialTheme.colorScheme.error) }
                             Text("Eine Chatkontosperre betrifft Kontaktanfragen und Nachrichten, nicht Shop oder übrige App. Entsperren benötigt derzeit Support.", style = MaterialTheme.typography.bodySmall)
                         } else {
                             SkydownPremiumStatePanel(title = if (report.status == "resolved") "Prüfergebnis gespeichert" else "Status prüfen",
@@ -164,10 +186,25 @@ fun ChatAdministrationScreen(model: ChatAdministrationViewModel, onOperations: (
         }
     }
     decision?.let { value -> AlertDialog(onDismissRequest = { decision = null }, title = { Text("Prüfergebnis speichern?") },
-        text = { Text(if (value == "suspend") "Das gemeldete Chatkonto wird gesperrt. Diese Aktion wird serverseitig dokumentiert." else "Meldung ohne Kontosperre abschließen.") },
-        confirmButton = { TextButton(onClick = { model.resolve(value, note) { selected = null }; decision = null }, enabled = !state.busy) {
-            Text(if (value == "suspend") "Chatkonto sperren" else "Abschließen",
-                color = if (value == "suspend") MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary)
+        text = { Text(if (value.decision == "suspend") "Das gemeldete Chatkonto wird gesperrt. Diese Aktion wird serverseitig dokumentiert." else "Meldung ohne Kontosperre abschließen.") },
+        confirmButton = { TextButton(onClick = {
+            val submitted = decision; decision = null
+            val latest = model.state.value
+            val report = latest.detail
+            if (submitted != null && report != null && report.id == selected && submitted.isCurrent(
+                ChatWorkspaceContext(report.id, latest.accessRevision), report.revision, report.status, note, latest.busy)) {
+                model.resolve(submitted.decision, submitted.note, report) { note = ""; selected = null }
+            }
+        }, enabled = !state.busy) {
+            Text(if (value.decision == "suspend") "Chatkonto sperren" else "Abschließen",
+                color = if (value.decision == "suspend") MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary)
         } },
         dismissButton = { TextButton(onClick = { decision = null }) { Text("Abbrechen") } }) }
+    ChatWorkspaceDiscardConfirmation(pendingLeave, state.busy, onCancel = { pendingLeave = null }, onConfirm = {
+        val pending = pendingLeave; pendingLeave = null
+        val latest = model.state.value
+        if (pending?.canDiscard(ChatWorkspaceContext(selected.orEmpty(), latest.accessRevision), note, latest.busy) == true) {
+            note = ""; selected = null
+        }
+    })
 }

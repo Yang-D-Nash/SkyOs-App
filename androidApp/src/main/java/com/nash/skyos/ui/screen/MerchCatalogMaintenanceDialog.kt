@@ -1,5 +1,6 @@
 package com.nash.skyos.ui.screen
 import com.nash.skyos.ui.component.SkydownWorkspaceHeader
+import com.nash.skyos.ui.component.SkydownCinemaHorizon
 import com.nash.skyos.ui.component.BrandActionButton
 import com.nash.skyos.ui.component.SkydownPremiumTextField
 import com.nash.skyos.ui.component.SkydownPremiumStatePanel
@@ -103,6 +104,7 @@ fun MerchCatalogMaintenanceDialog(onClose: () -> Unit) {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                         TextButton(onClick = close, enabled = !state.busy) { Text("Schließen") }
                     }
+                    SkydownCinemaHorizon(world = SkydownAtmosphereWorld.Shop)
                     SkydownWorkspaceHeader(section = "Shop · Verwaltung",
                         title = if (state.editing == null) "Katalogpflege" else "Piece bearbeiten",
                         message = if (state.editing == null) "Pieces, Bilder und Zuordnungen gezielt bearbeiten. Prüfe deinen Entwurf vor dem Speichern."
@@ -256,7 +258,9 @@ fun MerchCatalogMaintenanceDialog(onClose: () -> Unit) {
                     }
                     item {
                         com.nash.skyos.ui.component.MerchCategoryMaintenance(state.categories, state.busy,
-                            state.message, model::saveCategory, onUpload = { id, uri, completed -> model.uploadCategoryImage(id, uri, resolver, completed) })
+                            state.message, model::saveCategory, references = { id ->
+                                com.nash.skyos.model.catalog.CategoryReferenceSummary(state.records.filter { it.categoryId == id }.map { it.name }, state.referencesReady)
+                            }, onUpload = { id, uri, completed -> model.uploadCategoryImage(id, uri, resolver, completed) })
                     }
                     item {
                         OutlinedTextField(query, { query = it; page = 0 }, label = { Text("Piece oder Kollektion suchen") }, modifier = Modifier.fillMaxWidth())

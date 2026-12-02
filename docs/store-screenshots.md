@@ -1,5 +1,10 @@
 # SkyOS Premium Screenshot System
 
+**Historical playbook — not current capture/upload approval.** In particular, the
+SkyOS-dominant public branding and old capture counts below are superseded by the
+[current Skydown / 22kydwn package](../store-assets/refresh-2026-11-27/README.md).
+Fresh native candidate captures and manual review are still required.
+
 Status: `production capture playbook`
 
 This playbook defines the creative direction, sequence, and capture standards for App Store and Google Play screenshots in a premium Apple/OpenAI-style quality bar.

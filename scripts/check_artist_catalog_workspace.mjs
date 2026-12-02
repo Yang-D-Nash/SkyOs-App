@@ -23,10 +23,10 @@ assert(swiftState.includes('addingReportingOverflow(6)') && androidState.include
 const swiftWorkspace = read(ios + 'Views/Music/ArtistCatalogWorkspace.swift');
 const androidWorkspace = read(android + 'ui/component/ArtistCatalogWorkspace.kt');
 assert(swiftWorkspace.includes('@State private var workspace: ArtistCatalogWorkspaceState') &&
-  swiftWorkspace.includes('@State private var videoPresentation = ArtistVideoCatalogPresentation()') &&
+    swiftWorkspace.includes('@Binding var videoPresentation: ArtistVideoCatalogPresentation') &&
   swiftWorkspace.includes('if workspace.pane == .songs { songs($workspace) }') &&
   swiftWorkspace.includes('else { videos($videoPresentation) }'),
-  'The Swift presentation owner retains both panes while mounting only the selected feature');
+  'The Swift workspace borrows retained video state while mounting only the selected feature');
 assert(androidWorkspace.includes('key(state.contextID)') && androidWorkspace.includes('rememberSaveableStateHolder()') &&
   androidWorkspace.includes('retained.SaveableStateProvider(state.pane.rawValue)') &&
   androidWorkspace.includes('ArtistCatalogPane.Songs -> songs()') && androidWorkspace.includes('ArtistCatalogPane.Videos -> videos()'),
@@ -58,7 +58,7 @@ assert(wrapper.includes('presentation: Binding<ArtistVideoCatalogPresentation>? 
   'Existing callers retain local defaults; Artist callers pass retained state and the current-context predicate');
 assert(!/ArtistVideoCatalogViewModel\(\)|model\.cancel\(\)/.test(wrapper + content),
   'Switching panes borrows the existing model instead of creating or cancelling an observer');
-const videoTap = content.split('MusicCatalogSongRow(song: song) { item in')[1]?.split('if results.count > visibleCount')[0] ?? '';
+const videoTap = content.split('relatedWindow: $presentation.relatedWindow(for: "song:" + song.id)) { item in')[1]?.split('if results.count > visibleCount')[0] ?? '';
 assert(videoTap.includes('guard isContextCurrent(), presentation.artistPageID == artistPageID') &&
   videoTap.indexOf('guard isContextCurrent()') < videoTap.indexOf('onOpenVideo?()') &&
   videoTap.indexOf('SongVideoHandoff.currentVideo') < videoTap.indexOf('onOpenVideo?()') &&
@@ -71,7 +71,8 @@ assert(content.includes('action: { guard isContextCurrent() else { return }; (on
 const swiftArtist = read(ios + 'Views/Music/ArtistPageView.swift');
 assert(swiftArtist.includes('authManager.currentSessionIdentity.uuidString + "|" + page.id') &&
   swiftArtist.includes('isContextCurrent: { artistCatalogContextID == context }') &&
-  swiftArtist.includes('.id(context)'), 'Retained Artist presentation and callbacks are session/page scoped');
+  swiftArtist.includes('.id(context)') && swiftArtist.includes('videoPresentation: $videoPresentation') &&
+  swiftArtist.includes('.onChange(of: artistCatalogContextID)'), 'Retained Artist presentation and callbacks are session/page scoped');
 assert(swiftArtist.includes('tracksViewModel.isLoading || !tracksViewModel.hasSettled(for: catalogLookupName)') &&
   swiftArtist.includes('guard !catalogSongsLoading, tracksViewModel.errorMessage == nil else { return nil }') &&
   swiftArtist.includes('tracksViewModel.tracks.first { audioManager.isSelected'),

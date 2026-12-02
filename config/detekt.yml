@@ -2,7 +2,7 @@
 # Goals: unbenutzte Symbole / klare Smells; keine Blockade durch reine Länge- oder Komplexitäts-Metriken.
 # Ausführen: ./gradlew detektAll   (HTML: androidApp/build/reports/detekt/detekt.html u. a.)
 #
-# Bemerkung: `ignoreFailures` ist in androidApp + shared build.gradle.kts true, solange der Fundus groß ist.
+# `ignoreFailures` ist false: aktive Funde blockieren das Qualitätsgate.
 
 naming:
   FunctionNaming:

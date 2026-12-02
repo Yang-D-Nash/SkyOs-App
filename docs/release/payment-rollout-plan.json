@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "edition": "payment-rollout-2026-11-06-v2",
+  "mode": "preparation_only",
+  "deploymentApproved": false,
+  "providerCallsApproved": false,
+  "testProjectID": null,
+  "productionProjectID": "skydown-a6add",
+  "region": "us-central1",
+  "clientIdentities": {"iosBundleID": "com.skydown.ios", "androidPackage": "com.nash.skyos"},
+  "protectedBuild": 10060,
+  "stages": [
+    {"id":"settlement","dependsOn":[],"functions":[
+      {"name":"syncIosAiSubscriptionStatus","kind":"onCall","timeoutSeconds":60,"sdkAppCheck":true,"maxInstances":3,"secrets":["appleStatusCredentials"]},
+      {"name":"syncAndroidAiSubscriptionStatus","kind":"onCall","timeoutSeconds":60,"sdkAppCheck":true,"maxInstances":3,"secrets":[]},
+      {"name":"stripeMerchWebhook","kind":"onRequest","timeoutSeconds":60,"sdkAppCheck":null,"maxInstances":null,"secrets":["stripeWebhookSecret"]}
+    ]},
+    {"id":"legacy-lifecycle","dependsOn":["settlement"],"functions":[
+      {"name":"deleteCurrentUserAccount","kind":"onCall","timeoutSeconds":120,"sdkAppCheck":null,"maxInstances":null,"secrets":[]},
+      {"name":"submitMerchOrder","kind":"onCall","timeoutSeconds":60,"sdkAppCheck":null,"maxInstances":null,"secrets":[]},
+      {"name":"startMerchCheckout","kind":"onCall","timeoutSeconds":60,"sdkAppCheck":true,"maxInstances":3,"secrets":["stripeSecretKey"]},
+      {"name":"startAiSubscriptionCheckout","kind":"onCall","timeoutSeconds":60,"sdkAppCheck":null,"maxInstances":null,"secrets":["stripeSecretKey"]}
+    ]},
+    {"id":"recovery-admission","dependsOn":["legacy-lifecycle"],"functions":[
+      {"name":"recoverMerchCheckoutRequest","kind":"onCall","timeoutSeconds":60,"sdkAppCheck":true,"maxInstances":3,"secrets":["stripeSecretKey"]},
+      {"name":"aiSubscriptionPurchaseGate","kind":"onCall","timeoutSeconds":60,"sdkAppCheck":true,"maxInstances":3,"secrets":[]}
+    ]},
+    {"id":"v2-entry","dependsOn":["recovery-admission"],"functions":[
+      {"name":"startMerchCheckoutV2","kind":"onCall","timeoutSeconds":60,"sdkAppCheck":true,"maxInstances":3,"secrets":["stripeSecretKey"]}
+    ]}
+  ],
+  "reviewWithoutAutomaticDeployment":["confirmMerchOrderPayment","saveManualMerchFulfillment","stripeCheckoutReturn","processConfirmedMerchOrders","notifyPaidOrderCustomer","notifyConfirmedOrder","notificationOrderState","notificationDispatch"],
+  "forbiddenAutomaticTargets":["firestore","storage","hosting","functions:syncShopifyMerch"],
+  "excludedActivations":["SKYOS_ENABLE_PLAY_RTDN","AI_PAID_POLICY_V1_ENABLED","AI_REVENUE_FUNDING_ENABLED","billing_export","new_prices","new_store_products","public_store_release","github_actions","mail_or_push_test_in_production"],
+  "requiredGates":[
+    "source_checkpoint_and_bundle_review",
+    "isolated_test_environment_and_delivery_sinks",
+    "stripe_webhook_version_and_item_period_adapter",
+    "apple_current_status_expiry_and_environment_policy",
+    "legacy_client_and_legacy_data_review",
+    "actual_app_check_and_runtime_identity",
+    "provider_product_currency_period_and_offer_mapping",
+    "private_rules_and_existing_indexes_review",
+    "bounded_runtime_and_operating_cost_review",
+    "review_and_refund_operations_owner",
+    "explicit_staging_or_production_change_authority",
+    "sandbox_acceptance_and_signature_evidence",
+    "legal_invoice_support_and_candidate_approval"
+  ]
+}

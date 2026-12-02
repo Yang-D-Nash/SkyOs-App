@@ -11,19 +11,22 @@ struct DirectChatInboxEmptyState: View {
 
     private var title: String {
         switch mode {
-        case .working: return "Chatvorgang wird bearbeitet"
-        case .unavailable: return "Chatübersicht prüfen"
-        case .noResults: return "Kein passender Chat in dieser Ansicht"
-        case .empty: return "Hier sind noch keine Gespräche"
+        case .working: return AppLocalized.text("chat.inbox.working", fallback: "Your action is in progress")
+        case .unavailable: return AppLocalized.text("chat.inbox.unavailable", fallback: "Chats are not ready yet")
+        case .noResults: return AppLocalized.text("chat.inbox.no_results", fallback: "No matching chats")
+        case .empty: return AppLocalized.text("chat.inbox.empty", fallback: "Your conversations start here")
         }
     }
     private var message: String {
         switch mode {
-        case .working: return "Bitte warte auf die Rückmeldung und löse die Aktion nicht mehrfach aus."
-        case .unavailable: return "Prüfe den Hinweis über dieser Übersicht. Die geladene Ansicht ist leer; eine vollständige Aktualisierung ist damit nicht bestätigt."
-        case .noResults: return "Die Suche umfasst nur die bereits geladenen Chats. Passe den Namen an oder lösche den Suchtext." + (hasMore ? " Weitere Chats kannst du unten bewusst laden." : "")
-        case .empty: return "Starte mit einem exakten Chatnamen. Neue Kontakte erscheinen zuerst als Anfrage." + (hasMore ? " Weitere Chats kannst du unten bewusst laden." : "")
+        case .working: return AppLocalized.text("chat.inbox.working_body", fallback: "Please wait for confirmation before trying again.")
+        case .unavailable: return AppLocalized.text("chat.inbox.unavailable_body", fallback: "The chat list is not fully available. Check the notice above for details and next steps.")
+        case .noResults: return AppLocalized.text("chat.inbox.search_body", fallback: "Search covers loaded chats only. Try another name or clear the search.") + moreMessage
+        case .empty: return AppLocalized.text("chat.inbox.empty_body", fallback: "Enter an exact chat name to send a request. You can chat once it is accepted.") + moreMessage
         }
+    }
+    private var moreMessage: String {
+        hasMore ? " " + AppLocalized.text("chat.inbox.more_body", fallback: "More chats can be loaded below.") : ""
     }
     private var cue: SkydownLottieKind {
         mode == .working ? .pending : mode == .unavailable ? .attention : .guidance
@@ -37,7 +40,8 @@ struct DirectChatInboxEmptyState: View {
     var body: some View {
         SkydownStatePanel(title: title, message: message, colorScheme: scheme,
             systemImage: "bubble.left.and.bubble.right", isLoading: mode == .working,
-            actionTitle: mode.canClearSearch ? "Suchtext löschen" : mode.canCompose(allowed: canCompose) ? "Mit Chatnamen starten" : nil,
+            actionTitle: mode.canClearSearch ? AppLocalized.text("chat.inbox.clear_search", fallback: "Clear search")
+                : mode.canCompose(allowed: canCompose) ? AppLocalized.text("chat.inbox.start", fallback: "Start a conversation") : nil,
             action: mode.canClearSearch ? onClearSearch : mode.canCompose(allowed: canCompose) ? onCompose : nil,
             tone: mode == .unavailable ? .error : .neutral,
             activityIndicator: mode == .working ? indicator : nil,

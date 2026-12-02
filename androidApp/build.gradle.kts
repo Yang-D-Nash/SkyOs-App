@@ -52,8 +52,8 @@ android {
         minSdk = 26
         targetSdk = 37
         // Source of truth for Play versionName/versionCode; release scripts and verify_android_release_artifacts.sh read these.
-        versionCode = 10059
-        versionName = "1.0.7"
+        versionCode = 10060
+        versionName = "1.0.8"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
@@ -78,6 +78,10 @@ android {
     buildTypes {
         release {
             isMinifyEnabled = true
+            // Include available native symbols; pre-stripped vendor libraries cannot be restored.
+            ndk {
+                debugSymbolLevel = "FULL"
+            }
             signingConfig =
                 when {
                     hasReleaseSigning -> signingConfigs.getByName("release")
@@ -218,6 +222,7 @@ tasks.withType<org.gradle.api.tasks.testing.Test>().configureEach {
     inputs.files(
         rootProject.file("scripts/tests/fixtures/merch-product-options.json"),
         rootProject.file("scripts/tests/fixtures/artist-catalog-workspace.json"),
+        rootProject.file("scripts/tests/fixtures/music-related-window.json"),
         rootProject.file("scripts/tests/fixtures/video-catalog-alias-search.json"),
         rootProject.file("scripts/tests/fixtures/artist-media-return-flow.json"),
         rootProject.file("scripts/tests/fixtures/song-video-preview-handoff.json"),

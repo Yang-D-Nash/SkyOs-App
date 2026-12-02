@@ -25,7 +25,6 @@ struct MerchCatalogAdminView: View {
     @State private var isExportPresented = false
     @State private var isImportPresented = false
     @State private var pendingProducts: [MerchandiseItem] = []
-    @State private var pendingCategories: [MerchandiseCategory] = []
 
     private var query: String { search.trimmingCharacters(in: .whitespacesAndNewlines) }
     private var canReorderProducts: Bool {
@@ -61,6 +60,8 @@ struct MerchCatalogAdminView: View {
                         .padding()
                 } else {
                     List {
+                        SkydownCinemaHorizon(colorScheme: colorScheme, world: .shop)
+                            .listRowInsets(EdgeInsets()).listRowBackground(Color.clear).listRowSeparator(.hidden)
                         SkydownWorkspaceHeader(section: "Shop · Verwaltung", title: "Katalogpflege",
                             message: "Pieces, Bilder und Zuordnungen gezielt bearbeiten. Prüfe deinen Entwurf vor dem Speichern.",
                             colorScheme: colorScheme, world: .shop)
@@ -127,7 +128,6 @@ struct MerchCatalogAdminView: View {
                 productDraft = nil
                 categoryDraft = nil
                 pendingProducts = []
-                pendingCategories = []
                 exportDocument = nil
                 isExportPresented = false
                 isImportPresented = false
@@ -176,17 +176,18 @@ struct MerchCatalogAdminView: View {
                 MerchCollectionImportView(store: store)
             }
             .sheet(item: $categoryDraft) { category in
-                MerchCategoryEditor(category: category, isNew: !store.categories.contains(where: { $0.id == category.id })) { updated in
+                MerchCategoryEditor(category: category, isNew: !store.categories.contains(where: { $0.id == category.id }),
+                    references: CategoryReferenceSummary(names: store.products.filter { $0.categoryId == category.id }.map(\.name), complete: store.isCatalogReady)) { updated in
                     try await store.save(category: updated)
                 }
             }
-            .confirmationDialog(pendingProducts.isEmpty ? "Kategorien löschen?" : "Pieces archivieren?", isPresented: Binding(
-                get: { !pendingProducts.isEmpty || !pendingCategories.isEmpty },
-                set: { if !$0 { pendingProducts = []; pendingCategories = [] } }
+            .confirmationDialog("Pieces archivieren?", isPresented: Binding(
+                get: { !pendingProducts.isEmpty },
+                set: { if !$0 { pendingProducts = [] } }
             ), titleVisibility: .visible) {
-                Button(pendingProducts.isEmpty ? "Löschen" : "Archivieren", role: .destructive) { confirmDeletion() }
+                Button("Archivieren", role: .destructive) { confirmDeletion() }
                     .accessibilityIdentifier("shop.admin.confirm_delete")
-                Button("Abbrechen", role: .cancel) { pendingProducts = []; pendingCategories = [] }
+                Button("Abbrechen", role: .cancel) { pendingProducts = [] }
             } message: {
                 Text(pendingRemovalMessage)
             }
@@ -200,8 +201,8 @@ struct MerchCatalogAdminView: View {
     }
 
     private var pendingRemovalMessage: String {
-        let names = pendingProducts.map { $0.name } + pendingCategories.map { $0.name }
-        let suffix = pendingProducts.isEmpty ? "" : "\nPieces werden ausgeblendet und bleiben mit ihren Bestellreferenzen erhalten."
+        let names = pendingProducts.map { $0.name }
+        let suffix = "\nPieces werden ausgeblendet und bleiben mit ihren Bestellreferenzen erhalten."
         return names.joined(separator: ", ") + suffix
     }
 
@@ -288,11 +289,11 @@ struct MerchCatalogAdminView: View {
                 }
             }
         }
-        .onDelete { offsets in deleteCategories(at: offsets) }
         .onMove { offsets, destination in moveCategories(from: offsets, to: destination) }
         .moveDisabled(!query.isEmpty || store.isReordering)
         Text("Über Bearbeiten Kategorien an den Griffen sortieren. Änderungen werden gemeinsam gespeichert.")
             .font(.caption).foregroundStyle(.secondary)
+        Text(CategoryReferenceSummary.deletionBlocked).font(.caption).foregroundStyle(.secondary)
         Text("Kategorie länger drücken, um ihre eigenen Pieces anzuzeigen. Die Anzahl enthält auch ausgeblendete Pieces und ist keine Zahl verkäuflicher Produkte.")
             .font(.caption).foregroundStyle(.secondary)
         if filteredCategories.isEmpty {
@@ -303,6 +304,9 @@ struct MerchCatalogAdminView: View {
     }
 
     @ViewBuilder private var financeRows: some View {
+        NavigationLink { OwnerNetReviewView() } label: {
+            Label(netCopy("title", "Apple net revenue"), systemImage: "doc.text.magnifyingglass")
+        }
         NavigationLink {
             ManualMerchOrdersView()
         } label: {
@@ -360,28 +364,15 @@ struct MerchCatalogAdminView: View {
 
     private func deleteProducts(at offsets: IndexSet) {
         let products = filteredProducts
-        pendingCategories = []
         pendingProducts = offsets.compactMap { products.indices.contains($0) ? products[$0] : nil }
-    }
-
-    private func deleteCategories(at offsets: IndexSet) {
-        let categories = filteredCategories
-        pendingProducts = []
-        pendingCategories = offsets.compactMap { categories.indices.contains($0) ? categories[$0] : nil }
     }
 
     private func confirmDeletion() {
         let products = pendingProducts
-        let categories = pendingCategories
         pendingProducts = []
-        pendingCategories = []
         Task {
             for product in products {
                 do { try await store.archive(product: product) }
-                catch { store.errorMessage = error.localizedDescription; return }
-            }
-            for category in categories {
-                do { try await store.delete(category: category) }
                 catch { store.errorMessage = error.localizedDescription; return }
             }
         }

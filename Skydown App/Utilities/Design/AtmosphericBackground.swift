@@ -106,6 +106,13 @@ struct SkydownAtmosphereBackdrop: View {
             }
         }
         .overlay {
+            // SKYDOWN Deep: static film grain over the room, never over increased-contrast fallbacks.
+            if permitsDecorativeLight {
+                Image("SkydownFilmGrain").resizable(resizingMode: .tile)
+                    .blendMode(.overlay).opacity(isDark ? 0.10 : 0.06)
+            }
+        }
+        .overlay {
             if showsLuminanceScrim && permitsDecorativeLight {
                 LinearGradient(
                     colors: [.black.opacity(isDark ? 0.10 : 0.02),

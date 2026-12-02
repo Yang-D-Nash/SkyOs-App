@@ -1,6 +1,9 @@
 # SkyOS Owner and Admin
 
-Documented local source: **1 November 2026**, SSD workspace, branch `main`. This is an operating guide to the current source, not an assertion that every capability is deployed or present in the public store version. An earlier device build was installed for owner feedback; the later interaction and hygiene passes did not install, deploy or publish anything. The [hygiene checkpoint](preupdate-hygiene-2026-11-01.md) records actual verification and open gates; the [consumer UX checkpoint](design/CONSUMER_SPATIAL_UX_2026-11-01.md) records the recent interface work.
+Current entry, **6 November 2026**: [operating handbook](handbooks/de/betrieb.md),
+[cost handbook](handbooks/de/kosten.md), [PDF/language index](handbooks/README.md) and
+[company release dossier](release/company-release-dossier-2026-11-06.md).
+The detailed 1 November overview below remains a reference, not current deployment evidence.
 
 SkyOS includes powerful owner and admin surfaces. They exist to operate a live product, not to
 act as a hidden debug panel. This document defines what those surfaces are for and how to use them safely.

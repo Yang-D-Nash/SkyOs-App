@@ -16,21 +16,26 @@ import com.nash.skyos.R
 import kotlinx.coroutines.CancellableContinuation
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 
-data class NativeSubscriptionPurchase(
-    val productId: String,
-    val purchaseToken: String,
-    val orderId: String?,
-)
+typealias NativeSubscriptionPurchase = com.nash.skyos.model.MembershipFlowPolicy.Receipt
 
 class AiNativeBillingManager(
     context: Context,
 ) {
     val packageName: String = context.packageName
+    val hasOpenPurchaseFlow: Boolean get() = pendingPurchaseContinuation?.isActive == true
+    private val connectionMutex = Mutex()
+    private val changes = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+    val purchaseChanges = changes.asSharedFlow()
     private var pendingPurchaseContinuation: CancellableContinuation<NativeSubscriptionPurchase?>? = null
     private var pendingPurchaseProductId: String? = null
+    private var pendingPurchaseAccountId: String? = null
     private val billingClient: BillingClient = BillingClient.newBuilder(context)
         .enablePendingPurchases(
             PendingPurchasesParams.newBuilder()
@@ -43,6 +48,7 @@ class AiNativeBillingManager(
         .build()
 
     suspend fun queryMembershipProducts(config: AiMembershipRuntimeConfig): List<MembershipProduct> {
+        if (!config.canSell) return emptyList()
         ensureConnected()
         val proMonthly = config.androidProMonthlySku
         val proYearly = config.androidProYearlySku
@@ -51,23 +57,25 @@ class AiNativeBillingManager(
         val products = queryProducts(listOf(proMonthly, proYearly, creatorMonthly, creatorYearly))
         return listOf(
             MembershipProduct(
-                planLabel = "Pro",
+                planLabel = "Creator",
                 monthly = products.firstOrNull { it.productId == proMonthly },
                 yearly = products.firstOrNull { it.productId == proYearly },
             ),
             MembershipProduct(
-                planLabel = "Creator",
+                planLabel = "Studio",
                 monthly = products.firstOrNull { it.productId == creatorMonthly },
                 yearly = products.firstOrNull { it.productId == creatorYearly },
             ),
         )
     }
 
-    suspend fun launchSubscriptionPurchase(activity: Activity, product: ProductDetails): NativeSubscriptionPurchase? {
+    suspend fun launchSubscriptionPurchase(activity: Activity, product: ProductDetails, annual: Boolean, accountID: String): NativeSubscriptionPurchase? {
+        require(accountID.matches(Regex("[0-9a-f]{64}"))) { "Kontozuordnung fehlt." }
         ensureConnected()
-        val offerToken = product.subscriptionOfferDetails?.firstOrNull()?.offerToken
-            ?: return null
+        val offerToken = product.membershipOffer(annual)?.token
+            ?: error("Die gewählte Laufzeit ist nicht eindeutig verfügbar. Preise erneut laden.")
         val billingParams = BillingFlowParams.newBuilder()
+            .setObfuscatedAccountId(accountID)
             .setProductDetailsParamsList(
                 listOf(
                     BillingFlowParams.ProductDetailsParams.newBuilder()
@@ -88,10 +96,12 @@ class AiNativeBillingManager(
 
                 pendingPurchaseContinuation = continuation
                 pendingPurchaseProductId = product.productId
+                pendingPurchaseAccountId = accountID
                 continuation.invokeOnCancellation {
                     if (pendingPurchaseContinuation === continuation) {
                         pendingPurchaseContinuation = null
                         pendingPurchaseProductId = null
+                        pendingPurchaseAccountId = null
                     }
                 }
 
@@ -99,6 +109,7 @@ class AiNativeBillingManager(
                 if (result.responseCode != BillingClient.BillingResponseCode.OK) {
                     pendingPurchaseContinuation = null
                     pendingPurchaseProductId = null
+                    pendingPurchaseAccountId = null
                     when (result.responseCode) {
                         BillingClient.BillingResponseCode.USER_CANCELED -> continuation.resume(null)
                         else -> continuation.resumeWithException(
@@ -116,6 +127,7 @@ class AiNativeBillingManager(
             billingClient.queryPurchasesAsync(
                 QueryPurchasesParams.newBuilder().setProductType(BillingClient.ProductType.SUBS).build(),
                 PurchasesResponseListener { result: BillingResult, list: MutableList<Purchase> ->
+                    if (!continuation.isActive) return@PurchasesResponseListener
                     if (result.responseCode != BillingClient.BillingResponseCode.OK) {
                         continuation.resumeWithException(
                             IllegalStateException(result.debugMessage.ifBlank { "Kaeufe konnten nicht geladen werden." }),
@@ -130,8 +142,10 @@ class AiNativeBillingManager(
             purchase.products.map { productId ->
                 NativeSubscriptionPurchase(
                     productId = productId,
-                    purchaseToken = purchase.purchaseToken,
+                    purchaseToken = if (purchase.purchaseState in listOf(Purchase.PurchaseState.PURCHASED, Purchase.PurchaseState.PENDING)) purchase.purchaseToken else "",
                     orderId = purchase.orderId,
+                    pending = purchase.purchaseState == Purchase.PurchaseState.PENDING,
+                    accountID = purchase.accountIdentifiers?.obfuscatedAccountId,
                 )
             }
         }
@@ -153,6 +167,7 @@ class AiNativeBillingManager(
             billingClient.queryProductDetailsAsync(
                 QueryProductDetailsParams.newBuilder().setProductList(queryProducts).build(),
             ) { result, details ->
+                if (!continuation.isActive) return@queryProductDetailsAsync
                 if (result.responseCode != BillingClient.BillingResponseCode.OK) {
                     continuation.resumeWithException(
                         IllegalStateException(result.debugMessage.ifBlank { "Produktdetails konnten nicht geladen werden." }),
@@ -165,10 +180,12 @@ class AiNativeBillingManager(
     }
 
     private suspend fun ensureConnected() {
-        if (billingClient.isReady) return
-        suspendCancellableCoroutine<Unit> { continuation ->
+        connectionMutex.withLock {
+        if (billingClient.isReady) return@withLock
+        withTimeout(15_000L) { suspendCancellableCoroutine<Unit> { continuation ->
             billingClient.startConnection(object : BillingClientStateListener {
                 override fun onBillingSetupFinished(result: BillingResult) {
+                    if (!continuation.isActive) return
                     if (result.responseCode == BillingClient.BillingResponseCode.OK) {
                         continuation.resume(Unit)
                     } else {
@@ -186,18 +203,25 @@ class AiNativeBillingManager(
                     }
                 }
             })
+        } }
         }
     }
 
     private fun handlePurchaseUpdate(result: BillingResult, purchases: List<Purchase>) {
+        // Notify even when no launch continuation is waiting (pending completion after navigation/restart).
+        if (result.responseCode == BillingClient.BillingResponseCode.OK) changes.tryEmit(Unit)
         val continuation = pendingPurchaseContinuation ?: return
         val productId = pendingPurchaseProductId
-        pendingPurchaseContinuation = null
-        pendingPurchaseProductId = null
+        val accountID = pendingPurchaseAccountId
+        if (!continuation.isActive) { pendingPurchaseContinuation = null; pendingPurchaseProductId = null; pendingPurchaseAccountId = null; return }
+        if (result.responseCode == BillingClient.BillingResponseCode.OK && purchases.none { productId in it.products && it.accountIdentifiers?.obfuscatedAccountId == accountID }) return
+        pendingPurchaseContinuation = null; pendingPurchaseProductId = null; pendingPurchaseAccountId = null
 
         when (result.responseCode) {
             BillingClient.BillingResponseCode.OK -> {
-                continuation.resume(purchases.toNativeSubscriptionPurchase(productId))
+                val purchase = purchases.toNativeSubscriptionPurchase(productId, accountID)
+                if (purchase != null) continuation.resume(purchase)
+                else continuation.resumeWithException(IllegalStateException("Storeantwort nicht eindeutig. Storestatus prüfen."))
             }
             BillingClient.BillingResponseCode.USER_CANCELED -> {
                 continuation.resume(null)
@@ -210,16 +234,19 @@ class AiNativeBillingManager(
         }
     }
 
-    private fun List<Purchase>.toNativeSubscriptionPurchase(preferredProductId: String?): NativeSubscriptionPurchase? {
-        val matches = flatMap { purchase ->
+    private fun List<Purchase>.toNativeSubscriptionPurchase(preferredProductId: String?, accountID: String?): NativeSubscriptionPurchase? {
+        val matches = filter { it.purchaseState == Purchase.PurchaseState.PURCHASED || it.purchaseState == Purchase.PurchaseState.PENDING }.flatMap { purchase ->
             purchase.products.map { productId ->
                 NativeSubscriptionPurchase(
                     productId = productId,
                     purchaseToken = purchase.purchaseToken,
                     orderId = purchase.orderId,
+                    pending = purchase.purchaseState == Purchase.PurchaseState.PENDING,
+                    accountID = purchase.accountIdentifiers?.obfuscatedAccountId,
                 )
             }
         }
-        return matches.firstOrNull { it.productId == preferredProductId } ?: matches.firstOrNull()
+        return com.nash.skyos.model.MembershipFlowPolicy.matchingReceipt(preferredProductId, matches, accountID)
     }
+    fun dispose() { pendingPurchaseContinuation?.cancel(); pendingPurchaseContinuation = null; pendingPurchaseProductId = null; pendingPurchaseAccountId = null; billingClient.endConnection() }
 }

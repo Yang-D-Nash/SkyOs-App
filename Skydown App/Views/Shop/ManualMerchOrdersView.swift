@@ -3,15 +3,21 @@ import SwiftUI
 struct ManualMerchOrdersView: View {
     @Environment(\.colorScheme) private var colorScheme
     @StateObject private var store = ManualMerchOrdersStore()
+    @State private var showsOperatingNotes = false
 
     var body: some View {
         List {
             Section {
-                Text("Bestellung und bestätigte Zahlung prüfen, danach selbst bei PODpartner bestellen. Diese Übersicht löst weder Produktion noch Zahlung aus.")
-                Text("Suche gilt nur für geladene Bestellungen. Ältere Bestellungen unten nachladen. Lieferantenreferenz und Kosten sind nur für den Owner sichtbar. Keine automatische Produktion.")
-                    .font(.caption).foregroundStyle(.secondary)
-                Label("App-Installation ist kein Backend-Rollout. Speichern und Benachrichtigungen benötigen separat veröffentlichte Funktionen und konfigurierte Dienste.", systemImage: "info.circle")
-                    .font(.caption).foregroundStyle(.secondary)
+                SkydownWorkspaceHeader(section: "Shop · Bestellungen", title: "Bestellbearbeitung",
+                    message: "Bestellung und bestätigte Zahlung prüfen, danach selbst bei PODpartner bestellen. Diese Übersicht löst weder Produktion noch Zahlung aus.",
+                    colorScheme: colorScheme, world: .shop)
+                    .listRowInsets(EdgeInsets()).listRowBackground(Color.clear)
+                DisclosureGroup("Hinweise zur Bearbeitung", isExpanded: $showsOperatingNotes) {
+                    Text("Suche gilt nur für geladene Bestellungen. Ältere Bestellungen unten nachladen. Lieferantenreferenz und Kosten sind nur für den Owner sichtbar. Keine automatische Produktion.")
+                        .font(AppTypography.bodyCaption).foregroundStyle(.secondary)
+                    Label("App-Installation ist kein Backend-Rollout. Speichern und Benachrichtigungen benötigen separat veröffentlichte Funktionen und konfigurierte Dienste.", systemImage: "info.circle")
+                        .font(AppTypography.bodyCaption).foregroundStyle(.secondary)
+                }
             }
             if store.isLoading {
                 SkydownStatePanel(title: "Bestellungen werden geladen",

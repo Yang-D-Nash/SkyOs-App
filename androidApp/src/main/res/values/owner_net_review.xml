@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="owner_net_title">Apple net revenue</string>
+    <string name="owner_net_intro">Review reported proceeds before approving a financing pool. This does not credit a customer.</string>
+    <string name="owner_net_owner_only">Only the owner can access these records.</string>
+    <string name="owner_net_reload">Reload reports</string>
+    <string name="owner_net_scope">Up to 10 recent reports. Updates only when you reload.</string>
+    <string name="owner_net_empty">No imported reports in this query.</string>
+    <string name="owner_net_unavailable">Not connected yet</string>
+    <string name="owner_net_unavailable_body">Local preparation only. No revenue or payout has been verified. Approval remains disabled.</string>
+    <string name="owner_net_failed">Could not load</string>
+    <string name="owner_net_failed_body">Check access and connection. This does not mean there are no reports.</string>
+    <string name="owner_net_needs_check">Outcome needs checking</string>
+    <string name="owner_net_needs_check_body">Approval may have been saved. Inspect the report again before taking action. No automatic retry.</string>
+    <string name="owner_net_confirmed">Pool approval confirmed</string>
+    <string name="owner_net_confirmed_body">The server confirmed the pool. No customer credit or budget increase was performed.</string>
+    <string name="owner_net_checking">Checking server state</string>
+    <string name="owner_net_wait">Please wait. Do not repeat this action.</string>
+    <string name="owner_net_pooled">I approve shared financing for verified purchases, not individual proceeds attribution.</string>
+    <string name="owner_net_not_payout">I understand that reported net is not confirmed bank payout.</string>
+    <string name="owner_net_approve">Approve financing pool</string>
+    <string name="owner_net_confirm">Approve this financing pool?</string>
+    <string name="owner_net_confirm_body">No customer credit. No budget increase. The server checks this exact report and policy again.</string>
+    <string name="owner_net_not_bank">Reported proceeds · not bank payout or profit</string>
+    <string name="owner_net_blocked">Approval blocked</string>
+    <string name="owner_net_already">Pool already approved</string>
+    <string name="owner_net_net">Reported EUR net</string>
+    <string name="owner_net_reserve">Report reserve</string>
+    <string name="owner_net_limit">Pool limit</string>
+    <string name="owner_net_allocated">Already allocated</string>
+    <string name="owner_net_remaining">Not yet allocated</string>
+    <string name="owner_net_new_until">Source deadline for new allocations</string>
+    <string name="owner_net_details">Products and source references</string>
+    <string name="owner_net_unknown">Not available</string>
+    <string name="owner_net_reason_old">This source is too old for new allocations or its fiscal date is invalid.</string>
+    <string name="owner_net_reason_net">Verified EUR net does not cover the required reserve.</string>
+    <string name="owner_net_reason_claimed">This fiscal source has already been used. Reconcile it instead of creating another pool.</string>
+    <string name="owner_net_reason_policy">Financing or AI policy is missing, inactive or not reviewed.</string>
+    <string name="owner_net_reason_review">The source or policy requires review. No funds are released.</string>
+    <string name="owner_net_expired">Review expired</string>
+    <string name="owner_net_expired_body">Inspect this report again before approving. Nothing was submitted.</string>
+</resources>

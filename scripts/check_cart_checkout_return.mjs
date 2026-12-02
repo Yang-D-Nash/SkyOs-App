@@ -58,7 +58,7 @@ const swiftVM = read(ios + 'ViewModels/Cart/CartViewModel.swift');
 assert(swiftCart.includes('CartSessionContent(accountEpoch: authManager.currentSessionIdentity') &&
   swiftCart.match(/CartSessionContent\(accountEpoch:/g)?.length === 1 &&
   swiftCart.includes('.id(authManager.currentSessionIdentity)') && swiftCart.includes('accountEpoch == authManager.currentSessionIdentity') &&
-  swiftCart.includes('.interactiveDismissDisabled(isSubmitting)') && swiftCart.includes('.disabled(!cartVM.canEditSelection)'),
+  swiftCart.includes('.interactiveDismissDisabled(isSubmitting || reviewSubmission.isSubmitting)') && swiftCart.includes('.disabled(!cartVM.canEditSelection)'),
   'Exactly one account-keyed form tree retains same-session drafts and prevents editing frozen checkout selection');
 assert(swiftVM.includes('authManager.sessionIdentityChanges.sink') &&
   !swiftVM.includes('authManager.$userSession.values') && swiftVM.includes('observedAuthEpoch != event.epoch') &&
@@ -87,10 +87,10 @@ assert(swiftSubmit.includes('guard isCurrentFormSession, !isSubmitting, canSubmi
   'Old form responses cannot open payment/mail destinations or publish a new account highlight');
 const swiftReview = read(ios + 'Views/Cart/SubView/CartCheckoutConfirmSheet.swift');
 assert(swiftCart.includes('CartCheckoutConfirmSheet(') && !swiftCart.includes('struct CartCheckoutConfirmSheet:') &&
-  swiftReview.includes('struct CartCheckoutConfirmSheet: View') && swiftReview.includes('Array(items.prefix(3))') &&
-  swiftReview.includes('if items.count > summaryItems.count') && swiftReview.includes('isLoading: isSubmitting') &&
-  swiftReview.includes('isEnabled: !isSubmitting') && swiftReview.includes('action: onConfirm') &&
-  swiftReview.includes('action: onCancel') && swiftReview.includes('dynamicTypeSize.isAccessibilitySize'),
+  swiftReview.includes('struct CartCheckoutConfirmSheet: View') && swiftReview.includes('CartCheckoutReviewItems(items: display.items, colorScheme: colorScheme)') &&
+  swiftReview.includes('isLoading: isSubmitting') &&
+  swiftReview.includes('isEnabled: !isSubmitting') && swiftReview.includes('submittedDisplay = display\n                            onConfirm()') &&
+  swiftReview.includes('action: onCancel') && swiftReview.includes('.fixedSize(horizontal: false, vertical: true)'),
   'The supplied-value native iOS review is a focused leaf retaining all summary, adaptive and guarded actions');
 
 const swiftReturn = read(ios + 'Models/CartItem/HostedCheckoutReturnContext.swift');
@@ -182,7 +182,7 @@ assert(swiftCard.includes('let context = store.actionContext') &&
   'Recovery confirmation and browser destination are bound to the actual stored request/session context');
 const swiftCheck = between(swiftCard, 'if store.pending {', 'if store.canRestore {');
 assert(swiftCard.includes('private var busy: Bool { store.checking || store.starting }') &&
-  swiftCheck.includes('isEnabled: !busy, isLoading: store.checking') && !swiftCheck.includes('storageBlocked') &&
+  swiftCheck.includes('isEnabled: !busy, isLoading: busy') && !swiftCheck.includes('storageBlocked') &&
   swiftCard.includes('isEnabled: !busy && !store.storageBlocked') &&
   swiftCard.includes('.disabled(busy || store.storageBlocked)') &&
   swiftCard.includes('if let url = store.resumeURL, !store.storageBlocked'),
@@ -192,7 +192,7 @@ assert(androidCard.includes('contextKey: String') && androidCard.includes('remem
   'Recovery confirmation state resets with the combined cart and app epoch, not an unkeyed saved dialog');
 const cartRoute = between(read(android + 'ui/SkydownApp.kt'), 'composable("cart")', 'composable("ai")');
 assert(swiftCard.includes('guard store.actionContext == context else { return }; onOpenOrders()') &&
-  androidCard.includes('TextButton(onClick = onOpenOrders') && androidCard.includes('R.string.cart_resume_orders') &&
+  androidCard.includes('text = stringResource(R.string.cart_resume_orders), onClick = onOpenOrders') &&
   androidScreen.includes('onOpenOrders = { if (isCurrentRecoveryContext()) onOpenOrders() }') &&
   cartRoute.includes('CartScreen(') && cartRoute.includes('onOpenOrders = { notificationOrderID = null; showOrders = true }'),
   'Both recovery cards expose the actual orders destination, with a current-context callback and real root wiring');

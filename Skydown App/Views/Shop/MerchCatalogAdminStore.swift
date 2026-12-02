@@ -148,24 +148,11 @@ final class MerchCatalogAdminStore: ObservableObject {
 
     func save(category: MerchandiseCategory) async throws {
         try requireSession()
-        guard !category.name.trimmedAdmin.isEmpty, (0...10_000).contains(category.sortOrder) else {
-            throw NSError(domain: "MerchCatalog", code: 400, userInfo: [NSLocalizedDescriptionKey: "Bitte Kategoriename und Position zwischen 0 und 10000 angeben."])
+        try requireCatalogData()
+        guard !category.name.trimmedAdmin.isEmpty, (0...100_000).contains(category.sortOrder) else {
+            throw NSError(domain: "MerchCatalog", code: 400, userInfo: [NSLocalizedDescriptionKey: "Bitte Kategoriename und Position zwischen 0 und 100000 angeben."])
         }
         try await ownerWrite { try await writer.save(category: category) }
-        try requireSession()
-    }
-
-    func delete(category: MerchandiseCategory) async throws {
-        try requireSession()
-        try requireCatalogData()
-        guard !products.contains(where: { $0.categoryId == category.id }) else {
-            throw NSError(
-                domain: "MerchCatalogAdmin",
-                code: 409,
-                userInfo: [NSLocalizedDescriptionKey: "Die Kategorie wird noch von Pieces verwendet. Bitte diese zuerst umsortieren."]
-            )
-        }
-        try await ownerWrite { try await writer.deleteCategory(category: category) }
         try requireSession()
     }
 

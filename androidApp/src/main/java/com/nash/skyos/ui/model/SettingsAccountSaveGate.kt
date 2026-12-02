@@ -2,6 +2,7 @@ package com.nash.skyos.ui.model
 
 /** UI operation identity only. Canonical account/epoch validity is supplied by the caller. */
 class SettingsAccountSaveGate {
+    @ConsistentCopyVisibility
     data class Attempt internal constructor(internal val token: Long)
     private var sequence = 0L
     private var active: Attempt? = null

@@ -53,7 +53,7 @@ The iOS app contains first-class native services for:
 - legal content resolution and display
 - hosted checkout redirect handling
 - native AI subscription restore and sync
-- Shopify config and catalog fallback
+- own Firebase merchandise catalog and manual PODpartner fulfillment; no supported Shopify integration
 - Firebase Messaging token sync for reminder push delivery
 
 This is not a thin shell over a web app. The iOS client carries real platform logic.

@@ -1,0 +1,201 @@
+{
+  "records": [
+    {
+      "id": "live",
+      "values": {
+        "status": "pending",
+        "providerEventId": "evt-live",
+        "customerId": "cus-live",
+        "subscriptionId": "sub-live",
+        "objectId": "obj-live",
+        "expectedUid": "owner-L",
+        "resolvedUid": "resolved-L",
+        "requestId": "REQ-L",
+        "eventType": "Customer.Subscription.Updated",
+        "reason": "account_mapping_conflict"
+      },
+      "mode": true
+    },
+    {
+      "id": "test",
+      "values": {
+        "status": "open",
+        "requestId": "REQ-T",
+        "eventType": "invoice.failed",
+        "reason": "account_missing"
+      },
+      "mode": false
+    },
+    {
+      "id": "unknown",
+      "values": {
+        "status": "future_status",
+        "requestId": "REQ-U",
+        "eventType": "future_event",
+        "reason": "future_reason"
+      },
+      "mode": null
+    },
+    {
+      "id": "outbox",
+      "values": {
+        "status": "sent",
+        "requestId": "BRIEF-7",
+        "customerId": "hidden-billing-customer"
+      },
+      "mode": null
+    },
+    {
+      "id": "empty",
+      "values": {
+        "status": "   ",
+        "eventType": ""
+      },
+      "mode": null
+    }
+  ],
+  "searches": [
+    {
+      "query": " ",
+      "environment": "all",
+      "projectOutbox": false,
+      "ids": [
+        "live",
+        "test",
+        "unknown",
+        "outbox",
+        "empty"
+      ]
+    },
+    {
+      "query": "",
+      "environment": "live",
+      "projectOutbox": false,
+      "ids": [
+        "live"
+      ]
+    },
+    {
+      "query": "",
+      "environment": "test",
+      "projectOutbox": false,
+      "ids": [
+        "test"
+      ]
+    },
+    {
+      "query": "",
+      "environment": "unknown",
+      "projectOutbox": false,
+      "ids": [
+        "unknown",
+        "outbox",
+        "empty"
+      ]
+    },
+    {
+      "query": "",
+      "environment": "invalid",
+      "projectOutbox": false,
+      "ids": []
+    },
+    {
+      "query": "  SUBSCRIPTION.UPDATED\n",
+      "environment": "all",
+      "projectOutbox": false,
+      "ids": [
+        "live"
+      ]
+    },
+    {
+      "query": "mapping_conflict",
+      "environment": "all",
+      "projectOutbox": false,
+      "ids": [
+        "live"
+      ]
+    },
+    {
+      "query": "req-l",
+      "environment": "live",
+      "projectOutbox": false,
+      "ids": [
+        "live"
+      ]
+    },
+    {
+      "query": "req-l",
+      "environment": "test",
+      "projectOutbox": false,
+      "ids": []
+    },
+    {
+      "query": "resolved-L",
+      "environment": "all",
+      "projectOutbox": false,
+      "ids": [
+        "live"
+      ]
+    },
+    {
+      "query": "BRIEF",
+      "environment": "live",
+      "projectOutbox": true,
+      "ids": [
+        "outbox"
+      ]
+    },
+    {
+      "query": "hidden-billing",
+      "environment": "all",
+      "projectOutbox": true,
+      "ids": []
+    },
+    {
+      "query": "sent",
+      "environment": "all",
+      "projectOutbox": true,
+      "ids": [
+        "outbox"
+      ]
+    },
+    {
+      "query": "outbox",
+      "environment": "all",
+      "projectOutbox": true,
+      "ids": [
+        "outbox"
+      ]
+    },
+    {
+      "query": "—",
+      "environment": "all",
+      "projectOutbox": false,
+      "ids": []
+    },
+    {
+      "query": "missingrecord",
+      "environment": "all",
+      "projectOutbox": false,
+      "ids": []
+    }
+  ],
+  "outboxTokens": {
+    "queued": "queued",
+    "retry_wait": "queued",
+    "smtp_missing": "smtp_missing",
+    "sending": "sending",
+    "sent": "sent",
+    "delivery_unknown": "unknown",
+    "request_missing": "missing",
+    "unknown": "other",
+    "": "other"
+  },
+  "reasonTokens": {
+    "account_missing": "missing",
+    "account_lifecycle_blocked": "blocked",
+    "account_mapping_conflict": "conflict",
+    "future_reason": "unknown",
+    "": "unknown"
+  }
+}

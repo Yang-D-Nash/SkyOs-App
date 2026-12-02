@@ -2,7 +2,23 @@
 
 This document describes what the `CI` workflow checks and when each job runs.
 
-## Current evidence — 2026-11-01
+## Local follow-up — 2026-11-27
+
+The [SSD Gradle repair and screen-polish report](design/gradle-and-screen-polish-2026-11-27.md)
+supersedes the recent local missing-plugin/configuration-keystore blockage for the documented
+SkyOS CLI entry point. Use `bash scripts/gradle_local_ssd.sh` from the mounted SSD checkout:
+it selects a project-specific external user home, project cache and temporary directory.
+Existing plugin/SDK versions and configuration-cache enforcement remain unchanged.
+
+Android Debug Kotlin compilation succeeded, followed by two successful offline runs; the last
+explicitly reused the configuration cache. The full local source runner passed 102 unique checks
+and all ten Apple localization files/privacy-manifest syntax checks. These are local evidence,
+not GitHub Actions, functional tests, signed store artifacts or device acceptance. iOS changes
+in this follow-up were syntax-parsed, not fully built. The SDK XML v3/v4 warning remains open.
+Other projects and IDE profiles were not globally reconfigured; a plain wrapper invocation may
+still select the old default cache unless the same external user home is supplied.
+
+## Historical evidence — 2026-11-01
 
 The current pre-update hygiene checkpoint is documented in
 [preupdate-hygiene-2026-11-01.md](preupdate-hygiene-2026-11-01.md). It records local checks

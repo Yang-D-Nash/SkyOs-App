@@ -7,6 +7,7 @@ struct ManualMerchFulfillmentEditor: View {
     @StateObject private var store: ManualMerchFulfillmentStore
     @State private var confirmReload = false
     @State private var showsPrivateCosts = false
+    @State private var showsNotificationLog = false
     @State private var lifecycle = ManualFulfillmentEditorLifecycle()
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -17,6 +18,10 @@ struct ManualMerchFulfillmentEditor: View {
     var body: some View {
         Form {
             FulfillmentContextCard(orderID: store.orderID)
+                .listRowInsets(EdgeInsets()).listRowBackground(Color.clear)
+            FulfillmentJourneyCard(presentation: FulfillmentJourneyPresentation(
+                saved: store.savedEditSnapshot == nil ? nil : store.savedStatus,
+                draft: store.status, loaded: store.loaded))
                 .listRowInsets(EdgeInsets()).listRowBackground(Color.clear)
             Section("Manuelle PODpartner-Abwicklung") {
                 Text(store.savedEditSnapshot == nil ? "Gespeicherter Status noch nicht geladen" : "Gespeichert: \(ManualFulfillmentPresentation.title(store.savedStatus))")
@@ -29,17 +34,6 @@ struct ManualMerchFulfillmentEditor: View {
                     .font(.caption).foregroundStyle(.secondary)
             }
             .disabled(!store.loaded)
-            Section("Tatsächliche Lieferantenkosten") {
-                DisclosureGroup("Private Kosten bearbeiten (optional)", isExpanded: $showsPrivateCosts.animation(reduceMotion ? nil : SkydownMotion.statusTransition)) {
-                    SkydownTextInput(title: "Währung, z. B. EUR", text: $store.currency, colorScheme: colorScheme, placeholder: "Währung, z. B. EUR", keyboardType: .asciiCapable, capitalization: .characters, showsKeyboardDone: false)
-                    SkydownTextInput(title: "Produktion", text: $store.production, colorScheme: colorScheme, placeholder: "Unbekannt", keyboardType: .decimalPad, errorMessage: ManualFulfillmentCostInput.errorMessage(for: store.production), showsKeyboardDone: false)
-                    SkydownTextInput(title: "Lieferantenversand", text: $store.shipping, colorScheme: colorScheme, placeholder: "Unbekannt", keyboardType: .decimalPad, errorMessage: ManualFulfillmentCostInput.errorMessage(for: store.shipping), showsKeyboardDone: false)
-                    SkydownTextInput(title: "Weitere Kosten / Abgaben", text: $store.other, colorScheme: colorScheme, placeholder: "Unbekannt", keyboardType: .decimalPad, errorMessage: ManualFulfillmentCostInput.errorMessage(for: store.other), showsKeyboardDone: false)
-                    Text("Leer = unbekannt, 0 = ausdrücklich keine Kosten. Werte gemäß Lieferantenbeleg in dessen Währung. Noch keine Vorsteueraufteilung, Umrechnung oder endgültige Gewinnabrechnung.")
-                        .font(.caption).foregroundStyle(.secondary)
-                }
-            }
-            .disabled(!store.loaded)
             Section("Versand") {
                 SkydownEditorChoiceField(label: "Versanddienstleister (optional)", selection: $store.shippingCarrier,
                     choices: ManualFulfillmentPresentation.carriers.map { .init(id: $0, title: ManualFulfillmentPresentation.carrierTitle($0)) },
@@ -50,6 +44,17 @@ struct ManualMerchFulfillmentEditor: View {
             .disabled(!store.loaded)
             FulfillmentCustomerPreview(statusTitle: ManualFulfillmentPresentation.title(store.status), tracking: store.trackingNumber)
                 .listRowInsets(EdgeInsets()).listRowBackground(Color.clear)
+            Section("Tatsächliche Lieferantenkosten") {
+                DisclosureGroup("Private Kosten bearbeiten (optional)", isExpanded: $showsPrivateCosts.animation(reduceMotion ? nil : SkydownMotion.statusTransition)) {
+                    SkydownTextInput(title: "Währung, z. B. EUR", text: $store.currency, colorScheme: colorScheme, placeholder: "Währung, z. B. EUR", keyboardType: .asciiCapable, capitalization: .characters, showsKeyboardDone: false)
+                    SkydownTextInput(title: "Produktion", text: $store.production, colorScheme: colorScheme, placeholder: "Unbekannt", keyboardType: .decimalPad, errorMessage: ManualFulfillmentCostInput.errorMessage(for: store.production), showsKeyboardDone: false)
+                    SkydownTextInput(title: "Lieferantenversand", text: $store.shipping, colorScheme: colorScheme, placeholder: "Unbekannt", keyboardType: .decimalPad, errorMessage: ManualFulfillmentCostInput.errorMessage(for: store.shipping), showsKeyboardDone: false)
+                    SkydownTextInput(title: "Weitere Kosten / Abgaben", text: $store.other, colorScheme: colorScheme, placeholder: "Unbekannt", keyboardType: .decimalPad, errorMessage: ManualFulfillmentCostInput.errorMessage(for: store.other), showsKeyboardDone: false)
+                    Text("Leer = unbekannt, 0 = ausdrücklich keine Kosten. Werte gemäß Lieferantenbeleg in dessen Währung. Noch keine Vorsteueraufteilung, Umrechnung oder endgültige Gewinnabrechnung.")
+                        .font(AppTypography.bodyCaption).foregroundStyle(.secondary)
+                }
+            }
+            .disabled(!store.loaded)
             if store.loaded && store.hasUnsavedChanges {
                 SkydownStatePanel(title: "Änderungen noch nicht dokumentiert",
                     message: "Status, Sendungsnummer und Kosten sind bisher nur dein Entwurf. Erst bestätigtes Speichern aktualisiert die Bestellung.",
@@ -100,6 +105,7 @@ struct ManualMerchFulfillmentEditor: View {
                 onRefresh: { Task { await store.refreshHistory() } }
             )
             Section("Admin-Benachrichtigung") {
+                DisclosureGroup("Zustellprotokoll anzeigen", isExpanded: $showsNotificationLog) {
                 SkydownStatusCard(
                     title: "Zustellprotokoll", message: store.notificationSummary,
                     systemImage: "envelope", accent: AppColors.accent(for: colorScheme),
@@ -114,6 +120,7 @@ struct ManualMerchFulfillmentEditor: View {
                 }
                 Text("Bei Problemen die Bestellung trotzdem kontrolliert bearbeiten. Diese Aktion sendet keine Nachricht erneut.")
                     .font(.caption).foregroundStyle(.secondary)
+                }
             }
         }
         .disabled(store.busy)
@@ -137,7 +144,7 @@ struct ManualMerchFulfillmentEditor: View {
             }
         }
         .onChange(of: store.invalidated) { _, invalidated in
-            if invalidated { confirmReload = false; showsPrivateCosts = false; dismiss() }
+            if invalidated { confirmReload = false; showsPrivateCosts = false; showsNotificationLog = false; dismiss() }
         }
         .interactiveDismissDisabled(store.busy || store.hasUnsavedChanges)
         .navigationBarBackButtonHidden(store.busy || store.hasUnsavedChanges)

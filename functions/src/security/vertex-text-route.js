@@ -37,7 +37,7 @@ function boundedTextRequest({modelName, prompt, maxOutputTokens}) {
  * 0.03 EUR is a conservative reservation using an explicit 2 EUR/USD allowance,
  * not a claimed spot exchange rate. No tools, images, candidates or automatic fallback.
  */
-async function reserveTextRoute({firestore, uid, requestId, now = Date.now(),
+async function prepareTextRouteReservation({transaction: tx, firestore, uid, requestId, now = Date.now(),
   readAccountWriteLifecycle, recordAccountWriteLifecycle}) {
   if (typeof uid !== "string" || !uid || typeof requestId !== "string" ||
       !/^[a-zA-Z0-9_.:-]{1,120}$/.test(requestId) || !integer(now)) throw textRouteError("text_request_invalid");
@@ -45,7 +45,6 @@ async function reserveTextRoute({firestore, uid, requestId, now = Date.now(),
   const ledgerRef = firestore.collection("aiTextRouteBudgets").doc(month);
   const key = createHash("sha256").update(`${uid}:${requestId}`).digest("hex");
   const requestRef = ledgerRef.collection("requests").doc(key);
-  return firestore.runTransaction(async tx => {
     const [barrier, snapshot, prior] = await Promise.all([
       readAccountWriteLifecycle(tx, firestore, uid), tx.get(ledgerRef), tx.get(requestRef),
     ]);
@@ -55,12 +54,20 @@ async function reserveTextRoute({firestore, uid, requestId, now = Date.now(),
       data.revision !== REVISION || !integer(data.reservedEurMicros))) throw textRouteError("text_budget_invalid");
     const next = (data?.reservedEurMicros ?? 0) + RESERVATION_EUR_MICROS;
     if (!Number.isSafeInteger(next) || next > MONTHLY_EUR_MICROS) throw textRouteError("text_monthly_budget_reached");
-    recordAccountWriteLifecycle(tx, barrier);
-    tx.set(ledgerRef, {currency:"EUR",month,revision:REVISION,reservedEurMicros:next,
-      limitEurMicros:MONTHLY_EUR_MICROS,model:MODEL,location:LOCATION});
-    tx.set(requestRef, {currency:"EUR",revision:REVISION,reservedEurMicros:RESERVATION_EUR_MICROS,
-      createdAtMillis:now,state:"reserved"});
-    return {remainingEurMicros:MONTHLY_EUR_MICROS-next};
+    return {allowed: true, remainingEurMicros:MONTHLY_EUR_MICROS-next, commit() {
+      recordAccountWriteLifecycle(tx, barrier);
+      tx.set(ledgerRef, {currency:"EUR",month,revision:REVISION,reservedEurMicros:next,
+        limitEurMicros:MONTHLY_EUR_MICROS,model:MODEL,location:LOCATION});
+      tx.set(requestRef, {currency:"EUR",revision:REVISION,reservedEurMicros:RESERVATION_EUR_MICROS,
+        createdAtMillis:now,state:"reserved"});
+    }};
+}
+
+// Compatibility entry for local callers; production admission composes the prepared write in its own transaction.
+async function reserveTextRoute(args) {
+  return args.firestore.runTransaction(async transaction => {
+    const prepared = await prepareTextRouteReservation({...args, transaction}); prepared.commit();
+    return {remainingEurMicros: prepared.remainingEurMicros};
   });
 }
 
@@ -76,4 +83,4 @@ function presentTextRouteError(error, HttpsError) {
 }
 
 module.exports = {MODEL,LOCATION,MAX_PROMPT_BYTES,MAX_OUTPUT_TOKENS,RESERVATION_EUR_MICROS,
-  MONTHLY_EUR_MICROS,REVISION,resolveTextRouteModel,boundedTextRequest,reserveTextRoute,presentTextRouteError};
+  MONTHLY_EUR_MICROS,REVISION,resolveTextRouteModel,boundedTextRequest,reserveTextRoute,prepareTextRouteReservation,presentTextRouteError};

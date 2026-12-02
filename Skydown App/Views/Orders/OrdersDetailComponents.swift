@@ -1,33 +1,22 @@
 import SwiftUI
 
-struct OrdersSectionCard<Content: View>: View {
-    let title: String
-    let colorScheme: ColorScheme
-    @ViewBuilder let content: Content
-
-    var body: some View {
-        SkydownSectionCard(title: title, colorScheme: colorScheme) { content }
-    }
-}
-
 struct OrderMetaBlock: View {
-    @Environment(\.dynamicTypeSize) private var typeSize
     let label: String
     let value: String
     let colorScheme: ColorScheme
 
     var body: some View {
-        SkydownActionGroup(spacing: SkydownLayout.stackSpacingPill) {
+        VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingMicro) {
             Text(label)
-                .font(.caption.weight(.semibold))
+                .font(AppTypography.bodyCaption)
                 .foregroundColor(AppColors.secondaryText(for: colorScheme))
 
             Text(value)
-                .font(.subheadline)
+                .font(AppTypography.body)
                 .foregroundColor(AppColors.text(for: colorScheme))
-                .multilineTextAlignment(typeSize.isAccessibilitySize ? .leading : .trailing)
+                .multilineTextAlignment(.leading)
                 .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, alignment: typeSize.isAccessibilitySize ? .leading : .trailing)
+                .frame(maxWidth: .infinity, alignment: .leading)
                 .textSelection(.enabled)
         }
         .padding(.vertical, 3)

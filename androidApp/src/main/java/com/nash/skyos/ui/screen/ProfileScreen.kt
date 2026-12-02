@@ -579,7 +579,7 @@ private fun ProfileGalleryCard(
 ) {
     var galleryPage by rememberSaveable(uiState.currentUser?.id) { mutableIntStateOf(0) }
     val itemIds = uiState.filteredItems.map { it.id }
-    androidx.compose.runtime.LaunchedEffect(itemIds) { galleryPage = 0 }
+    com.nash.skyos.ui.component.SkydownResetOnRealChange("${uiState.currentUser?.id}\u0001${itemIds.hashCode()}") { galleryPage = 0 }
     val lastPage = (uiState.filteredItems.size - 1).coerceAtLeast(0) / 8
     val currentPage = galleryPage.coerceIn(0, lastPage)
     val visibleItems = uiState.filteredItems.drop(currentPage * 8).take(8)

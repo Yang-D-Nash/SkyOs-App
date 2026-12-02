@@ -7,15 +7,16 @@ struct ArtistCatalogWorkspace<Songs: View, Videos: View>: View {
     let songs: (Binding<ArtistCatalogWorkspaceState>) -> Songs
     let videos: (Binding<ArtistVideoCatalogPresentation>) -> Videos
     @State private var workspace: ArtistCatalogWorkspaceState
-    @State private var videoPresentation = ArtistVideoCatalogPresentation()
+    @Binding var videoPresentation: ArtistVideoCatalogPresentation
     @State private var availableWidth: CGFloat = 320
     @Environment(\.dynamicTypeSize) private var typeSize
 
-    init(contextID: String, colorScheme: ColorScheme,
+    init(contextID: String, colorScheme: ColorScheme, videoPresentation: Binding<ArtistVideoCatalogPresentation>,
          @ViewBuilder songs: @escaping (Binding<ArtistCatalogWorkspaceState>) -> Songs,
          @ViewBuilder videos: @escaping (Binding<ArtistVideoCatalogPresentation>) -> Videos) {
         self.contextID = contextID
         self.colorScheme = colorScheme
+        self._videoPresentation = videoPresentation
         self.songs = songs
         self.videos = videos
         _workspace = State(initialValue: .init(contextID: contextID))

@@ -39,6 +39,8 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.fillMaxSize
@@ -480,8 +482,9 @@ fun SkydownApp(
             val topLevelRoutes = remember(destinations) { destinations.map { it.route }.toSet() }
             var topLevelRouteHistory by rememberSaveable(startRoute) { mutableStateOf(listOf(startRoute)) }
             val showFloatingDock = skydownShouldShowDock(currentDestination?.route)
+            val reelNavigationInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
             val floatingDockContentPadding = if (showFloatingDock) {
-                skydownDockOverlayPadding(isCompactLayout)
+                com.nash.skyos.ui.component.SkydownReelContentHeight + reelNavigationInset
             } else {
                 0.dp
             }
@@ -789,14 +792,18 @@ fun SkydownApp(
                             .padding(top = 10.dp),
                     )
 
+                    // SKYDOWN Deep: hard cut with letterbox bars when the top-level world changes.
+                    com.nash.skyos.ui.component.SkydownCutTransition(trigger = topLevelRouteHistory.lastOrNull())
+
                     if (showFloatingDock) {
-                        SkydownFloatingBottomDock(
-                            destinations = destinations,
-                            isCompactLayout = isCompactLayout,
-                            isSelected = { destination ->
+                        // SKYDOWN Deep reel: timeline + playhead replaces the floating dock.
+                        com.nash.skyos.ui.component.SkydownReelNavigation(
+                            items = destinations.map { com.nash.skyos.ui.component.SkydownReelItem(it.route, it.label) },
+                            selectedKey = destinations.firstOrNull { destination ->
                                 currentDestination?.hierarchy?.any { it.route == destination.route } == true
-                            },
-                            onDestinationClick = { destination ->
+                            }?.route,
+                            onSelect = { item ->
+                                val destination = destinations.first { it.route == item.key }
                                 if (currentDestination?.route == "settings" ||
                                     currentDestination?.route == "ownerHub"
                                 ) {

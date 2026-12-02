@@ -10,6 +10,9 @@ struct StudioWorldStage: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var showsBiography = false
+    private var hasPhotograph: Bool {
+        imageURL?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
@@ -19,11 +22,13 @@ struct StudioWorldStage: View {
                 Text("NICMA / STUDIO").font(AppTypography.sectionEyebrow)
                     .foregroundStyle(AppColors.secondaryText(for: colorScheme))
             }
-            Spacer(minLength: typeSize.isAccessibilitySize ? 36 : 88)
+            Spacer(minLength: hasPhotograph ? (typeSize.isAccessibilitySize ? 36 : 88) : 0)
             Text(title).font(AppTypography.cinemaEditorialTitle)
                 .foregroundStyle(AppColors.text(for: colorScheme)).accessibilityAddTraits(.isHeader)
-            Text(tagline).font(AppTypography.heroSubtitle)
-                .foregroundStyle(AppColors.text(for: colorScheme))
+            if !tagline.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                Text(tagline).font(AppTypography.heroSubtitle)
+                    .foregroundStyle(AppColors.text(for: colorScheme))
+            }
             Text(AppLocalized.text("studio.world.credit", fallback: "Recording · Yang D. Nash\nMixing & Mastering · Nicma"))
                 .font(AppTypography.bodyCaption).foregroundStyle(AppColors.secondaryText(for: colorScheme))
             Rectangle().fill(LinearGradient(colors: [AppColors.accentMystic(for: colorScheme).opacity(0.55), .clear],
@@ -47,9 +52,11 @@ struct StudioWorldStage: View {
         .fixedSize(horizontal: false, vertical: true)
         .padding(24).frame(maxWidth: .infinity, alignment: .leading)
         .background(alignment: .top) {
-            SkydownWorldPhoto(colorScheme: colorScheme, world: .music, imageURL: imageURL,
-                imageName: nil, artDirection: .artist).frame(height: typeSize.isAccessibilitySize
-                    ? SkydownCinemaTokens.worldPhotoAccessibleHeight : SkydownCinemaTokens.worldPhotoHeight)
+            if hasPhotograph {
+                SkydownWorldPhoto(colorScheme: colorScheme, world: .music, imageURL: imageURL,
+                    imageName: nil, artDirection: .artist).frame(height: typeSize.isAccessibilitySize
+                        ? SkydownCinemaTokens.worldPhotoAccessibleHeight : SkydownCinemaTokens.worldPhotoHeight)
+            }
         }
         .background {
             GeometryReader { geometry in

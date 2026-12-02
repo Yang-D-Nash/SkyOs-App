@@ -35,6 +35,9 @@ import com.nash.skyos.ui.component.DirectChatComposer
 import com.nash.skyos.ui.component.SupportInboxHeader
 import com.nash.skyos.ui.component.SupportRequestCard
 import com.nash.skyos.ui.component.SupportConversationSummary
+import com.nash.skyos.ui.component.ChatWorkspaceDiscardConfirmation
+import com.nash.skyos.ui.model.ChatWorkspaceContext
+import com.nash.skyos.ui.model.ChatWorkspaceLeaveRequest
 import androidx.compose.runtime.key
 import com.nash.skyos.ui.component.SupportRequestComposerDialog
 import com.nash.skyos.ui.component.skydownAtmosphereBackground
@@ -54,32 +57,44 @@ fun SupportChatScreen(model: SupportChatViewModel, mode: String, uid: String,
     var live by rememberSaveable { mutableStateOf(false) }
     var closing by remember { mutableStateOf<com.nash.skyos.model.chat.SupportTicket?>(null) }
     var draft by rememberSaveable(state.selected?.id) { mutableStateOf("") }
+    var pendingLeave by remember { mutableStateOf<ChatWorkspaceLeaveRequest?>(null) }
+    fun leave() {
+        val latest = model.state.value
+        when (ChatWorkspaceLeaveRequest.outcome(draft, latest.sending)) {
+            ChatWorkspaceLeaveRequest.Outcome.Blocked -> Unit
+            ChatWorkspaceLeaveRequest.Outcome.Leave -> { if (latest.selected == null) onClose() else model.back() }
+            ChatWorkspaceLeaveRequest.Outcome.ConfirmDiscard -> pendingLeave = ChatWorkspaceLeaveRequest(
+                ChatWorkspaceContext(latest.selected?.id.orEmpty(), latest.accountRevision), draft)
+        }
+    }
     LaunchedEffect(state.accountRevision) {
-        if (state.accountRevision > 0) { composing = false; title = ""; body = ""; live = false; closing = null; draft = "" }
+        if (state.accountRevision > 0) { composing = false; title = ""; body = ""; live = false; closing = null; draft = ""; pendingLeave = null }
     }
     LaunchedEffect(model) { model.load() }
     var initialConsumed by remember(initialTicket?.id) { mutableStateOf(false) }
     LaunchedEffect(state.loaded, state.busy, initialTicket?.id) {
         if (state.loaded && !state.busy && !initialConsumed && initialTicket != null) { initialConsumed = true; model.open(initialTicket) }
     }
-    BackHandler(state.selected != null) { model.back() }
+    BackHandler { leave() }
     val world = if (mode == "listMine") SkydownAtmosphereWorld.Connection else SkydownAtmosphereWorld.Administration
     Column(Modifier.fillMaxSize().skydownAtmosphereBackground(world = world).safeDrawingPadding().imePadding().padding(vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), horizontalArrangement = Arrangement.SpaceBetween) {
             Text(if (state.selected != null) "Supportunterhaltung" else when (mode) {
                 "queue" -> "Support-Eingang"; "assigned" -> "Mir zugewiesen"; else -> "Kontakt & Support"
             }, style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f).semantics { heading() })
-            TextButton(onClick = { if (state.selected == null) onClose() else model.back() }) { Text("Zurück") }
+            TextButton(onClick = { leave() }, enabled = !state.sending) { Text("Zurück") }
         }
         val selected = state.selected
         if (selected == null) {
-            TextButton(onClick = { context.startActivity(Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:skydownent@gmail.com"))) }, modifier = Modifier.padding(horizontal = 16.dp)) { Text("Alternativ per E-Mail kontaktieren") }
-            Row(Modifier.padding(horizontal = 16.dp)) {
-                TextButton(onClick = model::load, enabled = !state.busy) { Text("Aktualisieren") }
-                if (mode == "listMine") TextButton(onClick = { composing = true }) { Text("Neue Anfrage") }
-            }
             LazyColumn(Modifier.weight(1f).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 item { SupportInboxHeader(queue = mode == "queue", assigned = mode == "assigned", compact = state.items.isNotEmpty()) }
+                item {
+                    TextButton(onClick = { context.startActivity(Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:skydownent@gmail.com"))) }) { Text("Alternativ per E-Mail kontaktieren") }
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                        TextButton(onClick = model::load, enabled = !state.busy) { Text("Aktualisieren") }
+                        if (mode == "listMine") TextButton(onClick = { composing = true }, enabled = !state.busy) { Text("Neue Anfrage") }
+                    }
+                }
                 if (state.busy || state.error != null) item("support.feedback") {
                     SupportOperationFeedback(state.busy, state.error,
                         busyTitle = if (state.loaded) "Anfrage wird verarbeitet" else "Anfragen werden geladen",
@@ -88,14 +103,15 @@ fun SupportChatScreen(model: SupportChatViewModel, mode: String, uid: String,
                 }
                 if (state.loaded && !state.busy && state.error == null && state.items.isEmpty()) item {
                     SkydownPremiumStatePanel(title = "Noch keine Anfragen in dieser Übersicht",
-                        body = "Eine Live-Verbindung wird nicht automatisch gestartet. Du kannst uns auch per E-Mail kontaktieren.")
+                        body = if (mode == "queue" || mode == "assigned") "Hier erscheinen verfügbare oder dir zugewiesene Anfragen. Aktualisiere bei Bedarf die Übersicht."
+                            else "Du kannst dein Anliegen über Neue Anfrage beschreiben. Eine Live-Verbindung wird nicht automatisch gestartet.")
                 }
                 items(state.items, key = { it.id }) { item ->
                     SupportRequestCard(item, queue = mode == "queue", assigned = mode == "assigned", busy = state.busy,
                         onAssign = { model.change("assign", item, it ?: uid) }, onTake = { model.change("take", item) },
                         onClose = { closing = item }, onOpen = { model.open(item) })
                 }
-                item { Text("Letzte 30 Anfragen, manuell aktualisiert. Noch keine automatische Aktualisierung oder Push-Zusage.", style = MaterialTheme.typography.bodySmall) }
+                item { Text("Letzte 30 Anfragen, manuell aktualisiert. Nachrichten nach Übernahme; noch keine automatische Aktualisierung, Push- oder Wartezeitgarantie.", style = MaterialTheme.typography.bodySmall) }
             }
         } else {
             LazyColumn(Modifier.weight(1f).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -128,4 +144,11 @@ fun SupportChatScreen(model: SupportChatViewModel, mode: String, uid: String,
         text = { Text("Die Anfrage wird geschlossen. Der vorhandene Verlauf wird dadurch nicht gelöscht.") },
         confirmButton = { TextButton(onClick = { closing = null; model.change("close", item) }, enabled = !state.busy) { Text("Anfrage schließen", color = MaterialTheme.colorScheme.error) } },
         dismissButton = { TextButton(onClick = { closing = null }) { Text("Abbrechen") } }) }
+    ChatWorkspaceDiscardConfirmation(pendingLeave, state.sending, onCancel = { pendingLeave = null }, onConfirm = {
+        val pending = pendingLeave; pendingLeave = null
+        val latest = model.state.value
+        if (pending?.canDiscard(ChatWorkspaceContext(latest.selected?.id.orEmpty(), latest.accountRevision), draft, latest.sending) == true) {
+            draft = ""; model.back()
+        }
+    })
 }

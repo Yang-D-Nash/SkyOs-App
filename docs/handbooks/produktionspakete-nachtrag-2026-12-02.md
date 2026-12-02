@@ -38,9 +38,12 @@ Anfragereferenz prüfen, nicht als Zustellbestätigung ausgeben.
 - Der neue Pfad nutzt dieselbe Schutzschiene wie allgemeine Projektanfragen:
   Schalter `PROJECT_INQUIRIES_ENABLED`, App-Verifizierung, Kontingent,
   atomare Speicherung und Benachrichtigungs-Outbox. Keine Aktivierung erfolgt.
-- Offene Abnahme: native Builds, korrekter Einbau der Bundle-Ressourcen,
-  Darstellung und Barrierefreiheit auf beiden Geräten, Emulator-Abnahme
-  der Anfrage und Outbox. Die Schriftproben aus dem Buch sind nicht als
+- Lokal geprüft: iOS-Simulatorbuild, Android-Debug-Kotlin und Katalogressourcen.
+  Vier gezielte Firestore-Emulatorfälle prüfen den transaktionalen Callable-Pfad,
+  Wiederholungen, Eingabeablehnung, Preisstand und Outbox. Auth/App Check und
+  SMTP sind dabei simuliert; keine Aussage über echte Mailzustellung.
+- Offene Abnahme: native Darstellung und Barrierefreiheit auf beiden Geräten,
+  integrierter App-/Callable-Lauf und Anbieterabnahme für Mail. Die Schriftproben sind nicht als
   native Bodoni/Barlow/Inter-Familien eingebettet; der lokale Stand nutzt
   Systemserif und vorhandenes Logo. PDF-Handbücher erst beim freigegebenen
   Dokumentationsstand neu exportieren.

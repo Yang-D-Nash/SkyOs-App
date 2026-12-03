@@ -4,7 +4,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.key
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -18,72 +17,82 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.ui.Alignment
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.material.icons.automirrored.filled.HelpOutline
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
+import com.nash.skyos.ui.component.BrandActionButton
 import com.nash.skyos.ui.component.SkydownLottieAccent
 import com.nash.skyos.ui.component.SkydownLottieCue
 
 /** UI only: no prompts, permissions, execution or persistence. */
 object GuidedToolsTour {
+    /** Phase 9: drei Übungen im einen KI-Chat (Fragen, Bilder, Aufgaben), danach der Abschluss (iOS gleich). */
+    const val PRACTICE_STEPS = 3
+    const val DONE_STEP = PRACTICE_STEPS
     var step by mutableIntStateOf(-1)
     var request by mutableIntStateOf(0)
     fun start() { step = 0; request++ }
     fun tapped(target: Int) { if (step == target) step++ }
 }
 
+/** SKYDOWN Deep: kantenlos – kein Kasten, Text liegt auf der Welt; Fortschritt als federnder Lichtstrich (iOS gleich). */
 @Composable
 fun GuidedToolsCoach() {
     val step = GuidedToolsTour.step
+    val done = GuidedToolsTour.DONE_STEP
     val instructions = listOf(
-        "Tippe auf das umrandete Core AI. Hier stellst du Fragen.",
-        "Tippe auf den umrandeten Agent. Hier planst du Aufgaben mit mehreren Schritten.",
-        "Tippe auf den umrandeten Workflow-Einstieg. Hier organisierst du Abläufe.",
-        "Fülle Frage und Antwortformat aus. Du kannst auch ein Beispiel einsetzen.",
-        "Beschreibe dein Ziel und was der Agent beachten soll.",
-        "Gib dem Ablauf einen Namen. Schreibe mindestens zwei Schritte untereinander.",
-        "Es wurde nichts gesendet oder ausgeführt. Deine Übungsdaten werden beim Verlassen verworfen.",
+        "Schreib einfach, was du wissen willst. Der Chip über dem Feld zeigt, was die KI daraus macht.",
+        "Beginne mit „Mach ein Bild von …“. Der Chip wechselt dann auf „Bild erstellen“.",
+        "Schreib „Erinnere mich …“ oder „Neue Aufgabe …“. Im echten Chat öffnet sich dann der Agent.",
+        "Alles läuft in einem Chat. Automationen findest du unter „Ideen zum Start“, sobald der Chat leer ist.",
     )
-    val titles = listOf("KI entdecken", "Agent entdecken", "Workflows entdecken", "KI ausprobieren", "Agent ausprobieren", "Workflow ausprobieren", "Tour abgeschlossen")
-    val scroll = rememberScrollState()
-    LaunchedEffect(step) { scroll.scrollTo(0) }
-    if (step in instructions.indices) Surface(shape = RoundedCornerShape(16.dp), tonalElevation = 3.dp) {
-        Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+    val titles = listOf("Fragen", "Bilder", "Aufgaben", "Tour abgeschlossen")
+    val haptics = LocalHapticFeedback.current
+    val accent = MaterialTheme.colorScheme.primary
+    val muted = MaterialTheme.colorScheme.onSurfaceVariant
+    fun go(to: Int) { haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove); GuidedToolsTour.step = to }
+    if (step in instructions.indices) {
+        Column(Modifier.fillMaxWidth().testTag("tour.coach"), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
                 key(GuidedToolsTour.request, step) {
-                    SkydownLottieAccent(if (step == 6) SkydownLottieCue.Confirmation else SkydownLottieCue.Guidance,
-                        MaterialTheme.colorScheme.primary, Modifier.size(24.dp))
+                    SkydownLottieAccent(if (step == GuidedToolsTour.DONE_STEP) SkydownLottieCue.Confirmation else SkydownLottieCue.Guidance,
+                        accent, Modifier.size(24.dp))
                 }
-                Text(if (step == 6) titles[6] else "${step + 1}/6 · ${titles[step]}", modifier = Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
-                IconButton(onClick = { GuidedToolsTour.step = -1 }) { Icon(Icons.Default.Close, contentDescription = "Tour beenden") }
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(if (step == done) "APP-TOUR" else "APP-TOUR · ${step + 1} VON $done", style = MaterialTheme.typography.labelSmall,
+                        color = muted, maxLines = 1)
+                    Text(titles[step], style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.semantics { heading() })
+                }
+                IconButton(onClick = { go(-1) }) { Icon(Icons.Default.Close, contentDescription = "Tour beenden", tint = muted) }
             }
-            LinearProgressIndicator(progress = { minOf(step + 1, 6) / 6f }, modifier = Modifier.fillMaxWidth())
-            Column(Modifier.heightIn(max = 84.dp).verticalScroll(scroll), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(instructions[step])
-                Text(if (step < 3) "Gesperrt? Überspringen ist möglich und schaltet nichts frei." else "Nur eine Übung – kein Senden und keine Ausführung.", style = MaterialTheme.typography.bodySmall)
-            }
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                if (step in 4..6) IconButton(onClick = { GuidedToolsTour.step-- }) {
-                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Vorherige Übung")
+            TourProgressLine(minOf(step + 1, done) / done.toFloat())
+            Text(instructions[step], style = MaterialTheme.typography.bodyMedium)
+            Text("Nur eine Übung – nichts wird gesendet oder ausgeführt.", style = MaterialTheme.typography.bodySmall, color = muted, maxLines = 1)
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                if (step > 0) IconButton(onClick = { go(step - 1) }) {
+                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Vorherige Übung", tint = accent)
                 }
                 Spacer(Modifier.weight(1f))
-                if (step < 6) TextButton(onClick = { GuidedToolsTour.step++ }) { Text("Überspringen") }
-                else TextButton(onClick = { GuidedToolsTour.step = -1 }) { Text("Fertig") }
+                BrandActionButton(text = if (step < done) "Überspringen" else "Fertig", onClick = { go(if (step < done) step + 1 else -1) },
+                    accent = accent, filled = step == done, compact = true, maxLines = 1)
             }
         }
     } else {
-        TextButton(onClick = { GuidedToolsTour.start() }, modifier = Modifier.heightIn(min = 48.dp)) { Text("Tour & Eingaben üben") }
+        BrandActionButton(text = "Den KI-Chat üben", onClick = { GuidedToolsTour.start() }, accent = accent,
+            icon = Icons.AutoMirrored.Filled.HelpOutline, filled = false, compact = true, maxLines = 1,
+            modifier = Modifier.testTag("tour.start"))
     }
 }
 

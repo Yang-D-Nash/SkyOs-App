@@ -213,27 +213,19 @@ fun OwnerHubScreen(
 @Composable
 private fun OwnerHubMetricsDisclosure() {
     var expanded by rememberSaveable { mutableStateOf(false) }
-    val reduceMotion = rememberSkydownReduceMotion()
     val scheme = MaterialTheme.colorScheme
-    Column {
-        OutlinedButton(onClick = { expanded = !expanded }, modifier = Modifier.fillMaxWidth()
-            .semantics { stateDescription = if (expanded) "Ausgeklappt" else "Eingeklappt" }) {
-            Text("Kennzahlen · noch nicht angebunden", modifier = Modifier.weight(1f))
-            Icon(if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore, null)
-        }
-        AnimatedVisibility(expanded, enter = expandVertically(animationSpec = skydownTween(if (reduceMotion) 0 else 240)),
-            exit = shrinkVertically(animationSpec = skydownTween(if (reduceMotion) 0 else 240))) {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                SkydownPremiumStatePanel(title = "Kennzahlen noch nicht angebunden",
-                    body = "Die vier Bereiche sind Orientierungspunkte, keine Live-Messwerte. Ein Strich bedeutet unbekannt, nicht null.",
-                    tone = SkydownFeedbackTone.Warning)
-                OwnerHubMetricGrid(listOf(
-                    Triple(stringResource(R.string.owner_hub_card_health_title), stringResource(R.string.owner_hub_card_health_subtitle), scheme.primary),
-                    Triple(stringResource(R.string.owner_hub_card_growth_title), stringResource(R.string.owner_hub_card_growth_subtitle), SpotifyGreen),
-                    Triple(stringResource(R.string.owner_hub_card_quality_title), stringResource(R.string.owner_hub_card_quality_subtitle), scheme.skydownAccentHighlight()),
-                    Triple(stringResource(R.string.owner_hub_card_release_title), stringResource(R.string.owner_hub_card_release_subtitle), scheme.skydownAccentMystic()),
-                ))
-            }
+    // SKYDOWN Deep: Schiefertafel-Kopfzeile zwischen Haarlinien statt umrandetem Button (Reduce Motion in der Sektion).
+    com.nash.skyos.ui.component.VideoDisclosureSection("Kennzahlen · noch nicht angebunden", expanded, onToggle = { expanded = !expanded }) {
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            SkydownPremiumStatePanel(title = "Kennzahlen noch nicht angebunden",
+                body = "Die vier Bereiche sind Orientierungspunkte, keine Live-Messwerte. Ein Strich bedeutet unbekannt, nicht null.",
+                tone = SkydownFeedbackTone.Warning)
+            OwnerHubMetricGrid(listOf(
+                Triple(stringResource(R.string.owner_hub_card_health_title), stringResource(R.string.owner_hub_card_health_subtitle), scheme.primary),
+                Triple(stringResource(R.string.owner_hub_card_growth_title), stringResource(R.string.owner_hub_card_growth_subtitle), SpotifyGreen),
+                Triple(stringResource(R.string.owner_hub_card_quality_title), stringResource(R.string.owner_hub_card_quality_subtitle), scheme.skydownAccentHighlight()),
+                Triple(stringResource(R.string.owner_hub_card_release_title), stringResource(R.string.owner_hub_card_release_subtitle), scheme.skydownAccentMystic()),
+            ))
         }
     }
 }

@@ -39,7 +39,9 @@ for (const s of [swiftPlayer, kotlinPlayer]) {
 }
 assert(swiftPlayer.indexOf('YouTubeResumeSurface(') < swiftPlayer.indexOf('VideoSceneHeading(') &&
   kotlinPlayer.indexOf('YouTubeWebPlayer(') < kotlinPlayer.indexOf('VideoSceneHeading('), 'Actual film first, identity below');
-assert(swiftPlayer.includes('captureThen { dismiss() }') && kotlinPlayer.includes('afterCapture(onDismiss)'),
+assert(swiftPlayer.includes('captureThen { dismiss() }') && (kotlinPlayer.includes('afterCapture(onDismiss)') ||
+  // Hero-Phase 1: capture first, then the hero stage docks and calls onDismiss exactly once.
+  (kotlinPlayer.includes('afterCapture(heroStage::close)') && kotlinPlayer.includes('onClosed = onDismiss'))),
   'The named return uses the bounded existing capture path, not fresh navigation or playback');
 for (const p of [ios + 'Views/Music/SubView/VideoSceneHeading.swift', ui + 'component/VideoSceneHeading.kt']) {
   const s = read(p);

@@ -6,6 +6,7 @@ import com.nash.skyos.ui.component.SkydownPremiumTextField
 import com.nash.skyos.ui.component.SkydownPremiumStatePanel
 import com.nash.skyos.ui.component.SkydownFeedbackTone
 import com.nash.skyos.ui.component.skydownAtmosphereBackground
+import com.nash.skyos.ui.component.skydownPressable
 import com.nash.skyos.ui.component.SkydownAtmosphereWorld
 
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -13,6 +14,8 @@ import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.ui.platform.LocalContext
 
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -29,6 +32,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -47,6 +51,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
@@ -117,32 +122,23 @@ fun MerchCatalogMaintenanceDialog(onClose: () -> Unit) {
                 }
                 if (!state.invalidated && state.editing != null) {
                     item {
-                        TextButton(onClick = { pricingProduct = state.editing?.id }, enabled = !state.busy && !dirty) { Text("Preise & private Kosten bearbeiten") }
+                        BrandActionButton("Preise & private Kosten bearbeiten", { pricingProduct = state.editing?.id }, MaterialTheme.colorScheme.primary,
+                            enabled = !state.busy && !dirty, filled = false, maxLines = 1, modifier = Modifier.fillMaxWidth())
                         if (dirty) Text("Vor der Preisverwaltung zuerst den Text-/Bildentwurf speichern oder verwerfen.", style = MaterialTheme.typography.bodySmall)
                         SkydownPremiumTextField(state.name, { model.text(it, state.description) }, label = "Name",
                             enabled = !state.busy, modifier = Modifier.fillMaxWidth())
                         SkydownPremiumTextField(state.description, { model.text(state.name, it) }, label = "Beschreibung",
                             enabled = !state.busy, singleLine = false, minLines = 3, modifier = Modifier.fillMaxWidth())
-                        var categoryMenu by remember { mutableStateOf(false) }
-                        Box {
-                            OutlinedButton(onClick = { categoryMenu = true }, enabled = !state.busy,
-                                modifier = Modifier.fillMaxWidth()) {
-                                Text("Kategorie: " + (state.categories.firstOrNull { it.id == state.categoryId }?.name
-                                    ?: state.categoryId.ifBlank { "Keine Zuordnung" }))
-                            }
-                            DropdownMenu(expanded = categoryMenu && !state.invalidated, onDismissRequest = { categoryMenu = false }) {
-                                DropdownMenuItem(text = { Text("Keine Zuordnung") }, onClick = { model.category(""); categoryMenu = false })
-                                state.categories.forEach { category ->
-                                    DropdownMenuItem(text = { Text(category.name + if (!category.visible) " · ausgeblendet" else "") },
-                                        enabled = !state.busy && (category.visible || state.editing?.visible != true),
-                                        onClick = { model.category(category.id); categoryMenu = false })
-                                }
-                            }
-                        }
+                        // Gleiche Regel wie vorher: ausgeblendete Kategorien nicht für ein sichtbares Piece (nur die aktuelle bleibt sichtbar).
+                        com.nash.skyos.ui.component.SkydownEditorChoiceField("Kategorie", state.categoryId,
+                            listOf("" to "Keine Zuordnung") + state.categories
+                                .filter { it.visible || state.editing?.visible != true || it.id == state.categoryId }
+                                .map { it.id to (it.name + if (!it.visible) " · ausgeblendet" else "") },
+                            enabled = !state.busy && !state.invalidated, onChange = model::category)
                         BrandActionButton("Änderungen speichern", model::save, MaterialTheme.colorScheme.primary,
                             enabled = !state.busy && dirty && state.name.isNotBlank() && state.sizeGuide?.isValid != false, modifier = Modifier.fillMaxWidth())
-                        if (state.editing?.archived == false) TextButton(onClick = { confirmArchive = true },
-                            enabled = !state.busy && !dirty) { Text("Piece archivieren") }
+                        if (state.editing?.archived == false) BrandActionButton("Piece archivieren", { confirmArchive = true },
+                            MaterialTheme.colorScheme.error, enabled = !state.busy && !dirty, filled = false, maxLines = 1, modifier = Modifier.fillMaxWidth())
                         TextButton(onClick = {
                             returnsToCatalog = true
                             if (dirty) confirmClose = true else model.edit(null)
@@ -270,13 +266,29 @@ fun MerchCatalogMaintenanceDialog(onClose: () -> Unit) {
                     val last = (results.size - 1).coerceAtLeast(0) / 6
                     val current = page.coerceIn(0, last)
                     items(results.drop(current * 6).take(6), key = { it.id }) { record ->
-                        OutlinedCard(onClick = { model.edit(record) }, enabled = !state.busy, modifier = Modifier.fillMaxWidth()) {
-                            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                                Text(record.name, style = MaterialTheme.typography.titleMedium)
-                                Text("${record.colors} Farben · ${record.variants} Varianten · ${record.images} Variantenbilder")
-                                Text(if (record.archived) "Archiviert" else if (record.visible) "Sichtbar" else "Entwurf")
-                            }
+                        val interaction = remember { MutableInteractionSource() }
+                        Column(
+                            modifier = Modifier.fillMaxWidth()
+                                .skydownPressable(interaction, enabled = !state.busy)
+                                .clickable(
+                                    interactionSource = interaction,
+                                    indication = null,
+                                    enabled = !state.busy,
+                                    role = Role.Button,
+                                    onClick = { model.edit(record) },
+                                )
+                                .padding(vertical = 12.dp),
+                            verticalArrangement = Arrangement.spacedBy(6.dp),
+                        ) {
+                            Text(record.name, style = MaterialTheme.typography.titleMedium)
+                            Text("${record.colors} Farben · ${record.variants} Varianten · ${record.images} Variantenbilder")
+                            Text(
+                                if (record.archived) "Archiviert" else if (record.visible) "Sichtbar" else "Entwurf",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
                         }
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     }
                     item {
                         if (!state.busy && results.isEmpty()) Text("Keine Pieces gefunden.")

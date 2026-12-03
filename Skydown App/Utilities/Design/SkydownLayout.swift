@@ -26,6 +26,8 @@ enum SkydownLayout {
     static let screenTopPadding: CGFloat = 16
     /// Mehr Luft über Tab Bar / Home Indicator (Android nutzt 48dp Content-Padding).
     static let screenBottomPadding: CGFloat = 40
+    /// Zusätzlicher Auslauf über der Zeitleisten-Navigation (iPhone), damit die letzte Zeile frei steht.
+    static let reelClearance: CGFloat = 56
     /// Abstand zwischen vertikalen Sektionen — Android `screenSectionSpacing`.
     static let sectionSpacing: CGFloat = 22
     static let cardPadding: CGFloat = 16
@@ -102,7 +104,7 @@ enum SkydownLayout {
 
 /// Calm, single motion language: ease-out, ~150–250ms — no bouncy springs for UI chrome.
 enum SkydownMotion {
-    static let screenTransition = Animation.timingCurve(0.2, 0.96, 0.3, 1, duration: 0.28)
+    static let screenTransition = Animation.timingCurve(0.2, 0.96, 0.3, 1, duration: 0.2)
     static let emphasizedTransition = Animation.timingCurve(0.2, 0.96, 0.3, 1, duration: 0.24)
     static let statusTransition = Animation.easeOut(duration: 0.2)
     /// Tab bar + surrounding chrome when selection changes.
@@ -112,7 +114,8 @@ enum SkydownMotion {
     static let smoothScroll = Animation.timingCurve(0.2, 0.96, 0.3, 1, duration: 0.34)
     static let microInteraction = Animation.timingCurve(0.17, 0.92, 0.26, 1, duration: 0.16)
     static let priceCount = Animation.timingCurve(0.2, 0.96, 0.3, 1, duration: 0.62)
-    static let pressInteraction = microInteraction
+    /// Press-in must answer the finger at once; release settles with a short spring.
+    static let pressInteraction = Animation.spring(response: 0.18, dampingFraction: 0.78)
     static let sheetPresentation = Animation.timingCurve(0.2, 0.96, 0.3, 1, duration: 0.3)
     static let ambientLoopDuration: Double = 6.2
 
@@ -144,6 +147,14 @@ enum SkydownMotion {
 
     static func preferredPressInteraction(accessibilityReduceMotion: Bool) -> Animation {
         accessibilityReduceMotion ? .linear(duration: 0.01) : pressInteraction
+    }
+
+    /// Lebendiges Loslassen: Drücken schnell und straff, Loslassen federt minimal über 1 hinaus zurück.
+    /// Android: `skydownPressable` mit `SkydownMotionTokens.releaseDampingRatio/releaseStiffness`.
+    static let pressRelease = Animation.spring(response: 0.34, dampingFraction: 0.52)
+
+    static func preferredPressResponse(pressed: Bool, accessibilityReduceMotion: Bool) -> Animation {
+        accessibilityReduceMotion ? .linear(duration: 0.01) : (pressed ? pressInteraction : pressRelease)
     }
 
     static func preferredSmoothScroll(accessibilityReduceMotion: Bool) -> Animation {
@@ -302,6 +313,7 @@ struct SkydownTactileButtonStyle: ButtonStyle {
 
 private struct SkydownTactileButtonBody: View {
     let configuration: ButtonStyle.Configuration
+    @Environment(\.colorScheme) private var colorScheme
     @Environment(\.accessibilityReduceMotion) private var accessibilityReduceMotion
     @Environment(\.isEnabled) private var isEnabled
     @State private var emittedPressHaptic = false
@@ -311,10 +323,12 @@ private struct SkydownTactileButtonBody: View {
     var body: some View {
         configuration.label
             .scaleEffect(!accessibilityReduceMotion && isPressed ? SkydownActionTokens.pressedScale : 1)
-            .opacity(isPressed ? 0.985 : 1)
+            // Visible press: the control dims under the finger (was 0.985, read as "nothing happens").
+            .opacity(isPressed ? SkydownActionTokens.pressedOpacity : 1)
+            .brightness(isPressed ? (colorScheme == .dark ? SkydownActionTokens.pressedLightDark : SkydownActionTokens.pressedLightLight) : 0)
             .offset(y: !accessibilityReduceMotion && isPressed ? SkydownActionTokens.pressedTravel : 0)
             .animation(
-                SkydownMotion.preferredPressInteraction(accessibilityReduceMotion: accessibilityReduceMotion),
+                SkydownMotion.preferredPressResponse(pressed: isPressed, accessibilityReduceMotion: accessibilityReduceMotion),
                 value: isPressed
             )
             .onChange(of: isPressed) { _, isPressed in
@@ -334,6 +348,7 @@ private struct SkydownPressFeedbackModifier: ViewModifier {
     let pressedScale: CGFloat
     let pressedOffsetY: CGFloat
     @Environment(\.accessibilityReduceMotion) private var accessibilityReduceMotion
+    @Environment(\.colorScheme) private var colorScheme
     @State private var isPressed = false
     @State private var emittedPressHaptic = false
 
@@ -341,9 +356,10 @@ private struct SkydownPressFeedbackModifier: ViewModifier {
         content
             .scaleEffect(!accessibilityReduceMotion && isPressed ? pressedScale : 1)
             .opacity(isPressed ? 0.985 : 1)
+            .brightness(isPressed ? (colorScheme == .dark ? SkydownActionTokens.pressedLightDark : SkydownActionTokens.pressedLightLight) : 0)
             .offset(y: !accessibilityReduceMotion && isPressed ? pressedOffsetY : 0)
             .animation(
-                SkydownMotion.preferredPressInteraction(accessibilityReduceMotion: accessibilityReduceMotion),
+                SkydownMotion.preferredPressResponse(pressed: isPressed, accessibilityReduceMotion: accessibilityReduceMotion),
                 value: isPressed
             )
             .onLongPressGesture(

@@ -66,8 +66,10 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import com.nash.skyos.ui.theme.SkydownSectionTitleTextStyle
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -76,6 +78,12 @@ import coil3.compose.SubcomposeAsyncImage
 import com.nash.skyos.R
 import com.nash.skyos.data.AppContainer
 import com.nash.skyos.ui.component.BrandActionButton
+import com.nash.skyos.ui.component.ProfileGallerySelection
+import com.nash.skyos.ui.component.ProfileImageViewerDialog
+import com.nash.skyos.ui.component.SkydownHeroRegistry
+import com.nash.skyos.ui.component.SkydownHeroScope
+import com.nash.skyos.ui.component.SkydownHeroSourceId
+import com.nash.skyos.ui.component.skydownHeroSource
 import com.nash.skyos.ui.component.SkydownCard
 import com.nash.skyos.ui.component.SkydownPremiumIconAction
 import com.nash.skyos.ui.component.SkydownPremiumStatePanel
@@ -122,7 +130,8 @@ fun ProfileScreen(
     var feedbackType by remember { mutableStateOf(ToastType.Info) }
     var profileFeedback by remember(uiState.currentUser?.id) { mutableStateOf<String?>(null) }
     var profileFeedbackFailed by remember(uiState.currentUser?.id) { mutableStateOf(false) }
-    var selectedGalleryItem by remember { mutableStateOf<ProfileGalleryItem?>(null) }
+    val galleryHeroRegistry = remember { SkydownHeroRegistry() }
+    var selectedGalleryItem by remember { mutableStateOf<ProfileGallerySelection?>(null) }
     var pendingGalleryDeletion by remember { mutableStateOf<ProfileGalleryItem?>(null) }
     var pickerEpoch by remember { mutableLongStateOf(-1L) }
     LaunchedEffect(uiState.accountRevision) {
@@ -208,7 +217,7 @@ fun ProfileScreen(
                     .fillMaxSize()
                     .padding(innerPadding)
                     .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                    .padding(horizontal = SkydownUiTokens.screenHorizontalPadding, vertical = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingRelaxed),
             ) {
                 profileFeedback?.let { message ->
@@ -361,23 +370,25 @@ fun ProfileScreen(
                     )
                 }
 
-                ProfileGalleryCard(
-                    uiState = uiState,
-                    onPickImage = {
-                        pickerEpoch = com.nash.skyos.data.AppSessionStore.sessionGeneration.value
-                        imagePicker.launch(
-                            PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly),
-                        )
-                    },
-                    onOpenItem = { item ->
-                        selectedGalleryItem = item
-                    },
-                    onDeleteItem = if (uiState.canEditCurrentProfile) {
-                        { item -> pendingGalleryDeletion = item }
-                    } else {
-                        null
-                    },
-                )
+                SkydownHeroScope(galleryHeroRegistry) {
+                    ProfileGalleryCard(
+                        uiState = uiState,
+                        onPickImage = {
+                            pickerEpoch = com.nash.skyos.data.AppSessionStore.sessionGeneration.value
+                            imagePicker.launch(
+                                PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly),
+                            )
+                        },
+                        onOpenItem = { item ->
+                            selectedGalleryItem = ProfileGallerySelection.open(item, uiState.filteredItems)
+                        },
+                        onDeleteItem = if (uiState.canEditCurrentProfile) {
+                            { item -> pendingGalleryDeletion = item }
+                        } else {
+                            null
+                        },
+                    )
+                }
 
                 ProfileActivitySection(uiState)
 
@@ -397,9 +408,10 @@ fun ProfileScreen(
                     .padding(bottom = 16.dp),
             )
 
-            selectedGalleryItem?.let { item ->
+            selectedGalleryItem?.let { selection ->
                 ProfileImageViewerDialog(
-                    item = item,
+                    selection = selection,
+                    heroRegistry = galleryHeroRegistry,
                     onDismiss = { selectedGalleryItem = null },
                 )
             }
@@ -443,8 +455,8 @@ private fun ProfileHeroCard(
 ) {
     val largeText = LocalDensity.current.fontScale >= 1.5f
     val isUploadingImageFlow = uiState.isUploadingAvatar || uiState.isUploadingMedia
-    val photoHeight = (if (largeText) SkydownCinemaTokens.worldPhotoAccessibleHeight
-        else SkydownCinemaTokens.worldPhotoHeight).dp
+    val photoHeight = (if (largeText) SkydownCinemaTokens.heroPhotoAccessibleHeight
+        else SkydownCinemaTokens.heroPhotoHeight).dp
     val heroImage = listOf(
         uiState.currentUser?.profileImageURL,
         uiState.filteredItems.firstOrNull()?.thumbnailUrl,
@@ -462,7 +474,7 @@ private fun ProfileHeroCard(
                 SkydownWorldPhoto(
                     backgroundImageUrl = heroImage,
                     world = SkydownAtmosphereWorld.Identity,
-                    modifier = Modifier.fillMaxWidth().height(photoHeight),
+                    modifier = Modifier.homeCinemaBleed().fillMaxWidth().height(photoHeight),
                 )
             }
 
@@ -496,11 +508,22 @@ private fun ProfileHeroCard(
                                 modifier = Modifier.weight(1f),
                                 verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingMicro),
                             ) {
+                                // Name nie in Einzelwörter zerlegen („Yang / D. / Nash“): im Foto-Hero einzeilig, Schrift
+                                // schrumpft stufenweise bis 32 sp (iOS: `ArtistHeroNameSizes`). Layout-Phase, keine Subcomposition.
+                                val posterName = heroImage != null && !largeText
                                 Text(
                                     text = uiState.username.ifBlank { "22kydwn User" },
-                                    style = MaterialTheme.typography.headlineSmall,
-                                    fontWeight = FontWeight.Bold,
+                                    style = if (posterName) SkydownSectionTitleTextStyle.copy(
+                                        fontSize = SkydownCinemaTokens.heroTitleSize.sp,
+                                        lineHeight = (SkydownCinemaTokens.heroTitleSize * 1.04f).sp,
+                                    ) else SkydownSectionTitleTextStyle,
                                     color = MaterialTheme.colorScheme.onSurface,
+                                    maxLines = if (posterName) 1 else Int.MAX_VALUE,
+                                    softWrap = !posterName,
+                                    autoSize = if (posterName) androidx.compose.foundation.text.TextAutoSize.StepBased(
+                                        minFontSize = ArtistHeroNameSizes.steps.last().sp,
+                                        maxFontSize = SkydownCinemaTokens.heroTitleSize.sp, stepSize = 2.sp) else null,
+                                    modifier = Modifier.semantics { heading() },
                                 )
 
                                 if (uiState.profileTagline.isNotBlank()) {
@@ -970,8 +993,9 @@ private fun GalleryTile(
             .testTag("profile.gallery.item.${item.id}"),
     ) {
         Box(
-            modifier = if (largeText) Modifier.fillMaxWidth().height(200.dp)
-                else Modifier.fillMaxWidth().aspectRatio(1f),
+            modifier = (if (largeText) Modifier.fillMaxWidth().height(200.dp)
+                else Modifier.fillMaxWidth().aspectRatio(1f))
+                .skydownHeroSource(SkydownHeroSourceId.profileGallery(item.id)),
             contentAlignment = Alignment.Center,
         ) {
             Icon(Icons.Default.PermMedia, contentDescription = null,
@@ -1017,95 +1041,6 @@ private fun GalleryTile(
                 Text(caption, style = MaterialTheme.typography.bodySmall,
                     color = scheme.onSurfaceVariant,
                     maxLines = if (largeText) Int.MAX_VALUE else 2)
-            }
-        }
-    }
-}
-
-@Composable
-private fun ProfileImageViewerDialog(
-    item: ProfileGalleryItem,
-    onDismiss: () -> Unit,
-) {
-    var loadAttempt by remember(item.id, item.mediaUrl) { mutableIntStateOf(0) }
-    Dialog(
-        onDismissRequest = onDismiss,
-        properties = DialogProperties(usePlatformDefaultWidth = false),
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(Color.Black)
-                .safeDrawingPadding(),
-        ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(SkydownUiTokens.cardPadding),
-                verticalAlignment = Alignment.Top,
-                horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingComfortable),
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = item.title,
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = Color.White,
-                        maxLines = 2,
-                    )
-                    if (!item.caption.isNullOrBlank()) {
-                        Text(
-                            text = item.caption.orEmpty(),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = Color.White.copy(alpha = 0.85f),
-                            maxLines = 2,
-                        )
-                    }
-                }
-
-                SkydownPremiumIconAction(
-                    contentDescription = stringResource(R.string.common_close),
-                    onClick = onDismiss,
-                    accent = Color.White,
-                    icon = Icons.Default.Close,
-                    modifier = Modifier.testTag("profile.gallery.viewer.close"),
-                    size = 48.dp,
-                    iconSize = 20.dp,
-                )
-            }
-            Box(Modifier.fillMaxWidth().weight(1f)) {
-            key(item.mediaUrl, loadAttempt) {
-            SubcomposeAsyncImage(
-                model = item.mediaUrl,
-                contentDescription = item.title,
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(SkydownUiTokens.cardPadding),
-                contentScale = ContentScale.Fit,
-                loading = {
-                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        SkydownPremiumStatePanel(title = "Bildvorschau wird geladen", body = "Das Originalbild wird abgerufen. Deine Galerie bleibt unverändert.", loading = true)
-                    }
-                },
-                error = {
-                    Column(
-                        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
-                        verticalArrangement = Arrangement.Center,
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                    ) {
-                        SkydownPremiumStatePanel(title = stringResource(R.string.profile_gallery_load_failed),
-                            body = "Prüfe deine Verbindung. Erneut laden ruft nur die Vorschau ab und ändert deine Galerie nicht.",
-                            modifier = Modifier.testTag("profile.gallery.viewer.error"), tone = SkydownFeedbackTone.Error)
-                        if (item.mediaUrl.isNotBlank()) {
-                            TextButton(onClick = { loadAttempt += 1 },
-                                modifier = Modifier.testTag("profile.gallery.viewer.retry")) {
-                                Text(stringResource(R.string.video_library_retry), color = Color.White)
-                            }
-                        }
-                    }
-                },
-            )
-            }
             }
         }
     }

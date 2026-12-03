@@ -81,8 +81,8 @@ assert(swift.includes('self == .signal || self == .pending') && kotlin.includes(
   'Only actual activity cues may repeat; guidance and confirmation play once');
 const iosTour = read('Skydown App/Views/Support/GuidedToolsTour.swift');
 const androidTour = read('androidApp/src/main/java/com/nash/skyos/ui/help/GuidedToolsTour.kt');
-assert(iosTour.includes('kind: tour.step == 6 ? .confirmation : .guidance') &&
-  androidTour.includes('if (step == 6) SkydownLottieCue.Confirmation else SkydownLottieCue.Guidance'),
+assert(iosTour.includes('kind: tour.step == GuidedToolsTour.doneStep ? .confirmation : .guidance') &&
+  androidTour.includes('if (step == GuidedToolsTour.DONE_STEP) SkydownLottieCue.Confirmation else SkydownLottieCue.Guidance'),
   'Tour confirmation is only completion of the local practice');
 const iosAI = read('Skydown App/Views/AI/AIRequestStatusCard.swift');
 const androidAI = read('androidApp/src/main/java/com/nash/skyos/ui/component/AiRequestStatus.kt');
@@ -95,12 +95,22 @@ const androidNoticePolicy = read('androidApp/src/main/java/com/nash/skyos/ui/mod
 assert(iosAI.includes('AIRequestStatusNotice(title: feedback.title') && iosAI.includes('loading: feedback.loading') &&
   androidAI.includes('AiRequestStatusNotice(') && androidAI.includes('loading = feedback.loading'),
   'Compact AI status consumes the original loading truth and full feedback copy');
-assert(iosPanel.includes('activityIndicator: AnyView? = nil') && iosPanel.includes('if isLoading, let activityIndicator') &&
+// Current form also suppresses the decoration under Reduce Motion; the opt-in, loading-only contract is unchanged.
+assert(iosPanel.includes('activityIndicator: AnyView? = nil') &&
+  /if isLoading,(?: !reduceMotion,)? let activityIndicator/.test(iosPanel) &&
   androidPanel.includes('activityIndicator: (@Composable () -> Unit)? = null') &&
-  androidPanel.includes('if (loading && activityIndicator != null)'), 'Generic panels keep opt-in, loading-only decoration');
-assert(iosPanel.includes('statusIndicator: AnyView? = nil') && iosPanel.includes('else if !isLoading, let statusIndicator') &&
+  (androidPanel.includes('if (loading && activityIndicator != null)') ||
+    androidPanel.includes('val showActivityArtwork = loading && !reduceMotion && activityIndicator != null')),
+  'Generic panels keep opt-in, loading-only decoration');
+assert(iosPanel.includes('if isLoading, !reduceMotion, let activityIndicator') &&
+  androidPanel.includes('if (showActivityArtwork) activityIndicator?.invoke()'),
+  'Loading decoration is suppressed under Reduce Motion on both platforms');
+// Same contract; the current form additionally drops the decoration under Reduce Motion (static symbol instead).
+assert(iosPanel.includes('statusIndicator: AnyView? = nil') &&
+  /else if !isLoading,(?: !reduceMotion,)? let statusIndicator/.test(iosPanel) &&
   androidPanel.includes('statusIndicator: (@Composable () -> Unit)? = null') &&
-  androidPanel.includes('else if (!loading && statusIndicator != null)'),
+  /else if \(!loading &&(?: !reduceMotion &&)? statusIndicator != null\)/.test(androidPanel) &&
+  androidPanel.includes('loading = loading && !showActivityArtwork'),
   'Nonloading status decoration is optional and never replaces loading truth');
 assert(iosNotice.includes('case .attention: SkydownLottieAccent(kind: .attention') &&
   androidNotice.includes('Activity.Attention -> SkydownLottieCue.Attention') &&

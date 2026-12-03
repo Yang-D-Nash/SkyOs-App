@@ -18,6 +18,39 @@ struct HomeDestinationAccess: View {
     @State private var availableWidth: CGFloat = 320
 
     var body: some View {
+        if typeSize.isAccessibilitySize {
+            destinationList
+        } else {
+            HomeChapterRail(chapters: chapters)
+                .accessibilityIdentifier("home.destinations")
+        }
+    }
+
+    /// Fotografische Kapitel; Bilder aus dem App-Bundle, keine Ladezeit.
+    private var chapters: [HomeChapter] {
+        var items: [HomeChapter] = []
+        if !hidesThirdPartyMediaSurfaces {
+            items.append(HomeChapter(id: "video", index: "", title: AppLocalized.text("home.composition.film", fallback: "Film"),
+                detail: AppLocalized.text("home.destination.film.detail", fallback: "Videos & projects"),
+                imageName: "SkydownChapterFilm", action: onOpenVideo))
+        }
+        items.append(HomeChapter(id: "shop", index: "", title: AppLocalized.text("home.composition.pieces", fallback: "Pieces"),
+            detail: AppLocalized.text("home.destination.shop.detail", fallback: "Collections & pieces"),
+            imageName: "SkydownChapterPieces", action: onOpenShop))
+        if !hidesThirdPartyMediaSurfaces, let onOpenStudio {
+            items.append(HomeChapter(id: "studio", index: "", title: AppLocalized.text("home.composition.studio", fallback: "Studio"),
+                detail: AppLocalized.text("home.destination.studio.detail", fallback: "Recording, mix & master"),
+                imageName: "SkydownChapterStudio", action: onOpenStudio))
+        }
+        return items.enumerated().map { offset, chapter in
+            HomeChapter(id: chapter.id, index: String(format: "%02d", offset + 1), title: chapter.title,
+                        detail: chapter.detail, imageName: chapter.imageName, action: chapter.action)
+        }
+    }
+
+    /// Große Schrift: lesbare Liste statt Plakaten.
+    @ViewBuilder
+    private var destinationList: some View {
         let compact = availableWidth >= 320 && typeSize <= .xLarge
         let layout = !compact
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8))

@@ -89,7 +89,7 @@ struct HomeProductivityOverviewSection: View {
                 .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.pillSoftRadius, style: .continuous))
                 .overlay(
                     RoundedRectangle(cornerRadius: SkydownLayout.pillSoftRadius, style: .continuous)
-                        .stroke(AppColors.accentMystic(for: colorScheme).opacity(0.14), lineWidth: 1)
+                        .stroke(AppColors.hairline(for: colorScheme), lineWidth: 1)
                 )
                 .transition(.opacity)
             }
@@ -224,7 +224,7 @@ struct HomeProductivityOverviewSection: View {
         .background(AppColors.secondaryBackground(for: colorScheme).opacity(0.88))
         .overlay(
             RoundedRectangle(cornerRadius: SkydownLayout.cardCornerRadius, style: .continuous)
-                .stroke(AppColors.accentMystic(for: colorScheme).opacity(0.14), lineWidth: 1)
+                .stroke(AppColors.hairline(for: colorScheme), lineWidth: 1)
         )
         .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.cardCornerRadius, style: .continuous))
     }

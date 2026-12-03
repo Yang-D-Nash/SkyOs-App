@@ -26,17 +26,17 @@ struct SettingsPersonalContextHeader: View {
     let colorScheme: ColorScheme
 
     var body: some View {
-        HStack(alignment: .top, spacing: 12) {
+        HStack(alignment: .top, spacing: SkydownLayout.stackSpacingCompact) {
             Image(systemName: selection.symbol).font(.system(size: 21, weight: .medium))
                 .foregroundStyle(AppColors.accent(for: colorScheme)).accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 4) {
-                Text(selection.title).font(.title3.weight(.semibold))
+                Text(selection.title).font(AppTypography.sectionTitle)
                     .foregroundStyle(AppColors.text(for: colorScheme)).accessibilityAddTraits(.isHeader)
-                Text(selection.context).font(.caption)
+                Text(selection.context).font(AppTypography.bodyCaption)
                     .foregroundStyle(AppColors.secondaryText(for: colorScheme))
             }.fixedSize(horizontal: false, vertical: true)
         }
-        .padding(.vertical, 8)
+        .padding(.vertical, SkydownLayout.stackSpacingMicro)
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityIdentifier("settings.personal.context")
     }

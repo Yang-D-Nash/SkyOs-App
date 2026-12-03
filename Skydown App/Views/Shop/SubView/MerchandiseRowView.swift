@@ -41,23 +41,9 @@ struct MerchandiseRowView: View {
         .buttonStyle(.plain)
         .accessibilityIdentifier("shop.product.choose_options")
         }
-            .padding(edgePadding)
+            // SKYDOWN Deep: keine Box, kein Rahmen – das Produktfoto ist die Fläche, Text liegt frei auf der Bühne.
+            .padding(.vertical, edgePadding / 2)
             .opacity(shelfSettled ? 0.95 : 1)
-        .overlay(
-            RoundedRectangle(cornerRadius: SkydownLayout.elevatedPanelRadius, style: .continuous)
-                .stroke(
-                    AppColors.accentHighlight(for: environmentColorScheme)
-                        .opacity(shelfSpotlight ? 0.3 : 0),
-                    lineWidth: shelfSpotlight ? 1.5 : 0
-                )
-        )
-        .skydownPanelSurface(
-            colorScheme: environmentColorScheme,
-            accent: AppColors.accentHighlight(for: environmentColorScheme),
-            cornerRadius: SkydownLayout.cardCornerRadius,
-            shadowRadius: shelfSpotlight ? 12 : (shelfSettled ? 7 : 9),
-            shadowYOffset: shelfSpotlight ? 6 : (shelfSettled ? 3 : 5)
-        )
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("shop.merch.row")
     }

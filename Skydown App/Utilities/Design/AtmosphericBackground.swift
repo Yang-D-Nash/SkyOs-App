@@ -121,6 +121,9 @@ struct SkydownAtmosphereBackdrop: View {
                     startPoint: .top, endPoint: .bottom)
             }
         }
+        // Performance: flatten room light, film grain (overlay blend) and scrim into one GPU texture,
+        // so screen transitions move a finished image instead of re-blending the full screen every frame.
+        .drawingGroup()
         .ignoresSafeArea()
         .allowsHitTesting(false)
         .accessibilityHidden(true)

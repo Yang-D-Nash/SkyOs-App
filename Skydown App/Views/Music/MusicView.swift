@@ -100,6 +100,9 @@ struct MusicView: View {
     @State private var artistRailPosition: String?
     @State private var sheetPresentation = SkydownQueuedPresentation<MusicPresentedSheet>()
     @State private var relatedVideoTrack: Track?
+    @Namespace private var artistHeroNamespace
+    /// Phase 5: Quelle der Künstlerseite (Bühnenportrait oder Künstlerkarte); nil = normale Präsentation.
+    @State private var artistHeroSourceID: String?
     @EnvironmentObject private var services: AppServices
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.openURL) private var openURL
@@ -213,7 +216,7 @@ struct MusicView: View {
                         .frame(maxWidth: contentWidth, alignment: .leading)
                         .padding(.horizontal, layout.horizontalPadding)
                         .padding(.top, SkydownLayout.screenTopPadding)
-                        .padding(.bottom, SkydownLayout.screenBottomPadding + 24)
+                        .padding(.bottom, SkydownLayout.screenBottomPadding + SkydownLayout.reelClearance)
                         .frame(maxWidth: .infinity)
                     }
                     .accessibilityIdentifier("music.catalog.root")
@@ -315,7 +318,11 @@ struct MusicView: View {
             message: viewModel.toastMessage,
             style: viewModel.toastStyle
         )
-        .sheet(item: activePresentedSheetBinding) { sheet in
+        .sheet(item: activePresentedSheetBinding, onDismiss: {
+            guard artistHeroSourceID != nil else { return }
+            SkydownHeroFeedback.dock()
+            artistHeroSourceID = nil
+        }) { sheet in
             switch sheet {
             case .artistPage:
                 ArtistPageView(
@@ -324,6 +331,8 @@ struct MusicView: View {
                     brand: selectedCatalogPage.brand,
                     artistName: selectedArtist
                 )
+                // Phase 5: Portrait wächst in die Künstlerseite und kehrt beim Schließen zurück.
+                .skydownHeroDestination(artistHeroSourceID, in: artistHeroNamespace)
             case .youTube(let item):
                 YouTubeEmbedPlayerView(item: item)
             }
@@ -374,7 +383,11 @@ struct MusicView: View {
         return MusicListeningStage(
             artist: page.artistName, tagline: page.tagline, imageURL: image,
             colorScheme: colorScheme,
-            onOpenArtist: brand.showsArtistPages && !catalogLookupName.isEmpty ? { presentSheet(.artistPage) } : nil,
+            onOpenArtist: brand.showsArtistPages && !catalogLookupName.isEmpty ? {
+                artistHeroSourceID = SkydownHeroSourceID.artistPortrait("stage.\(page.artistName)")
+                SkydownHeroFeedback.open()
+                presentSheet(.artistPage)
+            } : nil,
             onOpenSpotify: spotifyURL.map { url in { audioManager.pause(); openURL(url) } }, compact: true,
             track: track,
             isTrackRequested: isSessionTrack,
@@ -387,6 +400,7 @@ struct MusicView: View {
             } }, isTrackPaused: isSessionTrack && audioManager.isPaused
         )
         .animation(SkydownMotion.preferredStatusTransition(accessibilityReduceMotion: reduceMotion), value: selectedArtist)
+        .skydownHeroSource(SkydownHeroSourceID.artistPortrait("stage.\(page.artistName)"), in: artistHeroNamespace)
     }
 
     /// Searching artists does not discard the in-screen preview; its stop action stays visible.
@@ -440,30 +454,37 @@ struct MusicView: View {
             } else if !viewModel.tracks.isEmpty {
                 ForEach(Array(viewModel.tracks.prefix(trackLimit))) { track in
                     let relatedVideos = videoCatalogViewModel.videos(matchingTrackTitle: track.trackName)
-                    MusicPreviewTrackRow(
-                        title: track.trackName,
-                        collection: track.collectionName ?? selectedArtist,
-                        imageURL: track.artworkUrl100,
-                        hasPreview: track.audioPreviewURL != nil,
-                        isRequested: audioManager.isSelected(track, artist: catalogLookupName) && !audioManager.playbackFailed,
-                        isPlaying: audioManager.isSelected(track, artist: catalogLookupName) && audioManager.isPlaying,
-                        needsRetry: audioManager.isSelected(track, artist: catalogLookupName) && audioManager.playbackFailed,
-                        colorScheme: colorScheme,
-                        onActivate: {
-                            audioManager.playPreview(for: track, artist: catalogLookupName)
-                        },
+                    MusicPlayerHero(track: track, artist: catalogLookupName,
+                        onActivate: { audioManager.playPreview(for: track, artist: catalogLookupName) },
                         onOpenOriginal: track.externalURL.flatMap(URL.init(string:)).map { url in {
                             audioManager.pause()
                             openURL(url)
-                        } },
-                        relatedVideoCount: relatedVideos.count,
-                        onOpenRelatedVideo: relatedVideos.first?.youTubeItem.map { item in
-                            { presentVideo(item, for: track) }
-                        },
-                        relatedVideoItems: relatedVideos.compactMap(\.youTubeItem),
-                        onSelectRelatedVideo: { presentVideo($0, for: track) },
-                        isPaused: audioManager.isSelected(track, artist: catalogLookupName) && audioManager.isPaused
-                    )
+                        } }) {
+                        MusicPreviewTrackRow(
+                            title: track.trackName,
+                            collection: track.collectionName ?? selectedArtist,
+                            imageURL: track.artworkUrl100,
+                            hasPreview: track.audioPreviewURL != nil,
+                            isRequested: audioManager.isSelected(track, artist: catalogLookupName) && !audioManager.playbackFailed,
+                            isPlaying: audioManager.isSelected(track, artist: catalogLookupName) && audioManager.isPlaying,
+                            needsRetry: audioManager.isSelected(track, artist: catalogLookupName) && audioManager.playbackFailed,
+                            colorScheme: colorScheme,
+                            onActivate: {
+                                audioManager.playPreview(for: track, artist: catalogLookupName)
+                            },
+                            onOpenOriginal: track.externalURL.flatMap(URL.init(string:)).map { url in {
+                                audioManager.pause()
+                                openURL(url)
+                            } },
+                            relatedVideoCount: relatedVideos.count,
+                            onOpenRelatedVideo: relatedVideos.first?.youTubeItem.map { item in
+                                { presentVideo(item, for: track) }
+                            },
+                            relatedVideoItems: relatedVideos.compactMap(\.youTubeItem),
+                            onSelectRelatedVideo: { presentVideo($0, for: track) },
+                            isPaused: audioManager.isSelected(track, artist: catalogLookupName) && audioManager.isPaused
+                        )
+                    }
                     if track.trackId != viewModel.tracks.prefix(trackLimit).last?.trackId {
                         Divider().overlay(AppColors.secondaryText(for: colorScheme).opacity(0.14))
                     }
@@ -490,22 +511,30 @@ struct MusicView: View {
     }
 
     private func studioServiceEntry(_ action: @escaping () -> Void) -> some View {
+        // Studio als Kino-Plakat (Owner 03.12. „premium cinematisch“): echtes Studiofoto statt Icon-Karte.
         Button(action: action) {
-            HStack(alignment: .center, spacing: 12) {
-                Image(systemName: "waveform").font(.title3)
-                    .foregroundStyle(AppColors.accentMystic(for: colorScheme)).accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(AppLocalized.text("music.hub.status.studio_title", fallback: "Studio"))
-                        .font(AppTypography.buttonLabel)
-                    Text(AppLocalized.text("home.services.studio.title", fallback: "Recording, mixing & mastering"))
-                        .font(AppTypography.bodyCaption).foregroundStyle(AppColors.secondaryText(for: colorScheme))
+            ZStack(alignment: .bottomLeading) {
+                Image("SkydownChapterStudio").resizable().scaledToFill()
+                    .frame(maxWidth: .infinity).frame(height: 150).clipped().accessibilityHidden(true)
+                LinearGradient(colors: [.black.opacity(0.85), .black.opacity(0.25)], startPoint: .leading, endPoint: .trailing)
+                HStack(alignment: .bottom, spacing: 12) {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(AppLocalized.text("music.hub.status.studio_title", fallback: "Studio"))
+                            .font(AppTypography.cinemaEntryTitle(size: 30))
+                        Text(AppLocalized.text("home.services.studio.title", fallback: "Recording, mixing & mastering"))
+                            .font(AppTypography.bodyCaption).opacity(0.8)
+                    }
+                    .fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity, alignment: .leading)
+                    Image(systemName: "arrow.up.right").font(.subheadline.weight(.semibold)).accessibilityHidden(true)
                 }
-                .fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity, alignment: .leading)
-                Image(systemName: "arrow.up.right").accessibilityHidden(true)
+                .padding(18)
             }
-            .foregroundStyle(AppColors.text(for: colorScheme))
-            .padding(16).frame(maxWidth: .infinity, minHeight: SkydownLayout.minimumTouchTarget, alignment: .leading)
-            .skydownPanelSurface(colorScheme: colorScheme, cornerRadius: 18, appearance: .quiet)
+            .foregroundStyle(.white)
+            .frame(maxWidth: .infinity, minHeight: 150, alignment: .leading)
+            .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.cardCornerRadius, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: SkydownLayout.cardCornerRadius, style: .continuous)
+                .stroke(.white.opacity(0.10), lineWidth: 1))
+            .contentShape(RoundedRectangle(cornerRadius: SkydownLayout.cardCornerRadius, style: .continuous))
         }
         .buttonStyle(SkydownTactileButtonStyle())
         .accessibilityIdentifier("music.studio.open")
@@ -549,10 +578,13 @@ struct MusicView: View {
                             colorScheme: colorScheme, isSelected: selectedArtist == artist,
                             onOpenArtist: {
                                 selectedArtist = artist
+                                artistHeroSourceID = SkydownHeroSourceID.artistPortrait("card.\(artist)")
+                                SkydownHeroFeedback.open()
                                 presentSheet(.artistPage)
                             },
                             onOpenSpotify: spotifyURL.map { url in { openURL(url) } }
                         )
+                        .skydownHeroSource(SkydownHeroSourceID.artistPortrait("card.\(artist)"), in: artistHeroNamespace)
                     } else {
                         SkydownBrandActionButton(
                             title: artist, systemImage: "arrow.up.right",

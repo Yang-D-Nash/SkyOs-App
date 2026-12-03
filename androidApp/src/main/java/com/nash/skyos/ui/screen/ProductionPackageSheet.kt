@@ -21,6 +21,10 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.unit.dp
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.Send
+import com.nash.skyos.ui.component.BrandActionButton
 import com.nash.skyos.R
 import com.nash.skyos.ui.component.SkydownCard
 import com.nash.skyos.ui.component.SkydownFeedbackTone
@@ -131,14 +135,16 @@ internal fun ProductionPackageSheet(onDismiss: () -> Unit) {
                             body = "SKYDOWN bestätigt Umfang, Termin und Endpreis, bevor du verbindlich annimmst.",
                             tone = SkydownFeedbackTone.Success,
                         )
-                        Text(state.receipt.orEmpty(), style = MaterialTheme.typography.labelSmall)
-                        TextButton(onClick = { reset() }) { Text("Zur Paketübersicht") }
+                        Text(state.receipt.orEmpty(), style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.skydownSecondaryText())
+                        BrandActionButton("Zur Paketübersicht", onClick = { reset() }, accent = MaterialTheme.colorScheme.primary, filled = false,
+                            icon = Icons.AutoMirrored.Filled.ArrowBack, modifier = Modifier.fillMaxWidth())
                     }
                 } else if (chosen != null) {
                     item { ProductionPackageCard(chosen) }
                     item {
                         Text(if (review) "Angaben prüfen" else "Unverbindliche Anfrage",
-                            style = MaterialTheme.typography.titleLarge)
+                            style = MaterialTheme.typography.titleLarge, maxLines = 1)
                     }
                     keys.zip(labels).forEach { (key, label) ->
                         item(key) {
@@ -167,10 +173,10 @@ internal fun ProductionPackageSheet(onDismiss: () -> Unit) {
                     item {
                         if (review) {
                             Text(catalog.notice, style = MaterialTheme.typography.bodySmall)
-                            Button(
-                                enabled = !state.sending,
+                            BrandActionButton("Unverbindlich anfragen",
                                 onClick = { scope.launch { state.send(chosen.id, catalog.version, values) } },
-                            ) { Text("Unverbindlich anfragen") }
+                                accent = MaterialTheme.colorScheme.primary, enabled = !state.sending, isLoading = state.sending,
+                                icon = Icons.AutoMirrored.Filled.Send, modifier = Modifier.fillMaxWidth())
                             if (state.sending) SkydownPremiumStatePanel(
                                 title = "Anfrage wird gesendet", body = "", loading = true,
                             )
@@ -188,27 +194,29 @@ internal fun ProductionPackageSheet(onDismiss: () -> Unit) {
                                     tone = SkydownFeedbackTone.Warning,
                                 )
                             }
-                            TextButton(enabled = !state.sending, onClick = { review = false }) { Text("Angaben ändern") }
+                            BrandActionButton("Angaben ändern", onClick = { review = false }, accent = MaterialTheme.colorScheme.primary,
+                                enabled = !state.sending, filled = false, modifier = Modifier.fillMaxWidth())
                         } else {
-                            Button(
+                            BrandActionButton("Angaben prüfen", onClick = { review = true }, accent = MaterialTheme.colorScheme.primary,
                                 enabled = keys.size == labels.size && keys.all {
                                     packageInquiryFieldError(it, values[it].orEmpty()) == null
-                                },
-                                onClick = { review = true },
-                            ) { Text("Angaben prüfen") }
-                            TextButton(onClick = { reset() }) { Text("Zur Paketübersicht") }
+                                }, modifier = Modifier.fillMaxWidth())
+                            BrandActionButton("Zur Paketübersicht", onClick = { reset() }, accent = MaterialTheme.colorScheme.primary, filled = false,
+                                icon = Icons.AutoMirrored.Filled.ArrowBack, modifier = Modifier.fillMaxWidth())
                         }
                     }
                 } else {
                     item { ProductionPackageHero() }
                     item {
-                        listOf(false, true).forEach { value ->
-                            FilterChip(
-                                selected = remote == value,
-                                onClick = { remote = value; conditions = false },
-                                label = { Text(if (value) "Schnitt & Grading auf Distanz" else "Dreh vor Ort") },
-                            )
-                            Text(if (value) "Ich habe schon Material." else "Ich brauche jemanden, der filmt.")
+                        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            listOf(false, true).forEach { value ->
+                                com.nash.skyos.ui.component.SkydownChoiceRow(
+                                    title = if (value) "Schnitt & Grading auf Distanz" else "Dreh vor Ort",
+                                    subtitle = if (value) "Ich habe schon Material." else "Ich brauche jemanden, der filmt.",
+                                    selected = remote == value,
+                                    onSelect = { remote = value; conditions = false },
+                                )
+                            }
                         }
                         Text(catalog.notice, modifier = Modifier.padding(top = 12.dp))
                     }
@@ -260,14 +268,13 @@ private fun ProductionPackageCard(pack: ProductionPackage, shot: Int? = null, on
             if (pack.steuer.isNotEmpty()) Text(pack.steuer, color = MaterialTheme.colorScheme.skydownSecondaryText())
             Text("Du bekommst", style = MaterialTheme.typography.labelLarge)
             Text(pack.lieferung)
-            HorizontalDivider()
-            Text("Umfang", style = MaterialTheme.typography.labelLarge)
+            Text("Umfang", style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 6.dp))
             Text(pack.umfang)
             val corrections = if (pack.korrekturen == "–") "wird im konkreten Angebot festgelegt" else pack.korrekturen
             Text("Korrekturen: $corrections")
             if (pack.hinweis.isNotEmpty()) Text(pack.hinweis, style = MaterialTheme.typography.bodySmall)
             if (onSelect != null) {
-                Button(onClick = onSelect, modifier = Modifier.fillMaxWidth()) { Text("Paket auswählen") }
+                BrandActionButton("Paket auswählen", onClick = onSelect, accent = MaterialTheme.colorScheme.primary, modifier = Modifier.fillMaxWidth())
             }
         }
     }

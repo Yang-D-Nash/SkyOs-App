@@ -25,7 +25,10 @@ struct ProductionPackageView: View {
                             colorScheme: colorScheme, tone: .success
                         )
                         Text(receipt.requestID).font(.caption).textSelection(.enabled)
-                        Button("Zur Paketübersicht") { resetSelection() }
+                            .foregroundStyle(AppColors.secondaryText(for: colorScheme))
+                        SkydownBrandActionButton(title: "Zur Paketübersicht", systemImage: "chevron.backward",
+                                                 accent: AppColors.accent(for: colorScheme), colorScheme: colorScheme,
+                                                 role: .muted) { resetSelection() }
                     } else if let selected {
                         packageCard(selected)
                         form(catalog)
@@ -80,15 +83,9 @@ struct ProductionPackageView: View {
     private var routes: some View {
         VStack(alignment: .leading, spacing: 10) {
             ForEach([false, true], id: \.self) { value in
-                Button {
-                    remote = value
-                } label: {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(value ? "Schnitt & Grading auf Distanz" : "Dreh vor Ort").bold()
-                        Text(value ? "Ich habe schon Material." : "Ich brauche jemanden, der filmt.")
-                    }.frame(maxWidth: .infinity, alignment: .leading)
-                }.buttonStyle(.bordered)
-                    .accessibilityAddTraits(remote == value ? .isSelected : [])
+                SkydownChoiceCard(title: value ? "Schnitt & Grading auf Distanz" : "Dreh vor Ort",
+                                  subtitle: value ? "Ich habe schon Material." : "Ich brauche jemanden, der filmt.",
+                                  isSelected: remote == value, colorScheme: colorScheme) { remote = value }
             }
         }
     }
@@ -112,7 +109,6 @@ struct ProductionPackageView: View {
                 Text("Du bekommst").bold()
                 Text(package.lieferung)
             }
-            Divider()
             VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingMicro) {
                 Text("Umfang").bold()
                 Text(package.umfang)
@@ -120,9 +116,8 @@ struct ProductionPackageView: View {
                 if !package.hinweis.isEmpty { Text(package.hinweis).font(.footnote) }
             }.foregroundStyle(AppColors.secondaryText(for: colorScheme))
             if let select {
-                Button(action: select) {
-                    Text("Paket auswählen").frame(maxWidth: .infinity)
-                }.buttonStyle(.borderedProminent)
+                SkydownBrandActionButton(title: "Paket auswählen", accent: AppColors.accent(for: colorScheme),
+                                         colorScheme: colorScheme, action: select)
                     .accessibilityLabel("Paket auswählen: \(package.name)")
             }
         }
@@ -135,7 +130,8 @@ struct ProductionPackageView: View {
         let labels = catalog.anfrage.immer + (remote == true ? catalog.anfrage.aufDistanz : catalog.anfrage.vorOrt)
         let values = fields.mapValues { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
         return VStack(alignment: .leading, spacing: 12) {
-            Text(review ? "Angaben prüfen" : "Unverbindliche Anfrage").font(.title2.bold())
+            Text(review ? "Angaben prüfen" : "Unverbindliche Anfrage").font(AppTypography.workspaceTitle)
+                .lineLimit(1).minimumScaleFactor(0.85)
             ForEach(Array(zip(keys, labels)), id: \.0) { key, label in
                 VStack(alignment: .leading, spacing: 5) {
                     if review {
@@ -156,10 +152,12 @@ struct ProductionPackageView: View {
             }
             if review {
                 Text(catalog.hinweis).font(.footnote)
-                Button("Unverbindlich anfragen") {
+                SkydownBrandActionButton(title: "Unverbindlich anfragen", systemImage: "paperplane.fill",
+                                         accent: AppColors.accent(for: colorScheme), colorScheme: colorScheme,
+                                         isEnabled: !store.sending, isLoading: store.sending) {
                     guard let selected else { return }
                     Task { await store.submit(package: selected.id, version: catalog.stand, fields: values) }
-                }.buttonStyle(.borderedProminent).disabled(store.sending)
+                }
                 if store.sending {
                     SkydownStatePanel(title: "Anfrage wird gesendet", message: "",
                                       colorScheme: colorScheme, isLoading: true)
@@ -168,13 +166,17 @@ struct ProductionPackageView: View {
                     SkydownStatePanel(title: "Anfrage nicht bestätigt", message: error,
                                       colorScheme: colorScheme, tone: .error)
                 }
-                Button("Angaben ändern") { review = false }.disabled(store.sending)
+                SkydownBrandActionButton(title: "Angaben ändern", accent: AppColors.accent(for: colorScheme),
+                                         colorScheme: colorScheme, role: .muted, isEnabled: !store.sending) { review = false }
             } else {
-                Button("Angaben prüfen") { review = true }.buttonStyle(.borderedProminent)
-                    .disabled(keys.count != labels.count || keys.contains {
-                        ProductionPackageCatalog.Inquiry.fieldError($0, values[$0, default: ""]) != nil
-                    })
-                Button("Zur Paketübersicht") { resetSelection() }
+                SkydownBrandActionButton(title: "Angaben prüfen", accent: AppColors.accent(for: colorScheme),
+                                         colorScheme: colorScheme,
+                                         isEnabled: keys.count == labels.count && !keys.contains {
+                                             ProductionPackageCatalog.Inquiry.fieldError($0, values[$0, default: ""]) != nil
+                                         }) { review = true }
+                SkydownBrandActionButton(title: "Zur Paketübersicht", systemImage: "chevron.backward",
+                                         accent: AppColors.accent(for: colorScheme), colorScheme: colorScheme,
+                                         role: .muted) { resetSelection() }
             }
         }
     }

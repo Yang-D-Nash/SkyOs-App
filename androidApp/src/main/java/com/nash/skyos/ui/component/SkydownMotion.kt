@@ -38,6 +38,9 @@ import androidx.compose.ui.unit.IntSize
  * no bouncy springs for standard UI.
  */
 object SkydownMotionTokens {
+    /** Lebendiges Loslassen (iOS `SkydownMotion.pressRelease`: response 0,34 s, Dämpfung 0,52). */
+    const val releaseDampingRatio = 0.52f
+    const val releaseStiffness = 341f
     const val primaryEnterDurationMillis = 280
     const val primaryExitDurationMillis = 240
     const val overlayEnterDurationMillis = 300

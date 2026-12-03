@@ -6,33 +6,33 @@ struct HomeChatEntry: View {
     let action: () -> Void
 
     var body: some View {
+        // Phase 8: gleicher Zeilenstil wie „Dein Bereich“ und „Welt & Projekte“ (Versalien-Titel, Zusammenfassung, Chevron).
+        let tokens = SkydownDisclosureTokens(colorScheme: colorScheme)
         Button(action: action) {
-            HStack(alignment: .center, spacing: 16) {
+            HStack(alignment: .firstTextBaseline, spacing: SkydownLayout.stackSpacingMicro) {
                 Image(systemName: "bubble.left.and.bubble.right")
-                    .font(.title2)
-                    .foregroundStyle(AppColors.accent(for: colorScheme))
+                    .foregroundStyle(tokens.accent)
                     .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(AppLocalized.text("home.chats.title", fallback: "Chats"))
-                        .font(AppTypography.sectionHeadline)
-                        .foregroundStyle(AppColors.text(for: colorScheme))
+                VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingNano) {
+                    Text(AppLocalized.text("home.chats.title", fallback: "Chats").uppercased())
+                        .font(tokens.titleFont).tracking(tokens.titleTracking)
+                        .foregroundStyle(tokens.foreground)
                     Text(AppLocalized.text("home.chats.subtitle", fallback: "Gespräche & Kontaktanfragen"))
-                        .font(AppTypography.bodyCaption)
-                        .foregroundStyle(AppColors.secondaryText(for: colorScheme))
+                        .font(tokens.summaryFont)
+                        .foregroundStyle(tokens.supportingText)
                 }
                 .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 0)
                 Image(systemName: "chevron.right")
-                    .font(.body.weight(.semibold))
-                    .foregroundStyle(AppColors.secondaryText(for: colorScheme))
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(tokens.accent)
                     .accessibilityHidden(true)
             }
-            .padding(.vertical, 18)
-            .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
+            .frame(maxWidth: .infinity, minHeight: tokens.headerMinimumHeight, alignment: .leading)
+            .padding(.vertical, tokens.inset * 0.75)
             .contentShape(Rectangle())
-            .overlay(alignment: .bottom) {
-                Rectangle().fill(AppColors.secondaryText(for: colorScheme).opacity(0.18)).frame(height: 1)
-            }
+            .overlay(alignment: .top) { tokens.hairline.frame(height: 1).accessibilityHidden(true) }
+            .overlay(alignment: .bottom) { tokens.hairline.frame(height: 1).accessibilityHidden(true) }
         }
         .buttonStyle(.plain)
         .skydownInteractiveFeedback()

@@ -10,11 +10,8 @@ struct HomeMediaClusterSection: View {
     let onOpenOriginal: (FeaturedHomeVideo) -> Void
 
     var body: some View {
+        // Ohne zusätzliches „Aktuell“: die Reiter benennen den Bereich bereits.
         VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingDense) {
-            HomeSectionEyebrow(
-                AppLocalized.text("home.section.current", fallback: "Current"),
-                colorScheme: colorScheme
-            )
             HomeMediaCluster(
                 colorScheme: colorScheme,
                 showsVideo: $showsVideo,

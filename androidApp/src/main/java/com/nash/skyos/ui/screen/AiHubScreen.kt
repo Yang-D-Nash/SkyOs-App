@@ -1,4 +1,5 @@
 package com.nash.skyos.ui.screen
+import androidx.compose.runtime.remember
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.contentDescription
@@ -95,13 +96,20 @@ fun AiHubScreen(
     onOpenHomeProductivityFromAgent: (String) -> Unit = {},
 ) {
     var mode by rememberSaveable { mutableStateOf(AiHubMode.Bot) }
+    var chatAgentPrompt by remember { mutableStateOf<String?>(null) }
+    // Phase 9: Agent als Panel über dem einen Chat (iOS: AIHubAgentPanel).
+    var showsAgentPanel by remember { mutableStateOf(false) }
+    if (showsAgentPanel) com.nash.skyos.ui.component.AiHubAgentPanel(onClose = { showsAgentPanel = false }) {
+        AgentScreen(
+            showTopBar = false,
+            prefilledPrompt = chatAgentPrompt,
+            onConsumePrefilledPrompt = { chatAgentPrompt = null },
+            onOpenHomeProductivity = { target -> showsAgentPanel = false; onOpenHomeProductivityFromAgent(target) },
+        )
+    }
     LaunchedEffect(com.nash.skyos.ui.help.GuidedToolsTour.step) {
-        when (com.nash.skyos.ui.help.GuidedToolsTour.step) {
-            3 -> { mode = AiHubMode.Bot; onHideWorkflow() }
-            4 -> { mode = AiHubMode.Agent; onHideWorkflow() }
-            5 -> if (!showsWorkflowWorkspace) onToggleWorkflow()
-            else -> Unit
-        }
+        // Phase 9: die Tour übt den einen Chat – danach landet man wieder im Chat.
+        if (com.nash.skyos.ui.help.GuidedToolsTour.step >= 0) { mode = AiHubMode.Bot; onHideWorkflow() }
     }
     androidx.compose.runtime.DisposableEffect(LocalSessionUser.current?.id) {
         onDispose { com.nash.skyos.ui.help.GuidedToolsTour.step = -1 }
@@ -218,30 +226,7 @@ fun AiHubScreen(
                             .fillMaxWidth(),
                     )
                 } else {
-                    AiHubCompactHeader(
-                        mode = mode,
-                        showsWorkflowWorkspace = showsWorkflowWorkspace,
-                                workflowTitle = if (showsWorkflowWorkspace) {
-                                    stringResource(R.string.ai_hub_workflow_return_intelligence)
-                                } else {
-                                    stringResource(R.string.ai_hub_workflow_automation_studio)
-                                },
-                                modeTitle = { selectedMode ->
-                                    if (selectedMode == AiHubMode.Bot) botModeTitle else agentModeTitle
-                                },
-                                modeSubtitle = { selectedMode ->
-                                    if (selectedMode == AiHubMode.Bot) botModeSubtitle else agentModeSubtitle
-                                },
-                        onSelectMode = { selectedMode ->
-                            onHideWorkflow()
-                            mode = selectedMode
-                        },
-                        onToggleWorkflow = onToggleWorkflow,
-                        modifier = Modifier
-                            .widthIn(max = workspaceMaxWidth)
-                            .fillMaxWidth()
-                            .padding(top = 8.dp),
-                    )
+                    // Phase 9: ein Chat – keine Modus-Leiste; der Router im Composer wählt Text, Bild oder Agent.
 
                     androidx.compose.material3.TextButton(onClick = { showsAccessDetails = !showsAccessDetails },
                         modifier = Modifier.widthIn(max = workspaceMaxWidth).fillMaxWidth()) {
@@ -285,13 +270,21 @@ fun AiHubScreen(
                                 when (mode) {
                                     AiHubMode.Bot -> AiScreen(
                                         showTopBar = false,
+                                        onAgentPrompt = { prompt -> chatAgentPrompt = prompt; showsAgentPanel = true },
+                                        onOpenWorkflows = { if (!showsWorkflowWorkspace) onToggleWorkflow() },
                                     )
-                                    AiHubMode.Agent -> AgentScreen(
-                                        showTopBar = false,
-                                        prefilledPrompt = pendingAgentPrefillPrompt,
-                                        onConsumePrefilledPrompt = onConsumePendingAgentPrefillPrompt,
-                                        onOpenHomeProductivity = onOpenHomeProductivityFromAgent,
-                                    )
+                                    AiHubMode.Agent -> Column {
+                                        androidx.compose.material3.TextButton(onClick = { mode = AiHubMode.Bot },
+                                            modifier = Modifier.testTag("ai.hub.back_to_chat")) {
+                                            Text(stringResource(R.string.ai_hub_back_to_chat))
+                                        }
+                                        AgentScreen(
+                                            showTopBar = false,
+                                            prefilledPrompt = chatAgentPrompt ?: pendingAgentPrefillPrompt,
+                                            onConsumePrefilledPrompt = { chatAgentPrompt = null; onConsumePendingAgentPrefillPrompt() },
+                                            onOpenHomeProductivity = onOpenHomeProductivityFromAgent,
+                                        )
+                                    }
                                 }
                             }
                         }
@@ -311,27 +304,19 @@ private fun AiHubLoginCard(
     modifier: Modifier = Modifier,
 ) {
     val accent = MaterialTheme.colorScheme.primary
-    SkydownCard(
+    // SKYDOWN Deep: the signed-out AI tab owns a full hero place instead of a filled card.
+    com.nash.skyos.ui.component.SkydownWorldSectionHeader(
+        section = "SKYDOWN",
+        title = title,
+        message = message,
+        world = com.nash.skyos.ui.component.SkydownAtmosphereWorld.Intelligence,
         modifier = modifier,
-        contentPadding = PaddingValues(SkydownUiTokens.cardPadding),
-        appearance = com.nash.skyos.ui.component.SkydownPanelAppearance.Quiet,
     ) {
-        Text(
-            text = title,
-            style = SkydownPanelTitleTextStyle,
-        )
-        Text(
-            text = message,
-            modifier = Modifier.padding(top = 8.dp),
-            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.72f),
-        )
         BrandActionButton(
             text = ctaLabel,
             onClick = onOpenLogin,
             accent = accent,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = 12.dp),
+            modifier = Modifier.fillMaxWidth(),
         )
     }
 }
@@ -343,90 +328,19 @@ private fun AiHubRestrictedCard(
     modifier: Modifier = Modifier,
 ) {
     val accent = MaterialTheme.colorScheme.tertiary
-    SkydownCard(
+    com.nash.skyos.ui.component.SkydownWorldSectionHeader(
+        section = "SKYDOWN",
+        title = stringResource(R.string.ai_hub_restricted_title),
+        message = message,
+        world = com.nash.skyos.ui.component.SkydownAtmosphereWorld.Intelligence,
         modifier = modifier,
-        contentPadding = PaddingValues(SkydownUiTokens.cardPadding),
-        appearance = com.nash.skyos.ui.component.SkydownPanelAppearance.Quiet,
     ) {
-        Text(
-            text = stringResource(R.string.ai_hub_restricted_title),
-            style = SkydownPanelTitleTextStyle,
-        )
-        Text(
-            text = message,
-            modifier = Modifier.padding(top = 8.dp),
-            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.72f),
-        )
         BrandActionButton(
             text = stringResource(R.string.app_topbar_settings_label),
             onClick = onOpenSettings,
             accent = accent,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = 12.dp),
+            modifier = Modifier.fillMaxWidth(),
         )
-    }
-}
-
-@Composable
-private fun AiHubCompactHeader(
-    mode: AiHubMode,
-    showsWorkflowWorkspace: Boolean,
-    workflowTitle: String,
-    modeTitle: (AiHubMode) -> String,
-    modeSubtitle: (AiHubMode) -> String,
-    onSelectMode: (AiHubMode) -> Unit,
-    onToggleWorkflow: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(com.nash.skyos.ui.component.AIWorkspaceModeTokens.headerInset.dp),
-        verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingChrome),
-    ) {
-        @Composable
-        fun choices(buttonModifier: Modifier) {
-            AiHubModeButton(
-                mode = AiHubMode.Bot,
-                title = modeTitle(AiHubMode.Bot),
-                subtitle = modeSubtitle(AiHubMode.Bot),
-                isSelected = mode == AiHubMode.Bot && !showsWorkflowWorkspace,
-                onClick = { onSelectMode(AiHubMode.Bot); com.nash.skyos.ui.help.GuidedToolsTour.tapped(0) },
-                modifier = buttonModifier
-                    .testTag("ai.hub.mode.bot").guidedToolsTarget(0),
-            )
-            AiHubModeButton(
-                mode = AiHubMode.Agent,
-                title = modeTitle(AiHubMode.Agent),
-                subtitle = modeSubtitle(AiHubMode.Agent),
-                isSelected = mode == AiHubMode.Agent && !showsWorkflowWorkspace,
-                onClick = { onSelectMode(AiHubMode.Agent); com.nash.skyos.ui.help.GuidedToolsTour.tapped(1) },
-                modifier = buttonModifier
-                    .testTag("ai.hub.mode.agent").guidedToolsTarget(1),
-            )
-        }
-        if (LocalDensity.current.fontScale >= 1.5f) {
-            Column(verticalArrangement = Arrangement.spacedBy(com.nash.skyos.ui.component.AIWorkspaceModeTokens.gap.dp)) { choices(Modifier.fillMaxWidth()) }
-        } else Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(com.nash.skyos.ui.component.AIWorkspaceModeTokens.gap.dp),
-            verticalAlignment = Alignment.CenterVertically) {
-            choices(Modifier.weight(1f))
-            AiHubWorkflowButton(showsWorkflowWorkspace, workflowTitle, {
-                if (com.nash.skyos.ui.help.GuidedToolsTour.step < 0 || !showsWorkflowWorkspace) onToggleWorkflow()
-                com.nash.skyos.ui.help.GuidedToolsTour.tapped(2)
-            }, Modifier.testTag("ai.hub.workflow").guidedToolsTarget(2))
-        }
-        if (LocalDensity.current.fontScale >= 1.5f) {
-            AiHubWorkflowButton(
-                showsWorkflowWorkspace = showsWorkflowWorkspace,
-                title = workflowTitle,
-                onClick = {
-                    if (com.nash.skyos.ui.help.GuidedToolsTour.step < 0 || !showsWorkflowWorkspace) onToggleWorkflow()
-                    com.nash.skyos.ui.help.GuidedToolsTour.tapped(2)
-                },
-                modifier = Modifier.testTag("ai.hub.workflow").guidedToolsTarget(2),
-            )
-        }
     }
 }
 
@@ -537,37 +451,6 @@ private fun WorkflowSignalRow(
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.70f),
             )
-        }
-    }
-}
-
-@Composable
-private fun AiHubModeButton(
-    mode: AiHubMode,
-    title: String,
-    subtitle: String,
-    isSelected: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val accent = if (mode == AiHubMode.Agent) MaterialTheme.colorScheme.skydownAccentMystic() else MaterialTheme.colorScheme.primary
-    val icon = if (mode == AiHubMode.Agent) Icons.Default.Bolt else Icons.Default.AutoAwesome
-    com.nash.skyos.ui.component.AiWorkspaceModeButton(title, subtitle, icon, isSelected, accent, modifier, compact = true, onSelect = onClick)
-}
-
-@Composable
-private fun AiHubWorkflowButton(
-    showsWorkflowWorkspace: Boolean,
-    title: String,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val accent = MaterialTheme.colorScheme.skydownAccentHighlight()
-    androidx.compose.material3.TextButton(onClick = onClick,
-        modifier = modifier.semantics { contentDescription = title }.heightIn(min = 44.dp)) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Icon(if (showsWorkflowWorkspace) Icons.Default.Close else Icons.Default.AccountTree, null, tint = accent)
-            Text(stringResource(R.string.ai_workspace_workflows), style = MaterialTheme.typography.labelSmall, color = accent)
         }
     }
 }

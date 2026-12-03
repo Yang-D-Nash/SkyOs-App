@@ -85,7 +85,7 @@ private struct DesktopAIShareSheet: View {
                         .background(AppColors.secondaryBackground(for: colorScheme))
                         .overlay(
                             RoundedRectangle(cornerRadius: SkydownLayout.denseRadius, style: .continuous)
-                                .stroke(AppColors.accent(for: colorScheme).opacity(0.14), lineWidth: 1)
+                                .stroke(AppColors.hairline(for: colorScheme), lineWidth: 1)
                         )
                         .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.denseRadius, style: .continuous))
                     }

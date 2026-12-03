@@ -22,19 +22,51 @@ struct AIView: View {
     @State private var autoPresentedUpgradeHint = false
     @State private var promptComposerAwaitingResult = false
     @State private var pendingWelcomeStarter: String?
+    /// Phase 9: ein Chat – Router-Vorschlag pro Entwurf; `.text` nach Antippen des Chips.
+    @State private var intentOverride: AIChatIntent?
+    private let allowsAgentRouting: Bool
+    private let onAgentPrompt: ((String) -> Void)?
+    private let onOpenWorkflows: (() -> Void)?
 
     init(
         aiChatService: AIChatServicing = FirebaseFunctionsAIChatService(),
         featureFlags: FeatureFlagsService,
         membershipCoordinator: AIMembershipCoordinator,
-        showsNavigation: Bool = true
+        showsNavigation: Bool = true,
+        onAgentPrompt: ((String) -> Void)? = nil,
+        onOpenWorkflows: (() -> Void)? = nil
     ) {
         self.showsNavigation = showsNavigation
+        self.onAgentPrompt = onAgentPrompt
+        self.onOpenWorkflows = onOpenWorkflows
+        self.allowsAgentRouting = onAgentPrompt != nil
         _viewModel = StateObject(
             wrappedValue: AIChatViewModel(service: aiChatService)
         )
         _featureFlags = ObservedObject(wrappedValue: featureFlags)
         _membershipCoordinator = ObservedObject(wrappedValue: membershipCoordinator)
+    }
+
+    /// Phase 9: erkannter Weg für den aktuellen Entwurf (Override gewinnt, leerer Entwurf = Text).
+    private var routedIntent: AIChatIntent {
+        intentOverride ?? AIIntentRouter.intent(for: viewModel.draft, allowsAgent: allowsAgentRouting)
+    }
+
+    /// Ein Composer, drei Wege: Text und Bild im selben Verlauf, Agent-Entwurf wird an den Agent übergeben
+    /// (dort erst nach eigenem Senden ausgeführt – keine stille Aktion).
+    private func sendRouted() {
+        let intent = routedIntent
+        intentOverride = nil
+        switch intent {
+        case .text:
+            viewModel.sendTextFollowUp()
+        case .image:
+            viewModel.generateVisual(viewModel.draft)
+        case .agent:
+            let prompt = viewModel.draft
+            viewModel.draft = ""
+            onAgentPrompt?(prompt)
+        }
     }
 
     var body: some View {
@@ -75,8 +107,7 @@ struct AIView: View {
                     .frame(minHeight: 44)
                 }.padding(20)
             }
-            .presentationDetents([.medium, .large])
-            .presentationDragIndicator(.visible)
+            .skydownSheet(.browse)
         }
         .modifier(PromptStarterConfirmation(candidate: $pendingWelcomeStarter,
             draft: Binding(get: { viewModel.draft }, set: { text in
@@ -107,8 +138,7 @@ struct AIView: View {
                     }
                 }
             )
-            .presentationDetents([.large])
-            .presentationDragIndicator(.visible)
+            .skydownSheet(.form)
         }
         .sheet(isPresented: $showingConversationSessions) {
             AIConversationSessionsSheet(
@@ -129,8 +159,7 @@ struct AIView: View {
                 onRenameActiveSession: renameActiveConversation,
                 onDeleteActiveSession: requestConversationDeletion
             )
-            .presentationDetents([.medium, .large])
-            .presentationDragIndicator(.visible)
+            .skydownSheet(.browse)
         }
         .confirmationDialog(
             AppLocalized.text("agent.delete_chat.title", fallback: "Delete active chat?"),
@@ -300,7 +329,8 @@ struct AIView: View {
                     if viewModel.messages.isEmpty {
                         ScrollView {
                             VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingPill) {
-                                AIWelcomePanel(colorScheme: colorScheme) { prompt in
+                                AIWelcomePanel(colorScheme: colorScheme, allowsAgent: allowsAgentRouting,
+                                    onOpenWorkflows: onOpenWorkflows) { prompt in
                                     guard !viewModel.phase.isBusy else { return }
                                     if viewModel.draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                                         viewModel.composerMode = .text
@@ -363,7 +393,7 @@ struct AIView: View {
                                     } label: {
                                         Label(AppLocalized.text("ai.chat.latest", fallback: "Latest message"), systemImage: "arrow.down")
                                             .font(.subheadline.weight(.semibold))
-                                            .padding(12).background(.regularMaterial, in: Capsule())
+                                            .padding(12).skydownGlass(in: Capsule())
                                     }
                                     .padding()
                                 }
@@ -423,14 +453,16 @@ struct AIView: View {
                         colorScheme: colorScheme
                     )
 
+                    if routedIntent != .text {
+                        AIIntentChip(intent: routedIntent, colorScheme: colorScheme) { intentOverride = .text }
+                            .frame(maxWidth: 680, alignment: .leading)
+                    }
                     Group {
                         AIThreadFollowUpBar(
                             colorScheme: colorScheme,
                             draft: $viewModel.draft,
                             isWorking: viewModel.phase.isBusy,
-                            onSend: {
-                                viewModel.sendTextFollowUp()
-                            },
+                            onSend: sendRouted,
                             onStop: viewModel.stopResponse,
                             onOpenFullComposer: { showingPromptComposer = true },
                             canSend: { viewModel.isCurrentTextFollowUpSendable }
@@ -442,11 +474,21 @@ struct AIView: View {
                 .padding(.horizontal, SkydownLayout.screenHorizontalPadding)
                 .padding(.vertical, 12)
                 .frame(maxWidth: .infinity)
+                // Content fades out under the composer instead of running visibly through it (no hard edge).
+                .background {
+                    LinearGradient(stops: [.init(color: AppColors.primaryBackground(for: colorScheme).opacity(0), location: 0),
+                                           .init(color: AppColors.primaryBackground(for: colorScheme).opacity(0.96), location: 0.32),
+                                           .init(color: AppColors.primaryBackground(for: colorScheme), location: 1)],
+                                   startPoint: .top, endPoint: .bottom)
+                        .padding(.top, -28).ignoresSafeArea(edges: .bottom).allowsHitTesting(false)
+                }
             }
             }
         }
         .skydownDismissKeyboardOnTap()
-        .skydownKeyboardDismissToolbar()
+        // „Fertig“-Leiste kommt einmal von der Wurzel (MainTabView/App) – eine eigene hier erschien doppelt.
+        .animation(reduceMotion ? nil : .spring(response: 0.32, dampingFraction: 0.82), value: routedIntent)
+        .onChange(of: viewModel.draft.isEmpty) { _, isEmpty in if isEmpty { intentOverride = nil } }
         .background(backgroundWorld.ignoresSafeArea())
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
     }
@@ -473,6 +515,9 @@ private extension AIView {
 
 private struct AIWelcomePanel: View {
     let colorScheme: ColorScheme
+    /// Phase 9: der Start zeigt alles, was der eine Chat kann – Text, Bild, Agent, Workflows.
+    var allowsAgent = false
+    var onOpenWorkflows: (() -> Void)? = nil
     let onSelect: (String) -> Void
     @State private var showsIdeas = false
 
@@ -490,6 +535,17 @@ private struct AIWelcomePanel: View {
                 suggestion("ai.welcome.copy", fallback: "Einen Text verfeinern", promptKey: "ai.welcome.copy.prompt", prompt: "Hilf mir, einen Text klarer und markentauglich zu formulieren. Frage zuerst nach meinem Entwurf und der Zielgruppe.", icon: "pencil.line")
                 suggestion("ai.welcome.release", fallback: "Einen Release planen", promptKey: "ai.welcome.release.prompt", prompt: "Hilf mir, einen Musikrelease zu planen. Frage zuerst nach dem Datum, meinem Ziel und vorhandenen Assets.", icon: "music.note")
                 suggestion("ai.welcome.video", fallback: "Ein Video entwickeln", promptKey: "ai.welcome.video.prompt", prompt: "Hilf mir, eine Videoidee mit starkem Einstieg zu entwickeln. Frage zuerst nach Format, Thema und Zielgruppe.", icon: "play.rectangle")
+                suggestion("ai.welcome.image", fallback: "Ein Bild erstellen", promptKey: "ai.welcome.image.prompt", prompt: "Mach ein Bild von ", icon: "camera.aperture")
+                if allowsAgent {
+                    suggestion("ai.welcome.reminder", fallback: "Aufgabe & Erinnerung", promptKey: "ai.welcome.reminder.prompt", prompt: "Erinnere mich ", icon: "bolt.fill")
+                }
+                if let onOpenWorkflows {
+                    SkydownBrandActionButton(
+                        title: AppLocalized.text("ai.welcome.workflows", fallback: "Automationen"),
+                        systemImage: "square.stack.3d.up", accent: AppColors.accentHighlight(for: colorScheme),
+                        colorScheme: colorScheme, role: .muted, action: onOpenWorkflows)
+                        .accessibilityIdentifier("ai.welcome.workflows")
+                }
                 }
             }
             Text(AppLocalized.text("ai.welcome.hint", fallback: "Die Vorschläge füllen nur deinen Entwurf. Du entscheidest, was du sendest."))
@@ -600,7 +656,7 @@ private struct AIRevenueUsageCard: View {
         .background(AppColors.secondaryBackground(for: colorScheme))
         .overlay(
             RoundedRectangle(cornerRadius: SkydownLayout.cardCornerRadius, style: .continuous)
-                .stroke(AppColors.accentMystic(for: colorScheme).opacity(0.15), lineWidth: 1)
+                .stroke(AppColors.hairline(for: colorScheme), lineWidth: 1)
         )
         .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.cardCornerRadius, style: .continuous))
     }
@@ -739,6 +795,7 @@ private struct AIMessageBubble: View {
     @State private var shareItems: [Any] = []
     @State private var showCopiedFeedback = false
     @State private var showingImageViewer = false
+    @Namespace private var visualHeroNamespace
 
     private var isUser: Bool {
         message.role == .user
@@ -784,6 +841,7 @@ private struct AIMessageBubble: View {
 
                     if let image = generatedImage {
                         Button {
+                            SkydownHeroFeedback.open()
                             showingImageViewer = true
                         } label: {
                             ZStack(alignment: .bottomTrailing) {
@@ -804,6 +862,7 @@ private struct AIMessageBubble: View {
                             }
                         }
                         .buttonStyle(.plain)
+                        .skydownHeroSource(SkydownHeroSourceID.aiVisual, in: visualHeroNamespace)
                         .accessibilityLabel(AppLocalized.text("ai.visual.fullscreen.open", fallback: "Open large"))
                         .padding(.top, 4)
                     }
@@ -881,6 +940,7 @@ private struct AIMessageBubble: View {
                     caption: message.text,
                     colorScheme: colorScheme
                 )
+                .skydownHeroDestination(SkydownHeroSourceID.aiVisual, in: visualHeroNamespace)
             }
         }
     }
@@ -1028,14 +1088,13 @@ private struct AIThreadFollowUpBar: View {
         .foregroundColor(AppColors.text(for: colorScheme))
         .padding(.horizontal, 12)
         .padding(.vertical, 10)
-        .background(
+        // Liquid Glass ab iOS 26 – das Feld schwebt über dem auslaufenden Verlauf; darunter Karte + Haarlinie.
+        .skydownGlass(in: RoundedRectangle(cornerRadius: SkydownLayout.buttonCornerRadius, style: .continuous)) {
             RoundedRectangle(cornerRadius: SkydownLayout.buttonCornerRadius, style: .continuous)
                 .fill(AppColors.cardBackground(for: colorScheme))
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: SkydownLayout.buttonCornerRadius, style: .continuous)
-                .stroke(AppColors.accent(for: colorScheme).opacity(0.2), lineWidth: 1)
-        )
+                .overlay(RoundedRectangle(cornerRadius: SkydownLayout.buttonCornerRadius, style: .continuous)
+                    .stroke(AppColors.hairline(for: colorScheme), lineWidth: 1))
+        }
         .accessibilityIdentifier("ai.thread.followup.field")
         .accessibilityLabel(AppLocalized.text("ai.composer.prompt", fallback: "Message"))
     }
@@ -1120,13 +1179,14 @@ private struct AIInlineNotice: View {
                 .padding(.horizontal, 12)
                 .padding(.vertical, 10)
                 .frame(maxWidth: 330, alignment: .leading)
-                .background(.ultraThinMaterial)
-                .overlay(
+                .skydownGlass(in: RoundedRectangle(cornerRadius: SkydownLayout.elevatedPanelRadius, style: .continuous),
+                              tint: style.color.opacity(0.10)) {
                     RoundedRectangle(cornerRadius: SkydownLayout.elevatedPanelRadius, style: .continuous)
-                        .stroke(style.color.opacity(0.22), lineWidth: 1)
-                )
-                .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.elevatedPanelRadius, style: .continuous))
-                .shadow(color: style.color.opacity(0.16), radius: 18, y: 8)
+                        .fill(.ultraThinMaterial)
+                        .overlay(RoundedRectangle(cornerRadius: SkydownLayout.elevatedPanelRadius, style: .continuous)
+                            .stroke(style.color.opacity(0.22), lineWidth: 1))
+                        .shadow(color: style.color.opacity(0.16), radius: 18, y: 8)
+                }
                 .transition(
                     accessibilityReduceMotion
                         ? .opacity

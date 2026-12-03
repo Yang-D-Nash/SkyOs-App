@@ -28,8 +28,8 @@ import com.nash.skyos.ui.theme.skydownText
 
 object ShopCollectionSceneTokens {
     val markSize = 52.dp
-    val campaignLead = 120.dp
-    val campaignHeight = 260.dp
+    val campaignLead = 230.dp
+    val campaignHeight = 420.dp
     val featuredHeight = 300.dp
     val accessibleFeaturedHeight = 240.dp
     val thumbnailHeight = 112.dp
@@ -49,7 +49,7 @@ fun ShopCollectionOpeningHeader(eyebrow: String, title: String, subtitle: String
     androidx.compose.foundation.layout.Box(Modifier.fillMaxWidth().testTag("shop.collection.opening")) {
         if (hasCampaign) SkydownWorldPhoto(world = SkydownAtmosphereWorld.Shop,
             backgroundImageUrl = backgroundImageUrl,
-            modifier = Modifier.fillMaxWidth().height(ShopCollectionSceneTokens.campaignHeight).skydownCinematicArrival())
+            modifier = Modifier.fillMaxWidth().height(ShopCollectionSceneTokens.campaignHeight).skydownWorldPhotoBleed().skydownCinematicArrival())
         Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             if (hasCampaign) Spacer(Modifier.height(ShopCollectionSceneTokens.campaignLead))
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,

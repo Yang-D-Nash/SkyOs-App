@@ -56,6 +56,8 @@ import kotlinx.coroutines.launch
 fun YouTubePlayerDialog(
     item: VideoYouTubeItem,
     onDismiss: () -> Unit,
+    heroId: String? = null,
+    heroRegistry: SkydownHeroRegistry? = null,
     onOpenExternal: (String) -> Unit,
     originArtist: String = "",
 ) {
@@ -94,6 +96,9 @@ fun YouTubePlayerDialog(
             reloadGeneration++
         }
     }
+    val heroStage = rememberSkydownHeroStageState(heroId, heroRegistry, onClosed = onDismiss)
+    // Erst Position sichern, dann zur Quelle zurück animieren; danach schließt der Dialog.
+    val closeWithHero: () -> Unit = { afterCapture(heroStage::close) }
     LaunchedEffect(playerIdentity, reloadGeneration, loadState) {
         if (embedUrl != null && loadState == EmbeddedMediaLoadState.Loading) {
             delay(20_000)
@@ -103,100 +108,102 @@ fun YouTubePlayerDialog(
     }
 
     Dialog(
-        onDismissRequest = { afterCapture(onDismiss) },
+        onDismissRequest = closeWithHero,
         properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .skydownAtmosphereBackground(world = SkydownAtmosphereWorld.Video, includeScreenGradient = false)
-                .systemBarsPadding()
-                .padding(horizontal = SkydownUiTokens.screenHorizontalPadding, vertical = 8.dp),
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
+        SkydownHeroStage(heroStage) {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .skydownAtmosphereBackground(world = SkydownAtmosphereWorld.Video, includeScreenGradient = false)
+                    .systemBarsPadding()
+                    .padding(horizontal = SkydownUiTokens.screenHorizontalPadding, vertical = 8.dp),
             ) {
-                if (origin.isNotEmpty()) SkydownPremiumIconAction(
-                    icon = Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = stringResource(R.string.video_player_back_to_artist, origin),
-                    onClick = { afterCapture(onDismiss) }, accent = MaterialTheme.colorScheme.onSurface, enabled = !actionPending,
-                    modifier = Modifier.testTag("video.player.close"), size = 48.dp, iconSize = 19.dp)
-                Text(origin.ifEmpty { stringResource(R.string.video_topbar_title) }, modifier = Modifier.weight(1f),
-                    style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    if (origin.isNotEmpty()) SkydownPremiumIconAction(
+                        icon = Icons.AutoMirrored.Filled.ArrowBack,
+                        contentDescription = stringResource(R.string.video_player_back_to_artist, origin),
+                        onClick = closeWithHero, accent = MaterialTheme.colorScheme.onSurface, enabled = !actionPending,
+                        modifier = Modifier.testTag("video.player.close"), size = 48.dp, iconSize = 19.dp)
+                    Text(origin.ifEmpty { stringResource(R.string.video_topbar_title) }, modifier = Modifier.weight(1f),
+                        style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
 
-                if (embedUrl != null) Box {
-                    SkydownPremiumIconAction(
-                        icon = Icons.Default.MoreVert,
-                        contentDescription = stringResource(R.string.video_player_more),
-                        onClick = { moreMenu = true },
+                    if (embedUrl != null) Box {
+                        SkydownPremiumIconAction(
+                            icon = Icons.Default.MoreVert,
+                            contentDescription = stringResource(R.string.video_player_more),
+                            onClick = { moreMenu = true },
+                            enabled = !actionPending,
+                            accent = MaterialTheme.colorScheme.onSurface,
+                            modifier = Modifier.testTag("video.player.more"),
+                            size = 48.dp,
+                            iconSize = 19.dp,
+                        )
+                        DropdownMenu(expanded = moreMenu, onDismissRequest = { moreMenu = false }) {
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.media_embed_reload)) },
+                                onClick = ::reloadPlayer, enabled = !actionPending,
+                                modifier = Modifier.testTag("video.player.menu.reload"),
+                            )
+                        }
+                    }
+                    if (origin.isEmpty()) SkydownPremiumIconAction(
+                        icon = Icons.Default.Close,
+                        contentDescription = stringResource(R.string.common_close),
+                        onClick = closeWithHero,
                         enabled = !actionPending,
                         accent = MaterialTheme.colorScheme.onSurface,
-                        modifier = Modifier.testTag("video.player.more"),
+                        modifier = Modifier.testTag("video.player.close"),
                         size = 48.dp,
                         iconSize = 19.dp,
                     )
-                    DropdownMenu(expanded = moreMenu, onDismissRequest = { moreMenu = false }) {
-                        DropdownMenuItem(
-                            text = { Text(stringResource(R.string.media_embed_reload)) },
-                            onClick = ::reloadPlayer, enabled = !actionPending,
-                            modifier = Modifier.testTag("video.player.menu.reload"),
-                        )
-                    }
                 }
-                if (origin.isEmpty()) SkydownPremiumIconAction(
-                    icon = Icons.Default.Close,
-                    contentDescription = stringResource(R.string.common_close),
-                    onClick = { afterCapture(onDismiss) },
-                    enabled = !actionPending,
-                    accent = MaterialTheme.colorScheme.onSurface,
-                    modifier = Modifier.testTag("video.player.close"),
-                    size = 48.dp,
-                    iconSize = 19.dp,
-                )
-            }
 
-            Column(Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState())
-                .padding(bottom = SkydownUiTokens.cardPadding),
-                verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                if (embedUrl != null) {
-                    BoxWithConstraints(Modifier.fillMaxWidth()) {
-                        val playerHeight = (maxWidth * 9f / 16f).coerceAtLeast(200.dp)
-                        key(playerIdentity, reloadGeneration) {
-                            val requestedIdentity = playerIdentity
-                            val attempt = reloadGeneration
-                            YouTubeWebPlayer(videoID = checkNotNull(resolveYouTubeVideoId(item.url)), fallbackUrl = embedUrl,
-                                actions = capture,
-                                modifier = Modifier.fillMaxWidth().height(playerHeight),
-                                onLoadState = {
-                                    if (requestedIdentity == currentPlayerIdentity && reloadGeneration == attempt &&
-                                        requestedIdentity.third == AppSessionStore.sessionGeneration.value) loadState = it
-                                })
+                Column(Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState())
+                    .padding(bottom = SkydownUiTokens.cardPadding),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    if (embedUrl != null) {
+                        BoxWithConstraints(Modifier.fillMaxWidth()) {
+                            val playerHeight = (maxWidth * 9f / 16f).coerceAtLeast(200.dp)
+                            key(playerIdentity, reloadGeneration) {
+                                val requestedIdentity = playerIdentity
+                                val attempt = reloadGeneration
+                                YouTubeWebPlayer(videoID = checkNotNull(resolveYouTubeVideoId(item.url)), fallbackUrl = embedUrl,
+                                    actions = capture,
+                                    modifier = Modifier.fillMaxWidth().height(playerHeight),
+                                    onLoadState = {
+                                        if (requestedIdentity == currentPlayerIdentity && reloadGeneration == attempt &&
+                                            requestedIdentity.third == AppSessionStore.sessionGeneration.value) loadState = it
+                                    })
+                            }
                         }
+                    } else {
+                        YouTubePlayerInvalidSource()
                     }
-                } else {
-                    YouTubePlayerInvalidSource()
-                }
 
-                VideoSceneHeading(item.title, item.subtitle)
-                if (embedUrl != null) YouTubePlayerLoadStatus(loadState, !actionPending, ::reloadPlayer)
-                if (item.highlight.isNotBlank() && item.highlight != item.subtitle && item.highlight != item.title)
-                    Text(item.highlight, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    VideoSceneHeading(item.title, item.subtitle)
+                    if (embedUrl != null) YouTubePlayerLoadStatus(loadState, !actionPending, ::reloadPlayer)
+                    if (item.highlight.isNotBlank() && item.highlight != item.subtitle && item.highlight != item.title)
+                        Text(item.highlight, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
 
-                if (externalUrl != null) TextButton(
-                    onClick = { afterCapture {
-                        onDismiss()
-                        musicPreview.pause()
-                        onOpenExternal(externalUrl)
-                    } }, enabled = !actionPending,
-                    modifier = Modifier.fillMaxWidth().heightIn(min = SkydownActionTokens.minimumTarget).testTag("video.player.external"),
-                    contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = SkydownActionTokens.horizontalPadding),
-                ) {
-                    Text(stringResource(R.string.youtube_watch), modifier = Modifier.weight(1f),
-                        style = com.nash.skyos.ui.theme.SkydownBodyCaptionTextStyle, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Icon(Icons.AutoMirrored.Filled.OpenInNew, contentDescription = null,
-                        modifier = Modifier.size(SkydownActionTokens.indicatorSize), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                    if (externalUrl != null) TextButton(
+                        onClick = { afterCapture {
+                            onDismiss()
+                            musicPreview.pause()
+                            onOpenExternal(externalUrl)
+                        } }, enabled = !actionPending,
+                        modifier = Modifier.fillMaxWidth().heightIn(min = SkydownActionTokens.minimumTarget).testTag("video.player.external"),
+                        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = SkydownActionTokens.horizontalPadding),
+                    ) {
+                        Text(stringResource(R.string.youtube_watch), modifier = Modifier.weight(1f),
+                            style = com.nash.skyos.ui.theme.SkydownBodyCaptionTextStyle, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Icon(Icons.AutoMirrored.Filled.OpenInNew, contentDescription = null,
+                            modifier = Modifier.size(SkydownActionTokens.indicatorSize), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
                 }
             }
         }

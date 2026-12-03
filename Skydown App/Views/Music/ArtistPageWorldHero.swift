@@ -38,10 +38,23 @@ struct ArtistPageWorldHero: View {
                 .accessibilityHidden(true)
 
                 VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingDense) {
-                    Text(artistName)
-                        .font(AppTypography.cinemaEditorialTitle)
+                    if hasPhotograph && !typeSize.isAccessibilitySize {
+                        // Name nie mitten im Wort umbrechen („JANN / O“): größte Bodoni-Stufe, die in eine Zeile passt.
+                        ViewThatFits(in: .horizontal) {
+                            ForEach(ArtistHeroNameSizes.steps, id: \.self) { size in
+                                Text(artistName).font(AppTypography.cinemaEntryTitle(size: size))
+                                    .lineLimit(1).fixedSize(horizontal: true, vertical: false)
+                            }
+                            Text(artistName).font(AppTypography.cinemaEntryTitle(size: ArtistHeroNameSizes.steps.last ?? 32))
+                        }
                         .foregroundStyle(AppColors.text(for: colorScheme))
                         .accessibilityAddTraits(.isHeader)
+                    } else {
+                        Text(artistName)
+                            .font(AppTypography.cinemaEditorialTitle)
+                            .foregroundStyle(AppColors.text(for: colorScheme))
+                            .accessibilityAddTraits(.isHeader)
+                    }
 
                     if !tagline.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                         Text(tagline).font(.subheadline.weight(.semibold))
@@ -87,6 +100,7 @@ struct ArtistPageWorldHero: View {
                         .skydownCinematicArrival()
                         .id(artistName)
                 }
+                .containerRelativeFrame(.horizontal)
             }
         }
         .task(id: imageURL) { await imageTint.load(imageURL) }
@@ -141,4 +155,9 @@ private struct ArtistPageAvatar: View {
             .font(.system(size: size * 0.34, weight: .black, design: .rounded))
             .foregroundStyle(AppColors.accent(for: colorScheme))
     }
+}
+
+/// Bodoni-Stufen für den Künstlernamen im Foto-Hero (Android: `ArtistHeroNameSizes`).
+enum ArtistHeroNameSizes {
+    static let steps: [CGFloat] = [SkydownCinemaTokens.heroTitleSize, 46, 38, 32]
 }

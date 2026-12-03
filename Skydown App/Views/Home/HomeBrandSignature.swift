@@ -7,7 +7,7 @@ struct HomeBrandSignature: View {
             Image("SkydownBrandLogo").resizable().renderingMode(.original).scaledToFit()
                 .frame(width: HomeOpeningSceneTokens.markWidth, height: HomeOpeningSceneTokens.markHeight)
                 .accessibilityHidden(true)
-            Text("22kydwn").font(AppTypography.cinemaEntryTitle(size: 24))
+            // SKYDOWN Deep: the wordmark lives in the navigation bar; no ghost copy beneath it.
             Spacer(minLength: 0)
         }
         .foregroundStyle(.white)

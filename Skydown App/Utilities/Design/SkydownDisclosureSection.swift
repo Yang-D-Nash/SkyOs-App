@@ -23,8 +23,8 @@ struct SkydownDisclosureSection<Content: View>: View {
                     .foregroundStyle(tokens.accent)
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingNano) {
-                    Text(title)
-                        .font(tokens.titleFont)
+                    Text(title.uppercased())
+                        .font(tokens.titleFont).tracking(tokens.titleTracking)
                         .foregroundStyle(tokens.foreground)
                         .fixedSize(horizontal: false, vertical: true)
                     if let summary, !summary.isEmpty {
@@ -39,8 +39,9 @@ struct SkydownDisclosureSection<Content: View>: View {
             .contentShape(Rectangle())
         }
         .tint(tokens.accent)
-        .padding(tokens.inset)
-        .skydownPanelSurface(colorScheme: colorScheme, cornerRadius: tokens.radius, appearance: .quiet)
+        .padding(.vertical, tokens.inset * 0.75)
+        .overlay(alignment: .top) { tokens.hairline.frame(height: 1).accessibilityHidden(true) }
+        .overlay(alignment: .bottom) { tokens.hairline.frame(height: 1).accessibilityHidden(true) }
         .transaction { transaction in
             if reduceMotion { transaction.animation = nil }
         }

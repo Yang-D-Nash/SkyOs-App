@@ -89,7 +89,7 @@ struct RegistrationSheet: View {
                         .toggleStyle(SkydownPremiumToggleStyle(colorScheme: colorScheme))
 
                         Toggle(isOn: $viewModel.aiConsentEnabled) {
-                            Text(localized("auth.register.legal.ai", "I agree to send my AI prompts and optional attachments to Google Gemini through Firebase AI Logic or Vertex AI."))
+                            Text(localized("auth.register.legal.ai", "I agree to send my AI prompts and optional attachments to changing AI providers through the 22kydwn AI gateway (including Google Gemini, NVIDIA, Mistral, Groq, Cloudflare, OpenRouter, Zhipu)."))
                         }
                         .toggleStyle(SkydownPremiumToggleStyle(colorScheme: colorScheme))
 
@@ -274,7 +274,7 @@ private struct AIDataSharingDisclosure: View {
                 .font(.footnote.weight(.bold))
                 .foregroundColor(AppColors.text(for: colorScheme))
 
-            Text(localized("auth.register.ai_disclosure.body", "If you turn this on, 22kydwn sends your AI prompts, optional file attachments, recent conversation context, account identifier, usage metadata and AI outputs to Google Gemini through Firebase AI Logic or Vertex AI so Bot, Visuals and Agent can respond. AI stays off until you opt in, and you can turn it off later in Profile or Settings."))
+            Text(localized("auth.register.ai_disclosure.body", "If you turn this on, 22kydwn sends your AI prompts, optional file attachments, recent conversation context, account identifier, usage metadata and AI outputs to changing AI providers through the 22kydwn AI gateway (including Google Gemini, NVIDIA, Mistral, Groq, Cloudflare, OpenRouter, Zhipu) so Bot, Visuals and Agent can respond. AI stays off until you opt in, and you can turn it off later in Profile or Settings."))
                 .font(.footnote)
                 .foregroundColor(AppColors.secondaryText(for: colorScheme))
                 .fixedSize(horizontal: false, vertical: true)

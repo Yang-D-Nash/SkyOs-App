@@ -77,7 +77,10 @@ struct MerchCatalogAdminView: View {
                             }
                         }
                         if !store.readErrors.isEmpty {
-                            Button("Serverzugriffe erneut laden") { store.reloadCatalog() }
+                            SkydownBrandActionButton(title: "Serverzugriffe erneut laden", systemImage: "arrow.clockwise",
+                                                     accent: AppColors.accent(for: colorScheme), colorScheme: colorScheme,
+                                                     role: .muted) { store.reloadCatalog() }
+                                .listRowBackground(Color.clear).listRowSeparator(.hidden)
                         }
                         if !store.isCatalogReady {
                             Label("Bearbeitung pausiert – vollständige Serverdaten fehlen.", systemImage: "wifi.exclamationmark")
@@ -136,7 +139,16 @@ struct MerchCatalogAdminView: View {
             .interactiveDismissDisabled(store.isReordering || store.isImporting)
             .disabled(store.isReordering || store.isImporting)
             .overlay {
-                if store.isReordering { ProgressView("Reihenfolge wird gespeichert …").padding().background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12)) }
+                if store.isReordering {
+                    // Schwebender Status als Glas-Kapsel (iOS 26+), darunter Material – kein Kasten mit Kante.
+                    HStack(spacing: 10) {
+                        ProgressView()
+                        Text("Reihenfolge wird gespeichert …").font(.subheadline.weight(.semibold)).lineLimit(1)
+                    }
+                    .padding(.horizontal, 18).padding(.vertical, 12)
+                    .skydownGlass(in: Capsule(), interactive: false)
+                    .transition(.opacity)
+                }
             }
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
@@ -233,7 +245,8 @@ struct MerchCatalogAdminView: View {
             Button { productDraft = product } label: {
                 MerchAdminProductRow(product: product)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(SkydownTactileButtonStyle())
+            .listRowBackground(Color.clear)
             .contextMenu {
                 if product.isArchived {
                     Button("Als Entwurf wiederherstellen") {

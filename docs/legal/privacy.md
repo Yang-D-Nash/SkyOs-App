@@ -50,7 +50,7 @@ Depending on what is enabled, the repo currently integrates with or prepares for
 - Apple App Store for subscription and distribution flows
 - Shopify for catalog and commerce operations
 - Stripe and Klarna for hosted payment flows where active
-- Google Gemini through Firebase AI Logic for client-side AI text, or through Vertex AI / Genkit for server-side visual and agent execution after AI consent
+- an owner-operated AI gateway (FreeLLMAPI) for AI chat and visuals after AI consent, which forwards requests to changing AI providers (including Google Gemini/Google AI Studio, NVIDIA, Mistral, Groq, Cloudflare Workers AI, OpenRouter, Zhipu); Google Gemini through Vertex AI / Genkit as fallback and for agent execution
 - optional xAI/Grok, Manus BYOS, owner-managed Activepieces, or user-owned Activepieces/n8n workflow routes where explicitly configured for Agent/automation
 - owner-managed Activepieces workflow gateway, optional user-owned Activepieces/n8n workflows, and optional Manus BYOS
 
@@ -61,7 +61,7 @@ See the compliance register in `docs/compliance/` for the current internal view.
 
 AI, automation, or BYOS features remain off for the account until the user enables AI data sharing or configures the relevant external route. If these features are used:
 
-- AI prompts, optional file attachments, recent conversation context, account identifier, usage metadata, and AI outputs may be sent to Google Gemini through Firebase AI Logic or Vertex AI
+- AI prompts, optional file attachments, recent conversation context, account identifier, usage metadata, and AI outputs may be sent to changing AI providers through the 22kydwn AI gateway (including Google Gemini, NVIDIA, Mistral, Groq, Cloudflare, OpenRouter, Zhipu)
 - Agent or automation requests may also be sent to xAI/Grok, Manus BYOS, Activepieces, or n8n only when that route is configured and selected
 - usage may be logged for quotas, supportability, and abuse prevention
 - prompts should not contain unnecessary secrets or high-sensitivity data

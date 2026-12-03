@@ -2679,7 +2679,7 @@ struct SettingsView: View {
                             .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.compactRadius, style: .continuous))
                             .overlay(
                                 RoundedRectangle(cornerRadius: SkydownLayout.compactRadius, style: .continuous)
-                                    .stroke(AppColors.accent(for: effectiveColorScheme).opacity(0.12), lineWidth: 1)
+                                    .stroke(AppColors.hairline(for: effectiveColorScheme), lineWidth: 1)
                             )
                         }
 
@@ -2764,7 +2764,7 @@ struct SettingsView: View {
                             .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.compactRadius, style: .continuous))
                             .overlay(
                                 RoundedRectangle(cornerRadius: SkydownLayout.compactRadius, style: .continuous)
-                                    .stroke(AppColors.accent(for: effectiveColorScheme).opacity(0.12), lineWidth: 1)
+                                    .stroke(AppColors.hairline(for: effectiveColorScheme), lineWidth: 1)
                             )
                             .transition(
                                 accessibilityReduceMotion
@@ -2940,7 +2940,7 @@ struct SettingsView: View {
                             .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.compactRadius, style: .continuous))
                             .overlay(
                                 RoundedRectangle(cornerRadius: SkydownLayout.compactRadius, style: .continuous)
-                                    .stroke(AppColors.accent(for: effectiveColorScheme).opacity(0.12), lineWidth: 1)
+                                    .stroke(AppColors.hairline(for: effectiveColorScheme), lineWidth: 1)
                             )
                             }
                         }

@@ -234,26 +234,19 @@ struct MusicBadge: View {
         .skydownTactileAction()
     }
 
+    /// SKYDOWN Deep: slate link — condensed caps between a hairline capsule, no filled pill.
     private var badgeContent: some View {
         HStack(spacing: SkydownLayout.stackSpacingSubtle) {
-            Text(text)
-                .font(.caption.weight(.semibold))
+            Text(text.uppercased())
+                .font(AppTypography.sectionEyebrow).tracking(1.8)
             Image(systemName: "arrow.right")
                 .font(.caption2.weight(.bold))
         }
         .padding(.horizontal, 12)
-        .padding(.vertical, 6)
-        .background(
-            isAccent
-            ? resolvedAccent.opacity(colorScheme == .dark ? 0.13 : 0.10)
-            : AppColors.secondaryBackground(for: colorScheme)
-        )
-        .foregroundColor(
-            isAccent
-            ? resolvedAccent
-            : AppColors.secondaryText(for: colorScheme)
-        )
-        .clipShape(Capsule())
+        .padding(.vertical, 7)
+        .foregroundColor(isAccent ? resolvedAccent : AppColors.text(for: colorScheme).opacity(0.86))
+        .overlay(Capsule().stroke((isAccent ? resolvedAccent : AppColors.text(for: colorScheme)).opacity(0.22), lineWidth: 1))
+        .contentShape(Capsule())
     }
 }
 
@@ -396,7 +389,7 @@ struct NicmaUploadField: View {
                 .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.messageBubbleRadius, style: .continuous))
                 .overlay(
                     RoundedRectangle(cornerRadius: SkydownLayout.messageBubbleRadius, style: .continuous)
-                        .stroke(AppColors.accent(for: colorScheme).opacity(0.12), lineWidth: 1)
+                        .stroke(AppColors.hairline(for: colorScheme), lineWidth: 1)
                 )
         }
     }
@@ -453,7 +446,7 @@ struct NicmaSelectedFileRow: View {
         )
         .overlay(
             RoundedRectangle(cornerRadius: SkydownLayout.messageBubbleRadius, style: .continuous)
-                .stroke(AppColors.accentMystic(for: colorScheme).opacity(0.16), lineWidth: 1)
+                .stroke(AppColors.hairline(for: colorScheme), lineWidth: 1)
         )
         .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.messageBubbleRadius, style: .continuous))
     }

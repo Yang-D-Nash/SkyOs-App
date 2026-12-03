@@ -15,7 +15,7 @@ struct MerchSpatialStage: View {
                     center: UnitPoint(x: lightX, y: 0.15), startRadius: 0, endRadius: geometry.size.width * 0.9)
                 Ellipse().fill(Color.black.opacity(colorScheme == .dark ? 0.38 : 0.16))
                     .frame(width: geometry.size.width * 0.62, height: 18).blur(radius: 12).padding(.bottom, 18)
-                Ellipse().stroke(AppColors.accent(for: colorScheme).opacity(0.14), lineWidth: 1)
+                Ellipse().stroke(AppColors.hairline(for: colorScheme), lineWidth: 1)
                     .frame(width: geometry.size.width * 0.78, height: 38).padding(.bottom, 10)
             }
         }

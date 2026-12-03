@@ -1,4 +1,5 @@
 package com.nash.skyos.ui.screen
+import com.nash.skyos.ui.component.skydownHeroSource
 import com.nash.skyos.ui.component.SkydownAtmosphereWorld
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -291,6 +292,9 @@ fun MusicScreen(
                         afterListeningStage = discoveryContent,
                         listeningStage = { listening ->
                             if (artistSearch.isBlank()) {
+                                // Phase 5: die Bühne ist Quelle des Künstlerseiten-Heros.
+                                androidx.compose.foundation.layout.Box(Modifier.skydownHeroSource(
+                                    com.nash.skyos.ui.component.SkydownHeroSourceId.artistPortrait(uiState.selectedArtist))) {
                                 com.nash.skyos.ui.component.MusicListeningStage(
                                     artist = uiState.selectedArtist,
                                     spotifyUrl = musicSpotifyUrlForArtist(uiState.selectedArtist),
@@ -298,6 +302,7 @@ fun MusicScreen(
                                     fallbackImageUrl = screenHeader.musicHubImageUrl,
                                     listening = listening,
                                 )
+                                }
                             } else if (listening.requested || listening.paused || listening.failed) listening.track?.let { track ->
                                 com.nash.skyos.ui.component.MusicPreviewSongRow(track = track,
                                     artist = uiState.selectedArtist, requested = listening.requested,
@@ -445,6 +450,8 @@ private fun ArtistButtonHub(
         Column(verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingMicro)) {
             artists.forEachIndexed { index, artist ->
                 key(artist) {
+                    androidx.compose.foundation.layout.Box(Modifier.skydownHeroSource(
+                        com.nash.skyos.ui.component.SkydownHeroSourceId.artistPortrait(artist))) {
                     StaggeredArtistEinstiegRow(
                         index = index,
                         artist = artist,
@@ -458,6 +465,7 @@ private fun ArtistButtonHub(
                         selected = artist == selectedArtist,
                         onOpen = { onOpenArtist(artist) },
                     )
+                    }
                 }
             }
         }

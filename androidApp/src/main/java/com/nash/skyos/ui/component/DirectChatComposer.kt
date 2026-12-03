@@ -5,6 +5,7 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.border
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -22,6 +23,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -59,6 +61,7 @@ fun DirectChatComposer(draft: String, busy: Boolean, sending: Boolean,
         animationSpec = if (reduceMotion) snap() else tween(SkydownMotionTokens.microInteractionMillis), label = "chatSendSurface")
     val sendInk by animateColorAsState(if (canSend || sending) ink else scheme.onSurfaceVariant,
         animationSpec = if (reduceMotion) snap() else tween(SkydownMotionTokens.microInteractionMillis), label = "chatSendInk")
+    val sendInteraction = remember { MutableInteractionSource() }
     val sendingLabel = stringResource(R.string.chat_composer_sending)
     Column(Modifier.fillMaxWidth().imePadding().padding(horizontal = 16.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -68,9 +71,10 @@ fun DirectChatComposer(draft: String, busy: Boolean, sending: Boolean,
                 singleLine = false, minLines = 1, maxLines = DirectChatComposerTokens.visibleLines, cornerRadius = SkydownUiTokens.sheetHeroRadius, isError = remaining < 0,
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences))
             FilledIconButton(onClick = onSend, shape = CircleShape, modifier = Modifier.size(DirectChatComposerTokens.actionSize.dp)
+                .skydownPressable(sendInteraction, enabled = canSend)
                 .border(1.dp, scheme.primary.copy(alpha = if (canSend || sending) 0.5f else 0.12f), CircleShape)
                 .semantics { if (sending) contentDescription = sendingLabel },
-                enabled = canSend, colors = IconButtonDefaults.filledIconButtonColors(containerColor = sendSurface, contentColor = sendInk,
+                enabled = canSend, interactionSource = sendInteraction, colors = IconButtonDefaults.filledIconButtonColors(containerColor = sendSurface, contentColor = sendInk,
                     disabledContainerColor = sendSurface, disabledContentColor = sendInk)) {
                 if (sending) SkydownLottieAccent(SkydownLottieCue.Pending, sendInk,
                     Modifier.size(DirectChatComposerTokens.activitySize.dp))

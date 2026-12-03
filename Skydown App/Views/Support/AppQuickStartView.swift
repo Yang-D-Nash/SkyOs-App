@@ -15,6 +15,8 @@ struct AppQuickStartEntry: View {
 struct AppQuickStartView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.colorScheme) private var colorScheme
+    private var accent: Color { AppColors.accent(for: colorScheme) }
     @State private var page = 0
     @State private var started = false
     @State private var readingAll = false
@@ -39,28 +41,28 @@ struct AppQuickStartView: View {
                 if !started && !entries.isEmpty {
                     ScrollView {
                         VStack(alignment: .leading, spacing: 16) {
-                            Text("Wie möchtest du starten?").font(.largeTitle.bold()).accessibilityAddTraits(.isHeader)
-                            Text("Lass dir die App erklären oder probiere KI, Agent und Workflows mit Beispielen aus. Alles ist freiwillig.")
+                            Text("Wie möchtest du starten?").font(AppTypography.workspaceTitle).lineLimit(1).minimumScaleFactor(0.8).accessibilityAddTraits(.isHeader)
+                            Text("Lass dir die App erklären oder übe den KI-Chat mit Beispielen. Alles ist freiwillig.")
                             DisclosureGroup(isExpanded: $showPractice) {
                                 VStack(alignment: .leading, spacing: 12) {
-                                    Text("6 kurze Schritte mit markierten Schaltflächen und eigenen Übungsfeldern. Es wird nichts gesendet oder ausgeführt.").font(.subheadline)
+                                    Text("3 kurze Übungen im KI-Chat. Es wird nichts gesendet oder ausgeführt.").font(.subheadline)
                                     TourPracticePreview()
-                                    Text("Die interaktive Tour wechselt Ansichten. Sichere vorher ungesendete Texte und Anhänge.")
+                                    Text("Die Tour öffnet den KI-Bereich. Sichere vorher ungesendete Texte und Anhänge.")
                                         .font(.caption).foregroundStyle(.secondary)
-                                    Button("KI, Agent & Workflows üben") { dismiss(); GuidedToolsTour.shared.start() }
-                                        .buttonStyle(.borderedProminent).frame(minHeight: 44)
+                                    SkydownBrandActionButton(title: "Den KI-Chat üben", systemImage: "sparkles", accent: accent,
+                                        colorScheme: colorScheme) { dismiss(); GuidedToolsTour.shared.start() }
                                 }.padding(.top, 12)
                             } label: {
                                 Label(showPractice ? "KI-Übung einklappen" : "KI-Übung ansehen", systemImage: "sparkles")
                                     .frame(minHeight: 44)
                             }
-                            Divider()
                             Text("In Ruhe nachlesen").font(.headline).accessibilityAddTraits(.isHeader)
-                            Button("Alle Themen der Reihe nach lesen") { page = 0; readingAll = true; started = true }
-                                .frame(minHeight: 44)
+                            SkydownBrandActionButton(title: "Alle Themen der Reihe nach lesen", systemImage: "book", accent: accent,
+                                colorScheme: colorScheme, role: .muted) { page = 0; readingAll = true; started = true }
                             Text("Oder wähle direkt, was dich interessiert:").font(.subheadline)
                             TextField("Thema suchen", text: $query)
-                                .textFieldStyle(.roundedBorder).textInputAutocapitalization(.never)
+                                .padding(.horizontal, 14).frame(minHeight: 48).textInputAutocapitalization(.never)
+                                .background(AppColors.secondaryText(for: colorScheme).opacity(0.10), in: Capsule())
                                 .focused($searchFocused).submitLabel(.search).onSubmit { searchFocused = false }
                                 .autocorrectionDisabled().accessibilityLabel("Thema suchen")
                                 .onChange(of: query) { _, value in query = String(value.prefix(120)) }
@@ -83,9 +85,9 @@ struct AppQuickStartView: View {
                                         Spacer(minLength: 8)
                                         Image(systemName: "chevron.right").accessibilityHidden(true)
                                     }.frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
-                                        .padding(12).background(.thinMaterial, in: RoundedRectangle(cornerRadius: 16))
+                                        .padding(.vertical, 6).contentShape(Rectangle())
                                 }
-                                .buttonStyle(.plain)
+                                .buttonStyle(SkydownTactileButtonStyle())
                             }
                         }
                     }
@@ -94,13 +96,12 @@ struct AppQuickStartView: View {
                     Text(readingAll ? "\(readingPage + 1) von \(entries.count) · \(entries[readingPage].category)" : entries[readingPage].category)
                         .font(.subheadline).foregroundStyle(.secondary)
                     if readingAll {
-                        ProgressView(value: Double(readingPage + 1), total: Double(entries.count))
-                            .accessibilityLabel("Fortschritt").accessibilityValue("Schritt \(readingPage + 1) von \(entries.count)")
+                        TourProgressLine(value: CGFloat(readingPage + 1) / CGFloat(max(entries.count, 1)))
                     }
                     ScrollView {
                         VStack(alignment: .leading, spacing: 20) {
                             TourTopicIcon(topic: entries[readingPage].id)
-                            Text(entries[readingPage].question).font(.largeTitle.bold()).accessibilityAddTraits(.isHeader)
+                            Text(entries[readingPage].question).font(AppTypography.workspaceTitle).accessibilityAddTraits(.isHeader)
                             Text(entries[readingPage].answer).font(.body).textSelection(.enabled)
                         }.frame(maxWidth: .infinity, alignment: .leading)
                             .transition(.opacity)
@@ -108,17 +109,18 @@ struct AppQuickStartView: View {
                     Text("Optional, jederzeit erneut aufrufbar. Keine KI-Anfrage und kein Kauf durch diese Tour.")
                         .font(.caption).foregroundStyle(.secondary)
                     if readingAll {
-                        Button("Alle Themen") { started = false }.frame(minHeight: 44)
-                        HStack {
-                            Button("Zurück") { page = readingPage - 1 }.disabled(readingPage == 0)
-                            Spacer()
-                            Button(readingPage == entries.count - 1 ? "Zur Themenauswahl" : "Nächstes Thema") {
+                        HStack(spacing: 12) {
+                            SkydownBrandActionButton(title: "", systemImage: "chevron.backward", accent: accent, colorScheme: colorScheme,
+                                role: .muted, isEnabled: readingPage > 0, expandToFullWidth: false) { page = readingPage - 1 }
+                                .accessibilityLabel("Zurück")
+                            SkydownBrandActionButton(title: readingPage == entries.count - 1 ? "Zur Themenauswahl" : "Nächstes Thema",
+                                accent: accent, colorScheme: colorScheme) {
                                 if readingPage == entries.count - 1 { started = false } else { page = readingPage + 1 }
-                            }.buttonStyle(.borderedProminent)
-                        }.frame(minHeight: 44)
+                            }
+                        }
+                        SkydownBrandActionButton(title: "Alle Themen", accent: accent, colorScheme: colorScheme, role: .muted) { started = false }
                     } else {
-                        Button("Zur Themenauswahl") { started = false }
-                            .buttonStyle(.borderedProminent).frame(minHeight: 44)
+                        SkydownBrandActionButton(title: "Zur Themenauswahl", accent: accent, colorScheme: colorScheme) { started = false }
                     }
                 }
             }.padding(24)

@@ -149,7 +149,9 @@ fun ProjectInquiryDraftDialog(onDismiss: () -> Unit) {
                     ProjectDraftField(R.string.project_draft_email, draft.email, editable) { draft = draft.copy(email = it) }
                     Text(stringResource(R.string.project_draft_limits), style = MaterialTheme.typography.bodySmall)
                     if (!withinLimits) Text(stringResource(R.string.project_draft_too_long), color = MaterialTheme.colorScheme.error)
-                    Button(
+                    com.nash.skyos.ui.component.BrandActionButton(
+                        text = stringResource(R.string.project_draft_save),
+                        accent = MaterialTheme.colorScheme.primary, isLoading = busy, maxLines = 1,
                         modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("project.draft.save"),
                         enabled = editable && changed && withinLimits,
                         onClick = {
@@ -170,7 +172,7 @@ fun ProjectInquiryDraftDialog(onDismiss: () -> Unit) {
                                 finally { busy = false }
                             }
                         },
-                    ) { Text(stringResource(R.string.project_draft_save)) }
+                    )
                     if (saved && !changed) Text(stringResource(R.string.project_draft_saved))
                     if (hasStoredDraft && !locked) TextButton(
                         enabled = editable,

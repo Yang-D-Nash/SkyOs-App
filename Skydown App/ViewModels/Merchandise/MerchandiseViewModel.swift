@@ -865,52 +865,31 @@ final class HomeViewModel: ObservableObject {
         !(track.externalURL ?? "").isEmpty
     }
 
+    // Performance (03.12., Time Profiler): formatters were created anew on every sort comparison.
+    // Built once now; parsing rules and order are unchanged.
+    private static let isoFractionalFormatter: ISO8601DateFormatter = {
+        let formatter = ISO8601DateFormatter()
+        formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        return formatter
+    }()
+    private static let isoFormatter = ISO8601DateFormatter()
+    private static let releaseDateFormatters: [DateFormatter] = ["yyyy-MM-dd", "yyyy-MM", "yyyy"].map { format in
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.timeZone = TimeZone(secondsFromGMT: 0)
+        formatter.dateFormat = format
+        return formatter
+    }
+
     private func parsedTrackReleaseDate(_ value: String?) -> Date? {
         guard let rawValue = value?.trimmingCharacters(in: .whitespacesAndNewlines), !rawValue.isEmpty else {
             return nil
         }
-
-        let isoFormatter = ISO8601DateFormatter()
-        isoFormatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
-        if let date = isoFormatter.date(from: rawValue) {
-            return date
+        if let date = Self.isoFractionalFormatter.date(from: rawValue) { return date }
+        if let date = Self.isoFormatter.date(from: rawValue) { return date }
+        for formatter in Self.releaseDateFormatters {
+            if let date = formatter.date(from: rawValue) { return date }
         }
-
-        let fallbackISOFormatter = ISO8601DateFormatter()
-        if let date = fallbackISOFormatter.date(from: rawValue) {
-            return date
-        }
-
-        let formatters: [DateFormatter] = [
-            {
-                let formatter = DateFormatter()
-                formatter.locale = Locale(identifier: "en_US_POSIX")
-                formatter.timeZone = TimeZone(secondsFromGMT: 0)
-                formatter.dateFormat = "yyyy-MM-dd"
-                return formatter
-            }(),
-            {
-                let formatter = DateFormatter()
-                formatter.locale = Locale(identifier: "en_US_POSIX")
-                formatter.timeZone = TimeZone(secondsFromGMT: 0)
-                formatter.dateFormat = "yyyy-MM"
-                return formatter
-            }(),
-            {
-                let formatter = DateFormatter()
-                formatter.locale = Locale(identifier: "en_US_POSIX")
-                formatter.timeZone = TimeZone(secondsFromGMT: 0)
-                formatter.dateFormat = "yyyy"
-                return formatter
-            }()
-        ]
-
-        for formatter in formatters {
-            if let date = formatter.date(from: rawValue) {
-                return date
-            }
-        }
-
         return nil
     }
 

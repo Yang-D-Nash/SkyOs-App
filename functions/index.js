@@ -11,7 +11,7 @@ const {onMessagePublished} = require("firebase-functions/v2/pubsub");
 const {onSchedule} = require("firebase-functions/v2/scheduler");
 const {enableFirebaseTelemetry} = require("@genkit-ai/firebase");
 const {onCall, onRequest, HttpsError} = require("firebase-functions/v2/https");
-const {defineSecret} = require("firebase-functions/params");
+const {defineSecret, defineString} = require("firebase-functions/params");
 const {genkit, z} = require("genkit");
 const {vertexAI} = require("@genkit-ai/google-genai");
 const nodemailer = require("nodemailer");
@@ -176,6 +176,12 @@ const manusApiKey = defineSecret("MANUS_API_KEY");
 const xaiApiKey = defineSecret("XAI_API_KEY");
 const agentRunCallbackSecret = defineSecret("AGENT_RUN_CALLBACK_SECRET");
 const workflowApiSecret = defineSecret("SKYOS_WORKFLOW_SECRET");
+// FreeLLMAPI (self-hosted, OpenAI-compatible): when URL + key are set, the bot chat uses it instead of Vertex.
+const freeLlmApiKey = defineSecret("FREELLMAPI_API_KEY");
+const freeLlmBaseUrl = defineString("FREELLMAPI_BASE_URL", {default: ""});
+const {generateFreeLlmText, freeLlmConfigured} = require("./src/security/freellmapi-text-transport");
+const {generateFreeLlmImage} = require("./src/security/freellmapi-image-transport");
+const {runFreeLlmAgent} = require("./src/security/freellmapi-agent-route");
 const IOS_APP_BUNDLE_ID = nonEmptyString(process.env.SKYOS_IOS_APP_BUNDLE_ID) || "com.skydown.ios";
 const APP_REQUESTS_COLLECTION = "appRequests";
 const APP_REQUEST_KINDS = Object.freeze({
@@ -9227,8 +9233,25 @@ async function generateTextWithModel({
   prompt,
   temperature,
   maxOutputTokens,
+  useFreeLlm = false,
   onChunk = null,
 }) {
+  const freeLlm = {baseUrl: freeLlmBaseUrl.value(), apiKey: freeLlmApiKey.value()};
+  if (useFreeLlm && freeLlmConfigured(freeLlm)) {
+    // The gateway picks a different provider per call; retry once while nothing has reached the user yet.
+    let delivered = false;
+    const relay = onChunk ? async (chunk) => { delivered = true; await onChunk(chunk); } : null;
+    for (let attempt = 1; attempt <= 2; attempt += 1) {
+      try {
+        return await generateFreeLlmText({...freeLlm, prompt, maxOutputTokens, temperature, onChunk: relay});
+      } catch (error) {
+        logger.warn("FreeLLMAPI text route failed.", {attempt,
+          reason: error instanceof Error ? error.message : "unknown"});
+        if (delivered || attempt === 2) break;
+      }
+    }
+    throw new HttpsError("unavailable", "Der 22kydwn Bot ist gerade nicht erreichbar. Bitte gleich noch einmal versuchen.");
+  }
   let bounded;
   try { bounded = boundedTextRequest({modelName, prompt, maxOutputTokens}); }
   catch (error) { throw presentTextRouteError(error, HttpsError); }
@@ -9247,6 +9270,7 @@ async function generateAiTextReply({
   runtimeSettings,
   usage,
   auth,
+  useFreeLlm = false,
   onChunk = null,
 }) {
   const [promptSettings, publishedOwnerFaqKnowledge, publishedOwnerInspiration] = await Promise.all([
@@ -9317,6 +9341,7 @@ async function generateAiTextReply({
       prompt: requestPrompt,
       temperature: textConfig.temperature,
       maxOutputTokens: textConfig.maxOutputTokens,
+      useFreeLlm,
       onChunk,
     });
   } catch (error) {
@@ -9328,6 +9353,7 @@ async function generateAiTextReply({
       prompt: requestPrompt,
       temperature: textConfig.temperature,
       maxOutputTokens: textConfig.maxOutputTokens,
+      useFreeLlm,
     });
     resolvedSelectedModel = fallbackModel;
     fallbackActivated = true;
@@ -9354,7 +9380,7 @@ async function generateAiTextReply({
       topic: faqRoute.topic?.key || "",
       runtimeSettings,
       model: resolvedSelectedModel,
-      provider: "google_vertex",
+      provider: useFreeLlm ? "freellmapi" : "google_vertex",
       fallbackActivated,
       fallbackReason: botRuntime.fallbackPolicy.exposeFallbackReason ? fallbackReason : "",
       responseLimited: textConfig.responseLimited,
@@ -9370,10 +9396,35 @@ async function generateAiTextReply({
   };
 }
 
-async function generateAiVisualResult(prompt, runtimeSettings, usage, selectedModel = "") {
+async function generateAiVisualResult(prompt, runtimeSettings, usage, selectedModel = "", useFreeLlm = false) {
   const promptSettings = await loadAiPromptSettings();
   const botRuntime = runtimeSettings.bot;
   const assetContext = composeAssetLibraryPromptContext(promptSettings);
+  if (useFreeLlm) {
+    let image;
+    try {
+      image = await generateFreeLlmImage({baseUrl: freeLlmBaseUrl.value(), apiKey: freeLlmApiKey.value(),
+        prompt: composeVisualImageOnlyPrompt(prompt, promptSettings.visualInstruction, assetContext)});
+    } catch (error) {
+      logger.warn("FreeLLMAPI image route failed.", {reason: error instanceof Error ? error.message : "unknown"});
+      throw new HttpsError("unavailable", "Der Visual-Server ist gerade nicht erreichbar. Bitte gleich noch einmal versuchen.");
+    }
+    return {
+      text: "Visual generiert.",
+      ...image,
+      decision: buildBotDecision({
+        state: "complete",
+        route: "visual",
+        routeReason: "Visual ueber das FreeLLMAPI-Gateway erzeugt.",
+        summary: "Visual ueber den kostenlosen Bildpfad erzeugt.",
+        runtimeSettings,
+        model: "auto",
+        provider: "freellmapi",
+        diagnostics: [`promptVersion=${botRuntime.promptVersion}`],
+        role: usage.role || USER_ROLES.user,
+      }),
+    };
+  }
   const primaryModel = nonEmptyString(selectedModel) || botRuntime.modelPolicy.visualPrimaryModel;
   const fallbackModel = botRuntime.modelPolicy.visualFallbackModel;
   const primaryResult = await generateAiVisualWithRetries({
@@ -14387,6 +14438,7 @@ exports.getAiProfitDashboard = onCall({
 exports.generateAiText = onCall({
   region: "us-central1",
   timeoutSeconds: 60,
+  secrets: [freeLlmApiKey],
 }, async (request, response) => {
   await assertCallableSecurity(request, "generateAiText");
   await assertAccountWritesAllowed(request.auth?.uid);
@@ -14406,10 +14458,15 @@ exports.generateAiText = onCall({
   );
   const aiLevel = normalizeAiExperienceLevel(input.aiLevel);
   const selectedModel = resolveAiTextModelForLevel(aiLevel, runtimeSettings);
+  // Owner decision 2026-12-03: when the owner's FreeLLMAPI gateway is configured, ALL bot chats use it.
+  // Gemini API free tiers must not serve EEA end users: the gateway must not route to Google AI Studio.
+  // The free route costs nothing, so the shared 2-EUR text budget does not apply; per-user quotas still do.
+  const freeLlmActive = freeLlmConfigured({baseUrl: freeLlmBaseUrl.value(), apiKey: freeLlmApiKey.value()});
   const {usage, result: textResult} = await runAuthorizedAiText({
     authorize: () => authorizeAiUsage({
       auth: request.auth,
       kind: AI_USAGE_KINDS.text,
+      // Plan routing only knows google_vertex; the FreeLLMAPI route keeps that policy key, without a cost reservation.
       provider: "google_vertex",
       model: selectedModel,
       eventType: "bot_text_generation",
@@ -14419,9 +14476,9 @@ exports.generateAiText = onCall({
       resultType: "text",
       requestWeight: aiLevelRequestWeightMultiplier(aiLevel),
       aiLevel,
-      estimatedCostMicros: TEXT_ROUTE_RESERVATION,
+      estimatedCostMicros: freeLlmActive ? 0 : TEXT_ROUTE_RESERVATION,
       estimateCurrency: "EUR",
-      boundedTextRoute: true,
+      boundedTextRoute: !freeLlmActive,
       requestId: nonEmptyString(request.data?.requestId) || "",
       }),
     generate: (usage) => generateAiTextReply({
@@ -14432,6 +14489,7 @@ exports.generateAiText = onCall({
       runtimeSettings,
       usage,
       auth: request.auth,
+      useFreeLlm: freeLlmActive,
       onChunk: request.acceptsStreaming ? (chunk) => deliverAiTextChunk(response, chunk) : null,
     }),
   });
@@ -14460,6 +14518,7 @@ exports.generateAiText = onCall({
 exports.generateAiVisual = onCall({
   region: "us-central1",
   timeoutSeconds: 120,
+  secrets: [freeLlmApiKey],
 }, async (request) => {
   await assertCallableSecurity(request, "generateAiVisual");
   await assertAccountWritesAllowed(request.auth?.uid);
@@ -14482,6 +14541,9 @@ exports.generateAiVisual = onCall({
   );
   const aiLevel = normalizeAiExperienceLevel(input.aiLevel);
   const selectedModel = resolveAiVisualModelForLevel(aiLevel, runtimeSettings);
+  // Owner decision 2026-12-03: with the FreeLLMAPI gateway configured, visuals use its free image models
+  // (no paid Vertex fallback). Per-user quotas and burst limits still apply.
+  const freeLlmActive = freeLlmConfigured({baseUrl: freeLlmBaseUrl.value(), apiKey: freeLlmApiKey.value()});
   try {
     const usage = await authorizeAiUsage({
       auth: request.auth,
@@ -14495,10 +14557,10 @@ exports.generateAiVisual = onCall({
       resultType: "image",
       requestWeight: 2 * aiLevelRequestWeightMultiplier(aiLevel),
       aiLevel,
-      estimatedCostMicros: 95_000,
+      estimatedCostMicros: freeLlmActive ? 0 : 95_000,
       requestId: nonEmptyString(request.data?.requestId) || "",
     });
-    const visual = await generateAiVisualResult(input.prompt, runtimeSettings, usage, selectedModel);
+    const visual = await generateAiVisualResult(input.prompt, runtimeSettings, usage, selectedModel, freeLlmActive);
 
     return {
       ...visual,
@@ -16463,7 +16525,7 @@ exports.validateManusApiKey = onCall({
 exports.skydownAgent = onCall({
   region: "us-central1",
   timeoutSeconds: 90,
-  secrets: [manusApiKey, xaiApiKey],
+  secrets: [manusApiKey, xaiApiKey, freeLlmApiKey],
 }, async (request) => {
   await assertCallableSecurity(request, "skydownAgent");
   await assertAccountWritesAllowed(request.auth?.uid);
@@ -16487,6 +16549,10 @@ exports.skydownAgent = onCall({
   const aiLevel = normalizeAiExperienceLevel(agentInput.aiLevel);
   const authorizationProvider = runtimeSettings.agentProvider;
   const authorizationModel = resolveAiAgentModelForProvider(authorizationProvider, runtimeSettings);
+  // Owner decision 2026-12-03: with the FreeLLMAPI gateway configured, the agent answers over it like the bot
+  // chat (free, no paid Grok/Gemini fallback). A user-selected Manus (BYOS key) keeps its own route.
+  const freeLlmAgentActive = runtimeSettings.agentProvider !== AI_AGENT_PROVIDERS.manus &&
+    freeLlmConfigured({baseUrl: freeLlmBaseUrl.value(), apiKey: freeLlmApiKey.value()});
   const usage = await authorizeAiUsage({
     auth: request.auth,
     kind: AI_USAGE_KINDS.agent,
@@ -16499,7 +16565,7 @@ exports.skydownAgent = onCall({
     resultType: agentInput.executeAutomation ? "workflow" : "text",
     requestWeight: (agentInput.executeAutomation ? 3 : 2) * aiLevelRequestWeightMultiplier(aiLevel),
     aiLevel,
-    estimatedCostMicros: agentInput.executeAutomation ? 260_000 : 110_000,
+    estimatedCostMicros: freeLlmAgentActive ? 0 : (agentInput.executeAutomation ? 260_000 : 110_000),
     requestId: nonEmptyString(request.data?.requestId) || "",
   });
   const promptSettings = await loadAiPromptSettings();
@@ -17071,6 +17137,28 @@ exports.skydownAgent = onCall({
       } else {
         throw error;
       }
+    }
+  }
+
+  if (!reply && freeLlmAgentActive) {
+    try {
+      reply = await runFreeLlmAgent({
+        baseUrl: freeLlmBaseUrl.value(),
+        apiKey: freeLlmApiKey.value(),
+        chat: buildGrokChatMessages({
+          systemInstruction: effectiveAgentSystemInstruction,
+          workspaceContext: workspaceContextForLlm,
+          history: agentInput.history,
+          prompt: agentInput.prompt,
+          mode: llmMode,
+          attachmentSummary: nonEmptyString(agentInput.attachmentSummary) || "",
+        }),
+        logger,
+      });
+      agentProvider = "freellmapi";
+    } catch (error) {
+      logger.warn("FreeLLMAPI agent route exhausted.", {reason: error?.reason || "unknown"});
+      throw new HttpsError("unavailable", "Der 22kydwn Agent ist gerade nicht erreichbar. Bitte gleich noch einmal versuchen.");
     }
   }
 

@@ -1,4 +1,6 @@
 package com.nash.skyos.ui.screen
+import com.nash.skyos.ui.component.rememberSkydownSheetState
+import androidx.compose.ui.draw.shadow
 import com.skydown.shared.model.isPlatformOwner
 
 import android.app.Application
@@ -72,7 +74,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.ui.unit.sp
 import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
@@ -141,6 +142,9 @@ import com.nash.skyos.ui.component.BrandPreviewFrame
 import com.nash.skyos.ui.component.BrandStatusChip
 import com.nash.skyos.ui.component.ExternalVideoWebPlayer
 import com.nash.skyos.ui.component.OriginalVideoViewerDialog
+import com.nash.skyos.ui.component.SkydownHeroRegistry
+import com.nash.skyos.ui.component.SkydownHeroSourceId
+import com.nash.skyos.ui.component.skydownHeroSource
 import com.nash.skyos.ui.component.SkydownHapticKind
 import com.nash.skyos.ui.component.SkydownCard
 import com.nash.skyos.ui.component.SkydownMotionTokens
@@ -241,6 +245,7 @@ fun HomeScreen(
     val keyboardController = LocalSoftwareKeyboardController.current
     val mediaContext = remember(context) { context.mediaAttributionContext() }
     var inAppOriginalVideoUrl by rememberSaveable { mutableStateOf<String?>(null) }
+    val homeHeroRegistry = remember { SkydownHeroRegistry() }
     val defaultOriginalVideoTitle = stringResource(R.string.video_label_original)
     var inAppOriginalVideoTitle by rememberSaveable { mutableStateOf(defaultOriginalVideoTitle) }
     val musicPreview = com.nash.skyos.ui.component.rememberMusicPreviewSession()
@@ -510,6 +515,7 @@ fun HomeScreen(
                     secondaryAlpha = 0.012f,
                 ),
         ) {
+            com.nash.skyos.ui.component.SkydownBrandWatermark()
             BoxWithConstraints(
                 modifier = Modifier.fillMaxSize(),
             ) {
@@ -614,6 +620,7 @@ fun HomeScreen(
                                 color = homeMediaColorScheme.onSurfaceVariant,
                             )
                         HomeMediaCluster(
+                            heroRegistry = homeHeroRegistry,
                             uiState = uiState,
                             showVideo = homeVideoSelected,
                             onSelectVideo = { next ->
@@ -850,6 +857,8 @@ fun HomeScreen(
                     url = url,
                     title = inAppOriginalVideoTitle,
                     onDismiss = { inAppOriginalVideoUrl = null },
+                    heroId = SkydownHeroSourceId.homeFeaturedVideo,
+                    heroRegistry = homeHeroRegistry,
                 )
             }
 
@@ -864,7 +873,7 @@ fun HomeScreen(
                         if (activeProductivitySheet == "reminder") reminderTitleDraft = ""
                         activeProductivitySheet = null
                     } },
-                    sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true,
+                    sheetState = rememberSkydownSheetState(skipPartiallyExpanded = true,
                         confirmValueChange = { it != androidx.compose.material3.SheetValue.Hidden || (!viewModel.reminderCreationState.value.saving && !viewModel.captureState.value.saving) }),
                     shape = skydownPremiumSheetShape(),
                     containerColor = skydownPremiumSheetContainerColor(),
@@ -1203,7 +1212,7 @@ fun HomeScreen(
                 val sheet = founderBriefingSheet ?: return@Box
                 ModalBottomSheet(
                     onDismissRequest = { founderBriefingSheet = null },
-                    sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+                    sheetState = rememberSkydownSheetState(skipPartiallyExpanded = true),
                     shape = skydownPremiumSheetShape(),
                     containerColor = skydownPremiumSheetContainerColor(),
                     contentColor = skydownPremiumSheetContentColor(),
@@ -2303,6 +2312,7 @@ private fun HomeMediaCluster(
     onOpenSpotify: (com.skydown.shared.model.Track) -> Unit,
     onOpenVideoHub: (FeaturedVideoHighlight) -> Unit,
     onOpenOriginal: (FeaturedVideoHighlight) -> Unit,
+    heroRegistry: SkydownHeroRegistry? = null,
 ) {
     Column(
         verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingCompact),
@@ -2310,14 +2320,16 @@ private fun HomeMediaCluster(
         HomeMediaSelection(showVideo, onSelectVideo)
         if (showVideo) {
             com.nash.skyos.ui.component.ActiveMusicPreviewTransport()
-            HomeLatestVideoCard(
-                uiState = uiState,
-                isPlaying = isVideoPlaying,
-                player = player,
-                onPlayToggle = onPlayVideoToggle,
-                onOpenVideoHub = onOpenVideoHub,
-                onOpenOriginal = onOpenOriginal,
-            )
+            Box(Modifier.skydownHeroSource(SkydownHeroSourceId.homeFeaturedVideo, heroRegistry)) {
+                HomeLatestVideoCard(
+                    uiState = uiState,
+                    isPlaying = isVideoPlaying,
+                    player = player,
+                    onPlayToggle = onPlayVideoToggle,
+                    onOpenVideoHub = onOpenVideoHub,
+                    onOpenOriginal = onOpenOriginal,
+                )
+            }
         } else {
         HomeReleasePlaybackCompanion(
             uiState = uiState,
@@ -2465,13 +2477,16 @@ private fun HomeReleasePlaybackCompanion(
             return@Column
         }
 
+        // Release als Bühne: großes Cover, Titel in Bodoni (wie iOS).
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingRelaxed),
-            verticalAlignment = Alignment.Top,
+            horizontalArrangement = Arrangement.spacedBy(18.dp),
+            verticalAlignment = Alignment.Bottom,
         ) {
             Box(
-                modifier = Modifier.size(52.dp).clip(RoundedCornerShape(SkydownUiTokens.compactRadius))
+                modifier = Modifier.size(HomeReleaseStageTokens.coverSize)
+                    .shadow(18.dp, RoundedCornerShape(SkydownUiTokens.compactRadius))
+                    .clip(RoundedCornerShape(SkydownUiTokens.compactRadius))
                     .background(colorScheme.surfaceVariant),
                 contentAlignment = Alignment.Center,
             ) {
@@ -2499,14 +2514,10 @@ private fun HomeReleasePlaybackCompanion(
                 modifier = Modifier.weight(1f),
                 verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingDense),
             ) {
+                Text(text = track.trackName, style = HomeReleaseTitleStyle, color = colorScheme.onSurface)
                 Text(
-                    text = track.trackName,
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.SemiBold,
-                )
-                Text(
-                    text = track.artistName?.takeIf { it.isNotBlank() } ?: "—",
-                    style = MaterialTheme.typography.bodySmall,
+                    text = (track.artistName?.takeIf { it.isNotBlank() } ?: "—").uppercase(),
+                    style = com.nash.skyos.ui.theme.SkydownSectionEyebrowTextStyle,
                     color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.74f),
                 )
                 val metadata = homeReleaseLine(track.collectionName, track.releaseDate)
@@ -2539,8 +2550,7 @@ private fun HomeReleasePlaybackCompanion(
                     onClick = { onPlayToggle(track) },
                     modifier = Modifier.heightIn(min = 48.dp).testTag("home.release.preview"),
                 ) {
-                    Icon(if (isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
-                        contentDescription = null, tint = colorScheme.onSurface)
+                    HomeReleasePlayCircle(playing = isPlaying, loading = loading, failed = failed)
                     Spacer(Modifier.width(8.dp))
                     Text(stringResource(when {
                         loading -> R.string.music_player_pause

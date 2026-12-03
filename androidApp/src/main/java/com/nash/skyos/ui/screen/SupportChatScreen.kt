@@ -13,6 +13,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -26,10 +29,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.nash.skyos.R
+import com.nash.skyos.ui.component.BrandActionButton
+import com.nash.skyos.ui.component.SkydownUiTokens
 import com.nash.skyos.ui.component.DirectChatMessageBubble
 import com.nash.skyos.ui.component.DirectChatComposer
 import com.nash.skyos.ui.component.SupportInboxHeader
@@ -89,10 +96,28 @@ fun SupportChatScreen(model: SupportChatViewModel, mode: String, uid: String,
             LazyColumn(Modifier.weight(1f).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 item { SupportInboxHeader(queue = mode == "queue", assigned = mode == "assigned", compact = state.items.isNotEmpty()) }
                 item {
-                    TextButton(onClick = { context.startActivity(Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:skydownent@gmail.com"))) }) { Text("Alternativ per E-Mail kontaktieren") }
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        TextButton(onClick = model::load, enabled = !state.busy) { Text("Aktualisieren") }
-                        if (mode == "listMine") TextButton(onClick = { composing = true }, enabled = !state.busy) { Text("Neue Anfrage") }
+                    Column(verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingCompact)) {
+                        val accent = MaterialTheme.colorScheme.primary
+                        if (mode == "listMine") {
+                            BrandActionButton(
+                                text = stringResource(R.string.support_inbox_new_request),
+                                onClick = { composing = true },
+                                accent = accent, icon = Icons.Default.Edit, enabled = !state.busy,
+                                modifier = Modifier.fillMaxWidth(),
+                            )
+                        }
+                        BrandActionButton(
+                            text = stringResource(R.string.common_refresh),
+                            onClick = model::load,
+                            accent = accent, icon = Icons.Default.Refresh, filled = false,
+                            enabled = !state.busy, isLoading = state.busy && !state.loaded,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                        TextButton(
+                            onClick = { context.startActivity(Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:skydownent@gmail.com"))) },
+                            modifier = Modifier.fillMaxWidth(),
+                            enabled = !state.busy,
+                        ) { Text("Alternativ per E-Mail kontaktieren") }
                     }
                 }
                 if (state.busy || state.error != null) item("support.feedback") {

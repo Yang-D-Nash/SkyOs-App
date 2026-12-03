@@ -76,6 +76,8 @@ struct HomeViewContent: View {
     @State private var sheetPresentation = SkydownQueuedPresentation<HomePresentedSheet>()
     @State private var fullscreenVideoTarget: HomeFullscreenVideoTarget?
     @State private var originalVideoViewerTarget: HomeOriginalVideoViewerTarget?
+    @Namespace private var heroNamespace
+    @State private var heroSourceID: String?
     @State private var hasLoadedInitialHomeContent = false
     @State private var homeComposition = HomeCompositionState()
     @State private var isQuickActionCoolingDown = false
@@ -209,10 +211,13 @@ struct HomeViewContent: View {
                                         onOpenVideoHub: openVideoHubFromMediaCluster(video:),
                                         onOpenOriginal: openOriginalFromMediaCluster(video:)
                                     )
+                                    .skydownHeroScope(heroNamespace)
                                     .id("home.media")
                                     .homeReveal(3)
                                 }
 
+                                // Phase 8: Chats, Bereich und Welt als eine Zeilengruppe – eine Linie zwischen den Zeilen, kein Doppelstrich.
+                                VStack(alignment: .leading, spacing: 0) {
                                 if let onOpenChats {
                                     HomeChatEntry(colorScheme: colorScheme, action: onOpenChats)
                                 }
@@ -279,25 +284,16 @@ struct HomeViewContent: View {
                                             else { openReleaseSection() }
                                         })
                                 }
+                                }
                             }
-                            .background {
-                                LinearGradient(
-                                    colors: [
-                                        AppColors.accent(for: colorScheme).opacity(0.026),
-                                        AppColors.accentMystic(for: colorScheme).opacity(0.016),
-                                        AppColors.accentHighlight(for: colorScheme).opacity(0.012),
-                                        AppColors.primaryBackground(for: colorScheme)
-                                    ],
-                                    startPoint: .top,
-                                    endPoint: .bottom
-                                )
-                            }
+                            // Keine eigene Hintergrundfläche: ein durchgehender Raum, keine Kante zwischen Hero und Inhalt.
 
                         }
                         .frame(maxWidth: contentWidth, alignment: .leading)
                         .padding(.horizontal, layout.horizontalPadding)
                         .padding(.top, 0)
-                        .padding(.bottom, SkydownLayout.screenBottomPadding)
+                        // Letzte Zeile endet frei über der Zeitleiste statt halb darunter (Owner 03.12.).
+                        .padding(.bottom, SkydownLayout.screenBottomPadding + SkydownLayout.reelClearance)
                         .frame(maxWidth: .infinity)
                     }
                 }
@@ -321,6 +317,8 @@ struct HomeViewContent: View {
                             (briefingStore.feedbackStyle == .error ? .failure : .idle)
                     )
                 }
+                // Ruhiges SKYDOWN-Wasserzeichen über der Atmosphäre, unter dem Inhalt.
+                .overlay { SkydownBrandWatermark(colorScheme: colorScheme) }
                 .ignoresSafeArea()
             }
             .navigationTitle("22kydwn")
@@ -337,19 +335,11 @@ struct HomeViewContent: View {
                         .accessibilityHint("Öffnet deine persönlichen Gespräche und Kontaktanfragen")
                     }
                     if let onOpenWorkflow {
-                        SkydownBrandActionButton(
-                            title: "",
-                            systemImage: "arrow.triangle.branch",
-                            accent: AppColors.accentHighlight(for: colorScheme),
-                            colorScheme: colorScheme,
-                            role: .muted,
-                            font: .subheadline.weight(.semibold),
-                            cornerRadius: SkydownLayout.denseRadius,
-                            verticalPadding: 8,
-                            expandToFullWidth: false,
-                            action: onOpenWorkflow
-                        )
-                        .accessibilityLabel(AppLocalized.text("home.toolbar.workflow", fallback: "Open automations"))
+                        // Gleiches ruhiges Icon wie die Nachbarn; vorher eine leere weiße Kachel.
+                        Button(AppLocalized.text("home.toolbar.workflow", fallback: "Open automations"),
+                               systemImage: "arrow.triangle.branch", action: onOpenWorkflow)
+                            .labelStyle(.iconOnly)
+                            .frame(minWidth: 44, minHeight: 44)
                     }
                     AppSessionToolbarActions(
                         onOpenCart: onOpenCart,
@@ -461,14 +451,15 @@ struct HomeViewContent: View {
                     )
                 }
             }
-            .presentationDetents([.medium, .large])
-            .presentationDragIndicator(.visible)
+            .skydownSheet(.browse)
         }
-        .fullScreenCover(item: $originalVideoViewerTarget) { target in
+        .fullScreenCover(item: $originalVideoViewerTarget, onDismiss: endHeroMoment) { target in
             SkydownOriginalVideoDestinationView(urlString: target.urlString, title: target.title)
+                .skydownHeroDestination(heroSourceID, in: heroNamespace)
         }
-        .fullScreenCover(item: $fullscreenVideoTarget) { target in
+        .fullScreenCover(item: $fullscreenVideoTarget, onDismiss: endHeroMoment) { target in
             HomeFullscreenVideoViewer(video: target.video)
+                .skydownHeroDestination(heroSourceID, in: heroNamespace)
         }
         .onReceive(NotificationCenter.default.publisher(for: .skydownOpenHomeProductivitySheet)) { notification in
             guard let rawSheet = notification.userInfo?["sheet"] as? String else { return }
@@ -556,6 +547,7 @@ struct HomeViewContent: View {
         audioPlayerManager.pause()
         videoPlaybackManager.stop()
         activePresentedSheetBinding.wrappedValue = nil
+        beginHeroMoment(SkydownHeroSourceID.homeFeaturedVideo)
         originalVideoViewerTarget = HomeOriginalVideoViewerTarget(
             urlString: url.absoluteString,
             title: video.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? "Original" : video.title
@@ -604,7 +596,19 @@ struct HomeViewContent: View {
     private func openVideoHubFromMediaCluster(video: FeaturedHomeVideo) {
         stopAllMediaPlayback()
         activePresentedSheetBinding.wrappedValue = nil
+        beginHeroMoment(SkydownHeroSourceID.homeFeaturedVideo)
         fullscreenVideoTarget = HomeFullscreenVideoTarget(video: video)
+    }
+
+    private func beginHeroMoment(_ source: String) {
+        heroSourceID = source
+        SkydownHeroFeedback.open()
+    }
+
+    private func endHeroMoment() {
+        guard heroSourceID != nil else { return }
+        SkydownHeroFeedback.dock()
+        heroSourceID = nil
     }
 
     private func openOriginalFromMediaCluster(video: FeaturedHomeVideo) {

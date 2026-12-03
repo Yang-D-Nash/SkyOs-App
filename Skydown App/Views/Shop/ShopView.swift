@@ -21,6 +21,9 @@ struct ShopView: View {
     private let onGuestSignIn: (() -> Void)?
     private let onExploreMusic: (() -> Void)?
     @State private var selectedItem: MerchandiseItem?
+    @Namespace private var productHeroNamespace
+    /// Quelle des Produkt-Heros (Plakat im Katalog); nil = normale Präsentation (z. B. aus dem Featured-Block).
+    @State private var productHeroSourceID: String?
     @State private var isCatalogAdminPresented = false
     @State private var selectedCollabLaneID = MerchandiseCollabLane.allID
     @State private var piecePage = 0
@@ -199,7 +202,7 @@ struct ShopView: View {
                                         colorScheme: colorScheme,
                                         featuredItem: featuredDropItem,
                                         editorialPicks: editorialPickItems,
-                                        onOpenItem: { selectedItem = $0 }
+                                        onOpenItem: { productHeroSourceID = nil; selectedItem = $0 }
                                     )
                                 }
 
@@ -226,7 +229,8 @@ struct ShopView: View {
                                             .foregroundColor(AppColors.secondaryText(for: colorScheme))
                                             .padding(.top, 2)
 
-                                        LazyVStack(alignment: .leading, spacing: SkydownLayout.stackSpacingSnug) {
+                                        // Ohne Box brauchen die Pieces Luft: zwei Abschnittsabstände zwischen den Produkten.
+                                        LazyVStack(alignment: .leading, spacing: SkydownLayout.sectionSpacing * 2) {
                                             ForEach(Array(visiblePieces.enumerated()), id: \.element.id) { index, item in
                                                 MerchandiseRowView(
                                                     item: item,
@@ -234,8 +238,11 @@ struct ShopView: View {
                                                     shelfSpotlight: index < 2,
                                                     shelfSettled: index > 2
                                                 ) {
+                                                    productHeroSourceID = $0.id.map(SkydownHeroSourceID.shopProduct)
+                                                    if productHeroSourceID != nil { SkydownHeroFeedback.open() }
                                                     selectedItem = $0
                                                 }
+                                                .skydownHeroSource(SkydownHeroSourceID.shopProduct(item.id ?? ""), in: productHeroNamespace)
                                                 .padding(.top, index == 2 ? 8 : 0)
                                             }
                                         }
@@ -289,7 +296,7 @@ struct ShopView: View {
                             .frame(maxWidth: contentWidth, alignment: .leading)
                             .padding(.horizontal, layout.horizontalPadding)
                             .padding(.top, SkydownLayout.screenTopPadding)
-                            .padding(.bottom, SkydownLayout.screenBottomPadding)
+                            .padding(.bottom, SkydownLayout.screenBottomPadding + SkydownLayout.reelClearance)
                             .frame(maxWidth: .infinity, alignment: .top)
                         }
                         .accessibilityIdentifier("shop.root")
@@ -347,7 +354,11 @@ struct ShopView: View {
                 .onChange(of: pieceSearch) { _, _ in piecePage = 0 }
                 .onChange(of: viewModel.merchandiseItems.map(\.id)) { _, _ in piecePage = 0 }
                 .onChange(of: authManager.currentSessionIdentity) { _, _ in hasCartAcknowledgement = false }
-                .sheet(item: $selectedItem) { item in
+                .sheet(item: $selectedItem, onDismiss: {
+                    guard productHeroSourceID != nil else { return }
+                    SkydownHeroFeedback.dock()
+                    productHeroSourceID = nil
+                }) { item in
                     NavigationStack {
                         ShopProductDetailDestination(
                             selectedItem: item,
@@ -357,6 +368,8 @@ struct ShopView: View {
                         )
                             .background(AppColors.primaryBackground(for: colorScheme))
                     }
+                    // Phase 4: das Produktplakat wächst ins Detail und kehrt beim Schließen an seinen Platz zurück.
+                    .skydownHeroDestination(productHeroSourceID, in: productHeroNamespace)
                 }
                 .sheet(isPresented: $isCatalogAdminPresented, onDismiss: { viewModel.fetchData() }) {
                     MerchCatalogAdminView()
@@ -438,7 +451,7 @@ private struct ShopClosedScreen: View {
                 )
                 .overlay(
                     Capsule(style: .continuous)
-                        .stroke(AppColors.accentHighlight(for: colorScheme).opacity(0.18), lineWidth: 1)
+                        .stroke(AppColors.hairline(for: colorScheme), lineWidth: 1)
                 )
 
             Spacer(minLength: SkydownLayout.screenBottomPadding)
@@ -608,76 +621,37 @@ private struct ShopAdminControlsPanel: View {
     let onManageCatalog: () -> Void
 
     var body: some View {
+        let accent = AppColors.accent(for: colorScheme)
         VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingCompact) {
-            HStack(alignment: .top, spacing: SkydownLayout.stackSpacingMicro) {
-                Image(systemName: "arrow.triangle.2.circlepath")
-                    .font(.caption.weight(.semibold))
-                    .foregroundColor(AppColors.accent(for: colorScheme))
-                VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingTick) {
-                    Text(AppLocalized.text("shop.admin.title", fallback: "Store-Steuerung"))
-                        .font(AppTypography.sectionHeadline)
-                        .foregroundColor(AppColors.text(for: colorScheme))
-                    Text(AppLocalized.text("shop.admin.subtitle", fallback: "Store-Status und Aktualisierung."))
-                        .font(AppTypography.bodyCaption)
-                        .foregroundColor(AppColors.secondaryText(for: colorScheme))
-                }
-                Spacer(minLength: 0)
-                Text(AppLocalized.text("shop.admin.tag", fallback: "ADMIN"))
-                    .font(.caption2.weight(.bold))
-                    .foregroundColor(AppColors.accentHighlight(for: colorScheme))
-                    .padding(.horizontal, 8)
-                    .padding(.vertical, 4)
-                    .background(
-                        Capsule(style: .continuous)
-                            .fill(AppColors.accentHighlight(for: colorScheme).opacity(0.12))
-                    )
-            }
-
+            SkydownWorkspaceHeader(
+                section: AppLocalized.text("shop.admin.tag", fallback: "ADMIN"),
+                title: AppLocalized.text("shop.admin.title", fallback: "Store-Steuerung"),
+                message: AppLocalized.text("shop.admin.subtitle", fallback: "Store-Status und Aktualisierung."),
+                colorScheme: colorScheme,
+                world: .shop
+            )
+            SkydownBrandActionButton(
+                title: AppLocalized.text("shop.admin.catalog.manage", fallback: "Pieces & Kategorien"),
+                systemImage: "square.grid.2x2.fill",
+                accent: accent, colorScheme: colorScheme, action: onManageCatalog
+            )
+            SkydownBrandActionButton(
+                title: isStoreOpen
+                    ? AppLocalized.text("shop.admin.store.close", fallback: "Store schließen")
+                    : AppLocalized.text("shop.admin.store.open", fallback: "Store öffnen"),
+                systemImage: isStoreOpen ? "pause.fill" : "play.fill",
+                accent: accent, colorScheme: colorScheme, role: .muted,
+                isEnabled: !isUpdatingStoreState, isLoading: isUpdatingStoreState, action: onToggleStore
+            )
+            SkydownBrandActionButton(
+                title: AppLocalized.text("shop.admin.catalog.refresh", fallback: "Katalog aktualisieren"),
+                systemImage: "arrow.triangle.2.circlepath",
+                accent: accent, colorScheme: colorScheme, role: .muted,
+                isEnabled: !isSyncingCatalog, isLoading: isSyncingCatalog, action: onRefreshCatalog
+            )
             MerchStoreApprovalSection(onConfirm: onApproveCosts)
                 .disabled(isUpdatingStoreState)
-            VStack(spacing: SkydownLayout.stackSpacingPill) {
-                HomeActionButton(
-                    title: "Pieces & Kategorien",
-                    subtitle: "Preise, Kosten, Varianten, Bestand und Sichtbarkeit pflegen.",
-                    icon: "square.grid.2x2.fill",
-                    colorScheme: colorScheme,
-                    brand: .neutral,
-                    isPrimary: true
-                ) { onManageCatalog() }
-
-                VStack(spacing: SkydownLayout.stackSpacingPill) {
-                HomeActionButton(
-                    title: isUpdatingStoreState
-                        ? AppLocalized.text("shop.admin.store.updating", fallback: "Store wird aktualisiert…")
-                        : (isStoreOpen
-                            ? AppLocalized.text("shop.admin.store.close", fallback: "Store schliessen")
-                            : AppLocalized.text("shop.admin.store.open", fallback: "Store oeffnen")),
-                    subtitle: isStoreOpen
-                        ? AppLocalized.text("shop.admin.store.close.hint", fallback: "Bestellungen pausieren.")
-                        : AppLocalized.text("shop.admin.store.open.hint", fallback: "Bestellungen aktivieren."),
-                    icon: isStoreOpen ? "pause.fill" : "play.fill",
-                    colorScheme: colorScheme,
-                    brand: .neutral,
-                    isPrimary: true
-                ) { onToggleStore() }
-                .disabled(isUpdatingStoreState)
-
-                HomeActionButton(
-                    title: isSyncingCatalog
-                        ? AppLocalized.text("shop.admin.catalog.loading", fallback: "Katalog wird geladen…")
-                        : AppLocalized.text("shop.admin.catalog.refresh", fallback: "Katalog aktualisieren"),
-                    subtitle: AppLocalized.text("shop.admin.catalog.hint", fallback: "Eigenen Firebase-Katalog neu laden."),
-                    icon: "arrow.triangle.2.circlepath",
-                    colorScheme: colorScheme,
-                    brand: .neutral,
-                    isPrimary: false
-                ) { onRefreshCatalog() }
-                .disabled(isSyncingCatalog)
-                }
-            }
         }
-        .padding(14)
-        .skydownPanelSurface(colorScheme: colorScheme, accent: AppColors.accent(for: colorScheme))
     }
 }
 
@@ -772,7 +746,7 @@ private struct ShopInfoCard: View {
         .background(AppColors.secondaryBackground(for: colorScheme))
         .overlay(
             RoundedRectangle(cornerRadius: SkydownLayout.denseRadius, style: .continuous)
-                .stroke(AppColors.accent(for: colorScheme).opacity(0.085), lineWidth: 1)
+                .stroke(AppColors.hairline(for: colorScheme), lineWidth: 1)
         )
         .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.denseRadius, style: .continuous))
         .transition(

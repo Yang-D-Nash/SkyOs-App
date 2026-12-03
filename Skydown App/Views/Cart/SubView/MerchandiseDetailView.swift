@@ -36,6 +36,7 @@ struct MerchandiseDetailView: View {
 
     @State private var selectedHeroImageIndex = 0
     @State private var showingFullscreenGallery = false
+    @Namespace private var galleryHeroNamespace
     @State private var pendingRouteToCart = false
     @State private var pendingRouteAccountID: String?
     @State private var pendingRouteSessionIdentity: UUID?
@@ -266,9 +267,11 @@ struct MerchandiseDetailView: View {
                     imageURLs: heroImageURLs,
                     selectedImageIndex: $selectedHeroImageIndex,
                     onOpenFullscreen: {
+                        SkydownHeroFeedback.open()
                         showingFullscreenGallery = true
                     }
                 )
+                .skydownHeroScope(galleryHeroNamespace)
 
                 MerchBuyerSelection(
                     sizes: availableSizes, colors: availableColors,
@@ -390,8 +393,6 @@ struct MerchandiseDetailView: View {
         }
         .modifier(MerchDetailPurchaseViewport {
             VStack(spacing: SkydownLayout.stackSpacingPill) {
-                Divider()
-                    .overlay(AppColors.accent(for: colorScheme).opacity(0.12))
 
                 let summaryLayout = dynamicTypeSize.isAccessibilitySize
                     ? AnyLayout(VStackLayout(alignment: .leading, spacing: SkydownLayout.stackSpacingPill))
@@ -456,7 +457,8 @@ struct MerchandiseDetailView: View {
                 }
             }
             .padding(.bottom, 14)
-            .background(AppColors.cardBackground(for: colorScheme).opacity(0.98))
+            .padding(.top, SkydownLayout.stackSpacingPill)
+            // Fläche und weicher Übergang liegen am Viewport (MerchDetailPurchaseViewport), nicht im geclippten Scroll.
             .animation(merchFooterAnimation, value: canOrder)
             .animation(merchFooterAnimation, value: selectedQuantity)
             .animation(merchFooterAnimation, value: selectedSize)
@@ -542,6 +544,7 @@ struct MerchandiseDetailView: View {
                 .toolbarColorScheme(.dark, for: .navigationBar)
                 .navigationBarTitleDisplayMode(.inline)
             }
+            .skydownHeroDestination(SkydownHeroSourceID.merchGallery, in: galleryHeroNamespace)
         }
     }
 
@@ -629,12 +632,10 @@ private struct MerchDetailHeroCard: View {
                 }
                 .tabViewStyle(.page(indexDisplayMode: .never))
                 .frame(height: galleryHeight)
+                .skydownHeroSource(SkydownHeroSourceID.merchGallery)
                 .background { MerchSpatialStage(colorScheme: colorScheme, selection: selectedImageIndex) }
+                // SKYDOWN Deep: Bühne ohne Haarlinie – das Produktfoto liegt wie ein Print auf weichem Licht.
                 .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.elevatedPanelRadius, style: .continuous))
-                .overlay(
-                    RoundedRectangle(cornerRadius: SkydownLayout.elevatedPanelRadius, style: .continuous)
-                        .stroke(AppColors.accent(for: colorScheme).opacity(0.12), lineWidth: 1)
-                )
 
                 VStack(spacing: SkydownLayout.stackSpacingMicro) {
                     Button(action: onOpenFullscreen) {
@@ -662,7 +663,8 @@ private struct MerchDetailHeroCard: View {
             }
 
             VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingPill) {
-                Text(itemName)
+                // Geschützter Bindestrich: „Full-Zip“ bricht nicht als „Full- / Zip“ um.
+                Text(itemName.replacingOccurrences(of: "-", with: "\u{2011}"))
                     .font(AppTypography.cinemaEditorialTitle)
                     .foregroundColor(AppColors.text(for: colorScheme))
                     .fixedSize(horizontal: false, vertical: true)
@@ -699,6 +701,8 @@ private struct MerchDetailHeroImage: View {
                         image
                             .resizable()
                             .aspectRatio(contentMode: .fit)
+                            .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.cardCornerRadius, style: .continuous))
+                            .shadow(color: .black.opacity(colorScheme == .dark ? 0.35 : 0.12), radius: 18, y: 10)
                     case .failure:
                         heroPlaceholder
                     @unknown default:
@@ -912,7 +916,7 @@ private struct MerchDetailTrustModule: View {
         .background(AppColors.secondaryBackground(for: colorScheme))
         .overlay(
             RoundedRectangle(cornerRadius: SkydownLayout.denseRadius, style: .continuous)
-                .stroke(AppColors.accentHighlight(for: colorScheme).opacity(0.12), lineWidth: 1)
+                .stroke(AppColors.hairline(for: colorScheme), lineWidth: 1)
         )
         .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.denseRadius, style: .continuous))
     }

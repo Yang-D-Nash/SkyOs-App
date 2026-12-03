@@ -86,9 +86,9 @@ struct ArtistVideoCatalogContent: View {
                     }
                 }
                 if results.count > visibleCount {
-                    Button(AppLocalized.text("artist.catalog.more", fallback: "Weitere Songs & Videos")) {
-                        presentation.visibleCount += 6
-                    }.frame(minHeight: 44)
+                    SkydownBrandActionButton(title: AppLocalized.text("artist.catalog.more", fallback: "Weitere Songs & Videos"), // Phase 8: sichtbarer Zustand
+                        systemImage: "chevron.down", accent: AppColors.accent(for: scheme), colorScheme: scheme, role: .muted) { presentation.visibleCount += 6 }
+                        .padding(.top, SkydownLayout.stackSpacingCompact).accessibilityIdentifier("artist.catalog.more")
                 }
             }
         }

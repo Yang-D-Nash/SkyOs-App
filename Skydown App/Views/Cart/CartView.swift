@@ -489,7 +489,7 @@ private struct CartSessionContent: View {
                                         .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.cardCornerRadius, style: .continuous))
                                         .overlay(
                                             RoundedRectangle(cornerRadius: SkydownLayout.cardCornerRadius, style: .continuous)
-                                                .stroke(AppColors.accent(for: colorScheme).opacity(0.12), lineWidth: 1)
+                                                .stroke(AppColors.hairline(for: colorScheme), lineWidth: 1)
                                         )
                                         .transition(cartRevealFieldTransition)
                                 } else {
@@ -529,18 +529,14 @@ private struct CartSessionContent: View {
             .skydownKeyboardDismissToolbar()
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
-                    SkydownBrandActionButton(
-                        title: AppLocalized.text("common.back", fallback: "Zurueck"),
-                        systemImage: "chevron.backward",
-                        accent: AppColors.accent(for: colorScheme),
-                        colorScheme: colorScheme,
-                        role: .muted,
-                        font: .subheadline.weight(.semibold),
-                        cornerRadius: SkydownLayout.denseRadius,
-                        verticalPadding: 8,
-                        expandToFullWidth: false,
+                    // Phase 6: Sheets schließen überall gleich – rundes X statt gequetschtem Text-Button.
+                    SkydownToolbarAction(
+                        title: AppLocalized.text("common.close", fallback: "Close"),
+                        systemImage: "xmark",
+                        prefersIconOnly: true,
                         action: { dismiss() }
                     )
+                    .accessibilityIdentifier("cart.close")
                 }
 
                 ToolbarItem(placement: .topBarTrailing) {
@@ -676,9 +672,7 @@ private struct CartSessionContent: View {
             )
             .id(reviewSubmission.contextID)
             .interactiveDismissDisabled(isSubmitting || reviewSubmission.isSubmitting)
-            .presentationDetents([.large])
-            .presentationDragIndicator(.visible)
-            .presentationCornerRadius(28)
+            .skydownSheet(.form)
         }
         .fancyToast(isPresented: $cartVM.showToast,
                     message: cartVM.toastMessage,
@@ -755,6 +749,8 @@ private struct CartSessionContent: View {
                 withAnimation(cartFormLiftAnimation) {
                     isSubmitting = false
                 }
+                // Erfolgsmoment nur, wo der Server die Bestellung direkt bestätigt (0-€-Fall); sonst steht die Zahlung noch aus.
+                if zeroCostHostedCheckout { SkydownHaptics.notification(.success) }
                 postCheckoutHighlight = zeroCostHostedCheckout
                     ? AppLocalized.text("cart.toast.order_confirmed_sync", fallback: "Order confirmed. Status and shop sync appear here directly.")
                     : AppLocalized.text("cart.toast.checkout_started_status", fallback: "Checkout started. After payment confirmation, you see current status here.")
@@ -788,6 +784,8 @@ private struct CartSessionContent: View {
         guard isCurrentFormSession else { return false }
 
         if didSubmit {
+            // Phase 4: Übermittlung bestätigt (keine Zahlungsaussage) → spürbarer Erfolgsmoment.
+            SkydownHaptics.notification(.success)
             presentOrderMailDraft(draft)
             postCheckoutHighlight = AppLocalized.text(
                 "cart.highlight.order_submitted",
@@ -1348,7 +1346,7 @@ private struct CartHandoverStrip: View {
         .background(AppColors.secondaryBackground(for: colorScheme).opacity(0.78))
         .overlay(
             RoundedRectangle(cornerRadius: SkydownLayout.messageBubbleRadius, style: .continuous)
-                .stroke(AppColors.accent(for: colorScheme).opacity(0.12), lineWidth: 1)
+                .stroke(AppColors.hairline(for: colorScheme), lineWidth: 1)
         )
         .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.messageBubbleRadius, style: .continuous))
     }
@@ -1371,7 +1369,7 @@ private struct CartSectionCard<Content: View>: View {
         .background(AppColors.cardBackground(for: colorScheme))
         .overlay(
             RoundedRectangle(cornerRadius: SkydownLayout.elevatedPanelRadius, style: .continuous)
-                .stroke(AppColors.accent(for: colorScheme).opacity(0.14), lineWidth: 1)
+                .stroke(AppColors.hairline(for: colorScheme), lineWidth: 1)
         )
         .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.elevatedPanelRadius, style: .continuous))
     }
@@ -1403,7 +1401,7 @@ private struct CartInlineStatusStrip<Content: View>: View {
         .background(AppColors.secondaryBackground(for: colorScheme))
         .overlay(
             RoundedRectangle(cornerRadius: SkydownLayout.cardCornerRadius, style: .continuous)
-                .stroke(AppColors.accent(for: colorScheme).opacity(0.10), lineWidth: 1)
+                .stroke(AppColors.hairline(for: colorScheme), lineWidth: 1)
         )
         .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.cardCornerRadius, style: .continuous))
         .animation(SkydownMotion.preferredStatusTransition(accessibilityReduceMotion: reduceMotion), value: title)
@@ -1489,7 +1487,7 @@ private struct CartItemCard: View {
         .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.cardCornerRadius, style: .continuous))
         .overlay(
             RoundedRectangle(cornerRadius: SkydownLayout.cardCornerRadius, style: .continuous)
-                .stroke(AppColors.accent(for: colorScheme).opacity(0.08), lineWidth: 1)
+                .stroke(AppColors.hairline(for: colorScheme), lineWidth: 1)
         )
     }
 
@@ -1516,7 +1514,7 @@ private struct CartItemCard: View {
         )
         .overlay(
             Circle()
-                .stroke(AppColors.accent(for: colorScheme).opacity(0.14), lineWidth: 1)
+                .stroke(AppColors.hairline(for: colorScheme), lineWidth: 1)
         )
         .foregroundColor(AppColors.text(for: colorScheme))
         .opacity((systemName == "minus" ? cartItem.quantity > 1 : cartItem.quantity < 10) ? 1 : 0.38)
@@ -1614,7 +1612,7 @@ private struct CartCheckoutSafetyZone: View {
         .background(AppColors.secondaryBackground(for: colorScheme).opacity(0.74))
         .overlay(
             RoundedRectangle(cornerRadius: SkydownLayout.denseRadius, style: .continuous)
-                .stroke(AppColors.accent(for: colorScheme).opacity(0.10), lineWidth: 1)
+                .stroke(AppColors.hairline(for: colorScheme), lineWidth: 1)
         )
         .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.denseRadius, style: .continuous))
     }

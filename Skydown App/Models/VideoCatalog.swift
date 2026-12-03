@@ -96,15 +96,42 @@ extension SkydownVideoHubItem {
     }
     var catalogArtistLabels: [String] {
         if !catalogMetadata.artists.isEmpty { return catalogMetadata.artists }
-        // Discovery labels only: literal credits in existing titles, not artist IDs/account ownership.
-        let aliases: [(String, String)] = [("MAVE040", "MAVE040"), ("JANNO", "JANNO"), ("DANGU", "DANGU"),
+        return VideoCatalogTitleCredits.labels(in: title)
+    }
+}
+
+/// Discovery labels only: literal credits in existing titles, not artist IDs/account ownership.
+/// Performance (03.12., Time Profiler): this ran 11 freshly compiled Unicode regexes per video on every
+/// redraw of the video catalogue and caused 3–4 s main-thread hangs. Patterns are now compiled once and
+/// the result is remembered per title; the matching rules are unchanged.
+enum VideoCatalogTitleCredits {
+    private static let aliases: [(NSRegularExpression, String)] = {
+        let pairs: [(String, String)] = [("MAVE040", "MAVE040"), ("JANNO", "JANNO"), ("DANGU", "DANGU"),
             ("Tangajoe007", "Tangajoe007"), ("NICMA MUSIC", "NICMA MUSIC"), ("ThaDude", "ThaDude"),
             ("Yang D.Nash", "Yang D. Nash"), ("Yang D. Nash", "Yang D. Nash"),
             ("Adnan", "Adnan"), ("J3rry", "J3r-ry"), ("J3r-ry", "J3r-ry")]
-        let labels = aliases.compactMap { alias, name -> String? in
+        return pairs.compactMap { alias, name in
             let pattern = "(?<![\\p{L}\\p{N}])" + NSRegularExpression.escapedPattern(for: alias) + "(?![\\p{L}\\p{N}])"
-            return title.range(of: pattern, options: [.regularExpression, .caseInsensitive]) == nil ? nil : name
+            guard let expression = try? NSRegularExpression(pattern: pattern, options: [.caseInsensitive]) else { return nil }
+            return (expression, name)
         }
-        return Array(Set(labels)).sorted()
+    }()
+    /// Thread-safe, bounded memo of title → labels (titles repeat on every redraw).
+    private static let cache: NSCache<NSString, NSArray> = {
+        let cache = NSCache<NSString, NSArray>()
+        cache.countLimit = 4000
+        return cache
+    }()
+
+    static func labels(in title: String) -> [String] {
+        let key = title as NSString
+        if let cached = cache.object(forKey: key) as? [String] { return cached }
+        let range = NSRange(title.startIndex..., in: title)
+        let labels = aliases.compactMap { expression, name -> String? in
+            expression.firstMatch(in: title, options: [], range: range) == nil ? nil : name
+        }
+        let result = Array(Set(labels)).sorted()
+        cache.setObject(result as NSArray, forKey: key)
+        return result
     }
 }

@@ -76,6 +76,7 @@ struct SupportRequestDraftForm: View {
                 }.disabled(busy)
             } }
         }
+        .skydownSheetChrome()
         .interactiveDismissDisabled(busy)
     }
 }

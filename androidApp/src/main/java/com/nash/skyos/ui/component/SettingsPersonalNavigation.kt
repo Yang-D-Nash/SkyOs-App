@@ -1,5 +1,6 @@
 package com.nash.skyos.ui.component
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -44,20 +45,24 @@ fun SettingsPersonalNavigation(selection: SettingsPersonalArea, onSelect: (Setti
         Icons.Default.Palette, Icons.AutoMirrored.Filled.HelpOutline)
     val largeText = LocalDensity.current.fontScale >= 1.3f
     BoxWithConstraints(Modifier.fillMaxWidth().testTag("settings.personal.navigation")) {
-        val columns = if (largeText) 1 else if (maxWidth < 328.dp) 2 else 3
+        // SKYDOWN Deep, Phase 7: eine ruhige Reihe statt 3+2-Raster; Auswahl als Lichtstrich (wie iOS).
+        val columns = if (largeText) 1 else SettingsPersonalArea.entries.size
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             SettingsPersonalArea.entries.chunked(columns).forEach { areas ->
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(if (columns > 3) 0.dp else 8.dp)) {
                     areas.forEach { area ->
                         TextButton(onClick = { onSelect(area) }, shape = RoundedCornerShape(12.dp),
                             colors = ButtonDefaults.textButtonColors(
-                                containerColor = if (selection == area) MaterialTheme.colorScheme.primary.copy(alpha = 0.10f) else Color.Transparent,
-                                contentColor = if (selection == area) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface),
+                                containerColor = Color.Transparent,
+                                contentColor = if (selection == area) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant),
                             modifier = Modifier.weight(1f).heightIn(min = 56.dp)
                                 .testTag("settings.personal.${area.name.lowercase()}").semantics { selected = selection == area }) {
                             Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                 Icon(icons[area.ordinal], null, Modifier.size(20.dp))
-                                Text(stringResource(labels[area.ordinal]), style = MaterialTheme.typography.labelMedium, textAlign = TextAlign.Center)
+                                Text(stringResource(labels[area.ordinal]), style = MaterialTheme.typography.labelMedium, textAlign = TextAlign.Center,
+                                    maxLines = if (largeText) Int.MAX_VALUE else 1, softWrap = largeText)
+                                androidx.compose.foundation.layout.Box(Modifier.size(width = 18.dp, height = 3.dp)
+                                    .settingsMarker(selection == area, MaterialTheme.colorScheme.primary))
                             }
                         }
                     }
@@ -67,3 +72,7 @@ fun SettingsPersonalNavigation(selection: SettingsPersonalArea, onSelect: (Setti
         }
     }
 }
+
+/** Lichtstrich unter dem gewählten Bereich. */
+private fun Modifier.settingsMarker(selected: Boolean, color: Color): Modifier =
+    if (selected) this.background(color, RoundedCornerShape(50)) else this

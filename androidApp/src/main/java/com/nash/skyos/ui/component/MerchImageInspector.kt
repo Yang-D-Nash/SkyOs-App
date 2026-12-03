@@ -49,9 +49,12 @@ fun MerchImageInspector(imageKey: String?, isActive: Boolean, ready: Boolean = t
         scale = newScale
     }
     LaunchedEffect(imageKey, isActive) { scale = 1f; offset = Offset.Zero }
-    val transforms = rememberTransformableState { zoom, pan, _ ->
+    // Zoom folgt dem Pinch-Mittelpunkt (wie Fotos/iOS), nicht der Bildmitte.
+    val transforms = rememberTransformableState { centroid, zoom, pan, _ ->
         val next = (scale * zoom).coerceIn(1f, 4f)
-        offset = if (next == 1f) Offset.Zero else bounded(offset + pan, next)
+        val center = Offset(viewport.width / 2f, viewport.height / 2f)
+        offset = if (next == 1f) Offset.Zero
+            else bounded((offset + center - centroid) * (next / scale) - center + centroid + pan, next)
         scale = next
     }
     Column(Modifier.fillMaxSize()) {

@@ -37,7 +37,10 @@ assert(controls.includes('updated.artist = option.artist; updated.artistPageID =
 assert(browser.includes('remember(artistPages) { VideoCatalogArtistIndex(artistPages) }') &&
   browser.includes('VideoCatalogQuery(query, channel, format, category, artist, song, artistPageID).results(') &&
   browser.includes('rememberSaveable { mutableStateOf("") }') &&
-  browser.includes('LaunchedEffect(lastPage) { page = page.coerceIn(0, lastPage) }'),
+  // Current form clamps only once videos are loaded, so a restored page survives the initial empty snapshot.
+  (browser.includes('LaunchedEffect(lastPage) { page = page.coerceIn(0, lastPage) }') ||
+    browser.includes('LaunchedEffect(lastPage, videos.isNotEmpty()) { if (videos.isNotEmpty()) page = page.coerceIn(0, lastPage) }')) &&
+  browser.includes('val current = page.coerceIn(0, lastPage)'),
   'Android global search must reuse loaded snapshots and the paired query policy');
 assert(!/observePages|observeVideos|FirebaseFirestore|httpsCallable/.test(controls + browser),
   'Presentation search must not create another backend subscription or request');

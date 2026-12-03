@@ -5,6 +5,7 @@ import UIKit
 struct MerchCartAddFeedback: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var confirmationPolicy = MerchCartConfirmationPolicy()
+    @State private var addedPop = false
     let state: MerchCartAddState
     let colorScheme: ColorScheme
     let onContinueShopping: () -> Void
@@ -43,6 +44,13 @@ struct MerchCartAddFeedback: View {
             }
             .accessibilityElement(children: .contain)
             .accessibilityIdentifier("shop.cart.add.success")
+            // Phase 4: der Erfolg ist ein eigener Moment – kurzes Auftauchen mit Feder, nur nach echtem Hinzufügen.
+            .scaleEffect(addedPop && !reduceMotion ? 1 : (reduceMotion ? 1 : 0.94), anchor: .top)
+            .opacity(addedPop || reduceMotion ? 1 : 0)
+            .onAppear {
+                withAnimation(reduceMotion ? nil : .spring(response: 0.38, dampingFraction: 0.68)) { addedPop = true }
+            }
+            .onDisappear { addedPop = false }
             .transition(.identity)
         case .failed(let message):
             VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingMicro) {
@@ -70,6 +78,7 @@ struct MerchCartAddFeedback: View {
         .onDisappear { confirmationPolicy.disappear() }
         .onChange(of: state) { _, next in
             confirmationPolicy.observe(isAdded: next == .added)
+            if next == .added { SkydownHaptics.notification(.success) }
             guard UIAccessibility.isVoiceOverRunning else { return }
             switch next {
             case .added:

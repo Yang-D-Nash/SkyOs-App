@@ -50,6 +50,9 @@ struct VideoHubView: View {
     @State private var collaborationSearch = ""
     @State private var collaborationDiscipline: CollaborationDiscipline?
     @State private var originalViewerTarget: VideoOriginalViewerTarget?
+    @Namespace private var heroNamespace
+    /// Quelle des laufenden Hero-Moments (Karte, Bühne oder Hero); nil = normale Präsentation.
+    @State private var heroSourceID: String?
     let onBack: (() -> Void)?
     private let initialSelectedVideoID: String?
     private let autoplayInitialSelection: Bool
@@ -152,10 +155,25 @@ struct VideoHubView: View {
                         }
                         .accessibilityIdentifier("video.clip.selection")
                     }
+                    // Phase 8: eine durchgehende Zeilengruppe – keine doppelten Linien mit Leerraum dazwischen.
+                    VStack(alignment: .leading, spacing: 0) {
                     NavigationLink {
                         ProductionPackageView()
                     } label: {
-                        Label("Filmproduktion entdecken", systemImage: "movieclapper")
+                        HStack(spacing: SkydownLayout.stackSpacingMicro) {
+                            Image(systemName: "movieclapper").foregroundStyle(AppColors.accent(for: colorScheme))
+                                .accessibilityHidden(true)
+                            Text(AppLocalized.text("video.production.open", fallback: "Filmproduktion entdecken").uppercased())
+                                .font(SkydownDisclosureTokens(colorScheme: colorScheme).titleFont)
+                                .tracking(SkydownDisclosureTokens(colorScheme: colorScheme).titleTracking)
+                                .foregroundStyle(AppColors.text(for: colorScheme))
+                            Spacer(minLength: 0)
+                            Image(systemName: "chevron.right").font(.footnote.weight(.semibold))
+                                .foregroundStyle(AppColors.secondaryText(for: colorScheme)).accessibilityHidden(true)
+                        }
+                        .frame(maxWidth: .infinity, minHeight: SkydownDisclosureTokens(colorScheme: colorScheme).headerMinimumHeight)
+                        .padding(.vertical, SkydownDisclosureTokens(colorScheme: colorScheme).inset * 0.75)
+                        .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
                     .accessibilityIdentifier("video.production.open")
@@ -185,6 +203,7 @@ struct VideoHubView: View {
                         collaborationsCard
                     }
                     .id(VideoHubSectionAnchor.collaborations.rawValue)
+                    }
 
                     if viewModel.isAdmin {
                         adminToolsCard
@@ -192,7 +211,7 @@ struct VideoHubView: View {
                 }
                 .padding(.horizontal, SkydownLayout.screenHorizontalPadding)
                 .padding(.top, SkydownLayout.screenTopPadding)
-                .padding(.bottom, SkydownLayout.screenBottomPadding + (viewModel.isAdmin ? 56 : 0))
+                .padding(.bottom, SkydownLayout.screenBottomPadding + SkydownLayout.reelClearance + (viewModel.isAdmin ? 56 : 0))
             }
         }
         .overlay(alignment: .bottomTrailing) {
@@ -327,10 +346,11 @@ struct VideoHubView: View {
             message: viewModel.toastMessage,
             style: viewModel.toastStyle
         )
-        .sheet(item: activePresentedSheetBinding) { sheet in
+        .sheet(item: activePresentedSheetBinding, onDismiss: endHeroMoment) { sheet in
             switch sheet {
             case .youTube(let item):
                 YouTubeEmbedPlayerView(item: item)
+                    .skydownHeroDestination(heroSourceID, in: heroNamespace)
             }
         }
         .sheet(item: artistHandoffBinding, onDismiss: { finishArtistDismissal(requestID: presentedArtistID) }) { handoff in
@@ -342,8 +362,7 @@ struct VideoHubView: View {
                 }, authManager: authManager, store: artistPagesStore,
                 onClose: { closeArtistHandoff(requestID: handoff.id) })
                 .id(handoff.id)
-                .presentationDetents([.large])
-                .presentationDragIndicator(.visible)
+                .skydownSheet(.form)
         }
         .sheet(item: $selectedEquipmentItem) { item in
             VideoEquipmentDetailSheet(
@@ -404,7 +423,7 @@ struct VideoHubView: View {
                 }
             }
         }
-        .fullScreenCover(isPresented: $showingReelViewer) {
+        .fullScreenCover(isPresented: $showingReelViewer, onDismiss: endHeroMoment) {
             if !reelVideos.isEmpty {
                 VideoReelViewer(
                     videos: reelVideos,
@@ -412,9 +431,10 @@ struct VideoHubView: View {
                     playbackManager: playbackManager,
                     onSelectVideo: selectReelVideo
                 )
+                .skydownHeroDestination(heroSourceID, in: heroNamespace)
             }
         }
-        .fullScreenCover(item: $originalViewerTarget) { target in
+        .fullScreenCover(item: $originalViewerTarget, onDismiss: endHeroMoment) { target in
             SkydownOriginalVideoDestinationView(
                 urlString: target.urlString,
                 title: target.title,
@@ -427,8 +447,9 @@ struct VideoHubView: View {
                     return current.inAppOriginalURLString.trimmingCharacters(in: .whitespacesAndNewlines) == target.urlString
                 }
             )
+            .skydownHeroDestination(heroSourceID, in: heroNamespace)
         }
-        .skydownKeyboardDismissToolbar()
+        // „Fertig“-Leiste kommt einmal von der Wurzel (MainTabView/App) – eine eigene hier erschien doppelt.
     }
 
     private func clampCatalogPages() {
@@ -490,7 +511,7 @@ struct VideoHubView: View {
         sheetPresentation.request(sheet)
     }
 
-    private func openOriginalVideo(_ proposedVideo: SkydownVideoHubItem) {
+    private func openOriginalVideo(_ proposedVideo: SkydownVideoHubItem, heroSource: String? = nil) {
         guard !(selectedVideoUnavailable && selectedVideoID == proposedVideo.id && !viewModel.isVideoCatalogAuthoritative),
               let video = viewModel.videos.first(where: { $0.id == proposedVideo.id }) else {
             selectedVideoID = proposedVideo.id
@@ -505,6 +526,7 @@ struct VideoHubView: View {
         SkydownMediaPlaybackCoordinator.shared.pauseActive()
         if let youTubeItem = video.youTubeItem {
             originalViewerTarget = nil
+            beginHeroMoment(heroSource)
             presentSheet(.youTube(youTubeItem))
             return
         }
@@ -512,6 +534,7 @@ struct VideoHubView: View {
         if video.supportsInlinePlayback {
             reelVideos = viewModel.videos
             activePresentedSheetBinding.wrappedValue = nil
+            beginHeroMoment(heroSource)
             showingReelViewer = true
             return
         }
@@ -520,6 +543,7 @@ struct VideoHubView: View {
         guard !trimmedURL.isEmpty, let url = URL(string: trimmedURL) else { return }
 
         activePresentedSheetBinding.wrappedValue = nil
+        beginHeroMoment(heroSource)
         originalViewerTarget = VideoOriginalViewerTarget(
             catalogVideoID: video.id,
             urlString: url.absoluteString,
@@ -532,6 +556,19 @@ struct VideoHubView: View {
     private func openVideoPlayer() {
         guard let selectedVideo else { return }
         openOriginalVideo(selectedVideo)
+    }
+
+    /// Merkt die Quelle für den Zoom und gibt leichtes Feedback; ohne Quelle normale Präsentation.
+    private func beginHeroMoment(_ source: String?) {
+        heroSourceID = source
+        if source != nil { SkydownHeroFeedback.open() }
+    }
+
+    /// Nach dem Schließen: weiches Andocken, danach Quelle freigeben.
+    private func endHeroMoment() {
+        guard heroSourceID != nil else { return }
+        SkydownHeroFeedback.dock()
+        heroSourceID = nil
     }
 
     @ViewBuilder
@@ -758,12 +795,14 @@ struct VideoHubView: View {
             onSurfaceTap: {
                 if let heroVideoURL, !heroVideoURL.isEmpty {
                     playbackManager.pauseForNavigation()
+                    beginHeroMoment(SkydownHeroSourceID.videoHubHero)
                     originalViewerTarget = VideoOriginalViewerTarget(
                         urlString: heroVideoURL,
                         title: heroTitle
                     )
                 } else if let heroMediaURL, !heroMediaURL.isEmpty, skydownIsLikelyDirectVideoURL(heroMediaURL) {
                     playbackManager.pauseForNavigation()
+                    beginHeroMoment(SkydownHeroSourceID.videoHubHero)
                     originalViewerTarget = VideoOriginalViewerTarget(
                         urlString: heroMediaURL,
                         title: heroTitle
@@ -791,8 +830,15 @@ struct VideoHubView: View {
                         onTap: onOpenCollaborations
                     )
                 }
+                .padding(.trailing, SkydownLayout.screenHorizontalPadding)
+            }
+            // Phase 8: Chips laufen am rechten Rand weich aus statt hart abgeschnitten.
+            .mask {
+                LinearGradient(stops: [.init(color: .black, location: 0), .init(color: .black, location: 0.86),
+                    .init(color: .clear, location: 1)], startPoint: .leading, endPoint: .trailing)
             }
         }
+        .skydownHeroSource(SkydownHeroSourceID.videoHubHero, in: heroNamespace)
     }
 
     private var formatCard: some View {
@@ -926,7 +972,7 @@ struct VideoHubView: View {
                     .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.messageBubbleRadius, style: .continuous))
                     .overlay(
                         RoundedRectangle(cornerRadius: SkydownLayout.messageBubbleRadius, style: .continuous)
-                            .stroke(AppColors.accent(for: colorScheme).opacity(0.12), lineWidth: 1)
+                            .stroke(AppColors.hairline(for: colorScheme), lineWidth: 1)
                     )
             }
 
@@ -985,7 +1031,7 @@ struct VideoHubView: View {
         )
         .overlay(
             RoundedRectangle(cornerRadius: SkydownLayout.elevatedPanelRadius, style: .continuous)
-                .stroke(AppColors.accent(for: colorScheme).opacity(0.14), lineWidth: 1)
+                .stroke(AppColors.hairline(for: colorScheme), lineWidth: 1)
         )
     }
 
@@ -1074,6 +1120,7 @@ struct VideoHubView: View {
                     .aspectRatio(selectedVideo.youTubeItem == nil ? nil : 16 / 9, contentMode: .fit)
                     .frame(height: selectedVideo.youTubeItem == nil ? 560 : nil)
                     .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.elevatedPanelRadius, style: .continuous))
+                    .skydownHeroSource(SkydownHeroSourceID.videoStage(selectedVideo.id), in: heroNamespace)
 
                 }
                 VideoFocusDetails(
@@ -1094,24 +1141,28 @@ struct VideoHubView: View {
                 if selectedVideo.supportsInlinePlayback && selectedVideo.youTubeItem == nil {
                     SkydownBrandActionButton(
                         title: AppLocalized.text("videohub.player.open_fullscreen", fallback: "Vollbild oeffnen"),
-                        systemImage: "rectangle.portrait.and.arrow.right",
-                        accent: AppColors.accentMystic(for: colorScheme),
+                        systemImage: "arrow.up.left.and.arrow.down.right",
+                        accent: AppColors.text(for: colorScheme),
                         colorScheme: colorScheme,
                         font: .headline,
                         cornerRadius: SkydownLayout.denseRadius,
                         verticalPadding: 14,
-                        action: { openVideoPlayer() }
+                        action: { openOriginalVideo(selectedVideo, heroSource: SkydownHeroSourceID.videoStage(selectedVideo.id)) }
                     )
                 } else if let youTubeItem = selectedVideo.youTubeItem {
                     SkydownBrandActionButton(
                         title: AppLocalized.text("videohub.youtube.play_in_app", fallback: "In App abspielen"),
-                        systemImage: "play.rectangle.fill",
-                        accent: AppColors.youtube(for: colorScheme),
+                        systemImage: "play.fill",
+                        // Kino statt Plattform-Rot: helle Hauptaktion wie „Eintreten“.
+                        accent: AppColors.text(for: colorScheme),
                         colorScheme: colorScheme,
                         font: .headline,
                         cornerRadius: SkydownLayout.denseRadius,
                         verticalPadding: 14,
-                        action: { presentSheet(.youTube(youTubeItem)) }
+                        action: {
+                            beginHeroMoment(SkydownHeroSourceID.videoStage(selectedVideo.id))
+                            presentSheet(.youTube(youTubeItem))
+                        }
                     )
                 } else if selectedVideo.opensOriginalInApp {
                     SkydownBrandActionButton(
@@ -1126,7 +1177,7 @@ struct VideoHubView: View {
                         font: .headline,
                         cornerRadius: SkydownLayout.denseRadius,
                         verticalPadding: 14,
-                        action: { openOriginalVideo(selectedVideo) }
+                        action: { openOriginalVideo(selectedVideo, heroSource: SkydownHeroSourceID.videoStage(selectedVideo.id)) }
                     )
                 }
 
@@ -1162,7 +1213,7 @@ struct VideoHubView: View {
         )
         .overlay(
             RoundedRectangle(cornerRadius: SkydownLayout.elevatedPanelRadius, style: .continuous)
-                .stroke(AppColors.accent(for: colorScheme).opacity(0.14), lineWidth: 1)
+                .stroke(AppColors.hairline(for: colorScheme), lineWidth: 1)
         )
     }
 
@@ -1348,7 +1399,7 @@ struct VideoHubView: View {
         )
         .overlay(
             RoundedRectangle(cornerRadius: SkydownLayout.elevatedPanelRadius, style: .continuous)
-                .stroke(AppColors.accent(for: colorScheme).opacity(0.14), lineWidth: 1)
+                .stroke(AppColors.hairline(for: colorScheme), lineWidth: 1)
         )
     }
 
@@ -2156,7 +2207,7 @@ private struct VideoOwnerEditPanel: View {
                     .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.messageBubbleRadius, style: .continuous))
                     .overlay(
                         RoundedRectangle(cornerRadius: SkydownLayout.messageBubbleRadius, style: .continuous)
-                            .stroke(AppColors.accent(for: colorScheme).opacity(0.12), lineWidth: 1)
+                            .stroke(AppColors.hairline(for: colorScheme), lineWidth: 1)
                     )
             }
 
@@ -2210,7 +2261,7 @@ private struct VideoOwnerEditPanel: View {
         .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.cardCornerRadius, style: .continuous))
         .overlay(
             RoundedRectangle(cornerRadius: SkydownLayout.cardCornerRadius, style: .continuous)
-                .stroke(AppColors.accent(for: colorScheme).opacity(0.16), lineWidth: 1)
+                .stroke(AppColors.hairline(for: colorScheme), lineWidth: 1)
         )
         .accessibilityIdentifier("video.hub.owner.edit")
     }
@@ -2577,7 +2628,7 @@ struct VideoEquipmentCard: View {
         )
         .overlay(
             RoundedRectangle(cornerRadius: SkydownLayout.elevatedPanelRadius, style: .continuous)
-                .stroke(AppColors.accent(for: colorScheme).opacity(0.14), lineWidth: 1)
+                .stroke(AppColors.hairline(for: colorScheme), lineWidth: 1)
         )
     }
 }
@@ -2649,7 +2700,7 @@ struct VideoEquipmentRow: View {
         .background(AppColors.secondaryBackground(for: colorScheme))
         .overlay(
             RoundedRectangle(cornerRadius: SkydownLayout.messageBubbleRadius, style: .continuous)
-                .stroke(AppColors.accent(for: colorScheme).opacity(0.14), lineWidth: 1)
+                .stroke(AppColors.hairline(for: colorScheme), lineWidth: 1)
         )
         .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.messageBubbleRadius, style: .continuous))
     }
@@ -2958,7 +3009,7 @@ struct VideoPublicConfigEditorCard: View {
         )
         .overlay(
             RoundedRectangle(cornerRadius: SkydownLayout.elevatedPanelRadius, style: .continuous)
-                .stroke(AppColors.accentMystic(for: colorScheme).opacity(0.14), lineWidth: 1)
+                .stroke(AppColors.hairline(for: colorScheme), lineWidth: 1)
         )
         .sheet(item: $pendingUploadTarget) { target in
             SingleImagePicker { provider in
@@ -3128,7 +3179,7 @@ struct SkydownSelectedVideoRow: View {
         )
         .overlay(
             RoundedRectangle(cornerRadius: SkydownLayout.messageBubbleRadius, style: .continuous)
-                .stroke(AppColors.accentMystic(for: colorScheme).opacity(0.16), lineWidth: 1)
+                .stroke(AppColors.hairline(for: colorScheme), lineWidth: 1)
         )
         .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.messageBubbleRadius, style: .continuous))
     }
@@ -3434,16 +3485,15 @@ struct SkydownVideoFullscreenControlBar: View {
             )
         }
         .padding(6)
-        .background(
-            Capsule()
-                .fill(Color.black.opacity(0.58))
-        )
-        .background(.ultraThinMaterial, in: Capsule())
-        .overlay(
-            Capsule()
-                .stroke(Color.white.opacity(0.22), lineWidth: 1)
-        )
-        .shadow(color: .black.opacity(0.36), radius: 16, x: 0, y: 7)
+        // Liquid Glass über bewegtem Bild (iOS 26+); darunter die bisherige dunkle Kapsel mit Kontur.
+        .skydownGlass(in: Capsule(), tint: Color.black.opacity(0.32)) {
+            ZStack {
+                Capsule().fill(.ultraThinMaterial)
+                Capsule().fill(Color.black.opacity(0.58))
+                Capsule().stroke(Color.white.opacity(0.22), lineWidth: 1)
+            }
+            .shadow(color: .black.opacity(0.36), radius: 16, x: 0, y: 7)
+        }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("video.fullscreen.controls")
     }

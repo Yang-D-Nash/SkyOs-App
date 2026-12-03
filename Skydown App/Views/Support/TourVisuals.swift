@@ -30,22 +30,44 @@ struct TourTopicIcon: View {
     }
 }
 
+/// SKYDOWN Deep: kantenlos – Zeilen liegen auf der Welt, kein Material-Kasten.
 struct TourPracticePreview: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Label("Orientieren · markierte Bereiche finden", systemImage: "scope")
-            Label("Ausprobieren · eigene Beispiele eingeben", systemImage: "square.and.pencil")
-            Label("Abschließen · ohne etwas zu senden", systemImage: "checkmark.circle")
-        }.font(.subheadline).frame(maxWidth: .infinity, alignment: .leading)
-            .padding(16).background(.thinMaterial, in: RoundedRectangle(cornerRadius: 16))
+            Label("Fragen · der Chip zeigt den erkannten Weg", systemImage: "text.bubble")
+            Label("Bilder · „Mach ein Bild von …“", systemImage: "camera.aperture")
+            Label("Aufgaben · Erinnerungen über den Agent", systemImage: "bolt.fill")
+        }.font(.subheadline).lineLimit(1).minimumScaleFactor(0.85).frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 
 struct TourReadingMode: View {
     var body: some View {
         Label("Nachlesen · keine Ausführung", systemImage: "book")
-            .font(.subheadline.weight(.semibold)).padding(12)
+            .font(.subheadline.weight(.semibold)).foregroundStyle(.secondary)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 12))
+    }
+}
+
+/// Lichtstrich statt System-Fortschritt: läuft an beiden Enden weich aus, der gefüllte Teil federt mit.
+struct TourProgressLine: View {
+    let value: CGFloat
+    @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    var body: some View {
+        let accent = AppColors.accent(for: colorScheme)
+        GeometryReader { proxy in
+            ZStack(alignment: .leading) {
+                Capsule().fill(AppColors.secondaryText(for: colorScheme).opacity(0.14))
+                Capsule().fill(LinearGradient(colors: [accent.opacity(0.35), accent], startPoint: .leading, endPoint: .trailing))
+                    .frame(width: max(proxy.size.width * min(max(value, 0), 1), 6)).shadow(color: accent.opacity(0.45), radius: 4)
+            }
+        }
+        .frame(height: 3)
+        .mask(LinearGradient(stops: [.init(color: .clear, location: 0), .init(color: .black, location: 0.04),
+                                     .init(color: .black, location: 0.96), .init(color: .clear, location: 1)],
+                             startPoint: .leading, endPoint: .trailing))
+        .animation(reduceMotion ? nil : .spring(response: 0.42, dampingFraction: 0.86), value: value)
+        .accessibilityElement().accessibilityLabel("Fortschritt").accessibilityValue("\(Int(value * 100)) Prozent")
     }
 }

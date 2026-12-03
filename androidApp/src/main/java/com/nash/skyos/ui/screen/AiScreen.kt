@@ -1,4 +1,11 @@
 package com.nash.skyos.ui.screen
+import com.nash.skyos.ui.component.rememberSkydownSheetState
+import androidx.compose.foundation.layout.wrapContentWidth
+import com.nash.skyos.ui.component.SkydownHeroRegistry
+import com.nash.skyos.ui.component.SkydownHeroSourceId
+import com.nash.skyos.ui.component.SkydownHeroStage
+import com.nash.skyos.ui.component.rememberSkydownHeroStageState
+import com.nash.skyos.ui.component.skydownHeroSource
 import com.nash.skyos.ui.component.AiMembershipSheet
 
 import android.Manifest
@@ -64,7 +71,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -143,8 +149,14 @@ import kotlinx.coroutines.delay
 fun AiScreen(
     viewModel: AiViewModel = viewModel(),
     showTopBar: Boolean = true,
+    onAgentPrompt: ((String) -> Unit)? = null,
+    onOpenWorkflows: (() -> Unit)? = null,
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    // Phase 9: ein Chat – Router-Vorschlag pro Entwurf; Text nach Antippen des Chips (iOS: AIView.sendRouted).
+    var intentOverride by remember { mutableStateOf<com.nash.skyos.ui.model.AiChatIntent?>(null) }
+    if (uiState.draft.isBlank() && intentOverride != null) intentOverride = null
+    val routedIntent = intentOverride ?: com.nash.skyos.ui.model.AiIntentRouter.intent(uiState.draft, onAgentPrompt != null)
     val baseCompactLayout = rememberIsCompactAppLayout()
     val compactVisualDensity = rememberUsesCompactVisualDensity()
     val compactLayout = baseCompactLayout || compactVisualDensity
@@ -206,7 +218,7 @@ fun AiScreen(
             showUsageDetails = false; usageSheetContext = null; pendingDeleteContext = null
         }
     }
-    val promptSheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val promptSheetState = rememberSkydownSheetState(skipPartiallyExpanded = true)
     val activeSessionSummary = uiState.sessions.firstOrNull { it.sessionId == uiState.activeSessionId }
     val activeSessionSubtitle = when (activeSessionSummary?.promptCount ?: 0) {
         0 -> stringResource(R.string.ai_session_count_new)
@@ -360,6 +372,13 @@ fun AiScreen(
                         AiQuotaExceptionNotice(usage, Modifier.widthIn(max = contentMaxWidth).fillMaxWidth()
                             .padding(horizontal = SkydownUiTokens.screenHorizontalPadding))
                     }
+                    if (routedIntent != com.nash.skyos.ui.model.AiChatIntent.Text) {
+                        com.nash.skyos.ui.component.AiIntentChip(routedIntent,
+                            onRevertToText = { intentOverride = com.nash.skyos.ui.model.AiChatIntent.Text },
+                            modifier = Modifier.widthIn(max = contentMaxWidth).fillMaxWidth()
+                                .padding(horizontal = SkydownUiTokens.screenHorizontalPadding).padding(top = 8.dp)
+                                .wrapContentWidth(Alignment.Start))
+                    }
                     AiThreadFollowUpBar(
                         draft = uiState.draft,
                         isWorking = uiState.botPhase.isBusy,
@@ -367,7 +386,20 @@ fun AiScreen(
                         onDraftChanged = viewModel::updateDraft,
                         onOpenFullComposer = { showPromptComposer = true },
                         onStop = viewModel::stopResponse,
-                        onSend = { viewModel.sendTextFollowUp(); dismissKeyboard() },
+                        onSend = {
+                            val intent = routedIntent
+                            intentOverride = null
+                            when (intent) {
+                                com.nash.skyos.ui.model.AiChatIntent.Text -> viewModel.sendTextFollowUp()
+                                com.nash.skyos.ui.model.AiChatIntent.Image -> viewModel.generateVisual(uiState.draft)
+                                is com.nash.skyos.ui.model.AiChatIntent.Agent -> {
+                                    val prompt = uiState.draft
+                                    viewModel.updateDraft("")
+                                    onAgentPrompt?.invoke(prompt)
+                                }
+                            }
+                            dismissKeyboard()
+                        },
                         modifier = Modifier.widthIn(max = contentMaxWidth).fillMaxWidth()
                             .padding(horizontal = SkydownUiTokens.screenHorizontalPadding, vertical = 12.dp),
                     )
@@ -402,7 +434,7 @@ fun AiScreen(
                                 bottom = innerPadding.calculateBottomPadding() + 16.dp,
                             ),
                     ) {
-                        AiWelcomePanel(status = {
+                        AiWelcomePanel(allowsAgent = onAgentPrompt != null, onOpenWorkflows = onOpenWorkflows, status = {
                             if (!showPromptComposer) com.nash.skyos.ui.component.AiRequestStatusCard(uiState.botPhase)
                         }) { prompt ->
                             if (!uiState.botPhase.isBusy) {
@@ -657,7 +689,12 @@ private fun aiLevelSubtitleResId(level: AiExperienceLevel): Int = when (level) {
 
 
 @Composable
-private fun AiWelcomePanel(status: @Composable () -> Unit = {}, onSelect: (String) -> Unit) {
+private fun AiWelcomePanel(
+    allowsAgent: Boolean = false,
+    onOpenWorkflows: (() -> Unit)? = null,
+    status: @Composable () -> Unit = {},
+    onSelect: (String) -> Unit,
+) {
     var showsIdeas by rememberSaveable { mutableStateOf(false) }
     Column(
         modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).testTag("ai.welcome"),
@@ -677,6 +714,12 @@ private fun AiWelcomePanel(status: @Composable () -> Unit = {}, onSelect: (Strin
                 AiWelcomeSuggestion(R.string.ai_welcome_copy, R.string.ai_welcome_copy_prompt, onSelect)
                 AiWelcomeSuggestion(R.string.ai_welcome_release, R.string.ai_welcome_release_prompt, onSelect)
                 AiWelcomeSuggestion(R.string.ai_welcome_video, R.string.ai_welcome_video_prompt, onSelect)
+                // Phase 9: der Start zeigt alles, was der eine Chat kann (iOS: AIWelcomePanel).
+                AiWelcomeSuggestion(R.string.ai_welcome_image, R.string.ai_welcome_image_prompt, onSelect)
+                if (allowsAgent) AiWelcomeSuggestion(R.string.ai_welcome_reminder, R.string.ai_welcome_reminder_prompt, onSelect)
+                if (onOpenWorkflows != null) BrandActionButton(text = stringResource(R.string.ai_welcome_workflows),
+                    onClick = onOpenWorkflows, accent = MaterialTheme.colorScheme.tertiary, filled = false,
+                    modifier = Modifier.fillMaxWidth().testTag("ai.welcome.workflows"))
             }
             Text(stringResource(R.string.ai_welcome_hint), style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -1379,6 +1422,7 @@ fun AiMessageBubble(
     val isUser = message.role == AiMessageRole.User
     val replyActivity = com.nash.skyos.ui.model.AiReplyActivityPresentation.resolve(
         assistant = !isUser, streaming = message.isStreaming, hasText = message.text.isNotBlank(), progressRecord = false)
+    val visualHeroRegistry = remember(message.id) { SkydownHeroRegistry() }
     var showGeneratedVisualViewer by remember(message.id, message.imageBytes) { mutableStateOf(false) }
     val generatedImageBytes = message.imageBytes?.takeIf { it.isNotEmpty() }
     val bubbleShape = RoundedCornerShape(
@@ -1447,6 +1491,7 @@ fun AiMessageBubble(
                             .fillMaxWidth()
                             .padding(top = 12.dp)
                             .height(220.dp)
+                            .skydownHeroSource(SkydownHeroSourceId.aiVisual, visualHeroRegistry)
                             .testTag("ai.message.visual")
                             .clickable { showGeneratedVisualViewer = true }
                             .semantics(mergeDescendants = true) {
@@ -1496,6 +1541,7 @@ fun AiMessageBubble(
                 if (showGeneratedVisualViewer && generatedImageBytes != null) {
                     AiGeneratedVisualViewerDialog(
                         imageBytes = generatedImageBytes,
+                        heroRegistry = visualHeroRegistry,
                         onDismiss = { showGeneratedVisualViewer = false },
                         onSaveImage = {
                             onSaveImage(generatedImageBytes, message.imageMimeType)
@@ -1556,66 +1602,70 @@ fun AiMessageBubble(
 @Composable
 private fun AiGeneratedVisualViewerDialog(
     imageBytes: ByteArray,
+    heroRegistry: SkydownHeroRegistry,
     onDismiss: () -> Unit,
     onSaveImage: () -> Unit,
 ) {
+    val hero = rememberSkydownHeroStageState(SkydownHeroSourceId.aiVisual, heroRegistry, onDismiss)
     Dialog(
-        onDismissRequest = onDismiss,
+        onDismissRequest = hero::close,
         properties = DialogProperties(usePlatformDefaultWidth = false),
     ) {
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .testTag("ai.generated_visual.fullscreen")
-                .background(MaterialTheme.colorScheme.scrim.copy(alpha = 0.94f)),
-        ) {
-            AsyncImage(
-                model = imageBytes,
-                contentDescription = stringResource(R.string.ai_generated_visual_fullscreen_cd),
-                contentScale = ContentScale.Fit,
+        SkydownHeroStage(hero) {
+            Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(horizontal = 16.dp, vertical = 62.dp),
-            )
-
-            Row(
-                modifier = Modifier
-                    .align(Alignment.TopCenter)
-                    .fillMaxWidth()
-                    .statusBarsPadding()
-                    .padding(horizontal = 18.dp, vertical = 18.dp),
-                horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingComfortable),
-                verticalAlignment = Alignment.Top,
+                    .testTag("ai.generated_visual.fullscreen")
+                    .background(MaterialTheme.colorScheme.scrim.copy(alpha = 0.94f)),
             ) {
-                Text(
-                    text = stringResource(R.string.ai_generated_visual_fullscreen_title),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onPrimary,
-                    modifier = Modifier.weight(1f),
+                AsyncImage(
+                    model = imageBytes,
+                    contentDescription = stringResource(R.string.ai_generated_visual_fullscreen_cd),
+                    contentScale = ContentScale.Fit,
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(horizontal = 16.dp, vertical = 62.dp),
                 )
+
+                Row(
+                    modifier = Modifier
+                        .align(Alignment.TopCenter)
+                        .fillMaxWidth()
+                        .statusBarsPadding()
+                        .padding(horizontal = 18.dp, vertical = 18.dp),
+                    horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingComfortable),
+                    verticalAlignment = Alignment.Top,
+                ) {
+                    Text(
+                        text = stringResource(R.string.ai_generated_visual_fullscreen_title),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onPrimary,
+                        modifier = Modifier.weight(1f),
+                    )
+
+                    BrandActionButton(
+                        text = stringResource(R.string.ai_generated_visual_close),
+                        onClick = hero::close,
+                        accent = MaterialTheme.colorScheme.onPrimary,
+                        icon = Icons.Default.Close,
+                        filled = false,
+                        compact = true,
+                    )
+                }
 
                 BrandActionButton(
-                    text = stringResource(R.string.ai_generated_visual_close),
-                    onClick = onDismiss,
+                    text = stringResource(R.string.ai_action_save),
+                    onClick = onSaveImage,
                     accent = MaterialTheme.colorScheme.onPrimary,
-                    icon = Icons.Default.Close,
                     filled = false,
                     compact = true,
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .navigationBarsPadding()
+                        .padding(horizontal = 18.dp, vertical = 18.dp),
                 )
             }
-
-            BrandActionButton(
-                text = stringResource(R.string.ai_action_save),
-                onClick = onSaveImage,
-                accent = MaterialTheme.colorScheme.onPrimary,
-                filled = false,
-                compact = true,
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .navigationBarsPadding()
-                    .padding(horizontal = 18.dp, vertical = 18.dp),
-            )
         }
     }
 }

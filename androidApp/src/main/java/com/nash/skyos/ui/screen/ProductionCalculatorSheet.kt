@@ -1,5 +1,6 @@
 package com.nash.skyos.ui.screen
 
+import com.nash.skyos.ui.component.rememberSkydownSheetState
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -49,7 +50,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SheetValue
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -135,7 +135,7 @@ fun ProductionCalculatorSheet(
     val focus = LocalFocusManager.current
     val keyboard = LocalSoftwareKeyboardController.current
     val endEditing = { focus.clearFocus(); keyboard?.hide(); Unit }
-    val sheetState = rememberModalBottomSheetState(
+    val sheetState = rememberSkydownSheetState(
         confirmValueChange = { !uiState.isSubmitting || it != SheetValue.Hidden },
     )
 
@@ -517,7 +517,7 @@ private fun ProductionShootDaysStep(
                     ),
                 ),
             )
-            .border(1.dp, accent.copy(alpha = 0.18f), RoundedCornerShape(SkydownUiTokens.cardCornerRadius))
+            .border(1.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.09f), RoundedCornerShape(SkydownUiTokens.cardCornerRadius))
             .padding(18.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingComfortable),
@@ -889,7 +889,7 @@ private fun ProductionScopeInsightCard(
             .fillMaxWidth()
             .clip(RoundedCornerShape(SkydownUiTokens.messageBubbleRadius))
             .background(accent.copy(alpha = 0.09f))
-            .border(1.dp, accent.copy(alpha = 0.18f), RoundedCornerShape(SkydownUiTokens.messageBubbleRadius))
+            .border(1.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.09f), RoundedCornerShape(SkydownUiTokens.messageBubbleRadius))
             .padding(14.dp),
         horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingCompact),
         verticalAlignment = Alignment.Top,
@@ -1015,7 +1015,7 @@ private fun ProductionBudgetComfortCard() {
             .fillMaxWidth()
             .clip(RoundedCornerShape(SkydownUiTokens.messageBubbleRadius))
             .background(accent.copy(alpha = 0.085f))
-            .border(1.dp, accent.copy(alpha = 0.18f), RoundedCornerShape(SkydownUiTokens.messageBubbleRadius))
+            .border(1.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.09f), RoundedCornerShape(SkydownUiTokens.messageBubbleRadius))
             .padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingDense),
     ) {
@@ -1107,7 +1107,7 @@ private fun ProductionBreakdownCard(uiState: ProductionCalculatorUiState) {
             .fillMaxWidth()
             .clip(RoundedCornerShape(SkydownUiTokens.cardCornerRadius))
             .background(MaterialTheme.colorScheme.skydownCardBackground())
-            .border(1.dp, accent.copy(alpha = 0.16f), RoundedCornerShape(SkydownUiTokens.cardCornerRadius))
+            .border(1.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.09f), RoundedCornerShape(SkydownUiTokens.cardCornerRadius))
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingDense),
     ) {
@@ -1159,7 +1159,7 @@ private fun ProductionConsentRow(
             .fillMaxWidth()
             .clip(RoundedCornerShape(SkydownUiTokens.messageBubbleRadius))
             .background(accent.copy(alpha = 0.08f))
-            .border(1.dp, accent.copy(alpha = 0.18f), RoundedCornerShape(SkydownUiTokens.messageBubbleRadius))
+            .border(1.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.09f), RoundedCornerShape(SkydownUiTokens.messageBubbleRadius))
             .skydownPressable(interactionSource = interactionSource, pressedScale = 0.988f)
             .clickable(
                 enabled = enabled,

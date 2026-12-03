@@ -5,8 +5,9 @@ import SwiftUI
 enum SkydownCameraHUDTokens {
     static let inset: CGFloat = 16
     static let topOffset: CGFloat = 72
-    static let frameFraction: CGFloat = 0.52
+    static let frameFraction: CGFloat = 0.30
     static let cornerArm: CGFloat = 22
+    static let cornerRadius: CGFloat = 10
     static let format = "4K · S-LOG3"
 }
 
@@ -29,12 +30,14 @@ struct SkydownCameraHUD: View {
                         (frame.minX, frame.maxY, 1, -1), (frame.maxX, frame.maxY, -1, -1)
                     ]
                     for (x, y, dx, dy) in corners {
+                        let r = SkydownCameraHUDTokens.cornerRadius
                         path.move(to: CGPoint(x: x, y: y + dy * arm))
-                        path.addLine(to: CGPoint(x: x, y: y))
+                        path.addLine(to: CGPoint(x: x, y: y + dy * r))
+                        path.addQuadCurve(to: CGPoint(x: x + dx * r, y: y), control: CGPoint(x: x, y: y))
                         path.addLine(to: CGPoint(x: x + dx * arm, y: y))
                     }
                 }
-                .stroke(Color.white.opacity(0.85), lineWidth: 1.5)
+                .stroke(Color.white.opacity(0.85), style: StrokeStyle(lineWidth: 1.5, lineCap: .round, lineJoin: .round))
 
                 HStack(spacing: 6) {
                     Circle().fill(Color(red: 224 / 255, green: 48 / 255, blue: 43 / 255)).frame(width: 8, height: 8)

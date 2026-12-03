@@ -8,7 +8,6 @@ import androidx.compose.material.icons.filled.ZoomIn
 import androidx.compose.material.icons.filled.ZoomOut
 import androidx.compose.material.icons.filled.RestartAlt
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -29,17 +28,11 @@ import kotlin.math.roundToInt
 internal fun MerchInspectionControls(scale: Float, ready: Boolean, onZoomOut: () -> Unit, onZoomIn: () -> Unit, onReset: () -> Unit) {
     val zoomLabel = stringResource(R.string.shop_image_zoom_level)
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-        IconButton(onClick = onZoomOut, enabled = ready && scale > 1.01f) {
-            Icon(Icons.Default.ZoomOut, stringResource(R.string.shop_image_zoom_out), tint = Color.White.copy(alpha = if (ready && scale > 1.01f) 1f else 0.35f))
-        }
+        SkydownScrimIconButton(Icons.Default.ZoomOut, stringResource(R.string.shop_image_zoom_out), onZoomOut, enabled = ready && scale > 1.01f)
         Text("${(scale * 100).roundToInt()}%", style = MaterialTheme.typography.bodyMedium, color = Color.White,
             fontFamily = FontFamily.Monospace, textAlign = TextAlign.Center,
             modifier = Modifier.widthIn(min = 56.dp).semantics { contentDescription = zoomLabel; stateDescription = "${(scale * 100).roundToInt()}%" })
-        IconButton(onClick = onZoomIn, enabled = ready && scale < 3.99f) {
-            Icon(Icons.Default.ZoomIn, stringResource(R.string.shop_image_zoom_in), tint = Color.White.copy(alpha = if (ready && scale < 3.99f) 1f else 0.35f))
-        }
-        IconButton(onClick = onReset, enabled = ready && scale > 1.01f) {
-            Icon(Icons.Default.RestartAlt, stringResource(R.string.shop_image_reset), tint = Color.White.copy(alpha = if (ready && scale > 1.01f) 1f else 0.35f))
-        }
+        SkydownScrimIconButton(Icons.Default.ZoomIn, stringResource(R.string.shop_image_zoom_in), onZoomIn, enabled = ready && scale < 3.99f)
+        SkydownScrimIconButton(Icons.Default.RestartAlt, stringResource(R.string.shop_image_reset), onReset, enabled = ready && scale > 1.01f)
     }
 }

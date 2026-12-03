@@ -1,5 +1,6 @@
 package com.nash.skyos.ui.component
 
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.snap
@@ -110,9 +111,16 @@ fun ToastHost(
             )
         }
     }
+    // Phase 6: einheitlicher Bestätigungsmoment – Symbol federt aus 0,6 auf, gleiche Feder wie iOS (`SkydownToastMoment`).
+    val iconSettle = remember { androidx.compose.animation.core.Animatable(1f) }
     LaunchedEffect(message, type) {
         if (!message.isNullOrBlank()) {
             view.performSkydownHaptic(type.hapticKind)
+            if (!reduceMotion) {
+                iconSettle.snapTo(0.6f)
+                iconSettle.animateTo(1f, androidx.compose.animation.core.spring(dampingRatio = 0.62f,
+                    stiffness = androidx.compose.animation.core.Spring.StiffnessMediumLow))
+            } else iconSettle.snapTo(1f)
         }
     }
 
@@ -192,7 +200,11 @@ fun ToastHost(
                     tint = type.accent,
                     modifier = Modifier
                         .align(Alignment.Center)
-                        .size(SkydownUiTokens.toastIconContentSize),
+                        .size(SkydownUiTokens.toastIconContentSize)
+                        .graphicsLayer {
+                            val v = iconSettle.value
+                            scaleX = v; scaleY = v; alpha = ((v - 0.6f) / 0.4f).coerceIn(0f, 1f)
+                        },
                 )
             }
 

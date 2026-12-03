@@ -24,7 +24,7 @@ if (!swift.includes('.limit(to: 200)') || !swift.includes('guard drained else') 
 const iosMusic = read('Skydown App/Views/Music/MusicView.swift');
 const androidMusic = read('androidApp/src/main/java/com/nash/skyos/ui/screen/MusicScreen.kt');
 const iosStudio = iosMusic.indexOf('.accessibilityIdentifier("music.studio.open")');
-const androidStudioEntry = read('androidApp/src/main/java/com/nash/skyos/ui/screen/StudioWorldStage.kt');
+const androidStudioEntry = read('androidApp/src/main/java/com/nash/skyos/ui/screen/StudioCatalogEntry.kt'); // eigener Baustein seit 03.12.
 const androidStudio = androidMusic.indexOf('StudioCatalogEntry(onClick = open)');
 if (iosStudio < 0 || iosMusic.indexOf('studioServiceEntry(onOpenStudio)') < 0 ||
     iosMusic.indexOf('studioServiceEntry(onOpenStudio)') > iosMusic.indexOf('musicMasthead') ||

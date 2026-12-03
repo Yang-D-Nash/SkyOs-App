@@ -1,5 +1,7 @@
 package com.nash.skyos.ui.screen
 
+import com.nash.skyos.ui.component.SkydownUiTokens
+import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -97,23 +99,6 @@ internal fun StudioWorldStage(title: String, tagline: String, biography: String,
                     Text(biography, style = MaterialTheme.typography.bodyLarge, color = scheme.onSurfaceVariant)
                 }
             }
-        }
-    }
-}
-
-@Composable
-internal fun StudioCatalogEntry(onClick: () -> Unit) {
-    val scheme = MaterialTheme.colorScheme
-    Surface(onClick = onClick, shape = androidx.compose.foundation.shape.RoundedCornerShape(18.dp),
-        color = scheme.surfaceContainer, modifier = Modifier.fillMaxWidth().testTag("music.studio.open")) {
-        Row(Modifier.heightIn(min = 48.dp).padding(16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Default.GraphicEq, null, Modifier.size(22.dp), tint = scheme.tertiary)
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(stringResource(R.string.music_hub_studio_title), style = MaterialTheme.typography.labelLarge)
-                Text(stringResource(R.string.home_services_studio_title), style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant)
-            }
-            Icon(Icons.AutoMirrored.Filled.ArrowForward, null)
         }
     }
 }

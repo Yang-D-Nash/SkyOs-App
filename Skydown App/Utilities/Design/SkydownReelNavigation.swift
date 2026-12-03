@@ -7,61 +7,103 @@ struct SkydownReelItem<ID: Hashable>: Identifiable {
 }
 
 private let skydownRecRed = Color(red: 224 / 255, green: 48 / 255, blue: 43 / 255)
-private let skydownCutCurve = Animation.timingCurve(0.7, 0, 0.2, 1, duration: 0.5)
+/// Snappy settle for the playhead: arrives fast, no slow start. Keep aligned with Compose `SkydownReelSpring`.
+private let skydownPlayheadSpring = Animation.spring(response: 0.26, dampingFraction: 0.86)
 
 /// SKYDOWN Deep navigation: a film timeline with a playhead instead of the system tab bar.
-/// Plain buttons with tab semantics; the playhead only shows where you are.
+/// Tap a world, or drag the playhead along the timeline: it follows the finger, ticks at each world
+/// and cuts to the world under it on release. Plain buttons with tab semantics stay the accessible path.
 struct SkydownReelNavigation<ID: Hashable>: View {
     let items: [SkydownReelItem<ID>]
     @Binding var selection: ID
     let colorScheme: ColorScheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Namespace private var playhead
+    @State private var width: CGFloat = 0
+    @State private var dragX: CGFloat?
+    @State private var hoverIndex: Int?
+
+    private var selectedIndex: Int { items.firstIndex { $0.id == selection } ?? 0 }
+    private var slot: CGFloat { items.isEmpty ? 0 : width / CGFloat(items.count) }
+    private var focusIndex: Int { hoverIndex ?? selectedIndex }
+    private var playheadX: CGFloat { dragX ?? slot * (CGFloat(selectedIndex) + 0.5) }
+
+    private func index(at x: CGFloat) -> Int {
+        guard slot > 0 else { return selectedIndex }
+        return min(max(Int(x / slot), 0), items.count - 1)
+    }
 
     var body: some View {
-        VStack(spacing: 0) {
-            HStack(spacing: 0) {
-                ForEach(items) { item in
-                    Button { selection = item.id } label: {
-                        VStack(spacing: 4) {
-                            ZStack(alignment: .top) {
-                                Color.clear.frame(height: 22)
-                                if item.id == selection {
-                                    VStack(spacing: 0) {
-                                        Circle().fill(skydownRecRed).frame(width: 8, height: 8)
-                                        Rectangle().fill(AppColors.text(for: colorScheme)).frame(width: 2, height: 16)
-                                    }
-                                    .matchedGeometryEffect(id: "reel.playhead", in: playhead)
-                                }
-                            }
-                            Text(item.title.uppercased())
-                                .font(AppTypography.sectionEyebrow)
-                                .tracking(2)
-                                .lineLimit(1)
-                                .minimumScaleFactor(0.8)
-                                .foregroundStyle(item.id == selection
-                                    ? AppColors.text(for: colorScheme)
-                                    : AppColors.secondaryText(for: colorScheme))
-                        }
-                        .frame(maxWidth: .infinity, minHeight: 56)
-                        .contentShape(Rectangle())
+        HStack(spacing: 0) {
+            ForEach(Array(items.enumerated()), id: \.element.id) { offset, item in
+                Button { selection = item.id } label: {
+                    VStack(spacing: 4) {
+                        Color.clear.frame(height: 22)
+                        Text(item.title.uppercased())
+                            .font(AppTypography.sectionEyebrow)
+                            .tracking(2)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.8)
+                            .foregroundStyle(offset == focusIndex
+                                ? AppColors.text(for: colorScheme)
+                                : AppColors.secondaryText(for: colorScheme))
                     }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(item.title)
-                    .accessibilityAddTraits(item.id == selection ? [.isSelected, .isButton] : .isButton)
+                    .frame(maxWidth: .infinity, minHeight: 56)
+                    .contentShape(Rectangle())
                 }
+                .buttonStyle(.plain)
+                .accessibilityLabel(item.title)
+                .accessibilityAddTraits(item.id == selection ? [.isSelected, .isButton] : .isButton)
             }
-            .background(alignment: .top) { ticks.frame(height: 22) }
         }
+        .background(alignment: .top) { ticks.frame(height: 22) }
+        .overlay(alignment: .topLeading) {
+            if width > 0 {
+                VStack(spacing: 0) {
+                    Circle().fill(skydownRecRed).frame(width: 8, height: 8)
+                    Rectangle().fill(AppColors.text(for: colorScheme)).frame(width: 2, height: 16)
+                }
+                .scaleEffect(dragX == nil ? 1 : 1.25, anchor: .top)
+                .offset(x: playheadX - 4)
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+            }
+        }
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
+        .highPriorityGesture(scrub)
         .padding(.horizontal, 12)
         .padding(.top, 6)
         .background {
-            LinearGradient(colors: [.clear, AppColors.primaryBackground(for: colorScheme).opacity(0.94),
-                                    AppColors.primaryBackground(for: colorScheme)],
+            LinearGradient(stops: [.init(color: AppColors.primaryBackground(for: colorScheme).opacity(0), location: 0),
+                                   .init(color: AppColors.primaryBackground(for: colorScheme).opacity(0.97), location: 0.22),
+                                   .init(color: AppColors.primaryBackground(for: colorScheme), location: 1)],
                            startPoint: .top, endPoint: .bottom)
+                .padding(.top, -24)
                 .ignoresSafeArea(edges: .bottom)
         }
-        .animation(reduceMotion ? nil : skydownCutCurve, value: selection)
+        .animation(reduceMotion ? nil : skydownPlayheadSpring, value: selection)
+        .animation(reduceMotion ? nil : skydownPlayheadSpring, value: dragX == nil)
+    }
+
+    /// Scrubbing the timeline. Taps never start it (10 pt threshold), so buttons keep their tap.
+    private var scrub: some Gesture {
+        DragGesture(minimumDistance: 10)
+            .onChanged { value in
+                let x = min(max(value.location.x, 0), width)
+                dragX = x
+                let index = index(at: x)
+                if index != hoverIndex {
+                    hoverIndex = index
+                    #if canImport(UIKit)
+                    SkydownHaptics.selection()
+                    #endif
+                }
+            }
+            .onEnded { value in
+                let target = items[index(at: min(max(value.location.x, 0), width))].id
+                dragX = nil
+                hoverIndex = nil
+                if target != selection { selection = target }
+            }
     }
 
     private var ticks: some View {

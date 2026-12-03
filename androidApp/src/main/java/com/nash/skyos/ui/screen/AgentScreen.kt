@@ -1,4 +1,5 @@
 package com.nash.skyos.ui.screen
+import com.nash.skyos.ui.component.rememberSkydownSheetState
 import com.nash.skyos.ui.component.AiMembershipSheet
 
 import android.content.Context
@@ -77,7 +78,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -200,7 +200,7 @@ fun AgentScreen(
     }
     var renameEditor by rememberSaveable(stateSaver = AiConversationRenameDraftSaver) { mutableStateOf(AiConversationRenameDraft()) }
     val renameDraft = renameEditor.synchronizing(historyActionContext, uiState.activeSessionTitle).text
-    val promptSheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val promptSheetState = rememberSkydownSheetState(skipPartiallyExpanded = true)
     val activeSessionSummary = uiState.sessions.firstOrNull { it.sessionId == uiState.activeSessionId }
     val activeSessionSubtitle = when (activeSessionSummary?.promptCount ?: 0) {
         0 -> stringResource(R.string.ai_session_count_new)
@@ -673,7 +673,7 @@ fun AgentScreen(
             if (showTasksSheet) {
                 ModalBottomSheet(
                     onDismissRequest = { showTasksSheet = false },
-                    sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+                    sheetState = rememberSkydownSheetState(skipPartiallyExpanded = true),
                     shape = skydownPremiumSheetShape(),
                     containerColor = skydownPremiumSheetContainerColor(),
                     contentColor = skydownPremiumSheetContentColor(),
@@ -729,7 +729,7 @@ fun AgentScreen(
             if (showNotesSheet) {
                 ModalBottomSheet(
                     onDismissRequest = { showNotesSheet = false },
-                    sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+                    sheetState = rememberSkydownSheetState(skipPartiallyExpanded = true),
                     shape = skydownPremiumSheetShape(),
                     containerColor = skydownPremiumSheetContainerColor(),
                     contentColor = skydownPremiumSheetContentColor(),
@@ -785,7 +785,7 @@ fun AgentScreen(
             selectedNote?.let { note ->
                 ModalBottomSheet(
                     onDismissRequest = { selectedNote = null },
-                    sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+                    sheetState = rememberSkydownSheetState(skipPartiallyExpanded = true),
                     shape = skydownPremiumSheetShape(),
                     containerColor = skydownPremiumSheetContainerColor(),
                     contentColor = skydownPremiumSheetContentColor(),

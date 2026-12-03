@@ -28,11 +28,17 @@ internal object SkydownCinemaTokens {
     const val openingAccessibleImageRoom = 64f
     const val editorialTitleSize = 46f
     const val worldPhotoHeight = 320f
+    /** Welt-Hero: größer und kinoreif wie Home (gleiche Werte wie iOS). */
+    const val heroPhotoHeight = 460f
+    const val heroPhotoAccessibleHeight = 240f
+    const val heroImageRoom = 210f
+    const val heroAccessibleImageRoom = 120f
+    const val heroTitleSize = 56f
     const val worldPhotoAccessibleHeight = 180f
-    const val photoTopFull = 0.06f
+    const val photoTopFull = 0.18f
     const val photoFadeStart = 0.44f
     const val photoBottomClear = 0.72f
-    const val photoSideFull = 0.08f
+    const val photoSideFull = 0.01f
     const val photoInk = 0.10f
     const val photoWorldLight = 0.06f
     const val photoVerticalAnchor = 0.38f
@@ -41,8 +47,8 @@ internal object SkydownCinemaTokens {
     const val worldLogoWidth = 68f
     const val worldLogoHeight = 80f
     // SKYDOWN Deep launch: the skyline mark is the hero of the arrival.
-    const val openingMarkWidth = 220f
-    const val openingMarkHeight = 260f
+    const val openingMarkWidth = 300f
+    const val openingMarkHeight = 354f
     const val releasePhotoAnchor = 0.44f
     const val releasePhotoFadeStart = 0.54f
     const val releasePhotoBottomClear = 0.82f
@@ -70,16 +76,24 @@ internal object SkydownCinemaTokens {
 
 /** Decorative light seam, not progress or a control. No animation or IO. */
 @Composable
-fun SkydownCinemaHorizon(world: SkydownAtmosphereWorld = SkydownAtmosphereWorld.Home, onDarkPhotograph: Boolean = false) {
+@Suppress("UNUSED_PARAMETER")
+fun SkydownCinemaHorizon(world: SkydownAtmosphereWorld = SkydownAtmosphereWorld.Home, onDarkPhotograph: Boolean = false,
+    centered: Boolean = false) {
+    // One neutral hairline like the rule under a film credit; the room light already carries the world colour.
     val colors = androidx.compose.material3.MaterialTheme.colorScheme
-    val key = world.palette(onDarkPhotograph || colors.skydownIsDarkPalette()).key
+    val ink = if (onDarkPhotograph) Color.White else colors.onSurface
     Canvas(Modifier.fillMaxWidth().height(SkydownCinemaTokens.horizonHeight.dp).clearAndSetSemantics {}) {
-        val end = minOf(size.width, SkydownCinemaTokens.horizonLength.dp.toPx())
         val y = size.height / 2
-        drawLine(Brush.linearGradient(listOf(if (onDarkPhotograph) Color.White else colors.onSurface, key), end = Offset(end, y)),
-            Offset(0f, y), Offset(end, y), 2.dp.toPx())
-        if (size.width > end) drawLine(Brush.linearGradient(listOf(key.copy(alpha = .28f), Color.Transparent),
-            start = Offset(end, y), end = Offset(size.width, y)), Offset(end, y), Offset(size.width, y), 1.dp.toPx())
+        val stroke = 1.dp.toPx()
+        if (centered) {
+            drawLine(Brush.horizontalGradient(listOf(Color.Transparent, ink.copy(alpha = .55f), Color.Transparent)),
+                Offset(0f, y), Offset(size.width, y), stroke)
+        } else {
+            val end = minOf(size.width, SkydownCinemaTokens.horizonLength.dp.toPx())
+            drawLine(ink.copy(alpha = .55f), Offset(0f, y), Offset(end, y), stroke)
+            if (size.width > end) drawLine(Brush.horizontalGradient(listOf(ink.copy(alpha = .14f), Color.Transparent),
+                startX = end, endX = size.width), Offset(end, y), Offset(size.width, y), stroke)
+        }
     }
 }
 

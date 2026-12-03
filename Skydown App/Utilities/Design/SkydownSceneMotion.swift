@@ -32,7 +32,7 @@ private struct SkydownSceneEntranceModifier<Trigger: Equatable>: ViewModifier {
             .scaleEffect(scaleFloor + (1 - scaleFloor) * renderedProgress)
             .offset(x: axis == .horizontal ? (1 - renderedProgress) * travel : 0,
                     y: axis == .vertical ? (1 - renderedProgress) * travel : 0)
-            .blur(radius: (1 - renderedProgress) * blurRadius)
+            // No animated blur: a full-screen blur per frame made world changes lag on device (03.12.).
             .task(id: key) {
                 guard !Task.isCancelled else { return }
                 guard let ticket = sequence.begin(trigger: trigger, active: active, reduceMotion: reduceMotion) else {

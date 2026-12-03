@@ -122,6 +122,11 @@ import com.nash.skyos.ui.component.BrandStatusChip
 import com.nash.skyos.ui.component.BrandPill
 import com.nash.skyos.ui.component.ExternalVideoWebPlayer
 import com.nash.skyos.ui.component.OriginalVideoViewerDialog
+import com.nash.skyos.ui.component.SkydownHeroRegistry
+import com.nash.skyos.ui.component.SkydownHeroSourceId
+import com.nash.skyos.ui.component.SkydownHeroStage
+import com.nash.skyos.ui.component.rememberSkydownHeroStageState
+import com.nash.skyos.ui.component.skydownHeroSource
 import com.nash.skyos.ui.component.YouTubePlayerDialog
 import com.nash.skyos.ui.component.SkydownFullscreenChromeIconButton
 import com.nash.skyos.ui.component.SkydownFullscreenVideoControlBar
@@ -236,6 +241,9 @@ fun VideoHubScreen(
     var localFeedbackIsError by remember { mutableStateOf(false) }
     var selectionNoticeMessage by remember { mutableStateOf<String?>(null) }
     var selectedYouTubeVideo by remember { mutableStateOf<VideoYouTubeItem?>(null) }
+    val heroRegistry = remember { SkydownHeroRegistry() }
+    /** Quelle des laufenden Hero-Moments; wird beim Schließen jedes Viewers freigegeben. */
+    var heroSourceId by remember { mutableStateOf<String?>(null) }
     var inAppOriginalUrl by rememberSaveable { mutableStateOf<String?>(null) }
     var inAppOriginalCatalogVideoId by rememberSaveable { mutableStateOf<String?>(null) }
     var inAppOriginalTitle by rememberSaveable {
@@ -610,16 +618,19 @@ fun VideoHubScreen(
                 verticalArrangement = Arrangement.spacedBy(sectionSpacing),
             ) {
                 item {
-                    VideoHubHeroCard(
-                        onOpenInAppOriginal = { url, title ->
-                            inAppOriginalCatalogVideoId = null
-                            inAppOriginalTitle = title
-                            inAppOriginalUrl = url
-                        },
-                        onOpenVideos = openVideoPlayer,
-                        onOpenEquipment = scrollVideoHubToEquipment,
-                        onOpenCollaborations = scrollVideoHubToCollaborations,
-                    )
+                    Box(Modifier.skydownHeroSource(SkydownHeroSourceId.videoHubHero, heroRegistry)) {
+                        VideoHubHeroCard(
+                            onOpenInAppOriginal = { url, title ->
+                                heroSourceId = SkydownHeroSourceId.videoHubHero
+                                inAppOriginalCatalogVideoId = null
+                                inAppOriginalTitle = title
+                                inAppOriginalUrl = url
+                            },
+                            onOpenVideos = openVideoPlayer,
+                            onOpenEquipment = scrollVideoHubToEquipment,
+                            onOpenCollaborations = scrollVideoHubToCollaborations,
+                        )
+                    }
                 }
 
                 item(key = "video.catalog") {
@@ -657,17 +668,26 @@ fun VideoHubScreen(
                             body = stringResource(R.string.video_selection_checking_message), icon = Icons.Default.Movie,
                             modifier = Modifier.testTag("video.player.selection_checking"))
                     } else {
-                        VideoPlayerCard(
-                            video = selectedVideo,
-                            player = player,
-                            onOpenOriginal = openVideoDestination,
-                            onOpenReel = if (selectedVideo != null) {
-                                openVideoPlayer
-                            } else {
-                                null
-                            },
-                            isMediaVisible = inlineMediaVisible,
-                        )
+                        val stageHeroId = selectedVideo?.id?.let(SkydownHeroSourceId::videoStage)
+                        Box(if (stageHeroId != null) Modifier.skydownHeroSource(stageHeroId, heroRegistry) else Modifier) {
+                            VideoPlayerCard(
+                                video = selectedVideo,
+                                player = player,
+                                onOpenOriginal = { video ->
+                                    heroSourceId = SkydownHeroSourceId.videoStage(video.id)
+                                    openVideoDestination(video)
+                                },
+                                onOpenReel = if (selectedVideo != null) {
+                                    {
+                                        heroSourceId = stageHeroId
+                                        openVideoPlayer()
+                                    }
+                                } else {
+                                    null
+                                },
+                                isMediaVisible = inlineMediaVisible,
+                            )
+                        }
                         selectedVideo?.let { source ->
                             com.nash.skyos.ui.component.VideoArtistLinks(com.nash.skyos.ui.model.VideoCatalogQuery.labels(source), artistPages) { link ->
                                 if (artistPresentation.active != null) return@VideoArtistLinks
@@ -703,23 +723,19 @@ fun VideoHubScreen(
                     }
                 }
                 item {
-                    OutlinedButton(onClick = { showProductionCalculatorSheet = true }) {
-                        Text("Filmproduktion entdecken")
-                    }
-                }
-                item {
+                    // Eine durchgehende Zeilengruppe (iOS gleich): einfache Linien, kein Abstand, keine Doppellinie.
+                    Column {
+                    com.nash.skyos.ui.component.VideoSlateLinkRow("Filmproduktion entdecken", onClick = { showProductionCalculatorSheet = true })
                     com.nash.skyos.ui.component.VideoDisclosureSection(
                         title = "Equipment & Setup", expanded = showsEquipment,
-                        onToggle = { showsEquipment = !showsEquipment },
+                        onToggle = { showsEquipment = !showsEquipment }, drawsTopHairline = false,
                     ) {
                         VideoEquipmentCard(items = uiState.publicConfig.equipmentItems,
                             onSelectItem = { selectedEquipmentItem = it })
                     }
-                }
-                item {
                     com.nash.skyos.ui.component.VideoDisclosureSection(
                         title = "Kooperationen & Projekte", expanded = showsCollaborations,
-                        onToggle = { showsCollaborations = !showsCollaborations },
+                        onToggle = { showsCollaborations = !showsCollaborations }, drawsTopHairline = false,
                     ) {
                         VideoCollaborationsCard(items = uiState.publicConfig.collaborationItems.filterNot { it.belongsToMainRoster },
                             videos = uiState.videos,
@@ -738,6 +754,7 @@ fun VideoHubScreen(
                                 } else openExternalLink(context, url)
                             })
                     }
+                }
                 }
 
                 if (uiState.isAdmin) {
@@ -791,7 +808,9 @@ fun VideoHubScreen(
                         showReelViewer = false
                         openVideoDestination(video)
                     },
-                    onDismiss = { showReelViewer = false },
+                    onDismiss = { showReelViewer = false; heroSourceId = null },
+                    heroId = heroSourceId,
+                    heroRegistry = heroRegistry,
                 )
             }
 
@@ -811,14 +830,18 @@ fun VideoHubScreen(
                     title = inAppOriginalTitle,
                     checkpoint = nativeCheckpoint,
                     workID = inAppOriginalCatalogVideoId,
-                    onDismiss = { inAppOriginalUrl = null },
+                    onDismiss = { inAppOriginalUrl = null; heroSourceId = null },
+                    heroId = heroSourceId,
+                    heroRegistry = heroRegistry,
                 )
             }
 
             selectedYouTubeVideo?.let { item ->
                 YouTubePlayerDialog(
                     item = item,
-                    onDismiss = { selectedYouTubeVideo = null },
+                    onDismiss = { selectedYouTubeVideo = null; heroSourceId = null },
+                    heroId = heroSourceId,
+                    heroRegistry = heroRegistry,
                     onOpenExternal = { url -> musicPreview.pause(); openExternalLink(context, url) },
                 )
             }
@@ -2386,7 +2409,8 @@ private fun VideoPlayerCard(
                 BrandActionButton(
                     text = stringResource(R.string.video_player_open),
                     onClick = openReel,
-                    accent = playerAccent,
+                    // Kino statt Farbe: helle Hauptaktion wie „Eintreten“ (wie iOS).
+                    accent = colorScheme.onSurface,
                     modifier = Modifier
                         .fillMaxWidth()
                         .testTag("video.hub.player.open")
@@ -2403,12 +2427,12 @@ private fun VideoPlayerCard(
                     video.directOpenActionLabel
                 },
                 onClick = { onOpenOriginal(video) },
-                accent = videoHubProviderAccent(video),
+                accent = colorScheme.onSurface,
                 modifier = Modifier
                     .fillMaxWidth()
                     .testTag("video.hub.player.original.open")
                     .padding(top = 14.dp),
-                icon = Icons.Default.Language,
+                icon = if (video.isYouTubeSource) Icons.Default.PlayArrow else Icons.Default.Language,
                 filled = true,
             )
         }
@@ -3242,6 +3266,8 @@ private fun VideoReelViewerDialog(
     onSelectVideo: (VideoHubItem) -> Boolean,
     onOpenOriginal: (VideoHubItem) -> Unit,
     onDismiss: () -> Unit,
+    heroId: String? = null,
+    heroRegistry: SkydownHeroRegistry? = null,
     checkpoint: com.nash.skyos.ui.model.NativeVideoPlaybackCheckpoint,
 ) {
     val context = LocalContext.current
@@ -3257,6 +3283,8 @@ private fun VideoReelViewerDialog(
     val position = remember(reelPlayer, checkpoint) { com.nash.skyos.ui.model.NativeVideoPlaybackSession(checkpoint,
         com.nash.skyos.data.music.AndroidNativeVideoPositionSource(reelPlayer)) { com.nash.skyos.data.AppSessionStore.sessionGeneration.value } }
     val dismissWithCheckpoint: () -> Unit = { position.capture(); onDismiss() }
+    val heroStage = rememberSkydownHeroStageState(heroId, heroRegistry, onClosed = dismissWithCheckpoint)
+    val closeWithHero: () -> Unit = heroStage::close
     androidx.lifecycle.compose.LifecycleEventEffect(androidx.lifecycle.Lifecycle.Event.ON_PAUSE) {
         if (reelPlayerAlive.get()) { position.capture(); reelPlayer.pause() }
     }
@@ -3360,293 +3388,295 @@ private fun VideoReelViewerDialog(
     }
 
     Dialog(
-        onDismissRequest = dismissWithCheckpoint,
+        onDismissRequest = closeWithHero,
         properties = DialogProperties(usePlatformDefaultWidth = false),
     ) {
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .testTag("video.reel.viewer.root")
-                .background(androidx.compose.ui.graphics.Color.Black),
-        ) {
-            VerticalPager(
-                state = pagerState,
-                modifier = Modifier.fillMaxSize(),
-            ) { page ->
-                val video = videos.getOrNull(page)
-                Box(
+        SkydownHeroStage(heroStage, dragToDismiss = false) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .testTag("video.reel.viewer.root")
+                    .background(androidx.compose.ui.graphics.Color.Black),
+            ) {
+                VerticalPager(
+                    state = pagerState,
                     modifier = Modifier.fillMaxSize(),
-                    contentAlignment = Alignment.BottomStart,
-                ) {
-                    if (video != null && page == pagerState.currentPage && video.usesEmbeddedPreview) {
-                        ExternalVideoWebPlayer(
-                            url = video.inlineEmbedUrl,
-                            modifier = Modifier.fillMaxSize(),
-                        )
-                    } else if (video != null && page == pagerState.currentPage && video.nativePlaybackUrl.isNotBlank()) {
-                        AndroidView(
-                            modifier = Modifier.fillMaxSize(),
-                            factory = { playerContext ->
-                                PlayerView(playerContext).apply {
-                                    useController = false
-                                    this.player = reelPlayer
+                ) { page ->
+                    val video = videos.getOrNull(page)
+                    Box(
+                        modifier = Modifier.fillMaxSize(),
+                        contentAlignment = Alignment.BottomStart,
+                    ) {
+                        if (video != null && page == pagerState.currentPage && video.usesEmbeddedPreview) {
+                            ExternalVideoWebPlayer(
+                                url = video.inlineEmbedUrl,
+                                modifier = Modifier.fillMaxSize(),
+                            )
+                        } else if (video != null && page == pagerState.currentPage && video.nativePlaybackUrl.isNotBlank()) {
+                            AndroidView(
+                                modifier = Modifier.fillMaxSize(),
+                                factory = { playerContext ->
+                                    PlayerView(playerContext).apply {
+                                        useController = false
+                                        this.player = reelPlayer
+                                    }
+                                },
+                                update = { view ->
+                                    view.player = reelPlayer
+                                },
+                            )
+                        } else {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .background(
+                                        Brush.verticalGradient(
+                                            colors = listOf(
+                                                MaterialTheme.colorScheme.surface.copy(alpha = 0.16f),
+                                                MaterialTheme.colorScheme.primary.copy(alpha = 0.22f),
+                                                androidx.compose.ui.graphics.Color.Black,
+                                            ),
+                                        ),
+                                    ),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Column(
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingCompact),
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.PlayArrow,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(56.dp),
+                                        tint = MaterialTheme.colorScheme.onPrimary,
+                                    )
+                                    if (video != null) {
+                                        Text(
+                                            text = video.title,
+                                            style = MaterialTheme.typography.titleLarge,
+                                            fontWeight = FontWeight.Bold,
+                                            color = MaterialTheme.colorScheme.onPrimary,
+                                        )
+                                    }
                                 }
-                            },
-                            update = { view ->
-                                view.player = reelPlayer
-                            },
-                        )
-                    } else {
+                            }
+                        }
+
                         Box(
                             modifier = Modifier
                                 .fillMaxSize()
                                 .background(
                                     Brush.verticalGradient(
                                         colors = listOf(
-                                            MaterialTheme.colorScheme.surface.copy(alpha = 0.16f),
-                                            MaterialTheme.colorScheme.primary.copy(alpha = 0.22f),
-                                            androidx.compose.ui.graphics.Color.Black,
+                                            androidx.compose.ui.graphics.Color.Transparent,
+                                            androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.20f),
+                                            androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.84f),
                                         ),
                                     ),
                                 ),
-                            contentAlignment = Alignment.Center,
-                        ) {
+                        )
+
+                        video?.let {
                             Column(
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingCompact),
+                                modifier = Modifier
+                                    .align(Alignment.BottomStart)
+                                    .padding(start = 22.dp, end = 90.dp, bottom = 30.dp),
+                                verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingDense),
                             ) {
-                                Icon(
-                                    imageVector = Icons.Default.PlayArrow,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(56.dp),
-                                    tint = MaterialTheme.colorScheme.onPrimary,
+                                Text(
+                                    text = it.projectName.uppercase(),
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.66f),
                                 )
-                                if (video != null) {
+                                Text(
+                                    text = it.title,
+                                    style = MaterialTheme.typography.titleLarge,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = MaterialTheme.colorScheme.onPrimary,
+                                    maxLines = 2,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                                if (it.notes.isNotBlank()) {
                                     Text(
-                                        text = video.title,
-                                        style = MaterialTheme.typography.titleLarge,
-                                        fontWeight = FontWeight.Bold,
-                                        color = MaterialTheme.colorScheme.onPrimary,
+                                        text = it.notes,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.72f),
+                                        maxLines = 3,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                }
+                                if (it.opensOriginalInApp && !it.supportsInlinePlayback) {
+                                    BrandActionButton(
+                                        text = it.directOpenActionLabel,
+                                        onClick = { position.capture(); onOpenOriginal(it) },
+                                        accent = MaterialTheme.colorScheme.onPrimary,
+                                        modifier = Modifier.fillMaxWidth(),
+                                        icon = Icons.Default.Language,
+                                        filled = false,
+                                        compact = true,
                                     )
                                 }
                             }
                         }
                     }
+                }
 
-                    Box(
+                if (videos.size > 1) {
+                    Column(
                         modifier = Modifier
-                            .fillMaxSize()
+                            .align(Alignment.CenterEnd)
+                            .padding(end = 14.dp)
                             .background(
-                                Brush.verticalGradient(
-                                    colors = listOf(
-                                        androidx.compose.ui.graphics.Color.Transparent,
-                                        androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.20f),
-                                        androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.84f),
-                                    ),
-                                ),
-                            ),
-                    )
-
-                    video?.let {
-                        Column(
-                            modifier = Modifier
-                                .align(Alignment.BottomStart)
-                                .padding(start = 22.dp, end = 90.dp, bottom = 30.dp),
-                            verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingDense),
-                        ) {
-                            Text(
-                                text = it.projectName.uppercase(),
-                                style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.66f),
+                                color = androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.30f),
+                                shape = RoundedCornerShape(SkydownUiTokens.fullCapsuleRadius),
                             )
-                            Text(
-                                text = it.title,
-                                style = MaterialTheme.typography.titleLarge,
-                                fontWeight = FontWeight.SemiBold,
-                                color = MaterialTheme.colorScheme.onPrimary,
-                                maxLines = 2,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                            if (it.notes.isNotBlank()) {
-                                Text(
-                                    text = it.notes,
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.72f),
-                                    maxLines = 3,
-                                    overflow = TextOverflow.Ellipsis,
-                                )
-                            }
-                            if (it.opensOriginalInApp && !it.supportsInlinePlayback) {
-                                BrandActionButton(
-                                    text = it.directOpenActionLabel,
-                                    onClick = { position.capture(); onOpenOriginal(it) },
-                                    accent = MaterialTheme.colorScheme.onPrimary,
-                                    modifier = Modifier.fillMaxWidth(),
-                                    icon = Icons.Default.Language,
-                                    filled = false,
-                                    compact = true,
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-
-            if (videos.size > 1) {
-                Column(
-                    modifier = Modifier
-                        .align(Alignment.CenterEnd)
-                        .padding(end = 14.dp)
-                        .background(
-                            color = androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.30f),
-                            shape = RoundedCornerShape(SkydownUiTokens.fullCapsuleRadius),
-                        )
-                        .padding(horizontal = 6.dp, vertical = 10.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingDense),
-                ) {
-                    videos.forEachIndexed { index, _ ->
-                        val isActive = index == pagerState.currentPage
-                        Box(
-                            modifier = Modifier
-                                .size(width = 4.dp, height = if (isActive) 28.dp else 9.dp)
-                                .clip(RoundedCornerShape(SkydownUiTokens.fullCapsuleRadius))
-                                .background(
-                                    androidx.compose.ui.graphics.Color.White.copy(
-                                        alpha = if (isActive) 0.96f else 0.34f,
+                            .padding(horizontal = 6.dp, vertical = 10.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingDense),
+                    ) {
+                        videos.forEachIndexed { index, _ ->
+                            val isActive = index == pagerState.currentPage
+                            Box(
+                                modifier = Modifier
+                                    .size(width = 4.dp, height = if (isActive) 28.dp else 9.dp)
+                                    .clip(RoundedCornerShape(SkydownUiTokens.fullCapsuleRadius))
+                                    .background(
+                                        androidx.compose.ui.graphics.Color.White.copy(
+                                            alpha = if (isActive) 0.96f else 0.34f,
+                                        ),
                                     ),
-                                ),
-                        )
-                    }
-                }
-            }
-
-            Row(
-                modifier = Modifier
-                    .align(Alignment.TopCenter)
-                    .fillMaxWidth()
-                    .statusBarsPadding()
-                    .padding(horizontal = 18.dp, vertical = 18.dp),
-                verticalAlignment = Alignment.Top,
-                horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingComfortable),
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = videos
-                            .getOrNull(pagerState.currentPage)
-                            ?.let { video ->
-                                if (video.usesEmbeddedPreview) reelTitlePreview else reelTitleReel
-                            }
-                            ?: reelTitleVideo,
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.92f),
-                    )
-                    Text(
-                        text = stringResource(
-                            R.string.video_reel_page_of,
-                            pagerState.currentPage + 1,
-                            videos.size,
-                        ),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.70f),
-                    )
-                    if (videos.size > 1) {
-                        Text(
-                            text = stringResource(R.string.video_reel_swipe_hint),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.58f),
-                        )
+                            )
+                        }
                     }
                 }
 
-                SkydownFullscreenChromeIconButton(
-                    imageVector = Icons.Default.Close,
-                    contentDescription = stringResource(R.string.video_cd_close_video),
-                    onClick = dismissWithCheckpoint,
-                )
-            }
-
-            Box(
-                modifier = Modifier
-                    .align(Alignment.BottomEnd)
-                    .navigationBarsPadding()
-                    .padding(end = 18.dp, bottom = 82.dp),
-            ) {
-                SkydownFullscreenVideoControlBar(
-                    isPlaying = isVideoPlaying,
-                    playbackControlsEnabled = currentVideoSupportsPlayback,
-                    showsClipNavigation = videos.size > 1,
-                    canGoToPreviousClip = pagerState.currentPage > 0,
-                    canGoToNextClip = pagerState.currentPage < videos.lastIndex,
-                    onPreviousClip = {
-                        val targetPage = (pagerState.currentPage - 1).coerceAtLeast(0)
-                        coroutineScope.launch {
-                            if (reduceMotion) {
-                                pagerState.scrollToPage(targetPage)
-                            } else {
-                                pagerState.animateScrollToPage(targetPage)
-                            }
-                        }
-                    },
-                    onRewind = { reelPlayer.seekByAppOffset(-10_000L) },
-                    onPlayPause = {
-                        if (currentVideoSupportsPlayback && ownsCurrentReelItem()) {
-                            if (reelPlayer.playWhenReady) {
-                                reelPlayer.pause()
-                            } else {
-                                reelPlayer.play()
-                            }
-                            isVideoPlaying = reelPlaybackRequested()
-                        }
-                    },
-                    onForward = { reelPlayer.seekByAppOffset(10_000L) },
-                    onNextClip = {
-                        val targetPage = (pagerState.currentPage + 1).coerceAtMost(videos.lastIndex)
-                        coroutineScope.launch {
-                            if (reduceMotion) {
-                                pagerState.scrollToPage(targetPage)
-                            } else {
-                                pagerState.animateScrollToPage(targetPage)
-                            }
-                        }
-                    },
-                    onClose = dismissWithCheckpoint,
-                )
-            }
-
-            AnimatedVisibility(
-                visible = isTransitioning,
-                modifier = Modifier.align(Alignment.Center),
-                enter = fadeIn(
-                    animationSpec = if (reduceMotion) {
-                        snap()
-                    } else {
-                        tween(
-                            durationMillis = SkydownMotionTokens.statusEnterDurationMillis,
-                            easing = SkydownStandardEasing,
-                        )
-                    },
-                ),
-            ) {
                 Row(
                     modifier = Modifier
-                        .clip(RoundedCornerShape(SkydownUiTokens.compactRadius))
-                        .background(androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.48f))
-                        .padding(horizontal = 14.dp, vertical = 10.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingPill),
+                        .align(Alignment.TopCenter)
+                        .fillMaxWidth()
+                        .statusBarsPadding()
+                        .padding(horizontal = 18.dp, vertical = 18.dp),
+                    verticalAlignment = Alignment.Top,
+                    horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingComfortable),
                 ) {
-                    SkydownPremiumCircularProgress(
-                        modifier = Modifier.size(16.dp),
-                        accent = MaterialTheme.colorScheme.onPrimary,
-                        strokeWidth = 2.dp,
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = videos
+                                .getOrNull(pagerState.currentPage)
+                                ?.let { video ->
+                                    if (video.usesEmbeddedPreview) reelTitlePreview else reelTitleReel
+                                }
+                                ?: reelTitleVideo,
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.92f),
+                        )
+                        Text(
+                            text = stringResource(
+                                R.string.video_reel_page_of,
+                                pagerState.currentPage + 1,
+                                videos.size,
+                            ),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.70f),
+                        )
+                        if (videos.size > 1) {
+                            Text(
+                                text = stringResource(R.string.video_reel_swipe_hint),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.58f),
+                            )
+                        }
+                    }
+
+                    SkydownFullscreenChromeIconButton(
+                        imageVector = Icons.Default.Close,
+                        contentDescription = stringResource(R.string.video_cd_close_video),
+                        onClick = closeWithHero,
                     )
-                    Text(
-                        text = stringResource(R.string.video_reel_preparing),
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.90f),
+                }
+
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.BottomEnd)
+                        .navigationBarsPadding()
+                        .padding(end = 18.dp, bottom = 82.dp),
+                ) {
+                    SkydownFullscreenVideoControlBar(
+                        isPlaying = isVideoPlaying,
+                        playbackControlsEnabled = currentVideoSupportsPlayback,
+                        showsClipNavigation = videos.size > 1,
+                        canGoToPreviousClip = pagerState.currentPage > 0,
+                        canGoToNextClip = pagerState.currentPage < videos.lastIndex,
+                        onPreviousClip = {
+                            val targetPage = (pagerState.currentPage - 1).coerceAtLeast(0)
+                            coroutineScope.launch {
+                                if (reduceMotion) {
+                                    pagerState.scrollToPage(targetPage)
+                                } else {
+                                    pagerState.animateScrollToPage(targetPage)
+                                }
+                            }
+                        },
+                        onRewind = { reelPlayer.seekByAppOffset(-10_000L) },
+                        onPlayPause = {
+                            if (currentVideoSupportsPlayback && ownsCurrentReelItem()) {
+                                if (reelPlayer.playWhenReady) {
+                                    reelPlayer.pause()
+                                } else {
+                                    reelPlayer.play()
+                                }
+                                isVideoPlaying = reelPlaybackRequested()
+                            }
+                        },
+                        onForward = { reelPlayer.seekByAppOffset(10_000L) },
+                        onNextClip = {
+                            val targetPage = (pagerState.currentPage + 1).coerceAtMost(videos.lastIndex)
+                            coroutineScope.launch {
+                                if (reduceMotion) {
+                                    pagerState.scrollToPage(targetPage)
+                                } else {
+                                    pagerState.animateScrollToPage(targetPage)
+                                }
+                            }
+                        },
+                        onClose = closeWithHero,
                     )
+                }
+
+                AnimatedVisibility(
+                    visible = isTransitioning,
+                    modifier = Modifier.align(Alignment.Center),
+                    enter = fadeIn(
+                        animationSpec = if (reduceMotion) {
+                            snap()
+                        } else {
+                            tween(
+                                durationMillis = SkydownMotionTokens.statusEnterDurationMillis,
+                                easing = SkydownStandardEasing,
+                            )
+                        },
+                    ),
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(SkydownUiTokens.compactRadius))
+                            .background(androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.48f))
+                            .padding(horizontal = 14.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingPill),
+                    ) {
+                        SkydownPremiumCircularProgress(
+                            modifier = Modifier.size(16.dp),
+                            accent = MaterialTheme.colorScheme.onPrimary,
+                            strokeWidth = 2.dp,
+                        )
+                        Text(
+                            text = stringResource(R.string.video_reel_preparing),
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.90f),
+                        )
+                    }
                 }
             }
         }

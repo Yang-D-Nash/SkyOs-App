@@ -32,8 +32,11 @@ struct SkydownWorldHeroStage<Footer: View>: View {
             SkydownWorldPhoto(colorScheme: colorScheme, world: world, imageURL: imageURL,
                 imageName: imageName, artDirection: artDirection)
                 .frame(height: typeSize.isAccessibilitySize
-                    ? SkydownCinemaTokens.worldPhotoAccessibleHeight : SkydownCinemaTokens.worldPhotoHeight)
+                    ? SkydownCinemaTokens.heroPhotoAccessibleHeight : SkydownCinemaTokens.heroPhotoHeight)
                 .skydownCinematicArrival()
+                // SKYDOWN Deep: the world photograph bleeds to the screen edges instead of sitting in a box.
+                // Volle Breite des Scroll-Containers, unabhängig vom Innenabstand des Screens (keine Seitenkanten).
+                .containerRelativeFrame(.horizontal)
                 // SKYDOWN Deep: the film world looks through a viewfinder.
                 .overlay { if world == .video { SkydownCameraHUD(showsFormat: false) } }
         }
@@ -42,10 +45,10 @@ struct SkydownWorldHeroStage<Footer: View>: View {
     private var header: some View {
         VStack(alignment: .leading, spacing: SkydownCinemaTokens.worldStageSpacing) {
             Color.clear.frame(height: typeSize.isAccessibilitySize
-                ? SkydownCinemaTokens.openingAccessibleImageRoom : SkydownCinemaTokens.openingImageRoom)
+                ? SkydownCinemaTokens.heroAccessibleImageRoom : SkydownCinemaTokens.heroImageRoom)
                 .accessibilityHidden(true)
             ZStack {
-                if let mark = marks.first {
+                if let mark = marks.first, world != .video {
                     Image(mark.imageName).resizable().renderingMode(.original).scaledToFit()
                 }
             }
@@ -55,7 +58,8 @@ struct SkydownWorldHeroStage<Footer: View>: View {
                 Text(eyebrow.uppercased()).font(AppTypography.heroEyebrow).tracking(1.15)
                     .foregroundStyle(AppColors.secondaryText(for: colorScheme))
             }
-            Text(title).font(AppTypography.cinemaEditorialTitle)
+            Text(title).font(AppTypography.cinemaEntryTitle(size: SkydownCinemaTokens.heroTitleSize))
+                .tracking(-SkydownCinemaTokens.heroTitleSize * 0.01)
                 .foregroundStyle(AppColors.text(for: colorScheme)).accessibilityAddTraits(.isHeader)
             Text(subtitle).font(AppTypography.sectionHeadline)
                 .foregroundStyle(AppColors.secondaryText(for: colorScheme))

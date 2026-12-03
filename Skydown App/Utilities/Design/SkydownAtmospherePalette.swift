@@ -99,17 +99,18 @@ struct SkydownAtmosphereGeometry {
 
 /// Shared field strengths; the opaque three-plane base carries the room's identity.
 enum SkydownAtmosphereLighting {
-    static let darkKeyAlpha = 0.58
+    static let darkKeyAlpha = 0.36
     static let lightKeyAlpha = 0.34
-    static let darkRimAlpha = 0.32
+    static let darkRimAlpha = 0.20
     static let lightRimAlpha = 0.16
-    static let darkArchitectureAlpha = 0.14
-    static let lightArchitectureAlpha = 0.08
-    static let darkHorizonAlpha = 0.20
+    static let darkArchitectureAlpha = 0.04
+    static let lightArchitectureAlpha = 0.05
+    static let darkHorizonAlpha = 0.14
     static let lightHorizonAlpha = 0.14
     static let darkForegroundAlpha = 0.58
     static let lightForegroundAlpha = 0.32
     static let horizonBandFraction: CGFloat = 0.14
-    static let darkPerspectiveAlpha = 0.34
-    static let lightPerspectiveAlpha = 0.18
+    /// Seitliche Perspektivlinien aus (Owner 03.12. „keine Kanten in der App“).
+    static let darkPerspectiveAlpha = 0.0
+    static let lightPerspectiveAlpha = 0.0
 }

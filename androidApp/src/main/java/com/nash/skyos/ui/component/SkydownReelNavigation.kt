@@ -4,6 +4,11 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -43,6 +48,8 @@ import com.nash.skyos.ui.theme.SkydownSectionEyebrowTextStyle
 data class SkydownReelItem(val key: String, val label: String)
 
 private val SkydownCutEasing = CubicBezierEasing(0.7f, 0f, 0.2f, 1f)
+/** Snappy playhead settle: arrives fast, no slow start. Matches Swift `skydownPlayheadSpring`. */
+private val SkydownReelSpring = spring<Float>(dampingRatio = 0.86f, stiffness = 520f)
 private val SkydownRecRed = Color(0xFFE0302B)
 
 /** Content height the reel occupies above the system navigation bar. */
@@ -62,17 +69,43 @@ fun SkydownReelNavigation(
     val colorScheme = MaterialTheme.colorScheme
     val reduceMotion = rememberSkydownReduceMotion()
     val index = items.indexOfFirst { it.key == selectedKey }.coerceAtLeast(0)
-    val position by animateFloatAsState(
+    // Scrub: drag the playhead along the timeline; it follows the finger, ticks per world, cuts on release.
+    val haptics = LocalHapticFeedback.current
+    var dragPosition by remember { mutableStateOf<Float?>(null) }
+    var hoverIndex by remember { mutableStateOf<Int?>(null) }
+    var rowWidth by remember { mutableStateOf(0f) }
+    val settled by animateFloatAsState(
         targetValue = index.toFloat(),
-        animationSpec = if (reduceMotion) snap() else tween(500, easing = SkydownCutEasing),
+        animationSpec = if (reduceMotion) snap() else SkydownReelSpring,
         label = "reelPlayhead",
     )
+    val position = dragPosition ?: settled
+    val focusIndex = hoverIndex ?: index
+    fun indexAt(x: Float): Int = if (rowWidth <= 0f || items.isEmpty()) index
+        else (x / (rowWidth / items.size)).toInt().coerceIn(0, items.size - 1)
+    val scrub = Modifier.pointerInput(items) {
+        detectHorizontalDragGestures(
+            onDragStart = { start -> rowWidth = size.width.toFloat() },
+            onHorizontalDrag = { change, _ ->
+                val x = change.position.x.coerceIn(0f, rowWidth)
+                dragPosition = x / (rowWidth / items.size) - 0.5f
+                val i = indexAt(x)
+                if (i != hoverIndex) { hoverIndex = i; haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove) }
+            },
+            onDragEnd = {
+                val target = hoverIndex
+                dragPosition = null; hoverIndex = null
+                if (target != null && target != index) onSelect(items[target])
+            },
+            onDragCancel = { dragPosition = null; hoverIndex = null },
+        )
+    }
     val tick = colorScheme.onSurface.copy(alpha = 0.26f)
     val head = colorScheme.onSurface
     Column(
         modifier
             .fillMaxWidth()
-            .background(Brush.verticalGradient(listOf(Color.Transparent, colorScheme.background.copy(alpha = 0.94f), colorScheme.background)))
+            .background(Brush.verticalGradient(0f to Color.Transparent, 0.22f to colorScheme.background.copy(alpha = 0.97f), 1f to colorScheme.background))
             .navigationBarsPadding()
             .padding(horizontal = 12.dp)
             .padding(top = 8.dp),
@@ -96,9 +129,10 @@ fun SkydownReelNavigation(
                     }
                 },
         )
-        Row(Modifier.fillMaxWidth().selectableGroup()) {
-            items.forEach { item ->
+        Row(Modifier.fillMaxWidth().selectableGroup().then(scrub)) {
+            items.forEachIndexed { itemIndex, item ->
                 val selected = item.key == selectedKey
+                val focused = itemIndex == focusIndex
                 Box(
                     Modifier
                         .weight(1f)
@@ -111,7 +145,7 @@ fun SkydownReelNavigation(
                         text = item.label.uppercase(),
                         style = SkydownSectionEyebrowTextStyle,
                         letterSpacing = 2.sp,
-                        color = if (selected) head else colorScheme.onSurface.copy(alpha = 0.6f),
+                        color = if (focused) head else colorScheme.onSurface.copy(alpha = 0.6f),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )

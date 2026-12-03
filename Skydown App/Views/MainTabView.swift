@@ -174,8 +174,7 @@ struct MainTabView: View {
                 rootTabView
                     .sheet(item: activeModalBinding, onDismiss: resumeAfterSuccessfulLogin) { modal in
                         modalContent(for: modal)
-                            .presentationDragIndicator(.visible)
-                            .presentationCornerRadius(28)
+                            .skydownSheetChrome()
                     }
             }
         }
@@ -384,7 +383,7 @@ struct MainTabView: View {
                 SkydownReelNavigation(items: reelItems, selection: selectedTabBinding, colorScheme: currentScheme)
             }
         }
-        .skydownCutTransition(trigger: selectedTab)
+        // Tab switches cut directly; no letterbox sweep over the new world (speed, owner feedback 03.12.).
         .skydownSelectionFeedback(trigger: selectedTab)
     }
 
@@ -826,6 +825,8 @@ private struct SessionToolbarIconButton: View {
     let badgeCount: Int?
     let action: () -> Void
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var badgePulse = false
 
     private var iconPadding: CGFloat {
         TopBarPreset.actionIconPadding(horizontalSizeClass: horizontalSizeClass)
@@ -862,6 +863,8 @@ private struct SessionToolbarIconButton: View {
                     if let badgeCount, badgeCount > 0 {
                         Text(badgeCount > 99 ? "99+" : "\(badgeCount)")
                             .font(.caption2.weight(.bold))
+                            // Phase 4: der Zähler springt sichtbar, wenn sich der Warenkorb ändert.
+                            .contentTransition(.numericText(value: Double(badgeCount)))
                             .foregroundColor(.white)
                             .padding(.horizontal, 5)
                             .padding(.vertical, 1)
@@ -870,8 +873,15 @@ private struct SessionToolbarIconButton: View {
                                     .fill(accent.opacity(0.95))
                             )
                             .offset(x: 3, y: -3)
+                            .scaleEffect(badgePulse && !reduceMotion ? 1.25 : 1)
                     }
                 }
+        }
+        .onChange(of: badgeCount ?? 0) { old, new in
+            guard new > old, !reduceMotion else { return }
+            withAnimation(.spring(response: 0.22, dampingFraction: 0.5)) { badgePulse = true } completion: {
+                withAnimation(.spring(response: 0.34, dampingFraction: 0.7)) { badgePulse = false }
+            }
         }
         .frame(minWidth: SkydownLayout.minimumTouchTarget, minHeight: SkydownLayout.minimumTouchTarget)
         .contentShape(Rectangle())
@@ -901,6 +911,8 @@ private struct AIHubView: View {
     @State private var mode: AIHubMode = .bot
     @StateObject private var membershipCoordinator = AIMembershipCoordinator()
     @State private var isAgentSurfaceReady = false
+    /// Phase 9: der Agent fährt als Panel über dem einen Chat hoch (Owner-Entscheidung 03.12.).
+    @State private var showsAgentPanel = false
     @State private var showsMembershipToast = false
     @State private var membershipToastMessage = ""
     @State private var membershipToastStyle: ToastStyle = .info
@@ -1051,28 +1063,12 @@ private struct AIHubView: View {
                         )
                         .frame(maxWidth: .infinity)
                     } else {
-                        AIHubCompactHeader(
-                            mode: mode,
-                            colorScheme: colorScheme,
-                            showsWorkflowWorkspace: showsWorkflowWorkspace,
-                            onSelectMode: selectMode,
-                            onToggleWorkflow: {
-                                withAnimation(
-                SkydownMotion.preferredScreenTransition(accessibilityReduceMotion: accessibilityReduceMotion)
-            ) {
-                                    membershipCoordinator.closeMembership()
-                                    showsWorkflowWorkspace = guidedTour.step >= 0 ? true : !showsWorkflowWorkspace
-                                }
-                            }
-                        )
-                        .frame(maxWidth: .infinity)
-                        .padding(.top, 8)
-
+                        // Phase 9: ein Chat – keine Modus-Leiste mehr; der Router im Composer wählt Text, Bild oder Agent.
                         DisclosureGroup(AppLocalized.text("ai.hub.access_details", fallback: "KI-Zugang und Hinweise")) {
                         Text(
                             AppLocalized.text(
                                 "ai.legal_disclosure_short",
-                                fallback: "AI can be wrong. Requests are sent to Google Gemini through Firebase AI Logic or Vertex AI only after AI consent. Full policy: Settings -> Privacy / Legal / Help."
+                                fallback: "AI can be wrong. Requests are sent to changing AI providers through the 22kydwn AI gateway (including Google Gemini, NVIDIA, Mistral, Groq, Cloudflare, OpenRouter, Zhipu) only after AI consent. Full policy: Settings -> Privacy / Legal / Help."
                             )
                         )
                         .font(.caption2.weight(.medium))
@@ -1081,7 +1077,7 @@ private struct AIHubView: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(.top, 4)
                         .accessibilityLabel(
-                            AppLocalized.text("ai.legal_disclosure_short", fallback: "AI can be wrong. Requests are sent to Google Gemini through Firebase AI Logic or Vertex AI only after AI consent. Full policy: Settings -> Privacy / Legal / Help.")
+                            AppLocalized.text("ai.legal_disclosure_short", fallback: "AI can be wrong. Requests are sent to changing AI providers through the 22kydwn AI gateway (including Google Gemini, NVIDIA, Mistral, Groq, Cloudflare, OpenRouter, Zhipu) only after AI consent. Full policy: Settings -> Privacy / Legal / Help.")
                         )
 
                         SkydownBrandActionButton(
@@ -1123,9 +1119,19 @@ private struct AIHubView: View {
                                     aiChatService: aiChatService,
                                     featureFlags: featureFlags,
                                     membershipCoordinator: membershipCoordinator,
-                                    showsNavigation: false
+                                    showsNavigation: false,
+                                    onAgentPrompt: { prompt in
+                                        pendingAgentPrefillPrompt = prompt
+                                        showsAgentPanel = true
+                                    },
+                                    onOpenWorkflows: {
+                                        withAnimation(SkydownMotion.preferredScreenTransition(accessibilityReduceMotion: accessibilityReduceMotion)) {
+                                            showsWorkflowWorkspace = true
+                                        }
+                                    }
                                 )
                             } else if isAgentSurfaceReady {
+                                AIHubBackToChatButton(colorScheme: colorScheme) { selectMode(.bot) }
                                 AgentView(
                                     agentChatService: agentChatService,
                                     featureFlags: featureFlags,
@@ -1180,15 +1186,31 @@ private struct AIHubView: View {
             }
             .onDisappear { GuidedToolsTour.shared.step = -1 }
             .onChange(of: guidedTour.step) { _, step in
-                if step == 3 { mode = .bot; showsWorkflowWorkspace = false }
-                if step == 4 { mode = .agent; showsWorkflowWorkspace = false }
-                if step == 5 { showsWorkflowWorkspace = true }
+                // Phase 9: die Tour übt den einen Chat – danach landet man wieder im Chat.
+                if step >= 0 { mode = .bot; showsWorkflowWorkspace = false }
             }
             .onChange(of: authManager.userSession?.id) { _, userID in
                 GuidedToolsTour.shared.step = -1
                 if userID == nil {
                     membershipCoordinator.closeMembership()
                 }
+            }
+            .sheet(isPresented: $showsAgentPanel) {
+                AIHubAgentPanel(colorScheme: colorScheme, onClose: { showsAgentPanel = false }) {
+                    AgentView(
+                        agentChatService: agentChatService,
+                        featureFlags: featureFlags,
+                        membershipCoordinator: membershipCoordinator,
+                        prefilledPrompt: pendingAgentPrefillPrompt,
+                        onConsumePrefilledPrompt: { pendingAgentPrefillPrompt = nil },
+                        onOpenHomeProductivity: { target in
+                            showsAgentPanel = false
+                            onOpenHomeProductivityFromAgent(target)
+                        },
+                        showsNavigation: false
+                    )
+                }
+                .skydownSheet(.form)
             }
             .onChange(of: showsWorkflowWorkspace) { _, isVisible in
                 if isVisible {
@@ -1249,7 +1271,7 @@ private struct AIHubView: View {
                 }, onReload: { Task { await aiSubscriptionStore.reloadProducts() } },
                 recoveryState: aiSubscriptionStore.recoveryState, onCheckPurchase: { Task { await aiSubscriptionStore.resumeOpenPurchases(manual: true) } }
             )
-            .presentationDetents([.medium, .large])
+            .skydownSheet(.browse)
         } else {
             AgentMembershipSheet(
                 colorScheme: colorScheme,
@@ -1269,7 +1291,7 @@ private struct AIHubView: View {
                 }, onReload: { Task { await aiSubscriptionStore.reloadProducts() } },
                 recoveryState: aiSubscriptionStore.recoveryState, onCheckPurchase: { Task { await aiSubscriptionStore.resumeOpenPurchases(manual: true) } }
             )
-            .presentationDetents([.medium, .large])
+            .skydownSheet(.browse)
         }
     }
 
@@ -1465,15 +1487,9 @@ private struct AIHubLoginCard: View {
     let onOpenLogin: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingRelaxed) {
-            Text(title)
-                .font(AppTypography.sectionTitle)
-                .foregroundColor(AppColors.text(for: colorScheme))
-
-            Text(message)
-                .font(.body)
-                .foregroundColor(AppColors.secondaryText(for: colorScheme))
-
+        // SKYDOWN Deep: the signed-out AI tab owns a full hero place instead of a filled card.
+        SkydownWorldSectionHeader(colorScheme: colorScheme, section: "SKYDOWN", title: title,
+                                  message: message, world: .intelligence) {
             HStack(spacing: SkydownLayout.stackSpacingPill) {
                 AIHubBadge(text: AppLocalized.text("ai.hub.mode.core_ai", fallback: "Core AI"), color: AppColors.accent(for: colorScheme))
                 AIHubBadge(text: AppLocalized.text("ai.hub.badge.agent", fallback: "Agent"), color: AppColors.accentMystic(for: colorScheme))
@@ -1491,13 +1507,6 @@ private struct AIHubLoginCard: View {
                 action: onOpenLogin
             )
         }
-        .padding(SkydownLayout.cardPadding)
-        .background(AppColors.cardBackground(for: colorScheme))
-        .overlay(
-            RoundedRectangle(cornerRadius: SkydownLayout.cardCornerRadius, style: .continuous)
-                .stroke(AppColors.accent(for: colorScheme).opacity(0.14), lineWidth: 1)
-        )
-        .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.cardCornerRadius, style: .continuous))
     }
 }
 
@@ -1511,19 +1520,14 @@ private struct AIHubRestrictedCard: View {
     let onOpenSettings: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingRelaxed) {
-            Text(AppLocalized.text("ai.hub.restricted.title", fallback: "AI is currently disabled"))
-                .font(AppTypography.sectionTitle)
-                .foregroundColor(AppColors.text(for: colorScheme))
-
-            Text(message)
-                .font(.body)
-                .foregroundColor(AppColors.secondaryText(for: colorScheme))
+        SkydownWorldSectionHeader(colorScheme: colorScheme, section: "SKYDOWN",
+                                  title: AppLocalized.text("ai.hub.restricted.title", fallback: "AI is currently disabled"),
+                                  message: message, world: .intelligence) {
 
             if canEnableAIConsent {
                 Text(AppLocalized.text(
                     "ai.consent.hub_disclosure",
-                    fallback: "To use Bot, Visuals or Agent, allow 22kydwn to send your AI prompts, optional attachments, recent context, account ID, usage metadata and AI outputs to Google Gemini through Firebase AI Logic or Vertex AI. Nothing is sent until you allow this."
+                    fallback: "To use Bot, Visuals or Agent, allow 22kydwn to send your AI prompts, optional attachments, recent context, account ID, usage metadata and AI outputs to changing AI providers through the 22kydwn AI gateway (including Google Gemini, NVIDIA, Mistral, Groq, Cloudflare, OpenRouter, Zhipu). Nothing is sent until you allow this."
                 ))
                 .font(.footnote.weight(.semibold))
                 .foregroundColor(AppColors.secondaryText(for: colorScheme))
@@ -1570,68 +1574,6 @@ private struct AIHubRestrictedCard: View {
                 action: onOpenSettings
             )
         }
-        .padding(SkydownLayout.cardPadding)
-        .background(AppColors.cardBackground(for: colorScheme))
-        .overlay(
-            RoundedRectangle(cornerRadius: SkydownLayout.cardCornerRadius, style: .continuous)
-                .stroke(AppColors.accentMystic(for: colorScheme).opacity(0.14), lineWidth: 1)
-        )
-        .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.cardCornerRadius, style: .continuous))
-    }
-}
-
-private struct AIHubCompactHeader: View {
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    let mode: AIHubMode
-    let colorScheme: ColorScheme
-    let showsWorkflowWorkspace: Bool
-    let onSelectMode: (AIHubMode) -> Void
-    let onToggleWorkflow: () -> Void
-
-    var body: some View {
-        let layout = dynamicTypeSize.isAccessibilitySize
-            ? AnyLayout(VStackLayout(alignment: .leading, spacing: AIWorkspaceModeTokens.gap))
-            : AnyLayout(HStackLayout(spacing: AIWorkspaceModeTokens.gap))
-        layout {
-            modeSelectionStrip
-            workflowToggleButton
-        }
-        .padding(AIWorkspaceModeTokens.headerInset)
-    }
-
-    private var modeSelectionStrip: some View {
-        let layout = dynamicTypeSize.isAccessibilitySize
-            ? AnyLayout(VStackLayout(alignment: .leading, spacing: AIWorkspaceModeTokens.gap))
-            : AnyLayout(HStackLayout(alignment: .top, spacing: AIWorkspaceModeTokens.gap))
-        return layout {
-            ForEach(AIHubMode.allCases) { currentMode in
-                AIWorkspaceModeButton(title: currentMode.displayTitle, subtitle: currentMode.displaySubtitle,
-                    symbol: currentMode.iconName, selected: mode == currentMode && !showsWorkflowWorkspace,
-                    accent: currentMode == .agent ? AppColors.accentMystic(for: colorScheme) : AppColors.accent(for: colorScheme),
-                    colorScheme: colorScheme, compact: true) {
-                    onSelectMode(currentMode)
-                    GuidedToolsTour.shared.tapped(currentMode == .bot ? 0 : 1)
-                }
-                .accessibilityIdentifier("tools.mode.\(currentMode.rawValue.lowercased())")
-                .guidedToolsTarget(currentMode == .bot ? 0 : 1)
-            }
-        }
-    }
-
-    private var workflowToggleButton: some View {
-        Button { onToggleWorkflow(); GuidedToolsTour.shared.tapped(2) } label: {
-            VStack(spacing: 4) {
-                Image(systemName: showsWorkflowWorkspace ? "xmark.circle.fill" : "square.stack.3d.up").accessibilityHidden(true)
-                Text(AppLocalized.text("ai.workspace.workflows", fallback: "Workflows")).font(.caption2.weight(.semibold))
-            }
-            .foregroundStyle(AppColors.accentHighlight(for: colorScheme)).padding(.horizontal, 6).frame(minWidth: 44, minHeight: 44)
-        }
-        .buttonStyle(SkydownTactileButtonStyle())
-        .guidedToolsTarget(2)
-        .accessibilityLabel(showsWorkflowWorkspace
-            ? AppLocalized.text("ai.hub.workflow.return_intelligence", fallback: "Zur Intelligenz")
-            : AppLocalized.text("ai.hub.workflow.automation_studio", fallback: "Automation Studio"))
-        .accessibilityIdentifier("ai.workflow.open")
     }
 }
 
@@ -1704,7 +1646,7 @@ private struct AIWorkflowWorkspaceCard: View {
         .background(AppColors.cardBackground(for: colorScheme))
         .overlay(
             RoundedRectangle(cornerRadius: SkydownLayout.cardCornerRadius, style: .continuous)
-                .stroke(AppColors.accentHighlight(for: colorScheme).opacity(0.14), lineWidth: 1)
+                .stroke(AppColors.hairline(for: colorScheme), lineWidth: 1)
         )
         .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.cardCornerRadius, style: .continuous))
     }

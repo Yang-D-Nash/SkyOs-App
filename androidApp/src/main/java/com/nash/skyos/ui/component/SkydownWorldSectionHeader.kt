@@ -1,5 +1,8 @@
 package com.nash.skyos.ui.component
 
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -45,6 +48,11 @@ internal object SkydownWorldHeaderTokens {
     const val workspaceSpacing = 8f
     const val workspaceLineWidth = 24f
     const val workspaceTitleSize = 18.5f
+    // SKYDOWN Deep: every feature owns a hero place — a softly lit, rounded stage.
+    const val heroMinHeight = 200f
+    const val workspaceHeroMinHeight = 136f
+    const val lightCenterX = 0.66f
+    const val lightRadiusScale = 0.5f
 }
 
 /** A transparent orientation layer. Controls and messages keep their own reading planes. */
@@ -61,21 +69,39 @@ fun SkydownWorldSectionHeader(section: String, title: String, message: String,
     val key by animateColorAsState(world.palette(dark).key,
         if (reduceMotion) snap() else tween(SkydownMotionTokens.dockSelectionDurationMillis, easing = SkydownStandardEasing),
         label = "worldHeaderLight")
-    Column(modifier.fillMaxWidth().padding((if (workspace) SkydownWorldHeaderTokens.workspacePadding else SkydownWorldHeaderTokens.padding).dp),
-        verticalArrangement = Arrangement.spacedBy(spacing.dp)) {
+    Column(modifier.fillMaxWidth()
+        .heightIn(min = (if (workspace) SkydownWorldHeaderTokens.workspaceHeroMinHeight else SkydownWorldHeaderTokens.heroMinHeight).dp)
+        .drawBehind {
+            // Fade to zero before the header edges so the surrounding world stays continuous.
+            val center = Offset(size.width * SkydownWorldHeaderTokens.lightCenterX, size.height * 0.5f)
+            val radius = minOf(
+                size.width - center.x,
+                size.height * SkydownWorldHeaderTokens.lightRadiusScale,
+            ).coerceAtLeast(1f)
+            drawCircle(
+                brush = Brush.radialGradient(
+                    listOf(key.copy(alpha = if (dark) 0.24f else 0.14f), Color.Transparent),
+                    center = center,
+                    radius = radius,
+                ),
+                radius = radius,
+                center = center,
+            )
+        }
+        .padding((if (workspace) SkydownWorldHeaderTokens.workspacePadding else SkydownWorldHeaderTokens.padding).dp),
+        verticalArrangement = Arrangement.spacedBy(spacing.dp, Alignment.Bottom)) {
         Row(verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(SkydownWorldHeaderTokens.eyebrowSpacing.dp)) {
             Icon(world.orientationSymbol, contentDescription = null, tint = scheme.onSurfaceVariant,
                 modifier = Modifier.size(SkydownWorldIdentityTokens.symbolSlot.dp)
                     .padding(((SkydownWorldIdentityTokens.symbolSlot - SkydownWorldIdentityTokens.symbolSize) / 2).dp))
             SkydownWorldEntryLight(key = key, role = role)
-            Text(section, style = SkydownHeroEyebrowTextStyle.copy(fontSize = 11.5.sp,
-                fontWeight = FontWeight.SemiBold, letterSpacing = 1.15.sp), color = scheme.onSurfaceVariant,
+            Text(section, style = SkydownHeroEyebrowTextStyle.copy(fontSize = 13.sp,
+                fontWeight = FontWeight.SemiBold, letterSpacing = 2.4.sp), color = scheme.onSurfaceVariant,
                 modifier = Modifier.weight(1f))
         }
-        val titleStyle = if (workspace) MaterialTheme.typography.titleMedium.copy(
-            fontSize = SkydownWorldHeaderTokens.workspaceTitleSize.sp, lineHeight = 23.sp,
-        ) else SkydownSectionTitleTextStyle
+        val titleStyle = if (workspace) SkydownSectionTitleTextStyle
+            else com.nash.skyos.ui.theme.SkydownCinemaEditorialTextStyle
         Text(title, style = titleStyle.copy(shadow = with(LocalDensity.current) {
             Shadow(Color.Black.copy(alpha = if (!workspace && dark) 0.28f else 0f),
                 Offset(0f, SkydownWorldHeaderTokens.titleOffset.dp.toPx()), SkydownWorldHeaderTokens.titleShadow.dp.toPx())

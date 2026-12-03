@@ -17,6 +17,8 @@ struct DirectChatView: View {
     private let initialChat: DirectChatSummary?
     @State private var openingInitial = false
     @State private var consumedInitial = false
+    /// Phase 7: die Unterhaltung zoomt aus ihrer Zeile auf und legt sich beim Zurück wieder hinein.
+    @Namespace private var conversationHero
 
     init(uid: String, store: DirectChatStore, isOwner: Bool = false, canSupport: Bool = false, initialChat: DirectChatSummary? = nil) {
         self.uid = uid
@@ -47,6 +49,7 @@ struct DirectChatView: View {
                 if !store.ready {
                     if store.error == nil { Section {
                         DirectChatConnectionStatus(loading: store.error == nil)
+                            .listRowBackground(Color.clear).listRowSeparator(.hidden)
                     } }
                 } else if store.profile == nil {
                     Section("Dein Chatprofil") {
@@ -72,6 +75,7 @@ struct DirectChatView: View {
                     if !store.inboxLoaded && store.profile?.disabled != true {
                         DirectChatConnectionStatus(loading: store.liveError == nil, detail: store.liveError,
                             onRetry: { Task { await store.refreshInbox() } })
+                            .listRowBackground(Color.clear).listRowSeparator(.hidden)
                     }
                     if store.inboxLoaded && filtered.isEmpty {
                         DirectChatInboxEmptyState(mode: .resolve(busy: store.busy,
@@ -146,9 +150,12 @@ struct DirectChatView: View {
                 ForEach(items) { chat in
                     NavigationLink {
                         DirectChatConversationView(store: store, original: chat, onInfo: { showingInfo = true })
+                            .skydownHeroDestination(SkydownHeroSourceID.chatConversation(chat.id), in: conversationHero)
                     } label: {
                         DirectChatInboxRow(chat: chat, hasDraft: !(store.drafts[chat.id] ?? "").isEmpty)
+                            .skydownHeroSource(SkydownHeroSourceID.chatConversation(chat.id), in: conversationHero)
                     }
+                    .buttonStyle(SkydownTactileButtonStyle())
                     .listRowBackground(Color.clear)
                 }
             }

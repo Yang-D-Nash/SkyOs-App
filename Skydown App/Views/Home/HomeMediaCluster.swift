@@ -12,12 +12,7 @@ struct HomeMediaCluster: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Picker(AppLocalized.text("home.composition.media", fallback: "Entdecken"), selection: $showsVideo) {
-                Text(AppLocalized.text("home.utility.music", fallback: "Music")).tag(false)
-                Text(AppLocalized.text("home.utility.videos", fallback: "Videos")).tag(true)
-            }
-            .pickerStyle(.segmented)
-            .accessibilityIdentifier("home.media.selection")
+            HomeMediaLaneSwitch(showsVideo: $showsVideo, colorScheme: colorScheme)
             // One curated lane at a time; changing lanes never leaves hidden video playing.
             if showsVideo { videoCard } else { releaseCard }
             if playbackManager.selectedTrack != nil,
@@ -64,6 +59,7 @@ private struct HomeReleasePlaybackCompanion: View {
     let onPreviewToggle: (Track) -> Void
     @Environment(\.openURL) private var openURL
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         VStack(alignment: .leading, spacing: SkydownLayout.compactRadius) {
@@ -76,12 +72,21 @@ private struct HomeReleasePlaybackCompanion: View {
                 let isSelected = playbackManager.isSelected(track, artist: track.artistName ?? "")
                 let needsRetry = isSelected && playbackManager.playbackFailed
                 let metadata = homeReleaseLine(collectionName: track.collectionName, releaseDate: track.releaseDate)
-                HStack(alignment: .top, spacing: SkydownLayout.compactRadius) {
-                    MusicArtworkThumbnail(imageURL: track.artworkUrl100, size: 52,
+                // Release als Bühne: großes Cover, Titel in Bodoni, Credits ruhig darunter.
+                HStack(alignment: .bottom, spacing: 18) {
+                    MusicArtworkThumbnail(imageURL: track.artworkUrl100, size: HomeReleaseStageTokens.coverSize,
                                           fallbackSymbol: "music.note", colorScheme: colorScheme)
-                    VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingDense) {
-                        Text(track.trackName).font(.subheadline.weight(.semibold)).foregroundColor(AppColors.text(for: colorScheme))
-                        Text(track.artistName ?? "—").font(.caption).foregroundColor(AppColors.secondaryText(for: colorScheme))
+                        .shadow(color: .black.opacity(colorScheme == .dark ? 0.5 : 0.18), radius: 18, y: 10)
+                        .scaleEffect(isSelected && !playbackManager.isPaused && !reduceMotion ? 1.03 : 1)
+                        .animation(reduceMotion ? nil : .spring(response: 0.4, dampingFraction: 0.7), value: isSelected && !playbackManager.isPaused)
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text(track.trackName)
+                            .font(AppTypography.cinemaEntryTitle(size: HomeReleaseStageTokens.titleSize))
+                            .foregroundColor(AppColors.text(for: colorScheme))
+                            .fixedSize(horizontal: false, vertical: true)
+                        Text((track.artistName ?? "—").uppercased())
+                            .font(AppTypography.sectionEyebrow).tracking(1.8)
+                            .foregroundColor(AppColors.secondaryText(for: colorScheme))
                         if !metadata.isEmpty {
                             Text(metadata).font(.caption).foregroundColor(AppColors.secondaryText(for: colorScheme))
                         }
@@ -107,13 +112,16 @@ private struct HomeReleasePlaybackCompanion: View {
                     : AnyLayout(HStackLayout(spacing: SkydownLayout.stackSpacingPill))
                 actions {
                     if hasPreview {
-                        companionAction(
+                        HomeReleasePlayButton(
                             title: needsRetry
                                 ? AppLocalized.text("music.player.retry", fallback: "Retry preview")
                                 : isSelected
                                 ? AppLocalized.text(playbackManager.isPaused ? "music.player.resume" : "music.player.pause", fallback: "Pause")
                                 : AppLocalized.text("home.media.play", fallback: "Play"),
-                            icon: needsRetry ? "arrow.clockwise" : (isSelected && !playbackManager.isPaused ? "pause.fill" : "play.fill")
+                            icon: needsRetry ? "arrow.clockwise" : (isSelected && !playbackManager.isPaused ? "pause.fill" : "play.fill"),
+                            isActive: isSelected && !playbackManager.isPaused && !needsRetry,
+                            isLoading: isSelected && playbackManager.isLoading,
+                            colorScheme: colorScheme
                         ) { onPreviewToggle(track) }
                         .accessibilityIdentifier("home.release.preview")
                     }
@@ -214,6 +222,7 @@ private struct HomeLatestVideoCard: View {
         }
         .padding(SkydownLayout.cardPadding)
         .skydownPanelSurface(colorScheme: colorScheme, accent: AppColors.accent(for: colorScheme), cornerRadius: SkydownLayout.cardCornerRadius, shadowRadius: 9, shadowYOffset: 4)
+        .skydownHeroSource(SkydownHeroSourceID.homeFeaturedVideo)
     }
 }
 

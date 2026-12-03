@@ -60,14 +60,22 @@ struct ProfileMediaGridTile: View {
         .accessibilityHidden(true)
     }
 
+    @ViewBuilder private var heroThumbnail: some View {
+        if let id = item.id {
+            thumbnail.skydownHeroSource(SkydownHeroSourceID.profileGallery(id))
+        } else {
+            thumbnail
+        }
+    }
+
     var body: some View {
         ZStack(alignment: .topTrailing) {
             Button(action: onOpen) {
                 VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingNone) {
                     if dynamicTypeSize.isAccessibilitySize {
-                        thumbnail.frame(height: 200)
+                        heroThumbnail.frame(height: 200)
                     } else {
-                        thumbnail.aspectRatio(1, contentMode: .fit)
+                        heroThumbnail.aspectRatio(1, contentMode: .fit)
                     }
                     VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingDense) {
                         Text(item.title)

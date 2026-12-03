@@ -46,6 +46,7 @@ import com.nash.skyos.ui.theme.SkydownHeroSubtitleTextStyle
 import com.nash.skyos.ui.theme.SkydownBodyCaptionTextStyle
 
 internal object HomeOpeningSceneTokens {
+    const val dissolveStart = 0.86f // Foto blendet ab hier aus (wie iOS)
     const val photoHeight = 580f
     const val accessiblePhotoHeight = 320f
     const val sceneWidthScale = 1.5f
@@ -89,11 +90,12 @@ internal fun HomeOpeningScene(
         .clickable(interactionSource = interaction, indication = null,
             role = Role.Button, onClickLabel = stringResource(R.string.home_music_explore), onClick = onOpenWork)
         .testTag("home.work.open")
-    Column(modifier.fillMaxWidth().background(MaterialTheme.colorScheme.background).testTag("home.opening.editorial")) {
+    // Keine Kante: keine eigene Fläche, das Foto löst sich nach unten in den gemeinsamen Hintergrund auf.
+    Column(modifier.fillMaxWidth().testTag("home.opening.editorial")) {
         BoxWithConstraints(Modifier.fillMaxWidth().graphicsLayer { alpha = posterAlpha }.then(workModifier)) {
             val headline = (maxWidth.value * HomeOpeningSceneTokens.headlineWidthScale)
                 .coerceIn(HomeOpeningSceneTokens.headlineMinimum, HomeOpeningSceneTokens.headlineMaximum)
-            HomeCinemaBackdrop(imageUrl, Modifier.matchParentSize(), pressed = pressed) {
+            HomeCinemaBackdrop(imageUrl, Modifier.matchParentSize().homeDissolve(), pressed = pressed) {
                 if (HomeRivePilotEnabled) HomeRiveLightWorld(pressed, Modifier.matchParentSize())
             }
             // SKYDOWN Deep: camera viewfinder over the opening photograph.
@@ -124,8 +126,6 @@ internal fun HomeOpeningScene(
                     }
                 }
             }
-            Box(Modifier.fillMaxWidth().height(HomeCinemaFinishTokens.bridgeHeight.dp).align(Alignment.BottomCenter)
-                .background(Brush.verticalGradient(listOf(Color.Transparent, MaterialTheme.colorScheme.background))))
         }
         Column(Modifier.fillMaxWidth().padding(horizontal = HomeOpeningSceneTokens.scenePadding.dp)
             .padding(bottom = HomeOpeningSceneTokens.scenePadding.dp), content = actions)

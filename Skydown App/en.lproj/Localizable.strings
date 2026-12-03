@@ -148,9 +148,9 @@
 "auth.register.apple_hint" = "Hide My Email is supported with Apple.";
 "auth.register.username_hint" = "If you enter a username above, it is used for your profile.";
 "auth.register.title" = "New account";
-"auth.register.legal.ai" = "I agree to send my AI prompts and optional attachments to Google Gemini through Firebase AI Logic or Vertex AI.";
+"auth.register.legal.ai" = "I agree to send my AI prompts and optional attachments to changing AI providers through the 22kydwn AI gateway (including Google Gemini, NVIDIA, Mistral, Groq, Cloudflare, OpenRouter, Zhipu).";
 "auth.register.ai_disclosure.title" = "AI data sharing";
-"auth.register.ai_disclosure.body" = "If you turn this on, 22kydwn sends your AI prompts, optional file attachments, recent conversation context, account identifier, usage metadata and AI outputs to Google Gemini through Firebase AI Logic or Vertex AI so Bot, Visuals and Agent can respond. AI stays off until you opt in, and you can turn it off later in Profile or Settings.";
+"auth.register.ai_disclosure.body" = "If you turn this on, 22kydwn sends your AI prompts, optional file attachments, recent conversation context, account identifier, usage metadata and AI outputs to changing AI providers through the 22kydwn AI gateway (including Google Gemini, NVIDIA, Mistral, Groq, Cloudflare, OpenRouter, Zhipu) so Bot, Visuals and Agent can respond. AI stays off until you opt in, and you can turn it off later in Profile or Settings.";
 "auth.entry.subtitle.ai" = "Live now: reminders with push, saved tasks and notes. Next: longer-lived profile memory and smarter follow-up automations.";
 "auth.entry.subtitle.merch" = "Track orders and delivery in one place when you are ready.";
 "auth.entry.subtitle.cart" = "Secure your bag and finish checkout on your terms.";
@@ -214,7 +214,7 @@
 "profile.field.whatsapp" = "WhatsApp";
 "profile.field.bio" = "Bio";
 "profile.ai_toggle.title" = "Allow AI data sharing";
-"profile.ai_toggle.subtitle" = "On sends AI prompts, optional attachments, recent context, account ID, usage metadata and outputs to Google Gemini through Firebase AI Logic or Vertex AI. Off blocks Bot, Visuals and Agent.";
+"profile.ai_toggle.subtitle" = "On sends AI prompts, optional attachments, recent context, account ID, usage metadata and outputs to changing AI providers through the 22kydwn AI gateway (including Google Gemini, NVIDIA, Mistral, Groq, Cloudflare, OpenRouter, Zhipu). Off blocks Bot, Visuals and Agent.";
 "profile.gallery.load_failed" = "Image could not be loaded.";
 "profile.ui_test.title" = "Studio fixtures";
 "profile.ui_test.subtitle" = "Only visible in internal review mode.";
@@ -259,8 +259,8 @@
 "legal.ui.transparency_a11y" = "Transparency note before the policy text";
 "legal.ui.contact_header" = "Contact";
 "cart.legal.checkout_references" = "Binding terms, cancellation and returns follow the information shown in checkout and the legal documents in Settings.";
-"ai.legal_disclosure_short" = "AI can be wrong. Requests are sent to Google Gemini through Firebase AI Logic or Vertex AI only after AI consent. Full policy: Settings -> Privacy / Legal / Help.";
-"ai.consent.hub_disclosure" = "To use Bot, Visuals or Agent, allow 22kydwn to send your AI prompts, optional attachments, recent context, account ID, usage metadata and AI outputs to Google Gemini through Firebase AI Logic or Vertex AI. Nothing is sent until you allow this.";
+"ai.legal_disclosure_short" = "AI can be wrong. Requests are sent to changing AI providers through the 22kydwn AI gateway (including Google Gemini, NVIDIA, Mistral, Groq, Cloudflare, OpenRouter, Zhipu) only after AI consent. Full policy: Settings -> Privacy / Legal / Help.";
+"ai.consent.hub_disclosure" = "To use Bot, Visuals or Agent, allow 22kydwn to send your AI prompts, optional attachments, recent context, account ID, usage metadata and AI outputs to changing AI providers through the 22kydwn AI gateway (including Google Gemini, NVIDIA, Mistral, Groq, Cloudflare, OpenRouter, Zhipu). Nothing is sent until you allow this.";
 "ai.consent.allow_button" = "Allow AI data sharing";
 "ai.consent.enabled.toast" = "AI data sharing enabled.";
 "settings.support.send" = "Send support request";
@@ -523,6 +523,7 @@
 "shop.admin.syncing" = "Syncing…";
 "shop.admin.catalog.loading" = "Loading catalog…";
 "shop.admin.catalog.refresh" = "Refresh catalog";
+"shop.admin.catalog.manage" = "Pieces & categories";
 "shop.admin.catalog.hint" = "Reload your Firebase catalog.";
 "shop.admin.sync" = "Sync";
 "shop.admin.sync.hint" = "Sync catalog from Shopify.";
@@ -546,7 +547,7 @@
 "home.media.music.subtitle" = "Latest release";
 "home.media.video.title" = "Videos";
 "home.media.video.subtitle" = "Latest clip";
-"home.track.preview_here" = "Preview here.";
+"home.track.preview_here" = "Preview ready";
 "home.track.open_spotify" = "Open on Spotify.";
 "home.track.ready" = "Latest track.";
 "home.media.play" = "Play";
@@ -1655,6 +1656,8 @@
 "music.player.stop" = "Stop preview";
 "music.player.play" = "Play preview";
 "music.player.retry" = "Retry preview";
+"music.player.expand" = "Open listening stage";
+"music.player.collapse" = "Minimize player";
 "music.player.close" = "Close player";
 "profile.activity.title" = "Activity";
 "artist.spotlight.feed" = "Follows the feed";
@@ -2205,6 +2208,7 @@
 "chat.inbox.status_unknown" = "Status unknown";
 "chat.inbox.last_activity" = "Last activity: %@";
 "support.inbox.queue" = "Support inbox";
+"support.inbox.new_request" = "New request";
 "support.inbox.assigned" = "Assigned to me";
 "support.inbox.contact" = "Contact & support";
 "support.inbox.compact" = "Latest 30 requests · refresh to update. A request does not guarantee immediate live assistance.";
@@ -2212,3 +2216,24 @@
 "support.inbox.contact_body" = "Tell us what you need. You can request live assistance; we will confirm when someone can help.";
 "launch.arrival.tagline" = "Film & post-production · Hamburg";
 "launch.arrival.enter" = "Enter";
+
+"shop.badge.live" = "Live";
+"shop.badge.sold_out" = "Sold out";
+"shop.badge.images" = "%d images";
+"video.production.open" = "Explore film production";
+
+/* Phase 9 – ein KI-Chat */
+"ai.thread.followup.placeholder" = "Just write – question, image or task …";
+"ai.intent.text" = "Text";
+"ai.intent.image" = "Create image";
+"ai.intent.agent.task" = "Agent · Task";
+"ai.intent.agent.note" = "Agent · Note";
+"ai.intent.agent.reminder" = "Agent · Reminder";
+"ai.intent.agent.briefing" = "Agent · Briefing";
+"ai.intent.revert_hint" = "Tap to send as text instead";
+"ai.hub.back_to_chat" = "Back to chat";
+"ai.welcome.image" = "Create an image";
+"ai.welcome.image.prompt" = "Create an image of ";
+"ai.welcome.reminder" = "Task or reminder";
+"ai.welcome.reminder.prompt" = "Remind me ";
+"ai.welcome.workflows" = "Automations";

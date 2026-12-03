@@ -57,7 +57,8 @@ fun SkydownWorldHeroStage(
         it.isNotBlank() && it.normalizedHeroComparisonText().isNotEmpty() &&
             it.normalizedHeroComparisonText() != subtitle.normalizedHeroComparisonText()
     }
-    val primaryMark = marks.firstOrNull()
+    // Video world: the viewfinder replaces the small brand tile on the photo (no clutter in the corner).
+    val primaryMark = marks.firstOrNull()?.takeIf { world != SkydownAtmosphereWorld.Video }
 
     Box(modifier = modifier.fillMaxWidth()) {
         // Fixed decorative bounds: longer Owner copy and larger text cannot stretch the photo.
@@ -68,14 +69,14 @@ fun SkydownWorldHeroStage(
             imageRes = backgroundImageRes,
             modifier = Modifier
                 .fillMaxWidth()
-                .height((if (large) SkydownCinemaTokens.worldPhotoAccessibleHeight
-                    else SkydownCinemaTokens.worldPhotoHeight).dp)
-                .align(Alignment.TopCenter).skydownCinematicArrival(),
+                .height((if (large) SkydownCinemaTokens.heroPhotoAccessibleHeight
+                    else SkydownCinemaTokens.heroPhotoHeight).dp)
+                .align(Alignment.TopCenter).skydownWorldPhotoBleed().skydownCinematicArrival(),
         )
         // SKYDOWN Deep: the film world looks through a viewfinder.
         if (world == SkydownAtmosphereWorld.Video) SkydownCameraHUD(
-            Modifier.fillMaxWidth().height((if (large) SkydownCinemaTokens.worldPhotoAccessibleHeight
-                else SkydownCinemaTokens.worldPhotoHeight).dp).align(Alignment.TopCenter),
+            Modifier.fillMaxWidth().height((if (large) SkydownCinemaTokens.heroPhotoAccessibleHeight
+                else SkydownCinemaTokens.heroPhotoHeight).dp).align(Alignment.TopCenter),
             showsFormat = false,
         )
         Column(
@@ -103,8 +104,8 @@ fun SkydownWorldHeroStage(
                     ),
                 verticalArrangement = Arrangement.spacedBy(SkydownCinemaTokens.worldStageSpacing.dp),
             ) {
-                Spacer(Modifier.height((if (large) SkydownCinemaTokens.openingAccessibleImageRoom
-                    else SkydownCinemaTokens.openingImageRoom).dp))
+                Spacer(Modifier.height((if (large) SkydownCinemaTokens.heroAccessibleImageRoom
+                    else SkydownCinemaTokens.heroImageRoom).dp))
                 Box(Modifier.size(width = SkydownCinemaTokens.worldLogoWidth.dp,
                     height = SkydownCinemaTokens.worldLogoHeight.dp)) {
                     if (primaryMark != null) Image(
@@ -128,8 +129,12 @@ fun SkydownWorldHeroStage(
                 Text(
                     text = title,
                     style = SkydownSectionTitleTextStyle.copy(
-                        fontSize = SkydownCinemaTokens.editorialTitleSize.sp,
-                        lineHeight = 44.sp,
+                        fontFamily = androidx.compose.ui.text.font.FontFamily(androidx.compose.ui.text.font.Font(
+                            com.nash.skyos.R.font.sky_bodoni_display_bold, FontWeight.Bold)),
+                        fontWeight = FontWeight.Bold,
+                        fontSize = SkydownCinemaTokens.heroTitleSize.sp,
+                        lineHeight = (SkydownCinemaTokens.heroTitleSize * 1.04f).sp,
+                        letterSpacing = (-SkydownCinemaTokens.heroTitleSize * 0.01f).sp,
                     ),
                     color = colorScheme.onSurface,
                     modifier = Modifier.semantics { heading() },

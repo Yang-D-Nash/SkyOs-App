@@ -9,6 +9,14 @@ struct SkydownLaunchArrivalView: View {
     let onOpenShop: () -> Void
     let onReplayIntro: () -> Void
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// Kino-Titel entrance: the veil lifts, letterbox bars hold through the title, then open.
+    /// Same finite timeline as the opening stage. Controls stay usable throughout.
+    @State private var titleProgress: Double = 0
+    /// Einstieg als eigener Moment: sofortige Antwort (Haptik, Kamera fährt ins Licht), danach der Wechsel.
+    @State private var entering = false
+    /// Position des gedrückten Einstiegs; dort geht das Licht auf.
+    @State private var entryOrigin: CGPoint?
 
     /// The arrival is always night: brand colours from the SKYDOWN skyline logo.
     private let scheme: ColorScheme = .dark
@@ -32,6 +40,8 @@ struct SkydownLaunchArrivalView: View {
                     enterButton
                     destinations(horizontal: horizontalDestinations)
                 }
+                .scaleEffect(entering ? SkydownEntryTokens.pushScale : 1)
+                .opacity(entering ? 0 : 1)
                 .frame(maxWidth: min(layout.contentMaxWidth, 620))
                 .frame(minHeight: max(0, geometry.size.height - 48))
                 .padding(.horizontal, layout.horizontalPadding)
@@ -39,11 +49,50 @@ struct SkydownLaunchArrivalView: View {
                 .padding(.bottom, 32)
                 .frame(maxWidth: .infinity)
             }
+            .coordinateSpace(.named("arrival"))
             .background { nightSky(height: geometry.size.height) }
+            .overlay { entryLight(in: geometry.size) }
+            .allowsHitTesting(!entering)
+            .overlay { SkydownKinoLetterbox(progress: titleProgress, height: geometry.size.height) }
+        }
+        .onAppear {
+            guard titleProgress < 1 else { return }
+            if reduceMotion { titleProgress = 1 } else {
+                withAnimation(.linear(duration: SkydownTitleRevealTokens.durationMillis / 1000)) { titleProgress = 1 }
+            }
         }
         .environment(\.colorScheme, scheme)
         .preferredColorScheme(.dark)
         .accessibilityIdentifier("launch.arrival")
+    }
+
+    private func enter(_ action: @escaping () -> Void) {
+        guard !entering else { return }
+        SkydownHaptics.impact(.heavy)
+        guard !reduceMotion else { action(); return }
+        withAnimation(.easeIn(duration: SkydownEntryTokens.pushDuration), completionCriteria: .logicallyComplete) {
+            entering = true
+        } completion: { action() }
+    }
+
+    /// Licht geht aus dem gedrückten Button auf und füllt den Raum; keine Unschärfe.
+    private func entryLight(in size: CGSize) -> some View {
+        let diameter = max(size.width, size.height) * SkydownEntryTokens.bloomScale
+        let origin = entryOrigin ?? CGPoint(x: size.width / 2, y: size.height * 0.7)
+        return Circle()
+            .fill(RadialGradient(colors: [Self.cloud.opacity(SkydownEntryTokens.lightOpacity), .clear],
+                                 center: .center, startRadius: 0, endRadius: diameter / 2))
+            .frame(width: diameter, height: diameter)
+            .scaleEffect(entering ? 1 : 0.04)
+            .opacity(entering ? 1 : 0)
+            .position(origin)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+    }
+
+    private func recordOrigin(_ frame: CGRect) {
+        guard !entering else { return }
+        entryOrigin = CGPoint(x: frame.midX, y: frame.midY)
     }
 
     private func nightSky(height: CGFloat) -> some View {
@@ -54,6 +103,8 @@ struct SkydownLaunchArrivalView: View {
                            center: .init(x: 0.5, y: 0.36), startRadius: 0, endRadius: max(height * 0.62, 1))
             Image("SkydownFilmGrain").resizable(resizingMode: .tile).blendMode(.overlay).opacity(0.10)
         }
+        // One static GPU texture: the grain blend is not recomputed while the title animates above it.
+        .drawingGroup()
         .ignoresSafeArea()
         .accessibilityHidden(true)
     }
@@ -71,6 +122,7 @@ struct SkydownLaunchArrivalView: View {
             }
         }
         .foregroundStyle(AppColors.secondaryText(for: scheme))
+        .opacity(0.7)
     }
 
     private var brandLabel: some View {
@@ -89,14 +141,17 @@ struct SkydownLaunchArrivalView: View {
     }
 
     private var enterButton: some View {
-        Button(action: onOpenHome) {
+        Button { enter(onOpenHome) } label: {
             Text(AppLocalized.text("launch.arrival.enter", fallback: "Enter"))
                 .font(.body.weight(.semibold))
                 .foregroundStyle(Self.night)
                 .padding(.horizontal, 32)
                 .frame(minWidth: 220, minHeight: 54)
-                .background(Capsule().fill(Self.cloud))
+                // Der Button selbst leuchtet beim Einstieg auf.
+                .background(Capsule().fill(entering ? Color.white : Self.cloud))
+                .shadow(color: Self.cloud.opacity(entering ? 0.7 : 0), radius: entering ? 24 : 0)
         }
+        .onGeometryChange(for: CGRect.self) { $0.frame(in: .named("arrival")) } action: { recordOrigin($0) }
         .buttonStyle(SkydownTactileButtonStyle())
         .accessibilityIdentifier("launch.open_home")
     }
@@ -117,7 +172,7 @@ struct SkydownLaunchArrivalView: View {
 
     private func destination(_ key: String, fallback: String, id: String,
                              action: @escaping () -> Void) -> some View {
-        Button(action: action) {
+        Button { enter(action) } label: {
             Text(AppLocalized.text(key, fallback: fallback).uppercased())
                 .font(AppTypography.sectionEyebrow).tracking(2.4)
                 .foregroundStyle(AppColors.secondaryText(for: scheme))
@@ -127,4 +182,12 @@ struct SkydownLaunchArrivalView: View {
         .buttonStyle(SkydownTactileButtonStyle())
         .accessibilityIdentifier(id)
     }
+}
+
+/// Einstieg: gleiche Werte auf Android (`LaunchArrivalScreen.kt`).
+enum SkydownEntryTokens {
+    static let pushDuration: Double = 0.42
+    static let pushScale: CGFloat = 1.06
+    static let lightOpacity: Double = 0.34
+    static let bloomScale: CGFloat = 2.4
 }

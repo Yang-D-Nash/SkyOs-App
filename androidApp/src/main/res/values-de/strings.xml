@@ -221,8 +221,8 @@
     <string name="auth_register_legal_version">Rechtliche Version: %1$s</string>
     <string name="auth_register_accept_terms">Ich akzeptiere die Allgemeinen Geschäftsbedingungen (AGB).</string>
     <string name="auth_register_accept_privacy">Ich akzeptiere die Datenschutzerklärung.</string>
-    <string name="auth_register_ai_optin">Ich stimme zu, meine KI-Prompts und optionale Anhänge an Google Gemini über Firebase AI Logic oder Vertex AI zu senden.</string>
-    <string name="auth_register_ai_disclosure">Wenn aktiviert, sendet 22kydwn KI-Prompts, optionale Dateianhänge, aktuellen Chat-Kontext, Konto-ID, Nutzungsmetadaten und KI-Ausgaben an Google Gemini über Firebase AI Logic oder Vertex AI. KI bleibt aus, bis du zustimmst.</string>
+    <string name="auth_register_ai_optin">Ich stimme zu, meine KI-Prompts und optionale Anhänge an wechselnde KI-Anbieter über den KI-Dienst von 22kydwn (u. a. Google Gemini, NVIDIA, Mistral, Groq, Cloudflare, OpenRouter, Zhipu) zu senden.</string>
+    <string name="auth_register_ai_disclosure">Wenn aktiviert, sendet 22kydwn KI-Prompts, optionale Dateianhänge, aktuellen Chat-Kontext, Konto-ID, Nutzungsmetadaten und KI-Ausgaben an wechselnde KI-Anbieter über den KI-Dienst von 22kydwn (u. a. Google Gemini, NVIDIA, Mistral, Groq, Cloudflare, OpenRouter, Zhipu). KI bleibt aus, bis du zustimmst.</string>
     <string name="auth_register_open_terms">AGB öffnen</string>
     <string name="auth_register_open_privacy">Datenschutz öffnen</string>
     <string name="auth_google_register_missing_token">Google-Registrierung hat kein gültiges Token geliefert.</string>
@@ -1725,6 +1725,7 @@ Nachricht:
     <string name="shop_admin_store_open">Store öffnen</string>
     <string name="shop_admin_store_loading">Wird geladen…</string>
     <string name="shop_admin_store_refresh">Katalog aktualisieren</string>
+    <string name="shop_admin_catalog_manage">Pieces &amp; Kategorien</string>
     <string name="shop_welcome_all_drops">Willkommen im Shop – alle Drops</string>
     <string name="shop_lane_active_label">Aktiv - %1$s</string>
     <string name="shop_filter_tag">FILTER</string>
@@ -1800,7 +1801,8 @@ Nachricht:
     <string name="artist_field_hero_video">Helden-Video</string>
     <string name="artist_upload_status_hero_video">Das Heldenvideo wird als Motion Stage vorbereitet.</string>
     <string name="artist_feedback_hero_video_removed_pending_save">Heldenvideo entfernt. Wird nach dem Speichern live geschaltet.</string>
-    <string name="artist_connect_title">Verbinden Sie</string>
+    <string name="artist_story_title">Hinter dem Sound</string>
+    <string name="artist_connect_title">Connect</string>
     <string name="artist_connect_subtitle">Instagram, Spotify, YouTube</string>
     <string name="artist_connect_tag_offline">OFFLINE</string>
     <string name="artist_connect_tag_live_count">%1$d LIVE</string>
@@ -1968,7 +1970,7 @@ Nachricht:
     <string name="legal_privacy_s4_title">4. Konten, Sicherheit und Firebase</string>
     <string name="legal_privacy_s4_body">Für Authentifizierung, Datenbank, Storage, serverseitige Logik, Produktmetriken und Security-Schutz können Dienste von Firebase und Google Cloud eingesetzt werden, etwa Firebase Auth, Cloud Firestore, Cloud Storage, Cloud Functions, App Check, Remote Config, Analytics, Logging und Kostenkontrolle.</string>
     <string name="legal_privacy_s5_title">5. KI, Workflow und Drittanbieter</string>
-    <string name="legal_privacy_s5_body">KI-Funktionen sind Assistenzfunktionen. Nach aktiver KI-Zustimmung können Prompts, optionale Dateianhänge, aktueller Chat-Kontext, Konto-ID, Nutzungsmetadaten und KI-Ausgaben an Google Gemini über Firebase AI Logic oder Vertex AI übermittelt werden. Agent-Routen können je nach Konfiguration zusätzlich xAI/Grok, Manus BYOS oder Activepieces/n8n verwenden; diese optionalen Routen sind kontogebunden, serverseitig begrenzt und werden nur für die ausgewählte Funktion genutzt. KI-Ausgaben müssen vor verbindlicher Nutzung geprüft werden.</string>
+    <string name="legal_privacy_s5_body">KI-Funktionen sind Assistenzfunktionen. Nach aktiver KI-Zustimmung können Prompts, optionale Dateianhänge, aktueller Chat-Kontext, Konto-ID, Nutzungsmetadaten und KI-Ausgaben an wechselnde KI-Anbieter über den KI-Dienst von 22kydwn (u. a. Google Gemini, NVIDIA, Mistral, Groq, Cloudflare, OpenRouter, Zhipu) übermittelt werden. Agent-Routen können je nach Konfiguration zusätzlich xAI/Grok, Manus BYOS oder Activepieces/n8n verwenden; diese optionalen Routen sind kontogebunden, serverseitig begrenzt und werden nur für die ausgewählte Funktion genutzt. KI-Ausgaben müssen vor verbindlicher Nutzung geprüft werden.</string>
     <string name="legal_privacy_s6_title">6. Rechte der Nutzer</string>
     <string name="legal_privacy_s6_body">Sie haben nach Maßgabe der gesetzlichen Voraussetzungen das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit sowie Widerspruch gegen bestimmte Verarbeitungen.</string>
     <string name="legal_privacy_s7_title">7. Datensicherheit und Änderungen</string>
@@ -2037,7 +2039,7 @@ Nachricht:
     <string name="nicma_pill_links">Links</string>
     <string name="nicma_price_list_empty">Noch keine Preisartikel.</string>
     <string name="nicma_contact_platforms">Kontakt &amp; Plattformen</string>
-    <string name="merch_badge_drop_live">Live fallen lassen</string>
+    <string name="merch_badge_drop_live">Live</string>
     <string name="merch_badge_sold_out">Ausverkauft</string>
     <string name="merch_badge_images_count">%1$d Bilder</string>
     <string name="merch_house_line">Hausleitung</string>
@@ -2438,6 +2440,8 @@ Nachricht:
     <string name="music_player_pause">Hörprobe pausieren</string>
     <string name="music_player_paused">Hörprobe pausiert</string>
     <string name="music_player_resume">Hörprobe fortsetzen</string>
+    <string name="music_player_expand">Hörbühne öffnen</string>
+    <string name="music_player_collapse">Player minimieren</string>
     <string name="music_player_close">Player schließen</string>
     <string name="home_cinema_title">WENN DER\nHIMMEL FÄLLT.</string>
     <string name="home_cinema_subtitle">Öffnet sich ein neuer Horizont.\nWillkommen in unserer Welt.</string>
@@ -2729,9 +2733,24 @@ Nachricht:
     <string name="chat_inbox_status_unknown">Status unbekannt</string>
     <string name="chat_inbox_last_activity">Letzte Aktivität: %1$s</string>
     <string name="support_inbox_queue">Support-Eingang</string>
+    <string name="support_inbox_new_request">Neue Anfrage</string>
     <string name="support_inbox_assigned">Mir zugewiesen</string>
     <string name="support_inbox_contact">Kontakt &amp; Support</string>
     <string name="support_inbox_compact">Letzte 30 Anfragen · zum Aktualisieren neu laden. Eine Anfrage ist keine Zusage für sofortige Live-Unterstützung.</string>
     <string name="support_inbox_team_body">Supportanfragen prüfen und beantworten. Private Nutzerchats sind hier nicht zugänglich.</string>
     <string name="support_inbox_contact_body">Sag uns, wobei du Hilfe brauchst. Du kannst Live-Unterstützung anfragen; wir bestätigen, sobald jemand übernehmen kann.</string>
+    <!-- Phase 9: ein KI-Chat -->
+    <string name="ai_intent_text">Text</string>
+    <string name="ai_intent_image">Bild erstellen</string>
+    <string name="ai_intent_agent_task">Agent · Aufgabe</string>
+    <string name="ai_intent_agent_note">Agent · Notiz</string>
+    <string name="ai_intent_agent_reminder">Agent · Erinnerung</string>
+    <string name="ai_intent_agent_briefing">Agent · Briefing</string>
+    <string name="ai_intent_revert_hint">Stattdessen als Text senden</string>
+    <string name="ai_hub_back_to_chat">Zurück zum Chat</string>
+    <string name="ai_welcome_image">Ein Bild erstellen</string>
+    <string name="ai_welcome_image_prompt">"Mach ein Bild von "</string>
+    <string name="ai_welcome_reminder">Aufgabe &amp; Erinnerung</string>
+    <string name="ai_welcome_reminder_prompt">"Erinnere mich "</string>
+    <string name="ai_welcome_workflows">Automationen</string>
 </resources>

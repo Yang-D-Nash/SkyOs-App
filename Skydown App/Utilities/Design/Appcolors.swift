@@ -86,6 +86,11 @@ struct AppColors {
         }
     }
 
+    /// Neutral 1-pt edge for cards and rows (design 03.12.): quiet, never brand-coloured.
+    static func hairline(for colorScheme: ColorScheme) -> Color {
+        text(for: colorScheme).opacity(colorScheme == .dark ? 0.10 : 0.08)
+    }
+
     static func cardBackground(for colorScheme: ColorScheme) -> Color {
         switch colorScheme {
         case .light:

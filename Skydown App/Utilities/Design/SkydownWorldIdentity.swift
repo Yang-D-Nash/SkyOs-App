@@ -22,26 +22,25 @@ enum SkydownWorldIdentityTokens {
     static let horizonHeight: CGFloat = 12
 }
 
-/// Only editorial entry gets a finite light cue. Editing stays still and task-focused.
+/// A static neutral rule beside the section name. Editorial entries get the longer, brighter rule;
+/// workspaces a shorter, quieter one. No colour gradient and no animation: it reads as print, not prototype.
 struct SkydownWorldEntryLight: View {
     let colorScheme: ColorScheme
     let world: SkydownAtmosphereWorld
     let role: SkydownWorldHeaderRole
 
     var body: some View {
-        let key = world.palette(for: colorScheme).key
+        let ink = AppColors.text(for: colorScheme)
         Group {
             if role == .editorial {
-                SkydownLottieAccent(kind: .horizon, tint: key)
-                    .frame(width: SkydownWorldHeaderTokens.lineWidth,
-                           height: SkydownWorldIdentityTokens.horizonHeight)
+                Rectangle().fill(ink.opacity(0.55))
+                    .frame(width: SkydownWorldHeaderTokens.lineWidth, height: 1)
             } else {
-                Capsule().fill(LinearGradient(colors: [key, key.opacity(0.12)],
-                    startPoint: .leading, endPoint: .trailing))
-                    .frame(width: SkydownWorldHeaderTokens.workspaceLineWidth,
-                           height: SkydownWorldHeaderTokens.lineHeight)
+                Rectangle().fill(ink.opacity(0.30))
+                    .frame(width: SkydownWorldHeaderTokens.workspaceLineWidth, height: 1)
             }
         }
+        .frame(height: SkydownWorldIdentityTokens.horizonHeight)
         .accessibilityHidden(true)
         .allowsHitTesting(false)
     }

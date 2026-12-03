@@ -5,8 +5,12 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -17,15 +21,14 @@ import com.nash.skyos.R
 
 @Composable
 fun MerchGalleryNavigation(current: Int, count: Int, onSelect: (Int) -> Unit) {
-    Row(horizontalArrangement = Arrangement.spacedBy(20.dp), verticalAlignment = Alignment.CenterVertically) {
-        IconButton(onClick = { onSelect(current - 1) }, enabled = current > 0) {
-            Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, stringResource(R.string.shop_image_previous),
-                tint = Color.White.copy(alpha = if (current > 0) 1f else 0.35f))
-        }
-        Text(stringResource(R.string.shop_image_position, if (count == 0) 0 else current + 1, count), color = Color.White)
-        IconButton(onClick = { onSelect(current + 1) }, enabled = current < count - 1) {
-            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, stringResource(R.string.shop_image_next),
-                tint = Color.White.copy(alpha = if (current < count - 1) 1f else 0.35f))
-        }
+    // SKYDOWN Deep: runde Flächen über dem Foto, Position als ruhige Kapsel (iOS: Liquid Glass).
+    Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
+        SkydownScrimIconButton(Icons.AutoMirrored.Filled.KeyboardArrowLeft, stringResource(R.string.shop_image_previous),
+            onClick = { onSelect(current - 1) }, enabled = current > 0)
+        Text(stringResource(R.string.shop_image_position, if (count == 0) 0 else current + 1, count), color = Color.White,
+            style = MaterialTheme.typography.labelLarge, maxLines = 1,
+            modifier = Modifier.clip(CircleShape).background(Color.Black.copy(alpha = 0.32f)).padding(horizontal = 14.dp, vertical = 12.dp))
+        SkydownScrimIconButton(Icons.AutoMirrored.Filled.KeyboardArrowRight, stringResource(R.string.shop_image_next),
+            onClick = { onSelect(current + 1) }, enabled = current < count - 1)
     }
 }

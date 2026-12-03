@@ -25,17 +25,27 @@ struct SupportRequestsView: View {
             SupportInboxHeader(queue: queue, assigned: assigned, compact: !store.items.isEmpty)
                 .listRowInsets(EdgeInsets()).listRowBackground(Color.clear).listRowSeparator(.hidden)
             Section {
-                Link("Alternativ per E-Mail kontaktieren", destination: URL(string: "mailto:skydownent@gmail.com")!)
-                HStack {
-                    Button("Aktualisieren", systemImage: "arrow.clockwise") { Task { await store.load() } }
-                        .frame(minHeight: SkydownActionTokens.minimumTarget)
-                    Spacer()
+                VStack(spacing: SkydownLayout.stackSpacingCompact) {
                     if !queue && !assigned {
-                        Button("Neue Anfrage", systemImage: "square.and.pencil") { composing = true }
-                            .frame(minHeight: SkydownActionTokens.minimumTarget)
+                        SkydownBrandActionButton(
+                            title: AppLocalized.text("support.inbox.new_request", fallback: "New request"),
+                            systemImage: "square.and.pencil",
+                            accent: AppColors.accent(for: scheme), colorScheme: scheme,
+                            isEnabled: !store.busy, action: { composing = true }
+                        )
                     }
+                    SkydownBrandActionButton(
+                        title: AppLocalized.text("common.refresh", fallback: "Refresh"),
+                        systemImage: "arrow.clockwise",
+                        accent: AppColors.accent(for: scheme), colorScheme: scheme,
+                        role: .muted, isEnabled: !store.busy, isLoading: store.busy && !store.loaded,
+                        action: { Task { await store.load() } }
+                    )
+                    Link("Alternativ per E-Mail kontaktieren", destination: URL(string: "mailto:skydownent@gmail.com")!)
+                        .frame(minHeight: SkydownActionTokens.minimumTarget)
                 }
-                .buttonStyle(.borderless)
+                .listRowBackground(Color.clear)
+                .listRowSeparator(.hidden)
             }
             if store.busy || store.error != nil {
                 SupportOperationFeedback(busy: store.busy, error: store.error, colorScheme: scheme,

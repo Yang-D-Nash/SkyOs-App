@@ -895,14 +895,8 @@ struct ArtistPageView: View {
                     .foregroundColor(AppColors.secondaryText(for: colorScheme).opacity(0.9))
                 }
             }
-            .padding(SkydownLayout.panelPadding)
+            // SKYDOWN Deep: keine Box um die Aufklappzeile – sie trägt ihre eigenen Haarlinien.
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(AppColors.cardBackground(for: colorScheme))
-            .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.cardCornerRadius, style: .continuous))
-            .overlay(
-                RoundedRectangle(cornerRadius: SkydownLayout.cardCornerRadius, style: .continuous)
-                    .stroke(AppColors.accent(for: colorScheme).opacity(0.10), lineWidth: 1)
-            )
     }
 
     private var artistHeroMotionStage: some View {
@@ -1093,7 +1087,9 @@ struct ArtistPageView: View {
         return VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingRelaxed) {
             ArtistSectionBanner(
                 title: "Connect",
-                subtitle: "Instagram, Spotify, YouTube",
+                // Nur die Kanäle nennen, die es wirklich gibt (vorher fest „Instagram, Spotify, YouTube“ bei 2 Links).
+                subtitle: socialLinks.isEmpty ? "Instagram, Spotify, YouTube"
+                    : socialLinks.map(\.title).joined(separator: " · "),
                 icon: "arrow.up.forward.square",
                 colorScheme: colorScheme,
                 accent: artistSecondaryAccent,
@@ -1167,12 +1163,8 @@ struct ArtistPageView: View {
                 }
             }
         }
-        .padding(SkydownLayout.cardPadding)
-        .skydownPanelSurface(
-            colorScheme: colorScheme,
-            accent: AppColors.accent(for: colorScheme),
-            cornerRadius: SkydownLayout.cardCornerRadius
-        )
+        // SKYDOWN Deep: Connect liegt kantenlos auf der Bühne; die Link-Pillen tragen die Fläche.
+        .padding(.top, SkydownLayout.stackSpacingRelaxed)
     }
 
     private var editorCard: some View {

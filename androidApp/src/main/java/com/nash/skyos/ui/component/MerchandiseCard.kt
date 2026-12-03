@@ -2,22 +2,18 @@ package com.nash.skyos.ui.component
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
@@ -33,19 +29,20 @@ import androidx.compose.runtime.remember
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import com.nash.skyos.R
-import com.nash.skyos.ui.theme.SkydownListTitleTextStyle
 import com.nash.skyos.ui.theme.SkydownPrimaryActionTextStyle
 import com.skydown.shared.model.MerchandiseItem
 import com.skydown.shared.model.hasCuratedMerchCategory
@@ -95,178 +92,136 @@ fun MerchandiseCard(
     }
     val safeImageUrls = displayImageUrls.ifEmpty { listOf("") }
     val pagerState = rememberPagerState(pageCount = { safeImageUrls.size })
-    val (imageW, imageH, padH) = when {
-        shelfHighlight -> Triple(132.dp, 168.dp, 16.dp)
-        shelfSettled -> Triple(108.dp, 128.dp, 8.dp)
-        else -> Triple(116.dp, 136.dp, 12.dp)
-    }
-    val imageCorner = when {
-        shelfHighlight -> 22.dp
-        shelfSettled -> 16.dp
-        else -> 18.dp
+    val padding = when {
+        shelfHighlight -> 16.dp
+        shelfSettled -> 8.dp
+        else -> 12.dp
     }
 
-    SkydownCard(
-        modifier = modifier
-            .testTag("shop.merch.row")
-            .then(
-                if (shelfHighlight) {
-                    Modifier.border(
-                        width = 1.5.dp,
-                        color = MaterialTheme.colorScheme.tertiary.copy(alpha = 0.32f),
-                        shape = RoundedCornerShape(SkydownUiTokens.sheetHeroRadius),
-                    )
-                } else {
-                    Modifier
-                },
-            )
-            .then(
-                if (shelfSettled) {
-                    Modifier.alpha(0.95f)
-                } else {
-                    Modifier
-                },
-            ),
-        contentPadding = androidx.compose.foundation.layout.PaddingValues(
-            horizontal = padH,
-            vertical = padH,
-        ),
+    // SKYDOWN Deep: keine Box, kein Rahmen – das Produktfoto ist die Fläche (wie iOS).
+    Column(
+        modifier = modifier.fillMaxWidth().testTag("shop.merch.row").padding(vertical = padding / 2),
     ) {
-        BoxWithConstraints(
+        Column(
             modifier = Modifier.fillMaxWidth().clickable { onTap(item) },
+            verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingChrome),
         ) {
-            val artwork: @Composable () -> Unit = {
-                Box(
-                    modifier = Modifier.width(imageW).height(imageH).clip(RoundedCornerShape(imageCorner))
-                        .background(MaterialTheme.colorScheme.surfaceVariant),
-                ) {
-                    HorizontalPager(state = pagerState, modifier = Modifier.fillMaxSize()) { page ->
-                        AsyncImage(
-                            model = safeImageUrls.getOrNull(page),
-                            contentDescription = item.name,
-                            modifier = Modifier.fillMaxSize(),
-                            contentScale = ContentScale.Fit,
-                        )
-                    }
-                    if (safeImageUrls.size > 1) {
-                        Row(
-                            modifier = Modifier.align(Alignment.BottomCenter).padding(8.dp)
-                                .clip(CircleShape).background(MaterialTheme.colorScheme.surface.copy(alpha = 0.94f)).padding(6.dp),
-                            horizontalArrangement = Arrangement.spacedBy(4.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            repeat(safeImageUrls.size) { index ->
-                                Box(
-                                    modifier = Modifier
-                                        .size(if (pagerState.currentPage == index) 9.dp else 6.dp)
-                                        .clip(CircleShape)
-                                        .background(if (pagerState.currentPage == index) accentColor
-                                            else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.45f)),
-                                )
-                            }
+            Box(
+                modifier = Modifier.fillMaxWidth().aspectRatio(1f / 1.05f)
+                    .clip(RoundedCornerShape(SkydownUiTokens.cardCornerRadius))
+                    .background(Color.White),
+            ) {
+                HorizontalPager(state = pagerState, modifier = Modifier.fillMaxSize()) { page ->
+                    AsyncImage(
+                        model = safeImageUrls.getOrNull(page),
+                        contentDescription = item.name,
+                        modifier = Modifier.fillMaxSize().padding(20.dp),
+                        contentScale = ContentScale.Fit,
+                    )
+                }
+                if (safeImageUrls.size > 1) {
+                    Row(
+                        modifier = Modifier.align(Alignment.BottomCenter).padding(8.dp)
+                            .clip(CircleShape).background(MaterialTheme.colorScheme.surface.copy(alpha = 0.94f)).padding(6.dp),
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        repeat(safeImageUrls.size) { index ->
+                            Box(
+                                modifier = Modifier
+                                    .size(if (pagerState.currentPage == index) 9.dp else 6.dp)
+                                    .clip(CircleShape)
+                                    .background(if (pagerState.currentPage == index) accentColor
+                                        else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.45f)),
+                            )
                         }
                     }
                 }
             }
-            val metadata: @Composable (Modifier) -> Unit = { metadataModifier ->
-            Column(
-                modifier = metadataModifier,
-                verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingChrome),
+            Row(
+                modifier = Modifier.horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingMicro),
             ) {
-                Row(
-                    modifier = Modifier.horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingMicro),
-                ) {
+                MerchStatePill(
+                    text = if (item.available) {
+                        stringResource(R.string.merch_badge_drop_live)
+                    } else {
+                        stringResource(R.string.merch_badge_sold_out)
+                    },
+                    isAccent = item.available,
+                    accentColor = accentColor,
+                    accentContainer = accentContainer,
+                )
+                if (item.hasCuratedMerchCategory) {
                     MerchStatePill(
-                        text = if (item.available) {
-                            stringResource(R.string.merch_badge_drop_live)
-                        } else {
-                            stringResource(R.string.merch_badge_sold_out)
-                        },
-                        isAccent = item.available,
+                        text = item.merchCategoryTitle,
+                        isAccent = false,
                         accentColor = accentColor,
                         accentContainer = accentContainer,
                     )
-                    if (item.hasCuratedMerchCategory) {
-                        MerchStatePill(
-                            text = item.merchCategoryTitle,
-                            isAccent = false,
-                            accentColor = accentColor,
-                            accentContainer = accentContainer,
-                        )
-                    }
-                    if (safeImageUrls.size > 1) {
-                        MerchStatePill(
-                            text = stringResource(R.string.merch_badge_images_count, safeImageUrls.size),
-                            isAccent = false,
-                            accentColor = accentColor,
-                            accentContainer = accentContainer,
-                        )
-                    }
-                    if (item.customBadge.isNotBlank()) {
-                        MerchStatePill(
-                            text = item.customBadge,
-                            isAccent = false,
-                            accentColor = accentColor,
-                            accentContainer = accentContainer,
-                        )
-                    }
                 }
-
-                Text(
-                    text = item.name,
-                    style = SkydownListTitleTextStyle,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
-                Text(
-                    text = formattedPrice,
-                    style = SkydownPrimaryActionTextStyle,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.primary,
-                )
-
-                if (item.description.isNotBlank()) {
-                    Text(
-                        text = item.description,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = if (largeText) Int.MAX_VALUE else 2,
-                        overflow = TextOverflow.Ellipsis,
+                if (safeImageUrls.size > 1) {
+                    MerchStatePill(
+                        text = stringResource(R.string.merch_badge_images_count, safeImageUrls.size),
+                        isAccent = false,
+                        accentColor = accentColor,
+                        accentContainer = accentContainer,
                     )
                 }
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(
-                        text = if (item.hasCuratedMerchCategory) {
-                            item.merchCategorySubtitle
-                        } else {
-                            stringResource(R.string.merch_house_line)
-                        },
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = if (largeText) Int.MAX_VALUE else 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f),
+                if (item.customBadge.isNotBlank()) {
+                    MerchStatePill(
+                        text = item.customBadge,
+                        isAccent = false,
+                        accentColor = accentColor,
+                        accentContainer = accentContainer,
                     )
                 }
             }
+
+            Text(
+                text = item.name,
+                style = MaterialTheme.typography.titleLarge.copy(
+                    fontFamily = FontFamily(Font(R.font.sky_bodoni_display_bold, FontWeight.Bold)),
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 28.sp,
+                    lineHeight = 32.sp,
+                ),
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            Text(
+                text = formattedPrice,
+                style = SkydownPrimaryActionTextStyle,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.primary,
+            )
+
+            if (item.description.isNotBlank()) {
+                Text(
+                    text = item.description,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = if (largeText) Int.MAX_VALUE else 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
             }
-            if (largeText || maxWidth < 300.dp) {
-                Column(verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingComfortable)) {
-                    artwork()
-                    metadata(Modifier.fillMaxWidth())
-                }
-            } else {
-                Row(horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingCompact),
-                    verticalAlignment = Alignment.Top) {
-                    artwork()
-                    metadata(Modifier.weight(1f))
-                }
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = if (item.hasCuratedMerchCategory) {
+                        item.merchCategorySubtitle
+                    } else {
+                        stringResource(R.string.merch_house_line)
+                    },
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = if (largeText) Int.MAX_VALUE else 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f),
+                )
             }
         }
         TextButton(onClick = { onTap(item) }, modifier = Modifier.fillMaxWidth()

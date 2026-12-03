@@ -15,6 +15,12 @@ enum HomeOpeningSceneTokens {
     static let headlineMinimum: CGFloat = 30
     static let headlineMaximum: CGFloat = 60
     static let headlineWidthScale: CGFloat = 0.15
+    /// Ab hier blendet das Foto aus (Anteil der Höhe); Android: `dissolveStart`.
+    static let dissolveStart: CGFloat = 0.86
+    static var dissolveMask: LinearGradient {
+        LinearGradient(stops: [.init(color: .black, location: 0), .init(color: .black, location: dissolveStart),
+                               .init(color: .clear, location: 1)], startPoint: .top, endPoint: .bottom)
+    }
 }
 
 struct HomeOpeningScene<Actions: View>: View {
@@ -66,7 +72,6 @@ struct HomeOpeningScene<Actions: View>: View {
                 .padding(.bottom, HomeOpeningSceneTokens.scenePadding)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(AppColors.primaryBackground(for: colorScheme))
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { availableWidth = $0 }
         .accessibilityIdentifier("home.opening.editorial")
     }
@@ -98,14 +103,9 @@ struct HomeOpeningScene<Actions: View>: View {
         .frame(maxWidth: .infinity, minHeight: sceneHeight, alignment: .bottomLeading)
         .foregroundStyle(Color.white)
         .contentShape(Rectangle())
-        .background { HomeCinemaBackdrop(imageURL: imageURL) }
+        // Keine Kante: das Foto löst sich nach unten in den gemeinsamen Hintergrund auf, statt auf einer eigenen Fläche zu enden.
+        .background { HomeCinemaBackdrop(imageURL: imageURL).mask(HomeOpeningSceneTokens.dissolveMask) }
         // SKYDOWN Deep: camera viewfinder over the opening photograph.
         .overlay { SkydownCameraHUD() }
-        .overlay(alignment: .bottom) {
-            LinearGradient(colors: [.clear, AppColors.primaryBackground(for: colorScheme)],
-                startPoint: .top, endPoint: .bottom)
-                .frame(height: HomeCinemaFinishTokens.bridgeHeight)
-                .allowsHitTesting(false).accessibilityHidden(true)
-        }
     }
 }

@@ -27,7 +27,9 @@ import com.nash.skyos.model.chat.ChatProfile
 internal fun DirectChatInfoSheet(profile: ChatProfile?, canSupport: Boolean, owner: Boolean,
     onFAQ: () -> Unit, onSupport: (String) -> Unit, onModeration: () -> Unit, onClose: () -> Unit) {
     val context = LocalContext.current
-    ModalBottomSheet(onDismissRequest = onClose) {
+    // Phase 6: gleiches Sheet-Vokabular wie überall (Ecken 26, Premium-Griff, Fläche).
+    ModalBottomSheet(onDismissRequest = onClose, shape = skydownPremiumSheetShape(),
+        containerColor = skydownPremiumSheetContainerColor(), dragHandle = { SkydownPremiumSheetDragHandle() }) {
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)
             .padding(bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text("Hilfe & Chat-Infos", style = MaterialTheme.typography.titleLarge,

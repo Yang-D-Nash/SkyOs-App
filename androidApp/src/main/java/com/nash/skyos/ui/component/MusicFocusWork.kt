@@ -2,6 +2,7 @@ package com.nash.skyos.ui.component
 
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -23,10 +24,12 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.colorspace.ColorSpaces
 import androidx.compose.ui.graphics.compositeOver
@@ -62,7 +65,7 @@ internal object MusicFocusWorkTokens {
 @Composable
 fun MusicFocusWork(track: Track, artist: String, requested: Boolean, playing: Boolean, failed: Boolean,
     onActivate: (() -> Unit)?, onOpenOriginal: (() -> Unit)?, modifier: Modifier = Modifier,
-    paused: Boolean = false) {
+    paused: Boolean = false, expandedArtwork: Boolean = false) {
     val colors = MaterialTheme.colorScheme
     val hasPreview = com.nash.skyos.ui.model.MusicPreviewIdentity.hasPreview(track)
     val hasOriginal = track.externalUrl?.let { value -> runCatching {
@@ -91,13 +94,26 @@ fun MusicFocusWork(track: Track, artist: String, requested: Boolean, playing: Bo
     val foreground = if (SkydownActionTokens.labelUsesWhite(surface.red, surface.green, surface.blue)) Color.White else Color.Black
     val interaction = remember(track.trackId) { MutableInteractionSource() }
     val reduceMotion = rememberSkydownReduceMotion()
+    val artworkScale by animateFloatAsState(
+        targetValue = if (!reduceMotion && playing) 1.03f else 1f,
+        animationSpec = if (reduceMotion) snap() else tween((MusicWorkFinishTokens.duration * 1000).toInt()),
+        label = "musicCoverPlayback",
+    )
     Column(modifier.fillMaxWidth().testTag("music.stage.track.${track.trackId}"),
         verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        if (expandedArtwork) {
+            MusicArtworkThumbnail(url = track.artworkUrl100,
+                modifier = Modifier.align(Alignment.CenterHorizontally).size(200.dp)
+                    .scale(artworkScale).musicWorkArtworkFinish(colors.skydownText()))
+        }
         Text(track.trackName, style = SkydownCinemaEditorialTextStyle,
             color = colors.skydownText(), modifier = Modifier.semantics { heading() }.testTag("music.stage.work.title"))
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            MusicArtworkThumbnail(url = track.artworkUrl100,
-                modifier = Modifier.size(MusicFocusWorkTokens.artworkSize.dp).musicWorkArtworkFinish(colors.skydownText()))
+            if (!expandedArtwork) {
+                MusicArtworkThumbnail(url = track.artworkUrl100,
+                    modifier = Modifier.size(MusicFocusWorkTokens.artworkSize.dp)
+                        .scale(artworkScale).musicWorkArtworkFinish(colors.skydownText()))
+            }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(track.artistName?.trim()?.takeIf { it.isNotEmpty() } ?: artist,
                     style = SkydownListTitleTextStyle, color = colors.skydownText())

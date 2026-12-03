@@ -17,6 +17,7 @@ struct MusicFocusWork: View {
     let onActivate: (() -> Void)?
     let onOpenOriginal: (() -> Void)?
     var isPaused = false
+    var expandedArtwork = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var hasPreview: Bool { track.audioPreviewURL != nil }
@@ -50,6 +51,9 @@ struct MusicFocusWork: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingComfortable) {
+            if expandedArtwork {
+                artwork(size: 200).frame(maxWidth: .infinity)
+            }
             Text(track.trackName)
                 .font(AppTypography.cinemaEditorialTitle)
                 .foregroundStyle(AppColors.text(for: colorScheme))
@@ -57,9 +61,7 @@ struct MusicFocusWork: View {
                 .accessibilityAddTraits(.isHeader)
                 .accessibilityIdentifier("music.stage.work.title")
             HStack(spacing: SkydownLayout.stackSpacingCompact) {
-                MusicArtworkThumbnail(imageURL: track.artworkUrl100, size: MusicFocusWorkTokens.artworkSize,
-                                      fallbackSymbol: "music.note", colorScheme: colorScheme)
-                    .modifier(MusicWorkArtworkFinish(colorScheme: colorScheme))
+                if !expandedArtwork { artwork(size: MusicFocusWorkTokens.artworkSize) }
                 VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingNano) {
                     Text(creditedArtist)
                         .font(AppTypography.listTitle)
@@ -105,6 +107,14 @@ struct MusicFocusWork: View {
         }
         .animation(SkydownMotion.preferredStatusTransition(accessibilityReduceMotion: reduceMotion), value: status)
         .accessibilityIdentifier("music.stage.track.\(track.trackId)")
+    }
+
+    private func artwork(size: CGFloat) -> some View {
+        MusicArtworkThumbnail(imageURL: track.artworkUrl100, size: size,
+            fallbackSymbol: "music.note", colorScheme: colorScheme)
+            .modifier(MusicWorkArtworkFinish(colorScheme: colorScheme))
+            .scaleEffect(!reduceMotion && isPlaying ? 1.03 : 1)
+            .animation(SkydownMotion.preferredStatusTransition(accessibilityReduceMotion: reduceMotion), value: isPlaying)
     }
 
     private var transportSymbol: some View {

@@ -88,7 +88,7 @@ struct SkydownBrandActionChrome: ButtonStyle {
                         radius: elevation, y: elevation * 0.5)
                 .scaleEffect(pressed && !reduceMotion ? SkydownActionTokens.pressedScale : 1)
                 .offset(y: pressed && !reduceMotion ? SkydownActionTokens.pressedTravel : 0)
-                .animation(SkydownMotion.preferredPressInteraction(accessibilityReduceMotion: reduceMotion),
+                .animation(SkydownMotion.preferredPressResponse(pressed: pressed, accessibilityReduceMotion: reduceMotion),
                            value: pressed)
                 .onChange(of: pressed) { _, value in
                     if value && !emittedPressHaptic {

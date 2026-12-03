@@ -1,0 +1,54 @@
+{
+  "edition": "2026.11-D01",
+  "books": [
+    {
+      "id": "user-de",
+      "output": "22kydwn-nutzerhandbuch.pdf",
+      "source": "de/nutzung.md",
+      "sourceSha256": "c5fa862e27aa2bb94db1d58532a8cd022f024b144215ce1e641204bf24d593a1",
+      "pdfSha256": "9a114f95af2350bc41fd112d9c6f095bdf3662d51cdbf5385634506eb4648e22"
+    },
+    {
+      "id": "ai-de",
+      "output": "22kydwn-ki-handbuch.pdf",
+      "source": "de/ki.md",
+      "sourceSha256": "1ffb95a736da64cd4dd95187c6b3fd070421534dc19f51f8e487d7747af96166",
+      "pdfSha256": "68932f8ec59fcd9c20598b14c258e529df12ac01b002fc2385c9d8506cde6d54"
+    },
+    {
+      "id": "developer-de",
+      "output": "22kydwn-technik-handbuch.pdf",
+      "source": "de/entwicklung.md",
+      "sourceSha256": "94bb2f55a937679e0da3d8547ffb6aa32a573987ee10d640fc425f61d04cc5c5",
+      "pdfSha256": "b440ba951c537e2ace8cdbbfa8f31f07427e4e52848c32692c86d255bb8d8a22"
+    },
+    {
+      "id": "owner-de",
+      "output": "22kydwn-owner-handbuch.pdf",
+      "source": "de/betrieb.md",
+      "sourceSha256": "ab0d0f365865bf0bcda8a34a1f702ef42623909e1798d281a34884b6ec611e05",
+      "pdfSha256": "b6673c311e492e270dbef6fed24ca98b415cd14cee245a98f7bfd8031e0f323a"
+    },
+    {
+      "id": "cost-de",
+      "output": "22kydwn-kosten-handbuch.pdf",
+      "source": "de/kosten.md",
+      "sourceSha256": "b830252a0e208404722d9667aee11adaa0e3967ae1ef0253df2b042a0ad09fe3",
+      "pdfSha256": "e44407f148e5b86f7e80a0172cb6d12c2b958e42a772db3fb85644bce202d7fc"
+    },
+    {
+      "id": "user-en",
+      "output": "22kydwn-user-handbook-en.pdf",
+      "source": "en/user.md",
+      "sourceSha256": "715355d9f19d280b806f74ad0361c81a930ec05cade2620b2d8ef6d33833c116",
+      "pdfSha256": "43463e759b63ddb64d60c0d4b49590f4f9f0c9abab01677a62d87c7ac589060e"
+    },
+    {
+      "id": "ai-en",
+      "output": "22kydwn-ai-handbook-en.pdf",
+      "source": "en/ai.md",
+      "sourceSha256": "6f59e0963098bf7cf090cd27cf82934ed7c1dca200b5d884d532798ccedd1b4a",
+      "pdfSha256": "35b7fb0084ab928beb4604dec4169d2c598f02f83f9e5749cb5599536b1dcd36"
+    }
+  ]
+}

@@ -15,6 +15,7 @@ import androidx.compose.material.icons.filled.PlayCircleOutline
 import androidx.compose.material.icons.filled.ShoppingBag
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -41,13 +42,13 @@ internal object SkydownWorldIdentityTokens {
 
 /** Only editorial entry gets a finite light cue. Editing stays still and task-focused. */
 @Composable
+@Suppress("UNUSED_PARAMETER")
 internal fun SkydownWorldEntryLight(key: Color, role: SkydownWorldHeaderRole) {
-    if (role == SkydownWorldHeaderRole.Editorial) {
-        SkydownLottieAccent(SkydownLottieCue.Horizon, key, Modifier
-            .width(SkydownWorldHeaderTokens.lineWidth.dp).height(SkydownWorldIdentityTokens.horizonHeight.dp))
-    } else {
-        Box(Modifier.width(SkydownWorldHeaderTokens.workspaceLineWidth.dp)
-            .height(SkydownWorldHeaderTokens.lineHeight.dp)
-            .background(Brush.horizontalGradient(listOf(key, key.copy(alpha = 0.12f))), RoundedCornerShape(2.dp)))
+    // A static neutral rule beside the section name: print, not prototype. No colour gradient, no animation.
+    val ink = androidx.compose.material3.MaterialTheme.colorScheme.onSurface
+    val editorial = role == SkydownWorldHeaderRole.Editorial
+    Box(Modifier.height(SkydownWorldIdentityTokens.horizonHeight.dp), contentAlignment = Alignment.Center) {
+        Box(Modifier.width((if (editorial) SkydownWorldHeaderTokens.lineWidth else SkydownWorldHeaderTokens.workspaceLineWidth).dp)
+            .height(1.dp).background(ink.copy(alpha = if (editorial) 0.55f else 0.30f)))
     }
 }

@@ -26,9 +26,11 @@ struct MusicCatalogSongRow: View {
                         selection: selection, retainedWindow: relatedWindow, onSelect: onSelect)
                 }
             }
-            .padding(14)
-            .skydownPanelSurface(colorScheme: colorScheme,
-                                 cornerRadius: SkydownLayout.cardCornerRadius, appearance: .quiet)
+            // Keine Kästen (Owner 03.12. „keine Kanten“): ruhige Liste mit feiner Trennlinie statt Karte je Werk.
+            .padding(.vertical, 14)
+            .overlay(alignment: .bottom) {
+                Rectangle().fill(AppColors.hairline(for: colorScheme)).frame(height: 1).accessibilityHidden(true)
+            }
         }
     }
 }

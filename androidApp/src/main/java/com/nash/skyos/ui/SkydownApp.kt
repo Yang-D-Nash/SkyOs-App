@@ -1,5 +1,6 @@
 package com.nash.skyos.ui
 
+import com.nash.skyos.ui.component.rememberSkydownSheetState
 import androidx.compose.foundation.layout.consumeWindowInsets
 
 import android.content.Context
@@ -81,7 +82,6 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.media3.common.util.UnstableApi
 import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
@@ -270,13 +270,13 @@ fun SkydownApp(
     val coroutineScope = rememberCoroutineScope()
     val currentAuthSheetLocked by rememberUpdatedState(authSheetLocked)
     val currentSessionUserId = rememberUpdatedState(currentUser?.id)
-    val authSheetState = rememberModalBottomSheetState(
+    val authSheetState = rememberSkydownSheetState(
         skipPartiallyExpanded = true,
         confirmValueChange = { targetValue ->
             !currentAuthSheetLocked || targetValue != SheetValue.Hidden
         },
     )
-    val ordersSheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val ordersSheetState = rememberSkydownSheetState(skipPartiallyExpanded = true)
     val openSettings = remember(navController) {
         {
             initialSettingsWorkspaceKey = null
@@ -408,9 +408,7 @@ fun SkydownApp(
             add(BottomDestination("shop", stringResource(R.string.tabs_merch), MaterialTheme.colorScheme.skydownAccentHighlight()) { _ ->
                 BadgedBox(
                     badge = {
-                        if (cartCount > 0) {
-                            Badge { Text(cartCount.toString()) }
-                        }
+                        com.nash.skyos.ui.component.SkydownCartCountBadge(cartCount)
                     },
                 ) {
                     Icon(Icons.Default.ShoppingBag, contentDescription = null)
@@ -792,8 +790,7 @@ fun SkydownApp(
                             .padding(top = 10.dp),
                     )
 
-                    // SKYDOWN Deep: hard cut with letterbox bars when the top-level world changes.
-                    com.nash.skyos.ui.component.SkydownCutTransition(trigger = topLevelRouteHistory.lastOrNull())
+                    // Tab switches cut directly; no letterbox sweep over the new world (speed, owner feedback 03.12.).
 
                     if (showFloatingDock) {
                         // SKYDOWN Deep reel: timeline + playhead replaces the floating dock.
@@ -1784,6 +1781,8 @@ private fun ZweizweiMusicLaneScreen(
         catalogArtistRequest?.let(onConsumeCatalogArtistRequest)
     }
 
+    // Phase 5: Registry für die Künstlerseiten-Quelle (Bühne bzw. Suchkarte); nur verdrahtet, Logik im Hero-Baustein.
+    val artistHeroRegistry = remember { com.nash.skyos.ui.component.SkydownHeroRegistry() }
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -1791,6 +1790,7 @@ private fun ZweizweiMusicLaneScreen(
     ) {
         when (destination) {
         ZweizweiMusicDestination.Hub, ZweizweiMusicDestination.Catalog -> catalogStateHolder.SaveableStateProvider("music.catalog") {
+            com.nash.skyos.ui.component.SkydownHeroScope(artistHeroRegistry) {
             MusicScreen(
                 initialArtist = catalogInitialArtist,
                 initialArtistRequestRevision = catalogArtistRequestRevision,
@@ -1811,13 +1811,21 @@ private fun ZweizweiMusicLaneScreen(
                     destination = ZweizweiMusicDestination.ArtistPage
                 },
             )
+            }
         }
 
-        ZweizweiMusicDestination.ArtistPage -> ArtistPageScreen(
-            artistName = selectedArtistPage ?: "Artist",
-            brand = com.nash.skyos.ui.model.musicCatalogArtistPageBrand(selectedArtistPage ?: "Artist", artistPages),
-            onBack = { destination = artistPageReturnDestination },
-        )
+        ZweizweiMusicDestination.ArtistPage -> {
+            val artistHero = com.nash.skyos.ui.component.rememberSkydownHeroStageState(
+                selectedArtistPage?.let(com.nash.skyos.ui.component.SkydownHeroSourceId::artistPortrait), artistHeroRegistry,
+            ) { destination = artistPageReturnDestination }
+            com.nash.skyos.ui.component.SkydownHeroStage(artistHero, dragToDismiss = false) {
+                ArtistPageScreen(
+                    artistName = selectedArtistPage ?: "Artist",
+                    brand = com.nash.skyos.ui.model.musicCatalogArtistPageBrand(selectedArtistPage ?: "Artist", artistPages),
+                    onBack = artistHero::close,
+                )
+            }
+        }
 
         ZweizweiMusicDestination.NicmaProducer -> NicmaProducerScreen(
             onBack = { destination = ZweizweiMusicDestination.Catalog },

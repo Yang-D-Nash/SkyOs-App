@@ -72,7 +72,7 @@ struct DirectChatConversationView: View {
                     withAnimation(reduceMotion ? nil : .easeOut(duration: 0.2)) { scroll.scrollTo("chat.bottom", anchor: .bottom) }
                 } label: { Label(timelinePosition.hasNewMessages ? "Neue Nachrichten" : "Neueste Nachrichten", systemImage: "arrow.down") }
                 .font(.caption.weight(.semibold)).padding(12)
-                .background(.regularMaterial, in: Capsule()).padding()
+                .skydownGlass(in: Capsule()).padding()
             }
         }
         .onChange(of: scopedMessages.last?.id) { _, _ in

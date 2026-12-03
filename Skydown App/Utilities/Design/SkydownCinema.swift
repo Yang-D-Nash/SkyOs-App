@@ -14,11 +14,17 @@ enum SkydownCinemaTokens {
     static let openingAccessibleImageRoom: CGFloat = 64
     static let editorialTitleSize: CGFloat = 46
     static let worldPhotoHeight: CGFloat = 320
+    /// Welt-Hero (Video, Musik-Hub, Shop …): größer und kinoreif wie Home (Owner 03.12. „Hero-Karte lasch“).
+    static let heroPhotoHeight: CGFloat = 460
+    static let heroPhotoAccessibleHeight: CGFloat = 240
+    static let heroImageRoom: CGFloat = 210
+    static let heroAccessibleImageRoom: CGFloat = 120
+    static let heroTitleSize: CGFloat = 56
     static let worldPhotoAccessibleHeight: CGFloat = 180
-    static let photoTopFull: CGFloat = 0.06
+    static let photoTopFull: CGFloat = 0.18
     static let photoFadeStart: CGFloat = 0.44
     static let photoBottomClear: CGFloat = 0.72
-    static let photoSideFull: CGFloat = 0.08
+    static let photoSideFull: CGFloat = 0.01
     static let photoInk: Double = 0.10
     static let photoWorldLight: Double = 0.06
     static let photoVerticalAnchor: CGFloat = 0.38
@@ -27,8 +33,8 @@ enum SkydownCinemaTokens {
     static let worldLogoWidth: CGFloat = 68
     static let worldLogoHeight: CGFloat = 80
     // SKYDOWN Deep launch: the skyline mark is the hero of the arrival.
-    static let openingMarkWidth: CGFloat = 220
-    static let openingMarkHeight: CGFloat = 260
+    static let openingMarkWidth: CGFloat = 300
+    static let openingMarkHeight: CGFloat = 354
     static let releasePhotoAnchor: CGFloat = 0.44
     static let releasePhotoFadeStart: CGFloat = 0.54
     static let releasePhotoBottomClear: CGFloat = 0.82
@@ -54,18 +60,27 @@ enum SkydownCinemaTokens {
     static let horizonHeight: CGFloat = 12
 }
 
-/// A quiet light seam connecting the photographic scene to its reading plane.
+/// A quiet seam between the photographic scene and its reading plane: one neutral hairline,
+/// like the rule under a film credit. No brand-colour gradient; the room light already carries the world.
 /// Decorative only: no progress, interaction, extra renderer or ambient animation.
 struct SkydownCinemaHorizon: View {
     let colorScheme: ColorScheme
     var world: SkydownAtmosphereWorld = .home
+    /// Centered titles fade the rule out to both sides instead of anchoring it left.
+    var centered = false
     var body: some View {
-        HStack(spacing: 0) {
-            LinearGradient(colors: [AppColors.text(for: colorScheme), world.palette(for: colorScheme).key],
-                startPoint: .leading, endPoint: .trailing)
-                .frame(width: SkydownCinemaTokens.horizonLength, height: 2)
-            LinearGradient(colors: [world.palette(for: colorScheme).key.opacity(0.28), .clear],
-                startPoint: .leading, endPoint: .trailing).frame(height: 1)
+        let ink = AppColors.text(for: colorScheme)
+        Group {
+            if centered {
+                LinearGradient(colors: [.clear, ink.opacity(0.55), .clear], startPoint: .leading, endPoint: .trailing)
+                    .frame(height: 1)
+            } else {
+                HStack(spacing: 0) {
+                    Rectangle().fill(ink.opacity(0.55)).frame(width: SkydownCinemaTokens.horizonLength, height: 1)
+                    LinearGradient(colors: [ink.opacity(0.14), .clear], startPoint: .leading, endPoint: .trailing)
+                        .frame(height: 1)
+                }
+            }
         }
         .frame(height: SkydownCinemaTokens.horizonHeight)
         .allowsHitTesting(false).accessibilityHidden(true)

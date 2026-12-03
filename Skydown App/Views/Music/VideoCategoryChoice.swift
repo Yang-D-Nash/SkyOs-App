@@ -24,21 +24,24 @@ struct VideoCategoryChoice: View {
         let accent = SkydownAtmosphereWorld.video.palette(for: colorScheme).key
         Button(action: onSelect) {
             HStack(spacing: VideoCategoryChoiceTokens.spacing) {
-                Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
+                // SKYDOWN Deep: slate tab — a REC-style dot marks the take, an underline the selection.
+                Circle().fill(accent).frame(width: 6, height: 6).opacity(isSelected ? 1 : 0)
                     .frame(width: VideoCategoryChoiceTokens.symbolSlot).accessibilityHidden(true)
-                Text(title).font(AppTypography.buttonLabel).fixedSize(horizontal: false, vertical: true)
+                Text(title.uppercased()).font(AppTypography.heroEyebrow).tracking(2)
+                    .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 0)
-                Text("\(count)").font(AppTypography.bodyCaption).monospacedDigit().accessibilityHidden(true)
+                Text("\(count)").font(AppTypography.sectionEyebrow).monospacedDigit().opacity(0.7).accessibilityHidden(true)
             }
-            .foregroundStyle(AppColors.text(for: colorScheme))
+            .foregroundStyle(isSelected ? AppColors.text(for: colorScheme) : AppColors.secondaryText(for: colorScheme))
             .padding(.horizontal, VideoCategoryChoiceTokens.horizontalInset)
             .padding(.vertical, VideoCategoryChoiceTokens.verticalInset)
             .frame(maxWidth: .infinity, minHeight: VideoCategoryChoiceTokens.minimumHeight, alignment: .leading)
-            .background(accent.opacity(isSelected ? 0.14 : 0.025),
-                in: RoundedRectangle(cornerRadius: VideoCategoryChoiceTokens.radius))
+            .overlay(alignment: .bottom) {
+                Rectangle().fill(isSelected ? accent : AppColors.text(for: colorScheme).opacity(0.14))
+                    .frame(height: isSelected ? 2 : 1)
+            }
             .overlay(RoundedRectangle(cornerRadius: VideoCategoryChoiceTokens.radius)
-                .stroke(accent.opacity(isSelected || contrast == .increased ? 0.8 : 0.18),
-                    lineWidth: contrast == .increased ? 2 : 1))
+                .stroke(accent.opacity(contrast == .increased ? 0.8 : 0), lineWidth: 2))
             .contentShape(RoundedRectangle(cornerRadius: VideoCategoryChoiceTokens.radius))
         }
         .buttonStyle(SkydownTactileButtonStyle())

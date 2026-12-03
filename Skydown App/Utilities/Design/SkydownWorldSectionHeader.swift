@@ -15,6 +15,11 @@ enum SkydownWorldHeaderTokens {
     static let workspaceSpacing: CGFloat = 8
     static let workspaceLineWidth: CGFloat = 24
     static let workspaceTitleSize: CGFloat = 18.5
+    // SKYDOWN Deep: every feature owns a hero place — a softly lit, rounded stage.
+    static let heroMinHeight: CGFloat = 200
+    static let workspaceHeroMinHeight: CGFloat = 136
+    static let lightCenterX: CGFloat = 0.66
+    static let lightRadiusScale: CGFloat = 0.5
 }
 
 /// Workspaces share the actual surrounding room; only content controls own reading panels.
@@ -52,7 +57,7 @@ struct SkydownWorldSectionHeader<Footer: View>: View {
                     .accessibilityHidden(true)
                 SkydownWorldEntryLight(colorScheme: colorScheme, world: world, role: role)
                     .animation(reduceMotion ? nil : SkydownMotion.tabContextTransition, value: world)
-                Text(section).font(AppTypography.sectionEyebrow).tracking(1.15)
+                Text(section).font(AppTypography.sectionEyebrow).tracking(2.4)
                     .foregroundStyle(AppColors.secondaryText(for: colorScheme))
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -72,12 +77,32 @@ struct SkydownWorldSectionHeader<Footer: View>: View {
             }
         }
         .padding(role == .workspace ? SkydownWorldHeaderTokens.workspacePadding : SkydownWorldHeaderTokens.padding)
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(maxWidth: .infinity, minHeight: role == .workspace
+            ? SkydownWorldHeaderTokens.workspaceHeroMinHeight : SkydownWorldHeaderTokens.heroMinHeight, alignment: .bottomLeading)
+        .background { heroLight }
         .multilineTextAlignment(.leading)
     }
 
+    /// The light reaches zero before the header edges, leaving the surrounding world continuous.
+    private var heroLight: some View {
+        let key = world.palette(for: colorScheme).key
+        return GeometryReader { proxy in
+            RadialGradient(
+                colors: [key.opacity(colorScheme == .dark ? 0.24 : 0.14), .clear],
+                center: UnitPoint(x: SkydownWorldHeaderTokens.lightCenterX, y: 0.5),
+                startRadius: 0,
+                endRadius: max(1, min(
+                    proxy.size.width * (1 - SkydownWorldHeaderTokens.lightCenterX),
+                    proxy.size.height * SkydownWorldHeaderTokens.lightRadiusScale
+                ))
+            )
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+
     private var titleText: some View {
-        Text(title).font(role == .workspace ? AppTypography.workspaceTitle : AppTypography.sectionTitle)
+        Text(title).font(role == .workspace ? AppTypography.sectionTitle : AppTypography.cinemaEditorialTitle)
             .foregroundStyle(AppColors.text(for: colorScheme))
             .shadow(color: .black.opacity(role == .editorial && colorScheme == .dark ? 0.28 : 0),
                 radius: SkydownWorldHeaderTokens.titleShadow, y: SkydownWorldHeaderTokens.titleOffset)

@@ -67,7 +67,7 @@ struct DirectChatRequestSheet: View {
             .toolbar { ToolbarItem(placement: .cancellationAction) {
                 Button("Abbrechen") { guard !busy else { return }; onClose() }.disabled(busy)
             } }
-        }.presentationDetents([.medium, .large])
+        }.skydownSheet(.browse)
         .interactiveDismissDisabled(busy)
     }
 }

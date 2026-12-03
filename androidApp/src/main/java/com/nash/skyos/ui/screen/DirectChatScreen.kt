@@ -1,5 +1,6 @@
 package com.nash.skyos.ui.screen
 
+import com.nash.skyos.ui.component.directChatConversationReveal
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.rememberScrollState
@@ -126,6 +127,7 @@ fun DirectChatScreen(viewModel: DirectChatViewModel, onOpenSupport: (String) -> 
     LifecycleEventEffect(Lifecycle.Event.ON_PAUSE) { viewModel.visibility(false, visibilityOwner) }
     DisposableEffect(viewModel) { onDispose { viewModel.visibility(false, visibilityOwner) } }
     BackHandler(chat != null) { viewModel.closeConversation() }
+    val conversationReveal = com.nash.skyos.ui.component.rememberDirectChatConversationReveal(chat?.id)
     LaunchedEffect(chat?.id) { listState.scrollToItem(0) }
     LaunchedEffect(chat?.id, state.messages.lastOrNull()?.id) {
         timelinePosition = timelinePosition.update(state.messages,
@@ -183,7 +185,7 @@ fun DirectChatScreen(viewModel: DirectChatViewModel, onOpenSupport: (String) -> 
             }
         },
     ) { padding ->
-        Column(Modifier.fillMaxSize().padding(padding)) {
+        Column(Modifier.fillMaxSize().padding(padding).directChatConversationReveal(conversationReveal)) {
             if (state.profile != null && state.profile?.disabled != true &&
                 ((chat == null && state.inboxLoaded) || (chat != null && (state.messages.isNotEmpty() || state.liveError != null)))) {
                 com.nash.skyos.ui.component.DirectChatLiveStatus(state.live, state.liveError, viewModel::connect)
@@ -220,11 +222,10 @@ fun DirectChatScreen(viewModel: DirectChatViewModel, onOpenSupport: (String) -> 
                     }
                 }
                 if ((!isAtLatest || selectedSearchId != null) && state.messages.isNotEmpty()) {
-                    FilledTonalButton(onClick = {
+                    com.nash.skyos.ui.component.SkydownFloatingPill(if (timelinePosition.hasNewMessages) "Neue Nachrichten" else "Neueste Nachrichten",
+                        modifier = Modifier.align(Alignment.BottomEnd).padding(12.dp)) {
                         selectedSearchId = null; timelinePosition = timelinePosition.copy(hasNewMessages = false)
                         scope.launch { listState.scrollToItem(0) }
-                    }, modifier = Modifier.align(Alignment.BottomEnd).padding(12.dp)) {
-                        Text(if (timelinePosition.hasNewMessages) "Neue Nachrichten" else "Neueste Nachrichten")
                     }
                 }
                 }
@@ -235,10 +236,12 @@ fun DirectChatScreen(viewModel: DirectChatViewModel, onOpenSupport: (String) -> 
                 else if (state.profile == null) item {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text("Dein Chatprofil", style = MaterialTheme.typography.titleMedium)
-                        OutlinedTextField(name, { name = it }, label = { Text("Anzeigename") })
-                        OutlinedTextField(handle, { handle = it }, label = { Text("Chatname, z. B. skydown_22") }, singleLine = true)
+                        com.nash.skyos.ui.component.SkydownPremiumTextField(name, { name = it }, Modifier.fillMaxWidth(), label = "Anzeigename")
+                        com.nash.skyos.ui.component.SkydownPremiumTextField(handle, { handle = it }, Modifier.fillMaxWidth(), label = "Chatname, z. B. skydown_22")
                         Text("Teile deinen Chatnamen. Er ist zunächst nicht änderbar. E-Mail und Telefonnummer bleiben verborgen.", style = MaterialTheme.typography.bodySmall)
-                        Button(onClick = { viewModel.setup(handle, name) }, enabled = !state.busy && name.isNotBlank() && handle.length >= 4) { Text("Chatprofil erstellen") }
+                        com.nash.skyos.ui.component.BrandActionButton("Chatprofil erstellen", onClick = { viewModel.setup(handle, name) },
+                            accent = MaterialTheme.colorScheme.primary, enabled = !state.busy && name.isNotBlank() && handle.length >= 4,
+                            isLoading = state.busy, maxLines = 1, modifier = Modifier.fillMaxWidth())
                     }
                 } else {
                     item {

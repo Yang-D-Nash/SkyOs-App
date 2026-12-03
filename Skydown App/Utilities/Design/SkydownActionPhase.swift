@@ -20,8 +20,13 @@ enum SkydownActionTokens {
     static let horizontalPadding: CGFloat = 14
     static let cornerRadius: CGFloat = 22
     static let standardVerticalPadding: CGFloat = 14
-    static let pressedScale: CGFloat = 0.982
+    static let pressedScale: CGFloat = 0.965
     static let pressedTravel: CGFloat = 0.8
+    static let pressedOpacity: Double = 0.82
+    /// Sichtbarer Druck-Zustand: das Element leuchtet unter dem Finger auf (dunkel) bzw. dunkelt leicht ab (hell).
+    /// Nicht für Marken-CTAs, deren gemessene Füllfarbe unverändert bleibt. Android: `pressedLightDark/Light`.
+    static let pressedLightDark: Double = 0.10
+    static let pressedLightLight: Double = -0.05
     static let restingElevation: CGFloat = 6
     static let pressedElevation: CGFloat = 1
 

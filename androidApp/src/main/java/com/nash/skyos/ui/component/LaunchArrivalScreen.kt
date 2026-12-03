@@ -1,5 +1,7 @@
 package com.nash.skyos.ui.component
 
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -30,6 +32,23 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.FastOutLinearInEasing
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalView
+import kotlinx.coroutines.launch
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.tween
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
@@ -70,30 +89,73 @@ fun LaunchArrivalScreen(onOpenHome: () -> Unit, onOpenMusic: () -> Unit,
             secondary = base.secondary, error = base.error)
     }
     val grain = ImageBitmap.imageResource(R.drawable.skydown_film_grain)
+    // Kino-Titel entrance: the veil lifts, letterbox bars hold through the title, then open.
+    // Same finite timeline as the opening stage. Controls stay usable throughout.
+    val reduceMotion = rememberSkydownReduceMotion()
+    var entered by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) { entered = true }
+    // Einstieg als eigener Moment: sofortige Antwort (Haptik, Kamera fährt ins Licht), danach der Wechsel.
+    var entering by remember { mutableStateOf(false) }
+    val push = remember { Animatable(0f) }
+    // Position des Einstiegs-Buttons; dort geht das Licht auf.
+    var entryOrigin by remember { mutableStateOf<Offset?>(null) }
+    val scope = rememberCoroutineScope()
+    val view = LocalView.current
+    val enter: (() -> Unit) -> Unit = enter@{ action ->
+        if (entering) return@enter
+        entering = true
+        view.performSkydownHaptic(SkydownHapticKind.Success)
+        if (reduceMotion) action() else scope.launch {
+            push.animateTo(1f, tween(SkydownEntryTokens.pushDurationMillis, easing = FastOutLinearInEasing))
+            action()
+        }
+    }
+    val titleProgress by animateFloatAsState(if (entered || reduceMotion) 1f else 0f,
+        if (reduceMotion) snap() else tween(SkydownTitleRevealTokens.durationMillis, easing = LinearEasing),
+        label = "arrivalTitle")
     MaterialTheme(colorScheme = night, typography = MaterialTheme.typography, shapes = MaterialTheme.shapes) {
         BoxWithConstraints(Modifier.fillMaxSize().background(ArrivalNight).drawBehind {
             drawRect(Brush.radialGradient(0f to ArrivalDusk, 0.45f to ArrivalNavy, 1f to ArrivalNight,
                 center = Offset(size.width / 2f, size.height * 0.36f), radius = maxOf(size.height * 0.62f, 1f)))
             drawRect(ShaderBrush(ImageShader(grain, TileMode.Repeated, TileMode.Repeated)), alpha = 0.10f,
                 blendMode = BlendMode.Overlay)
+            if (push.value > 0f) {
+                // Licht geht aus dem gedrückten Button auf und füllt den Raum.
+                val origin = entryOrigin ?: Offset(size.width / 2f, size.height * 0.7f)
+                val radius = maxOf(size.width, size.height) * SkydownEntryTokens.bloomScale / 2f * push.value.coerceAtLeast(0.04f)
+                drawRect(Brush.radialGradient(
+                    listOf(ArrivalCloud.copy(alpha = SkydownEntryTokens.lightOpacity * push.value), Color.Transparent),
+                    center = origin, radius = radius))
+            }
         }.safeDrawingPadding().testTag("launch.arrival"), contentAlignment = Alignment.TopCenter) {
             val screenHeight = maxHeight
             Column(Modifier.widthIn(max = 620.dp).fillMaxWidth().heightIn(min = screenHeight)
-                .verticalScroll(rememberScrollState())
+                .graphicsLayer {
+                    val scale = 1f + (SkydownEntryTokens.pushScale - 1f) * push.value
+                    scaleX = scale
+                    scaleY = scale
+                    alpha = 1f - push.value
+                }
+                .verticalScroll(rememberScrollState(), enabled = !entering)
                 .padding(horizontal = SkydownUiTokens.screenHorizontalPadding)
                 .padding(top = SkydownUiTokens.screenTopPadding, bottom = 32.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.screenSectionSpacing)) {
-                ArrivalHeader(onReplayIntro)
+                ArrivalHeader { if (!entering) onReplayIntro() }
                 SkydownOpeningStage(title = stringResource(R.string.arrival_tagline), message = "")
-                Surface(onClick = onOpenHome, shape = CircleShape, color = ArrivalCloud, contentColor = ArrivalNight,
-                    modifier = Modifier.widthIn(min = 220.dp).heightIn(min = 54.dp).testTag("launch.open_home")) {
+                Surface(onClick = { enter(onOpenHome) }, shape = CircleShape,
+                    color = if (entering) Color.White else ArrivalCloud, contentColor = ArrivalNight,
+                    modifier = Modifier.widthIn(min = 220.dp).heightIn(min = 54.dp).testTag("launch.open_home")
+                        .onGloballyPositioned { if (!entering) entryOrigin = it.boundsInRoot().center }) {
                     Box(Modifier.padding(horizontal = 32.dp, vertical = 16.dp), contentAlignment = Alignment.Center) {
                         Text(stringResource(R.string.arrival_enter), fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
                     }
                 }
-                ArrivalDestinations(onOpenMusic, onOpenVideography, onOpenShop)
+                ArrivalDestinations({ enter(onOpenMusic) }, { enter(onOpenVideography) }, { enter(onOpenShop) })
             }
+            Box(Modifier.matchParentSize().clearAndSetSemantics {}.drawBehind {
+                if (titleProgress < 1f) drawSkydownKinoLetterbox(titleProgress)
+            })
         }
     }
 }
@@ -101,7 +163,7 @@ fun LaunchArrivalScreen(onOpenHome: () -> Unit, onOpenMusic: () -> Unit,
 @Composable
 private fun ArrivalHeader(onReplayIntro: () -> Unit) {
     val scheme = MaterialTheme.colorScheme
-    FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
+    FlowRow(Modifier.fillMaxWidth().alpha(0.7f), horizontalArrangement = Arrangement.SpaceBetween,
         verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingMicro),
         itemVerticalAlignment = Alignment.CenterVertically) {
         Text("22KYDWN / SKYDOWN", style = SkydownSectionEyebrowTextStyle, color = scheme.onSurfaceVariant)
@@ -144,4 +206,12 @@ private fun ArrivalRoute(title: Int, tag: String, open: () -> Unit) {
         modifier = Modifier.heightIn(min = 48.dp).skydownPressable(interaction).testTag("launch.open.$tag")) {
         Text(stringResource(title).uppercase(), style = SkydownSectionEyebrowTextStyle, letterSpacing = 2.4.sp)
     }
+}
+
+/** Einstieg: gleiche Werte wie iOS (`SkydownEntryTokens`). */
+object SkydownEntryTokens {
+    const val pushDurationMillis = 420
+    const val pushScale = 1.06f
+    const val lightOpacity = 0.34f
+    const val bloomScale = 2.4f
 }

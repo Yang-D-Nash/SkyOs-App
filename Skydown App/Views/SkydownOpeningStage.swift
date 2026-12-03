@@ -1,31 +1,43 @@
 import SwiftUI
 
-/// One photographic opening shot. Content grows with type size; no mandatory intro delay.
+/// One opening shot. Content grows with type size; no mandatory intro delay, no ambient loop.
+/// Kino-Titel: the mark is revealed by a travelling light edge while the camera settles, then a
+/// neutral hairline and the slate tagline follow. One finite progress; Reduce Motion shows the end frame.
 struct SkydownOpeningStage: View {
     let title: String
     let message: String
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var progress: Double = 0
+
+    @ViewBuilder private var mark: some View {
+        let large = !typeSize.isAccessibilitySize
+        Image("SkydownBrandLogo").resizable().renderingMode(.original).scaledToFit()
+            .frame(width: large ? SkydownCinemaTokens.openingMarkWidth : SkydownCinemaTokens.worldLogoWidth,
+                   height: large ? SkydownCinemaTokens.openingMarkHeight : SkydownCinemaTokens.worldLogoHeight)
+            .modifier(SkydownTitleReveal(progress: large ? progress : 1))
+            .frame(maxWidth: .infinity)
+            .accessibilityHidden(true)
+    }
 
     var body: some View {
         VStack(alignment: .center, spacing: SkydownCinemaTokens.worldStageSpacing) {
-            // SKYDOWN Deep: the skyline mark rises as the hero of the arrival (finite, reduced-motion aware).
-            Image("SkydownBrandLogo").resizable().renderingMode(.original).scaledToFit()
-                .frame(width: typeSize.isAccessibilitySize ? SkydownCinemaTokens.worldLogoWidth : SkydownCinemaTokens.openingMarkWidth,
-                       height: typeSize.isAccessibilitySize ? SkydownCinemaTokens.worldLogoHeight : SkydownCinemaTokens.openingMarkHeight)
-                .frame(maxWidth: .infinity)
-                .skydownCinematicArrival()
-                .accessibilityHidden(true)
+            mark
             Color.clear.frame(height: typeSize.isAccessibilitySize
-                ? SkydownCinemaTokens.openingAccessibleImageRoom : 8).accessibilityHidden(true)
-            SkydownCinemaHorizon(colorScheme: colorScheme).frame(width: SkydownCinemaTokens.openingMarkWidth * 0.6)
-            // SKYDOWN Deep: a camera-slate tagline under the mark; an optional statement below it.
-            Text(title.uppercased()).font(AppTypography.heroEyebrow).tracking(3.2)
-                .foregroundStyle(AppColors.secondaryText(for: colorScheme))
+                ? SkydownCinemaTokens.openingAccessibleImageRoom : 4).accessibilityHidden(true)
+            SkydownCinemaHorizon(colorScheme: colorScheme, centered: true)
+                .frame(width: SkydownCinemaTokens.openingMarkWidth * 0.5)
+                .modifier(SkydownPhaseFade(progress: progress, from: 0.50, to: 0.78))
+            // The slate tagline arrives last, like the credit under a film title.
+            Text(title.uppercased()).font(AppTypography.heroEyebrow).tracking(3.6)
+                .foregroundStyle(AppColors.text(for: colorScheme).opacity(0.86))
                 .fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader)
+                .modifier(SkydownPhaseFade(progress: progress, from: 0.62, to: 0.92, rise: 6))
             if !message.isEmpty {
                 Text(message).font(AppTypography.cinemaEditorialTitle).foregroundStyle(AppColors.text(for: colorScheme))
                     .fixedSize(horizontal: false, vertical: true)
+                    .modifier(SkydownPhaseFade(progress: progress, from: 0.70, to: 1, rise: 6))
             }
             Color.clear.frame(height: typeSize.isAccessibilitySize ? 0 : SkydownCinemaTokens.openingImageRoom / 4)
                 .accessibilityHidden(true)
@@ -40,13 +52,14 @@ struct SkydownOpeningStage: View {
                     .frame(height: SkydownCinemaTokens.worldPhotoAccessibleHeight)
                     .skydownCinematicArrival()
             } else {
-                // SKYDOWN Deep: no photo behind the mark, only a soft cloud light around it.
-                // The light fades out well inside its frame, so no edge of the frame is ever visible.
-                RadialGradient(colors: [AppColors.accent(for: colorScheme).opacity(colorScheme == .dark ? 0.28 : 0.16), .clear],
-                               center: .center, startRadius: 0, endRadius: SkydownCinemaTokens.openingMarkWidth * 0.75)
-                    .frame(width: SkydownCinemaTokens.openingMarkWidth * 1.6, height: SkydownCinemaTokens.openingMarkHeight * 1.6)
-                    .offset(y: SkydownCinemaTokens.worldStagePadding - SkydownCinemaTokens.openingMarkHeight * 0.3)
-                    .accessibilityHidden(true)
+                SkydownOpeningAtmosphere(colorScheme: colorScheme, settled: true)
+                    .modifier(SkydownPhaseFade(progress: progress, from: 0.10, to: 0.70))
+            }
+        }
+        .onAppear {
+            guard progress < 1 else { return }
+            if reduceMotion { progress = 1 } else {
+                withAnimation(.linear(duration: SkydownTitleRevealTokens.durationMillis / 1000)) { progress = 1 }
             }
         }
     }

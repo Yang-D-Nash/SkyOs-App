@@ -1,5 +1,6 @@
 package com.nash.skyos.ui.screen
 
+import androidx.compose.runtime.remember
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -76,7 +77,8 @@ internal fun ArtistPageWorldHero(
             // Like Apple Music: the photograph's own tone colours the page beneath it.
             SkydownImageTintWash(
                 tint = rememberSkydownImageTint(remoteImage),
-                modifier = Modifier.fillMaxWidth().height((photoHeight * 1.5f).dp).align(Alignment.TopCenter),
+                modifier = Modifier.align(Alignment.TopCenter).homeCinemaBleed()
+                    .fillMaxWidth().height((photoHeight * 1.5f).dp),
             )
             // Fixed decoration bounds: expanded copy never stretches the photo's mask.
             key(artistName) {
@@ -84,11 +86,8 @@ internal fun ArtistPageWorldHero(
                     world = SkydownAtmosphereWorld.Music,
                     artDirection = SkydownPhotoArtDirection.Portrait,
                     backgroundImageUrl = remoteImage,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height((if (largeText) SkydownCinemaTokens.portraitPhotoAccessibleHeight
-                            else SkydownCinemaTokens.portraitPhotoHeight).dp)
-                        .align(Alignment.TopCenter).skydownCinematicArrival(),
+                    modifier = Modifier.align(Alignment.TopCenter).homeCinemaBleed()
+                        .fillMaxWidth().height(photoHeight.dp).skydownCinematicArrival(),
                 )
             }
         }
@@ -115,7 +114,7 @@ internal fun ArtistPageWorldHero(
                 if (stackedIdentity) {
                     Column(verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingComfortable)) {
                         ArtistIdentityAvatar(profileImageUrl, artistName)
-                        ArtistIdentityCopy(artistName, tagline, latestReleaseText, Modifier.fillMaxWidth())
+                        ArtistIdentityCopy(artistName, tagline, latestReleaseText, Modifier.fillMaxWidth(), remoteImage != null && !largeText)
                     }
                 } else {
                     Row(
@@ -124,7 +123,7 @@ internal fun ArtistPageWorldHero(
                         verticalAlignment = Alignment.Bottom,
                     ) {
                         ArtistIdentityAvatar(profileImageUrl, artistName)
-                        ArtistIdentityCopy(artistName, tagline, latestReleaseText, Modifier.weight(1f))
+                        ArtistIdentityCopy(artistName, tagline, latestReleaseText, Modifier.weight(1f), remoteImage != null && !largeText)
                     }
                 }
                 if (visibleDetail != null) {
@@ -151,18 +150,33 @@ private fun ArtistIdentityCopy(
     artistName: String,
     tagline: String,
     latestReleaseText: String?,
-    modifier: Modifier = Modifier,
+    modifier: Modifier,
+    usePosterTitle: Boolean,
 ) {
     Column(
         modifier = modifier,
         verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingDense),
     ) {
-        Text(
-            text = artistName,
-            style = SkydownCinemaEditorialTextStyle,
-            color = MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.semantics { heading() },
-        )
+        // Name nie mitten im Wort umbrechen: größte Bodoni-Stufe, die in eine Zeile passt (wie iOS).
+        androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth()) {
+            val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+            val widthPx = constraints.maxWidth
+            val posterSize = remember(artistName, widthPx) {
+                ArtistHeroNameSizes.steps.firstOrNull { size ->
+                    measurer.measure(artistName, SkydownCinemaEditorialTextStyle.copy(fontSize = size.sp),
+                        maxLines = 1, softWrap = false).size.width <= widthPx
+                } ?: ArtistHeroNameSizes.steps.last()
+            }
+            Text(
+                text = artistName,
+                style = SkydownCinemaEditorialTextStyle.let { editorial ->
+                    if (usePosterTitle) editorial.copy(fontSize = posterSize.sp, lineHeight = (posterSize * 1.04f).sp)
+                    else editorial
+                },
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.semantics { heading() },
+            )
+        }
         if (tagline.isNotBlank()) Text(
             text = tagline,
             style = MaterialTheme.typography.bodyMedium,
@@ -205,4 +219,9 @@ private fun ArtistIdentityAvatar(imageUrl: String?, artistName: String) {
             )
         }
     }
+}
+
+/** Bodoni-Stufen für den Künstlernamen im Foto-Hero (iOS: `ArtistHeroNameSizes`). */
+internal object ArtistHeroNameSizes {
+    val steps = listOf(SkydownCinemaTokens.heroTitleSize, 46f, 38f, 32f)
 }

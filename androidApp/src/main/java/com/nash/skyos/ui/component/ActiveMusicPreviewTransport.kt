@@ -38,12 +38,17 @@ fun ActiveMusicPreviewTransport(modifier: Modifier = Modifier) {
             color = MaterialTheme.colorScheme.onSurfaceVariant)
         Row(verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
-        MusicPreviewSongRow(track = track, artist = state.artistScope.orEmpty(),
-            requested = state.active, playing = state.phase == MusicPreviewPhase.Playing,
-            failed = state.phase == MusicPreviewPhase.Failed,
-            paused = state.phase == MusicPreviewPhase.Paused, animatesLayout = false, reservesStatusSpace = true,
-            onActivate = { preview.toggle(track, state.artistScope) },
-            onOpenOriginal = { preview.pause(); track.externalUrl?.let { openExternalLink(context, it) } })
+            MusicPlayerHero(preview, track, state.artistScope.orEmpty(),
+                onActivate = { preview.toggle(track, state.artistScope) },
+                onOpenOriginal = { preview.pause(); track.externalUrl?.let { openExternalLink(context, it) } },
+            ) {
+                MusicPreviewSongRow(track = track, artist = state.artistScope.orEmpty(),
+                    requested = state.active, playing = state.phase == MusicPreviewPhase.Playing,
+                    failed = state.phase == MusicPreviewPhase.Failed,
+                    paused = state.phase == MusicPreviewPhase.Paused, animatesLayout = false, reservesStatusSpace = true,
+                    onActivate = { preview.toggle(track, state.artistScope) },
+                    onOpenOriginal = { preview.pause(); track.externalUrl?.let { openExternalLink(context, it) } })
+            }
         }
         Spacer(Modifier.width(12.dp))
         SkydownPremiumIconAction(icon = Icons.Default.Close,

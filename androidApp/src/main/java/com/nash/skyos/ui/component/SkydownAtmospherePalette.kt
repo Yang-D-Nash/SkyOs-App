@@ -90,17 +90,17 @@ internal val SkydownAtmosphereWorld.lightIntensity: Float
 
 /** The opaque three-plane base carries the identity; lights add spatial contrast. */
 internal object SkydownAtmosphereLighting {
-    const val darkKeyAlpha = .58f
+    const val darkKeyAlpha = .36f
     const val lightKeyAlpha = .34f
-    const val darkRimAlpha = .32f
+    const val darkRimAlpha = .20f
     const val lightRimAlpha = .16f
-    const val darkArchitectureAlpha = .14f
-    const val lightArchitectureAlpha = .08f
-    const val darkHorizonAlpha = .20f
+    const val darkArchitectureAlpha = .04f
+    const val lightArchitectureAlpha = .05f
+    const val darkHorizonAlpha = .14f
     const val lightHorizonAlpha = .14f
     const val darkForegroundAlpha = .58f
     const val lightForegroundAlpha = .32f
     const val horizonBandFraction = .14f
-    const val darkPerspectiveAlpha = .34f
-    const val lightPerspectiveAlpha = .18f
+    const val darkPerspectiveAlpha = 0.0f
+    const val lightPerspectiveAlpha = 0.0f
 }

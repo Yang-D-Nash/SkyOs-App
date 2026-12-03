@@ -18,14 +18,9 @@ import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -41,6 +36,19 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Box
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.automirrored.filled.MenuBook
+import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.Icon
+import com.nash.skyos.ui.component.BrandActionButton
+import com.nash.skyos.ui.component.SkydownPremiumTextField
+import com.nash.skyos.ui.component.skydownPressable
 import com.nash.skyos.ui.component.rememberSkydownReduceMotion
 import com.nash.skyos.ui.component.SkydownMotionTokens
 
@@ -48,7 +56,7 @@ import com.nash.skyos.ui.component.SkydownMotionTokens
 @Composable
 fun AppQuickStartEntry(title: String = "App kennenlernen") {
     var show by rememberSaveable { mutableStateOf(false) }
-    TextButton(onClick = { show = true }, modifier = Modifier.heightIn(min = 48.dp)) { Text(title) }
+    BrandActionButton(title, onClick = { show = true }, accent = MaterialTheme.colorScheme.primary, filled = false, compact = true, maxLines = 1)
     if (show) AppQuickStart { show = false }
 }
 
@@ -73,42 +81,42 @@ fun AppQuickStart(onClose: () -> Unit) {
             Column(Modifier.safeDrawingPadding().padding(24.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     Text("Deine Welt. Dein Einstieg.", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-                    TextButton(onClick = onClose) { Text("Schließen") }
+                    BrandActionButton("Schließen", onClick = onClose, accent = MaterialTheme.colorScheme.primary, filled = false, compact = true, maxLines = 1)
                 }
                 if (!started && entries.isNotEmpty()) {
                     Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                        Text("Wie möchtest du starten?", style = MaterialTheme.typography.headlineLarge)
-                        Text("Lass dir die App erklären oder probiere KI, Agent und Workflows mit Beispielen aus. Alles ist freiwillig.", style = MaterialTheme.typography.bodyLarge)
-                        TextButton(onClick = { showPractice = !showPractice }, modifier = Modifier.fillMaxWidth()) {
-                            Text(if (showPractice) "KI-Übung einklappen" else "KI-Übung ansehen")
-                        }
+                        Text("Wie möchtest du starten?", style = MaterialTheme.typography.headlineMedium, maxLines = 1)
+                        Text("Lass dir die App erklären oder übe den KI-Chat mit Beispielen. Alles ist freiwillig.", style = MaterialTheme.typography.bodyLarge)
+                        BrandActionButton(if (showPractice) "KI-Übung einklappen" else "KI-Übung ansehen", onClick = { showPractice = !showPractice },
+                            accent = MaterialTheme.colorScheme.primary, filled = false, icon = Icons.Default.AutoAwesome, maxLines = 1, modifier = Modifier.fillMaxWidth())
                         if (showPractice) {
-                            Text("6 kurze Schritte mit markierten Schaltflächen und eigenen Übungsfeldern. Es wird nichts gesendet oder ausgeführt.")
+                            Text("3 kurze Übungen im KI-Chat. Es wird nichts gesendet oder ausgeführt.")
                             TourPracticePreview()
-                            Text("Die interaktive Tour wechselt Ansichten. Sichere vorher ungesendete Texte und Anhänge.", style = MaterialTheme.typography.bodySmall)
-                            Button(onClick = { onClose(); GuidedToolsTour.start() }, modifier = Modifier.fillMaxWidth()) { Text("KI, Agent & Workflows üben") }
+                            Text("Die Tour öffnet den KI-Bereich. Sichere vorher ungesendete Texte und Anhänge.", style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            BrandActionButton("Den KI-Chat üben", onClick = { onClose(); GuidedToolsTour.start() }, accent = MaterialTheme.colorScheme.primary,
+                                icon = Icons.Default.AutoAwesome, maxLines = 1, modifier = Modifier.fillMaxWidth())
                         }
-                        HorizontalDivider()
-                        Text("In Ruhe nachlesen", style = MaterialTheme.typography.titleMedium)
-                        TextButton(onClick = { page = 0; readingAll = true; started = true }, modifier = Modifier.fillMaxWidth()) { Text("Alle Themen der Reihe nach lesen") }
+                        Text("In Ruhe nachlesen", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 8.dp))
+                        BrandActionButton("Alle Themen der Reihe nach lesen", onClick = { page = 0; readingAll = true; started = true },
+                            accent = MaterialTheme.colorScheme.primary, filled = false, icon = Icons.AutoMirrored.Filled.MenuBook, maxLines = 1, modifier = Modifier.fillMaxWidth())
                         Text("Oder wähle direkt, was dich interessiert:")
-                        OutlinedTextField(value = query, onValueChange = { query = it.take(120) }, label = { Text("Thema suchen") }, singleLine = true,
+                        SkydownPremiumTextField(value = query, onValueChange = { query = it.take(120) }, label = "Thema suchen", leadingIcon = Icons.Default.Search,
                             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search), keyboardActions = KeyboardActions(onSearch = { focus.clearFocus() }), modifier = Modifier.fillMaxWidth())
-                        if (query.isNotEmpty()) {
-                            Text("${matchingIndices.size} passende Themen", style = MaterialTheme.typography.bodySmall)
-                            TextButton(onClick = { query = "" }) { Text("Suche zurücksetzen") }
-                        }
+                        if (query.isNotEmpty()) Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                            Text("${matchingIndices.size} passende Themen", style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))
+                            BrandActionButton("Suche zurücksetzen", onClick = { query = "" }, accent = MaterialTheme.colorScheme.primary, filled = false, compact = true, maxLines = 1) }
                         if (matchingIndices.isEmpty()) Text("Keine passenden Themen. Probiere zum Beispiel Chat, Musik oder Versand.")
                         matchingIndices.forEach { index ->
                             val entry = entries[index]
-                            Surface(onClick = { focus.clearFocus(); page = index; readingAll = false; started = true }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-                                shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp), tonalElevation = 2.dp) {
-                                Row(Modifier.padding(12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                            val interaction = remember(index) { MutableInteractionSource() }
+                            Box(Modifier.fillMaxWidth().heightIn(min = 48.dp).skydownPressable(interactionSource = interaction, pressedScale = 0.985f)
+                                .clickable(interactionSource = interaction, indication = null) { focus.clearFocus(); page = index; readingAll = false; started = true }) {
+                                Row(Modifier.padding(vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                                     TourTopicIcon(entry.id)
                                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                        Text(entry.category, style = MaterialTheme.typography.labelSmall)
-                                        Text(entry.question)
-                                    }
+                                        Text(entry.category, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant); Text(entry.question) }
+                                    Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
                             }
                         }
@@ -116,7 +124,7 @@ fun AppQuickStart(onClose: () -> Unit) {
                 } else if (entries.isNotEmpty()) {
                     TourReadingMode()
                     Text(if (readingAll) "${readingPage + 1} von ${entries.size} · ${entries[readingPage].category}" else entries[readingPage].category)
-                    if (readingAll) LinearProgressIndicator(progress = { (readingPage + 1f) / entries.size }, modifier = Modifier.fillMaxWidth())
+                    if (readingAll) TourProgressLine((readingPage + 1f) / entries.size)
                     AnimatedContent(targetState = readingPage, transitionSpec = {
                         if (reduceMotion) EnterTransition.None togetherWith ExitTransition.None
                         else fadeIn(tween(SkydownMotionTokens.statusEnterDurationMillis)) togetherWith
@@ -125,7 +133,7 @@ fun AppQuickStart(onClose: () -> Unit) {
                         label = "Einstieg", modifier = Modifier.weight(1f)) { index ->
                         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(20.dp)) {
                             TourTopicIcon(entries[index].id)
-                            Text(entries[index].question, style = MaterialTheme.typography.headlineLarge)
+                            Text(entries[index].question, style = MaterialTheme.typography.headlineMedium)
                             androidx.compose.foundation.text.selection.SelectionContainer {
                                 Text(entries[index].answer, style = MaterialTheme.typography.bodyLarge)
                             }
@@ -133,15 +141,16 @@ fun AppQuickStart(onClose: () -> Unit) {
                     }
                     Text("Optional, jederzeit erneut aufrufbar. Keine KI-Anfrage und kein Kauf durch diese Tour.", style = MaterialTheme.typography.bodySmall)
                     if (readingAll) {
-                        TextButton(onClick = { started = false }) { Text("Alle Themen") }
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                            TextButton(onClick = { page = readingPage - 1 }, enabled = readingPage > 0) { Text("Zurück") }
-                            Button(onClick = { if (readingPage == entries.lastIndex) started = false else page = readingPage + 1 }) {
-                                Text(if (readingPage == entries.lastIndex) "Zur Themenauswahl" else "Nächstes Thema")
-                            }
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                            BrandActionButton("Zurück", onClick = { page = readingPage - 1 }, accent = MaterialTheme.colorScheme.primary, enabled = readingPage > 0,
+                                filled = false, compact = true, maxLines = 1, icon = Icons.AutoMirrored.Filled.ArrowBack)
+                            BrandActionButton(if (readingPage == entries.lastIndex) "Zur Themenauswahl" else "Nächstes Thema",
+                                onClick = { if (readingPage == entries.lastIndex) started = false else page = readingPage + 1 },
+                                accent = MaterialTheme.colorScheme.primary, maxLines = 1, modifier = Modifier.weight(1f))
                         }
+                        BrandActionButton("Alle Themen", onClick = { started = false }, accent = MaterialTheme.colorScheme.primary, filled = false, maxLines = 1, modifier = Modifier.fillMaxWidth())
                     } else {
-                        Button(onClick = { started = false }, modifier = Modifier.fillMaxWidth()) { Text("Zur Themenauswahl") }
+                        BrandActionButton("Zur Themenauswahl", onClick = { started = false }, accent = MaterialTheme.colorScheme.primary, maxLines = 1, modifier = Modifier.fillMaxWidth())
                     }
                 }
             }

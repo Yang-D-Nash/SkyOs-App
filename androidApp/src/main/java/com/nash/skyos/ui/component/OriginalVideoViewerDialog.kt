@@ -77,6 +77,8 @@ fun OriginalVideoViewerDialog(
     url: String,
     title: String,
     onDismiss: () -> Unit,
+    heroId: String? = null,
+    heroRegistry: SkydownHeroRegistry? = null,
     checkpoint: com.nash.skyos.ui.model.NativeVideoPlaybackCheckpoint? = null,
     workID: String? = null,
 ) {
@@ -95,6 +97,8 @@ fun OriginalVideoViewerDialog(
         com.nash.skyos.ui.model.NativeVideoPlaybackSession(it, com.nash.skyos.data.music.AndroidNativeVideoPositionSource(player)) {
             com.nash.skyos.data.AppSessionStore.sessionGeneration.value } } }
     val dismissWithCheckpoint: () -> Unit = { position?.capture(); onDismiss() }
+    val heroStage = rememberSkydownHeroStageState(heroId, heroRegistry, onClosed = dismissWithCheckpoint)
+    val closeWithHero: () -> Unit = heroStage::close
     fun ownsOriginalItem(): Boolean = playerAlive.get() && directVideoUrl &&
         boundGeneration == com.nash.skyos.data.AppSessionStore.sessionGeneration.value &&
         player.currentMediaItem?.mediaId == (workID ?: url) &&
@@ -180,211 +184,213 @@ fun OriginalVideoViewerDialog(
     }
 
     Dialog(
-        onDismissRequest = dismissWithCheckpoint,
+        onDismissRequest = closeWithHero,
         properties = DialogProperties(usePlatformDefaultWidth = false),
     ) {
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .testTag("video.original.viewer.root")
-                .background(Color.Black),
-        ) {
-            if (directVideoUrl) {
-                AndroidView(
-                    modifier = Modifier.fillMaxSize(),
-                    factory = { playerContext ->
-                        PlayerView(playerContext).apply {
-                            useController = false
-                            this.player = player
-                        }
-                    },
-                    update = { view ->
-                        view.player = player
-                    },
-                )
-            } else {
-                key(url) {
-                    ManagedAndroidWebView(
+        SkydownHeroStage(heroStage) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .testTag("video.original.viewer.root")
+                    .background(Color.Black),
+            ) {
+                if (directVideoUrl) {
+                    AndroidView(
                         modifier = Modifier.fillMaxSize(),
-                        factory = { webContext ->
-                            WebView(webContext).apply {
-                                browserView = this
-                                webViewClient = object : SkydownMediaWebViewClient() {
-                                    override fun onRenderProcessGone(view: WebView?, detail: RenderProcessGoneDetail?): Boolean {
-                                        val owned = view != null && browserView === view && !view.isSkydownDisposed()
-                                        super.onRenderProcessGone(view, detail)
-                                        if (owned) {
-                                            browserView = null; canGoBack = false; canGoForward = false; browserFailed = true
-                                        }
-                                        return true
-                                    }
-                                    override fun onPageStarted(view: WebView?, url: String?, favicon: Bitmap?) {
-                                        syncBrowserActions(view)
-                                    }
-
-                                    override fun onPageFinished(view: WebView?, url: String?) {
-                                        syncBrowserActions(view)
-                                    }
-
-                                    override fun doUpdateVisitedHistory(
-                                        view: WebView?,
-                                        url: String?,
-                                        isReload: Boolean,
-                                    ) {
-                                        syncBrowserActions(view)
-                                    }
-                                }
-                                webChromeClient = WebChromeClient()
-                                applySkydownMediaWebViewDefaults()
-                                setBackgroundColor(android.graphics.Color.BLACK)
-                                loadSkydownWebUrl(url)
+                        factory = { playerContext ->
+                            PlayerView(playerContext).apply {
+                                useController = false
+                                this.player = player
                             }
                         },
                         update = { view ->
-                            browserView = view
-                            syncBrowserActions(view)
+                            view.player = player
                         },
                     )
-                }
-            }
+                } else {
+                    key(url) {
+                        ManagedAndroidWebView(
+                            modifier = Modifier.fillMaxSize(),
+                            factory = { webContext ->
+                                WebView(webContext).apply {
+                                    browserView = this
+                                    webViewClient = object : SkydownMediaWebViewClient() {
+                                        override fun onRenderProcessGone(view: WebView?, detail: RenderProcessGoneDetail?): Boolean {
+                                            val owned = view != null && browserView === view && !view.isSkydownDisposed()
+                                            super.onRenderProcessGone(view, detail)
+                                            if (owned) {
+                                                browserView = null; canGoBack = false; canGoForward = false; browserFailed = true
+                                            }
+                                            return true
+                                        }
+                                        override fun onPageStarted(view: WebView?, url: String?, favicon: Bitmap?) {
+                                            syncBrowserActions(view)
+                                        }
 
-            if (browserFailed && !directVideoUrl) {
-                SkydownPremiumStatePanel(title = stringResource(R.string.media_renderer_unavailable),
-                    body = stringResource(R.string.media_renderer_unavailable_body), tone = SkydownFeedbackTone.Error,
-                    modifier = Modifier.align(Alignment.Center).padding(20.dp))
-            }
-            Box(
-                modifier = Modifier
-                    .align(Alignment.TopCenter)
-                    .fillMaxWidth()
-                    .height(176.dp)
-                    .background(
-                        Brush.verticalGradient(
-                            colors = listOf(
-                                Color.Black.copy(alpha = 0.82f),
-                                Color.Black.copy(alpha = 0.52f),
-                                Color.Transparent,
-                            ),
-                        ),
-                    ),
-            )
+                                        override fun onPageFinished(view: WebView?, url: String?) {
+                                            syncBrowserActions(view)
+                                        }
 
-            Row(
-                modifier = Modifier
-                    .align(Alignment.TopCenter)
-                    .fillMaxWidth()
-                    .statusBarsPadding()
-                    .padding(horizontal = 18.dp, vertical = 18.dp),
-                verticalAlignment = Alignment.Top,
-                horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingComfortable),
-            ) {
-                Column(
-                    modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingTick),
-                ) {
-                    Text(
-                        text = title.ifBlank { stringResource(R.string.video_original_title) },
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.94f),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                    Text(
-                        text = if (directVideoUrl) {
-                            stringResource(R.string.video_original_mode_video)
-                        } else {
-                            stringResource(R.string.video_original_mode_web)
-                        },
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.68f),
-                        maxLines = 1,
-                    )
+                                        override fun doUpdateVisitedHistory(
+                                            view: WebView?,
+                                            url: String?,
+                                            isReload: Boolean,
+                                        ) {
+                                            syncBrowserActions(view)
+                                        }
+                                    }
+                                    webChromeClient = WebChromeClient()
+                                    applySkydownMediaWebViewDefaults()
+                                    setBackgroundColor(android.graphics.Color.BLACK)
+                                    loadSkydownWebUrl(url)
+                                }
+                            },
+                            update = { view ->
+                                browserView = view
+                                syncBrowserActions(view)
+                            },
+                        )
+                    }
                 }
 
-                SkydownFullscreenChromeIconButton(
-                    imageVector = Icons.Default.Close,
-                    contentDescription = stringResource(R.string.video_cd_close_video),
-                    onClick = dismissWithCheckpoint,
-                    modifier = Modifier.testTag("video.original.viewer.close"),
-                )
-            }
-
-            if (directVideoUrl) {
+                if (browserFailed && !directVideoUrl) {
+                    SkydownPremiumStatePanel(title = stringResource(R.string.media_renderer_unavailable),
+                        body = stringResource(R.string.media_renderer_unavailable_body), tone = SkydownFeedbackTone.Error,
+                        modifier = Modifier.align(Alignment.Center).padding(20.dp))
+                }
                 Box(
                     modifier = Modifier
-                        .align(Alignment.BottomEnd)
-                        .navigationBarsPadding()
-                        .padding(end = 18.dp, bottom = 18.dp),
-                ) {
-                    SkydownFullscreenVideoControlBar(
-                        isPlaying = isVideoPlaying,
-                        playbackControlsEnabled = generation == boundGeneration,
-                        showsClipNavigation = false,
-                        onRewind = { player.seekByAppOffset(-10_000L) },
-                        onPlayPause = {
-                            if (ownsOriginalItem()) {
-                                if (player.playWhenReady) player.pause() else player.play()
-                                isVideoPlaying = originalPlaybackRequested()
-                            }
-                        },
-                        onForward = { player.seekByAppOffset(10_000L) },
-                        onClose = dismissWithCheckpoint,
-                    )
-                }
-            } else {
+                        .align(Alignment.TopCenter)
+                        .fillMaxWidth()
+                        .height(176.dp)
+                        .background(
+                            Brush.verticalGradient(
+                                colors = listOf(
+                                    Color.Black.copy(alpha = 0.82f),
+                                    Color.Black.copy(alpha = 0.52f),
+                                    Color.Transparent,
+                                ),
+                            ),
+                        ),
+                )
+
                 Row(
                     modifier = Modifier
-                        .align(Alignment.BottomCenter)
-                        .navigationBarsPadding()
-                        .padding(horizontal = 18.dp, vertical = 18.dp)
-                        .clip(RoundedCornerShape(SkydownUiTokens.fullCapsuleRadius))
-                        .background(Color.Black.copy(alpha = 0.58f))
-                        .border(
-                            width = 1.dp,
-                            color = Color.White.copy(alpha = 0.20f),
-                            shape = RoundedCornerShape(SkydownUiTokens.fullCapsuleRadius),
-                        )
-                        .padding(6.dp),
-                    horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingDense),
-                    verticalAlignment = Alignment.CenterVertically,
+                        .align(Alignment.TopCenter)
+                        .fillMaxWidth()
+                        .statusBarsPadding()
+                        .padding(horizontal = 18.dp, vertical = 18.dp),
+                    verticalAlignment = Alignment.Top,
+                    horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingComfortable),
                 ) {
-                    SkydownFullscreenChromeIconButton(
-                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = stringResource(R.string.common_back),
-                        isEnabled = canGoBack,
-                        onClick = {
-                            browserView?.goBack()
-                            syncBrowserActions(browserView)
-                        },
-                    )
-                    SkydownFullscreenChromeIconButton(
-                        imageVector = Icons.AutoMirrored.Filled.ArrowForward,
-                        contentDescription = stringResource(R.string.video_nav_forward),
-                        isEnabled = canGoForward,
-                        onClick = {
-                            browserView?.goForward()
-                            syncBrowserActions(browserView)
-                        },
-                    )
-                    Spacer(
-                        modifier = Modifier
-                            .width(1.dp)
-                            .height(24.dp)
-                            .background(Color.White.copy(alpha = 0.18f)),
-                    )
-                    SkydownFullscreenChromeIconButton(
-                        imageVector = Icons.Default.Language,
-                        contentDescription = stringResource(R.string.video_action_open_external),
-                        onClick = { openExternalLink(context, browserView?.url ?: url) },
-                    )
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingTick),
+                    ) {
+                        Text(
+                            text = title.ifBlank { stringResource(R.string.video_original_title) },
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.94f),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                        Text(
+                            text = if (directVideoUrl) {
+                                stringResource(R.string.video_original_mode_video)
+                            } else {
+                                stringResource(R.string.video_original_mode_web)
+                            },
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.68f),
+                            maxLines = 1,
+                        )
+                    }
+
                     SkydownFullscreenChromeIconButton(
                         imageVector = Icons.Default.Close,
                         contentDescription = stringResource(R.string.video_cd_close_video),
-                        isProminent = true,
-                        onClick = dismissWithCheckpoint,
-                        modifier = Modifier.testTag("video.original.viewer.close.bottom"),
+                        onClick = closeWithHero,
+                        modifier = Modifier.testTag("video.original.viewer.close"),
                     )
+                }
+
+                if (directVideoUrl) {
+                    Box(
+                        modifier = Modifier
+                            .align(Alignment.BottomEnd)
+                            .navigationBarsPadding()
+                            .padding(end = 18.dp, bottom = 18.dp),
+                    ) {
+                        SkydownFullscreenVideoControlBar(
+                            isPlaying = isVideoPlaying,
+                            playbackControlsEnabled = generation == boundGeneration,
+                            showsClipNavigation = false,
+                            onRewind = { player.seekByAppOffset(-10_000L) },
+                            onPlayPause = {
+                                if (ownsOriginalItem()) {
+                                    if (player.playWhenReady) player.pause() else player.play()
+                                    isVideoPlaying = originalPlaybackRequested()
+                                }
+                            },
+                            onForward = { player.seekByAppOffset(10_000L) },
+                            onClose = closeWithHero,
+                        )
+                    }
+                } else {
+                    Row(
+                        modifier = Modifier
+                            .align(Alignment.BottomCenter)
+                            .navigationBarsPadding()
+                            .padding(horizontal = 18.dp, vertical = 18.dp)
+                            .clip(RoundedCornerShape(SkydownUiTokens.fullCapsuleRadius))
+                            .background(Color.Black.copy(alpha = 0.58f))
+                            .border(
+                                width = 1.dp,
+                                color = Color.White.copy(alpha = 0.20f),
+                                shape = RoundedCornerShape(SkydownUiTokens.fullCapsuleRadius),
+                            )
+                            .padding(6.dp),
+                        horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingDense),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        SkydownFullscreenChromeIconButton(
+                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = stringResource(R.string.common_back),
+                            isEnabled = canGoBack,
+                            onClick = {
+                                browserView?.goBack()
+                                syncBrowserActions(browserView)
+                            },
+                        )
+                        SkydownFullscreenChromeIconButton(
+                            imageVector = Icons.AutoMirrored.Filled.ArrowForward,
+                            contentDescription = stringResource(R.string.video_nav_forward),
+                            isEnabled = canGoForward,
+                            onClick = {
+                                browserView?.goForward()
+                                syncBrowserActions(browserView)
+                            },
+                        )
+                        Spacer(
+                            modifier = Modifier
+                                .width(1.dp)
+                                .height(24.dp)
+                                .background(Color.White.copy(alpha = 0.18f)),
+                        )
+                        SkydownFullscreenChromeIconButton(
+                            imageVector = Icons.Default.Language,
+                            contentDescription = stringResource(R.string.video_action_open_external),
+                            onClick = { openExternalLink(context, browserView?.url ?: url) },
+                        )
+                        SkydownFullscreenChromeIconButton(
+                            imageVector = Icons.Default.Close,
+                            contentDescription = stringResource(R.string.video_cd_close_video),
+                            isProminent = true,
+                            onClick = closeWithHero,
+                            modifier = Modifier.testTag("video.original.viewer.close.bottom"),
+                        )
+                    }
                 }
             }
         }

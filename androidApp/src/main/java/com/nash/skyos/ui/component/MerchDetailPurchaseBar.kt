@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -14,7 +15,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ShoppingBag
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -42,14 +42,16 @@ internal fun MerchDetailPurchaseBar(
 ) {
     val scheme = MaterialTheme.colorScheme
     val largeText = LocalDensity.current.fontScale >= 1.5f
-    BoxWithConstraints(Modifier.fillMaxWidth().background(scheme.surface)) {
+    // SKYDOWN Deep: keine harte Oberkante – die Leiste blendet nach oben weich aus (wie iOS).
+    BoxWithConstraints(Modifier.fillMaxWidth().background(androidx.compose.ui.graphics.Brush.verticalGradient(
+        0f to scheme.surface.copy(alpha = 0f), 0.18f to scheme.surface.copy(alpha = 0.94f), 1f to scheme.surface))) {
         val maximumHeight = if (constraints.hasBoundedHeight) maxHeight * 0.55f else 420.dp
         Column(Modifier.fillMaxWidth().heightIn(max = maximumHeight)
             .animateContentSize(skydownContentSizeRevealSpec(SkydownMotionTokens.statusEnterDurationMillis))
             .verticalScroll(rememberScrollState())
             .navigationBarsPadding().padding(horizontal = 20.dp).padding(bottom = 14.dp)
             .testTag("shop.detail.purchase_bar"), verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingMicro)) {
-            HorizontalDivider()
+            androidx.compose.foundation.layout.Spacer(Modifier.height(SkydownUiTokens.stackSpacingPill))
             val selectionContent: @Composable () -> Unit = {
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(stringResource(R.string.shop_selection_title), style = SkydownBodyCaptionTextStyle,

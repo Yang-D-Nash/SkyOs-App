@@ -1277,12 +1277,11 @@ private fun ArtistPageStoryCard(page: ArtistPageUi, heroVideoPlayer: ExoPlayer,
                 accent = MaterialTheme.colorScheme.primary, filled = false, modifier = Modifier.fillMaxWidth())
         }
         page.bio?.takeIf { it.isNotBlank() }?.let { bio ->
-            SkydownCard {
-                VideoDisclosureSection(title = "Behind the sound · ${page.artistName}", expanded = expanded,
-                    onToggle = { expanded = !expanded }) {
-                    Text(text = bio, style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
+            // SKYDOWN Deep: keine Box um die Aufklappzeile (wie iOS).
+            VideoDisclosureSection(title = stringResource(R.string.artist_story_title), expanded = expanded,
+                onToggle = { expanded = !expanded }) {
+                Text(text = bio, style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     }
@@ -1300,11 +1299,13 @@ private fun ArtistPageLinksCard(
     val primaryLinks = links.filter { it.kind == ArtistPageLinkKind.Instagram || it.kind == ArtistPageLinkKind.Spotify }
     val secondaryLinks = links.filter { it.kind != ArtistPageLinkKind.Instagram && it.kind != ArtistPageLinkKind.Spotify }
 
-    SkydownCard {
+    // SKYDOWN Deep: Connect kantenlos; Untertitel nennt nur vorhandene Kanäle (wie iOS).
+    Column(Modifier.padding(top = SkydownUiTokens.stackSpacingCompact)) {
         Column(verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingCompact)) {
             BrandSectionBanner(
                 title = stringResource(R.string.artist_connect_title),
-                subtitle = stringResource(R.string.artist_connect_subtitle),
+                subtitle = if (links.isEmpty()) stringResource(R.string.artist_connect_subtitle)
+                    else links.joinToString(" · ") { it.title },
                 accent = visualStyle.secondaryAccent,
                 icon = Icons.AutoMirrored.Filled.OpenInNew,
                 tag = if (links.isEmpty()) {

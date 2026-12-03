@@ -180,9 +180,9 @@ struct ProductionLeadCaptureSheet: View {
                 }
             }
         }
-        .presentationDetents([.large])
+        .skydownSheet(.form)
         .interactiveDismissDisabled(isSubmitting)
-        .presentationDragIndicator(.visible)
+        .skydownSheetChrome()
     }
 
     private func submit() {

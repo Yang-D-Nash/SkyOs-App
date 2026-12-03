@@ -202,7 +202,7 @@ struct SettingsAdminWorkspaceListRow: View {
             .background(AppColors.secondaryBackground(for: colorScheme))
             .overlay(
                 RoundedRectangle(cornerRadius: SkydownLayout.cardCornerRadius, style: .continuous)
-                    .stroke(AppColors.accent(for: colorScheme).opacity(0.12), lineWidth: 1)
+                    .stroke(AppColors.hairline(for: colorScheme), lineWidth: 1)
             )
             .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.cardCornerRadius, style: .continuous))
         }

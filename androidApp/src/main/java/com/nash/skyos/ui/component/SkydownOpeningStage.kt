@@ -1,6 +1,9 @@
 package com.nash.skyos.ui.component
 
 import androidx.compose.foundation.Image
+import androidx.compose.animation.core.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.offset
 import androidx.compose.ui.draw.drawBehind
@@ -20,7 +23,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.layout.ContentScale
@@ -38,6 +40,14 @@ import com.nash.skyos.ui.theme.SkydownHeroEyebrowTextStyle
 @Composable
 fun SkydownOpeningStage(title: String, message: String) {
     val large = LocalDensity.current.fontScale >= 1.5f
+    // Kino-Titel: light-edge reveal, camera settle, hairline, then tagline. One finite progress, Reduce Motion aware.
+    val reduceMotion = rememberSkydownReduceMotion()
+    var started by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) { started = true }
+    val progress by animateFloatAsState(if (started || reduceMotion) 1f else 0f,
+        if (reduceMotion) snap() else tween(SkydownTitleRevealTokens.durationMillis, easing = LinearEasing),
+        label = "openingTitle")
+    val risePx = with(LocalDensity.current) { 6.dp.toPx() }
     Box(Modifier.fillMaxWidth().heightIn(min = (if (large) SkydownCinemaTokens.openingAccessibleMinHeight
         else SkydownCinemaTokens.openingMinHeight).dp)) {
         if (large) {
@@ -45,32 +55,32 @@ fun SkydownOpeningStage(title: String, message: String) {
                 modifier = Modifier.fillMaxWidth().height(SkydownCinemaTokens.worldPhotoAccessibleHeight.dp)
                     .align(Alignment.TopCenter).skydownCinematicArrival())
         } else {
-            // SKYDOWN Deep: no photo behind the mark, only a soft cloud light around it.
-            val glow = MaterialTheme.colorScheme.primary.copy(alpha = if (MaterialTheme.colorScheme.skydownIsDarkPalette()) 0.28f else 0.16f)
-            // The light fades out well inside its box, so no edge of the box is ever visible.
-            Box(Modifier.size((SkydownCinemaTokens.openingMarkWidth * 1.6f).dp, (SkydownCinemaTokens.openingMarkHeight * 1.6f).dp)
-                .align(Alignment.TopCenter)
-                .offset(y = (SkydownCinemaTokens.worldStagePadding - SkydownCinemaTokens.openingMarkHeight * 0.3f).dp)
-                .drawBehind { drawRect(Brush.radialGradient(listOf(glow, Color.Transparent), radius = size.minDimension / 2f * 0.94f)) })
+            // SKYDOWN Deep: no photo behind the mark, only one quiet deep light around it.
+            SkydownOpeningAtmosphere(1f, Modifier.align(Alignment.TopCenter)
+                .offset(y = (SkydownCinemaTokens.worldStagePadding - SkydownCinemaTokens.openingMarkHeight * 0.18f).dp)
+                .skydownPhaseFade({ progress }, 0.10f, 0.70f))
         }
         Column(Modifier.fillMaxWidth().padding(SkydownCinemaTokens.worldStagePadding.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(SkydownCinemaTokens.worldStageSpacing.dp)) {
-            // SKYDOWN Deep: the skyline mark rises as the hero of the arrival (finite, reduced-motion aware).
+            // Kino-Titel: the skyline mark is revealed by a travelling light edge (finite, reduced-motion aware).
             Image(painterResource(R.drawable.skydown_brand_logo), contentDescription = null,
                 contentScale = ContentScale.Fit, modifier = Modifier.align(Alignment.CenterHorizontally).size(
                     width = (if (large) SkydownCinemaTokens.worldLogoWidth else SkydownCinemaTokens.openingMarkWidth).dp,
                     height = (if (large) SkydownCinemaTokens.worldLogoHeight else SkydownCinemaTokens.openingMarkHeight).dp)
+                    .skydownTitleReveal { if (large) 1f else progress }
                     .skydownCinematicArrival())
-            Spacer(Modifier.height((if (large) SkydownCinemaTokens.openingAccessibleImageRoom else 8f).dp))
-            Box(Modifier.width((SkydownCinemaTokens.openingMarkWidth * 0.6f).dp)) { SkydownCinemaHorizon() }
-            // SKYDOWN Deep: a camera-slate tagline under the mark; an optional statement below it.
-            Text(title.uppercase(), style = SkydownHeroEyebrowTextStyle, letterSpacing = 3.2.sp,
-                color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center,
-                modifier = Modifier.semantics { heading() })
+            Spacer(Modifier.height((if (large) SkydownCinemaTokens.openingAccessibleImageRoom else 4f).dp))
+            Box(Modifier.width((SkydownCinemaTokens.openingMarkWidth * 0.5f).dp)
+                .skydownPhaseFade({ progress }, 0.50f, 0.78f)) { SkydownCinemaHorizon(centered = true) }
+            // The slate tagline arrives last, like the credit under a film title.
+            Text(title.uppercase(), style = SkydownHeroEyebrowTextStyle, letterSpacing = 3.6.sp,
+                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.86f), textAlign = TextAlign.Center,
+                modifier = Modifier.semantics { heading() }.skydownPhaseFade({ progress }, 0.62f, 0.92f, risePx))
             if (message.isNotEmpty()) {
                 Text(message, style = SkydownSectionTitleTextStyle.copy(fontSize = SkydownCinemaTokens.editorialTitleSize.sp, lineHeight = 52.sp),
-                    color = MaterialTheme.colorScheme.onSurface, textAlign = TextAlign.Center)
+                    color = MaterialTheme.colorScheme.onSurface, textAlign = TextAlign.Center,
+                    modifier = Modifier.skydownPhaseFade({ progress }, 0.70f, 1f, risePx))
             }
             Spacer(Modifier.height((if (large) 0f else SkydownCinemaTokens.openingImageRoom / 4f).dp))
         }

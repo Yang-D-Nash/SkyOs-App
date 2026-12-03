@@ -2,8 +2,8 @@ import SwiftUI
 
 enum ShopCollectionSceneTokens {
     static let markSize: CGFloat = 52
-    static let campaignLead: CGFloat = 120
-    static let campaignHeight: CGFloat = 260
+    static let campaignLead: CGFloat = 230
+    static let campaignHeight: CGFloat = 420
     static let featuredHeight: CGFloat = 300
     static let accessibleFeaturedHeight: CGFloat = 240
     static let thumbnailHeight: CGFloat = 112
@@ -45,7 +45,7 @@ struct ShopCollectionOpeningHeader: View {
             }
             SkydownCinemaHorizon(colorScheme: colorScheme, world: .shop)
             Text(title)
-                .font(AppTypography.cinemaEditorialTitle)
+                .font(AppTypography.cinemaEntryTitle(size: SkydownCinemaTokens.heroTitleSize))
                 .foregroundStyle(AppColors.text(for: colorScheme))
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
@@ -66,6 +66,8 @@ struct ShopCollectionOpeningHeader: View {
                 SkydownWorldPhoto(colorScheme: colorScheme, world: .shop,
                     imageURL: backgroundImageURL, imageName: nil)
                     .frame(height: ShopCollectionSceneTokens.campaignHeight)
+                    // Randlos über die volle Breite, keine Seitenkanten (Owner 03.12.).
+                    .containerRelativeFrame(.horizontal)
                     .skydownCinematicArrival()
             }
         }

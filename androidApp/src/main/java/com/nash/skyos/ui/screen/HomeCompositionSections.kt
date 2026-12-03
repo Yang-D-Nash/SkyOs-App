@@ -40,6 +40,21 @@ import com.nash.skyos.ui.component.skydownContentSizeRevealSpec
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun HomeDestinationAccess(onOpenFilm: () -> Unit, onOpenPieces: () -> Unit, onOpenStudio: (() -> Unit)?) {
+    // Normale Schrift: fotografische Kapitel. Große Schrift: lesbare Liste.
+    if (LocalDensity.current.fontScale <= 1.3f) {
+        val film = androidx.compose.ui.res.stringResource(R.string.home_composition_film)
+        val pieces = androidx.compose.ui.res.stringResource(R.string.home_composition_pieces)
+        val studio = androidx.compose.ui.res.stringResource(R.string.home_composition_studio)
+        val filmDetail = androidx.compose.ui.res.stringResource(R.string.home_destination_film_detail)
+        val piecesDetail = androidx.compose.ui.res.stringResource(R.string.home_destination_shop_detail)
+        val studioDetail = androidx.compose.ui.res.stringResource(R.string.home_destination_studio_detail)
+        HomeChapterRail(listOfNotNull(
+            HomeChapter("video", film, filmDetail, R.drawable.skydown_chapter_film, onOpenFilm),
+            HomeChapter("shop", pieces, piecesDetail, R.drawable.skydown_chapter_pieces, onOpenPieces),
+            onOpenStudio?.let { HomeChapter("studio", studio, studioDetail, R.drawable.skydown_chapter_studio, it) },
+        ))
+        return
+    }
     BoxWithConstraints(Modifier.fillMaxWidth().testTag("home.destinations")) {
         val compact = maxWidth >= 320.dp && LocalDensity.current.fontScale <= 1.15f
         FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -67,12 +82,7 @@ internal fun HomeDestinationAccess(onOpenFilm: () -> Unit, onOpenPieces: () -> U
 
 @Composable
 internal fun HomeMediaSelection(showVideo: Boolean, onSelectVideo: (Boolean) -> Unit) {
-    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().testTag("home.media.selection")) {
-        listOf(R.string.home_utility_music, R.string.home_utility_videos).forEachIndexed { index, label ->
-            SegmentedButton(selected = showVideo == (index == 1), onClick = { onSelectVideo(index == 1) },
-                shape = SegmentedButtonDefaults.itemShape(index, 2)) { Text(stringResource(label)) }
-        }
-    }
+    HomeMediaLaneSwitch(showVideo, onSelectVideo)
 }
 
 /** Only composes existing feature controls; expansion is owned and account-scoped by Home. */

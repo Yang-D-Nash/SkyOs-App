@@ -36,8 +36,7 @@ internal fun HomeBrandSignature(displayFont: FontFamily) {
             verticalAlignment = Alignment.CenterVertically) {
             Image(painterResource(R.drawable.skydown_brand_logo), contentDescription = null,
                 modifier = Modifier.size(HomeOpeningSceneTokens.markWidth.dp, HomeOpeningSceneTokens.markHeight.dp))
-            Text("22kydwn", fontFamily = displayFont, fontWeight = FontWeight.ExtraBold,
-                fontSize = 24.sp, color = Color.White)
+            // SKYDOWN Deep: the wordmark lives in the top bar; no second copy beneath it.
         }
     }
 }

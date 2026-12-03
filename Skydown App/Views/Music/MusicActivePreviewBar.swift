@@ -19,6 +19,9 @@ struct MusicActivePreviewBar: View {
                 .font(AppTypography.sectionEyebrow)
                 .foregroundStyle(AppColors.secondaryText(for: scheme))
             HStack(spacing: SkydownLayout.stackSpacingCompact) {
+            MusicPlayerHero(track: track, artist: session.artistContext,
+                onActivate: { session.playPreview(for: track, artist: session.artistContext) },
+                onOpenOriginal: originalURL.map { url in { session.pause(); openURL(url) } }) {
             MusicPreviewTrackRow(title: track.trackName,
                 collection: [track.artistName?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false
                     ? track.artistName : session.artistContext,
@@ -31,6 +34,8 @@ struct MusicActivePreviewBar: View {
                 onOpenOriginal: originalURL.map { url in { session.pause(); openURL(url) } },
                 isPaused: session.isPaused, animatesLayout: false, reservesStatusSpace: true)
                 .accessibilityIdentifier("music.active.preview")
+            }
+            .id(track.trackId)
             SkydownPremiumIconAction(systemImage: "xmark", tint: AppColors.secondaryText(for: scheme),
                 colorScheme: scheme, size: SkydownActionTokens.minimumTarget,
                 accessibilityLabel: AppLocalized.text("music.player.close", fallback: "Player schließen")) {

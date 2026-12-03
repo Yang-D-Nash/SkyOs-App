@@ -20,20 +20,24 @@ struct SkydownPanelSurfaceModifier: ViewModifier {
         accent ?? AppColors.accent(for: colorScheme)
     }
 
+    /// Neutral edge that catches a little top light; no brand colour in the outline (design 03.12.).
     private var strokeGradient: LinearGradient {
         LinearGradient(
             colors: [
-                AppColors.luminanceLift(for: colorScheme).opacity(colorScheme == .dark ? 0.36 : 0.92),
-                resolvedAccent.opacity(colorScheme == .dark ? 0.28 : 0.18),
-                AppColors.cinematicShadow(for: colorScheme).opacity(colorScheme == .dark ? 0.48 : 0.16)
+                AppColors.text(for: colorScheme).opacity(colorScheme == .dark ? 0.14 : 0.10),
+                AppColors.text(for: colorScheme).opacity(colorScheme == .dark ? 0.06 : 0.05)
             ],
-            startPoint: .topLeading,
-            endPoint: .bottomTrailing
+            startPoint: .top,
+            endPoint: .bottom
         )
     }
 
-    @ViewBuilder
     func body(content: Content) -> some View {
+        surface(content).skydownScrollSettle()
+    }
+
+    @ViewBuilder
+    private func surface(_ content: Content) -> some View {
         let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
         let tokens = SkydownPanelTokens(colorScheme: colorScheme, accent: resolvedAccent, increasedContrast: contrast == .increased)
         if appearance == .quiet || reduceTransparency || contrast == .increased {
@@ -70,17 +74,6 @@ struct SkydownPanelSurfaceModifier: ViewModifier {
                             )
                         )
 
-                        shape.fill(
-                            RadialGradient(
-                                colors: [
-                                    resolvedAccent.opacity(colorScheme == .dark ? 0.16 : 0.08),
-                                    .clear
-                                ],
-                                center: .topTrailing,
-                                startRadius: 0,
-                                endRadius: cornerRadius * 8
-                            )
-                        )
                     }
                 }
                 .overlay {
@@ -89,15 +82,11 @@ struct SkydownPanelSurfaceModifier: ViewModifier {
                         .allowsHitTesting(false)
                 }
                 .clipShape(shape)
+                // One soft contact shadow (was two stacked shadows per card): calmer and cheaper while scrolling.
                 .shadow(
-                    color: AppColors.cinematicShadow(for: colorScheme).opacity(colorScheme == .dark ? 0.28 : 0.08),
-                    radius: shadowRadius > 0 ? 2 : 0,
-                    y: shadowYOffset > 0 ? 2 : 0
-                )
-                .shadow(
-                    color: AppColors.cinematicShadow(for: colorScheme).opacity(colorScheme == .dark ? 0.26 : 0.12),
-                    radius: shadowRadius,
-                    y: shadowYOffset
+                    color: AppColors.cinematicShadow(for: colorScheme).opacity(colorScheme == .dark ? 0.22 : 0.06),
+                    radius: min(shadowRadius, 10),
+                    y: min(shadowYOffset, 4)
                 )
         }
     }

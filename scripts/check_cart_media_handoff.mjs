@@ -28,9 +28,11 @@ assert(detail.includes('.modifier(MerchDetailPurchaseViewport {') &&
   nativeViewport.includes('viewportHeight * 0.55') && nativeViewport.includes('ScrollView(.vertical)') &&
   nativeViewport.includes('.scrollBounceBehavior(.basedOnSize)') && !nativeViewport.includes('.id(') &&
   !nativeViewport.includes('MerchCartAddFeedback('), 'The iOS footer fits its single retained subtree and offers scrollable overflow without remounting feedback');
-const footerOffset = shop.indexOf('            MerchDetailPurchaseBar(');
-assert(footerOffset > shop.indexOf('Modifier.weight(1f).verticalScroll(scrollState)') &&
-  shop.includes('            }\n            MerchDetailPurchaseBar('), 'Android purchase bar is a sibling, not part of scrolling detail content');
+// Phase 4 wraps the detail in the hero stage (one extra indentation level); the bar stays a sibling of the scroll column.
+const footerMatch = shop.match(/\n( {12}| {16})\}\n\1MerchDetailPurchaseBar\(/);
+const footerOffset = footerMatch ? footerMatch.index : -1;
+assert(footerMatch && footerOffset > shop.indexOf('Modifier.weight(1f).verticalScroll(scrollState)'),
+  'Android purchase bar is a sibling, not part of scrolling detail content');
 assert((shop.match(/onAddToCart\(selectedSize/g) || []).length === 1 &&
   !purchaseBar.includes('onAddToCart(') && purchaseBar.includes('BrandActionButton(actionTitle, onAdd,'), 'One existing guarded cart-add callback, not a second purchase path');
 assert(purchaseBar.includes('priceKnown') && purchaseBar.includes('shop_detail_price_after_selection') &&

@@ -16,8 +16,6 @@ const composer = read(ios + 'Views/Chat/DirectChatComposer.swift');
 const kotlinComposer = read(android + 'ui/component/DirectChatComposer.kt');
 const buyerChoice = read(ios + 'Views/Shop/MerchBuyerChoiceButton.swift');
 const kotlinBuyerChoice = read(android + 'ui/component/MerchBuyerChoiceButton.kt');
-const aiMode = read(ios + 'Views/AI/AIWorkspaceModeButton.swift');
-const kotlinAiMode = read(android + 'ui/component/AiWorkspaceModeButton.kt');
 const settingsArea = read(ios + 'Views/Settings/SettingsAreaButton.swift');
 const kotlinSettingsArea = read(android + 'ui/component/SettingsAreaButton.kt');
 const shop = read(ios + 'Views/Shop/ShopCollectionOpeningHeader.swift');
@@ -33,7 +31,6 @@ for (const [swift, kotlin, tokens] of [
   [composer, kotlinComposer, ['maxUnits', 'countdownThreshold', 'visibleLines', 'actionSize', 'activitySize']],
   [buyerChoice, kotlinBuyerChoice, ['minimumWidth', 'minimumHeight', 'radius', 'gap', 'inset', 'iconSize',
     'selectedTint', 'idleTint', 'selectedBorder', 'idleBorder', 'duration']],
-  [aiMode, kotlinAiMode, ['minimumHeight', 'radius', 'iconSize', 'gap', 'headerInset', 'inset', 'titleSize', 'subtitleSize']],
   [settingsArea, kotlinSettingsArea, ['minimumWidth', 'minimumHeight', 'iconSize', 'checkSize', 'inset', 'gap', 'radius', 'selectedTint']],
   [shop, kotlinShop, ['markSize', 'campaignLead', 'campaignHeight', 'featuredHeight',
     'accessibleFeaturedHeight', 'thumbnailHeight', 'shelfWidth', 'accessibleShelfWidth']],
@@ -44,33 +41,29 @@ for (const [swift, kotlin, tokens] of [
     assert(Number.isFinite(a) && a === b, `Scene token must be paired: ${token}`);
   }
 }
-for (const code of [home, kotlinHome, work, kotlinWork, workFinish, kotlinWorkFinish, videoSelection, kotlinVideoSelection, buyerChoice, kotlinBuyerChoice, aiMode, kotlinAiMode, settingsArea, kotlinSettingsArea, shop, kotlinShop]) {
+for (const code of [home, kotlinHome, work, kotlinWork, workFinish, kotlinWorkFinish, videoSelection, kotlinVideoSelection, buyerChoice, kotlinBuyerChoice, settingsArea, kotlinSettingsArea, shop, kotlinShop]) {
   assert(!/Firestore|httpsCallable|generateContent|URLSession|repeatForever|infiniteRepeatable/.test(code),
     'Scenes compose presentation, not infrastructure or idle loops');
 }
 const aiHub = read(ios + 'Views/MainTabView.swift');
 const kotlinAiHub = read(android + 'ui/screen/AiHubScreen.kt');
-assert(aiHub.includes('selected: mode == currentMode && !showsWorkflowWorkspace') &&
-  kotlinAiHub.includes('isSelected = mode == AiHubMode.Bot && !showsWorkflowWorkspace') &&
-  kotlinAiHub.includes('isSelected = mode == AiHubMode.Agent && !showsWorkflowWorkspace'),
-  'Workflow workspace must not falsely mark a chat mode as selected');
-assert(aiHub.includes('Text(AppLocalized.text("ai.workspace.workflows"') &&
-  kotlinAiHub.includes('Text(stringResource(R.string.ai_workspace_workflows)') &&
-  aiHub.includes('Button { onToggleWorkflow(); GuidedToolsTour.shared.tapped(2) }') &&
-  kotlinAiHub.includes('TextButton(onClick = onClick'),
-  'Workflow destination has a visible native action label on both platforms');
-assert(kotlinAiHub.includes('if (mode == AiHubMode.Agent) MaterialTheme.colorScheme.skydownAccentMystic()') &&
-  kotlinAiHub.includes('val accent = MaterialTheme.colorScheme.skydownAccentHighlight()'),
-  'Agent and workflow use named Skydown color roles instead of swapped theme slots');
-assert(!/lineLimit|maxLines|TextOverflow/.test(aiMode + kotlinAiMode) && aiMode.includes('Button(action: onSelect)') &&
-  kotlinAiMode.includes('onClick = onSelect'),
-  'Mode purpose stays readable and reselect remains available for guided practice');
+// Phase 9 (03.12.2026): Modus-Leiste und Workflow-Schalter sind entfernt (ein Chat; Automationen über „Ideen zum Start“).
+assert(!aiHub.includes('struct AIHubCompactHeader') && !kotlinAiHub.includes('fun AiHubCompactHeader(') &&
+  !kotlinAiHub.includes('AiWorkspaceModeButton('), 'The removed AI mode rail must not return');
+assert(kotlinAiHub.includes('val accent = MaterialTheme.colorScheme.skydownAccentHighlight()'),
+  'Workflow card keeps the named Skydown highlight role');
 assert(videoSelection.includes('if !isSelected { SkydownHaptics.selection() }') &&
   videoSelection.includes('onSelect()') && !videoSelection.includes('guard !isSelected else { return }') &&
   kotlinVideoSelection.includes('if (!selected)') && kotlinVideoSelection.includes('onSelect()') &&
   kotlinVideoSelection.includes('.selectable(selected = selected') && videoSelection.includes('.isSelected'),
   'Video focus rows return to the existing player even on reselect without repeating selection haptics');
-assert(read(android + 'ui/screen/VideoHubScreen.kt').includes('if (selectedVideoId != video.id) { nativePosition.capture(); player.pause() }'),
+// `current` is the catalog entry resolved by the same id (`singleOrNull { it.id == video.id }`) and validated
+// before this point, so comparing against `current.id` is the same contract as the older `video.id` form.
+const androidVideoHub = read(android + 'ui/screen/VideoHubScreen.kt');
+const clipSelection = androidVideoHub.split(') selectClip@{ video ->')[1]?.split('selectVideo(current)')[0] ?? '';
+assert(clipSelection.includes('val current = fresh.videos.singleOrNull { it.id == video.id }') &&
+  /if \(selectedVideoId != (?:video|current)\.id\) \{ nativePosition\.capture\(\); player\.pause\(\) \}/.test(clipSelection) &&
+  clipSelection.indexOf('return@selectClip false') < clipSelection.indexOf('nativePosition.capture()'),
   'Only a different selection captures/pauses the old work; returning to the current video keeps playback intact');
 assert(videoSelection.includes('accessibilityReduceMotion') && kotlinVideoSelection.includes('rememberSkydownReduceMotion()'),
   'Selection light respects reduced motion');

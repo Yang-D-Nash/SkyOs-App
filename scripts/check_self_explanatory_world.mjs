@@ -16,9 +16,14 @@ for (const world of ['home', 'music', 'video', 'shop', 'intelligence', 'administ
   assert(appleIdentity.includes(`case .${world}: return`));
   assert(googleIdentity.includes(`SkydownAtmosphereWorld.${world[0].toUpperCase() + world.slice(1)} ->`));
 }
-assert(appleIdentity.includes('if role == .editorial') && appleIdentity.includes('kind: .horizon') &&
-  googleIdentity.includes('role == SkydownWorldHeaderRole.Editorial') && googleIdentity.includes('SkydownLottieCue.Horizon'),
-  'Only editorial headers get a finite entry cue; workspaces stay static');
+// Design 2026-12-03 ("clean, not prototype"): the room rule is a static neutral hairline on both platforms;
+// editorial entries get the longer, brighter rule, workspaces a quieter one. No colour gradient, no Lottie.
+assert(appleIdentity.includes('if role == .editorial') &&
+  googleIdentity.includes('role == SkydownWorldHeaderRole.Editorial'),
+  'Editorial and workspace headers keep distinct room rules');
+for (const source of [appleIdentity, googleIdentity])
+  assert(!/LottieAccent|LottieCue|LinearGradient\(colors: \[key|horizontalGradient\(listOf\(key/.test(source),
+    'Room rule stays a static neutral hairline, not an animated or brand-gradient stroke');
 for (const source of [appleIdentity, googleIdentity]) {
   assert(!/https?:|URLSession|Firebase|Firestore|Timer|Task\.sleep|delay\(|repeatForever|infiniteRepeatable/.test(source),
     'Wayfinding is local decoration, not IO, a loop or a startup delay');

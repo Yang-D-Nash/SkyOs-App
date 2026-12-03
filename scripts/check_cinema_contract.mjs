@@ -7,6 +7,7 @@ const tokens = ['imageBreathingRoom', 'accessibleBreathingRoom', 'topInk', 'midd
   'bottomInk', 'lightEdge',
   'openingMinHeight', 'openingAccessibleMinHeight', 'openingImageRoom', 'openingAccessibleImageRoom',
   'editorialTitleSize', 'worldPhotoHeight', 'worldPhotoAccessibleHeight',
+  'heroPhotoHeight', 'heroPhotoAccessibleHeight', 'heroImageRoom', 'heroAccessibleImageRoom', 'heroTitleSize',
   'photoTopFull', 'photoFadeStart', 'photoBottomClear', 'photoSideFull', 'photoInk', 'photoWorldLight',
   'photoVerticalAnchor', 'worldStagePadding', 'worldStageSpacing', 'worldLogoWidth', 'worldLogoHeight', 'horizonLength', 'horizonHeight',
   'portraitPhotoHeight', 'portraitPhotoAccessibleHeight', 'portraitReadingTop', 'portraitAccessibleReadingTop',
@@ -26,6 +27,12 @@ for (const mode of ['', 'Accessible']) {
     values.worldLogoHeight + 2 * values.worldStageSpacing;
   const photoClear = values[`worldPhoto${mode}Height`] * values.photoBottomClear;
   if (!(titleStart > photoClear)) throw new Error(`Photo must clear before the reading axis: ${mode || 'default'}`);
+}
+for (const mode of ['', 'Accessible']) {
+  const titleStart = values.worldStagePadding + values[`hero${mode}ImageRoom`] +
+    values.worldLogoHeight + 2 * values.worldStageSpacing;
+  if (!(titleStart > values[`heroPhoto${mode}Height`] * values.photoBottomClear))
+    throw new Error(`Hero photo must clear before the reading axis: ${mode || 'default'}`);
 }
 for (const file of ['Skydown App/Views/Music/VideoHubView.swift']) {
   if (!read(file).includes('cinematic: true')) throw new Error(`Missing cinema opt-in: ${file}`);
@@ -66,8 +73,9 @@ for (const file of ['Skydown App/Views/Home/HomeOpeningScene.swift',
 for (const file of ['Skydown App/Utilities/Design/SkydownWorldHeroStage.swift',
   'androidApp/src/main/java/com/nash/skyos/ui/component/SkydownWorldHeroStage.kt']) {
   const home = read(file);
-  for (const token of ['worldPhotoHeight', 'worldPhotoAccessibleHeight', 'worldStagePadding', 'worldStageSpacing',
-    'openingImageRoom', 'openingAccessibleImageRoom', 'worldLogoWidth', 'worldLogoHeight']) {
+  // Owner 03.12.: Welt-Hero größer und kinoreif → eigene Hero-Geometrie statt der Bühnenwerte.
+  for (const token of ['heroPhotoHeight', 'heroPhotoAccessibleHeight', 'worldStagePadding', 'worldStageSpacing',
+    'heroImageRoom', 'heroAccessibleImageRoom', 'worldLogoWidth', 'worldLogoHeight', 'heroTitleSize']) {
     if (!home.includes(`SkydownCinemaTokens.${token}`)) throw new Error(`Missing Home geometry ${token}: ${file}`);
   }
   if (!home.includes('SkydownWorldPhoto') || !home.includes('footer') || !home.includes('onSurface'))

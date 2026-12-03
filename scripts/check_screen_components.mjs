@@ -207,8 +207,6 @@ const files = new Map([
   ['androidApp/src/main/java/com/nash/skyos/ui/component/HomeReminderCaptureSheet.kt', 180],
   ['Skydown App/Views/Chat/DirectChatConnectionStatus.swift', 90],
   ['androidApp/src/main/java/com/nash/skyos/ui/component/DirectChatConnectionStatus.kt', 90],
-  ['Skydown App/Views/AI/AIWorkspaceModeButton.swift', 100],
-  ['androidApp/src/main/java/com/nash/skyos/ui/component/AiWorkspaceModeButton.kt', 110],
   ['androidApp/src/main/java/com/nash/skyos/ui/component/DirectChatComposer.kt', 120],
   ['Skydown App/Views/Shop/MerchCartAddFeedback.swift', 240],
   ['Skydown App/Views/Cart/SubView/CartSubmitBar.swift', 110],

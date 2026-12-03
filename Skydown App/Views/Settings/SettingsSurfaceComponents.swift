@@ -46,10 +46,22 @@ struct SettingsSectionCard<Content: View>: View {
     let colorScheme: ColorScheme
     @ViewBuilder let content: Content
 
+    // SKYDOWN Deep, Phase 7: Einstellungen ruhig – keine Box, Gruppen trennt eine an den Enden auslaufende Lichtlinie.
     var body: some View {
-        SkydownSectionCard(title: title, colorScheme: colorScheme) {
-            Divider()
+        VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingRelaxed) {
+            Text(title)
+                .font(AppTypography.sectionHeadline)
+                .foregroundStyle(AppColors.text(for: colorScheme))
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
             content
+        }
+        .padding(.top, SkydownLayout.stackSpacingRelaxed)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .overlay(alignment: .top) {
+            LinearGradient(colors: [.clear, AppColors.hairline(for: colorScheme), .clear],
+                startPoint: .leading, endPoint: .trailing)
+                .frame(height: 1).accessibilityHidden(true)
         }
     }
 }

@@ -12,6 +12,7 @@ struct ProfileView: View {
     @State private var galleryPage = 0
     @State private var pendingImagePickerTarget: ProfileImagePickerTarget?
     @State private var galleryPreviewTarget: ProfileGalleryPreviewTarget?
+    @Namespace private var galleryHeroNamespace
     @State private var pendingGalleryDeletion: ProfileGalleryItem?
     @State private var profileFeedback: ProfileFeedbackSignal?
     #if DEBUG
@@ -138,9 +139,8 @@ struct ProfileView: View {
             }
         }
         .fullScreenCover(item: $galleryPreviewTarget) { target in
-            ProfileGalleryMediaViewerSheet(
-                item: target.item
-            )
+            ProfileGalleryMediaViewerSheet(target: target)
+                .skydownHeroDestination(target.sourceID, in: galleryHeroNamespace)
         }
         .confirmationDialog(
             AppLocalized.text("profile.gallery.delete.confirm", fallback: "Bild aus der Galerie löschen?"),
@@ -336,20 +336,10 @@ struct ProfileView: View {
         let isUploadingImageFlow = isUploadingAvatar || isUploadingMedia
         let backdropURL = profileBackdropURL
         let photoHeight = dynamicTypeSize.isAccessibilitySize
-            ? SkydownCinemaTokens.worldPhotoAccessibleHeight : SkydownCinemaTokens.worldPhotoHeight
+            ? SkydownCinemaTokens.heroPhotoAccessibleHeight : SkydownCinemaTokens.heroPhotoHeight
 
         return VStack(spacing: 0) {
             ZStack(alignment: .top) {
-                if let backdropURL {
-                    SkydownWorldPhoto(
-                        colorScheme: colorScheme,
-                        world: .identity,
-                        imageURL: backdropURL.absoluteString,
-                        imageName: nil
-                    )
-                    .frame(height: photoHeight)
-                }
-
                 VStack(spacing: 0) {
                     if backdropURL != nil {
                         // Reserve through the transparent stop before any identity content begins.
@@ -381,9 +371,19 @@ struct ProfileView: View {
                             )
 
                             VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingMicro) {
-                                Text(viewModel.currentUser?.username ?? "Profil")
-                                    .font(AppTypography.sectionTitle)
-                                    .fixedSize(horizontal: false, vertical: true)
+                                // Name nie zerstückeln: größte Bodoni-Stufe, die in eine Zeile passt (wie Künstlerseite).
+                                ViewThatFits(in: .horizontal) {
+                                    if backdropURL != nil && !dynamicTypeSize.isAccessibilitySize {
+                                        ForEach(ArtistHeroNameSizes.steps, id: \.self) { size in
+                                            Text(viewModel.currentUser?.username ?? "Profil")
+                                                .font(AppTypography.cinemaEntryTitle(size: size))
+                                                .lineLimit(1).fixedSize(horizontal: true, vertical: false)
+                                        }
+                                    }
+                                    Text(viewModel.currentUser?.username ?? "Profil")
+                                        .font(AppTypography.sectionTitle)
+                                        .fixedSize(horizontal: false, vertical: true)
+                                }
                                     .accessibilityAddTraits(.isHeader)
                                     .foregroundColor(AppColors.text(for: colorScheme))
 
@@ -435,6 +435,17 @@ struct ProfileView: View {
                     }
                     .padding(SkydownCinemaTokens.worldStagePadding)
                     .frame(maxWidth: .infinity, alignment: .leading)
+                }
+            }
+            // Fix Hänger: Das randlose Foto liegt im Hintergrund (wie Künstlerseite) und nimmt nicht am Layout teil –
+            // `containerRelativeFrame` im ZStack-Layout konnte eine Layout-Schleife auslösen.
+            .background(alignment: .top) {
+                if let backdropURL {
+                    SkydownWorldPhoto(colorScheme: colorScheme, world: .identity,
+                        imageURL: backdropURL.absoluteString, imageName: nil)
+                        .frame(height: photoHeight)
+                        .containerRelativeFrame(.horizontal)
+                        .allowsHitTesting(false)
                 }
             }
             if viewModel.canEditCurrentProfile {
@@ -513,13 +524,15 @@ struct ProfileView: View {
                             colorScheme: colorScheme,
                             canDelete: viewModel.canEditCurrentProfile,
                             onOpen: {
-                                galleryPreviewTarget = ProfileGalleryPreviewTarget(item: item)
+                                if item.id != nil { SkydownHeroFeedback.open() }
+                                galleryPreviewTarget = ProfileGalleryPreviewTarget(item: item, gallery: viewModel.filteredItems)
                             }
                         ) {
                             pendingGalleryDeletion = item
                         }
                     }
                 }
+                .skydownHeroScope(galleryHeroNamespace)
                 if galleryPageCount > 1 {
                     SkydownPageControls(page: $galleryPage, pageCount: galleryPageCount)
                 }
@@ -756,7 +769,7 @@ struct ProfileView: View {
                 SkydownToggleRow(
                     title: localized("profile.ai_toggle.title", "Allow AI data sharing"),
                     isOn: $viewModel.aiAccessEnabledDraft, colorScheme: colorScheme,
-                    subtitle: localized("profile.ai_toggle.subtitle", "On sends AI prompts, optional attachments, recent context, account ID, usage metadata and outputs to Google Gemini through Firebase AI Logic or Vertex AI. Off blocks Bot, Visuals and Agent.")
+                    subtitle: localized("profile.ai_toggle.subtitle", "On sends AI prompts, optional attachments, recent context, account ID, usage metadata and outputs to changing AI providers through the 22kydwn AI gateway (including Google Gemini, NVIDIA, Mistral, Groq, Cloudflare, OpenRouter, Zhipu). Off blocks Bot, Visuals and Agent.")
                 )
             }
             .disabled(viewModel.isSavingProfile)

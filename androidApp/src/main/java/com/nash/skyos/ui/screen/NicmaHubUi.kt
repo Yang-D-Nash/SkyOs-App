@@ -135,15 +135,11 @@ fun NicmaProfileSelectorRow(
             Column(verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingMicro)) {
                 nicmaProfileOptions.forEach { profile ->
                     val selected = profile.equals(selectedProfile, ignoreCase = true)
-                    OutlinedButton(onClick = { if (!selected && enabled) onSelectProfile(profile) }, enabled = enabled,
-                        colors = ButtonDefaults.outlinedButtonColors(contentColor = scheme.onSurface),
-                        border = BorderStroke(if (selected) 2.dp else 1.dp, scheme.tertiary.copy(alpha = if (selected) 0.65f else 0.12f)),
-                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).semantics { this.selected = selected }
-                            .testTag("nicma.profile.${profile.replace(" ", "_").lowercase()}")) {
-                        Text(stringResource(if (profile == nicmaProfileMusic) R.string.home_utility_music else R.string.music_hub_studio_title),
-                            modifier = Modifier.weight(1f))
-                        if (selected) Icon(Icons.Default.CheckCircle, contentDescription = null)
-                    }
+                    // SKYDOWN Deep: kantenlose Auswahlzeile statt umrandetem Button (iOS: `SkydownChoiceCard`).
+                    com.nash.skyos.ui.component.SkydownChoiceRow(
+                        title = stringResource(if (profile == nicmaProfileMusic) R.string.home_utility_music else R.string.music_hub_studio_title),
+                        selected = selected, enabled = enabled, onSelect = { if (!selected && enabled) onSelectProfile(profile) },
+                        modifier = Modifier.testTag("nicma.profile.${profile.replace(" ", "_").lowercase()}"))
                 }
             }
         } else {

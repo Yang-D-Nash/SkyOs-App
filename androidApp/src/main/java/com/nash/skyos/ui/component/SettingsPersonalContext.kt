@@ -1,5 +1,6 @@
 package com.nash.skyos.ui.component
 
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -31,8 +32,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import com.nash.skyos.R
+import com.nash.skyos.ui.theme.SkydownBodyCaptionTextStyle
+import com.nash.skyos.ui.theme.SkydownSectionTitleTextStyle
 
 private val SettingsPersonalArea.titleResource get() = when (this) {
     SettingsPersonalArea.Profile -> R.string.settings_personal_profile
@@ -63,8 +67,16 @@ fun settingsPersonalTitle(selection: SettingsPersonalArea): String = stringResou
 @Composable
 fun SettingsPersonalMenu(selection: SettingsPersonalArea, contextKey: Long, onSelect: (SettingsPersonalArea) -> Unit) {
     var expanded by remember(selection, contextKey) { mutableStateOf(false) }
+    val menuInteraction = remember { MutableInteractionSource() }
+    val currentArea = settingsPersonalTitle(selection)
     Box {
-        IconButton(onClick = { expanded = true }, modifier = Modifier.testTag("settings.personal.choose")) {
+        IconButton(
+            onClick = { expanded = true },
+            interactionSource = menuInteraction,
+            modifier = Modifier.skydownPressable(menuInteraction)
+                .testTag("settings.personal.choose")
+                .semantics { stateDescription = currentArea },
+        ) {
             Icon(Icons.Default.GridView, stringResource(R.string.settings_personal_choose))
         }
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
@@ -80,13 +92,13 @@ fun SettingsPersonalMenu(selection: SettingsPersonalArea, contextKey: Long, onSe
 
 @Composable
 fun SettingsPersonalContextHeader(selection: SettingsPersonalArea) {
-    Row(Modifier.fillMaxWidth().padding(vertical = 8.dp).testTag("settings.personal.context"),
-        horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+    Row(Modifier.fillMaxWidth().padding(vertical = SkydownUiTokens.stackSpacingMicro).testTag("settings.personal.context"),
+        horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingCompact)) {
         Icon(selection.icon, null, Modifier.size(21.dp), tint = MaterialTheme.colorScheme.primary)
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(stringResource(selection.titleResource), style = MaterialTheme.typography.titleMedium,
+            Text(stringResource(selection.titleResource), style = SkydownSectionTitleTextStyle,
                 modifier = Modifier.semantics { heading() })
-            Text(stringResource(selection.contextResource), style = MaterialTheme.typography.bodySmall,
+            Text(stringResource(selection.contextResource), style = SkydownBodyCaptionTextStyle,
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }

@@ -6,63 +6,81 @@ import Combine
 final class GuidedToolsTour: ObservableObject {
     static let shared = GuidedToolsTour()
     static let requested = Notification.Name("skydown.guidedToolsTour")
+    /// Phase 9: drei Übungen im einen KI-Chat (Fragen, Bilder, Aufgaben), danach der Abschluss.
+    static let practiceSteps = 3
+    static let doneStep = practiceSteps
     @Published var step = -1
     @Published var session = 0
     func start() { session += 1; step = 0; NotificationCenter.default.post(name: Self.requested, object: nil) }
     func tapped(_ target: Int) { if step == target { step += 1 } }
 }
 
+/// SKYDOWN Deep: kantenlos – kein Kasten, Text liegt auf der Welt; Fortschritt als federnder Lichtstrich.
 struct GuidedToolsCoach: View {
     @ObservedObject private var tour = GuidedToolsTour.shared
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     private let instructions = [
-        "Tippe auf das umrandete Core AI. Hier stellst du Fragen.",
-        "Tippe auf den umrandeten Agent. Hier planst du Aufgaben mit mehreren Schritten.",
-        "Tippe auf den umrandeten Workflow-Einstieg. Hier organisierst du Abläufe.",
-        "Fülle Frage und Antwortformat aus. Du kannst auch ein Beispiel einsetzen.",
-        "Beschreibe dein Ziel und was der Agent beachten soll.",
-        "Gib dem Ablauf einen Namen. Schreibe mindestens zwei Schritte untereinander.",
-        "Es wurde nichts gesendet oder ausgeführt. Deine Übungsdaten werden beim Verlassen verworfen."
+        "Schreib einfach, was du wissen willst. Der Chip über dem Feld zeigt, was die KI daraus macht.",
+        "Beginne mit „Mach ein Bild von …“. Der Chip wechselt dann auf „Bild erstellen“.",
+        "Schreib „Erinnere mich …“ oder „Neue Aufgabe …“. Im echten Chat öffnet sich dann der Agent.",
+        "Alles läuft in einem Chat. Automationen findest du unter „Ideen zum Start“, sobald der Chat leer ist."
     ]
-    private let titles = ["KI entdecken", "Agent entdecken", "Workflows entdecken", "KI ausprobieren", "Agent ausprobieren", "Workflow ausprobieren", "Tour abgeschlossen"]
+    private let titles = ["Fragen", "Bilder", "Aufgaben", "Tour abgeschlossen"]
+    private var accent: Color { AppColors.accent(for: colorScheme) }
+
     var body: some View {
-        if (0...6).contains(tour.step) {
-            VStack(alignment: .leading, spacing: 8) {
-                HStack(spacing: 8) {
-                    SkydownLottieAccent(kind: tour.step == 6 ? .confirmation : .guidance,
-                        tint: AppColors.accent(for: colorScheme))
+        let done = GuidedToolsTour.doneStep
+        if (0...done).contains(tour.step) {
+            VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingCompact) {
+                HStack(spacing: SkydownLayout.stackSpacingSnug) {
+                    SkydownLottieAccent(kind: tour.step == GuidedToolsTour.doneStep ? .confirmation : .guidance,
+                        tint: accent)
                         .frame(width: 24, height: 24).id("\(tour.session):\(tour.step)")
-                    Text(tour.step == 6 ? titles[6] : "\(tour.step + 1)/6 · \(titles[tour.step])")
-                        .font(.headline).accessibilityAddTraits(.isHeader)
-                    Spacer(minLength: 4)
-                    Button { tour.step = -1 } label: { Image(systemName: "xmark") }
-                        .frame(minWidth: 44, minHeight: 44).accessibilityLabel("Tour beenden")
-                }
-                ProgressView(value: Double(min(tour.step + 1, 6)), total: 6)
-                ScrollView {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(instructions[tour.step])
-                        Text(tour.step < 3 ? "Gesperrt? Überspringen ist möglich und schaltet nichts frei." : "Nur eine Übung – kein Senden und keine Ausführung.")
-                            .font(.caption).foregroundStyle(.secondary)
-                    }.frame(maxWidth: .infinity, alignment: .leading)
-                }.id(tour.step).frame(maxHeight: 84)
-                HStack {
-                    if (4...6).contains(tour.step) {
-                        Button { tour.step -= 1 } label: { Image(systemName: "chevron.backward") }
-                            .frame(minWidth: 44, minHeight: 44).accessibilityLabel("Vorherige Übung")
+                    VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingHairline) {
+                        Text(tour.step == done ? "App-Tour" : "App-Tour · \(tour.step + 1) von \(done)")
+                            .font(AppTypography.sectionEyebrow).textCase(.uppercase)
+                            .foregroundStyle(AppColors.secondaryText(for: colorScheme)).lineLimit(1)
+                        Text(titles[tour.step])
+                            .font(AppTypography.sectionHeadline).foregroundStyle(AppColors.text(for: colorScheme))
+                            .lineLimit(1).minimumScaleFactor(0.85).accessibilityAddTraits(.isHeader)
                     }
                     Spacer(minLength: 4)
-                    if tour.step < 6 {
-                        Button("Überspringen") { tour.step += 1 }.frame(minHeight: 44)
-                    } else {
-                        Button("Fertig") { tour.step = -1 }.frame(minHeight: 44)
+                    Button { tour.step = -1 } label: {
+                        Image(systemName: "xmark").font(.subheadline.weight(.semibold))
+                            .foregroundStyle(AppColors.secondaryText(for: colorScheme))
+                            .frame(width: 44, height: 44).contentShape(Circle())
+                    }
+                    .buttonStyle(SkydownTactileButtonStyle()).accessibilityLabel("Tour beenden")
+                }
+                TourProgressLine(value: CGFloat(min(tour.step + 1, done)) / CGFloat(done))
+                Text(instructions[tour.step])
+                    .font(AppTypography.body).foregroundStyle(AppColors.text(for: colorScheme))
+                    .fixedSize(horizontal: false, vertical: true)
+                    .id(tour.step).transition(.opacity)
+                Text("Nur eine Übung – nichts wird gesendet oder ausgeführt.")
+                    .font(.caption).foregroundStyle(AppColors.secondaryText(for: colorScheme)).lineLimit(1).minimumScaleFactor(0.85)
+                HStack(spacing: SkydownLayout.stackSpacingCompact) {
+                    if tour.step > 0 {
+                        SkydownBrandActionButton(title: "", systemImage: "chevron.backward", accent: accent,
+                            colorScheme: colorScheme, role: .muted, expandToFullWidth: false) { tour.step -= 1 }
+                            .accessibilityLabel("Vorherige Übung")
+                    }
+                    Spacer(minLength: 4)
+                    SkydownBrandActionButton(title: tour.step < done ? "Überspringen" : "Fertig", accent: accent,
+                        colorScheme: colorScheme, role: tour.step < done ? .muted : .primary,
+                        font: .subheadline.weight(.semibold), expandToFullWidth: false) {
+                        if tour.step < done { tour.step += 1 } else { tour.step = -1 }
                     }
                 }
-            }.padding(12).frame(maxWidth: .infinity, alignment: .leading)
-                .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16))
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .animation(reduceMotion ? nil : .spring(response: 0.42, dampingFraction: 0.86), value: tour.step)
+            .accessibilityIdentifier("tour.coach")
         } else {
-            Button { tour.start() } label: { Label("Tour & Eingaben üben", systemImage: "questionmark.circle") }
-                .frame(minHeight: 44)
+            SkydownBrandActionButton(title: "Den KI-Chat üben", systemImage: "questionmark.circle", accent: accent,
+                colorScheme: colorScheme, role: .muted, font: .subheadline.weight(.semibold), expandToFullWidth: false) { tour.start() }
+                .accessibilityIdentifier("tour.start")
         }
     }
 }

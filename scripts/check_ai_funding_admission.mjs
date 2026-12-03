@@ -13,7 +13,13 @@ assert(!root.includes('await reserveTextRoute('), 'no second independent text re
 assert(root.includes('prepareAiFundingAdmission({transaction,firestore:admin.firestore()'));
 assert(root.includes('fundingEnabled:process.env.AI_REVENUE_FUNDING_ENABLED === "true"'));
 assert(root.includes('paidPolicyEnabled:process.env.AI_PAID_POLICY_V1_ENABLED === "true"'));
-assert(root.includes('boundedTextRoute: true,'));
+// The Vertex route always reserves the shared text budget; only the zero-cost FreeLLMAPI route skips it (owner decision 2026-12-03).
+assert(root.includes('boundedTextRoute: !freeLlmActive,') &&
+  root.includes('estimatedCostMicros: freeLlmActive ? 0 : TEXT_ROUTE_RESERVATION,'),
+  'Vertex text keeps its bounded reservation; only the free gateway is exempt');
+// Agent (owner decision 2026-12-03): zero reservation only on the FreeLLMAPI route; Grok/Gemini keep their estimate.
+assert(root.includes('estimatedCostMicros: freeLlmAgentActive ? 0 : (agentInput.executeAutomation ? 260_000 : 110_000),'),
+  'paid agent routes keep their cost estimate; only the free gateway is exempt');
 assert(root.indexOf('paidBudget.commit();') < root.indexOf('transaction.set(usageRef, {'));
 assert(root.includes('if (!paidBudget.revenueFunded) transaction.set(burnGuardRef, {'));
 const admission = read('functions/src/security/ai-funding-admission.js');

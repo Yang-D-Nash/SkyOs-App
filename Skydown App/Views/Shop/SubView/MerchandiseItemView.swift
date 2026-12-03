@@ -16,13 +16,19 @@ struct MerchandiseItemView: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var selectedImageIndex = 0
     @State private var showingFullscreenGallery = false
+    /// Katalogliste: Produkt als großes Plakat über die volle Breite statt Daumennagel (Owner 03.12. „premium“).
+    @State private var posterWidth: CGFloat = 320
+    /// Alle Katalogzeilen sind Plakate; die alten Größenstufen bleiben nur als Rückfall erhalten.
+    private var usesPoster: Bool { true }
     private var imageWidth: CGFloat {
+        if usesPoster { return max(posterWidth, 1) }
         if dynamicTypeSize.isAccessibilitySize { return 180 }
         if shelfSpotlight { return 132 }
         if shelfSettled { return 108 }
         return 112
     }
     private var imageHeight: CGFloat {
+        if usesPoster { return max(posterWidth, 1) * 1.05 }
         if dynamicTypeSize.isAccessibilitySize { return 200 }
         if shelfSpotlight { return 168 }
         if shelfSettled { return 128 }
@@ -50,7 +56,7 @@ struct MerchandiseItemView: View {
     }
 
     var body: some View {
-        let layout = dynamicTypeSize.isAccessibilitySize
+        let layout = dynamicTypeSize.isAccessibilitySize || usesPoster
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: SkydownLayout.stackSpacingComfortable))
             : AnyLayout(HStackLayout(alignment: .top, spacing: rowHSpacing))
         return layout {
@@ -60,7 +66,7 @@ struct MerchandiseItemView: View {
                 badgeStrip
 
                 Text(item.name)
-                    .font(AppTypography.listTitle)
+                    .font(usesPoster ? AppTypography.cinemaEntryTitle(size: 28) : AppTypography.listTitle)
                     .foregroundColor(AppColors.text(for: colorScheme))
                     .fixedSize(horizontal: false, vertical: true)
 
@@ -93,6 +99,7 @@ struct MerchandiseItemView: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { posterWidth = $0 }
         .fullScreenCover(isPresented: $showingFullscreenGallery) {
             NavigationStack {
                 MerchandiseFullscreenGalleryView(
@@ -141,11 +148,7 @@ struct MerchandiseItemView: View {
             }
             .tabViewStyle(.page(indexDisplayMode: .never))
             .frame(width: imageWidth, height: imageHeight)
-            .clipShape(RoundedRectangle(cornerRadius: imageCorner, style: .continuous))
-            .overlay(
-                RoundedRectangle(cornerRadius: imageCorner, style: .continuous)
-                    .stroke(AppColors.accent(for: colorScheme).opacity(0.12), lineWidth: 1)
-            )
+            .clipShape(RoundedRectangle(cornerRadius: usesPoster ? SkydownLayout.cardCornerRadius : imageCorner, style: .continuous))
 
             if safeImageURLs.count > 1 {
                 HStack(spacing: SkydownLayout.stackSpacingNano) {
@@ -187,7 +190,8 @@ struct MerchandiseItemView: View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: SkydownLayout.stackSpacingMicro) {
                 MerchInfoBadge(
-                    text: item.available ? "Drop live" : "Sold out",
+                    text: item.available ? AppLocalized.text("shop.badge.live", fallback: "Live")
+                        : AppLocalized.text("shop.badge.sold_out", fallback: "Sold out"),
                     colorScheme: colorScheme,
                     isAccent: item.available,
                     featured: item.featured
@@ -201,7 +205,7 @@ struct MerchandiseItemView: View {
                 }
                 if safeImageURLs.count > 1 {
                     MerchInfoBadge(
-                        text: "\(safeImageURLs.count) Bilder",
+                        text: String(format: AppLocalized.text("shop.badge.images", fallback: "%d images"), safeImageURLs.count),
                         colorScheme: colorScheme,
                         isAccent: false
                     )
@@ -242,8 +246,10 @@ private struct MerchCatalogThumbImage: View {
                         image
                             .resizable()
                             .aspectRatio(contentMode: .fit)
+                            .padding(height > 200 ? 20 : 0)
                             .frame(width: width, height: height)
-                            .background(AppColors.secondaryBackground(for: colorScheme))
+                            // Studio-Matte: Produktfotos sind auf Weiß fotografiert; Weiß dahinter vermeidet eine Kante im Bild.
+                            .background(Color.white)
                             .clipped()
                     case .failure:
                         thumbPlaceholder

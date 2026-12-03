@@ -17,11 +17,8 @@ import androidx.compose.material.icons.filled.NotificationsNone
 import androidx.compose.material.icons.filled.ShoppingBag
 import androidx.compose.material.icons.filled.Inventory2
 import androidx.compose.material.icons.filled.Public
-import androidx.compose.material.icons.filled.CenterFocusStrong
-import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material.icons.filled.CheckCircleOutline
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -30,6 +27,28 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.height
+import androidx.compose.material.icons.filled.Bolt
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.semantics.progressBarRangeInfo
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
+import com.nash.skyos.ui.component.rememberSkydownReduceMotion
 
 /** Bundled vector cues only; no network media or execution. */
 internal fun quickStartReadingPage(proposed: Int, count: Int): Int =
@@ -54,20 +73,19 @@ fun TourTopicIcon(topic: String) {
     }
 }
 
+/** SKYDOWN Deep: kantenlos – Zeilen liegen auf der Welt, keine Fläche (iOS gleich). */
 @Composable
 fun TourPracticePreview() {
     val stages = listOf(
-        Icons.Default.CenterFocusStrong to "Orientieren · markierte Bereiche finden",
-        Icons.Default.Edit to "Ausprobieren · eigene Beispiele eingeben",
-        Icons.Default.CheckCircleOutline to "Abschließen · ohne etwas zu senden",
+        Icons.Default.ChatBubbleOutline to "Fragen · der Chip zeigt den erkannten Weg",
+        Icons.Default.AutoAwesome to "Bilder · „Mach ein Bild von …“",
+        Icons.Default.Bolt to "Aufgaben · Erinnerungen über den Agent",
     )
-    Surface(shape = RoundedCornerShape(16.dp), tonalElevation = 2.dp) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            stages.forEach { (icon, text) ->
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Icon(icon, contentDescription = null, modifier = Modifier.size(24.dp))
-                    Text(text, style = MaterialTheme.typography.bodyMedium)
-                }
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        stages.forEach { (icon, text) ->
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                Icon(icon, contentDescription = null, modifier = Modifier.size(22.dp), tint = MaterialTheme.colorScheme.primary)
+                Text(text, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
     }
@@ -75,10 +93,32 @@ fun TourPracticePreview() {
 
 @Composable
 fun TourReadingMode() {
-    Surface(shape = RoundedCornerShape(12.dp), tonalElevation = 2.dp) {
-        Row(Modifier.fillMaxWidth().padding(12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.AutoMirrored.Filled.MenuBook, contentDescription = null, modifier = Modifier.size(24.dp))
-            Text("Nachlesen · keine Ausführung", style = MaterialTheme.typography.titleSmall)
-        }
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+        Icon(Icons.AutoMirrored.Filled.MenuBook, contentDescription = null, modifier = Modifier.size(20.dp),
+            tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text("Nachlesen · keine Ausführung", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+/** Lichtstrich statt System-Fortschritt: läuft an beiden Enden weich aus, der gefüllte Teil federt mit (iOS `TourProgressLine`). */
+@Composable
+fun TourProgressLine(value: Float, modifier: Modifier = Modifier) {
+    val accent = MaterialTheme.colorScheme.primary
+    val muted = MaterialTheme.colorScheme.onSurfaceVariant
+    val reduceMotion = rememberSkydownReduceMotion()
+    val progress by animateFloatAsState(value.coerceIn(0f, 1f),
+        if (reduceMotion) snap() else spring(dampingRatio = 0.86f, stiffness = Spring.StiffnessMediumLow), label = "tourProgress")
+    Box(
+        modifier.fillMaxWidth().height(3.dp).graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+            .drawWithContent {
+                drawContent()
+                drawRect(Brush.horizontalGradient(0f to Color.Transparent, 0.04f to Color.Black, 0.96f to Color.Black, 1f to Color.Transparent),
+                    blendMode = BlendMode.DstIn)
+            }
+            .semantics { progressBarRangeInfo = ProgressBarRangeInfo(progress, 0f..1f) },
+    ) {
+        Box(Modifier.matchParentSize().clip(RoundedCornerShape(50)).background(muted.copy(alpha = 0.14f)))
+        Box(Modifier.fillMaxWidth(progress).fillMaxHeight().clip(RoundedCornerShape(50))
+            .background(Brush.horizontalGradient(listOf(accent.copy(alpha = 0.35f), accent))))
     }
 }

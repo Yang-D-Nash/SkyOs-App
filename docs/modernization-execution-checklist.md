@@ -2717,3 +2717,308 @@ Aktuelles Paket: verbleibende Release-Risiken schrittweise schließen. Bestell-/
 
 - [x] Zwei native Paketeinstiege und paketgebundener Serververtrag im Quellcode ergänzt; keine Migration bestehender Anfragen. [Handbuch-Nachtrag](handbooks/produktionspakete-nachtrag-2026-12-02.md).
 - [ ] Native Builds, genaue Schriften und visuelle Parität, Emulator-/Geräteabnahme, PDF-Export und getrennte Rolloutfreigabe stehen aus.
+
+### SKYDOWN Deep – Schritt 4: Intro clean und Hero-Plätze (2026-12-03)
+- [x] Intro beruhigt: zentrierte Marke, einmaliger Aufstieg, ein Lichtkegel, Horizontlinie; keine Strahlen, kein Nebel, kein Schatten (iOS + Android).
+- [x] Gemeinsamer Hero-Platz in `SkydownWorldSectionHeader` (iOS + Android): Keylight der jeweiligen Welt, Sucher-Ecken, Inhalt unten bündig, Mindesthöhe 200 bzw. 136 im Workspace; `SkydownScreenHeading` nutzt ihn ebenfalls.
+- [x] KI-Tab ausgeloggt und KI gesperrt: statt gefüllter Karte ein eigener Hero-Platz (Welt Intelligence) mit dem Aufruf als Fußzeile.
+- [x] Nachweis: statische Checks grün bis auf die 5 bekannten roten (apple_sandbox_client, apple_sandbox_signed_artifact, experience_scenes, skydown_lottie_assets, video_catalog_alias_search); Android `:androidApp:compileDebugKotlin` grün (Nutzer, 03.12. morgens); iOS-Run im Simulator, KI-Hero sichtbar geprüft.
+- [ ] Android-Kompilierung nach der KI-Hero-Umstellung steht noch aus.
+
+### KI-Chat über FreeLLMAPI (2026-12-03, lokal, nicht deployed)
+- [x] `functions/src/security/freellmapi-text-transport.js`: OpenAI-kompatibler Aufruf `/v1/chat/completions` (model `auto`), Streaming per SSE, 45 s Timeout, max. 1024 Ausgabe-Tokens, keine Provider-Antworttexte in Fehlern/Logs.
+- [x] `generateAiText` nutzt FreeLLMAPI, sobald `FREELLMAPI_BASE_URL` (Param, https) und Secret `FREELLMAPI_API_KEY` gesetzt sind; sonst unverändert Vertex/Gemini.
+- [x] Nachweis: `node --check functions/index.js`, Transport-Smoke mit gemocktem fetch (JSON, SSE, HTTP 429); statische Checks ohne neue Rotwerte. Keine Testsuite, kein Deploy, kein Secret gesetzt.
+- [x] Owner-Entscheidung 03.12. (geändert): Ist FreeLLMAPI konfiguriert, laufen ALLE Bot-Chats darüber (Staff-Sperre entfernt). Vorgabe: Das Gateway darf nicht an Google AI Studio routen (Gemini-API-Bedingungen: im EWR nur Paid Services für App-Nutzer).
+- [x] Einwilligungs-/Datenschutztexte angepasst (52 Stellen: 11 iOS-Lokalisierungen, Swift-Fallbacks, 11 Android-`strings.xml`, `site/privacy.html`, `docs/legal/privacy.md`, `docs/legal/AI_USAGE_NOTICE.md`): wechselnde KI-Anbieter über das 22kydwn-Gateway, namentlich Google Gemini, NVIDIA, Mistral, Groq, Cloudflare, OpenRouter, Zhipu. iOS-Build in Xcode erfolgreich; Android-XML gültig.
+- [ ] Offen: Android-Kompilierung; neue App-Version mit dem angepassten Einwilligungstext zügig veröffentlichen (Functions sind bereits live).
+- [x] Tailscale Funnel läuft (Port 8443 → 127.0.0.1:31415); `functions/.env` (gitignored) enthält `FREELLMAPI_BASE_URL`.
+- [x] Nutzer hat am 03.12. ~09:58 `generateAiText` und `generateAiVisual` deployed (us-central1, Node 22, 2nd Gen); `.env` geladen, Secret-Zugriff für das Compute-Service-Konto gewährt. Live-Test in der App steht aus.
+- [x] Owner-Entscheidung 03.12.: Der kostenlose FreeLLMAPI-Weg reserviert kein Vertex-Textbudget (`boundedTextRoute: !freeLlmActive`, Kosten 0); Vertex behält die 2-€-Bremse. Nutzer-Tageslimits, Burst-Limit und Plan-Regeln (google_vertex) gelten weiter. `check_ai_funding_admission.mjs` entsprechend angepasst und grün.
+- [ ] Offen: KI-Einwilligung nennt nur Google Gemini und muss für Google AI Studio/xAI angepasst werden. Mit `AI_REVENUE_FUNDING_ENABLED=true` würde der FreeLLMAPI-Weg als unbepreist abgelehnt.
+- [x] Bilder über FreeLLMAPI (03.12., lokal): `functions/src/security/freellmapi-image-transport.js` (`/v1/images/generations`, model `auto`, b64 oder https-URL, max. 8 MB). `generateAiVisual` nutzt das Gateway, wenn konfiguriert: Kosten 0, kein bezahlter Vertex-Fallback; Nutzer-Kontingente bleiben. Smoke mit gemocktem fetch (b64, URL, 503, leer, http-URL abgelehnt); statische Checks ohne neue Rotwerte.
+- [x] Secret `FREELLMAPI_API_KEY` vom Nutzer gesetzt (Version 1) → Projekt läuft auf Blaze.
+
+### KI-Agent über FreeLLMAPI (2026-12-03, deployed)
+- [x] Befund: Der Agent-Tab meldete „Agent braucht Aufmerksamkeit / kurz pausiert“. `skydownAgent` lief weiter über Grok (`grok-2-latest`, xAI) mit 110.000–260.000 Mikro-€ Reservierung und Gemini-Fallback; der Fehler kam als `internal` und wird in der App als „kurz pausiert“ angezeigt. Kill-Switches (`adminConfig/aiRuntime` → `bot.killSwitchEnabled`, `bot.agentCore.killSwitch`) stehen auf `false`; Remote Config `ai_enabled = true`.
+- [x] `functions/src/security/freellmapi-text-transport.js`: optionaler Chat-Eingang `messages` (system/user/assistant, max. 48.000 Bytes); der bisherige `prompt`-Weg bleibt unverändert.
+- [x] Neues Modul `functions/src/security/freellmapi-agent-route.js`: kürzt die ältesten Verlaufsrunden auf das Budget (die aktuelle Frage bleibt immer), max. 1024 Tokens, Temperatur 0,65, 2 Versuche.
+- [x] `skydownAgent`: Secret `FREELLMAPI_API_KEY` ergänzt. Ist das Gateway konfiguriert und der Anbieter nicht Manus, antwortet der Agent über FreeLLMAPI. Kosten 0, kein bezahlter Grok/Gemini-Fallback (Owner-Entscheidung 03.12.); scheitert er, kommt `unavailable` („gerade nicht erreichbar“). Manus mit eigenem Key bleibt auf seinem Weg. Nutzer-Kontingente, Burst-Limit und Plan-Regeln bleiben bestehen.
+- [x] `check_ai_funding_admission.mjs` hält fest: Nur der FreeLLMAPI-Agentweg ist kostenfrei, Grok/Gemini behalten ihre Schätzung.
+- [x] Nachweis: `node --check` (index.js, beide Module), Smoke mit gemockter Erzeugung (Kürzung, Retry nach 429, sauberer Abbruch); statische Checks ohne neue Rotwerte (die 5 bekannten bleiben rot). Keine Testsuite, kein Deploy, kein Commit.
+- [x] Nutzer hat am 03.12. ~11:05 `skydownAgent` deployed (us-central1, Node 22, 2nd Gen, „Successful update operation“).
+- [ ] Offen: Live-Test im Agent-Tab.
+- [ ] Offen: Antworten mit Werkzeugaufruf bzw. Automationen laufen weiter über die bestehenden Activepieces/n8n-Wege; die Modellqualität bei `auto` (Reasoning-Modelle schreiben teils Denktext in `content`) ist nicht abgenommen.
+
+### SKYDOWN Deep – Performance Bildschirmwechsel (2026-12-03)
+- [x] Befund: Bildschirmwechsel ruckeln auf dem iPhone. Der gemeinsame Raum-Hintergrund `SkydownAtmosphereBackdrop` (59 Verwendungen) legt Canvas-Licht, vollflächiges Film-Korn mit `.blendMode(.overlay)` (seit Checkpoint 4f154153) und Scrim übereinander; das wurde bei jedem Übergang live über den ganzen Bildschirm neu gemischt.
+- [x] iOS: `.drawingGroup()` auf dem Backdrop fasst die Ebenen in eine GPU-Textur zusammen; Aussehen unverändert. Android zeichnet Licht und Korn bereits in einem Canvas, dort keine Änderung.
+- [x] iOS-Build per Xcode Run auf „iPhone von Yang D. Nash“ erfolgreich.
+- [ ] Offen: Abnahme durch den Nutzer auf dem Gerät (Debug-Build mit Debugger ist grundsätzlich langsamer; echte Messung mit Release-Konfiguration bzw. Instruments).
+
+### SKYDOWN Deep – Kino-Titel-Intro und neutrale Linien (2026-12-03)
+- [x] Owner-Entscheidung 03.12.: Intro im Stil „Kino-Titel“; Design „clean, nicht Prototyp“, der bunte Strich soll weg. Stabilität geht parallel vor.
+- [x] Neues Modul `SkydownTitleReveal` (iOS `Utilities/Design/SkydownTitleReveal.swift`, Android `component/SkydownTitleReveal.kt`, gleiche Werte): ein linearer Fortschritt über 2,2 s steuert alle Phasen. Ablauf: Schleier hebt sich, Logo wird von links mit weicher Kante und schmalem Lichtband freigelegt, Kamera setzt sich (1,035 → 1), neutrale Haarlinie, Slogan, Letterbox-Balken öffnen sich. Keine Timer, kein `delay`, keine Schleifen; bei Reduce Motion sofort das Endbild.
+- [x] `SkydownOpeningStage` und `LaunchArrivalView`/`LaunchArrivalScreen` nutzen das Modul. Das Licht hinter dem Logo ist jetzt neutral (Wolkenweiß statt Markenfarbe). Der Nachthimmel der Ankunft ist auf iOS per `.drawingGroup()` eine statische Textur.
+- [x] „Bunter Strich“ ersetzt: `SkydownCinemaHorizon` (19 Verwendungen) ist eine neutrale 1-pt-Haarlinie, auf Wunsch zentriert. Die Raum-Linie im Abschnittskopf (`SkydownWorldEntryLight`) ist statisch und neutral statt Lottie bzw. Farbverlauf. iOS und Android gleich.
+- [x] `check_self_explanatory_world.mjs` an die Entscheidung angepasst (statische neutrale Linie statt Lottie-Horizont).
+- [x] Nachweis: iOS-Build per Xcode Run auf „iPhone von Yang D. Nash“ erfolgreich; statische Checks ohne neue Rotwerte (die 5 bekannten bleiben rot, `check_device_free_quality` ruft zwei davon auf).
+- [ ] Offen: Android-Kompilierung durch den Nutzer; Sichtabnahme des Intros auf dem Gerät.
+
+### SKYDOWN Deep – Interaktion, Tab-Leiste und ruhige Karten (2026-12-03)
+- [x] Nutzer-Feedback 03.12.: Buttons reagieren kaum sichtbar, Tab-Wechsel dauert zu lange, die Zeitleiste unten sieht wischbar aus, ist es aber nicht.
+- [x] Druck-Feedback (iOS + Android): `pressedScale` 0,982 → 0,965, Abdunkeln beim Drücken 0,985 → 0,82 (`SkydownActionTokens.pressedOpacity` bzw. `skydownPressable`); auf iOS Druck-Animation als kurze Feder (0,18 s).
+- [x] Tab-Wechsel: Letterbox-Schnitt entfernt (iOS `MainTabView`, Android `SkydownApp`); animierte Vollbild-Unschärfe beim Szenen-Einstieg entfernt (`SkydownSceneMotion`); `screenTransition` 0,28 → 0,2 s.
+- [x] Zeitleiste (`SkydownReelNavigation`, iOS + Android): der Abspielkopf lässt sich ziehen, folgt dem Finger, gibt pro Welt ein Tick-Feedback und wechselt beim Loslassen. Tippen bleibt möglich (Ziehen erst ab 10 pt). Abspielkopf mit schneller Feder statt 0,5-s-Kurve.
+- [x] Karten (`SkydownPanelSurface`/`skydownPanelSurface`, 89 Verwendungen auf iOS): neutrale Haarlinie statt farbigem Verlaufsrand, kein farbiger Eckenschein, eine statt zwei Schatten. 50 dekorative Akzent-Ränder auf iOS (≤ 20 % Deckkraft) und 5 auf Android sind jetzt neutral (`AppColors.hairline`); Auswahl- und Aktivränder behalten ihre Farbe.
+- [x] Nachweis: iOS-Build per Xcode Run auf „iPhone von Yang D. Nash“ erfolgreich; statische Checks ohne neue Rotwerte.
+- [ ] Offen: Android-Kompilierung durch den Nutzer; Sichtabnahme; Eckenradien vereinheitlichen (aktuell 8 verschiedene Literalwerte neben den Tokens 22/14/10).
+
+### Performance – gemessene Hänger behoben (2026-12-03)
+- [x] Messung: Time Profiler auf „iPhone von Yang D. Nash“ (Release-Build, 20 s, Enter + Tab-Wechsel; Trace unter `tmp/perf/`). Hauptthread: Severe Hangs von 4,21 s und 3,48 s plus ein Microhang von 0,42 s.
+- [x] Ursache 1 (~94 % der Hänger-Zeit): `SkydownVideoHubItem.catalogArtistLabels` hat für jedes Video bei jedem Neuzeichnen des Videokatalogs (`VideoCatalogQuery.results`, `VideoCatalogControls.artists`) 11 Unicode-Regexe neu kompiliert (ICU `UnicodeSet`). Fix: `VideoCatalogTitleCredits` kompiliert die Muster einmal und merkt sich das Ergebnis pro Titel (`NSCache`, max. 4000); Trefferregeln unverändert. Android hat die Muster bereits vorkompiliert (`VideoCatalogQuery.titleAliases`).
+- [x] Ursache 2 (~5 %): `HomeViewModel.parsedTrackReleaseDate` hat bei jedem Sortiervergleich fünf Datumsformatierer neu erzeugt. Fix: einmalig erzeugte statische Formatierer, gleiche Reihenfolge und Formate.
+- [x] Xcode-Schema: „Run“ startet zum Testen von Tempo und Design jetzt `Release` (`Skydown App.xcscheme`, LaunchAction). Hinweis: Debug ist unoptimiert und hat zusätzlich die Rive-Lichtwelt auf Home aktiv (`SkydownHomeRivePilot` nur in DEBUG).
+- [ ] Offen: erneute Messung nach dem Fix; Schema zum Debuggen ggf. wieder auf `Debug` stellen.
+
+### Hero-Momente – Phase 0 (Fundament) und Phase 1 (Videos) (2026-12-03)
+- [x] Owner-Freigabe 03.12. („go“): Reihenfolge laut `docs/hero-moments-plan.md`; Android vorher grün kompiliert (nur eine bekannte Warnung in `SkydownPremiumControls.kt`).
+- [x] iOS-Modul `Utilities/Design/SkydownHeroTransition.swift`: Tokens (Öffnen 0,38 s / Dämpfung 0,86, Schließen 0,30 s, Reduce-Motion 0,18 s, Wisch-Schwelle 18 %, Quell-Ecken = Kartenradius 22), stabile Quell-IDs, Haptik (leicht beim Öffnen, weich beim Andocken), `skydownHeroScope`/`skydownHeroSource`/`skydownHeroDestination` über `matchedTransitionSource` + `navigationTransition(.zoom)`. Wischen nach unten = System-Geste des Zooms. Reduce Motion: kein Zoom, Standard-Präsentation.
+- [x] Android-Modul `component/SkydownHeroScope.kt`: gleiche Tokens (Steifigkeit 273 aus 0,38 s), `SkydownHeroRegistry` merkt Bildschirm-Positionen der Quellen, `SkydownHeroStage` im Dialog wächst per Feder aus der Quelle, schließt über Zurück/Schließen/Wischen nach unten und dockt an. Grund: Vollbild-Viewer sind eigene Dialog-Fenster, `SharedTransitionLayout` reicht nicht über Fenster. Eigene Abdunklung statt animierter Unschärfe; System-Fensteranimation und -Dim im Dialog aus. Reduce Motion: Überblenden.
+- [x] Phase 1 Videos: Video-Hub-Bühne (Player-Karte) → Reel, Original-Viewer und YouTube-Player; Video-Hub-Hero → Original; Home-Featured-Video → Vollbild/Original. Beim Schließen wird die Quelle freigegeben. Android-Reel behält vertikales Blättern (kein Wischen-zum-Schließen, Zurück dockt an). YouTube auf Android: erst Position sichern (`afterCapture`), dann andocken.
+- [x] Bewusst nicht in Phase 1: Admin-Bibliothekszeilen (liegen im Admin-Sheet, das beim Öffnen schließt → keine stabile Quelle); Song-Videos auf Künstlerseiten (Phase 5, Zeilenbudget 120 in `ArtistVideoCatalogContent`). Eckenradien-Vereinheitlichung verschoben: die Radien sind an Abstands-Tokens gekoppelt (`stackSpacingCompact = tightRadius` usw.), eigener Schritt.
+- [x] Neuer Check `scripts/check_hero_moments.mjs` (Token-Parität, Reduce-Motion-Weg, keine Schleifen/Unschärfe/IO, Verdrahtung Phase 1). `check_artist_video_scene.mjs` akzeptiert jetzt auch den Hero-Weg (Sichern → Andocken → `onDismiss`). Statische Checks: keine neuen Rotwerte (nur die bekannten 5).
+- [ ] Offen: Android-Kompilierung, Release-Build auf „iPhone von Yang D. Nash“, Time-Profiler-Stichprobe (< 250 ms), Abnahme durch den Owner.
+
+### Lebendig-Schicht Stufe 1 – Scroll-Settle (2026-12-03)
+- [x] Owner 03.12.: „jeder screen usw alles muss topnotch werden interaktiv lebendig“. Als Querschnitt in `docs/hero-moments-plan.md` aufgenommen.
+- [x] iOS `Utilities/Design/SkydownLiveScroll.swift` (`visualEffect`, Sichtfenster der ScrollView), Android `component/SkydownLiveScroll.kt` (`onGloballyPositioned` + `graphicsLayer`, keine Recomposition). Gleiche Werte: Randzone 120, −4 % Größe, −35 % Deckkraft, 10 pt Aufstieg. Reduce Motion: keine Wirkung. Flächen höher als das Sichtfenster bleiben unverändert.
+- [x] Eingehängt in die gemeinsamen Karten (`SkydownPanelSurfaceModifier` iOS, `Modifier.skydownPanelSurface` Android) und wirkt damit in allen Screens mit Karten. Check in `check_hero_moments.mjs` ergänzt; keine neuen Rotwerte.
+- [ ] Offen: Android-Kompilierung, Release-Build, Time-Profiler-Stichprobe beim Scrollen, Sichtabnahme.
+
+### Einstieg-Button als eigener Moment (2026-12-03)
+- [x] Owner 03.12.: „der erste einstieg button fühlt sich an als ob der nix macht“. Ursache: Der Tipp baut sofort die ganze App-Shell auf (`MainTabView` bzw. Shell in `SkydownApp`); bis die steht, blockiert der Hauptthread und der Druck-Zustand wird nicht sichtbar.
+- [x] Fix in der Ankunft selbst (iOS `SkydownLaunchArrivalView`, Android `LaunchArrivalScreen`, gleiche `SkydownEntryTokens`): Tipp → sofort Haptik (mittel), der Inhalt fährt in 0,26 s auf 1,06 und blendet aus, ein weiches Licht öffnet sich; erst danach der Wechsel. Gilt für „Enter“ und die drei Direktwege. Doppeltipps werden ignoriert. Reduce Motion: sofortiger Wechsel mit Haptik. Kein `delay`/`Task.sleep` (Animation mit Abschluss-Callback bzw. `Animatable`).
+- [ ] Offen: Shell-Aufbau selbst messen (Time Profiler, Enter) und verkürzen; Sichtabnahme.
+
+### High-End-Durchgang Home + lebendige Interaktion (2026-12-03)
+- [x] Owner 03.12.: „das muss wirklich high end werden“, Fokus Look, Bewegung, Screen für Screen; „bei jeder interaktion lebendigkeit spürt“. Sichtung von Home auf dem iPhone über Device Hub.
+- [x] Jede Berührung (zentral): Loslassen federt jetzt minimal über die Ruhelage zurück (iOS `SkydownMotion.pressRelease` response 0,34 / Dämpfung 0,52 in `SkydownTactileButtonStyle`, `skydownInteractiveFeedback`, `SkydownBrandActionChrome`; Android `skydownPressable` mit `releaseDampingRatio` 0,52 / `releaseStiffness` 341). Drücken bleibt straff mit Haptik. Reduce Motion unverändert ohne Bewegung.
+- [x] Home-Kapitel statt Icon-Zeilen: Film, Pieces, Studio als fotografische Plakate (Bundle-Bilder Live Production, Street Arrival, Music Detail), Bodoni-Titel, Nummern 01–03, wischbar mit Einrasten, Parallax im Bild, Nachbarkarten treten zurück (iOS `HomeChapterRail`, Android `HomeChapterRail.kt`). Große Schrift: bisherige Liste bleibt.
+- [x] Musik/Video: System-Segmentsteuerung ersetzt durch Kapitel-Reiter mit federnder Linie und Tick-Haptik (iOS `HomeMediaLaneSwitch`, Android `HomeMediaLaneSwitch.kt`).
+- [x] Fehler behoben: Workflow-Knopf in der Home-Leiste war eine leere weiße Kachel (`SkydownBrandActionButton` ohne Titel); jetzt ruhiges Icon wie die Nachbarn.
+- [ ] Offen: Release-Karte (größeres Cover, Bodoni), Home-Hintergrund tiefer statt Blauschleier, restliche Screens.
+- [x] Owner 03.12.: SKYDOWN-Logo als subtiler Hintergrund → `SkydownBrandWatermark` (iOS/Android, gleiche Werte: Deckkraft 7 % dunkel / 5 % hell, 115 % Breite, Mitte bei 62 % Höhe), auf Home über der Atmosphäre und unter dem Inhalt; statisch, nicht bedienbar, für Screenreader unsichtbar.
+- [x] Owner 03.12.: „keine kanten … als ob da 2 screens wären“ → Home ist ein durchgehender Raum: Hero ohne eigene Fläche, Foto löst sich ab 86 % Höhe per Maske in den Hintergrund auf (iOS `dissolveMask`, Android `homeDissolve()`), Übergangsbalken und die zweite Hintergrundfläche unter dem Inhalt entfernt.
+- [x] Owner 03.12.: sichtbare Zustände beim Drücken → gemeinsamer Druck-Stil leuchtet unter dem Finger auf (dunkel +10 % Helligkeit) bzw. dunkelt leicht ab (hell), formtreu (iOS `brightness`, Android `SrcAtop` nur auf dem Inhalt). Marken-CTAs bleiben farbtreu (eigener weißer Druck-Rand), wie `check_action_interactions` verlangt.
+- [x] Owner 03.12.: neues Material soll überwiegen → Kapitel-Plakate aus der Yotta SSD („22 MAIN“): Film = Plaza-Shooting `Plaza/Send/DSC01861.jpg` (Ausschnitt ohne Kennzeichen), Pieces = SKYDOWN-Hoodie `Main Allstars Tape/Fotos/… DSC00614.JPG`, Studio = `Fotos 22/…/Sutdio/DSC01748.jpg`. Als 960×1280-JPEG (73–148 KB) in iOS (`SkydownChapterFilm/Pieces/Studio`) und Android (`drawable-nodpi/skydown_chapter_*.jpg`); Originale unverändert.
+- [x] Owner 03.12.: Logo kleiner und mittig → Wasserzeichen 72 % Breite, exakt Bildschirmmitte (beide Plattformen).
+- [x] Owner 03.12.: Home scrollt nicht weit genug, letzter Button wirkt buggy → zusätzlicher Auslauf `SkydownLayout.reelClearance` (56 pt) über der Zeitleiste.
+- [x] Owner 03.12.: Einstieg „fühle nichts, der Button verschwindet nur“ → Einstieg v2: kräftige Haptik (iOS heavy, Android Confirm), der Button leuchtet weiß auf, Licht geht aus der Button-Position auf und füllt den Raum (Kreis-Verlauf, 2,4× Bildschirm), Dauer 0,42 s statt 0,26 s, danach der Wechsel. Gleiche Tokens auf beiden Plattformen.
+- [x] Home Release-Bühne: Cover 116 statt 52 mit weichem Schatten (bei Wiedergabe leicht vergrößert), Titel in Bodoni 28, Künstler als Barlow-Label; runder Play-Knopf mit sichtbarem Zustand (Lichtring bei Wiedergabe, Symbolwechsel Play/Pause, Fortschritt beim Laden, Haptik beim Zustandswechsel). iOS `HomeReleasePlayButton`, Android `HomeReleaseStage.kt`, gleiche Tokens. Doppeltes „Aktuell“ über den Reitern entfernt (iOS).
+- [x] Musik, Songs & Videos: Werke ohne eigene Karte (keine Kästen/Kanten), ruhige Liste mit feiner Trennlinie; Abspiel-Zeile und Versionen unverändert (iOS `MusicCatalogSongRow`, Android `MusicCatalogSongRow.kt`).
+- [ ] Offen Musik: Studio-Karte oben, Künstler-Foto mit harter Oberkante, lila Schleier; dann Videos, Shop.
+- [x] Owner 03.12.: „tiefer … wirklich premium cinematisch“ → Atmosphäre im Dunkelmodus app-weit tiefer: Key-Licht 0,58→0,36, Rim 0,32→0,20, Architektur 0,07→0,04, Horizont 0,20→0,14 (iOS/Android gleich, `check_spatial_color_contract` grün). Weniger Farbschleier, mehr Nacht.
+- [x] Welt-Fotos (Musik-Bühne, Video, Künstler, Studio, Shop) blenden oben weich ein statt mit harter Oberkante: `photoTopFull` 0,01→0,18 (beide Plattformen).
+- [x] Musik: Studio-Einstieg als Kino-Plakat mit Studiofoto, Bodoni-Titel und Verlauf statt Icon-Karte (iOS `studioServiceEntry`, Android eigener Baustein `StudioCatalogEntry.kt`; Check auf neue Datei umgestellt). Bleibt einmal über dem Katalog.
+- [x] Video: seitliche Perspektivlinien der Atmosphäre entfernt (`darkPerspectiveAlpha`/`lightPerspectiveAlpha` 0, beide Plattformen), sie wirkten als Kanten neben dem Hero. Hauptaktionen im Player („In App abspielen“, „Vollbild öffnen“) hell wie „Eintreten“ statt YouTube-Rot/Lila (iOS + Android). Auslauf über der Zeitleiste auch für Musik, Video und Shop (`reelClearance`).
+- [x] Owner 03.12.: Hero-Karte der anderen Screens „luschig, lasch“ → Welt-Hero (`SkydownWorldHeroStage`, genutzt von Video, Musik-Hub, Shop u. a.) mit eigener Kino-Geometrie: Foto 460 statt 320 pt hoch, Titel in Bodoni Display 56 statt 46, Titel steigt direkt aus dem ausblendenden Foto (Bildraum 210 statt 112). Neue paarige Tokens `hero*` (iOS/Android); `check_cinema_contract` prüft sie samt Leseachse.
+- [x] Video-Hero randlos: Foto nutzt die volle Breite des Scroll-Containers (`containerRelativeFrame`) statt negativem Innenabstand; keine Seitenkanten mehr.
+- [x] Shop-Hero: Kampagnenbild randlos und größer (420 statt 260, Titelabstand 230 statt 120, beide Plattformen), Titel in Bodoni Display 56.
+- [x] Shop-Katalog (iOS): Produkte als große Plakate über die volle Breite (Bild ~1,05:1 auf weißer Studio-Matte mit 20 pt Luft, runde Kartenecken), Name in Bodoni 28 statt Daumennagel-Zeile. [ ] Android-Gegenstück `MerchandiseCard.kt` folgt.
+
+### SKYDOWN Deep – Android-Shop-Plakate und Künstler-Hero (2026-12-03)
+- [x] Übernommener Arbeitsstand auf `main` (`4f154153`) mit `:androidApp:compileDebugKotlin` erfolgreich kompiliert. Keine Kotlin-Blocker in den übernommenen Änderungen gefunden.
+- [x] Android-Katalog: vertikale Produktplakate mit Bild über die volle Kartenbreite, weißer Matte, 20 dp Zonenabstand, Breite/Höhe 1:1,05, Kartenradius 22 dp und umbrechendem Bodoni-Namen bei 28 sp. Galerie, Preis, Verfügbarkeit und Optionsaktion bleiben erhalten.
+- [x] Künstlerseiten auf iOS und Android: Foto und begleitende Lichtfläche reichen bis an die Seiten des Scrollbereichs. Beim Foto-Hero steht der Name in Bodoni 56, ohne Foto und bei barrierefreier Schriftgröße bleibt die redaktionelle Größe. Avatar, Text, Künstlerwerke und Aktionen bleiben getrennte Elemente.
+- [x] Android nach den Änderungen erneut erfolgreich kompiliert. Statischer Durchlauf: 95 grün, 7 nach Vorgabe ausgelassen, 4 vorbekannte Fehler ausgegeben. Der Artefakt-Check verlangt Pfadargumente, die anderen drei betreffen Videoauswahl, Lottie und Katalogsuche. Shop-, Kino-, Medien- und Modulgrenzen-Checks grün.
+- [x] Gemeinsame Editorial- und Workspace-Header auf iOS und Android: Die farbige Lichtfläche fällt innerhalb der Bühne radial auf null ab. Keine sichtbare Maskenkante mehr hinter Titeln in den Ansichten, die den gemeinsamen Header nutzen. Rollen, Aktionen und Beschriftungen bleiben erhalten. Workspace- und Plattformparitäts-Checks grün.
+- [x] Nachweis des letzten Quellstands: Android `:androidApp:compileDebugKotlin` und iOS Release für `generic/platform=iOS` ohne Signierung erfolgreich. Statische Prüfbilanz nach dem Header-Schritt unverändert.
+- [ ] Offen: Geräte-Sichtung, individuelle Durchgänge für Shop-Admin, Chat, Support, Bestellungen, Einstellungen, Profil und Sheets, Hero-Phasen 2–9 sowie Performance-Recheck.
+
+### SKYDOWN Deep – Store Control und Katalogpflege (2026-12-03)
+- [x] iOS und Android: Store Control nutzt den gemeinsamen Workspace-Header im Shop-Lichtraum. Pieces & Kategorien ist die blaue Hauptaktion. Store öffnen/schließen und Katalog aktualisieren stehen als Nebenaktionen mit sichtbarem Ladezustand daneben im Ablauf.
+- [x] Katalogpflege: Produkte in ruhigen Zeilen mit spürbarem Druckzustand. iOS behält Kontextmenü, Archiv und Reihenfolge. Android behält Produktfilter, Pagination und Bearbeitung. Bestehende Status-, Berechtigungs- und Bestätigungslogik bleibt unverändert.
+- [x] Android-Kompilierung erfolgreich. 95 statische Checks bestanden, 7 nach Vorgabe ausgelassen, dieselben 4 bekannten Fehler. Deutsche und englische Swift-Lokalisierungsdateien syntaktisch geprüft.
+- [x] Abschließender iOS-Release-Build für `generic/platform=iOS` ohne Signierung erfolgreich.
+- [ ] Offen: Sichtung auf beiden Geräten. Nächste individuelle Durchgänge: Chat, Support, Bestellungen, Einstellungen, Profil und Sheets.
+
+### SKYDOWN Deep – Chat und Support (2026-12-03)
+- [x] Support-Eingang iOS und Android: „Neue Anfrage“ als klare Hauptaktion für die eigene Übersicht. „Aktualisieren“ verwendet den gemeinsamen Nebenaktionsstil und zeigt den initialen Ladezustand, E-Mail bleibt als direkter Alternativweg. Teamübersichten behalten ihre vorhandenen Aktionen.
+- [x] Chat: iOS-Gesprächszeilen erhalten den bestehenden taktilen Druckstil wie Android. Der Android-Senden-Knopf verwendet denselben Druckzustand und dieselbe Reduce-Motion-Behandlung wie die übrigen App-Aktionen. Entwurfsgrenze, Ladezustand und Versandgates bleiben erhalten.
+- [x] Android-Kompilierung erfolgreich. 95 statische Checks bestanden, 7 ausgelassen, dieselben 4 bekannten Fehler. Chat-, Support- und Workspace-Checks grün.
+- [x] Abschließender iOS-Release-Build für `generic/platform=iOS` ohne Signierung erfolgreich.
+- [ ] Offen: Sichtung auf beiden Plattformen. Danach Bestellungen, Einstellungen, Profil und Sheets; Hero-Phasen 2–9 bleiben offen.
+
+### SKYDOWN Deep – Bestellungen und persönliche Einstellungen (2026-12-03)
+- [x] Bestellübersicht iOS und Android: Titel, Statuszahlen und Erklärung stehen gemeinsam im Shop-Header. Kennzahlen umbrechen bei Bedarf. Der Hinweis zur Aussagekraft der geladenen Bestellungen bleibt direkt darunter. Zahlungs- und Versandstatus, Tracking und Verwaltungszugänge werden unverändert aus den vorhandenen Daten dargestellt.
+- [x] Persönliche Einstellungen: Der aktive Bereich ist mit größerem Bodoni-Titel und bestehendem Symbol leichter erkennbar. Das Android-Bereichsmenü zeigt Druckfeedback und meldet den aktuell ausgewählten Bereich an TalkBack. Navigation und Kontozugriffe bleiben unverändert.
+- [x] Android-Kompilierung und iOS-Release-Build ohne Signierung erfolgreich. 95 statische Checks bestanden, 7 ausgelassen, dieselben 4 bekannten Fehler.
+- [ ] Offen: Sichtung auf den Geräten. Profil und Sheets folgen im nächsten Durchgang.
+
+### SKYDOWN Deep – Profil und Anfrage-Sheets (2026-12-03)
+- [x] Profil auf iOS und Android: randlose, weich auslaufende Fotobühne mit vorhandenen Hero-Tokens. Der Benutzername nimmt bei Bild-Hero die Bodoni-Hero-Größe an. Ohne Foto und bei barrierefreier Schrift bleibt der kompaktere Titel. Avatar, Rollen-/Planangaben, Medien und Bearbeitungsaktionen bleiben getrennt.
+- [x] Chat- und Support-Sheets auf iOS nutzen den gemeinsamen 26-pt-Sheet-Radius. Androids Chat-Anfrage nutzt die vorhandene Sheet-Farbe, den passenden 26-dp-Radius und spürbares Druckfeedback am Sendeknopf. Validierung, Entwurfszustände und Schließsperren während der Übermittlung bleiben erhalten.
+- [x] Android-Kompilierung und iOS-Release-Build ohne Signierung erfolgreich. 95 statische Checks bestanden, 7 ausgelassen, dieselben 4 bekannten Fehler.
+- [ ] Offen: Gerätesichtung und individueller Durchgang für weitere Sheets. Danach Hero-Phase 2 (Fotos und Galerie).
+
+### SKYDOWN Deep – Hero-Phase 2, Fotos und Galerien (2026-12-03)
+- [x] iOS und Android: Profilfotos öffnen aus der gewählten Kachel. Die Galerie startet beim ausgewählten Foto und lässt sich horizontal durchblättern. Der Rückweg verwendet die ursprüngliche Kachel.
+- [x] Merch-Vollbildgalerien sind mit der Produktgalerie verbunden. KI-generierte Bilder öffnen aus ihrer Vorschau mit demselben Hero-System. Beide Plattformen berücksichtigen reduzierte Bewegung.
+- [x] Android-Kotlin und iOS-Release für ein generisches Gerät ohne Signierung erfolgreich kompiliert. Hero-Guard um Profil, Merch und KI-Bildbetrachter ergänzt. 95 statische Checks bestanden, 7 ausgelassen, dieselben 4 bekannten Fehler.
+- [ ] Offen: Geräteabnahme für Öffnen, horizontales Blättern, Wischgeste zum Schließen und Rückkehr zur Kachel. Nächster Umsetzungsschritt ist Hero-Phase 3 für Songs und Mini-Player.
+
+### SKYDOWN Deep – Hero-Phase 3, Hörbühne (2026-12-03)
+- [x] iOS und Android: Songzeilen des Musik-Hubs und der Mini-Player öffnen die Hörbühne über eine eigene Aktion. Beim Minimieren führt der Hero-Übergang zum gewählten Einstieg zurück. Die bestehende Aktion zum Beenden der Hörprobe ist weiterhin separat.
+- [x] Die Bühne nutzt die bestehende Vorschau-Session und zeigt den echten Wiedergabestatus. Öffnen und Minimieren lösen keine Wiedergabeaktion aus. Das Cover reagiert beim Spielen dezent und bleibt bei reduzierter Bewegung ruhig.
+- [x] Android-Kotlin-Kompilierung und unsignierter iOS-Release-Build erfolgreich. 95 statische Checks bestanden, 7 ausgelassen, dieselben 4 bekannten Fehler. Neuer Hero-Guard deckt die Einstiegspunkte und die Trennung von Anzeige und Wiedergabe ab.
+- [ ] Offen: Sichtung auf beiden Geräten, besonders Rückkehr zum Einstieg und Fortsetzung einer laufenden Hörprobe. Danach Hero-Phase 4 für Shop und Merch.
+
+#### Nachprüfung vor Hero-Phase 4 (2026-12-03)
+- Android-Kotlin und unsignierten iOS-Release-Build der Phase 3 anhand der Build-Protokolle bestätigt. Hero-, Musik-, Medienübergabe-, Komponenten- und Shop-Grenzchecks erneut grün. Codeprüfung bestätigt getrennte Präsentations- und Wiedergabeaktionen.
+- Bekannte Befunde: Der Video-Szenen-Guard erwartet eine ältere Variablenform der Auswahlprüfung. Der Lottie-Guard erwartet die alte Darstellung der Ladebedingung vor Reduce Motion. Der Android-Video-Browser überschreitet das Zeilenlimit. Die Prüfung des signierten Apple-Artefakts benötigt ein App-Artefakt und ein Result Bundle.
+- Geräteabnahme bleibt offen. Auf iOS und Android je eine laufende Hörprobe im Mini-Player öffnen, pausieren, fortsetzen und minimieren. Zusätzlich eine andere Songzeile ohne Autoplay öffnen und den Übergang bei reduzierter Bewegung prüfen.
+
+#### Klärung der roten Prüfungen vor Hero-Phase 4 (2026-12-03, abends)
+- [x] `check_experience_scenes`: Android-Videowechsel vergleicht mit `current.id`. `current` ist der per `singleOrNull { it.id == video.id }` aufgelöste und zuvor validierte Katalogeintrag; nur eine tatsächlich andere Auswahl sichert die Position und pausiert, eine erneute Auswahl des laufenden Videos nicht. Assertion auf diese Form erweitert (prüft zusätzlich, dass die Sicherung erst nach allen Abbruchpfaden steht). Grün.
+- [x] `check_skydown_lottie_assets`: Ladedekoration bleibt optional (`nil`/`null` als Standard), erscheint nur bei tatsächlichem Laden und wird bei Reduce Motion unterdrückt (iOS `if isLoading, !reduceMotion, let activityIndicator`, Android `showActivityArtwork = loading && !reduceMotion && activityIndicator != null`; ohne Artwork zeigt die Icon-Fläche weiter den Ladezustand). Gleiches für die Statusdekoration. Assertions erweitert, zusätzliche Reduce-Motion-Prüfung ergänzt. Grün.
+- [x] `check_video_catalog_alias_search`: `VideoCatalogBrowser.kt` 182 → 174 Zeilen durch reines Zusammenziehen zweier Ausdrücke (Player-Spalte, Auswahl-Callback), Such-, Filter- und Auswahlverhalten unverändert. Die Seitenbegrenzung klemmt inzwischen erst nach geladenen Videos (`LaunchedEffect(lastPage, videos.isNotEmpty())`), damit eine gespeicherte Seite den leeren Erststand übersteht; Assertion akzeptiert diese Form und prüft weiterhin `current = page.coerceIn(0, lastPage)`. Grün.
+- [ ] `check_apple_sandbox_signed_artifact`: nicht verifiziert. Benötigt ein signiertes App-Artefakt und ein Result Bundle (`APP_PATH RESULT_BUNDLE`); beides liegt nicht vor.
+- [x] Statischer Durchlauf danach: alle Checks grün außer dem Artefakt-Check (nicht verifiziert). Hinweis: `check_apple_sandbox_client` braucht `/usr/bin/plutil` und läuft nur auf dem Mac, in einer Linux-Umgebung schlägt er technisch fehl.
+- [x] Phase 3 Codeprüfung (iOS `MusicPlayerHero`, Android `MusicPlayerHero.kt`): Öffnen/Minimieren ändern nur `showsPlayer`/`expanded`, Wiedergabe ausschließlich über `onActivate`; Bühne liest den Status der gemeinsamen Session. Android: Wischen nach unten schließt erst, wenn der Inhalt oben steht (Scroll verbraucht sonst die Geste). Kein konkreter Blocker gefunden.
+- [ ] Offen Phase 3 (Gerät, iOS und Android): laufende Hörprobe im Mini-Player öffnen, pausieren, fortsetzen, minimieren; andere Songzeile ohne Autoplay öffnen; Übergang bei Reduce Motion. Zusätzlicher Randfall: Hörprobe endet bzw. wird gestoppt, während die Bühne aus dem Mini-Player offen ist (die Quelle verschwindet; Bühne muss sauber schließen).
+- [ ] Offen: Android-Kompilierung nach der Zeilenstraffung in `VideoCatalogBrowser.kt` (reine Umformatierung).
+
+### SKYDOWN Deep – Hero-Phase 4, Shop und Merch (2026-12-03, abends)
+- [x] Produktplakat → Detail mit Bild-Hero: iOS `ShopView` (Quelle je Plakat `SkydownHeroSourceID.shopProduct(id)`, Ziel auf dem Detail-Sheet, Quelle wird beim Schließen freigegeben), Android `ShopScreen` (Plakat als Quelle in `SkydownHeroRegistry`, Detail-Dialog in `SkydownHeroStage`; Zurück, Wischen nach unten und „Weiter stöbern“ docken am Plakat an). Featured-Block öffnet weiter ohne Zoom.
+- [x] Warenkorb-Feedback: echter Erfolg nach dem bestehenden, unveränderten Hinzufügen-Pfad wird spürbar (Erfolgs-Haptik iOS/Android); iOS-Erfolgsblock taucht mit Feder auf; Warenkorb-Zähler in der Leiste springt bei steigender Anzahl und wechselt numerisch (iOS). Fehlerfälle unverändert.
+- [x] Checkout-Erfolg: Erfolgs-Haptik nur nach vom Server angenommener Bestellübermittlung bzw. bei direkt bestätigter 0-€-Bestellung; beim Start eines bezahlten Hosted Checkouts kein Erfolgsmoment (Zahlung ausstehend). Hinweistexte, Preise, Zahlungszustände und Commerce-Regeln unverändert.
+- [x] Checks: `check_hero_moments` um Phase 4 erweitert. `check_cart_media_handoff` toleriert die zusätzliche Einrückung durch die Hero-Bühne und prüft weiter, dass die Kaufleiste neben dem scrollenden Detail steht. Alle Checks grün außer Artefakt-Check (nicht verifiziert).
+- [x] iOS-Release-Build per Xcode Run auf „iPhone von Yang D.  Nash“ erfolgreich. Sichtprüfung über Device Hub: MAIN Snapback öffnet aus dem Plakat ins Detail und kehrt per X ans Plakat zurück.
+- [ ] Offen: Android-Kompilierung; Geräteabnahme durch den Owner (Wischen nach unten, Haptik, Hinzufügen – Shop ist derzeit pausiert, Hinzufügen daher nicht prüfbar –, Zähler, Reduce Motion, Android komplett). Android-Warenkorbzähler-Animation noch nicht umgesetzt.
+- [ ] Befund am Rande: Im Detail erscheinen bei pausiertem Shop englische Texte („Store paused“, „Store is paused. Products stay visible, checkout is unavailable.“) in der deutschen Oberfläche – Lokalisierung prüfen.
+- [x] Phase-4-Reste: deutsche Shop-Detailtexte (24 Schlüssel waren englisch, u. a. „Store paused“) in `de.lproj/Localizable.strings` übersetzt; Android war bereits deutsch. Android-Warenkorbzähler springt jetzt wie iOS (`SkydownCartCountBadge`, nur verdrahtet in `SkydownApp`).
+
+### SKYDOWN Deep – Hero-Phase 5, Künstler (2026-12-03, abends)
+- [x] iOS: Künstlerbühne im Musik-Katalog und Künstlerkarten der Suche öffnen die Künstlerseite per Zoom aus dem Portrait; Schließen dockt am Ursprung an (`SkydownHeroSourceID.artistPortrait`, `MusicView`).
+- [x] Android: Künstlerseite ist ein Ziel in der Musik-Navigation (kein Dialog); sie wächst über `SkydownHeroStage` aus der Bühne bzw. Suchkarte (Registry per `SkydownHeroScope` um `MusicScreen`, nur verdrahtet in `SkydownApp`). Zurück dockt an; ohne bekannte Quelle (z. B. Home-Link, NICMA) blendet sie über. Kein Wischen-zum-Schließen, weil die Seite selbst scrollt.
+- [x] `check_hero_moments` um Phase 5 erweitert; alle Checks grün außer Artefakt-Check (nicht verifiziert).
+- [ ] Offen: Android-Kompilierung (u. a. `SkydownApp.kt`, `MusicScreen.kt`, `ShopScreen.kt`, `SkydownCartCountBadge.kt`), Geräteabnahme beider Plattformen.
+- [x] iOS-Sichtprüfung Phase 5: „Künstlerwelt öffnen“ zoomt aus der Bühne in die Künstlerseite. Befund dabei: Künstlername im Foto-Hero brach bei Bodoni 56 mitten im Wort um („JANN / O“). Fix beide Plattformen: größte Bodoni-Stufe aus 56/46/38/32, die in eine Zeile passt (iOS `ViewThatFits`, Android Textmessung), sonst Umbruch auf kleinster Stufe.
+- [x] Künstlerseite Detail-Pass (beide Plattformen): „Hinter dem Sound“ ohne Box um die Aufklappzeile; „Connect“ kantenlos, Untertitel nennt nur vorhandene Kanäle (vorher fest „Instagram, Spotify, YouTube“ bei 2 Links). Android: Titel „Behind the sound“ war hart codiert → `artist_story_title` (de „Hinter dem Sound“); de „Verbinden Sie“ → „Connect“.
+- [x] iOS-Gerät: Name „JANNO“ einzeilig, „Hinter dem Sound“ kantenlos und klappt auf, Connect zeigt „Instagram · Spotify“ passend zu 2 Links.
+- [ ] Inhalt (nicht Code): Bio von JANNO in Firestore schreibt Umlaute als „ue/oe“ („Gefuehl“, „fuer“, „Hoerer“) – im Artist-Editor korrigieren.
+- [ ] Offen: Android-Kompilierung und Geräteabnahme für diesen Pass.
+- [x] Produkt-Detail Detail-Pass (beide Plattformen): Galerie-Bühne ohne Haarlinie, Produktfoto mit runden Ecken und weichem Schatten wie ein Print; Titel mit geschütztem Bindestrich (kein „Full- / Zip“); Kaufleiste ohne Trennlinie, blendet nach oben weich aus statt harter Kante. Preise, Zahlungs- und Commerce-Logik unverändert.
+- [x] iOS-Gerät Produkt-Detail: Titel „MAIN Full-Zip / Hoodie“ bricht an Wortgrenze; Foto mit runden Ecken; Kaufleiste deckt bis zur Unterkante (Fläche jetzt am `MerchDetailPurchaseViewport`, weil der Footer-Scroll den Hintergrund abschnitt) und blendet 44 pt weich nach oben aus.
+- [ ] Offen: Android-Kompilierung (`MerchProductHero.kt`, `MerchDetailPurchaseBar.kt`, `ArtistPageScreen.kt`, `ArtistPageWorldHero.kt` u. a.) und Geräteabnahme.
+- [x] Shop-Übersicht Detail-Pass (beide Plattformen): Produktkarten ohne Box/Rahmen/Schatten, Produktfoto ist die Fläche; Abstand zwischen Pieces 44 pt (iOS) bzw. +28 dp (Android). Badges lokalisiert: „Live“, „Ausverkauft“, „%d Bilder“ (iOS `shop.badge.*`, de/en); Android de „Live fallen lassen“ → „Live“. iOS am Gerät geprüft.
+- [ ] Offen: Android-Kompilierung inkl. `MerchandiseCard.kt`, `ShopScreen.kt`; Geräteabnahme Android.
+
+## SKYDOWN Deep – Hero-Phase 6, Bestätigungen (Teil 1)
+- [x] Zentraler Bestätigungsmoment statt Einzellösungen: iOS `ToastView` – leerer Ring morpht per `symbolEffect(.replace)` ins Status-Symbol, Feder `SkydownToastMoment.settle` (0,42 s / 0,62); Android `ToastHost` – Symbol federt aus 0,6 mit gleicher Dämpfung. Haptik je Status kam schon zentral aus `ToastModifier`/`ToastHost`. Reduce Motion: Symbol sofort, kein Federschlag.
+- [ ] Offen: Sheets vereinheitlichen (Ecken, Griff, Höhen), Übergang aus dem auslösenden Button; Geräteabnahme (Speichern/Senden/Löschen auslösen).
+- [x] Android `compileDebugKotlin` BUILD SUCCESSFUL (20:27) für Phase 4/5 und die Detail-Pässe (Künstlerseite, Produkt-Detail, Shop-Übersicht). `ToastHost.kt` (Phase 6) wurde zeitgleich geändert – ggf. noch einmal kompilieren. iOS Release-Build mit Phase 6 läuft auf dem iPhone.
+
+## SKYDOWN Deep – Hero-Phase 6, Sheets (Teil 2)
+- [x] iOS: neues Sheet-Vokabular `SkydownSheetChrome.swift` – `.skydownSheet(.form | .browse)` (Höhen [.large] bzw. [.medium, .large]) und `.skydownSheetChrome()` (nur Griff + Ecken). Alle bisher einzeln konfigurierten Sheets umgestellt (10 Dateien, 20 Stellen); Ecken jetzt überall `sheetHeroRadius` (26) statt gemischt 26/28; Griff überall sichtbar.
+- [x] Android: Sheets nutzten bereits `skydownPremiumSheetShape` (26 dp) + Premium-Griff; einzige Ausnahme `DirectChatInfoSheet` angeglichen.
+- [x] Warenkorb-Sheet: rundes X zum Schließen statt gequetschtem „Zurück“-Text-Button; 81 fehlende deutsche Texte ergänzt (vorher englische/umlautlose Fallbacks wie „Cart“, „Review calmly…“, „Waehle…“). Bestell-Mail-Vorlage (`cart.mail.*`) bewusst unverändert; Zahlungs-/Preislogik unverändert. Am iPhone geprüft.
+- [ ] Offen: Übergang aus dem auslösenden Button (Zoom-Quelle) für weitere Sheets; Sheets ohne bisherige Konfiguration (≈ 28 `.sheet(`) einzeln prüfen; Android-Kompilierung (`ToastHost.kt`, `DirectChatInfoSheet.kt`).
+
+## SKYDOWN Deep – Hero-Phase 7, Einstellungen (Teil 1)
+- [x] Persönliche Bereiche (Profil, Abo, Mitteilungen, Darstellung, Hilfe) als eine ruhige Reihe statt 3+2-Raster mit Kästen; Auswahl als leuchtender Lichtstrich, der per Feder zum neuen Bereich gleitet (iOS `matchedGeometryEffect`, Reduce Motion ohne Animation); große Schrift fällt auf Liste zurück. Android gleich (5 Spalten, Strich unter dem gewählten Bereich). iOS am iPhone geprüft.
+- [ ] Offen: Konversation öffnet aus der Zeile (Chat), Bestellung aus der Karte; Inhaltskarten der Einstellungen noch mit Box; Android-Kompilierung (`SettingsPersonalNavigation.kt`, `ToastHost.kt`, `DirectChatInfoSheet.kt`).
+- [x] Einstellungen ruhig (Phase 7): Inhaltsgruppen ohne Box – iOS `SettingsSectionCard` eigenständig mit an den Enden auslaufender Lichtlinie (geteiltes `SkydownSectionCard` unverändert, übrige App unberührt); Android neues `SettingsQuietSection.kt`, ersetzt die 10 `SkydownCard`-Gruppen in `SettingsScreen.kt`. Bedienelemente (Auswahlzeilen, Buttons) behalten ihre Flächen. iOS am iPhone geprüft (Profil, Darstellung).
+- [ ] Offen: Android-Kompilierung (`SettingsQuietSection.kt`, `SettingsScreen.kt`, `SettingsPersonalNavigation.kt`, `ToastHost.kt`, `DirectChatInfoSheet.kt`).
+
+## SKYDOWN Deep – Hero-Phase 7, Chat und Bestellungen
+- [x] iOS: Unterhaltung zoomt aus ihrer Inbox-Zeile auf und dockt beim Zurück wieder an (`SkydownHeroSourceID.chatConversation`, Reduce Motion = Standard-Push). Am iPhone geprüft (öffnen + zurück).
+- [x] iOS: Ladezeile „Verbinden …“ ohne grauen Listenbalken mit harten Kanten.
+- [x] Android: Wechsel Liste ⇄ Unterhaltung federt auf (`DirectChatConversationReveal.kt`, gleiche Feder; Reduce Motion ohne Bewegung). `DirectChatScreen.kt` bleibt unter 300 Zeilen.
+- [x] Bestellungen: Details klappen bereits in der Karte auf (`SkydownDisclosureSection`) – „Bestellung aus der Karte“ ist damit erfüllt, keine zusätzliche Navigation eingeführt.
+- [ ] Offen: Android-Kompilierung (u. a. `DirectChatScreen.kt`, `DirectChatConversationReveal.kt`, `SettingsQuietSection.kt`, `SettingsScreen.kt`, `SettingsPersonalNavigation.kt`, `ToastHost.kt`, `DirectChatInfoSheet.kt`).
+
+## SKYDOWN Deep – Hero-Phase 8, Gesamtabnahme (läuft)
+- [x] Video (iOS, Gerät): Leerzeile mit doppelter Linie zwischen „Equipment & Setup“ und „Kooperationen“ entfernt – Filmproduktion, Equipment und Kooperationen bilden eine durchgehende Zeilengruppe; „Filmproduktion entdecken“ im gleichen Zeilenstil (Versalien, Chevron) und lokalisiert (`video.production.open`). Chip-Streifen im Hero läuft rechts weich aus statt hart abgeschnitten.
+- [ ] Offen: restliche Screens (Home, Musik, Merch erneut, Profil/Konto), Time Profiler, Android-Kompilierung und -Abnahme.
+- [x] Home (iOS, Gerät): Chats, „Dein Bereich“ und „Welt & Projekte“ als eine Zeilengruppe (vorher Doppelstriche mit Spalt); Chats-Zeile im gleichen Stil (Versalien-Titel, Zusammenfassung, Chevron). Statuszeile unter dem Release konsistent: „Hörprobe bereit“ statt „Vorschau hier.“, „Auf Spotify hören“, „Aktueller Track“, „Hörprobe nicht verfügbar · Erneut versuchen“.
+- [x] Musik (iOS, Gerät): „Weitere Songs & Videos“ am Katalogende war nackter Text ohne Zustand → gleicher Mehr-Button wie „Weitere Songs“ (Chevron, gedämpfte Fläche, Druckzustand). `ArtistVideoCatalogContent.swift` bleibt im 120-Zeilen-Budget. Home-Statustexte am Gerät mitgebaut.
+
+## Fehler: App hängt beim Öffnen des Profils (gemeldet 21:37)
+- [x] Befund: Xcode meldete „Terminated due to signal 9“ nach dem Tippen auf Profil. Ursache im Code: randloses Profilfoto mit `containerRelativeFrame(.horizontal)` als Layout-Kind im ZStack des Profilkopfs (Änderung aus früherer Hero-Phase) – mögliche Layout-Schleife. Fix: Foto als `.background(alignment: .top)` wie auf der Künstlerseite, nimmt nicht mehr am Layout teil. Am iPhone geprüft: Profil öffnet, scrollt, reagiert.
+- [x] Profilname zerfiel in drei Zeilen („Yang / D. / Nash“) → gleiche Bodoni-Stufen wie Künstlername (`ArtistHeroNameSizes`, eine Zeile).
+- [x] Android-Profilkopf geprüft (03.12.): kein Schleifen-Muster – Foto mit fester Höhe, Inhalt als Geschwister, `homeCinemaBleed()` ist reiner Layout-Modifier ohne State-Rückkopplung. Zweiter iOS-Befund (Name zerfiel in Wörter) auch auf Android behoben: Name im Foto-Hero einzeilig per `TextAutoSize.StepBased` (Bodoni-Stufen bis 32 sp, `ArtistHeroNameSizes`) – bewusst nicht `BoxWithConstraints`, weil der Name in einer `FlowRow` sitzt (Subcomposition + Intrinsics). Android kompiliert; Gerät offen.
+
+## SKYDOWN Deep – Hero-Phase 9, KI-Seite als ein Chat (gestartet)
+- [x] Owner-Entscheidung 03.12.: alles in einem Chat (KI-Chat + Bilder, Agent, Workflows, Verlauf), Absicht automatisch erkannt. Plan: `docs/ki-ein-chat-plan.md`.
+- [x] Schritt 1: Absichts-Router `AIIntentRouter.swift` / `AiIntentRouter.kt` (deterministisch, DE/EN, Agent für alle mit KI-Zugang – Owner-Bestätigung 03.12., Bild für alle) + `scripts/check_ai_unified_chat.mjs` (Schlüsselwörter beider Plattformen identisch).
+- [ ] Schritt 2–6: ein Einstieg ohne Modus-Leiste, ein Composer mit Chip und drei Wegen, ein Verlauf, Aufräumen, Abnahme.
+- [x] Schritt 2/3 iOS: Modus-Leiste (KI-Chat/Agent) und Workflows-Schalter aus der KI-Seite entfernt – die Seite ist ein Chat. Composer fragt beim Senden den Router: Text → Bot-Pipeline, Bild → Visual-Pipeline im selben Verlauf, Agent → Entwurf wird an den Agent übergeben (dort erst nach eigenem Senden ausgeführt), „Zurück zum Chat“ führt zurück. Chip über dem Feld zeigt den erkannten Weg; Antippen = als Text senden. Router-Schalter heißt jetzt `allowsAgent` (heutiger Agent-Zugang, niemandem wird etwas genommen). DE/EN-Texte, Platzhalter jetzt deutsch. Build läuft am iPhone; Mode-Leiste weg verifiziert.
+- [ ] Offen: Chip/Wege am Gerät per echter Eingabe prüfen (Tippen über Device Hub kommt nicht sauber an); doppelte „Fertig“-Leiste über der Tastatur (mehrere geladene Screens hängen je eine an, vorbestehend); Guided Tour verweist noch auf die alten Modus-Buttons; Workflows als Startvorschläge; Agent-Antworten im selben Verlauf (Schritt 4); Android-Verdrahtung.
+- [x] Schritt 2/3 Android: Modus-Leiste aus `AiHubScreen` entfernt; `AiScreen` routet beim Senden (Text / `generateVisual` / Agent-Übergabe), Chip `AiIntentChip.kt`, „Zurück zum Chat“ über dem Agent. Strings DE/EN. `check_ai_unified_chat.mjs` sichert die Verdrahtung beider Plattformen ab. Android noch nicht kompiliert.
+- [x] Android `compileDebugKotlin` BUILD SUCCESSFUL (22:13) – umfasst alle offenen Android-Änderungen: Phase 6 (`ToastHost`, `DirectChatInfoSheet`), Phase 7 (`SettingsPersonalNavigation`, `SettingsQuietSection`, `SettingsScreen`, `DirectChatScreen`, `DirectChatConversationReveal`), Phase 9 (`AiIntentRouter`, `AiIntentChip`, `AiScreen`, `AiHubScreen`). Geräteabnahme Android weiter offen.
+- [x] Owner-Entscheidung 22:15: Agent als Panel über dem Chat (nicht im selben Verlauf). iOS `AIHubAgentPanel.swift` (Sheet `.form`, Titel + X), Android `AiHubAgentPanel.kt` (ModalBottomSheet, Premium-Form). Agent-Absicht im Chat öffnet das Panel mit vorbefülltem Entwurf; volle Agent-Funktion (Server-Aktionen, Warteschlange, Doppel-Schutz, eigener Verlauf) bleibt unverändert. „Zur Startseite“-Ziele aus dem Agent schließen das Panel zuerst.
+
+## SKYDOWN Deep – Hero-Phase 9, „Ideen zum Start“ im leeren Chat
+- [x] Neue Vorschläge im leeren KI-Chat: „Ein Bild erstellen“ (füllt „Mach ein Bild von “), „Aufgabe & Erinnerung“ (nur mit Agent-Zugang, füllt „Erinnere mich “), „Automationen“ (öffnet die vorhandene Workflow-Karte). iOS `AIView.swift` (`AIWelcomePanel`, Parameter `onOpenWorkflows`) + Verdrahtung in `MainTabView.swift`; Android `AiScreen.kt` (`AiWelcomePanel`) + `AiHubScreen.kt`. Strings DE/EN.
+- [x] Am iPhone geprüft (03.12. 22:36): alle sechs Vorschläge erscheinen, der Bereich scrollt.
+- [x] Detail-Fix nach Gerätesicht: Beschriftungen gekürzt, damit alle Vorschläge einzeilig bleiben („Erinnerung oder Aufgabe anlegen“ → „Aufgabe & Erinnerung“, „Workflows & Automationen“ → „Automationen“; EN „Task or reminder“, „Automations“). iOS: Inhalt lief sichtbar durch die Eingabeleiste – die Leiste hat jetzt einen weich auslaufenden Hintergrund (wie die Zeitleiste, keine Kante). Android: Eingabeleiste sitzt in der `Scaffold`-`bottomBar`, dort keine Änderung nötig.
+- [x] Nach dem Fix am iPhone geprüft (22:40): alle sechs Vorschläge einzeilig und gleich hoch, Inhalt läuft weich unter der Eingabeleiste aus; „Ein Bild erstellen“ füllt „Mach ein Bild von“ und zeigt den Chip „Bild erstellen“.
+- [x] Android `compileDebugKotlin` BUILD SUCCESSFUL (03.12. ~22:41, vom Owner, dreimal durchgelaufen) – umfasst `AiHubAgentPanel.kt`, `AiHubScreen.kt`, `AiScreen.kt` und die geänderten `res/values*/strings.xml`.
+
+## SKYDOWN Deep – Hero-Phase 9, App-Tour für den einen Chat (03.12., ~23:00)
+- [x] Befund: Die Tour (Schritte 0–2) verlangte ein Antippen der alten Modus-Buttons/des Workflow-Schalters. Die sind seit Phase 9 nicht mehr sichtbar (`AIHubCompactHeader` wird nirgends gerendert) – die Tour blieb bei Schritt 1 hängen.
+- [x] Neu (beide Plattformen, iOS + Android kompiliert): drei Übungen im einen Chat – „Fragen“, „Bilder“, „Aufgaben“ – plus Abschluss (`GuidedToolsTour.practiceSteps`/`doneStep` bzw. `PRACTICE_STEPS`/`DONE_STEP`). Ein Übungsfeld je Schritt; der echte Router (`AIIntentRouter`/`AiIntentRouter`, `allowsAgent: true` wie im Hub) zeigt live den Chip (`AIIntentChip`/`AiIntentChip`, nicht antippbar), „Weiter“ erst, wenn der passende Weg erkannt ist; „Beispiel einsetzen“ und Hinweis bei falschem Weg. Weiterhin kein Senden, keine Ausführung, keine Speicherung (`check_quickstart_boundaries` grün). Chip federt ein (Reduce Motion: nur Blende). Abschluss verweist auf „Ideen zum Start“ → Automationen.
+- [x] Hub: Tour setzt beim Start auf Chat zurück (kein Wechsel mehr in Agent/Workflow-Ansicht). Einstieg heißt „Den KI-Chat üben“ (Coach + Schnellstart).
+- [x] `check_skydown_lottie_assets.mjs` auf den neuen Abschluss-Schritt angepasst (vorher fest `6`).
+- [ ] Offen: Geräteabnahme iOS/Android (Tour aus Schnellstart starten, alle drei Übungen, Zurück/Überspringen/Fertig). `tapped(2)` im ungenutzten `AIHubCompactHeader` bleibt bis zum Aufräumen (Punkt 4) stehen, weil `check_experience_scenes.mjs` ihn noch liest.
+- [x] Geklärt 03.12.: Agent-Weg für alle mit KI-Zugang (Owner: „agent für alle ist schon cool“) – Code (`onAgentPrompt` im Hub immer gesetzt, Tour mit `allowsAgent: true`) und `docs/ki-ein-chat-plan.md` entsprechen dem bereits; Schritt-1-Eintrag angeglichen.
+- [x] Premium-Pass Tour (beide): Coach kantenlos (kein Material-Kasten), Kopf „APP-TOUR · 1 VON 3“ + Titel, federnder Lichtstrich statt System-Fortschritt (iOS `TourProgressLine` in `TourVisuals.swift`, geteilt mit dem Schnellstart; Android gleich gebaut), alle Aktionen über `SkydownBrandActionButton`/`BrandActionButton` (Druckzustand, gesperrter Zustand, Haptik).
+
+## Doppelte „Fertig“-Leiste über der Tastatur (03.12.)
+- [x] Ursache: App-Wurzel (`SkydownApp.swift`) und `MainTabView` hängen bereits `skydownPremiumInputSurface()` an; `AIView`, `AgentView` (im Hub) und `VideoHubView` setzten zusätzlich eine eigene Leiste. Entfernt. Das Agent-Panel ist ein Sheet und erbt nichts → dort genau eine (`AIHubAgentPanel`). iOS kompiliert.
+- [ ] Gerät: KI-Chat, Agent-Panel und Video-Suche – je genau eine „Fertig“-Leiste.
+
+## Premium-Pass app-weit (Owner 03.12.: „ALLES MUSS PREMIUM ON TOP SEIN … DIE GESAMTE APP“)
+- [x] Audit iOS: System-Buttons (`.borderedProminent`/`.bordered`), `ProgressView(value:)`, Material-Kästen. Android: rohe M3-`Button`/`FilterChip`/`LinearProgressIndicator`.
+- [x] Produktionspaket (beide): Wahl „Dreh vor Ort / Auf Distanz“ als `SkydownChoiceCard` (iOS) bzw. neue kantenlose `ProductionRouteChoice` (Android, statt `FilterChip`); alle Aktionen als Brand-Buttons („Unverbindlich anfragen“ mit Ladezustand); Trennlinie in der Paketkarte entfernt. Preise, Texte und Sende-Logik unverändert. Android kompiliert.
+- [x] Schnellstart iOS: Brand-Buttons, Lichtstrich, Suchfeld ohne Rahmen, Themenzeilen ohne Material-Kasten, Texte auf den einen KI-Chat („3 kurze Übungen …“).
+- [x] Schnellstart Android paarweise zu iOS: Brand-Buttons (auch „Schließen“, Einstieg, Suche zurücksetzen), Premium-Suchfeld statt `OutlinedTextField`, Themenzeilen ohne Fläche mit Druckfeder + Chevron, kein Divider, Lichtstrich `TourProgressLine` (jetzt geteilt mit dem Coach), Texte auf den einen KI-Chat. `AppQuickStart.kt` 159/160 Zeilen.
+- [ ] Offen: weitere Funde: `MerchGalleryNavigation`/`MerchInspectionControls` (System-Bordered über Fotos), `MerchCatalogAdminView` (Admin), Android `DirectChatScreen`, `ProjectInquiryDraftDialog`, `VideoHubScreen`, `NicmaHubUi`, `OwnerHubScreen`, `MerchCatalogMaintenanceDialog`.
+
+## Plattform-Stand Dezember 2026 (Recherche 03.12., Quellen sekundär – vor Umsetzung offiziell prüfen)
+- iOS: Build läuft mit Xcode 27.2 (iOS-27-SDK) → System-Chrome (Toolbars, Sheets, Alerts) bekommt Liquid Glass automatisch. App nutzt 0 × `glassEffect`; eigene Chrome (Zeitleiste/Reel, Composer, Chips, schwebende Pillen) bleibt dadurch „alt“. Deployment-Target 18.5. Ab April 2027 laut Quellen iOS-27-SDK Pflicht (bereits erfüllt).
+- Android: `compileSdk`/`targetSdk` 37 (über der Play-Pflicht API 36). Compose-BOM `2026.02.01` veraltet; Material 3 1.5.0 (Expressive: Button-Gruppen, Floating Toolbar, Wavy Progress, Shape-Morphing) laut offizieller Release-Seite am 04.11.2026 erst RC.
+- [x] Owner-Entscheidung 03.12.: Liquid Glass hinter `#available(iOS 26, *)` (Mindestversion bleibt 18.5), Compose auf Expressive.
+
+## Plattform-Upgrade: Liquid Glass (iOS) + Material 3 Expressive (Android) – 03.12.
+- [x] iOS: neuer Baustein `SkydownGlass.swift` – `.skydownGlass(in:tint:interactive:fallback:)` (ab iOS 26 `glassEffect`, interaktiv; darunter exakt der bisherige Look) und `SkydownGlassGroup` (`GlassEffectContainer`). Regel: nur schwebende Chrome, nie Leseflächen, nie die Zeitleiste (bleibt Film).
+- [x] Glas angewendet: Toast (dunkel getönt, gezeichnete Kontur nur noch ohne Glas), Absichts-Chip (Akzent-Tönung), KI-Composer-Feld, KI-Inline-Hinweis, Pillen „Neueste Nachricht(en)“ (KI + Direktchat), Vollbild-Videosteuerung (schwarz getönt). iOS Release-Build mit Xcode 27.2: BUILD SUCCEEDED.
+- [x] Android: `material3` + `material3-adaptive-navigation-suite` auf `1.5.0-rc01` gepinnt (Kommentar in `build.gradle.kts`: Pin entfernen, sobald eine stabile BOM 1.5.x enthält). `SkydownTheme` nutzt `MaterialExpressiveTheme` mit `MotionScheme.expressive()` (Reduce Motion → `standard()`). `compileDebugKotlin` BUILD SUCCESSFUL.
+- [x] Bewusst nicht: indeterminierte Wavy-Progress-Indikatoren (Endlos-Animation, Regel „kein infiniteRepeatable“); Liquid Glass hat auf Android kein Gegenstück – Parität über Expressive-Motion und die gleichen kantenlosen Flächen.
+- [x] Deprecations aus 1.5.0 behoben: neuer zentraler Baustein `SkydownSheetState.kt` – `rememberSkydownSheetState(skipPartiallyExpanded, confirmValueChange)` auf `rememberBottomSheetState` (gleiche Semantik, Signatur aus der AAR gelesen); alle 11 Aufrufe umgestellt (`SkydownApp`, `AiHubAgentPanel`, `AgentScreen` ×4, `AiScreen`, `HomeScreen` ×2, `ProductionCalculatorSheet`). `MerchImageInspector`: neue `rememberTransformableState`-Überladung mit Pinch-Mittelpunkt – Zoom folgt jetzt den Fingern statt der Bildmitte. `compileDebugKotlin` BUILD SUCCESSFUL, ohne Warnungen in den geänderten Dateien.
+- [ ] Offen: Geräteabnahme iOS 26+/27 (Glas über hellem/dunklem Inhalt, Reduce Transparency, erhöhter Kontrast, Lesbarkeit weißer Toast-Schrift) und iOS < 26 (Fallback identisch zu vorher); Android-Gerät (Feder von Sheets, Buttons, Menüs; Reduce Motion).
+- [ ] Nächste Glas-Kandidaten: `SkydownToolbarAction` nur außerhalb system-eigener Toolbars (sonst doppeltes Glas), Merch-Galerie-Steuerung über Fotos (`MerchGalleryNavigation`, `MerchInspectionControls`).
+
+## Premium-Pass app-weit, Teil 2 (03.12.)
+- [x] iOS Merch-Galerie über Fotos: neuer `SkydownGlassIconButton` (in `SkydownGlass.swift`, runder Glasknopf, Fallback helle Kreisfläche, Druckfeder); `MerchGalleryNavigation` + `MerchInspectionControls` in `SkydownGlassGroup` (Knöpfe fließen ab iOS 26 ineinander), Position/Zoomstufe als Glas-Kapsel bzw. mit `numericText`-Übergang. Statt System-`.bordered`. iOS Release BUILD SUCCEEDED.
+- [x] Android-Gegenstück: `SkydownScrimIconButton` (dunkel durchscheinende runde Fläche, Druckfeder) in Galerie- und Zoom-Steuerung; Position als Kapsel.
+- [x] Android neue geteilte Bausteine: `SkydownChoiceRow` (kantenlose Auswahlzeile, aus dem Produktionspaket herausgelöst; jetzt Produktionspaket + Nicma-Profilwahl statt umrandetem `OutlinedButton`), `SkydownFloatingPill` (schwebende Pille mit weichem Schatten, Gegenstück zur iOS-Glas-Pille; Direktchat „Neueste Nachrichten“ statt `FilledTonalButton`).
+- [x] Direktchat Android: Chatprofil anlegen mit Premium-Feldern + Brand-Button (Ladezustand). Projektanfrage Android: „Speichern“ als Brand-Button mit Ladezustand.
+- [x] Video-Hub Android: „Filmproduktion entdecken“ als Schiefertafel-Zeile (`VideoSlateLinkRow`, Versalien + Chevron) und mit „Equipment & Setup“ / „Kooperationen“ in einem Eintrag ohne Abstand – einfache Linien statt Doppellinie (`VideoDisclosureSection(drawsTopHairline = false)`; Standard unverändert für die übrigen Verwendungen). Entspricht dem iOS-Fix aus Phase 8.
+- [x] Android `compileDebugKotlin` BUILD SUCCESSFUL; `DirectChatScreen.kt` 294/300.
+- [ ] Bewusst offen: Leistungs-Auswahl der Projektanfrage bleibt Auswahlknopf (Umstieg auf `SkydownEditorChoiceField` bräuchte eine neue Beschriftung in 12 Sprachen); Admin-Flächen siehe Teil 3.
+- [ ] Gerät: Merch-Galerie (Blättern, Zoom, gesperrte Knöpfe), Video-Hub-Zeilengruppe, Direktchat-Pille und Profil-Anlage, Nicma-Profilwahl bei großer Schrift, Projektanfrage speichern.
+
+## Premium-Pass app-weit, Teil 3 – Admin-Flächen (03.12.)
+- [x] iOS `MerchCatalogAdminView`: „Reihenfolge wird gespeichert …“ als schwebende Glas-Kapsel statt Material-Kasten; „Serverzugriffe erneut laden“ als Brand-Button (gedämpft, mit Symbol). Rest war bereits SKYDOWN (Welt-Hintergrund, Kopf, Tactile-Zeilen; System-Toolbars/Segmented bekommen unter iOS 26 automatisch Glas).
+- [x] Android `OwnerHubScreen`: Kennzahlen-Klappe als Schiefertafel-Kopfzeile (`VideoDisclosureSection`) statt umrandetem Button.
+- [x] Android `MerchCatalogMaintenanceDialog`: Kategorie über `SkydownEditorChoiceField` (Regel unverändert: ausgeblendete Kategorien nicht für sichtbare Pieces, aktuelle bleibt wählbar; gesperrt bei `busy`/`invalidated`); „Preise & private Kosten bearbeiten“ und „Piece archivieren“ (Fehlerfarbe) als Brand-Buttons. Preis-/Kostenlogik unverändert.
+- [x] iOS Release BUILD SUCCEEDED, Android `compileDebugKotlin` BUILD SUCCESSFUL, Checks grün (außer bekanntem `signed_artifact`).
+- [ ] Gerät: Katalogpflege beider Plattformen (Kategorie wählen, Reihenfolge speichern), Owner-Hub Kennzahlen auf/zu.
+
+## Phase 9, Schritt 5 – Aufräumen (03.12.)
+- [x] Tote Modus-Leiste entfernt: iOS `AIHubCompactHeader` (MainTabView) + `AIWorkspaceModeButton.swift`; Android `AiHubCompactHeader`, `AiHubModeButton`, `AiHubWorkflowButton` (AiHubScreen) + `AiWorkspaceModeButton.kt`. Nur von der Leiste benutzt; Dateien waren unverändert in Git (Löschung ungestaged wie alle übrigen Änderungen).
+- [x] Bleibt: `AIHubBackToChatButton` / Android „Zurück zum Chat“ – der Agent-Modus ist weiter erreichbar, wenn Home einen Agent-Entwurf übergibt.
+- [x] Checks angeglichen (Zusicherungen über die tote Leiste ersetzt durch „bleibt entfernt“): `check_experience_scenes` (Token-Paar + Auswahl-/Workflow-Asserts → Leiste darf nicht zurückkehren, Workflow-Karte behält Highlight-Rolle), `check_refined_brand_surfaces` (Rahmen-Assert → Leiste bleibt entfernt), `check_screen_components` (zwei Zeilenbudgets der gelöschten Dateien). Alle Checks grün außer bekanntem `signed_artifact`. Android BUILD SUCCESSFUL.

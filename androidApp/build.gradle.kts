@@ -172,8 +172,10 @@ dependencies {
     implementation("androidx.activity:activity-compose:1.10.1")
     implementation("androidx.webkit:webkit:1.18.0")
     implementation("androidx.compose.foundation:foundation")
-    implementation("androidx.compose.material3:material3")
-    implementation("androidx.compose.material3:material3-adaptive-navigation-suite")
+    // SKYDOWN Deep (Owner 03.12.2026): Material 3 Expressive – Linie 1.5.0 (am 04.11.2026 RC, Expressive-APIs dort stabil).
+    // Explizit gepinnt, bis eine stabile BOM 1.5.x mitbringt; danach Pin entfernen und BOM anheben.
+    implementation("androidx.compose.material3:material3:1.5.0-rc01")
+    implementation("androidx.compose.material3:material3-adaptive-navigation-suite:1.5.0-rc01")
     implementation("androidx.compose.material:material-icons-extended")
     implementation("androidx.navigation:navigation-compose:2.9.4")
     // Local, bundled vector animations; no LottieFiles/cloud runtime service.

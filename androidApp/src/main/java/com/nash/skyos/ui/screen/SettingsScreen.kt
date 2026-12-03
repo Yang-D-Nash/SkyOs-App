@@ -3714,7 +3714,7 @@ fun SettingsScreen(
                                     verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingPill),
                                 ) {
                                     membershipRecommendations.forEach { recommendation ->
-                                        SkydownCard {
+                                        com.nash.skyos.ui.component.SettingsQuietSection {
                                             Text(recommendation.title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                                             Text(
                                                 recommendation.summary,
@@ -4070,7 +4070,7 @@ fun SettingsScreen(
                                         val ownerAction = item["ownerAction"] as? String ?: ""
                                         val recommendationId = item["recommendationId"] as? String ?: ""
                                         val learnings = item["learnings"] as? String ?: ""
-                                        SkydownCard {
+                                        com.nash.skyos.ui.component.SettingsQuietSection {
                                             Text(stringResource(R.string.settings_membership_ops_timeline_row, dateKey, type), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.72f))
                                             Text(title, modifier = Modifier.padding(top = 4.dp), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                                             if (summary.isNotBlank()) {
@@ -4241,7 +4241,7 @@ fun SettingsScreen(
                     com.nash.skyos.ui.component.SettingsPersonalContextHeader(activePersonalArea)
                 }
                 if (activeSettingsRootArea == SettingsRootArea.User && activePersonalArea == com.nash.skyos.ui.component.SettingsPersonalArea.Profile) item {
-                    SkydownCard {
+                    com.nash.skyos.ui.component.SettingsQuietSection {
                         SettingsSectionHeading(stringResource(R.string.settings_section_profile))
                         if (uiState.isLoggedIn) {
                             Text(
@@ -4428,7 +4428,7 @@ fun SettingsScreen(
                         )
                     }
                     if (activeSettingsRootArea == SettingsRootArea.OwnerConsole) item {
-                        SkydownCard {
+                        com.nash.skyos.ui.component.SettingsQuietSection {
                             SettingsSectionHeading(stringResource(R.string.settings_section_owner))
                             Text(
                                 text = stringResource(R.string.settings_owner_section_summary),
@@ -4624,7 +4624,7 @@ fun SettingsScreen(
                         )
                     }
                     if (activeSettingsRootArea == SettingsRootArea.CreatorOps) item {
-                        SkydownCard {
+                        com.nash.skyos.ui.component.SettingsQuietSection {
                             SettingsSectionHeading(stringResource(R.string.settings_section_ai_agent))
                             Text(
                                 text = "Primary action: open automation control and save workflow changes.",
@@ -4705,7 +4705,7 @@ fun SettingsScreen(
                 }
 
                 if (activeSettingsRootArea == SettingsRootArea.User && activePersonalArea == com.nash.skyos.ui.component.SettingsPersonalArea.Notifications) item {
-                    SkydownCard {
+                    com.nash.skyos.ui.component.SettingsQuietSection {
                         SettingsSectionHeading(stringResource(R.string.settings_section_system))
                         val systemLocale = LocalConfiguration.current.locales[0] ?: Locale.getDefault()
                         Text(stringResource(R.string.settings_system_language_value,
@@ -4721,7 +4721,7 @@ fun SettingsScreen(
                 }
 
                 if (activeSettingsRootArea == SettingsRootArea.User && activePersonalArea == com.nash.skyos.ui.component.SettingsPersonalArea.Appearance) item {
-                    SkydownCard {
+                    com.nash.skyos.ui.component.SettingsQuietSection {
                         SettingsSectionHeading(stringResource(R.string.settings_section_theme))
                         AppearanceMode.entries.forEach { scheme ->
                             val schemeTitle = when (scheme) {
@@ -4740,7 +4740,7 @@ fun SettingsScreen(
                 }
 
                 if (activeSettingsRootArea == SettingsRootArea.User && activePersonalArea == com.nash.skyos.ui.component.SettingsPersonalArea.Help) item {
-                    SkydownCard {
+                    com.nash.skyos.ui.component.SettingsQuietSection {
                         SettingsSectionHeading(stringResource(R.string.settings_legal_section_title))
                         Text(
                             text = stringResource(R.string.settings_legal_section_subtitle),
@@ -5238,7 +5238,7 @@ private fun SettingsLegalDocumentSheet(
             }
 
             items(document.sections) { section ->
-                SkydownCard {
+                com.nash.skyos.ui.component.SettingsQuietSection {
                     Text(
                         text = section.title,
                         style = MaterialTheme.typography.titleMedium,
@@ -5254,7 +5254,7 @@ private fun SettingsLegalDocumentSheet(
             }
 
             item {
-                SkydownCard {
+                com.nash.skyos.ui.component.SettingsQuietSection {
                     Text(
                         text = stringResource(R.string.legal_ui_contact),
                         style = MaterialTheme.typography.titleMedium,

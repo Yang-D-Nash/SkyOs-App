@@ -1,7 +1,6 @@
 package com.nash.skyos.ui.component
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -59,15 +58,16 @@ fun MerchProductHero(name: String, price: String, images: List<String>, pager: P
             val galleryHeight = if (density.fontScale >= 1.5f || compactHeight) ShopCollectionSceneTokens.galleryMinimumHeight
                 else (maxWidth * ShopCollectionSceneTokens.galleryWidthScale).coerceIn(
                     ShopCollectionSceneTokens.galleryMinimumHeight, ShopCollectionSceneTokens.galleryMaximumHeight)
-            Box(Modifier.fillMaxWidth().height(galleryHeight).clip(RoundedCornerShape(24.dp))
-                .border(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.12f), RoundedCornerShape(24.dp))
+            Box(Modifier.fillMaxWidth().height(galleryHeight).skydownHeroSource(SkydownHeroSourceId.merchGallery).clip(RoundedCornerShape(24.dp))
+                // SKYDOWN Deep: Bühne ohne Haarlinie (wie iOS).
                 .background(MaterialTheme.colorScheme.surfaceVariant)) {
                 MerchSpatialStage(selection = pager.currentPage)
                 HorizontalPager(state = pager, modifier = Modifier.fillMaxSize()) { index ->
                     Box(Modifier.fillMaxSize().clickable(onClick = onFullscreen), contentAlignment = Alignment.Center) {
                         Icon(Icons.Default.Image, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                         AsyncImage(model = images.getOrNull(index), contentDescription = name,
-                            contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize().padding(start = 18.dp, end = 18.dp, top = 14.dp, bottom = 34.dp))
+                            contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize().padding(start = 18.dp, end = 18.dp, top = 14.dp, bottom = 34.dp)
+                                .clip(RoundedCornerShape(SkydownUiTokens.cardCornerRadius)))
                     }
                 }
                 Column(Modifier.align(Alignment.BottomEnd).padding(14.dp), horizontalAlignment = Alignment.End) {
@@ -82,7 +82,8 @@ fun MerchProductHero(name: String, price: String, images: List<String>, pager: P
             }
         }
         Column(verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingPill)) {
-            Text(name, style = SkydownCinemaEditorialTextStyle, modifier = Modifier.semantics { heading() })
+            // Geschützter Bindestrich: „Full-Zip“ bricht nicht als „Full- / Zip“ um (wie iOS).
+            Text(name.replace('-', '\u2011'), style = SkydownCinemaEditorialTextStyle, modifier = Modifier.semantics { heading() })
             Text(price, style = if (priceKnown) SkydownPrimaryActionTextStyle else SkydownBodyCaptionTextStyle,
                 color = if (priceKnown) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
         }

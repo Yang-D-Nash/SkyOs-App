@@ -85,9 +85,9 @@ struct AppSupportRequestSheet: View {
             }
         }
         .sheet(isPresented: $showingFAQ) { AppFAQView() }
-        .presentationDetents([.large])
+        .skydownSheet(.form)
         .interactiveDismissDisabled(isSubmitting)
-        .presentationDragIndicator(.visible)
+        .skydownSheetChrome()
     }
 
     private var header: some View {

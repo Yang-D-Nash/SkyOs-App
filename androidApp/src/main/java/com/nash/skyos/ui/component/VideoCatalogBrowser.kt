@@ -116,11 +116,8 @@ fun VideoCatalogBrowser(videos: List<VideoHubItem>, selectedId: String?,
         VideoCatalogSummary(results.size, videos.size,
             filtered = VideoCatalogQuery(query, channel, format, category, artist, song, artistPageID).isActive, onReset = resetFilters)
         }
-        Column(
-            modifier = Modifier.onPlaced { playerOffsetPx = it.positionInParent().y.roundToInt() },
-            verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingCompact),
-            content = { playerContent() },
-        )
+        Column(modifier = Modifier.onPlaced { playerOffsetPx = it.positionInParent().y.roundToInt() },
+            verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingCompact), content = { playerContent() })
         if (videos.isNotEmpty()) {
         val expansionLabel = stringResource(if (showsClips) R.string.music_related_expanded else R.string.music_related_collapsed)
         TextButton(onClick = { showsClips = !showsClips }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
@@ -136,12 +133,7 @@ fun VideoCatalogBrowser(videos: List<VideoHubItem>, selectedId: String?,
         results.drop(current * 6).take(6).forEach { video ->
             VideoClipSelectionRow(title = video.title, project = video.catalogChannel.ifBlank { video.projectName },
                 selected = video.id == selectedId, identifier = "video.clip.select.${video.id}",
-                onSelect = {
-                    if (onSelect(video)) {
-                        showsClips = false
-                        onRevealPlayer(playerOffsetPx)
-                    }
-                })
+                onSelect = { if (onSelect(video)) { showsClips = false; onRevealPlayer(playerOffsetPx) } })
         }
         if (results.isEmpty()) SkydownPremiumStatePanel(title = stringResource(R.string.media_catalog_no_results),
             body = stringResource(R.string.video_catalog_empty_hint), actionLabel = stringResource(R.string.media_catalog_reset),

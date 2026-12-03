@@ -147,13 +147,20 @@ fun ArtistMusicVideoCatalog(
                 Text(stringResource(R.string.media_catalog_tracks), style = MaterialTheme.typography.titleMedium)
                 tracks.take(if (artistContext) workspace.visibleTrackCount(tracks.size) else trackLimit).forEach { track ->
                     key(catalogContextID, track.trackId) {
-                    MusicPreviewSongRow(track = track, artist = artist,
-                        requested = playback.isTrack(track) && playback.active,
-                        playing = playback.isTrack(track) && playback.phase == MusicPreviewPhase.Playing,
-                        failed = playback.isTrack(track) && playback.phase == MusicPreviewPhase.Failed,
-                        paused = playback.isTrack(track) && playback.phase == MusicPreviewPhase.Paused,
-                        onActivate = { activateTrack(track) },
-                        onOpenOriginal = { openOriginalTrack(track) })
+                    val entry: @Composable () -> Unit = {
+                        MusicPreviewSongRow(track = track, artist = artist,
+                            requested = playback.isTrack(track) && playback.active,
+                            playing = playback.isTrack(track) && playback.phase == MusicPreviewPhase.Playing,
+                            failed = playback.isTrack(track) && playback.phase == MusicPreviewPhase.Failed,
+                            paused = playback.isTrack(track) && playback.phase == MusicPreviewPhase.Paused,
+                            onActivate = { activateTrack(track) },
+                            onOpenOriginal = { openOriginalTrack(track) })
+                    }
+                    if (artistContext) {
+                        entry()
+                    } else {
+                        MusicPlayerHero(preview, track, artist, { activateTrack(track) }, { openOriginalTrack(track) }, entry)
+                    }
                     val related = SongVideoHandoff.relatedVideos(track, credited)
                     if (related.isNotEmpty()) MusicRelatedVideoPicker(related, selection = videoSelection) { video ->
                         SongVideoHandoff.resolve(video, track, currentTracks.value, currentCredited.value)?.let(openVideo)

@@ -1,5 +1,6 @@
 package com.nash.skyos.ui.component
 
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.heightIn
@@ -17,6 +18,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
@@ -25,7 +27,7 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import com.nash.skyos.model.chat.DirectChatRecipient
-import com.nash.skyos.ui.theme.skydownCardBackground
+import com.nash.skyos.ui.theme.SkydownSectionTitleTextStyle
 import com.nash.skyos.ui.theme.skydownSecondaryBackground
 import com.nash.skyos.ui.theme.skydownText
 
@@ -39,9 +41,10 @@ fun DirectChatRequestDialog(recipient: String, ownHandle: String?, busy: Boolean
     val surface = scheme.primary.compositeOver(scheme.skydownSecondaryBackground().copy(alpha = 1f)).convert(ColorSpaces.Srgb)
     val ink = if (SkydownActionTokens.labelUsesWhite(surface.red, surface.green, surface.blue)) Color.White else Color.Black
     val actionInk = if (busy || issue == null) ink else scheme.onSurfaceVariant
-    AlertDialog(onDismissRequest = { if (!busy) onClose() }, title = { Text("Neuer Chat") },
-        containerColor = scheme.skydownCardBackground(), titleContentColor = scheme.skydownText(), textContentColor = scheme.skydownText(),
-        shape = RoundedCornerShape(SkydownUiTokens.heroCornerRadius), tonalElevation = 0.dp,
+    val sendInteraction = remember { MutableInteractionSource() }
+    AlertDialog(onDismissRequest = { if (!busy) onClose() }, title = { Text("Neuer Chat", style = SkydownSectionTitleTextStyle) },
+        containerColor = skydownPremiumSheetContainerColor(), titleContentColor = scheme.skydownText(), textContentColor = scheme.skydownText(),
+        shape = RoundedCornerShape(SkydownUiTokens.sheetHeroRadius), tonalElevation = 0.dp,
         properties = DialogProperties(dismissOnBackPress = !busy, dismissOnClickOutside = !busy), text = {
         Column(Modifier.heightIn(max = 360.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text("Wem möchtest du schreiben?", style = MaterialTheme.typography.titleSmall)
@@ -55,7 +58,9 @@ fun DirectChatRequestDialog(recipient: String, ownHandle: String?, busy: Boolean
         }
     }, confirmButton = {
         Button(onClick = { if (!busy && DirectChatRecipient.issue(recipient, ownHandle) == null) onSend() },
-            enabled = !busy && issue == null, modifier = Modifier.heightIn(min = 48.dp),
+            enabled = !busy && issue == null,
+            modifier = Modifier.heightIn(min = 48.dp).skydownPressable(sendInteraction, enabled = !busy && issue == null),
+            interactionSource = sendInteraction,
             shape = RoundedCornerShape(SkydownUiTokens.buttonCornerRadius), colors = ButtonDefaults.buttonColors(
                 containerColor = surface, contentColor = ink, disabledContainerColor = if (busy) surface else scheme.skydownSecondaryBackground(),
                 disabledContentColor = actionInk)) {

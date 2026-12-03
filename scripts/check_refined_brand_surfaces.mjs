@@ -31,10 +31,9 @@ const ios = 'Skydown App/';
 const android = 'androidApp/src/main/java/com/nash/skyos/ui/';
 const root = read(ios + 'Views/MainTabView.swift');
 assert(root.includes('.background(SkydownScreenBackground(colorScheme: colorScheme, world: .intelligence))'), 'Hub must own one continuous room');
-const swiftHeader = root.split('private struct AIHubCompactHeader: View {')[1]?.split('private var modeSelectionStrip')[0];
-assert(swiftHeader && !swiftHeader.includes('.skydownPanelSurface('), 'Do not restore a frame around the AI mode rail');
-const googleHeader = read(android + 'screen/AiHubScreen.kt').split('private fun AiHubCompactHeader(')[1]?.split('\n@Composable')[0];
-assert(googleHeader && !/\.border\(|\.background\(|\.clip\(/.test(googleHeader), 'Android mode rail must not restore its enclosing painted box');
+// Phase 9 (03.12.2026): die KI-Seite ist ein Chat – die alte Modus-Leiste bleibt entfernt (statt ihren Rahmen zu prüfen).
+assert(!root.includes('struct AIHubCompactHeader') && !read(android + 'screen/AiHubScreen.kt').includes('fun AiHubCompactHeader('),
+  'One AI chat: the removed mode rail must not return');
 for (const file of ['AIView.swift', 'AgentView.swift']) {
   const background = read(ios + 'Views/AI/' + file).split('private var backgroundWorld: some View {')[1]?.split('\n    }')[0];
   assert(background?.includes('if showsNavigation') && background.includes('Color.clear'), `Embedded AI must inherit its room: ${file}`);

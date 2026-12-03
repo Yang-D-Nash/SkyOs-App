@@ -127,8 +127,7 @@ struct AgentView: View {
                     }
                 }
             )
-            .presentationDetents([.large])
-            .presentationDragIndicator(.visible)
+            .skydownSheet(.form)
         }
         .sheet(isPresented: $showingConversationSessions) {
             AIConversationSessionsSheet(
@@ -149,8 +148,7 @@ struct AgentView: View {
                 onRenameActiveSession: renameActiveConversation,
                 onDeleteActiveSession: requestConversationDeletion
             )
-            .presentationDetents([.medium, .large])
-            .presentationDragIndicator(.visible)
+            .skydownSheet(.browse)
         }
         .sheet(isPresented: $showingTaskSurface) {
             NavigationStack {
@@ -252,8 +250,7 @@ struct AgentView: View {
                     }
                 }
             }
-            .presentationDetents([.medium, .large])
-            .presentationDragIndicator(.visible)
+            .skydownSheet(.browse)
         }
         .sheet(isPresented: $showingNoteSurface) {
             NavigationStack {
@@ -347,8 +344,7 @@ struct AgentView: View {
                     }
                 }
             }
-            .presentationDetents([.medium, .large])
-            .presentationDragIndicator(.visible)
+            .skydownSheet(.browse)
         }
         .sheet(item: $selectedNote) { note in
             let editorUserID = authManager.userSession?.id
@@ -380,8 +376,7 @@ struct AgentView: View {
                 }
             )
             .id(note.id)
-            .presentationDetents([.medium, .large])
-            .presentationDragIndicator(.visible)
+            .skydownSheet(.browse)
         }
         .confirmationDialog(
             AppLocalized.text("agent.delete_chat.title", fallback: "Aktiven Chat loeschen?"),
@@ -770,7 +765,7 @@ struct AgentView: View {
         }
         .ignoresSafeArea(.keyboard, edges: .bottom)
         .skydownDismissKeyboardOnTap()
-        .skydownKeyboardDismissToolbar()
+        // „Fertig“-Leiste kommt einmal von der Wurzel (MainTabView/App) bzw. vom Agent-Panel – eine eigene hier erschien doppelt.
         .background(backgroundWorld.ignoresSafeArea())
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
     }
@@ -850,7 +845,7 @@ private struct AgentPlanPreviewCard: View {
         .background(AppColors.secondaryBackground(for: colorScheme))
         .overlay(
             RoundedRectangle(cornerRadius: SkydownLayout.cardCornerRadius, style: .continuous)
-                .stroke(AppColors.accentHighlight(for: colorScheme).opacity(0.16), lineWidth: 1)
+                .stroke(AppColors.hairline(for: colorScheme), lineWidth: 1)
         )
         .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.cardCornerRadius, style: .continuous))
     }
@@ -914,7 +909,7 @@ private struct AgentRevenueUsageCard: View {
         .background(AppColors.secondaryBackground(for: colorScheme))
         .overlay(
             RoundedRectangle(cornerRadius: SkydownLayout.cardCornerRadius, style: .continuous)
-                .stroke(AppColors.accentHighlight(for: colorScheme).opacity(0.15), lineWidth: 1)
+                .stroke(AppColors.hairline(for: colorScheme), lineWidth: 1)
         )
         .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.cardCornerRadius, style: .continuous))
     }
@@ -1085,7 +1080,7 @@ private struct AgentProductivityDockCard: View {
         .background(AppColors.secondaryBackground(for: colorScheme))
         .overlay(
             RoundedRectangle(cornerRadius: SkydownLayout.cardCornerRadius, style: .continuous)
-                .stroke(AppColors.accentMystic(for: colorScheme).opacity(0.14), lineWidth: 1)
+                .stroke(AppColors.hairline(for: colorScheme), lineWidth: 1)
         )
         .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.cardCornerRadius, style: .continuous))
     }
@@ -1115,7 +1110,7 @@ private struct AgentFeatureStatusCard: View {
         .background(AppColors.secondaryBackground(for: colorScheme))
         .overlay(
             RoundedRectangle(cornerRadius: SkydownLayout.cardCornerRadius, style: .continuous)
-                .stroke(AppColors.accentMystic(for: colorScheme).opacity(0.14), lineWidth: 1)
+                .stroke(AppColors.hairline(for: colorScheme), lineWidth: 1)
         )
         .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.cardCornerRadius, style: .continuous))
     }
@@ -1289,7 +1284,7 @@ private struct AgentTaskSectionCard: View {
         .background(AppColors.secondaryBackground(for: colorScheme))
         .overlay(
             RoundedRectangle(cornerRadius: SkydownLayout.cardCornerRadius, style: .continuous)
-                .stroke(AppColors.accentHighlight(for: colorScheme).opacity(0.14), lineWidth: 1)
+                .stroke(AppColors.hairline(for: colorScheme), lineWidth: 1)
         )
         .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.cardCornerRadius, style: .continuous))
     }
@@ -1461,7 +1456,7 @@ private struct AgentNoteSectionCard: View {
         .background(AppColors.secondaryBackground(for: colorScheme))
         .overlay(
             RoundedRectangle(cornerRadius: SkydownLayout.cardCornerRadius, style: .continuous)
-                .stroke(AppColors.accentHighlight(for: colorScheme).opacity(0.14), lineWidth: 1)
+                .stroke(AppColors.hairline(for: colorScheme), lineWidth: 1)
         )
         .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.cardCornerRadius, style: .continuous))
     }
@@ -1615,7 +1610,7 @@ private struct AgentThreadFollowUpBar: View {
             )
             .overlay(
                 RoundedRectangle(cornerRadius: 14, style: .continuous)
-                    .stroke(AppColors.accentMystic(for: colorScheme).opacity(0.2), lineWidth: 1)
+                    .stroke(AppColors.hairline(for: colorScheme), lineWidth: 1)
             )
             .accessibilityIdentifier("agent.thread.followup.field")
 
@@ -2813,7 +2808,7 @@ private struct AgentTableResultCard: View {
                     .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.denseRadius, style: .continuous))
                     .overlay(
                         RoundedRectangle(cornerRadius: SkydownLayout.denseRadius, style: .continuous)
-                            .stroke(AppColors.accentMystic(for: colorScheme).opacity(0.1), lineWidth: 1)
+                            .stroke(AppColors.hairline(for: colorScheme), lineWidth: 1)
                     )
                 }
             } else {
@@ -3134,7 +3129,7 @@ private struct AgentWorkflowResultCard: View {
         .background(AppColors.secondaryBackground(for: colorScheme))
         .overlay(
             RoundedRectangle(cornerRadius: SkydownLayout.cardCornerRadius, style: .continuous)
-                .stroke(AppColors.accentMystic(for: colorScheme).opacity(0.18), lineWidth: 1)
+                .stroke(AppColors.hairline(for: colorScheme), lineWidth: 1)
         )
         .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.cardCornerRadius, style: .continuous))
     }

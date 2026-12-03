@@ -1,7 +1,5 @@
 import SwiftUI
 
-private enum OrdersOpeningTokens { static let markSize: CGFloat = 52 }
-
 struct OrdersHeroCard: View {
     let colorScheme: ColorScheme
     let orderCount: Int
@@ -9,26 +7,23 @@ struct OrdersHeroCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingCompact) {
-            HStack(spacing: SkydownLayout.stackSpacingCompact) {
-                Image("SkydownX22BrandLogo").resizable().scaledToFit()
-                    .frame(width: OrdersOpeningTokens.markSize, height: OrdersOpeningTokens.markSize).accessibilityHidden(true)
-                Text("22KYDWN / ORDERS").font(AppTypography.sectionEyebrow)
-                    .foregroundStyle(AppColors.secondaryText(for: colorScheme))
-            }
             SkydownCinemaHorizon(colorScheme: colorScheme, world: .shop)
-            Text(AppLocalized.text("orders.hero.title", fallback: "Orders"))
-                .font(AppTypography.cinemaEditorialTitle).foregroundStyle(AppColors.text(for: colorScheme)).fixedSize(horizontal: false, vertical: true)
-                .accessibilityAddTraits(.isHeader)
-            Text(AppLocalized.text("orders.hero.subtitle", fallback: "Status and shipping, always clear."))
-                .font(AppTypography.body).foregroundStyle(AppColors.secondaryText(for: colorScheme))
-                .fixedSize(horizontal: false, vertical: true)
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: SkydownLayout.stackSpacingMicro) { counts }.fixedSize(horizontal: true, vertical: false)
-                VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingMicro) { counts }
+            SkydownWorldSectionHeader(
+                colorScheme: colorScheme,
+                section: "22KYDWN / ORDERS",
+                title: AppLocalized.text("orders.hero.title", fallback: "Orders"),
+                message: AppLocalized.text("orders.hero.subtitle", fallback: "Status and shipping, always clear."),
+                world: .shop
+            ) {
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: SkydownLayout.stackSpacingMicro) { counts }
+                        .fixedSize(horizontal: true, vertical: false)
+                    VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingMicro) { counts }
+                }
+                Text(AppLocalized.text("orders.hero.loaded_scope", fallback: "Counts refer to loaded orders, not a payment confirmation."))
+                    .font(AppTypography.bodyCaption).foregroundStyle(AppColors.secondaryText(for: colorScheme))
+                    .fixedSize(horizontal: false, vertical: true)
             }
-            Text(AppLocalized.text("orders.hero.loaded_scope", fallback: "Counts refer to loaded orders, not a payment confirmation."))
-                .font(AppTypography.bodyCaption).foregroundStyle(AppColors.secondaryText(for: colorScheme))
-                .fixedSize(horizontal: false, vertical: true)
         }.accessibilityIdentifier("orders.scene.opening")
     }
 
@@ -83,7 +78,7 @@ struct OrdersPostCheckoutStrip: View {
         .background(AppColors.secondaryBackground(for: colorScheme).opacity(0.78))
         .overlay(
             RoundedRectangle(cornerRadius: SkydownLayout.denseRadius, style: .continuous)
-                .stroke(AppColors.accent(for: colorScheme).opacity(0.12), lineWidth: 1)
+                .stroke(AppColors.hairline(for: colorScheme), lineWidth: 1)
         )
         .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.denseRadius, style: .continuous))
     }

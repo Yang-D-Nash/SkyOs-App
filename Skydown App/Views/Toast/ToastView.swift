@@ -11,6 +11,9 @@ struct ToastView: View {
     let message: String
     let style: ToastStyle
     let onDismiss: (() -> Void)?
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// Phase 6: einheitlicher Erfolgsmoment – leerer Ring morpht in das Status-Symbol (Haptik kommt aus `ToastModifier`).
+    @State private var symbolSettled = false
 
     init(
         message: String,
@@ -37,11 +40,17 @@ struct ToastView: View {
                         )
                     )
 
-                Image(systemName: style.icon)
+                Image(systemName: symbolSettled || reduceMotion ? style.icon : "circle")
                     .font(.headline.weight(.black))
                     .foregroundColor(.white)
+                    .contentTransition(.symbolEffect(.replace.downUp))
             }
             .frame(width: 42, height: 42)
+            .scaleEffect(symbolSettled || reduceMotion ? 1 : 0.82)
+            .onAppear {
+                guard !reduceMotion else { symbolSettled = true; return }
+                withAnimation(SkydownToastMoment.settle) { symbolSettled = true }
+            }
 
             VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingNano) {
                 Text(style.title)
@@ -84,7 +93,9 @@ struct ToastView: View {
         .padding(.horizontal, SkydownLayout.cardPadding)
         .padding(.vertical, 14)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background {
+        // Liquid Glass ab iOS 26 (dunkel getönt, damit weiße Schrift trägt); darunter der bisherige Verlauf.
+        .skydownGlass(in: RoundedRectangle(cornerRadius: SkydownLayout.cardCornerRadius, style: .continuous),
+                      tint: style.secondaryColor.opacity(0.72)) {
             RoundedRectangle(cornerRadius: SkydownLayout.cardCornerRadius, style: .continuous)
                 .fill(
                     LinearGradient(
@@ -132,8 +143,13 @@ struct ToastView: View {
                 .padding(.bottom, 8)
         }
         .overlay {
-            RoundedRectangle(cornerRadius: SkydownLayout.cardCornerRadius, style: .continuous)
-                .stroke(style.color.opacity(0.24), lineWidth: 1)
+            // Glas bringt seine eigene Lichtkante mit – die gezeichnete Kontur nur ohne Glas.
+            if #available(iOS 26.0, *) {
+                EmptyView()
+            } else {
+                RoundedRectangle(cornerRadius: SkydownLayout.cardCornerRadius, style: .continuous)
+                    .stroke(style.color.opacity(0.24), lineWidth: 1)
+            }
         }
         .shadow(color: style.color.opacity(0.18), radius: 20, y: 10)
         .skydownLuminousSweep(cornerRadius: SkydownLayout.cardCornerRadius, accent: style.color, alpha: 0.18)
@@ -152,4 +168,9 @@ struct ToastView: View {
     ToastView(message: "Profil gespeichert und direkt synchronisiert.", style: .success)
         .padding()
         .background(Color.black)
+}
+
+/// Ein Timing für alle Bestätigungen (Speichern, Senden, Löschen): kurzer Federschlag, gleich auf jedem Screen.
+enum SkydownToastMoment {
+    static let settle = Animation.spring(response: 0.42, dampingFraction: 0.62).delay(0.08)
 }

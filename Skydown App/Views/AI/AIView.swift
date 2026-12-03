@@ -27,6 +27,7 @@ struct AIView: View {
     private let allowsAgentRouting: Bool
     private let onAgentPrompt: ((String) -> Void)?
     private let onOpenWorkflows: (() -> Void)?
+    private let onOpenCoWriter: (() -> Void)?
 
     init(
         aiChatService: AIChatServicing = FirebaseFunctionsAIChatService(),
@@ -34,11 +35,13 @@ struct AIView: View {
         membershipCoordinator: AIMembershipCoordinator,
         showsNavigation: Bool = true,
         onAgentPrompt: ((String) -> Void)? = nil,
-        onOpenWorkflows: (() -> Void)? = nil
+        onOpenWorkflows: (() -> Void)? = nil,
+        onOpenCoWriter: (() -> Void)? = nil
     ) {
         self.showsNavigation = showsNavigation
         self.onAgentPrompt = onAgentPrompt
         self.onOpenWorkflows = onOpenWorkflows
+        self.onOpenCoWriter = onOpenCoWriter
         self.allowsAgentRouting = onAgentPrompt != nil
         _viewModel = StateObject(
             wrappedValue: AIChatViewModel(service: aiChatService)
@@ -330,7 +333,7 @@ struct AIView: View {
                         ScrollView {
                             VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingPill) {
                                 AIWelcomePanel(colorScheme: colorScheme, allowsAgent: allowsAgentRouting,
-                                    onOpenWorkflows: onOpenWorkflows) { prompt in
+                                    onOpenWorkflows: onOpenWorkflows, onOpenCoWriter: onOpenCoWriter) { prompt in
                                     guard !viewModel.phase.isBusy else { return }
                                     if viewModel.draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                                         viewModel.composerMode = .text
@@ -518,6 +521,8 @@ private struct AIWelcomePanel: View {
     /// Phase 9: der Start zeigt alles, was der eine Chat kann – Text, Bild, Agent, Workflows.
     var allowsAgent = false
     var onOpenWorkflows: (() -> Void)? = nil
+    /// Rap-Co-Writer (04.12.): sichtbar über den Ideen, nicht in der Klappe versteckt.
+    var onOpenCoWriter: (() -> Void)? = nil
     let onSelect: (String) -> Void
     @State private var showsIdeas = false
 
@@ -530,6 +535,13 @@ private struct AIWelcomePanel: View {
             world: .intelligence,
             titleAccessibilityIdentifier: "ai.welcome.title"
         ) {
+            if let onOpenCoWriter {
+                SkydownBrandActionButton(
+                    title: AppLocalized.text("ai.welcome.cowriter", fallback: "Rap-Co-Writer öffnen"),
+                    systemImage: "music.mic", accent: AppColors.accentMystic(for: colorScheme),
+                    colorScheme: colorScheme, action: onOpenCoWriter)
+                    .accessibilityIdentifier("ai.welcome.cowriter")
+            }
             DisclosureGroup(AppLocalized.text("ai.workspace.ideas", fallback: "Ideas to start"), isExpanded: $showsIdeas) {
                 VStack(spacing: SkydownLayout.stackSpacingCompact) {
                 suggestion("ai.welcome.copy", fallback: "Einen Text verfeinern", promptKey: "ai.welcome.copy.prompt", prompt: "Hilf mir, einen Text klarer und markentauglich zu formulieren. Frage zuerst nach meinem Entwurf und der Zielgruppe.", icon: "pencil.line")
@@ -1089,7 +1101,8 @@ private struct AIThreadFollowUpBar: View {
         .padding(.horizontal, 12)
         .padding(.vertical, 10)
         // Liquid Glass ab iOS 26 – das Feld schwebt über dem auslaufenden Verlauf; darunter Karte + Haarlinie.
-        .skydownGlass(in: RoundedRectangle(cornerRadius: SkydownLayout.buttonCornerRadius, style: .continuous)) {
+        // Nie `interactive` um Texteingaben: interaktives Glas fängt den Tipp ab, die Tastatur öffnet nicht.
+        .skydownGlass(in: RoundedRectangle(cornerRadius: SkydownLayout.buttonCornerRadius, style: .continuous), interactive: false) {
             RoundedRectangle(cornerRadius: SkydownLayout.buttonCornerRadius, style: .continuous)
                 .fill(AppColors.cardBackground(for: colorScheme))
                 .overlay(RoundedRectangle(cornerRadius: SkydownLayout.buttonCornerRadius, style: .continuous)

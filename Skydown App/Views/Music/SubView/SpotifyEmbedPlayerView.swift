@@ -30,7 +30,7 @@ struct SpotifyEmbedPlayerView: View {
             .skydownNavigationChrome(colorScheme: colorScheme)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
-                    SkydownBrandActionButton(
+                    SkydownToolbarActionButton(
                         title: AppLocalized.text("common.done", fallback: "Fertig"),
                         accent: AppColors.accent(for: colorScheme),
                         colorScheme: colorScheme,
@@ -45,7 +45,7 @@ struct SpotifyEmbedPlayerView: View {
 
                 if let appURL = spotifyAppURL(track: track) {
                     ToolbarItem(placement: .topBarTrailing) {
-                        SkydownBrandActionButton(
+                        SkydownToolbarActionButton(
                             title: AppLocalized.text("common.open_link", fallback: "Open"),
                             systemImage: "arrow.up.forward.circle",
                             accent: AppColors.spotify(for: colorScheme),
@@ -66,7 +66,7 @@ struct SpotifyEmbedPlayerView: View {
                     }
                 } else if let webURL = spotifyWebURL(track: track) {
                     ToolbarItem(placement: .topBarTrailing) {
-                        SkydownBrandActionButton(
+                        SkydownToolbarActionButton(
                             title: AppLocalized.text("common.open_link", fallback: "Open"),
                             systemImage: "arrow.up.forward.circle",
                             accent: AppColors.spotify(for: colorScheme),

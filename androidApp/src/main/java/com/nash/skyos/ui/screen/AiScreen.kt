@@ -53,6 +53,7 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.automirrored.filled.HelpOutline
 import androidx.compose.material.icons.filled.AutoAwesome
@@ -151,6 +152,7 @@ fun AiScreen(
     showTopBar: Boolean = true,
     onAgentPrompt: ((String) -> Unit)? = null,
     onOpenWorkflows: (() -> Unit)? = null,
+    onOpenCoWriter: (() -> Unit)? = null,
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     // Phase 9: ein Chat – Router-Vorschlag pro Entwurf; Text nach Antippen des Chips (iOS: AIView.sendRouted).
@@ -434,7 +436,7 @@ fun AiScreen(
                                 bottom = innerPadding.calculateBottomPadding() + 16.dp,
                             ),
                     ) {
-                        AiWelcomePanel(allowsAgent = onAgentPrompt != null, onOpenWorkflows = onOpenWorkflows, status = {
+                        AiWelcomePanel(allowsAgent = onAgentPrompt != null, onOpenWorkflows = onOpenWorkflows, onOpenCoWriter = onOpenCoWriter, status = {
                             if (!showPromptComposer) com.nash.skyos.ui.component.AiRequestStatusCard(uiState.botPhase)
                         }) { prompt ->
                             if (!uiState.botPhase.isBusy) {
@@ -692,6 +694,7 @@ private fun aiLevelSubtitleResId(level: AiExperienceLevel): Int = when (level) {
 private fun AiWelcomePanel(
     allowsAgent: Boolean = false,
     onOpenWorkflows: (() -> Unit)? = null,
+    onOpenCoWriter: (() -> Unit)? = null,
     status: @Composable () -> Unit = {},
     onSelect: (String) -> Unit,
 ) {
@@ -706,6 +709,10 @@ private fun AiWelcomePanel(
             message = stringResource(R.string.ai_welcome_subtitle),
             world = SkydownAtmosphereWorld.Intelligence,
         ) {
+            // Rap-Co-Writer (04.12.): sichtbar über den Ideen, nicht in der Klappe (iOS: AIWelcomePanel).
+            if (onOpenCoWriter != null) BrandActionButton(text = "Rap-Co-Writer öffnen", onClick = onOpenCoWriter,
+                accent = MaterialTheme.colorScheme.tertiary, icon = Icons.Default.Mic, maxLines = 1,
+                modifier = Modifier.fillMaxWidth().testTag("ai.welcome.cowriter"))
             androidx.compose.material3.TextButton(onClick = { showsIdeas = !showsIdeas }, modifier = Modifier.fillMaxWidth()) {
                 Text(stringResource(R.string.ai_workspace_ideas), Modifier.weight(1f))
                 Icon(if (showsIdeas) Icons.Default.ExpandLess else Icons.Default.ExpandMore, null)

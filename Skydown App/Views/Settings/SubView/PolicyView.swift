@@ -101,7 +101,7 @@ struct PolicyView: View {
             .skydownNavigationChrome(colorScheme: colorScheme)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    SkydownBrandActionButton(
+                    SkydownToolbarActionButton(
                         title: AppLocalized.text("common.done", fallback: "Done"),
                         accent: AppColors.accent(for: colorScheme),
                         colorScheme: colorScheme,

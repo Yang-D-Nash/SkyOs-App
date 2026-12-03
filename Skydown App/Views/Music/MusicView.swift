@@ -251,7 +251,7 @@ struct MusicView: View {
                             }
                         } else if viewModel.isSpotifyConnected {
                             ToolbarItem(placement: .topBarTrailing) {
-                                SkydownBrandActionButton(
+                                SkydownToolbarActionButton(
                                     title: "",
                                     systemImage: "rectangle.portrait.and.arrow.right",
                                     accent: AppColors.error(for: colorScheme),

@@ -75,7 +75,7 @@ struct HomeTaskComposerSheet: View {
         .skydownNavigationChrome(colorScheme: colorScheme)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                SkydownBrandActionButton(
+                SkydownToolbarActionButton(
                     title: AppLocalized.text("common.cancel", fallback: "Cancel"),
                     accent: AppColors.accent(for: colorScheme),
                     colorScheme: colorScheme,
@@ -153,7 +153,7 @@ struct HomeNoteComposerSheet: View {
         .skydownNavigationChrome(colorScheme: colorScheme)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                SkydownBrandActionButton(
+                SkydownToolbarActionButton(
                     title: AppLocalized.text("common.cancel", fallback: "Cancel"),
                     accent: AppColors.accent(for: colorScheme),
                     colorScheme: colorScheme,

@@ -65,7 +65,7 @@ struct AppSupportRequestSheet: View {
                     Button("App-Hilfe", systemImage: "questionmark.circle") { showingFAQ = true }
                 }
                 ToolbarItem(placement: .topBarTrailing) {
-                    SkydownBrandActionButton(
+                    SkydownToolbarActionButton(
                         title: "Schliessen",
                         systemImage: "xmark",
                         accent: AppColors.accent(for: colorScheme),

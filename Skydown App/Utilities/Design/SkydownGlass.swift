@@ -6,6 +6,9 @@ import SwiftUI
 /// Ab iOS 26 echtes Liquid Glass (`glassEffect`): bricht den Inhalt darunter, reagiert auf Berührung
 /// (`interactive`), Reduce Transparency/erhöhter Kontrast übernimmt das System. Darunter bleibt exakt
 /// der bisherige SKYDOWN-Look (`fallback`), damit iOS 18–25 nichts verliert.
+///
+/// Um Textfelder immer `interactive: false`: interaktives Glas nimmt den Tipp selbst an, das Feld bekommt
+/// keinen Fokus und die Tastatur öffnet nicht (Befund KI-Composer 03.12.).
 extension View {
     func skydownGlass<S: Shape, F: View>(
         in shape: S,

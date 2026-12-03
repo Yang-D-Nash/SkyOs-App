@@ -408,7 +408,7 @@ struct VideoHubView: View {
                 .skydownNavigationChrome(colorScheme: colorScheme)
                 .toolbar {
                     ToolbarItem(placement: .topBarTrailing) {
-                        SkydownBrandActionButton(
+                        SkydownToolbarActionButton(
                             title: AppLocalized.text("common.done", fallback: "Done"),
                             accent: AppColors.accent(for: colorScheme),
                             colorScheme: colorScheme,
@@ -3379,7 +3379,7 @@ struct SkydownOriginalVideoDestinationView: View {
                     .skydownNavigationChrome(colorScheme: colorScheme)
                     .toolbar {
                         ToolbarItem(placement: .topBarLeading) {
-                            SkydownBrandActionButton(
+                            SkydownToolbarActionButton(
                                 title: AppLocalized.text("common.close", fallback: "Close"),
                                 systemImage: "xmark",
                                 accent: AppColors.accent(for: colorScheme),

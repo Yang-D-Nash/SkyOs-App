@@ -160,7 +160,7 @@ struct ProductionLeadCaptureSheet: View {
             .skydownNavigationChrome(colorScheme: colorScheme)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    SkydownBrandActionButton(
+                    SkydownToolbarActionButton(
                         title: "Schliessen",
                         systemImage: "xmark",
                         accent: AppColors.accent(for: colorScheme),

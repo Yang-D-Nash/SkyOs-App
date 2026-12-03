@@ -3022,3 +3022,20 @@ Aktuelles Paket: verbleibende Release-Risiken schrittweise schließen. Bestell-/
 - [x] Tote Modus-Leiste entfernt: iOS `AIHubCompactHeader` (MainTabView) + `AIWorkspaceModeButton.swift`; Android `AiHubCompactHeader`, `AiHubModeButton`, `AiHubWorkflowButton` (AiHubScreen) + `AiWorkspaceModeButton.kt`. Nur von der Leiste benutzt; Dateien waren unverändert in Git (Löschung ungestaged wie alle übrigen Änderungen).
 - [x] Bleibt: `AIHubBackToChatButton` / Android „Zurück zum Chat“ – der Agent-Modus ist weiter erreichbar, wenn Home einen Agent-Entwurf übergibt.
 - [x] Checks angeglichen (Zusicherungen über die tote Leiste ersetzt durch „bleibt entfernt“): `check_experience_scenes` (Token-Paar + Auswahl-/Workflow-Asserts → Leiste darf nicht zurückkehren, Workflow-Karte behält Highlight-Rolle), `check_refined_brand_surfaces` (Rahmen-Assert → Leiste bleibt entfernt), `check_screen_components` (zwei Zeilenbudgets der gelöschten Dateien). Alle Checks grün außer bekanntem `signed_artifact`. Android BUILD SUCCESSFUL.
+
+## Tastatur, Toolbar-Knöpfe und Rap-Co-Writer (04.12.)
+- [x] KI-Chat ohne Tastatur behoben: Das Eingabefeld lag in interaktivem Liquid Glas, das den Tipp selbst annimmt → `interactive: false` + Regel im Kopf von `SkydownGlass.swift`. Die übrigen Glasflächen sind Knöpfe/Pillen ohne Textfeld.
+- [x] Tastatur im Simulator (iPhone 18 Pro, iOS 27) geprüft: Login öffnet die Tastatur, genau eine „Fertig“-Leiste. KI-Chat selbst nur mit Konto prüfbar → Gerät (Owner).
+- [x] Android statisch geprüft: kein Tipp-Abfangen auf Textfeldern, Fokus wird nur nach Aktionen gelöst, alle Textfelder mit IME-Abstand.
+- [x] Befund Simulator: Toolbar-Knöpfe ab iOS 26 als leere weiße Fläche (eigener Markenknopf in der System-Glaskapsel gestaucht). Neu `SkydownToolbarActionButton` (gleiche Parameter): ab iOS 26 System-Knopf (primär `.glassProminent`), darunter bisheriger Look; alle 26 Toolbar-Einträge umgestellt. Gerät offen.
+- [x] Rap-Co-Writer (Owner-Prompt wörtlich, alle mit KI-Zugang, nur FreeLLMAPI):
+  - Server `songwritingCoWriter` (nicht deployt): `functions/src/songwriting/` (Prompt, JSON-Leser, Material, Ablauf, Stil-Profil) + `security/freellmapi-media-transport.js` (Bild lesen über `image_url`, Transkription über `/v1/audio/transcriptions`). Zugang/Kontingent/KI-Freigabe über `authorizeAiUsage`, App-Check, Burst-Limit. Text-Transport: neuer Opt-in `outputTokenCeiling` (bis 2048), Standard bleibt 1024.
+  - Stil-Profil unter `users/{uid}/songwriting/styleProfile`, nur Server (keine Client-Regel → verweigert); Kontolöschung räumt rekursiv mit ab.
+  - Modi: Reime, Hook, Strophe (BPM/Bars, Reimsilben markiert), Punch, Check, Bild, Material, Mein Stil. Material: Notizen, Fotos (≤ 1600 px), Sprachmemos und Video-Ton (erste 5 min, AAC), 3 Video-Standbilder; max. 4 Bilder + 2 Tonspuren, ~6 MB. Medien werden nicht gespeichert.
+  - iOS: `SongwritingCoWriterService/MaterialPreparer/ViewModel`, `Views/AI/CoWriter/*`; Einstieg „Rap-Co-Writer öffnen“ im KI-Start. Android: `SongwritingCoWriterClient/MaterialPreparer`, `SongwritingCoWriterViewModel`, `SongwritingCoWriterSheet/Result`; Einstieg gleich.
+  - Check `scripts/check_songwriting_cowriter.mjs` (Modi/Grenzen gepaart, Prompt-Regeln, Zugang, keine Client-Regel). iOS Simulator-Build ok, Android `compileDebugKotlin` ok, alle Checks grün außer bekanntem `signed_artifact`.
+- [ ] Owner: `firebase deploy --only functions:songwritingCoWriter` (danach Live-Test aller Modi; FreeLLMAPI muss laufen).
+- [ ] Prüfen, ob „auto“ im Gateway für Bilder ein Vision-Modell wählt und Whisper annimmt (sonst greift der Fallback `whisper-large-v3-turbo`; Bild-Fehler erscheinen als „Nicht gelesen“).
+- [ ] Datenschutztext ergänzen: Stil-Profil wird gespeichert; Fotos/Audio gehen zur Verarbeitung an das Gateway (nicht gespeichert).
+- [ ] Englische Texte für den Co-Writer (derzeit deutsch fest).
+- [ ] Einstieg auch im laufenden Chat (heute nur im KI-Start) und Intent-Chip für „Reim/Hook/Strophe“.

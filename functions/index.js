@@ -182,6 +182,10 @@ const freeLlmBaseUrl = defineString("FREELLMAPI_BASE_URL", {default: ""});
 const {generateFreeLlmText, freeLlmConfigured} = require("./src/security/freellmapi-text-transport");
 const {generateFreeLlmImage} = require("./src/security/freellmapi-image-transport");
 const {runFreeLlmAgent} = require("./src/security/freellmapi-agent-route");
+const {describeImageFreeLlm, transcribeAudioFreeLlm, IMAGE_TYPES: COWRITER_IMAGE_TYPES, AUDIO_TYPES: COWRITER_AUDIO_TYPES} =
+  require("./src/security/freellmapi-media-transport");
+const {createCoWriterHandler, normalizeCoWriterRequest, CoWriterInputError} = require("./src/songwriting/cowriter-handler");
+const {createCoWriterProfileStore} = require("./src/songwriting/cowriter-profile-store");
 const IOS_APP_BUNDLE_ID = nonEmptyString(process.env.SKYOS_IOS_APP_BUNDLE_ID) || "com.skydown.ios";
 const APP_REQUESTS_COLLECTION = "appRequests";
 const APP_REQUEST_KINDS = Object.freeze({
@@ -14513,6 +14517,62 @@ exports.generateAiText = onCall({
       decision: usage.decision || null,
     },
   };
+});
+
+// Rap-Co-Writer (Owner 04.12.2026): alle mit KI-Zugang, nur über das eigene FreeLLMAPI-Gateway (kostenlos).
+// Logik in src/songwriting/*; hier nur Sicherheit, Kontingent und Verdrahtung.
+exports.songwritingCoWriter = onCall({
+  region: "us-central1",
+  timeoutSeconds: 180,
+  memory: "512MiB",
+  secrets: [freeLlmApiKey],
+}, async (request) => {
+  await assertCallableSecurity(request, "songwritingCoWriter");
+  const uid = assertAuthenticatedUser(request.auth);
+  await assertAccountWritesAllowed(uid);
+  const runtimeSettings = await loadAiRuntimeSettings();
+  if (runtimeSettings.bot.killSwitchEnabled) {
+    throw new HttpsError("permission-denied", "Der 22kydwn Bot ist owner-seitig pausiert.");
+  }
+  const freeLlm = {baseUrl: freeLlmBaseUrl.value(), apiKey: freeLlmApiKey.value()};
+  if (!freeLlmConfigured(freeLlm)) {
+    throw new HttpsError("unavailable", "Der Co-Writer ist gerade nicht erreichbar.");
+  }
+  let input;
+  try {
+    input = normalizeCoWriterRequest(request.data, {imageTypes: COWRITER_IMAGE_TYPES, audioTypes: COWRITER_AUDIO_TYPES});
+  } catch (error) {
+    if (error instanceof CoWriterInputError) throw new HttpsError("invalid-argument", error.message);
+    throw error;
+  }
+  const handler = createCoWriterHandler({
+    generate: ({messages, maxOutputTokens, temperature}) => generateFreeLlmText({...freeLlm, messages, maxOutputTokens,
+      temperature, outputTokenCeiling: maxOutputTokens}),
+    describeImage: (media) => describeImageFreeLlm({...freeLlm, ...media}),
+    transcribe: (media) => transcribeAudioFreeLlm({...freeLlm, ...media}),
+    profileStore: createCoWriterProfileStore({db: admin.firestore(), serverTimestamp: () => admin.firestore.FieldValue.serverTimestamp()}),
+    logger,
+  });
+  if (input.action !== "generate") {
+    await assertAiAccess(request.auth);
+    return handler({uid, request: input});
+  }
+  await assertAiGenerationBurstRateLimit(request.auth, "generateAiText", AI_BURST_RATE_LIMIT_BY_CALLABLE.generateAiText);
+  const usage = await authorizeAiUsage({
+    auth: request.auth, kind: AI_USAGE_KINDS.text, provider: "google_vertex", model: "freellmapi-auto",
+    eventType: "songwriting_cowriter", sourceRoute: "callable.songwritingCoWriter", functionName: "songwritingCoWriter",
+    featureClass: AI_FEATURE_CLASSES.text, resultType: "text", estimatedCostMicros: 0, estimateCurrency: "EUR",
+    boundedTextRoute: false, requestId: nonEmptyString(request.data?.requestId) || "",
+  });
+  try {
+    const result = await handler({uid, request: input});
+    return {...result, usage: {remainingForKind: usage.remainingForKind, limitForKind: usage.limitForKind,
+      warningLevel: usage.warningLevel || "ok"}};
+  } catch (error) {
+    if (error instanceof CoWriterInputError) throw new HttpsError("failed-precondition", error.message);
+    logger.warn("Co-Writer request failed.", {reason: error?.reason || (error instanceof Error ? error.message : "unknown")});
+    throw new HttpsError("unavailable", "Der Co-Writer konnte gerade keine Antwort erzeugen. Bitte gleich noch einmal.");
+  }
 });
 
 exports.generateAiVisual = onCall({

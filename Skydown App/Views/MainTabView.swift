@@ -913,6 +913,7 @@ private struct AIHubView: View {
     @State private var isAgentSurfaceReady = false
     /// Phase 9: der Agent fährt als Panel über dem einen Chat hoch (Owner-Entscheidung 03.12.).
     @State private var showsAgentPanel = false
+    @State private var showsCoWriter = false
     @State private var showsMembershipToast = false
     @State private var membershipToastMessage = ""
     @State private var membershipToastStyle: ToastStyle = .info
@@ -1128,7 +1129,8 @@ private struct AIHubView: View {
                                         withAnimation(SkydownMotion.preferredScreenTransition(accessibilityReduceMotion: accessibilityReduceMotion)) {
                                             showsWorkflowWorkspace = true
                                         }
-                                    }
+                                    },
+                                    onOpenCoWriter: { showsCoWriter = true }
                                 )
                             } else if isAgentSurfaceReady {
                                 AIHubBackToChatButton(colorScheme: colorScheme) { selectMode(.bot) }
@@ -1194,6 +1196,10 @@ private struct AIHubView: View {
                 if userID == nil {
                     membershipCoordinator.closeMembership()
                 }
+            }
+            .sheet(isPresented: $showsCoWriter) {
+                SongwritingCoWriterView { showsCoWriter = false }
+                    .skydownSheet(.form)
             }
             .sheet(isPresented: $showsAgentPanel) {
                 AIHubAgentPanel(colorScheme: colorScheme, onClose: { showsAgentPanel = false }) {

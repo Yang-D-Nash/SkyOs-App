@@ -99,6 +99,8 @@ fun AiHubScreen(
     var chatAgentPrompt by remember { mutableStateOf<String?>(null) }
     // Phase 9: Agent als Panel über dem einen Chat (iOS: AIHubAgentPanel).
     var showsAgentPanel by remember { mutableStateOf(false) }
+    var showsCoWriter by remember { mutableStateOf(false) }
+    if (showsCoWriter) com.nash.skyos.ui.component.SongwritingCoWriterSheet(onClose = { showsCoWriter = false })
     if (showsAgentPanel) com.nash.skyos.ui.component.AiHubAgentPanel(onClose = { showsAgentPanel = false }) {
         AgentScreen(
             showTopBar = false,
@@ -272,6 +274,7 @@ fun AiHubScreen(
                                         showTopBar = false,
                                         onAgentPrompt = { prompt -> chatAgentPrompt = prompt; showsAgentPanel = true },
                                         onOpenWorkflows = { if (!showsWorkflowWorkspace) onToggleWorkflow() },
+                                        onOpenCoWriter = { showsCoWriter = true },
                                     )
                                     AiHubMode.Agent -> Column {
                                         androidx.compose.material3.TextButton(onClick = { mode = AiHubMode.Bot },

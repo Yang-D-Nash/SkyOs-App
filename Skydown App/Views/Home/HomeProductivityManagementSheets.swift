@@ -247,7 +247,7 @@ private struct HomeManageableListSheet<Item: Identifiable>: View where Item.ID =
         .skydownNavigationChrome(colorScheme: colorScheme)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                SkydownBrandActionButton(
+                SkydownToolbarActionButton(
                     title: AppLocalized.text("common.done", fallback: "Done"),
                     accent: AppColors.accent(for: colorScheme),
                     colorScheme: colorScheme,

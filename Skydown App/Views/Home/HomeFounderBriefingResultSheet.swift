@@ -145,7 +145,7 @@ struct FounderBriefingResultSheet: View {
             .skydownNavigationChrome(colorScheme: colorScheme)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    SkydownBrandActionButton(
+                    SkydownToolbarActionButton(
                         title: AppLocalized.text("common.close", fallback: "Close"),
                         systemImage: "xmark",
                         accent: AppColors.accent(for: colorScheme),

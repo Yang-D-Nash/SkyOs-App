@@ -186,7 +186,7 @@ struct NativeAIMembershipSheet: View {
             .skydownNavigationChrome(colorScheme: colorScheme)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    SkydownBrandActionButton(
+                    SkydownToolbarActionButton(
                         title: AppLocalized.text("common.done", fallback: "Done"),
                         accent: closeAccent ?? AppColors.accent(for: colorScheme),
                         colorScheme: colorScheme,

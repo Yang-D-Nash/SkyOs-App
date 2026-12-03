@@ -592,7 +592,7 @@ private struct ShopCollectionLanePage: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
-                    SkydownBrandActionButton(
+                    SkydownToolbarActionButton(
                         title: AppLocalized.text("common.back", fallback: "Zurueck"),
                         accent: AppColors.accent(for: colorScheme),
                         colorScheme: colorScheme,

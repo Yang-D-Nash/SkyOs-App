@@ -208,7 +208,7 @@ struct LoginView: View {
             .skydownNavigationChrome(colorScheme: colorScheme)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    SkydownBrandActionButton(
+                    SkydownToolbarActionButton(
                         title: localized("common.cancel", "Cancel"),
                         accent: AppColors.accent(for: colorScheme),
                         colorScheme: colorScheme,
@@ -402,7 +402,7 @@ private struct SocialSignInConsentSheet: View {
             .skydownNavigationChrome(colorScheme: colorScheme)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    SkydownBrandActionButton(
+                    SkydownToolbarActionButton(
                         title: localized("common.cancel", "Cancel"),
                         accent: AppColors.accent(for: colorScheme),
                         colorScheme: colorScheme,

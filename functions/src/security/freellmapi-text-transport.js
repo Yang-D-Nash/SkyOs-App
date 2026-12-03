@@ -7,6 +7,8 @@ const MAX_PROMPT_BYTES = 32000;
 const MAX_MESSAGES_BYTES = 48000;
 const MESSAGE_ROLES = new Set(["system", "user", "assistant"]);
 const MAX_OUTPUT_TOKENS = 1024;
+// Ausnahme nur auf ausdrücklichen Wunsch (Co-Writer: lange Strophen/Feedback als JSON). Standard bleibt 1024.
+const MAX_OUTPUT_TOKENS_CEILING = 2048;
 const TIMEOUT_MS = 25000;
 
 function normalizedBaseUrl(value) {
@@ -37,7 +39,7 @@ function boundedChatMessages(messages) {
 }
 
 async function generateFreeLlmText({baseUrl, apiKey, prompt, messages = null, maxOutputTokens, temperature,
-  model = "auto", onChunk = null, fetchImpl = fetch}) {
+  model = "auto", onChunk = null, outputTokenCeiling = MAX_OUTPUT_TOKENS, fetchImpl = fetch}) {
   const base = normalizedBaseUrl(baseUrl);
   if (!base) throw new Error("freellm_text_base_url_invalid");
   if (typeof apiKey !== "string" || !apiKey.trim()) throw new Error("freellm_text_credentials_missing");
@@ -53,8 +55,8 @@ async function generateFreeLlmText({baseUrl, apiKey, prompt, messages = null, ma
   const body = {
     model,
     messages: chat,
-    max_tokens: Math.min(MAX_OUTPUT_TOKENS, Number.isSafeInteger(maxOutputTokens) && maxOutputTokens > 0 ?
-      maxOutputTokens : MAX_OUTPUT_TOKENS),
+    max_tokens: Math.min(Math.min(MAX_OUTPUT_TOKENS_CEILING, outputTokenCeiling),
+        Number.isSafeInteger(maxOutputTokens) && maxOutputTokens > 0 ? maxOutputTokens : MAX_OUTPUT_TOKENS),
     stream: Boolean(onChunk),
   };
   if (Number.isFinite(temperature)) body.temperature = temperature;

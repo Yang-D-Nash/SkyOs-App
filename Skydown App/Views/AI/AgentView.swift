@@ -236,7 +236,7 @@ struct AgentView: View {
                 .skydownNavigationChrome(colorScheme: colorScheme)
                 .toolbar {
                     ToolbarItem(placement: .topBarTrailing) {
-                        SkydownBrandActionButton(
+                        SkydownToolbarActionButton(
                             title: AppLocalized.text("common.done", fallback: "Done"),
                             accent: AppColors.accentMystic(for: colorScheme),
                             colorScheme: colorScheme,
@@ -330,7 +330,7 @@ struct AgentView: View {
                 .skydownNavigationChrome(colorScheme: colorScheme)
                 .toolbar {
                     ToolbarItem(placement: .topBarTrailing) {
-                        SkydownBrandActionButton(
+                        SkydownToolbarActionButton(
                             title: AppLocalized.text("common.done", fallback: "Done"),
                             accent: AppColors.accentMystic(for: colorScheme),
                             colorScheme: colorScheme,

@@ -526,7 +526,7 @@ struct MerchandiseDetailView: View {
                 )
                 .toolbar {
                     ToolbarItem(placement: .topBarTrailing) {
-                        SkydownBrandActionButton(
+                        SkydownToolbarActionButton(
                             title: AppLocalized.text("common.close", fallback: "Close"),
                             systemImage: "xmark",
                             accent: AppColors.accent(for: colorScheme),

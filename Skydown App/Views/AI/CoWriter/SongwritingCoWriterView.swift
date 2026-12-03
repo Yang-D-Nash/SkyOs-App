@@ -1,0 +1,136 @@
+import SwiftUI
+
+/// Rap-Co-Writer (Owner 04.12.2026): eigener Bereich aus dem KI-Chat. Du bist der Autor – der Co-Writer liefert
+/// Reime, Hooks, Strophen, Punchlines, Feedback und Zeilen aus deinem Material, auf Wunsch in deinem Stil.
+struct SongwritingCoWriterView: View {
+    let onClose: () -> Void
+    @EnvironmentObject private var authManager: AuthManager
+    @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @StateObject private var model = SongwritingCoWriterViewModel()
+    @FocusState private var inputFocused: Bool
+
+    var body: some View {
+        NavigationStack {
+            ScrollViewReader { proxy in
+                ScrollView {
+                    VStack(alignment: .leading, spacing: SkydownLayout.sectionSpacing) {
+                        SkydownScreenHeading(title: "Co-Writer", colorScheme: colorScheme,
+                                             subtitle: "Du schreibst. Ich liefere Reime, Zeilen und ehrliches Feedback.",
+                                             section: "RAP · SONGWRITING", world: .intelligence)
+                        CoWriterModeRail(mode: $model.mode, colorScheme: colorScheme)
+                        Text(model.mode.hint).font(.subheadline)
+                            .foregroundStyle(AppColors.secondaryText(for: colorScheme))
+                            .contentTransition(.opacity)
+                        inputField
+                        if model.mode.usesBeat {
+                            CoWriterBeatRow(bpm: $model.bpm, bars: $model.bars, colorScheme: colorScheme)
+                                .transition(.opacity)
+                        }
+                        CoWriterMaterialSection(model: model, colorScheme: colorScheme)
+                        profileLine
+                        sendButton
+                        if case let .failed(message) = model.phase {
+                            Label(message, systemImage: "exclamationmark.circle")
+                                .font(.subheadline).foregroundStyle(AppColors.text(for: colorScheme))
+                                .transition(.opacity)
+                        }
+                        if let result = model.result {
+                            CoWriterResultView(result: result, colorScheme: colorScheme)
+                                .id("result")
+                                .transition(.opacity.combined(with: .move(edge: .bottom)))
+                        }
+                    }
+                    .padding(.horizontal, SkydownLayout.screenHorizontalPadding)
+                    .padding(.bottom, SkydownLayout.screenBottomPadding)
+                    .animation(reduceMotion ? nil : .spring(response: 0.38, dampingFraction: 0.88), value: model.mode)
+                    .animation(reduceMotion ? nil : .spring(response: 0.42, dampingFraction: 0.9), value: model.result)
+                }
+                .scrollDismissesKeyboard(.interactively)
+                .onChange(of: model.result) { _, result in
+                    guard result != nil else { return }
+                    withAnimation(reduceMotion ? nil : .smooth) { proxy.scrollTo("result", anchor: .top) }
+                }
+            }
+            .background(SkydownScreenBackground(colorScheme: colorScheme, world: .intelligence))
+            .navigationBarTitleDisplayMode(.inline)
+            .skydownNavigationChrome(colorScheme: colorScheme)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    SkydownToolbarActionButton(title: "Schließen", accent: AppColors.accent(for: colorScheme),
+                                               colorScheme: colorScheme, role: .muted, action: onClose)
+                }
+            }
+            .skydownKeyboardDismissToolbar()
+        }
+        .task(id: authManager.userSession?.id) { model.bind(accountID: authManager.userSession?.id) }
+        .onDisappear { model.cancel() }
+    }
+
+    private var inputField: some View {
+        TextField(model.mode.placeholder, text: $model.input, axis: .vertical)
+            .lineLimit(model.mode == .check || model.mode == .style ? 4...12 : 1...6)
+            .font(.body)
+            .focused($inputFocused)
+            .padding(14)
+            // Bewusst kein interaktives Glas: es nimmt den Tipp selbst an und die Tastatur öffnet nicht.
+            .background(AppColors.secondaryBackground(for: colorScheme).opacity(0.8),
+                        in: RoundedRectangle(cornerRadius: SkydownLayout.buttonCornerRadius, style: .continuous))
+            .disabled(model.isBusy)
+            .accessibilityLabel(model.mode.title)
+    }
+
+    @ViewBuilder
+    private var profileLine: some View {
+        if let profile = model.profile {
+            HStack(spacing: SkydownLayout.stackSpacingSnug) {
+                Toggle(isOn: $model.useProfile) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("In meinem Stil schreiben").font(.subheadline.weight(.semibold)).lineLimit(1)
+                        if let date = profile.updatedAt {
+                            Text("Stil gelernt \(date.formatted(.relative(presentation: .named)))")
+                                .font(.caption).foregroundStyle(AppColors.secondaryText(for: colorScheme)).lineLimit(1)
+                        }
+                    }
+                }
+                .tint(AppColors.accent(for: colorScheme))
+                .sensoryFeedback(.selection, trigger: model.useProfile)
+                Menu {
+                    Button("Stil neu lernen") { model.mode = .style }
+                    Button("Stil löschen", role: .destructive) { model.clearProfile() }
+                } label: {
+                    Image(systemName: "ellipsis").frame(width: SkydownLayout.minimumTouchTarget,
+                                                        height: SkydownLayout.minimumTouchTarget)
+                }
+                .accessibilityLabel("Stil verwalten")
+            }
+            .foregroundStyle(AppColors.text(for: colorScheme))
+        } else if model.mode != .style {
+            Button { model.mode = .style } label: {
+                Label("Noch kein Stil gelernt – zeig mir ein paar deiner Zeilen", systemImage: "person.text.rectangle")
+                    .font(.footnote).lineLimit(2).multilineTextAlignment(.leading)
+            }
+            .buttonStyle(SkydownTactileButtonStyle())
+            .foregroundStyle(AppColors.secondaryText(for: colorScheme))
+        }
+    }
+
+    private var sendButton: some View {
+        SkydownBrandActionButton(
+            title: model.phase == .working ? "Schreibt …" : (model.mode == .style ? "Stil lernen" : "Schreiben"),
+            systemImage: "sparkles", accent: AppColors.accent(for: colorScheme), colorScheme: colorScheme,
+            isEnabled: model.canSend, isLoading: model.phase == .working
+        ) {
+            inputFocused = false
+            model.send()
+        }
+        .overlay(alignment: .trailing) {
+            if model.phase == .working {
+                Button("Stopp") { model.cancel() }
+                    .font(.subheadline.weight(.semibold))
+                    .padding(.trailing, 16)
+                    .foregroundStyle(AppColors.text(for: colorScheme))
+            }
+        }
+    }
+}

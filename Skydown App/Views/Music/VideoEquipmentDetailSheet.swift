@@ -53,7 +53,7 @@ struct VideoEquipmentDetailSheet: View {
             .skydownNavigationChrome(colorScheme: colorScheme)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    SkydownBrandActionButton(
+                    SkydownToolbarActionButton(
                         title: AppLocalized.text("common.done", fallback: "Fertig"),
                         accent: AppColors.accent(for: colorScheme),
                         colorScheme: colorScheme,

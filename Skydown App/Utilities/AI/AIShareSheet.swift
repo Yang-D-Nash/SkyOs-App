@@ -130,7 +130,7 @@ private struct DesktopAIShareSheet: View {
             .skydownNavigationChrome(colorScheme: colorScheme)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    SkydownBrandActionButton(
+                    SkydownToolbarActionButton(
                         title: AppLocalized.text("share.close", fallback: "Close"),
                         accent: AppColors.accent(for: colorScheme),
                         colorScheme: colorScheme,

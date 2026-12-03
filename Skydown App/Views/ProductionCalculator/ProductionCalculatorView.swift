@@ -62,7 +62,7 @@ struct ProductionCalculatorView: View {
         .toolbar {
             if viewModel.currentStep == .result {
                 ToolbarItem(placement: .topBarTrailing) {
-                    SkydownBrandActionButton(
+                    SkydownToolbarActionButton(
                         title: "Neu starten",
                         systemImage: "arrow.counterclockwise",
                         accent: AppColors.accent(for: colorScheme),

@@ -52,7 +52,11 @@ final class FirebaseMerchandiseService: MerchandiseServicing {
     }
 
     func observeItems(_ onChange: @escaping @MainActor (Result<[MerchandiseItem], Error>) -> Void) -> () -> Void {
-        let listener = firestore.collection("merchandise").addSnapshotListener { snapshot, error in
+        // The shop drops archived pieces for every role; every catalog writer sets `isArchived`, so the
+        // server filter returns the same items without reading the archived legacy imports.
+        let listener = firestore.collection("merchandise")
+            .whereField("isArchived", isEqualTo: false)
+            .addSnapshotListener { snapshot, error in
             Task { @MainActor in
                 if let error {
                     onChange(.failure(error))

@@ -16,7 +16,10 @@ class AndroidMerchandiseRepository(
 ) : MerchandiseRepository {
     override suspend fun loadItems(): Result<List<MerchandiseItem>> {
         return runCatching {
-            firestore.collection("merchandise").get().await().documents.mapNotNull { document ->
+            // The shop drops archived pieces for every role; every catalog writer sets `isArchived`, so the
+            // server filter returns the same items without reading the archived legacy imports.
+            firestore.collection("merchandise").whereEqualTo("isArchived", false)
+                .get().await().documents.mapNotNull { document ->
                 document.toSharedMerchandiseItem()
             }.sortedWith(
                 compareBy<MerchandiseItem> { !it.featured }

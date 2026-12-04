@@ -2267,3 +2267,9 @@
 "ai.welcome.cowriter" = "Open rap co-writer";
 "app.tour.open" = "Open app tour";
 "app.toolbar.more" = "Account and more options";
+
+"home.cowriter.eyebrow" = "AI · SONGWRITING";
+"home.cowriter.purpose" = "You write the song. The AI brings rhymes, hooks and honest feedback.";
+"home.cowriter.cta.open" = "Start writing";
+"home.cowriter.cta.sign_in" = "Sign in and start";
+"home.cowriter.cta.unlock" = "Unlock AI";

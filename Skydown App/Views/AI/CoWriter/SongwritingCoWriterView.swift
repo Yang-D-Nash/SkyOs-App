@@ -9,6 +9,7 @@ struct SongwritingCoWriterView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @StateObject private var model = SongwritingCoWriterViewModel()
     @FocusState private var inputFocused: Bool
+    @AppStorage(SongwritingCoWriterGuideContent.storageKey) private var guideSeen = false
 
     var body: some View {
         NavigationStack {
@@ -18,6 +19,14 @@ struct SongwritingCoWriterView: View {
                         SkydownScreenHeading(title: "Co-Writer", colorScheme: colorScheme,
                                              subtitle: "Du schreibst. Ich liefere Reime, Zeilen und ehrliches Feedback.",
                                              section: "RAP · SONGWRITING", world: .intelligence)
+                        if !guideSeen {
+                            SongwritingCoWriterGuide(colorScheme: colorScheme, onTryExample: {
+                                model.mode = .rhymes
+                                model.input = SongwritingCoWriterGuideContent.exampleInput
+                                guideSeen = true
+                            }, onDismiss: { guideSeen = true })
+                            .transition(.opacity)
+                        }
                         CoWriterModeRail(mode: $model.mode, colorScheme: colorScheme)
                         Text(model.mode.hint).font(.inter(.subheadline))
                             .foregroundStyle(AppColors.secondaryText(for: colorScheme))
@@ -44,6 +53,7 @@ struct SongwritingCoWriterView: View {
                     .padding(.horizontal, SkydownLayout.screenHorizontalPadding)
                     .padding(.bottom, SkydownLayout.screenBottomPadding)
                     .animation(reduceMotion ? nil : .spring(response: 0.38, dampingFraction: 0.88), value: model.mode)
+                    .animation(reduceMotion ? nil : .smooth(duration: 0.3), value: guideSeen)
                     .animation(reduceMotion ? nil : .spring(response: 0.42, dampingFraction: 0.9), value: model.result)
                 }
                 .scrollDismissesKeyboard(.interactively)
@@ -60,6 +70,11 @@ struct SongwritingCoWriterView: View {
                     // Premium-Audit 04.12.: X statt abgeschnittenem „S…“ im runden Toolbar-Feld (wie Chats/Einstellungen).
                     Button("Schließen", systemImage: "xmark", action: onClose)
                         .labelStyle(.iconOnly).frame(minWidth: 44, minHeight: 44)
+                }
+                ToolbarItem(placement: .primaryAction) {
+                    Button("So funktioniert’s", systemImage: "questionmark.circle") { guideSeen.toggle() }
+                        .labelStyle(.iconOnly).frame(minWidth: 44, minHeight: 44)
+                        .accessibilityIdentifier("ai.cowriter.guide.toggle")
                 }
             }
             .skydownKeyboardDismissToolbar()

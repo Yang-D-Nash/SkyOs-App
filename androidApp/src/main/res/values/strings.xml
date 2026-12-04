@@ -2816,4 +2816,9 @@ Message:
     <string name="ai_sessions_item_delete">Delete</string>
     <string name="ai_welcome_cowriter">Open rap co-writer</string>
     <string name="app_tour_open">Open app tour</string>
+    <string name="home_cowriter_eyebrow">AI · SONGWRITING</string>
+    <string name="home_cowriter_purpose">You write the song. The AI brings rhymes, hooks and honest feedback.</string>
+    <string name="home_cowriter_cta_open">Start writing</string>
+    <string name="home_cowriter_cta_sign_in">Sign in and start</string>
+    <string name="home_cowriter_cta_unlock">Unlock AI</string>
 </resources>

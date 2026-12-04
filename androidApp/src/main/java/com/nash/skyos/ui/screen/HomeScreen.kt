@@ -198,6 +198,8 @@ fun HomeScreen(
     onOpenMusic: (() -> Unit)? = null,
     onOpenVideos: (() -> Unit)? = null,
     deferHeroPhoto: Boolean = false,
+    coWriterEntry: com.nash.skyos.ui.model.CoWriterHomeEntry = com.nash.skyos.ui.model.CoWriterHomeEntry.Hidden,
+    onOpenCoWriter: () -> Unit = {},
 ) {
     val app = LocalContext.current.applicationContext as Application
     val viewModel: HomeViewModel = viewModel(
@@ -610,6 +612,13 @@ fun HomeScreen(
                         onOpenPieces = onOpenShop ?: onOpenCart,
                         onOpenStudio = onOpenArtistPage?.let { open -> { open("NICMA STUDIO") } },
                     )
+                }
+
+                // Eigene Hero-Karte: führt direkt in den Co-Writer (oder zur Anmeldung/Freischaltung). iOS gleich.
+                if (coWriterEntry != com.nash.skyos.ui.model.CoWriterHomeEntry.Hidden) {
+                    item(key = "home.cowriter") {
+                        HomeCoWriterCard(entry = coWriterEntry, onClick = onOpenCoWriter)
+                    }
                 }
 
                 item {

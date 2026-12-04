@@ -192,6 +192,8 @@ import com.nash.skyos.ui.screen.VideoHubScreen
 import com.nash.skyos.ui.screen.openExternalLink
 import com.nash.skyos.ui.auth.AuthEntryContext
 import com.skydown.shared.model.isPlatformOwner
+import com.skydown.shared.model.hasAiDataSharingConsent
+import com.skydown.shared.model.hasStaffAccess
 import com.nash.skyos.ui.theme.BackgroundDark
 import com.nash.skyos.ui.theme.SkydownBodyCaptionTextStyle
 import com.nash.skyos.ui.theme.SkydownCardTitleTextStyle
@@ -246,6 +248,8 @@ fun SkydownApp(
     com.nash.skyos.ui.component.MusicPreviewNavigationGate(musicPreviewSession, navController,
         shellVisible = selectedEntryRoute != null)
     var showsWorkflowWorkspace by rememberSaveable { mutableStateOf(false) }
+    // Einstieg über die Home-Karte: die KI öffnet den Co-Writer, sobald der Wechsel sitzt (iOS: pendingCoWriterOpen).
+    var pendingCoWriterOpen by rememberSaveable { mutableStateOf(false) }
     var pendingAgentPrefillPrompt by rememberSaveable { mutableStateOf<String?>(null) }
     var pendingMusicArtistPageRequest by rememberSaveable { mutableStateOf<String?>(null) }
     var pendingMusicCatalogArtistRequest by rememberSaveable { mutableStateOf<String?>(null) }
@@ -316,6 +320,15 @@ fun SkydownApp(
         accessMode = aiAccessMode,
     )
     val isOwner = currentUser?.isPlatformOwner == true
+    val isAiEnabled by AppFeatureFlagsStore.isAiEnabled.collectAsStateWithLifecycle()
+    val coWriterEntry = com.nash.skyos.ui.model.CoWriterHomeEntry.resolve(
+        aiEnabled = isAiEnabled,
+        accessOff = aiAccessMode == com.nash.skyos.data.AiAccessMode.Off,
+        adminOnly = aiAccessMode == com.nash.skyos.data.AiAccessMode.AdminOnly,
+        signedIn = currentUser != null,
+        hasConsent = currentUser?.hasAiDataSharingConsent == true,
+        isStaff = currentUser?.hasStaffAccess == true,
+    )
 
     LaunchedEffect(currentUser?.id) {
         if (currentUser != null && authSheet != null) {
@@ -442,10 +455,12 @@ fun SkydownApp(
             var topLevelRouteHistory by rememberSaveable(startRoute) { mutableStateOf(listOf(startRoute)) }
             val showFloatingDock = skydownShouldShowDock(currentDestination?.route)
             val reelNavigationInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
-            val floatingDockContentPadding = if (showFloatingDock) {
-                com.nash.skyos.ui.component.SkydownReelContentHeight + reelNavigationInset
-            } else {
+            // Platz für die Leiste trägt jedes Ziel selbst (nicht der NavHost): beim Wechsel in die KI behält Home
+            // seinen Platz, nur die KI nutzt die volle Höhe. Vorher sprang der Inhalt beider Seiten um die Leistenhöhe.
+            val reelContentPadding = if (WindowInsets.isImeVisible) {
                 0.dp
+            } else {
+                com.nash.skyos.ui.component.SkydownReelContentHeight + reelNavigationInset
             }
             val reduceMotion = rememberSkydownReduceMotion()
 
@@ -528,6 +543,7 @@ fun SkydownApp(
                 }
                 if (!hasAiAccess) {
                     showsWorkflowWorkspace = false
+                    pendingCoWriterOpen = false
                 }
                 if (currentDestination?.route != "ai") {
                     showsWorkflowWorkspace = false
@@ -554,95 +570,119 @@ fun SkydownApp(
                     NavHost(
                         navController = navController,
                         startDestination = startRoute,
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(bottom = floatingDockContentPadding),
+                        modifier = Modifier.fillMaxSize(),
                         enterTransition = { skydownEnterTransition(reduceMotion) },
                         exitTransition = { skydownExitTransition(reduceMotion) },
                         popEnterTransition = { skydownEnterTransition(reduceMotion, popping = true) },
                         popExitTransition = { skydownExitTransition(reduceMotion, popping = true) },
                     ) {
                         composable("home") {
-                            HomeScreen(
-                                deferHeroPhoto = arrivalHandoffActive,
-                                onOpenMusic = { navigateToTopLevel("music") },
-                                onOpenVideos = { navigateToTopLevel("video") },
-                                onOpenCart = openCart,
-                                onOpenShop = { navigateToTopLevel("shop") },
-                                onOpenProfile = openProfile,
-                                onOpenSettings = openSettings,
-                                onOpenChats = if (currentUser != null) ({ navController.navigate("chats") { launchSingleTop = true } }) else null,
-                                onGuestSignIn = { openAuthLogin(AuthEntryContext.DEFAULT) },
-                                onOpenWorkflow = if (hasAiAccess) {
-                                    {
-                                        showsWorkflowWorkspace = true
-                                        navigateToTopLevel("ai")
-                                    }
-                                } else {
-                                    null
-                                },
-                                onOpenWorkflowWithPrompt = if (hasAiAccess && isOwner) {
-                                    { prompt ->
-                                        pendingAgentPrefillPrompt = prompt
-                                        // Keep the workflow / automation side panel open next to the Agent; owners need the same context as other AI users.
-                                        showsWorkflowWorkspace = true
-                                        navigateToTopLevel("ai")
-                                    }
-                                } else {
-                                    null
-                                },
-                                onOpenArtistPage = { artistName ->
-                                    pendingMusicCatalogArtistRequest = null
-                                    pendingMusicArtistPageRequest = artistName
-                                    navigateToTopLevel("music")
-                                },
-                                onOpenMusicForArtist = { artistName ->
-                                    pendingMusicArtistPageRequest = null
-                                    pendingMusicCatalogArtistRequest = artistName
-                                    navigateToTopLevel("music")
-                                },
-                            )
+                            Box(Modifier.fillMaxSize().padding(bottom = reelContentPadding)) {
+                                HomeScreen(
+                                    deferHeroPhoto = arrivalHandoffActive,
+                                    onOpenMusic = { navigateToTopLevel("music") },
+                                    onOpenVideos = { navigateToTopLevel("video") },
+                                    onOpenCart = openCart,
+                                    onOpenShop = { navigateToTopLevel("shop") },
+                                    onOpenProfile = openProfile,
+                                    onOpenSettings = openSettings,
+                                    onOpenChats = if (currentUser != null) ({ navController.navigate("chats") { launchSingleTop = true } }) else null,
+                                    onGuestSignIn = { openAuthLogin(AuthEntryContext.DEFAULT) },
+                                    onOpenWorkflow = if (hasAiAccess) {
+                                        {
+                                            showsWorkflowWorkspace = true
+                                            navigateToTopLevel("ai")
+                                        }
+                                    } else {
+                                        null
+                                    },
+                                    onOpenWorkflowWithPrompt = if (hasAiAccess && isOwner) {
+                                        { prompt ->
+                                            pendingAgentPrefillPrompt = prompt
+                                            // Keep the workflow / automation side panel open next to the Agent; owners need the same context as other AI users.
+                                            showsWorkflowWorkspace = true
+                                            navigateToTopLevel("ai")
+                                        }
+                                    } else {
+                                        null
+                                    },
+                                    onOpenArtistPage = { artistName ->
+                                        pendingMusicCatalogArtistRequest = null
+                                        pendingMusicArtistPageRequest = artistName
+                                        navigateToTopLevel("music")
+                                    },
+                                    onOpenMusicForArtist = { artistName ->
+                                        pendingMusicArtistPageRequest = null
+                                        pendingMusicCatalogArtistRequest = artistName
+                                        navigateToTopLevel("music")
+                                    },
+                                    coWriterEntry = coWriterEntry,
+                                    onOpenCoWriter = {
+                                        when (coWriterEntry) {
+                                            com.nash.skyos.ui.model.CoWriterHomeEntry.Open -> {
+                                                showsWorkflowWorkspace = false
+                                                pendingCoWriterOpen = true
+                                                navigateToTopLevel("ai")
+                                            }
+                                            com.nash.skyos.ui.model.CoWriterHomeEntry.SignIn -> openAuthLogin(AuthEntryContext.AI)
+                                            com.nash.skyos.ui.model.CoWriterHomeEntry.Unlock -> {
+                                                showsWorkflowWorkspace = false
+                                                navigateToTopLevel("ai")
+                                            }
+                                            com.nash.skyos.ui.model.CoWriterHomeEntry.Hidden -> Unit
+                                        }
+                                    },
+                                )
+                            }
                         }
                         composable("shop") {
-                            ShopScreen(
-                                onOpenLogin = { openAuthLogin(AuthEntryContext.MERCH_SHOP) },
-                                onGuestSignIn = { openAuthLogin(AuthEntryContext.DEFAULT) },
-                                onOpenCart = openCart,
-                                onOpenProfile = openProfile,
-                                onOpenSettings = openSettings,
-                            )
+                            Box(Modifier.fillMaxSize().padding(bottom = reelContentPadding)) {
+                                ShopScreen(
+                                    onOpenLogin = { openAuthLogin(AuthEntryContext.MERCH_SHOP) },
+                                    onGuestSignIn = { openAuthLogin(AuthEntryContext.DEFAULT) },
+                                    onOpenCart = openCart,
+                                    onOpenProfile = openProfile,
+                                    onOpenSettings = openSettings,
+                                )
+                            }
                         }
                         composable("music") {
-                            ZweizweiMusicLaneScreen(
-                                onOpenCart = openCart,
-                                onOpenProfile = openProfile,
-                                onOpenSettings = openSettings,
-                                onGuestSignIn = { openAuthLogin(AuthEntryContext.MUSIC) },
-                                artistPageRequest = pendingMusicArtistPageRequest,
-                                onConsumeArtistPageRequest = { pendingMusicArtistPageRequest = null },
-                                catalogArtistRequest = pendingMusicCatalogArtistRequest,
-                                onConsumeCatalogArtistRequest = { consumed ->
-                                    if (pendingMusicCatalogArtistRequest == consumed) pendingMusicCatalogArtistRequest = null
-                                },
-                            )
+                            Box(Modifier.fillMaxSize().padding(bottom = reelContentPadding)) {
+                                ZweizweiMusicLaneScreen(
+                                    onOpenCart = openCart,
+                                    onOpenProfile = openProfile,
+                                    onOpenSettings = openSettings,
+                                    onGuestSignIn = { openAuthLogin(AuthEntryContext.MUSIC) },
+                                    artistPageRequest = pendingMusicArtistPageRequest,
+                                    onConsumeArtistPageRequest = { pendingMusicArtistPageRequest = null },
+                                    catalogArtistRequest = pendingMusicCatalogArtistRequest,
+                                    onConsumeCatalogArtistRequest = { consumed ->
+                                        if (pendingMusicCatalogArtistRequest == consumed) pendingMusicCatalogArtistRequest = null
+                                    },
+                                )
+                            }
                         }
                         composable("video") {
-                            VideoHubScreen(
-                                onOpenCart = openCart,
-                                onOpenProfile = openProfile,
-                                onOpenSettings = openSettings,
-                                onGuestSignIn = { openAuthLogin(AuthEntryContext.DEFAULT) },
-                            )
+                            Box(Modifier.fillMaxSize().padding(bottom = reelContentPadding)) {
+                                VideoHubScreen(
+                                    onOpenCart = openCart,
+                                    onOpenProfile = openProfile,
+                                    onOpenSettings = openSettings,
+                                    onGuestSignIn = { openAuthLogin(AuthEntryContext.DEFAULT) },
+                                )
+                            }
                         }
                         composable("cart") {
-                            CartScreen(
-                                onBack = { navController.popBackStack() },
-                                onOpenLogin = { openAuthLogin(AuthEntryContext.CART) },
-                                onGuestSignIn = { openAuthLogin(AuthEntryContext.DEFAULT) },
-                                onOpenProfile = openProfile,
-                                onOpenSettings = openSettings,
-                                onOpenOrders = { notificationOrderID = null; showOrders = true },
-                            )
+                            Box(Modifier.fillMaxSize().padding(bottom = reelContentPadding)) {
+                                CartScreen(
+                                    onBack = { navController.popBackStack() },
+                                    onOpenLogin = { openAuthLogin(AuthEntryContext.CART) },
+                                    onGuestSignIn = { openAuthLogin(AuthEntryContext.DEFAULT) },
+                                    onOpenProfile = openProfile,
+                                    onOpenSettings = openSettings,
+                                    onOpenOrders = { notificationOrderID = null; showOrders = true },
+                                )
+                            }
                         }
                         composable("ai") {
                             AiHubScreen(
@@ -650,6 +690,8 @@ fun SkydownApp(
                                 showsWorkflowWorkspace = showsWorkflowWorkspace,
                                 pendingAgentPrefillPrompt = pendingAgentPrefillPrompt,
                                 onConsumePendingAgentPrefillPrompt = { pendingAgentPrefillPrompt = null },
+                                openCoWriterRequest = pendingCoWriterOpen,
+                                onConsumeCoWriterRequest = { pendingCoWriterOpen = false },
                                 onToggleWorkflow = { showsWorkflowWorkspace = !showsWorkflowWorkspace },
                                 onHideWorkflow = { showsWorkflowWorkspace = false },
                                 onExitImmersive = {
@@ -673,75 +715,87 @@ fun SkydownApp(
                             )
                         }
                         composable("settings") {
-                            SettingsScreen(
-                                initialAdminWorkspaceKey = initialSettingsWorkspaceKey,
-                                onClose = { navController.popBackStack() },
-                                onOpenLogin = { openAuthLogin(AuthEntryContext.SETTINGS) },
-                                onOpenRegistration = { authSheet = AuthSheet.Registration },
-                                onOpenProfile = openProfile,
-                                onOpenOrders = { notificationOrderID = null; showOrders = true },
-                                onOpenChats = { navController.navigate("chats") { launchSingleTop = true } },
-                                onOpenOwnerHub = {
-                                    navController.navigate("ownerHub") {
-                                        launchSingleTop = true
-                                    }
-                                },
-                            )
+                            Box(Modifier.fillMaxSize().padding(bottom = reelContentPadding)) {
+                                SettingsScreen(
+                                    initialAdminWorkspaceKey = initialSettingsWorkspaceKey,
+                                    onClose = { navController.popBackStack() },
+                                    onOpenLogin = { openAuthLogin(AuthEntryContext.SETTINGS) },
+                                    onOpenRegistration = { authSheet = AuthSheet.Registration },
+                                    onOpenProfile = openProfile,
+                                    onOpenOrders = { notificationOrderID = null; showOrders = true },
+                                    onOpenChats = { navController.navigate("chats") { launchSingleTop = true } },
+                                    onOpenOwnerHub = {
+                                        navController.navigate("ownerHub") {
+                                            launchSingleTop = true
+                                        }
+                                    },
+                                )
+                            }
                         }
                         composable("chats") {
-                            val uid = currentUser?.id
-                            if (uid.isNullOrBlank()) {
-                                androidx.compose.material3.TextButton(onClick = { openAuthLogin(AuthEntryContext.SETTINGS) }) {
-                                    androidx.compose.material3.Text("Zum Chat anmelden")
-                                }
-                            } else {
-                                val chatModel = directChatWorkspace.model(uid)
-                                if (chatModel != null) androidx.compose.runtime.key(chatModel) {
-                                    com.nash.skyos.ui.screen.DirectChatScreen(chatModel,
-                                        onOpenSupport = { mode -> navController.navigate("support/$mode") },
-                                        canSupport = isOwner || currentUser?.role?.lowercase() == "admin", isOwner = isOwner,
-                                        onModeration = { navController.navigate("chatAdmin/reports") },
-                                    ) { navController.popBackStack() }
+                            Box(Modifier.fillMaxSize().padding(bottom = reelContentPadding)) {
+                                val uid = currentUser?.id
+                                if (uid.isNullOrBlank()) {
+                                    androidx.compose.material3.TextButton(onClick = { openAuthLogin(AuthEntryContext.SETTINGS) }) {
+                                        androidx.compose.material3.Text("Zum Chat anmelden")
+                                    }
+                                } else {
+                                    val chatModel = directChatWorkspace.model(uid)
+                                    if (chatModel != null) androidx.compose.runtime.key(chatModel) {
+                                        com.nash.skyos.ui.screen.DirectChatScreen(chatModel,
+                                            onOpenSupport = { mode -> navController.navigate("support/$mode") },
+                                            canSupport = isOwner || currentUser?.role?.lowercase() == "admin", isOwner = isOwner,
+                                            onModeration = { navController.navigate("chatAdmin/reports") },
+                                        ) { navController.popBackStack() }
+                                    }
                                 }
                             }
                         }
                         composable("support/{mode}") { entry ->
-                            val uid = currentUser?.id
-                            val mode = entry.arguments?.getString("mode")
-                            if (!uid.isNullOrBlank() && mode in listOf("listMine", "assigned", "queue")) {
-                                com.nash.skyos.ui.screen.SupportChatDestination(uid, requireNotNull(mode)) { navController.popBackStack() }
-                            } else {
-                                androidx.compose.material3.Text("Bitte mit deinem Konto anmelden.")
+                            Box(Modifier.fillMaxSize().padding(bottom = reelContentPadding)) {
+                                val uid = currentUser?.id
+                                val mode = entry.arguments?.getString("mode")
+                                if (!uid.isNullOrBlank() && mode in listOf("listMine", "assigned", "queue")) {
+                                    com.nash.skyos.ui.screen.SupportChatDestination(uid, requireNotNull(mode)) { navController.popBackStack() }
+                                } else {
+                                    androidx.compose.material3.Text("Bitte mit deinem Konto anmelden.")
+                                }
                             }
                         }
                         composable("chatAdmin/{mode}") { entry ->
-                            val uid = currentUser?.id
-                            if (!uid.isNullOrBlank() && isOwner) {
-                                com.nash.skyos.ui.screen.ChatAdministrationDestination(uid,
-                                    operations = entry.arguments?.getString("mode") == "operations",
-                                    onOperations = { navController.navigate("chatAdmin/operations") },
-                                    onSupport = { navController.navigate("support/queue") },
-                                    onClose = { navController.popBackStack() })
-                            } else androidx.compose.material3.Text("Bestätigte Owner-Berechtigung erforderlich.")
+                            Box(Modifier.fillMaxSize().padding(bottom = reelContentPadding)) {
+                                val uid = currentUser?.id
+                                if (!uid.isNullOrBlank() && isOwner) {
+                                    com.nash.skyos.ui.screen.ChatAdministrationDestination(uid,
+                                        operations = entry.arguments?.getString("mode") == "operations",
+                                        onOperations = { navController.navigate("chatAdmin/operations") },
+                                        onSupport = { navController.navigate("support/queue") },
+                                        onClose = { navController.popBackStack() })
+                                } else androidx.compose.material3.Text("Bestätigte Owner-Berechtigung erforderlich.")
+                            }
                         }
                         composable("ownerHub") {
-                            OwnerHubScreen(
-                                onBack = { navController.popBackStack() },
-                                hasAiAccess = hasAiAccess,
-                                onOpenAgentWithPrompt = { prompt ->
-                                    if (hasAiAccess) {
-                                        pendingAgentPrefillPrompt = prompt
-                                        showsWorkflowWorkspace = false
-                                        navigateToTopLevel("ai")
-                                    }
-                                },
-                            )
+                            Box(Modifier.fillMaxSize().padding(bottom = reelContentPadding)) {
+                                OwnerHubScreen(
+                                    onBack = { navController.popBackStack() },
+                                    hasAiAccess = hasAiAccess,
+                                    onOpenAgentWithPrompt = { prompt ->
+                                        if (hasAiAccess) {
+                                            pendingAgentPrefillPrompt = prompt
+                                            showsWorkflowWorkspace = false
+                                            navigateToTopLevel("ai")
+                                        }
+                                    },
+                                )
+                            }
                         }
                         composable("profile") {
-                            ProfileScreen(
-                                onBack = { navController.popBackStack() },
-                                onOpenSettings = openSettings,
-                            )
+                            Box(Modifier.fillMaxSize().padding(bottom = reelContentPadding)) {
+                                ProfileScreen(
+                                    onBack = { navController.popBackStack() },
+                                    onOpenSettings = openSettings,
+                                )
+                            }
                         }
                     }
 
@@ -755,7 +809,17 @@ fun SkydownApp(
 
                     // Tab switches cut directly; no letterbox sweep over the new world (speed, owner feedback 03.12.).
 
-                    if (showFloatingDock) {
+                    // Die Leiste gleitet beim Wechsel in die KI ruhig nach unten statt zu verschwinden (iOS gleich).
+                    androidx.compose.animation.AnimatedVisibility(
+                        visible = showFloatingDock,
+                        modifier = Modifier.align(Alignment.BottomCenter),
+                        enter = if (reduceMotion) fadeIn(androidx.compose.animation.core.snap()) else
+                            androidx.compose.animation.slideInVertically(tween(SkydownMotionTokens.primaryEnterDurationMillis)) { it } +
+                                fadeIn(tween(SkydownMotionTokens.primaryEnterDurationMillis)),
+                        exit = if (reduceMotion) fadeOut(androidx.compose.animation.core.snap()) else
+                            androidx.compose.animation.slideOutVertically(tween(SkydownMotionTokens.primaryExitDurationMillis)) { it } +
+                                fadeOut(tween(SkydownMotionTokens.primaryExitDurationMillis)),
+                    ) {
                         // SKYDOWN Deep reel: timeline + playhead replaces the floating dock.
                         com.nash.skyos.ui.component.SkydownReelNavigation(
                             items = destinations.map { com.nash.skyos.ui.component.SkydownReelItem(it.route, it.label) },
@@ -772,7 +836,6 @@ fun SkydownApp(
 
                                 navigateToTopLevel(destination.route)
                             },
-                            modifier = Modifier.align(Alignment.BottomCenter),
                         )
                     }
                 }

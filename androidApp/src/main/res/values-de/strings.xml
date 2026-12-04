@@ -2782,4 +2782,9 @@ Nachricht:
     <string name="ai_sessions_item_delete">Löschen</string>
     <string name="ai_welcome_cowriter">Rap-Co-Writer öffnen</string>
     <string name="app_tour_open">App-Tour öffnen</string>
+    <string name="home_cowriter_eyebrow">KI · SONGWRITING</string>
+    <string name="home_cowriter_purpose">Du schreibst den Song. Die KI liefert Reime, Hooks und ehrliches Feedback.</string>
+    <string name="home_cowriter_cta_open">Jetzt schreiben</string>
+    <string name="home_cowriter_cta_sign_in">Anmelden und loslegen</string>
+    <string name="home_cowriter_cta_unlock">KI freischalten</string>
 </resources>

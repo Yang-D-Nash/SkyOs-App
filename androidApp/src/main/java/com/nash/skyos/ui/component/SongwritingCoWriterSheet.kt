@@ -30,6 +30,7 @@ import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.Movie
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.automirrored.filled.Notes
+import androidx.compose.material.icons.automirrored.filled.HelpOutline
 import androidx.compose.material.icons.filled.PhotoLibrary
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material3.DropdownMenu
@@ -80,6 +81,12 @@ fun SongwritingCoWriterSheet(onClose: () -> Unit, model: SongwritingCoWriterView
         if (uri != null) model.addAudio(uri)
     }
     LaunchedEffect(Unit) { model.bindAccount() }
+    val context = androidx.compose.ui.platform.LocalContext.current
+    var guideSeen by remember { mutableStateOf(com.nash.skyos.data.CoWriterGuidePreferences.isSeen(context)) }
+    fun markGuideSeen(seen: Boolean) {
+        guideSeen = seen
+        com.nash.skyos.data.CoWriterGuidePreferences.setSeen(context, seen)
+    }
 
     ModalBottomSheet(onDismissRequest = { model.cancel(); onClose() },
         sheetState = rememberSkydownSheetState(skipPartiallyExpanded = true),
@@ -89,11 +96,21 @@ fun SongwritingCoWriterSheet(onClose: () -> Unit, model: SongwritingCoWriterView
             .padding(horizontal = 20.dp).padding(bottom = 32.dp).animateContentSize().testTag("ai.cowriter"),
             verticalArrangement = Arrangement.spacedBy(18.dp)) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                IconButton(onClick = { markGuideSeen(!guideSeen) }, modifier = Modifier.testTag("ai.cowriter.guide.toggle")) {
+                    Icon(Icons.AutoMirrored.Filled.HelpOutline, SongwritingCoWriterGuideContent.title)
+                }
                 IconButton(onClick = { model.cancel(); onClose() }) { Icon(Icons.Default.Close, "Schließen") }
             }
             SkydownWorldSectionHeader(section = "RAP · SONGWRITING", title = "Co-Writer",
                 message = "Du schreibst. Ich liefere Reime, Zeilen und ehrliches Feedback.",
                 world = SkydownAtmosphereWorld.Intelligence, role = SkydownWorldHeaderRole.Workspace)
+            AnimatedVisibility(!guideSeen) {
+                SongwritingCoWriterGuide(onTryExample = {
+                    model.setMode(CoWriterMode.Rhymes)
+                    model.setInput(SongwritingCoWriterGuideContent.exampleInput)
+                    markGuideSeen(true)
+                }, onDismiss = { markGuideSeen(true) })
+            }
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 CoWriterMode.entries.forEach { mode ->
                     val selected = mode == state.mode

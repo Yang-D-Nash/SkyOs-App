@@ -82,6 +82,8 @@ fun AiHubScreen(
     showsWorkflowWorkspace: Boolean,
     pendingAgentPrefillPrompt: String? = null,
     onConsumePendingAgentPrefillPrompt: () -> Unit = {},
+    openCoWriterRequest: Boolean = false,
+    onConsumeCoWriterRequest: () -> Unit = {},
     onToggleWorkflow: () -> Unit,
     onHideWorkflow: () -> Unit,
     onExitImmersive: (() -> Unit)? = null,
@@ -127,6 +129,18 @@ fun AiHubScreen(
     val agentModeTitle = stringResource(R.string.ai_hub_mode_agent)
     val botModeSubtitle = stringResource(R.string.ai_hub_mode_core_ai_subtitle)
     val agentModeSubtitle = stringResource(R.string.ai_hub_mode_agent_subtitle)
+
+    val reduceMotion = com.nash.skyos.ui.component.rememberSkydownReduceMotion()
+    LaunchedEffect(openCoWriterRequest) {
+        if (!openCoWriterRequest) return@LaunchedEffect
+        // Erst den Seitenwechsel ausklingen lassen, dann fährt der Co-Writer hoch: ein Schritt nach dem anderen (iOS gleich).
+        if (!reduceMotion) kotlinx.coroutines.delay(320)
+        if (currentUser != null && hasAiAccess) {
+            onHideWorkflow()
+            showsCoWriter = true
+        }
+        onConsumeCoWriterRequest()
+    }
 
     LaunchedEffect(pendingAgentPrefillPrompt, currentUser?.id, hasAiAccess) {
         val trimmed = pendingAgentPrefillPrompt?.trim().orEmpty()

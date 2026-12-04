@@ -17,6 +17,17 @@ enum MainTab: Hashable {
     case skydown
     case merch
     case tools
+
+    /// Position in der Reel-Leiste (MERCH · MUSIK · HOME · VIDEO · KI); bestimmt die Richtung des Eintritts.
+    static func reelOrder(of tab: MainTab) -> Int {
+        switch tab {
+        case .merch: return 0
+        case .zweizwei: return 1
+        case .hub: return 2
+        case .skydown: return 3
+        case .tools: return 4
+        }
+    }
 }
 
 private enum AIHubMode: String, CaseIterable, Identifiable {
@@ -102,6 +113,10 @@ struct MainTabView: View {
     @State private var lastNonToolsTab: MainTab = .hub
     @State private var modalPresentation = SkydownQueuedPresentation<MainTabModal>()
     @State private var showsWorkflowWorkspace = false
+    /// Einstieg über die Home-Karte: die KI öffnet den Co-Writer, sobald der Tab-Wechsel sitzt.
+    @State private var pendingCoWriterOpen = false
+    /// Richtung des Szenen-Eintritts: vorwärts von rechts, zurück von links (wie Android `PrimaryNext/Previous`).
+    @State private var tabEntranceTravel: CGFloat = 22
     @State private var pendingAgentPrefillPrompt: String?
     @State private var pendingZweizweiArtistPageRequest: String?
     @State private var pendingZweizweiCatalogArtistRequest: String?
@@ -135,6 +150,18 @@ struct MainTabView: View {
 
     private var hasAIAccess: Bool {
         featureFlags.allowsAIAccess(for: authManager.userSession)
+    }
+
+    private var coWriterEntry: CoWriterHomeEntry {
+        let user = authManager.userSession
+        return CoWriterHomeEntry.resolve(
+            aiEnabled: featureFlags.isAIEnabled,
+            accessOff: featureFlags.aiAccessMode == .off,
+            adminOnly: featureFlags.aiAccessMode == .adminOnly,
+            signedIn: user != nil,
+            hasConsent: user?.hasAIDataSharingConsent == true,
+            isStaff: user?.hasStaffAccess == true
+        )
     }
 
     private var isOwner: Bool {
@@ -181,8 +208,7 @@ struct MainTabView: View {
         .skydownPremiumInputSurface()
         .onReceive(NotificationCenter.default.publisher(for: GuidedToolsTour.requested)) { _ in
             modalPresentation.updatePresentedItem(nil)
-            showsWorkflowWorkspace = false
-            selectedTab = .tools
+            openAITools()
         }
         .onReceive(AppNotificationCoordinator.shared.$showCenter) { show in
             if show { AppNotificationCoordinator.shared.showCenter = false; presentModal(.notifications) }
@@ -201,9 +227,11 @@ struct MainTabView: View {
         .onChange(of: hasAIAccess) { _, allowed in
             if !allowed {
                 showsWorkflowWorkspace = false
+                pendingCoWriterOpen = false
             }
         }
-        .onChange(of: selectedTab) { _, newTab in
+        .onChange(of: selectedTab) { oldTab, newTab in
+            tabEntranceTravel = MainTab.reelOrder(of: newTab) >= MainTab.reelOrder(of: oldTab) ? 22 : -22
             services.musicPreviewSession.setMediaRootVisible(isMusicPreviewContextVisible)
             if newTab != .tools {
                 lastNonToolsTab = newTab
@@ -233,10 +261,10 @@ struct MainTabView: View {
                         onOpenProfile: { presentModal(.profile) },
                         onOpenSettings: { presentSettings() },
                         onGuestSignIn: { presentLogin(.standard) },
-                        onExploreMusic: AppleReviewCompliance.hidesThirdPartyMediaSurfaces ? nil : { selectedTab = .zweizwei },
+                        onExploreMusic: AppleReviewCompliance.hidesThirdPartyMediaSurfaces ? nil : { selectTab(.zweizwei) },
                         merchandiseService: services.merchandiseService
                     )
-                    .skydownSceneActivation(isActive: selectedTab == .merch, axis: .horizontal, travel: 22)
+                    .skydownSceneActivation(isActive: selectedTab == .merch, axis: .horizontal, travel: tabEntranceTravel)
                 }
                 .tabItem { Label(localized("tabs.merch", "Merch"), systemImage: "bag.fill") }
                 .skydownTabBadge(count: services.cartViewModel.items.count)
@@ -256,7 +284,7 @@ struct MainTabView: View {
                             onOpenSettings: { presentSettings() },
                             onGuestSignIn: { presentLogin(.music) }
                         )
-                        .skydownSceneActivation(isActive: selectedTab == .zweizwei, axis: .horizontal, travel: 22)
+                        .skydownSceneActivation(isActive: selectedTab == .zweizwei, axis: .horizontal, travel: tabEntranceTravel)
                     }
                     .tabItem { Label(localized("tabs.music", "Music"), systemImage: "waveform.circle.fill") }
                     .tag(MainTab.zweizwei)
@@ -266,30 +294,14 @@ struct MainTabView: View {
                     HomeView(
                         onOpenChats: { presentModal(.chats) },
                         onOpenCart: { presentModal(.cart) },
-                        onOpenShop: { selectedTab = .merch },
+                        onOpenShop: { selectTab(.merch) },
                         onOpenProfile: { presentModal(.profile) },
                         onOpenSettings: { presentSettings() },
                         onGuestSignIn: { presentLogin(.standard) },
-                        onOpenWorkflow: hasAIAccess ? {
-                            withAnimation(
-                                SkydownMotion.preferredScreenTransition(
-                                    accessibilityReduceMotion: accessibilityReduceMotion
-                                )
-                            ) {
-                                showsWorkflowWorkspace = true
-                                selectedTab = .tools
-                            }
-                        } : nil,
+                        onOpenWorkflow: hasAIAccess ? { openAITools(workflow: true) } : nil,
                         onOpenWorkflowWithPrompt: (hasAIAccess && isOwner) ? { prompt in
                             pendingAgentPrefillPrompt = prompt
-                            withAnimation(
-                                SkydownMotion.preferredScreenTransition(
-                                    accessibilityReduceMotion: accessibilityReduceMotion
-                                )
-                            ) {
-                                showsWorkflowWorkspace = true
-                                selectedTab = .tools
-                            }
+                            openAITools(workflow: true)
                         } : nil,
                         onOpenArtistPage: AppleReviewCompliance.hidesThirdPartyMediaSurfaces ? nil : { artistName in
                             pendingZweizweiCatalogArtistRequest = nil
@@ -315,9 +327,10 @@ struct MainTabView: View {
                             withAnimation(SkydownMotion.preferredScreenTransition(accessibilityReduceMotion: accessibilityReduceMotion)) {
                                 selectedTab = isVideo ? .skydown : .zweizwei
                             }
-                        }
+                        },
+                        coWriter: HomeCoWriterAccess(entry: coWriterEntry, open: openCoWriterFromHome)
                     )
-                    .skydownSceneActivation(isActive: selectedTab == .hub, axis: .horizontal, travel: 22)
+                    .skydownSceneActivation(isActive: selectedTab == .hub, axis: .horizontal, travel: tabEntranceTravel)
                 }
                 .tabItem { Label(localized("tabs.home", "Home"), systemImage: "house.fill") }
                 .tag(MainTab.hub)
@@ -330,7 +343,7 @@ struct MainTabView: View {
                             onOpenSettings: { presentSettings() },
                             onGuestSignIn: { presentLogin(.standard) }
                         )
-                        .skydownSceneActivation(isActive: selectedTab == .skydown, axis: .horizontal, travel: 22)
+                        .skydownSceneActivation(isActive: selectedTab == .skydown, axis: .horizontal, travel: tabEntranceTravel)
                     }
                     .tabItem { Label(localized("tabs.videos", "Videos"), systemImage: "play.rectangle.fill") }
                     .tag(MainTab.skydown)
@@ -343,6 +356,7 @@ struct MainTabView: View {
                         featureFlags: services.featureFlags,
                         showsWorkflowWorkspace: $showsWorkflowWorkspace,
                         pendingAgentPrefillPrompt: $pendingAgentPrefillPrompt,
+                        pendingCoWriterOpen: $pendingCoWriterOpen,
                         onExitImmersive: exitAITools,
                         onOpenCart: { presentModal(.cart) },
                         onOpenLogin: { presentLogin(.ai) },
@@ -366,7 +380,7 @@ struct MainTabView: View {
                             )
                         }
                     )
-                    .skydownSceneActivation(isActive: selectedTab == .tools, axis: .horizontal, travel: 22)
+                    .skydownSceneActivation(isActive: selectedTab == .tools, axis: .horizontal, travel: tabEntranceTravel)
                 }
                 .tabItem { Label(localized("tabs.tools", "AI"), systemImage: "sparkles") }
                 .tag(MainTab.tools)
@@ -380,7 +394,10 @@ struct MainTabView: View {
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
             if !SkydownPlatform.isDesktop && selectedTab != .tools {
+                // Die Leiste gleitet beim Wechsel in die KI ruhig nach unten statt zu verschwinden; der Inhalt
+                // wächst im selben Übergang in den frei werdenden Platz.
                 SkydownReelNavigation(items: reelItems, selection: selectedTabBinding, colorScheme: currentScheme)
+                    .transition(accessibilityReduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity))
             }
         }
         // Tab switches cut directly; no letterbox sweep over the new world (speed, owner feedback 03.12.).
@@ -419,6 +436,31 @@ struct MainTabView: View {
             get: { modalPresentation.activeItem },
             set: { modalPresentation.updatePresentedItem($0) }
         )
+    }
+
+    /// Ein Weg für jeden Tab-Wechsel aus dem Code: gleiche Animation wie ein Tipp auf die Leiste.
+    private func selectTab(_ tab: MainTab) {
+        withAnimation(SkydownMotion.preferredScreenTransition(accessibilityReduceMotion: accessibilityReduceMotion)) {
+            selectedTab = tab
+        }
+    }
+
+    /// Ein Weg in die KI: Arbeitsbereich und Co-Writer werden mit demselben Übergang gesetzt.
+    private func openAITools(workflow: Bool = false, coWriter: Bool = false) {
+        pendingCoWriterOpen = coWriter
+        withAnimation(SkydownMotion.preferredScreenTransition(accessibilityReduceMotion: accessibilityReduceMotion)) {
+            showsWorkflowWorkspace = workflow
+            selectedTab = .tools
+        }
+    }
+
+    private func openCoWriterFromHome() {
+        switch coWriterEntry {
+        case .open: openAITools(coWriter: true)
+        case .signIn: presentLogin(.ai)
+        case .unlock: openAITools()
+        case .hidden: break
+        }
     }
 
     private func exitAITools() {
@@ -907,6 +949,7 @@ private struct AIHubView: View {
     @ObservedObject private var featureFlags: FeatureFlagsService
     @Binding var showsWorkflowWorkspace: Bool
     @Binding var pendingAgentPrefillPrompt: String?
+    @Binding var pendingCoWriterOpen: Bool
     let onExitImmersive: () -> Void
     let onOpenCart: () -> Void
     let onOpenLogin: () -> Void
@@ -937,6 +980,7 @@ private struct AIHubView: View {
         featureFlags: FeatureFlagsService,
         showsWorkflowWorkspace: Binding<Bool>,
         pendingAgentPrefillPrompt: Binding<String?>,
+        pendingCoWriterOpen: Binding<Bool>,
         onExitImmersive: @escaping () -> Void,
         onOpenCart: @escaping () -> Void,
         onOpenLogin: @escaping () -> Void,
@@ -959,6 +1003,7 @@ private struct AIHubView: View {
         _featureFlags = ObservedObject(wrappedValue: featureFlags)
         _showsWorkflowWorkspace = showsWorkflowWorkspace
         _pendingAgentPrefillPrompt = pendingAgentPrefillPrompt
+        _pendingCoWriterOpen = pendingCoWriterOpen
     }
 
     private var motionState: String {
@@ -1132,7 +1177,8 @@ private struct AIHubView: View {
                             }
                         }
                         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-                        .skydownSceneMotion(trigger: motionState, axis: .horizontal, travel: 22)
+                        // Nur Blende: der Tab-Eintritt bewegt schon seitlich; ein zweiter Schub wirkte doppelt.
+                        .skydownSceneMotion(trigger: motionState, axis: .horizontal, travel: 0)
                     }
                 }
                 .frame(maxWidth: contentWidth, maxHeight: .infinity, alignment: .top)
@@ -1208,6 +1254,17 @@ private struct AIHubView: View {
             }
             .onChange(of: pendingAgentPrefillPrompt) { _, newValue in
                 activatePendingAgentPrefillIfNeeded(newValue)
+            }
+            .task(id: pendingCoWriterOpen) {
+                guard pendingCoWriterOpen else { return }
+                // Erst den Tab-Übergang ausklingen lassen, dann fährt der Co-Writer hoch: ein Schritt nach dem anderen.
+                if !accessibilityReduceMotion { try? await Task.sleep(for: .milliseconds(320)) }
+                guard !Task.isCancelled else { return }
+                pendingCoWriterOpen = false
+                guard featureFlags.allowsAIAccess(for: authManager.userSession) else { return }
+                membershipCoordinator.closeMembership()
+                showsWorkflowWorkspace = false
+                showsCoWriter = true
             }
             .toolbar {
                 if !SkydownPlatform.isDesktop {

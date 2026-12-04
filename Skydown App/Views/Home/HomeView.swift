@@ -19,6 +19,7 @@ struct HomeView: View {
     let onOpenWorkflowWithPrompt: ((String) -> Void)?
     let onOpenArtistPage: ((String) -> Void)?
     let onOpenMusicForArtist: ((String) -> Void)?
+    let coWriter: HomeCoWriterAccess?
 
     init(
         onOpenChats: (() -> Void)? = nil,
@@ -32,6 +33,7 @@ struct HomeView: View {
         onOpenArtistPage: ((String) -> Void)? = nil,
         onOpenMusicForArtist: ((String) -> Void)? = nil,
         onOpenMedia: ((Bool) -> Void)? = nil,
+        coWriter: HomeCoWriterAccess? = nil,
         briefingService: any FounderBriefingServing = FirebaseFounderBriefingService()
     ) {
         self.onOpenCart = onOpenCart
@@ -45,6 +47,7 @@ struct HomeView: View {
         self.onOpenArtistPage = onOpenArtistPage
         self.onOpenMusicForArtist = onOpenMusicForArtist
         self.onOpenMedia = onOpenMedia
+        self.coWriter = coWriter
         self.briefingService = briefingService
     }
 
@@ -61,6 +64,7 @@ struct HomeView: View {
             onOpenArtistPage: onOpenArtistPage,
             onOpenMusicForArtist: onOpenMusicForArtist,
             onOpenMedia: onOpenMedia,
+            coWriter: coWriter,
             briefingService: briefingService
         )
     }
@@ -93,6 +97,7 @@ struct HomeViewContent: View {
     let onOpenWorkflowWithPrompt: ((String) -> Void)?
     let onOpenArtistPage: ((String) -> Void)?
     let onOpenMusicForArtist: ((String) -> Void)?
+    let coWriter: HomeCoWriterAccess?
 
     init(
         onOpenChats: (() -> Void)? = nil,
@@ -106,6 +111,7 @@ struct HomeViewContent: View {
         onOpenArtistPage: ((String) -> Void)? = nil,
         onOpenMusicForArtist: ((String) -> Void)? = nil,
         onOpenMedia: ((Bool) -> Void)? = nil,
+        coWriter: HomeCoWriterAccess? = nil,
         briefingService: any FounderBriefingServing = FirebaseFounderBriefingService()
     ) {
         self.onOpenCart = onOpenCart
@@ -119,6 +125,7 @@ struct HomeViewContent: View {
         self.onOpenArtistPage = onOpenArtistPage
         self.onOpenMusicForArtist = onOpenMusicForArtist
         self.onOpenMedia = onOpenMedia
+        self.coWriter = coWriter
         _briefingStore = StateObject(wrappedValue: HomeFounderBriefingStore(service: briefingService))
     }
 
@@ -200,6 +207,11 @@ struct HomeViewContent: View {
                                     onOpenShop: onOpenShop ?? onOpenCart,
                                     onOpenStudio: onOpenArtistPage.map { open in { open("NICMA STUDIO") } }
                                 )
+
+                                // Eigene Hero-Karte: führt direkt in den Co-Writer (oder zur Anmeldung/Freischaltung).
+                                if let coWriter, coWriter.entry != .hidden {
+                                    HomeCoWriterCard(entry: coWriter.entry, colorScheme: colorScheme, action: coWriter.open)
+                                }
 
                                 if !AppleReviewCompliance.hidesThirdPartyMediaSurfaces {
                                     HomeDeferredSection(stage: 0) { HomeMediaClusterSection(

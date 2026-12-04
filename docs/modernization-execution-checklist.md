@@ -3351,3 +3351,25 @@ iOS-Simulator-Build erfolgreich. Keine Testsuiten, keine Geräte- oder Sichtabna
 **Nachweis:** statische Checks grün (nur `check_apple_sandbox_signed_artifact` rot), Android `assembleDebug` und
 iOS-Release-Build erfolgreich, auf dem iPhone installiert. Owner-Abnahme am iPhone: Aufblitzen beim Öffnen des Chats
 mit Dari behoben. Android nur kompiliert (Abnahme im Emulator durch den Owner). Keine Testsuiten.
+
+## Songwriting-Co-Writer auf Home und ruhiger KI-Wechsel (2026-12-04, lokal, nicht committet)
+
+**Co-Writer-Karte (iOS + Android):**
+- [x] Eigene Hero-Karte unter der Kapitel-Leiste (schwarz, Kapitel-Plakat-Stil, Höhe 236, Ecke 22): „KI · SONGWRITING“, „Co-Writer“, Sinnzeile „Du schreibst den Song. Die KI liefert Reime, Hooks und ehrliches Feedback.“, zwei Beispielzeilen mit hervorgehobenem Reimwort.
+- [x] Zustand aus `allowsAIAccess` (`CoWriterHomeEntry`): KI aus/pausiert/nur Team → ausgeblendet; Gast → Anmeldung; Einwilligung fehlt → KI-Seite mit Freischaltung; sonst direkt in den Co-Writer.
+
+**Anleitung:**
+- [x] Kurzanleitung beim ersten Öffnen (drei Schritte, „Mit Beispiel starten“ mit Reimen auf „Nacht“, „Verstanden“), über das ?-Symbol erneut erreichbar. Nur lokal gespeichert (iOS `@AppStorage`, Android `CoWriterGuidePreferences`).
+
+**Übergang in die KI:**
+- [x] Ein gemeinsamer Tab-Weg (iOS `selectTab`/`openAITools`, Android `pendingCoWriterOpen`); die Reel-Leiste gleitet in der KI weg statt zu springen; kein doppelter Seitenschub mehr (iOS); Android reserviert den Leistenplatz pro Ziel, Home springt nicht mehr um die Leistenhöhe. Co-Writer öffnet 320 ms nach dem Wechsel (bei „Bewegung reduzieren“ sofort).
+
+**Nachweis:**
+- Statische Checks: alle `check_*.mjs` grün, nur `check_apple_sandbox_signed_artifact` rot (Ausgangsstand).
+- Kompilierung: iOS-Simulator-Debug BUILD SUCCEEDED, Android `assembleDebug` erfolgreich.
+- Sichtprüfung iOS (Simulator, Gast): Karte rendert, Tipp öffnet die Anmeldung, Home → KI → zurück mit richtigen Endzuständen; Bewegung nicht beurteilt.
+- Sichtprüfung Android (Emulator, Gast): Karte rendert sauber, Tipp öffnet „Willkommen bei Skydown“ (Anmeldung). Wechsel Home → KI per Aufnahme geprüft: Home bleibt beim Überblenden an Ort und Stelle, die Leiste blendet aus. Rückweg per Pfeil: Home mit erhaltener Scrollposition und Leiste; die Bewegung selbst ist aus der Aufnahme nicht beurteilbar.
+
+**Offen:**
+- [ ] Angemeldet mit KI (Karte → KI → Co-Writer fährt hoch) und die Anleitung auf beiden Plattformen – Owner-Abnahme, im Simulator/Emulator ist niemand angemeldet.
+- [x] Owner-Entscheidung (04.12.): Die KI bleibt ein Vollbild-Tab ohne Reel-Leiste, zurück über den Pfeil. Weder sichtbare Leiste in der KI noch KI als Ebene über Home.

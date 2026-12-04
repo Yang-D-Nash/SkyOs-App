@@ -3383,10 +3383,11 @@ Plan und Marktvergleich: [ki-credits-modelle-cowriter-plan-2026-12-04.md](ki-cre
 - [x] FAQ-Fakten der KI nennen Credits statt Anfragen je Art.
 - [x] iOS + Android: Anzeige „x von y Credits heute / diesen Monat“, „Unbegrenzt“ für Owner/Crew; Co-Writer zeigt „Kostet 5/10 Credits“ (spiegelt den Serverpreis).
 - [x] Statische Checks grün (neu `check_ai_credits.mjs`; nur `check_apple_sandbox_signed_artifact` rot). Kompilierung: Android `assembleDebug`, iOS-Simulator-Debug BUILD SUCCEEDED. `node --check functions/index.js` ok.
-- [ ] Deploy der Functions durch den Owner; danach Sichtprüfung angemeldet (Anzeige, Co-Writer-Kosten, Grenze erreicht). Keine Sichtprüfung bisher: im Simulator/Emulator ist niemand angemeldet.
+- [x] Deploy der Functions durch den Owner (04.12.2026, zusammen mit der KI-Seitenleiste).
+- [ ] Sichtprüfung angemeldet (Anzeige, Co-Writer-Kosten, Grenze erreicht). Keine Sichtprüfung bisher: im Simulator/Emulator ist niemand angemeldet.
 - [ ] Bestehende Tagesnutzung: Am Umstellungstag zählen bereits verbrauchte Anfragen nicht als Credits (Topf startet leer).
 
-## KI-Seitenleiste: Projekte und eigene Assistenten (2026-12-04, lokal, nicht committet, nicht deployed)
+## KI-Seitenleiste: Projekte und eigene Assistenten (2026-12-04, committet `7f056bc5` und gepusht, deployed)
 
 Owner-Auftrag: Seitenleiste wie bei ChatGPT/Claude/Gemini, damit Nutzer mehr machen können (Projekte, „eigener GPT“).
 Owner-Entscheidungen: alles in einem Schritt; Name „Eigene Assistenten“; Grenzen Projekte 3/10/50 und Assistenten
@@ -3406,8 +3407,10 @@ Owner-Entscheidungen: alles in einem Schritt; Name „Eigene Assistenten“; Gre
 - [x] Texte de/en (iOS `Localizable.strings`, Android `strings.xml`); andere Sprachen zeigen bis zur Übersetzung den Rückfall.
 - [x] Statische Checks: neu `check_ai_workspace.mjs`. Kompilierung: iOS-Simulator-Debug BUILD SUCCEEDED, Android
   `assembleDebug` erfolgreich, `node --check functions/index.js` ok.
-- [ ] Deploy der Functions durch den Owner (`manageAiWorkspace` neu, `generateAiText` geändert). Firestore-Regeln
-  bleiben unverändert.
+- [x] Deploy durch den Owner am 04.12.2026: `manageAiWorkspace` (neu), `generateAiText`, `songwritingCoWriter`,
+  `generateAiVisual`, `skydownAgent`, `authorizeAiUsage` – alle erfolgreich. Firestore-Regeln unverändert.
+- [x] Release-Build auf dem iPhone des Owners installiert und gestartet (04.12.2026).
+- [x] Owner-Rückmeldung auf dem iPhone: „find ich gut“ (04.12.2026). Einzelne Prüfpunkte (Grenze erreicht, Anweisungen in der Antwort) nicht gesondert bestätigt.
 - [ ] Sichtprüfung angemeldet auf iPhone und Android (Schublade, Editoren, Grenze erreicht, Anweisungen wirken in der Antwort).
 - [ ] Offen: Rand-Wischen zum Öffnen (bewusst weggelassen, um die Reel-Tab-Gesten nicht zu stören), Übersetzung in
   weitere Sprachen, Assistenten mit Crew teilen.

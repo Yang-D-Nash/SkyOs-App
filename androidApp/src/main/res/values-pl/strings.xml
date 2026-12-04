@@ -2240,4 +2240,13 @@ Wiadomość:
     <string name="shop_image_unavailable">Zdjęcie produktu jest niedostępne</string>
     <string name="shop_image_position">Zdjęcie %1$d z %2$d</string>
     <string name="auth_login_or">lub</string>
+    <!-- KI-Diktat -->
+    <string name="ai_dictation_start_a11y">Podyktuj wiadomość</string>
+    <string name="ai_dictation_stop_a11y">Zakończ dyktowanie</string>
+    <string name="ai_dictation_open_settings">Otwórz ustawienia</string>
+    <string name="ai_dictation_denied_title">Brak dostępu do mikrofonu</string>
+    <string name="ai_dictation_unavailable_title">Dyktowanie niedostępne</string>
+    <string name="ai_dictation_denied_message">Zezwól na dostęp do mikrofonu w Ustawieniach, aby dyktować wiadomości.</string>
+    <string name="ai_dictation_unavailable_message">Rozpoznawanie mowy jest teraz niedostępne. Spróbuj ponownie za chwilę.</string>
+    <string name="ai_dictation_close">Zamknij</string>
 </resources>

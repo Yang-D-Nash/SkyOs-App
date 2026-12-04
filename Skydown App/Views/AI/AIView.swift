@@ -1064,11 +1064,25 @@ private struct AIThreadFollowUpBar: View {
     @FocusState private var isFocused: Bool
     @Environment(\.dynamicTypeSize) private var typeSize
     @State private var availableWidth: CGFloat = 390
+    @StateObject private var dictation = AIDictationController()
+    /// Entwurf vor Beginn des Diktats; das Live-Transkript wird dahinter gesetzt und bleibt editierbar.
+    @State private var dictationBase = ""
 
     private var stacksControls: Bool { availableWidth < 360 || typeSize.isAccessibilitySize }
 
+    private func toggleDictation() {
+        if !dictation.isListening, !dictation.isStarting {
+            dictationBase = draft.trimmingCharacters(in: .whitespacesAndNewlines)
+            dictation.onTranscript = { transcript in
+                draft = dictationBase.isEmpty ? transcript : dictationBase + " " + transcript
+            }
+        }
+        dictation.toggle()
+    }
+
     private func submit() {
         guard canSend(), !isWorking else { return }
+        dictation.cancel()
         isFocused = false
         UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
         onSend()
@@ -1084,6 +1098,7 @@ private struct AIThreadFollowUpBar: View {
                 .frame(maxWidth: stacksControls ? .infinity : nil, alignment: .trailing)
         }
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { availableWidth = $0 }
+        .onDisappear { dictation.stop() }
     }
 
     private var draftField: some View {
@@ -1141,6 +1156,8 @@ private struct AIThreadFollowUpBar: View {
             .accessibilityIdentifier("ai.composer.open")
 
             if stacksControls { Spacer(minLength: 0) }
+
+            AIDictationButton(dictation: dictation, colorScheme: colorScheme, isDisabled: false, onToggle: toggleDictation)
 
             Button {
                 if isWorking { onStop() } else { submit() }

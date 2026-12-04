@@ -1546,3 +1546,12 @@
 "auth.email.placeholder" = "naam@voorbeeld.nl";
 "auth.password.show" = "Wachtwoord tonen";
 "auth.password.hide" = "Wachtwoord verbergen";
+
+/* KI-Diktat */
+"ai.dictation.start.a11y" = "Bericht dicteren";
+"ai.dictation.stop.a11y" = "Dicteren stoppen";
+"ai.dictation.open_settings" = "Instellingen openen";
+"ai.dictation.denied.title" = "Microfoon niet toegestaan";
+"ai.dictation.unavailable.title" = "Dicteren niet beschikbaar";
+"ai.dictation.denied.message" = "Sta microfoon en spraakherkenning toe in Instellingen om berichten te dicteren.";
+"ai.dictation.unavailable.message" = "Spraakherkenning is nu niet beschikbaar. Probeer het zo opnieuw.";

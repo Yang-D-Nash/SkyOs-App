@@ -1546,3 +1546,12 @@
 "auth.email.placeholder" = "nome@exemplo.com";
 "auth.password.show" = "Mostrar senha";
 "auth.password.hide" = "Ocultar senha";
+
+/* KI-Diktat */
+"ai.dictation.start.a11y" = "Ditar mensagem";
+"ai.dictation.stop.a11y" = "Parar ditado";
+"ai.dictation.open_settings" = "Abrir Ajustes";
+"ai.dictation.denied.title" = "Microfone não permitido";
+"ai.dictation.unavailable.title" = "Ditado indisponível";
+"ai.dictation.denied.message" = "Permite o microfone e o reconhecimento de voz nos Ajustes para ditar mensagens.";
+"ai.dictation.unavailable.message" = "O reconhecimento de voz não está disponível agora. Tenta novamente daqui a pouco.";

@@ -2337,3 +2337,12 @@
 "auth.email.placeholder" = "name@beispiel.de";
 "auth.password.show" = "Passwort anzeigen";
 "auth.password.hide" = "Passwort ausblenden";
+
+/* KI-Diktat */
+"ai.dictation.start.a11y" = "Nachricht diktieren";
+"ai.dictation.stop.a11y" = "Diktat beenden";
+"ai.dictation.open_settings" = "Einstellungen öffnen";
+"ai.dictation.denied.title" = "Mikrofon nicht freigegeben";
+"ai.dictation.unavailable.title" = "Diktat nicht verfügbar";
+"ai.dictation.denied.message" = "Erlaube Mikrofon und Spracherkennung in den Einstellungen, um Nachrichten zu diktieren.";
+"ai.dictation.unavailable.message" = "Die Spracherkennung ist gerade nicht verfügbar. Bitte versuch es gleich noch einmal.";

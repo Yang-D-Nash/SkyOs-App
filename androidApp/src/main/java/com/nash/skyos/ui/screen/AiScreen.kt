@@ -770,8 +770,17 @@ private fun AiThreadFollowUpBar(
 ) {
     val focusManager = LocalFocusManager.current
     val keyboardController = LocalSoftwareKeyboardController.current
+    val dictation = com.nash.skyos.ui.component.rememberAiDictationController()
+    val currentDraft by androidx.compose.runtime.rememberUpdatedState(draft)
+    val currentOnDraftChanged by androidx.compose.runtime.rememberUpdatedState(onDraftChanged)
+    val startDictation: () -> Unit = {
+        // Entwurf vor dem Diktat bleibt stehen; das Live-Transkript wird dahinter gesetzt und bleibt editierbar (iOS gleich).
+        val base = currentDraft.trim()
+        dictation.start { transcript -> currentOnDraftChanged(if (base.isEmpty()) transcript else "$base $transcript") }
+    }
     val submit: () -> Unit = {
         if (canSend && !isWorking) {
+            dictation.cancel()
             focusManager.clearFocus(force = true)
             keyboardController?.hide()
             onSend()
@@ -817,6 +826,7 @@ private fun AiThreadFollowUpBar(
                     iconSize = 19.dp,
                 )
                 if (stacksControls) Spacer(Modifier.weight(1f))
+                com.nash.skyos.ui.component.AiDictationButton(controller = dictation, onStart = startDictation)
                 SkydownPremiumIconAction(
                     icon = if (isWorking) Icons.Filled.Stop else Icons.AutoMirrored.Filled.Send,
                     contentDescription = stringResource(if (isWorking) R.string.ai_response_stop else R.string.ai_thread_send_a11y),

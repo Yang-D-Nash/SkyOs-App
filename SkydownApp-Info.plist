@@ -47,8 +47,12 @@
 	<false/>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>22kydwn nutzt das Mikrofon, damit du dem KI-Chat Nachrichten diktieren kannst.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>22kydwn benötigt Zugriff auf deine Fotomediathek, damit du Bilder und Videos auswählen und hochladen kannst.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>22kydwn wandelt deine Sprache in Text um, damit du ihn vor dem Senden prüfen und bearbeiten kannst.</string>
 	<key>UIAppFonts</key>
 	<array>
 		<string>Syne-Regular.ttf</string>

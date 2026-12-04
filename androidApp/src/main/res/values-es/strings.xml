@@ -2239,4 +2239,13 @@ Mensaje:
     <string name="shop_image_unavailable">Imagen del producto no disponible</string>
     <string name="shop_image_position">Imagen %1$d de %2$d</string>
     <string name="auth_login_or">o</string>
+    <!-- KI-Diktat -->
+    <string name="ai_dictation_start_a11y">Dictar mensaje</string>
+    <string name="ai_dictation_stop_a11y">Detener dictado</string>
+    <string name="ai_dictation_open_settings">Abrir ajustes</string>
+    <string name="ai_dictation_denied_title">Micrófono no permitido</string>
+    <string name="ai_dictation_unavailable_title">Dictado no disponible</string>
+    <string name="ai_dictation_denied_message">Permite el acceso al micrófono en Ajustes para dictar mensajes.</string>
+    <string name="ai_dictation_unavailable_message">El reconocimiento de voz no está disponible ahora. Inténtalo de nuevo en un momento.</string>
+    <string name="ai_dictation_close">Cerrar</string>
 </resources>

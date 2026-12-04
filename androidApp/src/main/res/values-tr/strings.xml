@@ -2238,4 +2238,13 @@ Mesaj:
     <string name="shop_image_unavailable">Ürün görseli kullanılamıyor</string>
     <string name="shop_image_position">Görsel %1$d / %2$d</string>
     <string name="auth_login_or">veya</string>
+    <!-- KI-Diktat -->
+    <string name="ai_dictation_start_a11y">Mesajı dikte et</string>
+    <string name="ai_dictation_stop_a11y">Dikteyi durdur</string>
+    <string name="ai_dictation_open_settings">Ayarları aç</string>
+    <string name="ai_dictation_denied_title">Mikrofona izin verilmedi</string>
+    <string name="ai_dictation_unavailable_title">Dikte kullanılamıyor</string>
+    <string name="ai_dictation_denied_message">Mesaj dikte etmek için Ayarlar’da mikrofon erişimine izin ver.</string>
+    <string name="ai_dictation_unavailable_message">Konuşma tanıma şu anda kullanılamıyor. Lütfen birazdan tekrar dene.</string>
+    <string name="ai_dictation_close">Kapat</string>
 </resources>

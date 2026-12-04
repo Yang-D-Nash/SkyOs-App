@@ -2754,4 +2754,13 @@ Nachricht:
     <string name="ai_welcome_reminder_prompt">"Erinnere mich "</string>
     <string name="ai_welcome_workflows">Automationen</string>
     <string name="auth_login_or">oder</string>
+    <!-- KI-Diktat -->
+    <string name="ai_dictation_start_a11y">Nachricht diktieren</string>
+    <string name="ai_dictation_stop_a11y">Diktat beenden</string>
+    <string name="ai_dictation_open_settings">Einstellungen öffnen</string>
+    <string name="ai_dictation_denied_title">Mikrofon nicht freigegeben</string>
+    <string name="ai_dictation_unavailable_title">Diktat nicht verfügbar</string>
+    <string name="ai_dictation_denied_message">Erlaube den Mikrofonzugriff in den Einstellungen, um Nachrichten zu diktieren.</string>
+    <string name="ai_dictation_unavailable_message">Die Spracherkennung ist gerade nicht verfügbar. Bitte versuch es gleich noch einmal.</string>
+    <string name="ai_dictation_close">Schließen</string>
 </resources>

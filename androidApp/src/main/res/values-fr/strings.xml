@@ -2239,4 +2239,13 @@ Message :
     <string name="shop_image_unavailable">Image du produit indisponible</string>
     <string name="shop_image_position">Image %1$d sur %2$d</string>
     <string name="auth_login_or">ou</string>
+    <!-- KI-Diktat -->
+    <string name="ai_dictation_start_a11y">Dicter un message</string>
+    <string name="ai_dictation_stop_a11y">Arrêter la dictée</string>
+    <string name="ai_dictation_open_settings">Ouvrir les paramètres</string>
+    <string name="ai_dictation_denied_title">Micro non autorisé</string>
+    <string name="ai_dictation_unavailable_title">Dictée indisponible</string>
+    <string name="ai_dictation_denied_message">Autorise l’accès au micro dans les paramètres pour dicter des messages.</string>
+    <string name="ai_dictation_unavailable_message">La reconnaissance vocale n’est pas disponible pour le moment. Réessaie dans un instant.</string>
+    <string name="ai_dictation_close">Fermer</string>
 </resources>

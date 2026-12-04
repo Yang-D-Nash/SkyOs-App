@@ -2237,4 +2237,13 @@ WhatsApp: %3$s
     <string name="shop_image_unavailable">商品画像を表示できません</string>
     <string name="shop_image_position">画像 %1$d / %2$d</string>
     <string name="auth_login_or">または</string>
+    <!-- KI-Diktat -->
+    <string name="ai_dictation_start_a11y">メッセージを音声入力</string>
+    <string name="ai_dictation_stop_a11y">音声入力を停止</string>
+    <string name="ai_dictation_open_settings">設定を開く</string>
+    <string name="ai_dictation_denied_title">マイクが許可されていません</string>
+    <string name="ai_dictation_unavailable_title">音声入力を利用できません</string>
+    <string name="ai_dictation_denied_message">メッセージを音声入力するには、設定でマイクへのアクセスを許可してください。</string>
+    <string name="ai_dictation_unavailable_message">現在、音声認識を利用できません。しばらくしてからもう一度お試しください。</string>
+    <string name="ai_dictation_close">閉じる</string>
 </resources>

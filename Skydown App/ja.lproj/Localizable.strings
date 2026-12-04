@@ -1546,3 +1546,12 @@
 "auth.email.placeholder" = "name@example.com";
 "auth.password.show" = "パスワードを表示";
 "auth.password.hide" = "パスワードを隠す";
+
+/* KI-Diktat */
+"ai.dictation.start.a11y" = "メッセージを音声入力";
+"ai.dictation.stop.a11y" = "音声入力を停止";
+"ai.dictation.open_settings" = "設定を開く";
+"ai.dictation.denied.title" = "マイクが許可されていません";
+"ai.dictation.unavailable.title" = "音声入力を利用できません";
+"ai.dictation.denied.message" = "メッセージを音声入力するには、設定でマイクと音声認識を許可してください。";
+"ai.dictation.unavailable.message" = "現在、音声認識を利用できません。しばらくしてからもう一度お試しください。";

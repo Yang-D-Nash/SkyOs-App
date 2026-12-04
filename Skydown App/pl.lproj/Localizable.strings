@@ -1546,3 +1546,12 @@
 "auth.email.placeholder" = "imie@przyklad.pl";
 "auth.password.show" = "Pokaż hasło";
 "auth.password.hide" = "Ukryj hasło";
+
+/* KI-Diktat */
+"ai.dictation.start.a11y" = "Podyktuj wiadomość";
+"ai.dictation.stop.a11y" = "Zakończ dyktowanie";
+"ai.dictation.open_settings" = "Otwórz Ustawienia";
+"ai.dictation.denied.title" = "Brak dostępu do mikrofonu";
+"ai.dictation.unavailable.title" = "Dyktowanie niedostępne";
+"ai.dictation.denied.message" = "Zezwól na mikrofon i rozpoznawanie mowy w Ustawieniach, aby dyktować wiadomości.";
+"ai.dictation.unavailable.message" = "Rozpoznawanie mowy jest teraz niedostępne. Spróbuj ponownie za chwilę.";

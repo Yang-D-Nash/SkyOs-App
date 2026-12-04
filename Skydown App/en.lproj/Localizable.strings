@@ -2241,3 +2241,12 @@
 "auth.email.placeholder" = "name@example.com";
 "auth.password.show" = "Show password";
 "auth.password.hide" = "Hide password";
+
+/* KI-Diktat */
+"ai.dictation.start.a11y" = "Dictate message";
+"ai.dictation.stop.a11y" = "Stop dictation";
+"ai.dictation.open_settings" = "Open Settings";
+"ai.dictation.denied.title" = "Microphone not allowed";
+"ai.dictation.unavailable.title" = "Dictation unavailable";
+"ai.dictation.denied.message" = "Allow microphone and speech recognition in Settings to dictate messages.";
+"ai.dictation.unavailable.message" = "Speech recognition is not available right now. Please try again shortly.";

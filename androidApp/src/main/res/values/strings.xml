@@ -2789,4 +2789,13 @@ Message:
     <string name="ai_welcome_reminder_prompt">"Remind me "</string>
     <string name="ai_welcome_workflows">Automations</string>
     <string name="auth_login_or">or</string>
+    <!-- KI-Diktat -->
+    <string name="ai_dictation_start_a11y">Dictate message</string>
+    <string name="ai_dictation_stop_a11y">Stop dictation</string>
+    <string name="ai_dictation_open_settings">Open settings</string>
+    <string name="ai_dictation_denied_title">Microphone not allowed</string>
+    <string name="ai_dictation_unavailable_title">Dictation unavailable</string>
+    <string name="ai_dictation_denied_message">Allow microphone access in Settings to dictate messages.</string>
+    <string name="ai_dictation_unavailable_message">Speech recognition is not available right now. Please try again shortly.</string>
+    <string name="ai_dictation_close">Close</string>
 </resources>

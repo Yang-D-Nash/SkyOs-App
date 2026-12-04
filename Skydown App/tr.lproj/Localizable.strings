@@ -1546,3 +1546,12 @@
 "auth.email.placeholder" = "ad@ornek.com";
 "auth.password.show" = "Şifreyi göster";
 "auth.password.hide" = "Şifreyi gizle";
+
+/* KI-Diktat */
+"ai.dictation.start.a11y" = "Mesajı dikte et";
+"ai.dictation.stop.a11y" = "Dikteyi durdur";
+"ai.dictation.open_settings" = "Ayarları aç";
+"ai.dictation.denied.title" = "Mikrofona izin verilmedi";
+"ai.dictation.unavailable.title" = "Dikte kullanılamıyor";
+"ai.dictation.denied.message" = "Mesaj dikte etmek için Ayarlar’da mikrofona ve konuşma tanımaya izin ver.";
+"ai.dictation.unavailable.message" = "Konuşma tanıma şu anda kullanılamıyor. Lütfen birazdan tekrar dene.";

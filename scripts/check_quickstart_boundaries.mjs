@@ -24,9 +24,27 @@ if (!swiftGuide.includes('quickStartReadingPage(page, count: entries.count)') ||
 }
 const androidActions = readFileSync(root+'androidApp/src/main/java/com/nash/skyos/ui/component/AppTopBarSessionActions.kt','utf8');
 const androidShell = readFileSync(root+'androidApp/src/main/java/com/nash/skyos/ui/SkydownApp.kt','utf8');
-if (!swiftShell.includes('Label("App-Tour öffnen", systemImage: "questionmark.circle")') ||
-    !androidActions.includes('DropdownMenuItem(text = { Text("App-Tour öffnen") }') ||
+if (!swiftShell.includes('Label(AppLocalized.text("app.tour.open"') ||
+    !androidActions.includes('DropdownMenuItem(text = { Text(stringResource(R.string.app_tour_open)) }') ||
     swiftShell.includes('GlobalTourEntryBar()') || androidShell.includes('GlobalTourEntryBar()')) {
   throw Error('Tour entry belongs in existing navigation actions, not an additional shell bar');
+}
+for (const language of ['de', 'en', 'es', 'fr', 'it', 'ja', 'nl', 'pl', 'pt', 'tr']) {
+  const ios = readFileSync(`${root}Skydown App/${language}.lproj/Localizable.strings`, 'utf8');
+  const android = readFileSync(`${root}androidApp/src/main/res/values${language === 'en' ? '' : `-${language}`}/strings.xml`, 'utf8');
+  for (const [swiftKey, androidKey] of [
+    ['app.tour.open', 'app_tour_open'], ['app.toolbar.more', 'app_topbar_more_cd'],
+    ['common.guest', 'app_topbar_guest_name'], ['settings.title', 'app_topbar_settings_label'],
+    ['profile.nav.title', 'profile_title'], ['home.command.cart', 'cart_title'],
+    ['auth.session.sign_in', 'auth_session_sign_in'],
+  ]) {
+    if (!ios.includes(`"${swiftKey}" = "`) || !android.includes(`<string name="${androidKey}">`)) {
+      throw Error(`Missing localized navigation label: ${language}/${swiftKey}`);
+    }
+  }
+  if (language !== 'en' && (
+    /"profile.nav.title" = "Profile"/.test(ios) ||
+    /name="(?:app_topbar_guest_name|app_topbar_settings_label|profile_title|auth_session_sign_in)">(?:Guest|Settings|Profile|Sign in)</.test(android)
+  )) throw Error(`Untranslated account navigation: ${language}`);
 }
 console.log('Quick start: native offline catalogs/global entry aligned; bounded SDK-free presentation. Not a visual/device test.');

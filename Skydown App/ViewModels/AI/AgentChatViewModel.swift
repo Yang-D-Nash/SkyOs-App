@@ -1341,12 +1341,14 @@ final class AgentChatViewModel: ObservableObject {
     private func deleteSessionFromRemote(_ sessionID: UUID) {
         guard let currentUserID else { return }
         let userKey = currentUserKey
+        let epoch = titleEpoch
         Task { @MainActor [weak self] in
             guard let self else { return }
             do {
                 try await syncService.deleteSession(userID: currentUserID, sessionID: sessionID)
             } catch {
-                guard self.currentUserID == currentUserID, self.currentUserKey == userKey else { return }
+                guard !Task.isCancelled, self.titleEpoch == epoch,
+                      self.currentUserID == currentUserID, self.currentUserKey == userKey else { return }
                 historyWindow.allowSession(sessionID)
                 historyWindow.reload()
                 showUserToast(AppLocalized.text("ai.history.delete_error", fallback: "Chat deletion could not be confirmed. Please reload your history."), style: .error)

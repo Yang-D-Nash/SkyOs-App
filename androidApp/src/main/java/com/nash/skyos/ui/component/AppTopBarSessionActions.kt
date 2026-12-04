@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -38,6 +39,11 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -89,6 +95,7 @@ fun RowScope.AppTopBarSessionActions(
     dense: Boolean = true,
     collapseIdentityOnCompact: Boolean = true,
     miniModeOnCompact: Boolean = true,
+    showsCartShortcut: Boolean = true,
     trailingContent: @Composable RowScope.() -> Unit = {},
 ) {
     // Balanced preset:
@@ -111,7 +118,10 @@ fun RowScope.AppTopBarSessionActions(
     }
     val sessionInteractionSource = remember { MutableInteractionSource() }
     val showIdentityLabel = !balancedDense && !(collapseIdentityOnCompact && compactLayout)
-    val useMiniMode = balancedMiniMode
+    val useMiniMode = balancedMiniMode || !showsCartShortcut
+    val sessionActionLabel = stringResource(
+        if (currentUser != null && onOpenProfile != null) R.string.profile_title else R.string.app_topbar_settings_label,
+    )
     val showGuestSignIn = currentUser == null && onGuestSignIn != null && showIdentityLabel
     val cartItems by AppCartStore.items.collectAsState()
     val cartCount = cartItems.size
@@ -126,12 +136,19 @@ fun RowScope.AppTopBarSessionActions(
             .clickable(
                 interactionSource = sessionInteractionSource,
                 indication = null,
+                role = Role.Button,
+                onClickLabel = sessionActionLabel,
             ) {
                 if (currentUser != null) {
                     (onOpenProfile ?: onOpenSettings).invoke()
                 } else {
                     onOpenSettings()
                 }
+            }
+            .sizeIn(minWidth = 48.dp, minHeight = 48.dp)
+            .semantics(mergeDescendants = true) {
+                contentDescription = sessionActionLabel
+                stateDescription = displayName
             }
             .testTag("app.topbar.session")
             .padding(
@@ -150,6 +167,7 @@ fun RowScope.AppTopBarSessionActions(
         Box(
             modifier = Modifier
                 .size(TopBarPreset.avatarSize(compactLayout = compactLayout, dense = balancedDense))
+                .clearAndSetSemantics { }
                 .clip(CircleShape)
                 .background(sessionAccent.copy(alpha = 0.16f)),
             contentAlignment = Alignment.Center,
@@ -191,7 +209,7 @@ fun RowScope.AppTopBarSessionActions(
 
         if (showIdentityLabel) {
             Row(
-                modifier = Modifier.weight(1f, fill = false),
+                modifier = Modifier.weight(1f, fill = false).clearAndSetSemantics { },
                 horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingHairline),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -216,19 +234,27 @@ fun RowScope.AppTopBarSessionActions(
     if (showGuestSignIn && !useMiniMode) {
         Spacer(modifier = Modifier.width(4.dp))
         val guestInteractionSource = remember { MutableInteractionSource() }
-        Text(
-            text = stringResource(R.string.auth_session_sign_in),
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.52f),
+        Box(
+            contentAlignment = Alignment.Center,
             modifier = Modifier
+                .sizeIn(minWidth = 48.dp, minHeight = 48.dp)
                 .clip(RoundedCornerShape(SkydownUiTokens.microCorner))
                 .clickable(
                     interactionSource = guestInteractionSource,
                     indication = null,
+                    role = Role.Button,
                     onClick = onGuestSignIn,
                 )
                 .padding(horizontal = 8.dp, vertical = 6.dp),
-        )
+        ) {
+            Text(
+                text = stringResource(R.string.auth_session_sign_in),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.52f),
+                maxLines = 1,
+                softWrap = false,
+            )
+        }
     }
 
     trailingContent()
@@ -247,7 +273,7 @@ fun RowScope.AppTopBarSessionActions(
             expanded = menuExpanded,
             onDismissRequest = { menuExpanded = false },
         ) {
-            DropdownMenuItem(text = { Text("App-Tour öffnen") }, onClick = {
+            DropdownMenuItem(text = { Text(stringResource(R.string.app_tour_open)) }, onClick = {
                 menuExpanded = false
                 showTour = true
             })
@@ -289,7 +315,7 @@ fun RowScope.AppTopBarSessionActions(
         return
     }
 
-    if (onOpenCart != null) {
+    if (showsCartShortcut && onOpenCart != null) {
         SessionIconAction(
             onClick = onOpenCart,
             imageVector = Icons.Default.ShoppingCart,
@@ -304,7 +330,7 @@ fun RowScope.AppTopBarSessionActions(
 
     if (!useMiniMode) SessionIconAction(
         onClick = { showTour = true }, imageVector = Icons.AutoMirrored.Filled.HelpOutline,
-        contentDescription = "App-Tour öffnen", testTag = "app.tour.global",
+        contentDescription = stringResource(R.string.app_tour_open), testTag = "app.tour.global",
         compactLayout = compactLayout, dense = balancedDense,
         accentColor = MaterialTheme.colorScheme.tertiary,
     )

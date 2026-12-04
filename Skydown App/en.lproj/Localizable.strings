@@ -2258,3 +2258,5 @@
 "ai.sessions.delete_all.message" = "All chats will be deleted on all your devices. This cannot be undone.";
 "ai.sessions.delete_one.title" = "Delete this chat?";
 "ai.welcome.cowriter" = "Open rap co-writer";
+"app.tour.open" = "Open app tour";
+"app.toolbar.more" = "Account and more options";

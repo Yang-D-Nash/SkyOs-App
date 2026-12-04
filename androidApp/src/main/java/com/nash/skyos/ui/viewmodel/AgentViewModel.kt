@@ -1546,9 +1546,15 @@ class AgentViewModel : ViewModel() {
 
     private fun deleteSessionFromRemote(sessionId: String) {
         val userId = currentUserId ?: return
+        val userKey = currentUserKey
+        val generation = accountGeneration
         viewModelScope.launch {
-            runCatching {
+            try {
                 syncRepository.deleteSession(userId, sessionId)
+            } catch (error: Exception) {
+                if (error is CancellationException) throw error
+                if (accountGeneration != generation || currentUserId != userId || currentUserKey != userKey) return@launch
+                _uiState.update { it.copy(errorMessage = AppTextResolver.string(R.string.ai_history_delete_error)) }
             }
         }
     }

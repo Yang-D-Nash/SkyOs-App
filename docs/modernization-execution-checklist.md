@@ -3213,7 +3213,60 @@ Zweiter lokaler Umsetzungsschnitt:
 - [x] iOS + Android: Verlauf als flache Zeilen (Titel → erste Frage → „Chat vom …“, relative Zeit), eine Suchzeile erst ab 5 Chats, alle geladenen Chats in einer Liste (pageSize 40), leere „Neuer Chat“-Einträge ausgeblendet und beim Neustart wiederverwendet statt neu angelegt/synchronisiert.
 - [x] Kopfzeile: Umschalter, „Neuer Chat“, genau ein „…“-Menü (Aktualisieren, **Alle Chats löschen**, Tarif & Nutzung, Hilfe). Einzelne Chats per Gedrückthalten im Verlauf löschen; jeweils mit Rückfrage. „Alle löschen“ entfernt in der Cloud auch nicht geladene Chats (`deleteAllSessions`, Zeitgrenze schützt einen währenddessen begonnenen Chat).
 - [x] Statische Checks grün (außer `check_apple_sandbox_signed_artifact`, braucht Argumente); iOS-Simulator-Build + Sichtprüfung (Menü, Rückfrage, Gedrückthalten-Löschen; nichts tatsächlich gelöscht). Android `assembleDebug` grün; Android-KI-Chat im Emulator nicht sichtbar geprüft (Gastmodus).
-- [ ] Offen: Agent-Chat (`AgentViewModel`/`AgentView`) hat weiter nur „aktiven Chat löschen“; Android-KI-Toolbar zeigt noch den Warenkorb; `ai.history.delete_error` nur DE/EN übersetzt; bereits synchronisierte leere Chats bleiben serverseitig, werden aber nicht mehr gelistet.
+- [ ] Offen: Agent-Chat (`AgentViewModel`/`AgentView`) hat weiter nur „aktiven Chat löschen“; bereits synchronisierte leere Chats bleiben serverseitig, werden aber nicht mehr gelistet. Toolbar-Parität und Übersetzung von `ai.history.delete_error` sind im folgenden lokalen Paket umgesetzt.
 - [x] KI-Startseite (iOS + Android): Startvorschläge direkt als Chips statt „Ideen zum Start“-Klappe; Chips brechen nur als Ganzes um (iOS `AIChipFlowLayout`, Android `FlowRow`); kurze Chip-Titel in 10 Sprachen („Text verfeinern“, „Release planen“, „Video-Idee“, „Bild erstellen“, „Erinnerung“). „Rap-Co-Writer öffnen“ und „Automationen“ als ruhige Zeilen statt lila Hauptknopf; Co-Writer-Titel jetzt in 10 Sprachen übersetzt. iOS-Simulator gesichtet (Chip füllt nur den Entwurf), Android `assembleDebug` grün, Android-Sichtprüfung offen (Gastmodus).
 - [x] Direktchats (iOS + Android, angemeldet im iOS-Simulator geprüft, nachdem der App-Check-Debug-Token in Firebase eingetragen war): „Neuer Chat“ ohne doppelten Titel und Feldüberschriften – ein Feld „Chatname“, ein Hinweis, Senden sofort sichtbar. Senden-Knopf bei leerem Feld sichtbar gedämpft. iOS-Eingabeleiste als Systemleiste (`.bar`) statt harter schwarzer Kante. Ist man angemeldet, scheitert aber die App-Bestätigung beim Chatdienst, heißt die Meldung nicht mehr „neu anmelden“. Suche „Chats durchsuchen“. iOS-Simulator-Build + Sichtprüfung (Liste, Gespräch, Menü, Neuer-Chat-Blatt; keine Nachricht gesendet), Android kompiliert, Android-Sichtprüfung offen (Gastmodus).
 - [ ] Offen Direktchat: Inbox zeigt keine letzte Nachricht (bräuchte Server-Feld); eigene Blasen (Akzent 12 %) wirken blasser als fremde – Gestaltungsentscheidung offen.
+
+### Premium UI/UX: aktuelle Recherche und gemeinsame Bedienebene (04.12.2026, nach Übergabe `4172ae58`)
+
+Diese Fortschreibung ist aktueller als frühere Hinweise „nicht committet“: Bei Übernahme
+standen `main` und der lokale Ref `origin/main` auf `4172ae58`, ohne versionierte Änderungen.
+`43096c25`, `0fa7ed88` und `4172ae58` gehören damit zum übernommenen Commitstand.
+Die folgenden Änderungen sind neu, lokal und uncommittet. Kein Push, Deploy oder Installieren
+der neuen Prüfbinaries. Ungetrackte Release-/PDF-/tmp-/Env-Dateien bleiben ausgeschlossen.
+
+- [x] [Appweiter Qualitäts- und Ausführungsplan](design/skyos-premium-ui-ux-2026-12-04.md): Markenrichtung, UI-Hierarchie, fachliche Zustände, Sprache, Barrierefreiheit, Leistung und konkrete Abnahmefälle für alle Hauptbereiche einschließlich Studio, Support und Owner. Offizielle Referenzen vom 17./18.11. und 03.12.2026; ältere ergänzende Quellen ausdrücklich datiert. Eine vollständige native Sichtung aller Unteransichten ist damit nicht behauptet.
+- [x] Gemeinsame Toolbar: Android-KI zeigt wie iOS keine direkte Warenkorbaktion. Der Warenkorb bleibt im „…“-Menü erreichbar, auch bei regulärer/Tabletbreite. iOS bekommt dort ebenfalls das Menü, wenn der Direktknopf ausgeblendet wird. Android-Konto- und Anmeldeaktion haben mindestens 48 dp; Kontoaktion trägt Rolle, Ziel und Kontoname für Screenreader.
+- [x] Menü, Kontonavigation und zugängliche Beschriftungen in allen zehn vorhandenen Sprachen angeglichen. Englische Resttexte („Profile“, „Settings“, „Guest“, „Sign in“) sowie falsche/akzentlose Begriffe in den betroffenen Ressourcen korrigiert. `ai.history.delete_error` ist jetzt ebenfalls in allen zehn Sprachen vorhanden. Dies ist keine vollständige Übersetzungsabnahme der gesamten App.
+- [x] Agent-Verlauf: Android meldet jetzt einen nicht bestätigten Löschvorgang über das vorhandene Fehlerfeedback; Fehler haben Vorrang vor vorherigem Erfolgs-/Kopierfeedback. Fehler nach Kontowechsel werden anhand der Kontogeneration verworfen; Coroutine-Abbruch bleibt ein Abbruch. iOS ergänzt den Sitzungsepochen-Schutz zur vorhandenen Fehlermeldung. Keine neue Löschfunktion und kein echter Chat gelöscht.
+- [x] Material 3: offizieller stabiler Stand `1.5.0` vom 18.11.2026 verifiziert; Android-Abhängigkeiten `material3` und `material3-adaptive-navigation-suite` von RC auf stable angehoben. Bestehende Expressive-Konfiguration bleibt bestehen. Ältere Aussagen in dieser Checkliste „nur RC“ sind überholt.
+
+**Statische Checks:** 100 bestanden; der bekannte `check_apple_sandbox_signed_artifact`
+scheitert ohne `APP_PATH RESULT_BUNDLE`. Sieben Skripte wurden nach dem vorgegebenen
+Headerfilter (`firebase-tools|--apply|deploy`, erste 40 Zeilen) übersprungen:
+`check_apple_current_status`, `check_device_free_quality`, `check_google_play_rtdn`,
+`check_hero_moments`, `check_operating_cost_policy`, `check_owner_net_review`,
+`check_youtube_sync_boundaries`. Nach der Agent-Fehlerkorrektur vier betroffene Checks
+erneut grün (`admin_feedback_boundaries`, `ai_boundaries`, `feature_session_reset`,
+`screen_components`); `git diff --check` sauber. Keine Testsuiten ausgeführt.
+
+**Kompilierung:** Android `:androidApp:assembleDebug` erfolgreich, auch nach der
+Agent-Fehlerkorrektur. iOS-Simulator-Debug-Build für iPhone 18 Pro ebenfalls nach der
+Agent-Korrektur erfolgreich. Logs unter
+`tmp/premium-ui-20261204/`.
+
+**Nachprüfung bei Übernahme (04.12.2026, abends, unveränderter lokaler Änderungssatz):**
+Statische Checks erneut 100 grün, nur `check_apple_sandbox_signed_artifact` rot, dieselben
+sieben Skripte übersprungen, `git diff --check` sauber. iOS-Simulator-Debug-Build erneut
+erfolgreich (`ios-build-takeover.log`). Android `:androidApp:assembleDebug` erfolgreich
+(`android-build-takeover.log`); `compileDebugKotlin` UP-TO-DATE, Gradle hat die
+unveränderten Quellen also gegen den Build von 18:50 bestätigt. Gebaut nur mit dem Rezept
+aus dem Eintrag oben: `GRADLE_USER_HOME=/Volumes/SkyOS-Workspace/BuildCache/gradle-fresh-20261204`,
+`JAVA_HOME` = Adoptium 21 aus `~/.gradle/jdks`, `ANDROID_HOME=~/Library/Android/sdk`.
+Der Standardcache `~/.gradle/caches` (Symlink auf das BuildCache-Volume) bleibt unbrauchbar
+(„Could not open Gradle Configuration Cache keystore“, ohne CC „Unresolved reference
+'android'“), auch nach vollständigem Neuanlegen. Der alte Stand liegt unter
+`~/.gradle/caches/9.3.1.broken-20261204`, verschoben, nicht gelöscht. Android-Builds
+daher nur mit obigem `GRADLE_USER_HOME`.
+
+**Sichtprüfung:** Aktuelle Baseline der schon laufenden Installation gelesen: iOS-Direktchat
+und Android-KI als Gast. Keine Installation oder Sichtabnahme des neu erzeugten Builds.
+Angemeldeter Android-KI-/Direktchat, große Schrift, TalkBack/VoiceOver, Light/Dark und
+Fehlerauslösung der neuen Rückmeldung bleiben offen.
+
+**Geräteabnahme:** Ankunfts-Tonblende auf echter Android-Hardware weiterhin offen;
+kein Gerät verfügbar. Der frühere Kreis-Reveal ist entfernt und kein aktueller Abnahmepunkt.
+Die Blasenfarbe und die serverseitige Inbox-Vorschau warten weiter auf Owner-Entscheidungen.
+Agent-Einzel-/Alle-Löschen bleibt ein gesondertes offenes Arbeitspaket. Diktat im
+Composer-Sheet und zurückgestelltes Kosten-Audit wurden nicht aufgenommen.

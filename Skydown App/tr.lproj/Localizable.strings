@@ -1025,7 +1025,7 @@
 "profile.gallery.subtitle" = "Personal images from your profile.";
 "profile.gallery.title" = "Gallery";
 "profile.gallery.uploading" = "Loading…";
-"profile.nav.title" = "Profile";
+"profile.nav.title" = "Profil";
 "profile.ui_test.avatar_fixture" = "Avatar fixture";
 "profile.ui_test.gallery_fixture" = "Gallery fixture";
 "profile.ui_test.subtitle" = "Only visible in internal review mode.";
@@ -1572,3 +1572,6 @@
 "ai.welcome.video" = "Video fikri";
 "ai.welcome.image" = "Görsel oluştur";
 "ai.welcome.reminder" = "Hatırlatıcı";
+"app.tour.open" = "Uygulama turunu aç";
+"app.toolbar.more" = "Hesap ve diğer seçenekler";
+"ai.history.delete_error" = "Sohbetin silindiği doğrulanamadı. Lütfen geçmişini yeniden yükle.";

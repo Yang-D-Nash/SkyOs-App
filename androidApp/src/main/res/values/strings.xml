@@ -2141,7 +2141,7 @@ Message:
     <string name="merch_action_details">Details &gt;</string>
     <string name="merch_action_product">Product &gt;</string>
     <string name="app_topbar_guest_name">Guest</string>
-    <string name="app_topbar_more_cd">More</string>
+    <string name="app_topbar_more_cd">Account and more options</string>
     <string name="app_topbar_settings_label">Settings</string>
     <string name="music_disconnect_spotify_cd">Disconnect Spotify</string>
     <string name="ai_sessions_open">Open chats</string>
@@ -2810,4 +2810,5 @@ Message:
     <string name="ai_sessions_new">New chat</string>
     <string name="ai_sessions_item_delete">Delete</string>
     <string name="ai_welcome_cowriter">Open rap co-writer</string>
+    <string name="app_tour_open">Open app tour</string>
 </resources>

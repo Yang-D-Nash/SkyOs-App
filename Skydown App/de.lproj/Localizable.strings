@@ -2360,3 +2360,5 @@
 "ai.sessions.delete_all.message" = "Alle Chats werden auf allen deinen Geräten gelöscht. Das lässt sich nicht rückgängig machen.";
 "ai.sessions.delete_one.title" = "Diesen Chat löschen?";
 "ai.welcome.cowriter" = "Rap-Co-Writer öffnen";
+"app.tour.open" = "App-Tour öffnen";
+"app.toolbar.more" = "Konto und weitere Optionen";

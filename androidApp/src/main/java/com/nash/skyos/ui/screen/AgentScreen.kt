@@ -541,11 +541,11 @@ fun AgentScreen(
             }
 
             ToastHost(
-                message = localFeedbackMessage ?: uiState.successMessage ?: uiState.errorMessage,
+                message = uiState.errorMessage ?: localFeedbackMessage ?: uiState.successMessage,
                 type = when {
+                    !uiState.errorMessage.isNullOrBlank() -> ToastType.Error
                     localFeedbackMessage != null -> localFeedbackType
-                    !uiState.successMessage.isNullOrBlank() -> ToastType.Success
-                    else -> ToastType.Error
+                    else -> ToastType.Success
                 },
                 modifier = Modifier
                     .align(Alignment.BottomCenter)

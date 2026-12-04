@@ -32,4 +32,12 @@ assert(iosHub.includes('onAgentPrompt:') && androidHub.includes('onAgentPrompt =
 assert(iosChat.includes('AIIntentRouter.intent(') && iosChat.includes('AIIntentChip(') && iosChat.includes('onSend: sendRouted'), 'iOS composer routes through the intent router');
 assert(androidChat.includes('AiIntentRouter.intent(') && androidChat.includes('AiIntentChip(') && androidChat.includes('viewModel.generateVisual(uiState.draft)'), 'Android composer routes through the intent router');
 assert(iosHub.includes('AIHubAgentPanel(') && iosHub.includes('showsAgentPanel = true') && androidHub.includes('AiHubAgentPanel(') && androidHub.includes('showsAgentPanel = true'), 'Agent opens as a panel over the chat with a way back');
+assert(iosHub.includes('showsCartShortcut: false') && androidHub.includes('showsCartShortcut = false'), 'AI keeps the cart in the overflow menu on both platforms');
+const androidActions = read('androidApp/src/main/java/com/nash/skyos/ui/component/AppTopBarSessionActions.kt');
+assert(iosHub.includes('useMiniMode || !showsCartShortcut') && androidActions.includes('balancedMiniMode || !showsCartShortcut'), 'Overflow navigation remains reachable at regular widths when the cart shortcut is hidden');
+for (const language of ['de', 'en', 'es', 'fr', 'it', 'ja', 'nl', 'pl', 'pt', 'tr']) {
+  assert(read(`Skydown App/${language}.lproj/Localizable.strings`).includes('"ai.history.delete_error" = "') &&
+    read(`androidApp/src/main/res/values${language === 'en' ? '' : `-${language}`}/strings.xml`).includes('<string name="ai_history_delete_error">'),
+    `History deletion feedback must be localized on both platforms: ${language}`);
+}
 console.log('AI unified chat: paired deterministic intent router, access-gated agent intents. Source evidence only.');

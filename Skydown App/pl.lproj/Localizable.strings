@@ -51,7 +51,7 @@
 "tabs.videos" = "Wideo";
 "tabs.tools" = "Narzedzia";
 "settings.loading" = "Ladowanie ustawien";
-"common.guest" = "Gosc";
+"common.guest" = "Gość";
 "settings.legal.guide_title" = "README / Przewodnik po aplikacji";
 "settings.legal.subscription_terms" = "Warunki subskrypcji";
 "settings.legal.ai_usage" = "Powiadomienie o korzystaniu z AI";
@@ -106,7 +106,7 @@
 "home.shortcuts.title" = "Skróty";
 "home.shortcuts.subtitle" = "Agent, koszyk i ustawienia bez opuszczania strony.";
 "home.command.ai_agent" = "Agent AI";
-"home.command.cart" = "Wózek";
+"home.command.cart" = "Koszyk";
 "home.command.settings" = "Ustawienia";
 "home.live.now.music" = "Teraz: Muzyka na żywo - %@";
 "home.live.now.visual" = "Teraz: Visual live - %@";
@@ -1025,7 +1025,7 @@
 "profile.gallery.subtitle" = "Personal images from your profile.";
 "profile.gallery.title" = "Gallery";
 "profile.gallery.uploading" = "Loading…";
-"profile.nav.title" = "Profile";
+"profile.nav.title" = "Profil";
 "profile.ui_test.avatar_fixture" = "Avatar fixture";
 "profile.ui_test.gallery_fixture" = "Gallery fixture";
 "profile.ui_test.subtitle" = "Only visible in internal review mode.";
@@ -1572,3 +1572,6 @@
 "ai.welcome.video" = "Pomysł na wideo";
 "ai.welcome.image" = "Utwórz obraz";
 "ai.welcome.reminder" = "Przypomnienie";
+"app.tour.open" = "Otwórz przewodnik po aplikacji";
+"app.toolbar.more" = "Konto i więcej opcji";
+"ai.history.delete_error" = "Nie udało się potwierdzić usunięcia czatu. Wczytaj historię ponownie.";

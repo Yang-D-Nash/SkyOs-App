@@ -146,7 +146,7 @@
     <string name="auth_entry_subtitle_cart">Secure your bag and finish checkout on your terms.</string>
     <string name="auth_entry_subtitle_settings">Connect an account for personalized settings and support.</string>
     <string name="auth_entry_subtitle_music">Keep saves and listening history with your library.</string>
-    <string name="auth_session_sign_in">Sign in</string>
+    <string name="auth_session_sign_in">サインイン</string>
     <string name="auth_merch_login_banner_title">Orders &amp; account</string>
     <string name="auth_merch_login_banner_subtitle">Follow shipments and keep purchase history in one calm view.</string>
     <string name="auth_merch_login_cta">Continue with account</string>
@@ -1450,7 +1450,7 @@ WhatsApp: %3$s
     <string name="ai_feedback_share_opened">Share sheet opened.</string>
     <string name="ai_prompt_open">Open prompt</string>
     <string name="ai_generated_visual_cd">Generated visual</string>
-    <string name="profile_title">Profile</string>
+    <string name="profile_title">プロフィール</string>
     <string name="profile_subtitle">Account, images, and links.</string>
     <string name="profile_edit_title">Edit profile</string>
     <string name="profile_saving">Saving…</string>
@@ -1807,9 +1807,9 @@ WhatsApp: %3$s
     <string name="merch_house_line">House line</string>
     <string name="merch_action_details">Details &gt;</string>
     <string name="merch_action_product">Product &gt;</string>
-    <string name="app_topbar_guest_name">Guest</string>
-    <string name="app_topbar_more_cd">More</string>
-    <string name="app_topbar_settings_label">Settings</string>
+    <string name="app_topbar_guest_name">ゲスト</string>
+    <string name="app_topbar_more_cd">アカウントとその他のオプション</string>
+    <string name="app_topbar_settings_label">設定</string>
     <string name="music_disconnect_spotify_cd">Disconnect Spotify</string>
     <string name="ai_sessions_open">Open chats</string>
     <string name="ai_session_refresh">Refresh chat</string>
@@ -2254,7 +2254,7 @@ WhatsApp: %3$s
     <string name="ai_sessions_delete_all_title">すべてのチャットを削除しますか？</string>
     <string name="ai_sessions_delete_all_message">すべてのデバイスからすべてのチャットが削除されます。元に戻せません。</string>
     <string name="ai_sessions_delete_one_title">このチャットを削除しますか？</string>
-    <string name="ai_history_delete_error">Chat deletion could not be confirmed. Please reload your history.</string>
+    <string name="ai_history_delete_error">チャットの削除を確認できませんでした。履歴を再読み込みしてください。</string>
     <string name="ai_history_untitled_format">%1$s のチャット</string>
     <string name="ai_sessions_new">新しいチャット</string>
     <string name="ai_sessions_item_delete">Delete</string>
@@ -2264,4 +2264,5 @@ WhatsApp: %3$s
     <string name="ai_welcome_video">動画のアイデア</string>
     <string name="ai_welcome_image">画像を作成</string>
     <string name="ai_welcome_reminder">リマインダー</string>
+    <string name="app_tour_open">アプリガイドを開く</string>
 </resources>

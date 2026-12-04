@@ -22,4 +22,14 @@ if (orders.includes('LaunchedEffect(uiState.errorMessage, uiState.successMessage
 const fulfillment = read('Skydown App/Views/Shop/ManualMerchFulfillmentEditor.swift');
 if (!fulfillment.includes('Gespeicherter Status noch nicht geladen') ||
     !fulfillment.includes('store.feedbackKind == .success && store.hasUnsavedChanges')) throw Error('Fulfillment draft/server distinctions missing');
+const swiftAgentDelete = read('Skydown App/ViewModels/AI/AgentChatViewModel.swift').split('private func deleteSessionFromRemote')[1]?.split('private func pruneRemoteHistoryIfNeeded')[0] ?? '';
+const androidAgentDelete = read('androidApp/src/main/java/com/nash/skyos/ui/viewmodel/AgentViewModel.kt').split('private fun deleteSessionFromRemote')[1]?.split('private fun pruneRemoteHistoryIfNeeded')[0] ?? '';
+if (!read('androidApp/src/main/java/com/nash/skyos/ui/screen/AgentScreen.kt').includes('message = uiState.errorMessage ?: localFeedbackMessage ?: uiState.successMessage')) {
+  throw Error('Agent failures must not be hidden behind a previous success or copy notification');
+}
+if (!swiftAgentDelete.includes('"ai.history.delete_error"') || !swiftAgentDelete.includes('self.titleEpoch == epoch') ||
+    !androidAgentDelete.includes('R.string.ai_history_delete_error') || !androidAgentDelete.includes('accountGeneration != generation') ||
+    !androidAgentDelete.includes('if (error is CancellationException) throw error')) {
+  throw Error('Agent history deletion failure must be visible and isolated to the originating account session');
+}
 console.log('Admin feedback: bounded UI leaves and targeted draft/purchase/order source contracts present. Not runtime/security acceptance.');

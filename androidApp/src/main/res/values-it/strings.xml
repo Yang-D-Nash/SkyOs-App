@@ -146,7 +146,7 @@
     <string name="auth_entry_subtitle_cart">Secure your bag and finish checkout on your terms.</string>
     <string name="auth_entry_subtitle_settings">Connect an account for personalized settings and support.</string>
     <string name="auth_entry_subtitle_music">Keep saves and listening history with your library.</string>
-    <string name="auth_session_sign_in">Sign in</string>
+    <string name="auth_session_sign_in">Accedi</string>
     <string name="auth_merch_login_banner_title">Orders &amp; account</string>
     <string name="auth_merch_login_banner_subtitle">Follow shipments and keep purchase history in one calm view.</string>
     <string name="auth_merch_login_cta">Continue with account</string>
@@ -1452,7 +1452,7 @@ Messaggio:
     <string name="ai_feedback_share_opened">Share sheet opened.</string>
     <string name="ai_prompt_open">Open prompt</string>
     <string name="ai_generated_visual_cd">Generated visual</string>
-    <string name="profile_title">Profile</string>
+    <string name="profile_title">Profilo</string>
     <string name="profile_subtitle">Account, images, and links.</string>
     <string name="profile_edit_title">Edit profile</string>
     <string name="profile_saving">Saving…</string>
@@ -1809,9 +1809,9 @@ Messaggio:
     <string name="merch_house_line">House line</string>
     <string name="merch_action_details">Details &gt;</string>
     <string name="merch_action_product">Product &gt;</string>
-    <string name="app_topbar_guest_name">Guest</string>
-    <string name="app_topbar_more_cd">More</string>
-    <string name="app_topbar_settings_label">Settings</string>
+    <string name="app_topbar_guest_name">Ospite</string>
+    <string name="app_topbar_more_cd">Account e altre opzioni</string>
+    <string name="app_topbar_settings_label">Impostazioni</string>
     <string name="music_disconnect_spotify_cd">Disconnect Spotify</string>
     <string name="ai_sessions_open">Open chats</string>
     <string name="ai_session_refresh">Refresh chat</string>
@@ -2256,7 +2256,7 @@ Messaggio:
     <string name="ai_sessions_delete_all_title">Eliminare tutte le chat?</string>
     <string name="ai_sessions_delete_all_message">Tutte le chat verranno eliminate su tutti i tuoi dispositivi. L’azione è irreversibile.</string>
     <string name="ai_sessions_delete_one_title">Eliminare questa chat?</string>
-    <string name="ai_history_delete_error">Chat deletion could not be confirmed. Please reload your history.</string>
+    <string name="ai_history_delete_error">Non è stato possibile confermare l’eliminazione della chat. Ricarica la cronologia.</string>
     <string name="ai_history_untitled_format">Chat del %1$s</string>
     <string name="ai_sessions_new">Nuova chat</string>
     <string name="ai_sessions_item_delete">Delete</string>
@@ -2266,4 +2266,5 @@ Messaggio:
     <string name="ai_welcome_video">Idea video</string>
     <string name="ai_welcome_image">Creare immagine</string>
     <string name="ai_welcome_reminder">Promemoria</string>
+    <string name="app_tour_open">Apri la guida dell’app</string>
 </resources>

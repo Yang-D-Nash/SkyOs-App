@@ -170,6 +170,7 @@ fun AiHubScreen(
                         onOpenSettings = onOpenSettings,
                         onGuestSignIn = onGuestSignIn,
                         dense = compactVisualDensity,
+                        showsCartShortcut = false,
                     )
                 },
                 colors = skydownTopBarColors(),

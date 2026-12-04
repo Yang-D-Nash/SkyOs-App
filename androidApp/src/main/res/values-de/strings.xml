@@ -2048,7 +2048,7 @@ Nachricht:
     <string name="merch_action_details">Details &gt;</string>
     <string name="merch_action_product">Produkt &gt;</string>
     <string name="app_topbar_guest_name">Gast</string>
-    <string name="app_topbar_more_cd">Mehr</string>
+    <string name="app_topbar_more_cd">Konto und weitere Optionen</string>
     <string name="app_topbar_settings_label">Einstellungen</string>
     <string name="music_disconnect_spotify_cd">Trennen Sie die Verbindung zu Spotify</string>
     <string name="ai_sessions_open">Chats öffnen</string>
@@ -2776,4 +2776,5 @@ Nachricht:
     <string name="ai_sessions_new">Neuer Chat</string>
     <string name="ai_sessions_item_delete">Löschen</string>
     <string name="ai_welcome_cowriter">Rap-Co-Writer öffnen</string>
+    <string name="app_tour_open">App-Tour öffnen</string>
 </resources>

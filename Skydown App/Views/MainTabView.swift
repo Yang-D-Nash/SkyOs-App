@@ -655,6 +655,8 @@ struct AppSessionToolbarActions: View {
         TopBarPreset.useMiniMode(horizontalSizeClass: horizontalSizeClass)
     }
 
+    private var usesOverflowMenu: Bool { useMiniMode || !showsCartShortcut }
+
     private var sessionChipHorizontalPadding: CGFloat {
         TopBarPreset.sessionChipHorizontalPadding(useMiniMode: useMiniMode)
     }
@@ -717,10 +719,11 @@ struct AppSessionToolbarActions: View {
                 .buttonStyle(.plain)
                 .skydownTactileAction()
                 .accessibilityIdentifier("app.toolbar.session")
-                .accessibilityLabel(authManager.userSession == nil ? "Gastmenü" : "Profilmenü")
-                .accessibilityHint(authManager.userSession == nil ? "Öffnet Einstellungen" : "Öffnet Profil oder Einstellungen")
+                .accessibilityLabel(AppLocalized.text(authManager.userSession != nil && onOpenProfile != nil
+                    ? "profile.nav.title" : "settings.title", fallback: "Settings"))
+                .accessibilityValue(displayName)
 
-                if authManager.userSession == nil, let onGuestSignIn {
+                if !usesOverflowMenu, authManager.userSession == nil, let onGuestSignIn {
                     Button(action: onGuestSignIn) {
                         Text(AppLocalized.text("auth.session.sign_in", fallback: "Sign in"))
                             .font(.caption.weight(.semibold))
@@ -732,18 +735,18 @@ struct AppSessionToolbarActions: View {
                 }
             }
 
-            if useMiniMode {
+            if usesOverflowMenu {
                 Menu {
                     Button { showTour = true } label: {
-                        Label("App-Tour öffnen", systemImage: "questionmark.circle")
+                        Label(AppLocalized.text("app.tour.open", fallback: "Open app tour"), systemImage: "questionmark.circle")
                     }
                     // „Warenkorb“ nur, wenn die Tasche nicht direkt daneben steht (Premium-Audit 04.12.).
                     if !showsCartShortcut, let onOpenCart {
-                        Button(action: onOpenCart) { Label("Warenkorb", systemImage: "bag") }
+                        Button(action: onOpenCart) { Label(AppLocalized.text("home.command.cart", fallback: "Cart"), systemImage: "bag") }
                     }
                     if authManager.userSession != nil {
                         Button(action: onOpenProfile ?? onOpenSettings) {
-                            Label("Profil", systemImage: "person.crop.circle")
+                            Label(AppLocalized.text("profile.nav.title", fallback: "Profile"), systemImage: "person.crop.circle")
                         }
                     }
                     if authManager.userSession == nil, let onGuestSignIn {
@@ -752,7 +755,7 @@ struct AppSessionToolbarActions: View {
                         }
                     }
                     Button(action: onOpenSettings) {
-                        Label("Einstellungen", systemImage: "gearshape.fill")
+                        Label(AppLocalized.text("settings.title", fallback: "Settings"), systemImage: "gearshape.fill")
                     }
                 } label: {
                     Image(systemName: "ellipsis")
@@ -768,7 +771,7 @@ struct AppSessionToolbarActions: View {
                 .frame(minWidth: SkydownLayout.minimumTouchTarget, minHeight: SkydownLayout.minimumTouchTarget)
                 .contentShape(Rectangle())
                 .accessibilityIdentifier("app.toolbar.more")
-                .accessibilityLabel("Konto und weitere Optionen")
+                .accessibilityLabel(AppLocalized.text("app.toolbar.more", fallback: "Account and more options"))
                 .skydownTactileAction()
             } else if showsCartShortcut, let onOpenCart {
                 SessionToolbarIconButton(
@@ -779,6 +782,7 @@ struct AppSessionToolbarActions: View {
                     badgeCount: cartViewModel.items.count,
                     action: onOpenCart
                 )
+                .accessibilityLabel(AppLocalized.text("home.command.cart", fallback: "Cart"))
             }
 
             if useMiniMode, showsCartShortcut, let onOpenCart {
@@ -787,13 +791,13 @@ struct AppSessionToolbarActions: View {
                     accent: AppColors.accentHighlight(for: colorScheme), colorScheme: colorScheme,
                     badgeCount: cartViewModel.items.count, action: onOpenCart
                 )
-                .accessibilityLabel("Warenkorb")
-            } else if !useMiniMode {
+                .accessibilityLabel(AppLocalized.text("home.command.cart", fallback: "Cart"))
+            } else if !usesOverflowMenu {
                 SessionToolbarIconButton(
                     systemName: "questionmark.circle", accessibilityID: "app.tour.global",
                     accent: AppColors.accentMystic(for: colorScheme), colorScheme: colorScheme,
                     action: { showTour = true }
-                ).accessibilityLabel("App-Tour öffnen")
+                ).accessibilityLabel(AppLocalized.text("app.tour.open", fallback: "Open app tour"))
                 SessionToolbarIconButton(
                     systemName: "gearshape.fill",
                     accessibilityID: "app.open_settings",
@@ -801,7 +805,7 @@ struct AppSessionToolbarActions: View {
                     colorScheme: colorScheme,
                     action: onOpenSettings
                 )
-                .accessibilityLabel("Einstellungen")
+                .accessibilityLabel(AppLocalized.text("settings.title", fallback: "Settings"))
             }
         }
         .sheet(isPresented: $showTour) { AppQuickStartView() }

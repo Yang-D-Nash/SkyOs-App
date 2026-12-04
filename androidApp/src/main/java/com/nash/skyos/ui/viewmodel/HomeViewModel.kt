@@ -10,6 +10,7 @@ import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.Timestamp
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.Query
 import com.google.firebase.firestore.SetOptions
 import com.nash.skyos.data.ArtistPageBrand
 import com.nash.skyos.data.ArtistPagesStore
@@ -64,13 +65,15 @@ class HomeViewModel(
         viewModelScope.launch {
             if (captureController.create(session, collection, title, content, dueMillis) && reminderSession() == session) {
                 confirmed()
-                refresh()
+                refreshProductivity()
             }
         }
     }
     private val _uiState = MutableStateFlow(HomeUiState())
     val uiState: StateFlow<HomeUiState> = _uiState.asStateFlow()
     private var refreshGeneration: Long = 0
+    /** Separate from [refreshGeneration]: a productivity-only reload must not drop a running full refresh. */
+    private var productivityGeneration: Long = 0
 
     /** 22kydwn Home notes auto-expire (align with creator-tier AI note retention messaging). */
     private val noteRetentionMillis: Long = 7L * 24L * 60L * 60L * 1000L
@@ -107,8 +110,15 @@ class HomeViewModel(
         refresh()
     }
 
+    /** After creating or deleting an item only the productivity lists can change; track, video and signals stay. */
+    fun refreshProductivity() {
+        val run = ++productivityGeneration
+        viewModelScope.launch { loadProductivitySnapshot(run) }
+    }
+
     fun refresh() {
         val generation = ++refreshGeneration
+        val productivityRun = ++productivityGeneration
         viewModelScope.launch {
             supervisorScope {
                 launch {
@@ -128,7 +138,7 @@ class HomeViewModel(
                 }
 
                 launch {
-                    loadProductivitySnapshot(generation)
+                    loadProductivitySnapshot(productivityRun)
                 }
             }
         }
@@ -141,7 +151,7 @@ class HomeViewModel(
         viewModelScope.launch {
             if (reminderCreator.create(expected, title, dueMillis, timezone) && reminderSession() == expected) {
                 onConfirmed()
-                refresh()
+                refreshProductivity()
             }
         }
     }
@@ -175,8 +185,18 @@ class HomeViewModel(
                         ),
                         SetOptions.merge(),
                     ).await()
+            }.onSuccess {
+                // Patch locally: the confirmed write changes nothing else on Home, so no re-read.
+                _uiState.update { state ->
+                    val rename = { item: ProductivityReminderItem ->
+                        if (item.id == reminderId) item.copy(title = normalizedTitle) else item
+                    }
+                    state.copy(
+                        dueTodayReminders = state.dueTodayReminders.map(rename),
+                        upcomingReminders = state.upcomingReminders.map(rename),
+                    )
+                }
             }
-            refresh()
         }
     }
 
@@ -190,8 +210,16 @@ class HomeViewModel(
                     .document(reminderId)
                     .delete()
                     .await()
+            }.onSuccess {
+                _uiState.update { state ->
+                    state.copy(
+                        dueTodayReminders = state.dueTodayReminders.filterNot { it.id == reminderId },
+                        upcomingReminders = state.upcomingReminders.filterNot { it.id == reminderId },
+                    )
+                }
             }
-            refresh()
+            // A shortened list may now leave room for an item beyond the visible window.
+            refreshProductivity()
         }
     }
 
@@ -210,8 +238,13 @@ class HomeViewModel(
                         ),
                         SetOptions.merge(),
                     ).await()
+            }.onSuccess {
+                _uiState.update { state ->
+                    state.copy(openTasks = state.openTasks.map {
+                        if (it.id == taskId) it.copy(title = normalizedTitle) else it
+                    })
+                }
             }
-            refresh()
         }
     }
 
@@ -223,8 +256,10 @@ class HomeViewModel(
                     .document(taskId)
                     .delete()
                     .await()
+            }.onSuccess {
+                _uiState.update { state -> state.copy(openTasks = state.openTasks.filterNot { it.id == taskId }) }
             }
-            refresh()
+            refreshProductivity()
         }
     }
 
@@ -243,8 +278,14 @@ class HomeViewModel(
                         ),
                         SetOptions.merge(),
                     ).await()
+            }.onSuccess {
+                // Renaming bumps updatedAt, so the note moves to the top like the server order would show it.
+                _uiState.update { state ->
+                    val renamed = state.recentNotes.firstOrNull { it.id == noteId } ?: return@update state
+                    state.copy(recentNotes = listOf(renamed.copy(title = normalizedTitle, updatedAt = Date())) +
+                        state.recentNotes.filterNot { it.id == noteId })
+                }
             }
-            refresh()
         }
     }
 
@@ -256,8 +297,10 @@ class HomeViewModel(
                     .document(noteId)
                     .delete()
                     .await()
+            }.onSuccess {
+                _uiState.update { state -> state.copy(recentNotes = state.recentNotes.filterNot { it.id == noteId }) }
             }
-            refresh()
+            refreshProductivity()
         }
     }
 
@@ -265,7 +308,7 @@ class HomeViewModel(
         val uid = auth.currentUser?.uid
         if (uid.isNullOrBlank()) {
             _uiState.update {
-                if (!isCurrentRefresh(generation)) return@update it
+                if (generation != productivityGeneration) return@update it
                 it.copy(
                     dueTodayReminders = emptyList(),
                     upcomingReminders = emptyList(),
@@ -286,8 +329,15 @@ class HomeViewModel(
         }.timeInMillis
         val endOfDay = dayStart + 24 * 60 * 60 * 1000
 
+        // Targeted reads (audit 04.12., ~52 instead of up to 160 documents), same as iOS. Every writer stores
+        // reminders with a `scheduledAt` Timestamp, tasks with `status` open/completed and notes with
+        // `updatedAt`; single-field indexes cover all three. Home shows at most 5 + 5 reminders, 6 tasks, 6 notes.
         val reminders = runCatching {
-            firestore.collection("users").document(uid).collection("reminders").limit(80).get().await()
+            firestore.collection("users").document(uid).collection("reminders")
+                .whereGreaterThanOrEqualTo("scheduledAt", Timestamp(now))
+                .orderBy("scheduledAt")
+                .limit(20)
+                .get().await()
         }.getOrNull()?.documents.orEmpty().mapNotNull { document ->
             val title = listOf("title", "text", "message")
                 .asSequence()
@@ -317,7 +367,10 @@ class HomeViewModel(
         }.take(5)
 
         val taskDocs = runCatching {
-            firestore.collection("users").document(uid).collection("tasks").limit(40).get().await()
+            firestore.collection("users").document(uid).collection("tasks")
+                .whereEqualTo("status", "open")
+                .limit(20)
+                .get().await()
         }.getOrNull()?.documents.orEmpty()
 
         for (document in taskDocs) {
@@ -348,7 +401,10 @@ class HomeViewModel(
         ).take(6)
 
         val noteDocs = runCatching {
-            firestore.collection("users").document(uid).collection("notes").limit(40).get().await()
+            firestore.collection("users").document(uid).collection("notes")
+                .orderBy("updatedAt", Query.Direction.DESCENDING)
+                .limit(12)
+                .get().await()
         }.getOrNull()?.documents.orEmpty()
 
         for (document in noteDocs) {
@@ -392,7 +448,7 @@ class HomeViewModel(
             .take(6)
 
         _uiState.update {
-            if (!isCurrentRefresh(generation)) return@update it
+            if (generation != productivityGeneration) return@update it
             it.copy(
                 dueTodayReminders = dueToday,
                 upcomingReminders = upcoming,
@@ -430,7 +486,8 @@ class HomeViewModel(
             val usageSnapshot = firestore.collection("users")
                 .document(uid)
                 .collection("aiUsage")
-                .orderBy("createdAt")
+                // Newest first like iOS; ascending read the oldest document (audit 04.12.).
+                .orderBy("createdAt", Query.Direction.DESCENDING)
                 .limit(1)
                 .get()
                 .await()
@@ -448,7 +505,7 @@ class HomeViewModel(
             val runsSnapshot = firestore.collection("users")
                 .document(uid)
                 .collection("agentRuns")
-                .orderBy("createdAt")
+                .orderBy("createdAt", Query.Direction.DESCENDING)
                 .limit(1)
                 .get()
                 .await()
@@ -463,7 +520,7 @@ class HomeViewModel(
             val role = (userDoc["role"] as? String).orEmpty().lowercase()
             if (role == "owner") {
                 val orderSnapshot = firestore.collection("orders")
-                    .orderBy("timestamp")
+                    .orderBy("timestamp", Query.Direction.DESCENDING)
                     .limit(1)
                     .get()
                     .await()

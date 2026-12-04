@@ -333,15 +333,37 @@ final class HomeViewModel: ObservableObject {
     private let firestore = Firestore.firestore()
     private let featuredArtists = zweizweiCanonicalArtists
     private var refreshGeneration: UInt = 0
+    /// Separate from `refreshGeneration`: a productivity-only reload must not drop a running full refresh.
+    private var productivityGeneration: UInt = 0
     private let noteRetentionTimeInterval: TimeInterval = 7 * 24 * 60 * 60
 
     init(musicService: MusicServicing = SpotifyMusicService()) {
         self.musicService = musicService
     }
 
+    /// After creating an item only the productivity lists can change; track, video and signals stay.
+    func refreshProductivity() {
+        productivityGeneration &+= 1
+        let generation = productivityGeneration
+        Task {
+            let productivity = await loadProductivitySnapshot()
+            guard generation == productivityGeneration else { return }
+            applyProductivity(productivity)
+        }
+    }
+
+    private func applyProductivity(_ productivity: HomeProductivitySnapshot) {
+        dueTodayReminders = productivity.dueTodayReminders
+        upcomingReminders = productivity.upcomingReminders
+        openTasks = productivity.openTasks
+        recentNotes = productivity.recentNotes
+    }
+
     func refresh() {
         refreshGeneration &+= 1
         let generation = refreshGeneration
+        productivityGeneration &+= 1
+        let productivityRun = productivityGeneration
         Task {
             await withTaskGroup(of: HomeRefreshResult.self) { group in
                 group.addTask { .track(await self.loadLatestTrack()) }
@@ -381,10 +403,8 @@ final class HomeViewModel: ObservableObject {
                         newDataAvailable = signals.newDataAvailable
                         contentSignal = buildContentSignal()
                     case .productivity(let productivity):
-                        dueTodayReminders = productivity.dueTodayReminders
-                        upcomingReminders = productivity.upcomingReminders
-                        openTasks = productivity.openTasks
-                        recentNotes = productivity.recentNotes
+                        guard productivityRun == productivityGeneration else { continue }
+                        applyProductivity(productivity)
                     }
                 }
             }
@@ -406,7 +426,7 @@ final class HomeViewModel: ObservableObject {
             timezone: requestTimezone ?? TimeZone.current.identifier)
         guard isCurrentSession(), Auth.auth().currentUser?.uid == uid else { throw CancellationError() }
         scheduleReminderLocalNotification(id: request.id, title: normalizedTitle, at: dueAt)
-        refresh()
+        refreshProductivity()
     }
 
     func createTask(title: String, details: String, dueAt: Date? = nil,
@@ -433,7 +453,7 @@ final class HomeViewModel: ObservableObject {
             .collection("tasks")
             .addDocument(data: payload)
         guard isCurrentSession(), Auth.auth().currentUser?.uid == uid else { throw CancellationError() }
-        refresh()
+        refreshProductivity()
     }
 
     func createNote(title: String, content: String,
@@ -457,7 +477,7 @@ final class HomeViewModel: ObservableObject {
                 "updatedAt": FieldValue.serverTimestamp()
             ])
         guard isCurrentSession(), Auth.auth().currentUser?.uid == uid else { throw CancellationError() }
-        refresh()
+        refreshProductivity()
     }
 
     func updateReminderTitle(reminderID: String, title: String) async throws {
@@ -473,7 +493,14 @@ final class HomeViewModel: ObservableObject {
                 "title": normalizedTitle,
                 "updatedAt": FieldValue.serverTimestamp()
             ], merge: true)
-        refresh()
+        // Patch locally: the confirmed write changes nothing else on Home, so no re-read.
+        let rename = { (item: ProductivityReminder) in
+            item.id == reminderID
+                ? ProductivityReminder(id: item.id, title: normalizedTitle, dueAt: item.dueAt, isUpcoming: item.isUpcoming)
+                : item
+        }
+        dueTodayReminders = dueTodayReminders.map(rename)
+        upcomingReminders = upcomingReminders.map(rename)
     }
 
     func deleteReminder(reminderID: String) async throws {
@@ -485,7 +512,10 @@ final class HomeViewModel: ObservableObject {
             .collection("reminders")
             .document(reminderID)
             .delete()
-        refresh()
+        dueTodayReminders.removeAll { $0.id == reminderID }
+        upcomingReminders.removeAll { $0.id == reminderID }
+        // A shortened list may now leave room for an item beyond the visible window.
+        refreshProductivity()
     }
 
     func updateTaskTitle(taskID: String, title: String) async throws {
@@ -501,7 +531,9 @@ final class HomeViewModel: ObservableObject {
                 "title": normalizedTitle,
                 "updatedAt": FieldValue.serverTimestamp()
             ], merge: true)
-        refresh()
+        openTasks = openTasks.map {
+            $0.id == taskID ? ProductivityTask(id: $0.id, title: normalizedTitle, dueAt: $0.dueAt) : $0
+        }
     }
 
     func deleteTask(taskID: String) async throws {
@@ -512,7 +544,8 @@ final class HomeViewModel: ObservableObject {
             .collection("tasks")
             .document(taskID)
             .delete()
-        refresh()
+        openTasks.removeAll { $0.id == taskID }
+        refreshProductivity()
     }
 
     func updateNoteTitle(noteID: String, title: String) async throws {
@@ -528,7 +561,11 @@ final class HomeViewModel: ObservableObject {
                 "title": normalizedTitle,
                 "updatedAt": FieldValue.serverTimestamp()
             ], merge: true)
-        refresh()
+        // Renaming bumps updatedAt, so the note moves to the top like the server order would show it.
+        if let index = recentNotes.firstIndex(where: { $0.id == noteID }) {
+            recentNotes.remove(at: index)
+            recentNotes.insert(ProductivityNote(id: noteID, title: normalizedTitle, updatedAt: Date()), at: 0)
+        }
     }
 
     func deleteNote(noteID: String) async throws {
@@ -539,7 +576,8 @@ final class HomeViewModel: ObservableObject {
             .collection("notes")
             .document(noteID)
             .delete()
-        refresh()
+        recentNotes.removeAll { $0.id == noteID }
+        refreshProductivity()
     }
 
     private func scheduleReminderLocalNotification(id: String, title: String, at date: Date) {
@@ -570,22 +608,30 @@ final class HomeViewModel: ObservableObject {
             return HomeProductivitySnapshot()
         }
 
+        // Targeted reads (audit 04.12., ~52 instead of up to 140 documents). Every writer (app, Android,
+        // server callable, workflow) stores reminders with a `scheduledAt` Timestamp, tasks with
+        // `status` open/completed and notes with `updatedAt`; single-field indexes cover all three.
+        // Home shows at most 5 + 5 reminders, 6 tasks and 6 notes.
         async let remindersSnapshot = firestore.collection("users")
             .document(uid)
             .collection("reminders")
-            .limit(to: 60)
+            .whereField("scheduledAt", isGreaterThanOrEqualTo: Timestamp(date: Date()))
+            .order(by: "scheduledAt")
+            .limit(to: 20)
             .getDocuments()
 
         async let tasksSnapshot = firestore.collection("users")
             .document(uid)
             .collection("tasks")
-            .limit(to: 40)
+            .whereField("status", isEqualTo: "open")
+            .limit(to: 20)
             .getDocuments()
 
         async let notesSnapshot = firestore.collection("users")
             .document(uid)
             .collection("notes")
-            .limit(to: 40)
+            .order(by: "updatedAt", descending: true)
+            .limit(to: 12)
             .getDocuments()
 
         var dueToday: [ProductivityReminder] = []

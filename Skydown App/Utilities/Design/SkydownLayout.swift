@@ -104,19 +104,22 @@ enum SkydownLayout {
 
 /// Calm, single motion language: ease-out, ~150–250ms — no bouncy springs for UI chrome.
 enum SkydownMotion {
-    static let screenTransition = Animation.timingCurve(0.2, 0.96, 0.3, 1, duration: 0.2)
-    static let emphasizedTransition = Animation.timingCurve(0.2, 0.96, 0.3, 1, duration: 0.24)
-    static let statusTransition = Animation.easeOut(duration: 0.2)
+    // Stand 2026/27 (Apple HIG Motion, Liquid Glass; Material 3 Expressive): Federn statt Zeitkurven.
+    // Federn sind unterbrechbar und übernehmen die Geschwindigkeit – ein Tipp mitten im Übergang ruckelt nicht.
+    // Navigation/Inhalt ohne Überschwingen (`smooth`), kleine Rückmeldungen knackig (`snappy`). Android gleich.
+    static let screenTransition = Animation.smooth(duration: 0.3)
+    static let emphasizedTransition = Animation.spring(duration: 0.36, bounce: 0.08)
+    static let statusTransition = Animation.smooth(duration: 0.24)
     /// Tab bar + surrounding chrome when selection changes.
-    static let tabContextTransition = Animation.timingCurve(0.2, 0.96, 0.3, 1, duration: 0.24)
-    static let contentReveal = Animation.timingCurve(0.2, 0.96, 0.3, 1, duration: 0.3)
+    static let tabContextTransition = Animation.smooth(duration: 0.3)
+    static let contentReveal = Animation.smooth(duration: 0.38)
     static let listStaggerDelay: Double = 0.05
-    static let smoothScroll = Animation.timingCurve(0.2, 0.96, 0.3, 1, duration: 0.34)
-    static let microInteraction = Animation.timingCurve(0.17, 0.92, 0.26, 1, duration: 0.16)
-    static let priceCount = Animation.timingCurve(0.2, 0.96, 0.3, 1, duration: 0.62)
+    static let smoothScroll = Animation.smooth(duration: 0.4)
+    static let microInteraction = Animation.snappy(duration: 0.22)
+    static let priceCount = Animation.smooth(duration: 0.62)
     /// Press-in must answer the finger at once; release settles with a short spring.
-    static let pressInteraction = Animation.spring(response: 0.18, dampingFraction: 0.78)
-    static let sheetPresentation = Animation.timingCurve(0.2, 0.96, 0.3, 1, duration: 0.3)
+    static let pressInteraction = Animation.spring(response: 0.16, dampingFraction: 0.86)
+    static let sheetPresentation = Animation.smooth(duration: 0.34)
     static let ambientLoopDuration: Double = 6.2
 
     // MARK: - Reduce Motion (aligns with Android `rememberSkydownReduceMotion` intent)
@@ -149,9 +152,10 @@ enum SkydownMotion {
         accessibilityReduceMotion ? .linear(duration: 0.01) : pressInteraction
     }
 
-    /// Lebendiges Loslassen: Drücken schnell und straff, Loslassen federt minimal über 1 hinaus zurück.
+    /// Lebendiges Loslassen: Drücken schnell und straff, Loslassen federt einen Hauch über 1 hinaus zurück.
+    /// HIG: häufige Interaktionen dezent halten – daher 0,68 statt vorher wackliger 0,52.
     /// Android: `skydownPressable` mit `SkydownMotionTokens.releaseDampingRatio/releaseStiffness`.
-    static let pressRelease = Animation.spring(response: 0.34, dampingFraction: 0.52)
+    static let pressRelease = Animation.spring(response: 0.32, dampingFraction: 0.68)
 
     static func preferredPressResponse(pressed: Bool, accessibilityReduceMotion: Bool) -> Animation {
         accessibilityReduceMotion ? .linear(duration: 0.01) : (pressed ? pressInteraction : pressRelease)

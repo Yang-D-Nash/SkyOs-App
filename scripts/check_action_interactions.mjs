@@ -42,11 +42,15 @@ if (!android.includes('pressedAlpha = 1f') || android.includes('pressOverlay')) 
 }
 const chrome = read('Skydown App/Utilities/Design/SkydownBrandActionChrome.swift');
 const motion = read('androidApp/src/main/java/com/nash/skyos/ui/component/SkydownMotion.kt');
-if (!motion.includes('fun <T> skydownPressTween()') || !motion.includes('CubicBezierEasing(0.17f, 0.92f, 0.26f, 1f)') ||
+// Stand 2026/27: Druck als gepaarte Feder statt Zeitkurve (iOS response 0,16 / Dämpfung 0,86 = Android).
+const swiftMotion = read('Skydown App/Utilities/Design/SkydownLayout.swift');
+if (!motion.includes('fun <T> skydownPressTween()') || !motion.includes('dampingRatio = 0.86f') ||
+    !motion.includes('stiffness = skydownStiffness(160)') ||
+    !swiftMotion.includes('pressInteraction = Animation.spring(response: 0.16, dampingFraction: 0.86)') ||
     !android.includes('skydownPressTween()') ||
     !read('androidApp/src/main/java/com/nash/skyos/ui/component/SkydownCard.kt').includes('skydownPressTween()') ||
     !read('androidApp/src/main/java/com/nash/skyos/ui/component/SkydownPremiumControls.kt').includes('skydownPressTween()')) {
-  throw Error('Shared press feedback must retain its paired micro curve and component wiring');
+  throw Error('Shared press feedback must retain its paired press spring and component wiring');
 }
 for (const required of ['accessibilityReduceMotion', 'isEnabled', 'configuration.isPressed',
   'pressedElevation', 'restingElevation', 'labelUsesWhite', 'CGColorSpace.sRGB']) {

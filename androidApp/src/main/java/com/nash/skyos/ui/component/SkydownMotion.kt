@@ -10,6 +10,8 @@ import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -38,9 +40,9 @@ import androidx.compose.ui.unit.IntSize
  * no bouncy springs for standard UI.
  */
 object SkydownMotionTokens {
-    /** Lebendiges Loslassen (iOS `SkydownMotion.pressRelease`: response 0,34 s, Dämpfung 0,52). */
-    const val releaseDampingRatio = 0.52f
-    const val releaseStiffness = 341f
+    /** Lebendiges Loslassen (iOS `SkydownMotion.pressRelease`: response 0,32 s, Dämpfung 0,68). */
+    const val releaseDampingRatio = 0.68f
+    const val releaseStiffness = 385f
     const val primaryEnterDurationMillis = 280
     const val primaryExitDurationMillis = 240
     const val overlayEnterDurationMillis = 300
@@ -71,21 +73,32 @@ val SkydownStandardEasing = CubicBezierEasing(0.2f, 0.96f, 0.3f, 1f)
 /** Crisp departures for dismissals and route exits. */
 val SkydownExitEasing = CubicBezierEasing(0.4f, 0f, 1f, 1f)
 
-/** Matches SwiftUI's micro/press interaction, without changing screen-navigation easing. */
-fun <T> skydownPressTween(): FiniteAnimationSpec<T> = tween(
-    durationMillis = SkydownMotionTokens.pressDurationMillis,
-    easing = CubicBezierEasing(0.17f, 0.92f, 0.26f, 1f),
+/** Feder mit iOS-`response` (Sekunden) → Compose-Steifigkeit: k = (2π / response)². */
+fun skydownStiffness(responseMillis: Int): Float {
+    val response = (responseMillis.coerceAtLeast(16)) / 1000f
+    val omega = (2f * Math.PI.toFloat()) / response
+    return omega * omega
+}
+
+/** Druck: antwortet sofort und straff (iOS `SkydownMotion.pressInteraction`: response 0,16 s, Dämpfung 0,86). */
+fun <T> skydownPressTween(): FiniteAnimationSpec<T> = spring(
+    dampingRatio = 0.86f,
+    stiffness = skydownStiffness(160),
 )
 
-/** Default spec for float/color/size motion. */
+/**
+ * Standard für Float/Farbe/Größe. Stand 2026/27 (Material 3 Expressive, Apple HIG): ohne Verzögerung eine
+ * kritisch gedämpfte Feder (iOS `.smooth`) – unterbrechbar und geschwindigkeitserhaltend, kein Ruck beim
+ * Richtungswechsel. Mit Verzögerung (gestaffelte Auftritte) bleibt die bewährte Kurve.
+ */
 fun <T> skydownTween(
     durationMillis: Int,
     delayMillis: Int = 0,
-): FiniteAnimationSpec<T> = tween(
-    durationMillis = durationMillis,
-    delayMillis = delayMillis,
-    easing = SkydownStandardEasing,
-)
+): FiniteAnimationSpec<T> = if (delayMillis == 0) {
+    spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = skydownStiffness(durationMillis))
+} else {
+    tween(durationMillis = durationMillis, delayMillis = delayMillis, easing = SkydownStandardEasing)
+}
 
 /** Spec tuned for overlays and leaves (slightly faster than enter). */
 fun <T> skydownExitTween(

@@ -231,10 +231,12 @@ fun DirectChatScreen(viewModel: DirectChatViewModel, onOpenSupport: (String) -> 
                 }
                 }
             } else LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                if (!state.ready) item {
-                    com.nash.skyos.ui.component.DirectChatConnectionStatus(loading = state.error == null, onRetry = viewModel::load)
+                // A confirmed realtime inbox implies an allowed account (rules), so rows may precede the profile.
+                if (!state.ready && !state.inboxLoaded) item {
+                    if (state.error == null) com.nash.skyos.ui.component.DirectChatInboxSkeleton()
+                    else com.nash.skyos.ui.component.DirectChatConnectionStatus(loading = false, onRetry = viewModel::load)
                 }
-                else if (state.profile == null) item {
+                else if (state.ready && state.profile == null) item {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text("Dein Chatprofil", style = MaterialTheme.typography.titleMedium)
                         com.nash.skyos.ui.component.SkydownPremiumTextField(name, { name = it }, Modifier.fillMaxWidth(), label = "Anzeigename")
@@ -253,7 +255,8 @@ fun DirectChatScreen(viewModel: DirectChatViewModel, onOpenSupport: (String) -> 
                     val term = query.trim()
                     val filtered = state.chats.filter { term.isEmpty() || it.peer.name.contains(term, true) || it.peer.handle.contains(term, true) }
                     if (!state.inboxLoaded && state.profile?.disabled != true) item {
-                        com.nash.skyos.ui.component.DirectChatConnectionStatus(loading = state.inboxLoading,
+                        if (state.liveError == null) com.nash.skyos.ui.component.DirectChatInboxSkeleton()
+                        else com.nash.skyos.ui.component.DirectChatConnectionStatus(loading = false,
                             detail = state.liveError, onRetry = viewModel::refreshInbox)
                     }
                     if (state.inboxLoaded && filtered.isEmpty()) item {

@@ -46,12 +46,10 @@ struct DirectChatView: View {
                             .disabled(store.busy)
                     }
                 }
-                if !store.ready {
-                    if store.error == nil { Section {
-                        DirectChatConnectionStatus(loading: store.error == nil)
-                            .listRowBackground(Color.clear).listRowSeparator(.hidden)
-                    } }
-                } else if store.profile == nil {
+                // A confirmed realtime inbox implies an allowed account (rules), so rows may precede the profile.
+                if !store.ready && !store.inboxLoaded {
+                    if store.error == nil { DirectChatInboxSkeleton() }
+                } else if store.ready && store.profile == nil {
                     Section("Dein Chatprofil") {
                         TextField("Anzeigename", text: $name)
                             .textContentType(.nickname)
@@ -72,7 +70,9 @@ struct DirectChatView: View {
                                 .foregroundStyle(.secondary)
                         }
                     }
-                    if !store.inboxLoaded && store.profile?.disabled != true {
+                    if !store.inboxLoaded && store.profile?.disabled != true && store.liveError == nil {
+                        DirectChatInboxSkeleton()
+                    } else if !store.inboxLoaded && store.profile?.disabled != true {
                         DirectChatConnectionStatus(loading: store.liveError == nil, detail: store.liveError,
                             onRetry: { Task { await store.refreshInbox() } })
                             .listRowBackground(Color.clear).listRowSeparator(.hidden)

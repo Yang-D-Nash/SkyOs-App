@@ -27,9 +27,7 @@ final class DirectChatStore: ObservableObject {
         if text.isEmpty { drafts.removeValue(forKey: chatID) }
     }
 
-    func clearDraft(chatID: String, ifMatching text: String) {
-        if drafts[chatID] == text { drafts.removeValue(forKey: chatID) }
-    }
+    func clearDraft(chatID: String, ifMatching text: String) { if drafts[chatID] == text { drafts.removeValue(forKey: chatID) } }
     private let service: any DirectChatServing
     private let liveService: (any DirectChatLiveServing)?
     private let connection = DirectChatLiveConnection()
@@ -56,11 +54,7 @@ final class DirectChatStore: ObservableObject {
         accountRevision += 1
     }
 
-    func stopLive() {
-        inboxLoading = false
-        connection.stop()
-        liveConnected = false
-    }
+    func stopLive() { inboxLoading = false; connection.stop(); liveConnected = false }
 
     /// A disappearing inbox must not cancel a conversation which has already connected.
     func stopLive(ifChatID chatID: String?) {
@@ -68,8 +62,9 @@ final class DirectChatStore: ObservableObject {
         stopLive()
     }
 
-    func startLive(chat: DirectChatSummary? = nil) {
-        guard !retired, let profile, !profile.disabled, let liveService else { stopLive(); return }
+    func startLive(chat: DirectChatSummary? = nil, early: Bool = false) {
+        guard !retired, let profile = profile ?? (early && chat == nil ? DirectChatProfile(handle: "", name: "") : nil),
+              !profile.disabled, let liveService else { stopLive(); return }
         // Appearance may precede selection; never reserve a message-less conversation scope.
         guard chat == nil || selectedID == chat?.id else { return }
         guard !connection.matches(chatID: chat?.id, status: chat?.status) else { return }
@@ -80,7 +75,7 @@ final class DirectChatStore: ObservableObject {
         connection.scheduleTimeout { [weak self] generation in
             guard let self, connection.isCurrent(generation), !liveConnected || !inboxLoaded else { return }
             stopLive()
-            liveError = "Live-Verbindung dauert zu lange. Bitte prüfe dein Netz und verbinde erneut."
+            liveError = ready ? "Live-Verbindung dauert zu lange. Bitte prüfe dein Netz und verbinde erneut." : nil
         }
         let inboxObservation = liveService.watchInbox { [weak self] result in
             guard let self, connection.isCurrent(generation) else { return }
@@ -102,7 +97,7 @@ final class DirectChatStore: ObservableObject {
                 inboxLoaded = false
                 chats = []; inboxCursor = nil
                 clearMessages()
-                liveError = "Live-Verbindung unterbrochen. Bitte erneut verbinden oder manuell aktualisieren."
+                liveError = ready ? "Live-Verbindung unterbrochen. Bitte erneut verbinden oder manuell aktualisieren." : nil
             }
         }
         guard connection.add(inboxObservation, generation: generation) else { return }
@@ -154,6 +149,8 @@ final class DirectChatStore: ObservableObject {
     func load() async {
         let identity = operationGeneration
         _ = await perform {
+            // Inbox listener runs alongside the profile call (rules authorize it); an early denial stays silent.
+            if liveService != nil, profile == nil { startLive(early: true) }
             let loaded = try await service.profile()
             guard identity == operationGeneration else { return }
             profile = loaded

@@ -84,6 +84,8 @@ class DirectChatViewModel(repository: DirectChatRepository) : ViewModel() {
         if (!mutable.value.ready) load() else if (visible) connect()
     }
     fun load() = operation {
+        // Inbox listener runs alongside the profile call (rules authorize it); an early denial stays silent.
+        if (visible && mutable.value.profile == null) connect(early = true)
         val profile = repository.profile()
         // The authorized realtime page is the initial list; avoid a duplicate callable read.
         mutable.update { it.copy(profile = profile, ready = true) }
@@ -185,8 +187,9 @@ class DirectChatViewModel(repository: DirectChatRepository) : ViewModel() {
         connectionGeneration++; messageGeneration++
         inboxJob?.cancel(); messagesJob?.cancel(); mutable.update { it.copy(live = false, inboxLoading = false) }
     }
-    fun connect() {
-        if (!visible || mutable.value.profile == null || mutable.value.profile?.disabled == true) { disconnect(); return }
+    fun connect(early: Boolean = false) {
+        if (!visible || (mutable.value.profile == null && !(early && mutable.value.selected == null)) ||
+            mutable.value.profile?.disabled == true) { disconnect(); return }
         val scope = mutable.value.selected?.id to mutable.value.selected?.status
         if (liveScope == scope) return
         disconnect()
@@ -200,7 +203,7 @@ class DirectChatViewModel(repository: DirectChatRepository) : ViewModel() {
                 liveScope = null
                 connectionGeneration++; messageGeneration++
                 mutable.update { it.copy(live = false, inboxLoading = false,
-                    liveError = "Live-Verbindung dauert zu lange. Bitte prüfe dein Netz und verbinde erneut.") }
+                    liveError = if (mutable.value.ready) "Live-Verbindung dauert zu lange. Bitte prüfe dein Netz und verbinde erneut." else null) }
             }
         }
         inboxJob = viewModelScope.launch {
@@ -222,7 +225,7 @@ class DirectChatViewModel(repository: DirectChatRepository) : ViewModel() {
             }, onFailure = {
                 disconnect()
                 mutable.update { it.copy(chats = emptyList(), messages = emptyList(), live = false, inboxLoaded = false,
-                    liveError = "Live-Verbindung unterbrochen. Bitte erneut verbinden oder aktualisieren.") }
+                    liveError = if (mutable.value.ready) "Live-Verbindung unterbrochen. Bitte erneut verbinden oder aktualisieren." else null) }
             }) }
         }
         val selected = mutable.value.selected ?: return

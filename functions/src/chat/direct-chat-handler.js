@@ -35,6 +35,10 @@ function createDirectChatHandler({firestore, HttpsError, getRuntimeConfig,
       fail("unavailable", "Chat ist noch nicht für den begrenzten Betrieb eingerichtet.");
     }
     const safetyAction = action === "block" || action === "report";
+    // Opening Chats reads one own document: per-user metering stays, but it skips the shared daily
+    // ledger. Every user writing one global document on each open serialized and retried (Audit 04.12.).
+    const sharedLedger = action !== "profile";
+    let ownProfile = null;
 
     // Bound read calls too: no unmetered directory scanning or inbox polling.
     await firestore.runTransaction(async (tx) => {
@@ -44,10 +48,10 @@ function createDirectChatHandler({firestore, HttpsError, getRuntimeConfig,
       // Independent reads share the same transaction/snapshot. Avoid three sequential
       // network waits on every profile, inbox and message request; all checks still
       // complete before any writes or response data are released.
-      const [barrier, snapshot, globalSnapshot] = await Promise.all([
+      const [barrier, snapshot, scopedSnapshot] = await Promise.all([
         readAccountWriteLifecycle(tx, firestore, uid),
         tx.get(ref),
-        tx.get(globalRef),
+        sharedLedger ? tx.get(globalRef) : tx.get(accountRef(uid)),
       ]);
       const previous = snapshot.data() || {};
       const timestamp = now();
@@ -82,15 +86,17 @@ function createDirectChatHandler({firestore, HttpsError, getRuntimeConfig,
       }
       if (minuteCount > 120 || dayCount > costPolicy.perUserDailyActions ||
           sendAttempts > costPolicy.perUserDailySendAttempts) fail("resource-exhausted", "Dein heutiges Chatlimit wurde erreicht. Bitte später erneut versuchen.");
-      const reservation = reserveChatDay(costPolicy, globalSnapshot.data(), day, action);
-      if (!reservation.allowed) fail("resource-exhausted", "Die heutige Chatkapazität ist erreicht. Bitte später erneut versuchen.");
+      const reservation = sharedLedger ? reserveChatDay(costPolicy, scopedSnapshot.data(), day, action) : null;
+      if (reservation && !reservation.allowed) fail("resource-exhausted", "Die heutige Chatkapazität ist erreicht. Bitte später erneut versuchen.");
       recordAccountWriteLifecycle(tx, barrier);
       tx.set(ref, {minute, day, minuteCount, dayCount, requestCount, sendAttempts, safetyMinuteCount, safetyDayCount});
-      tx.set(globalRef, reservation.ledger);
+      if (reservation) tx.set(globalRef, reservation.ledger);
+      else ownProfile = scopedSnapshot;
     });
 
     if (action === "profile") {
-      const own = await accountRef(uid).get();
+      // Read inside the metering transaction: no second sequential round trip.
+      const own = ownProfile;
       return {profile: own.exists ? {...publicAccount(own.data()), disabled: own.data().disabled === true} : null};
     }
     if (action === "setup") {

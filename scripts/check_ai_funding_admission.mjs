@@ -21,7 +21,13 @@ assert(root.includes('boundedTextRoute: !freeLlmActive,') &&
 assert(root.includes('estimatedCostMicros: freeLlmAgentActive ? 0 : (agentInput.executeAutomation ? 260_000 : 110_000),'),
   'paid agent routes keep their cost estimate; only the free gateway is exempt');
 assert(root.indexOf('paidBudget.commit();') < root.indexOf('transaction.set(usageRef, {'));
-assert(root.includes('if (!paidBudget.revenueFunded) transaction.set(burnGuardRef, {'));
+assert(root.includes('if (!paidBudget.revenueFunded && !isZeroCostRoute) transaction.set(burnGuardRef, {'));
+// Free gateway (audit 04.12.): zero is booked only on a server-decided route flag, never from a client estimate.
+assert(root.includes('const normalizedEstimatedCostMicros = isZeroCostRoute ? 0 : resolveEstimatedCostMicros({'),
+  'only the server-side zero-cost flag bypasses the minimum-price floor');
+assert(!/zeroCostRoute:\s*(?:request|input|agentInput)\b/.test(root), 'zeroCostRoute must not come from client input');
+for (const flag of ['zeroCostRoute: freeLlmActive,', 'zeroCostRoute: freeLlmAgentActive,', 'zeroCostRoute: true,'])
+  assert(root.includes(flag), `free route passes ${flag}`);
 const admission = read('functions/src/security/ai-funding-admission.js');
 assert(admission.includes('role !== expectedRole') && admission.includes('paid_entitlement_changed'));
 assert(admission.includes('pool === "paid" && !paidPolicyEnabled') && admission.includes('requireFunding: pool === "paid"'));

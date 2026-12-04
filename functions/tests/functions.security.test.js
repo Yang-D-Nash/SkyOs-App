@@ -201,9 +201,11 @@ test("AI generation callables apply shared burst rate limits", () => {
   assert.ok(text, "generateAiText callable should exist");
   assert.ok(visual, "generateAiVisual callable should exist");
   assert.ok(agent, "skydownAgent callable should exist");
-  assert.match(text.body, /assertAiGenerationBurstRateLimit\(/);
-  assert.match(visual.body, /assertAiGenerationBurstRateLimit\(/);
-  assert.match(agent.body, /assertAiGenerationBurstRateLimit\(/);
+  // The burst window is enforced inside authorizeAiUsage's quota transaction (audit 04.12.).
+  assert.match(text.body, /burstCallable: "generateAiText"/);
+  assert.match(visual.body, /burstCallable: "generateAiVisual"/);
+  assert.match(agent.body, /burstCallable: "skydownAgent"/);
+  assert.match(indexSource, /AI_BURST_RATE_LIMIT_BY_CALLABLE\[burstCallable\]/);
 });
 
 test("workflow automation HTTP ingest throttles per uid after auth", () => {

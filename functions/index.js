@@ -183,6 +183,11 @@ const {generateFreeLlmImage} = require("./src/security/freellmapi-image-transpor
 const {runFreeLlmAgent} = require("./src/security/freellmapi-agent-route");
 const {describeImageFreeLlm, transcribeAudioFreeLlm, IMAGE_TYPES: COWRITER_IMAGE_TYPES, AUDIO_TYPES: COWRITER_AUDIO_TYPES} =
   require("./src/security/freellmapi-media-transport");
+// Owner model 04.12.2026: chats run on the FreeLLMAPI gateway only. Paid provider routes (Vertex text/image,
+// Grok, Gemini agent fallback) answer only when ALLOW_PAID_AI_FALLBACK=true is deployed explicitly.
+// A user's own Manus key (BYOS) is not an owner cost and stays available.
+const paidAiFallbackAllowed = () => process.env.ALLOW_PAID_AI_FALLBACK === "true";
+const PAID_AI_FALLBACK_OFF_MESSAGE = "Der KI-Server ist gerade nicht erreichbar. Bitte gleich noch einmal versuchen.";
 const {createCoWriterHandler, normalizeCoWriterRequest, CoWriterInputError} = require("./src/songwriting/cowriter-handler");
 const {createCoWriterProfileStore} = require("./src/songwriting/cowriter-profile-store");
 const IOS_APP_BUNDLE_ID = nonEmptyString(process.env.SKYOS_IOS_APP_BUNDLE_ID) || "com.skydown.ios";
@@ -5545,55 +5550,6 @@ function inferAnnualFromProductId(productId) {
     id.includes("_yearly");
 }
 
-async function assertAiGenerationBurstRateLimit(auth, callableName, baseLimit) {
-  const uid = nonEmptyString(auth?.uid);
-  if (!uid) {
-    return;
-  }
-  const role = await canonicalPrivilegedAccess.role(auth);
-  if (role === USER_ROLES.owner) {
-    return;
-  }
-
-  let maxPerWindow =
-    typeof baseLimit === "number" && Number.isFinite(baseLimit) && baseLimit > 0 ?
-      Math.floor(baseLimit) :
-      30;
-  if (role === USER_ROLES.admin) {
-    maxPerWindow = Math.max(maxPerWindow * 4, maxPerWindow);
-  }
-
-  const ref = admin.firestore().collection(AI_USAGE_METRICS_COLLECTION)
-      .doc(`aiBurst_${callableName}_${uid}`);
-  const now = Date.now();
-
-  await admin.firestore().runTransaction(async (transaction) => {
-    const snapshot = await transaction.get(ref);
-    const prior = snapshot.data() || {};
-    let windowStart = Number(prior.windowStartEpochMs) || 0;
-    let count = Number(prior.count) || 0;
-    if (!windowStart || (now - windowStart) >= AI_BURST_WINDOW_MS) {
-      windowStart = now;
-      count = 0;
-    }
-
-    if (count >= maxPerWindow) {
-      throw new HttpsError(
-          "resource-exhausted",
-          "Zu viele KI-Anfragen in kurzer Zeit. Bitte gleich noch einmal probieren.",
-      );
-    }
-
-    transaction.set(ref, {
-      windowStartEpochMs: windowStart,
-      count: count + 1,
-      callableName,
-      uid,
-      updatedAt: admin.firestore.FieldValue.serverTimestamp(),
-    }, {merge: true});
-  });
-}
-
 async function assertWorkflowUidBurstThrottle(uid) {
   const normalizedUid = nonEmptyString(uid);
   if (!normalizedUid) {
@@ -6823,6 +6779,12 @@ async function authorizeAiUsage({
   estimateCurrency = process.env.AI_ESTIMATE_CURRENCY,
   boundedTextRoute = false,
   accountWritesChecked = false,
+  // Server-only: true when the request is answered by the owner's free FreeLLMAPI gateway (no provider bill).
+  // Never derive this from client input. Per-user count quotas, level limits and burst guards still apply.
+  zeroCostRoute = false,
+  // Per-callable minute window (AI_BURST_RATE_LIMIT_BY_CALLABLE), kept in the user's daily usage document
+  // inside the quota transaction instead of a separate document and transaction per message.
+  burstCallable = "",
 }) {
   if (!Object.values(AI_USAGE_KINDS).includes(kind)) {
     throw new HttpsError("invalid-argument", "Unbekannte KI-Aktion.");
@@ -6846,7 +6808,10 @@ async function authorizeAiUsage({
   const effectiveCapabilities = profile.isStaff ?
     resolveAiCapabilities({plan: quotaPlan, status: "active", role: profile.role}) :
     effectiveEntitlement.capabilities;
-  const normalizedEstimatedCostMicros = resolveEstimatedCostMicros({
+  const isZeroCostRoute = zeroCostRoute === true;
+  // The minimum-price floor protects paid routes from missing/low estimates; a free route books nothing,
+  // otherwise owner budget, daily burn cap and plan cost caps fill up with costs that never happen.
+  const normalizedEstimatedCostMicros = isZeroCostRoute ? 0 : resolveEstimatedCostMicros({
     runtimeSettings,
     featureClass: normalizedFeatureClass,
     provider: normalizedProvider,
@@ -6927,20 +6892,26 @@ async function authorizeAiUsage({
 
   let denyReasonInTransaction = "";
   let usageSummary = null;
+  let metricsUpdate = null;
   const ownerBudgetRef = admin.firestore().doc(`users/${auth.uid}/aiBudget/${monthKey}`);
+  // Audit 04.12.: every AI request used to read and rewrite the same global day/month documents inside its
+  // transaction, so all users serialized on them. The global day cap is a soft cap (read once, outside the
+  // transaction; concurrent requests may overshoot by a few), the metrics are written afterwards as
+  // increments. Only the money cap (daily burn) stays transactional, and only on routes that cost money.
+  const enforcesGlobalCap = runtimeSettings.costGuardEnabled && !isOwnerUnlimitedUsage;
+  const globalSnapshot = enforcesGlobalCap ? await globalUsageRef.get() : null;
+  const currentGlobalData = globalSnapshot?.exists ? (globalSnapshot.data() || {}) : {};
   try {
     usageSummary = await admin.firestore().runTransaction(async (transaction) => {
-      const [userSnapshot, globalSnapshot, monthlySnapshot, burnSnapshot] = await Promise.all([
+      const [userSnapshot, burnSnapshot] = await Promise.all([
       transaction.get(usageRef),
-      transaction.get(globalUsageRef),
-      transaction.get(monthlyUsageRef),
-      transaction.get(burnGuardRef),
+      isZeroCostRoute ? Promise.resolve(null) : transaction.get(burnGuardRef),
     ]);
     const currentData = userSnapshot.exists ? (userSnapshot.data() || {}) : {};
-    const currentGlobalData = globalSnapshot.exists ? (globalSnapshot.data() || {}) : {};
-    const currentMonthlyData = monthlySnapshot.exists ? (monthlySnapshot.data() || {}) : {};
-    const currentBurnData = burnSnapshot.exists ? (burnSnapshot.data() || {}) : {};
-    const paidBudget = await prepareAiFundingAdmission({transaction,firestore:admin.firestore(),uid:auth.uid,
+    const currentBurnData = burnSnapshot?.exists ? (burnSnapshot.data() || {}) : {};
+    // A free route reserves no money, so neither the revenue nor the operator pool is touched.
+    const paidBudget = isZeroCostRoute ? {allowed: true, revenueFunded: false, commit() {}} :
+      await prepareAiFundingAdmission({transaction,firestore:admin.firestore(),uid:auth.uid,
       expectedRole:profile.role,expectedPlan:effectiveEntitlement.plan,boundedTextRoute,
       fundingEnabled:process.env.AI_REVENUE_FUNDING_ENABLED === "true",
       paidPolicyEnabled:process.env.AI_PAID_POLICY_V1_ENABLED === "true",
@@ -6954,7 +6925,7 @@ async function authorizeAiUsage({
       throw new HttpsError(denial.code,denial.message);
     }
     let ownerBudget = null;
-    if (isOwnerUnlimitedUsage) {
+    if (isOwnerUnlimitedUsage && !isZeroCostRoute) {
       ownerBudget = await readOwnerAiBudget(transaction, ownerBudgetRef, monthKey, {
         estimatedCostMicros: normalizedEstimatedCostMicros,
         weight: normalizedWeight,
@@ -7007,7 +6978,6 @@ async function authorizeAiUsage({
     }
 
     const currentGlobalCount = Number(currentGlobalData[counterField]) || 0;
-    const currentGlobalTotal = Number(currentGlobalData.totalRequests) || 0;
     const globalLimit = aiUsageLimitForKind(kind, runtimeSettings.globalDailyCaps);
     if (runtimeSettings.costGuardEnabled &&
       !isOwnerUnlimitedUsage &&
@@ -7030,11 +7000,31 @@ async function authorizeAiUsage({
       throw new HttpsError("resource-exhausted", "Anfragen treffen gerade zu schnell ein.");
     }
 
+    let callableBurst = null;
+    const burstBase = Number(AI_BURST_RATE_LIMIT_BY_CALLABLE[burstCallable]) || 0;
+    if (burstBase > 0 && !isOwnerUnlimitedUsage && profile.role !== USER_ROLES.owner) {
+      const burstMax = profile.role === USER_ROLES.admin ? burstBase * 4 : burstBase;
+      const prior = currentData.callableBursts?.[burstCallable] || {};
+      const burstNow = Date.now();
+      let windowStartEpochMs = Number(prior.windowStartEpochMs) || 0;
+      let burstWindowCount = Number(prior.count) || 0;
+      if (!windowStartEpochMs || burstNow - windowStartEpochMs >= AI_BURST_WINDOW_MS) {
+        windowStartEpochMs = burstNow;
+        burstWindowCount = 0;
+      }
+      if (burstWindowCount >= burstMax) {
+        denyReasonInTransaction = "suspicious_spike";
+        throw new HttpsError("resource-exhausted", "Zu viele KI-Anfragen in kurzer Zeit. Bitte gleich noch einmal probieren.");
+      }
+      callableBurst = {[burstCallable]: {windowStartEpochMs, count: burstWindowCount + 1}};
+    }
+
     const currentBurnMicros = Number(currentBurnData.totalEstimatedCostMicros) || 0;
     const nextBurnMicros = currentBurnMicros + (normalizedEstimatedCostMicros * normalizedWeight);
     if (runtimeSettings.costGuardEnabled &&
       !isOwnerUnlimitedUsage &&
       !paidBudget.revenueFunded &&
+      !isZeroCostRoute &&
       runtimeSettings.costGuardrails.dailyBurnCapMicros > 0 &&
       nextBurnMicros > runtimeSettings.costGuardrails.dailyBurnCapMicros) {
       denyReasonInTransaction = "daily_burn_cap_reached";
@@ -7045,13 +7035,9 @@ async function authorizeAiUsage({
     const nextLevelCount = currentLevelCount + 1;
     const nextTotal = currentTotal + 1;
     const nextGlobalCount = currentGlobalCount + 1;
-    const nextGlobalTotal = currentGlobalTotal + 1;
     const nextTextCount = counterField === "textRequests" ? nextCount : (Number(currentData.textRequests) || 0);
     const nextVisualCount = counterField === "visualRequests" ? nextCount : (Number(currentData.visualRequests) || 0);
     const nextAgentCount = counterField === "agentRequests" ? nextCount : (Number(currentData.agentRequests) || 0);
-    const nextGlobalText = counterField === "textRequests" ? nextGlobalCount : (Number(currentGlobalData.textRequests) || 0);
-    const nextGlobalVisual = counterField === "visualRequests" ? nextGlobalCount : (Number(currentGlobalData.visualRequests) || 0);
-    const nextGlobalAgent = counterField === "agentRequests" ? nextGlobalCount : (Number(currentGlobalData.agentRequests) || 0);
     const remainingLimitForKind = (targetKind) => {
       const targetBaseLimit = aiUsageLimitForKind(targetKind, profile.aiLimits);
       if (isOwnerUnlimitedUsage || !runtimeSettings.costGuardEnabled) {
@@ -7061,37 +7047,11 @@ async function authorizeAiUsage({
     };
     const nextCostMicros = (Number(currentData.totalEstimatedCostMicros) || 0) +
       (normalizedEstimatedCostMicros * normalizedWeight);
-    const nextGlobalCostMicros = (Number(currentGlobalData.totalEstimatedCostMicros) || 0) +
-      (normalizedEstimatedCostMicros * normalizedWeight);
-    const nextMonthlyCostMicros = (Number(currentMonthlyData.totalEstimatedCostMicros) || 0) +
-      (normalizedEstimatedCostMicros * normalizedWeight);
-    const featureKey = aiMetricKey(normalizedFeatureClass);
-    const providerKey = aiMetricKey(normalizedProvider);
-    const modelKey = aiMetricKey(normalizedModel || "default");
-    const planKey = aiMetricKey(plan);
-    const byFeature = {...(currentMonthlyData.byFeatureClass || {})};
-    byFeature[featureKey] = (Number(byFeature[featureKey]) || 0) + normalizedWeight;
-    const byProvider = {...(currentMonthlyData.byProvider || {})};
-    byProvider[providerKey] = (Number(byProvider[providerKey]) || 0) + normalizedWeight;
-    const byPlan = {...(currentMonthlyData.byPlan || {})};
-    byPlan[planKey] = (Number(byPlan[planKey]) || 0) + normalizedWeight;
-    const byModel = {...(currentMonthlyData.byModel || {})};
-    byModel[modelKey] = (Number(byModel[modelKey]) || 0) + normalizedWeight;
-    const levelKey = aiMetricKey(normalizedAiLevel);
-    const byLevel = {...(currentMonthlyData.byLevel || {})};
-    byLevel[levelKey] = (Number(byLevel[levelKey]) || 0) + normalizedWeight;
-    const byPlanCostMicros = {...(currentMonthlyData.byPlanCostMicros || {})};
-    byPlanCostMicros[planKey] = (Number(byPlanCostMicros[planKey]) || 0) +
-      (normalizedEstimatedCostMicros * normalizedWeight);
-    const byFeatureClassCostMicros = {...(currentMonthlyData.byFeatureClassCostMicros || {})};
-    byFeatureClassCostMicros[featureKey] = (Number(byFeatureClassCostMicros[featureKey]) || 0) +
-      (normalizedEstimatedCostMicros * normalizedWeight);
-    const byProviderCostMicros = {...(currentMonthlyData.byProviderCostMicros || {})};
-    byProviderCostMicros[providerKey] = (Number(byProviderCostMicros[providerKey]) || 0) +
-      (normalizedEstimatedCostMicros * normalizedWeight);
-    const byModelCostMicros = {...(currentMonthlyData.byModelCostMicros || {})};
-    byModelCostMicros[modelKey] = (Number(byModelCostMicros[modelKey]) || 0) +
-      (normalizedEstimatedCostMicros * normalizedWeight);
+    // Applied after the commit as increments (no read, no contention); the last attempt's values win.
+    metricsUpdate = {counterField, costMicros: normalizedEstimatedCostMicros * normalizedWeight,
+      featureKey: aiMetricKey(normalizedFeatureClass), providerKey: aiMetricKey(normalizedProvider),
+      modelKey: aiMetricKey(normalizedModel || "default"), planKey: aiMetricKey(plan),
+      levelKey: aiMetricKey(normalizedAiLevel)};
 
     paidBudget.commit();
     transaction.set(usageRef, {
@@ -7104,6 +7064,7 @@ async function authorizeAiUsage({
       totalEstimatedCostMicros: nextCostMicros,
       [levelCounterField]: nextLevelCount,
       recentBurstCount: nextBurstCount,
+      ...(callableBurst ? {callableBursts: callableBurst} : {}),
       lastEventType: normalizedEventType,
       lastProvider: normalizedProvider,
       lastModel: normalizedModel || admin.firestore.FieldValue.delete(),
@@ -7119,38 +7080,7 @@ async function authorizeAiUsage({
       }, {merge: true});
     }
 
-    transaction.set(globalUsageRef, {
-      dateKey,
-      textRequests: nextGlobalText,
-      visualRequests: nextGlobalVisual,
-      agentRequests: nextGlobalAgent,
-      totalRequests: nextGlobalTotal,
-      totalEstimatedCostMicros: nextGlobalCostMicros,
-      lastEventType: normalizedEventType,
-      lastProvider: normalizedProvider,
-      lastModel: normalizedModel || admin.firestore.FieldValue.delete(),
-      lastEstimatedCostMicros: normalizedEstimatedCostMicros,
-      lastRequestId: normalizedRequestId,
-      lastConsumedAt: admin.firestore.FieldValue.serverTimestamp(),
-    }, {merge: true});
-
-    transaction.set(monthlyUsageRef, {
-      monthKey,
-      totalRequests: (Number(currentMonthlyData.totalRequests) || 0) + normalizedWeight,
-      totalEstimatedCostMicros: nextMonthlyCostMicros,
-      byFeatureClass: byFeature,
-      byProvider,
-      byPlan,
-      byModel,
-      byLevel,
-      byPlanCostMicros,
-      byFeatureClassCostMicros,
-      byProviderCostMicros,
-      byModelCostMicros,
-      lastUpdatedAt: admin.firestore.FieldValue.serverTimestamp(),
-    }, {merge: true});
-
-    if (!paidBudget.revenueFunded) transaction.set(burnGuardRef, {
+    if (!paidBudget.revenueFunded && !isZeroCostRoute) transaction.set(burnGuardRef, {
       dateKey,
       totalEstimatedCostMicros: nextBurnMicros,
       lastRequestId: normalizedRequestId,
@@ -7267,25 +7197,69 @@ async function authorizeAiUsage({
     throw error;
   }
 
-  await recordUsageEventV2({
-    uid: auth.uid,
-    plan,
-    entitlementStatus: effectiveEntitlement.status,
-    eventType: normalizedEventType,
-    kind,
-    featureClass: normalizedFeatureClass,
-    provider: normalizedProvider,
-    model: normalizedModel,
-    requestWeight: normalizedWeight,
-    estimatedCostMicros: normalizedEstimatedCostMicros,
-    aiLevel: normalizedAiLevel,
-    success: true,
-    denyReason: "",
-    sourceRoute,
-    functionName,
-    resultType,
-    requestId: normalizedRequestId,
-  });
+  // One batch after the quota commit: global day/month metrics as increments, plus the success event that cost
+  // reconciliation needs. A free route has nothing to reconcile, so it writes no success event.
+  const metricsBatch = admin.firestore().batch();
+  const increment = admin.firestore.FieldValue.increment;
+  const {counterField: metricCounter, costMicros, featureKey, providerKey, modelKey, planKey, levelKey} = metricsUpdate;
+  metricsBatch.set(globalUsageRef, {
+    dateKey,
+    [metricCounter]: increment(1),
+    totalRequests: increment(1),
+    totalEstimatedCostMicros: increment(costMicros),
+    lastEventType: normalizedEventType,
+    lastProvider: normalizedProvider,
+    lastModel: normalizedModel || admin.firestore.FieldValue.delete(),
+    lastEstimatedCostMicros: normalizedEstimatedCostMicros,
+    lastRequestId: normalizedRequestId,
+    lastConsumedAt: admin.firestore.FieldValue.serverTimestamp(),
+  }, {merge: true});
+  metricsBatch.set(monthlyUsageRef, {
+    monthKey,
+    totalRequests: increment(normalizedWeight),
+    totalEstimatedCostMicros: increment(costMicros),
+    byFeatureClass: {[featureKey]: increment(normalizedWeight)},
+    byProvider: {[providerKey]: increment(normalizedWeight)},
+    byPlan: {[planKey]: increment(normalizedWeight)},
+    byModel: {[modelKey]: increment(normalizedWeight)},
+    byLevel: {[levelKey]: increment(normalizedWeight)},
+    byPlanCostMicros: {[planKey]: increment(costMicros)},
+    byFeatureClassCostMicros: {[featureKey]: increment(costMicros)},
+    byProviderCostMicros: {[providerKey]: increment(costMicros)},
+    byModelCostMicros: {[modelKey]: increment(costMicros)},
+    lastUpdatedAt: admin.firestore.FieldValue.serverTimestamp(),
+  }, {merge: true});
+  if (!isZeroCostRoute) {
+    const event = buildUsageEventV2({
+      uid: auth.uid,
+      plan,
+      entitlementStatus: effectiveEntitlement.status,
+      eventType: normalizedEventType,
+      kind,
+      featureClass: normalizedFeatureClass,
+      provider: normalizedProvider,
+      model: normalizedModel,
+      requestWeight: normalizedWeight,
+      estimatedCostMicros: normalizedEstimatedCostMicros,
+      aiLevel: normalizedAiLevel,
+      success: true,
+      denyReason: "",
+      sourceRoute,
+      functionName,
+      resultType,
+      requestId: normalizedRequestId,
+      dateKey,
+      monthKey,
+    });
+    metricsBatch.set(admin.firestore().collection(AI_USAGE_EVENTS_COLLECTION).doc(event.requestId), event, {merge: true});
+  }
+  try {
+    await metricsBatch.commit();
+  } catch (error) {
+    // The quota is already committed; a lost metric must not fail the user's request.
+    logger.warn("AI usage metrics write failed.", {requestId: normalizedRequestId,
+      reason: error instanceof Error ? error.message : "unknown"});
+  }
 
   logger.info("AI usage authorized.", {
     uid: auth.uid,
@@ -8887,6 +8861,41 @@ function resolveFaqTopic(prompt) {
   return null;
 }
 
+// iOS AITextContextBuilder / Android AiTextContextBuilder send "Bisheriger Verlauf (Auszug):\n…\n\nNutzeranfrage:\n<text>".
+const AI_HISTORY_HEADING = "Bisheriger Verlauf (Auszug):\n";
+const AI_CURRENT_REQUEST_MARKER = "\n\nNutzeranfrage:\n";
+// FreeLLMAPI rejects prompts over 32,000 bytes; keep headroom for the transport's own framing.
+const FAQ_PROMPT_BYTE_BUDGET = 30_000;
+
+/** The user's current message only; route detection on the whole history made almost every turn an FAQ. */
+function latestUserRequest(prompt) {
+  const text = typeof prompt === "string" ? prompt : "";
+  if (!text.startsWith(AI_HISTORY_HEADING)) return text;
+  const index = text.lastIndexOf(AI_CURRENT_REQUEST_MARKER);
+  return index < 0 ? text : text.slice(index + AI_CURRENT_REQUEST_MARKER.length);
+}
+
+/** Same request with the history cut to its newest `maxHistoryChars` characters (0 = current request only). */
+function trimRequestHistory(prompt, maxHistoryChars) {
+  const text = typeof prompt === "string" ? prompt : "";
+  if (!text.startsWith(AI_HISTORY_HEADING)) return text;
+  const index = text.lastIndexOf(AI_CURRENT_REQUEST_MARKER);
+  if (index < 0) return text;
+  const history = text.slice(AI_HISTORY_HEADING.length, index);
+  const current = text.slice(index);
+  if (maxHistoryChars <= 0 || !history) return current.trimStart();
+  return AI_HISTORY_HEADING + history.slice(-maxHistoryChars) + current;
+}
+
+/** Shrinks only the history until the FAQ prompt (knowledge + live facts + request) fits the gateway. */
+function fitFaqPromptToBudget(prompt, compose) {
+  for (const historyChars of [Infinity, 6000, 3000, 1000, 0]) {
+    const candidate = compose(historyChars === Infinity ? prompt : trimRequestHistory(prompt, historyChars));
+    if (Buffer.byteLength(candidate, "utf8") <= FAQ_PROMPT_BYTE_BUDGET) return candidate;
+  }
+  return compose(trimRequestHistory(prompt, 0));
+}
+
 function resolveFaqRoute({prompt, mode, botRuntime}) {
   const topic = resolveFaqTopic(prompt);
   const looksLikeFaq = promptLooksLikeFaq(prompt);
@@ -9290,8 +9299,9 @@ async function generateAiTextReply({
   ]);
   const assetContext = composeAssetLibraryPromptContext(promptSettings);
   const botRuntime = runtimeSettings.bot;
+  const latestRequest = latestUserRequest(prompt);
   const faqRoute = resolveFaqRoute({
-    prompt,
+    prompt: latestRequest,
     mode,
     botRuntime,
   });
@@ -9305,15 +9315,15 @@ async function generateAiTextReply({
     await loadFaqLiveFacts({auth, runtimeSettings}) :
     "";
   const requestPrompt = faqRoute.useFaq ?
-    composeFaqPrompt({
-      inputPrompt: prompt,
+    fitFaqPromptToBudget(prompt, (inputPrompt) => composeFaqPrompt({
+      inputPrompt,
       promptSettings,
       publishedOwnerFaqKnowledge,
       publishedOwnerInspiration,
       botRuntime,
       topic: faqRoute.topic,
       liveFacts: faqLiveFacts,
-    }) :
+    })) :
     composeTextGenerationPrompt(
         prompt,
         promptSettings.textInstruction,
@@ -9322,21 +9332,21 @@ async function generateAiTextReply({
         botRuntime,
     );
 
-  if (faqRoute.useFaq && nonEmptyString(auth?.uid)) {
-    try {
-      await recordFaqOwnerIntelligence({
-        uid: auth.uid,
-        prompt,
-        topicKey: faqRoute.topic?.key || "unknown",
-        proactiveHintKeys: resolveProactiveHintKeysFromFacts(faqLiveFacts),
-      });
-    } catch (error) {
+  // Runs alongside the model call instead of before it; awaited before returning so the function
+  // instance is not throttled with the write still in flight.
+  const faqIntelligenceWrite = faqRoute.useFaq && nonEmptyString(auth?.uid) ?
+    recordFaqOwnerIntelligence({
+      uid: auth.uid,
+      prompt: latestRequest,
+      topicKey: faqRoute.topic?.key || "unknown",
+      proactiveHintKeys: resolveProactiveHintKeysFromFacts(faqLiveFacts),
+    }).catch((error) => {
       logger.warn("FAQ owner intelligence record failed.", {
         uid: auth.uid,
         error: error instanceof Error ? error.message : `${error}`,
       });
-    }
-  }
+    }) :
+    Promise.resolve();
 
   const primaryModel = nonEmptyString(selectedModel) || botRuntime.modelPolicy.textPrimaryModel;
   const fallbackModel = resolveTextRouteModel(botRuntime.modelPolicy.textFallbackModel);
@@ -9369,6 +9379,7 @@ async function generateAiTextReply({
     fallbackActivated = true;
     fallbackReason = "Primermodell war nicht stabil erreichbar. Text-Fallback wurde genutzt.";
   }
+  await faqIntelligenceWrite;
 
   if (!reply) {
     throw new HttpsError("internal", "Skydown Bot konnte keine Antwort erzeugen.");
@@ -9883,21 +9894,22 @@ async function loadRecentOrdersForFaq(uid, email = "") {
     return [];
   }
 
+  // Only the newest three are shown, so read three per owner field (composite index orders:
+  // orderOwnerUid/userEmail + timestamp desc). Until that index is deployed the query fails with
+  // FAILED_PRECONDITION; then fall back to the old unbounded read so the FAQ keeps its order facts.
+  const recentByField = async (field, value) => {
+    const base = firestore.collection("orders").where(field, "==", value);
+    try {
+      return await base.orderBy("timestamp", "desc").limit(3).get();
+    } catch (error) {
+      if (error?.code !== 9 && error?.code !== "failed-precondition") throw error;
+      logger.warn("FAQ order index missing; unbounded fallback.", {field});
+      return base.get();
+    }
+  };
   const queries = [];
-  if (normalizedUid) {
-    queries.push(
-        firestore.collection("orders")
-            .where("orderOwnerUid", "==", normalizedUid)
-            .get(),
-    );
-  }
-  if (normalizedEmail) {
-    queries.push(
-        firestore.collection("orders")
-            .where("userEmail", "==", normalizedEmail)
-            .get(),
-    );
-  }
+  if (normalizedUid) queries.push(recentByField("orderOwnerUid", normalizedUid));
+  if (normalizedEmail) queries.push(recentByField("userEmail", normalizedEmail));
 
   const snapshots = await Promise.all(queries);
   const documents = Array.from(
@@ -14468,17 +14480,14 @@ exports.generateAiText = onCall({
       request.data,
       "Die KI-Anfrage konnte so nicht gestartet werden.",
   );
-  await assertAiGenerationBurstRateLimit(
-      request.auth,
-      "generateAiText",
-      AI_BURST_RATE_LIMIT_BY_CALLABLE.generateAiText,
-  );
   const aiLevel = normalizeAiExperienceLevel(input.aiLevel);
   const selectedModel = resolveAiTextModelForLevel(aiLevel, runtimeSettings);
   // Owner decision 2026-12-03: when the owner's FreeLLMAPI gateway is configured, ALL bot chats use it.
   // Gemini API free tiers must not serve EEA end users: the gateway must not route to Google AI Studio.
   // The free route costs nothing, so the shared 2-EUR text budget does not apply; per-user quotas still do.
   const freeLlmActive = freeLlmConfigured({baseUrl: freeLlmBaseUrl.value(), apiKey: freeLlmApiKey.value()});
+  // Refuse before authorizing so no quota is consumed for a route that would cost the owner money.
+  if (!freeLlmActive && !paidAiFallbackAllowed()) throw new HttpsError("unavailable", PAID_AI_FALLBACK_OFF_MESSAGE);
   const {usage, result: textResult} = await runAuthorizedAiText({
     authorize: () => authorizeAiUsage({
       auth: request.auth,
@@ -14494,6 +14503,8 @@ exports.generateAiText = onCall({
       requestWeight: aiLevelRequestWeightMultiplier(aiLevel),
       aiLevel,
       estimatedCostMicros: freeLlmActive ? 0 : TEXT_ROUTE_RESERVATION,
+      zeroCostRoute: freeLlmActive,
+      burstCallable: "generateAiText",
       estimateCurrency: "EUR",
       boundedTextRoute: !freeLlmActive,
       requestId: nonEmptyString(request.data?.requestId) || "",
@@ -14571,11 +14582,11 @@ exports.songwritingCoWriter = onCall({
     await assertAiAccess(request.auth);
     return handler({uid, request: input});
   }
-  await assertAiGenerationBurstRateLimit(request.auth, "generateAiText", AI_BURST_RATE_LIMIT_BY_CALLABLE.generateAiText);
   const usage = await authorizeAiUsage({
     auth: request.auth, kind: AI_USAGE_KINDS.text, provider: "google_vertex", model: "freellmapi-auto",
+    burstCallable: "generateAiText",
     eventType: "songwriting_cowriter", sourceRoute: "callable.songwritingCoWriter", functionName: "songwritingCoWriter",
-    featureClass: AI_FEATURE_CLASSES.text, resultType: "text", estimatedCostMicros: 0, estimateCurrency: "EUR",
+    featureClass: AI_FEATURE_CLASSES.text, resultType: "text", estimatedCostMicros: 0, estimateCurrency: "EUR", zeroCostRoute: true,
     boundedTextRoute: false, requestId: nonEmptyString(request.data?.requestId) || "",
   });
   try {
@@ -14608,16 +14619,12 @@ exports.generateAiVisual = onCall({
       request.data,
       "Die Visual-Anfrage konnte so nicht gestartet werden.",
   );
-  await assertAiGenerationBurstRateLimit(
-      request.auth,
-      "generateAiVisual",
-      AI_BURST_RATE_LIMIT_BY_CALLABLE.generateAiVisual,
-  );
   const aiLevel = normalizeAiExperienceLevel(input.aiLevel);
   const selectedModel = resolveAiVisualModelForLevel(aiLevel, runtimeSettings);
   // Owner decision 2026-12-03: with the FreeLLMAPI gateway configured, visuals use its free image models
   // (no paid Vertex fallback). Per-user quotas and burst limits still apply.
   const freeLlmActive = freeLlmConfigured({baseUrl: freeLlmBaseUrl.value(), apiKey: freeLlmApiKey.value()});
+  if (!freeLlmActive && !paidAiFallbackAllowed()) throw new HttpsError("unavailable", PAID_AI_FALLBACK_OFF_MESSAGE);
   try {
     const usage = await authorizeAiUsage({
       auth: request.auth,
@@ -14632,6 +14639,8 @@ exports.generateAiVisual = onCall({
       requestWeight: 2 * aiLevelRequestWeightMultiplier(aiLevel),
       aiLevel,
       estimatedCostMicros: freeLlmActive ? 0 : 95_000,
+      zeroCostRoute: freeLlmActive,
+      burstCallable: "generateAiVisual",
       requestId: nonEmptyString(request.data?.requestId) || "",
     });
     const visual = await generateAiVisualResult(input.prompt, runtimeSettings, usage, selectedModel, freeLlmActive);
@@ -16616,11 +16625,6 @@ exports.skydownAgent = onCall({
     attachments: attachmentPayload.sanitized,
     attachmentSummary: attachmentPayload.summary,
   };
-  await assertAiGenerationBurstRateLimit(
-      request.auth,
-      "skydownAgent",
-      AI_BURST_RATE_LIMIT_BY_CALLABLE.skydownAgent,
-  );
   const runtimeSettings = await loadAiRuntimeSettings();
   const aiLevel = normalizeAiExperienceLevel(agentInput.aiLevel);
   const authorizationProvider = runtimeSettings.agentProvider;
@@ -16629,6 +16633,10 @@ exports.skydownAgent = onCall({
   // chat (free, no paid Grok/Gemini fallback). A user-selected Manus (BYOS key) keeps its own route.
   const freeLlmAgentActive = runtimeSettings.agentProvider !== AI_AGENT_PROVIDERS.manus &&
     freeLlmConfigured({baseUrl: freeLlmBaseUrl.value(), apiKey: freeLlmApiKey.value()});
+  // Grok/Gemini cost the owner money; only the free gateway or the user's own Manus key may answer.
+  if (!freeLlmAgentActive && runtimeSettings.agentProvider !== AI_AGENT_PROVIDERS.manus && !paidAiFallbackAllowed()) {
+    throw new HttpsError("unavailable", PAID_AI_FALLBACK_OFF_MESSAGE);
+  }
   const usage = await authorizeAiUsage({
     auth: request.auth,
     kind: AI_USAGE_KINDS.agent,
@@ -16642,6 +16650,8 @@ exports.skydownAgent = onCall({
     requestWeight: (agentInput.executeAutomation ? 3 : 2) * aiLevelRequestWeightMultiplier(aiLevel),
     aiLevel,
     estimatedCostMicros: freeLlmAgentActive ? 0 : (agentInput.executeAutomation ? 260_000 : 110_000),
+    zeroCostRoute: freeLlmAgentActive,
+    burstCallable: "skydownAgent",
     requestId: nonEmptyString(request.data?.requestId) || "",
   });
   const promptSettings = await loadAiPromptSettings();
@@ -17272,6 +17282,10 @@ exports.skydownAgent = onCall({
     }
   }
 
+  if (!reply && !paidAiFallbackAllowed()) {
+    // Last resort is paid Gemini (also after a failed Manus run); off unless the owner enables paid fallback.
+    throw new HttpsError("unavailable", PAID_AI_FALLBACK_OFF_MESSAGE);
+  }
   if (!reply) {
     skydownAgentFlowInstance ??= defineSkydownAgentFlow(lazyGenkit().ai);
     reply = await skydownAgentFlowInstance({

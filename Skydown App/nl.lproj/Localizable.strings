@@ -1543,3 +1543,4 @@
 "shop.image.unavailable" = "Productafbeelding niet beschikbaar";
 "shop.image.position" = "Afbeelding %d van %d";
 "auth.login.or" = "of";
+"auth.email.placeholder" = "naam@voorbeeld.nl";

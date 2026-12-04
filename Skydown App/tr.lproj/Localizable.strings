@@ -1543,3 +1543,4 @@
 "shop.image.unavailable" = "Ürün görseli kullanılamıyor";
 "shop.image.position" = "Görsel %d / %d";
 "auth.login.or" = "veya";
+"auth.email.placeholder" = "ad@ornek.com";

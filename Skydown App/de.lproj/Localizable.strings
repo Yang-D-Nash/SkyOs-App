@@ -2334,3 +2334,4 @@
 "ai.welcome.reminder.prompt" = "Erinnere mich ";
 "ai.welcome.workflows" = "Automationen";
 "auth.login.or" = "oder";
+"auth.email.placeholder" = "name@beispiel.de";

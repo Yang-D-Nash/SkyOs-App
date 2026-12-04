@@ -697,15 +697,6 @@ private struct ShopInfoCard: View {
                     .foregroundColor(AppColors.text(for: colorScheme))
                     .accessibilityAddTraits(.isHeader)
                 Spacer(minLength: 0)
-                Text(AppLocalized.text("shop.info.badge", fallback: "Info"))
-                    .font(.caption2.weight(.bold))
-                    .foregroundColor(AppColors.accent(for: colorScheme))
-                    .padding(.horizontal, 7)
-                    .padding(.vertical, 4)
-                    .background(
-                        Capsule(style: .continuous)
-                            .fill(AppColors.accent(for: colorScheme).opacity(0.11))
-                    )
             }
 
             Text(message)
@@ -723,32 +714,16 @@ private struct ShopInfoCard: View {
                             Text(actionTitle)
                                 .font(.caption.weight(.bold))
                         }
-                        .padding(.horizontal, 10)
-                        .padding(.vertical, 7)
                         .frame(minHeight: SkydownLayout.minimumTouchTarget)
                         .foregroundColor(AppColors.accent(for: colorScheme))
-                        .background(
-                            Capsule(style: .continuous)
-                                .fill(AppColors.accent(for: colorScheme).opacity(colorScheme == .dark ? 0.16 : 0.11))
-                        )
-                        .overlay(
-                            Capsule(style: .continuous)
-                                .stroke(AppColors.accent(for: colorScheme).opacity(0.22), lineWidth: 1)
-                        )
+                        .contentShape(Rectangle())
                     }
-                    .buttonStyle(.plain)
-                    .skydownInteractiveFeedback()
+                    .skydownTactileAction()
                 }
             }
         }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 10)
-        .background(AppColors.secondaryBackground(for: colorScheme))
-        .overlay(
-            RoundedRectangle(cornerRadius: SkydownLayout.denseRadius, style: .continuous)
-                .stroke(AppColors.hairline(for: colorScheme), lineWidth: 1)
-        )
-        .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.denseRadius, style: .continuous))
+        // Premium-Audit 04.12.: kantenloser Hinweis – keine Fläche, kein Rahmen, keine „Info“-Pille (Android gleich).
+        .frame(maxWidth: .infinity, alignment: .leading)
         .transition(
             accessibilityReduceMotion
                 ? .opacity

@@ -1543,3 +1543,4 @@
 "shop.image.unavailable" = "Zdjęcie produktu jest niedostępne";
 "shop.image.position" = "Zdjęcie %d z %d";
 "auth.login.or" = "lub";
+"auth.email.placeholder" = "imie@przyklad.pl";

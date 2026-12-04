@@ -1543,3 +1543,4 @@
 "shop.image.unavailable" = "Image du produit indisponible";
 "shop.image.position" = "Image %d sur %d";
 "auth.login.or" = "ou";
+"auth.email.placeholder" = "nom@exemple.fr";

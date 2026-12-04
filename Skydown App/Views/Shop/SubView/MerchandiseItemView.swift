@@ -173,15 +173,16 @@ struct MerchandiseItemView: View {
                     .font(.caption2.weight(.bold))
                     .foregroundColor(.white)
                     .frame(minWidth: SkydownLayout.minimumTouchTarget, minHeight: SkydownLayout.minimumTouchTarget)
-                    .background(Color.black.opacity(0.32))
+                    .background(Color.black.opacity(0.58))
                     .clipShape(Circle())
             }
             .buttonStyle(.plain)
             .skydownTactileAction()
             .accessibilityLabel(onOpenSelection == nil ? AppLocalized.text("ai.visual.fullscreen.open", fallback: "Open large") : "Farbe, Größe und Anzahl wählen")
             .accessibilityIdentifier("shop.merch.fullscreen.open")
+            // Premium-Audit 04.12.: Abstand innerhalb der Bildfläche – vorher rutschte der Knopf 7 pt aus der Ecke.
+            .padding(10)
             .frame(width: imageWidth, height: imageHeight, alignment: .topTrailing)
-            .padding(7)
         }
         .frame(width: imageWidth, height: imageHeight)
     }

@@ -7,6 +7,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.ui.semantics.contentType
+import androidx.compose.ui.autofill.ContentType
 import com.nash.skyos.ui.component.SkydownHapticKind
 import com.nash.skyos.ui.component.performSkydownHaptic
 import androidx.compose.foundation.layout.heightIn
@@ -55,7 +57,6 @@ import com.nash.skyos.R
 import com.nash.skyos.data.GoogleSignInManager
 import com.nash.skyos.ui.component.BrandActionButton
 import com.nash.skyos.ui.component.GoogleAuthButton
-import com.nash.skyos.ui.component.SkydownCard
 import com.nash.skyos.ui.component.SkydownPremiumStatePanel
 import com.nash.skyos.ui.component.SkydownFeedbackTone
 import com.nash.skyos.ui.component.SkydownPremiumIconAction
@@ -213,25 +214,15 @@ fun LoginScreen(
                 )
             }
 
-            SkydownCard(contentPadding = androidx.compose.foundation.layout.PaddingValues(SkydownUiTokens.panelPadding)) {
-                Text(
-                    text = stringResource(R.string.auth_login_email_section_title),
-                    style = MaterialTheme.typography.titleMedium,
-                    color = colorScheme.skydownText(),
-                )
-                Text(
-                    text = stringResource(R.string.auth_login_email_section_subtitle),
-                    style = SkydownBodyCaptionTextStyle,
-                    color = colorScheme.skydownSecondaryText().copy(alpha = 0.76f),
-                    modifier = Modifier.padding(top = 8.dp),
-                )
+            // Premium-Audit 04.12. (iOS gleich): Formular kantenlos direkt auf der Welt, ohne Zwischenüberschrift.
+            Column(Modifier.fillMaxWidth()) {
                 SkydownPremiumTextField(
                     value = uiState.email,
                     onValueChange = viewModel::updateEmail,
                     label = stringResource(R.string.auth_email),
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(top = 16.dp),
+                        .semantics { contentType = ContentType.Username + ContentType.EmailAddress },
                     singleLine = true,
                     enabled = !isAuthBusy,
                     isError = emailValidationMessage != null,
@@ -247,7 +238,8 @@ fun LoginScreen(
                     label = stringResource(R.string.auth_password),
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(top = 12.dp),
+                        .padding(top = 12.dp)
+                        .semantics { contentType = ContentType.Password },
                     singleLine = true,
                     enabled = !isAuthBusy,
                     isError = passwordValidationMessage != null,

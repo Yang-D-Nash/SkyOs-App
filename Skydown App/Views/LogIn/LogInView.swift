@@ -94,22 +94,27 @@ struct LoginView: View {
                         title: localized("auth.email", "Email"),
                         text: $viewModel.email,
                         colorScheme: colorScheme,
+                        placeholder: localized("auth.email.placeholder", "name@example.com"),
                         systemImage: "envelope.fill",
                         accent: AppColors.accentMystic(for: colorScheme),
                         keyboardType: .emailAddress,
                         autocapitalization: .never,
-                        accessibilityIdentifier: "login.email"
+                        accessibilityIdentifier: "login.email",
+                        // Premium-Audit 04.12.: Platzhalter als Beispiel statt Wiederholung; Passwörter-App füllt aus.
+                        textContentType: .username
                     )
 
                     SkydownPremiumTextInput(
                         title: localized("auth.password", "Password"),
                         text: $viewModel.password,
                         colorScheme: colorScheme,
+                        placeholder: "••••••••",
                         systemImage: "lock.fill",
                         accent: AppColors.accentMystic(for: colorScheme),
                         isSecure: true,
                         autocapitalization: .never,
-                        accessibilityIdentifier: "login.password"
+                        accessibilityIdentifier: "login.password",
+                        textContentType: .password
                     )
                 }
                 .padding(.horizontal, SkydownLayout.screenHorizontalPadding)

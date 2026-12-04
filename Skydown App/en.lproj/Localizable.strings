@@ -2238,3 +2238,4 @@
 "ai.welcome.reminder.prompt" = "Remind me ";
 "ai.welcome.workflows" = "Automations";
 "auth.login.or" = "or";
+"auth.email.placeholder" = "name@example.com";

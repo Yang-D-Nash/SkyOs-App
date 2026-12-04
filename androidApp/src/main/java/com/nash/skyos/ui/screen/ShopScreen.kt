@@ -669,19 +669,9 @@ private fun ShopMessageCard(
     onAction: (() -> Unit)? = null,
 ) {
     val bannerAccent = accent ?: MaterialTheme.colorScheme.primary
+    // Premium-Audit 04.12. (iOS gleich): kantenloser Hinweis – keine Fläche, kein Rahmen, kein Status-Chip.
     Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .skydownPanelSurface(
-                accent = bannerAccent,
-                cornerRadius = SkydownUiTokens.denseRadius,
-                shadowRadius = SkydownUiTokens.elevationRaised,
-                shadowYOffset = SkydownUiTokens.stackSpacingTick,
-            )
-            .padding(
-                horizontal = SkydownUiTokens.cardPadding,
-                vertical = SkydownUiTokens.stackSpacingToast,
-            ),
+        modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingMicro),
     ) {
         Row(
@@ -702,14 +692,6 @@ private fun ShopMessageCard(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-            Spacer(modifier = Modifier.weight(1f))
-            tag?.takeIf { it.isNotBlank() }?.let { label ->
-                BrandStatusChip(
-                    text = label,
-                    accent = bannerAccent,
-                    isActive = true,
-                )
-            }
         }
         Text(
             text = body,
@@ -717,14 +699,8 @@ private fun ShopMessageCard(
             color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.74f),
         )
         if (!actionLabel.isNullOrBlank() && onAction != null) {
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                BrandActionButton(
-                    text = actionLabel,
-                    onClick = onAction,
-                    accent = bannerAccent,
-                    filled = false,
-                    compact = true,
-                )
+            TextButton(onClick = onAction, modifier = Modifier.heightIn(min = 48.dp)) {
+                Text(actionLabel, color = bannerAccent, style = MaterialTheme.typography.labelLarge, maxLines = 1)
             }
         }
     }

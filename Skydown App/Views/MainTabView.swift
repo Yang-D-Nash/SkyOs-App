@@ -1700,15 +1700,22 @@ private struct AIHubBadge: View {
     }
 }
 
+/// Baut einen Tab erst, wenn er zum ersten Mal sichtbar wird; danach bleibt er erhalten (Zustand, Scrollposition).
+/// Vorher entstanden alle Welten beim Eintreten auf einmal (~1,3 s Main-Thread-Hänger, Premium-Audit 04.12.).
 private struct DeferredView<Content: View>: View {
     private let content: () -> Content
+    @State private var isActivated = false
 
     init(@ViewBuilder content: @escaping () -> Content) {
         self.content = content
     }
 
     var body: some View {
-        content()
+        if isActivated {
+            content()
+        } else {
+            Color.clear.onAppear { isActivated = true }
+        }
     }
 }
 

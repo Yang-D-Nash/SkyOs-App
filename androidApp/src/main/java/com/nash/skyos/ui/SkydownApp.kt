@@ -815,6 +815,7 @@ fun SkydownApp(
                 }
             }
         }
+        if (!showIntro && selectedEntryRoute != null) com.nash.skyos.ui.component.SkydownArrivalHandoffReveal()
 
         authSheet?.let { sheet ->
             val reduceAuthMotion = rememberSkydownReduceMotion()

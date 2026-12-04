@@ -151,6 +151,7 @@ struct SkydownLaunchArrivalView: View {
             enter(onOpenHome)
         }
         .onGeometryChange(for: CGRect.self) { $0.frame(in: .named("arrival")) } action: { recordOrigin($0) }
+        .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { SkydownArrivalHandoffState.origin = CGPoint(x: $0.midX, y: $0.midY) }
         .accessibilityIdentifier("launch.open_home")
     }
 
@@ -184,7 +185,8 @@ struct SkydownLaunchArrivalView: View {
 
 /// Einstieg: gleiche Werte auf Android (`LaunchArrivalScreen.kt`).
 enum SkydownEntryTokens {
-    static let pushDuration: Double = 0.42
+    /// Kurz: der Reveal aus dem Button übernimmt danach (vorher 0,42 s Wartezeit im Licht).
+    static let pushDuration: Double = 0.26
     static let pushScale: CGFloat = 1.06
     static let lightOpacity: Double = 0.34
     static let bloomScale: CGFloat = 2.4

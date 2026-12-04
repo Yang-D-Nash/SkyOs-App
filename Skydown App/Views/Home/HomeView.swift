@@ -202,7 +202,7 @@ struct HomeViewContent: View {
                                 )
 
                                 if !AppleReviewCompliance.hidesThirdPartyMediaSurfaces {
-                                    HomeMediaClusterSection(
+                                    HomeDeferredSection(stage: 0) { HomeMediaClusterSection(
                                         colorScheme: colorScheme,
                                         showsVideo: $homeComposition.showsVideo,
                                         viewModel: viewModel,
@@ -213,11 +213,11 @@ struct HomeViewContent: View {
                                     )
                                     .skydownHeroScope(heroNamespace)
                                     .id("home.media")
-                                    .homeReveal(3)
+                                    .homeReveal(3) }
                                 }
 
                                 // Phase 8: Chats, Bereich und Welt als eine Zeilengruppe – eine Linie zwischen den Zeilen, kein Doppelstrich.
-                                VStack(alignment: .leading, spacing: 0) {
+                                HomeDeferredSection(stage: 1) { VStack(alignment: .leading, spacing: 0) {
                                 if let onOpenChats {
                                     HomeChatEntry(colorScheme: colorScheme, action: onOpenChats)
                                 }
@@ -284,7 +284,7 @@ struct HomeViewContent: View {
                                             else { openReleaseSection() }
                                         })
                                 }
-                                }
+                                } }
                             }
                             // Keine eigene Hintergrundfläche: ein durchgehender Raum, keine Kante zwischen Hero und Inhalt.
 

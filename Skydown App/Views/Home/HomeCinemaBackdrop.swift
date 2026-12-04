@@ -26,14 +26,18 @@ struct HomeCinemaBackdrop: View {
     }
     var body: some View {
         GeometryReader { geometry in
-            Group {
+            // Das Kollektiv-Bild bleibt liegen; das Foto blendet weich darüber, auch wenn es sofort aus dem Cache kommt.
+            ZStack {
+                photo(Image("SkydownCollectiveHome"), size: geometry.size)
                 if let remoteURL {
-                    AsyncImage(url: remoteURL) { phase in
-                        if case .success(let image) = phase { photo(image, size: geometry.size) }
-                        else { photo(Image("SkydownCollectiveHome"), size: geometry.size) }
+                    AsyncImage(url: remoteURL, transaction: Transaction(animation: reduceMotion ? nil : .smooth(duration: 0.6))) { phase in
+                        if case .success(let image) = phase { photo(image, size: geometry.size).transition(.opacity) }
                     }
-                } else { photo(Image("SkydownCollectiveHome"), size: geometry.size) }
+                    .id(remoteURL)
+                    .transition(.opacity)
+                }
             }
+            .animation(reduceMotion ? nil : .smooth(duration: 0.6), value: remoteURL)
             .overlay {
                 let radius = max(geometry.size.width, geometry.size.height) * HomeCinemaLightTokens.radiusScale
                 ZStack {

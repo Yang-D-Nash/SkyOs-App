@@ -52,8 +52,11 @@ struct LaunchScreenView: View {
                     onOpenShop: { openShell(tab: .merch) },
                     onReplayIntro: replayIntro
                 )
+                .transition(reduceMotion ? .opacity : .skydownArrivalRecede)
             case .shell(let initialTab):
                 MainTabView(initialTab: initialTab)
+                    .transition(reduceMotion ? .opacity : .skydownArrivalReveal)
+                    .zIndex(1)
             }
         }
         .alert(AppLocalized.text("launch.intro.unavailable.title", fallback: "Intro unavailable"),
@@ -231,7 +234,9 @@ struct LaunchScreenView: View {
             hasTrackedFirstValueMoment = true
             growthTracker.track("first_value_moment", surface: "launch_entry_\(surfaceName(for: tab))")
         }
-        withAnimation(SkydownMotion.preferredScreenTransition(accessibilityReduceMotion: reduceMotion)) {
+        // Landung: das Einstiegslicht löst sich über Home auf, weicher Haptik-Impuls beim Aufsetzen.
+        if !reduceMotion { SkydownHaptics.impact(.soft) }
+        withAnimation(reduceMotion ? SkydownMotion.preferredScreenTransition(accessibilityReduceMotion: true) : .skydownArrivalHandoff) {
             phase = .shell(tab)
         }
     }

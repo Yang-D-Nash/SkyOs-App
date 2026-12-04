@@ -1,5 +1,13 @@
 package com.nash.skyos.ui.component
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
@@ -123,4 +131,58 @@ fun SkydownArrivalEnterButton(
             }
         }
     }
+}
+
+/**
+ * Übergabe Ankunft → Home (iOS `AnyTransition.skydownArrivalReveal`, gleiche Werte; Owner 04.12.: „vllt kommt ein
+ * Reveal cooler“): Die Nacht der Ankunft liegt beim ersten Bild noch über der App und öffnet sich als wachsender Kreis
+ * direkt aus „Eintreten“ – weiche Kante, ein Lichtsaum leuchtet beim Aufziehen auf und verlischt. Eine Feder trägt
+ * alles; spielt nur direkt nach dem Einstieg (nicht nach Prozess-Wiederherstellung). Reduce Motion = aus.
+ */
+object SkydownArrivalHandoff {
+    /** Von der Ankunft gesetzt, vom Reveal einmalig verbraucht. */
+    @Volatile var pending = false
+    /** Mitte von „Eintreten“ in Root-Koordinaten. */
+    @Volatile var origin: Offset? = null
+    const val durationMillis = 850
+    const val feather = 0.10f
+    const val rimOpacity = 0.55f
+    val night = Color(0xFF04060B)
+    val cloud = Color(0xFFC9D8E6)
+}
+
+@Composable
+fun SkydownArrivalHandoffReveal() {
+    val reduceMotion = rememberSkydownReduceMotion()
+    val play = remember { SkydownArrivalHandoff.pending.also { SkydownArrivalHandoff.pending = false } }
+    if (!play || reduceMotion) return
+    val progress = remember { Animatable(0f) }
+    LaunchedEffect(Unit) {
+        progress.animateTo(1f, spring(dampingRatio = 1f, stiffness = skydownStiffness(SkydownArrivalHandoff.durationMillis)))
+    }
+    if (progress.value >= 0.999f) return
+    Box(
+        Modifier.fillMaxSize().clearAndSetSemantics {}
+            .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+            .drawBehind {
+                val p = progress.value
+                val origin = SkydownArrivalHandoff.origin ?: Offset(size.width / 2f, size.height * 0.7f)
+                val reach = listOf(Offset.Zero, Offset(size.width, 0f), Offset(0f, size.height), Offset(size.width, size.height))
+                    .maxOf { (it - origin).getDistance() }
+                val radius = maxOf(1f, reach * (1f + SkydownArrivalHandoff.feather) * p)
+                drawRect(SkydownArrivalHandoff.night)
+                drawCircle(
+                    Brush.radialGradient(
+                        0f to Color.Black, 1f - SkydownArrivalHandoff.feather to Color.Black, 1f to Color.Transparent,
+                        center = origin, radius = radius,
+                    ),
+                    radius = radius, center = origin, blendMode = BlendMode.DstOut,
+                )
+                drawCircle(
+                    SkydownArrivalHandoff.cloud.copy(alpha = SkydownArrivalHandoff.rimOpacity * sin(p * PI.toFloat())),
+                    radius = radius * (1f - SkydownArrivalHandoff.feather / 2f), center = origin,
+                    style = Stroke(width = 2.dp.toPx()),
+                )
+            },
+    )
 }

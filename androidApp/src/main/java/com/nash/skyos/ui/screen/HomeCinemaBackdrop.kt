@@ -11,6 +11,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
 import coil3.compose.AsyncImage
 import com.nash.skyos.R
@@ -54,12 +59,12 @@ internal fun HomeCinemaBackdrop(
         uri.scheme == "https" && !uri.host.isNullOrBlank() && uri.userInfo == null
     }.getOrDefault(false) }
     Box(modifier.background(Color.Black).skydownCinematicArrival()) {
-        if (remote == null) {
-            Image(fallback, contentDescription = null, contentScale = ContentScale.Crop,
-                modifier = Modifier.matchParentSize())
-        } else {
-            AsyncImage(model = remote, placeholder = fallback, error = fallback,
-                contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.matchParentSize())
+        Image(fallback, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.matchParentSize())
+        if (remote != null) key(remote) { // Foto blendet weich über das Kollektiv-Bild, auch aus dem Cache (iOS gleich).
+            var loaded by remember { mutableStateOf(false) }
+            val photoAlpha by animateFloatAsState(if (loaded) 1f else 0f, if (reduceMotion) snap() else tween(600), label = "heroPhoto")
+            AsyncImage(model = remote, contentDescription = null, contentScale = ContentScale.Crop, onSuccess = { loaded = true },
+                modifier = Modifier.matchParentSize().graphicsLayer { alpha = photoAlpha })
         }
         Box(Modifier.matchParentSize().drawWithCache {
             val radius = maxOf(size.width, size.height) * HomeCinemaLightTokens.radiusScale

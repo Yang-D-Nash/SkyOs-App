@@ -107,6 +107,8 @@ fun LaunchArrivalScreen(onOpenHome: () -> Unit, onOpenMusic: () -> Unit,
         view.performSkydownHaptic(SkydownHapticKind.Success)
         if (reduceMotion) action() else scope.launch {
             push.animateTo(1f, tween(SkydownEntryTokens.pushDurationMillis, easing = FastOutLinearInEasing))
+            SkydownArrivalHandoff.origin = entryOrigin
+            SkydownArrivalHandoff.pending = true
             action()
         }
     }
@@ -214,7 +216,7 @@ private fun ArrivalRoute(title: Int, tag: String, open: () -> Unit) {
 
 /** Einstieg: gleiche Werte wie iOS (`SkydownEntryTokens`). */
 object SkydownEntryTokens {
-    const val pushDurationMillis = 420
+    const val pushDurationMillis = 260
     const val pushScale = 1.06f
     const val lightOpacity = 0.34f
     const val bloomScale = 2.4f

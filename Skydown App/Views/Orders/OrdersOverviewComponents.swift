@@ -13,25 +13,28 @@ struct OrdersHeroCard: View {
                 section: "22KYDWN / ORDERS",
                 title: AppLocalized.text("orders.hero.title", fallback: "Orders"),
                 message: AppLocalized.text("orders.hero.subtitle", fallback: "Status and shipping, always clear."),
-                world: .shop
+                world: .shop, flush: true
             ) {
-                ViewThatFits(in: .horizontal) {
-                    HStack(spacing: SkydownLayout.stackSpacingMicro) { counts }
-                        .fixedSize(horizontal: true, vertical: false)
-                    VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingMicro) { counts }
+                // Premium-Audit 04.12.: ruhige Zahlenzeile statt gerahmter Pillen; ohne Bestellungen keine „0 · 0 · 0“.
+                if orderCount > 0 {
+                    Text(countLine)
+                        .font(.footnote.weight(.semibold)).monospacedDigit()
+                        .foregroundStyle(AppColors.secondaryText(for: colorScheme))
+                        .lineLimit(1).minimumScaleFactor(0.85)
+                    Text(AppLocalized.text("orders.hero.loaded_scope", fallback: "Counts refer to loaded orders, not a payment confirmation."))
+                        .font(AppTypography.bodyCaption).foregroundStyle(AppColors.secondaryText(for: colorScheme))
+                        .fixedSize(horizontal: false, vertical: true)
                 }
-                Text(AppLocalized.text("orders.hero.loaded_scope", fallback: "Counts refer to loaded orders, not a payment confirmation."))
-                    .font(AppTypography.bodyCaption).foregroundStyle(AppColors.secondaryText(for: colorScheme))
-                    .fixedSize(horizontal: false, vertical: true)
             }
         }.accessibilityIdentifier("orders.scene.opening")
     }
 
-    @ViewBuilder private var counts: some View {
-        OrdersBadge(text: orderCount == 1 ? AppLocalized.text("orders.hero.badge_order_one", fallback: "1 order")
-            : String(format: AppLocalized.text("orders.hero.badge_order_many", fallback: "%d orders"), orderCount), colorScheme: colorScheme)
-        OrdersBadge(text: String(format: AppLocalized.text("orders.hero.badge_completed", fallback: "%d completed"), completedCount), colorScheme: colorScheme)
-        OrdersBadge(text: String(format: AppLocalized.text("orders.hero.badge_open", fallback: "%d open"), max(orderCount - completedCount, 0)), colorScheme: colorScheme)
+    private var countLine: String {
+        [orderCount == 1 ? AppLocalized.text("orders.hero.badge_order_one", fallback: "1 order")
+            : String(format: AppLocalized.text("orders.hero.badge_order_many", fallback: "%d orders"), orderCount),
+         String(format: AppLocalized.text("orders.hero.badge_completed", fallback: "%d completed"), completedCount),
+         String(format: AppLocalized.text("orders.hero.badge_open", fallback: "%d open"), max(orderCount - completedCount, 0))]
+            .joined(separator: " · ")
     }
 }
 

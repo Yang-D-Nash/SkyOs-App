@@ -32,7 +32,6 @@ object ShopCollectionSceneTokens {
     val campaignHeight = 420.dp
     val featuredHeight = 300.dp
     val accessibleFeaturedHeight = 240.dp
-    val thumbnailHeight = 112.dp
     val shelfWidth = 144.dp
     val accessibleShelfWidth = 200.dp
     val galleryMaximumHeight = 390.dp

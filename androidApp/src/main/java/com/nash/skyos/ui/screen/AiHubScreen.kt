@@ -1,5 +1,4 @@
 package com.nash.skyos.ui.screen
-import com.nash.skyos.ui.component.SkydownAnimatedIcon
 import androidx.compose.runtime.remember
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.ui.semantics.semantics
@@ -28,8 +27,6 @@ import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.AccountTree
-import androidx.compose.material.icons.filled.ExpandMore
-import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -120,7 +117,6 @@ fun AiHubScreen(
     val compactVisualDensity = rememberUsesCompactVisualDensity()
     val workspaceMaxWidth = if (compactVisualDensity) Dp.Unspecified else 1040.dp
     val currentUser = LocalSessionUser.current
-    var showsAccessDetails by rememberSaveable(currentUser?.id) { mutableStateOf(false) }
     val aiAccessMode by AppFeatureFlagsStore.aiAccessMode.collectAsStateWithLifecycle()
     val hasAiAccess = AppFeatureFlagsStore.allowsAiAccess(
         user = currentUser,
@@ -193,7 +189,8 @@ fun AiHubScreen(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(sectionSpacing),
             ) {
-                    com.nash.skyos.ui.help.GuidedToolsCoach()
+                    // Mit KI-Zugang liegt der Übungs-Einstieg im Hilfe-Menü des Chats (wie iOS).
+                    com.nash.skyos.ui.help.GuidedToolsCoach(showsEntry = currentUser == null || !hasAiAccess)
                     if (currentUser == null) {
                     val aiLoginTitle = if (aiAccessMode == AiAccessMode.AdminOnly) {
                         stringResource(R.string.auth_ai_login_title_staff)
@@ -231,22 +228,7 @@ fun AiHubScreen(
                 } else {
                     // Phase 9: ein Chat – keine Modus-Leiste; der Router im Composer wählt Text, Bild oder Agent.
 
-                    androidx.compose.material3.TextButton(onClick = { showsAccessDetails = !showsAccessDetails },
-                        modifier = Modifier.widthIn(max = workspaceMaxWidth).fillMaxWidth()) {
-                        Text(stringResource(R.string.ai_hub_access_details), Modifier.weight(1f), style = MaterialTheme.typography.labelSmall)
-                        SkydownAnimatedIcon(if (showsAccessDetails) Icons.Default.ExpandLess else Icons.Default.ExpandMore, null)
-                    }
-                    if (showsAccessDetails) Text(
-                        text = stringResource(R.string.ai_legal_disclosure_short),
-                        style = MaterialTheme.typography.labelSmall,
-                        fontWeight = FontWeight.Medium,
-                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.65f),
-                        modifier = Modifier
-                            .widthIn(max = workspaceMaxWidth)
-                            .fillMaxWidth()
-                            .padding(top = 4.dp),
-                    )
-
+                    // „KI-Zugang und Hinweise“ liegt im Hilfe-Menü des Chats (`AiAccessNoticeSheet`), nicht als Zeile darüber.
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()

@@ -29,7 +29,9 @@ struct SkydownToggleRow: View {
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
             .accessibilityHidden(true)
-            Toggle(title, isOn: $isOn)
+            // Kein sichtbares Label: der eigene Stil zeichnet `configuration.label` trotz `labelsHidden()`,
+            // `.fixedSize()` nahm dann die ganze Breite und der Text brach je Buchstabe um (Premium-Audit 04.12.).
+            Toggle(isOn: $isOn) { EmptyView() }
                 .labelsHidden()
                 .toggleStyle(SkydownPremiumToggleStyle(colorScheme: colorScheme))
                 .fixedSize()

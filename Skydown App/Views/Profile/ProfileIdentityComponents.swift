@@ -48,31 +48,6 @@ struct ProfileAvatarView: View {
     }
 }
 
-struct ProfileMetaPill: View {
-    let title: String
-    let value: String
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingNano) {
-            Text(value)
-                .font(.headline.weight(.bold))
-                .foregroundColor(.white)
-            Text(title)
-                .font(.caption.weight(.semibold))
-                .foregroundColor(.white.opacity(0.9))
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, 12)
-        .padding(.vertical, 10)
-        .background(Color.black.opacity(0.64))
-        .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.denseRadius, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: SkydownLayout.denseRadius, style: .continuous)
-                .stroke(Color.white.opacity(0.12), lineWidth: 1)
-        )
-    }
-}
-
 struct ProfileLinkPill: View {
     let title: String
     let systemImage: String
@@ -115,17 +90,12 @@ struct ProfileCompactActionPill: View {
     var body: some View {
         Label(title, systemImage: systemImage)
             .font(.footnote.weight(.bold))
+            .lineLimit(1)
+            .fixedSize(horizontal: true, vertical: false)
             .foregroundColor(colorScheme == .dark ? AppColors.primaryBackground(for: colorScheme) : .white)
             .padding(.horizontal, 14)
             .padding(.vertical, 10)
             .frame(minHeight: SkydownLayout.minimumTouchTarget)
-            .background(
-                RoundedRectangle(cornerRadius: SkydownLayout.compactRadius, style: .continuous)
-                    .fill(AppColors.accent(for: colorScheme).opacity(0.92))
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: SkydownLayout.compactRadius, style: .continuous)
-                    .stroke(Color.white.opacity(0.14), lineWidth: 1)
-            )
+            .background(Capsule().fill(AppColors.accent(for: colorScheme).opacity(0.92)))
     }
 }

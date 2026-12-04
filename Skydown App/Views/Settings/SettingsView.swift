@@ -681,7 +681,7 @@ struct SettingsView: View {
 
                     if activeSettingsRootArea == .user && activePersonalArea == .appearance {
                     SettingsSectionCard(title: AppLocalized.text("settings.section.theme", fallback: "Theme"), colorScheme: effectiveColorScheme) {
-                        VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingPill) {
+                        VStack(alignment: .leading, spacing: 0) {
                             ForEach(Appearance.allCases) { appearance in
                                 AppearanceChoiceCard(
                                     colorScheme: effectiveColorScheme,
@@ -958,7 +958,7 @@ struct SettingsView: View {
             .onTapGesture {
                 SettingsKeyboard.dismiss()
             }
-            .navigationTitle(activeSettingsRootArea == .user ? activePersonalArea.title : AppLocalized.text("settings.title", fallback: "Settings"))
+            .navigationTitle(AppLocalized.text("settings.title", fallback: "Settings")) // Reiter nennt den Bereich (Audit 04.12.)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
@@ -1268,11 +1268,11 @@ struct SettingsView: View {
 
     private func aiSubscriptionPurchaseBlockedReason(for user: User) -> String? {
         if user.hasBlockingAISubscriptionState && user.normalizedAISubscriptionProvider == "stripe" {
-            return "Dieses Konto hat bereits ein Web-Abo über Stripe. Bitte verwalte es erst dort, bevor du im App Store neu abschliesst."
+            return "Dieses Konto hat bereits ein Web-Abo über Stripe. Bitte verwalte es erst dort, bevor du im App Store neu abschließt."
         }
 
         if user.hasOpenAISubscriptionCheckout && user.normalizedAISubscriptionProvider == "stripe" {
-            return "Für dieses Konto ist noch ein offener Web-Checkout aktiv. Bitte schliesse ihn erst ab oder lass ihn auslaufen, bevor du im App Store startest."
+            return "Für dieses Konto ist noch ein offener Web-Checkout aktiv. Bitte schließe ihn erst ab oder lass ihn auslaufen, bevor du im App Store startest."
         }
 
         return nil
@@ -1345,11 +1345,10 @@ struct SettingsView: View {
                 SettingsInlineStatusStrip(
                     icon: "slider.horizontal.3",
                     title: "System aktiv",
-                    message: "Konto, AI-Service, Zahlungen und Sicherheit zentral im Blick.",
                     detail: [
                         authManager.userSession == nil ? "Gastmodus" : "Konto aktiv",
                         aiRuntimeSettingsStore.settings.costGuardEnabled ? "KI Guard aktiv" : "KI Guard prüfen",
-                        "\(visiblePaymentMethodCount) Checkout-Routen"
+                        visiblePaymentMethodCount == 1 ? "1 Checkout-Route" : "\(visiblePaymentMethodCount) Checkout-Routen"
                     ].joined(separator: " · "),
                     accent: AppColors.accentMystic(for: effectiveColorScheme),
                     colorScheme: effectiveColorScheme
@@ -1369,7 +1368,7 @@ struct SettingsView: View {
                     )
 
                     SkydownBrandActionButton(
-                        title: authManager.userSession == nil ? "Anmelden und Agent-Service starten" : "Agent-Service oeffnen",
+                        title: authManager.userSession == nil ? "Anmelden und Agent-Service starten" : "Agent-Service öffnen",
                         systemImage: "bolt.horizontal.circle",
                         accent: AppColors.accent(for: effectiveColorScheme),
                         colorScheme: effectiveColorScheme,
@@ -1407,7 +1406,7 @@ struct SettingsView: View {
                                 action: { presentSheet(.privacyPolicy) }
                             ),
                             SettingsUtilityAction(
-                                title: "Orders",
+                                title: AppLocalized.text("home.utility.orders", fallback: "Orders"),
                                 systemImage: "shippingbox.fill",
                                 accent: AppColors.accentHighlight(for: effectiveColorScheme),
                                 action: { presentSheet(.orders) }
@@ -1629,38 +1628,34 @@ struct SettingsView: View {
         }
     }
 
+    private var aiControlStatusLine: String {
+        let workflow = workflowAutomationSettings.settings
+        let name = workflow.workflowName.trimmingCharacters(in: .whitespacesAndNewlines)
+        let manus = manusByosStore.settings.isEnabled && manusByosStore.settings.hasAPIKey
+        return [
+            workflow.isPrepared
+                ? AppLocalized.text("settings.ai_control.workflow_ready", fallback: "Workflow ready")
+                : AppLocalized.text("settings.ai_control.workflow_open", fallback: "Workflow needs setup"),
+            name.isEmpty ? nil : name,
+            manus
+                ? AppLocalized.text("settings.ai_control.manus_byos_on", fallback: "Manus BYOS on")
+                : AppLocalized.text("settings.ai_control.manus_byos_off", fallback: "Manus BYOS off"),
+        ].compactMap { $0 }
+            .map { $0.replacingOccurrences(of: " ", with: "\u{00A0}") } // Teile brechen nie in sich um („Manus | BYOS“)
+            .joined(separator: " · ")
+    }
+
     @ViewBuilder
     private var personalAgentServiceSectionCard: some View {
         SettingsSectionCard(title: AppLocalized.text("settings.ai_control.title", fallback: "AI control"), colorScheme: effectiveColorScheme) {
             VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingPill) {
-                Text(AppLocalized.text("settings.ai_control.primary_action_hint", fallback: "Primary action: open automation control and save workflow changes."))
+                // Premium-Audit 04.12.: eine ruhige Statuszeile statt gerahmter, abgeschnittener Badges
+                // („SkyOS Owner Activepieces F…“); der Hinweis „Hauptaktion …“ wiederholte nur den Button.
+                Text(aiControlStatusLine)
                     .font(.footnote)
                     .foregroundColor(AppColors.secondaryText(for: effectiveColorScheme))
-                ScrollView(.horizontal, showsIndicators: false) {
-                    LazyHStack(spacing: SkydownLayout.stackSpacingPill) {
-                    SettingsBadge(
-                        text: workflowAutomationSettings.settings.isPrepared
-                            ? AppLocalized.text("settings.ai_control.workflow_ready", fallback: "Workflow ready")
-                            : AppLocalized.text("settings.ai_control.workflow_open", fallback: "Workflow open"),
-                        colorScheme: effectiveColorScheme,
-                        onTap: { presentSheet(.adminWorkspace(.automation)) }
-                    )
-                    if !workflowAutomationSettings.settings.workflowName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                        SettingsBadge(
-                            text: String(workflowAutomationSettings.settings.workflowName.prefix(26)),
-                            colorScheme: effectiveColorScheme,
-                            onTap: { presentSheet(.adminWorkspace(.automation)) }
-                        )
-                    }
-                    SettingsBadge(
-                        text: manusByosStore.settings.isEnabled && manusByosStore.settings.hasAPIKey
-                            ? AppLocalized.text("settings.ai_control.manus_byos_on", fallback: "Manus BYOS on")
-                            : AppLocalized.text("settings.ai_control.manus_byos_off", fallback: "Manus BYOS off"),
-                        colorScheme: effectiveColorScheme,
-                        onTap: { presentSheet(.adminWorkspace(.automation)) }
-                    )
-                    }
-                }
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("settings.ai_control.status_line")
 
                 SkydownBrandActionButton(
                     title: AppLocalized.text("settings.agent_service.manage", fallback: "Manage agent service"),
@@ -2158,7 +2153,7 @@ struct SettingsView: View {
                         title: "Firmenadresse",
                         text: $invoiceCompanyAddressDraft,
                         colorScheme: effectiveColorScheme,
-                        placeholder: "Strasse, PLZ Ort"
+                        placeholder: "Straße, PLZ Ort"
                     )
 
                     SettingsFormInputField(

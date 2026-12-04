@@ -4118,9 +4118,9 @@ fun SettingsScreen(
             TopAppBar(
                 title = {
                     SkydownTopBarTitle(
-                        title = if (activeSettingsRootArea == SettingsRootArea.User) com.nash.skyos.ui.component.settingsPersonalTitle(activePersonalArea)
-                            else stringResource(R.string.settings_screen_title),
-                        subtitle = if (activeSettingsRootArea == SettingsRootArea.User) stringResource(R.string.settings_root_personal)
+                        // Titel bleibt „Einstellungen“; der gewählte Bereich steht darunter (iOS gleich, Audit 04.12.).
+                        title = stringResource(R.string.settings_screen_title),
+                        subtitle = if (activeSettingsRootArea == SettingsRootArea.User) com.nash.skyos.ui.component.settingsPersonalTitle(activePersonalArea)
                             else stringResource(R.string.settings_screen_subtitle),
                     )
                 },
@@ -4414,12 +4414,8 @@ fun SettingsScreen(
                 }
 
                 if (uiState.isOwner) {
+                    // Premium-Audit 04.12.: nur der Untertitel wie auf iOS; der Bereichsname steht schon in der Bereichswahl.
                     if (activeSettingsRootArea == SettingsRootArea.OwnerConsole) item {
-                        Text(
-                        text = stringResource(R.string.settings_root_command),
-                            style = MaterialTheme.typography.labelLarge,
-                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.72f),
-                        )
                         Text(
                             text = stringResource(R.string.settings_command_subtitle),
                             style = MaterialTheme.typography.bodySmall,
@@ -4610,12 +4606,8 @@ fun SettingsScreen(
                 }
 
                 if (uiState.isLoggedIn) {
+                    // Premium-Audit 04.12.: nur der Untertitel wie auf iOS; der Bereichsname steht schon in der Bereichswahl.
                     if (activeSettingsRootArea == SettingsRootArea.CreatorOps) item {
-                        Text(
-                            text = stringResource(R.string.settings_root_studio),
-                            style = MaterialTheme.typography.labelLarge,
-                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.72f),
-                        )
                         Text(
                             text = stringResource(R.string.settings_studio_subtitle),
                             style = MaterialTheme.typography.bodySmall,
@@ -4626,69 +4618,23 @@ fun SettingsScreen(
                     if (activeSettingsRootArea == SettingsRootArea.CreatorOps) item {
                         com.nash.skyos.ui.component.SettingsQuietSection {
                             SettingsSectionHeading(stringResource(R.string.settings_section_ai_agent))
+                            // Premium-Audit 04.12.: eine ruhige Statuszeile statt vier Badges ohne Umbruch
+                            // (abgeschnitten auf schmalen Geräten) und ohne englischen Hinweistext.
+                            val automationStatus = listOfNotNull(
+                                stringResource(if (uiState.workflowAutomationSettings.isPrepared) R.string.settings_dashboard_automation_ready
+                                    else R.string.settings_dashboard_automation_open),
+                                uiState.workflowAutomationSettings.workflowName.trim().takeIf { it.isNotEmpty() },
+                                stringResource(if (uiState.agentProfileSettings.isConfigured) R.string.settings_dashboard_skills_ready
+                                    else R.string.settings_dashboard_skills_open),
+                                stringResource(if (uiState.manusByosSettings.isEnabled && uiState.manusByosSettings.hasApiKey)
+                                    R.string.settings_dashboard_manus_byos_ready else R.string.settings_dashboard_manus_byos_open),
+                            ).map { it.replace(' ', '\u00A0') }.joinToString(" · ") // Teile brechen nie in sich um
                             Text(
-                                text = "Primary action: open automation control and save workflow changes.",
-                                modifier = Modifier.padding(top = 8.dp),
+                                text = automationStatus,
+                                modifier = Modifier.padding(top = 8.dp).testTag("settings.ai_control.status_line"),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.62f),
                             )
-                            Row(
-                                modifier = Modifier.padding(top = 12.dp),
-                                horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingMicro),
-                            ) {
-                                SettingsBadge(
-                                    text = if (uiState.workflowAutomationSettings.isPrepared) {
-                                        stringResource(R.string.settings_dashboard_automation_ready)
-                                    } else {
-                                        stringResource(R.string.settings_dashboard_automation_open)
-                                    },
-                                    icon = Icons.Default.Bolt,
-                                    isActive = uiState.workflowAutomationSettings.isPrepared,
-                                    onClick = {
-                                        activeAdminWorkspaceKey = AdminWorkspaceSection.Automation.name
-                                        showAdminWorkspaceSheet = true
-                                    },
-                                )
-                                SettingsBadge(
-                                    text = if (uiState.agentProfileSettings.isConfigured) {
-                                        stringResource(R.string.settings_dashboard_skills_ready)
-                                    } else {
-                                        stringResource(R.string.settings_dashboard_skills_open)
-                                    },
-                                    icon = Icons.Default.Settings,
-                                    isActive = uiState.agentProfileSettings.isConfigured,
-                                    onClick = {
-                                        activeAdminWorkspaceKey = AdminWorkspaceSection.Automation.name
-                                        showAdminWorkspaceSheet = true
-                                    },
-                                )
-                                SettingsBadge(
-                                    text = if (uiState.manusByosSettings.isEnabled && uiState.manusByosSettings.hasApiKey) {
-                                        stringResource(R.string.settings_dashboard_manus_byos_ready)
-                                    } else {
-                                        stringResource(R.string.settings_dashboard_manus_byos_open)
-                                    },
-                                    icon = Icons.Default.Bolt,
-                                    isActive = uiState.manusByosSettings.isEnabled && uiState.manusByosSettings.hasApiKey,
-                                    onClick = {
-                                        activeAdminWorkspaceKey = AdminWorkspaceSection.Automation.name
-                                        showAdminWorkspaceSheet = true
-                                    },
-                                )
-                                uiState.workflowAutomationSettings.workflowName
-                                    .takeIf { it.isNotBlank() }
-                                    ?.let { workflowName ->
-                                        SettingsBadge(
-                                            text = workflowName.take(26),
-                                            icon = Icons.Default.Settings,
-                                            isActive = true,
-                                            onClick = {
-                                                activeAdminWorkspaceKey = AdminWorkspaceSection.Automation.name
-                                                showAdminWorkspaceSheet = true
-                                            },
-                                        )
-                                    }
-                            }
                             BrandActionButton(
                                 text = stringResource(R.string.settings_manage_agent_service),
                                 onClick = {
@@ -4733,7 +4679,6 @@ fun SettingsScreen(
                                 title = schemeTitle,
                                 selected = uiState.colorScheme == scheme,
                                 onClick = { viewModel.updateColorScheme(scheme) },
-                                modifier = Modifier.padding(top = 10.dp),
                             )
                         }
                     }
@@ -5153,7 +5098,7 @@ private fun SettingsUtilityRow(
             modifier = Modifier.weight(1f),
         )
         SettingsUtilityChip(
-            label = "Orders",
+            label = stringResource(R.string.home_utility_orders),
             icon = Icons.Default.LocalShipping,
             accent = MaterialTheme.colorScheme.tertiary,
             onClick = onOpenOrders,

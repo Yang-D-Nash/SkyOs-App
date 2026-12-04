@@ -150,7 +150,7 @@
     <string name="auth_merch_login_banner_title">Orders &amp; account</string>
     <string name="auth_merch_login_banner_subtitle">Follow shipments and keep purchase history in one calm view.</string>
     <string name="auth_merch_login_cta">Continue with account</string>
-    <string name="auth_cart_login_title">Ready to check out</string>
+    <string name="auth_cart_login_title">Guarda tu carrito</string>
     <string name="auth_cart_login_subtitle">Sign in to secure this cart and complete your order when it feels right.</string>
     <string name="auth_cart_login_cta">Continue with account</string>
     <string name="auth_ai_login_title">Keep your AI momentum</string>
@@ -206,7 +206,7 @@
     <string name="profile_history_latest_created">Latest created</string>
     <string name="profile_history_member_since">Member since</string>
     <string name="profile_history_current_plan">Current plan</string>
-    <string name="profile_trust_title">Trust / Account</string>
+    <string name="profile_trust_title">Ayuda y cuenta</string>
     <string name="profile_trust_subtitle">Support, privacy and account controls in one place.</string>
     <string name="profile_membership">Membership</string>
     <string name="profile_ai">AI</string>
@@ -1255,7 +1255,8 @@
     <string name="cart_checkout_paused_body">La tienda de merchandising está pausada. Tu selección sigue visible; los nuevos pedidos se activarán cuando vuelva a abrir.</string>
     <string name="cart_checkout_paused_hint">Inténtalo más tarde o contacta con soporte en Ajustes.</string>
     <string name="cart_selection_title">Tu selección</string>
-    <string name="cart_selection_empty">Aún no hay artículos en el carrito. En cuanto añadas algo, aparecerá aquí.</string>
+    <string name="cart_selection_empty_title">Tu carrito está vacío.</string>
+    <string name="cart_selection_empty">Elige un artículo en la tienda y vuelve aquí para finalizar la compra.</string>
     <string name="cart_selection_review">Comprueba cantidades, tallas y precios antes de enviar el pedido.</string>
     <string name="cart_contact_title">Datos de contacto</string>
     <string name="cart_contact_subtitle">Para poder contactarte rápido sobre tu pedido.</string>
@@ -2023,9 +2024,9 @@ Mensaje:
     <string name="ai_hub_workflow_return_intelligence">Back to intelligence</string>
     <string name="ai_hub_workflow_automation_studio">Automation Studio</string>
     <string name="settings_experience_layer_title">Experience Layer</string>
-    <string name="settings_root_personal">Personal</string>
-    <string name="settings_root_studio">Studio</string>
-    <string name="settings_root_command">Command</string>
+    <string name="settings_root_personal">Cuenta</string>
+    <string name="settings_root_studio">Herramientas</string>
+    <string name="settings_root_command">Gestión</string>
     <string name="settings_studio_subtitle">AI and automation control for your own workflow.</string>
     <string name="settings_command_subtitle">Platform-wide controls for AI, payments, and governance.</string>
     <string name="settings_command_layer_title">Command Layer</string>
@@ -2249,4 +2250,5 @@ Mensaje:
     <string name="ai_dictation_denied_message">Permite el acceso al micrófono en Ajustes para dictar mensajes.</string>
     <string name="ai_dictation_unavailable_message">El reconocimiento de voz no está disponible ahora. Inténtalo de nuevo en un momento.</string>
     <string name="ai_dictation_close">Cerrar</string>
+    <string name="ai_thread_followup_placeholder">¿Qué tienes en mente?</string>
 </resources>

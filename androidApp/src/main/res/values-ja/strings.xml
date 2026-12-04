@@ -150,7 +150,7 @@
     <string name="auth_merch_login_banner_title">Orders &amp; account</string>
     <string name="auth_merch_login_banner_subtitle">Follow shipments and keep purchase history in one calm view.</string>
     <string name="auth_merch_login_cta">Continue with account</string>
-    <string name="auth_cart_login_title">Ready to check out</string>
+    <string name="auth_cart_login_title">カートを保存</string>
     <string name="auth_cart_login_subtitle">Sign in to secure this cart and complete your order when it feels right.</string>
     <string name="auth_cart_login_cta">Continue with account</string>
     <string name="auth_ai_login_title">Keep your AI momentum</string>
@@ -206,7 +206,7 @@
     <string name="profile_history_latest_created">Latest created</string>
     <string name="profile_history_member_since">Member since</string>
     <string name="profile_history_current_plan">Current plan</string>
-    <string name="profile_trust_title">Trust / Account</string>
+    <string name="profile_trust_title">ヘルプとアカウント</string>
     <string name="profile_trust_subtitle">Support, privacy and account controls in one place.</string>
     <string name="profile_membership">Membership</string>
     <string name="profile_ai">AI</string>
@@ -1253,7 +1253,8 @@
     <string name="cart_checkout_paused_body">グッズストアは一時停止中です。選択内容は表示されたままです。再開後に新規注文が可能になります。</string>
     <string name="cart_checkout_paused_hint">後でもう一度試すか、設定からサポートへご連絡ください。</string>
     <string name="cart_selection_title">選択内容</string>
-    <string name="cart_selection_empty">カートに商品はまだありません。追加するとここに表示されます。</string>
+    <string name="cart_selection_empty_title">カートは空です。</string>
+    <string name="cart_selection_empty">ショップで商品を選んでから、ここに戻って購入手続きを進めてください。</string>
     <string name="cart_selection_review">注文送信前に数量・サイズ・価格をご確認ください。</string>
     <string name="cart_contact_title">連絡先</string>
     <string name="cart_contact_subtitle">注文に関して迅速にご連絡するためです。</string>
@@ -2021,9 +2022,9 @@ WhatsApp: %3$s
     <string name="ai_hub_workflow_return_intelligence">Back to intelligence</string>
     <string name="ai_hub_workflow_automation_studio">Automation Studio</string>
     <string name="settings_experience_layer_title">Experience Layer</string>
-    <string name="settings_root_personal">Personal</string>
-    <string name="settings_root_studio">Studio</string>
-    <string name="settings_root_command">Command</string>
+    <string name="settings_root_personal">アカウント</string>
+    <string name="settings_root_studio">ツール</string>
+    <string name="settings_root_command">管理</string>
     <string name="settings_studio_subtitle">AI and automation control for your own workflow.</string>
     <string name="settings_command_subtitle">Platform-wide controls for AI, payments, and governance.</string>
     <string name="settings_command_layer_title">Command Layer</string>
@@ -2247,4 +2248,5 @@ WhatsApp: %3$s
     <string name="ai_dictation_denied_message">メッセージを音声入力するには、設定でマイクへのアクセスを許可してください。</string>
     <string name="ai_dictation_unavailable_message">現在、音声認識を利用できません。しばらくしてからもう一度お試しください。</string>
     <string name="ai_dictation_close">閉じる</string>
+    <string name="ai_thread_followup_placeholder">何をしたいですか？</string>
 </resources>

@@ -1618,7 +1618,7 @@ private extension Skydown_AppUITests {
         let candidates = [
             app.buttons["profile.close"].firstMatch,
             app.buttons["Close"].firstMatch,
-            app.buttons["Schliessen"].firstMatch,
+            app.buttons["Schließen"].firstMatch,
         ]
         let deadline = Date().addingTimeInterval(timeout)
 

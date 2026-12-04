@@ -41,9 +41,14 @@ struct DirectChatView: View {
             List {
                 if let error = store.error {
                     Section {
-                        DirectChatNotice(message: error)
-                        Button("Erneut versuchen") { Task { if store.ready && store.profile != nil { await store.refreshInbox() } else { await store.load() } } }
-                            .disabled(store.busy)
+                        DirectChatNotice(message: error, loadFailure: !store.ready)
+                            .listRowBackground(Color.clear).listRowSeparator(.hidden)
+                        SkydownBrandActionButton(title: "Erneut versuchen", systemImage: "arrow.clockwise",
+                            accent: AppColors.accent(for: scheme), colorScheme: scheme, role: .muted,
+                            isEnabled: !store.busy, expandToFullWidth: false) {
+                            Task { if store.ready && store.profile != nil { await store.refreshInbox() } else { await store.load() } }
+                        }
+                        .listRowBackground(Color.clear).listRowSeparator(.hidden)
                     }
                 }
                 // A confirmed realtime inbox implies an allowed account (rules), so rows may precede the profile.

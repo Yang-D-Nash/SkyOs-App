@@ -17,11 +17,14 @@ const kotlinHero = between(kotlin, 'private fun CartOverviewCard(', 'private fun
 assert(swiftHero.includes('SkydownCinemaHorizon(colorScheme: colorScheme, world: .shop)') &&
   kotlinHero.includes('SkydownCinemaHorizon(world = SkydownAtmosphereWorld.Shop)'));
 assert(swiftHero.includes('AppTypography.cinemaEditorialTitle') && kotlinHero.includes('SkydownCinemaEditorialTextStyle'));
-assert(swiftHero.includes('ViewThatFits(in: .horizontal)') && swiftHero.includes('statusBadges') &&
+// Premium-Audit 04.12.: one quiet status line instead of framed pills; no decorative bag target.
+assert(swiftHero.includes('Text(statusLine)') && swiftHero.includes('.lineLimit(1)') && !swiftHero.includes('CartBadge(') &&
   !swiftHero.includes('.overlay(alignment:'), 'Opening status must occupy layout, not overlay body copy');
-assert(kotlinHero.includes('FlowRow('), 'Opening status wraps at actual available width');
+assert(kotlinHero.includes('statusParts.joinToString(" · ")') && kotlinHero.includes('maxLines = 1') && !kotlinHero.includes('CartInfoPill('),
+  'Opening status is one quiet line');
+assert(!swiftHero.includes('bag.fill') && !kotlinHero.includes('ShoppingBag'), 'No decorative bag in the opening');
 for (const source of [swiftHero, kotlinHero]) {
-  assert(source.includes('cart.scene.opening') && source.includes('SkydownActionTokens.minimumTarget'));
+  assert(source.includes('cart.scene.opening'));
   assert(!/repeatForever|infiniteRepeatable|httpsCallable|Firestore/.test(source));
 }
 assert(swift.includes('SkydownAtmosphereBackdrop(colorScheme: colorScheme, world: .shop)') &&
@@ -47,4 +50,4 @@ for (const [path, titleRole, captionRole] of [
   assert(feedback.includes(titleRole) && feedback.includes(captionRole));
   assert(feedback.includes('confirmationPolicy') && feedback.includes('allowsAnimation'));
 }
-console.log('Cart visual continuity: world opening, non-overlapping/wrapping status, adaptive variant lines, bounded quantity controls and readable post-add feedback. Source evidence only.');
+console.log('Cart visual continuity: world opening, one quiet status line, adaptive variant lines, bounded quantity controls and readable post-add feedback. Source evidence only.');

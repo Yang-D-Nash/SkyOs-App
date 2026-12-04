@@ -34,15 +34,18 @@ import androidx.compose.ui.unit.dp
 
 internal object MerchBuyerChoiceTokens {
     const val minimumWidth = 96f
+    /** Lange Farbnamen bekommen breitere Spalten statt Umbruch (wie iOS). */
+    const val wideMinimumWidth = 160f
+    const val wideOptionCharacters = 6
     const val minimumHeight = 48f
     const val radius = 12f
     const val gap = 8f
     const val inset = 10f
     const val iconSize = 16f
     const val selectedTint = 0.16f
-    const val idleTint = 0.04f
+    const val idleTint = 0.08f
     const val selectedBorder = 0.60f
-    const val idleBorder = 0.12f
+    const val idleBorder = 0f // Ruhezustand ohne Rahmen; Auswahl zeigt die Kontur.
     const val duration = 0.16f
 }
 
@@ -67,6 +70,8 @@ internal fun MerchBuyerChoiceButton(title: String, option: String, selected: Boo
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(MerchBuyerChoiceTokens.gap.dp, Alignment.CenterHorizontally)) {
         Text(option, style = MaterialTheme.typography.labelLarge, color = colors.onSurface,
+            maxLines = if (androidx.compose.ui.platform.LocalDensity.current.fontScale >= 1.5f) 3 else 1,
+            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f, fill = false).clearAndSetSemantics {})
         if (selected) Icon(Icons.Default.Check, contentDescription = null, tint = colors.onSurface,
             modifier = Modifier.size(MerchBuyerChoiceTokens.iconSize.dp))

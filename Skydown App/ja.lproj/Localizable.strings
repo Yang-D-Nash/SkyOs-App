@@ -225,7 +225,7 @@
 "auth.ai.login.title_staff" = "スタッフアクセス";
 "auth.cart.login.cta" = "アカウントで続行";
 "auth.cart.login.subtitle" = "サインインしてこのカートを確保し、必要に応じて注文を完了してください。";
-"auth.cart.login.title" = "チェックする準備ができました";
+"auth.cart.login.title" = "カートを保存";
 "auth.cart.readiness.detail_unsigned" = "サインインして、チェックアウトと注文の更新をプロフィールに合わせます。";
 "auth.cart.readiness.missing_account" = "アカウントの作成";
 "auth.continue_with_account" = "アカウントで続行";
@@ -355,7 +355,7 @@
 "profile.settings" = "設定";
 "profile.support_contact" = "サポート問い合わせ先";
 "profile.trust.subtitle" = "サポート、プライバシー、アカウント管理を1か所で。";
-"profile.trust.title" = "信託口座";
+"profile.trust.title" = "ヘルプとアカウント";
 "profile.upload_image" = "画像をアップロード";
 "settings.account_actions" = "アカウント操作";
 "settings.account_management.subtitle" = "アカウント、可視性、サポートが一箇所に。";
@@ -408,8 +408,8 @@
 "settings.ai_control.manus_byos_on" = "マヌスのBYOS";
 "settings.ai_control.subtitle" = "ボット、エージェント、オートメーションを一元管理。";
 "settings.ai_control.title" = "AIコントロール";
-"settings.ai_control.workflow_open" = "ワークフロー・オープン";
-"settings.ai_control.workflow_ready" = "ワークフローに対応";
+"settings.ai_control.workflow_open" = "ワークフロー未設定";
+"settings.ai_control.workflow_ready" = "ワークフロー準備完了";
 "settings.ai_plan.current_quota_plan_prefix" = "現在の割当計画";
 "settings.ai_plan.subtitle" = "クリエイターとスタジオは、App Store経由でアカウント同期が可能です。";
 "settings.ai_plan.title" = "AIプラン";
@@ -917,9 +917,9 @@
 "settings.command.vault" = "Vault";
 "settings.command_layer.title" = "Command Layer";
 "settings.experience_layer.title" = "Experience Layer";
-"settings.root.command" = "Command";
-"settings.root.personal" = "Personal";
-"settings.root.studio" = "Studio";
+"settings.root.command" = "管理";
+"settings.root.personal" = "アカウント";
+"settings.root.studio" = "ツール";
 "tasks.action.complete" = "Complete";
 "tasks.action.open" = "Open";
 
@@ -1556,3 +1556,7 @@
 "ai.dictation.unavailable.title" = "音声入力を利用できません";
 "ai.dictation.denied.message" = "メッセージを音声入力するには、設定でマイクと音声認識を許可してください。";
 "ai.dictation.unavailable.message" = "現在、音声認識を利用できません。しばらくしてからもう一度お試しください。";
+"ai.thread.followup.placeholder" = "何をしたいですか？";
+"cart.selection.empty.title" = "カートは空です。";
+"cart.selection.empty.body" = "ショップで商品を選んでから、ここに戻って購入手続きを進めてください。";
+"cart.selection.title" = "選択内容";

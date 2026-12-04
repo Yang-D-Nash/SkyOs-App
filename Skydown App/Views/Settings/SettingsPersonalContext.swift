@@ -26,16 +26,12 @@ struct SettingsPersonalContextHeader: View {
     let colorScheme: ColorScheme
 
     var body: some View {
-        HStack(alignment: .top, spacing: SkydownLayout.stackSpacingCompact) {
-            Image(systemName: selection.symbol).font(.system(size: 21, weight: .medium))
-                .foregroundStyle(AppColors.accent(for: colorScheme)).accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 4) {
-                Text(selection.title).font(AppTypography.sectionTitle)
-                    .foregroundStyle(AppColors.text(for: colorScheme)).accessibilityAddTraits(.isHeader)
-                Text(selection.context).font(AppTypography.bodyCaption)
-                    .foregroundStyle(AppColors.secondaryText(for: colorScheme))
-            }.fixedSize(horizontal: false, vertical: true)
-        }
+        // Der Reiter darüber nennt den Bereich schon; hier nur noch der Kontextsatz (vorher dreifacher Titel, Audit 04.12.).
+        Text(selection.context).font(AppTypography.bodyCaption)
+            .foregroundStyle(AppColors.secondaryText(for: colorScheme))
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityLabel("\(selection.title). \(selection.context)")
+            .accessibilityAddTraits(.isHeader)
         .padding(.vertical, SkydownLayout.stackSpacingMicro)
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityIdentifier("settings.personal.context")

@@ -58,6 +58,8 @@ internal object HomeOpeningSceneTokens {
     const val brandSpacing = 12f
     const val contentSpacing = 12f
     const val headlineMinimum = 30f
+    /** Wie iOS topBleed: Statusleiste + obere Leiste ≈ 116 dp; mehr zoomt das Querformatfoto unnötig. */
+    const val topBleedDp = 120
     const val headlineMaximum = 60f
     const val headlineWidthScale = 0.15f
 }
@@ -95,7 +97,7 @@ internal fun HomeOpeningScene(
         BoxWithConstraints(Modifier.fillMaxWidth().graphicsLayer { alpha = posterAlpha }.then(workModifier)) {
             val headline = (maxWidth.value * HomeOpeningSceneTokens.headlineWidthScale)
                 .coerceIn(HomeOpeningSceneTokens.headlineMinimum, HomeOpeningSceneTokens.headlineMaximum)
-            HomeCinemaBackdrop(imageUrl, Modifier.matchParentSize().homeDissolve(), pressed = pressed) {
+            HomeCinemaBackdrop(imageUrl, Modifier.matchParentSize().homeTopBleed().homeDissolve(), pressed = pressed) {
                 if (HomeRivePilotEnabled) HomeRiveLightWorld(pressed, Modifier.matchParentSize())
             }
             // SKYDOWN Deep: camera viewfinder over the opening photograph.

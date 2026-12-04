@@ -4,6 +4,7 @@ import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -85,7 +86,7 @@ fun ShopLandingCuratedModule(featuredItem: MerchandiseItem?, editorialPicks: Lis
                         verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingNano)) {
                         ShopEditorialArtwork(urlString = item.customImageOverride.takeIf { it.isNotBlank() }
                             ?: item.imageUrls.firstOrNull().orEmpty(),
-                            modifier = Modifier.fillMaxWidth().height(ShopCollectionSceneTokens.thumbnailHeight))
+                            modifier = Modifier.fillMaxWidth().aspectRatio(1f))
                         Text(item.name, style = SkydownListTitleTextStyle, color = scheme.skydownText())
                     }
                 }

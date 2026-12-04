@@ -35,7 +35,8 @@ assert(footerMatch && footerOffset > shop.indexOf('Modifier.weight(1f).verticalS
   'Android purchase bar is a sibling, not part of scrolling detail content');
 assert((shop.match(/onAddToCart\(selectedSize/g) || []).length === 1 &&
   !purchaseBar.includes('onAddToCart(') && purchaseBar.includes('BrandActionButton(actionTitle, onAdd,'), 'One existing guarded cart-add callback, not a second purchase path');
-assert(purchaseBar.includes('priceKnown') && purchaseBar.includes('shop_detail_price_after_selection') &&
+// Ohne Preis nennt der Hero den Hinweis; die Kaufleiste zeigt dann keine Gesamt-Spalte (04.12.).
+assert(purchaseBar.includes('if (priceKnown) priceContent()') && shop.includes('else stringResource(R.string.shop_detail_price_after_selection)') &&
   detail.includes('price: hasResolvedPrice ? selectedUnitPrice : nil') &&
   detail.includes('(item.variants.isEmpty || previewVariant != nil)'), 'Unknown selection must not be quoted as an exact price; preview price is independent of checkout availability');
 for (const [path, cartLink] of [[ios + 'Views/Shop/MerchCartAddFeedback.swift', 'onGoToCart'],

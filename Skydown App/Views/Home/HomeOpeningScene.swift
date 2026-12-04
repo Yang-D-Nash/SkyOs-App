@@ -3,6 +3,9 @@ import SwiftUI
 /// Native implementation of the approved photographic "Filmischer Eintritt".
 enum HomeOpeningSceneTokens {
     static let photoHeight: CGFloat = 580
+    /// Höhe, um die das Foto unter Statusleiste und obere Leiste reicht (iPhone mit Dynamic Island ≈ 116 pt). Mehr
+    /// zoomt das Querformatfoto unnötig auf und schneidet Gesichter ab.
+    static let topBleed: CGFloat = 120
     static let accessiblePhotoHeight: CGFloat = 320
     static let sceneWidthScale: CGFloat = 1.5
     static let readingInset: CGFloat = 56
@@ -104,7 +107,14 @@ struct HomeOpeningScene<Actions: View>: View {
         .foregroundStyle(Color.white)
         .contentShape(Rectangle())
         // Keine Kante: das Foto löst sich nach unten in den gemeinsamen Hintergrund auf, statt auf einer eigenen Fläche zu enden.
-        .background { HomeCinemaBackdrop(imageURL: imageURL).mask(HomeOpeningSceneTokens.dissolveMask) }
+        // Premium-Audit 04.12.: Das Foto läuft unter die obere Leiste (wie Apple Music/Netflix) statt unter einem flachen
+        // Farbband zu beginnen; Text und Aktionen bleiben im sicheren Bereich. Android: HomeOpeningScene.kt.
+        .background {
+            // Feste Überlappung nach oben: In der Lazy-Liste kommt ignoresSafeArea nicht an; der Überstand außerhalb
+            // des Bildschirms wird vom ScrollView abgeschnitten und zeigt beim Herunterziehen weiter Foto statt Fläche.
+            HomeCinemaBackdrop(imageURL: imageURL).mask(HomeOpeningSceneTokens.dissolveMask)
+                .padding(.top, -HomeOpeningSceneTokens.topBleed)
+        }
         // SKYDOWN Deep: camera viewfinder over the opening photograph.
         .overlay { SkydownCameraHUD() }
     }

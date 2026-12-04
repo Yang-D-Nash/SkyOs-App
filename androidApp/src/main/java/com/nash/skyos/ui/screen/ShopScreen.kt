@@ -10,11 +10,9 @@ import com.nash.skyos.ui.component.MerchSizeGuideCard
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -33,7 +31,6 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.Role
@@ -67,8 +64,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
@@ -923,17 +918,6 @@ private fun MerchandiseDetailSheet(
             }
         }
     }
-    val optionSummary = remember(sizeOptions, colorOptions) {
-        buildString {
-            append(sizeOptions.size)
-            append(" Größen")
-            if (colorOptions.isNotEmpty()) {
-                append(" • ")
-                append(colorOptions.size)
-                append(" Farben")
-            }
-        }
-    }
     val publishedForSale = item.available && item.availableForSale && !item.isArchived
     val quantityValid = quantity in 1..10
     val isCurrentSession = {
@@ -945,22 +929,6 @@ private fun MerchandiseDetailSheet(
     val canAddToCart = publishedForSale && selectedVariantForSale && canCheckout && isCurrentSession() && quantityValid &&
         selectedSize.isNotBlank() && sizeOptions.contains(selectedSize) && validPriceSelection &&
         (colorOptions.isEmpty() || colorOptions.any { it.equals(selectedColor, ignoreCase = true) })
-    val readinessTitle = when {
-        canAddToCart -> stringResource(R.string.shop_detail_readiness_ready)
-        accountID == null -> stringResource(R.string.shop_detail_readiness_login)
-        !isStoreOpen -> stringResource(R.string.shop_detail_readiness_store_paused)
-        !publishedForSale -> stringResource(R.string.shop_detail_readiness_not_live)
-        resolvedVariant != null && !selectedVariantForSale -> stringResource(R.string.shop_detail_readiness_variant_unavailable)
-        else -> stringResource(R.string.shop_detail_readiness_check_selection)
-    }
-    val readinessDetail = when {
-        canAddToCart -> stringResource(R.string.shop_detail_readiness_detail_ready)
-        accountID == null -> stringResource(R.string.shop_detail_readiness_detail_login_required)
-        !isStoreOpen -> stringResource(R.string.shop_detail_readiness_detail_store_paused)
-        !publishedForSale -> stringResource(R.string.shop_detail_readiness_detail_not_live)
-        resolvedVariant != null && !selectedVariantForSale -> stringResource(R.string.shop_detail_readiness_detail_variant_unavailable)
-        else -> stringResource(R.string.shop_detail_readiness_detail_check_selection)
-    }
     val addToCartLabel = stringResource(when {
         accountID == null -> R.string.auth_sign_in
         !isStoreOpen -> R.string.shop_detail_readiness_store_paused
@@ -1063,69 +1031,6 @@ private fun MerchandiseDetailSheet(
 
                         item.sizeGuide?.let { MerchSizeGuideCard(it) }
 
-                        BoxWithConstraints {
-                            val wideCards = maxWidth >= 520.dp
-                            if (wideCards) {
-                                Row(horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingCompact)) {
-                                    MerchDetailSignalCard(
-                                        title = readinessTitle,
-                                        detail = readinessDetail,
-                                        accent = MaterialTheme.colorScheme.primary,
-                                        modifier = Modifier.weight(1f),
-                                    )
-                                    MerchDetailSignalCard(
-                                        title = selectionSummary,
-                                        detail = optionSummary,
-                                        accent = MaterialTheme.colorScheme.tertiary,
-                                        modifier = Modifier.weight(1f),
-                                    )
-                                    MerchDetailSignalCard(
-                                        title = if (isStoreOpen) {
-                                            stringResource(R.string.shop_detail_signal_checkout_in_app)
-                                        } else {
-                                            stringResource(R.string.shop_detail_signal_store_flow)
-                                        },
-                                        detail = if (isStoreOpen) {
-                                            stringResource(R.string.shop_detail_signal_checkout_detail_open)
-                                        } else {
-                                            stringResource(R.string.shop_detail_signal_checkout_detail_paused)
-                                        },
-                                        accent = MaterialTheme.colorScheme.secondary,
-                                        modifier = Modifier.weight(1f),
-                                    )
-                                }
-                            } else {
-                                Column(verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingCompact)) {
-                                    MerchDetailSignalCard(
-                                        title = readinessTitle,
-                                        detail = readinessDetail,
-                                        accent = MaterialTheme.colorScheme.primary,
-                                        modifier = Modifier.fillMaxWidth(),
-                                    )
-                                    MerchDetailSignalCard(
-                                        title = selectionSummary,
-                                        detail = optionSummary,
-                                        accent = MaterialTheme.colorScheme.tertiary,
-                                        modifier = Modifier.fillMaxWidth(),
-                                    )
-                                    MerchDetailSignalCard(
-                                        title = if (isStoreOpen) {
-                                            stringResource(R.string.shop_detail_signal_checkout_in_app)
-                                        } else {
-                                            stringResource(R.string.shop_detail_signal_store_flow)
-                                        },
-                                        detail = if (isStoreOpen) {
-                                            stringResource(R.string.shop_detail_signal_checkout_detail_open)
-                                        } else {
-                                            stringResource(R.string.shop_detail_signal_checkout_detail_paused)
-                                        },
-                                        accent = MaterialTheme.colorScheme.secondary,
-                                        modifier = Modifier.fillMaxWidth(),
-                                    )
-                                }
-                            }
-                        }
-
                         Row(
                             modifier = Modifier.horizontalScroll(rememberScrollState()),
                             horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingMicro),
@@ -1144,20 +1049,6 @@ private fun MerchandiseDetailSheet(
                                     isActive = true,
                                 )
                             }
-                            ShopBadge(
-                                text = if (publishedForSale) {
-                                    stringResource(R.string.shop_detail_badge_available)
-                                } else {
-                                    stringResource(R.string.shop_detail_badge_pause)
-                                },
-                                icon = if (publishedForSale) Icons.Default.CheckCircle else Icons.Default.Sync,
-                                isActive = publishedForSale,
-                            )
-                            ShopBadge(
-                                text = stringResource(R.string.shop_detail_badge_product_view),
-                                icon = Icons.Default.ShoppingBag,
-                                isActive = false,
-                            )
                         }
 
                         BrandActionButton(
@@ -1175,13 +1066,7 @@ private fun MerchandiseDetailSheet(
                         )
                         }
 
-                        if (!isStoreOpen) {
-                            Text(
-                                text = stringResource(R.string.shop_detail_store_closed_body),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.72f),
-                            )
-                        }
+                        // Konto-, Pause- und Variantenhinweise stehen nur in der Kaufleiste (wie iOS).
 
 
                     }
@@ -1226,79 +1111,16 @@ private fun MerchandiseDetailSheet(
 }
 
 @Composable
-private fun MerchDetailSignalCard(
-    title: String,
-    detail: String,
-    accent: Color,
-    modifier: Modifier = Modifier,
-) {
-    Column(
-        modifier = modifier
-            .clip(RoundedCornerShape(SkydownUiTokens.cardCornerRadius))
-            .background(
-                Brush.linearGradient(
-                    colors = listOf(
-                        accent.copy(alpha = 0.14f),
-                        MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.58f),
-                    ),
-                ),
-            )
-            .padding(horizontal = 16.dp, vertical = 14.dp),
-        verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingMicro),
-    ) {
-        Text(
-            text = title,
-            style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.onSurface,
-            fontWeight = FontWeight.Bold,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-        )
-        Text(
-            text = detail,
-            style = MaterialTheme.typography.bodySmall,
-            color = accent.copy(alpha = 0.90f),
-            maxLines = 3,
-            overflow = TextOverflow.Ellipsis,
-        )
-    }
-}
-
-@Composable
 private fun MerchDetailTrustModule(
     availability: String,
     shipping: String,
     support: String,
 ) {
-    val shape = RoundedCornerShape(SkydownUiTokens.denseRadius)
+    // Ohne Box und Zweit-Titel: Der Schalter „Kaufhinweise“ ist bereits die Überschrift (wie iOS).
     Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(shape)
-            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.56f))
-            .border(
-                width = 1.dp,
-                color = MaterialTheme.colorScheme.tertiary.copy(alpha = 0.14f),
-                shape = shape,
-            )
-            .padding(horizontal = 12.dp, vertical = 10.dp),
+        modifier = Modifier.fillMaxWidth().padding(top = SkydownUiTokens.stackSpacingMicro),
         verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingMicro),
     ) {
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingMicro),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            ShopBadge(
-                text = stringResource(R.string.shop_detail_trust_badge),
-                icon = Icons.Default.CheckCircle,
-                isActive = true,
-            )
-            Text(
-                text = stringResource(R.string.shop_detail_trust_title),
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.SemiBold,
-            )
-        }
         TrustRow(availability)
         TrustRow(shipping)
         TrustRow(support)
@@ -1321,8 +1143,8 @@ private fun TrustRow(text: String) {
         )
         Text(
             text = text,
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.74f),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
 }

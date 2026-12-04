@@ -29,6 +29,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.selected
@@ -92,14 +93,10 @@ fun SettingsPersonalMenu(selection: SettingsPersonalArea, contextKey: Long, onSe
 
 @Composable
 fun SettingsPersonalContextHeader(selection: SettingsPersonalArea) {
-    Row(Modifier.fillMaxWidth().padding(vertical = SkydownUiTokens.stackSpacingMicro).testTag("settings.personal.context"),
-        horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingCompact)) {
-        Icon(selection.icon, null, Modifier.size(21.dp), tint = MaterialTheme.colorScheme.primary)
-        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(stringResource(selection.titleResource), style = SkydownSectionTitleTextStyle,
-                modifier = Modifier.semantics { heading() })
-            Text(stringResource(selection.contextResource), style = SkydownBodyCaptionTextStyle,
-                color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-    }
+    // Der Reiter darüber nennt den Bereich schon; hier nur der Kontextsatz (iOS gleich, Audit 04.12.).
+    val title = stringResource(selection.titleResource)
+    val context = stringResource(selection.contextResource)
+    Text(context, style = SkydownBodyCaptionTextStyle, color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.fillMaxWidth().padding(vertical = SkydownUiTokens.stackSpacingMicro).testTag("settings.personal.context")
+            .semantics { heading(); contentDescription = "$title. $context" })
 }

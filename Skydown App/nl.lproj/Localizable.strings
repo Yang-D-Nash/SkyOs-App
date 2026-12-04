@@ -225,7 +225,7 @@
 "auth.ai.login.title_staff" = "Toegang personeel";
 "auth.cart.login.cta" = "Doorgaan met account";
 "auth.cart.login.subtitle" = "Log in om deze winkelwagen te beveiligen en voltooi je bestelling wanneer het goed voelt.";
-"auth.cart.login.title" = "Klaar om uit te checken";
+"auth.cart.login.title" = "Bewaar je winkelwagen";
 "auth.cart.readiness.detail_unsigned" = "Meld je aan om afrekenen en bestelupdates af te stemmen op je profiel.";
 "auth.cart.readiness.missing_account" = "Account nodig";
 "auth.continue_with_account" = "Doorgaan met account";
@@ -355,7 +355,7 @@
 "profile.settings" = "Instellingen";
 "profile.support_contact" = "Contact opnemen met ondersteuning";
 "profile.trust.subtitle" = "Ondersteuning, privacy en accountbeheer op één plek.";
-"profile.trust.title" = "Vertrouwen / Rekening";
+"profile.trust.title" = "Hulp en account";
 "profile.upload_image" = "Afbeelding uploaden";
 "settings.account_actions" = "Accountacties";
 "settings.account_management.subtitle" = "Account, zichtbaarheid en ondersteuning op één plek.";
@@ -408,8 +408,8 @@
 "settings.ai_control.manus_byos_on" = "Manus BYOS op";
 "settings.ai_control.subtitle" = "Beheer bot, agent en automatisering op één plek.";
 "settings.ai_control.title" = "AI-besturing";
-"settings.ai_control.workflow_open" = "Workflow open";
-"settings.ai_control.workflow_ready" = "Klaar voor workflow";
+"settings.ai_control.workflow_open" = "Workflow nog instellen";
+"settings.ai_control.workflow_ready" = "Workflow klaar";
 "settings.ai_plan.current_quota_plan_prefix" = "Huidig quotumplan";
 "settings.ai_plan.subtitle" = "Creator en Studio via App Store met accountsynchronisatie.";
 "settings.ai_plan.title" = "AI-plan";
@@ -917,9 +917,9 @@
 "settings.command.vault" = "Vault";
 "settings.command_layer.title" = "Command Layer";
 "settings.experience_layer.title" = "Experience Layer";
-"settings.root.command" = "Command";
-"settings.root.personal" = "Personal";
-"settings.root.studio" = "Studio";
+"settings.root.command" = "Beheer";
+"settings.root.personal" = "Account";
+"settings.root.studio" = "Tools";
 "tasks.action.complete" = "Complete";
 "tasks.action.open" = "Open";
 
@@ -1556,3 +1556,7 @@
 "ai.dictation.unavailable.title" = "Dicteren niet beschikbaar";
 "ai.dictation.denied.message" = "Sta microfoon en spraakherkenning toe in Instellingen om berichten te dicteren.";
 "ai.dictation.unavailable.message" = "Spraakherkenning is nu niet beschikbaar. Probeer het zo opnieuw.";
+"ai.thread.followup.placeholder" = "Wat wil je doen?";
+"cart.selection.empty.title" = "Je winkelwagen is leeg.";
+"cart.selection.empty.body" = "Kies een artikel in de shop en kom daarna hier terug om af te rekenen.";
+"cart.selection.title" = "Je selectie";

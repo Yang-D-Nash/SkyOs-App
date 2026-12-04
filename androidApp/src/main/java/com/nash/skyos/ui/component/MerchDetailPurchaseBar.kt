@@ -18,6 +18,7 @@ import androidx.compose.material.icons.filled.ShoppingBag
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
@@ -56,25 +57,25 @@ internal fun MerchDetailPurchaseBar(
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(stringResource(R.string.shop_selection_title), style = SkydownBodyCaptionTextStyle,
                         color = scheme.onSurfaceVariant)
-                    Text(selection, style = SkydownListTitleTextStyle)
+                    Text(selection, style = SkydownListTitleTextStyle, maxLines = if (largeText) Int.MAX_VALUE else 1,
+                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                     if (priceKnown) Text("$quantity × $unitPrice", style = SkydownListMetaTextStyle,
                         color = scheme.onSurfaceVariant)
                 }
             }
+            // Ohne Preis steht der Hinweis schon unter dem Titel – keine zweite Gesamt-Spalte (wie iOS).
             val priceContent: @Composable () -> Unit = {
-                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp), horizontalAlignment = Alignment.End) {
                     Text(stringResource(R.string.order_total), style = SkydownBodyCaptionTextStyle,
                         color = scheme.onSurfaceVariant)
-                    if (priceKnown) {
-                        Text(totalPrice, style = SkydownPrimaryActionTextStyle, color = scheme.primary)
-                    } else Text(stringResource(R.string.shop_detail_price_after_selection),
-                        style = SkydownBodyCaptionTextStyle, color = scheme.onSurfaceVariant)
+                    Text(totalPrice, style = SkydownPrimaryActionTextStyle, color = scheme.primary)
                 }
             }
-            if (largeText) Column(verticalArrangement = Arrangement.spacedBy(8.dp)) { selectionContent(); priceContent() }
-            else Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            if (largeText) Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                selectionContent(); if (priceKnown) priceContent()
+            } else Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Column(Modifier.weight(1f)) { selectionContent() }
-                Column(Modifier.weight(1f)) { priceContent() }
+                if (priceKnown) priceContent()
             }
             MerchCartAddFeedback(state, onContinueShopping, onGoToCart)
             if (state != MerchCartAddState.Added) {

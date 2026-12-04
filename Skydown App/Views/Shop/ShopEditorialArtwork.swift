@@ -26,7 +26,9 @@ struct ShopEditorialArtwork: View {
                     AsyncImage(url: url) { phase in
                         switch phase {
                         case .success(let image):
-                            image.resizable().scaledToFit().padding(8)
+                            // Foto füllt die Fläche als ein abgerundeter Print – keine Bühne als zweiter Rahmen.
+                            image.resizable().scaledToFit()
+                                .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.denseRadius, style: .continuous))
                         case .empty:
                             if reduceMotion {
                                 Image(systemName: "hourglass").foregroundStyle(AppColors.secondaryText(for: colorScheme))

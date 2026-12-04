@@ -34,7 +34,9 @@ const kotlinNotice = read(android + 'ui/component/DirectChatNotice.kt');
 assert(!/lineLimit|maxLines|TextOverflow/.test(swiftNotice + kotlinNotice), 'Recoverable errors must not silently truncate their explanation');
 assert(kotlinNotice.includes('heightIn(max = 160.dp).verticalScroll') &&
   kotlinNotice.includes('heightIn(max = 360.dp).verticalScroll') &&
-  kotlinNotice.indexOf('Details anzeigen') < kotlinNotice.indexOf('Text(message'), 'Long Android errors retain a bounded body and accessible full-detail action');
+  // Premium-Audit 04.12.: Details folgt der Meldung in Lesereihenfolge; Ladefehler tragen einen eigenen Titel.
+  kotlinNotice.includes('Details anzeigen') && kotlinNotice.includes('loadFailure') && swiftNotice.includes('loadFailure') &&
+  !/RoundedCornerShape|BorderStroke/.test(kotlinNotice) && !swiftNotice.includes('.stroke('), 'Long Android errors retain a bounded body and accessible full-detail action without a framed box');
 const swiftSupport = read(ios + 'Views/Chat/SupportOperationFeedback.swift');
 const kotlinSupport = read(android + 'ui/component/SupportOperationFeedback.kt');
 assert(swiftSupport.includes('else if let error') && kotlinSupport.includes('else if (error != null)') &&

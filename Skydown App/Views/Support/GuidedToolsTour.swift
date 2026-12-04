@@ -17,6 +17,8 @@ final class GuidedToolsTour: ObservableObject {
 
 /// SKYDOWN Deep: kantenlos – kein Kasten, Text liegt auf der Welt; Fortschritt als federnder Lichtstrich.
 struct GuidedToolsCoach: View {
+    /// Mit KI-Zugang liegt der Einstieg im Hilfe-Menü des Chats; hier nur noch die laufende Übung.
+    var showsEntry = true
     @ObservedObject private var tour = GuidedToolsTour.shared
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -77,7 +79,7 @@ struct GuidedToolsCoach: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .animation(reduceMotion ? nil : .spring(response: 0.42, dampingFraction: 0.86), value: tour.step)
             .accessibilityIdentifier("tour.coach")
-        } else {
+        } else if showsEntry {
             // Premium-Audit 04.12.: ruhiger Textlink statt dunklem Kasten – liegt kantenlos auf der Welt.
             Button { tour.start() } label: {
                 Label("Den KI-Chat üben", systemImage: "questionmark.circle")

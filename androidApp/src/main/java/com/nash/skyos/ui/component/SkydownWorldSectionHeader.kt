@@ -60,6 +60,7 @@ internal object SkydownWorldHeaderTokens {
 fun SkydownWorldSectionHeader(section: String, title: String, message: String,
     world: SkydownAtmosphereWorld, modifier: Modifier = Modifier, titleTestTag: String? = null,
     role: SkydownWorldHeaderRole = SkydownWorldHeaderRole.Editorial,
+    flush: Boolean = false,
     content: (@Composable ColumnScope.() -> Unit)? = null) {
     val scheme = MaterialTheme.colorScheme
     val dark = scheme.skydownIsDarkPalette()
@@ -88,7 +89,9 @@ fun SkydownWorldSectionHeader(section: String, title: String, message: String,
                 center = center,
             )
         }
-        .padding((if (workspace) SkydownWorldHeaderTokens.workspacePadding else SkydownWorldHeaderTokens.padding).dp),
+        // flush = keine eigene Seitenkante: Text bündig mit dem Inhalt darunter (Einstellungen, wie iOS).
+        .padding(horizontal = if (flush) 0.dp else (if (workspace) SkydownWorldHeaderTokens.workspacePadding else SkydownWorldHeaderTokens.padding).dp,
+            vertical = (if (workspace) SkydownWorldHeaderTokens.workspacePadding else SkydownWorldHeaderTokens.padding).dp),
         verticalArrangement = Arrangement.spacedBy(spacing.dp, Alignment.Bottom)) {
         Row(verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(SkydownWorldHeaderTokens.eyebrowSpacing.dp)) {

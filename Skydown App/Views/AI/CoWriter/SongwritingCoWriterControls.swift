@@ -80,18 +80,11 @@ struct CoWriterMaterialSection: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingLoft) {
-            HStack(spacing: SkydownLayout.stackSpacingSnug) {
-                PhotosPicker(selection: $photoItems, maxSelectionCount: SongwritingCoWriterViewModel.maxImages,
-                             matching: .any(of: [.images, .videos])) {
-                    pill("Foto oder Video", systemImage: "photo.on.rectangle")
-                }
-                .buttonStyle(SkydownTactileButtonStyle())
-                Button { importsAudio = true } label: { pill("Sprachmemo", systemImage: "waveform") }
-                    .buttonStyle(SkydownTactileButtonStyle())
-                Button { withAnimation(.snappy) { showsNotes.toggle() } } label: {
-                    pill("Notizen", systemImage: showsNotes ? "note.text.badge.plus" : "note.text")
-                }
-                .buttonStyle(SkydownTactileButtonStyle())
+            // Premium-Audit 04.12.: nie „Foto o…“/„Sprac…“ – volle Namen, sonst kurze, sonst untereinander.
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: SkydownLayout.stackSpacingSnug) { materialActions(short: false) }
+                HStack(spacing: SkydownLayout.stackSpacingSnug) { materialActions(short: true) }
+                VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingSnug) { materialActions(short: false) }
             }
             .disabled(model.isBusy)
 
@@ -142,10 +135,27 @@ struct CoWriterMaterialSection: View {
         }
     }
 
+    @ViewBuilder
+    private func materialActions(short: Bool) -> some View {
+        PhotosPicker(selection: $photoItems, maxSelectionCount: SongwritingCoWriterViewModel.maxImages,
+                     matching: .any(of: [.images, .videos])) {
+            pill(short ? "Medien" : "Foto oder Video", systemImage: "photo.on.rectangle")
+        }
+        .buttonStyle(SkydownTactileButtonStyle())
+        .accessibilityLabel("Foto oder Video")
+        Button { importsAudio = true } label: { pill(short ? "Memo" : "Sprachmemo", systemImage: "waveform") }
+            .buttonStyle(SkydownTactileButtonStyle())
+            .accessibilityLabel("Sprachmemo")
+        Button { withAnimation(.snappy) { showsNotes.toggle() } } label: {
+            pill("Notizen", systemImage: showsNotes ? "note.text.badge.plus" : "note.text")
+        }
+        .buttonStyle(SkydownTactileButtonStyle())
+    }
+
     private func pill(_ title: String, systemImage: String) -> some View {
         Label(title, systemImage: systemImage)
             .font(.subheadline.weight(.semibold))
-            .lineLimit(1)
+            .lineLimit(1).fixedSize()
             .padding(.horizontal, 14)
             .frame(minHeight: SkydownLayout.minimumTouchTarget)
             .foregroundStyle(AppColors.text(for: colorScheme))

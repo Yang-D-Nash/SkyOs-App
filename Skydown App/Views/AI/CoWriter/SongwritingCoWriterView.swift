@@ -57,8 +57,9 @@ struct SongwritingCoWriterView: View {
             .skydownNavigationChrome(colorScheme: colorScheme)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    SkydownToolbarActionButton(title: "Schließen", accent: AppColors.accent(for: colorScheme),
-                                               colorScheme: colorScheme, role: .muted, action: onClose)
+                    // Premium-Audit 04.12.: X statt abgeschnittenem „S…“ im runden Toolbar-Feld (wie Chats/Einstellungen).
+                    Button("Schließen", systemImage: "xmark", action: onClose)
+                        .labelStyle(.iconOnly).frame(minWidth: 44, minHeight: 44)
                 }
             }
             .skydownKeyboardDismissToolbar()

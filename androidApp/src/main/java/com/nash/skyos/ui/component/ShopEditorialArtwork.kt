@@ -3,7 +3,6 @@ package com.nash.skyos.ui.component
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -18,7 +17,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.unit.dp
 import coil3.compose.SubcomposeAsyncImage
 import com.nash.skyos.ui.theme.skydownSecondaryBackground
 import com.nash.skyos.ui.theme.skydownSecondaryText
@@ -41,7 +39,8 @@ fun ShopEditorialArtwork(urlString: String, modifier: Modifier = Modifier, blend
         } }
         if (image == null) Icon(Icons.Default.Checkroom, null, tint = scheme.skydownSecondaryText())
         else SubcomposeAsyncImage(model = image, contentDescription = null, contentScale = ContentScale.Fit,
-            modifier = Modifier.fillMaxSize().padding(8.dp),
+            // Foto füllt die Fläche als ein abgerundeter Print – keine Bühne als zweiter Rahmen (wie iOS).
+            modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(SkydownUiTokens.denseRadius)),
             loading = { Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 if (reduceMotion) Icon(Icons.Default.HourglassEmpty, null, tint = scheme.skydownSecondaryText())
                 else CircularProgressIndicator(Modifier.size(SkydownUiTokens.stateIconProgressSize),

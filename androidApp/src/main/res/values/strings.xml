@@ -185,7 +185,7 @@
     <string name="auth_merch_login_banner_title">Orders &amp; account</string>
     <string name="auth_merch_login_banner_subtitle">Follow shipments and keep purchase history in one calm view.</string>
     <string name="auth_merch_login_cta">Continue with account</string>
-    <string name="auth_cart_login_title">Ready to check out</string>
+    <string name="auth_cart_login_title">Save your cart</string>
     <string name="auth_cart_login_subtitle">Sign in to secure this cart and complete your order when it feels right.</string>
     <string name="auth_cart_login_cta">Continue with account</string>
     <string name="auth_ai_login_title">Keep your AI momentum</string>
@@ -250,7 +250,7 @@
     <string name="profile_history_latest_created">Latest created</string>
     <string name="profile_history_member_since">Member since</string>
     <string name="profile_history_current_plan">Current plan</string>
-    <string name="profile_trust_title">Trust / Account</string>
+    <string name="profile_trust_title">Help and account</string>
     <string name="profile_trust_subtitle">Support, privacy and account controls in one place.</string>
     <string name="profile_membership">Membership</string>
     <string name="profile_ai">AI</string>
@@ -1499,7 +1499,8 @@
     <string name="cart_checkout_paused_body">The merchandise store is currently paused. Your selection stays visible, but new orders unlock again once the store opens.</string>
     <string name="cart_checkout_paused_hint">Try again later or contact support in settings.</string>
     <string name="cart_selection_title">Your selection</string>
-    <string name="cart_selection_empty">No items in your cart yet. As soon as you add something, your selection appears here.</string>
+    <string name="cart_selection_empty_title">Your cart is empty.</string>
+    <string name="cart_selection_empty">Pick a piece in the shop, then come back here to check out.</string>
     <string name="cart_selection_review">Check quantities, sizes, and prices before submitting the order.</string>
     <string name="cart_contact_title">Contact details</string>
     <string name="cart_contact_subtitle">So we can reach you quickly about your order.</string>
@@ -1716,7 +1717,7 @@ Message:
     <string name="ai_feedback_copied">Response copied.</string>
     <string name="ai_feedback_share_opened">Share sheet opened.</string>
     <string name="ai_prompt_open">Open prompt</string>
-    <string name="ai_thread_followup_placeholder">Continue in this chat…</string>
+    <string name="ai_thread_followup_placeholder">What’s on your mind?</string>
     <string name="ai_thread_open_full_composer_a11y">Mode and details</string>
     <string name="ai_thread_send_a11y">Send</string>
     <string name="ai_generated_visual_cd">Generated visual</string>
@@ -2357,9 +2358,9 @@ Message:
     <string name="ai_hub_workflow_return_intelligence">Back to intelligence</string>
     <string name="ai_hub_workflow_automation_studio">Automation Studio</string>
     <string name="settings_experience_layer_title">Experience Layer</string>
-    <string name="settings_root_personal">My account</string>
-    <string name="settings_root_studio">My tools</string>
-    <string name="settings_root_command">Administration</string>
+    <string name="settings_root_personal">Account</string>
+    <string name="settings_root_studio">Tools</string>
+    <string name="settings_root_command">Admin</string>
     <string name="settings_studio_subtitle">Personal tools and the areas available to you.</string>
     <string name="settings_command_subtitle">Manage content, accounts and global app settings.</string>
     <string name="settings_command_layer_title">Command Layer</string>

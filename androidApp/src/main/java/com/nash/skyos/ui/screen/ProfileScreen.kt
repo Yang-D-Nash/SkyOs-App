@@ -84,7 +84,6 @@ import com.nash.skyos.ui.component.SkydownHeroRegistry
 import com.nash.skyos.ui.component.SkydownHeroScope
 import com.nash.skyos.ui.component.SkydownHeroSourceId
 import com.nash.skyos.ui.component.skydownHeroSource
-import com.nash.skyos.ui.component.SkydownCard
 import com.nash.skyos.ui.component.SkydownPremiumIconAction
 import com.nash.skyos.ui.component.SkydownPremiumStatePanel
 import com.nash.skyos.ui.component.SkydownFeedbackTone
@@ -264,31 +263,17 @@ fun ProfileScreen(
                         null
                     },
                     canToggleEditing = !uiState.isSavingProfile && !uiState.isUploadingAvatar && !uiState.isUploadingMedia,
-                    onPickGalleryImage = {
-                        pickerEpoch = com.nash.skyos.data.AppSessionStore.sessionGeneration.value
-                        imagePicker.launch(
-                            PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly),
-                        )
-                    },
-                )
-
-                ProfileQuickActionsCard(
-                    isEditing = uiState.isEditing,
-                    canEdit = uiState.canEditCurrentProfile,
-                    canTriggerPrimaryActions = uiState.canEditCurrentProfile
-                        && !uiState.isSavingProfile
-                        && !uiState.isUploadingAvatar
-                        && !uiState.isUploadingMedia,
-                    onToggleEdit = { viewModel.setEditing(!uiState.isEditing) },
                 )
 
                 if (uiState.isEditing && uiState.canEditCurrentProfile) {
-                    SkydownCard {
+                    // Premium-Audit 04.12.: Formular ohne Kartenrahmen, Felder liegen direkt auf der Bühne.
+                    Column(Modifier.fillMaxWidth().padding(top = 8.dp)) {
                         Column(verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingCompact)) {
                             Text(
                                 text = stringResource(R.string.profile_edit_title),
-                                style = MaterialTheme.typography.titleMedium,
+                                style = MaterialTheme.typography.titleLarge,
                                 fontWeight = FontWeight.SemiBold,
+                                modifier = Modifier.semantics { heading() },
                             )
 
                             SkydownPremiumTextField(
@@ -451,7 +436,6 @@ private fun ProfileHeroCard(
     onPickAvatar: () -> Unit,
     onDeleteAvatar: ((com.nash.skyos.ui.component.ProfileAvatarRemovalContext) -> Unit)?,
     canToggleEditing: Boolean,
-    onPickGalleryImage: () -> Unit,
 ) {
     val largeText = LocalDensity.current.fontScale >= 1.5f
     val isUploadingImageFlow = uiState.isUploadingAvatar || uiState.isUploadingMedia
@@ -484,15 +468,10 @@ private fun ProfileHeroCard(
                     Spacer(Modifier.height(photoHeight * SkydownCinemaTokens.photoBottomClear))
                 }
                 Column(
-                    modifier = Modifier.fillMaxWidth().padding(SkydownCinemaTokens.worldStagePadding.dp),
+                    // Nur vertikal: Avatar und Name bündig mit Aktionen und Galerie (wie iOS).
+                    modifier = Modifier.fillMaxWidth().padding(vertical = SkydownCinemaTokens.worldStagePadding.dp),
                     verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingSection),
                 ) {
-                    FlowRow(maxItemsInEachRow = if (largeText) 1 else 2,
-                        horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        ProfileHeroInfoPill(title = stringResource(R.string.profile_role), value = profileRoleTitle(uiState.currentUser))
-                        ProfileHeroInfoPill(title = stringResource(R.string.membership_current_plan), value = profilePlanTitle(uiState.currentUser))
-                    }
-
                     Column(verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingRelaxed)) {
                         FlowRow(modifier = Modifier.fillMaxWidth(),
                             maxItemsInEachRow = if (largeText) 1 else 2,
@@ -524,6 +503,14 @@ private fun ProfileHeroCard(
                                         minFontSize = ArtistHeroNameSizes.steps.last().sp,
                                         maxFontSize = SkydownCinemaTokens.heroTitleSize.sp, stepSize = 2.sp) else null,
                                     modifier = Modifier.semantics { heading() },
+                                )
+                                // Rolle und Plan als ruhige Zeile statt gerahmter Kacheln (Premium-Audit 04.12., wie iOS).
+                                Text(
+                                    text = "${profileRoleTitle(uiState.currentUser)} · ${profilePlanTitle(uiState.currentUser)}",
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    maxLines = 1,
+                                    modifier = Modifier.testTag("profile.status_line"),
                                 )
 
                                 if (uiState.profileTagline.isNotBlank()) {
@@ -563,18 +550,6 @@ private fun ProfileHeroCard(
                                 }
                             }
                         }
-
-                        Row(horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingMicro)) {
-                            ProfileHeroInfoPill(title = stringResource(R.string.profile_images), value = uiState.imageCount.toString(), modifier = Modifier.weight(1f))
-                            ProfileHeroInfoPill(
-                                title = stringResource(R.string.profile_links),
-                                value = listOfNotNull(
-                                    normalizedInstagramUri(uiState.instagramHandle),
-                                    normalizedWhatsAppUri(uiState.whatsApp),
-                                ).size.toString(),
-                                modifier = Modifier.weight(1f),
-                            )
-                        }
                     }
                 }
             }
@@ -586,7 +561,7 @@ private fun ProfileHeroCard(
                 removalContext = com.nash.skyos.ui.component.ProfileAvatarRemovalContext(uiState.currentUser?.id,
                     uiState.accountRevision, uiState.currentUser?.profileImageURL),
                 canUpload = !isUploadingImageFlow && !uiState.isSavingProfile,
-                onEdit = onEditToggle, onAvatar = onPickAvatar, onGallery = onPickGalleryImage,
+                onEdit = onEditToggle, onAvatar = onPickAvatar,
                 onRemoveAvatar = onDeleteAvatar,
             )
         }
@@ -606,72 +581,65 @@ private fun ProfileGalleryCard(
     val lastPage = (uiState.filteredItems.size - 1).coerceAtLeast(0) / 8
     val currentPage = galleryPage.coerceIn(0, lastPage)
     val visibleItems = uiState.filteredItems.drop(currentPage * 8).take(8)
-    SkydownCard {
-        Column(verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingRelaxed)) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Column(verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingNano)) {
-                    Text(
-                        text = stringResource(R.string.profile_gallery),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.SemiBold,
-                    )
-                    Text(
-                        text = stringResource(R.string.profile_gallery_subtitle),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
+    // Ohne Karte und Meta-Untertitel (Premium-Audit 04.12., wie iOS).
+    Column(verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingRelaxed)) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = stringResource(R.string.profile_gallery),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+                modifier = Modifier.semantics { heading() },
+            )
 
-                if (uiState.canEditCurrentProfile) {
-                    ProfileGalleryActionButton(
-                        title = if (uiState.isUploadingMedia) stringResource(R.string.profile_loading) else stringResource(R.string.profile_image_short),
-                        icon = Icons.Default.PermMedia,
-                        onClick = onPickImage,
-                        enabled = !uiState.isUploadingAvatar && !uiState.isUploadingMedia,
-                    )
-                }
+            if (uiState.canEditCurrentProfile) {
+                ProfileGalleryActionButton(
+                    title = if (uiState.isUploadingMedia) stringResource(R.string.profile_loading) else stringResource(R.string.profile_image_short),
+                    icon = Icons.Default.PermMedia,
+                    onClick = onPickImage,
+                    enabled = !uiState.isUploadingAvatar && !uiState.isUploadingMedia,
+                )
             }
+        }
 
-            if (uiState.filteredItems.isEmpty()) {
-                ProfileGalleryEmptyState(canEdit = uiState.canEditCurrentProfile)
-            } else {
-                Column(verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingCompact)) {
-                    val columns = if (LocalDensity.current.fontScale >= 1.5f) 1 else 2
-                    visibleItems.chunked(columns).forEach { rowItems ->
-                        Row(horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingCompact)) {
-                            rowItems.forEach { item ->
-                                GalleryTile(
-                                    item = item,
-                                    modifier = Modifier.weight(1f),
-                                    canDelete = uiState.canEditCurrentProfile,
-                                    onDelete = if (onDeleteItem != null) {
-                                        { onDeleteItem(item) }
-                                    } else {
-                                        null
-                                    },
-                                ) {
-                                    onOpenItem(item)
-                                }
+        if (uiState.filteredItems.isEmpty()) {
+            ProfileGalleryEmptyState(canEdit = uiState.canEditCurrentProfile)
+        } else {
+            Column(verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingCompact)) {
+                val columns = if (LocalDensity.current.fontScale >= 1.5f) 1 else 2
+                visibleItems.chunked(columns).forEach { rowItems ->
+                    Row(horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingCompact)) {
+                        rowItems.forEach { item ->
+                            GalleryTile(
+                                item = item,
+                                modifier = Modifier.weight(1f),
+                                canDelete = uiState.canEditCurrentProfile,
+                                onDelete = if (onDeleteItem != null) {
+                                    { onDeleteItem(item) }
+                                } else {
+                                    null
+                                },
+                            ) {
+                                onOpenItem(item)
                             }
-                            repeat(columns - rowItems.size) {
-                                Spacer(modifier = Modifier.weight(1f))
-                            }
+                        }
+                        repeat(columns - rowItems.size) {
+                            Spacer(modifier = Modifier.weight(1f))
                         }
                     }
-                    if (lastPage > 0) Row(modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically) {
-                        TextButton(onClick = { galleryPage = currentPage - 1 }, enabled = currentPage > 0) {
-                            Text(stringResource(R.string.profile_gallery_page_previous))
-                        }
-                        Text("${currentPage + 1} / ${lastPage + 1}", style = MaterialTheme.typography.bodySmall)
-                        TextButton(onClick = { galleryPage = currentPage + 1 }, enabled = currentPage < lastPage) {
-                            Text(stringResource(R.string.profile_gallery_page_next))
-                        }
+                }
+                if (lastPage > 0) Row(modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically) {
+                    TextButton(onClick = { galleryPage = currentPage - 1 }, enabled = currentPage > 0) {
+                        Text(stringResource(R.string.profile_gallery_page_previous))
+                    }
+                    Text("${currentPage + 1} / ${lastPage + 1}", style = MaterialTheme.typography.bodySmall)
+                    TextButton(onClick = { galleryPage = currentPage + 1 }, enabled = currentPage < lastPage) {
+                        Text(stringResource(R.string.profile_gallery_page_next))
                     }
                 }
             }
@@ -691,15 +659,13 @@ private fun ProfileActivitySection(uiState: com.nash.skyos.ui.viewmodel.ProfileU
             filled = false,
             modifier = Modifier.fillMaxWidth().testTag("profile.activity.expand"),
         )
-        if (expanded) {
-            ProfileDashboardCard(uiState)
-            ProfileHistoryCard(uiState)
-        }
+        if (expanded) ProfileActivityRows(uiState)
     }
 }
 
+/** Aktivität als eine ruhige Liste statt zwei Kartenblöcken; Rolle und Galerie stehen schon oben (wie iOS `activityRows`). */
 @Composable
-private fun ProfileDashboardCard(
+private fun ProfileActivityRows(
     uiState: com.nash.skyos.ui.viewmodel.ProfileUiState,
 ) {
     val user = uiState.currentUser
@@ -711,81 +677,14 @@ private fun ProfileDashboardCard(
         !user.aiSubscriptionProvider.isNullOrBlank() -> stringResource(R.string.profile_ai_status_provider_linked)
         else -> stringResource(R.string.profile_ai_status_base)
     }
-
-    SkydownCard {
-        Column(verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingCompact)) {
-            Text(stringResource(R.string.profile_dashboard_title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-            Text(
-                stringResource(R.string.profile_dashboard_subtitle),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-
-            Row(horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingPill)) {
-                ProfileDashboardMetric(stringResource(R.string.profile_membership), membership, Modifier.weight(1f))
-                ProfileDashboardMetric(stringResource(R.string.profile_ai), aiStatus, Modifier.weight(1f))
-            }
-            Row(horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingPill)) {
-                ProfileDashboardMetric(stringResource(R.string.profile_gallery), "${uiState.imageCount} ${stringResource(R.string.profile_images)}", Modifier.weight(1f))
-                ProfileDashboardMetric(stringResource(R.string.profile_role), profileRoleTitle(user), Modifier.weight(1f))
-            }
-        }
-    }
-}
-
-@Composable
-private fun ProfileQuickActionsCard(
-    isEditing: Boolean,
-    canEdit: Boolean,
-    canTriggerPrimaryActions: Boolean,
-    onToggleEdit: () -> Unit,
-) {
-    SkydownCard {
-        Column(verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingCompact)) {
-            Text(stringResource(R.string.profile_quick_actions_title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-            Text(
-                stringResource(R.string.profile_quick_actions_subtitle),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-
-            if (canEdit) {
-                BrandActionButton(
-                    text = if (isEditing) stringResource(R.string.profile_done) else stringResource(R.string.profile_edit),
-                    onClick = onToggleEdit,
-                    accent = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.fillMaxWidth(),
-                    enabled = canTriggerPrimaryActions,
-                )
-            }
-
-        }
-    }
-}
-
-@Composable
-private fun ProfileHistoryCard(
-    uiState: com.nash.skyos.ui.viewmodel.ProfileUiState,
-) {
     val latest = uiState.filteredItems.maxByOrNull { it.createdAtEpochMillis }?.createdAtEpochMillis
     val latestLabel = latest?.let { formatProfileDate(it) } ?: stringResource(R.string.profile_history_none_yet)
-    val memberSince = uiState.currentUser?.registrationDateEpochMillis?.let(::formatProfileDate) ?: "-"
-
-    SkydownCard {
-        Column(verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingPill)) {
-            Text(stringResource(R.string.profile_history_title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-            Text(
-                stringResource(R.string.profile_history_subtitle),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            ProfileHistoryRow(stringResource(R.string.profile_history_latest_created), latestLabel)
-            ProfileHistoryRow(stringResource(R.string.profile_history_member_since), memberSince)
-            ProfileHistoryRow(
-                stringResource(R.string.profile_history_current_plan),
-                stringResource(R.string.profile_plan_prefix, profilePlanTitle(uiState.currentUser)),
-            )
-        }
+    val memberSince = user?.registrationDateEpochMillis?.let(::formatProfileDate) ?: "-"
+    Column(verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingPill)) {
+        ProfileHistoryRow(stringResource(R.string.profile_membership), membership)
+        ProfileHistoryRow(stringResource(R.string.profile_ai), aiStatus)
+        ProfileHistoryRow(stringResource(R.string.profile_history_latest_created), latestLabel)
+        ProfileHistoryRow(stringResource(R.string.profile_history_member_since), memberSince)
     }
 }
 
@@ -795,50 +694,30 @@ private fun ProfileTrustCard(
     onSupport: () -> Unit,
     onOpenSettings: () -> Unit,
 ) {
-    SkydownCard {
-        Column(verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingPill)) {
-            Text(stringResource(R.string.profile_trust_title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+    Column(verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingPill)) {
+        Text(stringResource(R.string.profile_trust_title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold,
+            modifier = Modifier.semantics { heading() })
+        if (supportEmail.isNotBlank()) {
             Text(
-                stringResource(R.string.profile_trust_subtitle),
+                supportEmail,
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            if (supportEmail.isNotBlank()) {
-                Text(
-                    supportEmail,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            BrandActionButton(
-                text = stringResource(R.string.profile_support),
-                onClick = onSupport,
-                accent = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.fillMaxWidth(),
-                filled = false,
-            )
-            BrandActionButton(
-                text = stringResource(R.string.profile_privacy_account),
-                onClick = onOpenSettings,
-                accent = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.fillMaxWidth(),
-                filled = false,
-            )
         }
-    }
-}
-
-@Composable
-private fun ProfileDashboardMetric(title: String, value: String, modifier: Modifier = Modifier) {
-    Column(
-        modifier = modifier
-            .clip(RoundedCornerShape(SkydownUiTokens.compactRadius))
-            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.72f))
-            .padding(12.dp),
-        verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingNano),
-    ) {
-        Text(title, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Text(value, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+        BrandActionButton(
+            text = stringResource(R.string.profile_support),
+            onClick = onSupport,
+            accent = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.fillMaxWidth(),
+            filled = false,
+        )
+        BrandActionButton(
+            text = stringResource(R.string.profile_privacy_account),
+            onClick = onOpenSettings,
+            accent = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.fillMaxWidth(),
+            filled = false,
+        )
     }
 }
 
@@ -886,39 +765,13 @@ private fun ProfileAvatar(
 }
 
 @Composable
-private fun ProfileHeroInfoPill(
-    title: String,
-    value: String,
-    modifier: Modifier = Modifier,
-) {
-    Column(
-        modifier = modifier
-            .clip(RoundedCornerShape(SkydownUiTokens.messageBubbleRadius))
-            .background(androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.64f))
-            .padding(horizontal = 12.dp, vertical = 10.dp),
-        verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingNano),
-    ) {
-        Text(
-            text = value,
-            fontWeight = FontWeight.Bold,
-            color = androidx.compose.ui.graphics.Color.White,
-        )
-        Text(
-            text = title,
-            color = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.90f),
-            style = MaterialTheme.typography.labelSmall,
-        )
-    }
-}
-
-@Composable
 private fun ProfileSocialButton(
     title: String,
     icon: androidx.compose.ui.graphics.vector.ImageVector,
     onClick: () -> Unit,
 ) {
     Surface(onClick = onClick, shape = RoundedCornerShape(SkydownUiTokens.compactRadius),
-        color = Color.Black.copy(alpha = .64f), contentColor = Color.White) {
+        color = Color.Black.copy(alpha = 0.64f), contentColor = Color.White) {
         Row(Modifier.heightIn(min = 44.dp).padding(horizontal = 12.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Icon(icon, contentDescription = null, modifier = Modifier.size(18.dp))
@@ -956,20 +809,13 @@ private fun ProfileUploadStatusCard(
 private fun ProfileGalleryEmptyState(
     canEdit: Boolean,
 ) {
-    SkydownPremiumStatePanel(
-        title = if (canEdit) {
-            stringResource(R.string.profile_gallery_empty_editable_title)
-        } else {
-            stringResource(R.string.profile_gallery_empty_readonly_title)
-        },
-        body = if (canEdit) {
-            stringResource(R.string.profile_gallery_empty_editable_subtitle)
-        } else {
-            stringResource(R.string.profile_gallery_empty_readonly_subtitle)
-        },
-        icon = Icons.Default.PermMedia,
-        accent = MaterialTheme.colorScheme.primary,
-    )
+    // Ohne Box und Icon-Kachel (Premium-Audit 04.12., wie iOS).
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingNano)) {
+        Text(stringResource(if (canEdit) R.string.profile_gallery_empty_editable_title else R.string.profile_gallery_empty_readonly_title),
+            style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
+        Text(stringResource(if (canEdit) R.string.profile_gallery_empty_editable_subtitle else R.string.profile_gallery_empty_readonly_subtitle),
+            style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
 }
 
 @Composable

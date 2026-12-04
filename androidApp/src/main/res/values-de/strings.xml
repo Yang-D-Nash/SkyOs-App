@@ -173,7 +173,7 @@
     <string name="auth_merch_login_banner_title">Bestellungen &amp; Konto</string>
     <string name="auth_merch_login_banner_subtitle">Sendungen verfolgen und Kaufhistorie in einer klaren Übersicht.</string>
     <string name="auth_merch_login_cta">Weiter mit Konto</string>
-    <string name="auth_cart_login_title">Bereit für den nächsten Schritt</string>
+    <string name="auth_cart_login_title">Warenkorb sichern</string>
     <string name="auth_cart_login_subtitle">Melde dich an, um den Warenkorb zu sichern und die Bestellung abzuschließen, wenn du willst.</string>
     <string name="auth_cart_login_cta">Weiter mit Konto</string>
     <string name="auth_ai_login_title">KI mit Kontinuität</string>
@@ -236,7 +236,7 @@
     <string name="profile_history_latest_created">Zuletzt erstellt</string>
     <string name="profile_history_member_since">Mitglied seit</string>
     <string name="profile_history_current_plan">Aktueller Plan</string>
-    <string name="profile_trust_title">Vertrauen / Konto</string>
+    <string name="profile_trust_title">Hilfe und Konto</string>
     <string name="profile_trust_subtitle">Support, Datenschutz und Kontosteuerung zentral erreichbar.</string>
     <string name="profile_membership">Mitgliedschaft</string>
     <string name="profile_ai">KI</string>
@@ -1444,9 +1444,10 @@
     <string name="cart_checkout_paused_title">Checkout pausiert</string>
     <string name="cart_checkout_paused_body">Der Merchandise Store ist derzeit pausiert. Ihre Auswahl bleibt sichtbar, aber neue Bestellungen werden wieder freigeschaltet, sobald der Laden geöffnet wird.</string>
     <string name="cart_checkout_paused_hint">Versuchen Sie es später noch einmal oder kontaktieren Sie den Support in den Einstellungen.</string>
-    <string name="cart_selection_title">Ihre Auswahl</string>
-    <string name="cart_selection_empty">Sie haben noch keine Artikel in Ihrem Warenkorb. Sobald Sie etwas hinzufügen, erscheint Ihre Auswahl hier.</string>
-    <string name="cart_selection_review">Überprüfen Sie Mengen, Größen und Preise, bevor Sie die Bestellung aufgeben.</string>
+    <string name="cart_selection_title">Deine Auswahl</string>
+    <string name="cart_selection_empty_title">Dein Warenkorb ist leer.</string>
+    <string name="cart_selection_empty">Wähle im Shop einen Artikel und komm danach zum Checkout zurück.</string>
+    <string name="cart_selection_review">Prüfe Mengen, Größen und Preise, bevor du die Bestellung absendest.</string>
     <string name="cart_contact_title">Kontaktangaben</string>
     <string name="cart_contact_subtitle">So können wir Sie schnell über Ihre Bestellung erreichen.</string>
     <string name="cart_field_name_required">Name*</string>
@@ -1736,12 +1737,12 @@ Nachricht:
     <string name="shop_detail_readiness_detail_ready">Direkt zum Warenkorb</string>
     <string name="shop_detail_readiness_detail_store_paused">Produkte bleiben sichtbar, neue Käufe werden pausiert</string>
     <string name="shop_detail_readiness_detail_not_live">Dieses Produkt ist derzeit offline.</string>
-    <string name="shop_detail_readiness_detail_check_selection">Bitte vervollständigen Sie Ihre Variantenauswahl</string>
+    <string name="shop_detail_readiness_detail_check_selection">Bitte vervollständige deine Variantenauswahl.</string>
     <string name="shop_detail_add_to_cart_label">Jetzt sichern - EUR %1$s</string>
     <string name="shop_detail_trust_availability_on">Drop derzeit verfügbar.</string>
     <string name="shop_detail_trust_availability_store_paused">Drop sichtbar, Kasse pausiert.</string>
     <string name="shop_detail_trust_availability_off">Drop ist derzeit nicht verfügbar.</string>
-    <string name="shop_detail_trust_shipping">Sie können den Versandstatus und die endgültigen Kosten in der Kaufabwicklung überprüfen, bevor Sie die Bestellung absenden.</string>
+    <string name="shop_detail_trust_shipping">Versandstatus und endgültige Kosten siehst du im Checkout, bevor du die Bestellung absendest.</string>
     <string name="shop_detail_trust_support">Support ist in den Einstellungen jederzeit erreichbar.</string>
     <string name="shop_detail_badge_drop_live">Drop live</string>
     <string name="shop_detail_badge_not_available">Nicht verfügbar</string>
@@ -2273,8 +2274,8 @@ Nachricht:
     <string name="ai_hub_workflow_return_intelligence">Zur Intelligenz</string>
     <string name="ai_hub_workflow_automation_studio">Automation Studio</string>
     <string name="settings_experience_layer_title">Experience Layer</string>
-    <string name="settings_root_personal">Mein Konto</string>
-    <string name="settings_root_studio">Meine Werkzeuge</string>
+    <string name="settings_root_personal">Konto</string>
+    <string name="settings_root_studio">Werkzeuge</string>
     <string name="settings_root_command">Verwaltung</string>
     <string name="settings_studio_subtitle">Persönliche Werkzeuge und die für dich freigegebenen Bereiche.</string>
     <string name="settings_command_subtitle">Inhalte, Konten und globale App-Einstellungen verwalten.</string>
@@ -2764,4 +2765,5 @@ Nachricht:
     <string name="ai_dictation_denied_message">Erlaube den Mikrofonzugriff in den Einstellungen, um Nachrichten zu diktieren.</string>
     <string name="ai_dictation_unavailable_message">Die Spracherkennung ist gerade nicht verfügbar. Bitte versuch es gleich noch einmal.</string>
     <string name="ai_dictation_close">Schließen</string>
+    <string name="ai_thread_followup_placeholder">Was hast du vor?</string>
 </resources>

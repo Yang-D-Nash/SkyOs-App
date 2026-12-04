@@ -71,7 +71,7 @@
 "profile.history.latest_created" = "Ultimo creado";
 "profile.history.member_since" = "Miembro desde";
 "profile.history.current_plan" = "Plan actual";
-"profile.trust.title" = "Confianza / Cuenta";
+"profile.trust.title" = "Ayuda y cuenta";
 "profile.trust.subtitle" = "Soporte, privacidad y control de cuenta en un solo lugar.";
 "profile.support_contact" = "Contactar soporte";
 "profile.privacy_account" = "Privacidad y cuenta";
@@ -328,7 +328,7 @@
 "auth.ai.login.title_staff" = "ACCESO PERSONAL";
 "auth.cart.login.cta" = "Continuar con la cuenta";
 "auth.cart.login.subtitle" = "Inicia sesión para asegurar este carrito y completa tu pedido cuando lo consideres oportuno.";
-"auth.cart.login.title" = "¿A pagar? ";
+"auth.cart.login.title" = "Guarda tu carrito";
 "auth.cart.readiness.detail_unsigned" = "Inicia sesión para alinear las actualizaciones de pago y pedidos con tu perfil.";
 "auth.cart.readiness.missing_account" = "Se necesita una cuenta";
 "auth.continue_with_account" = "Continuar con la cuenta";
@@ -433,7 +433,7 @@
 "settings.ai_control.manus_byos_on" = "Manus BYOS en";
 "settings.ai_control.subtitle" = "Controle el bot, el agente y la automatización en un solo lugar.";
 "settings.ai_control.title" = "Control de IA";
-"settings.ai_control.workflow_open" = "Flujo de trabajo abierto";
+"settings.ai_control.workflow_open" = "Flujo pendiente de configurar";
 "settings.ai_control.workflow_ready" = "Flujo de trabajo listo";
 "settings.ai_plan.current_quota_plan_prefix" = "Plan de cuotas actual";
 "settings.ai_plan.subtitle" = "Creator y Studio a través de App Store con sincronización de cuentas.";
@@ -568,7 +568,7 @@
 "settings.visuals.reference_notes" = "Notas de referencia";
 "settings.visuals.reference_notes_hint" = "Hasta cinco pistas breves sobre personajes, elementos, ambientes o planos.";
 "settings.workflow_status.notes" = "Notas: en directo para captura y gestión";
-"settings.workflow_status.reminder" = "Recordatorio + Pulsar: totalmente activo";
+"settings.workflow_status.reminder" = "Recordatorios + push: totalmente activos";
 "settings.workflow_status.tasks" = "Tareas: en directo para captura y gestión";
 "settings.workflow_status.title" = "Estado del flujo de trabajo";
 "shop.admin.store.close" = "Cerrar tienda";
@@ -917,9 +917,9 @@
 "settings.command.vault" = "Vault";
 "settings.command_layer.title" = "Command Layer";
 "settings.experience_layer.title" = "Experience Layer";
-"settings.root.command" = "Command";
-"settings.root.personal" = "Personal";
-"settings.root.studio" = "Studio";
+"settings.root.command" = "Gestión";
+"settings.root.personal" = "Cuenta";
+"settings.root.studio" = "Herramientas";
 "tasks.action.complete" = "Complete";
 "tasks.action.open" = "Open";
 
@@ -1556,3 +1556,7 @@
 "ai.dictation.unavailable.title" = "Dictado no disponible";
 "ai.dictation.denied.message" = "Permite el micrófono y el reconocimiento de voz en Ajustes para dictar mensajes.";
 "ai.dictation.unavailable.message" = "El reconocimiento de voz no está disponible ahora. Inténtalo de nuevo en un momento.";
+"ai.thread.followup.placeholder" = "¿Qué tienes en mente?";
+"cart.selection.empty.title" = "Tu carrito está vacío.";
+"cart.selection.empty.body" = "Elige un artículo en la tienda y vuelve aquí para finalizar la compra.";
+"cart.selection.title" = "Tu selección";

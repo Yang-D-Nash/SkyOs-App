@@ -15,19 +15,19 @@ struct SettingsHeroCard: View {
     var body: some View {
         SkydownWorldSectionHeader(colorScheme: colorScheme, section: "22KYDWN / ACCOUNT", title: title,
             message: AppLocalized.text("settings.account_management.subtitle", fallback: "Account, visibility, and support in one place."),
-            world: .administration, role: .workspace) {
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: 10) { badges }
-                VStack(alignment: .leading, spacing: 10) { badges }
-            }
+            world: .administration, role: .workspace, flush: true) {
+            // Ruhige Statuszeile statt gerahmter Pillen (Premium-Audit 04.12.); Android: SettingsHeroCard.kt.
+            Text(statusLine)
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(AppColors.secondaryText(for: colorScheme))
+                .lineLimit(1)
+                .minimumScaleFactor(0.85)
         }
     }
-    @ViewBuilder private var badges: some View {
-        SettingsBadge(text: AppLocalized.text(isLoggedIn ? "settings.hero.account_active" : "settings.hero.guest",
-            fallback: isLoggedIn ? "Signed in" : "Guest"), colorScheme: colorScheme)
-        SettingsBadge(text: appearance, colorScheme: colorScheme)
-        if isLoggedIn && isOwner {
-            SettingsBadge(text: AppLocalized.text("settings.hero.owner", fallback: "Owner access"), colorScheme: colorScheme)
-        }
+    private var statusLine: String {
+        var parts = [AppLocalized.text(isLoggedIn ? "settings.hero.account_active" : "settings.hero.guest",
+            fallback: isLoggedIn ? "Signed in" : "Guest"), appearance]
+        if isLoggedIn && isOwner { parts.append(AppLocalized.text("settings.hero.owner", fallback: "Owner access")) }
+        return parts.joined(separator: " · ")
     }
 }

@@ -21,7 +21,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -63,6 +62,7 @@ import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.School
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -93,7 +93,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -201,6 +200,8 @@ fun AiScreen(
         }, onDismiss = { pendingWelcomeStarter = null },
     )
     var showAppFAQ by rememberSaveable { mutableStateOf(false) }
+    var showsHelpMenu by remember { mutableStateOf(false) }
+    var showsAccessNotice by rememberSaveable { mutableStateOf(false) }
     var promptComposerAwaitingResult by rememberSaveable { mutableStateOf(false) }
     var showSessionsSheet by rememberSaveable { mutableStateOf(false) }
     var showUsageDetails by rememberSaveable { mutableStateOf(false) }
@@ -352,6 +353,7 @@ fun AiScreen(
     }
 
     if (showAppFAQ) com.nash.skyos.ui.help.AppFAQDialog(onDismiss = { showAppFAQ = false })
+    if (showsAccessNotice) com.nash.skyos.ui.component.AiAccessNoticeSheet(onDismiss = { showsAccessNotice = false })
     Scaffold(
         modifier = if (showTopBar) {
             Modifier
@@ -537,9 +539,24 @@ fun AiScreen(
                             onRefreshChat = viewModel::refreshActiveConversation,
                             onDeleteChat = { pendingDeleteContext = historyActionContext },
                         )
-                        if (!showTopBar) SkydownPremiumIconAction(icon = Icons.AutoMirrored.Filled.HelpOutline,
-                            contentDescription = stringResource(R.string.ai_workspace_help), onClick = { showAppFAQ = true },
-                            accent = MaterialTheme.colorScheme.primary, size = 44.dp)
+                        // Eine Hilfe-Stelle statt drei Zeilen über dem Chat (Premium-Audit 04.12., wie iOS): FAQ, Übung, Hinweise.
+                        if (!showTopBar) Box {
+                            SkydownPremiumIconAction(icon = Icons.AutoMirrored.Filled.HelpOutline,
+                                contentDescription = stringResource(R.string.ai_workspace_help), onClick = { showsHelpMenu = true },
+                                accent = MaterialTheme.colorScheme.primary, size = 44.dp)
+                            androidx.compose.material3.DropdownMenu(expanded = showsHelpMenu, onDismissRequest = { showsHelpMenu = false }) {
+                                androidx.compose.material3.DropdownMenuItem(text = { Text(stringResource(R.string.ai_workspace_help)) },
+                                    leadingIcon = { Icon(Icons.AutoMirrored.Filled.HelpOutline, null) },
+                                    onClick = { showsHelpMenu = false; showAppFAQ = true })
+                                androidx.compose.material3.DropdownMenuItem(text = { Text("Den KI-Chat üben") },
+                                    leadingIcon = { Icon(Icons.Default.School, null) },
+                                    onClick = { showsHelpMenu = false; com.nash.skyos.ui.help.GuidedToolsTour.start() },
+                                    modifier = Modifier.testTag("tour.start"))
+                                androidx.compose.material3.DropdownMenuItem(text = { Text(stringResource(R.string.ai_hub_access_details)) },
+                                    leadingIcon = { Icon(Icons.Default.Info, null) },
+                                    onClick = { showsHelpMenu = false; showsAccessNotice = true })
+                            }
+                        }
                         SkydownPremiumIconAction(icon = Icons.Default.Info,
                             contentDescription = stringResource(R.string.ai_workspace_usage_details), onClick = {
                                 if (usagePresentationContext == currentUsageContext()) {
@@ -787,29 +804,38 @@ private fun AiThreadFollowUpBar(
             onSend()
         }
     }
-    BoxWithConstraints(modifier.fillMaxWidth()) {
-        val stacksControls = maxWidth < 360.dp || LocalDensity.current.fontScale >= 1.5f
-        @Composable
-        fun draftField(fieldModifier: Modifier) {
-            SkydownPremiumTextField(
-                value = draft,
-                onValueChange = onDraftChanged,
-                label = stringResource(R.string.ai_composer_prompt),
-                modifier = fieldModifier.testTag("ai.thread.followup.field"),
-                placeholderContent = {
-                    Text(text = stringResource(if (isWorking) R.string.ai_thread_next_draft_placeholder else R.string.ai_thread_followup_placeholder),
-                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f))
-                },
-                singleLine = false,
-                minLines = 1,
-                maxLines = 4,
-                keyboardOptions = KeyboardOptions(imeAction = if (isWorking) ImeAction.Default else ImeAction.Send),
-                keyboardActions = KeyboardActions(onSend = { submit() }),
-            )
-        }
-        @Composable
-        fun controls(controlModifier: Modifier) {
-            Row(controlModifier, horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Bottom) {
+    // Ein Composer wie bei ChatGPT, Claude und Gemini (Stand 2026, wie iOS): Text oben, Werkzeuge darunter, eine Fläche.
+    val composerShape = androidx.compose.foundation.shape.RoundedCornerShape(SkydownUiTokens.elevatedPanelRadius)
+    val promptLabel = stringResource(R.string.ai_composer_prompt)
+    Column(
+        modifier.fillMaxWidth().clip(composerShape)
+            .background(MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.92f))
+            .border(SkydownUiTokens.elevationHairline, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f), composerShape)
+            .padding(horizontal = 6.dp).padding(top = 4.dp),
+    ) {
+        androidx.compose.foundation.text.BasicTextField(
+            value = draft,
+            onValueChange = onDraftChanged,
+            modifier = Modifier.fillMaxWidth().padding(start = 10.dp, end = 10.dp, top = 10.dp, bottom = 4.dp)
+                .testTag("ai.thread.followup.field").semantics { contentDescription = promptLabel },
+            textStyle = MaterialTheme.typography.bodyLarge.copy(color = MaterialTheme.colorScheme.onSurface),
+            cursorBrush = androidx.compose.ui.graphics.SolidColor(MaterialTheme.colorScheme.primary),
+            minLines = 1,
+            maxLines = 4,
+            keyboardOptions = KeyboardOptions(imeAction = if (isWorking) ImeAction.Default else ImeAction.Send),
+            keyboardActions = KeyboardActions(onSend = { submit() }),
+            decorationBox = { innerField ->
+                Box {
+                    if (draft.isEmpty()) Text(
+                        stringResource(if (isWorking) R.string.ai_thread_next_draft_placeholder else R.string.ai_thread_followup_placeholder),
+                        style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1,
+                    )
+                    innerField()
+                }
+            },
+        )
+        run {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Bottom) {
                 SkydownPremiumIconAction(
                     icon = Icons.Filled.Settings,
                     contentDescription = stringResource(R.string.ai_thread_open_full_composer_a11y),
@@ -826,7 +852,7 @@ private fun AiThreadFollowUpBar(
                     size = 48.dp,
                     iconSize = 19.dp,
                 )
-                if (stacksControls) Spacer(Modifier.weight(1f))
+                Spacer(Modifier.weight(1f))
                 com.nash.skyos.ui.component.AiDictationButton(controller = dictation, onStart = startDictation)
                 SkydownPremiumIconAction(
                     icon = if (isWorking) Icons.Filled.Stop else Icons.AutoMirrored.Filled.Send,
@@ -837,17 +863,6 @@ private fun AiThreadFollowUpBar(
                     size = 48.dp,
                     iconSize = 19.dp,
                 )
-            }
-        }
-        if (stacksControls) {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                draftField(Modifier.fillMaxWidth())
-                controls(Modifier.fillMaxWidth())
-            }
-        } else {
-            Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                draftField(Modifier.weight(1f))
-                controls(Modifier)
             }
         }
     }
@@ -1370,7 +1385,7 @@ private fun AiPromptActionCard(
     detail: String? = null,
     onClick: () -> Unit,
 ) {
-    val shape = RoundedCornerShape(SkydownUiTokens.heroCornerRadius)
+    val shape = RoundedCornerShape(SkydownUiTokens.elevatedPanelRadius)
 
     Box(
         modifier = modifier

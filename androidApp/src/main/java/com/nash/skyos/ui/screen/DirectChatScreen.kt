@@ -191,7 +191,7 @@ fun DirectChatScreen(viewModel: DirectChatViewModel, onOpenSupport: (String) -> 
                 ((chat == null && state.inboxLoaded) || (chat != null && (state.messages.isNotEmpty() || state.liveError != null)))) {
                 com.nash.skyos.ui.component.DirectChatLiveStatus(state.live, state.liveError, viewModel::connect)
             }
-            state.error?.let { DirectChatNotice(it) }
+            state.error?.let { DirectChatNotice(it, loadFailure = !state.ready) }
             if (chat != null) {
                 if (searching && chat.status == "active") key(chat.id) {
                     DirectChatMessageSearch(state.messages, selectedSearchId, onJump = { id ->

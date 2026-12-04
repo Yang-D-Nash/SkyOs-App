@@ -161,7 +161,7 @@
 "auth.merch.login.banner_title" = "Orders & account";
 "auth.merch.login.banner_subtitle" = "Follow shipments and keep purchase history in one calm view.";
 "auth.merch.login.cta" = "Continue with account";
-"auth.cart.login.title" = "Ready to check out";
+"auth.cart.login.title" = "Save your cart";
 "auth.cart.login.subtitle" = "Sign in to secure this cart and complete your order when it feels right.";
 "auth.cart.login.cta" = "Continue with account";
 "auth.cart.readiness.missing_account" = "Account needed";
@@ -198,7 +198,7 @@
 "profile.history.latest_created" = "Latest created";
 "profile.history.member_since" = "Member since";
 "profile.history.current_plan" = "Current plan";
-"profile.trust.title" = "Trust / Account";
+"profile.trust.title" = "Help and account";
 "profile.trust.subtitle" = "Support, privacy and account controls in one place.";
 "profile.support_contact" = "Contact support";
 "profile.privacy_account" = "Privacy & account";
@@ -259,7 +259,7 @@
 "legal.ui.transparency_a11y" = "Transparency note before the policy text";
 "legal.ui.contact_header" = "Contact";
 "cart.legal.checkout_references" = "Binding terms, cancellation and returns follow the information shown in checkout and the legal documents in Settings.";
-"ai.legal_disclosure_short" = "AI can be wrong. Requests are sent to changing AI providers through the 22kydwn AI gateway (including Google Gemini, NVIDIA, Mistral, Groq, Cloudflare, OpenRouter, Zhipu) only after AI consent. Full policy: Settings -> Privacy / Legal / Help.";
+"ai.legal_disclosure_short" = "AI can be wrong. Requests are sent to changing AI providers through the 22kydwn AI gateway (including Google Gemini, NVIDIA, Mistral, Groq, Cloudflare, OpenRouter, Zhipu) only after AI consent. Full policy: Settings › Privacy / Legal / Help.";
 "ai.consent.hub_disclosure" = "To use Bot, Visuals or Agent, allow 22kydwn to send your AI prompts, optional attachments, recent context, account ID, usage metadata and AI outputs to changing AI providers through the 22kydwn AI gateway (including Google Gemini, NVIDIA, Mistral, Groq, Cloudflare, OpenRouter, Zhipu). Nothing is sent until you allow this.";
 "ai.consent.allow_button" = "Allow AI data sharing";
 "ai.consent.enabled.toast" = "AI data sharing enabled.";
@@ -816,7 +816,7 @@
 "settings.ai_control.manus_byos_off" = "Manus BYOS off";
 "settings.ai_control.manus_byos_on" = "Manus BYOS on";
 "settings.ai_control.title" = "AI control";
-"settings.ai_control.workflow_open" = "Workflow open";
+"settings.ai_control.workflow_open" = "Workflow needs setup";
 "settings.ai_control.workflow_ready" = "Workflow ready";
 "settings.ai_plan.current_quota_plan_prefix" = "Current quota plan";
 "settings.ai_plan.subtitle" = "Creator and Studio via App Store with account sync.";
@@ -983,14 +983,14 @@
 "ai.hub.workflow.return_intelligence" = "Back to intelligence";
 "ai.hub.workflow.automation_studio" = "Automation Studio";
 "settings.experience_layer.title" = "Experience Layer";
-"settings.root.personal" = "My account";
+"settings.root.personal" = "Account";
 "profile.ai_status.guest" = "Guest mode";
 "profile.ai_status.paused" = "AI paused";
 "profile.ai_status.premium" = "Premium active";
 "profile.ai_status.provider_linked" = "Provider linked";
 "profile.ai_status.base" = "Base access";
-"settings.root.studio" = "My tools";
-"settings.root.command" = "Administration";
+"settings.root.studio" = "Tools";
+"settings.root.command" = "Admin";
 "settings.command_layer.title" = "Command Layer";
 "settings.command.daily" = "Daily";
 "settings.command.lab" = "Lab";
@@ -2220,7 +2220,7 @@
 "video.production.open" = "Explore film production";
 
 /* Phase 9 – ein KI-Chat */
-"ai.thread.followup.placeholder" = "Just write – question, image or task …";
+"ai.thread.followup.placeholder" = "What’s on your mind?";
 "ai.intent.text" = "Text";
 "ai.intent.image" = "Create image";
 "ai.intent.agent.task" = "Agent · Task";
@@ -2248,3 +2248,6 @@
 "ai.dictation.unavailable.title" = "Dictation unavailable";
 "ai.dictation.denied.message" = "Allow microphone and speech recognition in Settings to dictate messages.";
 "ai.dictation.unavailable.message" = "Speech recognition is not available right now. Please try again shortly.";
+"cart.selection.empty.title" = "Your cart is empty.";
+"cart.selection.empty.body" = "Pick a piece in the shop, then come back here to check out.";
+"cart.selection.title" = "Your selection";

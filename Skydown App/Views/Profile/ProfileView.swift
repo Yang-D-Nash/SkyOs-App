@@ -51,7 +51,6 @@ struct ProfileView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: SkydownLayout.sectionSpacing) {
                     profileHeader
-                    quickActionsSection
 
                     if let profileFeedback {
                         ProfileFeedbackCard(message: profileFeedback.message, failed: profileFeedback.failed, colorScheme: colorScheme) {
@@ -77,10 +76,7 @@ struct ProfileView: View {
                         systemImage: "chart.bar", colorScheme: colorScheme,
                         isExpanded: $showsActivity
                     ) {
-                        VStack(spacing: SkydownLayout.stackSpacingComfortable) {
-                            personalDashboardSection
-                            personalHistorySection
-                        }
+                        activityRows
                     }
                     .accessibilityIdentifier("profile.activity.expand")
                     trustSection
@@ -349,16 +345,6 @@ struct ProfileView: View {
                     }
 
                     VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingSection) {
-                        let metaLayout = dynamicTypeSize.isAccessibilitySize
-                            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10))
-                            : AnyLayout(HStackLayout(spacing: 10))
-                        metaLayout {
-                            ProfileMetaPill(title: localized("profile.role", "Role"), value: roleTitle)
-                                .accessibilityIdentifier("profile.role_pill")
-                            ProfileMetaPill(title: localized("profile.plan", "Plan"), value: planTitle)
-                                .accessibilityIdentifier("profile.plan_pill")
-                        }
-
                         let identityLayout = dynamicTypeSize.isAccessibilitySize
                             ? AnyLayout(VStackLayout(alignment: .leading, spacing: 16))
                             : AnyLayout(HStackLayout(alignment: .bottom, spacing: 16))
@@ -386,6 +372,13 @@ struct ProfileView: View {
                                 }
                                     .accessibilityAddTraits(.isHeader)
                                     .foregroundColor(AppColors.text(for: colorScheme))
+
+                                // Rolle und Plan als ruhige Zeile statt gerahmter Kacheln (Premium-Audit 04.12., wie Einstellungen).
+                                Text("\(roleTitle) · \(planTitle)")
+                                    .font(.footnote.weight(.semibold))
+                                    .foregroundColor(AppColors.secondaryText(for: colorScheme))
+                                    .lineLimit(1)
+                                    .accessibilityIdentifier("profile.status_line")
 
                                 if let tagline = viewModel.currentUser?.profileTagline, !tagline.isEmpty {
                                     Text(tagline)
@@ -427,13 +420,9 @@ struct ProfileView: View {
                             }
                             .frame(maxWidth: .infinity, alignment: .leading)
                         }
-
-                        HStack(spacing: SkydownLayout.stackSpacingPill) {
-                            ProfileMetaPill(title: "Bilder", value: "\(viewModel.imageCount)")
-                            ProfileMetaPill(title: "Links", value: "\((instagramURL == nil ? 0 : 1) + (whatsAppURL == nil ? 0 : 1))")
-                        }
                     }
-                    .padding(SkydownCinemaTokens.worldStagePadding)
+                    // Nur vertikal: Avatar und Name stehen bündig mit Aktionen und Galerie (vorher 24 pt weiter innen).
+                    .padding(.vertical, SkydownCinemaTokens.worldStagePadding)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
             }
@@ -456,7 +445,6 @@ struct ProfileView: View {
                     removalContext: avatarRemovalContext,
                     onEdit: { viewModel.setEditing(!viewModel.isEditing) },
                     onAvatar: { pendingImagePickerTarget = .avatar },
-                    onGallery: { pendingImagePickerTarget = .gallery },
                     onRemoveAvatar: { context in
                         guard context == avatarRemovalContext else { return }
                         Task {
@@ -478,14 +466,10 @@ struct ProfileView: View {
 
         return VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingRelaxed) {
             headerLayout {
-                VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingNano) {
-                    Text(localized("profile.gallery.title", "Gallery"))
-                        .font(AppTypography.sectionHeadline)
-                        .foregroundColor(AppColors.text(for: colorScheme))
-                    Text(localized("profile.gallery.subtitle", "Personal images from your profile."))
-                        .font(.footnote.weight(.medium))
-                        .foregroundColor(AppColors.secondaryText(for: colorScheme))
-                }
+                Text(localized("profile.gallery.title", "Gallery"))
+                    .font(AppTypography.sectionHeadline)
+                    .foregroundColor(AppColors.text(for: colorScheme))
+                    .accessibilityAddTraits(.isHeader)
 
                 if !dynamicTypeSize.isAccessibilitySize { Spacer() }
 
@@ -538,109 +522,24 @@ struct ProfileView: View {
                 }
             }
         }
-        .padding(SkydownLayout.cardPadding)
-        .skydownPanelSurface(
-            colorScheme: colorScheme,
-            accent: AppColors.accentHighlight(for: colorScheme),
-            cornerRadius: SkydownLayout.cardCornerRadius,
-            shadowRadius: 9,
-            shadowYOffset: 4
-        )
     }
 
-    private var personalDashboardSection: some View {
-        VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingCompact) {
-            Text(localized("profile.dashboard.title", "Personal Dashboard"))
-                .font(.headline)
-                .foregroundColor(AppColors.text(for: colorScheme))
-            Text(localized("profile.dashboard.subtitle", "Your current system status at a glance."))
-                .font(.footnote.weight(.medium))
-                .foregroundColor(AppColors.secondaryText(for: colorScheme))
-
-            SkydownActionGroup(spacing: SkydownLayout.stackSpacingPill) {
-                ProfileMetricCard(title: localized("profile.dashboard.membership", "Membership"), value: membershipStatusTitle, colorScheme: colorScheme)
-                ProfileMetricCard(title: localized("profile.dashboard.ai", "AI"), value: aiSystemStatusTitle, colorScheme: colorScheme)
-            }
-            SkydownActionGroup(spacing: SkydownLayout.stackSpacingPill) {
-                ProfileMetricCard(title: localized("profile.dashboard.gallery", "Gallery"), value: "\(viewModel.imageCount) \(localized("profile.images", "images"))", colorScheme: colorScheme)
-                ProfileMetricCard(title: localized("profile.dashboard.role", "Role"), value: roleTitle, colorScheme: colorScheme)
-            }
-        }
-        .padding(SkydownLayout.cardPadding)
-        .skydownPanelSurface(
-            colorScheme: colorScheme,
-            accent: AppColors.accent(for: colorScheme),
-            cornerRadius: SkydownLayout.cardCornerRadius,
-            shadowRadius: 8,
-            shadowYOffset: 4
-        )
-    }
-
-    private var quickActionsSection: some View {
-        let canRunPrimaryActions = viewModel.canEditCurrentProfile
-            && !viewModel.isSavingProfile
-            && !viewModel.isUploadingAvatar
-            && !viewModel.isUploadingMedia
-
-        return VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingCompact) {
-            Text(localized("profile.quick_actions.title", "Quick Actions"))
-                .font(.headline)
-                .foregroundColor(AppColors.text(for: colorScheme))
-            Text(localized("profile.quick_actions.subtitle", "Your most important personal actions in one calm block."))
-                .font(.footnote.weight(.medium))
-                .foregroundColor(AppColors.secondaryText(for: colorScheme))
-
-            quickActionButton(
-                title: viewModel.isEditing ? localized("profile.done", "Done") : localized("profile.edit", "Edit profile"),
-                systemImage: "square.and.pencil",
-                emphasis: .primary,
-                enabled: canRunPrimaryActions
-            ) {
-                viewModel.setEditing(!viewModel.isEditing)
-            }
-
-        }
-        .padding(SkydownLayout.cardPadding)
-        .skydownPanelSurface(
-            colorScheme: colorScheme,
-            accent: AppColors.accentMystic(for: colorScheme),
-            cornerRadius: SkydownLayout.cardCornerRadius,
-            shadowRadius: 8,
-            shadowYOffset: 4
-        )
-    }
-
-    private var personalHistorySection: some View {
-        VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingCompact) {
-            Text(localized("profile.history.title", "Personal History"))
-                .font(.headline)
-                .foregroundColor(AppColors.text(for: colorScheme))
-            Text(localized("profile.history.subtitle", "A compact view of your latest profile and content activity."))
-                .font(.footnote.weight(.medium))
-                .foregroundColor(AppColors.secondaryText(for: colorScheme))
-
+    /// Aktivität als eine ruhige Liste statt zwei Kartenblöcken (Rolle und Galerie stehen schon oben).
+    private var activityRows: some View {
+        VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingPill) {
+            ProfileHistoryRow(title: localized("profile.dashboard.membership", "Membership"), value: membershipStatusTitle, colorScheme: colorScheme)
+            ProfileHistoryRow(title: localized("profile.dashboard.ai", "AI"), value: aiSystemStatusTitle, colorScheme: colorScheme)
             ProfileHistoryRow(title: localized("profile.history.latest_created", "Latest created"), value: latestGalleryDateLabel, colorScheme: colorScheme)
             ProfileHistoryRow(title: localized("profile.history.member_since", "Member since"), value: registrationDateLabel, colorScheme: colorScheme)
-            ProfileHistoryRow(title: localized("profile.history.current_plan", "Current plan"), value: membershipStatusTitle, colorScheme: colorScheme)
         }
-        .padding(SkydownLayout.cardPadding)
-        .skydownPanelSurface(
-            colorScheme: colorScheme,
-            accent: AppColors.accentHighlight(for: colorScheme),
-            cornerRadius: SkydownLayout.cardCornerRadius,
-            shadowRadius: 8,
-            shadowYOffset: 4
-        )
     }
 
     private var trustSection: some View {
         VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingCompact) {
             Text(localized("profile.trust.title", "Trust / Account"))
-                .font(.headline)
+                .font(AppTypography.sectionHeadline)
                 .foregroundColor(AppColors.text(for: colorScheme))
-            Text(localized("profile.trust.subtitle", "Support, privacy and account controls in one place."))
-                .font(.footnote.weight(.medium))
-                .foregroundColor(AppColors.secondaryText(for: colorScheme))
+                .accessibilityAddTraits(.isHeader)
 
             SkydownBrandActionButton(
                 title: localized("profile.support_contact", "Contact support"),
@@ -667,14 +566,6 @@ struct ProfileView: View {
                 dismiss()
             }
         }
-        .padding(SkydownLayout.cardPadding)
-        .skydownPanelSurface(
-            colorScheme: colorScheme,
-            accent: AppColors.accentMystic(for: colorScheme),
-            cornerRadius: SkydownLayout.cardCornerRadius,
-            shadowRadius: 8,
-            shadowYOffset: 4
-        )
     }
 
     private enum QuickActionEmphasis {
@@ -708,12 +599,14 @@ struct ProfileView: View {
         .opacity(enabled ? 1 : 0.58)
     }
 
+    /// Premium-Audit 04.12.: Formular ohne Kartenrahmen – Überschrift, Felder, Speichern direkt auf der Bühne.
     private var editSection: some View {
         VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingRelaxed) {
             VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingNano) {
                 Text(localized("profile.edit", "Edit profile"))
-                    .font(.headline)
+                    .font(.title3.weight(.semibold))
                     .foregroundColor(AppColors.text(for: colorScheme))
+                    .accessibilityAddTraits(.isHeader)
                 Text(localized("profile.edit.subtitle", "Name, tagline, contact — live on your profile."))
                     .font(.footnote.weight(.medium))
                     .foregroundColor(AppColors.secondaryText(for: colorScheme))
@@ -786,14 +679,7 @@ struct ProfileView: View {
             )
             .accessibilityIdentifier("profile.edit.save")
         }
-        .padding(SkydownLayout.cardPadding)
-        .skydownPanelSurface(
-            colorScheme: colorScheme,
-            accent: AppColors.accentMystic(for: colorScheme),
-            cornerRadius: SkydownLayout.cardCornerRadius,
-            shadowRadius: 9,
-            shadowYOffset: 4
-        )
+        .padding(.top, 8)
     }
 
     private var uiTestActionsSection: some View {

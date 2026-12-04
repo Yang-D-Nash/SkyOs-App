@@ -27,7 +27,6 @@ import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material.icons.filled.PauseCircle
-import androidx.compose.material.icons.filled.ShoppingBag
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -55,6 +54,8 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -70,7 +71,6 @@ import com.nash.skyos.ui.component.CartCheckoutReviewDialog
 import com.nash.skyos.ui.component.SkydownCard
 import com.nash.skyos.ui.component.SkydownPremiumIconAction
 import com.nash.skyos.ui.component.SkydownPremiumTextField
-import com.nash.skyos.ui.component.SkydownTopBarTitle
 import com.nash.skyos.ui.component.SkydownUiTokens
 import com.nash.skyos.ui.component.SkydownActionTokens
 import com.nash.skyos.ui.component.SkydownAtmosphereWorld
@@ -272,12 +272,8 @@ fun CartScreen(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             TopAppBar(
-                title = {
-                    SkydownTopBarTitle(
-                        title = stringResource(R.string.cart_title),
-                        subtitle = stringResource(R.string.cart_subtitle),
-                    )
-                },
+                // Ein Titel: Der Serifentitel im Opening trägt „Warenkorb“ (wie iOS `.toolbar(removing: .title)`).
+                title = {},
                 navigationIcon = if (onBack != null) {
                     {
                         SkydownPremiumIconAction(
@@ -383,7 +379,8 @@ fun CartScreen(
                     )
                 }
 
-                item {
+                // Prüf- und Zahlartkarten erst mit Konto und Auswahl – leer/Gast bleibt ruhig wie iOS.
+                if (uiState.isLoggedIn && uiState.items.isNotEmpty()) item {
                     CheckoutPulseCard(
                         readinessTitle = checkoutReadinessTitle,
                         readinessDetail = checkoutReadinessDetail,
@@ -395,7 +392,7 @@ fun CartScreen(
                     )
                 }
 
-                item {
+                if (uiState.isLoggedIn && uiState.items.isNotEmpty()) item {
                     PaymentMethodAvailabilityCard(
                         methods = uiState.paymentMethods.checkoutMethodLabels,
                         bankTransferEnabled = uiState.paymentMethods.bankTransfer.enabled &&
@@ -406,21 +403,26 @@ fun CartScreen(
 
                 if (!uiState.isLoggedIn) {
                     item {
-                        SkydownCard {
-                            SectionHeader(stringResource(R.string.auth_cart_login_title))
-                            Text(
-                                text = stringResource(R.string.auth_cart_login_subtitle),
-                                modifier = Modifier.padding(top = 8.dp),
-                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.74f),
-                            )
+                        CartPlainSection(stringResource(R.string.auth_cart_login_title), stringResource(R.string.auth_cart_login_subtitle)) {
                             BrandActionButton(
                                 text = stringResource(R.string.auth_cart_login_cta),
                                 onClick = onOpenLogin,
                                 accent = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(top = 14.dp),
+                                modifier = Modifier.fillMaxWidth(),
                                 icon = Icons.AutoMirrored.Filled.Login,
+                            )
+                        }
+                    }
+                } else if (uiState.items.isEmpty()) {
+                    // Leer: keine Box, keine doppelte „Deine Auswahl“-Karte, keine Zahlartkarten (Premium-Audit 04.12., wie iOS).
+                    item {
+                        CartPlainSection(stringResource(R.string.cart_selection_empty_title), stringResource(R.string.cart_selection_empty)) {
+                            BrandActionButton(
+                                text = stringResource(R.string.cart_action_continue_shopping),
+                                onClick = { onBack?.invoke() },
+                                accent = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.fillMaxWidth(),
+                                enabled = onBack != null,
                             )
                         }
                     }
@@ -468,11 +470,7 @@ fun CartScreen(
                         SkydownCard {
                             SectionHeader(stringResource(R.string.cart_selection_title))
                             Text(
-                                text = if (uiState.items.isEmpty()) {
-                                    stringResource(R.string.cart_selection_empty)
-                                } else {
-                                    stringResource(R.string.cart_selection_review)
-                                },
+                                text = stringResource(R.string.cart_selection_review),
                                 modifier = Modifier.padding(top = 8.dp),
                                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.72f),
                             )
@@ -499,200 +497,178 @@ fun CartScreen(
                         )
                     }
 
-                    if (uiState.items.isEmpty()) {
-                        item {
-                            SkydownCard {
-                                SectionHeader(stringResource(R.string.cart_selection_title))
-                                Text(
-                                    text = stringResource(R.string.cart_selection_empty),
-                                    modifier = Modifier.padding(top = 8.dp),
-                                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.72f),
+                    item {
+                        SkydownCard {
+                            SectionHeader(stringResource(R.string.cart_contact_title))
+                            Text(
+                                text = stringResource(R.string.cart_contact_subtitle),
+                                modifier = Modifier.padding(top = 8.dp),
+                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.72f),
+                            )
+                            CartSingleLineField(
+                                value = uiState.name,
+                                onValueChange = viewModel::updateName,
+                                labelRes = R.string.cart_field_name_required,
+                                topPadding = 14.dp,
+                            )
+                            CartSingleLineField(
+                                value = uiState.email,
+                                onValueChange = viewModel::updateEmail,
+                                labelRes = R.string.cart_field_email_required,
+                            )
+                            if (showOptionalContactFields || uiState.whatsApp.isNotBlank()) {
+                                CartSingleLineField(
+                                    value = uiState.whatsApp,
+                                    onValueChange = viewModel::updateWhatsApp,
+                                    labelRes = R.string.cart_field_whatsapp_optional,
                                 )
-                                BrandActionButton(
-                                    text = stringResource(R.string.cart_action_continue_shopping),
-                                    onClick = { onBack?.invoke() },
-                                    accent = MaterialTheme.colorScheme.primary,
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(top = 14.dp),
-                                    enabled = onBack != null,
+                            } else {
+                                CartOptionalRevealButton(
+                                    onClick = { showOptionalContactFields = true },
+                                    labelRes = R.string.cart_contact_add_whatsapp,
                                 )
                             }
                         }
-                    } else {
-                        item {
-                            SkydownCard {
-                                SectionHeader(stringResource(R.string.cart_contact_title))
-                                Text(
-                                    text = stringResource(R.string.cart_contact_subtitle),
-                                    modifier = Modifier.padding(top = 8.dp),
-                                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.72f),
-                                )
-                                CartSingleLineField(
-                                    value = uiState.name,
-                                    onValueChange = viewModel::updateName,
-                                    labelRes = R.string.cart_field_name_required,
-                                    topPadding = 14.dp,
-                                )
-                                CartSingleLineField(
-                                    value = uiState.email,
-                                    onValueChange = viewModel::updateEmail,
-                                    labelRes = R.string.cart_field_email_required,
-                                )
-                                if (showOptionalContactFields || uiState.whatsApp.isNotBlank()) {
-                                    CartSingleLineField(
-                                        value = uiState.whatsApp,
-                                        onValueChange = viewModel::updateWhatsApp,
-                                        labelRes = R.string.cart_field_whatsapp_optional,
-                                    )
-                                } else {
-                                    CartOptionalRevealButton(
-                                        onClick = { showOptionalContactFields = true },
-                                        labelRes = R.string.cart_contact_add_whatsapp,
-                                    )
-                                }
-                            }
-                        }
+                    }
 
-                        item {
-                            SkydownCard {
-                                SectionHeader(stringResource(R.string.cart_shipping_title))
-                                Text(
-                                    text = stringResource(R.string.cart_shipping_subtitle),
-                                    modifier = Modifier.padding(top = 8.dp),
-                                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.72f),
-                                )
+                    item {
+                        SkydownCard {
+                            SectionHeader(stringResource(R.string.cart_shipping_title))
+                            Text(
+                                text = stringResource(R.string.cart_shipping_subtitle),
+                                modifier = Modifier.padding(top = 8.dp),
+                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.72f),
+                            )
+                            CartSingleLineField(
+                                value = uiState.shippingStreet,
+                                onValueChange = viewModel::updateShippingStreet,
+                                labelRes = R.string.cart_field_street_required,
+                                topPadding = 14.dp,
+                            )
+                            if (showOptionalAddressFields || uiState.shippingAddressExtra.isNotBlank()) {
                                 CartSingleLineField(
-                                    value = uiState.shippingStreet,
-                                    onValueChange = viewModel::updateShippingStreet,
-                                    labelRes = R.string.cart_field_street_required,
-                                    topPadding = 14.dp,
+                                    value = uiState.shippingAddressExtra,
+                                    onValueChange = viewModel::updateShippingAddressExtra,
+                                    labelRes = R.string.cart_field_address_extra_optional,
                                 )
-                                if (showOptionalAddressFields || uiState.shippingAddressExtra.isNotBlank()) {
-                                    CartSingleLineField(
-                                        value = uiState.shippingAddressExtra,
-                                        onValueChange = viewModel::updateShippingAddressExtra,
-                                        labelRes = R.string.cart_field_address_extra_optional,
-                                    )
-                                } else {
-                                    CartOptionalRevealButton(
-                                        onClick = { showOptionalAddressFields = true },
-                                        labelRes = R.string.cart_shipping_add_address_extra,
-                                    )
-                                }
-                                CartSingleLineField(
-                                    value = uiState.shippingPostalCode,
-                                    onValueChange = viewModel::updateShippingPostalCode,
-                                    labelRes = R.string.cart_field_postal_required,
-                                )
-                                CartSingleLineField(
-                                    value = uiState.shippingCity,
-                                    onValueChange = viewModel::updateShippingCity,
-                                    labelRes = R.string.cart_field_city_required,
-                                )
-                                CartSingleLineField(
-                                    value = uiState.shippingCountry,
-                                    onValueChange = viewModel::updateShippingCountry,
-                                    labelRes = R.string.cart_field_country,
+                            } else {
+                                CartOptionalRevealButton(
+                                    onClick = { showOptionalAddressFields = true },
+                                    labelRes = R.string.cart_shipping_add_address_extra,
                                 )
                             }
-                        }
-
-                        item {
-                            SkydownCard {
-                                SectionHeader(stringResource(R.string.cart_message_title))
-                                Text(
-                                    text = stringResource(R.string.cart_message_subtitle),
-                                    modifier = Modifier.padding(top = 8.dp),
-                                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.72f),
-                                )
-                                if (showOptionalMessageField ||
-                                    (uiState.message.isNotBlank() &&
-                                        uiState.message != defaultCartMessage)
-                                ) {
-                                    CartMessageField(
-                                        value = uiState.message,
-                                        onValueChange = viewModel::updateMessage,
-                                        labelRes = R.string.cart_field_message,
-                                        topPadding = 14.dp,
-                                    )
-                                } else {
-                                    CartOptionalRevealButton(
-                                        onClick = { showOptionalMessageField = true },
-                                        labelRes = R.string.cart_message_add_optional,
-                                        topPadding = 14.dp,
-                                    )
-                                }
-                            }
-                        }
-
-                        item {
-                            PricingSummaryCard(
-                                summary = pricing,
-                                shippingZoneLabel = shippingZoneLabel,
-                                shippingNote = uiState.commerceSettings.shipping.shippingNotes,
-                                companyName = uiState.commerceSettings.invoice.companyName,
+                            CartSingleLineField(
+                                value = uiState.shippingPostalCode,
+                                onValueChange = viewModel::updateShippingPostalCode,
+                                labelRes = R.string.cart_field_postal_required,
+                            )
+                            CartSingleLineField(
+                                value = uiState.shippingCity,
+                                onValueChange = viewModel::updateShippingCity,
+                                labelRes = R.string.cart_field_city_required,
+                            )
+                            CartSingleLineField(
+                                value = uiState.shippingCountry,
+                                onValueChange = viewModel::updateShippingCountry,
+                                labelRes = R.string.cart_field_country,
                             )
                         }
+                    }
 
-                        item {
-                            SkydownCard {
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                    verticalAlignment = Alignment.CenterVertically,
-                                ) {
-                                    Column(verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingNano)) {
-                                        Text(
-                                            text = stringResource(R.string.cart_checkout_title),
-                                            style = MaterialTheme.typography.titleMedium,
-                                            fontWeight = FontWeight.SemiBold,
-                                        )
-                                        Text(
-                                            text = if (isZeroCostOrder && uiState.selectedPaymentMethod in listOf("Stripe", "Klarna", "PayPal")) {
-                                                stringResource(R.string.cart_checkout_zero_eur_hint)
-                                            } else if (uiState.selectedPaymentMethod in listOf("Stripe", "Klarna", "PayPal")) {
-                                                stringResource(R.string.cart_checkout_stripe_live_hint)
-                                            } else {
-                                                stringResource(R.string.cart_checkout_followup_hint)
-                                            },
-                                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
-                                        )
-                                    }
-                                    CartInfoPill(text = stringResource(R.string.cart_items_count, uiState.items.size))
-                                }
-
-                                val reviewTotalLabel = stringResource(R.string.order_price_eur, formatCurrency(cartPricingSummary(uiState).total))
-                                BrandActionButton(
-                                    text = if (uiState.isSubmitting) {
-                                        stringResource(R.string.cart_action_preparing)
-                                    } else if (isZeroCostOrder && uiState.selectedPaymentMethod in listOf("Stripe", "Klarna", "PayPal")) {
-                                        stringResource(R.string.cart_action_confirm_order)
-                                    } else if (uiState.selectedPaymentMethod in listOf("Stripe", "Klarna", "PayPal")) {
-                                        stringResource(R.string.cart_action_continue_securely)
-                                    } else {
-                                        stringResource(R.string.cart_action_review_order)
-                                    },
-                                    onClick = {
-                                        AppSessionStore.currentUser.value?.id?.let { uid ->
-                                            val source = uiState
-                                            pendingReview = PendingCartReview(source, uid,
-                                                AppSessionStore.sessionGeneration.value, AppCartStore.sessionGeneration.value,
-                                                reviewTotalLabel)
-                                        }
-                                    },
-                                    accent = MaterialTheme.colorScheme.primary,
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(top = 14.dp),
-                                    enabled = viewModel.isFormValid(),
-                                    isLoading = uiState.isSubmitting,
+                    item {
+                        SkydownCard {
+                            SectionHeader(stringResource(R.string.cart_message_title))
+                            Text(
+                                text = stringResource(R.string.cart_message_subtitle),
+                                modifier = Modifier.padding(top = 8.dp),
+                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.72f),
+                            )
+                            if (showOptionalMessageField ||
+                                (uiState.message.isNotBlank() &&
+                                    uiState.message != defaultCartMessage)
+                            ) {
+                                CartMessageField(
+                                    value = uiState.message,
+                                    onValueChange = viewModel::updateMessage,
+                                    labelRes = R.string.cart_field_message,
+                                    topPadding = 14.dp,
+                                )
+                            } else {
+                                CartOptionalRevealButton(
+                                    onClick = { showOptionalMessageField = true },
+                                    labelRes = R.string.cart_message_add_optional,
+                                    topPadding = 14.dp,
                                 )
                             }
                         }
-                        item {
-                            CheckoutSafetyZone()
+                    }
+
+                    item {
+                        PricingSummaryCard(
+                            summary = pricing,
+                            shippingZoneLabel = shippingZoneLabel,
+                            shippingNote = uiState.commerceSettings.shipping.shippingNotes,
+                            companyName = uiState.commerceSettings.invoice.companyName,
+                        )
+                    }
+
+                    item {
+                        SkydownCard {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Column(verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingNano)) {
+                                    Text(
+                                        text = stringResource(R.string.cart_checkout_title),
+                                        style = MaterialTheme.typography.titleMedium,
+                                        fontWeight = FontWeight.SemiBold,
+                                    )
+                                    Text(
+                                        text = if (isZeroCostOrder && uiState.selectedPaymentMethod in listOf("Stripe", "Klarna", "PayPal")) {
+                                            stringResource(R.string.cart_checkout_zero_eur_hint)
+                                        } else if (uiState.selectedPaymentMethod in listOf("Stripe", "Klarna", "PayPal")) {
+                                            stringResource(R.string.cart_checkout_stripe_live_hint)
+                                        } else {
+                                            stringResource(R.string.cart_checkout_followup_hint)
+                                        },
+                                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
+                                    )
+                                }
+                                CartInfoPill(text = stringResource(R.string.cart_items_count, uiState.items.size))
+                            }
+
+                            val reviewTotalLabel = stringResource(R.string.order_price_eur, formatCurrency(cartPricingSummary(uiState).total))
+                            BrandActionButton(
+                                text = if (uiState.isSubmitting) {
+                                    stringResource(R.string.cart_action_preparing)
+                                } else if (isZeroCostOrder && uiState.selectedPaymentMethod in listOf("Stripe", "Klarna", "PayPal")) {
+                                    stringResource(R.string.cart_action_confirm_order)
+                                } else if (uiState.selectedPaymentMethod in listOf("Stripe", "Klarna", "PayPal")) {
+                                    stringResource(R.string.cart_action_continue_securely)
+                                } else {
+                                    stringResource(R.string.cart_action_review_order)
+                                },
+                                onClick = {
+                                    AppSessionStore.currentUser.value?.id?.let { uid ->
+                                        val source = uiState
+                                        pendingReview = PendingCartReview(source, uid,
+                                            AppSessionStore.sessionGeneration.value, AppCartStore.sessionGeneration.value,
+                                            reviewTotalLabel)
+                                    }
+                                },
+                                accent = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(top = 14.dp),
+                                enabled = viewModel.isFormValid(),
+                                isLoading = uiState.isSubmitting,
+                            )
                         }
+                    }
+                    item {
+                        CheckoutSafetyZone()
                     }
                 }
             }
@@ -784,6 +760,7 @@ private fun CartOverviewCard(
                 Text(
                     text = stringResource(R.string.cart_title),
                     style = SkydownCinemaEditorialTextStyle,
+                    modifier = Modifier.semantics { heading() },
                 )
                 Text(
                     text = stringResource(R.string.cart_subtitle),
@@ -792,26 +769,31 @@ private fun CartOverviewCard(
                 )
             }
 
-            Box(
-                modifier = Modifier
-                    .size(SkydownActionTokens.minimumTarget)
-                    .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f))
-                    .padding(12.dp),
-            ) {
-                Icon(
-                    imageVector = Icons.Default.ShoppingBag,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                )
-            }
         }
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingPill),
-            verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingPill)) {
-            CartInfoPill(text = stringResource(R.string.cart_items_count, itemCount))
-            CartInfoPill(text = if (isLoggedIn) stringResource(R.string.cart_account_active) else stringResource(R.string.cart_guest))
-            if (itemCount > 0) CartInfoPill(text = stringResource(R.string.order_price_eur, formatCurrency(totalPrice)))
-        }
+        // Ruhige Statuszeile statt gerahmter Pillen (Premium-Audit 04.12., wie iOS `statusLine`).
+        val statusParts = listOfNotNull(
+            stringResource(R.string.cart_items_count, itemCount),
+            if (isLoggedIn) stringResource(R.string.cart_account_active) else stringResource(R.string.cart_guest),
+            if (itemCount > 0) stringResource(R.string.order_price_eur, formatCurrency(totalPrice)) else null,
+        )
+        Text(
+            text = statusParts.joinToString(" · "),
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
+}
+
+/** Abschnitt ohne Rahmen für Zustände ohne Formular (leer, Gast): Überschrift, Satz, eine Aktion. */
+@Composable
+private fun CartPlainSection(title: String, body: String, action: @Composable () -> Unit) {
+    Column(Modifier.fillMaxWidth().padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingPill)) {
+        Text(title, style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.semantics { heading() })
+        Text(body, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Box(Modifier.padding(top = 4.dp)) { action() }
     }
 }
 

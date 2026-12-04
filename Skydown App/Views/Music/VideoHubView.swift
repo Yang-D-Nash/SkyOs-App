@@ -929,7 +929,7 @@ struct VideoHubView: View {
                         }
                     }
                 )
-                .accessibilityLabel(AppLocalized.text("common.close", fallback: "Schliessen"))
+                .accessibilityLabel(AppLocalized.text("common.close", fallback: "Schließen"))
             }
 
             Text(AppLocalized.text("videohub.upload.admin_only", fallback: "Nur für Admins. Es wird keine Videodatei in Firebase gespeichert."))
@@ -1532,7 +1532,7 @@ private struct VideoHubLibraryRow: View {
             if video.opensOriginalInApp {
                 return AppLocalized.text(
                     "videohub.route.detail.admin_original_flow",
-                    fallback: "Das Original bleibt in der App erreichbar, inklusive Schliessen und sicherem Rückweg."
+                    fallback: "Das Original bleibt in der App erreichbar, inklusive Schließen und sicherem Rückweg."
                 )
             }
             return AppLocalized.text("videohub.route.detail.admin_external_only", fallback: "Hier ist nur das externe Öffnen verfügbar.")
@@ -2175,7 +2175,7 @@ private struct VideoOwnerEditPanel: View {
                     expandToFullWidth: false,
                     action: onCancel
                 )
-                .accessibilityLabel(AppLocalized.text("videohub.edit.close_a11y", fallback: "Editor schliessen"))
+                .accessibilityLabel(AppLocalized.text("videohub.edit.close_a11y", fallback: "Editor schließen"))
             }
 
             NicmaUploadField(
@@ -2654,7 +2654,7 @@ private struct VideoHubQuickActionDock: View {
                 size: 54,
                 iconSize: 22,
                 accessibilityLabel: isUploadOpen
-                    ? AppLocalized.text("common.close", fallback: "Schliessen")
+                    ? AppLocalized.text("common.close", fallback: "Schließen")
                     : AppLocalized.text("videohub.dock.upload", fallback: "YouTube-Link"),
                 action: onOpenUpload
             )

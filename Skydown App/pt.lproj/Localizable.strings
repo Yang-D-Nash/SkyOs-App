@@ -71,7 +71,7 @@
 "profile.history.latest_created" = "Ultimo criado";
 "profile.history.member_since" = "Membro desde";
 "profile.history.current_plan" = "Plano atual";
-"profile.trust.title" = "Confianca / Conta";
+"profile.trust.title" = "Ajuda e conta";
 "profile.trust.subtitle" = "Suporte, privacidade e controle da conta em um so lugar.";
 "profile.support_contact" = "Contatar suporte";
 "profile.privacy_account" = "Privacidade e conta";
@@ -328,7 +328,7 @@
 "auth.ai.login.title_staff" = "Acesso da equipe";
 "auth.cart.login.cta" = "Continuar com a conta";
 "auth.cart.login.subtitle" = "Faça login para proteger este carrinho e conclua seu pedido quando achar necessário.";
-"auth.cart.login.title" = "Pronto para conferir";
+"auth.cart.login.title" = "Guarda o teu carrinho";
 "auth.cart.readiness.detail_unsigned" = "Faça login para alinhar as atualizações de checkout e pedidos com seu perfil.";
 "auth.cart.readiness.missing_account" = "Conta necessária";
 "auth.continue_with_account" = "Continuar com a conta";
@@ -433,7 +433,7 @@
 "settings.ai_control.manus_byos_on" = "Manus BYOS ativado";
 "settings.ai_control.subtitle" = "Controle bot, agente e automação em um só lugar.";
 "settings.ai_control.title" = "Controle de IA";
-"settings.ai_control.workflow_open" = "Fluxo de trabalho aberto";
+"settings.ai_control.workflow_open" = "Fluxo por configurar";
 "settings.ai_control.workflow_ready" = "Fluxo de trabalho pronto";
 "settings.ai_plan.current_quota_plan_prefix" = "Plano de cotas atual";
 "settings.ai_plan.subtitle" = "Creator e Studio via App Store com sincronização de conta.";
@@ -917,9 +917,9 @@
 "settings.command.vault" = "Vault";
 "settings.command_layer.title" = "Command Layer";
 "settings.experience_layer.title" = "Experience Layer";
-"settings.root.command" = "Command";
-"settings.root.personal" = "Personal";
-"settings.root.studio" = "Studio";
+"settings.root.command" = "Gestão";
+"settings.root.personal" = "Conta";
+"settings.root.studio" = "Ferramentas";
 "tasks.action.complete" = "Complete";
 "tasks.action.open" = "Open";
 
@@ -1556,3 +1556,7 @@
 "ai.dictation.unavailable.title" = "Ditado indisponível";
 "ai.dictation.denied.message" = "Permite o microfone e o reconhecimento de voz nos Ajustes para ditar mensagens.";
 "ai.dictation.unavailable.message" = "O reconhecimento de voz não está disponível agora. Tenta novamente daqui a pouco.";
+"ai.thread.followup.placeholder" = "O que tens em mente?";
+"cart.selection.empty.title" = "O teu carrinho está vazio.";
+"cart.selection.empty.body" = "Escolhe um artigo na loja e volta aqui para finalizar.";
+"cart.selection.title" = "A tua seleção";

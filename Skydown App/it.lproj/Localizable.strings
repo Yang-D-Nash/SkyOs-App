@@ -225,7 +225,7 @@
 "auth.ai.login.title_staff" = "Accesso del personale";
 "auth.cart.login.cta" = "Continua con l'account";
 "auth.cart.login.subtitle" = "Accedi per mettere al sicuro questo carrello e completare l'ordine quando lo ritieni opportuno.";
-"auth.cart.login.title" = "Pronto per il check-out? ";
+"auth.cart.login.title" = "Salva il tuo carrello";
 "auth.cart.readiness.detail_unsigned" = "Accedi per allineare il check-out e gli aggiornamenti degli ordini al tuo profilo.";
 "auth.cart.readiness.missing_account" = "Account necessario";
 "auth.continue_with_account" = "Continua con l'account";
@@ -355,7 +355,7 @@
 "profile.settings" = "Impostazioni";
 "profile.support_contact" = "Contatta l'assistenza";
 "profile.trust.subtitle" = "Supporto, privacy e controlli dell'account in un unico posto.";
-"profile.trust.title" = "Conto Fiduciario";
+"profile.trust.title" = "Aiuto e account";
 "profile.upload_image" = "Carica immagine";
 "settings.account_actions" = "Azioni conto";
 "settings.account_management.subtitle" = "Account, visibilità e assistenza in un unico luogo.";
@@ -408,8 +408,8 @@
 "settings.ai_control.manus_byos_on" = "Manus BYOS su";
 "settings.ai_control.subtitle" = "Controllo di bot, agenti e automazione in un unico luogo.";
 "settings.ai_control.title" = "Controllo dell'intelligenza artificiale";
-"settings.ai_control.workflow_open" = "Flusso di lavoro aperto";
-"settings.ai_control.workflow_ready" = "Pronto per il flusso di lavoro";
+"settings.ai_control.workflow_open" = "Flusso da configurare";
+"settings.ai_control.workflow_ready" = "Flusso pronto";
 "settings.ai_plan.current_quota_plan_prefix" = "Attuale piano di quote";
 "settings.ai_plan.subtitle" = "Creator e Studio tramite App Store con sincronizzazione dell'account.";
 "settings.ai_plan.title" = "Piano AI";
@@ -917,9 +917,9 @@
 "settings.command.vault" = "Vault";
 "settings.command_layer.title" = "Command Layer";
 "settings.experience_layer.title" = "Experience Layer";
-"settings.root.command" = "Command";
-"settings.root.personal" = "Personal";
-"settings.root.studio" = "Studio";
+"settings.root.command" = "Gestione";
+"settings.root.personal" = "Account";
+"settings.root.studio" = "Strumenti";
 "tasks.action.complete" = "Complete";
 "tasks.action.open" = "Open";
 
@@ -1556,3 +1556,7 @@
 "ai.dictation.unavailable.title" = "Dettatura non disponibile";
 "ai.dictation.denied.message" = "Consenti microfono e riconoscimento vocale nelle Impostazioni per dettare messaggi.";
 "ai.dictation.unavailable.message" = "Il riconoscimento vocale non è disponibile al momento. Riprova tra poco.";
+"ai.thread.followup.placeholder" = "Cosa hai in mente?";
+"cart.selection.empty.title" = "Il tuo carrello è vuoto.";
+"cart.selection.empty.body" = "Scegli un articolo nel negozio e torna qui per completare l’ordine.";
+"cart.selection.title" = "La tua selezione";

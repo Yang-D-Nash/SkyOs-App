@@ -55,7 +55,7 @@ object GuidedToolsTour {
 
 /** SKYDOWN Deep: kantenlos – kein Kasten, Text liegt auf der Welt; Fortschritt als federnder Lichtstrich (iOS gleich). */
 @Composable
-fun GuidedToolsCoach() {
+fun GuidedToolsCoach(showsEntry: Boolean = true) {
     val step = GuidedToolsTour.step
     val done = GuidedToolsTour.DONE_STEP
     val instructions = listOf(
@@ -96,7 +96,7 @@ fun GuidedToolsCoach() {
                     accent = accent, filled = step == done, compact = true, maxLines = 1)
             }
         }
-    } else {
+    } else if (showsEntry) {
         // Premium-Audit 04.12.: ruhiger Textlink statt Kasten – liegt kantenlos auf der Welt (iOS gleich).
         val interaction = remember { MutableInteractionSource() }
         Row(Modifier.testTag("tour.start").heightIn(min = 48.dp)

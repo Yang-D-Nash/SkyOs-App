@@ -150,7 +150,7 @@
     <string name="auth_merch_login_banner_title">Orders &amp; account</string>
     <string name="auth_merch_login_banner_subtitle">Follow shipments and keep purchase history in one calm view.</string>
     <string name="auth_merch_login_cta">Continue with account</string>
-    <string name="auth_cart_login_title">Ready to check out</string>
+    <string name="auth_cart_login_title">Sepetini kaydet</string>
     <string name="auth_cart_login_subtitle">Sign in to secure this cart and complete your order when it feels right.</string>
     <string name="auth_cart_login_cta">Continue with account</string>
     <string name="auth_ai_login_title">Keep your AI momentum</string>
@@ -206,7 +206,7 @@
     <string name="profile_history_latest_created">Latest created</string>
     <string name="profile_history_member_since">Member since</string>
     <string name="profile_history_current_plan">Current plan</string>
-    <string name="profile_trust_title">Trust / Account</string>
+    <string name="profile_trust_title">Yardım ve hesap</string>
     <string name="profile_trust_subtitle">Support, privacy and account controls in one place.</string>
     <string name="profile_membership">Membership</string>
     <string name="profile_ai">AI</string>
@@ -1254,7 +1254,8 @@
     <string name="cart_checkout_paused_body">Merch mağazası duraklatıldı. Seçimin görünür kalır; mağaza açılınca yeni siparişler yeniden açılır.</string>
     <string name="cart_checkout_paused_hint">Daha sonra dene veya Ayarlar’dan destekle iletişime geç.</string>
     <string name="cart_selection_title">Seçimin</string>
-    <string name="cart_selection_empty">Sepette henüz ürün yok. Bir şey eklediğinde burada görünür.</string>
+    <string name="cart_selection_empty_title">Sepetin boş.</string>
+    <string name="cart_selection_empty">Mağazadan bir ürün seç, ardından ödeme için buraya dön.</string>
     <string name="cart_selection_review">Siparişi göndermeden önce miktar, beden ve fiyatları kontrol et.</string>
     <string name="cart_contact_title">İletişim bilgileri</string>
     <string name="cart_contact_subtitle">Siparişin hakkında hızlıca ulaşabilmemiz için.</string>
@@ -2022,9 +2023,9 @@ Mesaj:
     <string name="ai_hub_workflow_return_intelligence">Back to intelligence</string>
     <string name="ai_hub_workflow_automation_studio">Automation Studio</string>
     <string name="settings_experience_layer_title">Experience Layer</string>
-    <string name="settings_root_personal">Personal</string>
-    <string name="settings_root_studio">Studio</string>
-    <string name="settings_root_command">Command</string>
+    <string name="settings_root_personal">Hesap</string>
+    <string name="settings_root_studio">Araçlar</string>
+    <string name="settings_root_command">Yönetim</string>
     <string name="settings_studio_subtitle">AI and automation control for your own workflow.</string>
     <string name="settings_command_subtitle">Platform-wide controls for AI, payments, and governance.</string>
     <string name="settings_command_layer_title">Command Layer</string>
@@ -2248,4 +2249,5 @@ Mesaj:
     <string name="ai_dictation_denied_message">Mesaj dikte etmek için Ayarlar’da mikrofon erişimine izin ver.</string>
     <string name="ai_dictation_unavailable_message">Konuşma tanıma şu anda kullanılamıyor. Lütfen birazdan tekrar dene.</string>
     <string name="ai_dictation_close">Kapat</string>
+    <string name="ai_thread_followup_placeholder">Aklında ne var?</string>
 </resources>

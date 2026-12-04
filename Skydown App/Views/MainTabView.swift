@@ -733,11 +733,7 @@ struct AppSessionToolbarActions: View {
                     Button { showTour = true } label: {
                         Label("App-Tour öffnen", systemImage: "questionmark.circle")
                     }
-                    if let onOpenCart {
-                        Button(action: onOpenCart) {
-                            Label("Warenkorb", systemImage: "bag.fill")
-                        }
-                    }
+                    // Kein „Warenkorb“ hier: die Tasche steht im Mini-Modus direkt daneben (Premium-Audit 04.12.).
                     if authManager.userSession != nil {
                         Button(action: onOpenProfile ?? onOpenSettings) {
                             Label("Profil", systemImage: "person.crop.circle")
@@ -1040,7 +1036,8 @@ private struct AIHubView: View {
                     : featureFlags.aiAccessMessage(for: nil)
 
                 VStack(spacing: SkydownLayout.stackSpacingPill) {
-                    GuidedToolsCoach()
+                    GuidedToolsCoach(showsEntry: authManager.userSession == nil
+                        || !featureFlags.allowsAIAccess(for: authManager.userSession))
                     if authManager.userSession == nil {
                         // Abgemeldet: Karte im freien Raum zentriert statt leerer unterer Hälfte (Premium-Audit 04.12.).
                         Spacer(minLength: 0)
@@ -1069,41 +1066,7 @@ private struct AIHubView: View {
                         .frame(maxWidth: .infinity)
                     } else {
                         // Phase 9: ein Chat – keine Modus-Leiste mehr; der Router im Composer wählt Text, Bild oder Agent.
-                        DisclosureGroup(AppLocalized.text("ai.hub.access_details", fallback: "KI-Zugang und Hinweise")) {
-                        Text(
-                            AppLocalized.text(
-                                "ai.legal_disclosure_short",
-                                fallback: "AI can be wrong. Requests are sent to changing AI providers through the 22kydwn AI gateway (including Google Gemini, NVIDIA, Mistral, Groq, Cloudflare, OpenRouter, Zhipu) only after AI consent. Full policy: Settings -> Privacy / Legal / Help."
-                            )
-                        )
-                        .font(.caption2.weight(.medium))
-                        .foregroundColor(AppColors.secondaryText(for: colorScheme))
-                        .multilineTextAlignment(.leading)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(.top, 4)
-                        .accessibilityLabel(
-                            AppLocalized.text("ai.legal_disclosure_short", fallback: "AI can be wrong. Requests are sent to changing AI providers through the 22kydwn AI gateway (including Google Gemini, NVIDIA, Mistral, Groq, Cloudflare, OpenRouter, Zhipu) only after AI consent. Full policy: Settings -> Privacy / Legal / Help.")
-                        )
-
-                        SkydownBrandActionButton(
-                            title: AppLocalized.text("membership.open_store", fallback: "View AI memberships"),
-                            systemImage: "creditcard.fill",
-                            accent: AppColors.accentMystic(for: colorScheme),
-                            colorScheme: colorScheme,
-                            role: .muted,
-                            font: .subheadline.weight(.semibold),
-                            cornerRadius: SkydownLayout.denseRadius,
-                            verticalPadding: 11,
-                            action: {
-                                membershipCoordinator.openMembership(reason: .manual, surface: "ai_hub_manual")
-                            }
-                        )
-                        .accessibilityIdentifier("ai.membership.open")
-                        }
-                        .font(.subheadline)
-                        .foregroundStyle(AppColors.secondaryText(for: colorScheme))
-                        .accessibilityIdentifier("ai.hub.access_details")
-
+                        // „KI-Zugang und Hinweise“ liegt im Hilfe-Menü des Chats (`AIAccessNoticeSheet`), nicht als Zeile darüber.
                         Group {
                             if guidedTour.step >= 0 {
                                 GuidedToolsPractice().id(guidedTour.session)

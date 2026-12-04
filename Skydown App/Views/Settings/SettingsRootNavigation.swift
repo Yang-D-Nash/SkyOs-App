@@ -17,11 +17,11 @@ struct SettingsRootNavigation: View {
         [.user] + (isSignedIn ? [.creatorOps] : []) + (isSignedIn && isOwner ? [.ownerConsole] : [])
     }
     private var visibleSelection: SettingsRootArea { areas.contains(selection) ? selection : .user }
-    private func label(_ area: SettingsRootArea) -> (String, String) {
+    private func label(_ area: SettingsRootArea) -> String {
         switch area {
-        case .user: return (AppLocalized.text("settings.root.personal", fallback: "My account"), "person.crop.circle")
-        case .creatorOps: return (AppLocalized.text("settings.root.studio", fallback: "My tools"), "wrench.and.screwdriver")
-        case .ownerConsole: return (AppLocalized.text("settings.root.command", fallback: "Administration"), "slider.horizontal.3")
+        case .user: return AppLocalized.text("settings.root.personal", fallback: "Account")
+        case .creatorOps: return AppLocalized.text("settings.root.studio", fallback: "Tools")
+        case .ownerConsole: return AppLocalized.text("settings.root.command", fallback: "Admin")
         }
     }
 
@@ -36,11 +36,15 @@ struct SettingsRootNavigation: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             AppQuickStartEntry()
-            LazyVGrid(columns: typeSize.isAccessibilitySize ? [GridItem(.flexible())]
-                      : [GridItem(.adaptive(minimum: SettingsAreaTokens.minimumWidth))], spacing: SettingsAreaTokens.gap) {
+            // Nur eine Wahl (Gast) = keine Wahl: kein Auswahlkasten, keine Erklärung (Premium-Audit 04.12.).
+            // Eine Zeile Textsegmente statt Kachelraster: kurze Labels, nichts abgeschnitten (vorher „Meine Werkzeu…“).
+            if areas.count > 1 {
+            let layout = typeSize.isAccessibilitySize
+                ? AnyLayout(VStackLayout(spacing: SettingsAreaTokens.gap))
+                : AnyLayout(HStackLayout(spacing: SettingsAreaTokens.gap))
+            layout {
                 ForEach(areas) { area in
-                    let item = label(area)
-                    SettingsAreaButton(title: item.0, symbol: item.1, selected: visibleSelection == area,
+                    SettingsAreaButton(title: label(area), selected: visibleSelection == area,
                         scheme: scheme) { selection = area }
                 }
             }
@@ -48,8 +52,8 @@ struct SettingsRootNavigation: View {
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
+            }
         }
-        .padding(.horizontal)
         .padding(.bottom, 8)
         .accessibilityIdentifier("settings.area_navigation")
     }

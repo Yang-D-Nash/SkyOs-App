@@ -10,6 +10,8 @@ struct AIView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var showingPromptComposer = false
     @State private var showingFAQ = false
+    @State private var showingAccessNotice = false
+    @State private var opensMembershipAfterNotice = false
     @State private var showingConversationSessions = false
     @State private var showingUsageDetails = false
     @State private var usageSheetSessionIdentity: UUID?
@@ -19,6 +21,8 @@ struct AIView: View {
     @State private var renameEditor = AIConversationRenameDraft()
     @State private var followsLatestMessage = true
     private let showsNavigation: Bool
+    /// Im KI-Hub setzt der Hub den Rand (20 pt); eigener Rand nur eigenständig – sonst doppelt (40–60 pt, Premium-Audit 04.12.).
+    private var contentInset: CGFloat { showsNavigation ? SkydownLayout.screenHorizontalPadding : 0 }
     @State private var autoPresentedUpgradeHint = false
     @State private var promptComposerAwaitingResult = false
     @State private var pendingWelcomeStarter: String?
@@ -81,6 +85,16 @@ struct AIView: View {
             }
         }
         .sheet(isPresented: $showingFAQ) { AppFAQView() }
+        .sheet(isPresented: $showingAccessNotice, onDismiss: {
+            guard opensMembershipAfterNotice else { return }
+            opensMembershipAfterNotice = false
+            membershipCoordinator.openMembership(reason: .manual, surface: "ai_hub_manual")
+        }) {
+            AIAccessNoticeSheet(colorScheme: colorScheme) {
+                opensMembershipAfterNotice = true
+                showingAccessNotice = false
+            }
+        }
         .sheet(isPresented: $showingUsageDetails, onDismiss: {
             let requestedIdentity = pendingMembershipSessionIdentity
             let presentedIdentity = usageSheetSessionIdentity
@@ -307,9 +321,22 @@ struct AIView: View {
                 if featureFlags.isAIEnabled {
                     HStack(spacing: 8) {
                         pinnedSessionStrip.id(sessionObservationKey)
-                        Button { showingFAQ = true } label: {
+                        // Eine Hilfe-Stelle statt drei Zeilen über dem Chat (Premium-Audit 04.12.): FAQ, Übung, Hinweise.
+                        Menu {
+                            Button { showingFAQ = true } label: {
+                                Label(AppLocalized.text("ai.workspace.help", fallback: "App help"), systemImage: "questionmark.circle")
+                            }
+                            Button { GuidedToolsTour.shared.start() } label: {
+                                Label("Den KI-Chat üben", systemImage: "graduationcap")
+                            }
+                            .accessibilityIdentifier("tour.start")
+                            Button { showingAccessNotice = true } label: {
+                                Label(AppLocalized.text("ai.hub.access_details", fallback: "KI-Zugang und Hinweise"), systemImage: "info.circle")
+                            }
+                        } label: {
                             Image(systemName: "questionmark.circle").frame(minWidth: 44, minHeight: 44)
                         }
+                        .skydownTactileAction()
                         .accessibilityLabel(AppLocalized.text("ai.workspace.help", fallback: "App help"))
                         Button {
                             usageSheetSessionIdentity = authManager.currentSessionIdentity
@@ -320,14 +347,14 @@ struct AIView: View {
                         .accessibilityLabel(AppLocalized.text("ai.workspace.usage_details", fallback: "Tarif & Nutzung"))
                         .accessibilityIdentifier("ai.usage.details")
                     }
-                        .padding(.horizontal, SkydownLayout.screenHorizontalPadding)
+                        .padding(.horizontal, contentInset)
                         .padding(.top, showsNavigation ? 12 : 8)
                         .padding(.bottom, 10)
                         .zIndex(2)
 
                     AIHistoryLoadingControls(history: viewModel.historyWindow, colorScheme: colorScheme,
                                              isBusy: viewModel.phase.isBusy, thread: true)
-                        .padding(.horizontal, SkydownLayout.screenHorizontalPadding)
+                        .padding(.horizontal, contentInset)
 
                     if viewModel.messages.isEmpty {
                         ScrollView {
@@ -346,7 +373,7 @@ struct AIView: View {
                                 }
                             }
                             .frame(maxWidth: 680)
-                            .padding(.horizontal, SkydownLayout.screenHorizontalPadding)
+                            .padding(.horizontal, contentInset)
                             .padding(.vertical, 20)
                             .frame(maxWidth: .infinity)
                         }
@@ -376,7 +403,7 @@ struct AIView: View {
                                         .frame(height: 4)
                                         .id("chat-end")
                                 }
-                                .padding(.horizontal, SkydownLayout.screenHorizontalPadding)
+                                .padding(.horizontal, contentInset)
                                 .padding(.top, 2)
                                 .padding(.bottom, 6)
                             }
@@ -481,7 +508,7 @@ struct AIView: View {
                     }
 
                 }
-                .padding(.horizontal, SkydownLayout.screenHorizontalPadding)
+                .padding(.horizontal, contentInset)
                 .padding(.vertical, 12)
                 .frame(maxWidth: .infinity)
                 // Content fades out under the composer instead of running visibly through it (no hard edge).
@@ -490,7 +517,8 @@ struct AIView: View {
                                            .init(color: AppColors.primaryBackground(for: colorScheme).opacity(0.96), location: 0.32),
                                            .init(color: AppColors.primaryBackground(for: colorScheme), location: 1)],
                                    startPoint: .top, endPoint: .bottom)
-                        .padding(.top, -28).ignoresSafeArea(edges: .bottom).allowsHitTesting(false)
+                        .padding(.top, -28).padding(.horizontal, -SkydownLayout.screenHorizontalPadding)
+                        .ignoresSafeArea(edges: .bottom).allowsHitTesting(false)
                 }
             }
             }
@@ -1062,13 +1090,13 @@ private struct AIThreadFollowUpBar: View {
     let onOpenFullComposer: () -> Void
     let canSend: () -> Bool
     @FocusState private var isFocused: Bool
-    @Environment(\.dynamicTypeSize) private var typeSize
-    @State private var availableWidth: CGFloat = 390
     @StateObject private var dictation = AIDictationController()
     /// Entwurf vor Beginn des Diktats; das Live-Transkript wird dahinter gesetzt und bleibt editierbar.
     @State private var dictationBase = ""
 
-    private var stacksControls: Bool { availableWidth < 360 || typeSize.isAccessibilitySize }
+    private var composerShape: RoundedRectangle {
+        RoundedRectangle(cornerRadius: SkydownLayout.elevatedPanelRadius, style: .continuous)
+    }
 
     private func toggleDictation() {
         if !dictation.isListening, !dictation.isStarting {
@@ -1089,15 +1117,20 @@ private struct AIThreadFollowUpBar: View {
     }
 
     var body: some View {
-        let layout = stacksControls
-            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8))
-            : AnyLayout(HStackLayout(alignment: .bottom, spacing: 10))
-        layout {
+        // Ein Composer wie bei ChatGPT, Claude und Gemini (Stand 2026): Text oben, Werkzeuge darunter, eine Fläche.
+        VStack(alignment: .leading, spacing: 0) {
             draftField
             controls
-                .frame(maxWidth: stacksControls ? .infinity : nil, alignment: .trailing)
         }
-        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { availableWidth = $0 }
+        .padding(.horizontal, 6)
+        .padding(.top, 4)
+        // Liquid Glass ab iOS 26 – schwebt über dem auslaufenden Verlauf; darunter Karte + Haarlinie.
+        // Nie `interactive` um Texteingaben: interaktives Glas fängt den Tipp ab, die Tastatur öffnet nicht.
+        .skydownGlass(in: composerShape, interactive: false) {
+            composerShape
+                .fill(AppColors.cardBackground(for: colorScheme))
+                .overlay(composerShape.stroke(AppColors.hairline(for: colorScheme), lineWidth: 1))
+        }
         .onDisappear { dictation.stop() }
     }
 
@@ -1120,16 +1153,9 @@ private struct AIThreadFollowUpBar: View {
         .onSubmit(submit)
         .font(AppTypography.body)
         .foregroundColor(AppColors.text(for: colorScheme))
-        .padding(.horizontal, 12)
-        .padding(.vertical, 10)
-        // Liquid Glass ab iOS 26 – das Feld schwebt über dem auslaufenden Verlauf; darunter Karte + Haarlinie.
-        // Nie `interactive` um Texteingaben: interaktives Glas fängt den Tipp ab, die Tastatur öffnet nicht.
-        .skydownGlass(in: RoundedRectangle(cornerRadius: SkydownLayout.buttonCornerRadius, style: .continuous), interactive: false) {
-            RoundedRectangle(cornerRadius: SkydownLayout.buttonCornerRadius, style: .continuous)
-                .fill(AppColors.cardBackground(for: colorScheme))
-                .overlay(RoundedRectangle(cornerRadius: SkydownLayout.buttonCornerRadius, style: .continuous)
-                    .stroke(AppColors.hairline(for: colorScheme), lineWidth: 1))
-        }
+        .padding(.horizontal, 10)
+        .padding(.top, 10)
+        .padding(.bottom, 4)
         .accessibilityIdentifier("ai.thread.followup.field")
         .accessibilityLabel(AppLocalized.text("ai.composer.prompt", fallback: "Message"))
     }
@@ -1155,7 +1181,7 @@ private struct AIThreadFollowUpBar: View {
             )
             .accessibilityIdentifier("ai.composer.open")
 
-            if stacksControls { Spacer(minLength: 0) }
+            Spacer(minLength: 0)
 
             AIDictationButton(dictation: dictation, colorScheme: colorScheme, isDisabled: false, onToggle: toggleDictation)
 

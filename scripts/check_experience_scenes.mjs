@@ -31,9 +31,9 @@ for (const [swift, kotlin, tokens] of [
   [composer, kotlinComposer, ['maxUnits', 'countdownThreshold', 'visibleLines', 'actionSize', 'activitySize']],
   [buyerChoice, kotlinBuyerChoice, ['minimumWidth', 'minimumHeight', 'radius', 'gap', 'inset', 'iconSize',
     'selectedTint', 'idleTint', 'selectedBorder', 'idleBorder', 'duration']],
-  [settingsArea, kotlinSettingsArea, ['minimumWidth', 'minimumHeight', 'iconSize', 'checkSize', 'inset', 'gap', 'radius', 'selectedTint']],
+  [settingsArea, kotlinSettingsArea, ['minimumHeight', 'inset', 'gap', 'radius', 'selectedTint']],
   [shop, kotlinShop, ['markSize', 'campaignLead', 'campaignHeight', 'featuredHeight',
-    'accessibleFeaturedHeight', 'thumbnailHeight', 'shelfWidth', 'accessibleShelfWidth']],
+    'accessibleFeaturedHeight', 'shelfWidth', 'accessibleShelfWidth']],
 ]) {
   for (const token of tokens) {
     const a = Number(swift.match(new RegExp(`static let ${token}[^=\\n]*= (\\d+(?:\\.\\d+)?)`))?.[1]);

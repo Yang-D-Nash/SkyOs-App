@@ -693,7 +693,7 @@ private struct ShopInfoCard: View {
             }
 
             Text(message)
-                .font(.body)
+                .font(.subheadline) // Text bleibt unter dem Titel, nicht größer als er.
                 .foregroundColor(AppColors.secondaryText(for: colorScheme))
                 .fixedSize(horizontal: false, vertical: true)
 

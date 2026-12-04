@@ -225,7 +225,7 @@
 "auth.ai.login.title_staff" = "Personel erişimi";
 "auth.cart.login.cta" = "Hesapla devam et";
 "auth.cart.login.subtitle" = "Bu sepeti güvence altına almak için oturum açın ve siparişinizi doğru hissettiğinizde tamamlayın.";
-"auth.cart.login.title" = "Çıkış yapmaya hazır";
+"auth.cart.login.title" = "Sepetini kaydet";
 "auth.cart.readiness.detail_unsigned" = "Ödeme ve sipariş güncellemelerini profilinizle uyumlu hale getirmek için oturum açın.";
 "auth.cart.readiness.missing_account" = "Hesap gerekli";
 "auth.continue_with_account" = "Hesapla devam et";
@@ -355,7 +355,7 @@
 "profile.settings" = "Ayarlar";
 "profile.support_contact" = "Desteğe başvurun";
 "profile.trust.subtitle" = "Destek, gizlilik ve hesap kontrolleri tek bir yerde.";
-"profile.trust.title" = "Güven / Hesap";
+"profile.trust.title" = "Yardım ve hesap";
 "profile.upload_image" = "Resim yükle";
 "settings.account_actions" = "Hesap işlemleri";
 "settings.account_management.subtitle" = "Hesap, görünürlük ve destek tek bir yerde.";
@@ -408,7 +408,7 @@
 "settings.ai_control.manus_byos_on" = "Manus BYOS açık";
 "settings.ai_control.subtitle" = "Botu, aracıyı ve otomasyonu tek bir yerden kontrol edin.";
 "settings.ai_control.title" = "Yapay zeka kontrolü";
-"settings.ai_control.workflow_open" = "İş akışı açık";
+"settings.ai_control.workflow_open" = "İş akışı kurulmadı";
 "settings.ai_control.workflow_ready" = "İş akışı hazır";
 "settings.ai_plan.current_quota_plan_prefix" = "Mevcut kota planı";
 "settings.ai_plan.subtitle" = "Hesap senkronizasyonu ile App Store aracılığıyla İçerik Oluşturucu ve Stüdyo.";
@@ -917,9 +917,9 @@
 "settings.command.vault" = "Vault";
 "settings.command_layer.title" = "Command Layer";
 "settings.experience_layer.title" = "Experience Layer";
-"settings.root.command" = "Command";
-"settings.root.personal" = "Personal";
-"settings.root.studio" = "Studio";
+"settings.root.command" = "Yönetim";
+"settings.root.personal" = "Hesap";
+"settings.root.studio" = "Araçlar";
 "tasks.action.complete" = "Complete";
 "tasks.action.open" = "Open";
 
@@ -1556,3 +1556,7 @@
 "ai.dictation.unavailable.title" = "Dikte kullanılamıyor";
 "ai.dictation.denied.message" = "Mesaj dikte etmek için Ayarlar’da mikrofona ve konuşma tanımaya izin ver.";
 "ai.dictation.unavailable.message" = "Konuşma tanıma şu anda kullanılamıyor. Lütfen birazdan tekrar dene.";
+"ai.thread.followup.placeholder" = "Aklında ne var?";
+"cart.selection.empty.title" = "Sepetin boş.";
+"cart.selection.empty.body" = "Mağazadan bir ürün seç, ardından ödeme için buraya dön.";
+"cart.selection.title" = "Seçimin";

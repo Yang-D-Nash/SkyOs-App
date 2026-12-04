@@ -86,7 +86,7 @@ struct ToastView: View {
                         )
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("Hinweis schliessen")
+                .accessibilityLabel("Hinweis schließen")
                 .skydownInteractiveFeedback()
             }
         }

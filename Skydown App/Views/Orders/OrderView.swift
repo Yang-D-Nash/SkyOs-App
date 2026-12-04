@@ -87,11 +87,16 @@ struct OrderView: View {
                         .transition(orderStripTransition)
                     }
                     if !viewModel.isLoading && viewModel.errorMessage == nil && viewModel.orders.isEmpty {
-                        SkydownStatePanel(
-                            title: AppLocalized.text("orders.empty.title", fallback: "No orders yet"),
-                            message: AppLocalized.text("orders.empty.body", fallback: "New orders appear here automatically with the latest status.") + "\n" + AppLocalized.text("orders.empty.support_hint", fallback: "You can always find support in Settings."),
-                            colorScheme: colorScheme, systemImage: "shippingbox"
-                        )
+                        // Leer ohne Box und Icon-Kachel (Premium-Audit 04.12., wie Warenkorb).
+                        VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingPill) {
+                            Text(AppLocalized.text("orders.empty.title", fallback: "No orders yet"))
+                                .font(.title3.weight(.semibold)).foregroundStyle(AppColors.text(for: colorScheme))
+                                .accessibilityAddTraits(.isHeader)
+                            Text(AppLocalized.text("orders.empty.body", fallback: "New orders appear here automatically with the latest status.") + " " + AppLocalized.text("orders.empty.support_hint", fallback: "You can always find support in Settings."))
+                                .font(.body).foregroundStyle(AppColors.secondaryText(for: colorScheme))
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
                         .transition(orderStripTransition)
                     }
                     if !viewModel.orders.isEmpty {
@@ -138,6 +143,8 @@ struct OrderView: View {
             .background(SkydownScreenBackground(colorScheme: colorScheme, world: .shop))
             .navigationTitle(AppLocalized.text("orders.nav_title", fallback: "Orders"))
             .navigationBarTitleDisplayMode(.inline)
+            // Ein Titel: Der Serifentitel trägt „Bestellungen“; die Leiste behält ihn nur für VoiceOver (wie Warenkorb).
+            .toolbar(removing: .title)
             .skydownNavigationChrome(colorScheme: colorScheme)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {

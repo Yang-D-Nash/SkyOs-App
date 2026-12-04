@@ -5,8 +5,10 @@ struct AppQuickStartEntry: View {
     var title = "App kennenlernen"
     var systemImage = "sparkles.rectangle.stack"
     @State private var show = false
+    @Environment(\.colorScheme) private var entryScheme
     var body: some View {
         Button { show = true } label: { Label(title, systemImage: systemImage) }
+            .tint(AppColors.accent(for: entryScheme)) // Markenakzent statt Systemblau (Premium-Audit 04.12.)
             .frame(minHeight: 44)
             .sheet(isPresented: $show) { AppQuickStartView() }
     }

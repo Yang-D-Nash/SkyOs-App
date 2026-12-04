@@ -24,7 +24,7 @@ const agent = read(android + 'screen/AgentScreen.kt');
 assert(agent.includes('when (stageResource)') && agent.includes('val stage = stringResource(stageResource)') &&
   !agent.includes('"Intent" ->') && !agent.includes('Memory Layer · 30 Tage pro Konto.'),
   'Agent presentation uses localized semantic stages, not translated color selectors or unverified retention claims');
-const profileStatus = read(android + 'screen/ProfileScreen.kt').split('val aiStatus = when {')[1]?.split('SkydownCard')[0];
+const profileStatus = read(android + 'screen/ProfileScreen.kt').split('val aiStatus = when {')[1]?.split('ProfileHistoryRow(')[0];
 assert(profileStatus?.includes('profile_ai_status_provider_linked') && !profileStatus.includes('profile_ai_status_premium'),
   'An Android provider identifier alone must not assert an active paid subscription');
 for (const file of [ios + 'Profile/ProfileHeaderActions.swift', android + 'component/ProfileHeaderActions.kt',
@@ -58,9 +58,10 @@ assert(profile.includes('context == avatarRemovalContext') && androidProfile.inc
   androidProfile.includes('viewModel.uiState.value'),
   'Confirmed snapshot must be checked against current feature state, not only captured UI props');
 assert(profile.includes('ProfileHeaderActions(') && androidProfile.includes('ProfileHeaderActions('), 'Use the explicit profile action family');
+// Premium-Audit 04.12.: profile actions sit without a panel (no box around two buttons).
 assert(avatar.includes('if hasRemovableAvatar') && androidAvatar.includes('hasAvatar && onRemoveAvatar != null') &&
-  avatar.includes('appearance: .quiet') && androidAvatar.includes('appearance = SkydownPanelAppearance.Quiet'),
-  'Profile action surfaces match their working role and do not offer removal of an absent photo');
+  !avatar.includes('skydownPanelSurface') && !androidAvatar.includes('skydownPanelSurface'),
+  'Profile actions stay borderless and do not offer removal of an absent photo');
 assert(!androidProfile.includes('ProfileHeroFab('), 'Do not leave the old floating toolbar over identity data');
 for (const file of [ios + 'Profile/ProfileHeaderActions.swift', android + 'component/ProfileHeaderActions.kt']) {
   const source = read(file);

@@ -1,40 +1,34 @@
 import SwiftUI
 
 /// Keeps recoverable errors distinct from conversation content without hiding the full explanation.
+/// Premium-Audit 04.12.: ohne Kasten, die volle Erklärung steht sichtbar im Fluss (kein Dialog,
+/// der nur denselben Satz wiederholt). Ein Ladefehler heißt nicht „Aktion nicht bestätigt“ und
+/// trägt keinen Sende-Hinweis; der bleibt Schreibaktionen vorbehalten.
 struct DirectChatNotice: View {
     let message: String
-    @State private var expanded = false
+    var loadFailure = false
     @Environment(\.colorScheme) private var scheme
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            HStack(spacing: 8) {
-                SkydownLottieAccent(kind: .attention, tint: AppColors.error(for: scheme))
-                    .frame(width: 20, height: 20).id(message)
-                    .transition(.identity).transaction { $0.animation = nil }
-                Text("Aktion nicht bestätigt").font(.subheadline.weight(.semibold))
+        HStack(alignment: .top, spacing: 10) {
+            SkydownLottieAccent(kind: .attention, tint: AppColors.error(for: scheme))
+                .frame(width: 20, height: 20).id(message)
+                .transition(.identity).transaction { $0.animation = nil }
+            VStack(alignment: .leading, spacing: 4) {
+                Text(loadFailure ? "Chats nicht geladen" : "Aktion nicht bestätigt")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(AppColors.error(for: scheme))
                     .accessibilityAddTraits(.isHeader)
-            }
-            Text(message).font(.footnote)
-                .fixedSize(horizontal: false, vertical: true).textSelection(.enabled)
-            Text("Prüfe die Erklärung, bevor du erneut sendest oder eine Aktion wiederholst.")
-                .font(.footnote).fixedSize(horizontal: false, vertical: true)
-            Button { expanded = true } label: {
-                Text("Details anzeigen").font(.caption.weight(.semibold))
-                    .frame(minHeight: 48).contentShape(Rectangle())
-            }.buttonStyle(SkydownTactileButtonStyle())
-        }
-        .padding(12).frame(maxWidth: .infinity, alignment: .leading)
-        .foregroundStyle(AppColors.error(for: scheme))
-        .background {
-            ZStack {
-                RoundedRectangle(cornerRadius: 14).fill(AppColors.cardBackground(for: scheme))
-                RoundedRectangle(cornerRadius: 14).fill(AppColors.error(for: scheme).opacity(0.08))
+                Text(message).font(.subheadline)
+                    .foregroundStyle(AppColors.text(for: scheme))
+                    .fixedSize(horizontal: false, vertical: true).textSelection(.enabled)
+                if !loadFailure {
+                    Text("Prüfe die Erklärung, bevor du erneut sendest oder eine Aktion wiederholst.")
+                        .font(.footnote).foregroundStyle(AppColors.secondaryText(for: scheme))
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
         }
-        .overlay(RoundedRectangle(cornerRadius: 14).stroke(AppColors.error(for: scheme).opacity(0.35), lineWidth: 1).allowsHitTesting(false))
-        .alert("Aktion nicht bestätigt", isPresented: $expanded) {
-            Button("Schließen", role: .cancel) {}
-        } message: { Text(message) }
-        .onChange(of: message) { _, _ in expanded = false }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.vertical, 6)
     }
 }

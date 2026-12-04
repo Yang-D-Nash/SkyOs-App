@@ -7,6 +7,8 @@ struct ProfileAvatarRemovalContext: Equatable {
 }
 
 /// Explicit actions below the identity, never floating over a name or role.
+/// Premium-Audit 04.12.: ohne Box, Bearbeiten und Profilbild nebeneinander (wie Instagram/Threads);
+/// „Bild hinzufügen“ steht nur noch an der Galerie.
 struct ProfileHeaderActions: View {
     let colorScheme: ColorScheme
     let isEditing: Bool
@@ -16,29 +18,33 @@ struct ProfileHeaderActions: View {
     let removalContext: ProfileAvatarRemovalContext
     let onEdit: () -> Void
     let onAvatar: () -> Void
-    let onGallery: () -> Void
     let onRemoveAvatar: (ProfileAvatarRemovalContext) -> Void
     @State private var pendingRemoval: ProfileAvatarRemovalContext?
     private var hasRemovableAvatar: Bool {
         hasAvatar && removalContext.imageURL?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false
     }
 
+    private var editButton: some View {
+        SkydownBrandActionButton(
+            title: AppLocalized.text(isEditing ? "profile.action.finish" : "profile.action.edit",
+                fallback: isEditing ? "Close editor" : "Edit profile"),
+            systemImage: isEditing ? "xmark" : "pencil", accent: AppColors.accent(for: colorScheme),
+            colorScheme: colorScheme, isEnabled: canEdit, action: onEdit)
+            .accessibilityIdentifier("profile.edit.toggle")
+    }
+
+    private var avatarButton: some View {
+        SkydownBrandActionButton(title: AppLocalized.text("profile.action.avatar", fallback: "Profile photo"),
+            systemImage: "camera", accent: AppColors.accent(for: colorScheme), colorScheme: colorScheme,
+            role: .muted, isEnabled: canUpload, action: onAvatar)
+            .accessibilityIdentifier("profile.avatar.upload")
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            SkydownBrandActionButton(
-                title: AppLocalized.text(isEditing ? "profile.action.finish" : "profile.action.edit",
-                    fallback: isEditing ? "Close editor" : "Edit profile"),
-                systemImage: isEditing ? "xmark" : "pencil", accent: AppColors.accent(for: colorScheme),
-                colorScheme: colorScheme, isEnabled: canEdit, action: onEdit)
-                .accessibilityIdentifier("profile.edit.toggle")
-            SkydownActionGroup {
-                SkydownBrandActionButton(title: AppLocalized.text("profile.action.avatar", fallback: "Profile photo"),
-                    systemImage: "camera", accent: AppColors.accent(for: colorScheme), colorScheme: colorScheme,
-                    role: .muted, isEnabled: canUpload, action: onAvatar)
-                    .accessibilityIdentifier("profile.avatar.upload")
-                SkydownBrandActionButton(title: AppLocalized.text("profile.action.gallery", fallback: "Add image"),
-                    systemImage: "photo.badge.plus", accent: AppColors.accent(for: colorScheme), colorScheme: colorScheme,
-                    role: .muted, isEnabled: canUpload, action: onGallery)
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 10) { editButton; avatarButton }
+                VStack(spacing: 10) { editButton; avatarButton }
             }
             if hasRemovableAvatar {
                 Button(role: .destructive, action: { pendingRemoval = removalContext }) {
@@ -50,9 +56,6 @@ struct ProfileHeaderActions: View {
                 .disabled(!canUpload).accessibilityIdentifier("profile.avatar.delete")
             }
         }
-        .padding(16)
-        .skydownPanelSurface(colorScheme: colorScheme,
-            cornerRadius: SkydownLayout.cardCornerRadius, appearance: .quiet)
         .onChange(of: removalContext) { _, _ in pendingRemoval = nil }
         .onChange(of: canUpload) { _, allowed in if !allowed { pendingRemoval = nil } }
         .confirmationDialog(AppLocalized.text("profile.action.remove_avatar", fallback: "Remove profile photo"),

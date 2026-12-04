@@ -4,15 +4,21 @@ struct ProfileGalleryEmptyState: View {
     let canEdit: Bool
     let colorScheme: ColorScheme
 
+    // Ohne Box und Icon-Kachel: Satz statt verschachtelter Karte (Premium-Audit 04.12.).
     var body: some View {
-        SkydownStatePanel(
-            title: AppLocalized.text("state.gallery.empty.title", fallback: "No images yet"),
-            message: canEdit
+        VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingNano) {
+            Text(AppLocalized.text("state.gallery.empty.title", fallback: "No images yet"))
+                .font(.body.weight(.semibold))
+                .foregroundStyle(AppColors.text(for: colorScheme))
+            Text(canEdit
                 ? AppLocalized.text("state.gallery.empty.owner", fallback: "Use the upload action above to add your first images.")
-                : AppLocalized.text("state.gallery.empty.visitor", fallback: "Images will appear here once added to this profile."),
-            colorScheme: colorScheme,
-            systemImage: "photo.on.rectangle"
-        )
+                : AppLocalized.text("state.gallery.empty.visitor", fallback: "Images will appear here once added to this profile."))
+                .font(.subheadline)
+                .foregroundStyle(AppColors.secondaryText(for: colorScheme))
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
     }
 }
 

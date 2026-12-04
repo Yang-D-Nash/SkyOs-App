@@ -1,23 +1,17 @@
 package com.nash.skyos.ui.screen
 
 import androidx.compose.animation.Crossfade
-import androidx.compose.animation.animateContentSize
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.ShoppingBag
 import androidx.compose.material3.ExperimentalMaterial3Api
 import com.nash.skyos.ui.component.BrandActionButton
 import com.nash.skyos.ui.component.OrdersOverviewCard
@@ -36,12 +30,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
 import com.nash.skyos.R
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -98,21 +89,8 @@ fun OrderScreen(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             TopAppBar(
-                title = {
-                    Column(verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingHairline)) {
-                        Text(
-                            text = stringResource(R.string.order_topbar_title),
-                            fontWeight = FontWeight.Bold,
-                        )
-                        Text(
-                            text = stringResource(R.string.order_topbar_subtitle),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.72f),
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    }
-                },
+                // Ein Titel: Der Serifentitel im Opening trägt „Bestellungen“ (wie iOS `.toolbar(removing: .title)`).
+                title = {},
                 actions = {
                     androidx.compose.material3.IconButton(onClick = onClose,
                         modifier = Modifier.size(com.nash.skyos.ui.component.SkydownActionTokens.minimumTarget)) {
@@ -177,19 +155,18 @@ fun OrderScreen(
                                     tone = com.nash.skyos.ui.component.SkydownFeedbackTone.Error,
                                 )
 
-                                OrdersEmptyPhase.Empty -> OrdersInlineStatusStrip(
-                                    icon = Icons.Default.ShoppingBag,
-                                    title = stringResource(R.string.order_empty_title),
-                                ) {
+                                // Leer ohne Box und ohne doppelten Titel (Premium-Audit 04.12., wie iOS).
+                                OrdersEmptyPhase.Empty -> Column(Modifier.fillMaxWidth(),
+                                    verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingPill)) {
                                     Text(
                                         text = stringResource(R.string.order_empty_title),
-                                        style = MaterialTheme.typography.titleMedium,
+                                        style = MaterialTheme.typography.titleLarge,
                                         fontWeight = FontWeight.SemiBold,
                                     )
                                     Text(
                                         text = stringResource(R.string.order_empty_subtitle),
-                                        modifier = Modifier.padding(top = 8.dp),
-                                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.72f),
+                                        style = MaterialTheme.typography.bodyLarge,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     )
                                 }
                             }
@@ -242,40 +219,4 @@ private enum class OrdersEmptyPhase {
     Loading,
     Error,
     Empty,
-}
-
-@Composable
-private fun OrdersInlineStatusStrip(
-    icon: ImageVector,
-    title: String,
-    content: @Composable ColumnScope.() -> Unit,
-) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(
-                MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.42f),
-                RoundedCornerShape(SkydownUiTokens.cardCornerRadius),
-            )
-            .animateContentSize(animationSpec = skydownContentSizeRevealSpec())
-            .padding(horizontal = 16.dp, vertical = 14.dp),
-        verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingPill),
-    ) {
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingPill),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            androidx.compose.material3.Icon(
-                imageVector = icon,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
-            )
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.SemiBold,
-            )
-        }
-        content()
-    }
 }

@@ -66,8 +66,7 @@ fun MerchProductHero(name: String, price: String, images: List<String>, pager: P
                     Box(Modifier.fillMaxSize().clickable(onClick = onFullscreen), contentAlignment = Alignment.Center) {
                         Icon(Icons.Default.Image, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                         AsyncImage(model = images.getOrNull(index), contentDescription = name,
-                            contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize().padding(start = 18.dp, end = 18.dp, top = 14.dp, bottom = 34.dp)
-                                .clip(RoundedCornerShape(SkydownUiTokens.cardCornerRadius)))
+                            contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize()) // Foto füllt die Bühne: ein Rahmen, keine Karte-in-Karte.
                     }
                 }
                 Column(Modifier.align(Alignment.BottomEnd).padding(14.dp), horizontalAlignment = Alignment.End) {

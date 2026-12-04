@@ -23,25 +23,27 @@ fun MerchBuyerPickers(colors: List<String>, sizes: List<String>, color: String, 
     onColorChange: (String) -> Unit, onSizeChange: (String) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (colors.isNotEmpty()) {
-            MerchChoice(stringResource(R.string.shop_selection_color), color, colors, false, onColorChange, "shop.detail.color_picker")
+            MerchChoice(stringResource(R.string.shop_selection_color), color, colors, onColorChange, "shop.detail.color_picker")
             if (colors.size == 1) Text(stringResource(R.string.shop_selection_one_color), style = MaterialTheme.typography.bodySmall)
         }
         if (sizes.isEmpty()) Text(stringResource(R.string.shop_selection_no_sizes),
             style = MaterialTheme.typography.bodySmall)
-        else MerchChoice(stringResource(R.string.shop_selection_size), size, sizes, true, onSizeChange, "shop.detail.size_picker")
+        else MerchChoice(stringResource(R.string.shop_selection_size), size, sizes, onSizeChange, "shop.detail.size_picker")
     }
 }
 
 @Composable
-private fun MerchChoice(title: String, value: String, options: List<String>, placeholder: Boolean,
+private fun MerchChoice(title: String, value: String, options: List<String>,
     onChange: (String) -> Unit, tag: String) {
-    val prompt = stringResource(if (placeholder) R.string.shop_selection_choose_size else R.string.shop_selection_choose_color)
+    // „Größe: M“ – ohne Wahl nur „Größe“; die Kaufleiste nennt den offenen Schritt (wie iOS).
+    val minimumWidth = if ((options.maxOfOrNull { it.length } ?: 0) > MerchBuyerChoiceTokens.wideOptionCharacters)
+        MerchBuyerChoiceTokens.wideMinimumWidth else MerchBuyerChoiceTokens.minimumWidth
     Column(Modifier.fillMaxWidth().testTag(tag), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text("$title: ${value.ifBlank { prompt }}", style = MaterialTheme.typography.labelLarge)
+        Text(if (value.isBlank()) title else "$title: $value", style = MaterialTheme.typography.labelLarge)
         val largeText = LocalDensity.current.fontScale >= 1.5f
         BoxWithConstraints(Modifier.fillMaxWidth()) {
             val columns = if (largeText || !constraints.hasBoundedWidth) 1 else ((maxWidth + MerchBuyerChoiceTokens.gap.dp) /
-                (MerchBuyerChoiceTokens.minimumWidth + MerchBuyerChoiceTokens.gap).dp).toInt().coerceAtLeast(1)
+                (minimumWidth + MerchBuyerChoiceTokens.gap).dp).toInt().coerceAtLeast(1)
             Column(verticalArrangement = Arrangement.spacedBy(MerchBuyerChoiceTokens.gap.dp)) {
                 options.chunked(columns).forEach { choices ->
                     Row(horizontalArrangement = Arrangement.spacedBy(MerchBuyerChoiceTokens.gap.dp)) {

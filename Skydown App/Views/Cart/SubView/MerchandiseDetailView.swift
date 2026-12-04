@@ -119,14 +119,6 @@ struct MerchandiseDetailView: View {
         return parts.joined(separator: " • ")
     }
 
-    private var optionSummary: String {
-        let colorCount = availableColors.isEmpty ? 0 : availableColors.count
-        if colorCount > 0 {
-            return "\(availableSizes.count) \(AppLocalized.text("shop.detail.options.sizes", fallback: "sizes")) • \(colorCount) \(AppLocalized.text("shop.detail.options.colors", fallback: "colors"))"
-        }
-        return "\(availableSizes.count) \(AppLocalized.text("shop.detail.options.sizes", fallback: "sizes"))"
-    }
-
     private var totalPriceLabel: String {
         hasResolvedPrice ? (selectedUnitPrice * Double(selectedQuantity)).formatted(.currency(code: selectedCurrency))
             : AppLocalized.text("shop.detail.price.after_selection", fallback: "Price after choosing a colour and size.")
@@ -143,6 +135,9 @@ struct MerchandiseDetailView: View {
             return AppLocalized.text("shop.detail.notice.unavailable", fallback: "This drop is currently unavailable for checkout.")
         }
         if selectedSize.isEmpty { return AppLocalized.text("shop.selection.choose_size", fallback: "Choose size") }
+        if previewVariant?.availableForSale == false {
+            return AppLocalized.text("shop.detail.readiness.detail.variant_unavailable", fallback: "Du kannst die Farbe ansehen, aber diese Größe derzeit nicht in den Warenkorb legen.")
+        }
         if !item.variants.isEmpty && resolvedVariant == nil {
             return AppLocalized.text("shop.detail.notice.variant_missing", fallback: "Selected variant is unavailable. Check size and color.")
         }
@@ -180,43 +175,6 @@ struct MerchandiseDetailView: View {
         return images.isEmpty ? [""] : images
     }
 
-    private var readinessTitle: String {
-        if canOrder {
-            return AppLocalized.text("shop.detail.readiness.ready", fallback: "Bereit")
-        }
-        if authManager.userSession == nil {
-            return AppLocalized.text("shop.detail.readiness.login", fallback: "Login")
-        }
-        if !storeIsOpen {
-            return AppLocalized.text("shop.detail.readiness.store_paused", fallback: "Store pausiert")
-        }
-        if !publishedForSale {
-            return AppLocalized.text("shop.detail.readiness.not_live", fallback: "Nicht live")
-        }
-        if previewVariant?.availableForSale == false {
-            return AppLocalized.text("shop.detail.readiness.variant_unavailable", fallback: "Variante nicht verfügbar")
-        }
-        return AppLocalized.text("shop.detail.readiness.check_selection", fallback: "Auswahl prüfen")
-    }
-
-    private var readinessDetail: String {
-        if canOrder {
-            return AppLocalized.text("shop.detail.readiness.detail.ready", fallback: "Bereit für den Warenkorb")
-        }
-        if authManager.userSession == nil {
-            return AppLocalized.text("shop.detail.readiness.detail.login_required", fallback: "Login erforderlich")
-        }
-        if !storeIsOpen {
-            return AppLocalized.text("shop.detail.readiness.detail.store_paused", fallback: "Store pausiert")
-        }
-        if !publishedForSale {
-            return AppLocalized.text("shop.detail.readiness.detail.not_live", fallback: "Nicht live")
-        }
-        if previewVariant?.availableForSale == false {
-            return AppLocalized.text("shop.detail.readiness.detail.variant_unavailable", fallback: "Du kannst die Farbe ansehen, aber diese Größe derzeit nicht in den Warenkorb legen.")
-        }
-        return AppLocalized.text("shop.detail.readiness.detail.choose_variant", fallback: "Variante wählen")
-    }
 
     private func addToCart() {
         guard cartAddState != .adding, cartAddState != .added else { return }
@@ -286,20 +244,6 @@ struct MerchandiseDetailView: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
 
-                MerchDetailReadinessStrip(
-                    colorScheme: colorScheme,
-                    readinessTitle: readinessTitle,
-                    readinessDetail: readinessDetail,
-                    accountTitle: authManager.userSession != nil
-                        ? AppLocalized.text("shop.detail.account.active", fallback: "Aktiv")
-                        : AppLocalized.text("shop.detail.account.login", fallback: "Login"),
-                    accountDetail: authManager.userSession != nil
-                        ? AppLocalized.text("shop.detail.account.detail.in_app", fallback: "Checkout in der App")
-                        : AppLocalized.text("shop.detail.account.detail.login_to_order", fallback: "Zum Bestellen anmelden"),
-                    selectionTitle: selectionSummary,
-                    selectionDetail: optionSummary
-                )
-
                 DisclosureGroup(AppLocalized.text("shop.detail.purchase_info", fallback: "Purchase information")) {
                 MerchDetailTrustModule(
                     colorScheme: colorScheme,
@@ -317,52 +261,17 @@ struct MerchandiseDetailView: View {
                         .tint(AppColors.accent(for: colorScheme))
                 }
 
+                // Story als ruhiger Abschnitt; Konto-, Pause- und Variantenhinweise stehen nur in der Kaufleiste.
                 if let story = item.description.trimmedNonEmpty {
-                    MerchDetailSectionCard(title: AppLocalized.text("shop.detail.section.story", fallback: "Story"), colorScheme: colorScheme) {
+                    VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingMicro) {
+                        Text(AppLocalized.text("shop.detail.section.story", fallback: "Story"))
+                            .font(AppTypography.sectionHeadline)
+                            .foregroundColor(AppColors.text(for: colorScheme))
+                            .accessibilityAddTraits(.isHeader)
                         Text(story)
                             .font(.body)
                             .foregroundColor(AppColors.secondaryText(for: colorScheme))
-
-                        HStack(spacing: SkydownLayout.stackSpacingPill) {
-                            MerchDetailBadge(
-                                text: storeIsOpen
-                                    ? AppLocalized.text("shop.detail.badge.live", fallback: "Live")
-                                    : AppLocalized.text("shop.detail.badge.paused", fallback: "Pausiert"),
-                                colorScheme: colorScheme
-                            )
-                            MerchDetailBadge(
-                                text: item.available
-                                    ? AppLocalized.text("shop.detail.badge.visible", fallback: "Sichtbar")
-                                    : AppLocalized.text("shop.detail.badge.offline", fallback: "Offline"),
-                                colorScheme: colorScheme
-                            )
-                        }
-                    }
-                }
-
-                if authManager.userSession == nil {
-                    MerchDetailSectionCard(title: AppLocalized.text("shop.detail.section.notice", fallback: "Notice"), colorScheme: colorScheme) {
-                        Text(AppLocalized.text("shop.detail.notice.login_required", fallback: "Sign in to use cart and checkout in app."))
-                            .font(.body)
-                            .foregroundColor(AppColors.secondaryText(for: colorScheme))
-                    }
-                } else if !storeIsOpen {
-                    MerchDetailSectionCard(title: AppLocalized.text("shop.detail.section.store_paused", fallback: "Store paused"), colorScheme: colorScheme) {
-                        Text(AppLocalized.text("shop.detail.notice.store_paused", fallback: "Store is paused. Products stay visible, checkout is unavailable."))
-                            .font(.body)
-                            .foregroundColor(AppColors.secondaryText(for: colorScheme))
-                    }
-                } else if !publishedForSale {
-                    MerchDetailSectionCard(title: AppLocalized.text("shop.detail.section.unavailable", fallback: "Unavailable"), colorScheme: colorScheme) {
-                        Text(AppLocalized.text("shop.detail.notice.unavailable", fallback: "This drop is currently unavailable for checkout."))
-                            .font(.body)
-                            .foregroundColor(AppColors.secondaryText(for: colorScheme))
-                    }
-                } else if !item.variants.isEmpty && resolvedVariant == nil {
-                    MerchDetailSectionCard(title: AppLocalized.text("shop.detail.section.variant_missing", fallback: "Variant missing"), colorScheme: colorScheme) {
-                        Text(AppLocalized.text("shop.detail.notice.variant_missing", fallback: "Selected variant is unavailable. Check size and color."))
-                            .font(.body)
-                            .foregroundColor(AppColors.secondaryText(for: colorScheme))
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                 }
             }
@@ -405,7 +314,8 @@ struct MerchandiseDetailView: View {
                         Text(selectionSummary)
                             .font(AppTypography.listTitle)
                             .foregroundColor(AppColors.text(for: colorScheme))
-                            .fixedSize(horizontal: false, vertical: true)
+                            .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
+                            .minimumScaleFactor(0.8)
                         if hasResolvedPrice {
                             Text("\(selectedQuantity) × \(selectedUnitPrice.formatted(.currency(code: selectedCurrency)))")
                                 .font(AppTypography.listMeta).foregroundColor(AppColors.secondaryText(for: colorScheme))
@@ -413,15 +323,18 @@ struct MerchandiseDetailView: View {
                         }
                     }
                     if !dynamicTypeSize.isAccessibilitySize { Spacer(minLength: 0) }
-                    VStack(alignment: .trailing, spacing: SkydownLayout.stackSpacingHairline) {
-                        Text(AppLocalized.text("orders.meta.total", fallback: "Total"))
-                            .font(AppTypography.bodyCaption)
-                            .foregroundColor(AppColors.secondaryText(for: colorScheme))
-                        Text(totalPriceLabel)
-                            .font(hasResolvedPrice ? AppTypography.primaryAction : AppTypography.bodyCaption)
-                            .monospacedDigit()
-                            .foregroundColor(hasResolvedPrice ? AppColors.accent(for: colorScheme) : AppColors.secondaryText(for: colorScheme))
-                            .fixedSize(horizontal: false, vertical: true)
+                    // Ohne Preis steht der Hinweis schon unter dem Titel – keine zweite Gesamt-Spalte.
+                    if hasResolvedPrice {
+                        VStack(alignment: .trailing, spacing: SkydownLayout.stackSpacingHairline) {
+                            Text(AppLocalized.text("orders.meta.total", fallback: "Total"))
+                                .font(AppTypography.bodyCaption)
+                                .foregroundColor(AppColors.secondaryText(for: colorScheme))
+                            Text(totalPriceLabel)
+                                .font(AppTypography.primaryAction)
+                                .monospacedDigit()
+                                .foregroundColor(AppColors.accent(for: colorScheme))
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
                     }
                 }
                 .padding(.horizontal, 20)
@@ -626,7 +539,7 @@ private struct MerchDetailHeroCard: View {
                             imageURL: imageURL,
                             colorScheme: colorScheme
                         )
-                        .padding(.horizontal, 18).padding(.top, 14).padding(.bottom, 34)
+                        // Das quadratische Produktfoto füllt die Bühne: ein Rahmen statt Karte-in-Karte.
                         .tag(index)
                     }
                 }
@@ -701,8 +614,6 @@ private struct MerchDetailHeroImage: View {
                         image
                             .resizable()
                             .aspectRatio(contentMode: .fit)
-                            .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.cardCornerRadius, style: .continuous))
-                            .shadow(color: .black.opacity(colorScheme == .dark ? 0.35 : 0.12), radius: 18, y: 10)
                     case .failure:
                         heroPlaceholder
                     @unknown default:
@@ -818,73 +729,6 @@ private struct MerchGalleryImage: View {
     }
 }
 
-private struct MerchDetailReadinessStrip: View {
-    let colorScheme: ColorScheme
-    let readinessTitle: String
-    let readinessDetail: String
-    let accountTitle: String
-    let accountDetail: String
-    let selectionTitle: String
-    let selectionDetail: String
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingCompact) {
-            Text(AppLocalized.text("shop.detail.overview.title", fallback: "Overview"))
-                .font(.headline)
-                .foregroundColor(AppColors.text(for: colorScheme))
-
-            Text(AppLocalized.text("shop.detail.overview.subtitle", fallback: "Selection, account, and availability."))
-                .font(.subheadline)
-                .foregroundColor(AppColors.secondaryText(for: colorScheme))
-
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: SkydownLayout.stackSpacingCompact) {
-                    statusCard(title: readinessTitle, detail: readinessDetail, accent: AppColors.accent(for: colorScheme))
-                    statusCard(title: accountTitle, detail: accountDetail, accent: AppColors.accentMystic(for: colorScheme))
-                    statusCard(title: selectionTitle, detail: selectionDetail, accent: AppColors.accentHighlight(for: colorScheme))
-                }
-
-                VStack(spacing: SkydownLayout.stackSpacingCompact) {
-                    statusCard(title: readinessTitle, detail: readinessDetail, accent: AppColors.accent(for: colorScheme))
-                    statusCard(title: accountTitle, detail: accountDetail, accent: AppColors.accentMystic(for: colorScheme))
-                    statusCard(title: selectionTitle, detail: selectionDetail, accent: AppColors.accentHighlight(for: colorScheme))
-                }
-            }
-        }
-    }
-
-    private func statusCard(title: String, detail: String, accent: Color) -> some View {
-        VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingMicro) {
-            Text(title)
-                .font(.headline.weight(.bold))
-                .foregroundColor(AppColors.text(for: colorScheme))
-                .lineLimit(2)
-
-            Text(detail)
-                .font(.footnote.weight(.medium))
-                .foregroundColor(AppColors.secondaryText(for: colorScheme))
-                .lineLimit(3)
-        }
-        .padding(SkydownLayout.cardPadding)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(
-            LinearGradient(
-                colors: [
-                    AppColors.cardBackground(for: colorScheme),
-                    accent.opacity(colorScheme == .dark ? 0.18 : 0.10)
-                ],
-                startPoint: .topLeading,
-                endPoint: .bottomTrailing
-            )
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: SkydownLayout.cardCornerRadius, style: .continuous)
-                .stroke(accent.opacity(0.20), lineWidth: 1)
-        )
-        .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.cardCornerRadius, style: .continuous))
-    }
-}
-
 private struct MerchDetailTrustModule: View {
     let colorScheme: ColorScheme
     let availability: String
@@ -892,33 +736,13 @@ private struct MerchDetailTrustModule: View {
     let support: String
 
     var body: some View {
+        // Ohne Box und Zweit-Titel: Die Aufklappzeile „Kaufhinweise“ ist bereits die Überschrift.
         VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingPill) {
-            HStack(spacing: SkydownLayout.stackSpacingMicro) {
-                Text(AppLocalized.text("shop.detail.trust.title", fallback: "Trust"))
-                    .font(.caption2.weight(.bold))
-                    .foregroundColor(AppColors.accentHighlight(for: colorScheme))
-                    .padding(.horizontal, 8)
-                    .padding(.vertical, 4)
-                    .background(
-                        Capsule(style: .continuous)
-                            .fill(AppColors.accentHighlight(for: colorScheme).opacity(0.12))
-                    )
-                Text("Kaufklarheit")
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundColor(AppColors.text(for: colorScheme))
-            }
-
             trustRow("checkmark.seal.fill", availability)
             trustRow("shippingbox.fill", shipping)
             trustRow("message.fill", support)
         }
-        .padding(12)
-        .background(AppColors.secondaryBackground(for: colorScheme))
-        .overlay(
-            RoundedRectangle(cornerRadius: SkydownLayout.denseRadius, style: .continuous)
-                .stroke(AppColors.hairline(for: colorScheme), lineWidth: 1)
-        )
-        .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.denseRadius, style: .continuous))
+        .padding(.top, SkydownLayout.stackSpacingPill)
     }
 
     private func trustRow(_ icon: String, _ text: String) -> some View {
@@ -928,33 +752,9 @@ private struct MerchDetailTrustModule: View {
                 .foregroundColor(AppColors.accentHighlight(for: colorScheme))
                 .padding(.top, 1)
             Text(text)
-                .font(.caption.weight(.medium))
+                .font(.subheadline)
                 .foregroundColor(AppColors.secondaryText(for: colorScheme))
                 .fixedSize(horizontal: false, vertical: true)
         }
-    }
-}
-
-private struct MerchDetailSectionCard<Content: View>: View {
-    let title: String
-    let colorScheme: ColorScheme
-    @ViewBuilder let content: Content
-
-    var body: some View {
-        SkydownSectionCard(title: title, colorScheme: colorScheme) {
-            content
-        }
-    }
-}
-
-private struct MerchDetailBadge: View {
-    let text: String
-    let colorScheme: ColorScheme
-
-    var body: some View {
-        SkydownMetaLabel(
-            text: text,
-            tint: AppColors.accent(for: colorScheme)
-        )
     }
 }

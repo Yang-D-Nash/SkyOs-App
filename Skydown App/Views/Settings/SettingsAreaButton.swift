@@ -1,46 +1,41 @@
 import SwiftUI
 
+/// Segment der Bereichswahl (Premium-Audit 04.12.): Text statt Kachel, Auswahl als Akzent-Kapsel, kein Rahmen
+/// außer bei erhöhtem Kontrast. Android: `SettingsAreaButton.kt`.
 enum SettingsAreaTokens {
-    static let minimumWidth: CGFloat = 145
-    static let minimumHeight: CGFloat = 56
-    static let iconSize: CGFloat = 20
-    static let checkSize: CGFloat = 18
+    static let minimumHeight: CGFloat = 44
     static let inset: CGFloat = 12
-    static let gap: CGFloat = 8
-    static let radius: CGFloat = 16
-    static let selectedTint = 0.08
+    static let gap: CGFloat = 4
+    static let radius: CGFloat = 22
+    static let selectedTint = 0.16
 }
 
 struct SettingsAreaButton: View {
     let title: String
-    let symbol: String
     let selected: Bool
     let scheme: ColorScheme
     let onSelect: () -> Void
     @Environment(\.colorSchemeContrast) private var contrast
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        Button(action: onSelect) {
-            HStack(spacing: SettingsAreaTokens.gap) {
-                Image(systemName: symbol).font(.system(size: SettingsAreaTokens.iconSize))
-                    .frame(width: SettingsAreaTokens.iconSize).accessibilityHidden(true)
-                Text(title).font(.subheadline.weight(.semibold)).fixedSize(horizontal: false, vertical: true)
-                Spacer(minLength: 0)
-                if selected { Image(systemName: "checkmark").font(.system(size: SettingsAreaTokens.checkSize))
-                    .accessibilityHidden(true) }
-            }
-            .padding(SettingsAreaTokens.inset)
-            .frame(maxWidth: .infinity, minHeight: SettingsAreaTokens.minimumHeight, alignment: .leading)
-            .foregroundStyle(AppColors.text(for: scheme))
-            .background {
-                RoundedRectangle(cornerRadius: SettingsAreaTokens.radius).fill(AppColors.cardBackground(for: scheme))
-                    .overlay(RoundedRectangle(cornerRadius: SettingsAreaTokens.radius)
-                        .fill(AppColors.accent(for: scheme).opacity(selected ? SettingsAreaTokens.selectedTint : 0)))
-            }
-            .overlay(RoundedRectangle(cornerRadius: SettingsAreaTokens.radius)
-                .strokeBorder(AppColors.accent(for: scheme).opacity(contrast == .increased ? 1 : selected ? 0.6 : 0.12),
-                    lineWidth: selected || contrast == .increased ? 2 : 1).allowsHitTesting(false))
-            .contentShape(RoundedRectangle(cornerRadius: SettingsAreaTokens.radius))
+        Button {
+            withAnimation(reduceMotion ? nil : .spring(response: 0.32, dampingFraction: 0.86)) { onSelect() }
+        } label: {
+            Text(title)
+                .font(.subheadline.weight(selected ? .semibold : .medium))
+                .lineLimit(1)
+                .minimumScaleFactor(0.85)
+                .padding(.horizontal, SettingsAreaTokens.inset)
+                .frame(maxWidth: .infinity, minHeight: SettingsAreaTokens.minimumHeight)
+                .foregroundStyle(selected ? AppColors.text(for: scheme) : AppColors.secondaryText(for: scheme))
+                .background {
+                    Capsule().fill(AppColors.accent(for: scheme).opacity(selected ? SettingsAreaTokens.selectedTint : 0))
+                }
+                .overlay(Capsule()
+                    .strokeBorder(AppColors.accent(for: scheme).opacity(contrast == .increased && selected ? 1 : 0), lineWidth: 2)
+                    .allowsHitTesting(false))
+                .contentShape(Capsule())
         }
         .buttonStyle(SkydownTactileButtonStyle())
         .accessibilityLabel(title)

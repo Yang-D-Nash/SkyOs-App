@@ -6,7 +6,6 @@ enum ShopCollectionSceneTokens {
     static let campaignHeight: CGFloat = 420
     static let featuredHeight: CGFloat = 300
     static let accessibleFeaturedHeight: CGFloat = 240
-    static let thumbnailHeight: CGFloat = 112
     static let shelfWidth: CGFloat = 144
     static let accessibleShelfWidth: CGFloat = 200
     static let galleryMaximumHeight: CGFloat = 390

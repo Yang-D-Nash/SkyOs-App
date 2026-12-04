@@ -496,7 +496,7 @@ class CartViewModel: ObservableObject {
             showUserToast(
                 isZeroCostOrder
                     ? "Bestellung ist bestätigt. Wir aktualisieren jetzt den Status."
-                    : "Sicherer Checkout ist geöffnet. Du kannst die Zahlung jetzt abschliessen.",
+                    : "Sicherer Checkout ist geöffnet. Du kannst die Zahlung jetzt abschließen.",
                 style: .success
             )
             return session

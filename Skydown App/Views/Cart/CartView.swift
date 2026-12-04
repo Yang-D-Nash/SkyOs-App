@@ -247,14 +247,15 @@ private struct CartSessionContent: View {
                     }
 
                     if authManager.userSession == nil {
-                        CartSectionCard(
+                        // Ohne Box: Überschrift, Satz, eine Aktion – wie der leere Warenkorb (Premium-Audit 04.12.).
+                        CartPlainSection(
                             title: AppLocalized.text("auth.cart.login.title", fallback: "Bereit für den Checkout"),
                             colorScheme: colorScheme
                         ) {
                             Text(
                                 AppLocalized.text(
                                     "auth.cart.login.subtitle",
-                                    fallback: "Melde dich an, um den Warenkorb zu sichern und deine Bestellung entspannt abzuschliessen."
+                                    fallback: "Melde dich an, um den Warenkorb zu sichern und deine Bestellung entspannt abzuschließen."
                                 )
                             )
                                 .font(.body)
@@ -269,30 +270,30 @@ private struct CartSessionContent: View {
                             )
                             .padding(.top, 4)
                         }
+                    } else if cartVM.items.isEmpty {
+                        // Leer: keine Box und kein zweiter Titel „Deine Auswahl“ – wie Apple Store/Nike.
+                        CartPlainSection(
+                            title: AppLocalized.text("cart.selection.empty.title", fallback: "Dein Warenkorb ist leer."),
+                            colorScheme: colorScheme
+                        ) {
+                            Text(AppLocalized.text("cart.selection.empty.body", fallback: "Wähle im Shop einen Artikel und komme danach zum Checkout zurück."))
+                                .font(.body)
+                                .foregroundColor(AppColors.secondaryText(for: colorScheme))
+                            SkydownBrandActionButton(
+                                title: AppLocalized.text("cart_action_continue_shopping", fallback: "Continue shopping"),
+                                accent: AppColors.accent(for: colorScheme),
+                                colorScheme: colorScheme,
+                                font: .subheadline.weight(.semibold),
+                                verticalPadding: 12,
+                                action: { dismiss() }
+                            )
+                            .padding(.top, 4)
+                        }
                     } else {
                         CartSectionCard(
                             title: AppLocalized.text("cart.selection.title", fallback: "Deine Auswahl"),
                             colorScheme: colorScheme
                         ) {
-                            if cartVM.items.isEmpty {
-                                VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingPill) {
-                                    Text(AppLocalized.text("cart.selection.empty.title", fallback: "Dein Warenkorb ist leer."))
-                                        .font(.body.weight(.semibold))
-                                        .foregroundColor(AppColors.text(for: colorScheme))
-                                    Text(AppLocalized.text("cart.selection.empty.body", fallback: "Wähle im Shop einen Artikel und komme danach zum Checkout zurück."))
-                                        .font(.footnote)
-                                        .foregroundColor(AppColors.secondaryText(for: colorScheme))
-                                    SkydownBrandActionButton(
-                                        title: AppLocalized.text("cart_action_continue_shopping", fallback: "Continue shopping"),
-                                        accent: AppColors.accent(for: colorScheme),
-                                        colorScheme: colorScheme,
-                                        font: .subheadline.weight(.semibold),
-                                        verticalPadding: 12,
-                                        action: { dismiss() }
-                                    )
-                                    .padding(.top, 2)
-                                }
-                            } else {
                                 ForEach(cartVM.items) { cartItem in
                                     CartItemCard(
                                         cartItem: cartItem,
@@ -306,7 +307,6 @@ private struct CartSessionContent: View {
                                     }
                                     .disabled(!cartVM.canEditSelection)
                                 }
-                            }
                         }
 
                         if !cartVM.items.isEmpty {
@@ -370,7 +370,7 @@ private struct CartSessionContent: View {
                             ) {
                                 VStack(spacing: SkydownLayout.stackSpacingPill) {
                                     CartInputField(
-                                        title: "Strasse, Hausnr.*",
+                                        title: "Straße, Hausnr.*",
                                         text: $shippingStreet,
                                         colorScheme: colorScheme
                                     )
@@ -525,6 +525,8 @@ private struct CartSessionContent: View {
             }
             .navigationTitle(AppLocalized.text("cart_title", fallback: "Warenkorb"))
             .navigationBarTitleDisplayMode(.inline)
+            // Ein Titel: Der große Serifentitel trägt „Warenkorb“; die Leiste behält ihn nur für VoiceOver (wie Video).
+            .toolbar(removing: .title)
             .skydownNavigationChrome(colorScheme: colorScheme)
             .skydownKeyboardDismissToolbar()
             .toolbar {
@@ -1290,30 +1292,28 @@ private struct CartHeroCard: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 Spacer(minLength: 0)
-                Image(systemName: "bag.fill")
-                    .font(.title2)
-                    .foregroundStyle(AppColors.accent(for: colorScheme))
-                    .frame(width: SkydownActionTokens.minimumTarget, height: SkydownActionTokens.minimumTarget)
-                    .background(AppColors.accent(for: colorScheme).opacity(0.12), in: Circle())
-                    .accessibilityHidden(true)
             }
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: SkydownLayout.stackSpacingPill) { statusBadges }.fixedSize(horizontal: true, vertical: false)
-                VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingPill) { statusBadges }
-            }
+            // Ruhige Statuszeile statt gerahmter Pillen (Premium-Audit 04.12., wie Einstellungen).
+            Text(statusLine)
+                .font(.footnote.weight(.semibold))
+                .monospacedDigit()
+                .foregroundStyle(AppColors.secondaryText(for: colorScheme))
+                .lineLimit(1)
+                .minimumScaleFactor(0.85)
+                .contentTransition(.numericText())
         }
         .accessibilityIdentifier("cart.scene.opening")
     }
 
-    @ViewBuilder private var statusBadges: some View {
-        CartBadge(text: AppLocalized.text("cart.items.count_format", fallback: "%d items")
-            .replacingOccurrences(of: "%d", with: "\(itemCount)"), colorScheme: colorScheme)
-        CartBadge(text: isLoggedIn
-            ? AppLocalized.text("cart.account.active", fallback: "Account active")
-            : AppLocalized.text("cart.account.guest", fallback: "Guest"), colorScheme: colorScheme)
-        if itemCount > 0 {
-            CartBadge(text: String(format: "EUR %.2f", totalPrice), colorScheme: colorScheme)
-        }
+    private var statusLine: String {
+        var parts = [
+            AppLocalized.text("cart.items.count_format", fallback: "%d items").replacingOccurrences(of: "%d", with: "\(itemCount)"),
+            isLoggedIn
+                ? AppLocalized.text("cart.account.active", fallback: "Account active")
+                : AppLocalized.text("cart.account.guest", fallback: "Guest")
+        ]
+        if itemCount > 0 { parts.append(totalPrice.formatted(.currency(code: "EUR"))) }
+        return parts.joined(separator: " · ")
     }
 }
 
@@ -1374,6 +1374,25 @@ private struct CartSectionCard<Content: View>: View {
                 .stroke(AppColors.hairline(for: colorScheme), lineWidth: 1)
         )
         .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.elevatedPanelRadius, style: .continuous))
+    }
+}
+
+/// Abschnitt ohne Rahmen für Zustände ohne Formular (leer, Gast): Überschrift, Satz, eine Aktion.
+private struct CartPlainSection<Content: View>: View {
+    let title: String
+    let colorScheme: ColorScheme
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingPill) {
+            Text(title)
+                .font(.title3.weight(.semibold))
+                .foregroundColor(AppColors.text(for: colorScheme))
+                .accessibilityAddTraits(.isHeader)
+            content
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.top, 8)
     }
 }
 
@@ -1508,7 +1527,7 @@ private struct CartItemCard: View {
                 .font(.caption.weight(.bold))
                 .frame(width: SkydownActionTokens.minimumTarget, height: SkydownActionTokens.minimumTarget)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(SkydownTactileButtonStyle())
         .disabled(systemName == "minus" ? cartItem.quantity <= 1 : cartItem.quantity >= 10)
         .background(
             Circle()

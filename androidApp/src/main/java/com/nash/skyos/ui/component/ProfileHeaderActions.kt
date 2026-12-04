@@ -4,16 +4,13 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.CameraAlt
-import androidx.compose.material.icons.filled.PermMedia
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.AlertDialog
@@ -23,7 +20,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -33,7 +29,7 @@ data class ProfileAvatarRemovalContext(val uid: String?, val accountRevision: Lo
 
 @Composable
 fun ProfileHeaderActions(isEditing: Boolean, canEdit: Boolean, canUpload: Boolean,
-    removalContext: ProfileAvatarRemovalContext, onEdit: () -> Unit, onAvatar: () -> Unit, onGallery: () -> Unit,
+    removalContext: ProfileAvatarRemovalContext, onEdit: () -> Unit, onAvatar: () -> Unit,
     onRemoveAvatar: ((ProfileAvatarRemovalContext) -> Unit)?) {
     val hasAvatar = !removalContext.imageURL.isNullOrBlank()
     var pendingRemoval by remember(removalContext, canUpload, onRemoveAvatar != null) { mutableStateOf<ProfileAvatarRemovalContext?>(null) }
@@ -47,31 +43,25 @@ fun ProfileHeaderActions(isEditing: Boolean, canEdit: Boolean, canUpload: Boolea
             }, enabled = canUpload && hasAvatar) { Text(stringResource(R.string.profile_action_remove_avatar), color = MaterialTheme.colorScheme.error) } },
             dismissButton = { TextButton(onClick = { pendingRemoval = null }) { Text(stringResource(R.string.common_cancel)) } })
     }
-    Surface(color = Color.Transparent, modifier = Modifier.skydownPanelSurface(
-        cornerRadius = SkydownUiTokens.cardCornerRadius, appearance = SkydownPanelAppearance.Quiet)) {
-        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    // Premium-Audit 04.12.: ohne Box, Bearbeiten und Profilbild nebeneinander (wie iOS); „Bild hinzufügen“ nur an der Galerie.
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        val edit = @Composable { modifier: Modifier ->
             BrandActionButton(stringResource(if (isEditing) R.string.profile_action_finish else R.string.profile_action_edit),
                 onEdit, MaterialTheme.colorScheme.primary, icon = if (isEditing) Icons.Default.Close else Icons.Default.Edit,
-                enabled = canEdit, modifier = Modifier.fillMaxWidth())
-            val largeType = LocalDensity.current.fontScale >= 1.5f
-            if (largeType) Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                ProfileMediaAction(true, canUpload, onAvatar, Modifier.fillMaxWidth())
-                ProfileMediaAction(false, canUpload, onGallery, Modifier.fillMaxWidth())
-            } else Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                ProfileMediaAction(true, canUpload, onAvatar, Modifier.weight(1f))
-                ProfileMediaAction(false, canUpload, onGallery, Modifier.weight(1f))
-            }
-            if (hasAvatar && onRemoveAvatar != null) TextButton(onClick = { pendingRemoval = removalContext }, enabled = canUpload) {
-                Icon(Icons.Default.Delete, null, tint = MaterialTheme.colorScheme.error)
-                Text(stringResource(R.string.profile_action_remove_avatar), color = MaterialTheme.colorScheme.error)
-            }
+                enabled = canEdit, modifier = modifier)
+        }
+        val avatar = @Composable { modifier: Modifier ->
+            BrandActionButton(stringResource(R.string.profile_action_avatar), onAvatar, MaterialTheme.colorScheme.primary,
+                modifier = modifier, icon = Icons.Default.CameraAlt, enabled = canUpload, filled = false)
+        }
+        if (LocalDensity.current.fontScale >= 1.5f) {
+            edit(Modifier.fillMaxWidth()); avatar(Modifier.fillMaxWidth())
+        } else Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            edit(Modifier.weight(1f)); avatar(Modifier.weight(1f))
+        }
+        if (hasAvatar && onRemoveAvatar != null) TextButton(onClick = { pendingRemoval = removalContext }, enabled = canUpload) {
+            Icon(Icons.Default.Delete, null, tint = MaterialTheme.colorScheme.error)
+            Text(stringResource(R.string.profile_action_remove_avatar), color = MaterialTheme.colorScheme.error)
         }
     }
-}
-
-@Composable
-private fun ProfileMediaAction(avatar: Boolean, enabled: Boolean, onClick: () -> Unit, modifier: Modifier) {
-    BrandActionButton(stringResource(if (avatar) R.string.profile_action_avatar else R.string.profile_action_gallery),
-        onClick, MaterialTheme.colorScheme.primary, modifier = modifier,
-        icon = if (avatar) Icons.Default.CameraAlt else Icons.Default.PermMedia, enabled = enabled, filled = false)
 }

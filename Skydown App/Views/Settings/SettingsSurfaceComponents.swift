@@ -87,16 +87,36 @@ struct AppearanceChoiceCard: View {
     let isSelected: Bool
     let onTap: () -> Void
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    /// Listenzeile wie in den Systemeinstellungen: eine Haarlinie, Häkchen am gewählten Eintrag, kein Kasten
+    /// (Premium-Audit 04.12.; vorher gerahmte Karte mit „Tippen zum Wechseln“). Android: AppearanceChoiceRow.
     var body: some View {
-        SkydownChoiceCard(
-            title: title,
-            subtitle: isSelected
-                ? AppLocalized.text("design.choice.active", fallback: "Active")
-                : AppLocalized.text("design.choice.select", fallback: "Tap to switch"),
-            isSelected: isSelected,
-            colorScheme: colorScheme,
-            onSelect: onTap
-        )
+        Button(action: onTap) {
+            HStack(spacing: SkydownLayout.stackSpacingCompact) {
+                Text(title)
+                    .font(.body.weight(isSelected ? .semibold : .regular))
+                    .foregroundStyle(AppColors.text(for: colorScheme))
+                    .lineLimit(1)
+                Spacer(minLength: 0)
+                Image(systemName: "checkmark")
+                    .font(.body.weight(.semibold))
+                    .foregroundStyle(AppColors.accent(for: colorScheme))
+                    .opacity(isSelected ? 1 : 0)
+                    .scaleEffect(isSelected || reduceMotion ? 1 : 0.6)
+                    .accessibilityHidden(true)
+            }
+            .frame(maxWidth: .infinity, minHeight: SkydownLayout.minimumTouchTarget + 8, alignment: .leading)
+            .overlay(alignment: .bottom) {
+                AppColors.text(for: colorScheme).opacity(0.12).frame(height: 1).accessibilityHidden(true)
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .skydownTactileAction()
+        .sensoryFeedback(.selection, trigger: isSelected)
+        .animation(reduceMotion ? nil : SkydownMotion.microInteraction, value: isSelected)
+        .accessibilityAddTraits(isSelected ? [.isSelected, .isButton] : .isButton)
     }
 }
 

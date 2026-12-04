@@ -31,12 +31,14 @@ struct SkydownWorldSectionHeader<Footer: View>: View {
     let world: SkydownAtmosphereWorld
     let role: SkydownWorldHeaderRole
     let titleAccessibilityIdentifier: String?
+    /// `true`: no own side inset, text aligns with the screen margin like the content below (Settings).
+    let flush: Bool
     let footer: Footer
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     init(colorScheme: ColorScheme, section: String, title: String, message: String,
          world: SkydownAtmosphereWorld, role: SkydownWorldHeaderRole = .editorial,
-         titleAccessibilityIdentifier: String? = nil, @ViewBuilder content: () -> Footer) {
+         titleAccessibilityIdentifier: String? = nil, flush: Bool = false, @ViewBuilder content: () -> Footer) {
         self.colorScheme = colorScheme
         self.section = section
         self.title = title
@@ -44,6 +46,7 @@ struct SkydownWorldSectionHeader<Footer: View>: View {
         self.world = world
         self.role = role
         self.titleAccessibilityIdentifier = titleAccessibilityIdentifier
+        self.flush = flush
         self.footer = content()
     }
 
@@ -76,7 +79,8 @@ struct SkydownWorldSectionHeader<Footer: View>: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
-        .padding(role == .workspace ? SkydownWorldHeaderTokens.workspacePadding : SkydownWorldHeaderTokens.padding)
+        .padding(.vertical, role == .workspace ? SkydownWorldHeaderTokens.workspacePadding : SkydownWorldHeaderTokens.padding)
+        .padding(.horizontal, flush ? 0 : (role == .workspace ? SkydownWorldHeaderTokens.workspacePadding : SkydownWorldHeaderTokens.padding))
         .frame(maxWidth: .infinity, minHeight: role == .workspace
             ? SkydownWorldHeaderTokens.workspaceHeroMinHeight : SkydownWorldHeaderTokens.heroMinHeight, alignment: .bottomLeading)
         .background { heroLight }

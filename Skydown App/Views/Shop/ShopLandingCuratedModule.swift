@@ -68,7 +68,7 @@ struct ShopLandingCuratedModule: View {
                                             ? (item.imageURLs.first ?? "") : item.customImageOverride,
                                         colorScheme: colorScheme
                                     )
-                                    .frame(height: ShopCollectionSceneTokens.thumbnailHeight)
+                                    .aspectRatio(1, contentMode: .fit)
                                     Text(item.name)
                                         .font(AppTypography.listTitle)
                                         .foregroundStyle(AppColors.text(for: colorScheme))

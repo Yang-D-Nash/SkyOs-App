@@ -60,6 +60,10 @@ class ServerStreamingAiTextClient(
     })
 
     override suspend fun generateText(prompt: String, mode: String, aiLevel: String,
+                                      onPartial: (String) -> Unit): AiGeneratedTextResult =
+        generateText(prompt, mode, aiLevel, null, onPartial)
+
+    override suspend fun generateText(prompt: String, mode: String, aiLevel: String, workspace: AiWorkspaceSelection?,
                                       onPartial: (String) -> Unit): AiGeneratedTextResult {
         val prompt = prompt.trim()
         require(prompt.isNotEmpty() && prompt.length <= AiTextContextBuilder.MaximumRequestCharacters)
@@ -68,8 +72,15 @@ class ServerStreamingAiTextClient(
         currentCoroutineContext().ensureActive()
         val accumulator = ServerAiStreamAccumulator()
         var result: AiGeneratedTextResult? = null
-        transport(mapOf("prompt" to prompt, "mode" to mode, "aiLevel" to aiLevel,
-            "requestId" to UUID.randomUUID().toString())).collect { event ->
+        val request = buildMap<String, Any> {
+            put("prompt", prompt); put("mode", mode); put("aiLevel", aiLevel); put("requestId", UUID.randomUUID().toString())
+            workspace?.let { selection ->
+                put("sessionId", selection.sessionId.uppercase())
+                selection.projectId?.let { put("projectId", it) }
+                selection.assistantId?.let { put("assistantId", it) }
+            }
+        }
+        transport(request).collect { event ->
             currentCoroutineContext().ensureActive()
             when (event) {
                 is Event.Delta -> {

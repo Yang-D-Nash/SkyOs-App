@@ -65,6 +65,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.automirrored.filled.Send
+import androidx.compose.material.icons.automirrored.filled.MenuOpen
 import androidx.compose.material.icons.automirrored.filled.HelpOutline
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Close
@@ -198,6 +199,20 @@ fun AiScreen(
     androidx.compose.runtime.DisposableEffect(membershipCoordinator) { onDispose { membershipCoordinator.dispose() } }
     val membershipState by membershipCoordinator.uiState.collectAsStateWithLifecycle()
     val presentationUserID = com.nash.skyos.ui.component.LocalSessionUser.current?.id
+    // Seitenleiste mit Projekten und eigenen Assistenten (Owner 04.12.2026; iOS: AIView + AIWorkspaceSidebar).
+    val workspaceViewModel: com.nash.skyos.ui.viewmodel.AiWorkspaceViewModel = viewModel()
+    val workspaceState by workspaceViewModel.uiState.collectAsStateWithLifecycle()
+    var showSidebar by rememberSaveable { mutableStateOf(false) }
+    var workspaceEditor by remember { mutableStateOf<com.nash.skyos.ui.component.AiWorkspaceEditorTarget?>(null) }
+    androidx.compose.runtime.LaunchedEffect(presentationUserID) {
+        viewModel.workspaceSelectionProvider = workspaceViewModel::selection
+        workspaceViewModel.configure(presentationUserID)
+        showSidebar = false; workspaceEditor = null
+    }
+    fun startWorkspaceChat(projectId: String?, assistantId: String?) {
+        viewModel.startNewConversation()
+        viewModel.uiState.value.activeSessionId?.let { workspaceViewModel.attachNewSession(it, projectId, assistantId) }
+    }
     val presentationEpoch by com.nash.skyos.data.AppSessionStore.sessionGeneration.collectAsStateWithLifecycle()
     val usagePresentationContext = Triple(uiState.accountRevision, presentationUserID, presentationEpoch)
     fun currentUsageContext() = Triple(viewModel.uiState.value.accountRevision,
@@ -373,6 +388,7 @@ fun AiScreen(
 
     if (showAppFAQ) com.nash.skyos.ui.help.AppFAQDialog(onDismiss = { showAppFAQ = false })
     if (showsAccessNotice) com.nash.skyos.ui.component.AiAccessNoticeSheet(onDismiss = { showsAccessNotice = false })
+    Box(Modifier.fillMaxSize()) {
     Scaffold(
         modifier = if (showTopBar) {
             Modifier
@@ -472,7 +488,18 @@ fun AiScreen(
                                 bottom = innerPadding.calculateBottomPadding() + 16.dp,
                             ),
                     ) {
-                        AiWelcomePanel(allowsAgent = onAgentPrompt != null, onOpenWorkflows = onOpenWorkflows, onOpenCoWriter = onOpenCoWriter, status = {
+                        AiWelcomePanel(allowsAgent = onAgentPrompt != null, onOpenWorkflows = onOpenWorkflows, onOpenCoWriter = onOpenCoWriter, banner = {
+                            com.nash.skyos.ui.component.AiWorkspaceChatBanner(
+                                project = workspaceState.project(uiState.activeSessionId),
+                                assistant = workspaceState.assistant(uiState.activeSessionId),
+                                onStarter = { starter ->
+                                    if (!uiState.botPhase.isBusy) {
+                                        viewModel.updateComposerMode(AiComposerMode.Text)
+                                        viewModel.updateTextMode(AiTextMode.General)
+                                        viewModel.updateDraft(starter)
+                                    }
+                                })
+                        }, status = {
                             if (!showPromptComposer) com.nash.skyos.ui.component.AiRequestStatusCard(uiState.botPhase)
                         }) { prompt ->
                             if (!uiState.botPhase.isBusy) {
@@ -544,6 +571,12 @@ fun AiScreen(
                             ),
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
+                        SkydownPremiumIconAction(icon = Icons.AutoMirrored.Filled.MenuOpen,
+                            contentDescription = stringResource(R.string.ai_sidebar_open),
+                            onClick = { showSidebar = true },
+                            enabled = !uiState.botPhase.isBusy,
+                            accent = MaterialTheme.colorScheme.primary, size = 44.dp,
+                            modifier = Modifier.testTag("ai.sidebar.open"))
                         AiConversationSessionStrip(
                             title = uiState.activeSessionTitle,
                             subtitle = activeSessionSubtitle,
@@ -561,8 +594,9 @@ fun AiScreen(
                         // Wie ChatGPT/Claude/Gemini und iOS (Owner 04.12.): Umschalter, „Neuer Chat“ und genau ein „…“-Menü.
                         SkydownPremiumIconAction(icon = Icons.Default.EditNote,
                             contentDescription = stringResource(R.string.ai_sessions_new),
-                            onClick = viewModel::startNewConversation,
-                            enabled = !uiState.botPhase.isBusy && uiState.messages.isNotEmpty(),
+                            onClick = { startWorkspaceChat(null, null) },
+                            enabled = !uiState.botPhase.isBusy &&
+                                (uiState.messages.isNotEmpty() || workspaceState.assignment(uiState.activeSessionId) != null),
                             accent = MaterialTheme.colorScheme.primary, size = 44.dp,
                             modifier = Modifier.testTag("ai.chat.new"))
                         Box {
@@ -745,6 +779,42 @@ fun AiScreen(
             )
         }
     }
+    com.nash.skyos.ui.component.AiWorkspaceDrawer(visible = showSidebar, onDismiss = { showSidebar = false }) {
+        com.nash.skyos.ui.component.AiWorkspaceSidebar(
+            state = workspaceState,
+            sessions = uiState.sessions,
+            activeSessionId = uiState.activeSessionId,
+            isBusy = uiState.botPhase.isBusy,
+            onNewChat = ::startWorkspaceChat,
+            onOpenSession = { viewModel.openConversation(it) },
+            onDeleteSession = { viewModel.deleteConversation(it) },
+            onOpenCoWriter = onOpenCoWriter,
+            onSelectProject = workspaceViewModel::selectProject,
+            onMoveToProject = workspaceViewModel::moveToProject,
+            onEditProject = { workspaceEditor = com.nash.skyos.ui.component.AiWorkspaceEditorTarget.Project(it) },
+            onEditAssistant = { workspaceEditor = com.nash.skyos.ui.component.AiWorkspaceEditorTarget.Assistant(it) },
+            onDeleteProject = workspaceViewModel::deleteProject,
+            onDeleteAssistant = workspaceViewModel::deleteAssistant,
+            onDismissError = workspaceViewModel::dismissError,
+            onClose = { showSidebar = false },
+        )
+    }
+    androidx.activity.compose.BackHandler(enabled = showSidebar) { showSidebar = false }
+    }
+    workspaceEditor?.let { target ->
+        com.nash.skyos.ui.component.AiWorkspaceEditorSheet(
+            target = target,
+            isSaving = workspaceState.isSaving,
+            errorMessage = workspaceState.errorMessage,
+            onDismiss = { workspaceEditor = null; workspaceViewModel.dismissError() },
+            onSaveProject = { existing, name, instructions, icon ->
+                workspaceViewModel.saveProject(existing, name, instructions, icon) { workspaceEditor = null }
+            },
+            onSaveAssistant = { existing, name, instructions, icon, starters ->
+                workspaceViewModel.saveAssistant(existing, name, instructions, icon, starters) { workspaceEditor = null }
+            },
+        )
+    }
 }
 
 private fun aiLevelSubtitleResId(level: AiExperienceLevel): Int = when (level) {
@@ -759,6 +829,7 @@ private fun AiWelcomePanel(
     allowsAgent: Boolean = false,
     onOpenWorkflows: (() -> Unit)? = null,
     onOpenCoWriter: (() -> Unit)? = null,
+    banner: @Composable () -> Unit = {},
     status: @Composable () -> Unit = {},
     onSelect: (String) -> Unit,
 ) {
@@ -766,6 +837,7 @@ private fun AiWelcomePanel(
         modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).testTag("ai.welcome"),
         verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.screenSectionSpacing),
     ) {
+        banner()
         SkydownWorldSectionHeader(
             section = "Skydown AI",
             title = stringResource(R.string.ai_welcome_title),

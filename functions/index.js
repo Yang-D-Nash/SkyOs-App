@@ -185,6 +185,9 @@ const {runFreeLlmAgent} = require("./src/security/freellmapi-agent-route");
 const {describeImageFreeLlm, transcribeAudioFreeLlm, IMAGE_TYPES: COWRITER_IMAGE_TYPES, AUDIO_TYPES: COWRITER_AUDIO_TYPES} =
   require("./src/security/freellmapi-media-transport");
 const aiCredits = require("./src/ai/credits");
+const {workspacePlanKey, WorkspaceInputError} = require("./src/ai/workspace");
+const {createAiWorkspaceStore} = require("./src/ai/workspace-store");
+const {handleAiWorkspaceRequest, resolveAiWorkspaceContext} = require("./src/ai/workspace-handler");
 // Owner model 04.12.2026: chats run on the FreeLLMAPI gateway only. Paid provider routes (Vertex text/image,
 // Grok, Gemini agent fallback) answer only when ALLOW_PAID_AI_FALLBACK=true is deployed explicitly.
 // A user's own Manus key (BYOS) is not an owner cost and stays available.
@@ -383,6 +386,10 @@ const aiTextRequestSchema = z.object({
   prompt: z.string().trim().min(1).max(12000),
   mode: z.enum(["general", "faq", "caption", "release_plan", "briefing", "merch_copy", "video_concept"]).default("general"),
   aiLevel: z.enum(["standard", "advanced", "pro"]).default("standard"),
+  // KI-Arbeitsbereich (Seitenleiste): der Server liest die Anweisungen selbst aus dem eigenen Konto.
+  sessionId: z.string().regex(/^[0-9A-Fa-f-]{36}$/).optional(),
+  projectId: z.string().regex(/^[A-Za-z0-9_-]{6,64}$/).optional(),
+  assistantId: z.string().regex(/^[A-Za-z0-9_-]{6,64}$/).optional(),
 });
 
 const aiVisualRequestSchema = z.object({
@@ -9103,7 +9110,7 @@ function aiTextModeHint(mode) {
   }
 }
 
-function composeTextGenerationPrompt(inputPrompt, textInstruction, mode, assetContext, botRuntime = null) {
+function composeTextGenerationPrompt(inputPrompt, textInstruction, mode, assetContext, botRuntime = null, workspaceContext = "") {
   const runtimeLines = botRuntime ? `
 Bot Runtime:
 - promptVersion: ${botRuntime.promptVersion}
@@ -9119,6 +9126,8 @@ ${runtimeLines}
 ${aiTextModeHint(mode)}
 
 ${assetContext ? `Verfuegbare Referenzen:\n${assetContext}\n` : ""}
+
+${workspaceContext ? `${workspaceContext}\n` : ""}
 
 Nutzeranfrage:
 ${inputPrompt}
@@ -9356,6 +9365,7 @@ async function generateAiTextReply({
   auth,
   useFreeLlm = false,
   onChunk = null,
+  workspaceContext = "",
 }) {
   const [promptSettings, publishedOwnerFaqKnowledge, publishedOwnerInspiration] = await Promise.all([
     loadAiPromptSettings(),
@@ -9395,6 +9405,7 @@ async function generateAiTextReply({
         mode,
         assetContext,
         botRuntime,
+        workspaceContext,
     );
 
   // Runs alongside the model call instead of before it; awaited before returning so the function
@@ -14560,6 +14571,8 @@ exports.generateAiText = onCall({
   const freeLlmActive = freeLlmConfigured({baseUrl: freeLlmBaseUrl.value(), apiKey: freeLlmApiKey.value()});
   // Refuse before authorizing so no quota is consumed for a route that would cost the owner money.
   if (!freeLlmActive && !paidAiFallbackAllowed()) throw new HttpsError("unavailable", PAID_AI_FALLBACK_OFF_MESSAGE);
+  const workspace = await resolveAiWorkspaceContext({uid: request.auth?.uid, sessionId: input.sessionId,
+    projectId: input.projectId, assistantId: input.assistantId, store: aiWorkspaceStore(), logger});
   let deliveredText = false;
   const {usage, result: textResult} = await runAuthorizedAiText({
     authorize: () => authorizeAiUsage({
@@ -14592,6 +14605,7 @@ exports.generateAiText = onCall({
       usage,
       auth: request.auth,
       useFreeLlm: freeLlmActive,
+      workspaceContext: workspace.context,
       onChunk: request.acceptsStreaming ? (chunk) => {
         deliveredText = true;
         return deliverAiTextChunk(response, chunk);
@@ -14601,6 +14615,7 @@ exports.generateAiText = onCall({
     // A partial streamed answer stays counted. Metrics keep the attempt.
     refund: (usage) => deliveredText ? null : refundAiTextUsage(request.auth?.uid, usage),
   });
+  await workspace.record();
 
   return {
     reply: textResult.reply,
@@ -14621,6 +14636,30 @@ exports.generateAiText = onCall({
       decision: usage.decision || null,
     },
   };
+});
+
+const aiWorkspaceStore = () => createAiWorkspaceStore({db: admin.firestore(),
+  serverTimestamp: () => admin.firestore.FieldValue.serverTimestamp()});
+
+// KI-Seitenleiste (Owner 04.12.2026): Projekte, eigene Assistenten, Zuordnung von Chats.
+// Logik in src/ai/workspace*.js; hier nur Sicherheit, Zugang und Tarif.
+exports.manageAiWorkspace = onCall({
+  region: "us-central1",
+  timeoutSeconds: 30,
+  memory: "256MiB",
+}, async (request) => {
+  await assertCallableSecurity(request, "manageAiWorkspace");
+  const uid = assertAuthenticatedUser(request.auth);
+  const {profile, effectiveEntitlement} = await assertAiAccess(request.auth);
+  const plan = workspacePlanKey({isOwner: profile.isOwner === true, quotaPlan: profile.aiLimits?.quotaPlan,
+    entitlementPlan: effectiveEntitlement?.plan});
+  try {
+    return await handleAiWorkspaceRequest({uid, plan, data: request.data || {}, store: aiWorkspaceStore()});
+  } catch (error) {
+    if (error instanceof WorkspaceInputError) throw new HttpsError(error.code, error.message);
+    logger.warn("AI workspace request failed.", {reason: error instanceof Error ? error.message : "unknown"});
+    throw new HttpsError("unavailable", "Der Arbeitsbereich ist gerade nicht erreichbar. Bitte gleich noch einmal.");
+  }
 });
 
 // Rap-Co-Writer (Owner 04.12.2026): alle mit KI-Zugang, nur über das eigene FreeLLMAPI-Gateway (kostenlos).

@@ -58,6 +58,8 @@ class AiViewModel(
     private var remoteHydrationJob: Job? = null
     private var remoteHistoryListener: ListenerRegistration? = null
     private var activeRequestContext: InFlightRequestContext? = null
+    /** Seitenleiste: Projekt/Assistent des Chats, mit dem eine Frage gesendet wird. */
+    var workspaceSelectionProvider: ((String) -> com.nash.skyos.data.AiWorkspaceSelection?)? = null
 
     private data class InFlightRequestContext(
         val requestId: String,
@@ -229,6 +231,7 @@ class AiViewModel(
         val assistantMessageId = assistantMessage.id
         val history = buildHistoryContext()
         val requestContext = makeRequestContext(levelAtSend, activeSessionId)
+        val workspaceAtSend = workspaceSelectionProvider?.invoke(activeSessionId)
 
         _uiState.update {
             it.copy(
@@ -248,6 +251,7 @@ class AiViewModel(
                     prompt = buildPrompt(trimmedPrompt, history),
                     mode = _uiState.value.textMode.rawValue,
                     aiLevel = levelAtSend.rawValue,
+                    workspace = workspaceAtSend,
                     onPartial = { partial ->
                         if (isRequestContextActive(requestContext) && partial.isNotBlank()) {
                             val streaming = aiChatClient.delivery.isStreamingUpdate(partial)

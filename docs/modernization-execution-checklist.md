@@ -3375,7 +3375,7 @@ mit Dari behoben. Android nur kompiliert (Abnahme im Emulator durch den Owner). 
 - [ ] Angemeldeter Weg auf Android (nur Emulator, dort niemand angemeldet).
 - [x] Owner-Entscheidung (04.12.): Die KI bleibt ein Vollbild-Tab ohne Reel-Leiste, zurück über den Pfeil. Weder sichtbare Leiste in der KI noch KI als Ebene über Home.
 
-## KI-Credits (2026-12-04, lokal, nicht committet, nicht deployed)
+## KI-Credits (2026-12-04, committet `deafeedd` und gepusht, nicht deployed)
 
 Plan und Marktvergleich: [ki-credits-modelle-cowriter-plan-2026-12-04.md](ki-credits-modelle-cowriter-plan-2026-12-04.md).
 
@@ -3385,4 +3385,30 @@ Plan und Marktvergleich: [ki-credits-modelle-cowriter-plan-2026-12-04.md](ki-cre
 - [x] Statische Checks grün (neu `check_ai_credits.mjs`; nur `check_apple_sandbox_signed_artifact` rot). Kompilierung: Android `assembleDebug`, iOS-Simulator-Debug BUILD SUCCEEDED. `node --check functions/index.js` ok.
 - [ ] Deploy der Functions durch den Owner; danach Sichtprüfung angemeldet (Anzeige, Co-Writer-Kosten, Grenze erreicht). Keine Sichtprüfung bisher: im Simulator/Emulator ist niemand angemeldet.
 - [ ] Bestehende Tagesnutzung: Am Umstellungstag zählen bereits verbrauchte Anfragen nicht als Credits (Topf startet leer).
+
+## KI-Seitenleiste: Projekte und eigene Assistenten (2026-12-04, lokal, nicht committet, nicht deployed)
+
+Owner-Auftrag: Seitenleiste wie bei ChatGPT/Claude/Gemini, damit Nutzer mehr machen können (Projekte, „eigener GPT“).
+Owner-Entscheidungen: alles in einem Schritt; Name „Eigene Assistenten“; Grenzen Projekte 3/10/50 und Assistenten
+1/5/20 (Gratis/Creator/Studio), Owner und Crew unbegrenzt.
+
+- [x] Server: reine Regeln `functions/src/ai/workspace.js`, Speicher `workspace-store.js`, Logik `workspace-handler.js`;
+  Callable `manageAiWorkspace` (Liste, Projekt/Assistent sichern und löschen, Chat einem Projekt zuordnen). Daten nur
+  serverseitig unter `users/{uid}/aiProjects`, `aiAssistants`, `aiWorkspace/assignments` (keine Firestore-Regel,
+  Standard verweigert). Anlegen zählt in einer Transaktion gegen die Tarifgrenze; Löschen behält die Chats.
+- [x] `generateAiText` nimmt optional `sessionId`, `projectId`, `assistantId`, liest die Anweisungen selbst aus dem
+  eigenen Konto (höchstens 6.000 Zeichen Kontext) und merkt sich die Zuordnung des Chats. Chatten bleibt credit-frei.
+- [x] iOS: Seitenleiste (Symbol links in der Kopfzeile, Schublade, Wischen/Antippen daneben schließt) mit Neuer Chat,
+  Suche, Co-Writer, Projekten (Antippen filtert, Gedrückthalten: neuer Chat, Bearbeiten, Löschen), eigenen Assistenten
+  (Antippen startet Chat), Chatliste (Gedrückthalten: in Projekt verschieben, löschen); Editoren mit Symbol,
+  Anweisungen (max. 4.000 Zeichen) und bis zu vier Startfragen; Startfragen über leerem Chat.
+- [x] Android: gleiche Seitenleiste, Editor als Blatt, Zurück-Taste schließt die Leiste.
+- [x] Texte de/en (iOS `Localizable.strings`, Android `strings.xml`); andere Sprachen zeigen bis zur Übersetzung den Rückfall.
+- [x] Statische Checks: neu `check_ai_workspace.mjs`. Kompilierung: iOS-Simulator-Debug BUILD SUCCEEDED, Android
+  `assembleDebug` erfolgreich, `node --check functions/index.js` ok.
+- [ ] Deploy der Functions durch den Owner (`manageAiWorkspace` neu, `generateAiText` geändert). Firestore-Regeln
+  bleiben unverändert.
+- [ ] Sichtprüfung angemeldet auf iPhone und Android (Schublade, Editoren, Grenze erreicht, Anweisungen wirken in der Antwort).
+- [ ] Offen: Rand-Wischen zum Öffnen (bewusst weggelassen, um die Reel-Tab-Gesten nicht zu stören), Übersetzung in
+  weitere Sprachen, Assistenten mit Crew teilen.
 

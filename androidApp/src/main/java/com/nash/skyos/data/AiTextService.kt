@@ -16,4 +16,13 @@ interface AiTextService {
         aiLevel: String,
         onPartial: (String) -> Unit = {},
     ): AiGeneratedTextResult
+
+    /** Mit Projekt/Assistent aus der Seitenleiste; der Server liest deren Anweisungen selbst. */
+    suspend fun generateText(
+        prompt: String,
+        mode: String,
+        aiLevel: String,
+        workspace: AiWorkspaceSelection?,
+        onPartial: (String) -> Unit,
+    ): AiGeneratedTextResult = generateText(prompt, mode, aiLevel, onPartial)
 }

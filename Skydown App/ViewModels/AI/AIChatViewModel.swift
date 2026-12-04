@@ -268,6 +268,8 @@ final class AIChatViewModel: ObservableObject {
     @Published private(set) var sessions: [AIScriptHistorySessionSummary] = []
     @Published private(set) var activeSessionID: UUID?
     @Published private(set) var activeSessionTitle: String = AIScriptHistoryStore.defaultSessionTitle
+    /// Seitenleiste: Projekt/Assistent des Chats, mit dem eine Frage gesendet wird.
+    var workspaceSelectionProvider: (@MainActor (UUID) -> AIWorkspaceSelection?)?
 
     var quickPrompts: [String] {
         textMode.quickPrompts
@@ -453,6 +455,7 @@ final class AIChatViewModel: ObservableObject {
         let assistantID = UUID()
         let history = buildHistoryContext()
         let levelAtSend = selectedLevel
+        let workspaceAtSend = workspaceSelectionProvider?(session.id)
         let requestContext = makeRequestContext()
         messages.append(AIChatMessage(role: .user, text: trimmedPrompt))
         messages.append(AIChatMessage(id: assistantID, role: .assistant, text: "", isStreaming: true))
@@ -468,6 +471,7 @@ final class AIChatViewModel: ObservableObject {
                     prompt: try buildPrompt(for: trimmedPrompt, history: history),
                     mode: textMode.rawValue,
                     aiLevel: levelAtSend.rawValue,
+                    workspace: workspaceAtSend,
                     onPartial: { [weak self] partial in
                         guard let self, self.isRequestContextValid(requestContext) else { return }
                         guard !partial.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }

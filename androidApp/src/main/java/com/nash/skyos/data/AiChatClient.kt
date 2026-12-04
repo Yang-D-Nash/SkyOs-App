@@ -29,4 +29,14 @@ class AiChatClient(
         }
         return service.generateText(prompt, mode, aiLevel, onPartial)
     }
+
+    override suspend fun generateText(
+        prompt: String, mode: String, aiLevel: String, workspace: AiWorkspaceSelection?,
+        onPartial: (String) -> Unit,
+    ): AiGeneratedTextResult {
+        if (!AppNetworkMonitor.isOnline.value) {
+            error(AppTextResolver.string(R.string.ai_chat_error_offline))
+        }
+        return service.generateText(prompt, mode, aiLevel, workspace, onPartial)
+    }
 }

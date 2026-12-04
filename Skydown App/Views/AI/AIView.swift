@@ -20,6 +20,10 @@ struct AIView: View {
     @State private var pendingDeleteContext: AIConversationActionContext?
     @State private var renameEditor = AIConversationRenameDraft()
     @State private var followsLatestMessage = true
+    /// Seitenleiste mit Projekten und eigenen Assistenten (Owner 04.12.2026).
+    @StateObject private var workspaceStore = AIWorkspaceStore()
+    @State private var showingSidebar = false
+    @State private var workspaceEditor: AIWorkspaceEditorItem?
     private let showsNavigation: Bool
     /// Im KI-Hub setzt der Hub den Rand (20 pt); eigener Rand nur eigenständig – sonst doppelt (40–60 pt, Premium-Audit 04.12.).
     private var contentInset: CGFloat { showsNavigation ? SkydownLayout.screenHorizontalPadding : 0 }
@@ -83,6 +87,17 @@ struct AIView: View {
             } else {
                 content
             }
+        }
+        .overlay { sidebarOverlay }
+        .sheet(item: $workspaceEditor) { item in
+            Group {
+                if item.kind == .project {
+                    AIWorkspaceProjectEditor(store: workspaceStore, existing: item.project, colorScheme: colorScheme)
+                } else {
+                    AIWorkspaceAssistantEditor(store: workspaceStore, existing: item.assistant, colorScheme: colorScheme)
+                }
+            }
+            .skydownSheet(.form)
         }
         .sheet(isPresented: $showingFAQ) { AppFAQView() }
         .sheet(isPresented: $showingAccessNotice, onDismiss: {
@@ -200,12 +215,16 @@ struct AIView: View {
                 fallback: "All chats will be deleted on all your devices. This cannot be undone."))
         }
         .task(id: sessionObservationKey) {
+            let store = workspaceStore
+            viewModel.workspaceSelectionProvider = { [weak store] sessionID in store?.selection(for: sessionID) }
+            workspaceStore.configure(userID: authManager.userSession?.id)
             viewModel.configureUser(user: authManager.userSession)
             viewModel.bindTitleEpoch(authManager.currentSessionIdentity.uuidString)
             configuredUsageObservationKey = sessionObservationKey
         }
         .onChange(of: authManager.userSession?.id) { _, _ in
             pendingWelcomeStarter = nil; renameEditor = .init()
+            showingSidebar = false; workspaceEditor = nil
             showingPromptComposer = false; showingConversationSessions = false
             pendingDeleteContext = nil; promptComposerAwaitingResult = false
         }
@@ -241,6 +260,31 @@ struct AIView: View {
         }
         .onChange(of: viewModel.activeSessionTitle) { _, _ in
             renameEditor = currentRenameEditor
+        }
+    }
+
+    @ViewBuilder private var sidebarOverlay: some View {
+        if showingSidebar {
+            AIWorkspaceDrawer(isPresented: $showingSidebar) {
+                AIWorkspaceSidebar(store: workspaceStore, sessions: viewModel.sessions,
+                    activeSessionID: viewModel.activeSessionID, isBusy: viewModel.isHistoryActionBusy,
+                    colorScheme: colorScheme,
+                    onNewChat: startWorkspaceChat,
+                    onOpenSession: { _ = viewModel.openConversation($0) },
+                    onDeleteSession: { _ = viewModel.deleteConversation($0) },
+                    onOpenCoWriter: onOpenCoWriter,
+                    onEditProject: { workspaceEditor = .init(kind: .project, project: $0) },
+                    onEditAssistant: { workspaceEditor = .init(kind: .assistant, assistant: $0) },
+                    onClose: { withAnimation(.snappy) { showingSidebar = false } })
+            }
+        }
+    }
+
+    /// Neuer Chat, optional in einem Projekt oder mit einem eigenen Assistenten.
+    private func startWorkspaceChat(projectID: String?, assistantID: String?) {
+        viewModel.startNewConversation()
+        if let sessionID = viewModel.activeSessionID {
+            workspaceStore.attachNewSession(sessionID, projectID: projectID, assistantID: assistantID)
         }
     }
 
@@ -326,13 +370,21 @@ struct AIView: View {
             VStack(spacing: SkydownLayout.stackSpacingNone) {
                 if featureFlags.isAIEnabled {
                     HStack(spacing: 8) {
+                        Button { withAnimation(.snappy) { showingSidebar = true } } label: {
+                            Image(systemName: "sidebar.left").frame(minWidth: 44, minHeight: 44)
+                        }
+                        .disabled(viewModel.isHistoryActionBusy)
+                        .skydownTactileAction()
+                        .accessibilityLabel(AppLocalized.text("ai.sidebar.open", fallback: "Seitenleiste"))
+                        .accessibilityIdentifier("ai.sidebar.open")
                         pinnedSessionStrip.id(sessionObservationKey)
                         // Wie ChatGPT/Claude/Gemini (Owner 04.12.): Umschalter, „Neuer Chat“ und genau ein „…“-Menü
                         // statt zwei Menüs, Hilfe- und Nutzungssymbol nebeneinander.
-                        Button { viewModel.startNewConversation() } label: {
+                        Button { startWorkspaceChat(projectID: nil, assistantID: nil) } label: {
                             Image(systemName: "square.and.pencil").frame(minWidth: 44, minHeight: 44)
                         }
-                        .disabled(viewModel.isHistoryActionBusy || viewModel.messages.isEmpty)
+                        .disabled(viewModel.isHistoryActionBusy ||
+                                  (viewModel.messages.isEmpty && workspaceStore.assignment(for: viewModel.activeSessionID) == nil))
                         .skydownTactileAction()
                         .accessibilityLabel(AppLocalized.text("ai.sessions.new", fallback: "Neuer Chat"))
                         .accessibilityIdentifier("ai.chat.new")
@@ -380,6 +432,17 @@ struct AIView: View {
                     if viewModel.messages.isEmpty {
                         ScrollView {
                             VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingPill) {
+                                let chatProject = workspaceStore.project(for: viewModel.activeSessionID)
+                                let chatAssistant = workspaceStore.assistant(for: viewModel.activeSessionID)
+                                if chatProject != nil || chatAssistant != nil {
+                                    AIWorkspaceChatBanner(project: chatProject, assistant: chatAssistant,
+                                                          colorScheme: colorScheme) { starter in
+                                        guard !viewModel.phase.isBusy else { return }
+                                        viewModel.composerMode = .text
+                                        viewModel.textMode = .general
+                                        viewModel.draft = starter
+                                    }
+                                }
                                 AIWelcomePanel(colorScheme: colorScheme, allowsAgent: allowsAgentRouting,
                                     onOpenWorkflows: onOpenWorkflows, onOpenCoWriter: onOpenCoWriter) { prompt in
                                     guard !viewModel.phase.isBusy else { return }

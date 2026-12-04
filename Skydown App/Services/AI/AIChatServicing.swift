@@ -90,6 +90,9 @@ protocol AIChatServicing {
     func generateText(prompt: String, mode: String, aiLevel: String) async throws -> AITextResponse
     func generateText(prompt: String, mode: String, aiLevel: String,
                       onPartial: @escaping @MainActor (String) -> Void) async throws -> AITextResponse
+    /// Mit Projekt/Assistent aus der Seitenleiste; der Server liest deren Anweisungen selbst.
+    func generateText(prompt: String, mode: String, aiLevel: String, workspace: AIWorkspaceSelection?,
+                      onPartial: @escaping @MainActor (String) -> Void) async throws -> AITextResponse
     func generateVisual(prompt: String, aiLevel: String) async throws -> AIGeneratedVisual
 }
 
@@ -101,6 +104,11 @@ extension AIChatServicing {
         try Task.checkCancellation()
         await onPartial(result.text)
         return result
+    }
+
+    func generateText(prompt: String, mode: String, aiLevel: String, workspace: AIWorkspaceSelection?,
+                      onPartial: @escaping @MainActor (String) -> Void) async throws -> AITextResponse {
+        try await generateText(prompt: prompt, mode: mode, aiLevel: aiLevel, onPartial: onPartial)
     }
 }
 
@@ -148,6 +156,13 @@ struct FirebaseFunctionsAIChatService: AIChatServicing {
                       onPartial: @escaping @MainActor (String) -> Void) async throws -> AITextResponse {
         try await ensureConnectivity()
         return try await textService.generateText(prompt: prompt, mode: mode, aiLevel: aiLevel, onPartial: onPartial)
+    }
+
+    func generateText(prompt: String, mode: String, aiLevel: String, workspace: AIWorkspaceSelection?,
+                      onPartial: @escaping @MainActor (String) -> Void) async throws -> AITextResponse {
+        try await ensureConnectivity()
+        return try await textService.generateText(prompt: prompt, mode: mode, aiLevel: aiLevel, workspace: workspace,
+                                                  onPartial: onPartial)
     }
 
     func generateVisual(prompt: String, aiLevel: String) async throws -> AIGeneratedVisual {
@@ -402,6 +417,11 @@ struct ServerStreamingAITextService: AIChatServicing {
 
     func generateText(prompt: String, mode: String, aiLevel: String,
                       onPartial: @escaping @MainActor (String) -> Void) async throws -> AITextResponse {
+        try await generateText(prompt: prompt, mode: mode, aiLevel: aiLevel, workspace: nil, onPartial: onPartial)
+    }
+
+    func generateText(prompt: String, mode: String, aiLevel: String, workspace: AIWorkspaceSelection?,
+                      onPartial: @escaping @MainActor (String) -> Void) async throws -> AITextResponse {
         let prompt = prompt.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !prompt.isEmpty,
               ["general", "faq", "caption", "release_plan", "briefing", "merch_copy", "video_concept"].contains(mode),
@@ -412,8 +432,13 @@ struct ServerStreamingAITextService: AIChatServicing {
         try Task.checkCancellation()
         var accumulator = ServerAIStreamAccumulator()
         var response: AITextResponse?
-        for try await event in try transport(["prompt": prompt, "mode": mode, "aiLevel": aiLevel,
-                                              "requestId": UUID().uuidString]) {
+        var request = ["prompt": prompt, "mode": mode, "aiLevel": aiLevel, "requestId": UUID().uuidString]
+        if let workspace {
+            request["sessionId"] = workspace.sessionID.uuidString
+            if let projectID = workspace.projectID { request["projectId"] = projectID }
+            if let assistantID = workspace.assistantID { request["assistantId"] = assistantID }
+        }
+        for try await event in try transport(request) {
             try Task.checkCancellation()
             switch event {
             case .delta(let delta):

@@ -285,7 +285,7 @@ const DEFAULT_COMMERCE_SETTINGS = Object.freeze({
   },
 });
 const DEFAULT_LEGAL_CONTENT_SETTINGS = Object.freeze({
-  brandName: "22kydwn",
+  brandName: "Skydown",
   operatorName: "Nguyen Phuong Ngoc Anh (Yang D. Nash - Skydown)",
   rightsHolderName: "Nguyen Phuong Ngoc Anh / Yang D. Nash - Skydown",
   supportEmail: "skydownent@gmail.com",

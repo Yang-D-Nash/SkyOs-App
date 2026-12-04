@@ -1,4 +1,4 @@
-# 22kydwn Privacy Policy (Compatibility Note)
+# Skydown Privacy Policy (Compatibility Note)
 
 The canonical privacy document now lives in [privacy.md](privacy.md).
 

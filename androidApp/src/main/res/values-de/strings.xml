@@ -221,8 +221,8 @@
     <string name="auth_register_legal_version">Rechtliche Version: %1$s</string>
     <string name="auth_register_accept_terms">Ich akzeptiere die Allgemeinen Geschäftsbedingungen (AGB).</string>
     <string name="auth_register_accept_privacy">Ich akzeptiere die Datenschutzerklärung.</string>
-    <string name="auth_register_ai_optin">Ich stimme zu, meine KI-Prompts und optionale Anhänge an wechselnde KI-Anbieter über den KI-Dienst von 22kydwn (u. a. Google Gemini, NVIDIA, Mistral, Groq, Cloudflare, OpenRouter, Zhipu) zu senden.</string>
-    <string name="auth_register_ai_disclosure">Wenn aktiviert, sendet 22kydwn KI-Prompts, optionale Dateianhänge, aktuellen Chat-Kontext, Konto-ID, Nutzungsmetadaten und KI-Ausgaben an wechselnde KI-Anbieter über den KI-Dienst von 22kydwn (u. a. Google Gemini, NVIDIA, Mistral, Groq, Cloudflare, OpenRouter, Zhipu). KI bleibt aus, bis du zustimmst.</string>
+    <string name="auth_register_ai_optin">Ich stimme zu, meine KI-Prompts und optionale Anhänge an wechselnde KI-Anbieter über den KI-Dienst von Skydown (u. a. Google Gemini, NVIDIA, Mistral, Groq, Cloudflare, OpenRouter, Zhipu) zu senden.</string>
+    <string name="auth_register_ai_disclosure">Wenn aktiviert, sendet Skydown KI-Prompts, optionale Dateianhänge, aktuellen Chat-Kontext, Konto-ID, Nutzungsmetadaten und KI-Ausgaben an wechselnde KI-Anbieter über den KI-Dienst von Skydown (u. a. Google Gemini, NVIDIA, Mistral, Groq, Cloudflare, OpenRouter, Zhipu). KI bleibt aus, bis du zustimmst.</string>
     <string name="auth_register_open_terms">AGB öffnen</string>
     <string name="auth_register_open_privacy">Datenschutz öffnen</string>
     <string name="auth_google_register_missing_token">Google-Registrierung hat kein gültiges Token geliefert.</string>
@@ -1042,7 +1042,7 @@
     <string name="settings_open_orders">Bestellungen öffnen</string>
     <string name="settings_manage_agent_service">Agent-Service verwalten</string>
     <string name="settings_legal_brand_name">Markenname</string>
-    <string name="settings_legal_brand_name_placeholder">z. B. 22kydwn</string>
+    <string name="settings_legal_brand_name_placeholder">z. B. Skydown</string>
     <string name="settings_legal_operator">Betreiber / Vertragspartner</string>
     <string name="settings_legal_operator_placeholder">z. B. Nguyen Ngoc Anh (Yang D. Nash - Skydown)</string>
     <string name="settings_legal_rights_holder">Rechteinhaber</string>
@@ -1943,7 +1943,7 @@ Nachricht:
     <string name="video_public_artist_phil_highlight">Ruhiger Rahmen, menschliches Aussehen, klare Präsenz.</string>
     <string name="video_public_artist_phil_vibe">Porträt</string>
     <string name="music_instagram_artist_subtitle">%1$s - Künstler</string>
-    <string name="legal_readme_title">README / 22kydwn-Anleitung</string>
+    <string name="legal_readme_title">README / Skydown-Anleitung</string>
     <string name="legal_readme_intro">Dieser Guide hilft dir beim schnellen Einstieg in %1$s als zusammenhängendes Creator Produktsystem. Du findest hier die wichtigsten Flows für Rollen, KI, Agenten, Workflows, Content und Support.</string>
     <string name="legal_readme_s1_title">1. Schnellstart</string>
     <string name="legal_readme_s1_body">Konto erstellen oder einloggen, Profil mit Bild/Biografie vervollständigen und danach Home als Orientierung nutzen, bevor Music, Video, Shop und KI Schritt für Schritt erschlossen werden.</string>
@@ -1952,7 +1952,7 @@ Nachricht:
     <string name="legal_readme_s3_title">3. KI-Bot</string>
     <string name="legal_readme_s3_body">Der Bot unterstützt bei Text- und Visual-Workflows, z. B. Captions, Hooks, Konzepte und Creative-Richtungen. Ergebnisse sollten vor produktiver Nutzung immer geprüft werden.</string>
     <string name="legal_readme_s4_title">4. Agent und Workflow-Trigger</string>
-    <string name="legal_readme_s4_body">Der Agent ist für umsetzungsorientierte Aufgaben gedacht und kann optional eigene Workflow-Services (z. B. n8n/Webhook) triggern. Bei externen Services können je nach Setup eigene API-Kosten entstehen. 22kydwn trennt persönliche Workflow-Konfigurationen pro Konto, damit Verantwortung, Rechte und Kosten klar bleiben.</string>
+    <string name="legal_readme_s4_body">Der Agent ist für umsetzungsorientierte Aufgaben gedacht und kann optional eigene Workflow-Services (z. B. n8n/Webhook) triggern. Bei externen Services können je nach Setup eigene API-Kosten entstehen. Skydown trennt persönliche Workflow-Konfigurationen pro Konto, damit Verantwortung, Rechte und Kosten klar bleiben.</string>
     <string name="legal_readme_s5_title">5. Kostenkontrolle</string>
     <string name="legal_readme_s5_body">Kontingente, Hard Caps und globale Tageslimits helfen, Kostenrisiken zu begrenzen. Aktionen werden bei deaktiviertem Zugriff oder überschrittenen Limits blockiert.</string>
     <string name="legal_readme_s6_title">6. Inhalt und Handel</string>
@@ -1972,7 +1972,7 @@ Nachricht:
     <string name="legal_privacy_s4_title">4. Konten, Sicherheit und Firebase</string>
     <string name="legal_privacy_s4_body">Für Authentifizierung, Datenbank, Storage, serverseitige Logik, Produktmetriken und Security-Schutz können Dienste von Firebase und Google Cloud eingesetzt werden, etwa Firebase Auth, Cloud Firestore, Cloud Storage, Cloud Functions, App Check, Remote Config, Analytics, Logging und Kostenkontrolle.</string>
     <string name="legal_privacy_s5_title">5. KI, Workflow und Drittanbieter</string>
-    <string name="legal_privacy_s5_body">KI-Funktionen sind Assistenzfunktionen. Nach aktiver KI-Zustimmung können Prompts, optionale Dateianhänge, aktueller Chat-Kontext, Konto-ID, Nutzungsmetadaten und KI-Ausgaben an wechselnde KI-Anbieter über den KI-Dienst von 22kydwn (u. a. Google Gemini, NVIDIA, Mistral, Groq, Cloudflare, OpenRouter, Zhipu) übermittelt werden. Agent-Routen können je nach Konfiguration zusätzlich xAI/Grok, Manus BYOS oder Activepieces/n8n verwenden; diese optionalen Routen sind kontogebunden, serverseitig begrenzt und werden nur für die ausgewählte Funktion genutzt. KI-Ausgaben müssen vor verbindlicher Nutzung geprüft werden.</string>
+    <string name="legal_privacy_s5_body">KI-Funktionen sind Assistenzfunktionen. Nach aktiver KI-Zustimmung können Prompts, optionale Dateianhänge, aktueller Chat-Kontext, Konto-ID, Nutzungsmetadaten und KI-Ausgaben an wechselnde KI-Anbieter über den KI-Dienst von Skydown (u. a. Google Gemini, NVIDIA, Mistral, Groq, Cloudflare, OpenRouter, Zhipu) übermittelt werden. Agent-Routen können je nach Konfiguration zusätzlich xAI/Grok, Manus BYOS oder Activepieces/n8n verwenden; diese optionalen Routen sind kontogebunden, serverseitig begrenzt und werden nur für die ausgewählte Funktion genutzt. KI-Ausgaben müssen vor verbindlicher Nutzung geprüft werden.</string>
     <string name="legal_privacy_s6_title">6. Rechte der Nutzer</string>
     <string name="legal_privacy_s6_body">Sie haben nach Maßgabe der gesetzlichen Voraussetzungen das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit sowie Widerspruch gegen bestimmte Verarbeitungen.</string>
     <string name="legal_privacy_s7_title">7. Datensicherheit und Änderungen</string>

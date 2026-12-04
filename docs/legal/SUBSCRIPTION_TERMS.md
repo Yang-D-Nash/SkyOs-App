@@ -1,11 +1,11 @@
-# 22kydwn Subscription Terms
+# Skydown Subscription Terms
 
 Status: release operator baseline. Subscription wording is aligned with the current launch package;
 active billing setup and store-provider wording must stay in sync before any paid plan is enabled.
 
 ## 1. Scope
 
-22kydwn can offer recurring membership access for AI and related capability tiers. The exact plans,
+Skydown can offer recurring membership access for AI and related capability tiers. The exact plans,
 names, pricing, and billing cadence depend on the currently active product configuration.
 
 ## 2. Pricing and Billing
@@ -23,12 +23,12 @@ owns the subscription transaction.
 
 ## 4. Restore
 
-22kydwn should provide a restore path for existing entitlements where supported by the active billing
+Skydown should provide a restore path for existing entitlements where supported by the active billing
 method. Restore visibility is part of product trust and should not be hidden.
 
 ## 5. Capability Model
 
-22kydwn positions memberships as capability access, not as a token marketplace. Plans may differ by:
+Skydown positions memberships as capability access, not as a token marketplace. Plans may differ by:
 
 - AI quota
 - workflow depth

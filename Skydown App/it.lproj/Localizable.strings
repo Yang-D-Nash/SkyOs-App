@@ -1296,7 +1296,7 @@
 "settings.legal.field.brand_manifesto" = "Who we are (manifest)";
 "settings.legal.field.brand_manifesto_placeholder" = "Where the sky falls...";
 "settings.legal.field.brand_name" = "Brand name";
-"settings.legal.field.brand_name_placeholder" = "e.g. 22kydwn";
+"settings.legal.field.brand_name_placeholder" = "e.g. Skydown";
 "settings.legal.field.imprint_reference" = "Imprint reference";
 "settings.legal.field.imprint_reference_placeholder" = "Notice for legal provider identification.";
 "settings.legal.field.last_updated" = "Last updated";

@@ -1,4 +1,4 @@
-# Skydown x 22 / 22kydwn Imprint
+# Skydown Imprint
 
 Status: local source alignment on 27 November 2026, following the owner identity correction
 documented on 24 October. This is not a legal approval or evidence of the currently published
@@ -19,9 +19,8 @@ Current repository baseline:
 
 ## Product
 
-- Umbrella product name: `22kydwn`
-- Operator / ecosystem context: `Skydown`
-- Sub-brands under `22kydwn`:
+- Umbrella product and brand name: `Skydown`
+- Sub-brands under `Skydown`:
   - `Skydown Entertainment` — video
   - `ZweiZwei` — music
   - Merch lines use existing `Skydown` / `ZweiZwei` / combination artwork
@@ -33,7 +32,7 @@ Current repository baseline:
 
 ## Product and Brand Names
 
-`Skydown x 22`, `22kydwn`, `Skydown Entertainment` and `ZweiZwei` are product or brand names used
+`Skydown`, `Skydown x 22`, `Skydown Entertainment` and `ZweiZwei` are product or brand names used
 in the public presentation. The service provider is the natural person named above.
 
 ## Important Note

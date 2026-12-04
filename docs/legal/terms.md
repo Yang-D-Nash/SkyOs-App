@@ -1,10 +1,10 @@
-# 22kydwn Terms
+# Skydown Terms
 
 Status: operator baseline updated 19 July 2026 for product, onboarding, and in-app legal alignment.
 
 ## 1. Operator and Scope
 
-22kydwn is the product operated within the Skydown ecosystem. The current repository identifies the
+Skydown is the product operated by the provider named below. The current repository identifies the
 operator contact as:
 
 - `Nguyen Phuong Ngoc Anh (Yang D. Nash - Skydown)`
@@ -12,7 +12,7 @@ operator contact as:
 - `skydownent@gmail.com`
 - `+49 173 1545312`
 
-These terms describe the current product baseline and the use of 22kydwn mobile services, including
+These terms describe the current product baseline and the use of Skydown mobile services, including
 AI features, creator media surfaces, membership features, merch commerce, support paths, and
 owner-controlled operations.
 
@@ -28,7 +28,7 @@ protecting access to their account and devices. Access may be refused, limited, 
 
 ## 3. Service Description
 
-22kydwn can include:
+Skydown can include:
 
 - Home, Music, Video, Profile, Shop, Orders, Membership, and Settings surfaces
 - AI assistant, FAQ, visual, and agent features
@@ -51,7 +51,7 @@ More detail lives in [SUBSCRIPTION_TERMS.md](SUBSCRIPTION_TERMS.md).
 
 ## 5. Orders and Payments
 
-Merch orders and hosted payment flows may be offered where enabled. 22kydwn may rely on external
+Merch orders and hosted payment flows may be offered where enabled. Skydown may rely on external
 providers such as Shopify, Stripe, Klarna, Apple, or Google depending on the active release setup.
 
 Users should not assume a payment method is live merely because it exists in the codebase or
@@ -61,30 +61,30 @@ documentation. The active release configuration controls what is actually availa
 
 Users may not:
 
-- use 22kydwn for unlawful activity
+- use Skydown for unlawful activity
 - violate third-party rights
 - attempt to bypass permissions, quotas, or technical safeguards
 - interfere with the platform, other users, or providers
 - use AI or automation features for abusive, deceptive, or unsafe activity
 
-22kydwn may restrict, suspend, or terminate access when misuse or security risk is reasonably suspected.
+Skydown may restrict, suspend, or terminate access when misuse or security risk is reasonably suspected.
 
 ## 7. User Content and Automation
 
 Users remain responsible for the prompts, content, and automation targets they provide. Where
-22kydwn allows external automation or BYOS integrations, the user is responsible for the lawfulness
+Skydown allows external automation or BYOS integrations, the user is responsible for the lawfulness
 and security of the connected endpoints and credentials they control.
 
 ## 8. Availability and Changes
 
-22kydwn is an evolving product. Features, providers, pricing, and limits can change as the platform
+Skydown is an evolving product. Features, providers, pricing, and limits can change as the platform
 develops, provided such changes respect applicable law and do not remove mandatory consumer rights.
 
 Temporary interruptions, maintenance windows, provider outages, or controlled lockdown states can occur.
 
 ## 9. AI-Specific Boundary
 
-AI outputs are assistive and can be incorrect, incomplete, or unsuitable for high-risk use. 22kydwn
+AI outputs are assistive and can be incorrect, incomplete, or unsuitable for high-risk use. Skydown
 does not present AI outputs as legal, medical, tax, financial, or safety advice.
 
 See [AI_USAGE_NOTICE.md](AI_USAGE_NOTICE.md).

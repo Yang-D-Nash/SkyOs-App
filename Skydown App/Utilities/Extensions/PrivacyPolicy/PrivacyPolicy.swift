@@ -137,7 +137,7 @@ enum LegalTextTemplateFactory {
         Externe Anbieter (z. B. Shopify, Zahlung, Versand, Fulfillment) erhalten nur fuer Abwicklung, Zustellung, Support und Nachweis noetige Daten.
 
         7. KI, Drittanbieter und Einwilligung
-        KI ist Assistenz; Ausgaben vor verbindlicher Nutzung pruefen. KI-Funktionen bleiben fuer ein Konto aus, bis die KI-Datenfreigabe aktiv gewaehlt wird. Nach Zustimmung koennen Prompts, optionale Dateianhaenge, aktueller Chat-Kontext, Konto-ID, Nutzungsmetadaten und KI-Ausgaben an wechselnde KI-Anbieter ueber den KI-Dienst von 22kydwn (u. a. Google Gemini, NVIDIA, Mistral, Groq, Cloudflare, OpenRouter, Zhipu) uebermittelt werden, damit Bot, Visuals und Agent antworten koennen. Agent-Routen koennen je nach Konfiguration zusaetzlich xAI/Grok, Manus BYOS oder Activepieces/n8n verwenden. Diese Anbieter erhalten Daten nur fuer die ausgewaehlte Funktion und muessen vertraglich oder technisch ein angemessenes bzw. gleichwertiges Schutzniveau bieten. Keine unnoetig sensiblen oder fremden Geheimnisse in Prompts.
+        KI ist Assistenz; Ausgaben vor verbindlicher Nutzung pruefen. KI-Funktionen bleiben fuer ein Konto aus, bis die KI-Datenfreigabe aktiv gewaehlt wird. Nach Zustimmung koennen Prompts, optionale Dateianhaenge, aktueller Chat-Kontext, Konto-ID, Nutzungsmetadaten und KI-Ausgaben an wechselnde KI-Anbieter ueber den KI-Dienst von Skydown (u. a. Google Gemini, NVIDIA, Mistral, Groq, Cloudflare, OpenRouter, Zhipu) uebermittelt werden, damit Bot, Visuals und Agent antworten koennen. Agent-Routen koennen je nach Konfiguration zusaetzlich xAI/Grok, Manus BYOS oder Activepieces/n8n verwenden. Diese Anbieter erhalten Daten nur fuer die ausgewaehlte Funktion und muessen vertraglich oder technisch ein angemessenes bzw. gleichwertiges Schutzniveau bieten. Keine unnoetig sensiblen oder fremden Geheimnisse in Prompts.
 
         8. Workflows / Webhooks
         Aktivierte Automationen: serverseitig gepruefte Uebermittlung an den konfigurierten Endpunkt (z. B. n8n). BYOS: externer Zugang in Ihrer Verantwortung. Konfigurationen sind pro Konto getrennt (Rechte, Kosten).
@@ -272,7 +272,7 @@ enum LegalTextTemplateFactory {
         let symbolicCodeExplanation = settings.resolvedSymbolicCodeExplanation
 
         return """
-        22kydwn Guide · \(brand)
+        Skydown Guide · \(brand)
 
         Stand: \(updatedAt)
 

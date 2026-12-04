@@ -148,9 +148,9 @@
 "auth.register.apple_hint" = "Hide My Email is supported with Apple.";
 "auth.register.username_hint" = "If you enter a username above, it is used for your profile.";
 "auth.register.title" = "New account";
-"auth.register.legal.ai" = "I agree to send my AI prompts and optional attachments to changing AI providers through the 22kydwn AI gateway (including Google Gemini, NVIDIA, Mistral, Groq, Cloudflare, OpenRouter, Zhipu).";
+"auth.register.legal.ai" = "I agree to send my AI prompts and optional attachments to changing AI providers through the Skydown AI gateway (including Google Gemini, NVIDIA, Mistral, Groq, Cloudflare, OpenRouter, Zhipu).";
 "auth.register.ai_disclosure.title" = "AI data sharing";
-"auth.register.ai_disclosure.body" = "If you turn this on, 22kydwn sends your AI prompts, optional file attachments, recent conversation context, account identifier, usage metadata and AI outputs to changing AI providers through the 22kydwn AI gateway (including Google Gemini, NVIDIA, Mistral, Groq, Cloudflare, OpenRouter, Zhipu) so Bot, Visuals and Agent can respond. AI stays off until you opt in, and you can turn it off later in Profile or Settings.";
+"auth.register.ai_disclosure.body" = "If you turn this on, Skydown sends your AI prompts, optional file attachments, recent conversation context, account identifier, usage metadata and AI outputs to changing AI providers through the Skydown AI gateway (including Google Gemini, NVIDIA, Mistral, Groq, Cloudflare, OpenRouter, Zhipu) so Bot, Visuals and Agent can respond. AI stays off until you opt in, and you can turn it off later in Profile or Settings.";
 "auth.entry.subtitle.ai" = "Live now: reminders with push, saved tasks and notes. Next: longer-lived profile memory and smarter follow-up automations.";
 "auth.entry.subtitle.merch" = "Track orders and delivery in one place when you are ready.";
 "auth.entry.subtitle.cart" = "Secure your bag and finish checkout on your terms.";
@@ -259,8 +259,8 @@
 "legal.ui.transparency_a11y" = "Transparency note before the policy text";
 "legal.ui.contact_header" = "Contact";
 "cart.legal.checkout_references" = "Binding terms, cancellation and returns follow the information shown in checkout and the legal documents in Settings.";
-"ai.legal_disclosure_short" = "AI can be wrong. Requests are sent to changing AI providers through the 22kydwn AI gateway (including Google Gemini, NVIDIA, Mistral, Groq, Cloudflare, OpenRouter, Zhipu) only after AI consent. Full policy: Settings › Privacy / Legal / Help.";
-"ai.consent.hub_disclosure" = "To use Bot, Visuals or Agent, allow 22kydwn to send your AI prompts, optional attachments, recent context, account ID, usage metadata and AI outputs to changing AI providers through the 22kydwn AI gateway (including Google Gemini, NVIDIA, Mistral, Groq, Cloudflare, OpenRouter, Zhipu). Nothing is sent until you allow this.";
+"ai.legal_disclosure_short" = "AI can be wrong. Requests are sent to changing AI providers through the Skydown AI gateway (including Google Gemini, NVIDIA, Mistral, Groq, Cloudflare, OpenRouter, Zhipu) only after AI consent. Full policy: Settings › Privacy / Legal / Help.";
+"ai.consent.hub_disclosure" = "To use Bot, Visuals or Agent, allow Skydown to send your AI prompts, optional attachments, recent context, account ID, usage metadata and AI outputs to changing AI providers through the Skydown AI gateway (including Google Gemini, NVIDIA, Mistral, Groq, Cloudflare, OpenRouter, Zhipu). Nothing is sent until you allow this.";
 "ai.consent.allow_button" = "Allow AI data sharing";
 "ai.consent.enabled.toast" = "AI data sharing enabled.";
 "settings.support.send" = "Send support request";
@@ -1518,7 +1518,7 @@
 "settings.command_nav_users" = "Users";
 "settings.command_nav_membership_ops" = "Membership ops";
 "settings.legal.field.brand_name" = "Brand name";
-"settings.legal.field.brand_name_placeholder" = "e.g. 22kydwn";
+"settings.legal.field.brand_name_placeholder" = "e.g. Skydown";
 "settings.legal.field.operator_name" = "Operator / contracting party";
 "settings.legal.field.operator_name_placeholder" = "e.g. Nguyen Ngoc Anh (Yang D. Nash - Skydown)";
 "settings.legal.field.rights_holder" = "Rights holder";

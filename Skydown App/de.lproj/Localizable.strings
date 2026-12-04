@@ -148,9 +148,9 @@
 "auth.register.apple_hint" = "E-Mail verbergen wird mit Apple unterstützt.";
 "auth.register.username_hint" = "Wenn du oben einen Benutzernamen einträgst, wird er für dein Profil genutzt.";
 "auth.register.title" = "Neues Konto";
-"auth.register.legal.ai" = "Ich stimme zu, meine KI-Prompts und optionale Anhänge an wechselnde KI-Anbieter über den KI-Dienst von 22kydwn (u. a. Google Gemini, NVIDIA, Mistral, Groq, Cloudflare, OpenRouter, Zhipu) zu senden.";
+"auth.register.legal.ai" = "Ich stimme zu, meine KI-Prompts und optionale Anhänge an wechselnde KI-Anbieter über den KI-Dienst von Skydown (u. a. Google Gemini, NVIDIA, Mistral, Groq, Cloudflare, OpenRouter, Zhipu) zu senden.";
 "auth.register.ai_disclosure.title" = "KI-Datenfreigabe";
-"auth.register.ai_disclosure.body" = "Wenn du das aktivierst, sendet 22kydwn deine KI-Prompts, optionale Dateianhänge, aktuellen Chat-Kontext, Konto-ID, Nutzungsmetadaten und KI-Ausgaben an wechselnde KI-Anbieter über den KI-Dienst von 22kydwn (u. a. Google Gemini, NVIDIA, Mistral, Groq, Cloudflare, OpenRouter, Zhipu), damit Bot, Visuals und Agent antworten können. KI bleibt aus, bis du zustimmst; später kannst du sie in Profil oder Einstellungen wieder ausschalten.";
+"auth.register.ai_disclosure.body" = "Wenn du das aktivierst, sendet Skydown deine KI-Prompts, optionale Dateianhänge, aktuellen Chat-Kontext, Konto-ID, Nutzungsmetadaten und KI-Ausgaben an wechselnde KI-Anbieter über den KI-Dienst von Skydown (u. a. Google Gemini, NVIDIA, Mistral, Groq, Cloudflare, OpenRouter, Zhipu), damit Bot, Visuals und Agent antworten können. KI bleibt aus, bis du zustimmst; später kannst du sie in Profil oder Einstellungen wieder ausschalten.";
 "auth.entry.subtitle.ai" = "Melde dich an – deine Chats, Erinnerungen, Aufgaben und Notizen warten auf dich.";
 "auth.entry.subtitle.merch" = "Bestellungen und Lieferung an einem ruhigen Ort nachverfolgen, wenn du soweit bist.";
 "auth.entry.subtitle.cart" = "Warenkorb sichern und Checkout abschließen, sobald es für dich passt.";
@@ -259,8 +259,8 @@
 "legal.ui.transparency_a11y" = "Hinweisbox vor dem Richtext";
 "legal.ui.contact_header" = "Kontakt";
 "cart.legal.checkout_references" = "Für Vertrag, Widerruf und Retoure gelten die im Checkout angezeigten Angaben sowie die Rechtstexte unter Einstellungen.";
-"ai.legal_disclosure_short" = "KI kann fehlerhaft sein. Anfragen gehen erst nach KI-Zustimmung an wechselnde KI-Anbieter über den KI-Dienst von 22kydwn (u. a. Google Gemini, NVIDIA, Mistral, Groq, Cloudflare, OpenRouter, Zhipu). Voller Hinweis: Einstellungen › Datenschutz / Recht / Hilfe.";
-"ai.consent.hub_disclosure" = "Um Bot, Visuals oder Agent zu nutzen, erlaube 22kydwn, deine KI-Prompts, optionale Anhänge, aktuellen Kontext, Konto-ID, Nutzungsmetadaten und KI-Ausgaben an wechselnde KI-Anbieter über den KI-Dienst von 22kydwn (u. a. Google Gemini, NVIDIA, Mistral, Groq, Cloudflare, OpenRouter, Zhipu) zu senden. Vor deiner Zustimmung wird nichts gesendet.";
+"ai.legal_disclosure_short" = "KI kann fehlerhaft sein. Anfragen gehen erst nach KI-Zustimmung an wechselnde KI-Anbieter über den KI-Dienst von Skydown (u. a. Google Gemini, NVIDIA, Mistral, Groq, Cloudflare, OpenRouter, Zhipu). Voller Hinweis: Einstellungen › Datenschutz / Recht / Hilfe.";
+"ai.consent.hub_disclosure" = "Um Bot, Visuals oder Agent zu nutzen, erlaube Skydown, deine KI-Prompts, optionale Anhänge, aktuellen Kontext, Konto-ID, Nutzungsmetadaten und KI-Ausgaben an wechselnde KI-Anbieter über den KI-Dienst von Skydown (u. a. Google Gemini, NVIDIA, Mistral, Groq, Cloudflare, OpenRouter, Zhipu) zu senden. Vor deiner Zustimmung wird nichts gesendet.";
 "ai.consent.allow_button" = "KI-Datenfreigabe erlauben";
 "ai.consent.enabled.toast" = "KI-Datenfreigabe aktiviert.";
 "settings.support.send" = "Support-Anfrage senden";
@@ -1531,7 +1531,7 @@
 "settings.command_nav_users" = "Nutzer";
 "settings.command_nav_membership_ops" = "Membership Ops";
 "settings.legal.field.brand_name" = "Brandname";
-"settings.legal.field.brand_name_placeholder" = "z. B. 22kydwn";
+"settings.legal.field.brand_name_placeholder" = "z. B. Skydown";
 "settings.legal.field.operator_name" = "Betreiber / Vertragspartner";
 "settings.legal.field.operator_name_placeholder" = "z. B. Nguyen Ngoc Anh (Yang D. Nash - Skydown)";
 "settings.legal.field.rights_holder" = "Rechteinhaber";

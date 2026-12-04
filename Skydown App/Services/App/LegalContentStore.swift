@@ -1,7 +1,7 @@
 import Foundation
 import FirebaseFirestore
 
-private let defaultLegalBrandName = "22kydwn"
+private let defaultLegalBrandName = "Skydown"
 private let defaultLegalOperatorName = "Nguyen Ngoc Anh (Yang D. Nash - Skydown)"
 private let defaultLegalRightsHolderName = "Nguyen Ngoc Anh / Yang D. Nash - Skydown"
 private let legacyLegalOperatorName = "Skydown"

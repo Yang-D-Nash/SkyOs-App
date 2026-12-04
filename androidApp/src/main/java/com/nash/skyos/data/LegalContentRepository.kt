@@ -10,7 +10,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.tasks.await
 
-private const val defaultLegalBrandName = "22kydwn"
+private const val defaultLegalBrandName = "Skydown"
 private const val defaultLegalOperatorName = "Nguyen Ngoc Anh (Yang D. Nash - Skydown)"
 private const val defaultLegalRightsHolderName = "Nguyen Ngoc Anh / Yang D. Nash - Skydown"
 private const val legacyLegalOperatorName = "Skydown"

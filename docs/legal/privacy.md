@@ -1,10 +1,10 @@
-# 22kydwn Privacy
+# Skydown Privacy
 
 Status: operator baseline updated 19 July 2026 for product and implementation alignment.
 
 ## 1. Controller / Operator
 
-The repository currently identifies the operator contact for 22kydwn as:
+The repository currently identifies the operator contact for Skydown as:
 
 - `Nguyen Phuong Ngoc Anh (Yang D. Nash - Skydown)`
 - `Erich-Plate-Weg 44, 22419 Hamburg, Germany`
@@ -12,11 +12,11 @@ The repository currently identifies the operator contact for 22kydwn as:
 - `+49 173 1545312`
 
 This document describes the current data-handling baseline reflected in the repository and related
-compliance notes for the current 22kydwn / Skydown launch package.
+compliance notes for the current Skydown launch package.
 
 ## 2. Data We Process
 
-Depending on the active features and the user's actions, 22kydwn can process:
+Depending on the active features and the user's actions, Skydown can process:
 
 - account and authentication data
 - profile data
@@ -61,7 +61,7 @@ See the compliance register in `docs/compliance/` for the current internal view.
 
 AI, automation, or BYOS features remain off for the account until the user enables AI data sharing or configures the relevant external route. If these features are used:
 
-- AI prompts, optional file attachments, recent conversation context, account identifier, usage metadata, and AI outputs may be sent to changing AI providers through the 22kydwn AI gateway (including Google Gemini, NVIDIA, Mistral, Groq, Cloudflare, OpenRouter, Zhipu)
+- AI prompts, optional file attachments, recent conversation context, account identifier, usage metadata, and AI outputs may be sent to changing AI providers through the Skydown AI gateway (including Google Gemini, NVIDIA, Mistral, Groq, Cloudflare, OpenRouter, Zhipu)
 - Agent or automation requests may also be sent to xAI/Grok, Manus BYOS, Activepieces, or n8n only when that route is configured and selected
 - usage may be logged for quotas, supportability, and abuse prevention
 - prompts should not contain unnecessary secrets or high-sensitivity data
@@ -81,7 +81,7 @@ Final release disclosures should map legal bases precisely for the active market
 
 ## 7. Retention
 
-Retention in 22kydwn is purpose-based and feature-dependent. Examples visible in the repo include:
+Retention in Skydown is purpose-based and feature-dependent. Examples visible in the repo include:
 
 - account-related data retained while the account is active, plus any required legal or technical period
 - AI history retention controlled by plan-aware settings where implemented
@@ -107,7 +107,7 @@ The repo includes several concrete safeguards:
 - server-side authority for privileged mutations
 - secret management outside the repo for sensitive credentials
 
-No security measure is absolute, but 22kydwn is designed to avoid treating UI hiding as real security.
+No security measure is absolute, but Skydown is designed to avoid treating UI hiding as real security.
 
 ## 10. User Rights
 

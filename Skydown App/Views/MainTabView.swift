@@ -213,7 +213,7 @@ struct MainTabView: View {
         .task(id: selectedTab) {
             guard selectedTab == .tools else { return }
             await featureFlags.refresh()
-            await authManager.refreshCurrentUser()
+            await authManager.refreshCurrentUser(maxAge: 120)
         }
         .onChange(of: modalPresentation.activeItem) { _, _ in
             services.musicPreviewSession.setMediaRootVisible(isMusicPreviewContextVisible)

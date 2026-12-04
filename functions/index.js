@@ -52,6 +52,7 @@ const {prepareAiFundingAdmission} = require("./src/security/ai-funding-admission
 const {paidAiDenial} = require("./src/security/paid-ai-policy");
 const {normalizePaidPeriod} = require("./src/security/paid-ai-period");
 const {runAuthorizedAiText, deliverAiTextChunk} = require("./src/security/ai-text-stream");
+const {createAiHistoryRetentionSweep} = require("./src/ai/history-retention-sweep");
 const {
   BILLING_LOCKDOWN_REASON_PREFIX,
   DEFAULT_SUPPORT_EMAIL,
@@ -5112,6 +5113,18 @@ function aiUsageDateKey() {
 
 function aiUsageMonthKey(dateKey = aiUsageDateKey()) {
   return dateKey.slice(0, 7);
+}
+
+async function refundAiTextUsage(uid, usage) {
+  const userId = nonEmptyString(uid);
+  if (!userId || !usage?.dateKey) return;
+  const kind = usage.kind || AI_USAGE_KINDS.text;
+  const increment = admin.firestore.FieldValue.increment(-1);
+  await admin.firestore().doc(`users/${userId}/aiUsage/${usage.dateKey}`).update({
+    [aiUsageCounterField(kind)]: increment,
+    [aiLevelCounterField(kind, usage.aiLevel)]: increment,
+    totalRequests: increment,
+  });
 }
 
 function aiUsageCounterField(kind) {
@@ -14488,6 +14501,7 @@ exports.generateAiText = onCall({
   const freeLlmActive = freeLlmConfigured({baseUrl: freeLlmBaseUrl.value(), apiKey: freeLlmApiKey.value()});
   // Refuse before authorizing so no quota is consumed for a route that would cost the owner money.
   if (!freeLlmActive && !paidAiFallbackAllowed()) throw new HttpsError("unavailable", PAID_AI_FALLBACK_OFF_MESSAGE);
+  let deliveredText = false;
   const {usage, result: textResult} = await runAuthorizedAiText({
     authorize: () => authorizeAiUsage({
       auth: request.auth,
@@ -14519,8 +14533,14 @@ exports.generateAiText = onCall({
       usage,
       auth: request.auth,
       useFreeLlm: freeLlmActive,
-      onChunk: request.acceptsStreaming ? (chunk) => deliverAiTextChunk(response, chunk) : null,
+      onChunk: request.acceptsStreaming ? (chunk) => {
+        deliveredText = true;
+        return deliverAiTextChunk(response, chunk);
+      } : null,
     }),
+    // Nothing reached the user: give the request back so a retry does not use the quota twice.
+    // A partial streamed answer stays counted. Metrics keep the attempt.
+    refund: (usage) => deliveredText ? null : refundAiTextUsage(request.auth?.uid, usage),
   });
 
   return {
@@ -18243,6 +18263,18 @@ exports.processDueReminders = onSchedule({
   timestampNow: () => admin.firestore.Timestamp.now(),
   timestampFromMillis: (millis) => admin.firestore.Timestamp.fromMillis(millis),
   serverTimestamp: () => admin.firestore.FieldValue.serverTimestamp(),
+}));
+
+exports.sweepAiHistoryRetention = onSchedule({
+  region: "us-central1",
+  schedule: "every monday 03:30",
+  timeZone: "Etc/UTC",
+  timeoutSeconds: 300,
+  maxInstances: 1,
+  concurrency: 1,
+}, createAiHistoryRetentionSweep({
+  firestore: admin.firestore(), logger,
+  timestampFromMillis: (millis) => admin.firestore.Timestamp.fromMillis(millis),
 }));
 
 exports.applyBudgetLockdown = onMessagePublished({

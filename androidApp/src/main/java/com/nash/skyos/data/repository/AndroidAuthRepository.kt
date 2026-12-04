@@ -49,7 +49,7 @@ class AndroidAuthRepository(
     override suspend fun signIn(input: LoginInput): Result<User> {
         return runCatching {
             val authResult = auth.signInWithEmailAndPassword(input.email, input.password).await()
-            authResult.user?.let { syncSessionClaimsIfPossible(it) }
+            authResult.user?.let { syncSessionClaimsIfPossible(it, force = true) }
             (authResult.user?.let { resolveCurrentUserAfterAuth(it) }
                 ?: error(AppTextResolver.string(R.string.auth_error_user_not_loaded)))
                 .also(AppSessionStore::update)
@@ -303,7 +303,9 @@ class AndroidAuthRepository(
             email = data["email"] as? String ?: authUser.email,
         )
 
-        if ((data["role"] as? String).isNullOrBlank() || resolvedRole == UserRole.Owner) {
+        // Owner values are enforced, but only written when the stored value differs (no write per refresh).
+        val isOwner = resolvedRole == UserRole.Owner
+        if ((data["role"] as? String).isNullOrBlank() || (isOwner && data["role"] != resolvedRole.rawValue)) {
             updates["role"] = resolvedRole.rawValue
         }
 
@@ -321,7 +323,7 @@ class AndroidAuthRepository(
             role = resolvedRole,
         )
 
-        if ((data["quotaPlan"] as? String)?.trim()?.lowercase() != quotaPlan.rawValue || resolvedRole == UserRole.Owner) {
+        if ((data["quotaPlan"] as? String)?.trim()?.lowercase() != quotaPlan.rawValue) {
             updates["quotaPlan"] = quotaPlan.rawValue
         }
 
@@ -369,37 +371,37 @@ class AndroidAuthRepository(
                 updates["aiConsentGiven"] = consent.aiConsentEnabled
             }
 
-        if (data["aiTextRequestsPerDay"] !is Number || resolvedRole == UserRole.Owner) {
+        if (data["aiTextRequestsPerDay"] !is Number || (isOwner && (data["aiTextRequestsPerDay"] as Number).toInt() != quotaPlan.aiTextRequestsPerDay)) {
             updates["aiTextRequestsPerDay"] = quotaPlan.aiTextRequestsPerDay
         }
 
-        if (data["aiVisualRequestsPerDay"] !is Number || resolvedRole == UserRole.Owner) {
+        if (data["aiVisualRequestsPerDay"] !is Number || (isOwner && (data["aiVisualRequestsPerDay"] as Number).toInt() != quotaPlan.aiVisualRequestsPerDay)) {
             updates["aiVisualRequestsPerDay"] = quotaPlan.aiVisualRequestsPerDay
         }
 
-        if (data["aiAgentRequestsPerDay"] !is Number || resolvedRole == UserRole.Owner) {
+        if (data["aiAgentRequestsPerDay"] !is Number || (isOwner && (data["aiAgentRequestsPerDay"] as Number).toInt() != quotaPlan.aiAgentRequestsPerDay)) {
             updates["aiAgentRequestsPerDay"] = quotaPlan.aiAgentRequestsPerDay
         }
 
-        if (data["aiHistoryRetentionDays"] !is Number || resolvedRole == UserRole.Owner) {
+        if (data["aiHistoryRetentionDays"] !is Number || (isOwner && (data["aiHistoryRetentionDays"] as Number).toInt() != quotaPlan.aiHistoryRetentionDays)) {
             updates["aiHistoryRetentionDays"] = quotaPlan.aiHistoryRetentionDays
         }
 
-        if (data["canManageMusicCatalog"] !is Boolean || resolvedRole == UserRole.Owner) {
+        if (data["canManageMusicCatalog"] !is Boolean || (isOwner && data["canManageMusicCatalog"] != true)) {
             updates["canManageMusicCatalog"] = resolvedRole == UserRole.Owner
         }
 
-        if (data["canManageVideoCatalog"] !is Boolean || resolvedRole == UserRole.Owner) {
+        if (data["canManageVideoCatalog"] !is Boolean || (isOwner && data["canManageVideoCatalog"] != true)) {
             updates["canManageVideoCatalog"] = resolvedRole == UserRole.Owner
         }
 
-        if (data["canModerateProfiles"] !is Boolean || resolvedRole == UserRole.Owner) {
+        if (data["canModerateProfiles"] !is Boolean || (isOwner && data["canModerateProfiles"] != true)) {
             updates["canModerateProfiles"] = resolvedRole == UserRole.Owner
         }
 
         if (updates.isNotEmpty()) {
             documentReference.update(updates).await()
-            syncSessionClaimsIfPossible(authUser)
+            syncSessionClaimsIfPossible(authUser, force = true)
             syncPublicProfileDocument(
                 uid = authUser.uid,
                 username = (updates["username"] as? String) ?: (data["username"] as? String ?: resolvedUsername),
@@ -446,7 +448,11 @@ class AndroidAuthRepository(
         }
     }
 
-    private suspend fun syncSessionClaimsIfPossible(authUser: FirebaseUser) {
+    /** Claims follow the users document; unchanged documents re-sync at most hourly per account (like iOS). */
+    private suspend fun syncSessionClaimsIfPossible(authUser: FirebaseUser, force: Boolean = false) {
+        val now = System.currentTimeMillis()
+        if (!force && (claimsSyncedAt[authUser.uid]?.let { now - it < CLAIMS_SYNC_COOLDOWN_MILLIS } == true)) return
+        claimsSyncedAt[authUser.uid] = now
         runCatching { syncSessionClaims(authUser) }
     }
 
@@ -502,7 +508,16 @@ class AndroidAuthRepository(
         try {
             val documentReference = firestore.collection("userProfiles").document(uid)
             val snapshot = documentReference.get().await()
-            val createdAt = snapshot.data?.get("createdAt") ?: com.google.firebase.Timestamp.now()
+            val stored = snapshot.data.orEmpty()
+            fun same(key: String, value: String?) =
+                (stored[key] as? String)?.takeIf { it.isNotBlank() } == value?.takeIf { it.isNotBlank() }
+            // Skip the write when the public profile already matches (it used to be rewritten on every refresh).
+            if (snapshot.exists() && stored["createdAt"] is com.google.firebase.Timestamp && same("ownerUid", uid) &&
+                same("username", username) && same("profileImageURL", profileImageUrl) &&
+                same("profileImagePath", profileImagePath) && same("profileTagline", profileTagline) &&
+                same("profileBio", profileBio) && same("instagramHandle", instagramHandle) && same("whatsApp", whatsApp)
+            ) return
+            val createdAt = stored["createdAt"] ?: com.google.firebase.Timestamp.now()
             documentReference.set(
                 mapOf(
                     "ownerUid" to uid,
@@ -547,6 +562,11 @@ class AndroidAuthRepository(
                 ),
             ),
         )
+    }
+
+    private companion object {
+        const val CLAIMS_SYNC_COOLDOWN_MILLIS = 60L * 60 * 1000
+        val claimsSyncedAt = java.util.concurrent.ConcurrentHashMap<String, Long>()
     }
 }
 

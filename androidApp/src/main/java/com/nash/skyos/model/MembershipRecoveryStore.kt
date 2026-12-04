@@ -45,12 +45,14 @@ class MembershipRecoveryStore(private val service: MembershipRecoveryServing,
         val c = current() ?: run { invalidate(); return }
         if (origin != c) { invalidate(); origin = c }
         if (gate.active != null) {
-            if (reason == MembershipRecoveryReason.Event) { rerun = true }
+            if (reason == MembershipRecoveryReason.Event || reason == MembershipRecoveryReason.Foreground) { rerun = true }
             return
         }
         rerun = false
         val elapsed = lastAttempt?.let { now() - it }
         if (reason == MembershipRecoveryReason.Automatic && elapsed != null && elapsed in 0 until 30_000) return
+        if (reason == MembershipRecoveryReason.Foreground && state.value.phase == MembershipRecoveryPhase.None &&
+            elapsed != null && elapsed in 0 until 300_000) return
         val ticket = gate.begin(key(c), UUID.randomUUID().toString()) ?: return
         lastAttempt = now(); mutable.value = MembershipRecoveryState(MembershipRecoveryPhase.Checking)
         fun requireCurrent() {

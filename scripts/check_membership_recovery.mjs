@@ -16,7 +16,7 @@ for (const [path, cap] of [[ios + 'Models/Settings/MembershipRecovery.swift', 10
 }
 const androidRecovery = read(android + 'data/AiSubscriptionRecovery.kt');
 assert(androidRecovery.includes('withTimeout(30_000L)') && androidRecovery.includes('billing.purchaseChanges.collect'));
-assert(androidRecovery.includes('setForeground(active: Boolean)') && androidRecovery.includes('if (active) request(MembershipRecoveryReason.Event)'));
+assert(androidRecovery.includes('setForeground(active: Boolean)') && androidRecovery.includes('if (active) request(MembershipRecoveryReason.Foreground)'));
 assert(androidRecovery.includes('currentContext() == context && user?.id == context.accountID'));
 assert(read(android + 'MainActivity.kt').includes('AiSubscriptionRecovery.get(applicationContext).setForeground(true)'));
 const billing = read(android + 'data/AiNativeBillingManager.kt');

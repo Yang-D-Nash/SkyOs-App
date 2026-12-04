@@ -18,10 +18,16 @@ async function streamAiText({generateStream, request, onChunk}) {
 }
 
 // This boundary must complete authorization/reservation before any generator runs.
-async function runAuthorizedAiText({authorize, generate}) {
+// `refund` (optional) runs when generation fails, so a failed request does not count twice on retry.
+async function runAuthorizedAiText({authorize, generate, refund}) {
   const usage = await authorize();
-  const result = await generate(usage);
-  return {usage, result};
+  try {
+    const result = await generate(usage);
+    return {usage, result};
+  } catch (error) {
+    if (refund) await Promise.resolve().then(() => refund(usage, error)).catch(() => {});
+    throw error;
+  }
 }
 
 async function deliverAiTextChunk(response, chunk) {

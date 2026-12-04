@@ -8,16 +8,13 @@ import kotlinx.coroutines.tasks.await
 class PushTokenSyncClient(
     private val functions: FirebaseFunctions = FirebaseFunctions.getInstance("us-central1"),
 ) {
-    @Volatile
-    private var lastSyncedFingerprint: String? = null
-
     suspend fun syncIfPossible(uid: String?) {
         val normalizedUid = uid?.trim().orEmpty()
         if (normalizedUid.isEmpty()) return
         val token = PushTokenRegistry.currentTokenOrNull() ?: fetchAndCacheFirebaseMessagingToken() ?: return
         val appVersion = resolveAppVersion()
         val fingerprint = "$normalizedUid|$token|$appVersion"
-        if (lastSyncedFingerprint == fingerprint) return
+        if (PushTokenRegistry.isRecentlySynced(fingerprint, RESYNC_INTERVAL_MILLIS)) return
 
         runCatching {
             functions.callWithAppCheckRetry(
@@ -30,8 +27,13 @@ class PushTokenSyncClient(
                 ),
             )
         }.onSuccess {
-            lastSyncedFingerprint = fingerprint
+            PushTokenRegistry.markSynced(fingerprint)
         }
+    }
+
+    private companion object {
+        // Persisted so a cold start does not re-send an unchanged token; refreshed weekly to keep updatedAt fresh.
+        const val RESYNC_INTERVAL_MILLIS = 7L * 24 * 60 * 60 * 1000
     }
 
     private fun resolveAppVersion(): String {

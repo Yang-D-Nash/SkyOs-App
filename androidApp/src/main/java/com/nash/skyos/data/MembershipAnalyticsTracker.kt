@@ -29,6 +29,7 @@ class MembershipAnalyticsTracker(
             currentPlan?.let { putString("currentPlan", it) }
         }
         analytics.logEvent(event, params)
+        if (event !in SERVER_MIRRORED_EVENTS) return
         val payload = hashMapOf<String, Any>(
             "eventName" to event,
             "platform" to platform,
@@ -41,5 +42,18 @@ class MembershipAnalyticsTracker(
         functions
             .getHttpsCallable("recordAiMembershipEvent")
             .call(payload)
+    }
+
+    companion object {
+        /**
+         * Only the membership funnel is mirrored to the server (owner dashboard); every event still
+         * goes to Firebase Analytics. App start, onboarding and signup events cost a function call and
+         * a Firestore write each without feeding the dashboard.
+         */
+        val SERVER_MIRRORED_EVENTS = setOf(
+            "membership_open", "membership_reason", "plan_selected", "annual_toggle_changed",
+            "purchase_started", "purchase_success", "purchase_cancelled", "restore_success",
+            "upgrade_after_warning", "upgrade_after_deny",
+        )
     }
 }

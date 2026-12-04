@@ -62,7 +62,7 @@ class AiSubscriptionRecovery private constructor(context: Context) {
     }
     private fun configuredIDs() = setOf(config.androidProMonthlySku, config.androidProYearlySku,
         config.androidCreatorMonthlySku, config.androidCreatorYearlySku).filter(String::isNotBlank).toSet()
-    fun setForeground(active: Boolean) { foreground = active; if (active) request(MembershipRecoveryReason.Event) }
+    fun setForeground(active: Boolean) { foreground = active; if (active) request(MembershipRecoveryReason.Foreground) }
     fun request(reason: MembershipRecoveryReason = MembershipRecoveryReason.Automatic) {
         if (foreground && currentContext() != null) scope.launch { withTimeout(30_000L) { store.resume(reason) } }
     }

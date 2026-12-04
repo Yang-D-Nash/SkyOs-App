@@ -126,7 +126,10 @@ final class PushTokenSyncService: NSObject, PushTokenSyncServicing, MessagingDel
     private let functions: Functions
     private let defaults: UserDefaults
     private let tokenDefaultsKey = "skydown.push.fcm.token"
-    private var lastSyncedFingerprint: String?
+    // Persisted so a cold start does not re-send an unchanged token; refreshed weekly to keep updatedAt fresh.
+    private let syncedFingerprintKey = "skydown.push.synced.fingerprint"
+    private let syncedAtKey = "skydown.push.synced.at"
+    private static let resyncInterval: TimeInterval = 7 * 24 * 60 * 60
     private var didConfigureMessaging = false
 
     init(
@@ -161,7 +164,6 @@ final class PushTokenSyncService: NSObject, PushTokenSyncServicing, MessagingDel
         let normalizedToken = token?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         guard !normalizedToken.isEmpty else { return }
         defaults.set(normalizedToken, forKey: tokenDefaultsKey)
-        lastSyncedFingerprint = nil
         Task { @MainActor in await AppNotificationCoordinator.shared.syncDevice() }
         let uid = Auth.auth().currentUser?.uid.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         guard !uid.isEmpty else { return }
@@ -177,7 +179,9 @@ final class PushTokenSyncService: NSObject, PushTokenSyncServicing, MessagingDel
         guard !token.isEmpty else { return }
         let appVersion = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? ""
         let fingerprint = "\(uid)|\(token)|\(appVersion)"
-        guard fingerprint != lastSyncedFingerprint else { return }
+        let syncedAt = Date(timeIntervalSince1970: defaults.double(forKey: syncedAtKey))
+        if fingerprint == defaults.string(forKey: syncedFingerprintKey),
+           Date().timeIntervalSince(syncedAt) < Self.resyncInterval { return }
         do {
             _ = try await functions.invokeCallable("upsertPushToken", payload: [
                 "uid": uid,
@@ -185,7 +189,8 @@ final class PushTokenSyncService: NSObject, PushTokenSyncServicing, MessagingDel
                 "platform": "ios",
                 "appVersion": appVersion
             ])
-            lastSyncedFingerprint = fingerprint
+            defaults.set(fingerprint, forKey: syncedFingerprintKey)
+            defaults.set(Date().timeIntervalSince1970, forKey: syncedAtKey)
         } catch {
             // Keep silent; next session refresh retries.
         }

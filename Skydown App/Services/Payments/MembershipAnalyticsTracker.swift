@@ -7,6 +7,15 @@ import FirebaseFunctions
 #endif
 
 struct MembershipAnalyticsTracker {
+    /// Only the membership funnel is mirrored to the server (owner dashboard); every event still
+    /// goes to Firebase Analytics. App start, onboarding and signup events cost a function call and a
+    /// Firestore write each without feeding the dashboard.
+    static let serverMirroredEvents: Set<String> = [
+        "membership_open", "membership_reason", "plan_selected", "annual_toggle_changed",
+        "purchase_started", "purchase_success", "purchase_cancelled", "restore_success",
+        "upgrade_after_warning", "upgrade_after_deny"
+    ]
+
     func track(
         _ event: String,
         platform: String = "ios",
@@ -26,6 +35,7 @@ struct MembershipAnalyticsTracker {
         Analytics.logEvent(event, parameters: payload)
 #endif
 #if canImport(FirebaseFunctions)
+        guard Self.serverMirroredEvents.contains(event) else { return }
         var mirrorPayload: [String: Any] = [
             "eventName": event,
             "platform": platform

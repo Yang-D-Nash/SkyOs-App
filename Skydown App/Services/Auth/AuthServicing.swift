@@ -491,8 +491,10 @@ final class FirebaseAuthService: AuthServicing {
         return await currentSessionUser(for: currentAuthUser)
     }
 
-    private func fetchUser(uid: String) async throws -> User? {
-        let snapshot = try await firestore.collection("users").document(uid).getDocument()
+    private func fetchUser(uid: String, snapshot reused: DocumentSnapshot? = nil) async throws -> User? {
+        let snapshot: DocumentSnapshot
+        if let reused, reused.documentID == uid { snapshot = reused }
+        else { snapshot = try await firestore.collection("users").document(uid).getDocument() }
         let authUser = auth.currentUser
         guard snapshot.exists else {
             if let authUser, authUser.uid == uid {
@@ -578,11 +580,12 @@ final class FirebaseAuthService: AuthServicing {
         )
     }
 
+    @discardableResult
     private func syncUserDocument(
         for authUser: FirebaseAuth.User,
         preferredUsername: String? = nil,
         registrationConsent: RegistrationLegalConsent? = nil
-    ) async throws {
+    ) async throws -> DocumentSnapshot? {
         let documentReference = firestore.collection("users").document(authUser.uid)
         let snapshot = try await documentReference.getDocument()
         let email = authUser.email?.trimmedNilIfEmpty?.lowercased() ?? ""
@@ -607,7 +610,7 @@ final class FirebaseAuthService: AuthServicing {
                     registrationConsent: effectiveConsent
                 )
                 _ = try await authUser.getIDToken(forcingRefresh: true)
-                return
+                return nil
             } catch {
                 try await bootstrapRegisteredUserViaClient(
                     for: authUser,
@@ -616,7 +619,7 @@ final class FirebaseAuthService: AuthServicing {
                     registrationConsent: effectiveConsent
                 )
                 _ = try await authUser.getIDToken(forcingRefresh: true)
-                return
+                return nil
             }
         }
 
@@ -634,7 +637,9 @@ final class FirebaseAuthService: AuthServicing {
             email: email
         )
 
-        if (data["role"] as? String)?.trimmedNilIfEmpty == nil || resolvedRole == .owner {
+        // Owner values are enforced, but only written when the stored value differs (no write per refresh).
+        let isOwner = resolvedRole == .owner
+        if (data["role"] as? String)?.trimmedNilIfEmpty == nil || (isOwner && data["role"] as? String != resolvedRole.rawValue) {
             repairFields["role"] = resolvedRole.rawValue
         }
 
@@ -651,7 +656,7 @@ final class FirebaseAuthService: AuthServicing {
             role: resolvedRole
         )
 
-        if (data["quotaPlan"] as? String)?.trimmedNilIfEmpty != resolvedQuotaPlan.rawValue || resolvedRole == .owner {
+        if (data["quotaPlan"] as? String)?.trimmedNilIfEmpty != resolvedQuotaPlan.rawValue {
             repairFields["quotaPlan"] = resolvedQuotaPlan.rawValue
         }
 
@@ -701,7 +706,7 @@ final class FirebaseAuthService: AuthServicing {
         let currentTextRequestsPerDay = (data["aiTextRequestsPerDay"] as? NSNumber)?.intValue
         if currentTextRequestsPerDay == nil ||
             currentTextRequestsPerDay.map({ $0 < minimumTextRequestsPerDay }) == true ||
-            resolvedRole == .owner {
+            (isOwner && currentTextRequestsPerDay != resolvedQuotaPlan.aiTextRequestsPerDay) {
             repairFields["aiTextRequestsPerDay"] = resolvedQuotaPlan.aiTextRequestsPerDay
         }
 
@@ -709,7 +714,7 @@ final class FirebaseAuthService: AuthServicing {
         let currentVisualRequestsPerDay = (data["aiVisualRequestsPerDay"] as? NSNumber)?.intValue
         if currentVisualRequestsPerDay == nil ||
             currentVisualRequestsPerDay.map({ $0 < minimumVisualRequestsPerDay }) == true ||
-            resolvedRole == .owner {
+            (isOwner && currentVisualRequestsPerDay != resolvedQuotaPlan.aiVisualRequestsPerDay) {
             repairFields["aiVisualRequestsPerDay"] = resolvedQuotaPlan.aiVisualRequestsPerDay
         }
 
@@ -717,7 +722,7 @@ final class FirebaseAuthService: AuthServicing {
         let currentAgentRequestsPerDay = (data["aiAgentRequestsPerDay"] as? NSNumber)?.intValue
         if currentAgentRequestsPerDay == nil ||
             currentAgentRequestsPerDay.map({ $0 < minimumAgentRequestsPerDay }) == true ||
-            resolvedRole == .owner {
+            (isOwner && currentAgentRequestsPerDay != resolvedQuotaPlan.aiAgentRequestsPerDay) {
             repairFields["aiAgentRequestsPerDay"] = resolvedQuotaPlan.aiAgentRequestsPerDay
         }
 
@@ -726,19 +731,19 @@ final class FirebaseAuthService: AuthServicing {
         let allowedHistoryRetentionDays = [1, 3, 7, 30]
         if currentHistoryRetentionDays == nil ||
             currentHistoryRetentionDays.map({ !allowedHistoryRetentionDays.contains($0) || $0 < minimumHistoryRetentionDays }) == true ||
-            resolvedRole == .owner {
+            (isOwner && currentHistoryRetentionDays != resolvedQuotaPlan.aiHistoryRetentionDays) {
             repairFields["aiHistoryRetentionDays"] = resolvedQuotaPlan.aiHistoryRetentionDays
         }
 
-        if data["canManageMusicCatalog"] == nil || resolvedRole == .owner {
+        if data["canManageMusicCatalog"] == nil || (isOwner && data["canManageMusicCatalog"] as? Bool != true) {
             repairFields["canManageMusicCatalog"] = resolvedRole == .owner
         }
 
-        if data["canManageVideoCatalog"] == nil || resolvedRole == .owner {
+        if data["canManageVideoCatalog"] == nil || (isOwner && data["canManageVideoCatalog"] as? Bool != true) {
             repairFields["canManageVideoCatalog"] = resolvedRole == .owner
         }
 
-        if data["canModerateProfiles"] == nil || resolvedRole == .owner {
+        if data["canModerateProfiles"] == nil || (isOwner && data["canModerateProfiles"] as? Bool != true) {
             repairFields["canModerateProfiles"] = resolvedRole == .owner
         }
 
@@ -758,12 +763,14 @@ final class FirebaseAuthService: AuthServicing {
             whatsApp: (data["whatsApp"] as? String)?.trimmedNilIfEmpty
         )
         scheduleSessionClaimsSyncIfNeeded(for: authUser)
+        // Unchanged document: the caller can map this snapshot instead of reading it again.
+        return repairFields.isEmpty ? snapshot : nil
     }
 
     private func currentSessionUser(for firebaseUser: FirebaseAuth.User) async -> User {
         do {
-            try await syncUserDocument(for: firebaseUser)
-            return try await fetchUser(uid: firebaseUser.uid) ?? firebaseUser.toAppUser()
+            let unchanged = try await syncUserDocument(for: firebaseUser)
+            return try await fetchUser(uid: firebaseUser.uid, snapshot: unchanged) ?? firebaseUser.toAppUser()
         } catch {
             return firebaseUser.toAppUser()
         }
@@ -1004,7 +1011,18 @@ final class FirebaseAuthService: AuthServicing {
     ) async throws {
         let documentReference = firestore.collection("userProfiles").document(uid)
         let snapshot = try await documentReference.getDocument()
-        let createdAt = (snapshot.data()?["createdAt"] as? Timestamp) ?? Timestamp(date: .now)
+        let stored = snapshot.data() ?? [:]
+        func same(_ key: String, _ value: String?) -> Bool {
+            ((stored[key] as? String)?.trimmedNilIfEmpty) == value?.trimmedNilIfEmpty
+        }
+        // Skip the write when the public profile already matches (it used to be rewritten on every refresh).
+        if snapshot.exists, stored["createdAt"] is Timestamp, same("ownerUid", uid), same("username", username),
+           same("profileImageURL", profileImageURL), same("profileImagePath", profileImagePath),
+           same("profileTagline", profileTagline), same("profileBio", profileBio),
+           same("instagramHandle", instagramHandle), same("whatsApp", whatsApp) {
+            return
+        }
+        let createdAt = (stored["createdAt"] as? Timestamp) ?? Timestamp(date: .now)
         var payload: [String: Any] = [
             "ownerUid": uid,
             "username": username,

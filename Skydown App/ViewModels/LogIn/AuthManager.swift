@@ -75,13 +75,22 @@ class AuthManager: ObservableObject {
         sessionCache.clear()
     }
 
+    private var lastRefresh: (identity: UUID, at: Date)?
+
+    /// `maxAge` is for passive callers (tab/screen appearance): they reuse a refresh of the same session
+    /// that is younger than `maxAge`. Callers after a purchase, login or profile change keep the default 0.
     @discardableResult
-    func refreshCurrentUser() async -> User? {
+    func refreshCurrentUser(maxAge: TimeInterval = 0) async -> User? {
         let identity = sessionGeneration
+        if maxAge > 0, let lastRefresh, lastRefresh.identity == identity,
+           Date().timeIntervalSince(lastRefresh.at) < maxAge {
+            return userSession
+        }
         do {
             let refreshed = try await authService.fetchCurrentUser()
             guard identity == sessionGeneration else { return userSession }
             userSession = refreshed
+            lastRefresh = (sessionGeneration, Date())
             sessionCache.store(userSession)
             await pushTokenSyncService.syncIfPossible(userID: userSession?.id)
             return userSession

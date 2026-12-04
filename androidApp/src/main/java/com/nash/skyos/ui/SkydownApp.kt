@@ -562,7 +562,7 @@ fun SkydownApp(
             LaunchedEffect(hasAiAccess, currentDestination?.route) {
                 if (currentDestination?.route == "ai") {
                     AppFeatureFlagsStore.refresh()
-                    AppContainer.refreshCurrentUser()
+                    AppContainer.refreshCurrentUser(maxAgeMillis = 120_000L)
                 }
                 if (!hasAiAccess) {
                     showsWorkflowWorkspace = false

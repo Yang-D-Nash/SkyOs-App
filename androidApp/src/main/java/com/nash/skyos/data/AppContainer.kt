@@ -126,7 +126,17 @@ object AppContainer {
         this.currentUserOverride = currentUserOverride
     }
 
-    suspend fun refreshCurrentUser() {
+    private var lastRefresh: Pair<Long, Long>? = null // session generation to refresh time
+
+    /**
+     * [maxAgeMillis] is for passive callers (tab/screen appearance): they reuse a refresh of the same
+     * session younger than that. Callers after a purchase, login or profile change keep the default 0.
+     */
+    suspend fun refreshCurrentUser(maxAgeMillis: Long = 0L) {
+        val last = lastRefresh
+        if (maxAgeMillis > 0 && last != null && last.first == AppSessionStore.sessionGeneration.value &&
+            System.currentTimeMillis() - last.second < maxAgeMillis
+        ) return
         currentUserOverride?.let {
             AppSessionStore.update(it)
             runCatchingSyncPushToken(it.id)
@@ -144,6 +154,7 @@ object AppContainer {
         if (generation != AppSessionStore.sessionGeneration.value) return
         currentCoroutineContext().ensureActive()
         AppSessionStore.update(user)
+        lastRefresh = AppSessionStore.sessionGeneration.value to System.currentTimeMillis()
         runCatchingSyncPushToken(user?.id)
     }
 

@@ -113,7 +113,7 @@ final class NativeAISubscriptionStore: ObservableObject {
     func resumeOpenPurchases(manual: Bool = false, foreground: Bool = false) async {
         guard currentUserID != nil, activePurchasePlan == nil else { return }
         guard currentConfig.hasProductMapping else { recoveryState = .init(phase: .review); return }
-        await recovery.resume(manual ? .manual : foreground ? .event : .automatic)
+        await recovery.resume(manual ? .manual : foreground ? .foreground : .automatic)
     }
 
     func purchase(plan: UserQuotaPlan, accountRole: String?) async throws -> NativeAISubscriptionPurchaseOutcome {

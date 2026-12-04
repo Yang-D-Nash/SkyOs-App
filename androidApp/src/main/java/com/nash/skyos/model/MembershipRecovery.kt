@@ -1,7 +1,8 @@
 package com.nash.skyos.model
 
 enum class MembershipRecoveryPhase { Idle, Checking, None, Pending, Unresolved, Confirmed, Review, Retry }
-enum class MembershipRecoveryReason { Automatic, Event, Manual }
+/** `Foreground` re-checks at most every 5 min while nothing is open; purchase/store events stay immediate. */
+enum class MembershipRecoveryReason { Automatic, Event, Foreground, Manual }
 data class MembershipRecoveryContext(val accountID: String, val revision: String)
 data class MembershipRecoveryAdmission(val status: String, val provider: String, val productID: String)
 data class MembershipRecoveryReceipt(val productID: String, val proof: String, val binding: String?, val pending: Boolean)

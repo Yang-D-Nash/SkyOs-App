@@ -474,32 +474,15 @@ class HomeViewModel(
             return
         }
 
-        var aiUsageWarning: String? = null
-        var creatorLimitZone = false
+        // No `aiUsage` read: the daily usage document stores counters only (no createdAt/warningLevel),
+        // so the former query never matched. The AI screens show the server's live quota instead.
+        val aiUsageWarning: String? = null
+        val creatorLimitZone = false
         var agentRunning = false
         var workflowWaiting = false
         var commerceSignal: String? = null
         var recoverableError: String? = null
         var newDataAvailable = false
-
-        runCatching {
-            val usageSnapshot = firestore.collection("users")
-                .document(uid)
-                .collection("aiUsage")
-                // Newest first like iOS; ascending read the oldest document (audit 04.12.).
-                .orderBy("createdAt", Query.Direction.DESCENDING)
-                .limit(1)
-                .get()
-                .await()
-            val usageData = usageSnapshot.documents.firstOrNull()?.data.orEmpty()
-            val warningLevel = (usageData["warningLevel"] as? String).orEmpty().lowercase()
-            if (warningLevel == "critical" || warningLevel == "warning") {
-                aiUsageWarning = resString(R.string.home_signal_usage_level, warningLevel.uppercase())
-            }
-            val remaining = (usageData["remainingForKind"] as? Number)?.toInt() ?: -1
-            val limit = (usageData["limitForKind"] as? Number)?.toInt() ?: -1
-            creatorLimitZone = limit > 0 && remaining >= 0 && (limit - remaining).toDouble() / limit.toDouble() >= 0.8
-        }
 
         runCatching {
             val runsSnapshot = firestore.collection("users")

@@ -182,20 +182,21 @@ class AiConversationSyncRepository(
         check(FirebaseAuth.getInstance().currentUser?.uid == userId) { "Account changed." }
     }
 
+    /** Returns true when documents were deleted (callers holding an earlier snapshot should refetch). */
     suspend fun pruneHistory(
         userId: String,
         source: AiConversationHistorySource,
         retentionDays: Int,
-    ) {
+    ): Boolean {
         // Process-wide gate shared by the bot and agent screens (iOS: AIHistoryMaintenanceGate, 15 min).
         val gateKey = "$userId:${source.name}"
         val now = System.currentTimeMillis()
         val last = pruneGate[gateKey]
-        if (last != null && now - last < PRUNE_INTERVAL_MILLIS) return
+        if (last != null && now - last < PRUNE_INTERVAL_MILLIS) return false
         pruneGate[gateKey] = now
         val snapshot = fetchSnapshot(userId, source, bounded = false)
         if (snapshot.isEmpty) {
-            return
+            return false
         }
 
         val cutoffEpochMillis = System.currentTimeMillis() - TimeUnit.DAYS.toMillis(retentionDays.toLong())
@@ -227,6 +228,7 @@ class AiConversationSyncRepository(
             chunk.forEach(batch::delete)
             batch.commit().await()
         }
+        return doomed.isNotEmpty()
     }
 
     private fun sessionsQuery(userId: String, source: AiConversationHistorySource, bounded: Boolean): Query {

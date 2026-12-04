@@ -1,7 +1,8 @@
 import Foundation
 
 enum MembershipRecoveryPhase: String { case idle, checking, none, pending, unresolved, confirmed, review, retry }
-enum MembershipRecoveryReason { case automatic, event, manual }
+/// `foreground` re-checks at most every 5 min while nothing is open; purchase/store events stay immediate.
+enum MembershipRecoveryReason { case automatic, event, foreground, manual }
 struct MembershipRecoveryContext: Equatable {
     let accountID: String
     let revision: String

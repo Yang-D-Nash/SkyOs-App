@@ -672,18 +672,19 @@ class AiViewModel(
         )
         remoteHydrationJob = viewModelScope.launch {
             runCatching {
-                syncRepository.migrateLocalHistoryIfRemoteEmpty(
+                // The migration already returns the remote state; refetch only when pruning deleted documents.
+                val snapshot = syncRepository.migrateLocalHistoryIfRemoteEmpty(
                     userId = userId,
                     source = AiConversationHistorySource.Bot,
                     localSessions = localSessions,
                     localEntries = localEntries,
                 )
-                syncRepository.pruneHistory(
+                val pruned = syncRepository.pruneHistory(
                     userId = userId,
                     source = AiConversationHistorySource.Bot,
                     retentionDays = currentHistoryRetentionDays,
                 )
-                syncRepository.fetchSnapshot(userId, AiConversationHistorySource.Bot)
+                if (pruned) syncRepository.fetchSnapshot(userId, AiConversationHistorySource.Bot) else snapshot
             }.onSuccess { snapshot ->
                 if (currentUserId != userId || currentUserKey != userKey) {
                     return@onSuccess

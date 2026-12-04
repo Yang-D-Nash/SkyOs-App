@@ -773,27 +773,8 @@ final class HomeViewModel: ObservableObject {
             return HomeRuntimeSignals(contentSignal: buildContentSignal())
         }
         var signals = HomeRuntimeSignals(contentSignal: buildContentSignal())
-
-        if let usageData = try? await firestore.collection("users")
-            .document(uid)
-            .collection("aiUsage")
-            .order(by: "createdAt", descending: true)
-            .limit(to: 1)
-            .getDocuments()
-            .documents
-            .first?
-            .data() {
-            let warningLevel = (usageData["warningLevel"] as? String)?.lowercased() ?? ""
-            if warningLevel == "warning" || warningLevel == "critical" {
-                signals.aiUsageWarning = "Usage level: \(warningLevel.uppercased())."
-            }
-            let remaining = usageData["remainingForKind"] as? Int ?? -1
-            let limit = usageData["limitForKind"] as? Int ?? -1
-            if limit > 0 && remaining >= 0 {
-                let usedRatio = Double(limit - remaining) / Double(limit)
-                signals.creatorLimitZone = usedRatio >= 0.8
-            }
-        }
+        // No `aiUsage` read: the daily usage document stores counters only (no createdAt/warningLevel),
+        // so the former query never matched. The AI screens show the server's live quota instead.
 
         if let runData = try? await firestore.collection("users")
             .document(uid)

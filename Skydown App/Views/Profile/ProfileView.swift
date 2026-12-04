@@ -121,7 +121,7 @@ struct ProfileView: View {
             style: viewModel.toastStyle
         )
         .task {
-            await authManager.refreshCurrentUser()
+            await authManager.refreshCurrentUser(maxAge: 120)
             viewModel.configure(user: authManager.userSession)
         }
         .onReceive(authManager.$userSession) { user in

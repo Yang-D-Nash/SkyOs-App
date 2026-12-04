@@ -45,9 +45,10 @@ import Foundation
     func resume(_ reason: MembershipRecoveryReason = .automatic) async {
         guard let c = current() else { invalidate(); return }
         if origin != c { invalidate(); origin = c }
-        guard gate.active == nil else { if reason == .event { rerun = true }; return }
+        guard gate.active == nil else { if reason == .event || reason == .foreground { rerun = true }; return }
         rerun = false
         if reason == .automatic, let lastAttempt, (0..<30).contains(now() - lastAttempt) { return }
+        if reason == .foreground, state.phase == .none, let lastAttempt, (0..<300).contains(now() - lastAttempt) { return }
         guard let ticket = gate.begin(context: key(c), id: UUID().uuidString) else { return }
         lastAttempt = now(); state = .init(phase: .checking)
         func requireCurrent() throws {

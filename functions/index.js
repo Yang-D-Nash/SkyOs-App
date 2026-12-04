@@ -179,7 +179,7 @@ const workflowApiSecret = defineSecret("SKYOS_WORKFLOW_SECRET");
 // FreeLLMAPI (self-hosted, OpenAI-compatible): when URL + key are set, the bot chat uses it instead of Vertex.
 const freeLlmApiKey = defineSecret("FREELLMAPI_API_KEY");
 const freeLlmBaseUrl = defineString("FREELLMAPI_BASE_URL", {default: ""});
-const {generateFreeLlmText, freeLlmConfigured} = require("./src/security/freellmapi-text-transport");
+const {generateFreeLlmText, freeLlmConfigured, isPermanentFreeLlmError} = require("./src/security/freellmapi-text-transport");
 const {generateFreeLlmImage} = require("./src/security/freellmapi-image-transport");
 const {runFreeLlmAgent} = require("./src/security/freellmapi-agent-route");
 const {describeImageFreeLlm, transcribeAudioFreeLlm, IMAGE_TYPES: COWRITER_IMAGE_TYPES, AUDIO_TYPES: COWRITER_AUDIO_TYPES} =
@@ -9251,7 +9251,7 @@ async function generateTextWithModel({
       } catch (error) {
         logger.warn("FreeLLMAPI text route failed.", {attempt,
           reason: error instanceof Error ? error.message : "unknown"});
-        if (delivered || attempt === 2) break;
+        if (delivered || attempt === 2 || isPermanentFreeLlmError(error)) break;
       }
     }
     throw new HttpsError("unavailable", "Der 22kydwn Bot ist gerade nicht erreichbar. Bitte gleich noch einmal versuchen.");

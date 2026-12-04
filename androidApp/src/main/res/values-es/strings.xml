@@ -2242,6 +2242,7 @@ Mensaje:
     <!-- KI-Diktat -->
     <string name="ai_dictation_start_a11y">Dictar mensaje</string>
     <string name="ai_dictation_stop_a11y">Detener dictado</string>
+    <string name="ai_reply_interrupted">Respuesta interrumpida. Vuelve a enviar para continuar.</string>
     <string name="ai_dictation_open_settings">Abrir ajustes</string>
     <string name="ai_dictation_denied_title">Micrófono no permitido</string>
     <string name="ai_dictation_unavailable_title">Dictado no disponible</string>

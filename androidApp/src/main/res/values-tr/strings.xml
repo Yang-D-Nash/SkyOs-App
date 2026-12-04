@@ -2241,6 +2241,7 @@ Mesaj:
     <!-- KI-Diktat -->
     <string name="ai_dictation_start_a11y">Mesajı dikte et</string>
     <string name="ai_dictation_stop_a11y">Dikteyi durdur</string>
+    <string name="ai_reply_interrupted">Yanıt kesildi. Devam etmek için yeniden gönder.</string>
     <string name="ai_dictation_open_settings">Ayarları aç</string>
     <string name="ai_dictation_denied_title">Mikrofona izin verilmedi</string>
     <string name="ai_dictation_unavailable_title">Dikte kullanılamıyor</string>

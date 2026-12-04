@@ -2245,6 +2245,7 @@
 /* KI-Diktat */
 "ai.dictation.start.a11y" = "Dictate message";
 "ai.dictation.stop.a11y" = "Stop dictation";
+"ai.reply.interrupted" = "Answer interrupted. Send again to continue.";
 "ai.dictation.open_settings" = "Open Settings";
 "ai.dictation.denied.title" = "Microphone not allowed";
 "ai.dictation.unavailable.title" = "Dictation unavailable";

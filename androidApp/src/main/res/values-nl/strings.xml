@@ -2241,6 +2241,7 @@ Bericht:
     <!-- KI-Diktat -->
     <string name="ai_dictation_start_a11y">Bericht dicteren</string>
     <string name="ai_dictation_stop_a11y">Dicteren stoppen</string>
+    <string name="ai_reply_interrupted">Antwoord onderbroken. Stuur opnieuw om verder te gaan.</string>
     <string name="ai_dictation_open_settings">Instellingen openen</string>
     <string name="ai_dictation_denied_title">Microfoon niet toegestaan</string>
     <string name="ai_dictation_unavailable_title">Dicteren niet beschikbaar</string>

@@ -1550,6 +1550,7 @@
 /* KI-Diktat */
 "ai.dictation.start.a11y" = "Bericht dicteren";
 "ai.dictation.stop.a11y" = "Dicteren stoppen";
+"ai.reply.interrupted" = "Antwoord onderbroken. Stuur opnieuw om verder te gaan.";
 "ai.dictation.open_settings" = "Instellingen openen";
 "ai.dictation.denied.title" = "Microfoon niet toegestaan";
 "ai.dictation.unavailable.title" = "Dicteren niet beschikbaar";

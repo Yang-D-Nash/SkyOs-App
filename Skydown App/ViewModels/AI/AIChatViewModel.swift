@@ -474,7 +474,7 @@ final class AIChatViewModel: ObservableObject {
                         self.updateAssistantMessage(id: assistantID, text: partial, isStreaming: streaming)
                     }
                 )
-                guard isRequestContextValid(requestContext) else { return }
+                guard isRequestContextValid(requestContext) else { releaseStaleRequest(requestContext, assistantID: assistantID); return }
                 historyStore.updateRetentionDays(result.historyRetentionDays)
                 applyUsage(result.usage)
                 lastDecision = result.decision
@@ -503,8 +503,11 @@ final class AIChatViewModel: ObservableObject {
                     clearActiveRequestIfNeeded(requestContext)
                     return
                 }
-                guard isRequestContextValid(requestContext) else { return }
-                let assistantText = userFacingErrorMessage(for: error)
+                guard isRequestContextValid(requestContext) else { releaseStaleRequest(requestContext, assistantID: assistantID); return }
+                // A half-streamed answer stays; only a short note follows (Owner 04.12.: „stabil, keine Wartezeiten“).
+                let partial = messages.first { $0.id == assistantID }?.text.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+                let assistantText = partial.isEmpty ? userFacingErrorMessage(for: error)
+                    : partial + "\n\n" + AppLocalized.text("ai.reply.interrupted", fallback: "Answer interrupted. Send again to continue.")
                 lastDecision = decision(for: error)
                 if draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { draft = trimmedPrompt }
                 phase = resolvedTerminalPhase(for: lastDecision)
@@ -519,7 +522,7 @@ final class AIChatViewModel: ObservableObject {
                     syncSavedEntryToRemote(savedResult)
                 }
                 refreshConversationMetadata(preferredSessionID: requestContext.sessionIDAtSend)
-                showUserToast(userFacingErrorMessage(for: error), style: .error)
+                if partial.isEmpty { showUserToast(userFacingErrorMessage(for: error), style: .error) }
                 clearActiveRequestIfNeeded(requestContext)
             }
         }
@@ -711,6 +714,16 @@ final class AIChatViewModel: ObservableObject {
         context.userKeyAtSend == currentUserKey &&
         context.sessionIDAtSend == currentSessionID &&
         context.aiLevelAtSend == selectedLevel
+    }
+
+    /// The context drifted (level, session) while this request was still the active one: never leave the composer busy.
+    private func releaseStaleRequest(_ context: InFlightRequestContext, assistantID: UUID) {
+        guard activeRequestContext == context else { return }
+        if let text = messages.first(where: { $0.id == assistantID })?.text {
+            updateAssistantMessage(id: assistantID, text: text, isStreaming: false)
+        }
+        clearActiveRequestIfNeeded(context)
+        if phase == .sending || phase == .streaming { phase = .idle }
     }
 
     private func clearActiveRequestIfNeeded(_ context: InFlightRequestContext) {

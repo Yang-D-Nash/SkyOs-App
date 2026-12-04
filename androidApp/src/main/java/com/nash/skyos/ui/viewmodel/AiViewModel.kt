@@ -255,7 +255,7 @@ class AiViewModel(
                         }
                     },
                 )
-                if (!isRequestContextActive(requestContext)) return@launch
+                if (!isRequestContextActive(requestContext)) { releaseStaleRequest(requestContext, assistantMessageId); return@launch }
 
                 AiConversationHistoryStore.updateRetentionDays(result.historyRetentionDays)
                 val savedResult = AiConversationHistoryStore.saveEntry(
@@ -281,12 +281,16 @@ class AiViewModel(
                     )
                 }
             } catch (error: Throwable) {
-                if (error is CancellationException || !isRequestContextActive(requestContext)) {
+                if (error is CancellationException) {
                     clearActiveRequestIfNeeded(requestContext)
                     return@launch
                 }
+                if (!isRequestContextActive(requestContext)) { releaseStaleRequest(requestContext, assistantMessageId); return@launch }
 
-                val assistantText = userFacingErrorMessage(error)
+                // A half-streamed answer stays; only a short note follows (Owner 04.12.: „stabil, keine Wartezeiten“).
+                val partial = _uiState.value.messages.firstOrNull { it.id == assistantMessageId }?.text?.trim().orEmpty()
+                val assistantText = if (partial.isEmpty()) userFacingErrorMessage(error)
+                    else partial + "\n\n" + AppTextResolver.string(R.string.ai_reply_interrupted)
                 val decision = decisionFor(error)
                 val savedResult = AiConversationHistoryStore.saveEntry(
                     userKey = requestContext.userKeyAtSend,
@@ -305,7 +309,7 @@ class AiViewModel(
                 _uiState.update {
                     it.copy(
                         botPhase = resolveTerminalPhase(decision),
-                        errorMessage = assistantText,
+                        errorMessage = if (partial.isEmpty()) assistantText else null,
                         draft = it.draft.ifBlank { trimmedPrompt },
                         lastDecision = decision,
                     )
@@ -549,6 +553,16 @@ class AiViewModel(
             context.sessionIdAtSend == currentSessionId &&
             context.aiLevelAtSend == _uiState.value.selectedLevel
 
+    /** The context drifted (level, session) while this request was still active: never leave the composer busy. */
+    private fun releaseStaleRequest(context: InFlightRequestContext, assistantMessageId: String) {
+        if (activeRequestContext != context) return
+        clearActiveRequestIfNeeded(context)
+        _uiState.update { state ->
+            state.copy(messages = state.messages.map { if (it.id == assistantMessageId) it.copy(isStreaming = false) else it },
+                botPhase = if (state.botPhase.isBusy) BotInteractionPhase.Idle else state.botPhase)
+        }
+    }
+
     private fun clearActiveRequestIfNeeded(context: InFlightRequestContext) {
         if (activeRequestContext == context) {
             activeRequestContext = null
@@ -603,9 +617,11 @@ class AiViewModel(
             source = AiConversationHistorySource.Bot,
             sessionId = currentSessionId,
         ).flatMap { entry ->
+            // Stable IDs: a history snapshot must not recreate every row and re-trigger scrolling.
             listOf(
-                AiMessage(role = AiMessageRole.User, text = entry.prompt),
+                AiMessage(id = "${entry.id}:prompt", role = AiMessageRole.User, text = entry.prompt),
                 AiMessage(
+                    id = "${entry.id}:reply",
                     role = AiMessageRole.Assistant,
                     text = entry.response,
                     imageBytes = AiConversationHistoryStore.imageBytesFor(entry),

@@ -2243,6 +2243,7 @@ Wiadomość:
     <!-- KI-Diktat -->
     <string name="ai_dictation_start_a11y">Podyktuj wiadomość</string>
     <string name="ai_dictation_stop_a11y">Zakończ dyktowanie</string>
+    <string name="ai_reply_interrupted">Odpowiedź przerwana. Wyślij ponownie, aby kontynuować.</string>
     <string name="ai_dictation_open_settings">Otwórz ustawienia</string>
     <string name="ai_dictation_denied_title">Brak dostępu do mikrofonu</string>
     <string name="ai_dictation_unavailable_title">Dyktowanie niedostępne</string>

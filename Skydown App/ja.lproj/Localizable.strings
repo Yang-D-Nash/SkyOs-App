@@ -1550,6 +1550,7 @@
 /* KI-Diktat */
 "ai.dictation.start.a11y" = "メッセージを音声入力";
 "ai.dictation.stop.a11y" = "音声入力を停止";
+"ai.reply.interrupted" = "回答が中断されました。もう一度送信して続けてください。";
 "ai.dictation.open_settings" = "設定を開く";
 "ai.dictation.denied.title" = "マイクが許可されていません";
 "ai.dictation.unavailable.title" = "音声入力を利用できません";

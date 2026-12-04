@@ -2341,6 +2341,7 @@
 /* KI-Diktat */
 "ai.dictation.start.a11y" = "Nachricht diktieren";
 "ai.dictation.stop.a11y" = "Diktat beenden";
+"ai.reply.interrupted" = "Antwort unterbrochen. Sende erneut, um sie fortzusetzen.";
 "ai.dictation.open_settings" = "Einstellungen öffnen";
 "ai.dictation.denied.title" = "Mikrofon nicht freigegeben";
 "ai.dictation.unavailable.title" = "Diktat nicht verfügbar";

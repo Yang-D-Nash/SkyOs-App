@@ -1550,6 +1550,7 @@
 /* KI-Diktat */
 "ai.dictation.start.a11y" = "Dictar mensaje";
 "ai.dictation.stop.a11y" = "Detener dictado";
+"ai.reply.interrupted" = "Respuesta interrumpida. Vuelve a enviar para continuar.";
 "ai.dictation.open_settings" = "Abrir Ajustes";
 "ai.dictation.denied.title" = "Micrófono no permitido";
 "ai.dictation.unavailable.title" = "Dictado no disponible";

@@ -1550,6 +1550,7 @@
 /* KI-Diktat */
 "ai.dictation.start.a11y" = "Mesajı dikte et";
 "ai.dictation.stop.a11y" = "Dikteyi durdur";
+"ai.reply.interrupted" = "Yanıt kesildi. Devam etmek için yeniden gönder.";
 "ai.dictation.open_settings" = "Ayarları aç";
 "ai.dictation.denied.title" = "Mikrofona izin verilmedi";
 "ai.dictation.unavailable.title" = "Dikte kullanılamıyor";

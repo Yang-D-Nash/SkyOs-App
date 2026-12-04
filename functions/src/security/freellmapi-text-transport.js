@@ -9,7 +9,15 @@ const MESSAGE_ROLES = new Set(["system", "user", "assistant"]);
 const MAX_OUTPUT_TOKENS = 1024;
 // Ausnahme nur auf ausdrücklichen Wunsch (Co-Writer: lange Strophen/Feedback als JSON). Standard bleibt 1024.
 const MAX_OUTPUT_TOKENS_CEILING = 2048;
-const TIMEOUT_MS = 25000;
+// Owner 04.12. („keine Wartezeiten, stabil“): no total cap that cuts a streaming answer mid-sentence.
+// The first token must arrive soon (a stuck provider frees the retry), then only silence between chunks aborts;
+// the total cap stays below the 60 s function timeout.
+const FIRST_TOKEN_TIMEOUT_MS = 15000;
+const IDLE_TIMEOUT_MS = 15000;
+const TOTAL_TIMEOUT_MS = 50000;
+// Errors that a second gateway attempt cannot fix.
+const PERMANENT_ERRORS = new Set(["freellm_text_context_limit", "freellm_text_messages_missing",
+  "freellm_text_base_url_invalid", "freellm_text_credentials_missing"]);
 
 function normalizedBaseUrl(value) {
   const raw = typeof value === "string" ? value.trim().replace(/\/+$/, "") : "";
@@ -61,7 +69,9 @@ async function generateFreeLlmText({baseUrl, apiKey, prompt, messages = null, ma
   };
   if (Number.isFinite(temperature)) body.temperature = temperature;
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+  const total = setTimeout(() => controller.abort(), TOTAL_TIMEOUT_MS);
+  let timer = setTimeout(() => controller.abort(), onChunk ? FIRST_TOKEN_TIMEOUT_MS : TOTAL_TIMEOUT_MS);
+  const rearm = () => { clearTimeout(timer); timer = setTimeout(() => controller.abort(), IDLE_TIMEOUT_MS); };
   let reader;
   try {
     const response = await fetchImpl(`${base}/chat/completions`, {method: "POST", signal: controller.signal,
@@ -90,6 +100,7 @@ async function generateFreeLlmText({baseUrl, apiKey, prompt, messages = null, ma
         if (frame.error) throw new Error("freellm_text_provider_error");
         const delta = frame.choices?.[0]?.delta?.content;
         if (typeof delta === "string" && delta) {
+          rearm();
           text += delta;
           await onChunk({delta});
         }
@@ -111,9 +122,12 @@ async function generateFreeLlmText({baseUrl, apiKey, prompt, messages = null, ma
     return text.trim();
   } finally {
     clearTimeout(timer);
+    clearTimeout(total);
     controller.abort();
     if (reader) { try { await reader.cancel(); } catch { /* closed */ } reader.releaseLock(); }
   }
 }
 
-module.exports = {generateFreeLlmText, freeLlmConfigured, normalizedBaseUrl, MAX_MESSAGES_BYTES};
+const isPermanentFreeLlmError = error => error instanceof Error && PERMANENT_ERRORS.has(error.message);
+
+module.exports = {generateFreeLlmText, freeLlmConfigured, normalizedBaseUrl, isPermanentFreeLlmError, MAX_MESSAGES_BYTES};

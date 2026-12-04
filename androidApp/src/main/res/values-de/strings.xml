@@ -2757,6 +2757,7 @@ Nachricht:
     <!-- KI-Diktat -->
     <string name="ai_dictation_start_a11y">Nachricht diktieren</string>
     <string name="ai_dictation_stop_a11y">Diktat beenden</string>
+    <string name="ai_reply_interrupted">Antwort unterbrochen. Sende erneut, um sie fortzusetzen.</string>
     <string name="ai_dictation_open_settings">Einstellungen öffnen</string>
     <string name="ai_dictation_denied_title">Mikrofon nicht freigegeben</string>
     <string name="ai_dictation_unavailable_title">Diktat nicht verfügbar</string>

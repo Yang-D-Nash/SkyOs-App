@@ -134,24 +134,28 @@ fun LaunchArrivalScreen(onOpenHome: () -> Unit, onOpenMusic: () -> Unit,
                     val scale = 1f + (SkydownEntryTokens.pushScale - 1f) * push.value
                     scaleX = scale
                     scaleY = scale
-                    alpha = 1f - push.value
                 }
                 .verticalScroll(rememberScrollState(), enabled = !entering)
                 .padding(horizontal = SkydownUiTokens.screenHorizontalPadding)
                 .padding(top = SkydownUiTokens.screenTopPadding, bottom = 32.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.screenSectionSpacing)) {
-                ArrivalHeader { if (!entering) onReplayIntro() }
-                SkydownOpeningStage(title = stringResource(R.string.arrival_tagline), message = "")
-                Surface(onClick = { enter(onOpenHome) }, shape = CircleShape,
-                    color = if (entering) Color.White else ArrivalCloud, contentColor = ArrivalNight,
-                    modifier = Modifier.widthIn(min = 220.dp).heightIn(min = 54.dp).testTag("launch.open_home")
-                        .onGloballyPositioned { if (!entering) entryOrigin = it.boundsInRoot().center }) {
-                    Box(Modifier.padding(horizontal = 32.dp, vertical = 16.dp), contentAlignment = Alignment.Center) {
-                        Text(stringResource(R.string.arrival_enter), fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
-                    }
+                // Gestaffelter Auftritt; beim Einstieg blendet alles außer „Eintreten“ aus (iOS gleich).
+                val progress = { titleProgress }
+                val exit = { push.value }
+                Box(Modifier.skydownArrivalReveal(progress, SkydownArrivalStageTokens.header, exit)) {
+                    ArrivalHeader { if (!entering) onReplayIntro() }
                 }
-                ArrivalDestinations({ enter(onOpenMusic) }, { enter(onOpenVideography) }, { enter(onOpenShop) })
+                Box(Modifier.graphicsLayer { alpha = 1f - push.value }) {
+                    SkydownOpeningStage(title = stringResource(R.string.arrival_tagline), message = "")
+                }
+                SkydownArrivalEnterButton(title = stringResource(R.string.arrival_enter), progress = progress,
+                    entering = entering, ink = ArrivalNight, cloud = ArrivalCloud, onClick = { enter(onOpenHome) },
+                    modifier = Modifier.testTag("launch.open_home")
+                        .onGloballyPositioned { if (!entering) entryOrigin = it.boundsInRoot().center })
+                Box(Modifier.skydownArrivalReveal(progress, SkydownArrivalStageTokens.destinations, exit)) {
+                    ArrivalDestinations({ enter(onOpenMusic) }, { enter(onOpenVideography) }, { enter(onOpenShop) })
+                }
             }
             Box(Modifier.matchParentSize().clearAndSetSemantics {}.drawBehind {
                 if (titleProgress < 1f) drawSkydownKinoLetterbox(titleProgress)

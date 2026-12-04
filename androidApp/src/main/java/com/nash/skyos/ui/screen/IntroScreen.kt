@@ -1,5 +1,7 @@
 package com.nash.skyos.ui.screen
 
+import com.nash.skyos.ui.component.skydownPressable
+import androidx.compose.ui.graphics.graphicsLayer
 import android.net.Uri
 import androidx.compose.foundation.background
 import androidx.compose.foundation.BorderStroke
@@ -155,15 +157,25 @@ fun IntroScreen(
             Color.Black.copy(alpha = 0.10f), Color.Transparent, Color.Black.copy(alpha = 0.18f),
         ))))
 
+        // Schwebt nach dem ersten Bild weich herein statt hart dazustehen (iOS gleich); Reduce Motion = sofort.
+        val closeReduceMotion = com.nash.skyos.ui.component.rememberSkydownReduceMotion()
+        val closeVisible = androidx.compose.runtime.remember { androidx.compose.animation.core.Animatable(if (closeReduceMotion) 1f else 0f) }
+        androidx.compose.runtime.LaunchedEffect(Unit) {
+            if (!closeReduceMotion) closeVisible.animateTo(1f,
+                androidx.compose.animation.core.tween(500, delayMillis = 600, easing = androidx.compose.animation.core.FastOutSlowInEasing))
+        }
+        val closeInteraction = androidx.compose.runtime.remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
         TextButton(
             onClick = finishOnce,
+            interactionSource = closeInteraction,
             colors = ButtonDefaults.textButtonColors(containerColor = Color.Black.copy(alpha = 0.46f),
                 contentColor = Color.White.copy(alpha = 0.94f)),
-            border = BorderStroke(1.dp, Color.White.copy(alpha = 0.20f)),
             modifier = Modifier
                 .align(Alignment.TopEnd)
                 .safeDrawingPadding()
                 .padding(top = 8.dp, end = 12.dp)
+                .graphicsLayer { alpha = closeVisible.value; translationY = (1f - closeVisible.value) * -10f * density }
+                .skydownPressable(closeInteraction)
                 .heightIn(min = 48.dp)
                 .testTag("launch.intro.close"),
         ) {

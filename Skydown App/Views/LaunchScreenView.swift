@@ -20,6 +20,7 @@ struct LaunchScreenView: View {
     @State private var hasTrackedOnboardingCompleted = false
     @State private var hasTrackedFirstValueMoment = false
     @State private var showIntroUnavailable = false
+    @State private var introChromeVisible = false
     private let growthTracker = MembershipAnalyticsTracker()
 
     init() {
@@ -121,13 +122,17 @@ struct LaunchScreenView: View {
                             .padding(.horizontal, 14)
                             .frame(minHeight: 44)
                             .background(.black.opacity(0.46), in: Capsule(style: .continuous))
-                            .overlay(
-                                Capsule(style: .continuous)
-                                    .stroke(.white.opacity(0.20), lineWidth: 1)
-                            )
                         }
-                        .buttonStyle(.plain)
-                        .skydownTactileAction()
+                        .buttonStyle(SkydownTactileButtonStyle())
+                        // Schwebt nach dem ersten Bild weich herein statt hart dazustehen; Reduce Motion = sofort.
+                        .opacity(introChromeVisible ? 1 : 0)
+                        .offset(y: introChromeVisible ? 0 : -10)
+                        .onAppear {
+                            withAnimation(reduceMotion ? nil : .spring(response: 0.5, dampingFraction: 0.85).delay(0.6)) {
+                                introChromeVisible = true
+                            }
+                        }
+                        .onDisappear { introChromeVisible = false }
                         .accessibilityIdentifier("launch.intro.close")
                     }
                     Spacer()

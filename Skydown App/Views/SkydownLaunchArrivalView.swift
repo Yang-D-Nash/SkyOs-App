@@ -33,15 +33,20 @@ struct SkydownLaunchArrivalView: View {
             ScrollView {
                 VStack(spacing: SkydownLayout.sectionSpacing) {
                     arrivalHeader
+                        .skydownArrivalReveal(titleProgress, SkydownArrivalStageTokens.header)
+                        .opacity(entering ? 0 : 1)
                     Spacer(minLength: 0)
                     SkydownOpeningStage(
                         title: AppLocalized.text("launch.arrival.tagline", fallback: "Film & post-production · Hamburg"),
                         message: "")
+                        .opacity(entering ? 0 : 1)
                     enterButton
                     destinations(horizontal: horizontalDestinations)
+                        .skydownArrivalReveal(titleProgress, SkydownArrivalStageTokens.destinations)
+                        .opacity(entering ? 0 : 1)
                 }
+                // Kamera fährt ins Licht; nur der Einstieg bleibt stehen und wird selbst zum Licht.
                 .scaleEffect(entering ? SkydownEntryTokens.pushScale : 1)
-                .opacity(entering ? 0 : 1)
                 .frame(maxWidth: min(layout.contentMaxWidth, 620))
                 .frame(minHeight: max(0, geometry.size.height - 48))
                 .padding(.horizontal, layout.horizontalPadding)
@@ -141,18 +146,11 @@ struct SkydownLaunchArrivalView: View {
     }
 
     private var enterButton: some View {
-        Button { enter(onOpenHome) } label: {
-            Text(AppLocalized.text("launch.arrival.enter", fallback: "Enter"))
-                .font(.body.weight(.semibold))
-                .foregroundStyle(Self.night)
-                .padding(.horizontal, 32)
-                .frame(minWidth: 220, minHeight: 54)
-                // Der Button selbst leuchtet beim Einstieg auf.
-                .background(Capsule().fill(entering ? Color.white : Self.cloud))
-                .shadow(color: Self.cloud.opacity(entering ? 0.7 : 0), radius: entering ? 24 : 0)
+        SkydownArrivalEnterButton(title: AppLocalized.text("launch.arrival.enter", fallback: "Enter"),
+                                  progress: titleProgress, entering: entering, ink: Self.night, cloud: Self.cloud) {
+            enter(onOpenHome)
         }
         .onGeometryChange(for: CGRect.self) { $0.frame(in: .named("arrival")) } action: { recordOrigin($0) }
-        .buttonStyle(SkydownTactileButtonStyle())
         .accessibilityIdentifier("launch.open_home")
     }
 

@@ -2239,3 +2239,5 @@
 "ai.welcome.workflows" = "Automations";
 "auth.login.or" = "or";
 "auth.email.placeholder" = "name@example.com";
+"auth.password.show" = "Show password";
+"auth.password.hide" = "Hide password";

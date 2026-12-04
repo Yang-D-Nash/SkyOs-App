@@ -1544,3 +1544,5 @@
 "shop.image.position" = "Imagem %d de %d";
 "auth.login.or" = "ou";
 "auth.email.placeholder" = "nome@exemplo.com";
+"auth.password.show" = "Mostrar senha";
+"auth.password.hide" = "Ocultar senha";

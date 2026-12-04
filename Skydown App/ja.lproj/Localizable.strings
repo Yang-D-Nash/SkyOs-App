@@ -1544,3 +1544,5 @@
 "shop.image.position" = "画像 %d / %d";
 "auth.login.or" = "または";
 "auth.email.placeholder" = "name@example.com";
+"auth.password.show" = "パスワードを表示";
+"auth.password.hide" = "パスワードを隠す";

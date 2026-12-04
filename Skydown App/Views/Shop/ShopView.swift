@@ -316,18 +316,11 @@ struct ShopView: View {
                     }
                     .ignoresSafeArea()
                 )
+                .navigationTitle("Shop")
+                .skydownNavigationSubtitle(AppLocalized.text("shop.topbar.subtitle", fallback: "Kuratiert: Drops & Kollektionen"))
                 .navigationBarTitleDisplayMode(.inline)
                 .skydownNavigationChrome(colorScheme: colorScheme)
                 .toolbar {
-                    ToolbarItem(placement: .principal) {
-                        VStack(spacing: SkydownLayout.stackSpacingSingle) {
-                            Text("Shop")
-                                .font(.headline)
-                            Text(AppLocalized.text("shop.topbar.subtitle", fallback: "Kuratiert: Drops & Kollektionen"))
-                                .font(.caption2)
-                                .foregroundColor(AppColors.secondaryText(for: colorScheme))
-                        }
-                    }
                     ToolbarItem(placement: .topBarTrailing) {
                         HStack(spacing: SkydownLayout.stackSpacingPill) {
                             AppSessionToolbarActions(

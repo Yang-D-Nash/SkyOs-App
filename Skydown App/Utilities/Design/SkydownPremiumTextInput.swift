@@ -19,6 +19,8 @@ struct SkydownPremiumTextInput: View {
     var errorMessage: String? = nil
 
     @FocusState private var isFocused: Bool
+    /// Premium-Audit 04.12.: Passwort anzeigen wie Android (Augen-Knopf), Fokus bleibt beim Umschalten erhalten.
+    @State private var revealsSecureText = false
 
     private var resolvedAccent: Color {
         accent ?? AppColors.accent(for: colorScheme)
@@ -63,6 +65,25 @@ struct SkydownPremiumTextInput: View {
                     .accessibilityLabel(title)
                     .onSubmit { if !isMultiline { isFocused = false } }
                     .modifier(SkydownOptionalAccessibilityIdentifier(identifier: accessibilityIdentifier))
+
+                if isSecure {
+                    Button {
+                        let keepsFocus = isFocused
+                        revealsSecureText.toggle()
+                        if keepsFocus { DispatchQueue.main.async { isFocused = true } }
+                    } label: {
+                        Image(systemName: revealsSecureText ? "eye.slash" : "eye")
+                            .font(.system(size: 15, weight: .semibold))
+                            .foregroundStyle(AppColors.secondaryText(for: colorScheme))
+                            // Gleiche Höhe wie das Feldsymbol (24), damit Passwort- und E-Mail-Feld gleich hoch sind.
+                            .frame(width: 36, height: 24)
+                            .contentShape(Rectangle())
+                    }
+                    .skydownTactileAction()
+                    .accessibilityLabel(revealsSecureText
+                        ? AppLocalized.text("auth.password.hide", fallback: "Hide password")
+                        : AppLocalized.text("auth.password.show", fallback: "Show password"))
+                }
             }
             .modifier(SkydownFieldSurface(
                 colorScheme: colorScheme, isFocused: isFocused, errorMessage: errorMessage,
@@ -74,7 +95,7 @@ struct SkydownPremiumTextInput: View {
 
     @ViewBuilder
     private var inputField: some View {
-        if isSecure {
+        if isSecure && !revealsSecureText {
             SecureField(resolvedPlaceholder, text: $text)
         } else if isMultiline {
             TextField(resolvedPlaceholder, text: $text, axis: .vertical)

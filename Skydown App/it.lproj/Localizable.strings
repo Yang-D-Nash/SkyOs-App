@@ -1544,3 +1544,5 @@
 "shop.image.position" = "Immagine %d di %d";
 "auth.login.or" = "oppure";
 "auth.email.placeholder" = "nome@esempio.it";
+"auth.password.show" = "Mostra password";
+"auth.password.hide" = "Nascondi password";

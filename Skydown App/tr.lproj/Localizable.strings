@@ -1544,3 +1544,5 @@
 "shop.image.position" = "Görsel %d / %d";
 "auth.login.or" = "veya";
 "auth.email.placeholder" = "ad@ornek.com";
+"auth.password.show" = "Şifreyi göster";
+"auth.password.hide" = "Şifreyi gizle";

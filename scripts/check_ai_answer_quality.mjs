@@ -33,6 +33,14 @@ const transport = read('functions/src/security/freellmapi-text-transport.js');
 assert(transport.includes('totalTimeoutMs') && transport.includes('const MAX_OUTPUT_TOKENS = 1024;'),
   'Gateway keeps its 1024 default; only explicit callers get more');
 
+// Co-Writer: same full length, bounded by its 180 s function and app timeouts.
+const cowriter = require('../functions/src/songwriting/cowriter-handler.js');
+assert.equal(cowriter.OUTPUT_TOKENS, 4096, 'Co-Writer answers get the full 4096 tokens');
+assert(cowriter.GENERATION_DEADLINE_MS < 180_000 && cowriter.ATTEMPT_MAX_MS <= cowriter.GENERATION_DEADLINE_MS,
+  'Co-Writer attempts finish inside the 180 s function timeout');
+assert(index.includes('totalTimeoutMs: timeoutMs}'), 'Co-Writer passes its per-attempt time budget to the gateway');
+assert(/exports\.songwritingCoWriter = onCall\(\{[\s\S]{0,120}timeoutSeconds: 180/.test(index));
+
 // Markdown answers on both apps, user messages stay plain text.
 assert(read(`${ios}Views/AI/AIView.swift`).includes('AIMarkdownText(text: message.text'));
 assert(read(`${android}ui/screen/AiScreen.kt`).includes('AiMarkdownText(message.text'));
@@ -60,5 +68,5 @@ for (const folder of ['values', 'values-de']) {
   assert(read(`androidApp/src/main/res/${folder}/strings.xml`).includes('name="ai_privacy_hint_default"'));
 }
 
-console.log('AI answer quality: pure rules, system message, 4096-token answers, 180 s streaming, Markdown on both apps, ' +
+console.log('AI answer quality: pure rules, system message, 4096-token answers, 180 s streaming, Co-Writer 4096 tokens, Markdown on both apps, ' +
   'on-device privacy hint. Not a model evaluation, runtime or visual acceptance.');

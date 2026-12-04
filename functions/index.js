@@ -14675,8 +14675,8 @@ exports.songwritingCoWriter = onCall({
     throw error;
   }
   const handler = createCoWriterHandler({
-    generate: ({messages, maxOutputTokens, temperature}) => generateFreeLlmText({...freeLlm, messages, maxOutputTokens,
-      temperature, outputTokenCeiling: maxOutputTokens}),
+    generate: ({messages, maxOutputTokens, temperature, timeoutMs}) => generateFreeLlmText({...freeLlm, messages,
+      maxOutputTokens, temperature, outputTokenCeiling: maxOutputTokens, totalTimeoutMs: timeoutMs}),
     describeImage: (media) => describeImageFreeLlm({...freeLlm, ...media}),
     transcribe: (media) => transcribeAudioFreeLlm({...freeLlm, ...media}),
     profileStore: createCoWriterProfileStore({db: admin.firestore(), serverTimestamp: () => admin.firestore.FieldValue.serverTimestamp()}),

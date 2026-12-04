@@ -3457,4 +3457,6 @@ Owner: „der Umfang und das, was die KI kann – wie gut die insgesamt wird“,
 - [x] Deploy durch den Owner am 04.12.2026: `generateAiText` erfolgreich.
 - [x] Release-Build auf dem iPhone des Owners installiert (04.12.2026); Start per devicectl abgelehnt (Gerät gesperrt), App öffnet von Hand.
 - [ ] Sichtprüfung angemeldet auf iPhone und Android (Simulator ist ohne Anmeldung, kein KI-Chat erreichbar).
-- [ ] Offen: Co-Writer bleibt bei 2.048 Tokens/50 s; Texte nur de/en; gespeicherte Owner-Textanweisung in Firestore (falls vorhanden) ersetzt die neue Markenanweisung – der Kern-Assistent gilt trotzdem; kostenlose Anbieter im Gateway können Anfragen je nach deren Bedingungen weiterverwenden (Prüfung pro Anbieter offen).
+- [x] Co-Writer auf 4.096 Tokens (05.12.2026, lokal, nicht committet): Zeitbudget 165 s ab Anfrage, ein Versuch bis 120 s, zweiter nur mit ≥ 30 s Rest; passt in die 180 s von Funktion und Apps.
+- [ ] Deploy durch den Owner: nur `songwritingCoWriter`.
+- [ ] Offen: Texte nur de/en; gespeicherte Owner-Textanweisung in Firestore (falls vorhanden) ersetzt die neue Markenanweisung – der Kern-Assistent gilt trotzdem; kostenlose Anbieter im Gateway können Anfragen je nach deren Bedingungen weiterverwenden (Prüfung pro Anbieter offen).

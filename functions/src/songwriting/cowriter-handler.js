@@ -16,9 +16,15 @@ const ACTIONS = Object.freeze(["generate", "profile", "clear_profile", "save_pro
 const LIBRARY_SELECTION_POOL = 200;
 const PROFILE_MAX = 4000;
 const MAX_MEDIA_CHARS = 8_500_000; // Base64 gesamt, bleibt unter dem 10-MB-Limit eines Callables.
-const OUTPUT_TOKENS = 2048;
+// Owner 05.12.2026: wie der Chat volle Länge (4.096 statt 2.048), damit lange Texte und Feedback nicht abbrechen.
+const OUTPUT_TOKENS = 4096;
 const TEMPERATURE = 0.85;
 const MAX_ATTEMPTS = 2;
+// Zeitbudget ab Anfrage-Beginn (inkl. Bild/Audio), unter den 180 s von `songwritingCoWriter` und der Apps.
+// Ein Versuch darf bis zu 120 s laufen; ein zweiter startet nur, wenn noch mindestens 30 s übrig sind.
+const GENERATION_DEADLINE_MS = 165_000;
+const ATTEMPT_MAX_MS = 120_000;
+const ATTEMPT_MIN_MS = 30_000;
 
 class CoWriterInputError extends Error {}
 
@@ -98,8 +104,10 @@ function profileText(result) {
   return [...result.ergebnis, result.hinweise].filter(Boolean).join("\n").slice(0, 4000);
 }
 
-function createCoWriterHandler({generate, describeImage, transcribe, profileStore, libraryStore = null, logger}) {
+function createCoWriterHandler({generate, describeImage, transcribe, profileStore, libraryStore = null, logger,
+  now = () => Date.now()}) {
   return async function handleCoWriter({uid, request, plan = "free"}) {
+    const startedAt = now();
     if (request.action === "profile") return {profile: await profileStore.read(uid)};
     if (request.action === "clear_profile") {
       await profileStore.clear(uid);
@@ -133,8 +141,14 @@ function createCoWriterHandler({generate, describeImage, transcribe, profileStor
     let result = null;
     let lastReason = "unknown";
     for (let attempt = 1; attempt <= MAX_ATTEMPTS && !result; attempt += 1) {
+      const remaining = GENERATION_DEADLINE_MS - (now() - startedAt);
+      if (remaining < ATTEMPT_MIN_MS) {
+        if (attempt === 1) lastReason = "cowriter_deadline";
+        break;
+      }
       try {
-        const raw = await generate({messages, maxOutputTokens: OUTPUT_TOKENS, temperature: TEMPERATURE});
+        const raw = await generate({messages, maxOutputTokens: OUTPUT_TOKENS, temperature: TEMPERATURE,
+          timeoutMs: Math.min(ATTEMPT_MAX_MS, remaining)});
         result = parseCoWriterResult(raw, request.mode);
       } catch (error) {
         lastReason = error instanceof Error ? error.message : "unknown";
@@ -173,4 +187,5 @@ async function handleLibrary({uid, request, plan, libraryStore}) {
   }
 }
 
-module.exports = {createCoWriterHandler, normalizeCoWriterRequest, coWriterCreditCost, CoWriterInputError, ACTIONS};
+module.exports = {createCoWriterHandler, normalizeCoWriterRequest, coWriterCreditCost, CoWriterInputError, ACTIONS,
+  OUTPUT_TOKENS, GENERATION_DEADLINE_MS, ATTEMPT_MAX_MS};

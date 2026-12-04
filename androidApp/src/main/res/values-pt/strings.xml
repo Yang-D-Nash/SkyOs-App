@@ -2238,4 +2238,5 @@ Mensagem:
     <string name="shop_image_next">Imagem seguinte</string>
     <string name="shop_image_unavailable">Imagem do produto indisponível</string>
     <string name="shop_image_position">Imagem %1$d de %2$d</string>
+    <string name="auth_login_or">ou</string>
 </resources>

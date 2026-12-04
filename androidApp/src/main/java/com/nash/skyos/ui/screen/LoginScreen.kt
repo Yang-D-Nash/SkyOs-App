@@ -7,6 +7,15 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import com.nash.skyos.ui.component.SkydownHapticKind
+import com.nash.skyos.ui.component.performSkydownHaptic
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.heading
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -56,7 +65,6 @@ import com.nash.skyos.ui.component.SkydownUiTokens
 import com.nash.skyos.ui.component.skydownAtmosphereBackground
 import com.nash.skyos.ui.auth.AuthEntryContext
 import com.nash.skyos.ui.theme.SkydownBodyCaptionTextStyle
-import com.nash.skyos.ui.theme.SkydownEditorialCaptionTextStyle
 import com.nash.skyos.ui.theme.SkydownPanelTitleTextStyle
 import com.nash.skyos.ui.theme.skydownSecondaryText
 import com.nash.skyos.ui.theme.skydownText
@@ -189,11 +197,13 @@ fun LoginScreen(
                 )
             }
 
-            SkydownCard(contentPadding = androidx.compose.foundation.layout.PaddingValues(SkydownUiTokens.panelPadding)) {
+            // Premium-Audit 04.12. (iOS gleich): kantenloser Kopf ohne doppelte „Jetzt live“-Box und ohne Pillen.
+            Column(Modifier.fillMaxWidth()) {
                 Text(
                     text = stringResource(R.string.auth_login_welcome),
                     style = SkydownPanelTitleTextStyle,
                     color = colorScheme.skydownText(),
+                    modifier = Modifier.semantics { heading() },
                 )
                 Text(
                     text = stringResource(authEntrySubtitleRes(entryContext)),
@@ -201,38 +211,6 @@ fun LoginScreen(
                     color = colorScheme.skydownSecondaryText().copy(alpha = 0.78f),
                     modifier = Modifier.padding(top = 10.dp),
                 )
-                Text(
-                    text = stringResource(R.string.feature_status_live_title),
-                    style = SkydownEditorialCaptionTextStyle,
-                    color = colorScheme.tertiary.copy(alpha = 0.92f),
-                    modifier = Modifier.padding(top = 18.dp),
-                )
-                Text(
-                    text = stringResource(R.string.feature_status_live_body),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = colorScheme.skydownText().copy(alpha = 0.88f),
-                    modifier = Modifier.padding(top = 6.dp),
-                )
-                Text(
-                    text = stringResource(R.string.feature_status_next_title),
-                    style = SkydownEditorialCaptionTextStyle,
-                    color = colorScheme.primary.copy(alpha = 0.88f),
-                    modifier = Modifier.padding(top = 14.dp),
-                )
-                Text(
-                    text = stringResource(R.string.feature_status_next_body),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = colorScheme.skydownSecondaryText().copy(alpha = 0.76f),
-                    modifier = Modifier.padding(top = 6.dp),
-                )
-                Row(
-                    modifier = Modifier.padding(top = 14.dp),
-                    horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingMicro),
-                ) {
-                    LoginInfoPill(text = stringResource(R.string.auth_login_badge_account))
-                    LoginInfoPill(text = stringResource(R.string.auth_login_badge_google))
-                    LoginInfoPill(text = stringResource(R.string.auth_login_badge_secure))
-                }
             }
 
             SkydownCard(contentPadding = androidx.compose.foundation.layout.PaddingValues(SkydownUiTokens.panelPadding)) {
@@ -311,6 +289,17 @@ fun LoginScreen(
                     enabled = !isAuthBusy,
                     isLoading = uiState.isLoading,
                 )
+                // Premium-Audit 04.12. (iOS gleich): eine gefüllte Hauptaktion, „oder“, soziale Anmeldung, Registrieren als Textlink.
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(top = 18.dp).clearAndSetSemantics { },
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    HorizontalDivider(Modifier.weight(1f), color = colorScheme.outlineVariant.copy(alpha = 0.5f))
+                    Text(stringResource(R.string.auth_login_or), style = MaterialTheme.typography.labelMedium,
+                        color = colorScheme.skydownSecondaryText(), maxLines = 1)
+                    HorizontalDivider(Modifier.weight(1f), color = colorScheme.outlineVariant.copy(alpha = 0.5f))
+                }
                 GoogleAuthButton(
                     text = if (uiState.isGoogleLoading) stringResource(R.string.auth_google_loading) else stringResource(R.string.auth_sign_in_google),
                     isLoading = uiState.isGoogleLoading,
@@ -327,16 +316,15 @@ fun LoginScreen(
                     text = stringResource(R.string.auth_login_google_hint),
                     modifier = Modifier.padding(top = 8.dp),
                 )
-                BrandActionButton(
-                    text = stringResource(R.string.auth_no_account_register),
-                    onClick = onOpenRegistration,
-                    accent = colorScheme.tertiary,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 10.dp),
-                    filled = false,
+                val registerView = LocalView.current
+                TextButton(
+                    onClick = { registerView.performSkydownHaptic(SkydownHapticKind.Selection); onOpenRegistration() },
                     enabled = !isAuthBusy,
-                )
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(top = 6.dp),
+                ) {
+                    Text(stringResource(R.string.auth_no_account_register), color = colorScheme.tertiary,
+                        style = MaterialTheme.typography.titleSmall, maxLines = 1)
+                }
             }
 
         }

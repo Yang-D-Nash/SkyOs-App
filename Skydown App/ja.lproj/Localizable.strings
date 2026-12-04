@@ -1542,3 +1542,4 @@
 "shop.image.next" = "次の画像";
 "shop.image.unavailable" = "商品画像を表示できません";
 "shop.image.position" = "画像 %d / %d";
+"auth.login.or" = "または";

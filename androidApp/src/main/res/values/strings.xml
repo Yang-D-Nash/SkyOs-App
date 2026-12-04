@@ -2788,4 +2788,5 @@ Message:
     <string name="ai_welcome_reminder">Task or reminder</string>
     <string name="ai_welcome_reminder_prompt">"Remind me "</string>
     <string name="ai_welcome_workflows">Automations</string>
+    <string name="auth_login_or">or</string>
 </resources>

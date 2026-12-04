@@ -68,11 +68,14 @@ struct LoginView: View {
         NavigationStack {
             ScrollView {
             VStack(spacing: SkydownLayout.sectionSpacing) {
-                VStack(spacing: SkydownLayout.stackSpacingSubtle) {
+                // Premium-Audit 04.12.: kantenloser, linksbündiger Kopf; die doppelte „Jetzt live“-Box ist entfallen.
+                VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingSubtle) {
                     Text(localized("auth.login.welcome", "Welcome to 22kydwn"))
                         .font(.largeTitle)
                         .fontWeight(.bold)
                         .foregroundColor(AppColors.text(for: colorScheme))
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityAddTraits(.isHeader)
                     Text(
                         localized(
                             entryContext.loginSubtitleLocalization.key,
@@ -81,26 +84,9 @@ struct LoginView: View {
                     )
                         .font(.subheadline)
                         .foregroundColor(AppColors.secondaryText(for: colorScheme))
-                }
-
-                VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingMicro) {
-                    Text(localized("feature.status.live.title", "Live now:"))
-                        .font(.caption.weight(.bold))
-                        .foregroundColor(AppColors.accentMystic(for: colorScheme))
-                    Text(localized("feature.status.live.body", "Reminders with push, plus saved tasks and notes in the productivity dock."))
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundColor(AppColors.text(for: colorScheme))
-                    Text(localized("feature.status.next.title", "Coming next:"))
-                        .font(.caption.weight(.bold))
-                        .foregroundColor(AppColors.accentHighlight(for: colorScheme))
-                    Text(localized("feature.status.next.body", "Longer-lived profile memory and smarter follow-up automations."))
-                        .font(.caption.weight(.semibold))
-                        .foregroundColor(AppColors.secondaryText(for: colorScheme))
+                        .fixedSize(horizontal: false, vertical: true)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(SkydownLayout.cardPadding)
-                .background(AppColors.secondaryBackground(for: colorScheme))
-                .cornerRadius(SkydownLayout.compactRadius)
                 .padding(.horizontal, SkydownLayout.screenHorizontalPadding)
 
                 VStack(spacing: SkydownLayout.stackSpacingLoft) {
@@ -148,53 +134,65 @@ struct LoginView: View {
                 .padding(.horizontal, SkydownLayout.screenHorizontalPadding)
                 .accessibilityIdentifier("login.submit")
 
-                SkydownBrandActionButton(
-                    title: localized("auth.sign_in_apple", "Sign in with Apple"),
-                    systemImage: "apple.logo",
-                    accent: AppColors.text(for: colorScheme),
-                    colorScheme: colorScheme,
-                    role: .muted,
-                    isEnabled: !viewModel.isLoading,
-                    action: { pendingSocialProvider = .apple }
-                )
+                // Premium-Audit 04.12.: ruhige Staffelung – eine gefüllte Hauptaktion, „oder“, soziale Anmeldung,
+                // Registrieren als Textlink, Rechtshinweis zuletzt (Android gleich).
+                HStack(spacing: SkydownLayout.stackSpacingCompact) {
+                    Rectangle().fill(AppColors.hairline(for: colorScheme)).frame(height: 1)
+                    Text(localized("auth.login.or", "or"))
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(AppColors.secondaryText(for: colorScheme))
+                        .lineLimit(1)
+                    Rectangle().fill(AppColors.hairline(for: colorScheme)).frame(height: 1)
+                }
                 .padding(.horizontal, SkydownLayout.screenHorizontalPadding)
-                .accessibilityIdentifier("login.apple")
+                .accessibilityHidden(true)
 
-                SkydownBrandActionButton(
-                    title: localized("auth.sign_in_google", "Sign in with Google"),
-                    systemImage: "globe",
-                    accent: AppColors.accentMystic(for: colorScheme),
-                    colorScheme: colorScheme,
-                    role: .muted,
-                    isEnabled: !viewModel.isLoading,
-                    action: { pendingSocialProvider = .google }
-                )
+                VStack(spacing: SkydownLayout.stackSpacingCompact) {
+                    SkydownBrandActionButton(
+                        title: localized("auth.sign_in_apple", "Sign in with Apple"),
+                        systemImage: "apple.logo",
+                        accent: AppColors.text(for: colorScheme),
+                        colorScheme: colorScheme,
+                        role: .muted,
+                        isEnabled: !viewModel.isLoading,
+                        action: { pendingSocialProvider = .apple }
+                    )
+                    .accessibilityIdentifier("login.apple")
+
+                    SkydownBrandActionButton(
+                        title: localized("auth.sign_in_google", "Sign in with Google"),
+                        systemImage: "g.circle.fill",
+                        accent: AppColors.text(for: colorScheme),
+                        colorScheme: colorScheme,
+                        role: .muted,
+                        isEnabled: !viewModel.isLoading,
+                        action: { pendingSocialProvider = .google }
+                    )
+                    .accessibilityIdentifier("login.google")
+                }
                 .padding(.horizontal, SkydownLayout.screenHorizontalPadding)
-                .accessibilityIdentifier("login.google")
 
-                Text(localized("auth.social_legal_notice", "Use Apple or Google for an existing account. New accounts use Register first, where Terms, Privacy and AI data sharing consent are shown before any AI data is sent."))
-                    .font(.caption2.weight(.medium))
-                    .foregroundColor(AppColors.secondaryText(for: colorScheme))
-                    .multilineTextAlignment(.center)
-                    .padding(.horizontal, SkydownLayout.screenHorizontalPadding)
-                    .accessibilityIdentifier("login.social_legal_notice")
-
-                SkydownBrandActionButton(
-                    title: localized("auth.no_account_register", "No account yet? Register"),
-                    accent: AppColors.accentMystic(for: colorScheme),
-                    colorScheme: colorScheme,
-                    role: .muted,
-                    isEnabled: !viewModel.isLoading,
-                    font: .subheadline.weight(.semibold),
-                    cornerRadius: SkydownLayout.cardCornerRadius,
-                    verticalPadding: 12,
-                    action: { showingRegistrationSheet = true }
-                )
-                .padding(.horizontal, SkydownLayout.screenHorizontalPadding)
+                Button { showingRegistrationSheet = true } label: {
+                    Text(localized("auth.no_account_register", "No account yet? Register"))
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(AppColors.accentMystic(for: colorScheme))
+                        .lineLimit(1).minimumScaleFactor(0.85)
+                        .frame(minHeight: SkydownLayout.minimumTouchTarget)
+                        .contentShape(Rectangle())
+                }
+                .skydownTactileAction()
+                .disabled(viewModel.isLoading)
                 .accessibilityIdentifier("login.open_registration")
                 .sheet(isPresented: $showingRegistrationSheet) {
                     RegistrationSheet()
                 }
+
+                Text(localized("auth.social_legal_notice", "Use Apple or Google for an existing account. New accounts use Register first, where Terms, Privacy and AI data sharing consent are shown before any AI data is sent."))
+                    .font(.caption2.weight(.medium))
+                    .foregroundColor(AppColors.secondaryText(for: colorScheme))
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, SkydownLayout.screenHorizontalPadding)
+                    .accessibilityIdentifier("login.social_legal_notice")
 
             }
             .padding()

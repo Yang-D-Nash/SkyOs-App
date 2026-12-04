@@ -2237,4 +2237,5 @@ Mesaj:
     <string name="shop_image_next">Sonraki görsel</string>
     <string name="shop_image_unavailable">Ürün görseli kullanılamıyor</string>
     <string name="shop_image_position">Görsel %1$d / %2$d</string>
+    <string name="auth_login_or">veya</string>
 </resources>

@@ -164,7 +164,7 @@
     <string name="auth_login_title">Anmelden</string>
     <string name="auth_login_welcome">Willkommen bei 22kydwn</string>
     <string name="auth_login_subtitle">Melde dich an, um auf dein Konto und Creator-Tools zuzugreifen.</string>
-    <string name="auth_entry_subtitle_ai">Jetzt live: Reminder mit Push, gespeicherte Aufgaben und Notizen. Als Nächstes: längerfristiges Profil-Memory und intelligentere Follow-up-Automationen.</string>
+    <string name="auth_entry_subtitle_ai">Melde dich an – deine Chats, Erinnerungen, Aufgaben und Notizen warten auf dich.</string>
     <string name="auth_entry_subtitle_merch">Bestellungen und Lieferung an einem ruhigen Ort nachverfolgen, wenn du soweit bist.</string>
     <string name="auth_entry_subtitle_cart">Warenkorb sichern und Checkout abschließen, sobald es für dich passt.</string>
     <string name="auth_entry_subtitle_settings">Konto verknüpfen für persönliche Einstellungen und Support.</string>
@@ -2753,4 +2753,5 @@ Nachricht:
     <string name="ai_welcome_reminder">Aufgabe &amp; Erinnerung</string>
     <string name="ai_welcome_reminder_prompt">"Erinnere mich "</string>
     <string name="ai_welcome_workflows">Automationen</string>
+    <string name="auth_login_or">oder</string>
 </resources>

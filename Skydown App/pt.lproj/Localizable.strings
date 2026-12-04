@@ -1542,3 +1542,4 @@
 "shop.image.next" = "Imagem seguinte";
 "shop.image.unavailable" = "Imagem do produto indisponível";
 "shop.image.position" = "Imagem %d de %d";
+"auth.login.or" = "ou";

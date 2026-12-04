@@ -2239,4 +2239,5 @@ Wiadomość:
     <string name="shop_image_next">Następne zdjęcie</string>
     <string name="shop_image_unavailable">Zdjęcie produktu jest niedostępne</string>
     <string name="shop_image_position">Zdjęcie %1$d z %2$d</string>
+    <string name="auth_login_or">lub</string>
 </resources>

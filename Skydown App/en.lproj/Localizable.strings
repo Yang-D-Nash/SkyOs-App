@@ -2237,3 +2237,4 @@
 "ai.welcome.reminder" = "Task or reminder";
 "ai.welcome.reminder.prompt" = "Remind me ";
 "ai.welcome.workflows" = "Automations";
+"auth.login.or" = "or";

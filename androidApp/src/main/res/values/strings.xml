@@ -2862,4 +2862,20 @@ Message:
     <string name="ai_workspace_assistant_starter">Starter question (optional)</string>
     <string name="ai_workspace_offline">You are offline. Projects and assistants are back once you are online.</string>
     <string name="ai_workspace_invalid">The workspace could not be reached. Please try again.</string>
+    <!-- KI-Chat: Datenschutz-Hinweis unter dem Eingabefeld (Owner 04.12.2026) -->
+    <string name="ai_privacy_hint_default">AI can make mistakes. Don\'t share sensitive data.</string>
+    <string name="ai_privacy_hint_bank">Looks like bank or card details. Better not share them.</string>
+    <string name="ai_privacy_hint_secret">Looks like a password. Better not share it.</string>
+    <string name="ai_privacy_info_open">Show what happens to your data</string>
+    <string name="ai_privacy_info_title">Your data in the AI chat</string>
+    <string name="ai_privacy_info_sent_title">What is sent</string>
+    <string name="ai_privacy_info_sent_body">Your message, the recent chat, attachments and the instructions of your project or assistant go through the Skydown AI gateway to changing AI providers (such as Google Gemini, Mistral or Groq), only after you turned on AI.</string>
+    <string name="ai_privacy_info_stored_title">What is stored</string>
+    <string name="ai_privacy_info_stored_body">Your chat history for as long as you chose (1 to 30 days), then it is deleted automatically. Projects, assistants and your Co-Writer memory stay until you delete them.</string>
+    <string name="ai_privacy_info_never_title">Please never share</string>
+    <string name="ai_privacy_info_never_body">Passwords, PINs, full bank or card details, ID or tax numbers. The AI never asks for them. Health and other very personal details only if you really need to.</string>
+    <string name="ai_privacy_info_control_title">You stay in control</string>
+    <string name="ai_privacy_info_control_body">Delete single chats, your whole history or your memory at any time. Deleting your account removes everything.</string>
+    <string name="ai_privacy_info_mistakes_title">AI can make mistakes</string>
+    <string name="ai_privacy_info_mistakes_body">Check important facts, numbers and advice before you rely on them.</string>
 </resources>

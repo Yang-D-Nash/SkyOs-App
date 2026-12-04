@@ -589,6 +589,9 @@ struct AIView: View {
                             canSend: { viewModel.isCurrentTextFollowUpSendable }
                         )
                         .frame(maxWidth: 680)
+                        AIPrivacyHintLine(draft: viewModel.draft, colorScheme: colorScheme)
+                            .frame(maxWidth: 680)
+                            .padding(.top, -4)
                     }
 
                 }
@@ -1027,10 +1030,14 @@ private struct AIMessageBubble: View {
                         waitingText: AppLocalized.text("ai.bot.progress.building", fallback: "Skydown Bot is drafting a calm answer…"),
                         accent: AppColors.accent(for: colorScheme), colorScheme: colorScheme)
                 } else {
-                    Text(message.text)
-                        .font(AppTypography.body)
-                        .foregroundColor(AppColors.text(for: colorScheme))
-                        .textSelection(.enabled)
+                    if isUser {
+                        Text(message.text)
+                            .font(AppTypography.body)
+                            .foregroundColor(AppColors.text(for: colorScheme))
+                            .textSelection(.enabled)
+                    } else {
+                        AIMarkdownText(text: message.text, colorScheme: colorScheme)
+                    }
 
                     if replyActivity == .partial {
                         AIReplyActivityIndicator(activity: replyActivity, waitingText: "",

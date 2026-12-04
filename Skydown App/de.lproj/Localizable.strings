@@ -2414,3 +2414,20 @@
 "ai.sidebar.limit.assistants" = "Dein Tarif erlaubt %d eigene Assistenten. Lösche einen oder wechsle den Tarif für mehr.";
 "ai.workspace.project.placeholder" = "Zum Beispiel: Mein Album „Nachtflug“, dunkler Trap, Themen Heimat und Aufbruch. Antworte kurz und auf Deutsch.";
 "ai.workspace.assistant.placeholder" = "Zum Beispiel: Du bist mein Hook-Coach. Schlag mir pro Frage 3 kurze Hooks auf Deutsch vor, mit Doppelreimen, und erklär in einem Satz, warum sie hängen bleiben.";
+
+/* KI-Chat: Datenschutz-Hinweis unter dem Eingabefeld (Owner 04.12.2026) */
+"ai.privacy.hint.default" = "KI kann Fehler machen. Teile keine sensiblen Daten.";
+"ai.privacy.hint.bank" = "Sieht nach Bank- oder Kartendaten aus. Lieber nicht teilen.";
+"ai.privacy.hint.secret" = "Sieht nach einem Passwort aus. Lieber nicht teilen.";
+"ai.privacy.info.open" = "Zeigt, was mit deinen Daten passiert";
+"ai.privacy.info.title" = "Deine Daten im KI-Chat";
+"ai.privacy.info.sent.title" = "Was gesendet wird";
+"ai.privacy.info.sent.body" = "Deine Nachricht, der letzte Verlauf, Anhänge und die Anweisungen deines Projekts oder Assistenten gehen über das Skydown-KI-Gateway an wechselnde KI-Anbieter (etwa Google Gemini, Mistral oder Groq) – erst nachdem du KI eingeschaltet hast.";
+"ai.privacy.info.stored.title" = "Was gespeichert wird";
+"ai.privacy.info.stored.body" = "Dein Chatverlauf so lange, wie du es gewählt hast (1 bis 30 Tage), danach wird er automatisch gelöscht. Projekte, Assistenten und dein Co-Writer-Gedächtnis bleiben, bis du sie löschst.";
+"ai.privacy.info.never.title" = "Bitte nie teilen";
+"ai.privacy.info.never.body" = "Passwörter, PINs, vollständige Bank- oder Kartendaten, Ausweis- oder Steuernummern. Die KI fragt nie danach. Gesundheitsdaten und sehr Persönliches nur, wenn du es wirklich brauchst.";
+"ai.privacy.info.control.title" = "Du behältst die Kontrolle";
+"ai.privacy.info.control.body" = "Lösche jederzeit einzelne Chats, deinen ganzen Verlauf oder dein Gedächtnis. Wenn du dein Konto löschst, ist alles weg.";
+"ai.privacy.info.mistakes.title" = "KI kann Fehler machen";
+"ai.privacy.info.mistakes.body" = "Prüfe wichtige Fakten, Zahlen und Ratschläge, bevor du dich darauf verlässt.";

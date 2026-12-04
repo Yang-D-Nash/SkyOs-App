@@ -7,11 +7,13 @@ const MAX_PROMPT_BYTES = 32000;
 const MAX_MESSAGES_BYTES = 48000;
 const MESSAGE_ROLES = new Set(["system", "user", "assistant"]);
 const MAX_OUTPUT_TOKENS = 1024;
-// Ausnahme nur auf ausdrücklichen Wunsch (Co-Writer: lange Strophen/Feedback als JSON). Standard bleibt 1024.
-const MAX_OUTPUT_TOKENS_CEILING = 2048;
+// Ausnahme nur auf ausdrücklichen Wunsch (Co-Writer: lange Strophen/Feedback als JSON; Chat: vollständige
+// Antworten, src/ai/text-quality.js). Standard bleibt 1024.
+const MAX_OUTPUT_TOKENS_CEILING = 8192;
 // Owner 04.12. („keine Wartezeiten, stabil“): no total cap that cuts a streaming answer mid-sentence.
 // The first token must arrive soon (a stuck provider frees the retry), then only silence between chunks aborts;
-// the total cap stays below the 60 s function timeout.
+// the total cap stays below the 60 s function timeout. Callers with a longer function timeout (chat: 180 s)
+// pass `totalTimeoutMs`.
 const FIRST_TOKEN_TIMEOUT_MS = 15000;
 const IDLE_TIMEOUT_MS = 15000;
 const TOTAL_TIMEOUT_MS = 50000;
@@ -47,7 +49,8 @@ function boundedChatMessages(messages) {
 }
 
 async function generateFreeLlmText({baseUrl, apiKey, prompt, messages = null, maxOutputTokens, temperature,
-  model = "auto", onChunk = null, outputTokenCeiling = MAX_OUTPUT_TOKENS, fetchImpl = fetch}) {
+  model = "auto", onChunk = null, outputTokenCeiling = MAX_OUTPUT_TOKENS, totalTimeoutMs = TOTAL_TIMEOUT_MS,
+  fetchImpl = fetch}) {
   const base = normalizedBaseUrl(baseUrl);
   if (!base) throw new Error("freellm_text_base_url_invalid");
   if (typeof apiKey !== "string" || !apiKey.trim()) throw new Error("freellm_text_credentials_missing");
@@ -69,8 +72,9 @@ async function generateFreeLlmText({baseUrl, apiKey, prompt, messages = null, ma
   };
   if (Number.isFinite(temperature)) body.temperature = temperature;
   const controller = new AbortController();
-  const total = setTimeout(() => controller.abort(), TOTAL_TIMEOUT_MS);
-  let timer = setTimeout(() => controller.abort(), onChunk ? FIRST_TOKEN_TIMEOUT_MS : TOTAL_TIMEOUT_MS);
+  const totalMs = Number.isSafeInteger(totalTimeoutMs) && totalTimeoutMs > 0 ? totalTimeoutMs : TOTAL_TIMEOUT_MS;
+  const total = setTimeout(() => controller.abort(), totalMs);
+  let timer = setTimeout(() => controller.abort(), onChunk ? FIRST_TOKEN_TIMEOUT_MS : totalMs);
   const rearm = () => { clearTimeout(timer); timer = setTimeout(() => controller.abort(), IDLE_TIMEOUT_MS); };
   let reader;
   try {

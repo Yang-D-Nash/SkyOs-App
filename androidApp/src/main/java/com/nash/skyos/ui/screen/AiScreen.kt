@@ -455,7 +455,12 @@ fun AiScreen(
                             dismissKeyboard()
                         },
                         modifier = Modifier.widthIn(max = contentMaxWidth).fillMaxWidth()
-                            .padding(horizontal = SkydownUiTokens.screenHorizontalPadding, vertical = 12.dp),
+                            .padding(horizontal = SkydownUiTokens.screenHorizontalPadding).padding(top = 12.dp, bottom = 4.dp),
+                    )
+                    com.nash.skyos.ui.component.AiPrivacyHintLine(
+                        draft = uiState.draft,
+                        modifier = Modifier.widthIn(max = contentMaxWidth).fillMaxWidth()
+                            .padding(horizontal = SkydownUiTokens.screenHorizontalPadding).padding(bottom = 8.dp),
                     )
                 }
             }
@@ -1678,13 +1683,17 @@ fun AiMessageBubble(
                 com.nash.skyos.ui.component.AiReplyActivityIndicator(replyActivity,
                     stringResource(R.string.ai_streaming_reply), MaterialTheme.colorScheme.primary)
             } else {
-                SelectionContainer {
-                    Text(
-                        text = message.text,
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        modifier = Modifier.padding(top = 8.dp),
-                    )
+                if (isUser) {
+                    SelectionContainer {
+                        Text(
+                            text = message.text,
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            modifier = Modifier.padding(top = 8.dp),
+                        )
+                    }
+                } else {
+                    com.nash.skyos.ui.component.AiMarkdownText(message.text, Modifier.padding(top = 8.dp))
                 }
 
                 if (replyActivity == com.nash.skyos.ui.model.AiReplyActivityPresentation.Partial)

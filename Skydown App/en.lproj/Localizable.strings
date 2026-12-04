@@ -2312,3 +2312,20 @@
 "ai.workspace.offline" = "You are offline. Projects and assistants are back once you are online.";
 "ai.workspace.project.footer" = "Every chat in this project gets the instructions below automatically.";
 "ai.workspace.project.placeholder" = "For example: My album “Night Flight”, dark trap, themes of home and leaving. Answer briefly.";
+
+/* AI chat: privacy hint below the composer (Owner 04.12.2026) */
+"ai.privacy.hint.default" = "AI can make mistakes. Don't share sensitive data.";
+"ai.privacy.hint.bank" = "Looks like bank or card details. Better not share them.";
+"ai.privacy.hint.secret" = "Looks like a password. Better not share it.";
+"ai.privacy.info.open" = "Shows what happens to your data";
+"ai.privacy.info.title" = "Your data in the AI chat";
+"ai.privacy.info.sent.title" = "What is sent";
+"ai.privacy.info.sent.body" = "Your message, the recent chat, attachments and the instructions of your project or assistant go through the Skydown AI gateway to changing AI providers (such as Google Gemini, Mistral or Groq), only after you turned on AI.";
+"ai.privacy.info.stored.title" = "What is stored";
+"ai.privacy.info.stored.body" = "Your chat history for as long as you chose (1 to 30 days), then it is deleted automatically. Projects, assistants and your Co-Writer memory stay until you delete them.";
+"ai.privacy.info.never.title" = "Please never share";
+"ai.privacy.info.never.body" = "Passwords, PINs, full bank or card details, ID or tax numbers. The AI never asks for them. Health and other very personal details only if you really need to.";
+"ai.privacy.info.control.title" = "You stay in control";
+"ai.privacy.info.control.body" = "Delete single chats, your whole history or your memory at any time. Deleting your account removes everything.";
+"ai.privacy.info.mistakes.title" = "AI can make mistakes";
+"ai.privacy.info.mistakes.body" = "Check important facts, numbers and advice before you rely on them.";

@@ -3441,3 +3441,19 @@ Plan: [ki-credits-modelle-cowriter-plan-2026-12-04.md](ki-credits-modelle-cowrit
 - [ ] Offen: Memo-Transkripte direkt speichern (Server gibt Transkripte bisher nicht an die App zurück), Einbettungen
   mit `bge-m3` für bessere Auswahl, In-App-Datenschutztexte angleichen.
 
+
+## KI-Antwortqualität, Markdown und Datenschutz-Hinweis im Chat (2026-12-04, lokal, nicht committet, nicht deployed)
+
+Owner: „der Umfang und das, was die KI kann – wie gut die insgesamt wird“, plus Hinweise zu privaten Daten im Chat.
+
+- [x] Kern-Assistent statt Caption-Bot (`functions/src/ai/text-quality.js`): Allround-Fähigkeiten, Sprache des Nutzers, Datum (Europe/Berlin), Markdown-Regeln, Datenschutz-Regeln; Owner-/Markenanweisung bleibt als Kontext.
+- [x] Echte System-Nachricht an das Gateway statt Fließtext-Prompt; die internen „Bot Runtime“-Zeilen sind raus. Vertex-Fallback bekommt denselben Inhalt als Text.
+- [x] Antwortlänge: Standard 4.096 Tokens (vorher ~550), ausführlich/Profi bis 8.192; Floors gelten auch bei kleineren gespeicherten Runtime-Werten. Kosten-Bremse bei kritischer Auslastung kürzt weiter auf 1.024.
+- [x] Streaming darf 170 s laufen, `generateAiText` hat 180 s. Gateway-Standard bleibt 1.024 Tokens/50 s für alle anderen Aufrufer.
+- [x] Default-Anweisung: kein „immer Deutsch“, kein Verweis „frag den Agent“, „Modus Allgemein“ ohne Pflicht-Varianten.
+- [x] Markdown-Antworten auf iOS (`AIMarkdownText`) und Android (`AiMarkdownText`): Überschriften, Listen, Zitate, Codeblöcke mit Kopieren, nur https-Links antippbar. Nutzernachrichten bleiben reiner Text.
+- [x] Datenschutz-Zeile unter dem Eingabefeld auf beiden Apps; erkennt im Gerät IBAN, Kartennummern (Luhn) und Passwörter und warnt sichtbar. Antippen öffnet „Deine Daten im KI-Chat“ (gesendet/gespeichert/nie teilen/Kontrolle/Fehler).
+- [x] Statische Checks grün (`check_ai_answer_quality.mjs` neu), erwartet rot nur `check_apple_sandbox_signed_artifact`. iOS-Simulator und Android assembleDebug kompilieren.
+- [ ] Deploy durch den Owner: nur `generateAiText`.
+- [ ] Sichtprüfung angemeldet auf iPhone und Android (Simulator ist ohne Anmeldung, kein KI-Chat erreichbar).
+- [ ] Offen: Co-Writer bleibt bei 2.048 Tokens/50 s; Texte nur de/en; gespeicherte Owner-Textanweisung in Firestore (falls vorhanden) ersetzt die neue Markenanweisung – der Kern-Assistent gilt trotzdem; kostenlose Anbieter im Gateway können Anfragen je nach deren Bedingungen weiterverwenden (Prüfung pro Anbieter offen).

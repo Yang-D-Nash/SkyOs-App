@@ -2828,4 +2828,20 @@ Nachricht:
     <string name="ai_workspace_assistant_starter">Startfrage (optional)</string>
     <string name="ai_workspace_offline">Du bist offline. Projekte und Assistenten sind wieder da, sobald Internet da ist.</string>
     <string name="ai_workspace_invalid">Der Arbeitsbereich ist gerade nicht erreichbar. Bitte noch einmal.</string>
+    <!-- KI-Chat: Datenschutz-Hinweis unter dem Eingabefeld (Owner 04.12.2026) -->
+    <string name="ai_privacy_hint_default">KI kann Fehler machen. Teile keine sensiblen Daten.</string>
+    <string name="ai_privacy_hint_bank">Sieht nach Bank- oder Kartendaten aus. Lieber nicht teilen.</string>
+    <string name="ai_privacy_hint_secret">Sieht nach einem Passwort aus. Lieber nicht teilen.</string>
+    <string name="ai_privacy_info_open">Zeigen, was mit deinen Daten passiert</string>
+    <string name="ai_privacy_info_title">Deine Daten im KI-Chat</string>
+    <string name="ai_privacy_info_sent_title">Was gesendet wird</string>
+    <string name="ai_privacy_info_sent_body">Deine Nachricht, der letzte Verlauf, Anhänge und die Anweisungen deines Projekts oder Assistenten gehen über das Skydown-KI-Gateway an wechselnde KI-Anbieter (etwa Google Gemini, Mistral oder Groq) – erst nachdem du KI eingeschaltet hast.</string>
+    <string name="ai_privacy_info_stored_title">Was gespeichert wird</string>
+    <string name="ai_privacy_info_stored_body">Dein Chatverlauf so lange, wie du es gewählt hast (1 bis 30 Tage), danach wird er automatisch gelöscht. Projekte, Assistenten und dein Co-Writer-Gedächtnis bleiben, bis du sie löschst.</string>
+    <string name="ai_privacy_info_never_title">Bitte nie teilen</string>
+    <string name="ai_privacy_info_never_body">Passwörter, PINs, vollständige Bank- oder Kartendaten, Ausweis- oder Steuernummern. Die KI fragt nie danach. Gesundheitsdaten und sehr Persönliches nur, wenn du es wirklich brauchst.</string>
+    <string name="ai_privacy_info_control_title">Du behältst die Kontrolle</string>
+    <string name="ai_privacy_info_control_body">Lösche jederzeit einzelne Chats, deinen ganzen Verlauf oder dein Gedächtnis. Wenn du dein Konto löschst, ist alles weg.</string>
+    <string name="ai_privacy_info_mistakes_title">KI kann Fehler machen</string>
+    <string name="ai_privacy_info_mistakes_body">Prüfe wichtige Fakten, Zahlen und Ratschläge, bevor du dich darauf verlässt.</string>
 </resources>

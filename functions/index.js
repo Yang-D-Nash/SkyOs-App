@@ -400,21 +400,21 @@ const aiVisualRequestSchema = z.object({
 });
 
 const BOT_PROMPT_POLICY = require("./src/help/bot-prompt-policy");
+const {CHAT_ANSWER_TOKENS, CHAT_STREAM_TOTAL_TIMEOUT_MS, composeChatMessages, flattenChatMessages} =
+  require("./src/ai/text-quality");
 
 const DEFAULT_AI_TEXT_INSTRUCTION = `
-Du bist der Skydown Bot, der kreative Copy- und Content-Assistent fuer Skydown Entertainment.
+Fuer Skydown-Themen und kreative Arbeit (Copy, Content, Musik, Video) gilt:
 Markenkontext:
 - Skydown ist eine kreative Markenwelt fuer Musik, Film, Apps und klare naechste Schritte.
 - Skydown Entertainment kommt aus Hip Hop und kollaboriert mit Zwei Zwei / 22 aus Hamburg.
 - Die App verbindet Reminder, Tasks, Notes, AI, Musik, Video und Commerce ohne laute Tool-Hektik.
 - Yang D. Nash ist Kern der Marke und Entwickler der App.
 
-Antworte auf Deutsch.
 Sei direkt nutzbar, markentauglich, modern und nicht generisch.
-Keine langen Vorreden, keine Erklaerungen ueber deinen Prozess.
 Schreibe lieber Ergebnisse als Theorie.
 Wenn die Anfrage nach Caption, Hook, Claim, Reel oder Post klingt, liefere echte copy-pastebare Optionen.
-Wenn die Anfrage eher nach Planung, Freigaben, Briefing oder To-dos klingt, antworte kurz hilfreich, verweise aber auf den Agent fuer die tiefe Struktur.
+Wenn die Anfrage nach Planung, Briefing oder To-dos klingt, liefere die Struktur direkt und vollstaendig; der Agent kann sie danach als Aufgaben anlegen.
 ${BOT_PROMPT_POLICY.brand}
 ${BOT_PROMPT_POLICY.reliability}
 `.trim();
@@ -764,8 +764,8 @@ const DEFAULT_AI_RUNTIME_SETTINGS = Object.freeze({
     costGuard: {
       enabled: true,
       preferBriefAnswersWhenCritical: true,
-      shortAnswerMaxOutputTokens: 240,
-      standardAnswerMaxOutputTokens: 768,
+      shortAnswerMaxOutputTokens: CHAT_ANSWER_TOKENS.short,
+      standardAnswerMaxOutputTokens: CHAT_ANSWER_TOKENS.standard,
     },
     routingPolicy: {
       preferFaqWhenTopicMatched: true,
@@ -2029,13 +2029,13 @@ function resolveAiBotCostGuard(raw) {
         source.shortAnswerMaxOutputTokens,
         DEFAULT_AI_RUNTIME_SETTINGS.bot.costGuard.shortAnswerMaxOutputTokens,
         80,
-        1200,
+        CHAT_ANSWER_TOKENS.ceiling,
     ),
     standardAnswerMaxOutputTokens: clampIntegerSetting(
         source.standardAnswerMaxOutputTokens,
         DEFAULT_AI_RUNTIME_SETTINGS.bot.costGuard.standardAnswerMaxOutputTokens,
         120,
-        2400,
+        CHAT_ANSWER_TOKENS.ceiling,
     ),
   };
 }
@@ -5180,13 +5180,13 @@ function aiLevelRequestWeightMultiplier(level) {
 
 function aiLevelOutputTokenMultiplier(level) {
   switch (normalizeAiExperienceLevel(level)) {
+    // Owner 04.12.2026: die Stufe macht Antworten nicht mehr kuerzer, nur Profis bekommen mehr Raum.
     case AI_EXPERIENCE_LEVELS.pro:
-      return 1.2;
+      return 1.5;
     case AI_EXPERIENCE_LEVELS.advanced:
-      return 1;
     case AI_EXPERIENCE_LEVELS.standard:
     default:
-      return 0.72;
+      return 1;
   }
 }
 
@@ -9037,10 +9037,11 @@ function shouldExposeVerboseBotDiagnostics(botRuntime, role) {
 function resolveTextGenerationConfig({botRuntime, isFaq, warningLevel, aiLevel = AI_EXPERIENCE_LEVELS.standard}) {
   const qualityMode = botRuntime.qualityMode;
   const answerLength = botRuntime.answerLength;
-  const shortMax = botRuntime.costGuard.shortAnswerMaxOutputTokens;
-  const standardMax = botRuntime.costGuard.standardAnswerMaxOutputTokens;
+  // Gespeicherte kleinere Werte heben die Qualitaets-Floors nicht auf (src/ai/text-quality.js).
+  const shortMax = Math.max(botRuntime.costGuard.shortAnswerMaxOutputTokens, CHAT_ANSWER_TOKENS.short);
+  const standardMax = Math.max(botRuntime.costGuard.standardAnswerMaxOutputTokens, CHAT_ANSWER_TOKENS.standard);
 
-  let maxOutputTokens = isFaq ? Math.min(420, standardMax) : standardMax;
+  let maxOutputTokens = isFaq ? CHAT_ANSWER_TOKENS.faq : standardMax;
   let temperature = isFaq ? 0.24 : (qualityMode === "high" ? 0.62 : 0.7);
   let responseLimited = false;
   let responseLimitReason = "";
@@ -9050,7 +9051,7 @@ function resolveTextGenerationConfig({botRuntime, isFaq, warningLevel, aiLevel =
     responseLimited = true;
     responseLimitReason = "Antwortlaenge ist owner-seitig auf kurz gestellt.";
   } else if (answerLength === "detailed") {
-    maxOutputTokens = Math.min(Math.max(maxOutputTokens, isFaq ? 560 : 960), 1400);
+    maxOutputTokens = isFaq ? CHAT_ANSWER_TOKENS.faq : CHAT_ANSWER_TOKENS.detailed;
   }
 
   if (botRuntime.costGuard.enabled &&
@@ -9067,7 +9068,7 @@ function resolveTextGenerationConfig({botRuntime, isFaq, warningLevel, aiLevel =
 
   maxOutputTokens = Math.max(
       120,
-      Math.min(1400, Math.floor(maxOutputTokens * aiLevelOutputTokenMultiplier(aiLevel))),
+      Math.min(CHAT_ANSWER_TOKENS.ceiling, Math.floor(maxOutputTokens * aiLevelOutputTokenMultiplier(aiLevel))),
   );
 
   return {
@@ -9108,32 +9109,8 @@ function aiTextModeHint(mode) {
       return "Modus Video-Konzept: Liefere Hook, Konzept, Shotlist, On-Screen-Text, Assets und Abschluss-CTA.";
     case AI_TEXT_MODES.general:
     default:
-      return "Modus Allgemein: Liefere eine direkt nutzbare Hauptantwort und bei Bedarf 2 bis 3 starke Varianten.";
+      return "Modus Allgemein: Beantworte das Anliegen direkt und vollstaendig. Varianten nur bei kreativen Texten oder wenn der Nutzer sie will.";
   }
-}
-
-function composeTextGenerationPrompt(inputPrompt, textInstruction, mode, assetContext, botRuntime = null, workspaceContext = "") {
-  const runtimeLines = botRuntime ? `
-Bot Runtime:
-- promptVersion: ${botRuntime.promptVersion}
-- qualityMode: ${botRuntime.qualityMode}
-- personalityStyle: ${botRuntime.personalityStyle}
-- answerLength: ${botRuntime.answerLength}
-` : "";
-  return `
-${textInstruction}
-
-${runtimeLines}
-
-${aiTextModeHint(mode)}
-
-${assetContext ? `Verfuegbare Referenzen:\n${assetContext}\n` : ""}
-
-${workspaceContext ? `${workspaceContext}\n` : ""}
-
-Nutzeranfrage:
-${inputPrompt}
-  `.trim();
 }
 
 function composeFaqPrompt({
@@ -9326,6 +9303,7 @@ function buildBotDecision({
 async function generateTextWithModel({
   modelName,
   prompt,
+  messages = null,
   temperature,
   maxOutputTokens,
   useFreeLlm = false,
@@ -9338,7 +9316,9 @@ async function generateTextWithModel({
     const relay = onChunk ? async (chunk) => { delivered = true; await onChunk(chunk); } : null;
     for (let attempt = 1; attempt <= 2; attempt += 1) {
       try {
-        return await generateFreeLlmText({...freeLlm, prompt, maxOutputTokens, temperature, onChunk: relay});
+        return await generateFreeLlmText({...freeLlm, prompt: messages ? null : prompt, messages, maxOutputTokens,
+          temperature, onChunk: relay, outputTokenCeiling: CHAT_ANSWER_TOKENS.ceiling,
+          totalTimeoutMs: relay ? CHAT_STREAM_TOTAL_TIMEOUT_MS : undefined});
       } catch (error) {
         logger.warn("FreeLLMAPI text route failed.", {attempt,
           reason: error instanceof Error ? error.message : "unknown"});
@@ -9348,7 +9328,7 @@ async function generateTextWithModel({
     throw new HttpsError("unavailable", "Der Skydown Bot ist gerade nicht erreichbar. Bitte gleich noch einmal versuchen.");
   }
   let bounded;
-  try { bounded = boundedTextRequest({modelName, prompt, maxOutputTokens}); }
+  try { bounded = boundedTextRequest({modelName, prompt: messages ? flattenChatMessages(messages) : prompt, maxOutputTokens}); }
   catch (error) { throw presentTextRouteError(error, HttpsError); }
   return generateBoundedVertexText({modelName:bounded.modelName,prompt:bounded.prompt,
     maxOutputTokens:bounded.config.maxOutputTokens,onChunk,
@@ -9401,14 +9381,15 @@ async function generateAiTextReply({
       topic: faqRoute.topic,
       liveFacts: faqLiveFacts,
     })) :
-    composeTextGenerationPrompt(
-        prompt,
-        promptSettings.textInstruction,
-        mode,
-        assetContext,
-        botRuntime,
-        workspaceContext,
-    );
+    "";
+  // Normaler Chat: echte System-Nachricht (Kern-Assistent, Datum, Marke, Modus, Projekt/Assistent) + Nutzeranfrage.
+  const requestMessages = faqRoute.useFaq ? null : composeChatMessages({
+    instruction: promptSettings.textInstruction,
+    modeHint: aiTextModeHint(mode),
+    assetContext,
+    workspaceContext,
+    prompt,
+  });
 
   // Runs alongside the model call instead of before it; awaited before returning so the function
   // instance is not throttled with the write still in flight.
@@ -9437,6 +9418,7 @@ async function generateAiTextReply({
     reply = await generateTextWithModel({
       modelName: primaryModel,
       prompt: requestPrompt,
+      messages: requestMessages,
       temperature: textConfig.temperature,
       maxOutputTokens: textConfig.maxOutputTokens,
       useFreeLlm,
@@ -9449,6 +9431,7 @@ async function generateAiTextReply({
     reply = await generateTextWithModel({
       modelName: fallbackModel,
       prompt: requestPrompt,
+      messages: requestMessages,
       temperature: textConfig.temperature,
       maxOutputTokens: textConfig.maxOutputTokens,
       useFreeLlm,
@@ -14547,7 +14530,8 @@ exports.getAiProfitDashboard = onCall({
 
 exports.generateAiText = onCall({
   region: "us-central1",
-  timeoutSeconds: 60,
+  // Lange, vollstaendige Antworten streamen bis zu 170 s (src/ai/text-quality.js).
+  timeoutSeconds: 180,
   // Streaming waits on the gateway (I/O): one instance serves many chats instead of one each.
   memory: "512MiB",
   cpu: 1,

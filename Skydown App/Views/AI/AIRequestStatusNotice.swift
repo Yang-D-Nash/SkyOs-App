@@ -70,6 +70,8 @@ struct AIRequestStatusNotice: View {
                 .accessibilityAddTraits(.isHeader)
             if presentation.allowsDetailsCollapse {
                 Image(systemName: expanded ? "chevron.up" : "chevron.down")
+                    .contentTransition(.symbolEffect(.replace))
+                    .animation(SkydownMotion.microInteraction, value: expanded)
                     .font(.caption.weight(.semibold)).foregroundStyle(accent).accessibilityHidden(true)
             }
         }

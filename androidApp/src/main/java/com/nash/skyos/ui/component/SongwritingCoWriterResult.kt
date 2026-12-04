@@ -67,7 +67,7 @@ fun CoWriterResultBlock(result: CoWriterResult) {
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             IconButton(onClick = { copy(allText, -1) }) {
-                Icon(if (copied == -1) Icons.Default.Check else Icons.Default.ContentCopy, "Alles kopieren")
+                SkydownAnimatedIcon(if (copied == -1) Icons.Default.Check else Icons.Default.ContentCopy, "Alles kopieren")
             }
             IconButton(onClick = {
                 context.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain")

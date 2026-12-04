@@ -1,4 +1,5 @@
 package com.nash.skyos.ui.screen
+import com.nash.skyos.ui.component.SkydownAnimatedIcon
 import com.nash.skyos.ui.component.NotificationInboxHeader
 import com.nash.skyos.ui.component.skydownAtmosphereBackground
 import com.nash.skyos.ui.component.SkydownAtmosphereWorld
@@ -224,7 +225,7 @@ private fun AppNotificationScreen(model: AppNotificationViewModel, initialEvent:
                 TextButton(onClick = { showsCategories = !showsCategories }, modifier = Modifier.fillMaxWidth()
                     .semantics { stateDescription = if (showsCategories) "Ausgeklappt" else "Eingeklappt" }) {
                     Text(stringResource(R.string.notifications_inbox_categories))
-                    Icon(if (showsCategories) Icons.Default.ExpandLess else Icons.Default.ExpandMore, null)
+                    SkydownAnimatedIcon(if (showsCategories) Icons.Default.ExpandLess else Icons.Default.ExpandMore, null)
                 }
                 AnimatedVisibility(showsCategories, enter = expandVertically(animationSpec = skydownTween(if (reduceMotion) 0 else SkydownMotionTokens.statusEnterDurationMillis)),
                     exit = shrinkVertically(animationSpec = skydownTween(if (reduceMotion) 0 else SkydownMotionTokens.statusEnterDurationMillis))) {

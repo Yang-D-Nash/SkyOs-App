@@ -69,7 +69,7 @@ internal fun VideoClipSelectionRow(title: String, project: String, selected: Boo
         .heightIn(min = 48.dp - SkydownUiTokens.stackSpacingCompact * 2),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingCompact)) {
-        Icon(if (selected) Icons.Default.CheckCircle else Icons.Default.Movie, contentDescription = null,
+        SkydownAnimatedIcon(if (selected) Icons.Default.CheckCircle else Icons.Default.Movie, contentDescription = null,
             tint = colors.primary, modifier = Modifier.size(VideoClipSelectionTokens.iconSize.dp))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingMicro)) {
             if (selected) Text(stringResource(R.string.video_selection_selected),

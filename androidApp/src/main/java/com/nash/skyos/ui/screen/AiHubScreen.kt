@@ -1,4 +1,5 @@
 package com.nash.skyos.ui.screen
+import com.nash.skyos.ui.component.SkydownAnimatedIcon
 import androidx.compose.runtime.remember
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.ui.semantics.semantics
@@ -233,7 +234,7 @@ fun AiHubScreen(
                     androidx.compose.material3.TextButton(onClick = { showsAccessDetails = !showsAccessDetails },
                         modifier = Modifier.widthIn(max = workspaceMaxWidth).fillMaxWidth()) {
                         Text(stringResource(R.string.ai_hub_access_details), Modifier.weight(1f), style = MaterialTheme.typography.labelSmall)
-                        Icon(if (showsAccessDetails) Icons.Default.ExpandLess else Icons.Default.ExpandMore, null)
+                        SkydownAnimatedIcon(if (showsAccessDetails) Icons.Default.ExpandLess else Icons.Default.ExpandMore, null)
                     }
                     if (showsAccessDetails) Text(
                         text = stringResource(R.string.ai_legal_disclosure_short),

@@ -29,6 +29,8 @@ struct VideoClipSelectionRow: View {
         } label: {
             HStack(alignment: .center, spacing: SkydownLayout.stackSpacingCompact) {
                 Image(systemName: isSelected ? "checkmark.circle.fill" : "film")
+                    .contentTransition(.symbolEffect(.replace))
+                    .animation(SkydownMotion.microInteraction, value: isSelected)
                     .font(.system(size: VideoClipSelectionTokens.iconSize))
                     .frame(width: VideoClipSelectionTokens.iconSize)
                     .foregroundStyle(AppColors.accent(for: colorScheme))

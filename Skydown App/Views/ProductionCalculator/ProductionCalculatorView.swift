@@ -897,6 +897,8 @@ private struct ProductionExtraCard: View {
                 }
 
                 Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
+                    .contentTransition(.symbolEffect(.replace))
+                    .animation(SkydownMotion.microInteraction, value: isSelected)
                     .font(.system(size: 22, weight: .semibold))
                     .foregroundColor(isSelected ? AppColors.accentHighlight(for: colorScheme) : AppColors.secondaryText(for: colorScheme).opacity(0.55))
                     .padding(.top, 2)

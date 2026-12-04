@@ -160,6 +160,8 @@ struct HomeServicesOverview: View {
                     }
                     Spacer(minLength: 0)
                     Image(systemName: isExpanded ? "minus" : "plus")
+                        .contentTransition(.symbolEffect(.replace))
+                        .animation(SkydownMotion.microInteraction, value: isExpanded)
                         .font(.system(size: 16, weight: .semibold))
                         .foregroundStyle(tint)
                         .frame(width: 36, height: 36)

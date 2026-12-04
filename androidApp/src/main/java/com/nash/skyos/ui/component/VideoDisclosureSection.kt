@@ -50,7 +50,7 @@ fun VideoDisclosureSection(title: String, expanded: Boolean, onToggle: () -> Uni
             verticalAlignment = Alignment.CenterVertically) {
             Text(title.uppercase(), modifier = Modifier.weight(1f), style = com.nash.skyos.ui.theme.SkydownHeroEyebrowTextStyle,
                 letterSpacing = 2.4.sp, color = MaterialTheme.colorScheme.onSurface)
-            Icon(if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore, contentDescription = null,
+            SkydownAnimatedIcon(if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore, contentDescription = null,
                 tint = MaterialTheme.colorScheme.primary)
         }
         AnimatedVisibility(expanded,

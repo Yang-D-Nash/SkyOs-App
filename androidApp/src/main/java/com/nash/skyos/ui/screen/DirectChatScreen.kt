@@ -1,5 +1,6 @@
 package com.nash.skyos.ui.screen
 
+import com.nash.skyos.ui.component.SkydownAnimatedIcon
 import com.nash.skyos.ui.component.directChatConversationReveal
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
@@ -151,7 +152,7 @@ fun DirectChatScreen(viewModel: DirectChatViewModel, onOpenSupport: (String) -> 
                 }
             }, colors = skydownTopBarColors(), navigationIcon = {
                 IconButton(onClick = { if (chat == null) onClose() else viewModel.closeConversation() }) {
-                    Icon(if (chat == null) Icons.Default.Close else Icons.AutoMirrored.Filled.ArrowBack, "Zurück")
+                    SkydownAnimatedIcon(if (chat == null) Icons.Default.Close else Icons.AutoMirrored.Filled.ArrowBack, "Zurück")
                 }
             }, actions = {
                 IconButton(onClick = { info = true }) { Icon(Icons.Default.Info, "Hilfe & Chat-Infos") }

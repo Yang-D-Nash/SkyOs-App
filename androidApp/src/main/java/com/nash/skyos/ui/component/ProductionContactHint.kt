@@ -26,7 +26,7 @@ internal fun ProductionContactHint(readiness: ProductionContactReadiness) {
         ProductionContactReadiness.Ready -> R.string.production_contact_ready
     }
     Row(Modifier.testTag("production.contact.guidance"), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Icon(if (readiness == ProductionContactReadiness.Ready) Icons.Default.CheckCircle else Icons.Default.Info,
+        SkydownAnimatedIcon(if (readiness == ProductionContactReadiness.Ready) Icons.Default.CheckCircle else Icons.Default.Info,
             null, modifier = Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
         Text(stringResource(message), style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant)

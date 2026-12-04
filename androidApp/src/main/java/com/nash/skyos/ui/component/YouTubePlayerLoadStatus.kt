@@ -49,7 +49,7 @@ internal fun YouTubePlayerLoadStatus(state: EmbeddedMediaLoadState, retryEnabled
                 SkydownLottieAccent(SkydownLottieCue.Pending, MaterialTheme.colorScheme.onSurfaceVariant,
                     Modifier.size(SkydownLottieTokens.signalWidth.dp, SkydownLottieTokens.signalHeight.dp))
             } else {
-                Icon(if (presentation == YouTubePlayerLoadPresentation.Failed) Icons.Default.WarningAmber else Icons.Default.Schedule,
+                SkydownAnimatedIcon(if (presentation == YouTubePlayerLoadPresentation.Failed) Icons.Default.WarningAmber else Icons.Default.Schedule,
                     contentDescription = null, modifier = Modifier.size(SkydownLottieTokens.signalWidth.dp, SkydownLottieTokens.signalHeight.dp),
                     tint = if (presentation == YouTubePlayerLoadPresentation.Failed) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant)
             }

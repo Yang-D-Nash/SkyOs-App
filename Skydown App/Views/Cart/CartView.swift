@@ -1035,6 +1035,8 @@ private struct PaymentMethodSelectionCard: View {
                         VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingSnug) {
                             HStack(alignment: .top, spacing: SkydownLayout.stackSpacingMicro) {
                                 Image(systemName: isSelected ? "checkmark.seal.fill" : "circle")
+                                    .contentTransition(.symbolEffect(.replace))
+                                    .animation(SkydownMotion.microInteraction, value: isSelected)
                                     .font(.subheadline.weight(.semibold))
                                     .foregroundColor(isSelected ? AppColors.accent(for: colorScheme) : AppColors.secondaryText(for: colorScheme))
                                 Text(method)

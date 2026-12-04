@@ -36,6 +36,8 @@ struct SkydownStatePanel: View {
                         ProgressView()
                     } else {
                         Image(systemName: isLoading ? "hourglass" : systemImage == "info.circle" ? tone.symbol : systemImage)
+                            .contentTransition(.symbolEffect(.replace))
+                            .animation(SkydownMotion.microInteraction, value: isLoading)
                             .font(.system(size: SkydownLayout.stateIconContentSize, weight: .medium))
                             .accessibilityHidden(true)
                     }
@@ -97,5 +99,7 @@ struct SkydownStatePanel: View {
         .accessibilityValue(isLoading ? AppLocalized.text("feedback.state.loading", fallback: "Loading") : tone.description)
         .animation(reduceMotion ? nil : SkydownMotion.statusTransition, value: title)
         .animation(reduceMotion ? nil : SkydownMotion.statusTransition, value: message)
+        // Laden → Ergebnis: Indikator und Aktionen gleiten weich in den neuen Zustand statt zu springen.
+        .animation(reduceMotion ? nil : SkydownMotion.statusTransition, value: isLoading)
     }
 }

@@ -1,5 +1,6 @@
 package com.nash.skyos.ui.screen
 
+import com.nash.skyos.ui.component.SkydownAnimatedIcon
 import com.nash.skyos.ui.component.SkydownUiTokens
 import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.layout.Arrangement
@@ -93,7 +94,7 @@ internal fun StudioWorldStage(title: String, tagline: String, biography: String,
                         .semantics { stateDescription = expandedState }) {
                     Text(stringResource(if (showsBiography) R.string.studio_world_about_less else R.string.studio_world_about_more),
                         modifier = Modifier.weight(1f), color = scheme.onSurfaceVariant)
-                    Icon(if (showsBiography) Icons.Default.ExpandLess else Icons.Default.ExpandMore, contentDescription = null)
+                    SkydownAnimatedIcon(if (showsBiography) Icons.Default.ExpandLess else Icons.Default.ExpandMore, contentDescription = null)
                 }
                 if (showsBiography) SelectionContainer {
                     Text(biography, style = MaterialTheme.typography.bodyLarge, color = scheme.onSurfaceVariant)

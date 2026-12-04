@@ -95,6 +95,8 @@ struct SettingsArtistPageCard: View {
                         } label: {
                             HStack(spacing: SkydownLayout.stackSpacingDense) {
                                 Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
+                                    .contentTransition(.symbolEffect(.replace))
+                                    .animation(SkydownMotion.microInteraction, value: isSelected)
                                     .font(.caption.weight(.bold))
                                 Text(user.username)
                                     .font(.footnote.weight(.semibold))

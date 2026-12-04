@@ -31,6 +31,8 @@ struct MusicArtworkThumbnail: View {
                 ProgressView().tint(AppColors.secondaryText(for: colorScheme))
             } else {
                 Image(systemName: loading ? "hourglass" : fallbackSymbol)
+                    .contentTransition(.symbolEffect(.replace))
+                    .animation(SkydownMotion.microInteraction, value: loading)
                     .font(.title2.weight(.medium))
                     .foregroundStyle(AppColors.secondaryText(for: colorScheme))
             }

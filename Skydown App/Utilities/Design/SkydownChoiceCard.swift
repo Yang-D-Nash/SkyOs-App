@@ -27,6 +27,8 @@ struct SkydownChoiceCard: View {
                 .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: SkydownLayout.stackSpacingMicro)
                 Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
+                    .contentTransition(.symbolEffect(.replace))
+                    .animation(SkydownMotion.microInteraction, value: isSelected)
                     .accessibilityHidden(true)
             }
             .foregroundStyle(tokens.foreground)

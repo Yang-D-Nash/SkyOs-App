@@ -73,6 +73,8 @@ struct SkydownPremiumTextInput: View {
                         if keepsFocus { DispatchQueue.main.async { isFocused = true } }
                     } label: {
                         Image(systemName: revealsSecureText ? "eye.slash" : "eye")
+                            .contentTransition(.symbolEffect(.replace))
+                            .animation(SkydownMotion.microInteraction, value: revealsSecureText)
                             .font(.system(size: 15, weight: .semibold))
                             .foregroundStyle(AppColors.secondaryText(for: colorScheme))
                             // Gleiche Höhe wie das Feldsymbol (24), damit Passwort- und E-Mail-Feld gleich hoch sind.

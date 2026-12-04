@@ -1163,6 +1163,8 @@ private struct AIThreadFollowUpBar: View {
                 if isWorking { onStop() } else { submit() }
             } label: {
                 Image(systemName: isWorking ? "stop.circle.fill" : "arrow.up.circle.fill")
+                    .contentTransition(.symbolEffect(.replace))
+                    .animation(SkydownMotion.microInteraction, value: isWorking)
                     .font(.system(size: 30, weight: .semibold))
                     .frame(minWidth: SkydownLayout.minimumTouchTarget, minHeight: SkydownLayout.minimumTouchTarget)
             }

@@ -293,7 +293,7 @@ fun SkydownPremiumStatePanel(
                 modifier = Modifier.clearAndSetSemantics {},
             ) {
                 if (showActivityArtwork) activityIndicator?.invoke()
-                else if (!loading && !reduceMotion && statusIndicator != null) statusIndicator() else Icon(
+                else if (!loading && !reduceMotion && statusIndicator != null) statusIndicator() else SkydownAnimatedIcon(
                     imageVector = if (icon == Icons.Filled.Info) tone.symbol else icon,
                     contentDescription = null,
                     modifier = Modifier.size(SkydownUiTokens.stateIconContentSize),
@@ -433,7 +433,8 @@ fun SkydownPremiumIconAction(
                 shadowElevation = elevation,
             ) {
                 Box(contentAlignment = Alignment.Center) {
-                    Icon(
+                    // Symbolwechsel (z. B. Senden ↔ Stopp) federt statt hart zu tauschen.
+                    SkydownAnimatedIcon(
                         imageVector = icon,
                         contentDescription = contentDescription,
                         modifier = Modifier.size(iconSize),

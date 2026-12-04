@@ -141,7 +141,7 @@ fun HomeBrandChapters(onOpenMerch: () -> Unit, onOpenStudio: (() -> Unit)?, onPr
                                 Surface(shape = CircleShape, color = accent.copy(alpha = if (open) .22f else .09f),
                                     border = BorderStroke(1.dp, accent.copy(alpha = if (open) .60f else .28f))) {
                                     Box(Modifier.size(36.dp), contentAlignment = Alignment.Center) {
-                                        Icon(if (open) Icons.Default.Remove else Icons.Default.Add,
+                                        SkydownAnimatedIcon(if (open) Icons.Default.Remove else Icons.Default.Add,
                                             contentDescription = null, tint = accent)
                                     }
                                 }
@@ -204,7 +204,7 @@ fun HomeBrandChapters(onOpenMerch: () -> Unit, onOpenStudio: (() -> Unit)?, onPr
             modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("home.brand_story")
                 .semantics { stateDescription = storyState }) {
             Text(stringResource(R.string.home_story_title), modifier = Modifier.weight(1f))
-            Icon(if (showsBrandStory) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+            SkydownAnimatedIcon(if (showsBrandStory) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
                 contentDescription = null)
         }
         AnimatedVisibility(visible = showsBrandStory,

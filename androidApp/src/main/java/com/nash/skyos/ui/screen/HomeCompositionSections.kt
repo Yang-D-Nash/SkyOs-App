@@ -1,5 +1,6 @@
 package com.nash.skyos.ui.screen
 
+import com.nash.skyos.ui.component.SkydownAnimatedIcon
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.animation.animateContentSize
@@ -113,7 +114,7 @@ internal fun HomeArtistLinksAccess(expanded: Boolean, onToggle: () -> Unit, cont
         TextButton(onClick = onToggle, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
             .testTag("home.artist_links.expand").semantics { stateDescription = stateLabel }) {
             Text(stringResource(R.string.home_artist_links_title), Modifier.weight(1f))
-            Icon(if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore, null)
+            SkydownAnimatedIcon(if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore, null)
         }
         if (expanded) content()
     }

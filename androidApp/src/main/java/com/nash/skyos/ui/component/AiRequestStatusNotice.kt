@@ -66,7 +66,7 @@ internal fun AiRequestStatusNotice(title: String, message: String, loading: Bool
             }
             Text(title, style = MaterialTheme.typography.titleSmall, color = colors.onSurface,
                 modifier = Modifier.weight(1f).semantics { heading() })
-            if (presentation.allowsDetailsCollapse) Icon(if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+            if (presentation.allowsDetailsCollapse) SkydownAnimatedIcon(if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
                 contentDescription = null, tint = accent, modifier = Modifier.size(20.dp))
         }
     }

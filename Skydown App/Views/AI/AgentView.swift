@@ -3037,6 +3037,8 @@ private struct AgentWorkflowResultCard: View {
         VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingDense) {
             HStack(spacing: SkydownLayout.stackSpacingMicro) {
                 Image(systemName: isError ? "exclamationmark.triangle.fill" : "checkmark.circle.fill")
+                    .contentTransition(.symbolEffect(.replace))
+                    .animation(SkydownMotion.microInteraction, value: isError)
                     .font(.caption.weight(.bold))
                     .foregroundColor(isError ? AppColors.error(for: colorScheme) : AppColors.accentMystic(for: colorScheme))
                 Text(summary.workflowName)

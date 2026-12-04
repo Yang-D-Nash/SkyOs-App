@@ -126,7 +126,7 @@ fun VideoCatalogBrowser(videos: List<VideoHubItem>, selectedId: String?,
                 Text(stringResource(R.string.video_selection_title), style = MaterialTheme.typography.titleMedium)
                 videos.firstOrNull { it.id == selectedId }?.let { Text(it.title, style = MaterialTheme.typography.bodySmall) }
             }
-            Icon(if (showsClips) Icons.Default.ExpandLess else Icons.Default.ExpandMore, contentDescription = null)
+            SkydownAnimatedIcon(if (showsClips) Icons.Default.ExpandLess else Icons.Default.ExpandMore, contentDescription = null)
         }
         if (showsClips) {
         Column {

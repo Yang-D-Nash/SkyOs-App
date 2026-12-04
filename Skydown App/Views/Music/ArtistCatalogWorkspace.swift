@@ -67,7 +67,10 @@ struct ArtistCatalogWorkspace<Songs: View, Videos: View>: View {
                     fallback: pane == .songs ? "Songs" : "Videos"))
                     .font(AppTypography.buttonLabel).fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 0)
-                Image(systemName: selected ? "checkmark.circle.fill" : "circle").accessibilityHidden(true)
+                Image(systemName: selected ? "checkmark.circle.fill" : "circle")
+                    .contentTransition(.symbolEffect(.replace))
+                    .animation(SkydownMotion.microInteraction, value: selected)
+                    .accessibilityHidden(true)
             }
             .foregroundStyle(AppColors.text(for: colorScheme))
             .padding(.horizontal, SkydownLayout.cardPadding)

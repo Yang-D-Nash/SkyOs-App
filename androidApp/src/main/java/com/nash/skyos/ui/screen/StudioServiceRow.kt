@@ -1,5 +1,6 @@
 package com.nash.skyos.ui.screen
 
+import com.nash.skyos.ui.component.SkydownAnimatedIcon
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -45,7 +46,7 @@ internal fun StudioServiceRow(packageItem: NicmaProducerPackage, expanded: Boole
                 Text(packageItem.price, style = MaterialTheme.typography.titleSmall,
                     color = if (expanded) scheme.onSurface else scheme.onSurfaceVariant)
             }
-            Icon(if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore, null)
+            SkydownAnimatedIcon(if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore, null)
         }
         if (expanded) SelectionContainer {
             Text(packageItem.detail, style = MaterialTheme.typography.bodyLarge, color = scheme.onSurfaceVariant)

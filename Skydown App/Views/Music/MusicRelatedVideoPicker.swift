@@ -30,7 +30,10 @@ struct MusicRelatedVideoPicker: View {
                             .fixedSize(horizontal: false, vertical: true)
                         Spacer(minLength: 4)
                         if hasSelection { Image(systemName: "checkmark.circle.fill").foregroundStyle(AppColors.accent(for: scheme)).accessibilityHidden(true) }
-                        Image(systemName: expanded ? "chevron.up" : "chevron.down").accessibilityHidden(true)
+                        Image(systemName: expanded ? "chevron.up" : "chevron.down")
+                            .contentTransition(.symbolEffect(.replace))
+                            .animation(SkydownMotion.microInteraction, value: expanded)
+                            .accessibilityHidden(true)
                     }
                     .font(.subheadline.weight(.semibold))
                     .frame(maxWidth: .infinity, minHeight: SkydownLayout.minimumTouchTarget, alignment: .leading)

@@ -1749,6 +1749,8 @@ private struct VideoHubLibraryRow: View {
                         .shadow(color: .black.opacity(0.4), radius: 3, y: 1)
                     Spacer()
                     Image(systemName: isSelected ? "play.rectangle.fill" : "video.fill")
+                        .contentTransition(.symbolEffect(.replace))
+                        .animation(SkydownMotion.microInteraction, value: isSelected)
                         .font(.body)
                         .foregroundColor(.white.opacity(0.45))
                 }
@@ -2087,6 +2089,8 @@ private struct VideoHubLibraryRow: View {
                 endPoint: .bottom
             )
             Image(systemName: isSelected ? "play.rectangle.fill" : "video.fill")
+                .contentTransition(.symbolEffect(.replace))
+                .animation(SkydownMotion.microInteraction, value: isSelected)
                 .font(.system(size: presentation == .secondary ? 18 : 14, weight: .semibold))
                 .foregroundColor(.white.opacity(0.85))
                 .padding(5)

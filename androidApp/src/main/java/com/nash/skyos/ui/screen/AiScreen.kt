@@ -1,4 +1,5 @@
 package com.nash.skyos.ui.screen
+import com.nash.skyos.ui.component.SkydownAnimatedIcon
 import com.nash.skyos.ui.component.rememberSkydownSheetState
 import androidx.compose.foundation.layout.wrapContentWidth
 import com.nash.skyos.ui.component.SkydownHeroRegistry
@@ -729,7 +730,7 @@ private fun AiWelcomePanel(
                 modifier = Modifier.fillMaxWidth().testTag("ai.welcome.cowriter"))
             androidx.compose.material3.TextButton(onClick = { showsIdeas = !showsIdeas }, modifier = Modifier.fillMaxWidth()) {
                 Text(stringResource(R.string.ai_workspace_ideas), Modifier.weight(1f))
-                Icon(if (showsIdeas) Icons.Default.ExpandLess else Icons.Default.ExpandMore, null)
+                SkydownAnimatedIcon(if (showsIdeas) Icons.Default.ExpandLess else Icons.Default.ExpandMore, null)
             }
             if (showsIdeas) Column(verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingCompact)) {
                 AiWelcomeSuggestion(R.string.ai_welcome_copy, R.string.ai_welcome_copy_prompt, onSelect)

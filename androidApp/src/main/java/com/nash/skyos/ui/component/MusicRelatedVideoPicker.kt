@@ -78,7 +78,7 @@ fun MusicRelatedVideoPicker(
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
             if (hasSelection) Icon(Icons.Default.CheckCircle, contentDescription = null,
                 modifier = Modifier.size(18.dp), tint = MaterialTheme.colorScheme.primary)
-            Icon(if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore, contentDescription = null,
+            SkydownAnimatedIcon(if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore, contentDescription = null,
                 tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         if ((!alwaysDisclose && videos.size == 1) || expanded) {

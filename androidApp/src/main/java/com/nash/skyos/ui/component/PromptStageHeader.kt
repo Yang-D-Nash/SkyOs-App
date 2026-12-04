@@ -80,7 +80,7 @@ fun PromptOptionalSection(title: String, summary: String, accent: Color, content
                         Text(title, style = MaterialTheme.typography.titleSmall)
                         Text(summary, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.skydownSecondaryText())
                     }
-                    Icon(if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore, null, tint = accent)
+                    SkydownAnimatedIcon(if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore, null, tint = accent)
                 }
             }
             AnimatedVisibility(expanded,

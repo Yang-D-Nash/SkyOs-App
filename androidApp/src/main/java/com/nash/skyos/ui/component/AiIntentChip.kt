@@ -48,7 +48,7 @@ fun AiIntentChip(intent: AiChatIntent, onRevertToText: () -> Unit, modifier: Mod
             .clickable(onClick = onRevertToText).padding(horizontal = 12.dp, vertical = 7.dp).testTag("ai.intent.chip"),
         horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(if (intent is AiChatIntent.Agent) Icons.Default.Bolt else Icons.Default.AutoAwesome, null, Modifier.size(14.dp), tint = accent)
+        SkydownAnimatedIcon(if (intent is AiChatIntent.Agent) Icons.Default.Bolt else Icons.Default.AutoAwesome, null, Modifier.size(14.dp), tint = accent)
         Text(label, style = MaterialTheme.typography.labelMedium, color = accent)
         Icon(Icons.Default.Close, stringResource(R.string.ai_intent_revert_hint), Modifier.size(12.dp), tint = accent.copy(alpha = 0.7f))
     }

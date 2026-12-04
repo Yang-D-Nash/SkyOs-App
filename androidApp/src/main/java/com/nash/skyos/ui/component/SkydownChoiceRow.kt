@@ -51,7 +51,7 @@ fun SkydownChoiceRow(title: String, selected: Boolean, onSelect: () -> Unit, mod
             Text(title, style = MaterialTheme.typography.titleSmall)
             if (subtitle != null) Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.skydownSecondaryText())
         }
-        Icon(if (selected) Icons.Filled.CheckCircle else Icons.Outlined.Circle, null,
+        SkydownAnimatedIcon(if (selected) Icons.Filled.CheckCircle else Icons.Outlined.Circle, null,
             tint = if (selected) accent else MaterialTheme.colorScheme.skydownSecondaryText())
     }
 }

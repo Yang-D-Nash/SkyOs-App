@@ -3415,7 +3415,7 @@ Owner-Entscheidungen: alles in einem Schritt; Name „Eigene Assistenten“; Gre
 - [ ] Offen: Rand-Wischen zum Öffnen (bewusst weggelassen, um die Reel-Tab-Gesten nicht zu stören), Übersetzung in
   weitere Sprachen, Assistenten mit Crew teilen.
 
-## Co-Writer-Bibliothek „Dein Gedächtnis“ (2026-12-04, lokal, nicht committet, nicht deployed)
+## Co-Writer-Bibliothek „Dein Gedächtnis“ (2026-12-04, committet `73999add` und gepusht, deployed)
 
 Plan: [ki-credits-modelle-cowriter-plan-2026-12-04.md](ki-credits-modelle-cowriter-plan-2026-12-04.md), Abschnitt 3.
 
@@ -3434,7 +3434,8 @@ Plan: [ki-credits-modelle-cowriter-plan-2026-12-04.md](ki-credits-modelle-cowrit
 - [x] Datenschutz: `docs/legal/privacy.md` Abschnitt 5 nennt KI-Projekte/Assistenten und die Co-Writer-Bibliothek.
 - [x] Statische Checks: neu `check_cowriter_library.mjs`. Kompilierung: iOS-Simulator-Debug BUILD SUCCEEDED, Android
   `assembleDebug` erfolgreich, `node --check` ok.
-- [ ] Deploy durch den Owner: nur `songwritingCoWriter`. Firestore-Regeln unverändert.
+- [x] Deploy durch den Owner am 04.12.2026: `songwritingCoWriter` erfolgreich. Firestore-Regeln unverändert.
+- [x] Release-Build auf dem iPhone des Owners installiert und gestartet (04.12.2026).
 - [ ] Sichtprüfung angemeldet (iPhone, Android): Ergebnis sichern, Eintrag anlegen, Bibliothek in Antwort genutzt,
   Profil bearbeiten, Grenze erreicht.
 - [ ] Offen: Memo-Transkripte direkt speichern (Server gibt Transkripte bisher nicht an die App zurück), Einbettungen

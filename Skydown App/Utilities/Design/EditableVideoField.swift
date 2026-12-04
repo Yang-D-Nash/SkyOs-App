@@ -36,7 +36,7 @@ struct EditableVideoField: View {
     var body: some View {
         VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingPill) {
             Text(title)
-                .font(.subheadline.weight(.semibold))
+                .font(.inter(.subheadline).weight(.semibold))
                 .foregroundColor(AppColors.text(for: colorScheme))
 
             ZStack {
@@ -59,14 +59,14 @@ struct EditableVideoField: View {
                         .font(.system(size: 28, weight: .semibold))
                         .foregroundColor(AppColors.text(for: colorScheme))
                     Text(videoURL.trimmedNilIfEmpty == nil ? "Noch kein Hero-Video" : "Hero-Video aktiv")
-                        .font(.footnote.weight(.semibold))
+                        .font(.inter(.footnote).weight(.semibold))
                         .foregroundColor(AppColors.text(for: colorScheme))
                     Text(
                         videoURL.trimmedNilIfEmpty == nil
                             ? "Ein kurzes Motion-Video macht die Artist-Stage deutlich lebendiger."
                             : "Das Video wird auf der Artist-Seite direkt als Motion-Stage abgespielt."
                     )
-                    .font(.caption)
+                    .font(.inter(.caption))
                     .foregroundColor(AppColors.secondaryText(for: colorScheme))
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 24)
@@ -83,7 +83,7 @@ struct EditableVideoField: View {
                             scale: 0.82
                         )
                         Text(uploadStatusText)
-                            .font(.caption.weight(.semibold))
+                            .font(.inter(.caption).weight(.semibold))
                             .foregroundColor(.white.opacity(0.92))
                             .multilineTextAlignment(.center)
                             .padding(.horizontal, 20)
@@ -99,7 +99,7 @@ struct EditableVideoField: View {
                 role: .muted,
                 isEnabled: !isUploading,
                 isLoading: isUploading,
-                font: .subheadline.weight(.semibold),
+                font: .inter(.subheadline).weight(.semibold),
                 cornerRadius: SkydownLayout.denseRadius,
                 verticalPadding: 11,
                 action: onPickVideo
@@ -114,7 +114,7 @@ struct EditableVideoField: View {
                     colorScheme: colorScheme,
                     role: .muted,
                     isEnabled: !isUploading,
-                    font: .footnote.weight(.semibold),
+                    font: .inter(.footnote).weight(.semibold),
                     cornerRadius: SkydownLayout.tightRadius,
                     verticalPadding: 9,
                     expandToFullWidth: false,

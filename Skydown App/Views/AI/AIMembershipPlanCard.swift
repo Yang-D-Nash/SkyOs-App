@@ -16,14 +16,14 @@ struct AIMembershipPlanCard: View {
                     .accessibilityAddTraits(.isHeader)
                     .foregroundStyle(AppColors.text(for: colorScheme))
                 Text(detail)
-                    .font(.subheadline)
+                    .font(.inter(.subheadline))
                     .foregroundStyle(AppColors.secondaryText(for: colorScheme))
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .fixedSize(horizontal: false, vertical: true)
             if let price {
                 Text(price)
-                    .font(.subheadline.weight(.semibold))
+                    .font(.inter(.subheadline).weight(.semibold))
                     .foregroundStyle(AppColors.text(for: colorScheme))
                     .multilineTextAlignment(typeSize.isAccessibilitySize ? .leading : .trailing)
                     .fixedSize(horizontal: false, vertical: true)

@@ -10,7 +10,7 @@ struct HomeHorizonStatement: View {
                 Rectangle().fill(AppColors.accentMystic(for: colorScheme).opacity(0.35)).frame(height: 1)
             }.foregroundStyle(AppColors.secondaryText(for: colorScheme)).accessibilityHidden(true)
             Text(AppLocalized.text("home.horizon.statement", fallback: "When the sky falls,\na different horizon begins."))
-                .font(AppTypography.heroTitle)
+                .font(AppTypography.heroTitle).skydownLineHeight(.spray)
                 .accessibilityAddTraits(.isHeader)
                 .fixedSize(horizontal: false, vertical: true)
                 .foregroundStyle(AppColors.text(for: colorScheme))

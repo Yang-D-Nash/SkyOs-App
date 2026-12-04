@@ -60,7 +60,7 @@ struct MerchProductEditor: View {
                     TextField("Position", value: $draft.sortOrder, format: .number)
                         .keyboardType(.numberPad)
                     Text("Kleine Zahl = weiter vorne. Featured-Pieces stehen vor anderen Pieces.")
-                        .font(.caption).foregroundStyle(.secondary)
+                        .font(.inter(.caption)).foregroundStyle(.secondary)
                 }
                 }
 
@@ -95,7 +95,7 @@ struct MerchProductEditor: View {
                         HStack {
                             MerchAdminImage(urlString: url).frame(width: 56, height: 64)
                             VStack(alignment: .leading) {
-                                Text(index == 0 ? "Titelbild" : "Bild \(index + 1)").font(.caption)
+                                Text(index == 0 ? "Titelbild" : "Bild \(index + 1)").font(.inter(.caption))
                                 if index > 0 || !draft.customImageOverride.trimmedAdmin.isEmpty {
                                     Button("Als Titelbild") {
                                         var images = editorImageURLs
@@ -120,13 +120,13 @@ struct MerchProductEditor: View {
                         .disabled(isUploadingImage || isSaving)
                     }
                     Text("Bilder werden beim Hinzufügen hochgeladen. Sichtbar im Shop wird die Änderung erst nach dem Speichern. Nicht gespeicherte Uploads können im Speicher verbleiben.")
-                        .font(.caption).foregroundStyle(.secondary)
+                        .font(.inter(.caption)).foregroundStyle(.secondary)
                     if let firstImage = imageURLsText.components(separatedBy: .newlines).map(\.trimmedAdmin).first(where: { !$0.isEmpty }) {
                         MerchAdminImage(urlString: firstImage).frame(height: 220)
                     }
                     SkydownTextInput(title: "Bild-URLs", text: $imageURLsText, colorScheme: colorScheme, placeholder: "Eine URL pro Zeile", keyboardType: .URL, axis: .vertical, visibleLines: 3...10, showsKeyboardDone: false)
                     Text("Die erste URL ist das Titelbild. Weitere URLs erscheinen als zusätzliche Produktbilder.")
-                        .font(.caption).foregroundStyle(.secondary)
+                        .font(.inter(.caption)).foregroundStyle(.secondary)
                 }
                 }
 
@@ -144,15 +144,15 @@ struct MerchProductEditor: View {
                         if let category = categories.first(where: { $0.id == draft.categoryId }) {
                             if !category.isVisibleInApp {
                                 Label("Die Kategorie ist ausgeblendet; Kunden sehen dieses Piece nicht.", systemImage: "eye.slash")
-                                    .font(.caption).foregroundStyle(.orange)
+                                    .font(.inter(.caption)).foregroundStyle(.orange)
                             }
                         } else {
                             Label("Die zugeordnete Kategorie fehlt. Bitte neu zuordnen.", systemImage: "exclamationmark.triangle")
-                                .font(.caption).foregroundStyle(.orange)
+                                .font(.inter(.caption)).foregroundStyle(.orange)
                         }
                     }
                     Text("Ausgeblendet = Entwurf. Sichtbar und verkäuflich = Verkaufsangebot. Speichern wirkt direkt auf den Katalog; die POD-Automatisierung ist noch nicht verfügbar.")
-                        .font(.caption).foregroundStyle(.secondary)
+                        .font(.inter(.caption)).foregroundStyle(.secondary)
                     SkydownToggleRow(title: "In der App sichtbar", isOn: $draft.isVisibleInApp, colorScheme: colorScheme)
                     SkydownToggleRow(title: "Verkäuflich", isOn: $draft.availableForSale, colorScheme: colorScheme)
                     SkydownToggleRow(title: "Verfügbar", isOn: $draft.available, colorScheme: colorScheme)
@@ -163,7 +163,7 @@ struct MerchProductEditor: View {
                 if editorArea == .pricing {
                 Section("Fulfillment & Kalkulation") {
                     if let reference = draft.costReference, !reference.isEmpty {
-                        Text(reference).font(.caption).foregroundStyle(.secondary)
+                        Text(reference).font(.inter(.caption)).foregroundStyle(.secondary)
                             .textSelection(.enabled)
                     }
                     Picker("Abwicklung", selection: $draft.fulfillmentProvider) {
@@ -172,7 +172,7 @@ struct MerchProductEditor: View {
                     }
                     if draft.fulfillmentProvider == "podpartner" {
                         Text("Die direkte Lieferantenanbindung ist noch nicht freigegeben. Dieses Piece nicht zum Verkauf veröffentlichen.")
-                            .font(.caption).foregroundStyle(.orange)
+                            .font(.inter(.caption)).foregroundStyle(.orange)
                     }
                     DisclosureGroup("Private Basiskosten (optional)", isExpanded: $showsPrivateCosts) {
                         SkydownTextInput(title: "Stückkosten (netto)", text: $costText, colorScheme: colorScheme, placeholder: "Unbekannt", keyboardType: .decimalPad, errorMessage: costText.adminMoneyInputError, showsKeyboardDone: false)
@@ -185,7 +185,7 @@ struct MerchProductEditor: View {
                     }
                     if costText.adminNonNegativeAmount == nil {
                         Label("Ohne Stückkosten kann der Margenschutz nicht sicher rechnen.", systemImage: "exclamationmark.triangle.fill")
-                            .font(.caption).foregroundStyle(.orange)
+                            .font(.inter(.caption)).foregroundStyle(.orange)
                     }
                 }
 
@@ -201,20 +201,20 @@ struct MerchProductEditor: View {
                             LabeledContent("Nach Stückkosten, vor weiteren Kosten", value: remaining.formatted(.currency(code: "EUR")))
                             if remaining <= 0 {
                                 Label("Bereits ohne Versand und Gebühren kein positiver Beitrag.", systemImage: "exclamationmark.triangle.fill")
-                                    .font(.caption).foregroundStyle(.orange)
+                                    .font(.inter(.caption)).foregroundStyle(.orange)
                             }
                         } else {
                             Label("Stückkosten fehlen oder Kostenwährung weicht ab. Keine belastbare Marge berechenbar.", systemImage: "exclamationmark.triangle.fill")
-                                .font(.caption).foregroundStyle(.orange)
+                                .font(.inter(.caption)).foregroundStyle(.orange)
                         }
                     } else {
                         Text("Für diese Vorschau einen gültigen EUR-Bruttopreis angeben.")
                             .foregroundStyle(.secondary)
                     }
                     Text("Planungsbeispiel für ein Stück zum Basispreis bei deutschem Verkauf mit 19 % Umsatzsteuer. Varianten, Rabatte, Kundenversand, Lieferantenversand, Zahlungsgebühren, Einfuhrkosten, Erstattungen und weitere Betriebskosten sind hier noch nicht eingerechnet. Keine Gewinn- oder Steuerabrechnung und keine Änderung der Checkout-Steuerkonfiguration.")
-                        .font(.caption).foregroundStyle(.secondary)
+                        .font(.inter(.caption)).foregroundStyle(.secondary)
                     Text("Stückkosten sind deine wirtschaftlichen Kosten: abziehbare Vorsteuer nicht als Kosten zählen, nicht abziehbare Steuern und Abgaben dagegen berücksichtigen. Maßgeblich sind die tatsächlichen Lieferantenbelege.")
-                        .font(.caption).foregroundStyle(.secondary)
+                        .font(.inter(.caption)).foregroundStyle(.secondary)
                 }
 
                 MerchPricingPlanner(plan: $draft.pricingPlan,
@@ -247,7 +247,7 @@ struct MerchProductEditor: View {
                    let guide = draft.sizeGuide, guide.isValid {
                     Section("Full-Zip vervollständigen") {
                         Text("Hellgrau, Graublau und Rot · Größen aus der hinterlegten Tabelle · 89,90 € brutto. Neue Varianten bleiben bis zur Verkaufsfreigabe gesperrt.")
-                            .font(.caption).foregroundStyle(.secondary)
+                            .font(.inter(.caption)).foregroundStyle(.secondary)
                         Button("Drei Colorways und Größen vorbereiten") {
                             guard let piece = MerchCollectionSeed.pieces.first(where: { $0.id == draft.id }),
                                   draft.variants.isEmpty else { return }
@@ -281,9 +281,9 @@ struct MerchProductEditor: View {
                         } label: {
                             VStack(alignment: .leading, spacing: 4) {
                                 Text(variant.title.isEmpty ? "Neue Variante" : variant.title)
-                                    .font(.body.weight(.semibold))
+                                    .font(.inter(.body).weight(.semibold))
                                 Text(variant.availableForSale ? "Verkäuflich" : "Gesperrt")
-                                    .font(.caption).foregroundStyle(.secondary)
+                                    .font(.inter(.caption)).foregroundStyle(.secondary)
                             }
                             .padding(.vertical, 6)
                         }
@@ -292,7 +292,7 @@ struct MerchProductEditor: View {
                         draft.variants.append(MerchandiseVariant(title: "", price: priceText.adminNonNegativeAmount ?? draft.price, currency: draft.currency, availableForSale: false))
                     }
                     Text("Jede Größe/Farbe erhält eine eigene Variante und SKU. Neue Varianten starten nicht verkäuflich. Leere Variantenkosten verwenden bei der Kalkulation die Basis-Stückkosten. Bei Bestandsüberwachung muss jeder Variantenbestand ausdrücklich angegeben werden; 0 bedeutet ausverkauft.")
-                        .font(.caption).foregroundStyle(.secondary)
+                        .font(.inter(.caption)).foregroundStyle(.secondary)
                 }
                 }
             }

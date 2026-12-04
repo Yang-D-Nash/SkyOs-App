@@ -415,7 +415,7 @@ struct VideoHubView: View {
                             accent: AppColors.accent(for: colorScheme),
                             colorScheme: colorScheme,
                             role: .muted,
-                            font: .subheadline.weight(.semibold),
+                            font: .inter(.subheadline).weight(.semibold),
                             cornerRadius: SkydownLayout.denseRadius,
                             verticalPadding: 8,
                             expandToFullWidth: false,
@@ -592,7 +592,7 @@ struct VideoHubView: View {
             if collaborationItems.isEmpty {
                 VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingCompact) {
                     Text(AppLocalized.text("videohub.collabs.empty", fallback: "Empfohlene Kollaborationen sind in Vorbereitung. Dieser Bereich füllt sich nach und nach."))
-                        .font(.subheadline)
+                        .font(.inter(.subheadline))
                         .foregroundColor(AppColors.secondaryText(for: colorScheme))
                         .padding(.top, 4)
                     if viewModel.isAdmin {
@@ -602,14 +602,14 @@ struct VideoHubView: View {
                             accent: AppColors.accentMystic(for: colorScheme),
                             colorScheme: colorScheme,
                             role: .muted,
-                            font: .subheadline.weight(.semibold),
+                            font: .inter(.subheadline).weight(.semibold),
                             cornerRadius: SkydownLayout.denseRadius,
                             verticalPadding: 9,
                             expandToFullWidth: false,
                             action: { showingAdminEditor = true }
                         )
                         Text(AppLocalized.text("videohub.admin.hint", fallback: "Nur für VideoHub-Admins sichtbar."))
-                            .font(.caption)
+                            .font(.inter(.caption))
                             .foregroundColor(AppColors.secondaryText(for: colorScheme))
                     }
                 }
@@ -846,15 +846,15 @@ struct VideoHubView: View {
     private var formatCard: some View {
         VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingCompact) {
             Text(AppLocalized.text("videohub.format.title", fallback: "YouTube-Link"))
-                .font(.headline)
+                .font(.inter(.headline))
                 .foregroundColor(AppColors.text(for: colorScheme))
 
             Text(AppLocalized.text("videohub.format.body", fallback: "Füge eine normale YouTube-URL ein."))
-                .font(.subheadline)
+                .font(.inter(.subheadline))
                 .foregroundColor(AppColors.secondaryText(for: colorScheme))
 
             Text(AppLocalized.text("videohub.format.smaller_faster", fallback: "Die App speichert nur den Link, keine Videodatei."))
-                .font(.footnote)
+                .font(.inter(.footnote))
                 .foregroundColor(AppColors.secondaryText(for: colorScheme))
         }
         .padding(SkydownLayout.cardPadding)
@@ -871,11 +871,11 @@ struct VideoHubView: View {
     private var adminToolsCard: some View {
         VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingCompact) {
             Text(AppLocalized.text("videohub.admin.title", fallback: "Video-Admin"))
-                .font(.headline)
+                .font(.inter(.headline))
                 .foregroundColor(AppColors.text(for: colorScheme))
 
             Text(AppLocalized.text("videohub.admin.subtitle", fallback: "Equipment und Kollaborationen im Editor."))
-                .font(.subheadline)
+                .font(.inter(.subheadline))
                 .foregroundColor(AppColors.secondaryText(for: colorScheme))
 
             SkydownBrandActionButton(
@@ -883,7 +883,7 @@ struct VideoHubView: View {
                 systemImage: "slider.horizontal.3",
                 accent: AppColors.accentMystic(for: colorScheme),
                 colorScheme: colorScheme,
-                font: .headline,
+                font: .inter(.headline),
                 cornerRadius: SkydownLayout.denseRadius,
                 verticalPadding: 14,
                 action: { showingAdminEditor = true }
@@ -904,7 +904,7 @@ struct VideoHubView: View {
         VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingRelaxed) {
             HStack(alignment: .center, spacing: SkydownLayout.stackSpacingCompact) {
                 Text(AppLocalized.text("videohub.upload.title", fallback: "YouTube-Link hinzufügen"))
-                    .font(.headline)
+                    .font(.inter(.headline))
                     .foregroundColor(AppColors.text(for: colorScheme))
 
                 Spacer()
@@ -915,7 +915,7 @@ struct VideoHubView: View {
                     accent: AppColors.accentMystic(for: colorScheme),
                     colorScheme: colorScheme,
                     role: .muted,
-                    font: .caption.weight(.bold),
+                    font: .inter(.caption).weight(.bold),
                     cornerRadius: SkydownLayout.denseRadius,
                     verticalPadding: 6,
                     expandToFullWidth: false,
@@ -933,7 +933,7 @@ struct VideoHubView: View {
             }
 
             Text(AppLocalized.text("videohub.upload.admin_only", fallback: "Nur für Admins. Es wird keine Videodatei in Firebase gespeichert."))
-                .font(.subheadline)
+                .font(.inter(.subheadline))
                 .foregroundColor(AppColors.secondaryText(for: colorScheme))
 
             NicmaUploadField(
@@ -963,7 +963,7 @@ struct VideoHubView: View {
 
             VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingMicro) {
                 Text(AppLocalized.text("videohub.field.note_optional", fallback: "Hinweis (optional)"))
-                    .font(.subheadline.weight(.semibold))
+                    .font(.inter(.subheadline).weight(.semibold))
                     .foregroundColor(AppColors.text(for: colorScheme))
 
                 TextEditor(text: $viewModel.notes)
@@ -988,14 +988,14 @@ struct VideoHubView: View {
                         : AppLocalized.text("videohub.visibility.private_hidden", fallback: "Privat verborgen"),
                     systemImage: viewModel.isNewVideoPublic ? "checkmark.circle.fill" : "eye.slash.fill"
                 )
-                .font(.subheadline.weight(.semibold))
+                .font(.inter(.subheadline).weight(.semibold))
                 .foregroundColor(AppColors.text(for: colorScheme))
             }
             .toggleStyle(SkydownPremiumToggleStyle(colorScheme: colorScheme))
 
             if let validationMessage = viewModel.validationMessage {
                 Text(validationMessage)
-                    .font(.footnote)
+                    .font(.inter(.footnote))
                     .foregroundColor(AppColors.error(for: colorScheme))
             }
 
@@ -1006,7 +1006,7 @@ struct VideoHubView: View {
                 colorScheme: colorScheme,
                 isEnabled: viewModel.canAddExternalVideo,
                 isLoading: viewModel.isUploading,
-                font: .headline,
+                font: .inter(.headline),
                 cornerRadius: SkydownLayout.messageBubbleRadius,
                 verticalPadding: 14,
                 action: {
@@ -1110,7 +1110,7 @@ struct VideoHubView: View {
                                         .foregroundColor(AppColors.text(for: colorScheme))
 
                                     Text(selectedVideo.originalDestinationDescription)
-                                        .font(.subheadline.weight(.semibold))
+                                        .font(.inter(.subheadline).weight(.semibold))
                                         .multilineTextAlignment(.center)
                                         .foregroundColor(AppColors.text(for: colorScheme))
                                         .padding(.horizontal, 28)
@@ -1146,7 +1146,7 @@ struct VideoHubView: View {
                         systemImage: "arrow.up.left.and.arrow.down.right",
                         accent: AppColors.text(for: colorScheme),
                         colorScheme: colorScheme,
-                        font: .headline,
+                        font: .inter(.headline),
                         cornerRadius: SkydownLayout.denseRadius,
                         verticalPadding: 14,
                         action: { openOriginalVideo(selectedVideo, heroSource: SkydownHeroSourceID.videoStage(selectedVideo.id)) }
@@ -1158,7 +1158,7 @@ struct VideoHubView: View {
                         // Kino statt Plattform-Rot: helle Hauptaktion wie „Eintreten“.
                         accent: AppColors.text(for: colorScheme),
                         colorScheme: colorScheme,
-                        font: .headline,
+                        font: .inter(.headline),
                         cornerRadius: SkydownLayout.denseRadius,
                         verticalPadding: 14,
                         action: {
@@ -1176,7 +1176,7 @@ struct VideoHubView: View {
                             ? AppColors.accentMystic(for: colorScheme)
                             : AppColors.accent(for: colorScheme),
                         colorScheme: colorScheme,
-                        font: .headline,
+                        font: .inter(.headline),
                         cornerRadius: SkydownLayout.denseRadius,
                         verticalPadding: 14,
                         action: { openOriginalVideo(selectedVideo, heroSource: SkydownHeroSourceID.videoStage(selectedVideo.id)) }
@@ -1234,15 +1234,15 @@ struct VideoHubView: View {
                             viewModel.videos.count
                         )
                     )
-                    .font(.caption)
+                    .font(.inter(.caption))
                     .foregroundColor(AppColors.secondaryText(for: colorScheme))
 
                     if viewModel.isAdmin {
                         Text(AppLocalized.text("videohub.library.owner_title", fallback: "Video-Steuerung"))
-                            .font(.headline.weight(.semibold))
+                            .font(.inter(.headline).weight(.semibold))
                             .foregroundColor(AppColors.text(for: colorScheme))
                         Text(AppLocalized.text("videohub.library.owner_subtitle", fallback: "Liste durchsuchen, Home-Video setzen, Clips bearbeiten oder löschen."))
-                            .font(.caption)
+                            .font(.inter(.caption))
                             .foregroundColor(AppColors.secondaryText(for: colorScheme))
                     }
                 }
@@ -1255,7 +1255,7 @@ struct VideoHubView: View {
                         systemImage: "plus",
                         accent: AppColors.accent(for: colorScheme),
                         colorScheme: colorScheme,
-                        font: .caption.weight(.semibold),
+                        font: .inter(.caption).weight(.semibold),
                         cornerRadius: SkydownLayout.denseRadius,
                         verticalPadding: 8,
                         expandToFullWidth: false,
@@ -1463,7 +1463,7 @@ private struct YouTubeLinkPreviewCard: View {
                         : AppLocalized.text("videohub.youtube.valid", fallback: "YouTube-Video erkannt"),
                     systemImage: thumbnailURL == nil ? "exclamationmark.triangle.fill" : "checkmark.circle.fill"
                 )
-                .font(.footnote.weight(.semibold))
+                .font(.inter(.footnote).weight(.semibold))
                 .foregroundColor(
                     thumbnailURL == nil
                         ? AppColors.error(for: colorScheme)
@@ -1759,17 +1759,17 @@ private struct VideoHubLibraryRow: View {
             .clipped()
             VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingPill) {
                 Text(libraryRowMetaLine)
-                    .font(.caption)
+                    .font(.inter(.caption))
                     .foregroundColor(AppColors.secondaryText(for: colorScheme).opacity(0.95))
                 if isAdmin, !video.fileName.isEmpty {
                     Text(video.fileName)
-                        .font(.caption2)
+                        .font(.inter(.caption2))
                         .foregroundColor(AppColors.secondaryText(for: colorScheme).opacity(0.9))
                         .lineLimit(1)
                 }
                 if isAdmin, !video.notes.isEmpty {
                     Text(video.notes)
-                        .font(.caption)
+                        .font(.inter(.caption))
                         .foregroundColor(AppColors.secondaryText(for: colorScheme).opacity(0.9))
                         .lineLimit(1)
                 }
@@ -1783,7 +1783,7 @@ private struct VideoHubLibraryRow: View {
                             accent: AppColors.accent(for: colorScheme),
                             colorScheme: colorScheme,
                             role: .muted,
-                            font: .caption.weight(.semibold),
+                            font: .inter(.caption).weight(.semibold),
                             cornerRadius: SkydownLayout.denseRadius,
                             verticalPadding: 8,
                             expandToFullWidth: true,
@@ -1796,7 +1796,7 @@ private struct VideoHubLibraryRow: View {
                             accent: primaryPlaybackAccent,
                             colorScheme: colorScheme,
                             isEnabled: primaryPlaybackEnabled,
-                            font: .caption.weight(.semibold),
+                            font: .inter(.caption).weight(.semibold),
                             cornerRadius: SkydownLayout.denseRadius,
                             verticalPadding: 8,
                             expandToFullWidth: true,
@@ -1811,7 +1811,7 @@ private struct VideoHubLibraryRow: View {
                             systemImage: "play.rectangle.fill",
                             accent: AppColors.accentMystic(for: colorScheme),
                             colorScheme: colorScheme,
-                            font: .caption.weight(.semibold),
+                            font: .inter(.caption).weight(.semibold),
                             cornerRadius: SkydownLayout.denseRadius,
                             verticalPadding: 9,
                             action: onOpenReel
@@ -1822,7 +1822,7 @@ private struct VideoHubLibraryRow: View {
                             systemImage: "arrow.up.forward.square",
                             accent: AppColors.accent(for: colorScheme),
                             colorScheme: colorScheme,
-                            font: .caption.weight(.semibold),
+                            font: .inter(.caption).weight(.semibold),
                             cornerRadius: SkydownLayout.denseRadius,
                             verticalPadding: 9,
                             action: onOpenOriginal
@@ -1841,7 +1841,7 @@ private struct VideoHubLibraryRow: View {
                                 accent: AppColors.accentHighlight(for: colorScheme),
                                 colorScheme: colorScheme,
                                 role: .muted,
-                                font: .caption.weight(.semibold),
+                                font: .inter(.caption).weight(.semibold),
                                 cornerRadius: SkydownLayout.denseRadius,
                                 verticalPadding: 8,
                                 expandToFullWidth: true,
@@ -1854,7 +1854,7 @@ private struct VideoHubLibraryRow: View {
                                 accent: AppColors.accentMystic(for: colorScheme),
                                 colorScheme: colorScheme,
                                 role: .muted,
-                                font: .caption.weight(.semibold),
+                                font: .inter(.caption).weight(.semibold),
                                 cornerRadius: SkydownLayout.denseRadius,
                                 verticalPadding: 8,
                                 expandToFullWidth: true,
@@ -1869,7 +1869,7 @@ private struct VideoHubLibraryRow: View {
                             accent: AppColors.error(for: colorScheme),
                             colorScheme: colorScheme,
                             role: .muted,
-                            font: .caption.weight(.semibold),
+                            font: .inter(.caption).weight(.semibold),
                             cornerRadius: SkydownLayout.denseRadius,
                             verticalPadding: 8,
                             expandToFullWidth: true,
@@ -1908,7 +1908,7 @@ private struct VideoHubLibraryRow: View {
 
                     if !video.catalogMetadata.songTitle.isEmpty {
                         Label(video.catalogMetadata.songTitle, systemImage: "music.note")
-                            .font(.caption.weight(.semibold))
+                            .font(.inter(.caption).weight(.semibold))
                             .foregroundStyle(AppColors.spotify(for: colorScheme))
                             .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
                             .accessibilityLabel("Zugehöriger Song: \(video.catalogMetadata.songTitle)")
@@ -1935,7 +1935,7 @@ private struct VideoHubLibraryRow: View {
             if presentation != .catalog {
             VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingTick) {
                 Text(routeTitle)
-                    .font(.caption.weight(.semibold))
+                    .font(.inter(.caption).weight(.semibold))
                     .foregroundColor(routeAccent.opacity(0.95))
                 Text(
                     presentation == .secondary
@@ -1944,7 +1944,7 @@ private struct VideoHubLibraryRow: View {
                             : AppLocalized.text("videohub.route.secondary_user", fallback: "Ein Tap setzt den Fokus; der Player folgt oben.")
                         ) : routeDetail
                 )
-                .font(.caption2)
+                .font(.inter(.caption2))
                 .foregroundColor(AppColors.secondaryText(for: colorScheme).opacity(0.92))
                 .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 2)
                 .fixedSize(horizontal: false, vertical: true)
@@ -1961,7 +1961,7 @@ private struct VideoHubLibraryRow: View {
                         accent: AppColors.accent(for: colorScheme),
                         colorScheme: colorScheme,
                         role: .muted,
-                        font: .caption.weight(.semibold),
+                        font: .inter(.caption).weight(.semibold),
                         cornerRadius: SkydownLayout.denseRadius,
                         verticalPadding: 8,
                         expandToFullWidth: true,
@@ -1974,7 +1974,7 @@ private struct VideoHubLibraryRow: View {
                         accent: primaryPlaybackAccent,
                         colorScheme: colorScheme,
                         isEnabled: primaryPlaybackEnabled,
-                        font: .caption.weight(.semibold),
+                        font: .inter(.caption).weight(.semibold),
                         cornerRadius: SkydownLayout.denseRadius,
                         verticalPadding: 8,
                         expandToFullWidth: true,
@@ -1989,7 +1989,7 @@ private struct VideoHubLibraryRow: View {
                         systemImage: "play.rectangle.fill",
                         accent: AppColors.accentMystic(for: colorScheme),
                         colorScheme: colorScheme,
-                        font: .caption.weight(.semibold),
+                        font: .inter(.caption).weight(.semibold),
                         cornerRadius: SkydownLayout.denseRadius,
                         verticalPadding: 9,
                         action: onOpenReel
@@ -2000,7 +2000,7 @@ private struct VideoHubLibraryRow: View {
                         systemImage: "arrow.up.forward.square",
                         accent: AppColors.accent(for: colorScheme),
                         colorScheme: colorScheme,
-                        font: .caption.weight(.semibold),
+                        font: .inter(.caption).weight(.semibold),
                         cornerRadius: SkydownLayout.denseRadius,
                         verticalPadding: 9,
                         action: onOpenOriginal
@@ -2019,7 +2019,7 @@ private struct VideoHubLibraryRow: View {
                             accent: AppColors.accentHighlight(for: colorScheme),
                             colorScheme: colorScheme,
                             role: .muted,
-                            font: .caption.weight(.semibold),
+                            font: .inter(.caption).weight(.semibold),
                             cornerRadius: SkydownLayout.denseRadius,
                             verticalPadding: 8,
                             expandToFullWidth: true,
@@ -2032,7 +2032,7 @@ private struct VideoHubLibraryRow: View {
                             accent: AppColors.accentMystic(for: colorScheme),
                             colorScheme: colorScheme,
                             role: .muted,
-                            font: .caption.weight(.semibold),
+                            font: .inter(.caption).weight(.semibold),
                             cornerRadius: SkydownLayout.denseRadius,
                             verticalPadding: 8,
                             expandToFullWidth: true,
@@ -2047,7 +2047,7 @@ private struct VideoHubLibraryRow: View {
                         accent: AppColors.error(for: colorScheme),
                         colorScheme: colorScheme,
                         role: .muted,
-                        font: .caption.weight(.semibold),
+                        font: .inter(.caption).weight(.semibold),
                         cornerRadius: SkydownLayout.denseRadius,
                         verticalPadding: 8,
                         expandToFullWidth: true,
@@ -2155,10 +2155,10 @@ private struct VideoOwnerEditPanel: View {
             HStack(alignment: .top, spacing: SkydownLayout.stackSpacingCompact) {
                 VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingNano) {
                     Text(AppLocalized.text("videohub.edit.title", fallback: "Video bearbeiten"))
-                        .font(.headline.weight(.semibold))
+                        .font(.inter(.headline).weight(.semibold))
                         .foregroundColor(AppColors.text(for: colorScheme))
                     Text("\(sourceLabel) · \(skydownVideoDateFormatter.string(from: video.createdAt))")
-                        .font(.caption)
+                        .font(.inter(.caption))
                         .foregroundColor(AppColors.secondaryText(for: colorScheme))
                         .lineLimit(1)
                 }
@@ -2169,7 +2169,7 @@ private struct VideoOwnerEditPanel: View {
                     accent: AppColors.accentMystic(for: colorScheme),
                     colorScheme: colorScheme,
                     role: .muted,
-                    font: .caption.weight(.bold),
+                    font: .inter(.caption).weight(.bold),
                     cornerRadius: SkydownLayout.denseRadius,
                     verticalPadding: 6,
                     expandToFullWidth: false,
@@ -2202,7 +2202,7 @@ private struct VideoOwnerEditPanel: View {
 
             VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingMicro) {
                 Text(AppLocalized.text("videohub.field.notes", fallback: "Notizen"))
-                    .font(.subheadline.weight(.semibold))
+                    .font(.inter(.subheadline).weight(.semibold))
                     .foregroundColor(AppColors.text(for: colorScheme))
 
                 TextEditor(text: $notes)
@@ -2226,7 +2226,7 @@ private struct VideoOwnerEditPanel: View {
                         : AppLocalized.text("videohub.visibility.private_hidden", fallback: "Privat (ausgeblendet)"),
                     systemImage: isPublic ? "checkmark.circle.fill" : "eye.slash.fill"
                 )
-                .font(.subheadline.weight(.semibold))
+                .font(.inter(.subheadline).weight(.semibold))
                 .foregroundColor(AppColors.text(for: colorScheme))
             }
             .toggleStyle(SkydownPremiumToggleStyle(colorScheme: colorScheme))
@@ -2238,7 +2238,7 @@ private struct VideoOwnerEditPanel: View {
                     accent: AppColors.accentMystic(for: colorScheme),
                     colorScheme: colorScheme,
                     role: .muted,
-                    font: .subheadline.weight(.semibold),
+                    font: .inter(.subheadline).weight(.semibold),
                     cornerRadius: SkydownLayout.denseRadius,
                     verticalPadding: 11,
                     expandToFullWidth: true,
@@ -2252,7 +2252,7 @@ private struct VideoOwnerEditPanel: View {
                     accent: AppColors.accent(for: colorScheme),
                     colorScheme: colorScheme,
                     isEnabled: canSave,
-                    font: .subheadline.weight(.semibold),
+                    font: .inter(.subheadline).weight(.semibold),
                     cornerRadius: SkydownLayout.denseRadius,
                     verticalPadding: 11,
                     expandToFullWidth: true,
@@ -2335,11 +2335,11 @@ private struct VideoReelViewer: View {
                                                 .foregroundColor(.white.opacity(0.72))
 
                                             Text(video.title)
-                                                .font(.headline.weight(.bold))
+                                                .font(.inter(.headline).weight(.bold))
                                                 .foregroundColor(.white)
 
                                             Text(video.projectName)
-                                                .font(.subheadline)
+                                                .font(.inter(.subheadline))
                                                 .foregroundColor(.white.opacity(0.68))
                                         }
                                     }
@@ -2357,7 +2357,7 @@ private struct VideoReelViewer: View {
 
                             VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingDense) {
                                 Text(video.projectName.uppercased())
-                                    .font(.caption2.weight(.semibold))
+                                    .font(.inter(.caption2).weight(.semibold))
                                     .foregroundColor(.white.opacity(0.68))
 
                                 Text(video.title)
@@ -2367,7 +2367,7 @@ private struct VideoReelViewer: View {
 
                                 if !video.notes.isEmpty {
                                     Text(video.notes)
-                                        .font(.caption)
+                                        .font(.inter(.caption))
                                         .foregroundColor(.white.opacity(0.72))
                                         .lineLimit(3)
                                 }
@@ -2430,7 +2430,7 @@ private struct VideoReelViewer: View {
                 HStack(alignment: .top) {
                     VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingTick) {
                         Text(AppLocalized.text("videohub.reel.brand_title", fallback: "Skydown Entertainment"))
-                            .font(.subheadline.weight(.semibold))
+                            .font(.inter(.subheadline).weight(.semibold))
                             .foregroundColor(.white.opacity(0.92))
 
                         Text(
@@ -2440,12 +2440,12 @@ private struct VideoReelViewer: View {
                                 videos.count
                             )
                         )
-                            .font(.caption.weight(.semibold))
+                            .font(.inter(.caption).weight(.semibold))
                             .foregroundColor(.white.opacity(0.70))
 
                         if videos.count > 1 {
                             Text(AppLocalized.text("videohub.reel.swipe_hint", fallback: "Vertikal durch alle Clips wischen."))
-                                .font(.caption.weight(.medium))
+                                .font(.inter(.caption).weight(.medium))
                                 .foregroundColor(.white.opacity(0.58))
                         }
                     }
@@ -2474,7 +2474,7 @@ private struct VideoReelViewer: View {
                             scale: 0.78
                         )
                         Text(AppLocalized.text("videohub.reel.preparing", fallback: "Clip wird vorbereitet…"))
-                            .font(.caption.weight(.semibold))
+                            .font(.inter(.caption).weight(.semibold))
                             .foregroundColor(.white.opacity(0.86))
                     }
                     .padding(.horizontal, SkydownLayout.cardPadding)
@@ -2599,11 +2599,11 @@ struct VideoEquipmentCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingRelaxed) {
             Text(AppLocalized.text("videohub.equipment.section_title", fallback: "Equipment & Software"))
-                .font(.headline)
+                .font(.inter(.headline))
                 .foregroundColor(AppColors.text(for: colorScheme))
 
             Text(AppLocalized.text("videohub.equipment.section_subtitle", fallback: "Visueller Stack für Aufnahme, Edit und Finish."))
-                .font(.subheadline)
+                .font(.inter(.subheadline))
                 .foregroundColor(AppColors.secondaryText(for: colorScheme))
 
             if items.isEmpty {
@@ -2694,7 +2694,7 @@ struct VideoEquipmentRow: View {
                     .foregroundColor(AppColors.text(for: colorScheme))
 
                 Text(item.detail)
-                    .font(.subheadline)
+                    .font(.inter(.subheadline))
                     .foregroundColor(AppColors.secondaryText(for: colorScheme))
                     .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 3)
                     .fixedSize(horizontal: false, vertical: true)
@@ -2764,12 +2764,12 @@ struct VideoYouTubeRow: View {
         HStack(alignment: .top, spacing: SkydownLayout.stackSpacingCompact) {
             VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingNano) {
                 Text(item.title)
-                    .font(.subheadline.weight(.bold))
+                    .font(.inter(.subheadline).weight(.bold))
                     .foregroundColor(AppColors.text(for: colorScheme))
 
                 if !item.subtitle.isEmpty {
                     Text(item.subtitle)
-                        .font(.subheadline)
+                        .font(.inter(.subheadline))
                         .foregroundColor(AppColors.secondaryText(for: colorScheme))
                 }
             }
@@ -2802,20 +2802,20 @@ struct VideoPublicConfigEditorCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingComfortable) {
             Text(AppLocalized.text("videohub.editor.title", fallback: "Videography-Editor"))
-                .font(.headline)
+                .font(.inter(.headline))
                 .foregroundColor(AppColors.text(for: colorScheme))
 
             Text(AppLocalized.text("videohub.editor.intro", fallback: "Owner und Video-Admins verwalten hier Equipment und empfohlene Kollaborationen. Bilder sind picker-first und werden mit Live-Vorschau angewendet."))
-                .font(.subheadline)
+                .font(.inter(.subheadline))
                 .foregroundColor(AppColors.secondaryText(for: colorScheme))
 
             Text(AppLocalized.text("videohub.editor.save_hint", fallback: "Du kannst Einträge hinzufügen, ersetzen oder entfernen. Öffentliche Daten gehen erst nach dem Speichern live."))
-                .font(.footnote.weight(.medium))
+                .font(.inter(.footnote).weight(.medium))
                 .foregroundColor(AppColors.secondaryText(for: colorScheme))
 
             VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingCompact) {
                 Text(AppLocalized.text("videohub.editor.equipment_heading", fallback: "Equipment"))
-                    .font(.subheadline.weight(.semibold))
+                    .font(.inter(.subheadline).weight(.semibold))
                     .foregroundColor(AppColors.text(for: colorScheme))
 
                 ForEach(Array(viewModel.publicConfig.equipmentItems.enumerated()), id: \.element.id) { _, item in
@@ -2854,7 +2854,7 @@ struct VideoPublicConfigEditorCard: View {
                             accent: AppColors.error(for: colorScheme),
                             colorScheme: colorScheme,
                             role: .muted,
-                            font: .caption.weight(.semibold),
+                            font: .inter(.caption).weight(.semibold),
                             cornerRadius: SkydownLayout.denseRadius,
                             verticalPadding: 8,
                             expandToFullWidth: true,
@@ -2872,7 +2872,7 @@ struct VideoPublicConfigEditorCard: View {
                     accent: AppColors.accent(for: colorScheme),
                     colorScheme: colorScheme,
                     role: .muted,
-                    font: .subheadline.weight(.semibold),
+                    font: .inter(.subheadline).weight(.semibold),
                     cornerRadius: SkydownLayout.denseRadius,
                     verticalPadding: 10,
                     action: { viewModel.addEquipmentItem() }
@@ -2881,7 +2881,7 @@ struct VideoPublicConfigEditorCard: View {
 
             VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingCompact) {
                 Text(AppLocalized.text("videohub.editor.collabs_heading", fallback: "Empfohlene Kollaborationen"))
-                    .font(.subheadline.weight(.semibold))
+                    .font(.inter(.subheadline).weight(.semibold))
                     .foregroundColor(AppColors.text(for: colorScheme))
 
                 ForEach(Array(viewModel.publicConfig.collaborationItems.enumerated()), id: \.element.id) { _, item in
@@ -2965,7 +2965,7 @@ struct VideoPublicConfigEditorCard: View {
                             accent: AppColors.error(for: colorScheme),
                             colorScheme: colorScheme,
                             role: .muted,
-                            font: .caption.weight(.semibold),
+                            font: .inter(.caption).weight(.semibold),
                             cornerRadius: SkydownLayout.denseRadius,
                             verticalPadding: 8,
                             expandToFullWidth: true,
@@ -2983,7 +2983,7 @@ struct VideoPublicConfigEditorCard: View {
                     accent: AppColors.accentMystic(for: colorScheme),
                     colorScheme: colorScheme,
                     role: .muted,
-                    font: .subheadline.weight(.semibold),
+                    font: .inter(.subheadline).weight(.semibold),
                     cornerRadius: SkydownLayout.denseRadius,
                     verticalPadding: 10,
                     action: { viewModel.addCollaborationItem() }
@@ -2997,7 +2997,7 @@ struct VideoPublicConfigEditorCard: View {
                 colorScheme: colorScheme,
                 isEnabled: !viewModel.isSavingPublicConfig,
                 isLoading: viewModel.isSavingPublicConfig,
-                font: .headline,
+                font: .inter(.headline),
                 cornerRadius: SkydownLayout.denseRadius,
                 verticalPadding: 14,
                 action: {
@@ -3151,12 +3151,12 @@ struct SkydownSelectedVideoRow: View {
 
             VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingNano) {
                 Text(file.fileName)
-                    .font(.subheadline.weight(.semibold))
+                    .font(.inter(.subheadline).weight(.semibold))
                     .foregroundColor(AppColors.text(for: colorScheme))
                     .lineLimit(1)
 
                 Text(ByteCountFormatter.string(fromByteCount: file.fileSizeInBytes, countStyle: .file))
-                    .font(.caption)
+                    .font(.inter(.caption))
                     .foregroundColor(AppColors.secondaryText(for: colorScheme))
             }
 
@@ -3278,12 +3278,12 @@ struct SkydownOriginalVideoDestinationView: View {
 
                         VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingCompact) {
                             Text(title)
-                                .font(.headline.weight(.bold))
+                                .font(.inter(.headline).weight(.bold))
                                 .foregroundColor(.white)
                                 .lineLimit(2)
 
                             Text(AppLocalized.text("videohub.original.inline_hint", fallback: "In-app playback. Close returns you right away."))
-                                .font(.subheadline)
+                                .font(.inter(.subheadline))
                                 .foregroundColor(.white.opacity(0.76))
 
                             HStack(spacing: SkydownLayout.stackSpacingPill) {
@@ -3391,7 +3391,7 @@ struct SkydownOriginalVideoDestinationView: View {
                                 accent: AppColors.accent(for: colorScheme),
                                 colorScheme: colorScheme,
                                 role: .muted,
-                                font: .subheadline.weight(.semibold),
+                                font: .inter(.subheadline).weight(.semibold),
                                 cornerRadius: SkydownLayout.denseRadius,
                                 verticalPadding: 8,
                                 expandToFullWidth: false,
@@ -3543,7 +3543,7 @@ private struct SkydownViewerToolbarButton: View {
             colorScheme: .dark,
             role: isPrimary ? .primary : .muted,
             isEnabled: isEnabled,
-            font: .footnote.weight(.semibold),
+            font: .inter(.footnote).weight(.semibold),
             cornerRadius: SkydownLayout.denseRadius,
             verticalPadding: 12,
             expandToFullWidth: true,
@@ -3583,12 +3583,12 @@ struct SkydownManagedBrowserView: View {
 
                 VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingCompact) {
                     Text(title.isEmpty ? AppLocalized.text("videohub.original_title", fallback: "Original") : title)
-                        .font(.headline.weight(.bold))
+                        .font(.inter(.headline).weight(.bold))
                         .foregroundColor(.white)
                         .lineLimit(2)
 
                     Text(AppLocalized.text("videohub.viewer.web_hint", fallback: "Web view with visible actions for back, forward, external, and close."))
-                        .font(.subheadline)
+                        .font(.inter(.subheadline))
                         .foregroundColor(.white.opacity(0.76))
 
                     HStack(spacing: SkydownLayout.stackSpacingPill) {

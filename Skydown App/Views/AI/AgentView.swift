@@ -173,10 +173,10 @@ struct AgentView: View {
                                 .foregroundColor(AppColors.accentHighlight(for: colorScheme))
                             VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingHairline) {
                                 Text(taskTitle)
-                                    .font(.subheadline.weight(.bold))
+                                    .font(.inter(.subheadline).weight(.bold))
                                     .foregroundColor(primaryTextColor)
                                 Text(taskHint)
-                                    .font(.caption2)
+                                    .font(.inter(.caption2))
                                     .foregroundColor(secondaryTextColor)
                                     .lineLimit(1)
                             }
@@ -241,7 +241,7 @@ struct AgentView: View {
                             accent: AppColors.accentMystic(for: colorScheme),
                             colorScheme: colorScheme,
                             role: .muted,
-                            font: .subheadline.weight(.semibold),
+                            font: .inter(.subheadline).weight(.semibold),
                             cornerRadius: SkydownLayout.denseRadius,
                             verticalPadding: 8,
                             expandToFullWidth: false,
@@ -275,10 +275,10 @@ struct AgentView: View {
                                 .foregroundColor(AppColors.accentMystic(for: colorScheme))
                             VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingHairline) {
                                 Text(noteTitle)
-                                    .font(.subheadline.weight(.bold))
+                                    .font(.inter(.subheadline).weight(.bold))
                                     .foregroundColor(primaryTextColor)
                                 Text(noteHint)
-                                    .font(.caption2)
+                                    .font(.inter(.caption2))
                                     .foregroundColor(secondaryTextColor)
                                     .lineLimit(1)
                             }
@@ -335,7 +335,7 @@ struct AgentView: View {
                             accent: AppColors.accentMystic(for: colorScheme),
                             colorScheme: colorScheme,
                             role: .muted,
-                            font: .subheadline.weight(.semibold),
+                            font: .inter(.subheadline).weight(.semibold),
                             cornerRadius: SkydownLayout.denseRadius,
                             verticalPadding: 8,
                             expandToFullWidth: false,
@@ -832,13 +832,13 @@ private struct AgentPlanPreviewCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingMicro) {
             Text(AppLocalized.text("ai.membership.plans.title_short", fallback: "AI-Mitgliedschaft"))
-                .font(.caption2.weight(.bold))
+                .font(.inter(.caption2).weight(.bold))
                 .foregroundColor(AppColors.accentMystic(for: colorScheme))
             Text(AppLocalized.text("ai.membership.plans.tiers", fallback: "Free, Pro, Creator"))
-                .font(.subheadline.weight(.bold))
+                .font(.inter(.subheadline).weight(.bold))
                 .foregroundColor(AppColors.text(for: colorScheme))
             Text(AppLocalized.text("agent.membership.caption", fallback: "Creator schaltet Workflows und Premium-Output frei."))
-                .font(.caption.weight(.semibold))
+                .font(.inter(.caption).weight(.semibold))
                 .foregroundColor(AppColors.secondaryText(for: colorScheme))
         }
         .padding(12)
@@ -864,11 +864,11 @@ private struct AgentRevenueUsageCard: View {
         VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingMicro) {
             HStack {
                 Text("\(AppLocalized.text("ai.membership.current_plan", fallback: "Plan")): \(usage.planTitle)")
-                    .font(.caption.weight(.bold))
+                    .font(.inter(.caption).weight(.bold))
                     .foregroundColor(AppColors.accentHighlight(for: colorScheme))
                 Spacer()
                 Text("\(usage.remaining)/\(usage.limit) \(AppLocalized.text("ai.membership.open", fallback: "offen"))")
-                    .font(.caption2.weight(.bold))
+                    .font(.inter(.caption2).weight(.bold))
                     .foregroundColor(AppColors.secondaryText(for: colorScheme))
             }
             SkydownPremiumLinearProgress(
@@ -882,7 +882,7 @@ private struct AgentRevenueUsageCard: View {
                         ? AppLocalized.text("agent.usage.warning.critical", fallback: "Du bist nah am Limit. Ein Upgrade hält Workflows stabil.")
                         : AppLocalized.text("agent.usage.warning.high", fallback: "Hohe Auslastung erkannt. Alles bleibt stabil, wird aber beobachtet.")
                 )
-                    .font(.caption.weight(.semibold))
+                    .font(.inter(.caption).weight(.semibold))
                     .foregroundColor(AppColors.secondaryText(for: colorScheme))
             }
             if !usage.userFacingReason.isEmpty {
@@ -896,12 +896,12 @@ private struct AgentRevenueUsageCard: View {
             }
             if !usage.suggestedUpgrade.isEmpty {
                 Text("\(AppLocalized.text("ai.membership.next_step", fallback: "Naechster Schritt")): \(usage.suggestedUpgrade.uppercased())")
-                    .font(.caption2.weight(.bold))
+                    .font(.inter(.caption2).weight(.bold))
                     .foregroundColor(AppColors.accentHighlight(for: colorScheme))
             }
             if !usage.resetHint.isEmpty {
                 Text(usage.resetHint)
-                    .font(.caption2)
+                    .font(.inter(.caption2))
                     .foregroundColor(AppColors.secondaryText(for: colorScheme))
             }
         }
@@ -934,11 +934,11 @@ private struct AgentEmptyStateHeader: View {
                         fallback: "The agent also continues the thread per account so briefings and to-dos stay connected."
                     )
                 )
-                    .font(.footnote.weight(.semibold))
+                    .font(.inter(.footnote).weight(.semibold))
                     .foregroundColor(AppColors.accentMystic(for: colorScheme).opacity(0.9))
 
                 Text(AppLocalized.text("agent.empty.first_step", fallback: "Type below or pick a quick prompt. The agent keeps the run structured."))
-                    .font(.subheadline.weight(.semibold))
+                    .font(.inter(.subheadline).weight(.semibold))
                     .foregroundColor(AppColors.accentMystic(for: colorScheme))
             }
         }
@@ -952,7 +952,7 @@ private struct AgentStatusChip: View {
 
     var body: some View {
         Text(text)
-            .font(.caption2.weight(.black))
+            .font(.inter(.caption2).weight(.black))
             .foregroundColor(accent)
             .fixedSize(horizontal: false, vertical: true)
             .multilineTextAlignment(.center)
@@ -996,15 +996,15 @@ private struct AgentTheaterPhaseStrip: View {
     var body: some View {
         HStack(spacing: 8) {
             Text(stageTitle.uppercased())
-                .font(.caption2.weight(.black))
+                .font(.inter(.caption2).weight(.black))
                 .foregroundColor(accent)
 
             Text("•")
-                .font(.caption2.weight(.bold))
+                .font(.inter(.caption2).weight(.bold))
                 .foregroundColor(AppColors.secondaryText(for: colorScheme).opacity(0.55))
 
             Text(stageDetail)
-                .font(.caption2.weight(.semibold))
+                .font(.inter(.caption2).weight(.semibold))
                 .fixedSize(horizontal: false, vertical: true)
                 .foregroundColor(AppColors.secondaryText(for: colorScheme))
         }
@@ -1043,16 +1043,16 @@ private struct AgentProductivityDockCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingPill) {
             Text(AppLocalized.text("agent.productivity.header", fallback: "Produktivitätsbereiche"))
-                .font(.subheadline.weight(.bold))
+                .font(.inter(.subheadline).weight(.bold))
                 .foregroundColor(AppColors.text(for: colorScheme))
 
             HStack(spacing: SkydownLayout.stackSpacingMicro) {
                 Button(action: onOpenTasks) {
                     VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingHairline) {
                         Text(AppLocalized.text("tasks.title", fallback: "Aufgaben"))
-                            .font(.caption.weight(.semibold))
+                            .font(.inter(.caption).weight(.semibold))
                         Text(String(openTaskCount))
-                            .font(.title3.weight(.black))
+                            .font(.inter(.title3).weight(.black))
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(10)
@@ -1064,9 +1064,9 @@ private struct AgentProductivityDockCard: View {
                 Button(action: onOpenNotes) {
                     VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingHairline) {
                         Text(AppLocalized.text("notes.title", fallback: "Notizen"))
-                            .font(.caption.weight(.semibold))
+                            .font(.inter(.caption).weight(.semibold))
                         Text(String(noteCount))
-                            .font(.title3.weight(.black))
+                            .font(.inter(.title3).weight(.black))
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(10)
@@ -1092,17 +1092,17 @@ private struct AgentFeatureStatusCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingMicro) {
             Text(AppLocalized.text("agent.feature_status.live_title", fallback: "HEUTE LIVE"))
-                .font(.caption2.weight(.black))
+                .font(.inter(.caption2).weight(.black))
                 .foregroundColor(AppColors.accentMystic(for: colorScheme))
             Text(AppLocalized.text("agent.feature_status.live_body", fallback: "Erinnerungen + Push, Aufgaben + Notizen"))
-                .font(.subheadline.weight(.bold))
+                .font(.inter(.subheadline).weight(.bold))
                 .foregroundColor(AppColors.text(for: colorScheme))
             Text(AppLocalized.text("agent.feature_status.next_title", fallback: "ALS NAECHSTES"))
-                .font(.caption2.weight(.black))
+                .font(.inter(.caption2).weight(.black))
                 .foregroundColor(AppColors.accentHighlight(for: colorScheme))
                 .padding(.top, 2)
             Text(AppLocalized.text("agent.feature_status.next_body", fallback: "Profilspeicher & Follow-ups"))
-                .font(.caption.weight(.semibold))
+                .font(.inter(.caption).weight(.semibold))
                 .foregroundColor(AppColors.secondaryText(for: colorScheme))
         }
         .padding(10)
@@ -1158,7 +1158,7 @@ private struct AgentTaskSectionCard: View {
 
             VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingDense) {
                 Text(AppLocalized.text("tasks.create_with_ai", fallback: "Aufgaben mit AI erstellen"))
-                    .font(.caption2.weight(.semibold))
+                    .font(.inter(.caption2).weight(.semibold))
                     .foregroundColor(AppColors.secondaryText(for: colorScheme))
                 TextField(
                     AppLocalized.text("tasks.input.title_hint", fallback: "Aufgabentitel (z. B. Rechnung senden)"),
@@ -1185,7 +1185,7 @@ private struct AgentTaskSectionCard: View {
                     colorScheme: colorScheme,
                     isEnabled: canAddTask,
                     isLoading: creating,
-                    font: .caption.weight(.semibold),
+                    font: .inter(.caption).weight(.semibold),
                     cornerRadius: SkydownLayout.denseRadius,
                     verticalPadding: 9,
                     action: {
@@ -1206,16 +1206,16 @@ private struct AgentTaskSectionCard: View {
                         }
                     }
                 )
-                if let createError { Text(createError).font(.caption).foregroundStyle(AppColors.error(for: colorScheme)) }
+                if let createError { Text(createError).font(.inter(.caption)).foregroundStyle(AppColors.error(for: colorScheme)) }
             }
 
             if tasks.isEmpty {
                 VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingNano) {
                     Text(AppLocalized.text("tasks.empty", fallback: "Noch keine Aufgaben"))
-                        .font(.footnote.weight(.semibold))
+                        .font(.inter(.footnote).weight(.semibold))
                         .foregroundColor(AppColors.secondaryText(for: colorScheme))
                     Text(AppLocalized.text("tasks.create_with_ai", fallback: "Aufgaben mit AI erstellen"))
-                        .font(.caption)
+                        .font(.inter(.caption))
                         .foregroundColor(AppColors.secondaryText(for: colorScheme))
                 }
             } else {
@@ -1227,17 +1227,17 @@ private struct AgentTaskSectionCard: View {
                                     .fill(task.status == .completed ? AppColors.accentMystic(for: colorScheme) : AppColors.accentHighlight(for: colorScheme))
                                     .frame(width: 8, height: 8)
                                 Text(task.title)
-                                    .font(.footnote.weight(.semibold))
+                                    .font(.inter(.footnote).weight(.semibold))
                                     .foregroundColor(AppColors.text(for: colorScheme))
                                 Spacer()
                                 Text(task.priority.localizedLabel.uppercased())
-                                    .font(.caption2.weight(.bold))
+                                    .font(.inter(.caption2).weight(.bold))
                                     .foregroundColor(AppColors.accent(for: colorScheme))
                             }
 
                             if !task.description.isEmpty {
                                 Text(task.description)
-                                    .font(.caption)
+                                    .font(.inter(.caption))
                                     .foregroundColor(AppColors.secondaryText(for: colorScheme))
                                     .lineLimit(2)
                             }
@@ -1245,11 +1245,11 @@ private struct AgentTaskSectionCard: View {
                             HStack(spacing: SkydownLayout.stackSpacingPill) {
                                 if let dueAt = task.dueAt {
                                     Text(Self.dateFormatter.string(from: dueAt))
-                                        .font(.caption2)
+                                        .font(.inter(.caption2))
                                         .foregroundColor(AppColors.secondaryText(for: colorScheme))
                                 }
                                 Text(task.status.rawValue.capitalized)
-                                    .font(.caption2.weight(.bold))
+                                    .font(.inter(.caption2).weight(.bold))
                                     .foregroundColor(task.status == .completed ? AppColors.accentMystic(for: colorScheme) : AppColors.accentHighlight(for: colorScheme))
                             }
                         }
@@ -1343,7 +1343,7 @@ private struct AgentNoteSectionCard: View {
 
             VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingDense) {
                 Text(AppLocalized.text("notes.create_with_ai", fallback: "Notizen mit AI erstellen"))
-                    .font(.caption2.weight(.semibold))
+                    .font(.inter(.caption2).weight(.semibold))
                     .foregroundColor(AppColors.secondaryText(for: colorScheme))
                 TextField(
                     AppLocalized.text("notes.input.title_hint", fallback: "Notiztitel (z. B. Projektideen)"),
@@ -1372,7 +1372,7 @@ private struct AgentNoteSectionCard: View {
                     colorScheme: colorScheme,
                     isEnabled: canAddNote,
                     isLoading: creating,
-                    font: .caption.weight(.semibold),
+                    font: .inter(.caption).weight(.semibold),
                     cornerRadius: SkydownLayout.denseRadius,
                     verticalPadding: 9,
                     action: {
@@ -1393,7 +1393,7 @@ private struct AgentNoteSectionCard: View {
                         }
                     }
                 )
-                if let createError { Text(createError).font(.caption).foregroundStyle(AppColors.error(for: colorScheme)) }
+                if let createError { Text(createError).font(.inter(.caption)).foregroundStyle(AppColors.error(for: colorScheme)) }
             }
 
             TextField(AppLocalized.text("common.search", fallback: "Suchen"), text: $searchText)
@@ -1406,10 +1406,10 @@ private struct AgentNoteSectionCard: View {
             if filteredNotes.isEmpty {
                 VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingNano) {
                     Text(AppLocalized.text("notes.empty", fallback: "Noch keine Notizen"))
-                        .font(.footnote.weight(.semibold))
+                        .font(.inter(.footnote).weight(.semibold))
                         .foregroundColor(AppColors.secondaryText(for: colorScheme))
                     Text(AppLocalized.text("notes.create_with_ai", fallback: "Notizen mit AI erstellen"))
-                        .font(.caption)
+                        .font(.inter(.caption))
                         .foregroundColor(AppColors.secondaryText(for: colorScheme))
                 }
             } else {
@@ -1417,17 +1417,17 @@ private struct AgentNoteSectionCard: View {
                     ForEach(filteredNotes.prefix(10)) { note in
                         VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingSubtle) {
                             Text(note.title)
-                                .font(.footnote.weight(.semibold))
+                                .font(.inter(.footnote).weight(.semibold))
                                 .foregroundColor(AppColors.text(for: colorScheme))
                             if !note.content.isEmpty {
                                 Text(note.content)
-                                    .font(.caption)
+                                    .font(.inter(.caption))
                                     .foregroundColor(AppColors.secondaryText(for: colorScheme))
                                     .lineLimit(2)
                             }
                             if let updatedAt = note.updatedAt ?? note.createdAt {
                                 Text(Self.dateFormatter.string(from: updatedAt))
-                                    .font(.caption2)
+                                    .font(.inter(.caption2))
                                     .foregroundColor(AppColors.secondaryText(for: colorScheme))
                             }
                         }
@@ -1540,7 +1540,7 @@ private struct AgentPromptFab: View {
             role: isWorking ? .muted : .primary,
             isEnabled: !isWorking,
             isLoading: isWorking,
-            font: .subheadline.weight(.black),
+            font: .inter(.subheadline).weight(.black),
             cornerRadius: SkydownLayout.sheetHeroRadius,
             verticalPadding: 16,
             expandToFullWidth: false,
@@ -1600,7 +1600,7 @@ private struct AgentThreadFollowUpBar: View {
             .focused($isFocused)
             .submitLabel(.send)
             .onSubmit(submit)
-            .font(.subheadline.weight(.medium))
+            .font(.inter(.subheadline).weight(.medium))
             .foregroundColor(AppColors.text(for: colorScheme))
             .padding(.horizontal, 12)
             .padding(.vertical, 10)
@@ -1745,7 +1745,7 @@ private struct AgentPromptComposerSheet: View {
     private var agentSettingsDropdownRows: some View {
         HStack(alignment: .center) {
             Text(AppLocalized.text("agent.settings.mode", fallback: "Modus"))
-                .font(.subheadline)
+                .font(.inter(.subheadline))
                 .foregroundColor(AppColors.secondaryText(for: colorScheme))
             Spacer(minLength: 12)
             Picker(AppLocalized.text("agent.picker.mode", fallback: "Modus"), selection: $selectedMode) {
@@ -1767,7 +1767,7 @@ private struct AgentPromptComposerSheet: View {
             if canUseGlobalOwnerAutomationFlow {
                 HStack(alignment: .center) {
                     Text(AppLocalized.text("agent.settings.scope", fallback: "Bereich"))
-                        .font(.subheadline)
+                        .font(.inter(.subheadline))
                         .foregroundColor(AppColors.secondaryText(for: colorScheme))
                     Spacer(minLength: 12)
                     Picker(AppLocalized.text("agent.picker.scope", fallback: "Bereich"), selection: $selectedAutomationScope) {
@@ -1792,7 +1792,7 @@ private struct AgentPromptComposerSheet: View {
                         ? AppLocalized.text("agent.automation.workflow", fallback: "Workflow")
                         : AppLocalized.text("agent.automation.workflow.personal", fallback: "Persönlicher Workflow")
                 )
-                    .font(.subheadline)
+                    .font(.inter(.subheadline))
                     .foregroundColor(AppColors.text(for: colorScheme))
             }
             .tint(agentAccent)
@@ -1862,7 +1862,7 @@ private struct AgentPromptComposerSheet: View {
                             .onSubmit {
                                 submitPromptIfPossible()
                             }
-                            .font(.body)
+                            .font(.inter(.body))
                             .foregroundColor(AppColors.text(for: colorScheme))
                     }
                 }
@@ -1894,7 +1894,7 @@ private struct AgentPromptComposerSheet: View {
                                         attachments.count
                                     )
                             )
-                                .font(.subheadline.weight(.medium))
+                                .font(.inter(.subheadline).weight(.medium))
                                 .foregroundColor(AppColors.secondaryText(for: colorScheme))
                         }
 
@@ -1911,7 +1911,7 @@ private struct AgentPromptComposerSheet: View {
                                                 .font(.subheadline.weight(.semibold))
                                                 .foregroundColor(agentAccent)
                                             Text(attachment.name)
-                                                .font(.subheadline.weight(.semibold))
+                                                .font(.inter(.subheadline).weight(.semibold))
                                                 .foregroundColor(AppColors.text(for: colorScheme))
                                                 .lineLimit(1)
                                             Spacer(minLength: 0)
@@ -1965,7 +1965,7 @@ private struct AgentPromptComposerSheet: View {
                             Button(AppLocalized.text("agent.social.reset", fallback: "Reset")) {
                                 onResetSocialSetup()
                             }
-                            .font(.caption.weight(.semibold))
+                            .font(.inter(.caption).weight(.semibold))
                         }
                         PremiumPromptCard(colorScheme: colorScheme) {
                             Text(
@@ -1974,7 +1974,7 @@ private struct AgentPromptComposerSheet: View {
                                     fallback: "Only enabled channels are included. Instagram/TikTok/YouTube/Meta use handles. Spotify uses a reference (URI, artist URL, artist ID, or search text)."
                                 )
                             )
-                            .font(.caption)
+                            .font(.inter(.caption))
                             .foregroundColor(AppColors.secondaryText(for: colorScheme))
 
                             Text(
@@ -1983,7 +1983,7 @@ private struct AgentPromptComposerSheet: View {
                                     fallback: "Current provider status"
                                 )
                             )
-                            .font(.caption.weight(.semibold))
+                            .font(.inter(.caption).weight(.semibold))
                             .foregroundColor(AppColors.text(for: colorScheme).opacity(0.82))
 
                             Text(
@@ -1992,7 +1992,7 @@ private struct AgentPromptComposerSheet: View {
                                     fallback: "YouTube/TikTok can load public live data. Spotify works without Premium for public metadata. Instagram/Facebook need a valid long-lived Meta token/Page token."
                                 )
                             )
-                            .font(.caption)
+                            .font(.inter(.caption))
                             .foregroundColor(AppColors.secondaryText(for: colorScheme))
 
                             Text(
@@ -2001,7 +2001,7 @@ private struct AgentPromptComposerSheet: View {
                                     fallback: "No estimated metrics: missing reach, impressions, followers, or insights are marked unavailable instead of invented."
                                 )
                             )
-                            .font(.caption)
+                            .font(.inter(.caption))
                             .foregroundColor(agentAccent.opacity(0.9))
 
                             ScrollView(.horizontal, showsIndicators: false) {
@@ -2036,7 +2036,7 @@ private struct AgentPromptComposerSheet: View {
 
                             Toggle(isOn: $socialInstagramEnabled) {
                                 Text(AppLocalized.text("agent.platform.instagram", fallback: "Instagram"))
-                                    .font(.subheadline.weight(.semibold))
+                                    .font(.inter(.subheadline).weight(.semibold))
                             }
                             .toggleStyle(SkydownPremiumToggleStyle(colorScheme: colorScheme, accent: agentAccent))
                             if socialInstagramEnabled {
@@ -2052,7 +2052,7 @@ private struct AgentPromptComposerSheet: View {
 
                             Toggle(isOn: $socialTiktokEnabled) {
                                 Text(AppLocalized.text("agent.platform.tiktok", fallback: "TikTok"))
-                                    .font(.subheadline.weight(.semibold))
+                                    .font(.inter(.subheadline).weight(.semibold))
                             }
                             .toggleStyle(SkydownPremiumToggleStyle(colorScheme: colorScheme, accent: agentAccent))
                             if socialTiktokEnabled {
@@ -2068,7 +2068,7 @@ private struct AgentPromptComposerSheet: View {
 
                             Toggle(isOn: $socialYoutubeEnabled) {
                                 Text(AppLocalized.text("agent.platform.youtube", fallback: "YouTube"))
-                                    .font(.subheadline.weight(.semibold))
+                                    .font(.inter(.subheadline).weight(.semibold))
                             }
                             .toggleStyle(SkydownPremiumToggleStyle(colorScheme: colorScheme, accent: agentAccent))
                             if socialYoutubeEnabled {
@@ -2084,7 +2084,7 @@ private struct AgentPromptComposerSheet: View {
 
                             Toggle(isOn: $socialFacebookEnabled) {
                                 Text(AppLocalized.text("agent.platform.facebook_meta", fallback: "Facebook / Meta"))
-                                    .font(.subheadline.weight(.semibold))
+                                    .font(.inter(.subheadline).weight(.semibold))
                             }
                             .toggleStyle(SkydownPremiumToggleStyle(colorScheme: colorScheme, accent: agentAccent))
                             if socialFacebookEnabled {
@@ -2100,7 +2100,7 @@ private struct AgentPromptComposerSheet: View {
 
                             Toggle(isOn: $socialSpotifyEnabled) {
                                 Text(AppLocalized.text("agent.platform.spotify", fallback: "Spotify"))
-                                    .font(.subheadline.weight(.semibold))
+                                    .font(.inter(.subheadline).weight(.semibold))
                             }
                             .toggleStyle(SkydownPremiumToggleStyle(colorScheme: colorScheme, accent: agentAccent))
                             if socialSpotifyEnabled {
@@ -2116,7 +2116,7 @@ private struct AgentPromptComposerSheet: View {
                                         fallback: "No Spotify Premium required for public metadata. Paste artist URL, URI, ID, or exact search text."
                                     )
                                 )
-                                .font(.caption2)
+                                .font(.inter(.caption2))
                                 .foregroundColor(AppColors.secondaryText(for: colorScheme))
                             }
                         }
@@ -2138,7 +2138,7 @@ private struct AgentPromptComposerSheet: View {
 
                     if let hint = workflowSocialBlockedHint {
                         Text(hint)
-                            .font(.caption2)
+                            .font(.inter(.caption2))
                             .foregroundColor(AppColors.secondaryText(for: colorScheme).opacity(0.92))
                     }
                 }
@@ -2197,7 +2197,7 @@ private struct AgentQuickPromptCard: View {
                     )
 
                     Text(AppLocalized.text("agent.quick_starts", fallback: "Quick starts"))
-                        .font(.subheadline.weight(.bold))
+                        .font(.inter(.subheadline).weight(.bold))
                         .foregroundColor(AppColors.text(for: colorScheme))
                 }
             }
@@ -2339,7 +2339,7 @@ private struct AgentMessageBubble: View {
                         ? AppLocalized.text("agent.bubble.user", fallback: "You")
                         : AppLocalized.text("agent.bubble.assistant", fallback: "Skydown Agent")
                 )
-                    .font(.caption.weight(.bold))
+                    .font(.inter(.caption).weight(.bold))
                     .foregroundColor(isUser ? AppColors.accent(for: colorScheme) : AppColors.accentMystic(for: colorScheme))
 
                 if replyActivity.isPlaceholder {
@@ -2349,7 +2349,7 @@ private struct AgentMessageBubble: View {
                 } else {
                     if !isUser && message.resultType == .error {
                         Label("Abschluss nicht bestätigt", systemImage: "exclamationmark.triangle")
-                            .font(.subheadline.weight(.semibold)).foregroundStyle(AppColors.error(for: colorScheme))
+                            .font(.inter(.subheadline).weight(.semibold)).foregroundStyle(AppColors.error(for: colorScheme))
                             .accessibilityAddTraits(.isHeader)
                     }
                     if !isUser, let workflowSummary = message.workflowSummary {
@@ -2368,7 +2368,7 @@ private struct AgentMessageBubble: View {
                                 linkColor: isUser ? AppColors.accent(for: colorScheme) : AppColors.accentMystic(for: colorScheme)
                             )
                         )
-                        .font(.body)
+                        .font(.inter(.body))
                     }
 
                     if replyActivity == .partial {
@@ -2397,7 +2397,7 @@ private struct AgentMessageBubble: View {
                                     fallback: "Ready to take this further?"
                                 )
                             )
-                            .font(.caption)
+                            .font(.inter(.caption))
                             .foregroundColor(AppColors.secondaryText(for: colorScheme).opacity(0.95))
                             .padding(.top, 12)
 
@@ -2407,7 +2407,7 @@ private struct AgentMessageBubble: View {
                                     fallback: "Continue in"
                                 )
                             )
-                            .font(.caption.weight(.semibold))
+                            .font(.inter(.caption).weight(.semibold))
                             .foregroundColor(AppColors.accentMystic(for: colorScheme).opacity(0.92))
                             .padding(.top, 6)
 
@@ -2418,7 +2418,7 @@ private struct AgentMessageBubble: View {
                                             onContinueInMode(mode)
                                         } label: {
                                             Text(mode.title)
-                                                .font(.caption.weight(.semibold))
+                                                .font(.inter(.caption).weight(.semibold))
                                                 .padding(.horizontal, 10)
                                                 .padding(.vertical, 6)
                                         }
@@ -2450,7 +2450,7 @@ private struct AgentMessageBubble: View {
                                         : AppLocalized.text("agent.bubble.copy", fallback: "Copy")
                                 )
                             }
-                            .font(.caption.weight(.semibold))
+                            .font(.inter(.caption).weight(.semibold))
                             .foregroundColor(AppColors.accentMystic(for: colorScheme))
 
                             Button {
@@ -2458,7 +2458,7 @@ private struct AgentMessageBubble: View {
                             } label: {
                                 Text(AppLocalized.text("agent.bubble.share", fallback: "Share"))
                             }
-                            .font(.caption.weight(.semibold))
+                            .font(.inter(.caption).weight(.semibold))
                             .foregroundColor(AppColors.accent(for: colorScheme))
 
                             if let target = homeOpenTarget {
@@ -2467,7 +2467,7 @@ private struct AgentMessageBubble: View {
                                 } label: {
                                     Text(AppLocalized.text("agent.bubble.open_in_home", fallback: "Open in Home"))
                                 }
-                                .font(.caption.weight(.semibold))
+                                .font(.inter(.caption).weight(.semibold))
                                 .foregroundColor(AppColors.accentHighlight(for: colorScheme))
                             }
                         }
@@ -2569,12 +2569,12 @@ private struct AgentResultCard<Content: View>: View {
 
                 VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingHairline) {
                     Text(title)
-                        .font(.caption.weight(.bold))
+                        .font(.inter(.caption).weight(.bold))
                         .foregroundColor(AppColors.text(for: colorScheme))
                         .lineLimit(2)
                     if !subtitle.isEmpty {
                         Text(subtitle)
-                            .font(.caption2.weight(.semibold))
+                            .font(.inter(.caption2).weight(.semibold))
                             .foregroundColor(AppColors.secondaryText(for: colorScheme))
                             .lineLimit(1)
                     }
@@ -2757,7 +2757,7 @@ private struct AgentOpenResultButton: View {
                 }
             } else {
                 Text(title)
-                    .font(.caption.weight(.bold))
+                    .font(.inter(.caption).weight(.bold))
                     .foregroundColor(AppColors.secondaryText(for: colorScheme))
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 10)
@@ -2827,7 +2827,7 @@ private struct AgentTableRow: View {
         HStack(spacing: SkydownLayout.stackSpacingNone) {
             ForEach(Array(cells.enumerated()), id: \.offset) { _, cell in
                 Text(cell.isEmpty ? "-" : cell)
-                    .font(isHeader ? .caption.weight(.black) : .caption.weight(.semibold))
+                    .font(isHeader ? .inter(.caption).weight(.black) : .inter(.caption).weight(.semibold))
                     .foregroundColor(AppColors.text(for: colorScheme))
                     .lineLimit(2)
                     .frame(width: 118, alignment: .leading)
@@ -2945,7 +2945,7 @@ private struct AgentFallbackResultText: View {
 
     var body: some View {
         Text(displayText)
-            .font(.subheadline)
+            .font(.inter(.subheadline))
             .foregroundColor(AppColors.text(for: colorScheme))
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(10)
@@ -3042,13 +3042,13 @@ private struct AgentWorkflowResultCard: View {
                     .font(.caption.weight(.bold))
                     .foregroundColor(isError ? AppColors.error(for: colorScheme) : AppColors.accentMystic(for: colorScheme))
                 Text(summary.workflowName)
-                    .font(.caption.weight(.bold))
+                    .font(.inter(.caption).weight(.bold))
                     .foregroundColor(AppColors.text(for: colorScheme))
                 Spacer(minLength: 0)
             }
 
             Text(summary.statusText)
-                .font(.caption)
+                .font(.inter(.caption))
                 .foregroundColor(AppColors.secondaryText(for: colorScheme))
 
             if let progress = summary.progressPercent {
@@ -3069,7 +3069,7 @@ private struct AgentWorkflowResultCard: View {
                             progress
                         )
                     )
-                        .font(.caption2.weight(.semibold))
+                        .font(.inter(.caption2).weight(.semibold))
                         .foregroundColor(AppColors.secondaryText(for: colorScheme))
                 }
             }
@@ -3081,7 +3081,7 @@ private struct AgentWorkflowResultCard: View {
                         summary.step
                     )
                 )
-                    .font(.caption2)
+                    .font(.inter(.caption2))
                     .foregroundColor(AppColors.secondaryText(for: colorScheme))
             }
 
@@ -3092,13 +3092,13 @@ private struct AgentWorkflowResultCard: View {
                         String(eta)
                     )
                 )
-                    .font(.caption2)
+                    .font(.inter(.caption2))
                     .foregroundColor(AppColors.secondaryText(for: colorScheme))
             }
 
             if !summary.details.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                 Text(summary.details)
-                    .font(.caption2)
+                    .font(.inter(.caption2))
                     .foregroundColor(AppColors.secondaryText(for: colorScheme))
                     .lineLimit(3)
             }
@@ -3110,7 +3110,7 @@ private struct AgentWorkflowResultCard: View {
                         summary.schemaVersion
                     )
                 )
-                    .font(.caption2)
+                    .font(.inter(.caption2))
                     .foregroundColor(AppColors.secondaryText(for: colorScheme))
                     .textSelection(.enabled)
             }
@@ -3122,7 +3122,7 @@ private struct AgentWorkflowResultCard: View {
                         runID
                     )
                 )
-                    .font(.caption2)
+                    .font(.inter(.caption2))
                     .foregroundColor(AppColors.secondaryText(for: colorScheme))
                     .textSelection(.enabled)
             }

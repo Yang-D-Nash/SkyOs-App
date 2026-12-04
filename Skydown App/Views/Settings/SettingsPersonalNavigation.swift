@@ -59,7 +59,7 @@ struct SettingsPersonalNavigation: View {
             Button { selection = area } label: {
                 VStack(spacing: 6) {
                     Image(systemName: area.symbol).font(.system(size: 20)).accessibilityHidden(true)
-                    Text(area.title).font(.caption.weight(isSelected ? .semibold : .regular))
+                    Text(area.title).font(.inter(.caption).weight(isSelected ? .semibold : .regular))
                         .lineLimit(typeSize.isAccessibilitySize ? nil : 1).minimumScaleFactor(0.75)
                     ZStack {
                         Capsule().fill(.clear).frame(width: 18, height: 3)

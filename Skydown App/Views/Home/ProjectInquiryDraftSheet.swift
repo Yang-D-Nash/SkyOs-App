@@ -128,10 +128,10 @@ struct ProjectInquiryDraftSheet: View {
                 .autocorrectionDisabled(key == "email")
                 .accessibilityIdentifier("project.draft.field.\(key)")
             Text(String(format: copy("field_count", "%d of %d text units"), count, limit))
-                .font(.caption).foregroundStyle(tooLong ? Color.red : Color.secondary)
+                .font(.inter(.caption)).foregroundStyle(tooLong ? Color.red : Color.secondary)
             if tooLong {
                 Text(copy("field_too_long", "This field exceeds its limit. Please shorten it; no text is removed automatically."))
-                    .font(.caption).foregroundStyle(.red)
+                    .font(.inter(.caption)).foregroundStyle(.red)
             }
         }
     }

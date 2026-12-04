@@ -16,24 +16,24 @@ struct OwnerHubView: View {
                     message: AppLocalized.text("owner.hub.subtitle", fallback: "Health, growth, quality, and release at a glance."),
                     world: .administration, role: .workspace) {
                     Label("Öffnen ist noch keine Systemänderung", systemImage: "lock.shield")
-                        .font(.caption)
+                        .font(.inter(.caption))
                         .foregroundStyle(AppColors.secondaryText(for: colorScheme))
                         .fixedSize(horizontal: false, vertical: true)
                 }
 
                 VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingPill) {
                     Text(AppLocalized.text("owner.hub.briefing.title", fallback: "Daily briefing"))
-                        .font(.headline)
+                        .font(.inter(.headline))
                         .foregroundColor(AppColors.text(for: colorScheme))
                         .accessibilityIdentifier("owner.hub.briefing.title")
                     Text(AppLocalized.text("owner.hub.briefing.body", fallback: "Opens AI → Agent with a structured briefing in the draft. Tap compose to send, refine the reply, then capture follow-ups in Tasks or Notes from the productivity dock—or reminders from Home."))
-                        .font(.footnote)
+                        .font(.inter(.footnote))
                         .foregroundColor(AppColors.secondaryText(for: colorScheme))
                     Label("Öffnet nur einen Entwurf. Erst dein Senden startet die Anfrage und kann Kontingent verbrauchen.", systemImage: "square.and.pencil")
-                        .font(.footnote).foregroundStyle(.secondary)
+                        .font(.inter(.footnote)).foregroundStyle(.secondary)
                     if onOpenAgentWithPrompt == nil {
                         Text("Der Agent-Einstieg ist für diesen Zugang gerade nicht verfügbar. Die Übersicht ändert keine Freigaben.")
-                            .font(.footnote).foregroundStyle(AppColors.secondaryText(for: colorScheme))
+                            .font(.inter(.footnote)).foregroundStyle(AppColors.secondaryText(for: colorScheme))
                     }
                     Divider()
                     SkydownBrandActionButton(
@@ -42,7 +42,7 @@ struct OwnerHubView: View {
                         accent: AppColors.accentMystic(for: colorScheme),
                         colorScheme: colorScheme,
                         isEnabled: onOpenAgentWithPrompt != nil,
-                        font: .subheadline.weight(.semibold),
+                        font: .inter(.subheadline).weight(.semibold),
                         cornerRadius: SkydownLayout.denseRadius,
                         verticalPadding: 11,
                         action: {
@@ -59,20 +59,20 @@ struct OwnerHubView: View {
                 VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingMicro) {
                     Divider().padding(.bottom, SkydownLayout.stackSpacingMicro)
                     Text(AppLocalized.text("owner.hub.roadmap.title", fallback: "Next on the roadmap"))
-                        .font(.subheadline.weight(.semibold))
+                        .font(.inter(.subheadline).weight(.semibold))
                         .foregroundColor(AppColors.text(for: colorScheme))
-                    Text("Geplant · noch nicht aktiv").font(.caption).foregroundStyle(.secondary)
+                    Text("Geplant · noch nicht aktiv").font(.inter(.caption)).foregroundStyle(.secondary)
                     Label(
                         AppLocalized.text("owner.hub.roadmap.action_queue", fallback: "Action queue — apply agent suggestions to tasks & notes"),
                         systemImage: "checklist"
                     )
-                    .font(.caption)
+                    .font(.inter(.caption))
                     .foregroundColor(AppColors.secondaryText(for: colorScheme))
                     Label(
                         AppLocalized.text("owner.hub.roadmap.weekly_pdf", fallback: "Weekly PDF / share summary for investors & team"),
                         systemImage: "doc.richtext"
                     )
-                    .font(.caption)
+                    .font(.inter(.caption))
                     .foregroundColor(AppColors.secondaryText(for: colorScheme))
                 }
                 .padding(.horizontal, 2)
@@ -108,7 +108,7 @@ struct OwnerHubView: View {
             }
         } label: {
             Label("Kennzahlen · noch nicht angebunden", systemImage: "chart.bar")
-                .font(.subheadline.weight(.semibold)).frame(minHeight: 44)
+                .font(.inter(.subheadline).weight(.semibold)).frame(minHeight: 44)
         }
         .padding(14).background(AppColors.cardBackground(for: colorScheme), in: RoundedRectangle(cornerRadius: SkydownLayout.elevatedPanelRadius))
     }
@@ -142,17 +142,17 @@ private struct OwnerHubMetricCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingMicro) {
             Text(AppLocalized.text(titleKey, fallback: titleFallback))
-                .font(.caption.weight(.bold))
+                .font(.inter(.caption).weight(.bold))
                 .foregroundColor(accent)
             Text(AppLocalized.text(subtitleKey, fallback: subtitleFallback))
-                .font(.caption2)
+                .font(.inter(.caption2))
                 .foregroundColor(AppColors.secondaryText(for: colorScheme))
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)
             Text(AppLocalized.text("owner.hub.metric.placeholder", fallback: "—"))
-                .font(.title.weight(.bold))
+                .font(.inter(.title).weight(.bold))
                 .foregroundColor(AppColors.text(for: colorScheme))
-            Text("Noch kein Messwert").font(.caption).foregroundStyle(.secondary)
+            Text("Noch kein Messwert").font(.inter(.caption)).foregroundStyle(.secondary)
         }
         .padding(12)
         .frame(maxWidth: .infinity, minHeight: 120, alignment: .topLeading)

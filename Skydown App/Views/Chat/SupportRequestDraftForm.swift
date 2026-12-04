@@ -39,11 +39,11 @@ struct SupportRequestDraftForm: View {
                     .listRowInsets(EdgeInsets()).listRowBackground(Color.clear)
                 Section("Dein Anliegen") {
                     SkydownTextInput(title: "Worum geht es? (Pflichtfeld)", text: $title, colorScheme: scheme, placeholder: "Kurzer Betreff", errorMessage: titleIssue, showsKeyboardDone: false)
-                    Text("\(title.utf16.count) / 120").font(.caption).foregroundStyle(title.utf16.count > 120 ? AppColors.error(for: scheme) : AppColors.secondaryText(for: scheme))
+                    Text("\(title.utf16.count) / 120").font(.inter(.caption)).foregroundStyle(title.utf16.count > 120 ? AppColors.error(for: scheme) : AppColors.secondaryText(for: scheme))
                     SkydownTextInput(title: "Dein Anliegen (Pflichtfeld)", text: $details, colorScheme: scheme, placeholder: "Was ist passiert?", errorMessage: detailsIssue, axis: .vertical, visibleLines: 4...10, showsKeyboardDone: false)
-                    Text("\(details.utf16.count) / 2000").font(.caption).foregroundStyle(details.utf16.count > 2000 ? AppColors.error(for: scheme) : AppColors.secondaryText(for: scheme))
+                    Text("\(details.utf16.count) / 2000").font(.inter(.caption)).foregroundStyle(details.utf16.count > 2000 ? AppColors.error(for: scheme) : AppColors.secondaryText(for: scheme))
                     Toggle("Live-Unterstützung anfragen", isOn: $wantsLive)
-                    Text("Die Anfrage wartet auf Übernahme. Eine sofortige Antwort ist nicht garantiert.").font(.caption).foregroundStyle(.secondary)
+                    Text("Die Anfrage wartet auf Übernahme. Eine sofortige Antwort ist nicht garantiert.").font(.inter(.caption)).foregroundStyle(.secondary)
                 }
                 if busy || error != nil {
                     SupportOperationFeedback(busy: busy, error: error, colorScheme: scheme,
@@ -52,7 +52,7 @@ struct SupportRequestDraftForm: View {
                         recoveryMessage: "Deine Eingaben bleiben erhalten. Prüfe zuerst die Übersicht, bevor du erneut sendest.")
                 }
                 if !busy {
-                    Text(completionHint).font(.footnote).foregroundStyle(.secondary)
+                    Text(completionHint).font(.inter(.footnote)).foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 SkydownBrandActionButton(title: "Anfrage senden", systemImage: "arrow.up", accent: AppColors.accent(for: scheme),
@@ -61,7 +61,7 @@ struct SupportRequestDraftForm: View {
                     onSend()
                 }
                 Text("Beim Schließen bleiben deine Eingaben in dieser Übersicht erhalten.")
-                    .font(.caption).foregroundStyle(.secondary)
+                    .font(.inter(.caption)).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
             .disabled(busy).scrollContentBackground(.hidden)

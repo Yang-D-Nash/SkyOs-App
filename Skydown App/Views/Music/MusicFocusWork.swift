@@ -55,7 +55,7 @@ struct MusicFocusWork: View {
                 artwork(size: 200).frame(maxWidth: .infinity)
             }
             Text(track.trackName)
-                .font(AppTypography.cinemaEditorialTitle)
+                .font(AppTypography.cinemaEditorialTitle).skydownLineHeight(.display)
                 .foregroundStyle(AppColors.text(for: colorScheme))
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)

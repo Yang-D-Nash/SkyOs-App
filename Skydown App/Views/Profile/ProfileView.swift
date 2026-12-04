@@ -362,12 +362,12 @@ struct ProfileView: View {
                                     if backdropURL != nil && !dynamicTypeSize.isAccessibilitySize {
                                         ForEach(ArtistHeroNameSizes.steps, id: \.self) { size in
                                             Text(viewModel.currentUser?.username ?? "Profil")
-                                                .font(AppTypography.cinemaEntryTitle(size: size))
+                                                .font(AppTypography.cinemaEntryTitle(size: size)).skydownLineHeight(.display)
                                                 .lineLimit(1).fixedSize(horizontal: true, vertical: false)
                                         }
                                     }
                                     Text(viewModel.currentUser?.username ?? "Profil")
-                                        .font(AppTypography.sectionTitle)
+                                        .font(AppTypography.sectionTitle).skydownLineHeight(.display)
                                         .fixedSize(horizontal: false, vertical: true)
                                 }
                                     .accessibilityAddTraits(.isHeader)
@@ -375,21 +375,21 @@ struct ProfileView: View {
 
                                 // Rolle und Plan als ruhige Zeile statt gerahmter Kacheln (Premium-Audit 04.12., wie Einstellungen).
                                 Text("\(roleTitle) · \(planTitle)")
-                                    .font(.footnote.weight(.semibold))
+                                    .font(.inter(.footnote).weight(.semibold))
                                     .foregroundColor(AppColors.secondaryText(for: colorScheme))
                                     .lineLimit(1)
                                     .accessibilityIdentifier("profile.status_line")
 
                                 if let tagline = viewModel.currentUser?.profileTagline, !tagline.isEmpty {
                                     Text(tagline)
-                                        .font(.subheadline.weight(.bold))
+                                        .font(.inter(.subheadline).weight(.bold))
                                         .fixedSize(horizontal: false, vertical: true)
                                         .foregroundColor(AppColors.secondaryText(for: colorScheme))
                                 }
 
                                 if let bio = viewModel.currentUser?.profileBio, !bio.isEmpty {
                                     Text(bio)
-                                        .font(.body)
+                                        .font(.inter(.body))
                                         .foregroundColor(AppColors.secondaryText(for: colorScheme))
                                         .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 2)
                                         .fixedSize(horizontal: false, vertical: true)
@@ -547,7 +547,7 @@ struct ProfileView: View {
                 accent: AppColors.accent(for: colorScheme),
                 colorScheme: colorScheme,
                 role: .muted,
-                font: .subheadline.weight(.semibold),
+                font: .inter(.subheadline).weight(.semibold),
                 cornerRadius: SkydownLayout.denseRadius,
                 verticalPadding: 11,
                 action: {
@@ -591,7 +591,7 @@ struct ProfileView: View {
             colorScheme: colorScheme,
             role: role,
             isEnabled: enabled,
-            font: .subheadline.weight(.semibold),
+            font: .inter(.subheadline).weight(.semibold),
             cornerRadius: SkydownLayout.denseRadius,
             verticalPadding: emphasis == .primary ? 11 : 9,
             action: action
@@ -604,11 +604,11 @@ struct ProfileView: View {
         VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingRelaxed) {
             VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingNano) {
                 Text(localized("profile.edit", "Edit profile"))
-                    .font(.title3.weight(.semibold))
+                    .font(.inter(.title3).weight(.semibold))
                     .foregroundColor(AppColors.text(for: colorScheme))
                     .accessibilityAddTraits(.isHeader)
                 Text(localized("profile.edit.subtitle", "Name, tagline, contact — live on your profile."))
-                    .font(.footnote.weight(.medium))
+                    .font(.inter(.footnote).weight(.medium))
                     .foregroundColor(AppColors.secondaryText(for: colorScheme))
             }
 
@@ -672,7 +672,7 @@ struct ProfileView: View {
                 accent: AppColors.accent(for: colorScheme),
                 colorScheme: colorScheme,
                 isLoading: viewModel.isSavingProfile,
-                font: .headline,
+                font: .inter(.headline),
                 cornerRadius: SkydownLayout.messageBubbleRadius,
                 verticalPadding: 14,
                 action: { Task { await viewModel.saveProfile() } }
@@ -685,12 +685,12 @@ struct ProfileView: View {
     private var uiTestActionsSection: some View {
         VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingCompact) {
             Text(localized("profile.ui_test.title", "Studio fixtures"))
-                .font(.headline)
+                .font(.inter(.headline))
                 .foregroundColor(AppColors.text(for: colorScheme))
                 .accessibilityIdentifier("ui_test.profile.section")
 
             Text(localized("profile.ui_test.subtitle", "Only visible in internal review mode."))
-                .font(.footnote)
+                .font(.inter(.footnote))
                 .foregroundColor(AppColors.secondaryText(for: colorScheme))
 
             HStack(spacing: SkydownLayout.stackSpacingPill) {
@@ -699,7 +699,7 @@ struct ProfileView: View {
                     accent: AppColors.accent(for: colorScheme),
                     colorScheme: colorScheme,
                     isEnabled: !(viewModel.isUploadingAvatar || viewModel.isUploadingMedia),
-                    font: .subheadline.weight(.semibold),
+                    font: .inter(.subheadline).weight(.semibold),
                     cornerRadius: SkydownLayout.denseRadius,
                     verticalPadding: 10,
                     action: { Task { await viewModel.uploadAvatar(data: ProfileUITestFixtures.sampleJPEG) } }
@@ -712,7 +712,7 @@ struct ProfileView: View {
                     colorScheme: colorScheme,
                     role: .muted,
                     isEnabled: !(viewModel.isUploadingAvatar || viewModel.isUploadingMedia),
-                    font: .subheadline.weight(.semibold),
+                    font: .inter(.subheadline).weight(.semibold),
                     cornerRadius: SkydownLayout.denseRadius,
                     verticalPadding: 10,
                     action: { Task { await viewModel.uploadGalleryImage(data: ProfileUITestFixtures.sampleJPEG) } }

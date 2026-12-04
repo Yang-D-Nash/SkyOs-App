@@ -130,6 +130,11 @@
     <string name="settings_legal_subscription">Abo- und Mitgliedschaftsbedingungen</string>
     <string name="settings_legal_ai_usage">KI-Nutzungshinweis</string>
     <string name="settings_legal_imprint">Impressum / Unternehmen</string>
+    <string name="settings_open_source_licenses">Open-Source-Lizenzen</string>
+    <string name="open_source_licenses_intro">Schriften, die Skydown mitliefert, mit Urheber, Lizenzart und vollständigem Lizenztext.</string>
+    <string name="open_source_licenses_type">Lizenz: %1$s</string>
+    <string name="open_source_licenses_show_text">Lizenztext anzeigen</string>
+    <string name="open_source_licenses_hide_text">Lizenztext ausblenden</string>
     <string name="settings_legal_skydown_link_cta">Skydown-Link öffnen</string>
     <string name="settings_legal_support_cta">Support-Anfrage senden</string>
     <string name="settings_legal_availability_note">Alle Hilfe- und Rechtstexte sind direkt in der App abrufbar.</string>

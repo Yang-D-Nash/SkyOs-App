@@ -516,7 +516,7 @@ struct HomeViewContent: View {
                                 scale: 0.76
                             )
                             Text(AppLocalized.text("home.owner.founder.progress", fallback: "Composing your intelligence briefing…"))
-                                .font(.footnote.weight(.semibold))
+                                .font(.inter(.footnote).weight(.semibold))
                                 .foregroundColor(AppColors.text(for: colorScheme))
                         }
                     }

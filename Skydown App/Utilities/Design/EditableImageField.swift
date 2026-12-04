@@ -33,7 +33,7 @@ struct EditableImageField: View {
     var body: some View {
         VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingPill) {
             Text(title)
-                .font(.subheadline.weight(.semibold))
+                .font(.inter(.subheadline).weight(.semibold))
                 .foregroundColor(AppColors.text(for: colorScheme))
 
             ZStack(alignment: .bottomLeading) {
@@ -79,7 +79,7 @@ struct EditableImageField: View {
 
                 VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingNano) {
                     Text(isUploading ? "Upload läuft" : imageURL.isEmpty ? "Noch kein Bild" : "Bild aktiv")
-                        .font(.caption.weight(.semibold))
+                        .font(.inter(.caption).weight(.semibold))
                         .foregroundColor(.white.opacity(0.92))
                     Text(
                         isUploading
@@ -88,7 +88,7 @@ struct EditableImageField: View {
                                 ? "Wird nach dem Upload direkt übernommen."
                                 : "Die App dunkelt es automatisch ab."
                     )
-                        .font(.caption2)
+                        .font(.inter(.caption2))
                         .foregroundColor(.white.opacity(0.72))
                 }
                 .padding(12)
@@ -104,7 +104,7 @@ struct EditableImageField: View {
                             scale: 0.82
                         )
                         Text(uploadStatusText)
-                            .font(.caption.weight(.semibold))
+                            .font(.inter(.caption).weight(.semibold))
                             .foregroundColor(.white.opacity(0.92))
                             .multilineTextAlignment(.center)
                             .padding(.horizontal, 20)
@@ -121,7 +121,7 @@ struct EditableImageField: View {
                 role: .muted,
                 isEnabled: !isUploading,
                 isLoading: isUploading,
-                font: .subheadline.weight(.semibold),
+                font: .inter(.subheadline).weight(.semibold),
                 cornerRadius: SkydownLayout.denseRadius,
                 verticalPadding: 11,
                 action: onPickImage
@@ -135,7 +135,7 @@ struct EditableImageField: View {
                     colorScheme: colorScheme,
                     role: .muted,
                     isEnabled: !isUploading,
-                    font: .footnote.weight(.semibold),
+                    font: .inter(.footnote).weight(.semibold),
                     cornerRadius: SkydownLayout.tightRadius,
                     verticalPadding: 9,
                     expandToFullWidth: false,
@@ -158,7 +158,7 @@ struct EditableImageField: View {
                 .font(.system(size: 28, weight: .semibold))
                 .foregroundColor(AppColors.secondaryText(for: colorScheme))
             Text(AppLocalized.text("media.choose_image", fallback: "Choose image"))
-                .font(.footnote.weight(.semibold))
+                .font(.inter(.footnote).weight(.semibold))
                 .foregroundColor(AppColors.secondaryText(for: colorScheme))
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)

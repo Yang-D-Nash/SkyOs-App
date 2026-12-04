@@ -79,7 +79,7 @@ struct HomeProductivityOverviewSection: View {
                             fallback: "Nothing active yet. Start with a quick reminder, task, or note."
                         )
                     )
-                    .font(.caption2)
+                    .font(.inter(.caption2))
                     .foregroundColor(AppColors.secondaryText(for: colorScheme))
                     .fixedSize(horizontal: false, vertical: true)
                 }
@@ -150,7 +150,7 @@ struct HomeProductivityOverviewSection: View {
                                     hiddenSectionCount
                                 ), systemImage: "chevron.down"
                             )
-                            .font(.subheadline.weight(.semibold))
+                            .font(.inter(.subheadline).weight(.semibold))
                             .foregroundColor(.secondary)
                             .frame(minHeight: SkydownLayout.minimumTouchTarget)
                         }
@@ -193,7 +193,7 @@ struct HomeProductivityOverviewSection: View {
                     }
                 } label: {
                     Text(AppLocalized.text("home.productivity.show_less_sections", fallback: "Show fewer sections"))
-                        .font(.caption2.weight(.semibold))
+                        .font(.inter(.caption2).weight(.semibold))
                         .foregroundColor(.secondary)
                 }
                 .buttonStyle(.plain)

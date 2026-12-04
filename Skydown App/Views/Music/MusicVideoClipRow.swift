@@ -43,11 +43,11 @@ struct MusicVideoClipRow: View {
                     aspectRatio: MusicVideoClipTokens.artworkWidth / MusicVideoClipTokens.artworkHeight)
                 HStack(spacing: SkydownLayout.stackSpacingCompact) {
                     VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingNano) {
-                        Text(title).font(.system(size: titleSize, weight: .semibold))
+                        Text(title).font(.inter(size: titleSize, weight: .semibold, relativeTo: .body))
                             .foregroundStyle(AppColors.text(for: colorScheme))
                             .fixedSize(horizontal: false, vertical: true)
                         if let visibleMetadata {
-                            Text(visibleMetadata).font(.system(size: metadataSize, weight: .medium))
+                            Text(visibleMetadata).font(.inter(size: metadataSize, weight: .medium, relativeTo: .body))
                                 .foregroundStyle(AppColors.secondaryText(for: colorScheme))
                                 .fixedSize(horizontal: false, vertical: true)
                         }

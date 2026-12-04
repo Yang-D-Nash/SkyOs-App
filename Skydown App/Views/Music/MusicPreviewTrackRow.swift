@@ -112,7 +112,7 @@ struct MusicPreviewTrackRow: View {
     private var relatedVideoLabel: some View {
         Label(relatedVideoCount == 1 ? "Zugehöriges Video" : "\(relatedVideoCount) zugehörige Videos",
               systemImage: "play.rectangle.fill")
-            .font(.caption.weight(.semibold))
+            .font(.inter(.caption).weight(.semibold))
             .foregroundStyle(AppColors.accent(for: colorScheme))
             .frame(minHeight: SkydownActionTokens.minimumTarget, alignment: .leading)
     }

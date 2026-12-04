@@ -21,13 +21,13 @@ struct StoreProductConfigurationPanel: View {
                             colorScheme: colorScheme, placeholder: key == "iosAppAppleId" ? "1234567890" : "Produkt- oder Preiskennung", keyboardType: key == "iosAppAppleId" ? .numberPad : .asciiCapable)
                     }
                 }
-                if let issue = store.draft.issue { Text(issue).font(.footnote).foregroundStyle(AppColors.secondaryText(for: colorScheme)) }
+                if let issue = store.draft.issue { Text(issue).font(.inter(.footnote)).foregroundStyle(AppColors.secondaryText(for: colorScheme)) }
                 SkydownBrandActionButton(title: "Konfiguration speichern", accent: AppColors.accent(for: colorScheme), colorScheme: colorScheme, isEnabled: store.canSave, isLoading: store.busy) {
                     Task { await store.save() }
                 }
             }
             if store.busy { ProgressView("Serverabgleich läuft") }
-            if let message = store.message { Text(message).font(.footnote).textSelection(.enabled) }
+            if let message = store.message { Text(message).font(.inter(.footnote)).textSelection(.enabled) }
             Button("Serverstand neu laden") {
                 if store.dirty { confirmsReload = true } else { Task { await store.load() } }
             }.disabled(store.busy || store.invalidated)

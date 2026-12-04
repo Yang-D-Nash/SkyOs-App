@@ -32,7 +32,7 @@ struct GuidedToolsPractice: View {
                     Text(titles[step]).font(AppTypography.workspaceTitle).foregroundStyle(AppColors.text(for: colorScheme))
                         .lineLimit(1).minimumScaleFactor(0.85)
                     Text("Übungsfeld – wird beim Beenden verworfen. Bitte keine vertraulichen Daten eingeben.")
-                        .font(.footnote).foregroundStyle(AppColors.secondaryText(for: colorScheme))
+                        .font(.inter(.footnote)).foregroundStyle(AppColors.secondaryText(for: colorScheme))
                     if !isEmpty {
                         AIIntentChip(intent: intent, colorScheme: colorScheme) {}
                             .allowsHitTesting(false)
@@ -43,13 +43,13 @@ struct GuidedToolsPractice: View {
                     if isEmpty {
                         SkydownBrandActionButton(title: "Beispiel einsetzen", systemImage: "text.badge.plus",
                             accent: AppColors.accent(for: colorScheme), colorScheme: colorScheme, role: .muted,
-                            font: .subheadline.weight(.semibold), expandToFullWidth: false) { drafts[step] = examples[step] }
+                            font: .inter(.subheadline).weight(.semibold), expandToFullWidth: false) { drafts[step] = examples[step] }
                             .transition(.opacity)
                     }
                     Text(isEmpty ? "Schreib etwas oder setze das Beispiel ein."
                          : matches ? "Erkannt. Im echten Chat würde das jetzt diesen Weg nehmen – hier wird nichts gesendet."
                          : mismatchHints[step])
-                        .font(.footnote).foregroundStyle(AppColors.secondaryText(for: colorScheme))
+                        .font(.inter(.footnote)).foregroundStyle(AppColors.secondaryText(for: colorScheme))
                     SkydownBrandActionButton(title: nextTitles[step], systemImage: step == 2 ? "checkmark" : "arrow.right",
                         accent: AppColors.accent(for: colorScheme), colorScheme: colorScheme, role: .primary,
                         isEnabled: matches) { tour.tapped(step) }

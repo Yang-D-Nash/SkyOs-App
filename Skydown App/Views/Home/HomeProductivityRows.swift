@@ -22,7 +22,7 @@ struct HomeTaskProductivityRow: View {
             Button(action: onOpen) {
                 HStack(spacing: SkydownLayout.stackSpacingDense) {
                     Text(title)
-                        .font(.caption.weight(.semibold))
+                        .font(.inter(.caption).weight(.semibold))
                     HomeCountBadge(count: count)
                     Image(systemName: "chevron.right")
                         .font(.caption2.weight(.bold))
@@ -32,7 +32,7 @@ struct HomeTaskProductivityRow: View {
             .buttonStyle(.plain)
             if tasks.isEmpty {
                 Text(emptyText)
-                    .font(.caption2)
+                    .font(.inter(.caption2))
                     .foregroundColor(.secondary)
             } else {
                 let visible = isExpanded ? tasks : Array(tasks.prefix(maxVisibleItems))
@@ -40,9 +40,9 @@ struct HomeTaskProductivityRow: View {
                     let highlight = task.dueAt.map { $0 > now } == true
                     HStack(alignment: .top, spacing: 6) {
                         Text("•")
-                            .font(.caption2)
+                            .font(.inter(.caption2))
                         Text(taskLineText(task))
-                        .font(.caption2)
+                        .font(.inter(.caption2))
                         .lineLimit(1)
                     }
                     .padding(.horizontal, 6)
@@ -68,7 +68,7 @@ struct HomeTaskProductivityRow: View {
                                 tasks.count - maxVisibleItems
                             )
                         Text(moreText)
-                            .font(.caption2.weight(.semibold))
+                            .font(.inter(.caption2).weight(.semibold))
                             .foregroundColor(.secondary)
                     }
                     .buttonStyle(.plain)
@@ -99,7 +99,7 @@ struct HomeProductivityRow: View {
             Button(action: onOpen) {
                 HStack(spacing: SkydownLayout.stackSpacingDense) {
                     Text(title)
-                        .font(.caption.weight(.semibold))
+                        .font(.inter(.caption).weight(.semibold))
                     HomeCountBadge(count: count)
                     Image(systemName: "chevron.right")
                         .font(.caption2.weight(.bold))
@@ -109,13 +109,13 @@ struct HomeProductivityRow: View {
             .buttonStyle(.plain)
             if items.isEmpty {
                 Text(emptyText)
-                    .font(.caption2)
+                    .font(.inter(.caption2))
                     .foregroundColor(.secondary)
             } else {
                 let visibleItems = isExpanded ? items : Array(items.prefix(maxVisibleItems))
                 ForEach(Array(visibleItems.enumerated()), id: \.offset) { _, text in
                     Text("• \(text)")
-                        .font(.caption2)
+                        .font(.inter(.caption2))
                         .lineLimit(1)
                 }
                 if items.count > maxVisibleItems {
@@ -133,7 +133,7 @@ struct HomeProductivityRow: View {
                                     items.count - maxVisibleItems
                                 )
                         )
-                        .font(.caption2.weight(.semibold))
+                        .font(.inter(.caption2).weight(.semibold))
                         .foregroundColor(.secondary)
                     }
                     .buttonStyle(.plain)
@@ -148,7 +148,7 @@ struct HomeCountBadge: View {
 
     var body: some View {
         Text("\(count)")
-            .font(.caption2.weight(.bold))
+            .font(.inter(.caption2).weight(.bold))
             .foregroundColor(.secondary)
             .padding(.horizontal, 6)
             .padding(.vertical, 2)

@@ -71,7 +71,7 @@ struct LoginView: View {
                 // Premium-Audit 04.12.: kantenloser, linksbündiger Kopf; die doppelte „Jetzt live“-Box ist entfallen.
                 VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingSubtle) {
                     Text(localized("auth.login.welcome", "Welcome to Skydown"))
-                        .font(.largeTitle)
+                        .font(.inter(.largeTitle))
                         .fontWeight(.bold)
                         .foregroundColor(AppColors.text(for: colorScheme))
                         .fixedSize(horizontal: false, vertical: true)
@@ -82,7 +82,7 @@ struct LoginView: View {
                             entryContext.loginSubtitleLocalization.fallback
                         )
                     )
-                        .font(.subheadline)
+                        .font(.inter(.subheadline))
                         .foregroundColor(AppColors.secondaryText(for: colorScheme))
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -144,7 +144,7 @@ struct LoginView: View {
                 HStack(spacing: SkydownLayout.stackSpacingCompact) {
                     Rectangle().fill(AppColors.hairline(for: colorScheme)).frame(height: 1)
                     Text(localized("auth.login.or", "or"))
-                        .font(.footnote.weight(.semibold))
+                        .font(.inter(.footnote).weight(.semibold))
                         .foregroundStyle(AppColors.secondaryText(for: colorScheme))
                         .lineLimit(1)
                     Rectangle().fill(AppColors.hairline(for: colorScheme)).frame(height: 1)
@@ -179,7 +179,7 @@ struct LoginView: View {
 
                 Button { showingRegistrationSheet = true } label: {
                     Text(localized("auth.no_account_register", "No account yet? Register"))
-                        .font(.subheadline.weight(.semibold))
+                        .font(.inter(.subheadline).weight(.semibold))
                         .foregroundStyle(AppColors.accentMystic(for: colorScheme))
                         .lineLimit(1).minimumScaleFactor(0.85)
                         .frame(minHeight: SkydownLayout.minimumTouchTarget)
@@ -193,7 +193,7 @@ struct LoginView: View {
                 }
 
                 Text(localized("auth.social_legal_notice", "Use Apple or Google for an existing account. New accounts use Register first, where Terms, Privacy and AI data sharing consent are shown before any AI data is sent."))
-                    .font(.caption2.weight(.medium))
+                    .font(.inter(.caption2).weight(.medium))
                     .foregroundColor(AppColors.secondaryText(for: colorScheme))
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal, SkydownLayout.screenHorizontalPadding)
@@ -217,7 +217,7 @@ struct LoginView: View {
                         colorScheme: colorScheme,
                         role: .muted,
                         isEnabled: !viewModel.isLoading,
-                        font: .subheadline.weight(.semibold),
+                        font: .inter(.subheadline).weight(.semibold),
                         cornerRadius: SkydownLayout.denseRadius,
                         verticalPadding: 8,
                         expandToFullWidth: false,
@@ -320,17 +320,17 @@ private struct SocialSignInConsentSheet: View {
                 VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingRelaxed) {
                     VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingMicro) {
                         Text(localized("auth.social_consent.title", "Before continuing"))
-                            .font(AppTypography.sectionTitle)
+                            .font(AppTypography.sectionTitle).skydownLineHeight(.display)
                             .foregroundColor(AppColors.text(for: colorScheme))
 
                         Text(localized("auth.social_consent.subtitle", "Apple and Google sign-in can create a new Skydown account. Review these choices before the account is connected."))
-                            .font(.subheadline.weight(.medium))
+                            .font(.inter(.subheadline).weight(.medium))
                             .foregroundColor(AppColors.secondaryText(for: colorScheme))
                     }
 
                     VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingCompact) {
                         Text(localized("auth.register.legal.version", "Legal version: \(legalContentStore.settings.resolvedLastUpdatedLabel)"))
-                            .font(.footnote)
+                            .font(.inter(.footnote))
                             .foregroundColor(AppColors.secondaryText(for: colorScheme))
 
                         Toggle(isOn: $acceptedTerms) {
@@ -354,7 +354,7 @@ private struct SocialSignInConsentSheet: View {
                         .toggleStyle(SkydownPremiumToggleStyle(colorScheme: colorScheme))
 
                         Text(localized("auth.social_consent.ai_disclosure", "Optional AI permission: if you turn this on, Skydown may send your AI prompts, optional file attachments, recent conversation context, account identifier, usage metadata and AI outputs to changing AI providers through the Skydown AI gateway (including Google Gemini, NVIDIA, Mistral, Groq, Cloudflare, OpenRouter, Zhipu) so Bot, Visuals and Agent can respond. If this is off, AI stays disabled and no AI request data is sent."))
-                            .font(.footnote.weight(.medium))
+                            .font(.inter(.footnote).weight(.medium))
                             .foregroundColor(AppColors.secondaryText(for: colorScheme))
                             .fixedSize(horizontal: false, vertical: true)
                     }
@@ -366,7 +366,7 @@ private struct SocialSignInConsentSheet: View {
                     if let errorMessage,
                        !errorMessage.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                         Text(errorMessage)
-                            .font(.footnote.weight(.semibold))
+                            .font(.inter(.footnote).weight(.semibold))
                             .foregroundColor(AppColors.error(for: colorScheme))
                             .padding(SkydownLayout.inlineSurfacePadding)
                             .frame(maxWidth: .infinity, alignment: .leading)
@@ -410,7 +410,7 @@ private struct SocialSignInConsentSheet: View {
                         accent: AppColors.accent(for: colorScheme),
                         colorScheme: colorScheme,
                         role: .muted,
-                        font: .subheadline.weight(.semibold),
+                        font: .inter(.subheadline).weight(.semibold),
                         cornerRadius: SkydownLayout.denseRadius,
                         verticalPadding: 8,
                         expandToFullWidth: false,

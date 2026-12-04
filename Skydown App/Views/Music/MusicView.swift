@@ -257,7 +257,7 @@ struct MusicView: View {
                                     accent: AppColors.error(for: colorScheme),
                                     colorScheme: colorScheme,
                                     role: .muted,
-                                    font: .subheadline.weight(.bold),
+                                    font: .inter(.subheadline).weight(.bold),
                                     cornerRadius: SkydownLayout.denseRadius,
                                     verticalPadding: 8,
                                     expandToFullWidth: false,
@@ -426,7 +426,7 @@ struct MusicView: View {
             HStack(alignment: .firstTextBaseline) {
                 VStack(alignment: .leading, spacing: 3) {
                     Text("Songs")
-                        .font(.headline.weight(.semibold))
+                        .font(.inter(.headline).weight(.semibold))
                         .foregroundStyle(AppColors.text(for: colorScheme))
                     Text(viewModel.isLoadingTracks ? "Wird geladen …" : "Hörprobe, wenn verfügbar · Spotify für den ganzen Song")
                         .font(AppTypography.bodyCaption)
@@ -435,7 +435,7 @@ struct MusicView: View {
                 Spacer(minLength: 0)
                 if brand.showsArtistPages {
                     Button("Alle") { presentSheet(.artistPage) }
-                        .font(.subheadline.weight(.semibold))
+                        .font(.inter(.subheadline).weight(.semibold))
                         .foregroundStyle(AppColors.spotify(for: colorScheme))
                         .frame(minHeight: 44)
                 }
@@ -520,7 +520,7 @@ struct MusicView: View {
                 HStack(alignment: .bottom, spacing: 12) {
                     VStack(alignment: .leading, spacing: 4) {
                         Text(AppLocalized.text("music.hub.status.studio_title", fallback: "Studio"))
-                            .font(AppTypography.cinemaEntryTitle(size: 30))
+                            .font(AppTypography.cinemaEntryTitle(size: 30)).skydownLineHeight(.display)
                         Text(AppLocalized.text("home.services.studio.title", fallback: "Recording, mixing & mastering"))
                             .font(AppTypography.bodyCaption).opacity(0.8)
                     }

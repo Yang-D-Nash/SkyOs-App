@@ -494,7 +494,7 @@ private fun ProfileHeroCard(
                                     text = uiState.username.ifBlank { "Skydown User" },
                                     style = if (posterName) SkydownSectionTitleTextStyle.copy(
                                         fontSize = SkydownCinemaTokens.heroTitleSize.sp,
-                                        lineHeight = (SkydownCinemaTokens.heroTitleSize * 1.04f).sp,
+                                        lineHeight = (SkydownCinemaTokens.heroTitleSize * 1.12f).sp,
                                     ) else SkydownSectionTitleTextStyle,
                                     color = MaterialTheme.colorScheme.onSurface,
                                     maxLines = if (posterName) 1 else Int.MAX_VALUE,

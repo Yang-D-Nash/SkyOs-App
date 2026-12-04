@@ -20,8 +20,8 @@ struct SupportRequestCard: View {
             Text(item.title).font(AppTypography.sectionHeadline).fixedSize(horizontal: false, vertical: true)
             Label(item.statusLabel, systemImage: item.status == "closed" ? "checkmark.circle" : "clock")
                 .font(AppTypography.bodyCaption).foregroundStyle(AppColors.secondaryText(for: scheme))
-            if item.liveRequested { Text("Live-Unterstützung angefragt · noch keine Verbindungszusage").font(.caption).foregroundStyle(.secondary) }
-            Text(item.createdAt, style: .date).font(.caption).foregroundStyle(.secondary)
+            if item.liveRequested { Text("Live-Unterstützung angefragt · noch keine Verbindungszusage").font(.inter(.caption)).foregroundStyle(.secondary) }
+            Text(item.createdAt, style: .date).font(.inter(.caption)).foregroundStyle(.secondary)
             DisclosureGroup("Anliegen anzeigen", isExpanded: $showsDetails.animation(reduceMotion ? nil : SkydownMotion.statusTransition)) {
                 Text(item.body).font(AppTypography.body).textSelection(.enabled).fixedSize(horizontal: false, vertical: true)
             }

@@ -69,7 +69,7 @@ struct AIConversationSessionsSheet: View {
                                     colorScheme: colorScheme,
                                     role: .muted,
                                     isEnabled: !isBusy && renameAttempt == nil && !renameDraft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
-                                    font: .caption.weight(.semibold),
+                                    font: .inter(.caption).weight(.semibold),
                                     cornerRadius: SkydownLayout.denseRadius,
                                     verticalPadding: 8,
                                     expandToFullWidth: false,
@@ -104,7 +104,7 @@ struct AIConversationSessionsSheet: View {
                         if onDeleteAllSessions != nil, !sessions.isEmpty {
                             Button(role: .destructive) { pendingDeletion = .all } label: {
                                 Label(AppLocalized.text("ai.sessions.delete_all", fallback: "Delete all chats"), systemImage: "trash")
-                                    .font(.subheadline.weight(.semibold))
+                                    .font(.inter(.subheadline).weight(.semibold))
                                     .frame(maxWidth: .infinity, minHeight: SkydownLayout.minimumTouchTarget)
                             }
                             .foregroundStyle(AppColors.error(for: colorScheme))
@@ -131,7 +131,7 @@ struct AIConversationSessionsSheet: View {
                         accent: accent,
                         colorScheme: colorScheme,
                         role: .muted,
-                        font: .subheadline.weight(.semibold),
+                        font: .inter(.subheadline).weight(.semibold),
                         cornerRadius: SkydownLayout.denseRadius,
                         verticalPadding: 8,
                         expandToFullWidth: false,

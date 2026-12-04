@@ -64,11 +64,11 @@ struct ShellActionCard: View {
                             .foregroundColor(accent)
 
                         Text(title)
-                            .font(.system(size: 20, weight: .black, design: .rounded))
+                            .font(.inter(size: 20, weight: .black, relativeTo: .title3))
                             .foregroundColor(AppColors.text(for: colorScheme))
 
                         Text(subtitle)
-                            .font(.footnote.weight(.semibold))
+                            .font(.inter(.footnote).weight(.semibold))
                             .foregroundColor(AppColors.secondaryText(for: colorScheme))
                             .multilineTextAlignment(.leading)
                     }
@@ -86,14 +86,14 @@ struct ShellActionCard: View {
                 }
 
                 Text(detail)
-                    .font(.footnote.weight(.medium))
+                    .font(.inter(.footnote).weight(.medium))
                     .foregroundColor(AppColors.secondaryText(for: colorScheme))
                     .multilineTextAlignment(.leading)
 
                 HStack(spacing: SkydownLayout.stackSpacingMicro) {
                     ForEach(badges, id: \.self) { badge in
                         Text(badge)
-                            .font(.caption.weight(.semibold))
+                            .font(.inter(.caption).weight(.semibold))
                             .foregroundColor(accent)
                             .padding(.horizontal, 11)
                             .padding(.vertical, 7)
@@ -130,7 +130,7 @@ struct MusicHubStatusCard: View {
                 .foregroundColor(accent)
 
             Text(value)
-                .font(.footnote.weight(.semibold))
+                .font(.inter(.footnote).weight(.semibold))
                 .foregroundColor(AppColors.text(for: colorScheme))
                 .multilineTextAlignment(.leading)
         }

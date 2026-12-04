@@ -28,7 +28,7 @@ struct SkydownToolbarAction: View {
                     }
                 }
             }
-            .font(.body.weight(.semibold))
+            .font(.inter(.body).weight(.semibold))
             .frame(minWidth: SkydownLayout.minimumTouchTarget,
                    minHeight: SkydownLayout.minimumTouchTarget)
             .contentShape(Rectangle())

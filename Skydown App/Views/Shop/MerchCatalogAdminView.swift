@@ -70,8 +70,8 @@ struct MerchCatalogAdminView: View {
                             if let message = store.readErrors[source] {
                                 VStack(alignment: .leading, spacing: 6) {
                                     Label(source.title, systemImage: "exclamationmark.shield")
-                                        .font(.subheadline.weight(.semibold))
-                                    Text(message).font(.body).textSelection(.enabled)
+                                        .font(.inter(.subheadline).weight(.semibold))
+                                    Text(message).font(.inter(.body)).textSelection(.enabled)
                                 }
                                 .accessibilityElement(children: .combine)
                             }
@@ -84,7 +84,7 @@ struct MerchCatalogAdminView: View {
                         }
                         if !store.isCatalogReady {
                             Label("Bearbeitung pausiert – vollständige Serverdaten fehlen.", systemImage: "wifi.exclamationmark")
-                                .font(.caption)
+                                .font(.inter(.caption))
                                 .foregroundStyle(.secondary)
                         }
                         if dynamicTypeSize.isAccessibilitySize {
@@ -101,7 +101,7 @@ struct MerchCatalogAdminView: View {
 
                         if section != .finances, let notice = store.reorderNotice {
                             Label(notice, systemImage: "checkmark.circle")
-                                .font(.caption).foregroundStyle(.secondary)
+                                .font(.inter(.caption)).foregroundStyle(.secondary)
                         }
 
                         if section == .products {
@@ -143,7 +143,7 @@ struct MerchCatalogAdminView: View {
                     // Schwebender Status als Glas-Kapsel (iOS 26+), darunter Material – kein Kasten mit Kante.
                     HStack(spacing: 10) {
                         ProgressView()
-                        Text("Reihenfolge wird gespeichert …").font(.subheadline.weight(.semibold)).lineLimit(1)
+                        Text("Reihenfolge wird gespeichert …").font(.inter(.subheadline).weight(.semibold)).lineLimit(1)
                     }
                     .padding(.horizontal, 18).padding(.vertical, 12)
                     .skydownGlass(in: Capsule(), interactive: false)
@@ -220,7 +220,7 @@ struct MerchCatalogAdminView: View {
 
     @ViewBuilder private var productRows: some View {
         Text("\(filteredProducts.count) Pieces · Änderungen werden direkt gespeichert")
-            .font(.caption).foregroundStyle(.secondary)
+            .font(.inter(.caption)).foregroundStyle(.secondary)
         Picker("Kategorie filtern", selection: $selectedCategory) {
             Text("Alle Kategorien").tag("all")
             Text("Ohne Kategorie").tag("")
@@ -235,11 +235,11 @@ struct MerchCatalogAdminView: View {
         SkydownToggleRow(title: "Archiv anzeigen", isOn: $showArchived, colorScheme: colorScheme)
         if showArchived {
             Text("Archivierte Pieces bleiben gespeichert, sind aber nicht im Verkauf. Per Langdruck als ausgeblendeten Entwurf wiederherstellen.")
-                .font(.caption).foregroundStyle(.secondary)
+                .font(.inter(.caption)).foregroundStyle(.secondary)
         }
         if showLegacyImports {
             Text("Archivierte Importprodukte erscheinen nicht mehr im Shop. Historische Zuordnungen bleiben erhalten. Neue Pieces bitte im eigenen Katalog anlegen.")
-                .font(.caption).foregroundStyle(.secondary)
+                .font(.inter(.caption)).foregroundStyle(.secondary)
         }
         ForEach(filteredProducts) { product in
             Button { productDraft = product } label: {
@@ -270,9 +270,9 @@ struct MerchCatalogAdminView: View {
         .deleteDisabled(showArchived)
         .moveDisabled(!canReorderProducts)
         Text("Über Bearbeiten an den Griffen sortieren. Dafür Suche und Filter zurücksetzen. Featured-Pieces bleiben im Kundenshop bevorzugt.")
-            .font(.caption).foregroundStyle(.secondary)
+            .font(.inter(.caption)).foregroundStyle(.secondary)
         Text("Piece länger drücken → Als neues Piece duplizieren. Bilder, Beschreibung und Varianten dienen als Vorlage. SKUs, Kosten und Bestände musst du für die Kopie neu einpflegen; sie startet ausgeblendet und nicht verkäuflich.")
-            .font(.caption).foregroundStyle(.secondary)
+            .font(.inter(.caption)).foregroundStyle(.secondary)
         if filteredProducts.isEmpty {
             Text(query.isEmpty ? "Noch keine Pieces angelegt." : "Keine passenden Pieces. Name, Kategorie oder SKU prüfen.")
                 .foregroundStyle(.secondary)
@@ -305,10 +305,10 @@ struct MerchCatalogAdminView: View {
         .onMove { offsets, destination in moveCategories(from: offsets, to: destination) }
         .moveDisabled(!query.isEmpty || store.isReordering)
         Text("Über Bearbeiten Kategorien an den Griffen sortieren. Änderungen werden gemeinsam gespeichert.")
-            .font(.caption).foregroundStyle(.secondary)
-        Text(CategoryReferenceSummary.deletionBlocked).font(.caption).foregroundStyle(.secondary)
+            .font(.inter(.caption)).foregroundStyle(.secondary)
+        Text(CategoryReferenceSummary.deletionBlocked).font(.inter(.caption)).foregroundStyle(.secondary)
         Text("Kategorie länger drücken, um ihre eigenen Pieces anzuzeigen. Die Anzahl enthält auch ausgeblendete Pieces und ist keine Zahl verkäuflicher Produkte.")
-            .font(.caption).foregroundStyle(.secondary)
+            .font(.inter(.caption)).foregroundStyle(.secondary)
         if filteredCategories.isEmpty {
             Text(query.isEmpty ? "Noch keine Kategorien angelegt." : "Keine passenden Kategorien.")
                 .foregroundStyle(.secondary)
@@ -344,7 +344,7 @@ struct MerchCatalogAdminView: View {
         }
         .disabled(filteredFinancials.isEmpty)
         Text("Exportiert die aktuell geladenen Treffer einschließlich offener Fälle. Keine Kundenadressen, kein DATEV-Export und kein Ersatz für Rechnungen oder Lieferantenbelege. Gebühren und Lieferantenversand bleiben Schätzwerte.")
-            .font(.caption).foregroundStyle(.secondary)
+            .font(.inter(.caption)).foregroundStyle(.secondary)
         ForEach(filteredFinancials) { financial in
             MerchFinancialRow(financial: financial)
         }

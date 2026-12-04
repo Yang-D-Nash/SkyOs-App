@@ -62,7 +62,7 @@ struct MusicListeningStage: View {
                     SkydownCinemaHorizon(colorScheme: colorScheme, world: .music)
                     if track == nil { VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingCompact) {
                         Text(artist)
-                            .font(AppTypography.cinemaEditorialTitle)
+                            .font(AppTypography.cinemaEditorialTitle).skydownLineHeight(.display)
                             .contentTransition(.opacity)
                             .foregroundStyle(AppColors.text(for: colorScheme))
                             .fixedSize(horizontal: false, vertical: true)

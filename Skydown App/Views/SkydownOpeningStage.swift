@@ -35,7 +35,7 @@ struct SkydownOpeningStage: View {
                 .fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader)
                 .modifier(SkydownPhaseFade(progress: progress, from: 0.62, to: 0.92, rise: 6))
             if !message.isEmpty {
-                Text(message).font(AppTypography.cinemaEditorialTitle).foregroundStyle(AppColors.text(for: colorScheme))
+                Text(message).font(AppTypography.cinemaEditorialTitle).skydownLineHeight(.display).foregroundStyle(AppColors.text(for: colorScheme))
                     .fixedSize(horizontal: false, vertical: true)
                     .modifier(SkydownPhaseFade(progress: progress, from: 0.70, to: 1, rise: 6))
             }

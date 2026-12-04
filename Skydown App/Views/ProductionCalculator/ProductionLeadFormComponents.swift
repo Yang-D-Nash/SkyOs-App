@@ -20,8 +20,8 @@ struct ProductionLeadSummaryMetric: View {
     let colorScheme: ColorScheme
     var body: some View {
         VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingNano) {
-            Text(title).font(.caption).foregroundStyle(AppColors.secondaryText(for: colorScheme))
-            Text(value).font(.subheadline.weight(.semibold)).foregroundStyle(AppColors.text(for: colorScheme))
+            Text(title).font(.inter(.caption)).foregroundStyle(AppColors.secondaryText(for: colorScheme))
+            Text(value).font(.inter(.subheadline).weight(.semibold)).foregroundStyle(AppColors.text(for: colorScheme))
         }
         .fixedSize(horizontal: false, vertical: true)
         .frame(maxWidth: .infinity, alignment: .leading)

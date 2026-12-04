@@ -10,7 +10,7 @@ struct VideoSceneHeading: View {
         VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingCompact) {
             SkydownCinemaHorizon(colorScheme: colorScheme, world: .video)
             Text(title.isEmpty ? "YouTube" : title)
-                .font(AppTypography.cinemaEditorialTitle)
+                .font(AppTypography.cinemaEditorialTitle).skydownLineHeight(.display)
                 .foregroundStyle(AppColors.text(for: colorScheme))
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)

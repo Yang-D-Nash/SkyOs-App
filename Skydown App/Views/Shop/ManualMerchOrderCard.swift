@@ -15,12 +15,12 @@ struct ManualMerchOrderCard: View {
             summary: "\(entry.payment == "confirmed" ? "Zahlung bestätigt · Details prüfen" : "Zahlung offen / prüfen") · \(entry.fulfillmentLabel)"
         ) {
             VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingCompact) {
-                Text(entry.id).font(.caption.monospaced()).textSelection(.enabled)
+                Text(entry.id).font(.inter(.caption).monospaced()).textSelection(.enabled)
                 Text(entry.address.isEmpty ? "Lieferadresse fehlt – nicht beim Lieferanten bestellen." : entry.address)
-                    .font(.body)
+                    .font(.inter(.body))
                     .textSelection(.enabled)
                 ForEach(Array(entry.items.enumerated()), id: \.offset) { _, item in
-                    Text(item).font(.body).textSelection(.enabled)
+                    Text(item).font(.inter(.body)).textSelection(.enabled)
                 }
                 LabeledContent("Zahlung", value: entry.payment)
                 LabeledContent("Abwicklung", value: entry.provider)
@@ -30,7 +30,7 @@ struct ManualMerchOrderCard: View {
                         ManualMerchFulfillmentEditor(orderID: entry.id)
                     } label: {
                         Label("Abwicklung und Ist-Kosten pflegen", systemImage: "square.and.pencil")
-                            .font(.subheadline.weight(.semibold))
+                            .font(.inter(.subheadline).weight(.semibold))
                             .fixedSize(horizontal: false, vertical: true)
                             .frame(minHeight: SkydownLayout.minimumTouchTarget)
                     }

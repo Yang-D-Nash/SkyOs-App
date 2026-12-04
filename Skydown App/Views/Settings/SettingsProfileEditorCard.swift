@@ -24,17 +24,17 @@ struct SettingsProfileEditorCard: View {
                         .frame(width: 48, height: 48)
 
                     Text(initials.isEmpty ? "U" : initials)
-                        .font(.headline.weight(.bold))
+                        .font(.inter(.headline).weight(.bold))
                         .foregroundColor(AppColors.accent(for: colorScheme))
                 }
 
                 VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingNano) {
                     Text(AppLocalized.text("settings.profile.title", fallback: "Profile"))
-                        .font(.headline)
+                        .font(.inter(.headline))
                         .foregroundColor(AppColors.text(for: colorScheme))
 
                     Text(AppLocalized.text("settings.profile.subtitle", fallback: "Username, tagline, and links."))
-                        .font(.subheadline)
+                        .font(.inter(.subheadline))
                         .foregroundColor(AppColors.secondaryText(for: colorScheme))
                 }
             }

@@ -44,7 +44,7 @@ struct HomeFullscreenVideoViewer: View {
                             .font(.system(size: 48, weight: .bold))
                             .foregroundColor(.white.opacity(0.72))
                         Text(video.title)
-                            .font(.headline.weight(.bold))
+                            .font(.inter(.headline).weight(.bold))
                             .foregroundColor(.white)
                             .multilineTextAlignment(.center)
                     }

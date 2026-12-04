@@ -17,7 +17,7 @@ struct StripeBackendSecretsCard: View {
                         .foregroundColor(AppColors.text(for: colorScheme))
 
                     Text(status.isReady ? "Backend bereit" : "Backend noch unvollständig")
-                        .font(.subheadline.weight(.semibold))
+                        .font(.inter(.subheadline).weight(.semibold))
                         .foregroundColor(
                             status.isReady
                             ? AppColors.accent(for: colorScheme)
@@ -45,7 +45,7 @@ struct StripeBackendSecretsCard: View {
             }
 
             Text(AppLocalized.text("settings.stripe_backend.hint", fallback: "Values are only submitted on save, not stored in Firestore. Live or test keys are supported. Empty keeps previous values."))
-                .font(.footnote)
+                .font(.inter(.footnote))
                 .foregroundColor(AppColors.secondaryText(for: colorScheme))
 
             SettingsSecureInputField(
@@ -66,7 +66,7 @@ struct StripeBackendSecretsCard: View {
                 title: AppLocalized.text("settings.stripe_backend.save_securely", fallback: "Save securely"),
                 accent: AppColors.accent(for: colorScheme),
                 colorScheme: colorScheme,
-                font: .subheadline.weight(.semibold),
+                font: .inter(.subheadline).weight(.semibold),
                 cornerRadius: SkydownLayout.denseRadius,
                 verticalPadding: 11,
                 action: onSave

@@ -26,10 +26,10 @@ struct AIConversationSessionRow: View {
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: SkydownLayout.stackSpacingPill) {
             VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingHairline) {
-                Text(displayTitle).font(.body.weight(isSelected ? .semibold : .regular))
+                Text(displayTitle).font(.inter(.body).weight(isSelected ? .semibold : .regular))
                     .foregroundStyle(AppColors.text(for: colorScheme))
                     .lineLimit(typeSize.isAccessibilitySize ? nil : 1)
-                Text(detail).font(.footnote).foregroundStyle(AppColors.secondaryText(for: colorScheme))
+                Text(detail).font(.inter(.footnote)).foregroundStyle(AppColors.secondaryText(for: colorScheme))
                     .lineLimit(typeSize.isAccessibilitySize ? nil : 1)
             }
             Spacer(minLength: 0)

@@ -56,6 +56,13 @@
 "settings.legal.subscription_terms" = "Abonnementsvoorwaarden";
 "settings.legal.ai_usage" = "AI-gebruik kennisgeving";
 "settings.legal.imprint" = "Opdruk / bedrijfsinformatie";
+"settings.legal.open_source_licenses" = "Open-source licences";
+"open_source_licenses.intro" = "Typefaces bundled with Skydown, with copyright, licence type and the full licence text.";
+"open_source_licenses.type_format" = "Licence: %@";
+"open_source_licenses.show_text" = "Show licence text";
+"open_source_licenses.hide_text" = "Hide licence text";
+"open_source_licenses.expanded" = "Expanded";
+"open_source_licenses.collapsed" = "Collapsed";
 "policy.title.agb" = "Algemene voorwaarden (AGB)";
 "policy.title.privacy" = "Privacybeleid";
 "policy.title.termsOfService" = "Gebruiksvoorwaarden";

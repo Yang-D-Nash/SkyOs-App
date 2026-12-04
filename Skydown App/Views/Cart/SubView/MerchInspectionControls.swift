@@ -12,7 +12,7 @@ struct MerchInspectionControls: View {
             HStack(spacing: 12) {
                 action("shop.image.zoom_out", fallback: "Verkleinern", symbol: "minus.magnifyingglass", enabled: scale > 1.01, action: onZoomOut)
                 Text("\(Int((scale * 100).rounded()))%")
-                    .font(.subheadline.monospacedDigit().weight(.semibold)).foregroundStyle(.white).frame(minWidth: 56)
+                    .font(.inter(.subheadline).monospacedDigit().weight(.semibold)).foregroundStyle(.white).frame(minWidth: 56)
                     .contentTransition(.numericText())
                     .accessibilityLabel(AppLocalized.text("shop.image.zoom_level", fallback: "Zoom"))
                     .accessibilityValue("\(Int((scale * 100).rounded()))%")

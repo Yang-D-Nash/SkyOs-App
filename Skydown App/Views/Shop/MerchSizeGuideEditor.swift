@@ -7,7 +7,7 @@ struct MerchSizeGuideEditor: View {
         if let chart = guide {
             Section("Größentabelle · cm") {
                 Text("Modellbezogene Kleidungsmaße, keine Körpermaße. Änderungen werden erst mit dem Piece gespeichert.")
-                    .font(.caption).foregroundStyle(.secondary)
+                    .font(.inter(.caption)).foregroundStyle(.secondary)
                 ForEach(chart.rows.indices, id: \.self) { row in
                     DisclosureGroup(chart.rows[row].label) {
                         ForEach(chart.rows[row].values.indices.filter { $0 < chart.sizes.count }, id: \.self) { column in

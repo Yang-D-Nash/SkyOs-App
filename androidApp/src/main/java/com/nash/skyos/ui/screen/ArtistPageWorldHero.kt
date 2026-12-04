@@ -157,7 +157,7 @@ private fun ArtistIdentityCopy(
         modifier = modifier,
         verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingDense),
     ) {
-        // Name nie mitten im Wort umbrechen: größte Bodoni-Stufe, die in eine Zeile passt (wie iOS).
+        // Name nie mitten im Wort umbrechen: größte Sedgwick-Stufe, die in eine Zeile passt (wie iOS).
         androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth()) {
             val measurer = androidx.compose.ui.text.rememberTextMeasurer()
             val widthPx = constraints.maxWidth
@@ -170,7 +170,7 @@ private fun ArtistIdentityCopy(
             Text(
                 text = artistName,
                 style = SkydownCinemaEditorialTextStyle.let { editorial ->
-                    if (usePosterTitle) editorial.copy(fontSize = posterSize.sp, lineHeight = (posterSize * 1.04f).sp)
+                    if (usePosterTitle) editorial.copy(fontSize = posterSize.sp, lineHeight = (posterSize * 1.12f).sp)
                     else editorial
                 },
                 color = MaterialTheme.colorScheme.onSurface,

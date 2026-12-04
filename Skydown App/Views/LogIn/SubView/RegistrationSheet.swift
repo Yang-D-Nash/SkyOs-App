@@ -75,7 +75,7 @@ struct RegistrationSheet: View {
                         accent: AppColors.accent(for: colorScheme)
                     ) {
                         Text(localized("auth.register.legal.version", "Legal version: \(legalContentStore.settings.resolvedLastUpdatedLabel)"))
-                            .font(.footnote)
+                            .font(.inter(.footnote))
                             .foregroundColor(AppColors.secondaryText(for: colorScheme))
 
                         Toggle(isOn: $viewModel.acceptedTerms) {
@@ -101,7 +101,7 @@ struct RegistrationSheet: View {
                                 accent: AppColors.accent(for: colorScheme),
                                 colorScheme: colorScheme,
                                 role: .muted,
-                                font: .subheadline.weight(.semibold),
+                                font: .inter(.subheadline).weight(.semibold),
                                 cornerRadius: SkydownLayout.denseRadius,
                                 verticalPadding: 10,
                                 expandToFullWidth: true,
@@ -113,7 +113,7 @@ struct RegistrationSheet: View {
                                 accent: AppColors.accent(for: colorScheme),
                                 colorScheme: colorScheme,
                                 role: .muted,
-                                font: .subheadline.weight(.semibold),
+                                font: .inter(.subheadline).weight(.semibold),
                                 cornerRadius: SkydownLayout.denseRadius,
                                 verticalPadding: 10,
                                 expandToFullWidth: true,
@@ -181,15 +181,15 @@ struct RegistrationSheet: View {
                         )
 
                         Text(localized("auth.register.google_hint", "Google: account on first sign-in."))
-                            .font(.footnote)
+                            .font(.inter(.footnote))
                             .foregroundColor(AppColors.secondaryText(for: colorScheme))
 
                         Text(localized("auth.register.apple_hint", "Apple: Hide My Email supported."))
-                            .font(.footnote)
+                            .font(.inter(.footnote))
                             .foregroundColor(AppColors.secondaryText(for: colorScheme))
 
                         Text(localized("auth.register.username_hint", "Username above → your profile."))
-                            .font(.footnote)
+                            .font(.inter(.footnote))
                             .foregroundColor(AppColors.secondaryText(for: colorScheme))
                     }
                 }
@@ -206,7 +206,7 @@ struct RegistrationSheet: View {
                         accent: AppColors.accent(for: colorScheme),
                         colorScheme: colorScheme,
                         role: .muted,
-                        font: .subheadline.weight(.semibold),
+                        font: .inter(.subheadline).weight(.semibold),
                         cornerRadius: SkydownLayout.denseRadius,
                         verticalPadding: 8,
                         expandToFullWidth: false,
@@ -271,11 +271,11 @@ private struct AIDataSharingDisclosure: View {
     var body: some View {
         VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingMicro) {
             Text(localized("auth.register.ai_disclosure.title", "AI data sharing"))
-                .font(.footnote.weight(.bold))
+                .font(.inter(.footnote).weight(.bold))
                 .foregroundColor(AppColors.text(for: colorScheme))
 
             Text(localized("auth.register.ai_disclosure.body", "If you turn this on, Skydown sends your AI prompts, optional file attachments, recent conversation context, account identifier, usage metadata and AI outputs to changing AI providers through the Skydown AI gateway (including Google Gemini, NVIDIA, Mistral, Groq, Cloudflare, OpenRouter, Zhipu) so Bot, Visuals and Agent can respond. AI stays off until you opt in, and you can turn it off later in Profile or Settings."))
-                .font(.footnote)
+                .font(.inter(.footnote))
                 .foregroundColor(AppColors.secondaryText(for: colorScheme))
                 .fixedSize(horizontal: false, vertical: true)
         }

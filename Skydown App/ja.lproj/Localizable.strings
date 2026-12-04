@@ -56,6 +56,13 @@
 "settings.legal.subscription_terms" = "サブスクリプション期間：";
 "settings.legal.ai_usage" = "AI利用に関するお知らせ";
 "settings.legal.imprint" = "インプリント/会社情報";
+"settings.legal.open_source_licenses" = "Open-source licences";
+"open_source_licenses.intro" = "Typefaces bundled with Skydown, with copyright, licence type and the full licence text.";
+"open_source_licenses.type_format" = "Licence: %@";
+"open_source_licenses.show_text" = "Show licence text";
+"open_source_licenses.hide_text" = "Hide licence text";
+"open_source_licenses.expanded" = "Expanded";
+"open_source_licenses.collapsed" = "Collapsed";
 "policy.title.agb" = "利用規約（ AGB ）";
 "policy.title.privacy" = "プライバリシーポリシー";
 "policy.title.termsOfService" = "ご利用規約";

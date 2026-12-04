@@ -1558,7 +1558,7 @@ private fun VideoEquipmentDetailSheet(
             VideoPill(text = stringResource(R.string.video_pill_visual_stack), isActive = true)
             Text(
                 text = item.title,
-                style = MaterialTheme.typography.headlineSmall,
+                style = com.nash.skyos.ui.theme.SkydownCardTitleTextStyle,
                 fontWeight = FontWeight.Bold,
             )
             Text(
@@ -2381,7 +2381,7 @@ private fun VideoPlayerCard(
 
         // Keep work identity and credits outside native/Web playback controls, like iOS VideoFocusDetails.
         Column(Modifier.fillMaxWidth().padding(top = 14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(video.title, style = MaterialTheme.typography.titleLarge,
+            Text(video.title, style = com.nash.skyos.ui.theme.SkydownCardTitleTextStyle,
                 fontWeight = FontWeight.SemiBold, color = colorScheme.onSurface,
                 modifier = Modifier.semantics { heading() })
             Text(listOfNotNull(video.projectName.takeIf { it.isNotBlank() }, video.providerBadge,
@@ -2936,7 +2936,7 @@ private fun VideoLibraryRow(
                         .align(Alignment.BottomStart)
                         .padding(horizontal = 16.dp, vertical = 16.dp)
                         .fillMaxWidth(0.92f),
-                    style = MaterialTheme.typography.headlineSmall,
+                    style = com.nash.skyos.ui.theme.SkydownCardTitleTextStyle,
                     fontWeight = FontWeight.SemiBold,
                     color = Color.White,
                     maxLines = 2,
@@ -3444,7 +3444,7 @@ private fun VideoReelViewerDialog(
                                     if (video != null) {
                                         Text(
                                             text = video.title,
-                                            style = MaterialTheme.typography.titleLarge,
+                                            style = com.nash.skyos.ui.theme.SkydownCardTitleTextStyle,
                                             fontWeight = FontWeight.Bold,
                                             color = MaterialTheme.colorScheme.onPrimary,
                                         )
@@ -3481,7 +3481,7 @@ private fun VideoReelViewerDialog(
                                 )
                                 Text(
                                     text = it.title,
-                                    style = MaterialTheme.typography.titleLarge,
+                                    style = com.nash.skyos.ui.theme.SkydownCardTitleTextStyle,
                                     fontWeight = FontWeight.SemiBold,
                                     color = MaterialTheme.colorScheme.onPrimary,
                                     maxLines = 2,

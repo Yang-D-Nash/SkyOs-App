@@ -81,14 +81,15 @@ private struct HomeReleasePlaybackCompanion: View {
                         .animation(reduceMotion ? nil : .spring(response: 0.4, dampingFraction: 0.7), value: isSelected && !playbackManager.isPaused)
                     VStack(alignment: .leading, spacing: 6) {
                         Text(track.trackName)
-                            .font(AppTypography.cinemaEntryTitle(size: HomeReleaseStageTokens.titleSize))
+                            // Track names are content: Inter (Home already carries Sedgwick + Spray).
+                            .font(.inter(size: HomeReleaseStageTokens.titleSize, weight: .semibold, relativeTo: .title2))
                             .foregroundColor(AppColors.text(for: colorScheme))
                             .fixedSize(horizontal: false, vertical: true)
                         Text((track.artistName ?? "—").uppercased())
                             .font(AppTypography.sectionEyebrow).tracking(1.8)
                             .foregroundColor(AppColors.secondaryText(for: colorScheme))
                         if !metadata.isEmpty {
-                            Text(metadata).font(.caption).foregroundColor(AppColors.secondaryText(for: colorScheme))
+                            Text(metadata).font(.inter(.caption)).foregroundColor(AppColors.secondaryText(for: colorScheme))
                         }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -106,7 +107,7 @@ private struct HomeReleasePlaybackCompanion: View {
                             ? AppLocalized.text("home.track.open_spotify", fallback: "Open on Spotify.")
                             : AppLocalized.text("home.track.ready", fallback: "Latest track."))
                 )
-                    .font(.caption).foregroundColor(AppColors.secondaryText(for: colorScheme))
+                    .font(.inter(.caption)).foregroundColor(AppColors.secondaryText(for: colorScheme))
                 let actions = dynamicTypeSize.isAccessibilitySize
                     ? AnyLayout(VStackLayout(alignment: .leading, spacing: SkydownLayout.stackSpacingMicro))
                     : AnyLayout(HStackLayout(spacing: SkydownLayout.stackSpacingPill))
@@ -138,7 +139,7 @@ private struct HomeReleasePlaybackCompanion: View {
                     viewModel.homeTrackMessage
                         ?? AppLocalized.text("home.track.placeholder", fallback: "New song soon.")
                 )
-                    .font(.body).foregroundColor(AppColors.secondaryText(for: colorScheme))
+                    .font(.inter(.body)).foregroundColor(AppColors.secondaryText(for: colorScheme))
             }
         }
         .padding(.vertical, SkydownLayout.stackSpacingPill)
@@ -179,12 +180,12 @@ private struct HomeLatestVideoCard: View {
                 accent: AppColors.accentHighlight(for: colorScheme)
             )
             if let video = viewModel.featuredVideo {
-                Text(video.title).font(.headline).foregroundColor(AppColors.text(for: colorScheme))
+                Text(video.title).font(.inter(.headline)).foregroundColor(AppColors.text(for: colorScheme))
                 if !video.projectName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                    Text(video.projectName).font(.subheadline).foregroundStyle(AppColors.secondaryText(for: colorScheme))
+                    Text(video.projectName).font(.inter(.subheadline)).foregroundStyle(AppColors.secondaryText(for: colorScheme))
                 }
                 if !video.notes.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                    Text(video.notes).font(.caption).foregroundStyle(AppColors.secondaryText(for: colorScheme))
+                    Text(video.notes).font(.inter(.caption)).foregroundStyle(AppColors.secondaryText(for: colorScheme))
                 }
                 if video.usesEmbeddedPreview && isActive {
                     ExternalVideoEmbedSurface(urlString: video.embedURL)
@@ -217,7 +218,7 @@ private struct HomeLatestVideoCard: View {
                     viewModel.homeVideoMessage
                         ?? AppLocalized.text("home.video.placeholder", fallback: "New video soon.")
                 )
-                    .font(.body).foregroundColor(AppColors.secondaryText(for: colorScheme))
+                    .font(.inter(.body)).foregroundColor(AppColors.secondaryText(for: colorScheme))
             }
         }
         .padding(SkydownLayout.cardPadding)

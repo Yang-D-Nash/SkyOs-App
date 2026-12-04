@@ -25,13 +25,13 @@ struct ManualMerchFulfillmentEditor: View {
                 .listRowInsets(EdgeInsets()).listRowBackground(Color.clear)
             Section("Manuelle PODpartner-Abwicklung") {
                 Text(store.savedEditSnapshot == nil ? "Gespeicherter Status noch nicht geladen" : "Gespeichert: \(ManualFulfillmentPresentation.title(store.savedStatus))")
-                    .font(.caption).foregroundStyle(.secondary)
+                    .font(.inter(.caption)).foregroundStyle(.secondary)
                 SkydownEditorChoiceField(label: "Entwurf: Bearbeitung", selection: $store.status,
                     choices: store.statusChoices.map { .init(id: $0, title: ManualFulfillmentPresentation.title($0)) },
                     colorScheme: colorScheme)
                 SkydownTextInput(title: "PODpartner-Bestellnummer", text: $store.supplierReference, colorScheme: colorScheme, placeholder: "PODpartner-Bestellnummer", keyboardType: .asciiCapable, showsKeyboardDone: false)
                 Text("Erst die externe Bestellung prüfen und dann dokumentieren. Schritte einzeln speichern; keine Rücksetzung und keine neue Bestellung durch diese Ansicht.")
-                    .font(.caption).foregroundStyle(.secondary)
+                    .font(.inter(.caption)).foregroundStyle(.secondary)
             }
             .disabled(!store.loaded)
             Section("Versand") {
@@ -98,7 +98,7 @@ struct ManualMerchFulfillmentEditor: View {
                 )
             }
             Text("Neu laden verwirft nicht gespeicherte Eingaben. Bei unklarer Netzwerkantwort zuerst neu laden. Zahlungs- und Steuerdaten werden hier nicht geändert.")
-                .font(.caption).foregroundStyle(.secondary)
+                .font(.inter(.caption)).foregroundStyle(.secondary)
             ManualMerchFulfillmentHistorySection(
                 entries: store.history, isLoading: store.historyBusy,
                 message: store.historyMessage,
@@ -119,7 +119,7 @@ struct ManualMerchFulfillmentEditor: View {
                         colorScheme: colorScheme, isLoading: true)
                 }
                 Text("Bei Problemen die Bestellung trotzdem kontrolliert bearbeiten. Diese Aktion sendet keine Nachricht erneut.")
-                    .font(.caption).foregroundStyle(.secondary)
+                    .font(.inter(.caption)).foregroundStyle(.secondary)
                 }
             }
         }

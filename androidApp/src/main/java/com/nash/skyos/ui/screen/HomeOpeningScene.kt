@@ -14,18 +14,14 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.height
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
@@ -34,13 +30,16 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.Font
-import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.foundation.layout.Box
+import androidx.compose.ui.text.font.FontSynthesis
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.nash.skyos.R
 import com.nash.skyos.ui.component.SkydownUiTokens
+import com.nash.skyos.ui.theme.SkydownFonts
 import com.nash.skyos.ui.theme.SkydownHeroEyebrowTextStyle
 import com.nash.skyos.ui.theme.SkydownHeroSubtitleTextStyle
 import com.nash.skyos.ui.theme.SkydownBodyCaptionTextStyle
@@ -83,8 +82,8 @@ internal fun HomeOpeningScene(
     actions: @Composable ColumnScope.() -> Unit,
 ) {
     val largeText = LocalDensity.current.fontScale >= 1.5f
-    // SKYDOWN Deep: Bodoni Moda Display like the offer book (same file as Swift SKYBodoni-DisplayBold).
-    val displayFont = remember { FontFamily(Font(R.font.sky_bodoni_display_bold, FontWeight.ExtraBold)) }
+    // Graffiti display face (Sedgwick Ave Display), same file as Swift `SkydownFonts.display`.
+    val displayFont = SkydownFonts.display
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     val posterAlpha by homeCinemaPosterAlpha(pressed)
@@ -114,10 +113,9 @@ internal fun HomeOpeningScene(
                 Column(verticalArrangement = Arrangement.spacedBy(HomeOpeningSceneTokens.contentSpacing.dp)) {
                     com.nash.skyos.ui.component.SkydownCinemaHorizon(onDarkPhotograph = true)
                     Text(eyebrow, style = SkydownHeroEyebrowTextStyle, color = Color.White)
-                    Text(title, fontFamily = displayFont, fontWeight = FontWeight.ExtraBold,
-                        fontSize = headline.sp, lineHeight = (headline * 1.05f).sp,
-                        letterSpacing = (-headline * 0.01f).sp, color = Color.White,
-                        style = TextStyle(shadow = with(LocalDensity.current) {
+                    Text(title, fontFamily = displayFont,
+                        fontSize = headline.sp, lineHeight = (headline * 1.12f).sp, color = Color.White,
+                        style = TextStyle(fontSynthesis = FontSynthesis.None, shadow = with(LocalDensity.current) {
                             Shadow(Color.Black.copy(alpha = 0.48f), Offset(0f, 2.dp.toPx()),
                                 HomeCinemaFinishTokens.titleShadow.dp.toPx())
                         }),

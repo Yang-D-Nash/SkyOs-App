@@ -31,12 +31,12 @@ private struct HomeManageableItemRow: View {
             HStack(alignment: .top, spacing: SkydownLayout.stackSpacingPill) {
                 VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingNano) {
                     Text(title)
-                        .font(.subheadline.weight(.semibold))
+                        .font(.inter(.subheadline).weight(.semibold))
                         .foregroundColor(AppColors.text(for: colorScheme))
                         .lineLimit(2)
                     if let subtitle, !subtitle.isEmpty {
                         Text(subtitle)
-                            .font(.caption2)
+                            .font(.inter(.caption2))
                             .foregroundColor(AppColors.secondaryText(for: colorScheme))
                     }
                 }
@@ -48,7 +48,7 @@ private struct HomeManageableItemRow: View {
                         accent: AppColors.accent(for: colorScheme),
                         colorScheme: colorScheme,
                         role: .muted,
-                        font: .caption.weight(.semibold),
+                        font: .inter(.caption).weight(.semibold),
                         cornerRadius: SkydownLayout.denseRadius,
                         verticalPadding: 8,
                         expandToFullWidth: false,
@@ -63,7 +63,7 @@ private struct HomeManageableItemRow: View {
                         accent: AppColors.error(for: colorScheme),
                         colorScheme: colorScheme,
                         role: .muted,
-                        font: .caption.weight(.semibold),
+                        font: .inter(.caption).weight(.semibold),
                         cornerRadius: SkydownLayout.denseRadius,
                         verticalPadding: 8,
                         expandToFullWidth: false,
@@ -89,7 +89,7 @@ private struct HomeManageableItemRow: View {
                         colorScheme: colorScheme,
                         isEnabled: !draftTitle.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
                         isLoading: isSaving,
-                        font: .caption.weight(.semibold),
+                        font: .inter(.caption).weight(.semibold),
                         cornerRadius: SkydownLayout.compactRadius,
                         verticalPadding: 10,
                         action: onSave
@@ -265,7 +265,7 @@ private struct HomeManageableListSheet<Item: Identifiable>: View where Item.ID =
                     accent: AppColors.accent(for: colorScheme),
                     colorScheme: colorScheme,
                     role: .muted,
-                    font: .subheadline.weight(.semibold),
+                    font: .inter(.subheadline).weight(.semibold),
                     cornerRadius: SkydownLayout.denseRadius,
                     verticalPadding: 8,
                     expandToFullWidth: false,

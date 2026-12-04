@@ -14,7 +14,7 @@ struct AppFAQView: View {
                     AppQuickStartEntry()
                     Label("App-Hilfe · ohne KI-Verbrauch", systemImage: "questionmark.bubble")
                     Text("Wähle eine passende Frage. Antworten stammen aus dem geprüften Fragenkatalog, nicht aus deinem Konto. Deine Suche bleibt auf dem Gerät.")
-                        .font(.footnote).foregroundStyle(.secondary)
+                        .font(.inter(.footnote)).foregroundStyle(.secondary)
                 }
                 if results.isEmpty {
                     ContentUnavailableView("Keine passende Hilfe gefunden", systemImage: "questionmark.circle",
@@ -27,7 +27,7 @@ struct AppFAQView: View {
                         } label: {
                             HStack(alignment: .top) {
                                 VStack(alignment: .leading, spacing: 5) {
-                                    Text(entry.category).font(.caption).foregroundStyle(.secondary)
+                                    Text(entry.category).font(.inter(.caption)).foregroundStyle(.secondary)
                                     Text(entry.question).foregroundStyle(.primary)
                                 }
                                 Spacer(minLength: 8)
@@ -45,8 +45,8 @@ struct AppFAQView: View {
                 Section("Noch eine Frage?") {
                     Link("Support per E-Mail", destination: URL(string: "mailto:skydownent@gmail.com")!)
                     Text("Keine Passwörter oder Zugangscodes senden. Antworten sind allgemeine Hilfe, keine Bestell-, Kauf- oder Rechtsbestätigung.")
-                        .font(.footnote).foregroundStyle(.secondary)
-                    Text("Wissensstand: \(AppFAQCatalog.version)").font(.caption).foregroundStyle(.secondary)
+                        .font(.inter(.footnote)).foregroundStyle(.secondary)
+                    Text("Wissensstand: \(AppFAQCatalog.version)").font(.inter(.caption)).foregroundStyle(.secondary)
                 }
             }
             .searchable(text: $query, prompt: "Frage oder Stichwort")

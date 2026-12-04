@@ -225,7 +225,7 @@ struct ShopView: View {
                                 if !filteredMerchandiseItems.isEmpty {
                                     VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingSnug) {
                                         Text(AppLocalized.text("shop.section.pieces", fallback: "Artikel"))
-                                            .font(.caption.weight(.semibold))
+                                            .font(.inter(.caption).weight(.semibold))
                                             .foregroundColor(AppColors.secondaryText(for: colorScheme))
                                             .padding(.top, 2)
 
@@ -413,12 +413,12 @@ private struct ShopClosedScreen: View {
 
             VStack(spacing: SkydownLayout.stackSpacingMicro) {
                 Text(AppLocalized.text("shop.closed.eyebrow", fallback: "22KYDWN STORE"))
-                    .font(.caption.weight(.bold))
+                    .font(.inter(.caption).weight(.bold))
                     .tracking(1.8)
                     .foregroundColor(AppColors.accent(for: colorScheme))
 
                 Text(AppLocalized.text("shop.closed.title", fallback: "Momentan geschlossen"))
-                    .font(.largeTitle.weight(.bold))
+                    .font(.inter(.largeTitle).weight(.bold))
                     .multilineTextAlignment(.center)
                     .foregroundColor(AppColors.text(for: colorScheme))
 
@@ -426,14 +426,14 @@ private struct ShopClosedScreen: View {
                     "shop.closed.body",
                     fallback: "Wir bereiten den nächsten Drop vor und sind demnächst wieder für euch da."
                 ))
-                    .font(.body)
+                    .font(.inter(.body))
                     .multilineTextAlignment(.center)
                     .foregroundColor(AppColors.secondaryText(for: colorScheme))
                     .frame(maxWidth: 460)
             }
 
             Text(AppLocalized.text("shop.closed.status", fallback: "BALD WIEDER GEOEFFNET"))
-                .font(.caption2.weight(.bold))
+                .font(.inter(.caption2).weight(.bold))
                 .tracking(1.2)
                 .foregroundColor(AppColors.accentHighlight(for: colorScheme))
                 .padding(.horizontal, 14)
@@ -590,7 +590,7 @@ private struct ShopCollectionLanePage: View {
                         accent: AppColors.accent(for: colorScheme),
                         colorScheme: colorScheme,
                         role: .muted,
-                        font: .subheadline.weight(.semibold),
+                        font: .inter(.subheadline).weight(.semibold),
                         cornerRadius: SkydownLayout.denseRadius,
                         verticalPadding: 8,
                         expandToFullWidth: false,
@@ -686,14 +686,14 @@ private struct ShopInfoCard: View {
                     .font(.caption.weight(.bold))
                     .foregroundColor(AppColors.accent(for: colorScheme))
                 Text(title)
-                    .font(.subheadline.weight(.semibold))
+                    .font(.inter(.subheadline).weight(.semibold))
                     .foregroundColor(AppColors.text(for: colorScheme))
                     .accessibilityAddTraits(.isHeader)
                 Spacer(minLength: 0)
             }
 
             Text(message)
-                .font(.subheadline) // Text bleibt unter dem Titel, nicht größer als er.
+                .font(.inter(.subheadline)) // Text bleibt unter dem Titel, nicht größer als er.
                 .foregroundColor(AppColors.secondaryText(for: colorScheme))
                 .fixedSize(horizontal: false, vertical: true)
 
@@ -705,7 +705,7 @@ private struct ShopInfoCard: View {
                             Image(systemName: "arrow.right.circle.fill")
                                 .font(.caption2.weight(.bold))
                             Text(actionTitle)
-                                .font(.caption.weight(.bold))
+                                .font(.inter(.caption).weight(.bold))
                         }
                         .frame(minHeight: SkydownLayout.minimumTouchTarget)
                         .foregroundColor(AppColors.accent(for: colorScheme))

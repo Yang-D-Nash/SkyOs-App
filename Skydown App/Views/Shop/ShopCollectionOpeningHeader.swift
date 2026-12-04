@@ -44,7 +44,7 @@ struct ShopCollectionOpeningHeader: View {
             }
             SkydownCinemaHorizon(colorScheme: colorScheme, world: .shop)
             Text(title)
-                .font(AppTypography.cinemaEntryTitle(size: SkydownCinemaTokens.heroTitleSize))
+                .font(AppTypography.cinemaEntryTitle(size: SkydownCinemaTokens.heroTitleSize)).skydownLineHeight(.display)
                 .foregroundStyle(AppColors.text(for: colorScheme))
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)

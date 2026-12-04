@@ -37,14 +37,14 @@ struct TourPracticePreview: View {
             Label("Fragen · der Chip zeigt den erkannten Weg", systemImage: "text.bubble")
             Label("Bilder · „Mach ein Bild von …“", systemImage: "camera.aperture")
             Label("Aufgaben · Erinnerungen über den Agent", systemImage: "bolt.fill")
-        }.font(.subheadline).lineLimit(1).minimumScaleFactor(0.85).frame(maxWidth: .infinity, alignment: .leading)
+        }.font(.inter(.subheadline)).lineLimit(1).minimumScaleFactor(0.85).frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 
 struct TourReadingMode: View {
     var body: some View {
         Label("Nachlesen · keine Ausführung", systemImage: "book")
-            .font(.subheadline.weight(.semibold)).foregroundStyle(.secondary)
+            .font(.inter(.subheadline).weight(.semibold)).foregroundStyle(.secondary)
             .frame(maxWidth: .infinity, alignment: .leading)
     }
 }

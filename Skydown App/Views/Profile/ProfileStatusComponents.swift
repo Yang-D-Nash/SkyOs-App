@@ -55,11 +55,11 @@ struct ProfileHistoryRow: View {
     var body: some View {
         SkydownActionGroup {
             Text(title)
-                .font(.footnote.weight(.semibold))
+                .font(.inter(.footnote).weight(.semibold))
                 .foregroundColor(AppColors.secondaryText(for: colorScheme))
             Spacer()
             Text(value)
-                .font(.footnote.weight(.bold))
+                .font(.inter(.footnote).weight(.bold))
                 .foregroundColor(AppColors.text(for: colorScheme))
         }
         .padding(.vertical, 4)

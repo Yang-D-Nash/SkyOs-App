@@ -118,7 +118,7 @@ struct ZweizweiTabView: View {
 
                                 VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingMicro) {
                                     Text(AppLocalized.text("music.hub.section.direct_entry", fallback: "Direct entry"))
-                                        .font(.caption.weight(.semibold))
+                                        .font(.inter(.caption).weight(.semibold))
                                         .foregroundColor(AppColors.secondaryText(for: colorScheme))
                                     compactMusicHubAction(
                                         title: AppLocalized.text("music.hub.pill.catalog", fallback: "Catalog"),
@@ -149,7 +149,7 @@ struct ZweizweiTabView: View {
                                     }
                                     VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingDense) {
                                         Text(AppLocalized.text("music.hub.section.artist_links", fallback: "Artist links"))
-                                            .font(.caption2.weight(.semibold))
+                                            .font(.inter(.caption2).weight(.semibold))
                                             .foregroundColor(AppColors.secondaryText(for: colorScheme))
                                         VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingDense) {
                                             ForEach(musicHubSocialDestinations, id: \.id) { destination in
@@ -302,7 +302,7 @@ struct ZweizweiTabView: View {
                 Image(systemName: systemImage)
                     .font(.footnote.weight(.semibold))
                 Text(title)
-                    .font(.subheadline.weight(.semibold))
+                    .font(.inter(.subheadline).weight(.semibold))
                 Spacer(minLength: 0)
             }
             .foregroundColor(AppColors.text(for: colorScheme))
@@ -431,7 +431,7 @@ struct ZweizweiTabView: View {
                 Image(systemName: systemImage)
                     .font(.caption.weight(.semibold))
                 Text(title)
-                    .font(.caption2.weight(.bold))
+                    .font(.inter(.caption2).weight(.bold))
                     .lineLimit(1)
             }
             .foregroundColor(isEnabled ? tint : AppColors.secondaryText(for: colorScheme))
@@ -512,10 +512,10 @@ struct ZweizweiTabView: View {
 
             VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingHairline) {
                 Text(destination.title)
-                    .font(.caption.weight(.semibold))
+                    .font(.inter(.caption).weight(.semibold))
                     .foregroundColor(AppColors.text(for: colorScheme))
                 Text(destination.handle)
-                    .font(.caption2.weight(.medium))
+                    .font(.inter(.caption2).weight(.medium))
                     .foregroundColor(AppColors.secondaryText(for: colorScheme))
                     .lineLimit(1)
             }

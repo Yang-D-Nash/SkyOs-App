@@ -144,7 +144,7 @@ internal fun ProductionPackageSheet(onDismiss: () -> Unit) {
                     item { ProductionPackageCard(chosen) }
                     item {
                         Text(if (review) "Angaben prüfen" else "Unverbindliche Anfrage",
-                            style = MaterialTheme.typography.titleLarge, maxLines = 1)
+                            style = MaterialTheme.typography.titleLarge)
                     }
                     keys.zip(labels).forEach { (key, label) ->
                         item(key) {
@@ -263,7 +263,7 @@ private fun ProductionPackageCard(pack: ProductionPackage, shot: Int? = null, on
             Text(pack.name, style = com.nash.skyos.ui.theme.SkydownCardTitleTextStyle, modifier = Modifier.semantics { heading() })
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                 if (pack.ab) Text("ab", fontStyle = FontStyle.Italic)
-                Text(pack.amount, style = com.nash.skyos.ui.theme.SkydownSectionTitleTextStyle)
+                Text(pack.amount, style = com.nash.skyos.ui.theme.SkydownFigureTextStyle)
             }
             if (pack.steuer.isNotEmpty()) Text(pack.steuer, color = MaterialTheme.colorScheme.skydownSecondaryText())
             Text("Du bekommst", style = MaterialTheme.typography.labelLarge)

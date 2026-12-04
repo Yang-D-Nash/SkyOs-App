@@ -15,8 +15,8 @@ struct HomeSectionBanner: View {
             }
             .frame(width: 24, height: 24)
             VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingNano) {
-                Text(title).font(.subheadline.weight(.bold)).foregroundColor(AppColors.text(for: colorScheme))
-                Text(subtitle).font(.caption).foregroundColor(AppColors.secondaryText(for: colorScheme))
+                Text(title).font(.inter(.subheadline).weight(.bold)).foregroundColor(AppColors.text(for: colorScheme))
+                Text(subtitle).font(.inter(.caption)).foregroundColor(AppColors.secondaryText(for: colorScheme))
             }
             Spacer()
         }
@@ -87,7 +87,7 @@ struct HomeDailyOpsStrip: View {
                 Text(
                     AppLocalized.text("home.dailyops.current_focus", fallback: "Current focus")
                 )
-                    .font(.subheadline.weight(.regular))
+                    .font(.inter(.subheadline).weight(.regular))
                     .foregroundColor(AppColors.text(for: colorScheme).opacity(0.6))
                 Spacer(minLength: 0)
                 Button {
@@ -109,7 +109,7 @@ struct HomeDailyOpsStrip: View {
                         totalSignalCount
                     )
                 )
-                    .font(.caption2.weight(.medium))
+                    .font(.inter(.caption2).weight(.medium))
                     .foregroundColor(priorityAccent.opacity(0.7))
             }
             Text(
@@ -118,20 +118,20 @@ struct HomeDailyOpsStrip: View {
                     fallback: "Here: one step that fits your core signals."
                 )
             )
-                .font(.footnote)
+                .font(.inter(.footnote))
                 .foregroundColor(AppColors.text(for: colorScheme).opacity(0.5))
             SkydownBrandActionButton(
                 title: priorityTitle,
                 systemImage: "target",
                 accent: priorityAccent,
                 colorScheme: colorScheme,
-                font: .caption.weight(.bold),
+                font: .inter(.caption).weight(.bold),
                 cornerRadius: SkydownLayout.denseRadius,
                 verticalPadding: 8,
                 action: triggerPriorityAction
             )
             Text(priorityHint)
-                .font(.caption)
+                .font(.inter(.caption))
                 .foregroundColor(AppColors.secondaryText(for: colorScheme).opacity(0.85))
         }
         .padding(10)
@@ -154,7 +154,7 @@ struct HomeCommandDockStrip: View {
                 Text(
                     AppLocalized.text("home.shortcuts.title", fallback: "Shortcuts")
                 )
-                    .font(.subheadline.weight(.medium))
+                    .font(.inter(.subheadline).weight(.medium))
                     .foregroundColor(AppColors.text(for: colorScheme).opacity(0.58))
                 Spacer(minLength: 0)
             }
@@ -164,7 +164,7 @@ struct HomeCommandDockStrip: View {
                     fallback: "Agent, cart, and settings without leaving the page."
                 )
             )
-                .font(.footnote)
+                .font(.inter(.footnote))
                 .foregroundColor(AppColors.secondaryText(for: colorScheme).opacity(0.72))
             HStack(spacing: SkydownLayout.stackSpacingMicro) {
                 if let onOpenWorkflow {
@@ -174,7 +174,7 @@ struct HomeCommandDockStrip: View {
                         accent: AppColors.accentMystic(for: colorScheme),
                         colorScheme: colorScheme,
                         isEnabled: true,
-                        font: .caption.weight(.semibold),
+                        font: .inter(.caption).weight(.semibold),
                         cornerRadius: SkydownLayout.denseRadius,
                         verticalPadding: 8,
                         expandToFullWidth: true,
@@ -188,7 +188,7 @@ struct HomeCommandDockStrip: View {
                     accent: AppColors.accent(for: colorScheme),
                     colorScheme: colorScheme,
                     role: .muted,
-                    font: .caption.weight(.semibold),
+                    font: .inter(.caption).weight(.semibold),
                     cornerRadius: SkydownLayout.denseRadius,
                     verticalPadding: 8,
                     expandToFullWidth: true,
@@ -201,7 +201,7 @@ struct HomeCommandDockStrip: View {
                     accent: AppColors.accentHighlight(for: colorScheme),
                     colorScheme: colorScheme,
                     role: .muted,
-                    font: .caption.weight(.semibold),
+                    font: .inter(.caption).weight(.semibold),
                     cornerRadius: SkydownLayout.denseRadius,
                     verticalPadding: 8,
                     expandToFullWidth: true,
@@ -286,22 +286,22 @@ struct HomeLiveSignalSurface: View {
             Text(
                 AppLocalized.text("home.status.signals", fallback: "Status / signals")
             )
-                .font(.caption2.weight(.medium))
+                .font(.inter(.caption2).weight(.medium))
                 .foregroundColor(AppColors.text(for: colorScheme).opacity(0.5))
             Text(nowText)
-                .font(.footnote)
+                .font(.inter(.footnote))
                 .foregroundColor(AppColors.text(for: colorScheme).opacity(0.66))
             Text(nextText)
-                .font(.footnote)
+                .font(.inter(.footnote))
                 .foregroundColor(AppColors.text(for: colorScheme).opacity(0.55))
             if let riskText {
                 Text(riskText)
-                    .font(.footnote)
+                    .font(.inter(.footnote))
                     .foregroundColor(AppColors.text(for: colorScheme).opacity(0.5))
             }
             ForEach(federatedSignals, id: \.self) { signal in
                 Text(signal)
-                    .font(.footnote)
+                    .font(.inter(.footnote))
                     .foregroundColor(AppColors.secondaryText(for: colorScheme).opacity(0.9))
             }
         }

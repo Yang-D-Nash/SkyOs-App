@@ -58,7 +58,7 @@ struct SkydownWorldHeroStage<Footer: View>: View {
                 Text(eyebrow.uppercased()).font(AppTypography.heroEyebrow).tracking(1.15)
                     .foregroundStyle(AppColors.secondaryText(for: colorScheme))
             }
-            Text(title).font(AppTypography.cinemaEntryTitle(size: SkydownCinemaTokens.heroTitleSize))
+            Text(title).font(AppTypography.cinemaEntryTitle(size: SkydownCinemaTokens.heroTitleSize)).skydownLineHeight(.display)
                 .tracking(-SkydownCinemaTokens.heroTitleSize * 0.01)
                 .foregroundStyle(AppColors.text(for: colorScheme)).accessibilityAddTraits(.isHeader)
             Text(subtitle).font(AppTypography.sectionHeadline)

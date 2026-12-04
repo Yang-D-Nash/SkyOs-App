@@ -31,7 +31,7 @@ struct HomeReminderComposerSheet: View {
                     .accessibilityIdentifier("home.reminder.title")
                 if titleText.trimmingCharacters(in: .whitespacesAndNewlines).utf16.count > 180 {
                     Text(AppLocalized.text("home.reminder.form.title_limit", fallback: "Use no more than 180 characters for the title."))
-                        .font(.footnote).foregroundStyle(AppColors.error(for: colorScheme))
+                        .font(.inter(.footnote)).foregroundStyle(AppColors.error(for: colorScheme))
                 }
                 DatePicker(AppLocalized.text("home.sheet.reminder.date_label", fallback: "Due at"),
                     selection: $dueAt, in: Date()..., displayedComponents: [.date, .hourAndMinute])
@@ -39,7 +39,7 @@ struct HomeReminderComposerSheet: View {
                     .accessibilityIdentifier("home.reminder.date")
                 if dueAt <= Date() {
                     Text(AppLocalized.text("home.reminder.form.future", fallback: "Choose a future date and time."))
-                        .font(.footnote).foregroundStyle(AppColors.error(for: colorScheme))
+                        .font(.inter(.footnote)).foregroundStyle(AppColors.error(for: colorScheme))
                 }
             }
             .padding()

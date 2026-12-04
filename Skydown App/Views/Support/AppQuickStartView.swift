@@ -47,10 +47,10 @@ struct AppQuickStartView: View {
                             Text("Lass dir die App erklären oder übe den KI-Chat mit Beispielen. Alles ist freiwillig.")
                             DisclosureGroup(isExpanded: $showPractice) {
                                 VStack(alignment: .leading, spacing: 12) {
-                                    Text("3 kurze Übungen im KI-Chat. Es wird nichts gesendet oder ausgeführt.").font(.subheadline)
+                                    Text("3 kurze Übungen im KI-Chat. Es wird nichts gesendet oder ausgeführt.").font(.inter(.subheadline))
                                     TourPracticePreview()
                                     Text("Die Tour öffnet den KI-Bereich. Sichere vorher ungesendete Texte und Anhänge.")
-                                        .font(.caption).foregroundStyle(.secondary)
+                                        .font(.inter(.caption)).foregroundStyle(.secondary)
                                     SkydownBrandActionButton(title: "Den KI-Chat üben", systemImage: "sparkles", accent: accent,
                                         colorScheme: colorScheme) { dismiss(); GuidedToolsTour.shared.start() }
                                 }.padding(.top, 12)
@@ -58,10 +58,10 @@ struct AppQuickStartView: View {
                                 Label(showPractice ? "KI-Übung einklappen" : "KI-Übung ansehen", systemImage: "sparkles")
                                     .frame(minHeight: 44)
                             }
-                            Text("In Ruhe nachlesen").font(.headline).accessibilityAddTraits(.isHeader)
+                            Text("In Ruhe nachlesen").font(.inter(.headline)).accessibilityAddTraits(.isHeader)
                             SkydownBrandActionButton(title: "Alle Themen der Reihe nach lesen", systemImage: "book", accent: accent,
                                 colorScheme: colorScheme, role: .muted) { page = 0; readingAll = true; started = true }
-                            Text("Oder wähle direkt, was dich interessiert:").font(.subheadline)
+                            Text("Oder wähle direkt, was dich interessiert:").font(.inter(.subheadline))
                             TextField("Thema suchen", text: $query)
                                 .padding(.horizontal, 14).frame(minHeight: 48).textInputAutocapitalization(.never)
                                 .background(AppColors.secondaryText(for: colorScheme).opacity(0.10), in: Capsule())
@@ -69,7 +69,7 @@ struct AppQuickStartView: View {
                                 .autocorrectionDisabled().accessibilityLabel("Thema suchen")
                                 .onChange(of: query) { _, value in query = String(value.prefix(120)) }
                             if !query.isEmpty {
-                                Text("\(matchingIndices.count) passende Themen").font(.caption).foregroundStyle(.secondary)
+                                Text("\(matchingIndices.count) passende Themen").font(.inter(.caption)).foregroundStyle(.secondary)
                                 Button("Suche zurücksetzen") { query = "" }.frame(minHeight: 44)
                             }
                             if matchingIndices.isEmpty {
@@ -81,7 +81,7 @@ struct AppQuickStartView: View {
                                     HStack {
                                         TourTopicIcon(topic: entry.id)
                                         VStack(alignment: .leading, spacing: 4) {
-                                            Text(entry.category).font(.caption).foregroundStyle(.secondary)
+                                            Text(entry.category).font(.inter(.caption)).foregroundStyle(.secondary)
                                             Text(entry.question).multilineTextAlignment(.leading)
                                         }
                                         Spacer(minLength: 8)
@@ -96,7 +96,7 @@ struct AppQuickStartView: View {
                 } else if !entries.isEmpty {
                     TourReadingMode()
                     Text(readingAll ? "\(readingPage + 1) von \(entries.count) · \(entries[readingPage].category)" : entries[readingPage].category)
-                        .font(.subheadline).foregroundStyle(.secondary)
+                        .font(.inter(.subheadline)).foregroundStyle(.secondary)
                     if readingAll {
                         TourProgressLine(value: CGFloat(readingPage + 1) / CGFloat(max(entries.count, 1)))
                     }
@@ -104,12 +104,12 @@ struct AppQuickStartView: View {
                         VStack(alignment: .leading, spacing: 20) {
                             TourTopicIcon(topic: entries[readingPage].id)
                             Text(entries[readingPage].question).font(AppTypography.workspaceTitle).accessibilityAddTraits(.isHeader)
-                            Text(entries[readingPage].answer).font(.body).textSelection(.enabled)
+                            Text(entries[readingPage].answer).font(.inter(.body)).textSelection(.enabled)
                         }.frame(maxWidth: .infinity, alignment: .leading)
                             .transition(.opacity)
                     }.id(readingPage).animation(reduceMotion ? nil : .easeInOut(duration: 0.2), value: readingPage)
                     Text("Optional, jederzeit erneut aufrufbar. Keine KI-Anfrage und kein Kauf durch diese Tour.")
-                        .font(.caption).foregroundStyle(.secondary)
+                        .font(.inter(.caption)).foregroundStyle(.secondary)
                     if readingAll {
                         HStack(spacing: 12) {
                             SkydownBrandActionButton(title: "", systemImage: "chevron.backward", accent: accent, colorScheme: colorScheme,

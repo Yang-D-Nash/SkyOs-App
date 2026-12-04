@@ -11,13 +11,13 @@ struct SettingsInlineStatusStrip: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             Label {
-                Text(title).font(.subheadline.weight(.semibold))
+                Text(title).font(.inter(.subheadline).weight(.semibold))
                     .foregroundStyle(AppColors.text(for: colorScheme))
             } icon: {
                 Image(systemName: icon).foregroundStyle(accent)
             }
             if let detail {
-                Text(detail).font(.footnote)
+                Text(detail).font(.inter(.footnote))
                     .foregroundStyle(AppColors.secondaryText(for: colorScheme))
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -63,7 +63,7 @@ struct SettingsUtilityRow: View {
                         Image(systemName: item.systemImage).font(.caption2.weight(.bold))
                     }
                     Text(item.title)
-                        .font(.subheadline.weight(.semibold))
+                        .font(.inter(.subheadline).weight(.semibold))
                         .lineLimit(1)
                         .fixedSize(horizontal: true, vertical: false)
                 }

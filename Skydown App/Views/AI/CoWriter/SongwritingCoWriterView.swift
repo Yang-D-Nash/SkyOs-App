@@ -19,7 +19,7 @@ struct SongwritingCoWriterView: View {
                                              subtitle: "Du schreibst. Ich liefere Reime, Zeilen und ehrliches Feedback.",
                                              section: "RAP · SONGWRITING", world: .intelligence)
                         CoWriterModeRail(mode: $model.mode, colorScheme: colorScheme)
-                        Text(model.mode.hint).font(.subheadline)
+                        Text(model.mode.hint).font(.inter(.subheadline))
                             .foregroundStyle(AppColors.secondaryText(for: colorScheme))
                             .contentTransition(.opacity)
                         inputField
@@ -32,7 +32,7 @@ struct SongwritingCoWriterView: View {
                         sendButton
                         if case let .failed(message) = model.phase {
                             Label(message, systemImage: "exclamationmark.circle")
-                                .font(.subheadline).foregroundStyle(AppColors.text(for: colorScheme))
+                                .font(.inter(.subheadline)).foregroundStyle(AppColors.text(for: colorScheme))
                                 .transition(.opacity)
                         }
                         if let result = model.result {
@@ -71,7 +71,7 @@ struct SongwritingCoWriterView: View {
     private var inputField: some View {
         TextField(model.mode.placeholder, text: $model.input, axis: .vertical)
             .lineLimit(model.mode == .check || model.mode == .style ? 4...12 : 1...6)
-            .font(.body)
+            .font(.inter(.body))
             .focused($inputFocused)
             .padding(14)
             // Bewusst kein interaktives Glas: es nimmt den Tipp selbst an und die Tastatur öffnet nicht.
@@ -87,10 +87,10 @@ struct SongwritingCoWriterView: View {
             HStack(spacing: SkydownLayout.stackSpacingSnug) {
                 Toggle(isOn: $model.useProfile) {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("In meinem Stil schreiben").font(.subheadline.weight(.semibold)).lineLimit(1)
+                        Text("In meinem Stil schreiben").font(.inter(.subheadline).weight(.semibold)).lineLimit(1)
                         if let date = profile.updatedAt {
                             Text("Stil gelernt \(date.formatted(.relative(presentation: .named)))")
-                                .font(.caption).foregroundStyle(AppColors.secondaryText(for: colorScheme)).lineLimit(1)
+                                .font(.inter(.caption)).foregroundStyle(AppColors.secondaryText(for: colorScheme)).lineLimit(1)
                         }
                     }
                 }
@@ -109,7 +109,7 @@ struct SongwritingCoWriterView: View {
         } else if model.mode != .style {
             Button { model.mode = .style } label: {
                 Label("Noch kein Stil gelernt – zeig mir ein paar deiner Zeilen", systemImage: "person.text.rectangle")
-                    .font(.footnote).lineLimit(2).multilineTextAlignment(.leading)
+                    .font(.inter(.footnote)).lineLimit(2).multilineTextAlignment(.leading)
             }
             .buttonStyle(SkydownTactileButtonStyle())
             .foregroundStyle(AppColors.secondaryText(for: colorScheme))
@@ -128,7 +128,7 @@ struct SongwritingCoWriterView: View {
         .overlay(alignment: .trailing) {
             if model.phase == .working {
                 Button("Stopp") { model.cancel() }
-                    .font(.subheadline.weight(.semibold))
+                    .font(.inter(.subheadline).weight(.semibold))
                     .padding(.trailing, 16)
                     .foregroundStyle(AppColors.text(for: colorScheme))
             }

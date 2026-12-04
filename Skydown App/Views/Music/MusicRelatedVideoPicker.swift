@@ -35,7 +35,7 @@ struct MusicRelatedVideoPicker: View {
                             .animation(SkydownMotion.microInteraction, value: expanded)
                             .accessibilityHidden(true)
                     }
-                    .font(.subheadline.weight(.semibold))
+                    .font(.inter(.subheadline).weight(.semibold))
                     .frame(maxWidth: .infinity, minHeight: SkydownLayout.minimumTouchTarget, alignment: .leading)
                     .contentShape(Rectangle())
                 }.buttonStyle(SkydownTactileButtonStyle())

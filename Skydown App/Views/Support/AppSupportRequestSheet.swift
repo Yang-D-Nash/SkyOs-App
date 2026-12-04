@@ -72,7 +72,7 @@ struct AppSupportRequestSheet: View {
                         colorScheme: colorScheme,
                         role: .muted,
                         isEnabled: !isSubmitting,
-                        font: .caption.weight(.semibold),
+                        font: .inter(.caption).weight(.semibold),
                         cornerRadius: SkydownLayout.denseRadius,
                         verticalPadding: 8,
                         expandToFullWidth: false,
@@ -102,7 +102,7 @@ struct AppSupportRequestSheet: View {
             .foregroundColor(AppColors.accentHighlight(for: colorScheme))
 
             Text("Wie können wir helfen?")
-                .font(AppTypography.sectionTitle)
+                .font(AppTypography.sectionTitle).skydownLineHeight(.display)
                 .foregroundColor(AppColors.text(for: colorScheme))
                 .fixedSize(horizontal: false, vertical: true)
 
@@ -192,7 +192,7 @@ struct AppSupportRequestSheet: View {
             colorScheme: colorScheme,
             isEnabled: draft.canSubmit && !isSubmitting,
             isLoading: isSubmitting,
-            font: .headline.weight(.semibold),
+            font: .inter(.headline).weight(.semibold),
             cornerRadius: SkydownLayout.messageBubbleRadius,
             verticalPadding: 16,
             action: submit

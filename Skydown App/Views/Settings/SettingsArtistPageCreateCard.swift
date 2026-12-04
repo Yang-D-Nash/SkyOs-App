@@ -21,7 +21,7 @@ struct SettingsArtistPageCreateCard: View {
             )
 
             Text(AppLocalized.text("settings.artist_page.create.visibility_hint", fallback: "Visible directly in Music Hub."))
-                .font(.caption)
+                .font(.inter(.caption))
                 .foregroundColor(AppColors.secondaryText(for: colorScheme))
 
             SkydownBrandActionButton(
@@ -31,7 +31,7 @@ struct SettingsArtistPageCreateCard: View {
                 colorScheme: colorScheme,
                 isEnabled: pendingAttempt == nil && !artistNameDraft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
                 isLoading: pendingAttempt != nil,
-                font: .subheadline.weight(.semibold),
+                font: .inter(.subheadline).weight(.semibold),
                 cornerRadius: SkydownLayout.denseRadius,
                 verticalPadding: 11,
                 action: {

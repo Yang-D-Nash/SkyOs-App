@@ -28,15 +28,15 @@ struct FulfillmentCustomerPreview: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             Label(AppLocalized.text("fulfillment.preview.title", fallback: "Customer preview"), systemImage: "eye")
-                .font(.caption.weight(.semibold)).foregroundStyle(AppColors.accent(for: scheme))
-            Text(statusTitle).font(.headline)
+                .font(.inter(.caption).weight(.semibold)).foregroundStyle(AppColors.accent(for: scheme))
+            Text(statusTitle).font(.inter(.headline))
             if !tracking.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                Text(AppLocalized.text("fulfillment.preview.tracking", fallback: "Tracking number")).font(.caption)
-                Text(tracking).font(.subheadline.monospaced()).textSelection(.enabled)
+                Text(AppLocalized.text("fulfillment.preview.tracking", fallback: "Tracking number")).font(.inter(.caption))
+                Text(tracking).font(.inter(.subheadline).monospaced()).textSelection(.enabled)
                     .fixedSize(horizontal: false, vertical: true)
             }
             Text(AppLocalized.text("fulfillment.preview.body", fallback: "Saving updates the order and may send an enabled notification. Private costs and supplier references are not part of this customer preview."))
-                .font(.caption).foregroundStyle(AppColors.secondaryText(for: scheme))
+                .font(.inter(.caption)).foregroundStyle(AppColors.secondaryText(for: scheme))
                 .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading).padding(16)

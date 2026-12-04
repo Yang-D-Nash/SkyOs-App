@@ -67,7 +67,7 @@ struct SupportRequestsView: View {
             }
             Section {
                 Text("Letzte 30 Anfragen, manuell aktualisiert. Nachrichten nach Übernahme; noch keine automatische Aktualisierung, Push- oder Wartezeitgarantie.")
-                    .font(.footnote).foregroundStyle(.secondary)
+                    .font(.inter(.footnote)).foregroundStyle(.secondary)
             }
         }
         .scrollContentBackground(.hidden)

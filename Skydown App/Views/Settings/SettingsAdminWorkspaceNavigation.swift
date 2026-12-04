@@ -125,7 +125,7 @@ struct SettingsAdminWorkspaceChip: View {
                 Image(systemName: section.iconName)
                     .font(.caption.weight(.bold))
                 Text(section.displayTitle)
-                    .font(.subheadline.weight(.semibold))
+                    .font(.inter(.subheadline).weight(.semibold))
             }
             .foregroundColor(isSelected ? .white : AppColors.text(for: colorScheme))
             .padding(.horizontal, 14)
@@ -175,11 +175,11 @@ struct SettingsAdminWorkspaceListRow: View {
 
                 VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingNano) {
                     Text(section.displayTitle)
-                        .font(.headline)
+                        .font(.inter(.headline))
                         .foregroundColor(AppColors.text(for: colorScheme))
 
                     Text(section.subtitle)
-                        .font(.footnote)
+                        .font(.inter(.footnote))
                         .foregroundColor(AppColors.secondaryText(for: colorScheme))
                         .multilineTextAlignment(.leading)
                 }
@@ -188,7 +188,7 @@ struct SettingsAdminWorkspaceListRow: View {
 
                 VStack(alignment: .trailing, spacing: SkydownLayout.stackSpacingDense) {
                     Text(detailText)
-                        .font(.caption.weight(.semibold))
+                        .font(.inter(.caption).weight(.semibold))
                         .foregroundColor(AppColors.accentMystic(for: colorScheme))
                         .multilineTextAlignment(.trailing)
 
@@ -226,7 +226,7 @@ struct SettingsAdminWorkspaceSidebarButton: View {
                     .frame(width: 20)
 
                 Text(section.displayTitle)
-                    .font(.subheadline.weight(.semibold))
+                    .font(.inter(.subheadline).weight(.semibold))
                     .multilineTextAlignment(.leading)
 
                 Spacer(minLength: 0)
@@ -276,11 +276,11 @@ struct SettingsAdminWorkspaceSummaryCard: View {
 
             VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingDense) {
                 Text(section.displayTitle)
-                    .font(.headline)
+                    .font(.inter(.headline))
                     .foregroundColor(AppColors.text(for: colorScheme))
 
                 Text(section.subtitle)
-                    .font(.footnote)
+                    .font(.inter(.footnote))
                     .foregroundColor(AppColors.secondaryText(for: colorScheme))
             }
         }

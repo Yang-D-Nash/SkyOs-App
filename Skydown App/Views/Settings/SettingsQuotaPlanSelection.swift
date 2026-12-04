@@ -13,7 +13,7 @@ struct SettingsQuotaPlanSelection: View {
     var body: some View {
         VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingPill) {
             Text("KI-Kontingent · kein Abo-Kauf")
-                .font(.subheadline.weight(.semibold))
+                .font(.inter(.subheadline).weight(.semibold))
                 .foregroundColor(AppColors.text(for: colorScheme))
 
             SkydownEditorChoiceField(label: "Kontingentmodell", selection: Binding(get: { selectedPlan.rawValue }, set: { raw in
@@ -22,7 +22,7 @@ struct SettingsQuotaPlanSelection: View {
                 UserQuotaPlan(rawValue: raw).map { SkydownEditorChoice(id: raw, title: titleForPlan($0)) }
             }, colorScheme: colorScheme)
             Text(summaryForPlan(selectedPlan))
-                .font(.footnote)
+                .font(.inter(.footnote))
                 .foregroundColor(AppColors.secondaryText(for: colorScheme))
         }
     }

@@ -49,7 +49,7 @@ struct ProfileHeaderActions: View {
             if hasRemovableAvatar {
                 Button(role: .destructive, action: { pendingRemoval = removalContext }) {
                     Label(AppLocalized.text("profile.action.remove_avatar", fallback: "Remove profile photo"), systemImage: "trash")
-                        .font(.subheadline).fixedSize(horizontal: false, vertical: true)
+                        .font(.inter(.subheadline)).fixedSize(horizontal: false, vertical: true)
                         .frame(minHeight: SkydownLayout.minimumTouchTarget, alignment: .leading)
                 }
                 .foregroundStyle(AppColors.error(for: colorScheme))

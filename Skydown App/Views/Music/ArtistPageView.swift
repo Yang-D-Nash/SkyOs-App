@@ -891,7 +891,7 @@ struct ArtistPageView: View {
                     Text(
                         "\(displayPage.editorUids.count) Editor\(displayPage.editorUids.count == 1 ? "" : "en")"
                     )
-                    .font(.footnote)
+                    .font(.inter(.footnote))
                     .foregroundColor(AppColors.secondaryText(for: colorScheme).opacity(0.9))
                 }
             }
@@ -1145,10 +1145,10 @@ struct ArtistPageView: View {
 
                             VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingTick) {
                                 Text(link.title)
-                                    .font(.subheadline.weight(.semibold))
+                                    .font(.inter(.subheadline).weight(.semibold))
                                     .foregroundColor(AppColors.text(for: colorScheme))
                                 Text(link.subtitle)
-                                    .font(.footnote)
+                                    .font(.inter(.footnote))
                                     .foregroundColor(AppColors.secondaryText(for: colorScheme))
                                     .lineLimit(1)
                             }
@@ -1193,7 +1193,7 @@ struct ArtistPageView: View {
                     colorScheme: colorScheme
                 )
                 Text("Ändert Anzeigenamen und Artist-Page-Adresse.")
-                    .font(.caption)
+                    .font(.inter(.caption))
                     .foregroundColor(AppColors.secondaryText(for: colorScheme))
             }
 
@@ -1242,7 +1242,7 @@ struct ArtistPageView: View {
                     accent: artistSecondaryAccent,
                     colorScheme: colorScheme,
                     isEnabled: !isUploadingHeroVideo && !isSaving,
-                    font: .subheadline.weight(.semibold),
+                    font: .inter(.subheadline).weight(.semibold),
                     cornerRadius: SkydownLayout.denseRadius,
                     verticalPadding: 11,
                     action: { Task { await uploadHeroVideoFixture() } }
@@ -1589,7 +1589,7 @@ private struct ArtistSectionBanner: View {
 
                 if let subtitle, !subtitle.isEmpty {
                     Text(subtitle)
-                        .font(.footnote.weight(.medium))
+                        .font(.inter(.footnote).weight(.medium))
                         .foregroundColor(AppColors.secondaryText(for: colorScheme))
                         .lineSpacing(2)
                 }
@@ -1675,11 +1675,11 @@ private struct ArtistInfoMetric: View {
     var body: some View {
         VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingTick) {
             Text(title.uppercased())
-                .font(.caption2.weight(.bold))
+                .font(.inter(.caption2).weight(.bold))
                 .foregroundColor(AppColors.secondaryText(for: colorScheme))
 
             Text(value)
-                .font(.subheadline.weight(.bold))
+                .font(.inter(.subheadline).weight(.bold))
                 .foregroundColor(AppColors.text(for: colorScheme))
                 .lineLimit(1)
         }
@@ -1702,7 +1702,7 @@ private struct ArtistPageInputField: View {
     var body: some View {
         VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingMicro) {
             Text(title)
-                .font(.subheadline.weight(.semibold))
+                .font(.inter(.subheadline).weight(.semibold))
                 .foregroundColor(AppColors.text(for: colorScheme))
 
             TextField(placeholder, text: $text)
@@ -1724,13 +1724,13 @@ private struct ArtistPageMultilineInput: View {
     var body: some View {
         VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingMicro) {
             Text(title)
-                .font(.subheadline.weight(.semibold))
+                .font(.inter(.subheadline).weight(.semibold))
                 .foregroundColor(AppColors.text(for: colorScheme))
 
             ZStack(alignment: .topLeading) {
                 if text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                     Text(placeholder)
-                        .font(.body)
+                        .font(.inter(.body))
                         .foregroundColor(AppColors.secondaryText(for: colorScheme))
                         .padding(.horizontal, 18)
                         .padding(.vertical, SkydownLayout.cardPadding)

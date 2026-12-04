@@ -55,7 +55,7 @@ struct ProfileGalleryMediaViewerSheet: View {
                             .fixedSize(horizontal: false, vertical: true)
                     }
                     if target.items.count > 1 {
-                        Text("\(page + 1) / \(target.items.count)").font(.caption.monospacedDigit())
+                        Text("\(page + 1) / \(target.items.count)").font(.inter(.caption).monospacedDigit())
                     }
                 }
                 .foregroundStyle(.white)

@@ -250,6 +250,13 @@
 "settings.legal.subscription_terms" = "Abo- und Mitgliedschaftsbedingungen";
 "settings.legal.ai_usage" = "KI-Nutzungshinweis";
 "settings.legal.imprint" = "Impressum / Unternehmen";
+"settings.legal.open_source_licenses" = "Open-Source-Lizenzen";
+"open_source_licenses.intro" = "Schriften, die Skydown mitliefert, mit Urheber, Lizenzart und vollständigem Lizenztext.";
+"open_source_licenses.type_format" = "Lizenz: %@";
+"open_source_licenses.show_text" = "Lizenztext anzeigen";
+"open_source_licenses.hide_text" = "Lizenztext ausblenden";
+"open_source_licenses.expanded" = "Ausgeklappt";
+"open_source_licenses.collapsed" = "Eingeklappt";
 "settings.legal.skydown_link_cta" = "Skydown-Link öffnen";
 "policy.title.agb" = "AGB (Allgemeine Geschäftsbedingungen)";
 "policy.title.privacy" = "Datenschutzerklärung";

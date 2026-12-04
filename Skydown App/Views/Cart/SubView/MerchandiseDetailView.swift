@@ -239,7 +239,7 @@ struct MerchandiseDetailView: View {
 
                 if !selectedColor.isEmpty && selectedVariantImageURLs.isEmpty {
                     Label(AppLocalized.text("shop.gallery.generic_color_hint", fallback: "Allgemeine Produktansicht · Für die gewählte Farbe ist noch kein eigenes Farbbild hinterlegt."), systemImage: "photo")
-                        .font(.caption)
+                        .font(.inter(.caption))
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -269,7 +269,7 @@ struct MerchandiseDetailView: View {
                             .foregroundColor(AppColors.text(for: colorScheme))
                             .accessibilityAddTraits(.isHeader)
                         Text(story)
-                            .font(.body)
+                            .font(.inter(.body))
                             .foregroundColor(AppColors.secondaryText(for: colorScheme))
                             .fixedSize(horizontal: false, vertical: true)
                     }
@@ -350,7 +350,7 @@ struct MerchandiseDetailView: View {
                     colorScheme: colorScheme,
                     isEnabled: canOrder,
                     isLoading: cartAddState == .adding,
-                    font: .headline,
+                    font: .inter(.headline),
                     cornerRadius: SkydownLayout.cardCornerRadius,
                     verticalPadding: 14,
                     action: addToCart
@@ -363,7 +363,7 @@ struct MerchandiseDetailView: View {
                         ? AppLocalized.text("shop.cart.add.ready.detail", fallback: "Zum Warenkorb hinzufügen. Noch kein Kauf.")
                         : purchaseHoldMessage
                 )
-                    .font(.caption.weight(.semibold))
+                    .font(.inter(.caption).weight(.semibold))
                     .foregroundColor(AppColors.secondaryText(for: colorScheme))
                     .frame(maxWidth: .infinity, alignment: .center)
                     .padding(.horizontal, 20)
@@ -445,7 +445,7 @@ struct MerchandiseDetailView: View {
                             accent: AppColors.accent(for: colorScheme),
                             colorScheme: colorScheme,
                             role: .muted,
-                            font: .subheadline.weight(.semibold),
+                            font: .inter(.subheadline).weight(.semibold),
                             cornerRadius: SkydownLayout.denseRadius,
                             verticalPadding: 8,
                             expandToFullWidth: false,
@@ -578,7 +578,7 @@ private struct MerchDetailHeroCard: View {
             VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingPill) {
                 // Geschützter Bindestrich: „Full-Zip“ bricht nicht als „Full- / Zip“ um.
                 Text(itemName.replacingOccurrences(of: "-", with: "\u{2011}"))
-                    .font(AppTypography.cinemaEditorialTitle)
+                    .font(AppTypography.cinemaEditorialTitle).skydownLineHeight(.display)
                     .foregroundColor(AppColors.text(for: colorScheme))
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityAddTraits(.isHeader)
@@ -669,7 +669,7 @@ private struct MerchDetailFullscreenGalleryView: View {
             }
             }
             Text(AppLocalized.text("shop.image.zoom_hint", fallback: "Pinch or double-tap to zoom"))
-                .font(.caption).foregroundStyle(.white.opacity(0.75))
+                .font(.inter(.caption)).foregroundStyle(.white.opacity(0.75))
                 .multilineTextAlignment(.center).padding(.horizontal, 20).padding(.vertical, 8)
                 .frame(maxWidth: .infinity).background(Color.black)
             }.frame(maxWidth: .infinity).background(Color.black)
@@ -724,7 +724,7 @@ private struct MerchGalleryImage: View {
         VStack(spacing: 12) {
             Image(systemName: "photo").font(.title2).accessibilityHidden(true)
             Text(AppLocalized.text("shop.image.unavailable", fallback: "Produktbild nicht verfügbar"))
-                .font(.subheadline).multilineTextAlignment(.center)
+                .font(.inter(.subheadline)).multilineTextAlignment(.center)
         }.foregroundStyle(.white.opacity(0.75)).padding(24)
     }
 }
@@ -752,7 +752,7 @@ private struct MerchDetailTrustModule: View {
                 .foregroundColor(AppColors.accentHighlight(for: colorScheme))
                 .padding(.top, 1)
             Text(text)
-                .font(.subheadline)
+                .font(.inter(.subheadline))
                 .foregroundColor(AppColors.secondaryText(for: colorScheme))
                 .fixedSize(horizontal: false, vertical: true)
         }

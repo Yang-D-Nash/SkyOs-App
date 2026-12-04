@@ -34,10 +34,10 @@ struct AgentInlineAudioPlayer: View {
                     : AppLocalized.text("agent.audio.play", fallback: "Play audio")
             ) { playback.toggle(epoch: services.authManager.currentSessionIdentity) }
             VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingTick) {
-                Text(title).font(.subheadline.weight(.bold))
+                Text(title).font(.inter(.subheadline).weight(.bold))
                     .foregroundColor(AppColors.text(for: colorScheme)).lineLimit(1)
                 Text(AppLocalized.text("agent.audio.player", fallback: "Audio player"))
-                    .font(.caption.weight(.semibold)).foregroundColor(AppColors.secondaryText(for: colorScheme))
+                    .font(.inter(.caption).weight(.semibold)).foregroundColor(AppColors.secondaryText(for: colorScheme))
             }
             Spacer(minLength: 0)
         }

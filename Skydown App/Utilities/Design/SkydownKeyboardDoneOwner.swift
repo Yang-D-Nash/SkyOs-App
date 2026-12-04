@@ -61,7 +61,7 @@ struct SkydownKeyboardDoneClaim: ViewModifier {
                 accent: AppColors.accent(for: colorScheme),
                 colorScheme: colorScheme,
                 role: .muted,
-                font: .subheadline.weight(.semibold),
+                font: .inter(.subheadline).weight(.semibold),
                 cornerRadius: SkydownLayout.denseRadius,
                 verticalPadding: SkydownLayout.stackSpacingMicro,
                 expandToFullWidth: false,

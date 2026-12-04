@@ -26,7 +26,7 @@ struct SubmitSectionView: View {
                 colorScheme: colorScheme,
                 isEnabled: submitEnabled,
                 isLoading: isSubmitting,
-                font: .headline,
+                font: .inter(.headline),
                 cornerRadius: SkydownLayout.messageBubbleRadius,
                 verticalPadding: 14,
                 action: { showConfirmationDialog = true }

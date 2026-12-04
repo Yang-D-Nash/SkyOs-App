@@ -6,7 +6,7 @@ struct SkydownFieldLabel: View {
 
     var body: some View {
         Text(title)
-            .font(.subheadline.weight(.semibold))
+            .font(.inter(.subheadline).weight(.semibold))
             .foregroundStyle(AppColors.text(for: colorScheme))
             .fixedSize(horizontal: false, vertical: true)
     }

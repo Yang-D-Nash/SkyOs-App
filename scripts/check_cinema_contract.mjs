@@ -126,7 +126,7 @@ for (const file of ['Skydown App/Views/SkydownLaunchArrivalView.swift',
 if (!read('Skydown App/Views/Home/HomeHero.swift').includes('HomeOpeningScene(') ||
     !read('androidApp/src/main/java/com/nash/skyos/ui/screen/HomeScreen.kt').includes('HomeOpeningScene(') ||
     !read('Skydown App/Views/Home/HomeOpeningScene.swift').includes('AppTypography.cinemaEntryTitle') ||
-    !read('androidApp/src/main/java/com/nash/skyos/ui/screen/HomeOpeningScene.kt').includes('R.font.sky_bodoni_display_bold'))
+    !read('androidApp/src/main/java/com/nash/skyos/ui/screen/HomeOpeningScene.kt').includes('SkydownFonts.display'))
   throw new Error('Home must use its dedicated, paired editorial cinema scene');
 for (const file of ['Skydown App/Views/Music/ZweizweiTabView.swift',
   'Skydown App/Views/Music/VideoHubView.swift']) {

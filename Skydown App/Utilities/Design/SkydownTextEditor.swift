@@ -14,14 +14,14 @@ struct SkydownTextEditor: View {
             SkydownFieldLabel(title: title, colorScheme: colorScheme)
             TextEditor(text: $text)
                 .accessibilityLabel(title)
-                .font(.body)
+                .font(.inter(.body))
                 .scrollContentBackground(.hidden)
                 .frame(minHeight: minHeight)
                 .focused($isFocused)
                 .overlay(alignment: .topLeading) {
                     if text.isEmpty {
                         Text(placeholder)
-                            .font(.body)
+                            .font(.inter(.body))
                             .foregroundStyle(AppColors.secondaryText(for: colorScheme))
                             .padding(.horizontal, SkydownLayout.stackSpacingSubtle)
                             .padding(.vertical, SkydownLayout.stackSpacingMicro)

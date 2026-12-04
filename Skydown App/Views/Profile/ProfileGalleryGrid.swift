@@ -8,12 +8,12 @@ struct ProfileGalleryEmptyState: View {
     var body: some View {
         VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingNano) {
             Text(AppLocalized.text("state.gallery.empty.title", fallback: "No images yet"))
-                .font(.body.weight(.semibold))
+                .font(.inter(.body).weight(.semibold))
                 .foregroundStyle(AppColors.text(for: colorScheme))
             Text(canEdit
                 ? AppLocalized.text("state.gallery.empty.owner", fallback: "Use the upload action above to add your first images.")
                 : AppLocalized.text("state.gallery.empty.visitor", fallback: "Images will appear here once added to this profile."))
-                .font(.subheadline)
+                .font(.inter(.subheadline))
                 .foregroundStyle(AppColors.secondaryText(for: colorScheme))
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -50,8 +50,8 @@ struct ProfileMediaGridTile: View {
                         else if phase.error != nil {
                             VStack(spacing: 8) {
                                 Image(systemName: "photo")
-                                Text("Vorschau nicht geladen").font(.caption)
-                                Text("Tippen zum Öffnen").font(.caption2)
+                                Text("Vorschau nicht geladen").font(.inter(.caption))
+                                Text("Tippen zum Öffnen").font(.inter(.caption2))
                             }.multilineTextAlignment(.center).padding(12)
                                 .foregroundStyle(AppColors.secondaryText(for: colorScheme))
                                 .frame(maxWidth: .infinity, maxHeight: .infinity)

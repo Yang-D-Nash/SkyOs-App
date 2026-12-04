@@ -50,8 +50,8 @@ struct PromptOptionalSection<Content: View>: View {
             content().padding(.top, 14)
         } label: {
             VStack(alignment: .leading, spacing: 4) {
-                Text(title).font(.subheadline.weight(.semibold)).foregroundStyle(AppColors.text(for: colorScheme))
-                Text(summary).font(.footnote).foregroundStyle(AppColors.secondaryText(for: colorScheme))
+                Text(title).font(.inter(.subheadline).weight(.semibold)).foregroundStyle(AppColors.text(for: colorScheme))
+                Text(summary).font(.inter(.footnote)).foregroundStyle(AppColors.secondaryText(for: colorScheme))
                     .fixedSize(horizontal: false, vertical: true)
             }
             .frame(minHeight: 48, alignment: .leading)

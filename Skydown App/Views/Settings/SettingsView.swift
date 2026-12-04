@@ -510,10 +510,10 @@ struct SettingsView: View {
 
                                 VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingNano) {
                                     Text(AppLocalized.text("settings.owner_hub.link_title", fallback: "Owner hub"))
-                                        .font(.subheadline.weight(.semibold))
+                                        .font(.inter(.subheadline).weight(.semibold))
                                         .foregroundColor(AppColors.text(for: effectiveColorScheme))
                                     Text(AppLocalized.text("settings.owner_hub.link_subtitle", fallback: "Same flow as Home: Agent briefing, then Tasks, Notes, or reminders."))
-                                        .font(.caption)
+                                        .font(.inter(.caption))
                                         .foregroundColor(AppColors.secondaryText(for: effectiveColorScheme))
                                         .fixedSize(horizontal: false, vertical: true)
                                 }
@@ -546,11 +546,11 @@ struct SettingsView: View {
                         if let user = authManager.userSession {
                             VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingCompact) {
                                 Text("\(AppLocalized.text("settings.logged_in_as", fallback: "Signed in as")) \(user.username)")
-                                    .font(.headline)
+                                    .font(.inter(.headline))
                                     .foregroundColor(AppColors.text(for: effectiveColorScheme))
 
                                 Text(user.email)
-                                    .font(.subheadline.weight(.semibold))
+                                    .font(.inter(.subheadline).weight(.semibold))
                                     .foregroundColor(AppColors.secondaryText(for: effectiveColorScheme))
                                     .textSelection(.enabled)
                                     .accessibilityIdentifier("settings.current_email")
@@ -560,7 +560,7 @@ struct SettingsView: View {
                                     systemImage: "person.crop.circle",
                                     accent: AppColors.accent(for: effectiveColorScheme),
                                     colorScheme: effectiveColorScheme,
-                                    font: .subheadline.weight(.semibold),
+                                    font: .inter(.subheadline).weight(.semibold),
                                     cornerRadius: SkydownLayout.denseRadius,
                                     verticalPadding: 11,
                                     action: { presentSheet(.profileEditor) }
@@ -575,7 +575,7 @@ struct SettingsView: View {
                                         accent: AppColors.error(for: effectiveColorScheme),
                                         colorScheme: effectiveColorScheme,
                                         role: .muted,
-                                        font: .subheadline.weight(.semibold),
+                                        font: .inter(.subheadline).weight(.semibold),
                                         cornerRadius: SkydownLayout.denseRadius,
                                         verticalPadding: 11,
                                         action: { activeAlert = .logout }
@@ -587,7 +587,7 @@ struct SettingsView: View {
                                         accent: AppColors.accentMystic(for: effectiveColorScheme),
                                         colorScheme: effectiveColorScheme,
                                         role: .muted,
-                                        font: .subheadline.weight(.semibold),
+                                        font: .inter(.subheadline).weight(.semibold),
                                         cornerRadius: SkydownLayout.denseRadius,
                                         verticalPadding: 11,
                                         action: {
@@ -607,7 +607,7 @@ struct SettingsView: View {
                                         accent: AppColors.error(for: effectiveColorScheme),
                                         colorScheme: effectiveColorScheme,
                                         role: .muted,
-                                        font: .subheadline.weight(.semibold),
+                                        font: .inter(.subheadline).weight(.semibold),
                                         cornerRadius: SkydownLayout.denseRadius,
                                         verticalPadding: 11,
                                         action: { activeAlert = .deleteAccount }
@@ -624,7 +624,7 @@ struct SettingsView: View {
                                     systemImage: "person.crop.circle.fill.badge.plus",
                                     accent: AppColors.accent(for: effectiveColorScheme),
                                     colorScheme: effectiveColorScheme,
-                                    font: .subheadline.weight(.semibold),
+                                    font: .inter(.subheadline).weight(.semibold),
                                     cornerRadius: SkydownLayout.denseRadius,
                                     verticalPadding: 11,
                                     action: { presentSheet(.login(.settings)) }
@@ -637,7 +637,7 @@ struct SettingsView: View {
                                     accent: AppColors.accentMystic(for: effectiveColorScheme),
                                     colorScheme: effectiveColorScheme,
                                     role: .muted,
-                                    font: .subheadline.weight(.semibold),
+                                    font: .inter(.subheadline).weight(.semibold),
                                     cornerRadius: SkydownLayout.denseRadius,
                                     verticalPadding: 11,
                                     action: { presentSheet(.registration) }
@@ -699,7 +699,7 @@ struct SettingsView: View {
                     SettingsSectionCard(title: AppLocalized.text("settings.section.privacy_legal_help", fallback: "Privacy / Legal / Help"), colorScheme: effectiveColorScheme) {
                         VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingCompact) {
                             Text("\(AppLocalized.text("settings.version", fallback: "Version")) \(appVersion)")
-                                .font(.headline)
+                                .font(.inter(.headline))
                                 .foregroundColor(AppColors.text(for: effectiveColorScheme))
 
                             SkydownBrandActionButton(
@@ -708,7 +708,7 @@ struct SettingsView: View {
                                 accent: AppColors.accentMystic(for: effectiveColorScheme),
                                 colorScheme: effectiveColorScheme,
                                 role: .muted,
-                                font: .subheadline.weight(.semibold),
+                                font: .inter(.subheadline).weight(.semibold),
                                 cornerRadius: SkydownLayout.denseRadius,
                                 verticalPadding: 10,
                                 action: { presentSheet(.appGuide) }
@@ -720,7 +720,7 @@ struct SettingsView: View {
                                 accent: AppColors.accentMystic(for: effectiveColorScheme),
                                 colorScheme: effectiveColorScheme,
                                 role: .muted,
-                                font: .subheadline.weight(.semibold),
+                                font: .inter(.subheadline).weight(.semibold),
                                 cornerRadius: SkydownLayout.denseRadius,
                                 verticalPadding: 10,
                                 action: { presentSheet(.termsAndConditions) }
@@ -732,7 +732,7 @@ struct SettingsView: View {
                                 accent: AppColors.accentMystic(for: effectiveColorScheme),
                                 colorScheme: effectiveColorScheme,
                                 role: .muted,
-                                font: .subheadline.weight(.semibold),
+                                font: .inter(.subheadline).weight(.semibold),
                                 cornerRadius: SkydownLayout.denseRadius,
                                 verticalPadding: 10,
                                 action: { presentSheet(.privacyPolicy) }
@@ -744,7 +744,7 @@ struct SettingsView: View {
                                 accent: AppColors.accentMystic(for: effectiveColorScheme),
                                 colorScheme: effectiveColorScheme,
                                 role: .muted,
-                                font: .subheadline.weight(.semibold),
+                                font: .inter(.subheadline).weight(.semibold),
                                 cornerRadius: SkydownLayout.denseRadius,
                                 verticalPadding: 10,
                                 action: { presentSheet(.termsOfService) }
@@ -756,7 +756,7 @@ struct SettingsView: View {
                                 accent: AppColors.accentMystic(for: effectiveColorScheme),
                                 colorScheme: effectiveColorScheme,
                                 role: .muted,
-                                font: .subheadline.weight(.semibold),
+                                font: .inter(.subheadline).weight(.semibold),
                                 cornerRadius: SkydownLayout.denseRadius,
                                 verticalPadding: 10,
                                 action: { presentSheet(.subscriptionTerms) }
@@ -768,7 +768,7 @@ struct SettingsView: View {
                                 accent: AppColors.accentMystic(for: effectiveColorScheme),
                                 colorScheme: effectiveColorScheme,
                                 role: .muted,
-                                font: .subheadline.weight(.semibold),
+                                font: .inter(.subheadline).weight(.semibold),
                                 cornerRadius: SkydownLayout.denseRadius,
                                 verticalPadding: 10,
                                 action: { presentSheet(.aiUsageNotice) }
@@ -780,14 +780,16 @@ struct SettingsView: View {
                                 accent: AppColors.accentMystic(for: effectiveColorScheme),
                                 colorScheme: effectiveColorScheme,
                                 role: .muted,
-                                font: .subheadline.weight(.semibold),
+                                font: .inter(.subheadline).weight(.semibold),
                                 cornerRadius: SkydownLayout.denseRadius,
                                 verticalPadding: 10,
                                 action: { presentSheet(.imprintInfo) }
                             )
 
+                            SettingsOpenSourceLicensesButton(colorScheme: effectiveColorScheme) { presentSheet(.openSourceLicenses) }
+
                             Text(legalContentStore.settings.resolvedSupportEmail)
-                                .font(.subheadline)
+                                .font(.inter(.subheadline))
                                 .foregroundColor(AppColors.secondaryText(for: effectiveColorScheme))
 
                             SkydownBrandActionButton(
@@ -796,7 +798,7 @@ struct SettingsView: View {
                                 accent: AppColors.accentMystic(for: effectiveColorScheme),
                                 colorScheme: effectiveColorScheme,
                                 role: .muted,
-                                font: .subheadline.weight(.semibold),
+                                font: .inter(.subheadline).weight(.semibold),
                                 cornerRadius: SkydownLayout.denseRadius,
                                 verticalPadding: 10,
                                 action: {
@@ -812,7 +814,7 @@ struct SettingsView: View {
                                 systemImage: "message.fill",
                                 accent: AppColors.accent(for: effectiveColorScheme),
                                 colorScheme: effectiveColorScheme,
-                                font: .subheadline.weight(.semibold),
+                                font: .inter(.subheadline).weight(.semibold),
                                 cornerRadius: SkydownLayout.denseRadius,
                                 verticalPadding: 11,
                                 action: { presentSheet(.supportRequest) }
@@ -821,11 +823,11 @@ struct SettingsView: View {
                             if isOwnerUser {
                                 VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingCompact) {
                                     Text(AppLocalized.text("settings.legal.owner_title", fallback: "Legal (owner)"))
-                                        .font(.headline)
+                                        .font(.inter(.headline))
                                         .foregroundColor(AppColors.text(for: effectiveColorScheme))
 
                                     Text(AppLocalized.text("settings.legal.owner_subtitle", fallback: "Maintain terms, privacy, and usage conditions without a release."))
-                                        .font(.footnote)
+                                        .font(.inter(.footnote))
                                         .foregroundColor(AppColors.secondaryText(for: effectiveColorScheme))
 
                                     SettingsFormInputField(
@@ -917,7 +919,7 @@ struct SettingsView: View {
                                         systemImage: "doc.text.fill",
                                         accent: AppColors.accentHighlight(for: effectiveColorScheme),
                                         colorScheme: effectiveColorScheme,
-                                        font: .subheadline.weight(.semibold),
+                                        font: .inter(.subheadline).weight(.semibold),
                                         cornerRadius: SkydownLayout.denseRadius,
                                         verticalPadding: 11,
                                         action: saveLegalContentSettings
@@ -926,7 +928,7 @@ struct SettingsView: View {
                             }
 
                             Text(AppLocalized.text("settings.legal.availability_note", fallback: "All help and legal texts are directly available."))
-                                .font(.footnote)
+                                .font(.inter(.footnote))
                                 .foregroundColor(AppColors.secondaryText(for: effectiveColorScheme))
                         }
                     }
@@ -1361,7 +1363,7 @@ struct SettingsView: View {
                         accent: AppColors.accentMystic(for: effectiveColorScheme),
                         colorScheme: effectiveColorScheme,
                         isEnabled: !isRunningControlCenterCheck,
-                        font: .subheadline.weight(.semibold),
+                        font: .inter(.subheadline).weight(.semibold),
                         cornerRadius: SkydownLayout.denseRadius,
                         verticalPadding: 11,
                         action: { Task { await runControlCenterHealthCheck() } }
@@ -1372,7 +1374,7 @@ struct SettingsView: View {
                         systemImage: "bolt.horizontal.circle",
                         accent: AppColors.accent(for: effectiveColorScheme),
                         colorScheme: effectiveColorScheme,
-                        font: .subheadline.weight(.semibold),
+                        font: .inter(.subheadline).weight(.semibold),
                         cornerRadius: SkydownLayout.denseRadius,
                         verticalPadding: 11,
                         action: {
@@ -1457,7 +1459,7 @@ struct SettingsView: View {
                         accent: AppColors.accent(for: effectiveColorScheme),
                         colorScheme: effectiveColorScheme,
                         role: .muted,
-                        font: .subheadline.weight(.semibold),
+                        font: .inter(.subheadline).weight(.semibold),
                         cornerRadius: SkydownLayout.denseRadius,
                         verticalPadding: 11,
                         action: { presentSheet(.login(.settings)) }
@@ -1476,7 +1478,7 @@ struct SettingsView: View {
         ) {
             VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingRelaxed) {
                 Text(AppLocalized.text("settings.owner.section_subtitle", fallback: "Control admin, operations, and revenue in one place."))
-                    .font(.body)
+                    .font(.inter(.body))
                     .foregroundColor(AppColors.secondaryText(for: effectiveColorScheme))
                     .accessibilityIdentifier("settings.owner.section")
 
@@ -1512,7 +1514,7 @@ struct SettingsView: View {
                         accent: AppColors.accentMystic(for: effectiveColorScheme)
                     )
                     Text(ownerConsoleAreaHint)
-                        .font(.footnote)
+                        .font(.inter(.footnote))
                         .foregroundColor(AppColors.secondaryText(for: effectiveColorScheme))
                 }
 
@@ -1524,7 +1526,7 @@ struct SettingsView: View {
                             accent: AppColors.accent(for: effectiveColorScheme),
                             colorScheme: effectiveColorScheme,
                             role: .muted,
-                            font: .caption.weight(.semibold),
+                            font: .inter(.caption).weight(.semibold),
                             cornerRadius: SkydownLayout.denseRadius,
                             verticalPadding: 9,
                             expandToFullWidth: true,
@@ -1543,7 +1545,7 @@ struct SettingsView: View {
                             accent: AppColors.accentHighlight(for: effectiveColorScheme),
                             colorScheme: effectiveColorScheme,
                             role: .muted,
-                            font: .caption.weight(.semibold),
+                            font: .inter(.caption).weight(.semibold),
                             cornerRadius: SkydownLayout.denseRadius,
                             verticalPadding: 9,
                             expandToFullWidth: true,
@@ -1557,7 +1559,7 @@ struct SettingsView: View {
                             accent: AppColors.accentMystic(for: effectiveColorScheme),
                             colorScheme: effectiveColorScheme,
                             role: .muted,
-                            font: .caption.weight(.semibold),
+                            font: .inter(.caption).weight(.semibold),
                             cornerRadius: SkydownLayout.denseRadius,
                             verticalPadding: 9,
                             expandToFullWidth: true,
@@ -1575,7 +1577,7 @@ struct SettingsView: View {
                             accent: AppColors.accent(for: effectiveColorScheme),
                             colorScheme: effectiveColorScheme,
                             role: .muted,
-                            font: .caption.weight(.semibold),
+                            font: .inter(.caption).weight(.semibold),
                             cornerRadius: SkydownLayout.denseRadius,
                             verticalPadding: 9,
                             expandToFullWidth: true,
@@ -1589,7 +1591,7 @@ struct SettingsView: View {
                             accent: AppColors.accentHighlight(for: effectiveColorScheme),
                             colorScheme: effectiveColorScheme,
                             role: .muted,
-                            font: .caption.weight(.semibold),
+                            font: .inter(.caption).weight(.semibold),
                             cornerRadius: SkydownLayout.denseRadius,
                             verticalPadding: 9,
                             expandToFullWidth: true,
@@ -1605,7 +1607,7 @@ struct SettingsView: View {
                     accent: AppColors.accentMystic(for: effectiveColorScheme),
                     colorScheme: effectiveColorScheme,
                     role: .muted,
-                    font: .subheadline.weight(.semibold),
+                    font: .inter(.subheadline).weight(.semibold),
                     cornerRadius: SkydownLayout.denseRadius,
                     verticalPadding: 11,
                     action: { presentSheet(.adminWorkspace(.users)) }
@@ -1618,7 +1620,7 @@ struct SettingsView: View {
                     accent: AppColors.accent(for: effectiveColorScheme),
                     colorScheme: effectiveColorScheme,
                     role: .muted,
-                    font: .subheadline.weight(.semibold),
+                    font: .inter(.subheadline).weight(.semibold),
                     cornerRadius: SkydownLayout.denseRadius,
                     verticalPadding: 11,
                     action: { presentSheet(.orders) }
@@ -1652,7 +1654,7 @@ struct SettingsView: View {
                 // Premium-Audit 04.12.: eine ruhige Statuszeile statt gerahmter, abgeschnittener Badges
                 // („SkyOS Owner Activepieces F…“); der Hinweis „Hauptaktion …“ wiederholte nur den Button.
                 Text(aiControlStatusLine)
-                    .font(.footnote)
+                    .font(.inter(.footnote))
                     .foregroundColor(AppColors.secondaryText(for: effectiveColorScheme))
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("settings.ai_control.status_line")
@@ -1662,7 +1664,7 @@ struct SettingsView: View {
                     systemImage: "bolt.horizontal.circle",
                     accent: AppColors.accent(for: effectiveColorScheme),
                     colorScheme: effectiveColorScheme,
-                    font: .subheadline.weight(.semibold),
+                    font: .inter(.subheadline).weight(.semibold),
                     cornerRadius: SkydownLayout.denseRadius,
                     verticalPadding: 11,
                     action: { presentSheet(.adminWorkspace(.automation)) }
@@ -1670,16 +1672,16 @@ struct SettingsView: View {
 
                 VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingMicro) {
                     Text(AppLocalized.text("settings.workflow_status.title", fallback: "Workflow status"))
-                        .font(.subheadline.weight(.semibold))
+                        .font(.inter(.subheadline).weight(.semibold))
                         .foregroundColor(AppColors.text(for: effectiveColorScheme))
                     Text(AppLocalized.text("settings.workflow_status.reminder", fallback: "Reminder + Push: fully active"))
-                        .font(.footnote)
+                        .font(.inter(.footnote))
                         .foregroundColor(AppColors.secondaryText(for: effectiveColorScheme))
                     Text(AppLocalized.text("settings.workflow_status.tasks", fallback: "Tasks: live for capture and management"))
-                        .font(.footnote)
+                        .font(.inter(.footnote))
                         .foregroundColor(AppColors.secondaryText(for: effectiveColorScheme))
                     Text(AppLocalized.text("settings.workflow_status.notes", fallback: "Notes: live for capture and management"))
-                        .font(.footnote)
+                        .font(.inter(.footnote))
                         .foregroundColor(AppColors.secondaryText(for: effectiveColorScheme))
                 }
                 .padding(.top, 4)
@@ -1699,7 +1701,7 @@ struct SettingsView: View {
             case .users:
                 VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingRelaxed) {
                     Text(AppLocalized.text("settings.system_control.roles_limits", fallback: "Roles, AI enablement, and daily limits per account."))
-                        .font(.body)
+                        .font(.inter(.body))
                         .foregroundColor(AppColors.secondaryText(for: effectiveColorScheme))
 
                     HStack(spacing: SkydownLayout.stackSpacingPill) {
@@ -1711,13 +1713,13 @@ struct SettingsView: View {
 
                     if let message = adminUserManagementStore.lastErrorMessage {
                         Text(message)
-                            .font(.footnote.weight(.semibold))
+                            .font(.inter(.footnote).weight(.semibold))
                             .foregroundColor(AppColors.accentHighlight(for: effectiveColorScheme))
                     }
 
                     if adminUserManagementStore.users.isEmpty {
                         Text(AppLocalized.text("settings.users.new_accounts_appear_here", fallback: "New accounts appear here."))
-                            .font(.footnote)
+                            .font(.inter(.footnote))
                             .foregroundColor(AppColors.secondaryText(for: effectiveColorScheme))
                     } else {
                         VStack(spacing: SkydownLayout.stackSpacingCompact) {
@@ -1737,7 +1739,7 @@ struct SettingsView: View {
             case .artists:
                 VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingRelaxed) {
                     Text(AppLocalized.text("settings.artists.owner_assigns_editors", fallback: "Artist pages: owner assigns editors."))
-                        .font(.body)
+                        .font(.inter(.body))
                         .foregroundColor(AppColors.secondaryText(for: effectiveColorScheme))
 
                     HStack(spacing: SkydownLayout.stackSpacingPill) {
@@ -1747,7 +1749,7 @@ struct SettingsView: View {
 
                     if let message = artistPagesStore.lastErrorMessage {
                         Text(message)
-                            .font(.footnote.weight(.semibold))
+                            .font(.inter(.footnote).weight(.semibold))
                             .foregroundColor(AppColors.accentHighlight(for: effectiveColorScheme))
                     }
 
@@ -1778,7 +1780,7 @@ struct SettingsView: View {
             case .headers:
                 VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingRelaxed) {
                     Text(AppLocalized.text("settings.headers.hero_hint", fallback: "Hero in Home, Music, Shop, and Video. Images are dimmed for readability."))
-                        .font(.body)
+                        .font(.inter(.body))
                         .foregroundColor(AppColors.secondaryText(for: effectiveColorScheme))
 
                     HStack(spacing: SkydownLayout.stackSpacingPill) {
@@ -1788,12 +1790,12 @@ struct SettingsView: View {
                     }
 
                     Text(AppLocalized.text("settings.headers.live_after_save", fallback: "Goes live only after saving headers."))
-                        .font(.footnote.weight(.medium))
+                        .font(.inter(.footnote).weight(.medium))
                         .foregroundColor(AppColors.secondaryText(for: effectiveColorScheme))
 
                     if let message = screenHeaderSettingsStore.lastErrorMessage {
                         Text(message)
-                            .font(.footnote.weight(.semibold))
+                            .font(.inter(.footnote).weight(.semibold))
                             .foregroundColor(AppColors.accentHighlight(for: effectiveColorScheme))
                     }
 
@@ -1966,7 +1968,7 @@ struct SettingsView: View {
                     )
 
                     Text(AppLocalized.text("settings.admin.headers.empty_gradient", fallback: "Empty = system gradient."))
-                        .font(.footnote)
+                        .font(.inter(.footnote))
                         .foregroundColor(AppColors.secondaryText(for: effectiveColorScheme))
 
                     SkydownBrandActionButton(
@@ -1974,7 +1976,7 @@ struct SettingsView: View {
                         systemImage: "photo.on.rectangle.angled",
                         accent: AppColors.accent(for: effectiveColorScheme),
                         colorScheme: effectiveColorScheme,
-                        font: .subheadline.weight(.semibold),
+                        font: .inter(.subheadline).weight(.semibold),
                         cornerRadius: SkydownLayout.denseRadius,
                         verticalPadding: 11,
                         action: saveScreenHeaderSettings
@@ -1985,7 +1987,7 @@ struct SettingsView: View {
             case .payments:
                 VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingRelaxed) {
                     Text(AppLocalized.text("settings.payments.provider_hint", fallback: "PayPal and bank transfer are manual. Stripe is live. Klarna runs via Stripe when enabled."))
-                        .font(.body)
+                        .font(.inter(.body))
                         .foregroundColor(AppColors.secondaryText(for: effectiveColorScheme))
 
                     PaymentProviderSettingsCard(
@@ -2078,7 +2080,7 @@ struct SettingsView: View {
             case .commerce:
                 VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingRelaxed) {
                     Text(AppLocalized.text("settings.commerce.shipping_tax_hint", fallback: "Shipping and tax for checkout. Store switch is a hard gate."))
-                        .font(.body)
+                        .font(.inter(.body))
                         .foregroundColor(AppColors.secondaryText(for: effectiveColorScheme))
 
                     HStack(spacing: SkydownLayout.stackSpacingPill) {
@@ -2094,7 +2096,7 @@ struct SettingsView: View {
 
                     if commerceArea == .shipping {
                     Text(AppLocalized.text("settings.commerce.shipping_title", fallback: "Shipping"))
-                        .font(.headline)
+                        .font(.inter(.headline))
                         .foregroundColor(AppColors.text(for: effectiveColorScheme))
 
                     SettingsFormInputField(
@@ -2139,7 +2141,7 @@ struct SettingsView: View {
                     }
                     if commerceArea == .invoice {
                     Text(AppLocalized.text("settings.commerce.invoice_title", fallback: "Invoice"))
-                        .font(.headline)
+                        .font(.inter(.headline))
                         .foregroundColor(AppColors.text(for: effectiveColorScheme))
 
                     SettingsFormInputField(
@@ -2198,11 +2200,11 @@ struct SettingsView: View {
                     }
                     if commerceArea == .protection {
                     Text("Margenschutz")
-                        .font(.headline)
+                        .font(.inter(.headline))
                         .foregroundColor(AppColors.text(for: effectiveColorScheme))
 
                     Text("Der Server berechnet den Deckungsbeitrag aus Bruttopreis minus enthaltener MwSt., Stückkosten, Zahlungsgebühr und realen Fulfillment-Versandkosten. Bei fehlenden Kosten oder zu wenig Gewinn wird der Checkout gestoppt.")
-                        .font(.footnote)
+                        .font(.inter(.footnote))
                         .foregroundColor(AppColors.secondaryText(for: effectiveColorScheme))
 
                     Toggle("Margenschutz aktiv", isOn: $profitProtectionEnabledDraft)
@@ -2245,7 +2247,7 @@ struct SettingsView: View {
                     .toggleStyle(SkydownPremiumToggleStyle(colorScheme: effectiveColorScheme, accent: AppColors.accentMystic(for: effectiveColorScheme)))
 
                     Text(AppLocalized.text("settings.visuals.local_sync_later_hint", fallback: "Stored locally. Link and notes for AI. Sync comes later."))
-                        .font(.footnote)
+                        .font(.inter(.footnote))
                         .foregroundColor(AppColors.secondaryText(for: effectiveColorScheme))
 
                     SettingsFormInputField(
@@ -2278,11 +2280,11 @@ struct SettingsView: View {
 
                     VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingPill) {
                         Text(AppLocalized.text("settings.visuals.reference_notes", fallback: "Reference notes"))
-                            .font(.headline)
+                            .font(.inter(.headline))
                             .foregroundColor(AppColors.text(for: effectiveColorScheme))
 
                         Text(AppLocalized.text("settings.visuals.reference_notes_hint", fallback: "Up to five short hints for characters, elements, moodboards, or shots."))
-                            .font(.footnote)
+                            .font(.inter(.footnote))
                             .foregroundColor(AppColors.secondaryText(for: effectiveColorScheme))
 
                         ForEach(Array(aiVisualReferenceLibrary.settings.referenceHints.indices), id: \.self) { index in
@@ -2309,7 +2311,7 @@ struct SettingsView: View {
                     Text(isOwnerUser
                         ? "Globaler Owner-Flow für die ganze App. User triggern nie direkt Activepieces; das Backend prüft Rolle, Abo, Limits und Kontext vor jedem Lauf."
                         : "Optionaler eigener Workflow. Du kannst Activepieces oder n8n anbinden und ihn im Agent bewusst triggern.")
-                        .font(.body)
+                        .font(.inter(.body))
                         .foregroundColor(AppColors.secondaryText(for: effectiveColorScheme))
 
                     Toggle(isOwnerUser ? "Globalen Activepieces-Flow aktivieren" : "Eigenen Workflow aktivieren", isOn: $automationEnabledDraft)
@@ -2394,13 +2396,13 @@ struct SettingsView: View {
                     VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingNano) {
                         if let saveReason = automationSaveDisabledReasons.first {
                             Text("\(AppLocalized.text("settings.automation.save_reason_prefix", fallback: "Save")): \(saveReason)")
-                                .font(.caption)
+                                .font(.inter(.caption))
                                 .foregroundColor(AppColors.secondaryText(for: effectiveColorScheme))
                         }
 
                         if let testReason = automationTestDisabledReasons.first {
                             Text("\(AppLocalized.text("settings.automation.test_reason_prefix", fallback: "Test")): \(testReason)")
-                                .font(.caption)
+                                .font(.inter(.caption))
                                 .foregroundColor(AppColors.secondaryText(for: effectiveColorScheme))
                         }
                     }
@@ -2433,11 +2435,11 @@ struct SettingsView: View {
                     Divider()
 
                     Text(AppLocalized.text("settings.manus.personal_account_optional", fallback: "Personal Manus account (optional)"))
-                        .font(.headline)
+                        .font(.inter(.headline))
                         .foregroundColor(AppColors.text(for: effectiveColorScheme))
 
                     Text(AppLocalized.text("settings.manus.key_usage_hint", fallback: "When enabled, one key per request from keychain only."))
-                        .font(.footnote)
+                        .font(.inter(.footnote))
                         .foregroundColor(AppColors.secondaryText(for: effectiveColorScheme))
 
                     Toggle("Eigenen Manus-Account verwenden", isOn: $manusByosEnabledDraft)
@@ -2462,7 +2464,7 @@ struct SettingsView: View {
                     )
 
                     Text(AppLocalized.text("settings.manus.key_replace_remove_hint", fallback: "Replace or remove key. Without a key, backend fallback is used."))
-                        .font(.footnote)
+                        .font(.inter(.footnote))
                         .foregroundColor(AppColors.secondaryText(for: effectiveColorScheme))
 
                     SettingsBadge(
@@ -2471,7 +2473,7 @@ struct SettingsView: View {
                     )
 
                     Text(manusValidation.message)
-                        .font(.footnote)
+                        .font(.inter(.footnote))
                         .foregroundColor(AppColors.secondaryText(for: effectiveColorScheme))
 
                     HStack(spacing: SkydownLayout.stackSpacingPill) {
@@ -2514,7 +2516,7 @@ struct SettingsView: View {
                         "settings.ai_prompts.intro",
                         fallback: "Bot, visual, and agent instructions in adminConfig/aiPromptSettings. Optional global asset link."
                     ))
-                        .font(.body)
+                        .font(.inter(.body))
                         .foregroundColor(AppColors.secondaryText(for: effectiveColorScheme))
 
                     ScrollView(.horizontal, showsIndicators: false) {
@@ -2589,11 +2591,11 @@ struct SettingsView: View {
 
                     VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingPill) {
                         Text(AppLocalized.text("settings.ai_studio.faq_base.title", fallback: "AI Studio FAQ base (Owner)"))
-                            .font(.headline)
+                            .font(.inter(.headline))
                             .foregroundColor(AppColors.text(for: effectiveColorScheme))
 
                         Text(AppLocalized.text("settings.ai_studio.faq_base.subtitle", fallback: "Only published entries are included in the bot knowledge load path."))
-                            .font(.footnote)
+                            .font(.inter(.footnote))
                             .foregroundColor(AppColors.secondaryText(for: effectiveColorScheme))
 
                         HStack(spacing: SkydownLayout.stackSpacingMicro) {
@@ -2620,7 +2622,7 @@ struct SettingsView: View {
                                 accent: AppColors.accent(for: effectiveColorScheme),
                                 colorScheme: effectiveColorScheme,
                                 role: .muted,
-                                font: .subheadline.weight(.semibold),
+                                font: .inter(.subheadline).weight(.semibold),
                                 cornerRadius: SkydownLayout.denseRadius,
                                 verticalPadding: 11,
                                 expandToFullWidth: true,
@@ -2635,7 +2637,7 @@ struct SettingsView: View {
                                 colorScheme: effectiveColorScheme,
                                 role: .muted,
                                 isEnabled: !aiStudioFAQEntriesDraft.isEmpty,
-                                font: .subheadline.weight(.semibold),
+                                font: .inter(.subheadline).weight(.semibold),
                                 cornerRadius: SkydownLayout.denseRadius,
                                 verticalPadding: 11,
                                 expandToFullWidth: true,
@@ -2650,7 +2652,7 @@ struct SettingsView: View {
                                 colorScheme: effectiveColorScheme,
                                 role: .muted,
                                 isEnabled: !aiStudioFAQEntriesDraft.isEmpty,
-                                font: .subheadline.weight(.semibold),
+                                font: .inter(.subheadline).weight(.semibold),
                                 cornerRadius: SkydownLayout.denseRadius,
                                 verticalPadding: 11,
                                 expandToFullWidth: true,
@@ -2662,10 +2664,10 @@ struct SettingsView: View {
                         if aiStudioFAQEntriesDraft.isEmpty {
                             VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingMicro) {
                                 Text(AppLocalized.text("settings.ai_studio.faq_base.empty_title", fallback: "No FAQ entries yet."))
-                                    .font(.subheadline.weight(.semibold))
+                                    .font(.inter(.subheadline).weight(.semibold))
                                     .foregroundColor(AppColors.text(for: effectiveColorScheme))
                                 Text(AppLocalized.text("settings.ai_studio.faq_base.empty_body", fallback: "Create the first entry, set it to Published, and save. Only then does the bot use it live."))
-                                    .font(.footnote)
+                                    .font(.inter(.footnote))
                                     .foregroundColor(AppColors.secondaryText(for: effectiveColorScheme))
                             }
                             .padding(12)
@@ -2689,7 +2691,7 @@ struct SettingsView: View {
                                         colorScheme: effectiveColorScheme
                                     )
                                     Text(entry.id)
-                                        .font(.caption2)
+                                        .font(.inter(.caption2))
                                         .foregroundColor(AppColors.secondaryText(for: effectiveColorScheme))
                                         .lineLimit(1)
                                 }
@@ -2706,7 +2708,7 @@ struct SettingsView: View {
                                         entry.question.trimmingCharacters(in: .whitespacesAndNewlines).count
                                     )
                                 )
-                                    .font(.caption2)
+                                    .font(.inter(.caption2))
                                     .foregroundColor(AppColors.secondaryText(for: effectiveColorScheme))
 
                                 SettingsMultilineInputField(
@@ -2722,7 +2724,7 @@ struct SettingsView: View {
                                         entry.answer.trimmingCharacters(in: .whitespacesAndNewlines).count
                                     )
                                 )
-                                    .font(.caption2)
+                                    .font(.inter(.caption2))
                                     .foregroundColor(AppColors.secondaryText(for: effectiveColorScheme))
 
                                 SettingsFormInputField(
@@ -2735,7 +2737,7 @@ struct SettingsView: View {
                                     placeholder: AppLocalized.text("settings.ai_studio.faq_base.placeholder_tags", fallback: "membership, restore, subscription")
                                 )
                                 Text(AppLocalized.text("settings.ai_studio.faq_base.tags_hint", fallback: "Up to 12 tags, normalized automatically."))
-                                    .font(.caption2)
+                                    .font(.inter(.caption2))
                                     .foregroundColor(AppColors.secondaryText(for: effectiveColorScheme))
 
                                 Toggle(AppLocalized.text("settings.ai_studio.faq_base.toggle_published", fallback: "Published"), isOn: $entry.isPublished)
@@ -2747,7 +2749,7 @@ struct SettingsView: View {
                                     accent: AppColors.error(for: effectiveColorScheme),
                                     colorScheme: effectiveColorScheme,
                                     role: .muted,
-                                    font: .caption.weight(.semibold),
+                                    font: .inter(.caption).weight(.semibold),
                                     cornerRadius: SkydownLayout.tightRadius,
                                     verticalPadding: 9,
                                     expandToFullWidth: false,
@@ -2793,7 +2795,7 @@ struct SettingsView: View {
                                     storeError
                                 )
                             )
-                                .font(.footnote)
+                                .font(.inter(.footnote))
                                 .foregroundColor(AppColors.error(for: effectiveColorScheme))
                         }
                     }
@@ -2803,11 +2805,11 @@ struct SettingsView: View {
 
                     VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingPill) {
                         Text(AppLocalized.text("settings.ai_studio.owner_inspiration.title", fallback: "AI Studio ideas & inspiration (Owner)"))
-                            .font(.headline)
+                            .font(.inter(.headline))
                             .foregroundColor(AppColors.text(for: effectiveColorScheme))
 
                         Text(AppLocalized.text("settings.ai_studio.owner_inspiration.subtitle", fallback: "Maintain creative directions, content ideas, and style impulses here. Only published entries go live into the brain context."))
-                            .font(.footnote)
+                            .font(.inter(.footnote))
                             .foregroundColor(AppColors.secondaryText(for: effectiveColorScheme))
 
                         HStack(spacing: SkydownLayout.stackSpacingMicro) {
@@ -2834,7 +2836,7 @@ struct SettingsView: View {
                                 accent: AppColors.accent(for: effectiveColorScheme),
                                 colorScheme: effectiveColorScheme,
                                 role: .muted,
-                                font: .subheadline.weight(.semibold),
+                                font: .inter(.subheadline).weight(.semibold),
                                 cornerRadius: SkydownLayout.denseRadius,
                                 verticalPadding: 11,
                                 expandToFullWidth: true,
@@ -2849,7 +2851,7 @@ struct SettingsView: View {
                                 colorScheme: effectiveColorScheme,
                                 role: .muted,
                                 isEnabled: !aiOwnerInspirationEntriesDraft.isEmpty,
-                                font: .subheadline.weight(.semibold),
+                                font: .inter(.subheadline).weight(.semibold),
                                 cornerRadius: SkydownLayout.denseRadius,
                                 verticalPadding: 11,
                                 expandToFullWidth: true,
@@ -2864,7 +2866,7 @@ struct SettingsView: View {
                                 colorScheme: effectiveColorScheme,
                                 role: .muted,
                                 isEnabled: !aiOwnerInspirationEntriesDraft.isEmpty,
-                                font: .subheadline.weight(.semibold),
+                                font: .inter(.subheadline).weight(.semibold),
                                 cornerRadius: SkydownLayout.denseRadius,
                                 verticalPadding: 11,
                                 expandToFullWidth: true,
@@ -2884,7 +2886,7 @@ struct SettingsView: View {
                                         colorScheme: effectiveColorScheme
                                     )
                                     Text(entry.id)
-                                        .font(.caption2)
+                                        .font(.inter(.caption2))
                                         .foregroundColor(AppColors.secondaryText(for: effectiveColorScheme))
                                         .lineLimit(1)
                                 }
@@ -2923,7 +2925,7 @@ struct SettingsView: View {
                                     accent: AppColors.error(for: effectiveColorScheme),
                                     colorScheme: effectiveColorScheme,
                                     role: .muted,
-                                    font: .caption.weight(.semibold),
+                                    font: .inter(.caption).weight(.semibold),
                                     cornerRadius: SkydownLayout.tightRadius,
                                     verticalPadding: 9,
                                     expandToFullWidth: false,
@@ -2964,7 +2966,7 @@ struct SettingsView: View {
                                     storeError
                                 )
                             )
-                                .font(.footnote)
+                                .font(.inter(.footnote))
                                 .foregroundColor(AppColors.error(for: effectiveColorScheme))
                         }
                     }
@@ -2986,7 +2988,7 @@ struct SettingsView: View {
                     )
 
                     Text(AppLocalized.text("settings.ai_prompts.empty_resets_default", fallback: "Empty fields automatically reset to the default."))
-                        .font(.footnote)
+                        .font(.inter(.footnote))
                         .foregroundColor(AppColors.secondaryText(for: effectiveColorScheme))
 
                     SkydownBrandActionButton(
@@ -3001,13 +3003,13 @@ struct SettingsView: View {
                         .padding(.vertical, 4)
 
                     Text(AppLocalized.text("settings.ai_runtime.heading", fallback: "Runtime and provider (adminConfig/aiRuntime)"))
-                        .font(.headline)
+                        .font(.inter(.headline))
                         .foregroundColor(AppColors.text(for: effectiveColorScheme))
 
                     VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingPill) {
                         HStack {
                             Text(AppLocalized.text("settings.ai_runtime.faq_review_loop_title", fallback: "FAQ review loop (30d)"))
-                                .font(.subheadline.weight(.semibold))
+                                .font(.inter(.subheadline).weight(.semibold))
                                 .foregroundColor(AppColors.text(for: effectiveColorScheme))
                             Spacer()
                             if aiFaqOwnerReviewLoopStore.isLoading {
@@ -3023,7 +3025,7 @@ struct SettingsView: View {
                                     accent: AppColors.accent(for: effectiveColorScheme),
                                     colorScheme: effectiveColorScheme,
                                     role: .muted,
-                                    font: .caption.weight(.semibold),
+                                    font: .inter(.caption).weight(.semibold),
                                     cornerRadius: SkydownLayout.tightRadius,
                                     verticalPadding: 8,
                                     expandToFullWidth: false,
@@ -3036,18 +3038,18 @@ struct SettingsView: View {
                         .padding(.top, 2)
                         if let actionMessage = aiFaqOwnerReviewLoopStore.lastActionMessage, !actionMessage.isEmpty {
                             Text(actionMessage)
-                                .font(.caption)
+                                .font(.inter(.caption))
                                 .foregroundColor(AppColors.secondaryText(for: effectiveColorScheme))
                         }
                         if let metricsSnapshot = aiFaqOwnerReviewLoopStore.lastMetricsSnapshot, !metricsSnapshot.isEmpty {
                             Text(metricsSnapshot)
-                                .font(.caption2)
+                                .font(.inter(.caption2))
                                 .foregroundColor(AppColors.secondaryText(for: effectiveColorScheme))
                         }
 
                         if let errorMessage = aiFaqOwnerReviewLoopStore.lastErrorMessage, !errorMessage.isEmpty {
                             Text("\(AppLocalized.text("settings.ai_runtime.review_loop_load_failed", fallback: "Review loop could not be loaded")): \(errorMessage)")
-                                .font(.footnote)
+                                .font(.inter(.footnote))
                                 .foregroundColor(AppColors.error(for: effectiveColorScheme))
                         } else {
                             HStack(spacing: SkydownLayout.stackSpacingMicro) {
@@ -3095,7 +3097,7 @@ struct SettingsView: View {
                                         Int(topStrong.repeatRate * 100)
                                     )
                                 )
-                                    .font(.footnote)
+                                    .font(.inter(.footnote))
                                     .foregroundColor(AppColors.secondaryText(for: effectiveColorScheme))
                             }
                             if let topWeak = aiFaqOwnerReviewLoopStore.weakTriggers.first {
@@ -3111,25 +3113,25 @@ struct SettingsView: View {
                                         Int(topWeak.repeatRate * 100)
                                     )
                                 )
-                                    .font(.footnote)
+                                    .font(.inter(.footnote))
                                     .foregroundColor(AppColors.secondaryText(for: effectiveColorScheme))
                             }
                             if let topRepeat = aiFaqOwnerReviewLoopStore.repeatHeavyTopics.first {
                                 Text("\(AppLocalized.text("settings.ai_runtime.repeat_heavy_topic_prefix", fallback: "Repeat-heavy topic")): \(topRepeat.key) (\(topRepeat.value)x, \(Int(topRepeat.share * 100))%)")
-                                    .font(.footnote)
+                                    .font(.inter(.footnote))
                                     .foregroundColor(AppColors.secondaryText(for: effectiveColorScheme))
                             }
 
                             ForEach(aiFaqOwnerReviewLoopStore.strategyInsights.prefix(3)) { insight in
                                 VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingNano) {
                                     Text(insight.title)
-                                        .font(.footnote.weight(.semibold))
+                                        .font(.inter(.footnote).weight(.semibold))
                                         .foregroundColor(AppColors.text(for: effectiveColorScheme))
                                     Text(insight.summary)
-                                        .font(.caption)
+                                        .font(.inter(.caption))
                                         .foregroundColor(AppColors.secondaryText(for: effectiveColorScheme))
                                     Text("\(AppLocalized.text("settings.ai_runtime.expected_impact_prefix", fallback: "Expected impact")): \(insight.expectedImpact)")
-                                        .font(.caption2)
+                                        .font(.inter(.caption2))
                                         .foregroundColor(AppColors.secondaryText(for: effectiveColorScheme))
                                 }
                                 .padding(10)
@@ -3143,13 +3145,13 @@ struct SettingsView: View {
                             ForEach(aiFaqOwnerReviewLoopStore.recommendations.prefix(3)) { recommendation in
                                 VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingNano) {
                                     Text(recommendation.title)
-                                        .font(.footnote.weight(.semibold))
+                                        .font(.inter(.footnote).weight(.semibold))
                                         .foregroundColor(AppColors.text(for: effectiveColorScheme))
                                     Text(recommendation.summary)
-                                        .font(.caption)
+                                        .font(.inter(.caption))
                                         .foregroundColor(AppColors.secondaryText(for: effectiveColorScheme))
                                     Text("\(AppLocalized.text("settings.ai_runtime.recommendation_action_prefix", fallback: "Action")): \(recommendation.actionType) · \(AppLocalized.text("settings.ai_runtime.recommendation_target_prefix", fallback: "Target")): \(recommendation.targetField) · \(AppLocalized.text("settings.ai_runtime.recommendation_suggest_prefix", fallback: "Suggest")): \(recommendation.suggestedValueLabel)")
-                                        .font(.caption2)
+                                        .font(.inter(.caption2))
                                         .foregroundColor(AppColors.secondaryText(for: effectiveColorScheme))
                                     HStack(spacing: SkydownLayout.stackSpacingMicro) {
                                         SkydownBrandActionButton(
@@ -3157,7 +3159,7 @@ struct SettingsView: View {
                                             accent: AppColors.accent(for: effectiveColorScheme),
                                             colorScheme: effectiveColorScheme,
                                             role: .muted,
-                                            font: .caption.weight(.semibold),
+                                            font: .inter(.caption).weight(.semibold),
                                             cornerRadius: SkydownLayout.tightRadius,
                                             verticalPadding: 8,
                                             expandToFullWidth: false,
@@ -3176,7 +3178,7 @@ struct SettingsView: View {
                                             title: AppLocalized.text("common.apply", fallback: "Apply"),
                                             accent: AppColors.accentHighlight(for: effectiveColorScheme),
                                             colorScheme: effectiveColorScheme,
-                                            font: .caption.weight(.semibold),
+                                            font: .inter(.caption).weight(.semibold),
                                             cornerRadius: SkydownLayout.tightRadius,
                                             verticalPadding: 8,
                                             expandToFullWidth: false,
@@ -3204,7 +3206,7 @@ struct SettingsView: View {
                                 accent: AppColors.accent(for: effectiveColorScheme),
                                 colorScheme: effectiveColorScheme,
                                 role: .muted,
-                                font: .caption.weight(.semibold),
+                                font: .inter(.caption).weight(.semibold),
                                 cornerRadius: SkydownLayout.tightRadius,
                                 verticalPadding: 8,
                                 expandToFullWidth: false,
@@ -3219,7 +3221,7 @@ struct SettingsView: View {
                     }
 
                     Text(AppLocalized.text("settings.ai_runtime.bot_core_governance_hint", fallback: "Bot core and agent provider share governance across Apple devices."))
-                        .font(.footnote)
+                        .font(.inter(.footnote))
                         .foregroundColor(AppColors.secondaryText(for: effectiveColorScheme))
 
                     ScrollView(.horizontal, showsIndicators: false) {
@@ -3267,7 +3269,7 @@ struct SettingsView: View {
                     }
 
                     Text(AppLocalized.text("settings.ai_runtime.bot_core_heading", fallback: "Bot core (adminConfig/aiRuntime.bot)"))
-                        .font(.subheadline.weight(.semibold))
+                        .font(.inter(.subheadline).weight(.semibold))
                         .foregroundColor(AppColors.text(for: effectiveColorScheme))
 
                     SettingsFormInputField(
@@ -3547,11 +3549,11 @@ struct SettingsView: View {
                         .toggleStyle(SkydownPremiumToggleStyle(colorScheme: effectiveColorScheme, accent: AppColors.accentMystic(for: effectiveColorScheme)))
 
                     Text(AppLocalized.text("settings.ai_runtime.manus_heading", fallback: "Manus runtime (adminConfig/aiRuntime.manus)"))
-                        .font(.subheadline.weight(.semibold))
+                        .font(.inter(.subheadline).weight(.semibold))
                         .foregroundColor(AppColors.text(for: effectiveColorScheme))
 
                     Text(AppLocalized.text("settings.ai_runtime.manus_secret_hint", fallback: "Secret is stored in Functions only, never in the app."))
-                        .font(.footnote)
+                        .font(.inter(.footnote))
                         .foregroundColor(AppColors.secondaryText(for: effectiveColorScheme))
 
                     SettingsFormInputField(
@@ -3608,7 +3610,7 @@ struct SettingsView: View {
                         .padding(.vertical, 4)
 
                     Text(AppLocalized.text("settings.ai_runtime.knowledge.heading", fallback: "Knowledge / Google Drive (adminConfig/aiRuntime.knowledge.googleDrive)"))
-                        .font(.subheadline.weight(.semibold))
+                        .font(.inter(.subheadline).weight(.semibold))
                         .foregroundColor(AppColors.text(for: effectiveColorScheme))
 
                     Toggle(AppLocalized.text("settings.ai_runtime.knowledge.toggle_enabled", fallback: "Google Drive knowledge enabled"), isOn: $aiKnowledgeGoogleDriveEnabledDraft)
@@ -4222,6 +4224,8 @@ struct SettingsView: View {
                 title: AppLocalized.text("settings.legal.imprint", fallback: "Imprint / company info"),
                 text: legalContentStore.settings.imprintInfoText
             )
+        case .openSourceLicenses:
+            OpenSourceLicensesView()
         case .supportRequest:
             AppSupportRequestSheet(
                 initialName: authManager.userSession?.username ?? "",
@@ -5250,15 +5254,15 @@ private struct SettingsAdminUserCard: View {
 
                         if user.isPlatformOwner {
                             Text(AppLocalized.text("settings.user.owner_fixed_account", fallback: "Owner is fixed to nash.lioncorna@gmail.com"))
-                                .font(.footnote)
+                                .font(.inter(.footnote))
                                 .foregroundColor(AppColors.secondaryText(for: colorScheme))
                         } else if isCurrentUser {
                             Text(AppLocalized.text("settings.user.self_account_role_protected", fallback: "Your account keeps a protected role. Limits are adjustable."))
-                                .font(.footnote)
+                                .font(.inter(.footnote))
                                 .foregroundColor(AppColors.secondaryText(for: colorScheme))
                         } else if !canAssignOwnerRoleToUser {
                             Text(AppLocalized.text("settings.user.owner_main_account_only_ai_admin_required", fallback: "Owner is only for the main account. AI requires admin and explicit access."))
-                                .font(.footnote)
+                                .font(.inter(.footnote))
                                 .foregroundColor(AppColors.secondaryText(for: colorScheme))
                         }
                     }
@@ -5283,7 +5287,7 @@ private struct SettingsAdminUserCard: View {
 
                     VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingMicro) {
                         Text(AppLocalized.text("settings.user.history_retention", fallback: "History retention"))
-                            .font(.subheadline.weight(.semibold))
+                            .font(.inter(.subheadline).weight(.semibold))
                             .foregroundColor(AppColors.text(for: colorScheme))
 
                         SkydownPremiumSegmentedPicker(
@@ -5307,7 +5311,7 @@ private struct SettingsAdminUserCard: View {
                         colorScheme: colorScheme,
                         isEnabled: !isSaving && hasPendingChanges && hasValidLimits && hasCurrentRevision,
                         isLoading: isSaving,
-                        font: .subheadline.weight(.semibold),
+                        font: .inter(.subheadline).weight(.semibold),
                         cornerRadius: SkydownLayout.denseRadius,
                         verticalPadding: 12,
                         action: {
@@ -5339,19 +5343,19 @@ private struct SettingsAdminUserCard: View {
                             accent: AppColors.error(for: colorScheme), colorScheme: colorScheme)
                     } else if isSaving {
                         Text(AppLocalized.text("settings.user.syncing_role_rights_limits", fallback: "Role, permissions, and AI limits are syncing server-side."))
-                            .font(.footnote)
+                            .font(.inter(.footnote))
                             .foregroundColor(AppColors.secondaryText(for: colorScheme))
                     } else if user.managedRoleSyncStatus == "pending" {
                         Text(AppLocalized.text("settings.user.role_projection_pending", fallback: "Profile and limits are saved. Check role synchronization. A running or uncertain operation requires owner diagnosis; do not resend."))
-                            .font(.footnote)
+                            .font(.inter(.footnote))
                             .foregroundColor(AppColors.secondaryText(for: colorScheme))
                     } else if hasPendingChanges {
                         Text(AppLocalized.text("settings.user.unsaved_claims_limits", fallback: "Unsaved changes. Save to update live claims and limits."))
-                            .font(.footnote)
+                            .font(.inter(.footnote))
                             .foregroundColor(AppColors.secondaryText(for: colorScheme))
                     } else if saveSuccessCount > 0 {
                         Text(AppLocalized.text("settings.user.saved_server_confirmed", fallback: "Saved. The latest change is confirmed server-side."))
-                            .font(.footnote)
+                            .font(.inter(.footnote))
                             .foregroundColor(AppColors.accent(for: colorScheme))
                     }
                 }

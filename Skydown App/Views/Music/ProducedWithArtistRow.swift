@@ -58,7 +58,7 @@ struct ProducedWithArtistRow: View {
                         ? roleLabel
                         : "\(roleLabel) · \(artist.vibe)"
                 )
-                .font(.caption2.weight(.semibold))
+                .font(.inter(.caption2).weight(.semibold))
                 .foregroundColor(AppColors.secondaryText(for: colorScheme).opacity(0.92))
                 Text(artist.name)
                     .font(AppTypography.cardTitle)
@@ -72,7 +72,7 @@ struct ProducedWithArtistRow: View {
                         .fixedSize(horizontal: false, vertical: true)
                 } else {
                     Text(AppLocalized.text("videohub.collab.highlight.pending", fallback: "Profil wird erweitert."))
-                        .font(.caption.weight(.semibold))
+                        .font(.inter(.caption).weight(.semibold))
                         .foregroundColor(AppColors.secondaryText(for: colorScheme).opacity(0.82))
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -135,7 +135,7 @@ struct ProducedWithArtistRow: View {
                 endPoint: .bottomTrailing
             )
             Text(String(artist.name.prefix(1)).uppercased())
-                .font(.title2.weight(.bold))
+                .font(.inter(.title2).weight(.bold))
                 .foregroundColor(.white)
         }
     }

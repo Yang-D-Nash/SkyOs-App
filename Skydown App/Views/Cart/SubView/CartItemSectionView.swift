@@ -22,7 +22,7 @@ struct CartItemSectionView: View {
                             Text(
                                 "Größe: \(cartItem.size)\(cartItem.color.map { ", Farbe: \($0)" } ?? ""), Anzahl: \(cartItem.quantity)"
                             )
-                                .font(.subheadline)
+                                .font(.inter(.subheadline))
                                 .foregroundColor(.gray)
                         }
                         Spacer()

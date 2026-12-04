@@ -65,17 +65,17 @@ struct HomeServicesOverview: View {
                 HStack(spacing: 8) {
                     Capsule().fill(AppColors.accent(for: colorScheme)).frame(width: 26, height: 4)
                     Text("22KYDWN / CREATIVE STUDIO")
-                        .font(.caption2.weight(.semibold)).tracking(1.8)
+                        .font(.inter(.caption2).weight(.semibold)).tracking(1.8)
                         .foregroundStyle(AppColors.secondaryText(for: colorScheme))
                 }
                 Text(AppLocalized.text("home.chapter.headline", fallback: "Eine Idee.\nDeine Handschrift."))
-                    .font(AppTypography.heroTitle)
+                    .font(AppTypography.heroTitle).skydownLineHeight(.spray)
                     .tracking(-1)
                     .fixedSize(horizontal: false, vertical: true)
                     .foregroundStyle(AppColors.text(for: colorScheme))
                     .accessibilityAddTraits(.isHeader)
                 Text(AppLocalized.text("home.chapter.intro", fallback: "Skydown brings together the music of ZweiZwei, film, digital ideas and original pieces."))
-                    .font(.subheadline)
+                    .font(.inter(.subheadline))
                     .foregroundStyle(AppColors.secondaryText(for: colorScheme))
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -88,18 +88,18 @@ struct HomeServicesOverview: View {
             DisclosureGroup(isExpanded: $showsBrandStory) {
                 VStack(alignment: .leading, spacing: 12) {
                     Text(AppLocalized.text("home.story.metaphor_label", fallback: "Our metaphor"))
-                        .font(.caption.weight(.semibold))
+                        .font(.inter(.caption).weight(.semibold))
                     Text(AppLocalized.text("home.story.metaphor", fallback: "When the sky falls, another horizon begins."))
-                        .font(.title3.weight(.medium))
+                        .font(.inter(.title3).weight(.medium))
                         .fixedSize(horizontal: false, vertical: true)
                     Divider()
                     Text(AppLocalized.text("home.story.fact_label", fallback: "Another perspective · a real phenomenon"))
-                        .font(.caption.weight(.semibold))
+                        .font(.inter(.caption).weight(.semibold))
                     Text(AppLocalized.text("home.story.fact", fallback: "Layers of air at different temperatures can bend light so distant objects appear displaced or distorted. A Fata Morgana is a complex form of superior mirage."))
-                        .font(.body).fixedSize(horizontal: false, vertical: true)
+                        .font(.inter(.body)).fixedSize(horizontal: false, vertical: true)
                     Link(destination: URL(string: "https://cloudatlas.wmo.int/en/mirage.html")!) {
                         Label(AppLocalized.text("home.story.source", fallback: "Source: WMO · Mirages (English)"), systemImage: "arrow.up.right")
-                            .font(.subheadline)
+                            .font(.inter(.subheadline))
                             .frame(minHeight: SkydownLayout.minimumTouchTarget, alignment: .leading)
                     }
                 }
@@ -107,7 +107,7 @@ struct HomeServicesOverview: View {
                 .padding(.top, 12)
             } label: {
                 Label(AppLocalized.text("home.story.title", fallback: "Beyond the horizon"), systemImage: "sparkles")
-                    .font(.subheadline.weight(.medium))
+                    .font(.inter(.subheadline).weight(.medium))
                     .frame(minHeight: SkydownLayout.minimumTouchTarget, alignment: .leading)
             }
             .tint(AppColors.accent(for: colorScheme))
@@ -132,7 +132,7 @@ struct HomeServicesOverview: View {
                        spacing: dynamicTypeSize.isAccessibilitySize ? 10 : 14) {
                     VStack(spacing: 8) {
                         if !dynamicTypeSize.isAccessibilitySize {
-                            Text(chapter.number).font(.caption2.monospaced().weight(.medium))
+                            Text(chapter.number).font(.inter(.caption2).monospaced().weight(.medium))
                                 .foregroundStyle(AppColors.text(for: colorScheme))
                         }
                         Image(systemName: chapter.icon).font(.system(size: 20, weight: .medium))
@@ -151,10 +151,10 @@ struct HomeServicesOverview: View {
                     }
                     .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 5) {
-                        Text(chapter.title).font(AppTypography.sectionTitle).tracking(-0.4)
+                        Text(chapter.title).font(AppTypography.sectionTitle).skydownLineHeight(.display).tracking(-0.4)
                             .foregroundStyle(AppColors.text(for: colorScheme))
                             .fixedSize(horizontal: false, vertical: true)
-                        Text(chapter.scope).font(.subheadline)
+                        Text(chapter.scope).font(.inter(.subheadline))
                             .foregroundStyle(AppColors.secondaryText(for: colorScheme))
                             .fixedSize(horizontal: false, vertical: true)
                     }
@@ -184,11 +184,11 @@ struct HomeServicesOverview: View {
                 VStack(alignment: .leading, spacing: 16) {
                     Rectangle().fill(tint.opacity(0.35)).frame(height: 1)
                     Text(chapter.preview)
-                        .font(.headline)
+                        .font(.inter(.headline))
                         .foregroundStyle(AppColors.text(for: colorScheme))
                         .fixedSize(horizontal: false, vertical: true)
                     Text(chapter.detail)
-                        .font(.body).lineSpacing(4)
+                        .font(.inter(.body)).lineSpacing(4)
                         .foregroundStyle(AppColors.secondaryText(for: colorScheme))
                         .fixedSize(horizontal: false, vertical: true)
                     if chapter == .studio {
@@ -196,7 +196,7 @@ struct HomeServicesOverview: View {
                             Label("Recording · Yang D. Nash (Inhaber)", systemImage: "mic")
                             Label("Mixing & Mastering · Nicma", systemImage: "slider.horizontal.3")
                         }
-                        .font(.subheadline.weight(.medium))
+                        .font(.inter(.subheadline).weight(.medium))
                         .foregroundStyle(AppColors.text(for: colorScheme))
                         .fixedSize(horizontal: false, vertical: true)
                     }
@@ -212,7 +212,7 @@ struct HomeServicesOverview: View {
                                     : (chapter == .studio && onOpenStudio != nil
                                        ? "Studio & Leistungen entdecken"
                                        : AppLocalized.text("home.chapter.project", fallback: "Projekt vorbereiten")))
-                                    .font(.subheadline.weight(.semibold))
+                                    .font(.inter(.subheadline).weight(.semibold))
                                     .fixedSize(horizontal: false, vertical: true)
                                 Spacer(minLength: 8)
                                 Image(systemName: "arrow.right")
@@ -228,13 +228,13 @@ struct HomeServicesOverview: View {
                         .buttonStyle(.plain)
                         .accessibilityIdentifier(chapter == .merch ? "home.services.open_merch" : "home.services.prepare_project.\(chapter.rawValue)")
                         Text(actionPreview(for: chapter))
-                            .font(.caption)
+                            .font(.inter(.caption))
                             .foregroundStyle(AppColors.secondaryText(for: colorScheme))
                             .fixedSize(horizontal: false, vertical: true)
                     }
                     if chapter == .studio, onOpenStudio != nil {
                         Button("Eigenes Projekt vorbereiten") { showsProjectDraft = true }
-                            .font(.subheadline)
+                            .font(.inter(.subheadline))
                             .frame(minHeight: SkydownLayout.minimumTouchTarget)
                             .accessibilityIdentifier("home.services.prepare_studio_project")
                     }

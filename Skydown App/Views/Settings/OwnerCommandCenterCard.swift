@@ -20,11 +20,11 @@ struct OwnerCommandCenterCard: View {
             HStack(alignment: .top, spacing: SkydownLayout.stackSpacingCompact) {
                 VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingDense) {
                     Text(isOwner ? "Owner-Steuerung" : "Owner-Steuerung gesperrt")
-                        .font(.headline.weight(.semibold))
+                        .font(.inter(.headline).weight(.semibold))
                         .foregroundColor(AppColors.text(for: colorScheme))
 
                     Text(isOwner ? "Bereiche gezielt öffnen. Einstellungen werden erst über die jeweilige bestätigte Aktion geändert." : "Nur das feste Owner-Konto kann diese Live-Systeme verändern.")
-                        .font(.footnote)
+                        .font(.inter(.footnote))
                         .foregroundColor(AppColors.secondaryText(for: colorScheme))
                 }
 
@@ -155,11 +155,11 @@ private struct OwnerCommandSignalButton: View {
                 }
 
                 Text(title)
-                    .font(.subheadline.weight(.semibold))
+                    .font(.inter(.subheadline).weight(.semibold))
                     .foregroundColor(AppColors.text(for: colorScheme))
 
                 Text(detail)
-                    .font(.caption)
+                    .font(.inter(.caption))
                     .foregroundColor(AppColors.secondaryText(for: colorScheme))
                     .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 2)
                     .fixedSize(horizontal: false, vertical: true)

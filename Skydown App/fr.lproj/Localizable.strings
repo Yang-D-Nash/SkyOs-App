@@ -105,6 +105,13 @@
 "settings.legal.subscription_terms" = "MODALITES DE SOUSCRIPTION DE L’ABONNEMENT";
 "settings.legal.ai_usage" = "Consignes d'Utilisation";
 "settings.legal.imprint" = "Empreinte /informations sur l'entreprise";
+"settings.legal.open_source_licenses" = "Open-source licences";
+"open_source_licenses.intro" = "Typefaces bundled with Skydown, with copyright, licence type and the full licence text.";
+"open_source_licenses.type_format" = "Licence: %@";
+"open_source_licenses.show_text" = "Show licence text";
+"open_source_licenses.hide_text" = "Hide licence text";
+"open_source_licenses.expanded" = "Expanded";
+"open_source_licenses.collapsed" = "Collapsed";
 "policy.title.agb" = "Conditions générales (AGB)";
 "policy.title.privacy" = "Politique confidentialité";
 "policy.title.termsOfService" = "Conditions générales d’utilisation";

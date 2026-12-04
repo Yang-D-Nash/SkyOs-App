@@ -17,7 +17,7 @@ struct CoWriterModeRail: View {
                         withAnimation(reduceMotion ? nil : .spring(response: 0.32, dampingFraction: 0.86)) { mode = item }
                     } label: {
                         Label(item.title, systemImage: item.systemImage)
-                            .font(.subheadline.weight(isSelected ? .semibold : .regular))
+                            .font(.inter(.subheadline).weight(isSelected ? .semibold : .regular))
                             .lineLimit(1)
                             .padding(.horizontal, 14)
                             .frame(minHeight: SkydownLayout.minimumTouchTarget)
@@ -58,8 +58,8 @@ struct CoWriterBeatRow: View {
     private func counter(title: String, value: Binding<Int>, range: ClosedRange<Int>, step: Int) -> some View {
         Stepper(value: value, in: range, step: step) {
             HStack(spacing: SkydownLayout.stackSpacingDense) {
-                Text(title).font(.caption.weight(.semibold)).foregroundStyle(AppColors.secondaryText(for: colorScheme))
-                Text("\(value.wrappedValue)").font(.body.monospacedDigit().weight(.semibold))
+                Text(title).font(.inter(.caption).weight(.semibold)).foregroundStyle(AppColors.secondaryText(for: colorScheme))
+                Text("\(value.wrappedValue)").font(.inter(.body).monospacedDigit().weight(.semibold))
                     .foregroundStyle(AppColors.text(for: colorScheme))
                     .contentTransition(.numericText())
             }
@@ -102,7 +102,7 @@ struct CoWriterMaterialSection: View {
                     Image(systemName: item.kind == .audio ? "waveform" : (item.source == .video ? "film" : "photo"))
                         .foregroundStyle(AppColors.accent(for: colorScheme))
                         .frame(width: 22)
-                    Text(item.label).font(.subheadline).lineLimit(1)
+                    Text(item.label).font(.inter(.subheadline)).lineLimit(1)
                         .foregroundStyle(AppColors.text(for: colorScheme))
                     Spacer(minLength: 8)
                     Button { withAnimation(.snappy) { model.remove(item) } } label: {
@@ -119,10 +119,10 @@ struct CoWriterMaterialSection: View {
 
             if model.phase == .preparing {
                 Label("Material wird vorbereitet …", systemImage: "hourglass")
-                    .font(.footnote).foregroundStyle(AppColors.secondaryText(for: colorScheme))
+                    .font(.inter(.footnote)).foregroundStyle(AppColors.secondaryText(for: colorScheme))
             }
             if let notice = model.attachmentNotice {
-                Text(notice).font(.footnote).foregroundStyle(AppColors.secondaryText(for: colorScheme))
+                Text(notice).font(.inter(.footnote)).foregroundStyle(AppColors.secondaryText(for: colorScheme))
             }
         }
         .onChange(of: photoItems) { _, items in
@@ -154,7 +154,7 @@ struct CoWriterMaterialSection: View {
 
     private func pill(_ title: String, systemImage: String) -> some View {
         Label(title, systemImage: systemImage)
-            .font(.subheadline.weight(.semibold))
+            .font(.inter(.subheadline).weight(.semibold))
             .lineLimit(1).fixedSize()
             .padding(.horizontal, 14)
             .frame(minHeight: SkydownLayout.minimumTouchTarget)

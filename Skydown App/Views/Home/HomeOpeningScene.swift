@@ -88,7 +88,7 @@ struct HomeOpeningScene<Actions: View>: View {
                 SkydownCinemaHorizon(colorScheme: .dark)
                 Text(eyebrow).font(AppTypography.sectionEyebrow)
                     .fixedSize(horizontal: false, vertical: true)
-                Text(title).font(AppTypography.cinemaEntryTitle(size: headlineSize))
+                Text(title).font(AppTypography.cinemaEntryTitle(size: headlineSize)).skydownLineHeight(.display)
                     .tracking(-headlineSize * 0.01).lineSpacing(-4)
                     .shadow(color: .black.opacity(0.48), radius: HomeCinemaFinishTokens.titleShadow, y: 2)
                     .fixedSize(horizontal: false, vertical: true)

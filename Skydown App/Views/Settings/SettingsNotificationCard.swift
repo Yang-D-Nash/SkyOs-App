@@ -24,7 +24,7 @@ struct SettingsNotificationCard: View {
         VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingCompact) {
             AppNotificationSettingsEntry()
             Text(AppLocalized.text("settings.notifications.title", fallback: "Benachrichtigungen"))
-                .font(.headline).foregroundStyle(AppColors.text(for: colorScheme))
+                .font(.inter(.headline)).foregroundStyle(AppColors.text(for: colorScheme))
                 .accessibilityAddTraits(.isHeader)
             SkydownStatePanel(
                 title: AppLocalized.text("settings.notifications.state.\(status.0)", fallback: status.1),
@@ -34,7 +34,7 @@ struct SettingsNotificationCard: View {
                 tone: state == .denied || state == .unknown ? .warning : .neutral
             )
             Text("Die Systemerlaubnis allein bestätigt keinen Pushversand. Deine Kategorien und die Serverfreigabe gelten zusätzlich.")
-                .font(.caption).foregroundStyle(AppColors.secondaryText(for: colorScheme))
+                .font(.inter(.caption)).foregroundStyle(AppColors.secondaryText(for: colorScheme))
             if requestFailed {
                 SkydownStatePanel(title: "Anfrage nicht bestätigt",
                     message: "Prüfe den Berechtigungsstatus und die Systemeinstellungen, bevor du es erneut versuchst.",

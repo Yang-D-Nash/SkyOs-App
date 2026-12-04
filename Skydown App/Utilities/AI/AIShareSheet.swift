@@ -50,10 +50,10 @@ private struct DesktopAIShareSheet: View {
         NavigationStack {
             VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingComfortable) {
                 Text(AppLocalized.text("share.heading", fallback: "Share"))
-                    .font(.title2.weight(.bold))
+                    .font(.inter(.title2).weight(.bold))
 
                 Text(AppLocalized.text("share.desktop.hint", fallback: "On a Mac, you can copy content or save files locally."))
-                    .font(.subheadline)
+                    .font(.inter(.subheadline))
                     .foregroundColor(.secondary)
 
                 if let sharedText {
@@ -62,7 +62,7 @@ private struct DesktopAIShareSheet: View {
                         systemImage: "doc.on.doc",
                         accent: AppColors.accent(for: colorScheme),
                         colorScheme: colorScheme,
-                        font: .subheadline.weight(.semibold),
+                        font: .inter(.subheadline).weight(.semibold),
                         cornerRadius: SkydownLayout.denseRadius,
                         verticalPadding: 11,
                         action: {
@@ -76,7 +76,7 @@ private struct DesktopAIShareSheet: View {
                             Image(systemName: "square.and.arrow.up")
                                 .font(.subheadline.weight(.semibold))
                             Text(AppLocalized.text("share.share_text", fallback: "Share text"))
-                                .font(.subheadline.weight(.semibold))
+                                .font(.inter(.subheadline).weight(.semibold))
                                 .multilineTextAlignment(.center)
                         }
                         .frame(maxWidth: .infinity)
@@ -100,7 +100,7 @@ private struct DesktopAIShareSheet: View {
                         systemImage: "square.and.arrow.down",
                         accent: AppColors.accent(for: colorScheme),
                         colorScheme: colorScheme,
-                        font: .subheadline.weight(.semibold),
+                        font: .inter(.subheadline).weight(.semibold),
                         cornerRadius: SkydownLayout.denseRadius,
                         verticalPadding: 11,
                         action: {
@@ -118,7 +118,7 @@ private struct DesktopAIShareSheet: View {
 
                 if let statusMessage {
                     Text(statusMessage)
-                        .font(.footnote.weight(.semibold))
+                        .font(.inter(.footnote).weight(.semibold))
                         .foregroundColor(.secondary)
                 }
 
@@ -135,7 +135,7 @@ private struct DesktopAIShareSheet: View {
                         accent: AppColors.accent(for: colorScheme),
                         colorScheme: colorScheme,
                         role: .muted,
-                        font: .subheadline.weight(.semibold),
+                        font: .inter(.subheadline).weight(.semibold),
                         cornerRadius: SkydownLayout.denseRadius,
                         verticalPadding: 8,
                         expandToFullWidth: false,

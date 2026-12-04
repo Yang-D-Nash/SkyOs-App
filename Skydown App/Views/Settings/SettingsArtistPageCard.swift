@@ -42,7 +42,7 @@ struct SettingsArtistPageCard: View {
                         .foregroundColor(AppColors.text(for: colorScheme))
 
                     Text(AppLocalized.text("settings.artist_page.metadata_hint", fallback: "Manage the name and editors here. Profile content is edited on the artist page."))
-                        .font(.footnote)
+                        .font(.inter(.footnote))
                         .foregroundColor(AppColors.secondaryText(for: colorScheme))
                 }
 
@@ -67,11 +67,11 @@ struct SettingsArtistPageCard: View {
 
             if users.isEmpty {
                 Text(AppLocalized.text("settings.roles.more_accounts_more_editors", fallback: "More accounts means more editors here."))
-                    .font(.footnote)
+                    .font(.inter(.footnote))
                     .foregroundColor(AppColors.secondaryText(for: colorScheme))
             } else {
                 Text(page.brand == .nicma ? "Editor" : "Editoren")
-                    .font(.subheadline.weight(.semibold))
+                    .font(.inter(.subheadline).weight(.semibold))
                     .foregroundColor(AppColors.text(for: colorScheme))
 
                 LazyVGrid(
@@ -99,7 +99,7 @@ struct SettingsArtistPageCard: View {
                                     .animation(SkydownMotion.microInteraction, value: isSelected)
                                     .font(.caption.weight(.bold))
                                 Text(user.username)
-                                    .font(.footnote.weight(.semibold))
+                                    .font(.inter(.footnote).weight(.semibold))
                                     .fixedSize(horizontal: false, vertical: true)
                             }
                             .frame(maxWidth: .infinity, alignment: .leading)
@@ -131,7 +131,7 @@ struct SettingsArtistPageCard: View {
                 colorScheme: colorScheme,
                 isEnabled: draft.canSave && deletion.allowsEditing,
                 isLoading: draft.pending != nil,
-                font: .subheadline.weight(.semibold),
+                font: .inter(.subheadline).weight(.semibold),
                 cornerRadius: SkydownLayout.denseRadius,
                 verticalPadding: 11,
                 action: beginSaving
@@ -144,7 +144,7 @@ struct SettingsArtistPageCard: View {
                     systemImage: "exclamationmark.triangle", accent: AppColors.error(for: colorScheme), colorScheme: colorScheme)
             } else if draft.isDirty && draft.pending == nil {
                 Text(AppLocalized.text("settings.artist_page.unsaved", fallback: "Unsaved changes"))
-                    .font(.footnote).foregroundStyle(AppColors.secondaryText(for: colorScheme))
+                    .font(.inter(.footnote)).foregroundStyle(AppColors.secondaryText(for: colorScheme))
             }
 
             SettingsArtistDeleteAction(page: page, colorScheme: colorScheme, allowed: canDelete,

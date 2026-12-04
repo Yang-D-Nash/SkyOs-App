@@ -26,13 +26,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.Font
-import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.nash.skyos.R
+import com.nash.skyos.ui.theme.SkydownContentTitleTextStyle
 import com.nash.skyos.ui.component.rememberSkydownReduceMotion
 
 /** Release-Bühne (Home), gleiche Werte wie iOS `HomeReleaseStageTokens`. */
@@ -42,9 +38,9 @@ internal object HomeReleaseStageTokens {
     val playSize = 52.dp
 }
 
-internal val HomeReleaseTitleStyle = TextStyle(
-    fontFamily = FontFamily(Font(R.font.sky_bodoni_display_bold, FontWeight.Bold)),
-    fontWeight = FontWeight.Bold, fontSize = HomeReleaseStageTokens.titleSize, lineHeight = 31.sp,
+/** Release/track names are content: Inter SemiBold (Home already carries Sedgwick + Spray). */
+internal val HomeReleaseTitleStyle = SkydownContentTitleTextStyle.copy(
+    fontSize = HomeReleaseStageTokens.titleSize, lineHeight = 33.sp,
 )
 
 /** Runder Play-Knopf mit sichtbarem Zustand: Lichtring bei Wiedergabe, Symbolwechsel, Fortschritt beim Laden. */

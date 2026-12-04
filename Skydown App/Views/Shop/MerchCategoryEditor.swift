@@ -49,16 +49,16 @@ struct MerchCategoryEditor: View {
                     }
                     .disabled(isUploadingImage || isSaving)
                     Text("Der Upload startet sofort. Die Kategorie ändert sich erst beim Speichern. Nicht gespeicherte Bilder können im Speicher verbleiben.")
-                        .font(.caption).foregroundStyle(.secondary)
+                        .font(.inter(.caption)).foregroundStyle(.secondary)
                     SkydownTextInput(title: "Bild-URL", text: $draft.imageURL, colorScheme: colorScheme, placeholder: "https://…", keyboardType: .URL, showsKeyboardDone: false)
                     Stepper("Sortierung: \(draft.sortOrder)", value: $draft.sortOrder, in: 0...100_000)
                     Text("Kleine Zahl = weiter vorne. Nutze zum Beispiel 10, 20, 30.")
-                        .font(.caption).foregroundStyle(.secondary)
+                        .font(.inter(.caption)).foregroundStyle(.secondary)
                     SkydownToggleRow(title: "In der App sichtbar", isOn: $draft.isVisibleInApp, colorScheme: colorScheme)
-                    Text(references.message).font(.caption).foregroundStyle(.secondary)
-                    Text(CategoryReferenceSummary.deletionBlocked).font(.caption).foregroundStyle(.secondary)
+                    Text(references.message).font(.inter(.caption)).foregroundStyle(.secondary)
+                    Text(CategoryReferenceSummary.deletionBlocked).font(.inter(.caption)).foregroundStyle(.secondary)
                     Text("Eine ausgeblendete Kategorie blendet auch ihre zugeordneten Pieces für Kunden aus. Das Veröffentlichen der Kategorie macht einzelne ausgeblendete oder pausierte Pieces nicht automatisch verkäuflich.")
-                        .font(.caption).foregroundStyle(.secondary)
+                        .font(.inter(.caption)).foregroundStyle(.secondary)
                 }
             }
             .navigationTitle(draft.name.isEmpty ? "Neue Kategorie" : draft.name)

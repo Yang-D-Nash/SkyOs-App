@@ -12,27 +12,27 @@ struct MerchCollectionImportView: View {
                     Text("Dieser Schritt übernimmt Kollektionen, Namen, Grundprodukt, eigene SKUs, Front-/Rückansichten und modellspezifische Größentabellen in cm. Größen/Farben werden als gesperrte Variantenentwürfe angelegt. Bestand, Lieferantenzuordnung und vollständige Preiskalkulation bleiben zu prüfen. Das ist kein automatischer PODpartner-Sync.")
                         .foregroundStyle(.secondary)
                     Text("Vorhandene Import-IDs bleiben unverändert. DELETE-Vorlagen und Dubletten sind ausgeschlossen. Die Katalogdaten werden gemeinsam gespeichert. Bilder werden vorher übertragen und bleiben bei einem Abbruch für einen erneuten Versuch erhalten.")
-                        .font(.callout)
+                        .font(.inter(.callout))
                     Text("34 komprimierte Vorschauen, zusammen unter 1 MB Bilddaten. Übertragung in deinen Firebase-Speicher; kein zusätzlicher Bilderdienst. Firebase-Gebühren richten sich nach deinem Tarif und der Nutzung.")
-                        .font(.caption).foregroundStyle(.secondary)
+                        .font(.inter(.caption)).foregroundStyle(.secondary)
                     Text("TANGAJOE ist bis zur Designkorrektur ausgeschlossen. Die Farbauswahl unten ist ein Vorschlag anhand realer Modellfarben, keine bestätigte Größen-/Bestandsmatrix.")
-                        .font(.callout).foregroundStyle(.secondary)
+                        .font(.inter(.callout)).foregroundStyle(.secondary)
                     Text("Zusätzlich werden \(store.legacyImportCleanupCount) alte Shopify-Testimporte archiviert und für Verkauf, Sichtbarkeit und Sync deaktiviert. Wiederherstellbar; keine Bestellungen oder Konten werden gelöscht. Bereinigung und neue Katalogdaten werden gemeinsam gespeichert.")
-                        .font(.callout)
+                        .font(.inter(.callout))
                 }
                 ForEach(MerchCollectionSeed.collections) { collection in
                     SwiftUI.Section(collection.title) {
-                        Text(collection.colorwayBrief).font(.callout.weight(.medium))
+                        Text(collection.colorwayBrief).font(.inter(.callout).weight(.medium))
                         ForEach(MerchCollectionSeed.pieces.filter { $0.collectionID == collection.id }) { piece in
                             VStack(alignment: .leading, spacing: 4) {
                                 Text(piece.title)
-                                Text(piece.description).font(.caption).foregroundStyle(.secondary)
+                                Text(piece.description).font(.inter(.caption)).foregroundStyle(.secondary)
                                 if !piece.colorwayPlan.proposedColors.isEmpty {
                                     Text(piece.colorwayPlan.proposedColors.joined(separator: " · "))
-                                        .font(.callout)
+                                        .font(.inter(.callout))
                                 }
                                 if let note = piece.colorwayPlan.note {
-                                    Text(note).font(.caption).foregroundStyle(.secondary)
+                                    Text(note).font(.inter(.caption)).foregroundStyle(.secondary)
                                 }
                             }
                         }

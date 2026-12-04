@@ -68,7 +68,7 @@ struct ProductionCalculatorView: View {
                         accent: AppColors.accent(for: colorScheme),
                         colorScheme: colorScheme,
                         role: .muted,
-                        font: .caption.weight(.semibold),
+                        font: .inter(.caption).weight(.semibold),
                         cornerRadius: SkydownLayout.denseRadius,
                         verticalPadding: 8,
                         expandToFullWidth: false,
@@ -356,7 +356,7 @@ private struct ProductionProgressStepPill: View {
             .clipShape(Circle())
 
             Text(step.eyebrow)
-                .font(.system(size: 10.5, weight: .semibold, design: .rounded))
+                .font(.inter(size: 10.5, weight: .semibold, relativeTo: .caption2))
                 .foregroundColor(isActive ? AppColors.text(for: colorScheme) : AppColors.secondaryText(for: colorScheme))
                 .lineLimit(1)
                 .minimumScaleFactor(0.78)
@@ -409,7 +409,7 @@ private struct ProductionCalculatorQuestionHeader: View {
             }
 
             Text(step.question)
-                .font(AppTypography.sectionTitle)
+                .font(AppTypography.sectionTitle).skydownLineHeight(.display)
                 .foregroundColor(AppColors.text(for: colorScheme))
                 .fixedSize(horizontal: false, vertical: true)
 
@@ -736,7 +736,7 @@ private struct ProductionShootDaysStep: View {
             VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingRelaxed) {
                 HStack(alignment: .firstTextBaseline) {
                     Text("\(days)")
-                        .font(.system(size: 72, weight: .bold, design: .rounded))
+                        .font(.inter(size: 72, weight: .bold, relativeTo: .largeTitle))
                         .foregroundColor(AppColors.text(for: colorScheme))
                         .contentTransition(.numericText())
 
@@ -929,7 +929,7 @@ private struct ProductionPriceBadge: View {
     var body: some View {
         VStack(alignment: .trailing, spacing: SkydownLayout.stackSpacingHairline) {
             Text(label)
-                .font(.system(size: 9.5, weight: .bold, design: .rounded))
+                .font(.inter(size: 9.5, weight: .bold, relativeTo: .caption2))
                 .textCase(.uppercase)
                 .foregroundColor(AppColors.secondaryText(for: colorScheme))
 
@@ -940,7 +940,7 @@ private struct ProductionPriceBadge: View {
                 .minimumScaleFactor(0.78)
 
             Text(ProductionPricingDisclosure.vatIncludedShort)
-                .font(.system(size: 8.2, weight: .semibold, design: .rounded))
+                .font(.inter(size: 8.2, weight: .semibold, relativeTo: .caption2))
                 .foregroundColor(AppColors.secondaryText(for: colorScheme))
                 .lineLimit(1)
                 .minimumScaleFactor(0.68)
@@ -1182,7 +1182,7 @@ private struct ProductionBudgetComfortCard: View {
                             .font(AppTypography.listMeta)
                             .foregroundColor(AppColors.secondaryText(for: colorScheme))
                         Text(item.1)
-                            .font(.system(size: 12.5, weight: .semibold, design: .rounded))
+                            .font(.inter(size: 12.5, weight: .semibold, relativeTo: .footnote))
                             .foregroundColor(AppColors.text(for: colorScheme))
                             .lineLimit(2)
                             .minimumScaleFactor(0.82)
@@ -1313,7 +1313,7 @@ private struct ProductionResultMetric: View {
                 .lineLimit(1)
 
             Text(ProductionPriceFormatter.euro(amount))
-                .font(.system(size: 13.2, weight: .semibold, design: .rounded))
+                .font(.inter(size: 13.2, weight: .semibold, relativeTo: .footnote))
                 .foregroundColor(AppColors.text(for: colorScheme))
                 .lineLimit(1)
                 .minimumScaleFactor(0.72)
@@ -1434,7 +1434,7 @@ private struct ProductionAnimatedPriceText: View, Animatable {
 
     var body: some View {
         Text(ProductionPriceFormatter.euro(Int(value.rounded())))
-            .font(.system(size: 44, weight: .bold, design: .rounded))
+            .font(.inter(size: 44, weight: .bold, relativeTo: .largeTitle))
             .foregroundColor(AppColors.text(for: colorScheme))
             .lineLimit(1)
             .minimumScaleFactor(0.68)
@@ -1491,7 +1491,7 @@ private struct ProductionCalculatorStickyCTA: View {
                 accent: AppColors.accent(for: colorScheme),
                 colorScheme: colorScheme,
                 isEnabled: canAdvance,
-                font: .headline.weight(.semibold),
+                font: .inter(.headline).weight(.semibold),
                 cornerRadius: SkydownLayout.messageBubbleRadius,
                 verticalPadding: 16,
                 action: onPrimary

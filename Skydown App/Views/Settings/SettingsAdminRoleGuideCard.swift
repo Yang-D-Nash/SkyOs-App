@@ -21,7 +21,7 @@ struct SettingsAdminRoleGuideCard: View {
                         SettingsBadge(text: rows[index].title, colorScheme: colorScheme)
 
                         Text(rows[index].summary)
-                            .font(.footnote)
+                            .font(.inter(.footnote))
                             .foregroundColor(AppColors.secondaryText(for: colorScheme))
                             .frame(maxWidth: .infinity, alignment: .leading)
                     }

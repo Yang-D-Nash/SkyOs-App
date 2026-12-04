@@ -12,7 +12,7 @@ struct MerchGalleryNavigation: View {
                 SkydownGlassIconButton(title: AppLocalized.text("shop.image.previous", fallback: "Vorheriges Bild"),
                                        systemImage: "chevron.left", isEnabled: current > 0) { onSelect(current - 1) }
                 Text(String(format: AppLocalized.text("shop.image.position", fallback: "Bild %d von %d"), count == 0 ? 0 : current + 1, count))
-                    .font(.subheadline.monospacedDigit().weight(.semibold)).foregroundStyle(.white)
+                    .font(.inter(.subheadline).monospacedDigit().weight(.semibold)).foregroundStyle(.white)
                     .lineLimit(1).padding(.horizontal, 14).frame(minHeight: SkydownLayout.minimumTouchTarget)
                     .skydownGlass(in: Capsule(), tint: .black.opacity(0.28), interactive: false) {
                         Capsule().fill(Color.black.opacity(0.32))

@@ -32,7 +32,7 @@ struct NativeAISubscriptionStatusCard: View {
                         .foregroundColor(AppColors.text(for: colorScheme))
 
                     Text(AppLocalized.text("settings.ai_plan.subtitle", fallback: "Creator and Studio via App Store with account sync."))
-                        .font(.footnote)
+                        .font(.inter(.footnote))
                         .foregroundColor(AppColors.secondaryText(for: colorScheme))
                 }
 
@@ -46,24 +46,24 @@ struct NativeAISubscriptionStatusCard: View {
 
             SkydownToggleRow(title: "Jährliche Laufzeit", isOn: Binding(get: { selectedPeriod == .yearly }, set: { onSelectPeriod($0 ? .yearly : .monthly) }), colorScheme: colorScheme).disabled(isLoadingProducts || isSyncing || activePurchasePlan != nil)
             Text("\(AppLocalized.text("settings.ai_plan.current_quota_plan_prefix", fallback: "Current quota plan")): \(planTitle(user.resolvedQuotaPlan))")
-                .font(.footnote)
+                .font(.inter(.footnote))
                 .foregroundColor(AppColors.secondaryText(for: colorScheme))
 
             if let statusLine {
                 Text(statusLine)
-                    .font(.footnote.weight(.semibold))
+                    .font(.inter(.footnote).weight(.semibold))
                     .foregroundColor(AppColors.text(for: colorScheme))
             }
 
             if let detailLine {
                 Text(detailLine)
-                    .font(.footnote)
+                    .font(.inter(.footnote))
                     .foregroundColor(AppColors.secondaryText(for: colorScheme))
             }
 
             if let purchaseDisabledReason {
                 Text(purchaseDisabledReason)
-                    .font(.footnote)
+                    .font(.inter(.footnote))
                     .foregroundColor(AppColors.error(for: colorScheme))
             }
             MembershipRecoveryPanel(state: recoveryState, isBusy: isSyncing || activePurchasePlan != nil, colorScheme: colorScheme, onCheck: onCheckPurchase)
@@ -76,7 +76,7 @@ struct NativeAISubscriptionStatusCard: View {
                         scale: 0.76
                     )
                     Text(isLoadingProducts ? "StoreKit-Produkte werden geladen..." : "KI-Abo wird synchronisiert...")
-                        .font(.footnote)
+                        .font(.inter(.footnote))
                         .foregroundColor(AppColors.secondaryText(for: colorScheme))
                 }
             } else if isStorefrontReady && products.contains(where: { $0.period == selectedPeriod }) {
@@ -86,11 +86,11 @@ struct NativeAISubscriptionStatusCard: View {
                             SkydownActionGroup {
                                 VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingHairline) {
                                     Text(planTitle(product.plan))
-                                        .font(.subheadline.weight(.semibold))
+                                        .font(.inter(.subheadline).weight(.semibold))
                                         .foregroundColor(AppColors.text(for: colorScheme))
 
                                     Text(product.displayPrice)
-                                        .font(.footnote.weight(.semibold))
+                                        .font(.inter(.footnote).weight(.semibold))
                                         .foregroundColor(AppColors.accent(for: colorScheme))
                                         .fixedSize(horizontal: false, vertical: true)
                                 }
@@ -104,7 +104,7 @@ struct NativeAISubscriptionStatusCard: View {
 
                             if !product.description.isEmpty {
                                 Text(product.description)
-                                    .font(.footnote)
+                                    .font(.inter(.footnote))
                                     .foregroundColor(AppColors.secondaryText(for: colorScheme))
                             }
 
@@ -116,7 +116,7 @@ struct NativeAISubscriptionStatusCard: View {
                                 colorScheme: colorScheme,
                                 isEnabled: activePurchasePlan == nil && purchaseDisabledReason == nil && !recoveryState.blocksPurchase,
                                 isLoading: activePurchasePlan == product.plan,
-                                font: .subheadline.weight(.semibold),
+                                font: .inter(.subheadline).weight(.semibold),
                                 cornerRadius: SkydownLayout.denseRadius,
                                 verticalPadding: 11,
                                 action: { onPurchase(product.plan) }
@@ -128,11 +128,11 @@ struct NativeAISubscriptionStatusCard: View {
                 }
             } else if isStorefrontReady {
                 Text(AppLocalized.text("settings.ai_subscriptions.storekit_active_no_products", fallback: "StoreKit is active, but this build has no AI products."))
-                    .font(.footnote)
+                    .font(.inter(.footnote))
                     .foregroundColor(AppColors.error(for: colorScheme))
             } else {
                 Text(AppLocalized.text("settings.ai_subscriptions.coming_soon_ids_pending", fallback: "Subscriptions are in preparation. IDs are pending."))
-                    .font(.footnote)
+                    .font(.inter(.footnote))
                     .foregroundColor(AppColors.error(for: colorScheme))
             }
 
@@ -153,7 +153,7 @@ struct NativeAISubscriptionStatusCard: View {
                     colorScheme: colorScheme,
                     role: .muted,
                     isEnabled: !isSyncing && activePurchasePlan == nil,
-                    font: .subheadline.weight(.semibold),
+                    font: .inter(.subheadline).weight(.semibold),
                     cornerRadius: SkydownLayout.denseRadius,
                     verticalPadding: 11,
                     expandToFullWidth: true,
@@ -167,7 +167,7 @@ struct NativeAISubscriptionStatusCard: View {
                     colorScheme: colorScheme,
                     role: .muted,
                     isEnabled: !isSyncing && activePurchasePlan == nil,
-                    font: .subheadline.weight(.semibold),
+                    font: .inter(.subheadline).weight(.semibold),
                     cornerRadius: SkydownLayout.denseRadius,
                     verticalPadding: 11,
                     expandToFullWidth: true,

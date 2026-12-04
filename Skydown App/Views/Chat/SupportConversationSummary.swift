@@ -18,9 +18,9 @@ struct SupportConversationSummary: View {
     }
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text(title).font(.headline).foregroundStyle(AppColors.text(for: scheme))
+            Text(title).font(.inter(.headline)).foregroundStyle(AppColors.text(for: scheme))
                 .fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader)
-            Text(statusText).font(.caption).foregroundStyle(AppColors.secondaryText(for: scheme))
+            Text(statusText).font(.inter(.caption)).foregroundStyle(AppColors.secondaryText(for: scheme))
             DisclosureGroup(isExpanded: $expanded.animation(reduceMotion ? nil : SkydownMotion.statusTransition)) {
                 ScrollView { Text(details).font(AppTypography.body).foregroundStyle(AppColors.text(for: scheme))
                     .textSelection(.enabled).frame(maxWidth: .infinity, alignment: .leading) }.frame(maxHeight: 160)

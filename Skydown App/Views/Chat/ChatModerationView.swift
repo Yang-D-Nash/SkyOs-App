@@ -42,7 +42,7 @@ struct ChatModerationView: View {
                 }
                 Section {
                     Label("Nur ausdrücklich gemeldete Ausschnitte", systemImage: "hand.raised")
-                        .font(.footnote).foregroundStyle(.secondary)
+                        .font(.inter(.footnote)).foregroundStyle(.secondary)
                     Picker("Meldungen", selection: $showResolved) {
                         Text("Zu prüfen").tag(false)
                         Text("Bearbeitet").tag(true)
@@ -125,9 +125,9 @@ private struct ChatReportDetailView: View {
                 .listRowInsets(EdgeInsets()).listRowBackground(Color.clear)
             Section {
                 Label("Prüfen → begründen → bestätigen", systemImage: "checklist")
-                    .font(.subheadline.weight(.semibold))
+                    .font(.inter(.subheadline).weight(.semibold))
                 Text("Deine Begründung ist zunächst ein Entwurf. Erst das bestätigte Prüfergebnis wird übermittelt.")
-                    .font(.caption).foregroundStyle(.secondary)
+                    .font(.inter(.caption)).foregroundStyle(.secondary)
             }
             if store.busy {
                 SkydownStatePanel(title: "Meldung wird verarbeitet", message: "Prüfergebnis noch nicht erneut bestätigen. Warte auf den Serverstand.",
@@ -147,9 +147,9 @@ private struct ChatReportDetailView: View {
                     ForEach(report.excerpt) { message in
                         VStack(alignment: .leading, spacing: 6) {
                             Text(message.fromReportedContact ? "Gemeldeter Kontakt" : "Meldende Person")
-                                .font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+                                .font(.inter(.caption).weight(.semibold)).foregroundStyle(.secondary)
                             Text(message.text).textSelection(.enabled)
-                            Text(message.sentAt, style: .time).font(.caption2).foregroundStyle(.secondary)
+                            Text(message.sentAt, style: .time).font(.inter(.caption2)).foregroundStyle(.secondary)
                         }
                         .padding(12)
                         .skydownPanelSurface(colorScheme: scheme, cornerRadius: SkydownLayout.denseRadius, appearance: .quiet)
@@ -160,7 +160,7 @@ private struct ChatReportDetailView: View {
                         SkydownTextInput(title: "Begründung dokumentieren", text: $note, colorScheme: scheme,
                             placeholder: "Was wurde geprüft?", axis: .vertical, visibleLines: 3...6, showsKeyboardDone: false).disabled(store.busy)
                         Text("\(note.utf16.count) / 500 · Noch nicht gespeichert")
-                            .font(.caption).foregroundStyle(note.utf16.count > 500 ? AppColors.error(for: scheme) : AppColors.secondaryText(for: scheme))
+                            .font(.inter(.caption)).foregroundStyle(note.utf16.count > 500 ? AppColors.error(for: scheme) : AppColors.secondaryText(for: scheme))
                         Group {
                             SkydownBrandActionButton(title: "Ohne Kontosperre abschließen", accent: AppColors.accent(for: scheme),
                                 colorScheme: scheme) { prepare("dismiss", report: report) }

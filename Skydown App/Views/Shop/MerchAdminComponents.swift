@@ -14,20 +14,20 @@ struct MerchAdminProductRow: View {
             VStack(alignment: .leading, spacing: 3) {
                 Text(product.name.isEmpty ? "Neues Piece" : product.name).font(AppTypography.cardTitle)
                 Text(product.isVisibleInApp ? "Sichtbar · Position \(product.sortOrder)" : "Ausgeblendet · Position \(product.sortOrder)")
-                    .font(.subheadline).foregroundStyle(.secondary)
+                    .font(.inter(.subheadline)).foregroundStyle(.secondary)
                 Text("\(product.category.isEmpty ? "Ohne Kategorie" : product.category) · \(product.price, format: .currency(code: product.currency))")
-                    .font(.subheadline).foregroundStyle(.secondary)
+                    .font(.inter(.subheadline)).foregroundStyle(.secondary)
                 if product.unitCost == nil {
                     Label("Kosten fehlen", systemImage: "exclamationmark.circle")
-                        .font(.subheadline).foregroundStyle(.orange)
+                        .font(.inter(.subheadline)).foregroundStyle(.orange)
                 }
                 if !product.isLegacyShopifyImport, let issue = product.adminPublicationIssues.first {
-                    Text(issue).font(.subheadline).foregroundStyle(.orange)
+                    Text(issue).font(.inter(.subheadline)).foregroundStyle(.orange)
                 }
             }
             if !dynamicTypeSize.isAccessibilitySize { Spacer() }
             Text(product.isArchived ? "Archiv" : (product.isLegacyShopifyImport ? "Altbestand" : (!product.isVisibleInApp ? "Entwurf" : (!product.adminPublicationIssues.isEmpty ? "Prüfen" : (product.availableForSale && product.available ? "Angebot" : "Pause")))))
-                .font(.caption).foregroundStyle(.secondary)
+                .font(.inter(.caption)).foregroundStyle(.secondary)
         }
         .contentShape(Rectangle())
     }
@@ -64,18 +64,18 @@ struct MerchAdminCategoryRow: View {
         layout {
             MerchAdminImage(urlString: category.imageURL).frame(width: 56, height: 64)
             VStack(alignment: .leading, spacing: 3) {
-                Text(category.name).font(.headline)
-                Text(category.subtitle.isEmpty ? category.slug : category.subtitle).font(.subheadline).foregroundStyle(.secondary)
+                Text(category.name).font(.inter(.headline))
+                Text(category.subtitle.isEmpty ? category.slug : category.subtitle).font(.inter(.subheadline)).foregroundStyle(.secondary)
                 Text("\(ownPieceCount) eigene Pieces · Position \(category.sortOrder)")
-                    .font(.caption2).foregroundStyle(.secondary)
+                    .font(.inter(.caption2)).foregroundStyle(.secondary)
                 if legacyPieceCount > 0 {
                     Text("\(legacyPieceCount) alte Importe zusätzlich zugeordnet")
-                        .font(.caption2).foregroundStyle(.secondary)
+                        .font(.inter(.caption2)).foregroundStyle(.secondary)
                 }
             }
             if !dynamicTypeSize.isAccessibilitySize { Spacer() }
             Label(category.isVisibleInApp ? "Sichtbar" : "Entwurf", systemImage: category.isVisibleInApp ? "eye.fill" : "eye.slash")
-                .font(.caption).foregroundStyle(.secondary)
+                .font(.inter(.caption)).foregroundStyle(.secondary)
         }
         .contentShape(Rectangle())
     }

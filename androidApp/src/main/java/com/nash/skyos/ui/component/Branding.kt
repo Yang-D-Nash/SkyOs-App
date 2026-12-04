@@ -183,7 +183,7 @@ fun BrandHeroCard(
     val contentVerticalPadding = if (autoCompactDensity) SkydownUiTokens.heroCompactVerticalPadding else SkydownUiTokens.heroPadding + SkydownUiTokens.stackSpacingSingle
     val contentSpacing = if (autoCompactDensity) SkydownUiTokens.heroCompactContentSpacing else SkydownUiTokens.heroContentSpacing
     val eyebrowStyle = SkydownHeroEyebrowTextStyle
-    val titleStyle = if (cinematic && signatureTitle) SkydownHeroTitleTextStyle.copy(fontSize = 52.sp, lineHeight = 56.sp)
+    val titleStyle = if (cinematic && signatureTitle) SkydownHeroTitleTextStyle.copy(fontSize = 52.sp, lineHeight = 59.sp)
         else if (autoCompactDensity) SkydownCompactHeroTitleTextStyle else SkydownHeroTitleTextStyle
     val subtitleStyle = if (cinematic) SkydownHeroSubtitleTextStyle.copy(fontSize = 18.5.sp, lineHeight = 25.sp)
         else SkydownHeroSubtitleTextStyle

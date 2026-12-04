@@ -35,7 +35,7 @@ struct MerchVariantEditor: View {
             .lineLimit(2...6)
             .accessibilityLabel("Bildadressen dieser Größen- und Farbvariante")
             Text("Nur echte Bilder dieser Variante. Leer lassen, wenn noch keine passende Vorschau vorliegt. Allgemeine Produktbilder bleiben als gekennzeichneter Ersatz sichtbar.")
-                .font(.caption)
+                .font(.inter(.caption))
                 .foregroundStyle(.secondary)
             SkydownToggleRow(title: "Verkäuflich", isOn: $variant.availableForSale, colorScheme: colorScheme)
             Button("Variante entfernen", role: .destructive, action: onRemove)

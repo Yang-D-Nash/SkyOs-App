@@ -110,7 +110,7 @@ struct ProjectNotificationAdminView: View {
                     }
                     let entries = reader.entries.filter { $0.record.matches(query: search, environment: "all", projectOutbox: true) }
                     Text(String(format: AppLocalized.text("owner.review.match_count", fallback: "%d matches · %d loaded"), entries.count, reader.entries.count))
-                        .font(.caption).foregroundStyle(.secondary)
+                        .font(.inter(.caption)).foregroundStyle(.secondary)
                     Text(AppLocalized.text("owner.review.search.scope", fallback: "Search covers loaded records only."))
                         .font(AppTypography.bodyCaption).foregroundStyle(.secondary)
                     if entries.isEmpty && !reader.loading && !reader.failed {
@@ -214,7 +214,7 @@ struct SubscriptionReviewAdminView: View {
                         let query = search.trimmingCharacters(in: .whitespacesAndNewlines)
                         let entries = reader.entries.filter { $0.record.matches(query: query, environment: modeFilter, projectOutbox: false) }
                         Text(String(format: AppLocalized.text("owner.review.match_count", fallback: "%d matches · %d loaded"), entries.count, reader.entries.count))
-                            .font(.caption).foregroundStyle(.secondary)
+                            .font(.inter(.caption)).foregroundStyle(.secondary)
                         Text(AppLocalized.text("owner.review.search.scope", fallback: "Search covers loaded records only."))
                             .font(AppTypography.bodyCaption).foregroundStyle(.secondary)
                         if entries.isEmpty && !reader.loading && !reader.failed {

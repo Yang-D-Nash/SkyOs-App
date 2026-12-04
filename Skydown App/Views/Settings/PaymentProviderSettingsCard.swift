@@ -24,7 +24,7 @@ struct PaymentProviderSettingsCard: View {
                         .foregroundColor(AppColors.text(for: colorScheme))
 
                     Text(statusText)
-                        .font(.subheadline.weight(.semibold))
+                        .font(.inter(.subheadline).weight(.semibold))
                         .foregroundColor(
                             statusText == "Verbunden"
                             ? AppColors.accent(for: colorScheme)
@@ -63,7 +63,7 @@ struct PaymentProviderSettingsCard: View {
                     title: actionTitle,
                     accent: AppColors.accent(for: colorScheme),
                     colorScheme: colorScheme,
-                    font: .subheadline.weight(.semibold),
+                    font: .inter(.subheadline).weight(.semibold),
                     cornerRadius: SkydownLayout.denseRadius,
                     verticalPadding: 11,
                     expandToFullWidth: true,
@@ -77,7 +77,7 @@ struct PaymentProviderSettingsCard: View {
                         accent: AppColors.accent(for: colorScheme),
                         colorScheme: colorScheme,
                         role: .muted,
-                        font: .subheadline.weight(.semibold),
+                        font: .inter(.subheadline).weight(.semibold),
                         cornerRadius: SkydownLayout.denseRadius,
                         verticalPadding: 11,
                         expandToFullWidth: true,

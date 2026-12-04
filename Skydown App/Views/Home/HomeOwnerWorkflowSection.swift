@@ -10,13 +10,13 @@ struct HomeOwnerWorkflowSection: View {
     var body: some View {
         VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingMicro) {
             Text(AppLocalized.text("home.owner.workflows.title", fallback: "Founder briefing"))
-                .font(.caption.weight(.semibold))
+                .font(.inter(.caption).weight(.semibold))
                 .foregroundColor(.secondary)
             Text(AppLocalized.text(
                 "home.owner.workflows.subtitle",
                 fallback: "Readable intelligence from live data - for you or a group."
             ))
-                .font(.caption2)
+                .font(.inter(.caption2))
                 .foregroundColor(AppColors.text(for: colorScheme).opacity(0.55))
                 .fixedSize(horizontal: false, vertical: true)
 

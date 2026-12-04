@@ -70,7 +70,7 @@ struct ChatOperationsView: View {
                     LabeledContent("Zugelassene Aktionen", value: snapshot.actions.map(String.init) ?? "Unbekannt")
                     LabeledContent("Sendeversuche", value: snapshot.sendAttempts.map(String.init) ?? "Unbekannt")
                     Text("Aktionszahlen, keine Kostenabrechnung. Sicherheitsaktionen und abgewiesene Aufrufe sind hier nicht enthalten.")
-                        .font(.footnote).foregroundStyle(.secondary)
+                        .font(.inter(.footnote)).foregroundStyle(.secondary)
                 }
                 Section("Tagesgrenzen") {
                     if values != snapshot.policy.mapValues(String.init) || !note.isEmpty {
@@ -86,13 +86,13 @@ struct ChatOperationsView: View {
                             colorScheme: scheme, placeholder: "Nicht konfiguriert", keyboardType: .numberPad)
                     }
                     Text("Grenzen gelten ab dem nächsten serverseitigen Aufruf, mit bis zu 15 Sekunden Cacheverzögerung. Niedrigere Grenzen setzen den heutigen Verbrauch nicht zurück.")
-                        .font(.footnote).foregroundStyle(.secondary)
+                        .font(.inter(.footnote)).foregroundStyle(.secondary)
                 }
                 Section("Änderung dokumentieren") {
                     SkydownTextInput(title: "Begründung (Pflicht)", text: $note, colorScheme: scheme,
                         placeholder: "Begründung", errorMessage: note.utf16.count > 300 ? "Begründung auf maximal 300 Zeichen kürzen." : nil,
                         axis: .vertical, visibleLines: 2...6)
-                    Text("\(note.utf16.count) / 300").font(.caption).foregroundStyle(AppColors.secondaryText(for: scheme))
+                    Text("\(note.utf16.count) / 300").font(.inter(.caption)).foregroundStyle(AppColors.secondaryText(for: scheme))
                     SkydownBrandActionButton(title: "Grenzen speichern", accent: AppColors.accent(for: scheme),
                         colorScheme: scheme,
                         isEnabled: policy != nil && ChatDraftEligibility.operationReason(note, busy: store.busy)) {
@@ -110,10 +110,10 @@ struct ChatOperationsView: View {
                 Section {
                     Text("Textchat bleibt für Nutzer kostenlos. Kein KI- oder Activepieces-Lauf pro Nachricht. Tatsächliche Firebasekosten sind hier noch nicht angebunden; diese Grenzen garantieren keinen Eurodeckel.")
                     Text("Eine Erstfreischaltung ist hier bewusst nicht möglich. Moderation, Löschung und Rollout müssen separat bestätigt werden.")
-                }.font(.footnote).foregroundStyle(.secondary)
+                }.font(.inter(.footnote)).foregroundStyle(.secondary)
             }
             Text("Neuladen ersetzt lokal geänderte Grenzwerte. Eine Kontingentgrenze ist kein garantierter Eurodeckel.")
-                .font(.footnote).foregroundStyle(.secondary)
+                .font(.inter(.footnote)).foregroundStyle(.secondary)
             Button("Serverstand neu laden") { Task { await reload() } }
         }
         .navigationTitle("Chatbetrieb")

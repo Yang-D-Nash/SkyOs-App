@@ -9,7 +9,7 @@ struct SettingsAdminCapabilities: View {
     var body: some View {
         VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingPill) {
             Text(AppLocalized.text("settings.owner_control.assigned_functions", fallback: "Assigned functions"))
-                .font(.subheadline.weight(.semibold))
+                .font(.inter(.subheadline).weight(.semibold))
                 .foregroundColor(AppColors.text(for: colorScheme))
 
             SettingsToggleCard(

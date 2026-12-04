@@ -8,7 +8,7 @@ struct AIHubBackToChatButton: View {
     var body: some View {
         Button(action: action) {
             Label(AppLocalized.text("ai.hub.back_to_chat", fallback: "Zurück zum Chat"), systemImage: "chevron.backward")
-                .font(.subheadline.weight(.semibold))
+                .font(.inter(.subheadline).weight(.semibold))
                 .foregroundStyle(AppColors.accent(for: colorScheme))
                 .frame(minHeight: SkydownLayout.minimumTouchTarget)
                 .contentShape(Rectangle())

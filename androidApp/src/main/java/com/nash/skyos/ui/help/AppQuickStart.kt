@@ -85,7 +85,7 @@ fun AppQuickStart(onClose: () -> Unit) {
                 }
                 if (!started && entries.isNotEmpty()) {
                     Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                        Text("Wie möchtest du starten?", style = MaterialTheme.typography.headlineMedium, maxLines = 1)
+                        Text("Wie möchtest du starten?", style = MaterialTheme.typography.headlineMedium)
                         Text("Lass dir die App erklären oder übe den KI-Chat mit Beispielen. Alles ist freiwillig.", style = MaterialTheme.typography.bodyLarge)
                         BrandActionButton(if (showPractice) "KI-Übung einklappen" else "KI-Übung ansehen", onClick = { showPractice = !showPractice },
                             accent = MaterialTheme.colorScheme.primary, filled = false, icon = Icons.Default.AutoAwesome, maxLines = 1, modifier = Modifier.fillMaxWidth())

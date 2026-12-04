@@ -12,7 +12,7 @@ struct AIIntentChip: View {
         Button(action: onRevertToText) {
             HStack(spacing: SkydownLayout.stackSpacingMicro) {
                 Image(systemName: intent.symbol).font(.caption.weight(.bold)).accessibilityHidden(true)
-                Text(intent.label).font(.caption.weight(.semibold))
+                Text(intent.label).font(.inter(.caption).weight(.semibold))
                 Image(systemName: "xmark").font(.caption2.weight(.bold)).opacity(0.7).accessibilityHidden(true)
             }
             .foregroundStyle(intent.accent(for: colorScheme))

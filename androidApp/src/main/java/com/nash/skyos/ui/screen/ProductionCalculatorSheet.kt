@@ -111,7 +111,7 @@ import com.nash.skyos.ui.theme.SkydownCardTitleTextStyle
 import com.nash.skyos.ui.theme.SkydownEditorialCaptionTextStyle
 import com.nash.skyos.ui.theme.SkydownHeroEyebrowTextStyle
 import com.nash.skyos.ui.theme.SkydownHeroSubtitleTextStyle
-import com.nash.skyos.ui.theme.SkydownHeroTitleTextStyle
+import com.nash.skyos.ui.theme.SkydownFigureTextStyle
 import com.nash.skyos.ui.theme.skydownAccent
 import com.nash.skyos.ui.theme.skydownAccentHighlight
 import com.nash.skyos.ui.theme.skydownAccentMystic
@@ -524,9 +524,8 @@ private fun ProductionShootDaysStep(
     ) {
         Text(
             text = uiState.shootDays.toString(),
-            style = SkydownHeroTitleTextStyle,
+            style = SkydownFigureTextStyle,
             color = MaterialTheme.colorScheme.skydownText(),
-            maxLines = 1,
         )
         Text(
             text = if (uiState.shootDays == 1) {
@@ -697,9 +696,8 @@ private fun ProductionResultStep(
         )
         Text(
             text = formatEuro(animatedTotal),
-            style = SkydownHeroTitleTextStyle,
+            style = SkydownFigureTextStyle,
             color = MaterialTheme.colorScheme.skydownText(),
-            maxLines = 1,
         )
         Text(
             text = stringResource(R.string.production_calculator_total_note),

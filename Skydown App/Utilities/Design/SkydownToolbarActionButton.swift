@@ -14,7 +14,7 @@ struct SkydownToolbarActionButton: View {
     var role: SkydownBrandActionButton.Role = .primary
     var isEnabled: Bool = true
     var isLoading: Bool = false
-    var font: Font = .subheadline.weight(.semibold)
+    var font: Font = .inter(.subheadline).weight(.semibold)
     var cornerRadius: CGFloat = SkydownLayout.denseRadius
     var verticalPadding: CGFloat = 8
     var expandToFullWidth: Bool = false

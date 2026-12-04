@@ -54,13 +54,13 @@ struct ToastView: View {
 
             VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingNano) {
                 Text(style.title)
-                    .font(.caption.weight(.bold))
+                    .font(.inter(.caption).weight(.bold))
                     .textCase(.uppercase)
                     .tracking(1.0)
                     .foregroundColor(.white.opacity(0.78))
 
                 Text(message)
-                    .font(.subheadline.weight(.semibold))
+                    .font(.inter(.subheadline).weight(.semibold))
                     .foregroundColor(.white)
                     .multilineTextAlignment(.leading)
                     .lineLimit(3)

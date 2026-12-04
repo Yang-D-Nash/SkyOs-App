@@ -260,11 +260,11 @@ struct MusicInstagramHubCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingRelaxed) {
             Text("Instagram")
-                .font(.headline)
+                .font(.inter(.headline))
                 .foregroundColor(AppColors.text(for: colorScheme))
 
             Text("Community- und Brand-Profile auf einen Blick.")
-                .font(.subheadline)
+                .font(.inter(.subheadline))
                 .foregroundColor(AppColors.secondaryText(for: colorScheme))
 
             ForEach(destinations) { destination in
@@ -292,12 +292,12 @@ struct MusicInstagramHubCard: View {
 
                             VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingNano) {
                                 Text(destination.title)
-                                    .font(.headline)
+                                    .font(.inter(.headline))
                                     .foregroundColor(AppColors.text(for: colorScheme))
                                     .frame(maxWidth: .infinity, alignment: .leading)
 
                                 Text(destination.subtitle(selectedArtist: selectedArtist))
-                                    .font(.subheadline)
+                                    .font(.inter(.subheadline))
                                     .foregroundColor(AppColors.secondaryText(for: colorScheme))
                                     .frame(maxWidth: .infinity, alignment: .leading)
                             }
@@ -348,18 +348,18 @@ struct NicmaProducerPriceCard: View {
         VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingDense) {
             HStack(alignment: .top) {
                 Text(package.title)
-                    .font(.headline)
+                    .font(.inter(.headline))
                     .foregroundColor(AppColors.text(for: colorScheme))
 
                 Spacer()
 
                 Text(package.price)
-                    .font(.headline.weight(.bold))
+                    .font(.inter(.headline).weight(.bold))
                     .foregroundColor(AppColors.accent(for: colorScheme))
             }
 
             Text(package.detail)
-                .font(.subheadline)
+                .font(.inter(.subheadline))
                 .foregroundColor(AppColors.secondaryText(for: colorScheme))
         }
         .padding(14)
@@ -379,7 +379,7 @@ struct NicmaUploadField: View {
     var body: some View {
         VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingMicro) {
             Text(title)
-                .font(.subheadline.weight(.semibold))
+                .font(.inter(.subheadline).weight(.semibold))
                 .foregroundColor(AppColors.text(for: colorScheme))
 
             TextField(title, text: $text)
@@ -414,12 +414,12 @@ struct NicmaSelectedFileRow: View {
 
             VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingNano) {
                 Text(file.fileName)
-                    .font(.subheadline.weight(.semibold))
+                    .font(.inter(.subheadline).weight(.semibold))
                     .foregroundColor(AppColors.text(for: colorScheme))
                     .lineLimit(1)
 
                 Text(ByteCountFormatter.string(fromByteCount: file.fileSizeInBytes, countStyle: .file))
-                    .font(.caption)
+                    .font(.inter(.caption))
                     .foregroundColor(AppColors.secondaryText(for: colorScheme))
             }
 

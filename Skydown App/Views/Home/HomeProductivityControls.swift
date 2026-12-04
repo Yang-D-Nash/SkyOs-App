@@ -13,7 +13,7 @@ struct HomeSectionEyebrow: View {
 
     var body: some View {
         Text(text)
-            .font(emphasizesWeight ? .caption2.weight(.bold) : .caption2.weight(.medium))
+            .font(emphasizesWeight ? .inter(.caption2).weight(.bold) : .inter(.caption2).weight(.medium))
             .foregroundColor(AppColors.text(for: colorScheme).opacity(emphasizesWeight ? 0.55 : 0.5))
     }
 }
@@ -52,7 +52,7 @@ struct HomeCollapsedMetricChip: View {
                     HomeCountBadge(count: count)
                 }
                 Text(title)
-                    .font(.caption2.weight(.semibold))
+                    .font(.inter(.caption2).weight(.semibold))
                     .lineLimit(1).minimumScaleFactor(0.9)
             }
             .frame(maxWidth: .infinity, minHeight: SkydownLayout.minimumTouchTarget)
@@ -112,7 +112,7 @@ struct HomeQuickActionButton: View {
             role: .muted,
             isEnabled: !isDisabled,
             isLoading: isLoading,
-            font: .subheadline.weight(.semibold),
+            font: .inter(.subheadline).weight(.semibold),
             cornerRadius: SkydownLayout.compactRadius,
             verticalPadding: SkydownLayout.stackSpacingChrome,
             action: onTap

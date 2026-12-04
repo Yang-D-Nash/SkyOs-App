@@ -583,7 +583,7 @@ private struct DeferredSettingsPresentation: View {
                         )
 
                         Text(AppLocalized.text("settings.loading", fallback: "Loading settings"))
-                            .font(.headline)
+                            .font(.inter(.headline))
                             .foregroundColor(AppColors.text(for: effectiveColorScheme))
                     }
                 }
@@ -698,7 +698,7 @@ struct AppSessionToolbarActions: View {
 
                         if !shouldCollapseIdentityLabel {
                             Text(displayName)
-                                .font(.footnote.weight(.semibold))
+                                .font(.inter(.footnote).weight(.semibold))
                                 .foregroundColor(AppColors.text(for: colorScheme))
                                 .lineLimit(1)
 
@@ -726,7 +726,7 @@ struct AppSessionToolbarActions: View {
                 if !usesOverflowMenu, authManager.userSession == nil, let onGuestSignIn {
                     Button(action: onGuestSignIn) {
                         Text(AppLocalized.text("auth.session.sign_in", fallback: "Sign in"))
-                            .font(.caption.weight(.semibold))
+                            .font(.inter(.caption).weight(.semibold))
                             .foregroundColor(AppColors.secondaryText(for: colorScheme).opacity(0.72))
                     }
                     .buttonStyle(.plain)
@@ -818,7 +818,7 @@ struct AppSessionToolbarActions: View {
                 .frame(width: 28, height: 28)
 
             Text(initials)
-                .font(.caption.weight(.bold))
+                .font(.inter(.caption).weight(.bold))
                 .foregroundColor(sessionAccent)
         }
     }
@@ -869,7 +869,7 @@ private struct SessionToolbarIconButton: View {
                 .overlay(alignment: .topTrailing) {
                     if let badgeCount, badgeCount > 0 {
                         Text(badgeCount > 99 ? "99+" : "\(badgeCount)")
-                            .font(.caption2.weight(.bold))
+                            .font(.inter(.caption2).weight(.bold))
                             // Phase 4: der Zähler springt sichtbar, wenn sich der Warenkorb ändert.
                             .contentTransition(.numericText(value: Double(badgeCount)))
                             .foregroundColor(.white)
@@ -1486,7 +1486,7 @@ private struct AIHubLoginCard: View {
                 systemImage: "arrow.right.circle.fill",
                 accent: AppColors.accent(for: colorScheme),
                 colorScheme: colorScheme,
-                font: .headline,
+                font: .inter(.headline),
                 cornerRadius: SkydownLayout.denseRadius,
                 verticalPadding: 14,
                 action: onOpenLogin
@@ -1514,14 +1514,14 @@ private struct AIHubRestrictedCard: View {
                     "ai.consent.hub_disclosure",
                     fallback: "To use Bot, Visuals or Agent, allow Skydown to send your AI prompts, optional attachments, recent context, account ID, usage metadata and AI outputs to changing AI providers through the Skydown AI gateway (including Google Gemini, NVIDIA, Mistral, Groq, Cloudflare, OpenRouter, Zhipu). Nothing is sent until you allow this."
                 ))
-                .font(.footnote.weight(.semibold))
+                .font(.inter(.footnote).weight(.semibold))
                 .foregroundColor(AppColors.secondaryText(for: colorScheme))
                 .fixedSize(horizontal: false, vertical: true)
 
                 if let aiConsentErrorMessage,
                    !aiConsentErrorMessage.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                     Text(aiConsentErrorMessage)
-                        .font(.footnote.weight(.semibold))
+                        .font(.inter(.footnote).weight(.semibold))
                         .foregroundColor(AppColors.error(for: colorScheme))
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -1540,7 +1540,7 @@ private struct AIHubRestrictedCard: View {
                     accent: AppColors.accentMystic(for: colorScheme),
                     colorScheme: colorScheme,
                     isLoading: isEnablingAIConsent,
-                    font: .headline,
+                    font: .inter(.headline),
                     cornerRadius: SkydownLayout.denseRadius,
                     verticalPadding: 14,
                     action: onEnableAIConsent
@@ -1553,7 +1553,7 @@ private struct AIHubRestrictedCard: View {
                 accent: AppColors.accent(for: colorScheme),
                 colorScheme: colorScheme,
                 role: .muted,
-                font: .subheadline.weight(.semibold),
+                font: .inter(.subheadline).weight(.semibold),
                 cornerRadius: SkydownLayout.denseRadius,
                 verticalPadding: 12,
                 action: onOpenSettings
@@ -1570,11 +1570,11 @@ private struct AIWorkflowWorkspaceCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingRelaxed) {
             Text(AppLocalized.text("ai.hub.workflow.automation_studio", fallback: "Automation Studio"))
-                .font(AppTypography.sectionTitle)
+                .font(AppTypography.sectionTitle).skydownLineHeight(.display)
                 .foregroundColor(AppColors.text(for: colorScheme))
 
             Text(AppLocalized.text("ai.hub.workflow.connect_description", fallback: "Connect agent, context, and actions so the next step stays clear."))
-                .font(.body)
+                .font(.inter(.body))
                 .foregroundColor(AppColors.secondaryText(for: colorScheme))
 
             VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingPill) {
@@ -1609,7 +1609,7 @@ private struct AIWorkflowWorkspaceCard: View {
                 systemImage: "link.badge.plus",
                 accent: AppColors.accentHighlight(for: colorScheme),
                 colorScheme: colorScheme,
-                font: .headline,
+                font: .inter(.headline),
                 cornerRadius: SkydownLayout.denseRadius,
                 verticalPadding: 14,
                 action: onOpenSettings
@@ -1621,7 +1621,7 @@ private struct AIWorkflowWorkspaceCard: View {
                 accent: AppColors.accent(for: colorScheme),
                 colorScheme: colorScheme,
                 role: .muted,
-                font: .headline,
+                font: .inter(.headline),
                 cornerRadius: SkydownLayout.denseRadius,
                 verticalPadding: 14,
                 action: onClose
@@ -1646,7 +1646,7 @@ private struct AIWorkflowStepRow: View {
     var body: some View {
         HStack(alignment: .top, spacing: SkydownLayout.stackSpacingCompact) {
             Text(index)
-                .font(.caption.weight(.bold))
+                .font(.inter(.caption).weight(.bold))
                 .foregroundColor(AppColors.accentHighlight(for: colorScheme))
                 .frame(width: 38, height: 38)
                 .background(
@@ -1656,10 +1656,10 @@ private struct AIWorkflowStepRow: View {
 
             VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingTick) {
                 Text(title)
-                    .font(.subheadline.weight(.bold))
+                    .font(.inter(.subheadline).weight(.bold))
                     .foregroundColor(AppColors.text(for: colorScheme))
                 Text(detail)
-                    .font(.caption)
+                    .font(.inter(.caption))
                     .foregroundColor(AppColors.secondaryText(for: colorScheme))
             }
         }

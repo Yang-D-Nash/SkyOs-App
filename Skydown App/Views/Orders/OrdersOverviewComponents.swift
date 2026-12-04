@@ -18,7 +18,7 @@ struct OrdersHeroCard: View {
                 // Premium-Audit 04.12.: ruhige Zahlenzeile statt gerahmter Pillen; ohne Bestellungen keine „0 · 0 · 0“.
                 if orderCount > 0 {
                     Text(countLine)
-                        .font(.footnote.weight(.semibold)).monospacedDigit()
+                        .font(.inter(.footnote).weight(.semibold)).monospacedDigit()
                         .foregroundStyle(AppColors.secondaryText(for: colorScheme))
                         .lineLimit(1).minimumScaleFactor(0.85)
                     Text(AppLocalized.text("orders.hero.loaded_scope", fallback: "Counts refer to loaded orders, not a payment confirmation."))

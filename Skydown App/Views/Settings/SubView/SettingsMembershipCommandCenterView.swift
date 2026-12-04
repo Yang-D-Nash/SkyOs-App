@@ -40,10 +40,10 @@ struct SettingsMembershipCommandCenterView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingCompact) {
             Text(t("settings.membership_ops.title", "Membership Control"))
-                .font(.headline)
+                .font(.inter(.headline))
                 .accessibilityIdentifier("settings.membership_ops.root")
             Text(t("settings.membership_ops.subtitle", "Owner area for KPIs, experiments, and learnings."))
-                .font(.footnote)
+                .font(.inter(.footnote))
                 .foregroundColor(AppColors.secondaryText(for: colorScheme))
 
             ScrollView(.horizontal, showsIndicators: false) {
@@ -54,7 +54,7 @@ struct SettingsMembershipCommandCenterView: View {
                             accent: AppColors.accent(for: colorScheme),
                             colorScheme: colorScheme,
                             role: selectedTab == tab ? .primary : .muted,
-                            font: .caption.weight(.semibold),
+                            font: .inter(.caption).weight(.semibold),
                             cornerRadius: SkydownLayout.denseRadius,
                             verticalPadding: 7,
                             expandToFullWidth: false,
@@ -76,7 +76,7 @@ struct SettingsMembershipCommandCenterView: View {
                             scale: 0.78
                         )
                         Text(t("settings.membership_ops.loading", "Loading membership control..."))
-                            .font(.subheadline.weight(.semibold))
+                            .font(.inter(.subheadline).weight(.semibold))
                             .foregroundColor(AppColors.text(for: colorScheme))
                     }
                 }
@@ -117,12 +117,12 @@ struct SettingsMembershipCommandCenterView: View {
             let alerts = store.dashboard["alerts"] as? [[String: Any]] ?? []
             let cost = store.dashboard["costOverlay"] as? [String: Any] ?? [:]
             Text("7d Opens: \(d7["membershipOpens"] as? Int ?? 0) · Purchases: \(d7["purchaseSuccess"] as? Int ?? 0)")
-                .font(.subheadline.weight(.semibold))
+                .font(.inter(.subheadline).weight(.semibold))
             Text("CVR: \(String(format: "%.3f", d7["cvr"] as? Double ?? 0)) · Alerts: \(alerts.count)")
-                .font(.footnote)
+                .font(.inter(.footnote))
                 .foregroundColor(AppColors.secondaryText(for: colorScheme))
             Text("Free Load Ratio: \(String(format: "%.3f", cost["freePlanLoadRatio"] as? Double ?? 0))")
-                .font(.footnote)
+                .font(.inter(.footnote))
                 .foregroundColor(AppColors.secondaryText(for: colorScheme))
         }
     }
@@ -131,25 +131,25 @@ struct SettingsMembershipCommandCenterView: View {
         VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingPill) {
             if store.recommendations.isEmpty {
                 Text(t("settings.membership_ops.empty_recommendations", "No open recommendations."))
-                    .font(.footnote)
+                    .font(.inter(.footnote))
                     .foregroundColor(AppColors.secondaryText(for: colorScheme))
             } else {
                 ForEach(store.recommendations) { recommendation in
                     SkydownCard {
                         VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingMicro) {
-                            Text(recommendation.title).font(.subheadline.weight(.semibold))
+                            Text(recommendation.title).font(.inter(.subheadline).weight(.semibold))
                             Text(recommendation.summary)
-                                .font(.footnote)
+                                .font(.inter(.footnote))
                                 .foregroundColor(AppColors.secondaryText(for: colorScheme))
                             Text("\(t("settings.membership_ops.confidence", "Confidence")) \(Int(recommendation.confidenceScore * 100))% · \(recommendation.severity)")
-                                .font(.caption)
+                                .font(.inter(.caption))
                                 .foregroundColor(AppColors.secondaryText(for: colorScheme))
                             HStack(spacing: SkydownLayout.stackSpacingMicro) {
                                 SkydownBrandActionButton(
                                     title: t("settings.membership_ops.start_experiment", "Start experiment"),
                                     accent: AppColors.accent(for: colorScheme),
                                     colorScheme: colorScheme,
-                                    font: .caption.weight(.semibold),
+                                    font: .inter(.caption).weight(.semibold),
                                     cornerRadius: SkydownLayout.denseRadius,
                                     verticalPadding: 9,
                                     expandToFullWidth: true,
@@ -171,7 +171,7 @@ struct SettingsMembershipCommandCenterView: View {
                                     accent: AppColors.accentMystic(for: colorScheme),
                                     colorScheme: colorScheme,
                                     role: .muted,
-                                    font: .caption.weight(.semibold),
+                                    font: .inter(.caption).weight(.semibold),
                                     cornerRadius: SkydownLayout.denseRadius,
                                     verticalPadding: 9,
                                     expandToFullWidth: false,
@@ -208,7 +208,7 @@ struct SettingsMembershipCommandCenterView: View {
                 title: t("settings.membership_ops.complete_experiment", "Complete experiment"),
                 accent: AppColors.accent(for: colorScheme),
                 colorScheme: colorScheme,
-                font: .subheadline.weight(.semibold),
+                font: .inter(.subheadline).weight(.semibold),
                 cornerRadius: SkydownLayout.denseRadius,
                 verticalPadding: 11,
                 action: {
@@ -239,55 +239,55 @@ struct SettingsMembershipCommandCenterView: View {
         VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingMicro) {
             let insights = store.learnings["insights"] as? [String: Any] ?? [:]
             Text("\(t("settings.membership_ops.data_strength", "Data strength")): \((store.learnings["dataStrength"] as? String) ?? "unknown")")
-                .font(.subheadline.weight(.semibold))
+                .font(.inter(.subheadline).weight(.semibold))
             Text("\(t("settings.membership_ops.calibration", "Calibration")): \(String(format: "%.3f", insights["confidenceCalibrationScore"] as? Double ?? 0))")
-                .font(.footnote)
+                .font(.inter(.footnote))
                 .foregroundColor(AppColors.secondaryText(for: colorScheme))
             Text("\(t("settings.membership_ops.simulation_accuracy", "Simulation accuracy")): \(String(format: "%.3f", insights["simulationAccuracyTrend"] as? Double ?? 0))")
-                .font(.footnote)
+                .font(.inter(.footnote))
                 .foregroundColor(AppColors.secondaryText(for: colorScheme))
             let bestTypes = insights["recommendationTypePerformance"] as? [[String: Any]] ?? []
             if let first = bestTypes.first {
                 Text("\(t("settings.membership_ops.top_type", "Top type")): \((first["recommendationType"] as? String) ?? "n/a") · \(t("settings.membership_ops.success", "Success")) \(String(format: "%.2f", first["successRate"] as? Double ?? 0))")
-                    .font(.footnote)
+                    .font(.inter(.footnote))
                     .foregroundColor(AppColors.secondaryText(for: colorScheme))
             }
 
             SkydownCard {
                 VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingMicro) {
                     Text(t("settings.membership_ops.hygiene.title", "Hygiene controls"))
-                        .font(.subheadline.weight(.semibold))
+                        .font(.inter(.subheadline).weight(.semibold))
                     Text("\(t("settings.membership_ops.hygiene.profile", "Current profile")): \(hygieneProfileLabel)")
-                        .font(.caption)
+                        .font(.inter(.caption))
                         .foregroundColor(AppColors.secondaryText(for: colorScheme))
 
                     SettingsInputField(title: "cooldownDaysCompleted", text: $cooldownDaysCompletedDraft, colorScheme: colorScheme, placeholder: "10")
                     Text(t("settings.membership_ops.hygiene.cooldown_completed.help", "Higher means less rotation directly after completed experiments."))
-                        .font(.caption2)
+                        .font(.inter(.caption2))
                         .foregroundColor(AppColors.secondaryText(for: colorScheme))
                     SettingsInputField(title: "cooldownDaysRejected", text: $cooldownDaysRejectedDraft, colorScheme: colorScheme, placeholder: "21")
                     Text(t("settings.membership_ops.hygiene.cooldown_rejected.help", "Increase when no-fit recommendations appear too often."))
-                        .font(.caption2)
+                        .font(.inter(.caption2))
                         .foregroundColor(AppColors.secondaryText(for: colorScheme))
                     SettingsInputField(title: "cooldownDaysProposed", text: $cooldownDaysProposedDraft, colorScheme: colorScheme, placeholder: "7")
                     Text(t("settings.membership_ops.hygiene.cooldown_proposed.help", "Prevents fresh duplicate waves."))
-                        .font(.caption2)
+                        .font(.inter(.caption2))
                         .foregroundColor(AppColors.secondaryText(for: colorScheme))
                     SettingsInputField(title: "similarityStrictness", text: $similarityStrictnessDraft, colorScheme: colorScheme, placeholder: "balanced")
                     Text(t("settings.membership_ops.hygiene.strictness.help", "strict | balanced | loose"))
-                        .font(.caption2)
+                        .font(.inter(.caption2))
                         .foregroundColor(AppColors.secondaryText(for: colorScheme))
                     SettingsInputField(title: "recurringPenalty", text: $recurringPenaltyDraft, colorScheme: colorScheme, placeholder: "0.18")
                     Text(t("settings.membership_ops.hygiene.recurring_penalty.help", "Higher means stronger priority penalty for repeats."))
-                        .font(.caption2)
+                        .font(.inter(.caption2))
                         .foregroundColor(AppColors.secondaryText(for: colorScheme))
                     SettingsInputField(title: "freshnessFloor", text: $freshnessFloorDraft, colorScheme: colorScheme, placeholder: "0.20")
                     Text(t("settings.membership_ops.hygiene.freshness_floor.help", "Minimum freshness for new recommendations."))
-                        .font(.caption2)
+                        .font(.inter(.caption2))
                         .foregroundColor(AppColors.secondaryText(for: colorScheme))
                     SettingsInputField(title: "duplicateMergeWindowDays", text: $duplicateMergeWindowDaysDraft, colorScheme: colorScheme, placeholder: "14")
                     Text(t("settings.membership_ops.hygiene.duplicate_window.help", "Window for duplicate compression."))
-                        .font(.caption2)
+                        .font(.inter(.caption2))
                         .foregroundColor(AppColors.secondaryText(for: colorScheme))
 
                     HStack(spacing: SkydownLayout.stackSpacingMicro) {
@@ -295,7 +295,7 @@ struct SettingsMembershipCommandCenterView: View {
                             title: t("common.save", "Save"),
                             accent: AppColors.accent(for: colorScheme),
                             colorScheme: colorScheme,
-                            font: .caption.weight(.semibold),
+                            font: .inter(.caption).weight(.semibold),
                             cornerRadius: SkydownLayout.denseRadius,
                             verticalPadding: 9,
                             expandToFullWidth: true,
@@ -327,7 +327,7 @@ struct SettingsMembershipCommandCenterView: View {
                             accent: AppColors.accentMystic(for: colorScheme),
                             colorScheme: colorScheme,
                             role: .muted,
-                            font: .caption.weight(.semibold),
+                            font: .inter(.caption).weight(.semibold),
                             cornerRadius: SkydownLayout.denseRadius,
                             verticalPadding: 9,
                             expandToFullWidth: false,
@@ -371,7 +371,7 @@ struct SettingsMembershipCommandCenterView: View {
                         accent: AppColors.accent(for: colorScheme),
                         colorScheme: colorScheme,
                         role: timelineRange == range ? .primary : .muted,
-                        font: .caption.weight(.semibold),
+                        font: .inter(.caption).weight(.semibold),
                         cornerRadius: SkydownLayout.denseRadius,
                         verticalPadding: 7,
                         expandToFullWidth: false,
@@ -391,28 +391,28 @@ struct SettingsMembershipCommandCenterView: View {
             let entries = store.timeline["entries"] as? [[String: Any]] ?? []
             if entries.isEmpty {
                 Text(t("settings.membership_ops.timeline.empty", "No timeline entries for the current filter."))
-                    .font(.footnote)
+                    .font(.inter(.footnote))
                     .foregroundColor(AppColors.secondaryText(for: colorScheme))
             } else {
                 ForEach(Array(entries.prefix(40).enumerated()), id: \.offset) { _, row in
                     SkydownCard {
                         VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingDense) {
                             Text("\(row["dateKey"] as? String ?? "-") · \(row["type"] as? String ?? "event")")
-                                .font(.caption)
+                                .font(.inter(.caption))
                                 .foregroundColor(AppColors.secondaryText(for: colorScheme))
                             Text(row["title"] as? String ?? "Event")
-                                .font(.subheadline.weight(.semibold))
+                                .font(.inter(.subheadline).weight(.semibold))
                             Text(row["summary"] as? String ?? "")
-                                .font(.footnote)
+                                .font(.inter(.footnote))
                                 .foregroundColor(AppColors.secondaryText(for: colorScheme))
                             if let ownerAction = row["ownerAction"] as? String, !ownerAction.isEmpty {
                                 Text("\(t("settings.membership_ops.timeline.owner_action", "Owner step")): \(ownerAction)")
-                                    .font(.caption)
+                                    .font(.inter(.caption))
                                     .foregroundColor(AppColors.secondaryText(for: colorScheme))
                             }
                             if let learnings = row["learnings"] as? String, !learnings.isEmpty {
                                 Text("\(t("settings.membership_ops.timeline.learnings", "Learnings")): \(learnings)")
-                                    .font(.caption)
+                                    .font(.inter(.caption))
                                     .foregroundColor(AppColors.secondaryText(for: colorScheme))
                             }
                             if let recommendationId = row["recommendationId"] as? String, !recommendationId.isEmpty {
@@ -421,7 +421,7 @@ struct SettingsMembershipCommandCenterView: View {
                                     accent: AppColors.accentMystic(for: colorScheme),
                                     colorScheme: colorScheme,
                                     role: .muted,
-                                    font: .caption.weight(.semibold),
+                                    font: .inter(.caption).weight(.semibold),
                                     cornerRadius: SkydownLayout.denseRadius,
                                     verticalPadding: 8,
                                     expandToFullWidth: false,
@@ -471,7 +471,7 @@ private struct SettingsInputField: View {
     var body: some View {
         VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingDense) {
             Text(title)
-                .font(.caption.weight(.semibold))
+                .font(.inter(.caption).weight(.semibold))
                 .foregroundColor(AppColors.secondaryText(for: colorScheme))
             TextField(placeholder, text: $text)
                 .textFieldStyle(.roundedBorder)

@@ -16,7 +16,7 @@ struct HomeTaskComposerSheet: View {
         ScrollView {
             VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingCompact) {
                 Text(AppLocalized.text("home.sheet.task.hint", fallback: "Start with a verb and keep it actionable. Example: Send invoice to Alex."))
-                    .font(.caption)
+                    .font(.inter(.caption))
                     .foregroundColor(AppColors.secondaryText(for: colorScheme))
                 SkydownTextInput(
                     title: AppLocalized.text("tasks.input.title_hint", fallback: "Task title"),
@@ -48,7 +48,7 @@ struct HomeTaskComposerSheet: View {
                     accent: AppColors.accent(for: colorScheme),
                     colorScheme: colorScheme,
                     isEnabled: !titleText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
-                    font: .subheadline.weight(.semibold),
+                    font: .inter(.subheadline).weight(.semibold),
                     cornerRadius: SkydownLayout.denseRadius,
                     verticalPadding: 12,
                     action: {
@@ -80,7 +80,7 @@ struct HomeTaskComposerSheet: View {
                     accent: AppColors.accent(for: colorScheme),
                     colorScheme: colorScheme,
                     role: .muted,
-                    font: .subheadline.weight(.semibold),
+                    font: .inter(.subheadline).weight(.semibold),
                     cornerRadius: SkydownLayout.denseRadius,
                     verticalPadding: 8,
                     expandToFullWidth: false,
@@ -104,7 +104,7 @@ struct HomeNoteComposerSheet: View {
         ScrollView {
             VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingCompact) {
                 Text(AppLocalized.text("home.sheet.note.hint", fallback: "Use a short title and keep the first line specific."))
-                    .font(.caption)
+                    .font(.inter(.caption))
                     .foregroundColor(AppColors.secondaryText(for: colorScheme))
                 SkydownTextInput(
                     title: AppLocalized.text("notes.input.title_hint", fallback: "Note title"),
@@ -126,7 +126,7 @@ struct HomeNoteComposerSheet: View {
                     colorScheme: colorScheme,
                     isEnabled: !titleText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
                         || !contentText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
-                    font: .subheadline.weight(.semibold),
+                    font: .inter(.subheadline).weight(.semibold),
                     cornerRadius: SkydownLayout.denseRadius,
                     verticalPadding: 12,
                     action: {
@@ -158,7 +158,7 @@ struct HomeNoteComposerSheet: View {
                     accent: AppColors.accent(for: colorScheme),
                     colorScheme: colorScheme,
                     role: .muted,
-                    font: .subheadline.weight(.semibold),
+                    font: .inter(.subheadline).weight(.semibold),
                     cornerRadius: SkydownLayout.denseRadius,
                     verticalPadding: 8,
                     expandToFullWidth: false,

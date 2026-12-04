@@ -16,10 +16,10 @@ struct CoWriterResultView: View {
             HStack(alignment: .firstTextBaseline) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(result.mode.title.uppercased())
-                        .font(.caption.weight(.semibold)).tracking(1.6)
+                        .font(.inter(.caption).weight(.semibold)).tracking(1.6)
                         .foregroundStyle(AppColors.accent(for: colorScheme))
                     if result.usedProfile {
-                        Text("in deinem Stil").font(.caption).foregroundStyle(AppColors.secondaryText(for: colorScheme))
+                        Text("in deinem Stil").font(.inter(.caption)).foregroundStyle(AppColors.secondaryText(for: colorScheme))
                     }
                 }
                 Spacer()
@@ -28,7 +28,7 @@ struct CoWriterResultView: View {
                     copiedAll.toggle()
                 } label: {
                     Label(copiedAll ? "Kopiert" : "Alles kopieren", systemImage: copiedAll ? "checkmark" : "doc.on.doc")
-                        .font(.subheadline.weight(.semibold)).lineLimit(1)
+                        .font(.inter(.subheadline).weight(.semibold)).lineLimit(1)
                         .frame(minHeight: SkydownLayout.minimumTouchTarget)
                 }
                 .buttonStyle(SkydownTactileButtonStyle())
@@ -51,7 +51,7 @@ struct CoWriterResultView: View {
                             copiedLine = index
                         } label: {
                             HStack(alignment: .firstTextBaseline, spacing: 10) {
-                                Text(highlighted(line)).font(.body).multilineTextAlignment(.leading)
+                                Text(highlighted(line)).font(.inter(.body)).multilineTextAlignment(.leading)
                                     .fixedSize(horizontal: false, vertical: true)
                                 Spacer(minLength: 0)
                                 if copiedLine == index {
@@ -74,17 +74,17 @@ struct CoWriterResultView: View {
 
             if !result.tags.isEmpty {
                 Text(result.tags.map { "#\($0)" }.joined(separator: "  "))
-                    .font(.footnote.weight(.semibold))
+                    .font(.inter(.footnote).weight(.semibold))
                     .foregroundStyle(AppColors.accentMystic(for: colorScheme))
             }
             if !result.notes.isEmpty {
                 Label(result.notes, systemImage: "bubble.left")
-                    .font(.subheadline)
+                    .font(.inter(.subheadline))
                     .foregroundStyle(AppColors.secondaryText(for: colorScheme))
             }
             if !result.missingMaterial.isEmpty {
                 Text("Nicht gelesen: \(result.missingMaterial.joined(separator: ", ")). Der Rest wurde genutzt.")
-                    .font(.footnote).foregroundStyle(AppColors.secondaryText(for: colorScheme))
+                    .font(.inter(.footnote)).foregroundStyle(AppColors.secondaryText(for: colorScheme))
             }
         }
     }

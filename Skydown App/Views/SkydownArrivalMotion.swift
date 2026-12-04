@@ -69,7 +69,7 @@ struct SkydownArrivalEnterButton: View {
                     .font(.body.weight(.semibold))
                     .accessibilityHidden(true)
             }
-            .font(.body.weight(.semibold))
+            .font(.inter(.body).weight(.semibold))
             .foregroundStyle(ink)
             .padding(.horizontal, 32)
             .padding(.vertical, 12)

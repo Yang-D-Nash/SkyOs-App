@@ -90,10 +90,10 @@ struct OrderView: View {
                         // Leer ohne Box und Icon-Kachel (Premium-Audit 04.12., wie Warenkorb).
                         VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingPill) {
                             Text(AppLocalized.text("orders.empty.title", fallback: "No orders yet"))
-                                .font(.title3.weight(.semibold)).foregroundStyle(AppColors.text(for: colorScheme))
+                                .font(.inter(.title3).weight(.semibold)).foregroundStyle(AppColors.text(for: colorScheme))
                                 .accessibilityAddTraits(.isHeader)
                             Text(AppLocalized.text("orders.empty.body", fallback: "New orders appear here automatically with the latest status.") + " " + AppLocalized.text("orders.empty.support_hint", fallback: "You can always find support in Settings."))
-                                .font(.body).foregroundStyle(AppColors.secondaryText(for: colorScheme))
+                                .font(.inter(.body)).foregroundStyle(AppColors.secondaryText(for: colorScheme))
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)

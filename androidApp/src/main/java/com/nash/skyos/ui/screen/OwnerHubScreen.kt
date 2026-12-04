@@ -276,8 +276,8 @@ private fun OwnerHubMetricCard(
         Spacer(modifier = Modifier.height(8.dp))
         Text(
             text = stringResource(R.string.owner_hub_metric_placeholder),
-            style = MaterialTheme.typography.headlineMedium,
-            fontWeight = FontWeight.Bold,
+            // Metrics are figures: Inter, never a display face.
+            style = com.nash.skyos.ui.theme.SkydownContentTitleTextStyle,
             color = colorScheme.onSurface,
         )
         Text("Noch kein Messwert", style = MaterialTheme.typography.bodySmall, color = colorScheme.onSurfaceVariant)

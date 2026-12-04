@@ -22,7 +22,7 @@ struct BankTransferSettingsCard: View {
                         .foregroundColor(AppColors.text(for: colorScheme))
 
                     Text(isConfigured ? "Bankdaten hinterlegt" : "Noch nicht hinterlegt")
-                        .font(.subheadline.weight(.semibold))
+                        .font(.inter(.subheadline).weight(.semibold))
                         .foregroundColor(
                             isConfigured
                             ? AppColors.accent(for: colorScheme)
@@ -86,7 +86,7 @@ struct BankTransferSettingsCard: View {
                 title: isConfigured ? "Bankdaten aktualisieren" : "Bankdaten hinterlegen",
                 accent: AppColors.accentMystic(for: colorScheme),
                 colorScheme: colorScheme,
-                font: .subheadline.weight(.semibold),
+                font: .inter(.subheadline).weight(.semibold),
                 cornerRadius: SkydownLayout.denseRadius,
                 verticalPadding: 11,
                 action: onSave

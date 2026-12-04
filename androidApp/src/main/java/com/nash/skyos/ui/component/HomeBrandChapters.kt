@@ -213,7 +213,7 @@ fun HomeBrandChapters(onOpenMerch: () -> Unit, onOpenStudio: (() -> Unit)?, onPr
             exit = androidx.compose.animation.shrinkVertically(animationSpec = skydownTween(if (reduceMotion) 0 else 240))) {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(stringResource(R.string.home_story_metaphor_label), style = MaterialTheme.typography.labelMedium)
-                Text(stringResource(R.string.home_story_metaphor), style = MaterialTheme.typography.titleLarge)
+                Text(stringResource(R.string.home_story_metaphor), style = SkydownSectionTitleTextStyle)
                 HorizontalDivider()
                 Text(stringResource(R.string.home_story_fact_label), style = MaterialTheme.typography.labelMedium)
                 Text(stringResource(R.string.home_story_fact), style = MaterialTheme.typography.bodyLarge)

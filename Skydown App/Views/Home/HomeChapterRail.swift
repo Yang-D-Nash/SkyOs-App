@@ -79,7 +79,7 @@ private struct HomeChapterCard: View {
                         .font(AppTypography.sectionEyebrow).tracking(2.4)
                         .foregroundStyle(.white.opacity(0.7))
                     Text(chapter.title)
-                        .font(AppTypography.cinemaEntryTitle(size: HomeChapterTokens.titleSize))
+                        .font(AppTypography.cinemaEntryTitle(size: HomeChapterTokens.titleSize)).skydownLineHeight(.display)
                         .foregroundStyle(.white)
                         .fixedSize(horizontal: false, vertical: true)
                     HStack(alignment: .firstTextBaseline) {

@@ -18,7 +18,7 @@ struct SkydownPortalChip: View {
                 Image(systemName: systemImage)
                     .font(.caption.weight(.medium))
                 Text(title)
-                    .font(.caption.weight(.semibold))
+                    .font(.inter(.caption).weight(.semibold))
             }
             .padding(.horizontal, 13)
             .padding(.vertical, 10)

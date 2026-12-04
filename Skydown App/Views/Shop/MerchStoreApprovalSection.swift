@@ -17,7 +17,7 @@ struct MerchStoreApprovalSection: View {
                 Button("Eigene Prüfung bestätigen") { confirmsSave = true }
                     .disabled(!costsReviewed || !deliveryReviewed || !paymentReviewed)
                 Text("Kein eigener Lagerbestand erforderlich: Produktion wird nach bestätigter Zahlung manuell bei PODpartner bestellt. Speichert deine Bestätigung, öffnet den Shop aber nicht automatisch.")
-                    .font(.caption).foregroundStyle(.secondary)
+                    .font(.inter(.caption)).foregroundStyle(.secondary)
             }
             .padding(.vertical, 8)
         }

@@ -26,13 +26,13 @@ struct MerchSizeGuideView: View {
                                 }
                             }
                         }
-                        .font(.body)
+                        .font(.inter(.body))
                         .padding(.vertical, 8)
                     }
-                    Text(guide.note).font(.callout).foregroundStyle(.secondary)
+                    Text(guide.note).font(.inter(.callout)).foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                     Text("Herstellermaße · Stand \(guide.verifiedOn)")
-                        .font(.caption).foregroundStyle(.secondary)
+                        .font(.inter(.caption)).foregroundStyle(.secondary)
                 }
                 .padding(.top, 12)
             }

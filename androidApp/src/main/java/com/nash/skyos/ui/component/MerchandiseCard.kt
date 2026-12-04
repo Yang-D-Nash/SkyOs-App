@@ -35,14 +35,13 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.Font
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import com.nash.skyos.R
+import com.nash.skyos.ui.theme.SkydownContentTitleTextStyle
 import com.nash.skyos.ui.theme.SkydownPrimaryActionTextStyle
 import com.skydown.shared.model.MerchandiseItem
 import com.skydown.shared.model.hasCuratedMerchCategory
@@ -180,12 +179,8 @@ fun MerchandiseCard(
 
             Text(
                 text = item.name,
-                style = MaterialTheme.typography.titleLarge.copy(
-                    fontFamily = FontFamily(Font(R.font.sky_bodoni_display_bold, FontWeight.Bold)),
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 28.sp,
-                    lineHeight = 32.sp,
-                ),
+                // Product names are content next to a price: Inter, not a display face.
+                style = SkydownContentTitleTextStyle,
                 color = MaterialTheme.colorScheme.onSurface,
             )
             Text(

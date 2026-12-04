@@ -28,14 +28,14 @@ struct ProfileAvatarView: View {
                         .scaledToFill()
                 } placeholder: {
                     Text(String(fallbackText.prefix(1)).uppercased())
-                        .font(.system(size: size * 0.34, weight: .black, design: .rounded))
+                        .font(.inter(fixedSize: size * 0.34, weight: .semibold))
                         .foregroundColor(AppColors.text(for: colorScheme))
                 }
                 .frame(width: size, height: size)
                 .clipShape(Circle())
             } else {
                 Text(String(fallbackText.prefix(1)).uppercased())
-                    .font(.system(size: size * 0.34, weight: .black, design: .rounded))
+                    .font(.inter(fixedSize: size * 0.34, weight: .semibold))
                     .foregroundColor(AppColors.text(for: colorScheme))
             }
         }
@@ -61,7 +61,7 @@ struct ProfileLinkPill: View {
                 Image(systemName: systemImage)
                     .frame(minWidth: SkydownLayout.minimumTouchTarget)
             }
-                .font(.footnote.weight(.semibold))
+                .font(.inter(.footnote).weight(.semibold))
                 .foregroundColor(.white)
                 .padding(.horizontal, 12)
                 .padding(.vertical, 8)
@@ -89,7 +89,7 @@ struct ProfileCompactActionPill: View {
 
     var body: some View {
         Label(title, systemImage: systemImage)
-            .font(.footnote.weight(.bold))
+            .font(.inter(.footnote).weight(.bold))
             .lineLimit(1)
             .fixedSize(horizontal: true, vertical: false)
             .foregroundColor(colorScheme == .dark ? AppColors.primaryBackground(for: colorScheme) : .white)

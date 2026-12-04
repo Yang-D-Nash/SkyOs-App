@@ -3317,3 +3317,22 @@ Owner-Entscheidung: Der Release heißt „Alpha“. Im App Store sind nur Zahlen
 iOS-Simulator-Build erfolgreich, gebaute App meldet `1.1.0` / `10061` / „Skydown“ (`ios-build-alpha.log`).
 Android `assembleDebug` erfolgreich (`android-build-alpha.log`). Keine Testsuiten, keine Sichtprüfung.
 `release_identity_check.sh` nicht ausgeführt, weil es kein `check_*.mjs` ist.
+
+### Graffiti-Typografie app-weit (04.12.2026)
+
+Owner-Entscheidung: Graffiti-/Brush-Typografie app-weit nach Vorgabe, Inter für alle übrigen Texte. Umsetzung nativ
+(Jetpack Compose `res/font` + Material-3-`Typography`, SwiftUI mit registrierten Fonts), nicht Compose Multiplatform.
+
+- [x] Fonts aus github.com/google/fonts (main): Sedgwick Ave Display, Rubik Spray Paint, Caveat Brush, Permanent Marker,
+  Inter Regular/Medium/SemiBold (statische Instanzen der Variable Font, opsz 14, mit fontTools erzeugt). Identische Dateien
+  auf beiden Plattformen, Lizenztexte in `res/raw` bzw. `Resources/Licenses`.
+- [x] Mapping: display*/headlineLarge → Sedgwick, headlineMedium/Small/titleLarge → Caveat Brush, sonst Inter;
+  `AppTextStyles.spray`/`.marker`. Zentrale Tauschstelle: `SkydownFonts.kt` / `SkydownFonts.swift`.
+- [x] Preise, Beträge, Produkt-, Track- und Videotitel auf Inter; Display-Texte ohne `maxLines = 1`/Ellipse.
+- [x] Screen „Open-Source-Lizenzen“ in Einstellungen → Hilfe/Rechtliches (beide Plattformen), `TypographyPreview` (Light/Dark × 1.0/2.0).
+- [x] Guard `scripts/check_graffiti_typography.mjs` (Floors, Zeilenhöhe, Mapping, Zwei-Font-Budget pro Datei, Inter-Default).
+- [ ] DirectChat-Views (iOS) nutzen noch 28× System-Textstile: erst nach Abschluss der laufenden Chat-Session umstellen.
+- [ ] Owner: Sichtprüfung im Simulator/Emulator bei 100 % und 200 % Schrift, Light und Dark.
+
+**Nachweis:** statische Checks grün (nur `check_apple_sandbox_signed_artifact` rot), Android `assembleDebug` und
+iOS-Simulator-Build erfolgreich. Keine Testsuiten, keine Geräte- oder Sichtabnahme. Zeilenhöhe 1.1–1.2 auf iOS erst ab iOS 26.

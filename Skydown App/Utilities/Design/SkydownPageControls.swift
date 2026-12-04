@@ -16,7 +16,7 @@ struct SkydownPageControls: View {
             .disabled(current == 0)
             Spacer()
             Text("\(current + 1) / \(count)")
-                .font(.caption.monospacedDigit())
+                .font(.inter(.caption).monospacedDigit())
                 .accessibilityLabel(AppLocalized.text("pagination.page", fallback: "Page") + " \(current + 1) / \(count)")
             Spacer()
             Button { page = min(count - 1, current + 1) } label: {

@@ -61,7 +61,7 @@ struct GuidedToolsCoach: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .id(tour.step).transition(.opacity)
                 Text("Nur eine Übung – nichts wird gesendet oder ausgeführt.")
-                    .font(.caption).foregroundStyle(AppColors.secondaryText(for: colorScheme)).lineLimit(1).minimumScaleFactor(0.85)
+                    .font(.inter(.caption)).foregroundStyle(AppColors.secondaryText(for: colorScheme)).lineLimit(1).minimumScaleFactor(0.85)
                 HStack(spacing: SkydownLayout.stackSpacingCompact) {
                     if tour.step > 0 {
                         SkydownBrandActionButton(title: "", systemImage: "chevron.backward", accent: accent,
@@ -71,7 +71,7 @@ struct GuidedToolsCoach: View {
                     Spacer(minLength: 4)
                     SkydownBrandActionButton(title: tour.step < done ? "Überspringen" : "Fertig", accent: accent,
                         colorScheme: colorScheme, role: tour.step < done ? .muted : .primary,
-                        font: .subheadline.weight(.semibold), expandToFullWidth: false) {
+                        font: .inter(.subheadline).weight(.semibold), expandToFullWidth: false) {
                         if tour.step < done { tour.step += 1 } else { tour.step = -1 }
                     }
                 }
@@ -83,7 +83,7 @@ struct GuidedToolsCoach: View {
             // Premium-Audit 04.12.: ruhiger Textlink statt dunklem Kasten – liegt kantenlos auf der Welt.
             Button { tour.start() } label: {
                 Label("Den KI-Chat üben", systemImage: "questionmark.circle")
-                    .font(.subheadline.weight(.semibold)).lineLimit(1)
+                    .font(.inter(.subheadline).weight(.semibold)).lineLimit(1)
                     .foregroundStyle(AppColors.secondaryText(for: colorScheme))
                     .padding(.vertical, 10).padding(.horizontal, 4).contentShape(Rectangle())
             }

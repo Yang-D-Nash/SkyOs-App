@@ -14,7 +14,7 @@ struct SkydownBrandActionButton: View {
     var role: Role = .primary
     var isEnabled: Bool = true
     var isLoading: Bool = false
-    var font: Font = .headline
+    var font: Font = .inter(.headline)
     var cornerRadius: CGFloat = SkydownActionTokens.cornerRadius
     var verticalPadding: CGFloat = SkydownActionTokens.standardVerticalPadding
     /// When `false`, the control sizes to its content (e.g. trailing strip actions).
@@ -241,7 +241,7 @@ struct SkydownPremiumLinkSurface: View {
                 Image(systemName: systemImage)
                     .font(.caption2.weight(.semibold))
                 Text(title)
-                    .font(.caption2.weight(.bold))
+                    .font(.inter(.caption2).weight(.bold))
                     .lineLimit(1)
                     .minimumScaleFactor(0.86)
             }
@@ -399,7 +399,7 @@ struct SkydownPremiumSegmentedPicker<Value: Equatable>: View {
                     }
                 } label: {
                     Text(option.title)
-                        .font(.caption.weight(.semibold))
+                        .font(.inter(.caption).weight(.semibold))
                         .lineLimit(2)
                         .minimumScaleFactor(0.78)
                         .multilineTextAlignment(.center)
@@ -452,12 +452,12 @@ struct SkydownPremiumPromptTile: View {
         } label: {
             VStack(alignment: .leading, spacing: 12) {
                 Text(title)
-                    .font(.subheadline.weight(.semibold))
+                    .font(.inter(.subheadline).weight(.semibold))
                     .multilineTextAlignment(.leading)
                     .foregroundColor(AppColors.text(for: colorScheme))
                     .lineLimit(3)
                 Label(AppLocalized.text("prompt.starter.apply", fallback: "Use starter"), systemImage: "text.badge.plus")
-                    .font(.caption.weight(.semibold))
+                    .font(.inter(.caption).weight(.semibold))
                     .foregroundStyle(tint)
                     .fixedSize(horizontal: false, vertical: true)
             }

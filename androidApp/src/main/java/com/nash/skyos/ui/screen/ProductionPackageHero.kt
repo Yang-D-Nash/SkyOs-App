@@ -12,7 +12,6 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontFamily
 import com.nash.skyos.R
 import com.nash.skyos.ui.component.SkydownUiTokens
 import com.nash.skyos.ui.theme.skydownSecondaryText
@@ -29,7 +28,7 @@ internal fun ProductionPackageHero() {
                 .clip(RoundedCornerShape(SkydownUiTokens.heroCornerRadius)),
         )
         Text("SKYDOWN · PRODUKTION", style = MaterialTheme.typography.labelMedium, color = secondary)
-        Text("Filmproduktion", style = MaterialTheme.typography.headlineLarge, fontFamily = FontFamily.Serif,
+        Text("Filmproduktion", style = MaterialTheme.typography.headlineLarge,
             modifier = Modifier.semantics { heading() })
         Text("Wir filmen vor Ort oder arbeiten mit deinem Material.", color = secondary)
     }

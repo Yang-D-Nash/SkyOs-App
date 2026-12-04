@@ -239,7 +239,7 @@ struct BrandHeroSurface<Footer: View>: View {
                         .font(cinematic && titleRole == .signature ? AppTypography.cinemaSignature : titleRole.font)
                         .fixedSize(horizontal: false, vertical: true)
                         .accessibilityAddTraits(.isHeader)
-                        .lineSpacing(2)
+                        .skydownLineHeight(titleRole == .signature ? .spray : .display)
                         .foregroundColor(titleColor)
                         .multilineTextAlignment(.leading)
                         .shadow(color: titleShadowColor, radius: 7, y: 3)

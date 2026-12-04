@@ -16,7 +16,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.ui.text.style.TextOverflow
 import com.nash.skyos.ui.component.BrandActionButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -67,7 +66,7 @@ fun GuidedToolsPractice() {
             else -> intent is AiChatIntent.Agent
         }
         Column(Modifier.fillMaxWidth().verticalScroll(scroll).padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            Text(titles[step], style = MaterialTheme.typography.headlineSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(titles[step], style = MaterialTheme.typography.headlineSmall)
             Text("Übungsfeld – wird beim Beenden verworfen. Bitte keine vertraulichen Daten eingeben.",
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             val springIn = spring<Float>(dampingRatio = 0.82f, stiffness = Spring.StiffnessMediumLow)

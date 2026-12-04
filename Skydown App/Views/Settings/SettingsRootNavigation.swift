@@ -49,7 +49,7 @@ struct SettingsRootNavigation: View {
                 }
             }
             Text(explanation)
-                .font(.caption)
+                .font(.inter(.caption))
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
             }

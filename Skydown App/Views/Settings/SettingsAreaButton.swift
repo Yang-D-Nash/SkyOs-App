@@ -23,7 +23,7 @@ struct SettingsAreaButton: View {
             withAnimation(reduceMotion ? nil : .spring(response: 0.32, dampingFraction: 0.86)) { onSelect() }
         } label: {
             Text(title)
-                .font(.subheadline.weight(selected ? .semibold : .medium))
+                .font(.inter(.subheadline).weight(selected ? .semibold : .medium))
                 .lineLimit(1)
                 .minimumScaleFactor(0.85)
                 .padding(.horizontal, SettingsAreaTokens.inset)

@@ -50,11 +50,11 @@ struct AIConversationSessionStrip: View {
                 HStack(spacing: SkydownLayout.stackSpacingPill) {
                     VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingHairline) {
                         Text(title)
-                            .font(.subheadline.weight(.bold))
+                            .font(.inter(.subheadline).weight(.bold))
                             .foregroundColor(AppColors.text(for: colorScheme))
                             .lineLimit(1)
                         if !compact { Text(subtitle)
-                            .font(.caption.weight(.semibold))
+                            .font(.inter(.caption).weight(.semibold))
                             .foregroundColor(AppColors.secondaryText(for: colorScheme))
                             .lineLimit(1)
                         }

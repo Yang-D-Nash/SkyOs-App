@@ -93,7 +93,7 @@ struct TrackView: View {
                         HStack(alignment: .center, spacing: SkydownLayout.stackSpacingDense) {
                             if let artist = track.artistName, !artist.isEmpty {
                                 Text(artist.uppercased())
-                                    .font(.caption2.weight(.semibold))
+                                    .font(.inter(.caption2).weight(.semibold))
                                     .foregroundColor(AppColors.accent(for: colorScheme).opacity(0.9))
                                     .lineLimit(1)
                             }
@@ -108,7 +108,7 @@ struct TrackView: View {
                     HStack(alignment: .center, spacing: SkydownLayout.stackSpacingMicro) {
                         if let artist = track.artistName, !artist.isEmpty {
                             Text(artist.uppercased())
-                                .font(isSecondary ? .caption2.weight(.semibold) : AppTypography.listMeta)
+                                .font(isSecondary ? .inter(.caption2).weight(.semibold) : AppTypography.listMeta)
                                 .foregroundColor(AppColors.accent(for: colorScheme).opacity(isSecondary ? 0.9 : 1.0))
                                 .lineLimit(1)
                         }
@@ -307,7 +307,7 @@ private struct TrackTag: View {
     var body: some View {
         let resolvedTint = tint ?? AppColors.accent(for: colorScheme)
         Text(text)
-            .font(.caption.weight(.semibold))
+            .font(.inter(.caption).weight(.semibold))
             .padding(.horizontal, 10)
             .padding(.vertical, 6)
             .background(

@@ -32,7 +32,7 @@ struct VideoCatalogEditor: View {
         DisclosureGroup(isExpanded: $expanded.animation(reduceMotion ? nil : SkydownMotion.statusTransition)) {
             VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingCompact) {
                 Text("Lokale Zuordnung · über den Videoeditor speichern. Aufheben lässt Titel und Artistnamen stehen.")
-                    .font(.caption).foregroundStyle(AppColors.secondaryText(for: colorScheme))
+                    .font(.inter(.caption)).foregroundStyle(AppColors.secondaryText(for: colorScheme))
                 if !linkedSongs.isEmpty || !metadata.songID.isEmpty {
                     SkydownEditorChoiceField(label: AppLocalized.text("video.catalog.song_filter", fallback: "Song"),
                         selection: selectedSong, choices: songChoices, colorScheme: colorScheme)
@@ -57,7 +57,7 @@ struct VideoCatalogEditor: View {
             }.padding(.top, 8)
         } label: {
             Label(AppLocalized.text("video.catalog.organize", fallback: "Katalog-Zuordnung"), systemImage: "square.grid.2x2")
-                .font(.subheadline.weight(.semibold)).frame(minHeight: 48)
+                .font(.inter(.subheadline).weight(.semibold)).frame(minHeight: 48)
         }
         .padding(14).skydownPanelSurface(colorScheme: colorScheme, accent: SkydownAtmosphereWorld.video.palette(for: colorScheme).key,
             cornerRadius: SkydownLayout.elevatedPanelRadius, appearance: .quiet)

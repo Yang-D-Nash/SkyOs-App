@@ -34,7 +34,7 @@ struct AppNotificationCenterView: View {
                 Section(AppLocalized.text("notifications.inbox.delivery_title", fallback: "Delivery & system permission")) {
                     Text(!store.loaded ? AppLocalized.text("notifications.inbox.delivery_unknown", fallback: "Delivery availability is not loaded yet. Your choices do not enable server delivery.") : store.enabled ? "Versand freigegeben. Die Systemerlaubnis und deine Kategorien gelten zusätzlich." :
                         "Der neue Versand ist noch nicht freigegeben. Hier gespeicherte Einstellungen aktivieren keinen Serverversand.")
-                        .font(.footnote).foregroundStyle(.secondary)
+                        .font(.inter(.footnote)).foregroundStyle(.secondary)
                     Button(permission.notificationsEnabled ? "Systemeinstellungen öffnen" : "Mitteilungen erlauben") {
                         Task {
                             if permission.permissionState == .notRequested { _ = await permission.requestAuthorization() }
@@ -81,7 +81,7 @@ struct AppNotificationCenterView: View {
                             .init(id: "chats", title: "Chats"), .init(id: "orders", title: "Bestellungen"),
                             .init(id: "support", title: "Support")], colorScheme: scheme)
                     Text("\(store.items.filter { !$0.read }.count) ungelesen in \(store.items.count) geladenen Einträgen.")
-                        .font(.caption).foregroundStyle(.secondary)
+                        .font(.inter(.caption)).foregroundStyle(.secondary)
                     if store.busy {
                         SkydownStatePanel(title: store.loaded ? "Bitte kurz warten" : "Mitteilungen werden geladen",
                             message: store.loaded ? "Deine Aktion wird verarbeitet. Bitte nicht mehrfach tippen." : "Deine Einstellungen und der Verlauf werden abgerufen.",
@@ -99,9 +99,9 @@ struct AppNotificationCenterView: View {
                         HStack(alignment: .top) {
                         Button { Task { await openNotification(id: item.id) } } label: {
                             VStack(alignment: .leading, spacing: 6) {
-                                Label(item.title, systemImage: item.read ? "bell" : "bell.badge").font(.headline)
-                                Text(item.body).font(.subheadline)
-                                Text(item.createdAt, format: .dateTime.day().month().hour().minute()).font(.caption).foregroundStyle(.secondary)
+                                Label(item.title, systemImage: item.read ? "bell" : "bell.badge").font(.inter(.headline))
+                                Text(item.body).font(.inter(.subheadline))
+                                Text(item.createdAt, format: .dateTime.day().month().hour().minute()).font(.inter(.caption)).foregroundStyle(.secondary)
                             }.padding(.vertical, 6)
                         }.buttonStyle(.borderless).disabled(store.busy)
                         .contextMenu {

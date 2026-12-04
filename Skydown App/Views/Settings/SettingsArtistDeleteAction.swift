@@ -26,7 +26,7 @@ struct SettingsArtistDeleteAction: View {
                     title: AppLocalized.text("settings.artist_page.delete.action", fallback: "Remove artist page"),
                     systemImage: "trash", accent: AppColors.error(for: colorScheme), colorScheme: colorScheme,
                     role: .muted, isEnabled: !saveBusy && state.allowsEditing, isLoading: state.pending != nil,
-                    font: .subheadline.weight(.semibold), cornerRadius: SkydownLayout.denseRadius, verticalPadding: 11,
+                    font: .inter(.subheadline).weight(.semibold), cornerRadius: SkydownLayout.denseRadius, verticalPadding: 11,
                     action: {
                         guard !saveBusy, state.allowsEditing else { return }
                         SettingsKeyboard.dismiss()

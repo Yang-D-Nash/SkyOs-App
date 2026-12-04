@@ -133,7 +133,7 @@ struct ProductionLeadCaptureSheet: View {
                         colorScheme: colorScheme,
                         isEnabled: contactDraft.canSubmit && !isSubmitting,
                         isLoading: isSubmitting,
-                        font: .headline.weight(.semibold),
+                        font: .inter(.headline).weight(.semibold),
                         cornerRadius: SkydownLayout.messageBubbleRadius,
                         verticalPadding: 16,
                         action: submit
@@ -167,7 +167,7 @@ struct ProductionLeadCaptureSheet: View {
                         colorScheme: colorScheme,
                         role: .muted,
                         isEnabled: !isSubmitting,
-                        font: .caption.weight(.semibold),
+                        font: .inter(.caption).weight(.semibold),
                         cornerRadius: SkydownLayout.denseRadius,
                         verticalPadding: 8,
                         expandToFullWidth: false,

@@ -24,7 +24,7 @@ struct ProductionPackageView: View {
                             message: "SKYDOWN bestätigt Umfang, Termin und Endpreis, bevor du verbindlich annimmst.",
                             colorScheme: colorScheme, tone: .success
                         )
-                        Text(receipt.requestID).font(.caption).textSelection(.enabled)
+                        Text(receipt.requestID).font(.inter(.caption)).textSelection(.enabled)
                             .foregroundStyle(AppColors.secondaryText(for: colorScheme))
                         SkydownBrandActionButton(title: "Zur Paketübersicht", systemImage: "chevron.backward",
                                                  accent: AppColors.accent(for: colorScheme), colorScheme: colorScheme,
@@ -35,7 +35,7 @@ struct ProductionPackageView: View {
                     } else {
                         ProductionPackageHero(colorScheme: colorScheme)
                         routes
-                        Text(catalog.hinweis).font(.footnote)
+                        Text(catalog.hinweis).font(.inter(.footnote))
                         if let remote {
                             ForEach(catalog.bereiche.filter { $0.bereich == (remote ? "Auf Distanz" : "Vor Ort") },
                                     id: \.gruppe) { group in
@@ -99,11 +99,11 @@ struct ProductionPackageView: View {
             }
             Text(package.name).font(AppTypography.cardTitle).accessibilityAddTraits(.isHeader)
             HStack(alignment: .firstTextBaseline, spacing: 5) {
-                if package.ab { Text("ab").italic().font(.caption) }
-                Text(package.amount).font(AppTypography.sectionTitle)
+                if package.ab { Text("ab").italic().font(.inter(.caption)) }
+                Text(package.amount).font(AppTypography.figure)
             }
             if !package.steuer.isEmpty {
-                Text(package.steuer).font(.caption).foregroundStyle(AppColors.secondaryText(for: colorScheme))
+                Text(package.steuer).font(.inter(.caption)).foregroundStyle(AppColors.secondaryText(for: colorScheme))
             }
             VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingMicro) {
                 Text("Du bekommst").bold()
@@ -113,7 +113,7 @@ struct ProductionPackageView: View {
                 Text("Umfang").bold()
                 Text(package.umfang)
                 Text("Korrekturen: \(package.korrekturen == "–" ? "wird im konkreten Angebot festgelegt" : package.korrekturen)")
-                if !package.hinweis.isEmpty { Text(package.hinweis).font(.footnote) }
+                if !package.hinweis.isEmpty { Text(package.hinweis).font(.inter(.footnote)) }
             }.foregroundStyle(AppColors.secondaryText(for: colorScheme))
             if let select {
                 SkydownBrandActionButton(title: "Paket auswählen", accent: AppColors.accent(for: colorScheme),
@@ -151,7 +151,7 @@ struct ProductionPackageView: View {
                 }
             }
             if review {
-                Text(catalog.hinweis).font(.footnote)
+                Text(catalog.hinweis).font(.inter(.footnote))
                 SkydownBrandActionButton(title: "Unverbindlich anfragen", systemImage: "paperplane.fill",
                                          accent: AppColors.accent(for: colorScheme), colorScheme: colorScheme,
                                          isEnabled: !store.sending, isLoading: store.sending) {

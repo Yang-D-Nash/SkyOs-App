@@ -71,7 +71,7 @@ struct NativeAIMembershipSheet: View {
                 VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingCompact) {
                     SkydownToggleRow(title: "Jährliche Laufzeit", isOn: Binding(get: { selectedPeriod == .yearly }, set: { onSelectPeriod($0 ? .yearly : .monthly) }), colorScheme: colorScheme).disabled(!planActionsEnabled)
                     Text(subtitle)
-                        .font(.subheadline.weight(.semibold))
+                        .font(.inter(.subheadline).weight(.semibold))
                         .foregroundColor(AppColors.secondaryText(for: colorScheme))
                     MembershipRecoveryPanel(state: recoveryState, isBusy: isSyncing || activePurchasePlan != nil,
                         colorScheme: colorScheme, onCheck: onCheckPurchase)
@@ -110,10 +110,10 @@ struct NativeAIMembershipSheet: View {
                         colorScheme: colorScheme
                     )
                     Text("Die gewählte Laufzeit wird im Store bestätigt und verlängert sich gemäß dessen Bedingungen. Abos im ursprünglichen Store verwalten.")
-                        .font(.caption)
+                        .font(.inter(.caption))
                         .foregroundColor(AppColors.secondaryText(for: colorScheme))
                     Text("Ein Startbutton allein bestätigt noch keinen Kauf. Verbindlich sind der Store-Dialog und der anschließend geprüfte Kontostatus.")
-                        .font(.caption).foregroundStyle(.secondary)
+                        .font(.inter(.caption)).foregroundStyle(.secondary)
 
                     SkydownBrandActionButton(
                         title: actionTitle(
@@ -127,7 +127,7 @@ struct NativeAIMembershipSheet: View {
                         colorScheme: colorScheme,
                         role: .muted,
                         isEnabled: planActionsEnabled && product(for: .creator) != nil && !recoveryState.blocksPurchase,
-                        font: .subheadline.weight(.semibold),
+                        font: .inter(.subheadline).weight(.semibold),
                         cornerRadius: SkydownLayout.denseRadius,
                         verticalPadding: 11,
                         action: { onSelectPlan(.creator) }
@@ -143,7 +143,7 @@ struct NativeAIMembershipSheet: View {
                         accent: AppColors.accent(for: colorScheme),
                         colorScheme: colorScheme,
                         isEnabled: planActionsEnabled && product(for: .studio) != nil && !recoveryState.blocksPurchase,
-                        font: .subheadline.weight(.semibold),
+                        font: .inter(.subheadline).weight(.semibold),
                         cornerRadius: SkydownLayout.denseRadius,
                         verticalPadding: 11,
                         action: { onSelectPlan(.studio) }
@@ -156,7 +156,7 @@ struct NativeAIMembershipSheet: View {
                             colorScheme: colorScheme,
                             role: .muted,
                             isEnabled: !isSyncing && activePurchasePlan == nil,
-                            font: .caption.weight(.semibold),
+                            font: .inter(.caption).weight(.semibold),
                             cornerRadius: SkydownLayout.denseRadius,
                             verticalPadding: 8,
                             expandToFullWidth: true,
@@ -168,7 +168,7 @@ struct NativeAIMembershipSheet: View {
                             colorScheme: colorScheme,
                             role: .muted,
                             isEnabled: !isSyncing && activePurchasePlan == nil,
-                            font: .caption.weight(.semibold),
+                            font: .inter(.caption).weight(.semibold),
                             cornerRadius: SkydownLayout.denseRadius,
                             verticalPadding: 8,
                             expandToFullWidth: true,
@@ -191,7 +191,7 @@ struct NativeAIMembershipSheet: View {
                         accent: closeAccent ?? AppColors.accent(for: colorScheme),
                         colorScheme: colorScheme,
                         role: .muted,
-                        font: .subheadline.weight(.semibold),
+                        font: .inter(.subheadline).weight(.semibold),
                         cornerRadius: SkydownLayout.denseRadius,
                         verticalPadding: 8,
                         expandToFullWidth: false,

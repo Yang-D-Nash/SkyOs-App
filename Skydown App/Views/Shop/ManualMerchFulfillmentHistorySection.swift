@@ -17,25 +17,25 @@ struct ManualMerchFulfillmentHistorySection: View {
                         message: "Vorhandene Einträge bleiben sichtbar. Es wird keine Bestellung verändert.",
                         colorScheme: scheme, isLoading: true)
                 }
-                if let message = message { Text(message).font(.caption).foregroundStyle(.secondary) }
+                if let message = message { Text(message).font(.inter(.caption)).foregroundStyle(.secondary) }
                 if entries.isEmpty && !isLoading && message == nil {
                     Text("Noch keine dokumentierte Bearbeitung.").foregroundStyle(.secondary)
                 }
                 ForEach(entries) { entry in
                     VStack(alignment: .leading, spacing: 4) {
-                        Text("Revision \(entry.revision) · \(historyStatus(entry.status))").font(.subheadline)
+                        Text("Revision \(entry.revision) · \(historyStatus(entry.status))").font(.inter(.subheadline))
                         if let date = entry.date {
-                            Text(date, format: .dateTime.day().month().year().hour().minute()).font(.caption)
-                        } else { Text("Zeitpunkt unbekannt").font(.caption) }
-                        Text("Bearbeiter-ID: \(entry.actor)").font(.caption2).textSelection(.enabled)
-                        if !entry.reference.isEmpty { Text("PODpartner: \(entry.reference)").font(.caption).textSelection(.enabled) }
-                        if !entry.tracking.isEmpty { Text("Sendung: \(entry.tracking)").font(.caption).textSelection(.enabled) }
+                            Text(date, format: .dateTime.day().month().year().hour().minute()).font(.inter(.caption))
+                        } else { Text("Zeitpunkt unbekannt").font(.inter(.caption)) }
+                        Text("Bearbeiter-ID: \(entry.actor)").font(.inter(.caption2)).textSelection(.enabled)
+                        if !entry.reference.isEmpty { Text("PODpartner: \(entry.reference)").font(.inter(.caption)).textSelection(.enabled) }
+                        if !entry.tracking.isEmpty { Text("Sendung: \(entry.tracking)").font(.inter(.caption)).textSelection(.enabled) }
                     }
                 }
                 Button("Historie aktualisieren", action: onRefresh)
                     .disabled(isLoading)
                 Text("Dokumentiert Eingaben in der App, nicht die tatsächliche Ausführung beim Lieferanten. Änderungen im gleichen Status bleiben ebenfalls nachvollziehbar.")
-                    .font(.caption).foregroundStyle(.secondary)
+                    .font(.inter(.caption)).foregroundStyle(.secondary)
                 }
             }
     }

@@ -129,12 +129,8 @@ fun SkydownWorldHeroStage(
                 Text(
                     text = title,
                     style = SkydownSectionTitleTextStyle.copy(
-                        fontFamily = androidx.compose.ui.text.font.FontFamily(androidx.compose.ui.text.font.Font(
-                            com.nash.skyos.R.font.sky_bodoni_display_bold, FontWeight.Bold)),
-                        fontWeight = FontWeight.Bold,
                         fontSize = SkydownCinemaTokens.heroTitleSize.sp,
-                        lineHeight = (SkydownCinemaTokens.heroTitleSize * 1.04f).sp,
-                        letterSpacing = (-SkydownCinemaTokens.heroTitleSize * 0.01f).sp,
+                        lineHeight = (SkydownCinemaTokens.heroTitleSize * 1.12f).sp,
                     ),
                     color = colorScheme.onSurface,
                     modifier = Modifier.semantics { heading() },

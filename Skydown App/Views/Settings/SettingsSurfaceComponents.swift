@@ -95,7 +95,7 @@ struct AppearanceChoiceCard: View {
         Button(action: onTap) {
             HStack(spacing: SkydownLayout.stackSpacingCompact) {
                 Text(title)
-                    .font(.body.weight(isSelected ? .semibold : .regular))
+                    .font(.inter(.body).weight(isSelected ? .semibold : .regular))
                     .foregroundStyle(AppColors.text(for: colorScheme))
                     .lineLimit(1)
                 Spacer(minLength: 0)

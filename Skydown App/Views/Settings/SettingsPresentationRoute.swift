@@ -30,6 +30,7 @@ enum SettingsPresentedSheet: Identifiable, Equatable {
     case subscriptionTerms
     case aiUsageNotice
     case imprintInfo
+    case openSourceLicenses
     case supportRequest
     case adminWorkspace(SettingsAdminWorkspaceSection)
     case editableImage(SettingsEditableImageTarget)
@@ -58,6 +59,8 @@ enum SettingsPresentedSheet: Identifiable, Equatable {
             return "aiUsageNotice"
         case .imprintInfo:
             return "imprintInfo"
+        case .openSourceLicenses:
+            return "openSourceLicenses"
         case .supportRequest:
             return "supportRequest"
         case .adminWorkspace(let section):

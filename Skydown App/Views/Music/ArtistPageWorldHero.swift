@@ -42,22 +42,22 @@ struct ArtistPageWorldHero: View {
                         // Name nie mitten im Wort umbrechen („JANN / O“): größte Bodoni-Stufe, die in eine Zeile passt.
                         ViewThatFits(in: .horizontal) {
                             ForEach(ArtistHeroNameSizes.steps, id: \.self) { size in
-                                Text(artistName).font(AppTypography.cinemaEntryTitle(size: size))
+                                Text(artistName).font(AppTypography.cinemaEntryTitle(size: size)).skydownLineHeight(.display)
                                     .lineLimit(1).fixedSize(horizontal: true, vertical: false)
                             }
-                            Text(artistName).font(AppTypography.cinemaEntryTitle(size: ArtistHeroNameSizes.steps.last ?? 32))
+                            Text(artistName).font(AppTypography.cinemaEntryTitle(size: ArtistHeroNameSizes.steps.last ?? 32)).skydownLineHeight(.display)
                         }
                         .foregroundStyle(AppColors.text(for: colorScheme))
                         .accessibilityAddTraits(.isHeader)
                     } else {
                         Text(artistName)
-                            .font(AppTypography.cinemaEditorialTitle)
+                            .font(AppTypography.cinemaEditorialTitle).skydownLineHeight(.display)
                             .foregroundStyle(AppColors.text(for: colorScheme))
                             .accessibilityAddTraits(.isHeader)
                     }
 
                     if !tagline.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                        Text(tagline).font(.subheadline.weight(.semibold))
+                        Text(tagline).font(.inter(.subheadline).weight(.semibold))
                             .foregroundStyle(AppColors.secondaryText(for: colorScheme))
                     }
 
@@ -152,7 +152,7 @@ private struct ArtistPageAvatar: View {
 
     private var fallbackLabel: some View {
         Text(String(fallbackText.prefix(1)).uppercased())
-            .font(.system(size: size * 0.34, weight: .black, design: .rounded))
+            .font(.inter(fixedSize: size * 0.34, weight: .semibold))
             .foregroundStyle(AppColors.accent(for: colorScheme))
     }
 }

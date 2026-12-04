@@ -66,7 +66,7 @@ struct MerchandiseItemView: View {
                 badgeStrip
 
                 Text(item.name)
-                    .font(usesPoster ? AppTypography.cinemaEntryTitle(size: 28) : AppTypography.listTitle)
+                    .font(usesPoster ? AppTypography.contentTitle : AppTypography.listTitle)
                     .foregroundColor(AppColors.text(for: colorScheme))
                     .fixedSize(horizontal: false, vertical: true)
 
@@ -115,7 +115,7 @@ struct MerchandiseItemView: View {
                             accent: AppColors.accent(for: colorScheme),
                             colorScheme: colorScheme,
                             role: .muted,
-                            font: .subheadline.weight(.semibold),
+                            font: .inter(.subheadline).weight(.semibold),
                             cornerRadius: SkydownLayout.denseRadius,
                             verticalPadding: 8,
                             expandToFullWidth: false,
@@ -346,14 +346,14 @@ private struct MerchandiseFullscreenGalleryView: View {
         .safeAreaInset(edge: .bottom, spacing: SkydownLayout.stackSpacingNone) {
             HStack {
                 Text(itemName)
-                    .font(.subheadline.weight(.semibold))
+                    .font(.inter(.subheadline).weight(.semibold))
                     .foregroundColor(.white)
                     .lineLimit(1)
 
                 Spacer()
 
                 Text("\(selectedImageIndex + 1) von \(max(imageURLs.count, 1))")
-                    .font(.subheadline)
+                    .font(.inter(.subheadline))
                     .foregroundColor(.white.opacity(0.76))
             }
             .padding(.horizontal, 20)

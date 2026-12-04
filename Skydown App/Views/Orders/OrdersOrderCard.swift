@@ -172,7 +172,7 @@ struct OrdersOrderCard: View {
                     if order.subtotalAmount != nil || order.shippingAmount != nil || order.taxAmount != nil || order.totalAmount != nil {
                         VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingDense) {
                             Text(AppLocalized.text("orders.meta.order_summary", fallback: "Order total"))
-                                .font(.caption.weight(.semibold))
+                                .font(.inter(.caption).weight(.semibold))
                                 .foregroundColor(AppColors.secondaryText(for: colorScheme))
 
                             if let subtotalAmount = order.subtotalAmount {
@@ -273,7 +273,7 @@ struct OrdersOrderCard: View {
             }
             if canManageOrders {
                 Text(AppLocalized.text("orders.admin.protected_flow", fallback: "Payment is verified by the server. Manage fulfillment through the documented workflow; orders cannot be deleted here."))
-                    .font(.caption).foregroundStyle(.secondary)
+                    .font(.inter(.caption)).foregroundStyle(.secondary)
             }
         }
         .padding(16).skydownPanelSurface(colorScheme: colorScheme, appearance: .quiet)

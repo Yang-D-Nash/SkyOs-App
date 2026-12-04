@@ -55,23 +55,23 @@ struct FounderBriefingResultSheet: View {
         NavigationStack {
             VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingCompact) {
                 Text(presentation.title)
-                    .font(.headline.weight(.semibold))
+                    .font(.inter(.headline).weight(.semibold))
                     .foregroundColor(AppColors.text(for: colorScheme))
                 Text(
                     presentation.mode == .privateBriefing ?
                     AppLocalized.text("home.owner.founder.caption_private", fallback: "Confidential — your daily signal") :
                     AppLocalized.text("home.owner.founder.caption_group", fallback: "Ready to share with your team")
                 )
-                .font(.caption)
+                .font(.inter(.caption))
                 .foregroundColor(AppColors.secondaryText(for: colorScheme))
                 if let meta = presentation.metaLine, !meta.isEmpty {
                     Text(meta)
-                        .font(.caption2)
+                        .font(.inter(.caption2))
                         .foregroundColor(AppColors.secondaryText(for: colorScheme).opacity(0.9))
                 }
                 Text(AppLocalized.text("home.owner.founder.snapshot_notice",
                     fallback: "Snapshot, not a live report. Source data may be older; changes after creation are not included."))
-                    .font(.caption)
+                    .font(.inter(.caption))
                     .foregroundColor(AppColors.secondaryText(for: colorScheme))
 
                 ScrollView {
@@ -93,7 +93,7 @@ struct FounderBriefingResultSheet: View {
                         title: "WhatsApp",
                         accent: AppColors.accent(for: colorScheme),
                         colorScheme: colorScheme,
-                        font: .caption.weight(.semibold),
+                        font: .inter(.caption).weight(.semibold),
                         cornerRadius: SkydownLayout.compactRadius,
                         verticalPadding: 8,
                         action: { requestExport(.whatsApp) }
@@ -106,7 +106,7 @@ struct FounderBriefingResultSheet: View {
                         accent: AppColors.accent(for: colorScheme),
                         colorScheme: colorScheme,
                         role: .muted,
-                        font: .caption.weight(.semibold),
+                        font: .inter(.caption).weight(.semibold),
                         cornerRadius: SkydownLayout.compactRadius,
                         verticalPadding: 8,
                         action: { requestExport(.copy) }
@@ -117,7 +117,7 @@ struct FounderBriefingResultSheet: View {
                         accent: AppColors.accent(for: colorScheme),
                         colorScheme: colorScheme,
                         role: .muted,
-                        font: .caption.weight(.semibold),
+                        font: .inter(.caption).weight(.semibold),
                         cornerRadius: SkydownLayout.compactRadius,
                         verticalPadding: 8,
                         action: { requestExport(.share) }
@@ -151,7 +151,7 @@ struct FounderBriefingResultSheet: View {
                         accent: AppColors.accent(for: colorScheme),
                         colorScheme: colorScheme,
                         role: .muted,
-                        font: .subheadline.weight(.semibold),
+                        font: .inter(.subheadline).weight(.semibold),
                         cornerRadius: SkydownLayout.denseRadius,
                         verticalPadding: 8,
                         expandToFullWidth: false,
@@ -234,13 +234,13 @@ struct FounderBriefingReadableBody: View {
                 switch line.kind {
                 case .title:
                     Text(line.text)
-                        .font(AppTypography.sectionTitle)
+                        .font(AppTypography.sectionTitle).skydownLineHeight(.display)
                         .accessibilityAddTraits(.isHeader)
                         .foregroundColor(AppColors.text(for: colorScheme))
                         .frame(maxWidth: .infinity, alignment: .leading)
                 case .heading:
                     Text(line.text)
-                        .font(.headline.weight(.semibold))
+                        .font(.inter(.headline).weight(.semibold))
                         .accessibilityAddTraits(.isHeader)
                         .foregroundColor(AppColors.accent(for: colorScheme))
                         .padding(.top, 6)
@@ -248,16 +248,16 @@ struct FounderBriefingReadableBody: View {
                 case .bullet:
                     HStack(alignment: .top, spacing: 8) {
                         Text("-")
-                            .font(.footnote.weight(.semibold))
+                            .font(.inter(.footnote).weight(.semibold))
                             .foregroundColor(AppColors.accent(for: colorScheme))
                         Text(line.text)
-                            .font(.body)
+                            .font(.inter(.body))
                             .foregroundColor(AppColors.text(for: colorScheme).opacity(0.9))
                             .frame(maxWidth: .infinity, alignment: .leading)
                     }
                 case .numbered:
                     Text(line.text)
-                        .font(.body.weight(.semibold))
+                        .font(.inter(.body).weight(.semibold))
                         .foregroundColor(AppColors.text(for: colorScheme))
                         .frame(maxWidth: .infinity, alignment: .leading)
                 case .divider:
@@ -267,7 +267,7 @@ struct FounderBriefingReadableBody: View {
                         .padding(.vertical, 4)
                 case .body:
                     Text(line.text)
-                        .font(.body)
+                        .font(.inter(.body))
                         .foregroundColor(AppColors.text(for: colorScheme).opacity(0.88))
                         .frame(maxWidth: .infinity, alignment: .leading)
                 case .spacer:

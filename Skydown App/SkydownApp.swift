@@ -44,6 +44,8 @@ struct SkydownApp: App {
     var body: some Scene {
         WindowGroup {
             SkydownLaunchShell()
+                // Inter is the default face for every text without an explicit style (fields, buttons, lists).
+                .font(.inter(.body))
                 .modifier(NotificationPresentation())
                 .environmentObject(services)
                 .environmentObject(services.musicPreviewSession)
@@ -151,9 +153,9 @@ private struct ConnectivityStatusBanner: View {
                 .font(.headline)
             VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingHairline) {
                 Text(title)
-                    .font(.caption.bold())
+                    .font(.inter(.caption).bold())
                 Text(message)
-                    .font(.caption2)
+                    .font(.inter(.caption2))
                     .lineLimit(2)
             }
             Spacer(minLength: 0)

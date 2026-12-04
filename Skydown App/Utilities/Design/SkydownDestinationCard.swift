@@ -29,7 +29,7 @@ struct SkydownDestinationCard: View {
                         .foregroundStyle(tokens.foreground)
                         .fixedSize(horizontal: false, vertical: true)
                     if let subtitle, !subtitle.isEmpty {
-                        Text(subtitle).font(.subheadline)
+                        Text(subtitle).font(.inter(.subheadline))
                             .foregroundStyle(tokens.supportingText)
                             .fixedSize(horizontal: false, vertical: true)
                     }

@@ -108,7 +108,7 @@ struct AIView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
                     Text(AppLocalized.text("ai.workspace.usage_details", fallback: "Tarif & Nutzung"))
-                        .font(.title2.weight(.semibold)).accessibilityAddTraits(.isHeader)
+                        .font(.inter(.title2).weight(.semibold)).accessibilityAddTraits(.isHeader)
                     if usageSheetSessionIdentity == authManager.currentSessionIdentity, let usage = currentRevenueUsage {
                         AIRevenueUsageCard(usage: usage, colorScheme: colorScheme)
                     }
@@ -443,7 +443,7 @@ struct AIView: View {
                                         proxy.scrollTo("chat-end", anchor: .bottom)
                                     } label: {
                                         Label(AppLocalized.text("ai.chat.latest", fallback: "Latest message"), systemImage: "arrow.down")
-                                            .font(.subheadline.weight(.semibold))
+                                            .font(.inter(.subheadline).weight(.semibold))
                                             .padding(12).skydownGlass(in: Capsule())
                                     }
                                     .padding()
@@ -615,7 +615,7 @@ private struct AIWelcomePanel: View {
                 ForEach(starters) { starter in
                     Button { onSelect(AppLocalized.text(starter.promptKey, fallback: starter.prompt)) } label: {
                         Label(AppLocalized.text(starter.key, fallback: starter.fallback), systemImage: starter.icon)
-                            .font(.footnote.weight(.medium)).lineLimit(1)
+                            .font(.inter(.footnote).weight(.medium)).lineLimit(1)
                             .foregroundStyle(AppColors.text(for: colorScheme))
                             .padding(.horizontal, 12).frame(minHeight: SkydownLayout.minimumTouchTarget)
                             .background(AppColors.secondaryBackground(for: colorScheme).opacity(0.6), in: Capsule())
@@ -645,7 +645,7 @@ private struct AIWelcomePanel: View {
         Button(action: action) {
             HStack(spacing: SkydownLayout.stackSpacingPill) {
                 Image(systemName: icon).foregroundStyle(AppColors.accentMystic(for: colorScheme)).frame(width: 24)
-                Text(title).font(.body).foregroundStyle(AppColors.text(for: colorScheme))
+                Text(title).font(.inter(.body)).foregroundStyle(AppColors.text(for: colorScheme))
                 Spacer(minLength: 0)
                 Image(systemName: "chevron.right").font(.footnote.weight(.semibold))
                     .foregroundStyle(AppColors.secondaryText(for: colorScheme))
@@ -715,7 +715,7 @@ private struct AIQuotaExceptionNotice: View {
     var body: some View {
         if !lines.isEmpty {
             Text(lines.joined(separator: "\n"))
-                .font(.caption).foregroundStyle(AppColors.text(for: colorScheme))
+                .font(.inter(.caption)).foregroundStyle(AppColors.text(for: colorScheme))
                 .fixedSize(horizontal: false, vertical: true).textSelection(.enabled)
                 .frame(maxWidth: .infinity, alignment: .leading).padding(10)
                 .background(AppColors.accent(for: colorScheme).opacity(0.08), in: RoundedRectangle(cornerRadius: 12))
@@ -737,11 +737,11 @@ private struct AIRevenueUsageCard: View {
         VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingMicro) {
             HStack {
                 Text("\(AppLocalized.text("ai.membership.current_plan", fallback: "Plan")): \(usage.planTitle)")
-                    .font(.caption.weight(.bold))
+                    .font(.inter(.caption).weight(.bold))
                     .foregroundColor(AppColors.accentMystic(for: colorScheme))
                 Spacer()
                 Text("\(usage.remaining)/\(usage.limit) \(AppLocalized.text("ai.membership.available", fallback: "available"))")
-                    .font(.caption2.weight(.bold))
+                    .font(.inter(.caption2).weight(.bold))
                     .foregroundColor(AppColors.secondaryText(for: colorScheme))
             }
 
@@ -757,7 +757,7 @@ private struct AIRevenueUsageCard: View {
                         ? AppLocalized.text("ai.usage.warning.critical", fallback: "Quota is almost used up.")
                         : AppLocalized.text("ai.usage.warning.high", fallback: "Usage is approaching the limit.")
                 )
-                    .font(.caption.weight(.semibold))
+                    .font(.inter(.caption).weight(.semibold))
                     .foregroundColor(AppColors.secondaryText(for: colorScheme))
             }
 
@@ -775,13 +775,13 @@ private struct AIRevenueUsageCard: View {
 
             if !usage.suggestedUpgrade.isEmpty {
                 Text("\(AppLocalized.text("ai.membership.upgrade_hint", fallback: "Upgrade hint")): \(usage.suggestedUpgrade.uppercased())")
-                    .font(.caption2.weight(.bold))
+                    .font(.inter(.caption2).weight(.bold))
                     .foregroundColor(AppColors.accent(for: colorScheme))
             }
 
             if !usage.resetHint.isEmpty {
                 Text(usage.resetHint)
-                    .font(.caption2)
+                    .font(.inter(.caption2))
                     .foregroundColor(AppColors.secondaryText(for: colorScheme))
             }
         }
@@ -802,7 +802,7 @@ private struct AIStatusChip: View {
 
     var body: some View {
         Text(text)
-            .font(.caption2.weight(.black))
+            .font(.inter(.caption2).weight(.black))
             .foregroundColor(accent)
             .fixedSize(horizontal: false, vertical: true)
             .multilineTextAlignment(.center)
@@ -847,10 +847,10 @@ private struct AIQuickPromptCard: View {
                     )
                     VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingHairline) {
                         Text(AppLocalized.text("ai.quick_prompts.title", fallback: "Prompts"))
-                            .font(.subheadline.weight(.bold))
+                            .font(.inter(.subheadline).weight(.bold))
                             .foregroundColor(AppColors.text(for: colorScheme))
                         Text(AppLocalized.text("ai.quick_prompts.hint", fallback: "Quick to dive in."))
-                            .font(.caption)
+                            .font(.inter(.caption))
                             .foregroundColor(AppColors.secondaryText(for: colorScheme))
                     }
                 }
@@ -892,10 +892,10 @@ private struct AIVisualPromptCard: View {
                     )
                     VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingHairline) {
                         Text(AppLocalized.text("ai.visual_prompts.title", fallback: "Visuals"))
-                            .font(.subheadline.weight(.bold))
+                            .font(.inter(.subheadline).weight(.bold))
                             .foregroundColor(AppColors.text(for: colorScheme))
                         Text(AppLocalized.text("ai.visual_prompts.hint", fallback: "One prompt is enough."))
-                            .font(.caption)
+                            .font(.inter(.caption))
                             .foregroundColor(AppColors.secondaryText(for: colorScheme))
                     }
                 }
@@ -1014,7 +1014,7 @@ private struct AIMessageBubble: View {
                                 accent: AppColors.accentMystic(for: colorScheme),
                                 colorScheme: colorScheme,
                                 role: .muted,
-                                font: .caption.weight(.semibold),
+                                font: .inter(.caption).weight(.semibold),
                                 cornerRadius: SkydownLayout.tightRadius,
                                 verticalPadding: 8,
                                 expandToFullWidth: false,
@@ -1070,7 +1070,7 @@ private struct AIMessageBubble: View {
             accent: AppColors.accent(for: colorScheme),
             colorScheme: colorScheme,
             role: .muted,
-            font: .caption.weight(.semibold),
+            font: .inter(.caption).weight(.semibold),
             cornerRadius: SkydownLayout.tightRadius,
             verticalPadding: 8,
             expandToFullWidth: false,
@@ -1129,7 +1129,7 @@ private struct AIGeneratedVisualViewer: View {
             VStack(spacing: 0) {
                 HStack(spacing: SkydownLayout.stackSpacingComfortable) {
                     Text(AppLocalized.text("ai.visual.fullscreen.title", fallback: "Generated visual"))
-                        .font(.headline.weight(.bold))
+                        .font(.inter(.headline).weight(.bold))
                         .foregroundColor(.white)
                         .fixedSize(horizontal: false, vertical: true)
 
@@ -1156,7 +1156,7 @@ private struct AIGeneratedVisualViewer: View {
                     accent: .white,
                     colorScheme: colorScheme,
                     role: .muted,
-                    font: .subheadline.weight(.semibold),
+                    font: .inter(.subheadline).weight(.semibold),
                     cornerRadius: SkydownLayout.tightRadius,
                     verticalPadding: 10,
                     expandToFullWidth: false,
@@ -1332,12 +1332,12 @@ private struct AIInlineNotice: View {
 
                     VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingHairline) {
                         Text(style.title)
-                            .font(.caption2.weight(.black))
+                            .font(.inter(.caption2).weight(.black))
                             .foregroundColor(style.color)
                             .lineLimit(1)
 
                         Text(message)
-                            .font(.caption.weight(.semibold))
+                            .font(.inter(.caption).weight(.semibold))
                             .foregroundColor(AppColors.text(for: colorScheme))
                             .lineLimit(2)
                             .fixedSize(horizontal: false, vertical: true)
@@ -1431,7 +1431,7 @@ private struct AIPromptComposerSheet: View {
     private var aiSettingsDropdownRows: some View {
         HStack(alignment: .center) {
             Text(AppLocalized.text("ai.composer.format", fallback: "Format"))
-                .font(.subheadline)
+                .font(.inter(.subheadline))
                 .foregroundColor(AppColors.secondaryText(for: colorScheme))
             Spacer(minLength: 12)
             Picker(AppLocalized.text("ai.composer.format", fallback: "Format"), selection: $composerMode) {
@@ -1453,7 +1453,7 @@ private struct AIPromptComposerSheet: View {
                 .padding(.leading, 8)
             HStack(alignment: .center) {
                 Text(AppLocalized.text("ai.composer.tone", fallback: "Tone"))
-                    .font(.subheadline)
+                    .font(.inter(.subheadline))
                     .foregroundColor(AppColors.secondaryText(for: colorScheme))
                 Spacer(minLength: 12)
                 Picker(AppLocalized.text("ai.composer.tone", fallback: "Tone"), selection: $textMode) {
@@ -1476,7 +1476,7 @@ private struct AIPromptComposerSheet: View {
         VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingTick) {
             HStack(alignment: .center) {
                 Text(AppLocalized.text("ai.level.picker.title", fallback: "Tiefe"))
-                    .font(.subheadline)
+                    .font(.inter(.subheadline))
                     .foregroundColor(AppColors.secondaryText(for: colorScheme))
                 Spacer(minLength: 12)
                 Picker(AppLocalized.text("ai.composer.picker.depth", fallback: "Depth"), selection: $selectedLevel) {
@@ -1490,7 +1490,7 @@ private struct AIPromptComposerSheet: View {
                 .disabled(interactionPhase.isBusy)
             }
             Text(selectedLevel.subtitle)
-                .font(.subheadline)
+                .font(.inter(.subheadline))
                 .foregroundColor(AppColors.secondaryText(for: colorScheme))
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -1528,7 +1528,7 @@ private struct AIPromptComposerSheet: View {
                             if !trimmedDraft.isEmpty && !interactionPhase.isBusy { onSend() }
                         }
                         .disabled(interactionPhase.isBusy)
-                        .font(.body)
+                        .font(.inter(.body))
                         .foregroundColor(AppColors.text(for: colorScheme))
                         .accessibilityIdentifier("ai.prompt.draft")
                     }

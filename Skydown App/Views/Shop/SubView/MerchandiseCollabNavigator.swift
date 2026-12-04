@@ -184,7 +184,7 @@ struct MerchandiseCollabSidebar: View {
                 }
                 Spacer(minLength: 0)
                 Text(AppLocalized.text("shop.map.tag", fallback: "MAP"))
-                    .font(.caption2.weight(.bold))
+                    .font(.inter(.caption2).weight(.bold))
                     .foregroundColor(AppColors.accentHighlight(for: colorScheme))
                     .padding(.horizontal, 7)
                     .padding(.vertical, 4)
@@ -230,7 +230,7 @@ struct MerchandiseCollabQuickGrid: View {
                 }
                 Spacer(minLength: 0)
                 Text(AppLocalized.text("shop.quick.tag", fallback: "LIST"))
-                    .font(.caption2.weight(.bold))
+                    .font(.inter(.caption2).weight(.bold))
                     .foregroundColor(AppColors.accentHighlight(for: colorScheme))
                     .padding(.horizontal, 7)
                     .padding(.vertical, 4)
@@ -392,7 +392,7 @@ struct MerchandiseCollabSelectionCard: View {
                 }
                 Spacer(minLength: 0)
                 Text(laneLabel)
-                    .font(.caption2.weight(.bold))
+                    .font(.inter(.caption2).weight(.bold))
                     .foregroundColor(AppColors.accentHighlight(for: colorScheme))
                     .padding(.horizontal, 7)
                     .padding(.vertical, 4)

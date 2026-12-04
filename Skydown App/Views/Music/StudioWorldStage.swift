@@ -23,7 +23,7 @@ struct StudioWorldStage: View {
                     .foregroundStyle(AppColors.secondaryText(for: colorScheme))
             }
             Spacer(minLength: hasPhotograph ? (typeSize.isAccessibilitySize ? 36 : 88) : 0)
-            Text(title).font(AppTypography.cinemaEditorialTitle)
+            Text(title).font(AppTypography.cinemaEditorialTitle).skydownLineHeight(.display)
                 .foregroundStyle(AppColors.text(for: colorScheme)).accessibilityAddTraits(.isHeader)
             if !tagline.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                 Text(tagline).font(AppTypography.heroSubtitle)

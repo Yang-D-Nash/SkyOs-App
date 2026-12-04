@@ -38,7 +38,7 @@ struct PremiumPromptSectionHeader: View {
                 .foregroundColor(accent.opacity(0.95))
             if let footnote, !footnote.isEmpty {
                 Text(footnote)
-                    .font(.caption)
+                    .font(.inter(.caption))
                     .foregroundColor(AppColors.secondaryText(for: colorScheme))
             }
         }
@@ -86,7 +86,7 @@ struct PremiumPromptPrimaryButton: View {
             colorScheme: colorScheme,
             isEnabled: isEnabled,
             isLoading: isLoading,
-            font: .subheadline.weight(.semibold),
+            font: .inter(.subheadline).weight(.semibold),
             cornerRadius: SkydownLayout.buttonCornerRadius + 2,
             verticalPadding: 12,
             action: action

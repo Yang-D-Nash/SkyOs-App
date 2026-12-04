@@ -13,7 +13,7 @@ struct AIHistoryLoadingControls: View {
             if !thread {
                 if history.isCached {
                     Text(AppLocalized.text("ai.history.cached", fallback: "Showing local history. More pages need a connection."))
-                        .font(.caption)
+                        .font(.inter(.caption))
                         .foregroundStyle(AppColors.secondaryText(for: colorScheme))
                 }
             }
@@ -36,7 +36,7 @@ struct AIHistoryLoadingControls: View {
                     else { Task { await history.retry() } }
                 } label: {
                     Label(AppLocalized.text("ai.history.retry", fallback: "Try again"), systemImage: "arrow.clockwise")
-                        .font(.subheadline.weight(.semibold))
+                        .font(.inter(.subheadline).weight(.semibold))
                         .frame(minHeight: SkydownLayout.minimumTouchTarget)
                 }.disabled(isBusy)
             } else if thread ? history.canLoadOlderMessages : history.canLoadMore {
@@ -49,7 +49,7 @@ struct AIHistoryLoadingControls: View {
                     Label(AppLocalized.text(thread ? "ai.history.older_messages" : "ai.history.more_chats",
                                             fallback: thread ? "Load older messages" : "Load more history"),
                           systemImage: "clock.arrow.circlepath")
-                        .font(.subheadline.weight(.semibold))
+                        .font(.inter(.subheadline).weight(.semibold))
                 }
                 .frame(minHeight: SkydownLayout.minimumTouchTarget)
                 .disabled(isBusy)

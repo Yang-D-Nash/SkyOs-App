@@ -72,7 +72,7 @@ struct YouTubeResumePlayer: View {
                 if mediaIsVisible && onLoadError == nil {
                     if let loadError {
                         VStack(spacing: 8) {
-                            Text(loadError).font(.caption).multilineTextAlignment(.center)
+                            Text(loadError).font(.inter(.caption)).multilineTextAlignment(.center)
                             Button(AppLocalized.text("videohub.youtube.reload", fallback: "Player neu laden")) {
                                 commands.finish {
                                     guard attempt == expectedAttempt, session.accountRevision == expectedAccount else { return }

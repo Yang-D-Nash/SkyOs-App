@@ -128,11 +128,11 @@ struct HomeArtistSocialLinksRow: View {
                     VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingTick) {
                         if entry.id == "yang-d-nash" {
                             Text(entry.title)
-                                .font(.subheadline.weight(.semibold))
+                                .font(.inter(.subheadline).weight(.semibold))
                                 .foregroundColor(AppColors.text(for: colorScheme))
                             if let subtitle = entry.subtitle {
                                 Text(subtitle)
-                                    .font(.caption)
+                                    .font(.inter(.caption))
                                     .foregroundColor(AppColors.secondaryText(for: colorScheme))
                             }
 

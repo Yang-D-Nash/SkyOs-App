@@ -390,6 +390,7 @@ fun SettingsScreen(
     var profileBioDraft by rememberSaveable { mutableStateOf("") }
     var profileInstagramHandleDraft by rememberSaveable { mutableStateOf("") }
     var profileAiAccessEnabledDraft by rememberSaveable { mutableStateOf(true) }
+    val showOpenSourceLicenses = rememberSaveable { mutableStateOf(false) }
     val activeLegalDocument = rememberSaveable {
         mutableStateOf<SettingsLegalDocumentType?>(null)
     }
@@ -4774,6 +4775,16 @@ fun SettingsScreen(
                                 .padding(top = 10.dp),
                             filled = false,
                         )
+                        BrandActionButton(
+                            text = stringResource(R.string.settings_open_source_licenses),
+                            onClick = { showOpenSourceLicenses.value = true },
+                            accent = MaterialTheme.colorScheme.skydownAccent(),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(top = 10.dp)
+                                .testTag("settings.legal.open_source_licenses"),
+                            filled = false,
+                        )
                         Text(
                             text = uiState.legalContentSettings.resolvedSupportEmail,
                             modifier = Modifier.padding(top = 12.dp),
@@ -5022,6 +5033,10 @@ fun SettingsScreen(
                 )
             }
         }
+    }
+
+    if (showOpenSourceLicenses.value) {
+        com.nash.skyos.ui.component.OpenSourceLicensesSheet(onDismiss = { showOpenSourceLicenses.value = false })
     }
 
     activeLegalDocument.value?.let { documentType ->

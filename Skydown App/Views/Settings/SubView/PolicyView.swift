@@ -39,7 +39,7 @@ struct PolicyView: View {
                                 lastUpdated
                             )
                         )
-                        .font(.subheadline.weight(.semibold))
+                        .font(.inter(.subheadline).weight(.semibold))
                         .foregroundStyle(AppColors.secondaryText(for: colorScheme))
                         .frame(maxWidth: .infinity, alignment: .leading)
                     }
@@ -84,10 +84,10 @@ struct PolicyView: View {
                     if let supportEmail, !supportEmail.isEmpty {
                         VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingDense) {
                             Text(AppLocalized.text("legal.ui.contact_header", fallback: "Contact"))
-                                .font(.subheadline.weight(.semibold))
+                                .font(.inter(.subheadline).weight(.semibold))
                                 .foregroundStyle(AppColors.text(for: colorScheme))
                             Text(supportEmail)
-                                .font(.subheadline)
+                                .font(.inter(.subheadline))
                                 .textSelection(.enabled)
                                 .foregroundStyle(AppColors.accent(for: colorScheme))
                         }
@@ -106,7 +106,7 @@ struct PolicyView: View {
                         accent: AppColors.accent(for: colorScheme),
                         colorScheme: colorScheme,
                         role: .muted,
-                        font: .subheadline.weight(.semibold),
+                        font: .inter(.subheadline).weight(.semibold),
                         cornerRadius: SkydownLayout.denseRadius,
                         verticalPadding: 8,
                         expandToFullWidth: false,

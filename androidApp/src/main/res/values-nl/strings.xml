@@ -106,6 +106,11 @@
     <string name="settings_legal_subscription">Subscription terms</string>
     <string name="settings_legal_ai_usage">AI usage notice</string>
     <string name="settings_legal_imprint">Imprint / company info</string>
+    <string name="settings_open_source_licenses">Open-source licences</string>
+    <string name="open_source_licenses_intro">Typefaces bundled with Skydown, with copyright, licence type and the full licence text.</string>
+    <string name="open_source_licenses_type">Licence: %1$s</string>
+    <string name="open_source_licenses_show_text">Show licence text</string>
+    <string name="open_source_licenses_hide_text">Hide licence text</string>
     <string name="settings_legal_support_cta">Send support request</string>
     <string name="settings_legal_availability_note">All help and legal documents are available here in the app.</string>
     <string name="settings_legal_support_email_placeholder">Use the real public support address of your organization (not a sample domain).</string>

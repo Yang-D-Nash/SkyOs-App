@@ -32,8 +32,12 @@ Kurz, bestimmt, elegant. 22kydwn sagt, was passiert, nicht wie clever die Techni
 
 ## Type System
 
-- Display: Awergy fuer ikonische Hero-Momente und Brand-Signaturen.
-- UI/Editorial: Syne fuer Interface, Labels, Body und Admin.
+- Display/Logo: Sedgwick Ave Display (display*, headlineLarge, Section-/Editorial-Titel).
+- Hero/Splash: Rubik Spray Paint (`AppTextStyles.spray`, mindestens 30 sp/pt).
+- Akzente/kurze Titel: Caveat Brush (headlineMedium, headlineSmall, titleLarge, mindestens 24 sp/pt).
+- Badges/CTAs: Permanent Marker (`AppTextStyles.marker`, mindestens 24 sp/pt).
+- Interface, Fliesstext, Formulare, Preise, Fehler: Inter (Regular, Medium, SemiBold).
+- Hoechstens zwei Display-Fonts pro Screen, Display-Zeilenhoehe 1.1-1.2. Fonts tauschen: `SkydownFonts.kt` / `SkydownFonts.swift`.
 - Skala: klare Hierarchie von Hero ueber Panel bis Caption, ohne negative Letter-Spacing-Werte.
 - Accessibility: Schriftgroessen bleiben `sp`, Texte werden ellipsiert oder umbrechen kontrolliert, keine viewport-basierte Font-Skalierung.
 

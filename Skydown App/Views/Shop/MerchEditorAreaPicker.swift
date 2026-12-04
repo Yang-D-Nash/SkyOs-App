@@ -25,7 +25,7 @@ struct MerchEditorAreaPicker: View {
             .pickerStyle(.menu)
             Spacer(minLength: 8)
             Text("\((MerchEditorArea.allCases.firstIndex(of: selection) ?? 0) + 1) / \(MerchEditorArea.allCases.count)")
-                .font(.caption.monospacedDigit()).foregroundStyle(.secondary)
+                .font(.inter(.caption).monospacedDigit()).foregroundStyle(.secondary)
                 .accessibilityLabel("Bereich \((MerchEditorArea.allCases.firstIndex(of: selection) ?? 0) + 1) von \(MerchEditorArea.allCases.count)")
         }
         .padding(.horizontal)

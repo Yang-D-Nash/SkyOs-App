@@ -41,18 +41,14 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.Font
-import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.nash.skyos.R
 import com.nash.skyos.ui.component.SkydownUiTokens
 import com.nash.skyos.ui.component.rememberSkydownReduceMotion
 import com.nash.skyos.ui.component.skydownPressable
 import com.nash.skyos.ui.theme.SkydownBodyCaptionTextStyle
 import com.nash.skyos.ui.theme.SkydownSectionEyebrowTextStyle
+import com.nash.skyos.ui.theme.SkydownSectionTitleTextStyle
 import kotlin.math.abs
 
 /**
@@ -73,10 +69,8 @@ internal object HomeChapterTokens {
 internal data class HomeChapter(val id: String, val title: String, val detail: String,
     @DrawableRes val image: Int, val action: () -> Unit)
 
-private val ChapterTitleStyle = TextStyle(
-    fontFamily = FontFamily(Font(R.font.sky_bodoni_display_bold, FontWeight.Bold)),
-    fontWeight = FontWeight.Bold, fontSize = HomeChapterTokens.titleSize, lineHeight = 38.sp,
-)
+/** Chapter titles: the Home display face (Sedgwick Ave Display, 36 sp, 1.14). */
+private val ChapterTitleStyle = SkydownSectionTitleTextStyle.copy(fontSize = HomeChapterTokens.titleSize, lineHeight = 41.sp)
 
 @Composable
 internal fun HomeChapterRail(chapters: List<HomeChapter>, modifier: Modifier = Modifier) {

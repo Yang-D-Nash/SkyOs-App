@@ -5,11 +5,11 @@ struct SettingsOwnerControlNote: View {
     var body: some View {
         VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingMicro) {
             Text(AppLocalized.text("settings.owner_control.title", fallback: "Owner control"))
-                .font(.subheadline.weight(.semibold))
+                .font(.inter(.subheadline).weight(.semibold))
                 .foregroundColor(AppColors.text(for: colorScheme))
 
             Text(AppLocalized.text("settings.owner_control.subtitle", fallback: "Manage payments, roles, AI, and app operations here."))
-                .font(.footnote)
+                .font(.inter(.footnote))
                 .foregroundColor(AppColors.secondaryText(for: colorScheme))
         }
     }

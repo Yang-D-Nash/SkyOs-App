@@ -31,7 +31,7 @@ struct ShopLandingCuratedModule: View {
                             .font(AppTypography.sectionEyebrow)
                             .foregroundStyle(AppColors.accentHighlight(for: colorScheme))
                         Text(featuredItem.name)
-                            .font(AppTypography.sectionTitle)
+                            .font(AppTypography.sectionTitle).skydownLineHeight(.display)
                             .foregroundStyle(AppColors.text(for: colorScheme))
                             .multilineTextAlignment(.leading)
                             .fixedSize(horizontal: false, vertical: true)

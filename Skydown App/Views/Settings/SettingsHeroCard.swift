@@ -18,7 +18,7 @@ struct SettingsHeroCard: View {
             world: .administration, role: .workspace, flush: true) {
             // Ruhige Statuszeile statt gerahmter Pillen (Premium-Audit 04.12.); Android: SettingsHeroCard.kt.
             Text(statusLine)
-                .font(.footnote.weight(.semibold))
+                .font(.inter(.footnote).weight(.semibold))
                 .foregroundStyle(AppColors.secondaryText(for: colorScheme))
                 .lineLimit(1)
                 .minimumScaleFactor(0.85)

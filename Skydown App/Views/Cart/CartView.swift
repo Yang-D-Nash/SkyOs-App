@@ -258,7 +258,7 @@ private struct CartSessionContent: View {
                                     fallback: "Melde dich an, um den Warenkorb zu sichern und deine Bestellung entspannt abzuschließen."
                                 )
                             )
-                                .font(.body)
+                                .font(.inter(.body))
                                 .foregroundColor(AppColors.secondaryText(for: colorScheme))
 
                             SkydownBrandActionButton(
@@ -277,13 +277,13 @@ private struct CartSessionContent: View {
                             colorScheme: colorScheme
                         ) {
                             Text(AppLocalized.text("cart.selection.empty.body", fallback: "Wähle im Shop einen Artikel und komme danach zum Checkout zurück."))
-                                .font(.body)
+                                .font(.inter(.body))
                                 .foregroundColor(AppColors.secondaryText(for: colorScheme))
                             SkydownBrandActionButton(
                                 title: AppLocalized.text("cart_action_continue_shopping", fallback: "Continue shopping"),
                                 accent: AppColors.accent(for: colorScheme),
                                 colorScheme: colorScheme,
-                                font: .subheadline.weight(.semibold),
+                                font: .inter(.subheadline).weight(.semibold),
                                 verticalPadding: 12,
                                 action: { dismiss() }
                             )
@@ -421,7 +421,7 @@ private struct CartSessionContent: View {
                                 ) {
                                     VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingMicro) {
                                         Text(AppLocalized.text("cart_checkout_paused_body", fallback: "Der Checkout ist kurz pausiert. Deine Auswahl bleibt gespeichert."))
-                                            .font(.footnote.weight(.medium))
+                                            .font(.inter(.footnote).weight(.medium))
                                             .foregroundColor(AppColors.secondaryText(for: colorScheme))
                                             .fixedSize(horizontal: false, vertical: true)
                                         HStack(spacing: SkydownLayout.stackSpacingMicro) {
@@ -430,7 +430,7 @@ private struct CartSessionContent: View {
                                                 accent: AppColors.accent(for: colorScheme),
                                                 colorScheme: colorScheme,
                                                 role: .muted,
-                                                font: .caption.weight(.semibold),
+                                                font: .inter(.caption).weight(.semibold),
                                                 cornerRadius: SkydownLayout.compactRadius,
                                                 verticalPadding: 8,
                                                 action: onOpenSettings
@@ -440,7 +440,7 @@ private struct CartSessionContent: View {
                                                 accent: AppColors.accent(for: colorScheme),
                                                 colorScheme: colorScheme,
                                                 role: .muted,
-                                                font: .caption.weight(.semibold),
+                                                font: .inter(.caption).weight(.semibold),
                                                 cornerRadius: SkydownLayout.compactRadius,
                                                 verticalPadding: 8,
                                                 action: { dismiss() }
@@ -936,7 +936,7 @@ private struct PricingSummaryCard: View {
                         .foregroundColor(AppColors.accentHighlight(for: colorScheme))
                         .padding(.top, 1)
                     Text(shippingError)
-                        .font(.footnote.weight(.medium))
+                        .font(.inter(.footnote).weight(.medium))
                         .foregroundColor(AppColors.secondaryText(for: colorScheme))
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -944,7 +944,7 @@ private struct PricingSummaryCard: View {
 
             if !shippingNote.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                 Text(shippingNote)
-                    .font(.footnote)
+                    .font(.inter(.footnote))
                     .foregroundColor(AppColors.secondaryText(for: colorScheme))
             }
 
@@ -952,7 +952,7 @@ private struct PricingSummaryCard: View {
                 AppLocalized.text("cart.invoice.company", fallback: "Invoice by %@")
                     .replacingOccurrences(of: "%@", with: companyName.takeIfNotBlank() ?? "Nguyen Ngoc Anh (Yang D. Nash - Skydown)")
             )
-                .font(.footnote)
+                .font(.inter(.footnote))
                 .foregroundColor(AppColors.secondaryText(for: colorScheme))
         }
     }
@@ -964,13 +964,13 @@ private struct PricingSummaryCard: View {
             : AnyLayout(HStackLayout(alignment: .firstTextBaseline))
         layout {
             Text(title)
-                .font(isEmphasized ? .headline : .subheadline)
+                .font(isEmphasized ? .inter(.headline) : .inter(.subheadline))
                 .foregroundColor(AppColors.text(for: colorScheme))
             if !dynamicTypeSize.isAccessibilitySize { Spacer() }
             Text(String(format: "EUR %.2f", value))
                 .monospacedDigit()
                 .fixedSize(horizontal: false, vertical: true)
-                .font(isEmphasized ? .headline.weight(.bold) : .subheadline.weight(.semibold))
+                .font(isEmphasized ? .inter(.headline).weight(.bold) : .inter(.subheadline).weight(.semibold))
                 .foregroundColor(isEmphasized ? AppColors.accent(for: colorScheme) : AppColors.text(for: colorScheme))
         }
     }
@@ -982,11 +982,11 @@ private struct PricingSummaryCard: View {
             : AnyLayout(HStackLayout(alignment: .firstTextBaseline))
         layout {
             Text(title)
-                .font(.subheadline)
+                .font(.inter(.subheadline))
                 .foregroundColor(AppColors.text(for: colorScheme))
             if !dynamicTypeSize.isAccessibilitySize { Spacer() }
             Text(value)
-                .font(.subheadline.weight(.semibold))
+                .font(.inter(.subheadline).weight(.semibold))
                 .foregroundColor(AppColors.text(for: colorScheme))
         }
     }
@@ -1015,7 +1015,7 @@ private struct PaymentMethodSelectionCard: View {
                     .font(.caption.weight(.bold))
                     .foregroundColor(AppColors.accent(for: colorScheme))
                 Text(AppLocalized.text("cart.payment.secure_selection", fallback: "Secure payment selection"))
-                    .font(.caption.weight(.semibold))
+                    .font(.inter(.caption).weight(.semibold))
                     .foregroundColor(AppColors.secondaryText(for: colorScheme))
             }
 
@@ -1042,18 +1042,18 @@ private struct PaymentMethodSelectionCard: View {
                                     .font(.subheadline.weight(.semibold))
                                     .foregroundColor(isSelected ? AppColors.accent(for: colorScheme) : AppColors.secondaryText(for: colorScheme))
                                 Text(method)
-                                    .font(.subheadline.weight(.semibold))
+                                    .font(.inter(.subheadline).weight(.semibold))
                                     .fixedSize(horizontal: false, vertical: true)
                                 Spacer(minLength: 0)
                                 if isSelected && !dynamicTypeSize.isAccessibilitySize {
                                     Text(AppLocalized.text("common.selected", fallback: "Selected"))
-                                        .font(.caption2.weight(.bold))
+                                        .font(.inter(.caption2).weight(.bold))
                                         .foregroundColor(AppColors.accent(for: colorScheme))
                                 }
                             }
 
                             Text(paymentRouteDetail(for: method))
-                                .font(.subheadline)
+                                .font(.inter(.subheadline))
                                 .foregroundColor(AppColors.secondaryText(for: colorScheme))
                                 .fixedSize(horizontal: false, vertical: true)
                         }
@@ -1096,7 +1096,7 @@ private struct PaymentMethodSelectionCard: View {
                         ? AppLocalized.text("cart.payment.zero_hint", fallback: "For this 0 EUR test item, no payment is opened.")
                         : AppLocalized.text("cart.payment.next_step_hint", fallback: "Your payment choice continues securely in the next step.")
                 )
-                    .font(.caption.weight(.medium))
+                    .font(.inter(.caption).weight(.medium))
                     .foregroundColor(AppColors.secondaryText(for: colorScheme))
                     .transition(paymentHintTransition)
             }
@@ -1133,19 +1133,19 @@ private struct SelectedPaymentMethodInfoCard: View {
                     .font(.caption.weight(.bold))
                     .foregroundColor(AppColors.accent(for: colorScheme))
                 Text(paymentTrustLine)
-                    .font(.caption.weight(.semibold))
+                    .font(.inter(.caption).weight(.semibold))
                     .foregroundColor(AppColors.secondaryText(for: colorScheme))
             }
 
             switch selectedMethod {
             case "PayPal":
                 Text(AppLocalized.text("cart.payment.paypal.start", fallback: "PayPal opens in the secure hosted checkout. Fulfillment starts only after the verified payment webhook."))
-                    .font(.footnote)
+                    .font(.inter(.footnote))
                     .foregroundColor(AppColors.secondaryText(for: colorScheme))
 
             case "Bankueberweisung":
                 Text(AppLocalized.text("cart.payment.bank.intro", fallback: "Bank transfer with clear account details for this order."))
-                    .font(.footnote)
+                    .font(.inter(.footnote))
                     .foregroundColor(AppColors.secondaryText(for: colorScheme))
 
                 VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingMicro) {
@@ -1172,7 +1172,7 @@ private struct SelectedPaymentMethodInfoCard: View {
                         ? AppLocalized.text("cart.payment.stripe.zero", fallback: "For this 0 EUR test item, no payment is needed. The order is confirmed directly.")
                         : AppLocalized.text("cart.payment.stripe.standard", fallback: "Stripe then opens secure live checkout. Depending on device and availability, card, Apple Pay, Google Pay, and other compatible methods may appear.")
                 )
-                    .font(.footnote)
+                    .font(.inter(.footnote))
                     .foregroundColor(AppColors.secondaryText(for: colorScheme))
 
             case "Klarna":
@@ -1181,7 +1181,7 @@ private struct SelectedPaymentMethodInfoCard: View {
                         ? AppLocalized.text("cart.payment.klarna.zero", fallback: "For this 0 EUR test item, no payment is needed. The order is confirmed directly.")
                         : AppLocalized.text("cart.payment.klarna.standard", fallback: "Klarna then continues securely via Stripe.")
                 )
-                    .font(.footnote)
+                    .font(.inter(.footnote))
                     .foregroundColor(AppColors.secondaryText(for: colorScheme))
 
             default:
@@ -1208,10 +1208,10 @@ private struct SelectedPaymentMethodInfoCard: View {
     private func paymentInfoLine(_ title: String, _ value: String) -> some View {
         VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingNano) {
             Text(title)
-                .font(.caption.weight(.semibold))
+                .font(.inter(.caption).weight(.semibold))
                 .foregroundColor(AppColors.secondaryText(for: colorScheme))
             Text(value)
-                .font(.subheadline.weight(.semibold))
+                .font(.inter(.subheadline).weight(.semibold))
                 .foregroundColor(AppColors.text(for: colorScheme))
         }
     }
@@ -1282,7 +1282,7 @@ private struct CartHeroCard: View {
             HStack(alignment: .top, spacing: SkydownLayout.stackSpacingComfortable) {
                 VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingPill) {
                     Text(AppLocalized.text("cart_title", fallback: "Cart"))
-                        .font(AppTypography.cinemaEditorialTitle)
+                        .font(AppTypography.cinemaEditorialTitle).skydownLineHeight(.display)
                         .foregroundStyle(AppColors.text(for: colorScheme))
                         .fixedSize(horizontal: false, vertical: true)
                         .accessibilityAddTraits(.isHeader)
@@ -1295,7 +1295,7 @@ private struct CartHeroCard: View {
             }
             // Ruhige Statuszeile statt gerahmter Pillen (Premium-Audit 04.12., wie Einstellungen).
             Text(statusLine)
-                .font(.footnote.weight(.semibold))
+                .font(.inter(.footnote).weight(.semibold))
                 .monospacedDigit()
                 .foregroundStyle(AppColors.secondaryText(for: colorScheme))
                 .lineLimit(1)
@@ -1362,7 +1362,7 @@ private struct CartSectionCard<Content: View>: View {
     var body: some View {
         VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingComfortable) {
             Text(title)
-                .font(.headline)
+                .font(.inter(.headline))
                 .foregroundColor(AppColors.text(for: colorScheme))
 
             content
@@ -1386,7 +1386,7 @@ private struct CartPlainSection<Content: View>: View {
     var body: some View {
         VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingPill) {
             Text(title)
-                .font(.title3.weight(.semibold))
+                .font(.inter(.title3).weight(.semibold))
                 .foregroundColor(AppColors.text(for: colorScheme))
                 .accessibilityAddTraits(.isHeader)
             content
@@ -1411,7 +1411,7 @@ private struct CartInlineStatusStrip<Content: View>: View {
                     .foregroundColor(AppColors.accent(for: colorScheme))
 
                 Text(title)
-                    .font(.subheadline.weight(.semibold))
+                    .font(.inter(.subheadline).weight(.semibold))
                     .foregroundColor(AppColors.text(for: colorScheme))
             }
 
@@ -1589,7 +1589,7 @@ private struct CartOptionalRevealButton: View {
             accent: AppColors.accent(for: colorScheme),
             colorScheme: colorScheme,
             role: .muted,
-            font: .caption.weight(.semibold),
+            font: .inter(.caption).weight(.semibold),
             cornerRadius: SkydownLayout.denseRadius,
             verticalPadding: 7,
             expandToFullWidth: false,
@@ -1626,7 +1626,7 @@ private struct CartCheckoutSafetyZone: View {
                         AppLocalized.text("cart.safety.support", fallback: "Support directly reachable: %@")
                             .replacingOccurrences(of: "%@", with: supportMailbox)
                     )
-                    .font(.caption.weight(.semibold))
+                    .font(.inter(.caption).weight(.semibold))
                     .foregroundColor(AppColors.text(for: colorScheme))
                     .textSelection(.enabled)
                     .fixedSize(horizontal: false, vertical: true)
@@ -1649,7 +1649,7 @@ private struct CartCheckoutSafetyZone: View {
                 .foregroundColor(AppColors.accent(for: colorScheme))
                 .padding(.top, 2)
             Text(text)
-                .font(.caption.weight(.medium))
+                .font(.inter(.caption).weight(.medium))
                 .foregroundColor(AppColors.secondaryText(for: colorScheme))
                 .fixedSize(horizontal: false, vertical: true)
         }

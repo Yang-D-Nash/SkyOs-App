@@ -90,7 +90,7 @@ if (!cleanup.includes('marker.data()?.operationId !== operationId') ||
 const inboxStore = read('Skydown App/ViewModels/Chat/DirectChatStore.swift');
 const inboxModel = read(`${androidRoot}/ui/viewmodel/DirectChatViewModel.kt`);
 const initialIOSLoad = inboxStore.split('func load() async {')[1]?.split('private func reloadInbox')[0];
-const initialAndroidLoad = inboxModel.split('fun load() = operation {')[1]?.split('private suspend fun reloadInbox')[0];
+const initialAndroidLoad = inboxModel.split('private fun loadFromServer() = operation {')[1]?.split('private suspend fun reloadInbox')[0];
 if (!initialIOSLoad?.includes('liveService == nil') || !initialAndroidLoad || initialAndroidLoad.includes('reloadInbox()')) {
   violations.push('Initial realtime inbox must not wait for a duplicate callable list request.');
 }

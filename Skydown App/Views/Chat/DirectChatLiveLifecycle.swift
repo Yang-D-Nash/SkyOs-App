@@ -6,10 +6,12 @@ struct DirectChatLiveLifecycle: ViewModifier {
     var chat: DirectChatSummary?
     @Environment(\.scenePhase) private var scenePhase
     @State private var visible = false
+    /// A quick reconnect (cached rows first, server confirmation a moment later) must not flash a status bar.
+    @State private var slowConnect = false
 
     private var showsStatus: Bool {
         guard visible, scenePhase == .active, store.profile != nil, store.profile?.disabled != true,
-              !store.liveConnected || store.liveError != nil else { return false }
+              store.liveError != nil || (!store.liveConnected && slowConnect) else { return false }
         if let chat {
             return store.selectedID == chat.id && (store.liveError != nil || !store.messages.isEmpty)
         }
@@ -28,6 +30,12 @@ struct DirectChatLiveLifecycle: ViewModifier {
                 if showsStatus {
                     DirectChatLiveStatus(connected: store.liveConnected, error: store.liveError, onReconnect: connect)
                 }
+            }
+            .task(id: store.liveConnected) {
+                slowConnect = false
+                guard !store.liveConnected else { return }
+                try? await Task.sleep(for: .milliseconds(1500))
+                if !Task.isCancelled { slowConnect = true }
             }
             .onAppear { visible = true; connect() }
             .onDisappear { visible = false; store.stopLive(ifChatID: chat?.id) }

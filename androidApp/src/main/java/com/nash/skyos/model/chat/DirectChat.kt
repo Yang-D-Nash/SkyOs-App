@@ -11,6 +11,9 @@ data class ChatPage<T>(val items: List<T>, val cursor: String?, val cached: Bool
 interface DirectChatRepository {
     /** Auth lifecycle only; normal navigation must not erase drafts. */
     fun observeAccountChanges(onChange: () -> Unit): () -> Unit = { }
+    /** The user's own remembered chat profile on this device; the server answer always wins. */
+    fun cachedProfile(): ChatProfile? = null
+    fun rememberProfile(profile: ChatProfile?) {}
     suspend fun profile(): ChatProfile?
     suspend fun setup(handle: String, name: String)
     suspend fun inbox(cursor: String? = null): ChatPage<ChatSummary>

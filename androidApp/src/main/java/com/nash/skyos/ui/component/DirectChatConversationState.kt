@@ -15,6 +15,12 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import kotlinx.coroutines.delay
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -54,6 +60,10 @@ fun DirectChatRelationshipCard(chat: ChatSummary, busy: Boolean, accountDisabled
 
 @Composable
 fun DirectChatEmptyConversation(busy: Boolean, failed: Boolean) {
+    // Opening stays calm: no loading panel for the first moment while cached messages arrive.
+    var settled by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) { delay(600); settled = true }
+    if (busy && !failed && !settled) return
     val cue = if (busy) SkydownLottieCue.Pending else if (failed) SkydownLottieCue.Attention else SkydownLottieCue.Guidance
     val tint = if (failed && !busy) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary
     val indicator: @Composable () -> Unit = { SkydownLottieAccent(cue, tint, Modifier.size(24.dp)) }

@@ -4,10 +4,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.nash.skyos.data.AppSessionStore
+import com.nash.skyos.data.DirectChatProfileCache
 import com.nash.skyos.data.repository.FirebaseDirectChatRepository
 import com.nash.skyos.ui.viewmodel.DirectChatViewModel
 import com.nash.skyos.ui.viewmodel.DirectChatWorkspaceAccount
@@ -24,10 +26,11 @@ internal class DirectChatWorkspaceBinding(
 @Composable
 internal fun rememberAppDirectChatWorkspace(): DirectChatWorkspaceBinding {
     val generation by AppSessionStore.sessionGeneration.collectAsState()
+    val appContext = LocalContext.current.applicationContext
     val owner: DirectChatWorkspaceViewModel = viewModel(key = "direct.chat.workspace", factory = remember {
         viewModelFactory { initializer {
             DirectChatWorkspaceViewModel(::currentDirectChatAccount) { uid ->
-                DirectChatViewModel(FirebaseDirectChatRepository(uid))
+                DirectChatViewModel(FirebaseDirectChatRepository(uid, DirectChatProfileCache(appContext, uid)))
             }
         } }
     })

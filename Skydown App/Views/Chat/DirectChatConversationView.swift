@@ -12,6 +12,8 @@ struct DirectChatConversationView: View {
     @State private var followingLatest = true
     @State private var selectedSearchID: String?
     @State private var timelinePosition = DirectChatTimelinePosition()
+    /// Opening stays visually calm: no loading panel for the first moment while cached messages arrive.
+    @State private var settled = false
 
     private var chat: DirectChatSummary { store.chats.first { $0.id == original.id } ?? original }
     private var isSelected: Bool { store.selectedID == original.id }
@@ -50,7 +52,7 @@ struct DirectChatConversationView: View {
                     .listRowBackground(Color.clear).listRowSeparator(.hidden)
                     .id(message.id)
                 }
-                if scopedMessages.isEmpty {
+                if scopedMessages.isEmpty && (settled || store.liveConnected || store.liveError != nil || store.error != nil) {
                     DirectChatEmptyConversation(busy: !isSelected || store.busy || (!store.liveConnected && store.liveError == nil),
                         failed: store.error != nil || store.liveError != nil).listRowBackground(Color.clear).listRowSeparator(.hidden)
                 }
@@ -63,6 +65,7 @@ struct DirectChatConversationView: View {
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
         .background(SkydownScreenBackground(colorScheme: scheme, world: .connection)).skydownNavigationChrome(colorScheme: scheme)
+        .containerBackground(AppColors.primaryBackground(for: scheme), for: .navigation)
         .scrollDismissesKeyboard(.interactively)
         .defaultScrollAnchor(.bottom)
         .overlay(alignment: .bottomTrailing) {
@@ -75,14 +78,20 @@ struct DirectChatConversationView: View {
                 .skydownGlass(in: Capsule()).padding()
             }
         }
-        .onChange(of: scopedMessages.last?.id) { _, _ in
+        .onChange(of: scopedMessages.last?.id) { previous, _ in
             guard timelinePosition.update(scopedMessages, followingLatest: followingLatest, sending: store.sending, searching: selectedSearchID != nil) else { return }
-            withAnimation(reduceMotion ? nil : .easeOut(duration: 0.2)) { scroll.scrollTo("chat.bottom", anchor: .bottom) }
+            // The first page lands at the bottom without a visible scroll jump; later messages glide in.
+            withAnimation(reduceMotion || previous == nil ? nil : .easeOut(duration: 0.2)) { scroll.scrollTo("chat.bottom", anchor: .bottom) }
         }
         .navigationTitle(chat.peer.name)
         .navigationBarTitleDisplayMode(.inline)
         .refreshable { await store.refreshMessages(chat) }
-        .task(id: chat.id) { await store.open(chat) }
+        .task(id: chat.id) {
+            settled = false
+            async let opening: Void = store.open(chat)
+            try? await Task.sleep(for: .milliseconds(600)); settled = true
+            await opening
+        }
         .modifier(DirectChatLiveLifecycle(store: store, chat: chat))
         .modifier(DirectChatMessageSearch(messages: scopedMessages, enabled: isSelected && chat.status == "active", scroll: scroll, selectedID: $selectedSearchID))
         .safeAreaInset(edge: .bottom) {

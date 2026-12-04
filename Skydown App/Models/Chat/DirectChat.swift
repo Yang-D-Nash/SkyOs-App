@@ -31,6 +31,8 @@ struct DirectChatPage<Item> {
 @MainActor
 protocol DirectChatServing {
     func setAccountChangeHandler(_ handler: (() -> Void)?)
+    /// The user's own profile remembered on this device; `profile()` refreshes it.
+    func cachedProfile() -> DirectChatProfile?
     func profile() async throws -> DirectChatProfile?
     func setup(handle: String, name: String) async throws
     func inbox(cursor: String?) async throws -> DirectChatPage<DirectChatSummary>
@@ -42,6 +44,7 @@ protocol DirectChatServing {
 
 extension DirectChatServing {
     func setAccountChangeHandler(_ handler: (() -> Void)?) {}
+    func cachedProfile() -> DirectChatProfile? { nil }
 }
 
 /// SDK-free, account-bound observation. Tokens are explicitly removed on background/navigation.

@@ -9,6 +9,7 @@ struct DirectChatWorkspaceView: View {
     var canSupport = false
     var initialChat: DirectChatSummary?
     @EnvironmentObject private var authManager: AuthManager
+    @Environment(\.colorScheme) private var scheme
 
     private var accountMatches: Bool {
         authManager.userSession?.id == uid && authManager.currentSessionIdentity == epoch
@@ -33,6 +34,9 @@ struct DirectChatWorkspaceView: View {
                 }
             }
         }
+        // Opaque sheet: the translucent system sheet must not let the screen behind flash through
+        // while a conversation zooms open or closes.
+        .presentationBackground(AppColors.primaryBackground(for: scheme))
         .task(id: "\(contextKey)|\(workspace.accountRevision)") {
             guard accountMatches, !Task.isCancelled else { return }
             workspace.prepare(uid: uid, epoch: epoch)

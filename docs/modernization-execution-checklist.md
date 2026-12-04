@@ -2934,6 +2934,7 @@ Aktuelles Paket: verbleibende Release-Risiken schrittweise schließen. Bestell-/
 
 ## SKYDOWN Deep – Hero-Phase 7, Chat und Bestellungen
 - [x] iOS: Unterhaltung zoomt aus ihrer Inbox-Zeile auf und dockt beim Zurück wieder an (`SkydownHeroSourceID.chatConversation`, Reduce Motion = Standard-Push). Am iPhone geprüft (öffnen + zurück).
+  - 2026-12-04 zurückgenommen: Im Chats-Sheet blitzte beim Zoom kurz das Skydown-Home durch (Owner-Befund am iPhone). Unterhaltungen öffnen wieder per Standard-Push.
 - [x] iOS: Ladezeile „Verbinden …“ ohne grauen Listenbalken mit harten Kanten.
 - [x] Android: Wechsel Liste ⇄ Unterhaltung federt auf (`DirectChatConversationReveal.kt`, gleiche Feder; Reduce Motion ohne Bewegung). `DirectChatScreen.kt` bleibt unter 300 Zeilen.
 - [x] Bestellungen: Details klappen bereits in der Karte auf (`SkydownDisclosureSection`) – „Bestellung aus der Karte“ ist damit erfüllt, keine zusätzliche Navigation eingeführt.
@@ -3310,7 +3311,7 @@ Owner-Entscheidung: Der Release heißt „Alpha“. Im App Store sind nur Zahlen
 
 - [x] Version `1.1.0`, Build `10061` auf iOS (`MARKETING_VERSION`, `CURRENT_PROJECT_VERSION`) und Android (`versionName`, `versionCode`). `VERSION` steht auf `1.1.0`. Der geschützte Build 10060 bleibt unverändert.
 - [x] `RELEASE_NOTES.md`: Abschnitt „Skydown 1.1.0 Alpha“ mit Änderungen seit 1.0.8 und Prüfstand.
-- [ ] GitHub-Tag `v1.1.0-alpha` und GitHub-Release als Vorabversion: erst nach Owner-Freigabe.
+- [x] GitHub-Tag `v1.1.0-alpha` und GitHub-Release als Vorabversion (Owner-Freigabe 2026-12-04).
 - [ ] Owner: Archiv/Upload, Store-Name und Icon in den Konsolen, Deploy von Hosting und Functions.
 
 **Nachweis:** 100 statische Checks grün (nur `check_apple_sandbox_signed_artifact` rot), `git diff --check` sauber.
@@ -3336,3 +3337,17 @@ Owner-Entscheidung: Graffiti-/Brush-Typografie app-weit nach Vorgabe, Inter für
 
 **Nachweis:** statische Checks grün (nur `check_apple_sandbox_signed_artifact` rot), Android `assembleDebug` und
 iOS-Simulator-Build erfolgreich. Keine Testsuiten, keine Geräte- oder Sichtabnahme. Zeilenhöhe 1.1–1.2 auf iOS erst ab iOS 26.
+
+## Chats öffnen schneller und ohne Ruckler (2026-12-04)
+- [x] Eigenes Chatprofil pro Konto auf dem Gerät gemerkt (iOS `DirectChatProfileCache` in UserDefaults, Android in
+  SharedPreferences): Chats öffnen ohne Warten auf das `directChat`-Profil-Callable, die Serverantwort bestätigt im
+  Hintergrund und ersetzt den Cache. Nur Handle, Name und Sperrstatus, nichts über andere Personen.
+- [x] Antippen eines Gesprächs wird nicht mehr verschluckt, während eine Prüfung oder ein Senden läuft
+  (`open()` ohne `busy`-Sperre): kein Hängenbleiben bei „Gespräch wird aktualisiert …“.
+- [x] Kein Aufblitzen beim Öffnen: Ladekarte erst nach 0,6 s, Verbindungsleiste erst nach 1,5 s ohne Verbindung
+  (Fehler sofort), erste Nachrichtenseite ohne Scroll-Animation (iOS); Chats-Sheet und Navigation mit deckendem Hintergrund.
+- [x] iOS: Unterhaltung öffnet per Standard-Push statt Zoom (Home blitzte im Sheet durch).
+
+**Nachweis:** statische Checks grün (nur `check_apple_sandbox_signed_artifact` rot), Android `assembleDebug` und
+iOS-Release-Build erfolgreich, auf dem iPhone installiert. Owner-Abnahme am iPhone: Aufblitzen beim Öffnen des Chats
+mit Dari behoben. Android nur kompiliert (Abnahme im Emulator durch den Owner). Keine Testsuiten.

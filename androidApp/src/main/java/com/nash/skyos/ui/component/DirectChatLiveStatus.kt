@@ -12,6 +12,12 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import kotlinx.coroutines.delay
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
@@ -23,7 +29,11 @@ import com.nash.skyos.ui.theme.skydownCardBackground
 /** This app's subscription only; never the peer's presence or message delivery. */
 @Composable
 internal fun DirectChatLiveStatus(connected: Boolean, error: String?, onReconnect: () -> Unit) {
+    // A quick reconnect (cached rows first, server confirmation a moment later) must not flash a status bar.
+    var slow by remember { mutableStateOf(false) }
+    LaunchedEffect(connected) { slow = false; if (!connected) { delay(1500); slow = true } }
     if (connected && error == null) return
+    if (error == null && !slow) return
     val scheme = MaterialTheme.colorScheme
     val label: @Composable () -> Unit = {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top,

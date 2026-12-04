@@ -12,9 +12,12 @@ final class FirebaseDirectChatService: DirectChatServing {
     private var accountChangeHandler: (() -> Void)?
     func setAccountChangeHandler(_ handler: (() -> Void)?) { accountChangeHandler = handler }
 
+    private let profileCache: DirectChatProfileCache
+
     init(uid: String, functions: Functions = Functions.functions(region: "us-central1")) {
         self.uid = uid
         self.functions = functions
+        profileCache = DirectChatProfileCache(uid: uid)
         let epoch = DirectChatAccountEpoch(uid: Auth.auth().currentUser?.uid)
         accountEpoch = epoch
         authHandle = Auth.auth().addStateDidChangeListener { [weak self] _, user in
@@ -79,10 +82,13 @@ final class FirebaseDirectChatService: DirectChatServing {
         return DirectChatProfile(handle: handle, name: name, disabled: data["disabled"] as? Bool ?? false)
     }
 
+    func cachedProfile() -> DirectChatProfile? { profileCache.load() }
+
     func profile() async throws -> DirectChatProfile? {
         let result = try await call("profile")
-        guard let data = result["profile"] as? [String: Any] else { return nil }
-        return try profile(data)
+        let loaded = try (result["profile"] as? [String: Any]).map(profile)
+        profileCache.save(loaded)
+        return loaded
     }
 
     func setup(handle: String, name: String) async throws {

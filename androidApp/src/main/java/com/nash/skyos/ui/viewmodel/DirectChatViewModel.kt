@@ -83,10 +83,39 @@ class DirectChatViewModel(repository: DirectChatRepository) : ViewModel() {
     fun loadIfNeeded() {
         if (!mutable.value.ready) load() else if (visible) connect()
     }
-    fun load() = operation {
+    fun load() {
+        // A remembered own profile opens Chats at once; the server check follows without
+        // blocking taps, sends or new requests.
+        val cached = repository.cachedProfile()
+        if (mutable.value.profile == null && cached != null && !cached.disabled) {
+            mutable.update { it.copy(profile = cached, ready = true, error = null) }
+            if (visible) connect()
+            confirmProfile()
+            return
+        }
+        loadFromServer()
+    }
+    private fun confirmProfile() {
+        val generation = operationGeneration
+        viewModelScope.launch {
+            val profile = try { repository.profile() }
+                catch (cancel: CancellationException) { throw cancel }
+                catch (_: Exception) { return@launch }
+            if (generation != operationGeneration) return@launch
+            repository.rememberProfile(profile)
+            mutable.update { it.copy(profile = profile) }
+            if (profile == null || profile.disabled) {
+                disconnect()
+                mutable.update { it.copy(chats = emptyList(), messages = emptyList(), selected = null,
+                    inboxCursor = null, messageCursor = null, inboxLoaded = false) }
+            }
+        }
+    }
+    private fun loadFromServer() = operation {
         // Inbox listener runs alongside the profile call (rules authorize it); an early denial stays silent.
         if (visible && mutable.value.profile == null) connect(early = true)
         val profile = repository.profile()
+        repository.rememberProfile(profile)
         // The authorized realtime page is the initial list; avoid a duplicate callable read.
         mutable.update { it.copy(profile = profile, ready = true) }
         if (profile == null || profile.disabled) {
@@ -106,6 +135,7 @@ class DirectChatViewModel(repository: DirectChatRepository) : ViewModel() {
     fun setup(handle: String, name: String) = operation {
         repository.setup(handle.trim(), name.trim())
         val profile = repository.profile()
+        repository.rememberProfile(profile)
         mutable.update { it.copy(profile = profile, ready = true) }
         if (visible) connect()
     }
@@ -128,7 +158,7 @@ class DirectChatViewModel(repository: DirectChatRepository) : ViewModel() {
         }
     }
     fun open(chat: ChatSummary) {
-        if (mutable.value.busy) return
+        // Selecting a conversation is local; a running profile check or send must not swallow the tap.
         if (mutable.value.selected?.id == chat.id && mutable.value.selected?.status == chat.status) {
             if (visible) connect()
             return

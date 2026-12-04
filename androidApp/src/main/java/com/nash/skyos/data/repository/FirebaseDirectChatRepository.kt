@@ -19,7 +19,12 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
 
 /** Account-bound transport. No direct writes, directory scans or persistent outbox. */
-class FirebaseDirectChatRepository(private val uid: String) : DirectChatRepository {
+class FirebaseDirectChatRepository(
+    private val uid: String,
+    private val profileCache: com.nash.skyos.data.DirectChatProfileCache? = null,
+) : DirectChatRepository {
+    override fun cachedProfile(): ChatProfile? = profileCache?.load()
+    override fun rememberProfile(profile: ChatProfile?) { profileCache?.save(profile) }
     private val auth = FirebaseAuth.getInstance()
     private val database = FirebaseFirestore.getInstance()
     private val functions = FirebaseFunctions.getInstance("us-central1")

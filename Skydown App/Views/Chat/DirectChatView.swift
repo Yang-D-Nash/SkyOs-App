@@ -17,8 +17,6 @@ struct DirectChatView: View {
     private let initialChat: DirectChatSummary?
     @State private var openingInitial = false
     @State private var consumedInitial = false
-    /// Phase 7: die Unterhaltung zoomt aus ihrer Zeile auf und legt sich beim Zurück wieder hinein.
-    @Namespace private var conversationHero
 
     init(uid: String, store: DirectChatStore, isOwner: Bool = false, canSupport: Bool = false, initialChat: DirectChatSummary? = nil) {
         self.uid = uid
@@ -103,6 +101,7 @@ struct DirectChatView: View {
             .searchable(text: $search, prompt: "Chats durchsuchen")
             .scrollContentBackground(.hidden)
             .background(SkydownScreenBackground(colorScheme: scheme, world: .connection))
+            .containerBackground(AppColors.primaryBackground(for: scheme), for: .navigation)
             .navigationTitle("Chats").skydownNavigationChrome(colorScheme: scheme)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -154,11 +153,10 @@ struct DirectChatView: View {
             Section(title) {
                 ForEach(items) { chat in
                     NavigationLink {
+                        // Standard push: a zoom inside the Chats sheet let the Home screen behind flash through.
                         DirectChatConversationView(store: store, original: chat, onInfo: { showingInfo = true })
-                            .skydownHeroDestination(SkydownHeroSourceID.chatConversation(chat.id), in: conversationHero)
                     } label: {
                         DirectChatInboxRow(chat: chat, hasDraft: !(store.drafts[chat.id] ?? "").isEmpty)
-                            .skydownHeroSource(SkydownHeroSourceID.chatConversation(chat.id), in: conversationHero)
                     }
                     .buttonStyle(SkydownTactileButtonStyle())
                     .listRowBackground(Color.clear)

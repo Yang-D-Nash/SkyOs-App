@@ -21,8 +21,7 @@ final class DirectChatStore: ObservableObject {
     @Published private(set) var accountRevision = 0
 
     func updateDraft(chatID: String, text: String) {
-        guard !retired else { return }
-        // In-memory only; composer enforces send length without truncating a pasted draft.
+        guard !retired else { return } // In-memory only; composer enforces send length without truncating a paste.
         drafts[chatID] = text
         if text.isEmpty { drafts.removeValue(forKey: chatID) }
     }
@@ -57,10 +56,7 @@ final class DirectChatStore: ObservableObject {
     func stopLive() { inboxLoading = false; connection.stop(); liveConnected = false }
 
     /// A disappearing inbox must not cancel a conversation which has already connected.
-    func stopLive(ifChatID chatID: String?) {
-        guard connection.owns(chatID: chatID) else { return }
-        stopLive()
-    }
+    func stopLive(ifChatID chatID: String?) { if connection.owns(chatID: chatID) { stopLive() } }
 
     func startLive(chat: DirectChatSummary? = nil, early: Bool = false) {
         guard !retired, let profile = profile ?? (early && chat == nil ? DirectChatProfile(handle: "", name: "") : nil),
@@ -150,23 +146,29 @@ final class DirectChatStore: ObservableObject {
     func loadIfNeeded() async { if !ready { await load() } }
     func load() async {
         let identity = operationGeneration
+        // A remembered own profile opens Chats at once; the server check runs without blocking taps or sends.
+        if !retired, profile == nil, let cached = service.cachedProfile(), !cached.disabled {
+            profile = cached; error = nil; ready = true; if liveService != nil { startLive() }
+            if let loaded = try? await service.profile(), !retired, identity == operationGeneration { applyProfile(loaded) }
+            return
+        }
         _ = await perform {
             // Inbox listener runs alongside the profile call (rules authorize it); an early denial stays silent.
             if liveService != nil, profile == nil { startLive(early: true) }
             let loaded = try await service.profile()
             guard identity == operationGeneration else { return }
-            profile = loaded
-            if loaded == nil || loaded?.disabled == true {
-                stopLive()
-                chats = []; messages = []; selectedID = nil
-                inboxCursor = nil; messageCursor = nil; inboxLoaded = false
-            }
-            // The foreground listener supplies the first authorized page. Do not wait
-            // for a duplicate callable inbox read before showing the chat workspace.
+            applyProfile(loaded)
+            // The foreground listener supplies the first authorized page; no duplicate callable inbox read.
             if let loaded, !loaded.disabled, liveService == nil { try await reloadInbox() }
             guard identity == operationGeneration else { return }
             ready = true
         }
+    }
+
+    private func applyProfile(_ loaded: DirectChatProfile?) { // A missing or disabled profile closes the chat surface.
+        profile = loaded
+        guard loaded == nil || loaded?.disabled == true else { return }
+        stopLive(); chats = []; messages = []; selectedID = nil; inboxCursor = nil; messageCursor = nil; inboxLoaded = false
     }
 
     private func reloadInbox() async throws {
@@ -174,10 +176,8 @@ final class DirectChatStore: ObservableObject {
         let revision = liveInboxRevision
         let page = try await service.inbox(cursor: nil)
         guard identity == operationGeneration, revision == liveInboxRevision else { return }
-        chats = page.items.sorted { $0.updatedAt > $1.updatedAt }
-        inboxCursor = page.cursor
-        inboxLoaded = true
-        inboxLoading = false
+        chats = page.items.sorted { $0.updatedAt > $1.updatedAt }; inboxCursor = page.cursor
+        inboxLoaded = true; inboxLoading = false
     }
 
     /// Explicit manual fallback stays behind the existing metered server endpoint.
@@ -193,8 +193,7 @@ final class DirectChatStore: ObservableObject {
             let page = try await service.inbox(cursor: inboxCursor)
             guard identity == operationGeneration else { return }
             let existing = Set(chats.map(\.id))
-            chats += page.items.filter { !existing.contains($0.id) }
-            chats.sort { $0.updatedAt > $1.updatedAt }
+            chats = (chats + page.items.filter { !existing.contains($0.id) }).sorted { $0.updatedAt > $1.updatedAt }
             self.inboxCursor = page.cursor
         }
     }
@@ -227,7 +226,7 @@ final class DirectChatStore: ObservableObject {
     }
 
     func open(_ chat: DirectChatSummary, older: Bool = false) async {
-        guard !retired, !busy else { return }
+        guard !retired else { return } // Selecting is local; a running check or send must not swallow the tap.
         if older { await refreshMessages(chat, older: true); return }
         if selectedID != chat.id {
             selectedID = chat.id

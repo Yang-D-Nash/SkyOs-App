@@ -80,6 +80,10 @@ Transkription bleibt Whisper. Ketten anlegen macht die Gateway-Session; diese Ar
 
 ## 3. Co-Writer-Bibliothek („Dein Gedächtnis“)
 
+**Umgesetzt lokal (04.12.):** Pfad abweichend `users/{uid}/songwritingLibrary/{entryId}` (eigene Untersammlung statt
+unter `songwriting/`). Auswahl aus den jüngsten 200 Einträgen pro Anfrage, nur bei Treffern. Das Stil-Profil ist im Blatt
+„Dein Gedächtnis“ sichtbar, bearbeitbar und löschbar; die Stil-Analyse schreibt es fort. Details in der Checkliste.
+
 - Firestore `users/{uid}/songwriting/library/{entryId}`: `type` (Text, Idee, Notiz, Transkript, Szene), `title`,
   `text` (≤ 4.000 Zeichen), `tags`, `createdAt`, `updatedAt`. Nur der Server liest/schreibt (wie das Stil-Profil);
   die App nutzt Callables zum Auflisten, Speichern, Bearbeiten, Löschen.
@@ -108,7 +112,7 @@ Transkription bleibt Whisper. Ketten anlegen macht die Gateway-Session; diese Ar
 1. Credits (Server-Modul + Anzeige, iOS/Android) – lokal umgesetzt, Deploy durch den Owner. (Die vermutete
    Protokoll-Korrektur entfällt: `provider: "google_vertex"` ist bewusst der Schlüssel der Tarif-Freigabe.)
 2. Kettennamen pro Aufgabe in den Functions; Wunschliste an die Gateway-Session.
-3. Bibliothek + fortgeschriebenes Profil.
+3. Bibliothek + fortgeschriebenes Profil – lokal umgesetzt (04.12.).
 4. Anleitung.
 
 Jeder Schritt: statische Checks, Kompilierung, Sichtprüfung getrennt ausweisen; Checkliste nachführen.

@@ -3415,3 +3415,28 @@ Owner-Entscheidungen: alles in einem Schritt; Name „Eigene Assistenten“; Gre
 - [ ] Offen: Rand-Wischen zum Öffnen (bewusst weggelassen, um die Reel-Tab-Gesten nicht zu stören), Übersetzung in
   weitere Sprachen, Assistenten mit Crew teilen.
 
+## Co-Writer-Bibliothek „Dein Gedächtnis“ (2026-12-04, lokal, nicht committet, nicht deployed)
+
+Plan: [ki-credits-modelle-cowriter-plan-2026-12-04.md](ki-credits-modelle-cowriter-plan-2026-12-04.md), Abschnitt 3.
+
+- [x] Server: reine Regeln `functions/src/songwriting/cowriter-library.js` (Grenzen 25/250/1.000, Owner/Crew unbegrenzt;
+  Arten Eigener Text, Idee, Notiz, Transkript, Szene; Text höchstens 4.000 Zeichen, 8 Tags), Speicher
+  `cowriter-library-store.js` unter `users/{uid}/songwritingLibrary` (keine Firestore-Regel, nur Server; Anlegen zählt in
+  einer Transaktion). Neue Aktionen im bestehenden Callable `songwritingCoWriter`: `library_list`, `library_save`,
+  `library_delete`, `library_clear`, `save_profile`. Kosten keine Credits.
+- [x] Pro Co-Writer-Anfrage höchstens 6 passende Einträge / 6.000 Zeichen aus den jüngsten 200 (Wort- und Tag-Treffer,
+  Aktualität; kein zusätzlicher KI-Aufruf, ohne Treffer nichts). Antwort nennt die genutzten Einträge.
+- [x] Stil-Analyse schreibt das vorhandene Profil fort (bisheriges Profil geht mit dem Hinweis „fortschreiben“ in den
+  Prompt), statt es zu ersetzen.
+- [x] iOS + Android: Blatt „Dein Gedächtnis“ (Profil ansehen, bearbeiten, löschen; Bibliothek suchen, anlegen,
+  bearbeiten, löschen, alles löschen; Zähler „x von y“), „In meine Bibliothek“ am Ergebnis, Schalter „Passendes aus
+  meiner Bibliothek nutzen“, Hinweis „Aus deiner Bibliothek: …“ am Ergebnis.
+- [x] Datenschutz: `docs/legal/privacy.md` Abschnitt 5 nennt KI-Projekte/Assistenten und die Co-Writer-Bibliothek.
+- [x] Statische Checks: neu `check_cowriter_library.mjs`. Kompilierung: iOS-Simulator-Debug BUILD SUCCEEDED, Android
+  `assembleDebug` erfolgreich, `node --check` ok.
+- [ ] Deploy durch den Owner: nur `songwritingCoWriter`. Firestore-Regeln unverändert.
+- [ ] Sichtprüfung angemeldet (iPhone, Android): Ergebnis sichern, Eintrag anlegen, Bibliothek in Antwort genutzt,
+  Profil bearbeiten, Grenze erreicht.
+- [ ] Offen: Memo-Transkripte direkt speichern (Server gibt Transkripte bisher nicht an die App zurück), Einbettungen
+  mit `bge-m3` für bessere Auswahl, In-App-Datenschutztexte angleichen.
+

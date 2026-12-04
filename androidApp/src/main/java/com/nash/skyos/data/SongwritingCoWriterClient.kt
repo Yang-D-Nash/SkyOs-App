@@ -49,19 +49,49 @@ data class CoWriterResult(
     val missingMaterial: List<String>,
     val usedProfile: Boolean,
     val profile: CoWriterStyleProfile?,
+    /** Titel der Bibliothekseinträge, die der Server für diese Anfrage mitgegeben hat. */
+    val usedLibrary: List<String> = emptyList(),
 )
+
+/** Eintrag der Co-Writer-Bibliothek „Dein Gedächtnis“ (nur Text). iOS: CoWriterLibraryEntry. */
+enum class CoWriterLibraryKind(val wire: String, val title: String) {
+    Text("text", "Eigener Text"), Idea("idea", "Idee"), Note("note", "Notiz"),
+    Transcript("transcript", "Transkript"), Scene("scene", "Szene");
+
+    companion object {
+        fun fromWire(value: String?) = entries.firstOrNull { it.wire == value } ?: Text
+    }
+}
+
+data class CoWriterLibraryEntry(
+    val id: String,
+    val kind: CoWriterLibraryKind,
+    val title: String,
+    val text: String,
+    val tags: List<String>,
+    val updatedAtMillis: Long,
+) {
+    companion object {
+        const val TEXT_MAX = 4000
+        const val TITLE_MAX = 80
+    }
+}
+
+/** limit null = unbegrenzt (Owner, Crew). */
+data class CoWriterLibrarySnapshot(val entries: List<CoWriterLibraryEntry>, val limit: Int?)
 
 class SongwritingCoWriterClient(
     private val transport: suspend (Map<String, Any>) -> Map<*, *> = defaultTransport(),
 ) {
     suspend fun generate(mode: CoWriterMode, input: String, notes: String, media: List<CoWriterMedia>,
-                         bpm: Int?, bars: Int?, useProfile: Boolean): CoWriterResult {
+                         bpm: Int?, bars: Int?, useProfile: Boolean, useLibrary: Boolean = true): CoWriterResult {
         fun encoded(kind: CoWriterMediaKind) = media.filter { it.kind == kind }.map {
             mapOf("data" to Base64.encodeToString(it.bytes, Base64.NO_WRAP), "mimeType" to it.mimeType,
                 "source" to if (it.fromVideo) "video" else "file")
         }
         val payload = buildMap<String, Any> {
             put("action", "generate"); put("mode", mode.wire); put("input", input); put("useProfile", useProfile)
+            put("useLibrary", useLibrary)
             put("requestId", UUID.randomUUID().toString())
             put("material", mapOf("notes" to notes, "images" to encoded(CoWriterMediaKind.Image),
                 "audio" to encoded(CoWriterMediaKind.Audio)))
@@ -79,7 +109,42 @@ class SongwritingCoWriterClient(
             missingMaterial = (data["missingMaterial"] as? List<*>)?.filterIsInstance<String>().orEmpty(),
             usedProfile = data["usedProfile"] as? Boolean ?: false,
             profile = profile(data["profile"]),
+            usedLibrary = (data["usedLibrary"] as? List<*>).orEmpty().mapNotNull { (it as? Map<*, *>)?.get("title") as? String },
         )
+    }
+
+    suspend fun saveProfile(text: String): CoWriterStyleProfile? =
+        profile(transport(mapOf("action" to "save_profile", "text" to text))["profile"])
+
+    suspend fun loadLibrary(): CoWriterLibrarySnapshot {
+        val data = transport(mapOf("action" to "library_list"))
+        return CoWriterLibrarySnapshot((data["entries"] as? List<*>).orEmpty().mapNotNull { entry(it as? Map<*, *>) },
+            (data["limit"] as? Number)?.toInt())
+    }
+
+    suspend fun saveLibraryEntry(id: String?, kind: CoWriterLibraryKind, title: String, text: String,
+                                 tags: List<String>): CoWriterLibraryEntry {
+        val payload = buildMap<String, Any> {
+            put("type", kind.wire); put("title", title); put("text", text); put("tags", tags)
+            id?.let { put("id", it) }
+        }
+        return entry(transport(mapOf("action" to "library_save", "entry" to payload))["entry"] as? Map<*, *>)
+            ?: throw IllegalStateException("Invalid co-writer response")
+    }
+
+    suspend fun deleteLibraryEntry(id: String) {
+        transport(mapOf("action" to "library_delete", "id" to id))
+    }
+
+    suspend fun clearLibrary() {
+        transport(mapOf("action" to "library_clear"))
+    }
+
+    private fun entry(map: Map<*, *>?): CoWriterLibraryEntry? {
+        val id = map?.get("id") as? String ?: return null
+        val text = (map["text"] as? String)?.takeIf { it.isNotEmpty() } ?: return null
+        return CoWriterLibraryEntry(id, CoWriterLibraryKind.fromWire(map["type"] as? String), map["title"] as? String ?: "",
+            text, (map["tags"] as? List<*>)?.filterIsInstance<String>().orEmpty(), (map["updatedAt"] as? Number)?.toLong() ?: 0L)
     }
 
     suspend fun loadProfile(): CoWriterStyleProfile? = profile(transport(mapOf("action" to "profile"))["profile"])

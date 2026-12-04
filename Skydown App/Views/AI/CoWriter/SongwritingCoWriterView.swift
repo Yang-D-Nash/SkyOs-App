@@ -10,6 +10,7 @@ struct SongwritingCoWriterView: View {
     @StateObject private var model = SongwritingCoWriterViewModel()
     @FocusState private var inputFocused: Bool
     @AppStorage(SongwritingCoWriterGuideContent.storageKey) private var guideSeen = false
+    @State private var showingMemory = false
 
     var body: some View {
         NavigationStack {
@@ -38,6 +39,12 @@ struct SongwritingCoWriterView: View {
                         }
                         CoWriterMaterialSection(model: model, colorScheme: colorScheme)
                         profileLine
+                        Toggle(isOn: $model.useLibrary) {
+                            Text("Passendes aus meiner Bibliothek nutzen").font(.inter(.subheadline).weight(.semibold)).lineLimit(1)
+                        }
+                        .tint(AppColors.accent(for: colorScheme))
+                        .foregroundStyle(AppColors.text(for: colorScheme))
+                        .disabled(model.mode == .style)
                         sendButton
                         Text(AIUsageQuota.costLabel(model.creditCost))
                             .font(.inter(.caption)).foregroundStyle(AppColors.secondaryText(for: colorScheme))
@@ -49,7 +56,8 @@ struct SongwritingCoWriterView: View {
                                 .transition(.opacity)
                         }
                         if let result = model.result {
-                            CoWriterResultView(result: result, colorScheme: colorScheme)
+                            CoWriterResultView(result: result, colorScheme: colorScheme,
+                                               librarySave: model.librarySave, onSaveToLibrary: model.saveResultToLibrary)
                                 .id("result")
                                 .transition(.opacity.combined(with: .move(edge: .bottom)))
                         }
@@ -76,6 +84,11 @@ struct SongwritingCoWriterView: View {
                         .labelStyle(.iconOnly).frame(minWidth: 44, minHeight: 44)
                 }
                 ToolbarItem(placement: .primaryAction) {
+                    Button("Dein Gedächtnis", systemImage: "brain.head.profile") { showingMemory = true }
+                        .labelStyle(.iconOnly).frame(minWidth: 44, minHeight: 44)
+                        .accessibilityIdentifier("ai.cowriter.memory")
+                }
+                ToolbarItem(placement: .primaryAction) {
                     Button("So funktioniert’s", systemImage: "questionmark.circle") { guideSeen.toggle() }
                         .labelStyle(.iconOnly).frame(minWidth: 44, minHeight: 44)
                         .accessibilityIdentifier("ai.cowriter.guide.toggle")
@@ -84,6 +97,9 @@ struct SongwritingCoWriterView: View {
             .skydownKeyboardDismissToolbar()
         }
         .task(id: authManager.userSession?.id) { model.bind(accountID: authManager.userSession?.id) }
+        .sheet(isPresented: $showingMemory) {
+            SongwritingMemoryView(onProfileChange: model.applyProfile).skydownSheet(.browse)
+        }
         .onDisappear { model.cancel() }
     }
 
@@ -116,7 +132,8 @@ struct SongwritingCoWriterView: View {
                 .tint(AppColors.accent(for: colorScheme))
                 .sensoryFeedback(.selection, trigger: model.useProfile)
                 Menu {
-                    Button("Stil neu lernen") { model.mode = .style }
+                    Button("Ansehen und bearbeiten") { showingMemory = true }
+                    Button("Stil ergänzen") { model.mode = .style }
                     Button("Stil löschen", role: .destructive) { model.clearProfile() }
                 } label: {
                     Image(systemName: "ellipsis").frame(width: SkydownLayout.minimumTouchTarget,

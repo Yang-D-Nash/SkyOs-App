@@ -6,6 +6,8 @@ import UIKit
 struct CoWriterResultView: View {
     let result: CoWriterResult
     let colorScheme: ColorScheme
+    var librarySave: SongwritingCoWriterViewModel.LibrarySaveState = .idle
+    var onSaveToLibrary: (() -> Void)? = nil
     @State private var copiedLine: Int?
     @State private var copiedAll = false
 
@@ -81,6 +83,25 @@ struct CoWriterResultView: View {
                 Label(result.notes, systemImage: "bubble.left")
                     .font(.inter(.subheadline))
                     .foregroundStyle(AppColors.secondaryText(for: colorScheme))
+            }
+            if !result.usedLibrary.isEmpty {
+                Label("Aus deiner Bibliothek: \(result.usedLibrary.joined(separator: ", "))", systemImage: "brain.head.profile")
+                    .font(.inter(.footnote)).foregroundStyle(AppColors.secondaryText(for: colorScheme))
+            }
+            if let onSaveToLibrary, result.mode != .style {
+                Button(action: onSaveToLibrary) {
+                    Label(librarySave == .saved ? "In deiner Bibliothek" : "In meine Bibliothek",
+                          systemImage: librarySave == .saved ? "checkmark" : "tray.and.arrow.down")
+                        .font(.inter(.subheadline).weight(.semibold)).lineLimit(1)
+                        .frame(minHeight: SkydownLayout.minimumTouchTarget)
+                }
+                .buttonStyle(SkydownTactileButtonStyle())
+                .foregroundStyle(AppColors.accent(for: colorScheme))
+                .disabled(librarySave == .saving || librarySave == .saved)
+                .sensoryFeedback(.success, trigger: librarySave == .saved)
+                if case let .failed(message) = librarySave {
+                    Text(message).font(.inter(.footnote)).foregroundStyle(AppColors.secondaryText(for: colorScheme))
+                }
             }
             if !result.missingMaterial.isEmpty {
                 Text("Nicht gelesen: \(result.missingMaterial.joined(separator: ", ")). Der Rest wurde genutzt.")

@@ -33,6 +33,7 @@ import androidx.compose.material.icons.automirrored.filled.Notes
 import androidx.compose.material.icons.automirrored.filled.HelpOutline
 import androidx.compose.material.icons.filled.PhotoLibrary
 import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.Psychology
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -76,6 +77,7 @@ fun SongwritingCoWriterSheet(onClose: () -> Unit, model: SongwritingCoWriterView
     val accent = MaterialTheme.colorScheme.primary
     var showsNotes by rememberSaveable { mutableStateOf(false) }
     var showsProfileMenu by remember { mutableStateOf(false) }
+    var showsMemory by rememberSaveable { mutableStateOf(false) }
     val pickVisuals = rememberLauncherForActivityResult(
         ActivityResultContracts.PickMultipleVisualMedia(SongwritingCoWriterViewModel.MAX_IMAGES)) { uris ->
         if (uris.isNotEmpty()) model.addVisuals(uris)
@@ -99,6 +101,9 @@ fun SongwritingCoWriterSheet(onClose: () -> Unit, model: SongwritingCoWriterView
             .padding(horizontal = 20.dp).padding(bottom = 32.dp).animateContentSize().testTag("ai.cowriter"),
             verticalArrangement = Arrangement.spacedBy(18.dp)) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                IconButton(onClick = { showsMemory = true }, modifier = Modifier.testTag("ai.cowriter.memory.open")) {
+                    Icon(Icons.Default.Psychology, "Dein Gedächtnis")
+                }
                 IconButton(onClick = { markGuideSeen(!guideSeen) }, modifier = Modifier.testTag("ai.cowriter.guide.toggle")) {
                     Icon(Icons.AutoMirrored.Filled.HelpOutline, SongwritingCoWriterGuideContent.title)
                 }
@@ -174,11 +179,19 @@ fun SongwritingCoWriterSheet(onClose: () -> Unit, model: SongwritingCoWriterView
                 Spacer(Modifier.width(4.dp))
                 IconButton(onClick = { showsProfileMenu = true }) { Icon(Icons.Default.MoreVert, "Stil verwalten") }
                 DropdownMenu(expanded = showsProfileMenu, onDismissRequest = { showsProfileMenu = false }) {
-                    DropdownMenuItem(text = { Text("Stil neu lernen") }, onClick = { showsProfileMenu = false; model.setMode(CoWriterMode.Style) })
+                    DropdownMenuItem(text = { Text("Ansehen und bearbeiten") }, onClick = { showsProfileMenu = false; showsMemory = true })
+                    DropdownMenuItem(text = { Text("Stil ergänzen") }, onClick = { showsProfileMenu = false; model.setMode(CoWriterMode.Style) })
                     DropdownMenuItem(text = { Text("Stil löschen") }, onClick = { showsProfileMenu = false; model.clearProfile() })
                 }
             } else if (state.mode != CoWriterMode.Style) TextButton(onClick = { model.setMode(CoWriterMode.Style) }) {
                 Text("Noch kein Stil gelernt – zeig mir ein paar deiner Zeilen", style = MaterialTheme.typography.bodySmall)
+            }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("Passendes aus meiner Bibliothek nutzen", style = MaterialTheme.typography.titleSmall, maxLines = 1,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                Switch(checked = state.useLibrary, enabled = state.mode != CoWriterMode.Style, onCheckedChange = {
+                    haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove); model.setUseLibrary(it)
+                })
             }
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 BrandActionButton(when {
@@ -192,9 +205,11 @@ fun SongwritingCoWriterSheet(onClose: () -> Unit, model: SongwritingCoWriterView
             Text(stringResource(R.string.ai_credits_cost_format, state.creditCost), style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
             if (state.phase == CoWriterPhase.Failed) state.error?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
-            state.result?.let { CoWriterResultBlock(it) }
+            state.result?.let { CoWriterResultBlock(it, librarySave = state.librarySave, librarySaveError = state.librarySaveError,
+                onSaveToLibrary = model::saveResultToLibrary) }
         }
     }
+    if (showsMemory) SongwritingMemorySheet(onClose = { showsMemory = false }, onProfileChange = model::applyProfile)
 }
 
 @Composable

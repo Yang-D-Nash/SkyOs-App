@@ -9,6 +9,8 @@ import com.google.firebase.functions.FirebaseFunctionsException
 import com.nash.skyos.data.CoWriterMedia
 import com.nash.skyos.data.CoWriterMediaKind
 import com.nash.skyos.data.CoWriterMode
+import com.nash.skyos.data.CoWriterLibraryEntry
+import com.nash.skyos.data.CoWriterLibraryKind
 import com.nash.skyos.data.CoWriterResult
 import com.nash.skyos.data.CoWriterStyleProfile
 import com.nash.skyos.data.SongwritingCoWriterClient
@@ -22,6 +24,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 enum class CoWriterPhase { Idle, Preparing, Working, Failed }
+enum class CoWriterLibrarySave { Idle, Saving, Saved, Failed }
 
 data class CoWriterUiState(
     val mode: CoWriterMode = CoWriterMode.Rhymes,
@@ -30,6 +33,10 @@ data class CoWriterUiState(
     val bpm: Int = 90,
     val bars: Int = 16,
     val useProfile: Boolean = true,
+    /** Passende Einträge aus „Dein Gedächtnis“ mitgeben (Server wählt höchstens 6 aus). */
+    val useLibrary: Boolean = true,
+    val librarySave: CoWriterLibrarySave = CoWriterLibrarySave.Idle,
+    val librarySaveError: String? = null,
     val media: List<CoWriterMedia> = emptyList(),
     val phase: CoWriterPhase = CoWriterPhase.Idle,
     val error: String? = null,
@@ -83,6 +90,36 @@ class SongwritingCoWriterViewModel(application: Application) : AndroidViewModel(
     fun setBpm(value: Int) = _state.update { it.copy(bpm = value.coerceIn(50, 220)) }
     fun setBars(value: Int) = _state.update { it.copy(bars = value.coerceIn(2, 64)) }
     fun setUseProfile(value: Boolean) = _state.update { it.copy(useProfile = value) }
+    fun setUseLibrary(value: Boolean) = _state.update { it.copy(useLibrary = value) }
+    /** Vom Gedächtnis-Blatt geändertes oder gelöschtes Profil übernehmen. */
+    fun applyProfile(profile: CoWriterStyleProfile?) = _state.update { it.copy(profile = profile) }
+
+    /** Ergebnis als Eintrag in „Dein Gedächtnis“ sichern (Server prüft die Tarifgrenze). */
+    fun saveResultToLibrary() {
+        val state = _state.value
+        val result = state.result ?: return
+        if (state.librarySave == CoWriterLibrarySave.Saving || state.librarySave == CoWriterLibrarySave.Saved) return
+        val kind = when (result.mode) {
+            CoWriterMode.Image -> CoWriterLibraryKind.Scene
+            CoWriterMode.Material -> CoWriterLibraryKind.Idea
+            else -> CoWriterLibraryKind.Text
+        }
+        val topic = state.input.trim()
+        val title = (if (topic.isEmpty()) result.mode.title else "${result.mode.title}: ${topic.take(50)}").take(CoWriterLibraryEntry.TITLE_MAX)
+        val text = result.lines.joinToString("\n") { if (it.trim() == "—") "" else it }.take(CoWriterLibraryEntry.TEXT_MAX)
+        val current = token
+        _state.update { it.copy(librarySave = CoWriterLibrarySave.Saving, librarySaveError = null) }
+        viewModelScope.launch {
+            try {
+                client.saveLibraryEntry(null, kind, title, text, result.tags)
+                if (current == token) _state.update { it.copy(librarySave = CoWriterLibrarySave.Saved) }
+            } catch (error: CancellationException) {
+                throw error
+            } catch (error: Exception) {
+                if (current == token) _state.update { it.copy(librarySave = CoWriterLibrarySave.Failed, librarySaveError = libraryMessage(error)) }
+            }
+        }
+    }
     fun remove(item: CoWriterMedia) = _state.update { state -> state.copy(media = state.media.filterNot { it.id == item.id }) }
 
     fun send() {
@@ -93,9 +130,10 @@ class SongwritingCoWriterViewModel(application: Application) : AndroidViewModel(
         work = viewModelScope.launch {
             try {
                 val result = client.generate(request.mode, request.input.trim(), request.notes.trim(), request.media,
-                    request.bpm, request.bars, request.useProfile)
+                    request.bpm, request.bars, request.useProfile, request.useLibrary)
                 if (current != token) return@launch
-                _state.update { it.copy(result = result, profile = result.profile ?: it.profile, phase = CoWriterPhase.Idle) }
+                _state.update { it.copy(result = result, profile = result.profile ?: it.profile, phase = CoWriterPhase.Idle,
+                    librarySave = CoWriterLibrarySave.Idle, librarySaveError = null) }
             } catch (error: CancellationException) {
                 throw error
             } catch (error: Exception) {
@@ -165,6 +203,13 @@ class SongwritingCoWriterViewModel(application: Application) : AndroidViewModel(
     }
 
     companion object {
+        /** Bibliotheksfehler: Tarifgrenze und Eingabefehler bringen eine verständliche Servermeldung mit. */
+        fun libraryMessage(error: Throwable): String = when ((error as? FirebaseFunctionsException)?.code) {
+            FirebaseFunctionsException.Code.RESOURCE_EXHAUSTED, FirebaseFunctionsException.Code.INVALID_ARGUMENT,
+            FirebaseFunctionsException.Code.NOT_FOUND -> error.message ?: GENERIC
+            FirebaseFunctionsException.Code.PERMISSION_DENIED -> "Für den Co-Writer brauchst du KI-Zugang und die KI-Datenfreigabe."
+            else -> GENERIC
+        }
         const val MAX_IMAGES = 4
         const val MAX_AUDIO = 2
         const val MAX_MEDIA_BYTES = 6_200_000

@@ -196,6 +196,8 @@ const PAID_AI_FALLBACK_OFF_MESSAGE = "Der KI-Server ist gerade nicht erreichbar.
 const {createCoWriterHandler, normalizeCoWriterRequest, coWriterCreditCost, CoWriterInputError} =
   require("./src/songwriting/cowriter-handler");
 const {createCoWriterProfileStore} = require("./src/songwriting/cowriter-profile-store");
+const {createCoWriterLibraryStore} = require("./src/songwriting/cowriter-library-store");
+const {LibraryInputError} = require("./src/songwriting/cowriter-library");
 const IOS_APP_BUNDLE_ID = nonEmptyString(process.env.SKYOS_IOS_APP_BUNDLE_ID) || "com.skydown.ios";
 const APP_REQUESTS_COLLECTION = "appRequests";
 const APP_REQUEST_KINDS = Object.freeze({
@@ -14694,11 +14696,21 @@ exports.songwritingCoWriter = onCall({
     describeImage: (media) => describeImageFreeLlm({...freeLlm, ...media}),
     transcribe: (media) => transcribeAudioFreeLlm({...freeLlm, ...media}),
     profileStore: createCoWriterProfileStore({db: admin.firestore(), serverTimestamp: () => admin.firestore.FieldValue.serverTimestamp()}),
+    libraryStore: createCoWriterLibraryStore({db: admin.firestore(), serverTimestamp: () => admin.firestore.FieldValue.serverTimestamp()}),
     logger,
   });
   if (input.action !== "generate") {
-    await assertAiAccess(request.auth);
-    return handler({uid, request: input});
+    // Profil und Bibliothek (Tarifgrenze wie KI-Arbeitsbereich: Owner/Crew unbegrenzt).
+    const {profile, effectiveEntitlement} = await assertAiAccess(request.auth);
+    const plan = workspacePlanKey({isOwner: profile.isOwner === true, quotaPlan: profile.aiLimits?.quotaPlan,
+      entitlementPlan: effectiveEntitlement?.plan});
+    try {
+      return await handler({uid, request: input, plan});
+    } catch (error) {
+      if (error instanceof LibraryInputError) throw new HttpsError(error.code, error.message);
+      if (error instanceof CoWriterInputError) throw new HttpsError("invalid-argument", error.message);
+      throw error;
+    }
   }
   const usage = await authorizeAiUsage({
     auth: request.auth, kind: AI_USAGE_KINDS.text, provider: "google_vertex", model: "freellmapi-auto",

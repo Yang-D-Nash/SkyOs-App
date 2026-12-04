@@ -15,11 +15,16 @@ final class SongwritingCoWriterViewModel: ObservableObject {
     @Published var bpm = 90
     @Published var bars = 16
     @Published var useProfile = true
+    /// Passende Einträge aus „Dein Gedächtnis“ mitgeben (Server wählt höchstens 6 aus).
+    @Published var useLibrary = true
     @Published private(set) var media: [CoWriterMedia] = []
     @Published private(set) var phase: Phase = .idle
     @Published private(set) var result: CoWriterResult?
     @Published private(set) var profile: CoWriterStyleProfile?
     @Published private(set) var attachmentNotice: String?
+    enum LibrarySaveState: Equatable { case idle, saving, saved, failed(String) }
+    /// „In meine Bibliothek“ am aktuellen Ergebnis.
+    @Published private(set) var librarySave: LibrarySaveState = .idle
 
     static let maxImages = 4
     static let maxAudio = 2
@@ -81,14 +86,15 @@ final class SongwritingCoWriterViewModel: ObservableObject {
         let token = UUID()
         requestToken = token
         phase = .working
-        let request = (mode, input, notes, media, bpm, bars, useProfile)
+        let request = (mode, input, notes, media, bpm, bars, useProfile, useLibrary)
         work = Task { [weak self, service] in
             do {
                 let result = try await service.generate(mode: request.0, input: request.1, notes: request.2,
                                                         media: request.3, bpm: request.4, bars: request.5,
-                                                        useProfile: request.6)
+                                                        useProfile: request.6, useLibrary: request.7)
                 guard let self, token == self.requestToken else { return }
                 self.result = result
+                self.librarySave = .idle
                 if let profile = result.profile { self.profile = profile }
                 self.phase = .idle
             } catch is CancellationError {
@@ -101,10 +107,52 @@ final class SongwritingCoWriterViewModel: ObservableObject {
         }
     }
 
+    /// Ergebnis als Eintrag in „Dein Gedächtnis“ sichern (Server prüft die Tarifgrenze).
+    func saveResultToLibrary() {
+        guard let result, librarySave != .saving, librarySave != .saved else { return }
+        let kind: CoWriterLibraryEntry.Kind = switch result.mode {
+        case .image: .scene
+        case .material: .idea
+        default: .text
+        }
+        let topic = input.trimmingCharacters(in: .whitespacesAndNewlines)
+        let title = topic.isEmpty ? result.mode.title : "\(result.mode.title): \(topic.prefix(50))"
+        let text = result.lines.map { $0.trimmingCharacters(in: .whitespaces) == "—" ? "" : $0 }
+            .joined(separator: "\n").prefix(CoWriterLibraryEntry.textMax)
+        let token = requestToken
+        librarySave = .saving
+        Task { [weak self, service] in
+            do {
+                _ = try await service.saveLibraryEntry(id: nil, kind: kind, title: String(title.prefix(CoWriterLibraryEntry.titleMax)),
+                                                       text: String(text), tags: result.tags)
+                guard let self, token == self.requestToken else { return }
+                self.librarySave = .saved
+            } catch {
+                guard let self, token == self.requestToken else { return }
+                self.librarySave = .failed(Self.libraryMessage(for: error))
+            }
+        }
+    }
+
+    /// Bibliotheksfehler: Tarifgrenze und Eingabefehler bringen eine verständliche Servermeldung mit.
+    static func libraryMessage(for error: Error) -> String {
+        let nsError = error as NSError
+        if nsError.domain == FunctionsErrorDomain, let code = FunctionsErrorCode(rawValue: nsError.code),
+           [.resourceExhausted, .invalidArgument, .notFound].contains(code) {
+            return nsError.localizedDescription
+        }
+        return message(for: error)
+    }
+
     func cancel() {
         work?.cancel()
         requestToken = UUID()
         phase = .idle
+    }
+
+    /// Vom Gedächtnis-Blatt geändertes oder gelöschtes Profil übernehmen.
+    func applyProfile(_ profile: CoWriterStyleProfile?) {
+        self.profile = profile
     }
 
     func clearProfile() {
@@ -185,7 +233,7 @@ final class SongwritingCoWriterViewModel: ObservableObject {
         }
     }
 
-    private static func message(for error: Error) -> String {
+    static func message(for error: Error) -> String {
         if let error = error as? CoWriterServiceError { return error.errorDescription ?? "" }
         let nsError = error as NSError
         if nsError.domain == FunctionsErrorDomain,

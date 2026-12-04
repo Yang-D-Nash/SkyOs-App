@@ -7,8 +7,14 @@ const {MODES, composeCoWriterMessages, MAX_INPUT_CHARS} = require("./cowriter-pr
 const {parseCoWriterResult} = require("./cowriter-result");
 const {prepareCoWriterMaterial, MAX_IMAGES, MAX_AUDIO, MAX_NOTES_CHARS} = require("./cowriter-material");
 const {CREDIT_COSTS} = require("../ai/credits");
+const {LibraryInputError, libraryLimitFor, normalizeLibraryEntry, selectLibraryEntries, composeLibraryMaterial} =
+  require("./cowriter-library");
 
-const ACTIONS = Object.freeze(["generate", "profile", "clear_profile"]);
+const ACTIONS = Object.freeze(["generate", "profile", "clear_profile", "save_profile",
+  "library_list", "library_save", "library_delete", "library_clear"]);
+// Auswahl pro Anfrage nur aus den jüngsten Einträgen – begrenzt Lesezugriffe pro Co-Writer-Aufruf.
+const LIBRARY_SELECTION_POOL = 200;
+const PROFILE_MAX = 4000;
 const MAX_MEDIA_CHARS = 8_500_000; // Base64 gesamt, bleibt unter dem 10-MB-Limit eines Callables.
 const OUTPUT_TOKENS = 2048;
 const TEMPERATURE = 0.85;
@@ -36,6 +42,24 @@ function mediaList(value, limit, typeCheck) {
 
 function normalizeCoWriterRequest(data, {imageTypes, audioTypes}) {
   const action = ACTIONS.includes(data?.action) ? data.action : "generate";
+  if (action === "save_profile") {
+    const text = typeof data?.text === "string" ? data.text.trim().slice(0, PROFILE_MAX) : "";
+    if (!text) throw new CoWriterInputError("Das Profil ist leer. Zum Entfernen „Stil löschen“ nutzen.");
+    return {action, text};
+  }
+  if (action === "library_save") {
+    try {
+      return {action, entry: normalizeLibraryEntry(data?.entry || {})};
+    } catch (error) {
+      if (error instanceof LibraryInputError) throw new CoWriterInputError(error.message);
+      throw error;
+    }
+  }
+  if (action === "library_delete") {
+    const id = typeof data?.id === "string" && /^[A-Za-z0-9_-]{6,64}$/.test(data.id) ? data.id : "";
+    if (!id) throw new CoWriterInputError("Ungültiger Eintrag.");
+    return {action, id};
+  }
   if (action !== "generate") return {action};
   const mode = typeof data?.mode === "string" ? data.mode.toUpperCase() : "";
   if (!MODES.includes(mode)) throw new CoWriterInputError("Unbekannter Co-Writer-Modus.");
@@ -58,6 +82,7 @@ function normalizeCoWriterRequest(data, {imageTypes, audioTypes}) {
     action, mode, input, material: {notes, images, audio},
     bpm: boundedInt(data?.bpm, 50, 220), bars: boundedInt(data?.bars, 2, 64),
     useProfile: data?.useProfile !== false,
+    useLibrary: data?.useLibrary !== false,
   };
 }
 
@@ -73,15 +98,27 @@ function profileText(result) {
   return [...result.ergebnis, result.hinweise].filter(Boolean).join("\n").slice(0, 4000);
 }
 
-function createCoWriterHandler({generate, describeImage, transcribe, profileStore, logger}) {
-  return async function handleCoWriter({uid, request}) {
+function createCoWriterHandler({generate, describeImage, transcribe, profileStore, libraryStore = null, logger}) {
+  return async function handleCoWriter({uid, request, plan = "free"}) {
     if (request.action === "profile") return {profile: await profileStore.read(uid)};
     if (request.action === "clear_profile") {
       await profileStore.clear(uid);
       return {profile: null};
     }
-    const stored = request.useProfile && request.mode !== "STIL_ANALYSE" ? await profileStore.read(uid) : null;
-    const material = await prepareCoWriterMaterial(request.material, {describeImage, transcribe, logger});
+    if (request.action === "save_profile") return {profile: await profileStore.write(uid, request.text)};
+    if (request.action.startsWith("library_")) return handleLibrary({uid, request, plan, libraryStore});
+    const isStyle = request.mode === "STIL_ANALYSE";
+    // Stil-Analyse liest das bisherige Profil, um es fortzuschreiben statt zu überschreiben.
+    const stored = request.useProfile || isStyle ? await profileStore.read(uid) : null;
+    const [material, library] = await Promise.all([
+      prepareCoWriterMaterial(request.material, {describeImage, transcribe, logger}),
+      request.useLibrary && !isStyle && libraryStore ?
+        libraryStore.list(uid, {limit: LIBRARY_SELECTION_POOL}).catch(error => {
+          logger?.warn?.("Co-Writer library read failed.", {reason: error instanceof Error ? error.message : "unknown"});
+          return [];
+        }) : [],
+    ]);
+    const usedLibrary = selectLibraryEntries(library, {query: [request.input, request.material.notes].join(" ")});
     if (request.mode === "BILD" && !material.hasVisual) {
       const error = new CoWriterInputError("Das Bild konnte gerade nicht gelesen werden. Bitte gleich noch einmal.");
       error.retryable = true;
@@ -90,7 +127,8 @@ function createCoWriterHandler({generate, describeImage, transcribe, profileStor
     const messages = composeCoWriterMessages({
       mode: request.mode,
       input: request.mode === "STIL_ANALYSE" ? [request.input, request.material.notes].filter(Boolean).join("\n\n") : request.input,
-      styleProfile: stored?.text || "", material: material.text, bpm: request.bpm, bars: request.bars,
+      styleProfile: stored?.text || "", bpm: request.bpm, bars: request.bars, profileUpdate: isStyle,
+      material: [material.text, composeLibraryMaterial(usedLibrary)].filter(Boolean).join("\n\n"),
     });
     let result = null;
     let lastReason = "unknown";
@@ -110,9 +148,29 @@ function createCoWriterHandler({generate, describeImage, transcribe, profileStor
       throw failure;
     }
     let profile = stored;
-    if (request.mode === "STIL_ANALYSE") profile = await profileStore.write(uid, profileText(result));
-    return {...result, profile, missingMaterial: material.missing, usedProfile: Boolean(stored?.text)};
+    if (isStyle) profile = await profileStore.write(uid, profileText(result));
+    return {...result, profile, missingMaterial: material.missing, usedProfile: !isStyle && Boolean(stored?.text),
+      usedLibrary: usedLibrary.map(entry => ({id: entry.id, title: entry.title}))};
   };
+}
+
+async function handleLibrary({uid, request, plan, libraryStore}) {
+  if (!libraryStore) throw new CoWriterInputError("Die Bibliothek ist gerade nicht verfügbar.");
+  const limit = libraryLimitFor(plan);
+  switch (request.action) {
+    case "library_list":
+      return {entries: await libraryStore.list(uid), limit};
+    case "library_save":
+      return {entry: await libraryStore.save(uid, request.entry, limit), limit};
+    case "library_delete":
+      await libraryStore.remove(uid, request.id);
+      return {deleted: true};
+    case "library_clear":
+      await libraryStore.clear(uid);
+      return {entries: [], limit};
+    default:
+      throw new CoWriterInputError("Unbekannte Aktion.");
+  }
 }
 
 module.exports = {createCoWriterHandler, normalizeCoWriterRequest, coWriterCreditCost, CoWriterInputError, ACTIONS};

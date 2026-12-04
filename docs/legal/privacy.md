@@ -64,6 +64,8 @@ AI, automation, or BYOS features remain off for the account until the user enabl
 - AI prompts, optional file attachments, recent conversation context, account identifier, usage metadata, and AI outputs may be sent to changing AI providers through the Skydown AI gateway (including Google Gemini, NVIDIA, Mistral, Groq, Cloudflare, OpenRouter, Zhipu)
 - Agent or automation requests may also be sent to xAI/Grok, Manus BYOS, Activepieces, or n8n only when that route is configured and selected
 - usage may be logged for quotas, supportability, and abuse prevention
+- AI projects and custom assistants (name, icon, instructions, starter questions) are stored server-side for the account; their instructions are added to the user's own AI requests in that project or with that assistant. Deleting a project or assistant removes it and its instructions; the chats themselves stay until deleted
+- the Co-Writer stores a text-only style profile and a personal library ("Dein Gedächtnis": own lyrics, ideas, notes, scene descriptions the user chose to save) server-side for the account, readable only by the server. Up to six matching library entries are added to a Co-Writer request when the user keeps "use my library" on. Photos, videos and voice memos are never stored. Users can view, edit, and delete the profile, single entries, or the whole library in the app at any time
 - prompts should not contain unnecessary secrets or high-sensitivity data
 - account-scoped external automation settings should remain isolated per user
 - third-party providers used for AI or automation must provide appropriate contractual, technical, and organizational protection for the shared data

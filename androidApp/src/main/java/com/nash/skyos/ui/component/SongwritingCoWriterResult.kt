@@ -45,7 +45,12 @@ import kotlinx.coroutines.launch
 
 /** Ergebnis: Zeilen untereinander, Reimsilben in [Klammern] leuchten; Tippen kopiert. iOS: CoWriterResultView. */
 @Composable
-fun CoWriterResultBlock(result: CoWriterResult) {
+fun CoWriterResultBlock(
+    result: CoWriterResult,
+    librarySave: com.nash.skyos.ui.viewmodel.CoWriterLibrarySave = com.nash.skyos.ui.viewmodel.CoWriterLibrarySave.Idle,
+    librarySaveError: String? = null,
+    onSaveToLibrary: (() -> Unit)? = null,
+) {
     val clipboard = LocalClipboard.current
     val context = LocalContext.current
     val haptics = LocalHapticFeedback.current
@@ -93,6 +98,16 @@ fun CoWriterResultBlock(result: CoWriterResult) {
             color = MaterialTheme.colorScheme.tertiary)
         if (result.notes.isNotEmpty()) Text(result.notes, style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant)
+        if (result.usedLibrary.isNotEmpty()) Text("Aus deiner Bibliothek: ${result.usedLibrary.joinToString()}",
+            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        if (onSaveToLibrary != null && result.mode != com.nash.skyos.data.CoWriterMode.Style) {
+            val saved = librarySave == com.nash.skyos.ui.viewmodel.CoWriterLibrarySave.Saved
+            androidx.compose.material3.TextButton(onClick = onSaveToLibrary,
+                enabled = !saved && librarySave != com.nash.skyos.ui.viewmodel.CoWriterLibrarySave.Saving) {
+                Text(if (saved) "In deiner Bibliothek" else "In meine Bibliothek", maxLines = 1)
+            }
+            librarySaveError?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+        }
         if (result.missingMaterial.isNotEmpty()) Text("Nicht gelesen: ${result.missingMaterial.joinToString()}. Der Rest wurde genutzt.",
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }

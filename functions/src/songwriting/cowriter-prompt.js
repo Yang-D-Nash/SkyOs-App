@@ -59,14 +59,17 @@ function clip(value, limit) {
   return text.length > limit ? `${text.slice(0, limit)}…` : text;
 }
 
-function composeCoWriterMessages({mode, input, styleProfile = "", material = "", bpm = null, bars = null}) {
+// profileUpdate: STIL_ANALYSE schreibt ein vorhandenes Profil fort, statt es zu ersetzen (Owner 04.12.2026).
+function composeCoWriterMessages({mode, input, styleProfile = "", material = "", bpm = null, bars = null, profileUpdate = false}) {
   if (!MODES.includes(mode)) throw new Error("cowriter_mode_invalid");
   const details = [];
   if (Number.isInteger(bpm)) details.push(`BPM: ${bpm}`);
   if (Number.isInteger(bars)) details.push(`Bars: ${bars}`);
   const user = [
     `{MODUS}\n${mode}`,
-    `{STIL_PROFIL}\n${clip(styleProfile, MAX_PROFILE_CHARS) || "Noch kein Stil-Profil vorhanden."}`,
+    `{STIL_PROFIL}\n${profileUpdate && styleProfile ?
+      "Bisheriges Profil – fortschreiben: Zutreffendes behalten, Neues aus den Beispieltexten ergänzen, " +
+      "Widersprüche zugunsten der neuen Texte auflösen.\n" : ""}${clip(styleProfile, MAX_PROFILE_CHARS) || "Noch kein Stil-Profil vorhanden."}`,
     `{MATERIAL}\n${clip(material, MAX_MATERIAL_CHARS) || "Kein Material."}`,
     `{EINGABE}\n${[clip(input, MAX_INPUT_CHARS), ...details].filter(Boolean).join("\n") || "Keine weitere Eingabe."}`,
   ].join("\n\n");

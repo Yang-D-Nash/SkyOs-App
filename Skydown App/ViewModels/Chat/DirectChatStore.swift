@@ -81,6 +81,8 @@ final class DirectChatStore: ObservableObject {
             guard let self, connection.isCurrent(generation) else { return }
             switch result {
             case .success(let page):
+                // Cached rows show at once but never count as a confirmed live connection.
+                if page.cached { chats = page.items; inboxCursor = page.cursor; inboxLoaded = true; return }
                 liveInboxRevision += 1
                 inboxLoaded = true
                 inboxLoading = false
@@ -106,6 +108,7 @@ final class DirectChatStore: ObservableObject {
             guard let self, connection.isCurrent(generation), selectedID == chat.id else { return }
             switch result {
             case .success(let page):
+                if page.cached && !messages.isEmpty { return }
                 liveMessagesRevision += 1
                 // Keep older paged history; overwrite matching IDs with server timestamps.
                 let ids = Set(page.items.map(\.id))
@@ -115,8 +118,7 @@ final class DirectChatStore: ObservableObject {
                 }
                 messages = older + page.items
                 if older.isEmpty { messageCursor = page.cursor }
-                liveConnected = true
-                liveError = nil
+                if !page.cached { liveConnected = true; liveError = nil }
             case .failure:
                 stopLive()
                 clearMessages()

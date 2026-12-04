@@ -5,7 +5,8 @@ import kotlinx.coroutines.flow.Flow
 data class ChatProfile(val handle: String, val name: String, val disabled: Boolean = false)
 data class ChatSummary(val id: String, val peer: ChatProfile, val status: String, val incoming: Boolean, val updatedAt: Long)
 data class ChatMessage(val id: String, val text: String, val own: Boolean, val sentAt: Long)
-data class ChatPage<T>(val items: List<T>, val cursor: String?)
+/** `cached`: same-account device cache, shown at once until the server confirms (Owner 04.12.: „immer instant“). */
+data class ChatPage<T>(val items: List<T>, val cursor: String?, val cached: Boolean = false)
 
 interface DirectChatRepository {
     /** Auth lifecycle only; normal navigation must not erase drafts. */

@@ -210,6 +210,8 @@ class DirectChatViewModel(repository: DirectChatRepository) : ViewModel() {
             repository.liveInbox().collect { result ->
                 if (generation != connectionGeneration || !visible) return@collect
                 result.fold(onSuccess = { page ->
+                // Cached rows show at once but never count as a confirmed live connection.
+                if (page.cached) { mutable.update { it.copy(chats = page.items, inboxCursor = page.cursor, inboxLoaded = true) }; return@fold }
                 inboxRevision++
                 val previousStatus = mutable.value.selected?.status
                 mutable.update { current ->
@@ -240,6 +242,7 @@ class DirectChatViewModel(repository: DirectChatRepository) : ViewModel() {
             repository.liveMessages(selected.id).collect { result ->
                 if (generation != messageGeneration || !visible || mutable.value.selected?.id != selected.id) return@collect
                 result.fold(onSuccess = { page ->
+                if (page.cached && mutable.value.messages.isNotEmpty()) return@fold
                 messagesRevision++
                 mutable.update { current ->
                     if (current.selected?.id != selected.id) current else {
@@ -247,7 +250,7 @@ class DirectChatViewModel(repository: DirectChatRepository) : ViewModel() {
                         val oldest = page.items.firstOrNull()?.sentAt
                         val older = current.messages.filter { it.id !in ids && oldest != null && it.sentAt < oldest }
                         current.copy(messages = older + page.items, messageCursor = if (older.isEmpty()) page.cursor else current.messageCursor,
-                            live = true, liveError = null)
+                            live = current.live || !page.cached, liveError = if (page.cached) current.liveError else null)
                     }
                 }
             }, onFailure = { disconnect(); mutable.update { it.copy(messages = emptyList(), live = false,

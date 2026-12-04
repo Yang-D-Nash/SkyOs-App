@@ -24,6 +24,8 @@ struct DirectChatMessage: Identifiable {
 struct DirectChatPage<Item> {
     let items: [Item]
     let cursor: String?
+    /// Same-account device cache, shown at once until the server confirms (Owner 04.12.: „immer instant“).
+    var cached = false
 }
 
 @MainActor

@@ -2,7 +2,8 @@ import Foundation
 import FirebaseAuth
 import FirebaseFirestore
 
-/// Uses the app's existing Firestore cache; cached snapshots are never released as authorized data.
+/// Uses the app's existing Firestore cache: a non-empty same-account snapshot is released flagged `cached`
+/// (instant open); only a server snapshot counts as authorized/live, and a rules denial still clears it.
 /// Writes and contact actions stay behind the callable's safety and cost admission.
 @MainActor
 final class FirebaseDirectChatLiveService: DirectChatLiveServing {
@@ -68,9 +69,9 @@ final class FirebaseDirectChatLiveService: DirectChatLiveServing {
             Task { @MainActor in
                 guard let token, !token.cancelled, Auth.auth().currentUser?.uid == uid else { return }
                 if let error { receive(.failure(error)); return }
-                // Never release disk/offline cache before server-side permission confirmation.
-                guard let snapshot, !snapshot.metadata.isFromCache else { return }
-                receive(Result { try decode(snapshot.documents) })
+                // An empty cache is not an empty inbox; it waits for the server.
+                guard let snapshot, !(snapshot.metadata.isFromCache && snapshot.documents.isEmpty) else { return }
+                receive(Result { var page = try decode(snapshot.documents); page.cached = snapshot.metadata.isFromCache; return page })
             }
         }
         return token

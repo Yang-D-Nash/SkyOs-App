@@ -91,7 +91,7 @@ class FirebaseDirectChatRepository(private val uid: String) : DirectChatReposito
     ) { rows -> ChatPage(rows.map { message(it.id, requireNotNull(it.data), true) }.reversed(),
         rows.lastOrNull()?.takeIf { rows.size == 40 }?.getLong("sequence")?.toString()) }
 
-    private fun <T> observe(query: Query, decode: (List<com.google.firebase.firestore.DocumentSnapshot>) -> T): Flow<Result<T>> = callbackFlow {
+    private fun <T> observe(query: Query, decode: (List<com.google.firebase.firestore.DocumentSnapshot>) -> ChatPage<T>): Flow<Result<ChatPage<T>>> = callbackFlow {
         checkAccount()
         val authListener = FirebaseAuth.AuthStateListener {
             if (it.currentUser?.uid != uid) close(CancellationException("Account changed"))
@@ -100,7 +100,10 @@ class FirebaseDirectChatRepository(private val uid: String) : DirectChatReposito
         val listener = query.addSnapshotListener(MetadataChanges.INCLUDE) { snapshot, error ->
             if (auth.currentUser?.uid != uid) { close(CancellationException("Account changed")); return@addSnapshotListener }
             if (error != null) trySend(Result.failure(error))
-            else if (snapshot != null && !snapshot.metadata.isFromCache) trySend(runCatching { decode(snapshot.documents) })
+            // A non-empty cache shows instantly (flagged); an empty cache is not an empty inbox and waits for the server.
+            else if (snapshot != null && !(snapshot.metadata.isFromCache && snapshot.isEmpty)) trySend(runCatching {
+                decode(snapshot.documents).copy(cached = snapshot.metadata.isFromCache)
+            })
         }
         awaitClose { listener.remove(); auth.removeAuthStateListener(authListener) }
     }

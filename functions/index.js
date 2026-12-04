@@ -2618,14 +2618,21 @@ async function loadAiRuntimeSettings() {
   return values;
 }
 
-async function assertAiAccess(auth) {
+async function assertAiAccess(auth, {accountWritesChecked = false} = {}) {
   if (!auth?.uid) {
     throw new HttpsError("unauthenticated", "Bitte melde dich an, um die KI zu nutzen.");
   }
 
-  await assertAccountWritesAllowed(auth.uid);
-
-  let userData = await loadUserData(auth.uid);
+  // Independent reads in one round trip instead of four in a row (Owner 04.12.: weniger Wartezeit/Zugriffe).
+  // A caller that already checked the lifecycle in this request skips the duplicate read; the usage
+  // transaction re-reads it transactionally before any write.
+  const [, loadedUserData, loadedEntitlement, featureConfig] = await Promise.all([
+    accountWritesChecked ? null : assertAccountWritesAllowed(auth.uid),
+    loadUserData(auth.uid),
+    loadCanonicalAiEntitlement(auth.uid),
+    loadAiFeatureConfig(),
+  ]);
+  let userData = loadedUserData;
   if (!userData) {
     // Repair missing bootstrap docs lazily so signed-in users are not blocked forever.
     try {
@@ -2643,7 +2650,7 @@ async function assertAiAccess(auth) {
     throw new HttpsError("permission-denied", "Dein Konto ist noch nicht vollstaendig eingerichtet.");
   }
 
-  const canonicalEntitlement = await loadCanonicalAiEntitlement(auth.uid);
+  const canonicalEntitlement = loadedEntitlement;
   const entitlementState = canonicalEntitlement || resolveLegacyAiEntitlement(userData);
   if (!canonicalEntitlement) {
     await saveCanonicalAiEntitlement(auth.uid, entitlementState, {
@@ -2653,7 +2660,6 @@ async function assertAiAccess(auth) {
   }
   const effectiveUserData = applyEntitlementToUserData(userData, entitlementState);
   const profile = buildUserProfile(effectiveUserData);
-  const featureConfig = await loadAiFeatureConfig();
 
   if (!featureConfig.isEnabled || featureConfig.accessMode === AI_ACCESS_MODES.off) {
     throw new HttpsError("permission-denied", "Die KI ist gerade pausiert.");
@@ -6817,12 +6823,13 @@ async function authorizeAiUsage({
   allowDegrade = true,
   estimateCurrency = process.env.AI_ESTIMATE_CURRENCY,
   boundedTextRoute = false,
+  accountWritesChecked = false,
 }) {
   if (!Object.values(AI_USAGE_KINDS).includes(kind)) {
     throw new HttpsError("invalid-argument", "Unbekannte KI-Aktion.");
   }
 
-  const {profile, effectiveEntitlement} = await assertAiAccess(auth);
+  const {profile, effectiveEntitlement} = await assertAiAccess(auth, {accountWritesChecked});
   const runtimeSettings = await loadAiRuntimeSettings();
   const normalizedProvider = nonEmptyString(provider)?.toLowerCase() || "firebase_functions";
   const normalizedModel = nonEmptyString(model) || "";
@@ -14445,8 +14452,7 @@ exports.generateAiText = onCall({
   secrets: [freeLlmApiKey],
 }, async (request, response) => {
   await assertCallableSecurity(request, "generateAiText");
-  await assertAccountWritesAllowed(request.auth?.uid);
-  const runtimeSettings = await loadAiRuntimeSettings();
+  const [, runtimeSettings] = await Promise.all([assertAccountWritesAllowed(request.auth?.uid), loadAiRuntimeSettings()]);
   if (runtimeSettings.bot.killSwitchEnabled) {
     throw new HttpsError("permission-denied", "Der 22kydwn Bot ist owner-seitig pausiert.");
   }
@@ -14484,6 +14490,7 @@ exports.generateAiText = onCall({
       estimateCurrency: "EUR",
       boundedTextRoute: !freeLlmActive,
       requestId: nonEmptyString(request.data?.requestId) || "",
+      accountWritesChecked: true,
       }),
     generate: (usage) => generateAiTextReply({
       prompt: input.prompt,

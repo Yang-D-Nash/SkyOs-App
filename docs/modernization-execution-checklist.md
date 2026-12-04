@@ -3303,3 +3303,17 @@ bzw. Emulator noch nicht gesichtet. Android-Abnahme laut Owner nur im Emulator.
 `node --check`, `plutil` und `xmllint` sauber. iOS-Simulator-Build erfolgreich (`ios-build-legal.log`), Android
 `assembleDebug` erfolgreich (`android-build-legal.log`). Keine Testsuiten, keine Sichtprüfung, kein Deploy.
 Eine juristische Prüfung der Inhalte ist damit nicht verbunden.
+
+### Release Skydown 1.1.0 Alpha vorbereitet (04.12.2026)
+
+Owner-Entscheidung: Der Release heißt „Alpha“. Im App Store sind nur Zahlen erlaubt, deshalb:
+
+- [x] Version `1.1.0`, Build `10061` auf iOS (`MARKETING_VERSION`, `CURRENT_PROJECT_VERSION`) und Android (`versionName`, `versionCode`). `VERSION` steht auf `1.1.0`. Der geschützte Build 10060 bleibt unverändert.
+- [x] `RELEASE_NOTES.md`: Abschnitt „Skydown 1.1.0 Alpha“ mit Änderungen seit 1.0.8 und Prüfstand.
+- [ ] GitHub-Tag `v1.1.0-alpha` und GitHub-Release als Vorabversion: erst nach Owner-Freigabe.
+- [ ] Owner: Archiv/Upload, Store-Name und Icon in den Konsolen, Deploy von Hosting und Functions.
+
+**Nachweis:** 100 statische Checks grün (nur `check_apple_sandbox_signed_artifact` rot), `git diff --check` sauber.
+iOS-Simulator-Build erfolgreich, gebaute App meldet `1.1.0` / `10061` / „Skydown“ (`ios-build-alpha.log`).
+Android `assembleDebug` erfolgreich (`android-build-alpha.log`). Keine Testsuiten, keine Sichtprüfung.
+`release_identity_check.sh` nicht ausgeführt, weil es kein `check_*.mjs` ist.

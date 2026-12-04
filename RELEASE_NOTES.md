@@ -1,4 +1,49 @@
-# Release Notes - 1.0.5 Candidate
+# Release Notes - Skydown 1.1.0 Alpha
+
+## 2026-12-04 Skydown 1.1.0 Alpha
+
+Source identity:
+
+- iOS: `1.1.0` build `10061`
+- Android: `1.1.0` versionCode `10061`
+- GitHub: tag `v1.1.0-alpha` (pre-release) on `main`
+- Predecessors: iOS `1.0.6` public in the App Store, `1.0.8` / `10060` in TestFlight and the
+  Google Play closed Alpha track
+
+"Alpha" is the GitHub release name only. The App Store accepts numbers only, so the store
+version is `1.1.0`.
+
+User-visible changes since `1.0.8`:
+
+- New brand: the app is called **Skydown** on iOS and Android and has a new Skydown skyline
+  icon. App texts, legal texts, consent texts and the website use Skydown. ZweiZwei stays the
+  music content within the app.
+- Unified AI chat with clean history, delete single or all chats, start chips, voice dictation
+  and a rap co-writer.
+- Faster chats and more stable AI answers (instant chat list from the device cache, partial
+  answers are kept).
+- Calmer interface: flatter account, settings, order and chat surfaces, a shared toolbar with
+  overflow menu, and texts in all ten languages.
+- New arrival: the enter button responds right away, and a short fade replaces the circle
+  reveal and the intro video.
+- Liquid Glass on iOS and Material 3 Expressive (stable 1.5.0) on Android.
+
+Engineering:
+
+- Firebase and AI cost reductions (audit waves 1-3), bounded Home reads and a shared video
+  catalog listener.
+- Faster Home track selection (about 140 ms to about 14 ms on iPhone 16 Pro, release build).
+
+Verification status:
+
+- Static checks `scripts/check_*.mjs`: passed (only `check_apple_sandbox_signed_artifact`
+  needs a signed artifact).
+- iOS simulator debug build and Android `assembleDebug`: passed.
+- Test suites not run. Android acceptance happens in the emulator (owner decision).
+- Not done here: archive, store upload, deploy of website and functions, and the store name
+  and icon change in the consoles.
+
+# Earlier: Release Notes - 1.0.5 Candidate
 
 ## 2026-08-10 YouTube and documentation candidate
 

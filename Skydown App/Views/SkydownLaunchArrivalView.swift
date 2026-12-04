@@ -7,7 +7,6 @@ struct SkydownLaunchArrivalView: View {
     let onOpenMusic: () -> Void
     let onOpenVideography: () -> Void
     let onOpenShop: () -> Void
-    let onReplayIntro: () -> Void
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// Kino-Titel entrance: the veil lifts, letterbox bars hold through the title, then open.
@@ -115,34 +114,18 @@ struct SkydownLaunchArrivalView: View {
     }
 
     private var arrivalHeader: some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: SkydownLayout.stackSpacingCompact) {
-                brandLabel.fixedSize()
-                Spacer(minLength: 0)
-                introAction.fixedSize()
-            }
-            VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingMicro) {
-                brandLabel
-                introAction
-            }
+        // Intro-Video entfernt (Owner 04.12.): nur noch die Marke, gleiche Höhe wie vorher mit dem Intro-Link.
+        HStack(spacing: SkydownLayout.stackSpacingCompact) {
+            brandLabel
+            Spacer(minLength: 0)
         }
+        .frame(minHeight: SkydownLayout.minimumTouchTarget)
         .foregroundStyle(AppColors.secondaryText(for: scheme))
         .opacity(0.7)
     }
 
     private var brandLabel: some View {
         Text("22KYDWN / SKYDOWN").font(AppTypography.sectionEyebrow).tracking(1.6)
-    }
-
-    private var introAction: some View {
-        Button(action: onReplayIntro) {
-            Label(AppLocalized.text("launch.arrival.intro", fallback: "Watch intro"), systemImage: "play.circle")
-                .font(.subheadline)
-                .padding(.horizontal, SkydownLayout.inlineSurfacePadding)
-                .frame(minHeight: SkydownLayout.minimumTouchTarget)
-        }
-        .buttonStyle(SkydownTactileButtonStyle())
-        .accessibilityIdentifier("launch.replay_intro")
     }
 
     private var enterButton: some View {

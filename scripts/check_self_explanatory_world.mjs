@@ -1,7 +1,8 @@
 // Static contracts only: no native rendering, behavior tests, accounts, network or paid activation.
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
+import {existsSync, readFileSync} from 'node:fs';
 const read = path => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
+const exists = path => existsSync(new URL(`../${path}`, import.meta.url));
 const ios = 'Skydown App/';
 const android = 'androidApp/src/main/';
 const kotlin = android + 'java/com/nash/skyos/ui/';
@@ -48,21 +49,15 @@ assert(read(android + 'res/values-v31/themes.xml').includes('android:windowSplas
 const arrival = [read(ios + 'Views/SkydownLaunchArrivalView.swift'), read(kotlin + 'component/LaunchArrivalScreen.kt')];
 for (const source of arrival) {
   assert(source.includes('onOpenHome') && source.includes('onOpenMusic') && source.includes('onOpenVideography') &&
-    source.includes('onOpenShop') && source.includes('onReplayIntro'), 'All actual entry actions remain reachable');
+    source.includes('onOpenShop'), 'All actual entry actions remain reachable');
+  assert(!/onReplayIntro|replay_intro/.test(source), 'Intro video removed (owner 04.12.): no intro entry on the arrival');
   assert(!/Task\.sleep|delay\(|Timer|infiniteRepeatable|repeatForever|httpsCallable|URLSession/.test(source));
   assert(!/lineLimit|maxLines|minimumScaleFactor|TextOverflow/.test(source), 'Arrival labels reflow instead of shrinking');
 }
 assert(arrival[0].includes('typeSize') && arrival[0].includes('horizontalDestinations') &&
   arrival[1].includes('fontScale') && arrival[1].includes('compact'), 'Both arrivals adapt to width and text size');
-const intro = read(ios + 'Views/LaunchScreenView.swift');
-assert(intro.includes('showIntroUnavailable = true') && intro.includes('launch.intro.unavailable.message'),
-  'An unavailable optional intro explains the failure instead of silently doing nothing');
-assert(intro.includes('introOwnership.$interruptedAttempt') && intro.includes('self.player === player') &&
-  intro.includes('attempt == introOwnership.currentAttempt'), 'Intro interruptions are bound to the current native attempt');
-const googleIntro = read(kotlin + 'screen/IntroScreen.kt');
-assert(googleIntro.includes('if (currentIntroSource() && !hasFinished)') &&
-  googleIntro.includes('OneShotMediaPlaybackLifecycle(player, uri, currentIntroSource, finishOnce)') &&
-  googleIntro.includes('ON_PAUSE) { finishOnce() }'), 'An interrupted optional intro returns instead of leaving an inert player');
+assert(!exists(ios + 'Intro Launch.mp4') && !exists(android + 'res/raw/intro_launch.mp4') &&
+  !exists(kotlin + 'screen/IntroScreen.kt'), 'Intro video removed on both platforms (owner 04.12.)');
 const capture = [read(ios + 'Views/Home/HomeCaptureShortcuts.swift'), read(kotlin + 'screen/HomeCaptureShortcuts.kt')];
 for (const source of capture) {
   assert(!/lineLimit|maxLines|minimumScaleFactor|TextOverflow/.test(source), 'Capture labels stay readable');
@@ -102,6 +97,5 @@ for (const lang of ['de', 'en']) {
     'ai.hub.mode.core_ai', 'ai.hub.mode.core_ai.subtitle', 'ai.hub.mode.agent.subtitle']) {
     assert.equal(appleValue(key), googleValue(key.replaceAll('.', '_')), `Guidance copy parity: ${key}/${lang}`);
   }
-  appleValue('launch.intro.unavailable.title'); appleValue('launch.intro.unavailable.message');
 }
 console.log('Self-explanatory world source contract: native launch colors, 8 room identities, finite entry cues, responsive actions, stable admin routes and paired DE/EN copy. Not visual/device/performance acceptance.');

@@ -47,6 +47,7 @@ class MainActivity : ComponentActivity() {
         super.onPause()
     }
     companion object {
+        /** Kennzeichnet einen UI-Test-Start; das Intro-Video gibt es nicht mehr (04.12.). */
         const val EXTRA_UI_TEST_SKIP_INTRO = "ui_test_skip_intro"
         const val EXTRA_UI_TEST_START_ROUTE = "ui_test_start_route"
         const val EXTRA_UI_TEST_USE_MOCK_MERCH = "ui_test_use_mock_merch"
@@ -56,7 +57,6 @@ class MainActivity : ComponentActivity() {
         const val EXTRA_UI_TEST_SIGNED_IN_USER = "ui_test_signed_in_user"
         /** When used with [EXTRA_UI_TEST_SIGNED_IN_USER], session resolves as platform owner (Owner hub). */
         const val EXTRA_UI_TEST_PLATFORM_OWNER = "ui_test_platform_owner"
-        const val EXTRA_DEBUG_SHOW_INTRO = "debug_show_intro_video"
     }
 
     @OptIn(ExperimentalLayoutApi::class)
@@ -69,8 +69,6 @@ class MainActivity : ComponentActivity() {
             (applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
         val skipIntroForUiTest = uiTestLaunchOptionsEnabled &&
             intent?.getBooleanExtra(EXTRA_UI_TEST_SKIP_INTRO, false) == true
-        val showIntroForDebug = uiTestLaunchOptionsEnabled &&
-            intent?.getBooleanExtra(EXTRA_DEBUG_SHOW_INTRO, false) == true
         val startRouteForUiTest = if (uiTestLaunchOptionsEnabled) {
             intent?.getStringExtra(EXTRA_UI_TEST_START_ROUTE)
         } else {
@@ -95,7 +93,6 @@ class MainActivity : ComponentActivity() {
         }
         val isUiTestLaunch =
             skipIntroForUiTest ||
-                showIntroForDebug ||
                 startRouteForUiTest != null ||
                 useMockMerchForUiTest ||
                 useMockMusicForUiTest ||
@@ -160,7 +157,6 @@ class MainActivity : ComponentActivity() {
                 ) {
                     SkydownApp(
                         startRouteOverride = startRouteForUiTest,
-                        skipIntro = skipIntroForUiTest || startRouteForUiTest != null,
                     )
                 }
             }

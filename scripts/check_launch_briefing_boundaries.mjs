@@ -16,7 +16,6 @@ const budgets = new Map([
   ['Skydown App/Views/Home/HomeProductivityMutationFeedback.swift', 80],
   ['Skydown App/ViewModels/Home/HomeProductivityMutationStore.swift', 80],
   ['Skydown App/Views/LaunchScreenView.swift', 300],
-  ['Skydown App/Views/IntroVideoSurface.swift', 100],
   ['Skydown App/Views/SkydownLaunchArrivalView.swift', 200],
   ['Skydown App/Views/Home/HomeFounderBriefingPresentation.swift', 100],
   ['Skydown App/Views/Home/HomeFounderBriefingResultSheet.swift', 350],

@@ -60,7 +60,7 @@ for (const file of [
     violations.push(`${file}: retain the shared focus/noisy media factory.`);
 }
 const preview = read('Skydown App/Utilities/Audio/AudioPlayManager.swift');
-for (const file of ['ArtistPageScreen.kt', 'IntroScreen.kt']) {
+for (const file of ['ArtistPageScreen.kt']) {
   const source = read(`androidApp/src/main/java/com/nash/skyos/ui/screen/${file}`);
   if (!source.includes('Lifecycle.State.RESUMED') || !source.includes('mediaIsVisible') ||
       source.includes('playWhenReady = true')) {
@@ -121,7 +121,6 @@ for (const [file, budget] of [
   ['Skydown App/Services/Music/HomeInlineVideoPlaybackManager.swift', 80],
   ['Skydown App/Services/AI/AgentMediaPlaybackSession.swift', 100],
   ['Skydown App/Views/AI/AgentInlineMediaPlayers.swift', 110],
-  ['Skydown App/Services/App/IntroPlaybackOwnership.swift', 120],
   ['androidApp/src/main/java/com/nash/skyos/ui/component/MediaForegroundObserver.kt', 60],
   ['androidApp/src/main/java/com/nash/skyos/data/music/AndroidMusicPreviewObserver.kt', 110],
   ['androidApp/src/main/java/com/nash/skyos/ui/component/AgentInlineMediaPlayer.kt', 90],
@@ -153,26 +152,22 @@ if (!previewAdapter.includes('AndroidMusicPreviewObserver(') || !musicObserver.i
   violations.push('Android preview: stale source/error/focus callbacks cannot replace a newer attempt; transport must pause even if a consumer ignores its event.');
 }
 const agentMedia = read('androidApp/src/main/java/com/nash/skyos/ui/component/AgentInlineMediaPlayer.kt');
-const intro = read('androidApp/src/main/java/com/nash/skyos/ui/screen/IntroScreen.kt');
 if (!agentMedia.includes('NativeVideoInterruptionLifecycle(') || !agentMedia.includes('NativeVideoMediaOwnershipLifecycle(') ||
     !agentMedia.includes('Lifecycle.Event.ON_PAUSE') || !agentMedia.includes('AppSessionStore.sessionGeneration.value') ||
     !read('androidApp/src/main/java/com/nash/skyos/ui/screen/AgentScreen.kt').includes('AgentInlineMediaPlayer(') ||
-    !intro.includes('OneShotMediaPlaybackLifecycle(') || !intro.includes('playbackRequested = false') ||
-    !intro.includes('Lifecycle.Event.ON_PAUSE') || !artistPage.includes('if (!heroAutoplayAllowed)')) {
-  violations.push('Audible side routes: Agent, one-shot Intro and explicit artist films need scoped focus/foreground; muted decoration stays separate.');
+    !artistPage.includes('if (!heroAutoplayAllowed)')) {
+  violations.push('Audible side routes: Agent and explicit artist films need scoped focus/foreground; muted decoration stays separate.');
 }
 const iosAgentOwner = read('Skydown App/Services/AI/AgentMediaPlaybackSession.swift');
 const iosAgentViews = read('Skydown App/Views/AI/AgentInlineMediaPlayers.swift');
-const iosIntroOwner = read('Skydown App/Services/App/IntroPlaybackOwnership.swift');
 const iosLaunch = read('Skydown App/Views/LaunchScreenView.swift');
 if (!iosAgentOwner.includes('invalidated = true') || !iosAgentOwner.includes('playback.stop()') ||
     !iosAgentViews.includes('sessionIdentityChanges') || !iosAgentViews.includes('playback.prepare(url: url') ||
     read('Skydown App/Views/AI/AgentView.swift').includes('AVPlayer(url: url)') ||
-    !iosIntroOwner.includes('mayStart = false; active = true') || !iosIntroOwner.includes('interruptions.start') ||
-    !iosIntroOwner.includes('generation == attempt') || !iosLaunch.includes('introOwnership.bind(') ||
+    /AVPlayer|AVAudioSession/.test(iosLaunch) ||
     !read('Skydown App/Views/Home/HomeFullscreenVideoViewer.swift').includes('guard !didRequestInitialPlayback') ||
     !read('Skydown App/Views/Music/ArtistPageView.swift').includes('heroUserPlayback.play(source: source)')) {
-  violations.push('iOS audible side routes: managed account-bound Agent media, one-shot Intro/Home and explicit artist ownership must not bypass focus.');
+  violations.push('iOS audible side routes: managed account-bound Agent media, one-shot Home and explicit artist ownership must not bypass focus; launch plays no media (intro removed 04.12.).');
 }
 if (violations.length) {
   process.stderr.write(`${violations.join('\n')}\n`);

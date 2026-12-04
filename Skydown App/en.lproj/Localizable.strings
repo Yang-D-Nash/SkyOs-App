@@ -1707,7 +1707,6 @@
 "shop.quantity.decrease" = "Decrease quantity";
 "shop.quantity.increase" = "Increase quantity";
 "shop.detail.footer.review" = "Review your selection before continuing.";
-"launch.arrival.intro" = "Watch intro";
 "launch.arrival.title" = "Your world.\nYour next chapter.";
 "launch.arrival.body" = "Film, music, digital ideas and pieces. Discover the world of Skydown.";
 "launch.arrival.explore" = "Or go directly to";
@@ -1992,8 +1991,6 @@
 "home.capture.reminder.detail" = "With a time";
 "home.capture.task.detail" = "To check off";
 "home.capture.note.detail" = "Capture an idea";
-"launch.intro.unavailable.title" = "Intro unavailable";
-"launch.intro.unavailable.message" = "This app version does not include the intro. You can open every section directly.";
 "settings.admin.workspace.payments.title" = "Payments";
 "settings.admin.workspace.payments.subtitle" = "Connect payment services and choose what customers see at checkout.";
 "settings.admin.workspace.users.title" = "Accounts & access";

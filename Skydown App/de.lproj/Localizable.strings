@@ -1720,7 +1720,6 @@
 "shop.quantity.decrease" = "Menge verringern";
 "shop.quantity.increase" = "Menge erhöhen";
 "shop.detail.footer.review" = "Prüfe deine Auswahl, bevor du fortfährst.";
-"launch.arrival.intro" = "Intro ansehen";
 "launch.arrival.title" = "Deine Welt.\nDein nächstes Kapitel.";
 "launch.arrival.body" = "Film, Musik, digitale Ideen und eigene Pieces. Entdecke die Welt von Skydown.";
 "launch.arrival.explore" = "Oder direkt entdecken";
@@ -2005,8 +2004,6 @@
 "home.capture.reminder.detail" = "Mit Zeitpunkt";
 "home.capture.task.detail" = "Zum Abhaken";
 "home.capture.note.detail" = "Idee festhalten";
-"launch.intro.unavailable.title" = "Intro nicht verfügbar";
-"launch.intro.unavailable.message" = "Das Intro ist in dieser App-Version nicht enthalten. Du kannst alle Bereiche direkt öffnen.";
 "settings.admin.workspace.payments.title" = "Zahlungen";
 "settings.admin.workspace.payments.subtitle" = "Zahlungsdienste verbinden und festlegen, was Kunden beim Bezahlen sehen.";
 "settings.admin.workspace.users.title" = "Konten & Rechte";

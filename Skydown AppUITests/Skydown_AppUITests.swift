@@ -419,27 +419,18 @@ final class Skydown_AppUITests: XCTestCase {
     }
 
     @MainActor
-    func testIntroCanReplayAndCloseFromLanding() throws {
+    func testLandingOpensWithoutIntro() throws {
         let app = XCUIApplication()
         app.launch()
 
-        let replayIntro = app.descendants(matching: .any)["launch.replay_intro"].firstMatch
+        let enter = app.descendants(matching: .any)["launch.open_home"].firstMatch
         XCTAssertTrue(
-            replayIntro.waitForExistence(timeout: 35),
-            "Der freiwillige Intro-Einstieg sollte auf der Landing sichtbar sein."
+            enter.waitForExistence(timeout: 35),
+            "Die App sollte direkt in der Ankunft starten."
         )
-        replayIntro.tap()
-
-        let closeIntro = app.buttons["launch.intro.close"].firstMatch
-        XCTAssertTrue(
-            closeIntro.waitForExistence(timeout: 15),
-            "Das Intro sollte jederzeit geschlossen werden können."
-        )
-        closeIntro.tap()
-
-        XCTAssertTrue(
-            replayIntro.waitForExistence(timeout: 15),
-            "Nach dem Intro sollte die Landing wieder erscheinen."
+        XCTAssertFalse(
+            app.descendants(matching: .any)["launch.replay_intro"].firstMatch.exists,
+            "Das Intro-Video ist entfernt; es darf keinen Intro-Einstieg mehr geben."
         )
     }
 

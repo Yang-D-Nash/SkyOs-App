@@ -8,23 +8,17 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.PlayCircle
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -81,7 +75,7 @@ private val ArrivalCloud = Color(0xFFC9D8E6)
  */
 @Composable
 fun LaunchArrivalScreen(onOpenHome: () -> Unit, onOpenMusic: () -> Unit,
-    onOpenVideography: () -> Unit, onOpenShop: () -> Unit, onReplayIntro: () -> Unit) {
+    onOpenVideography: () -> Unit, onOpenShop: () -> Unit) {
     // The arrival is always night: brand colours from the SKYDOWN skyline logo.
     val night = MaterialTheme.colorScheme.let { base ->
         darkColorScheme(primary = ArrivalCloud, onPrimary = ArrivalNight, background = ArrivalNight,
@@ -146,7 +140,7 @@ fun LaunchArrivalScreen(onOpenHome: () -> Unit, onOpenMusic: () -> Unit,
                 val progress = { titleProgress }
                 val exit = { push.value }
                 Box(Modifier.skydownArrivalReveal(progress, SkydownArrivalStageTokens.header, exit)) {
-                    ArrivalHeader { if (!entering) onReplayIntro() }
+                    ArrivalHeader()
                 }
                 Box(Modifier.graphicsLayer { alpha = 1f - push.value }) {
                     SkydownOpeningStage(title = stringResource(R.string.arrival_tagline), message = "")
@@ -167,19 +161,10 @@ fun LaunchArrivalScreen(onOpenHome: () -> Unit, onOpenMusic: () -> Unit,
 }
 
 @Composable
-private fun ArrivalHeader(onReplayIntro: () -> Unit) {
-    val scheme = MaterialTheme.colorScheme
-    FlowRow(Modifier.fillMaxWidth().alpha(0.7f), horizontalArrangement = Arrangement.SpaceBetween,
-        verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingMicro),
-        itemVerticalAlignment = Alignment.CenterVertically) {
-        Text("22KYDWN / SKYDOWN", style = SkydownSectionEyebrowTextStyle, color = scheme.onSurfaceVariant)
-        TextButton(onClick = onReplayIntro,
-            colors = ButtonDefaults.textButtonColors(contentColor = scheme.onSurfaceVariant),
-            modifier = Modifier.heightIn(min = 48.dp).testTag("launch.replay_intro")) {
-            Icon(Icons.Default.PlayCircle, contentDescription = null)
-            Spacer(Modifier.width(SkydownUiTokens.stackSpacingDense))
-            Text(stringResource(R.string.arrival_intro))
-        }
+private fun ArrivalHeader() {
+    // Intro-Video entfernt (Owner 04.12., iOS gleich): nur noch die Marke, gleiche Höhe wie vorher mit dem Intro-Link.
+    Box(Modifier.fillMaxWidth().heightIn(min = 48.dp).alpha(0.7f), contentAlignment = Alignment.CenterStart) {
+        Text("22KYDWN / SKYDOWN", style = SkydownSectionEyebrowTextStyle, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 

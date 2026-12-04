@@ -179,7 +179,6 @@ import com.nash.skyos.ui.screen.AiHubScreen
 import com.nash.skyos.ui.screen.ArtistPageScreen
 import com.nash.skyos.ui.screen.CartScreen
 import com.nash.skyos.ui.screen.HomeScreen
-import com.nash.skyos.ui.screen.IntroScreen
 import com.nash.skyos.ui.screen.LoginScreen
 import com.nash.skyos.ui.screen.MusicScreen
 import com.nash.skyos.ui.screen.NicmaProducerScreen
@@ -221,10 +220,7 @@ import kotlinx.coroutines.withContext
 @UnstableApi
 @Composable
 fun SkydownApp() {
-    SkydownApp(
-        startRouteOverride = null,
-        skipIntro = true,
-    )
+    SkydownApp(startRouteOverride = null)
 }
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
@@ -232,7 +228,6 @@ fun SkydownApp() {
 @Composable
 fun SkydownApp(
     startRouteOverride: String?,
-    skipIntro: Boolean,
 ) {
     val context = LocalContext.current
     val focusManager = LocalFocusManager.current
@@ -245,12 +240,9 @@ fun SkydownApp(
     val currentUser by AppContainer.currentUser.collectAsStateWithLifecycle()
     val aiAccessMode by AppFeatureFlagsStore.aiAccessMode.collectAsStateWithLifecycle()
     val isOnline by AppNetworkMonitor.isOnline.collectAsStateWithLifecycle()
-    var showIntro by rememberSaveable(skipIntro, startRouteOverride) {
-        mutableStateOf(!skipIntro && startRouteOverride == null)
-    }
     var selectedEntryRoute by rememberSaveable(startRouteOverride) { mutableStateOf(startRouteOverride) }
     com.nash.skyos.ui.component.MusicPreviewNavigationGate(musicPreviewSession, navController,
-        shellVisible = !showIntro && selectedEntryRoute != null)
+        shellVisible = selectedEntryRoute != null)
     var showsWorkflowWorkspace by rememberSaveable { mutableStateOf(false) }
     var pendingAgentPrefillPrompt by rememberSaveable { mutableStateOf<String?>(null) }
     var pendingMusicArtistPageRequest by rememberSaveable { mutableStateOf<String?>(null) }
@@ -260,8 +252,6 @@ fun SkydownApp(
     var showOrders by rememberSaveable { mutableStateOf(false) }
     var notificationOrderID by remember { mutableStateOf<String?>(null) }
     var authEntryContext by remember { mutableStateOf(AuthEntryContext.DEFAULT) }
-    var hasTrackedOnboardingStarted by rememberSaveable { mutableStateOf(false) }
-    var hasTrackedOnboardingCompleted by rememberSaveable { mutableStateOf(false) }
     var hasTrackedFirstValueMoment by rememberSaveable { mutableStateOf(false) }
     var observedAuthUid by rememberSaveable { mutableStateOf<String?>(null) }
     var initialSettingsWorkspaceKey by rememberSaveable { mutableStateOf<String?>(null) }
@@ -339,13 +329,6 @@ fun SkydownApp(
         }
     }
 
-    LaunchedEffect(showIntro) {
-        if (showIntro && !hasTrackedOnboardingStarted) {
-            hasTrackedOnboardingStarted = true
-            growthTracker.track("onboarding_started", surface = "launch_intro")
-        }
-    }
-
     // After leaving the main shell for the launch landing, drain the NavController so the next entry is clean.
     LaunchedEffect(selectedEntryRoute) {
         if (selectedEntryRoute == null) {
@@ -359,15 +342,6 @@ fun SkydownApp(
         if (hasTrackedFirstValueMoment) return
         hasTrackedFirstValueMoment = true
         growthTracker.track("first_value_moment", surface = surface)
-    }
-
-    fun completeIntro() {
-        if (!showIntro) return
-        showIntro = false
-        if (!hasTrackedOnboardingCompleted) {
-            hasTrackedOnboardingCompleted = true
-            growthTracker.track("onboarding_completed", surface = "launch_landing")
-        }
     }
 
     if (!AppContainer.isUiTestCurrentUserOverrideActive) {
@@ -428,11 +402,7 @@ fun SkydownApp(
             })
         }
 
-        if (showIntro) {
-            IntroScreen(
-                onFinished = { completeIntro() },
-            )
-        } else if (selectedEntryRoute == null) {
+        if (selectedEntryRoute == null) {
             Box(Modifier.fillMaxSize()) {
                 val landingContext = LocalContext.current
                 val pressBackAgainToExit = stringResource(R.string.launch_press_back_again_to_exit)
@@ -466,10 +436,6 @@ fun SkydownApp(
                     onOpenShop = {
                         trackFirstValueMoment("launch_entry_shop")
                         selectedEntryRoute = "shop"
-                    },
-                    onReplayIntro = {
-                        growthTracker.track("intro_replayed", surface = "launch_landing")
-                        showIntro = true
                     },
                 )
             }
@@ -815,7 +781,7 @@ fun SkydownApp(
                 }
             }
         }
-        if (!showIntro && selectedEntryRoute != null) com.nash.skyos.ui.component.SkydownArrivalHandoffReveal()
+        if (selectedEntryRoute != null) com.nash.skyos.ui.component.SkydownArrivalHandoffReveal()
 
         authSheet?.let { sheet ->
             val reduceAuthMotion = rememberSkydownReduceMotion()

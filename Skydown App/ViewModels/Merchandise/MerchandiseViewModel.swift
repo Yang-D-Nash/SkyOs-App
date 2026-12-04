@@ -860,10 +860,19 @@ final class HomeViewModel: ObservableObject {
         let tracks = trackGroups.flatMap { $0 }
         guard !tracks.isEmpty else { return nil }
 
-        return tracks.sorted(by: compareTracksForHomePriority).first
+        // Gerätemessung 04.12.: Das Datum wurde in jedem Sortiervergleich neu geparst (~140 ms Main-Thread).
+        // Jetzt einmal je Track parsen und nur das beste Element suchen; Reihenfolge-Regeln unverändert.
+        let candidates = tracks.map { HomeTrackCandidate(track: $0, releaseDate: parsedTrackReleaseDate($0.releaseDate)) }
+        return candidates.min(by: compareTracksForHomePriority)?.track
     }
 
-    private func compareTracksForHomePriority(_ lhs: Track, _ rhs: Track) -> Bool {
+    private struct HomeTrackCandidate {
+        let track: Track
+        let releaseDate: Date?
+    }
+
+    private func compareTracksForHomePriority(_ lhsCandidate: HomeTrackCandidate, _ rhsCandidate: HomeTrackCandidate) -> Bool {
+        let lhs = lhsCandidate.track, rhs = rhsCandidate.track
         let lhsHasPreview = !(lhs.previewUrl ?? "").isEmpty
         let rhsHasPreview = !(rhs.previewUrl ?? "").isEmpty
         if lhsHasPreview != rhsHasPreview {
@@ -876,8 +885,8 @@ final class HomeViewModel: ObservableObject {
             return lhsHasFallbackTarget && !rhsHasFallbackTarget
         }
 
-        let lhsDate = parsedTrackReleaseDate(lhs.releaseDate)
-        let rhsDate = parsedTrackReleaseDate(rhs.releaseDate)
+        let lhsDate = lhsCandidate.releaseDate
+        let rhsDate = rhsCandidate.releaseDate
 
         if lhsDate != rhsDate {
             return (lhsDate ?? .distantPast) > (rhsDate ?? .distantPast)

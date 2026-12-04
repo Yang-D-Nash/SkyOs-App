@@ -628,8 +628,13 @@ class HomeViewModel(
 
         if (tracks.isEmpty()) return null
 
-        return tracks.sortedWith(::compareTracksForHomePriority).firstOrNull()
+        // Gerätemessung 04.12. (iOS gleich): Das Datum wurde in jedem Sortiervergleich neu geparst, Fehlversuche werfen
+        // Exceptions. Jetzt einmal je Track parsen und nur das beste Element suchen; Reihenfolge-Regeln unverändert.
+        return tracks.map { HomeTrackCandidate(it, parsedTrackReleaseDate(it.releaseDate)) }
+            .minWithOrNull(::compareTracksForHomePriority)?.track
     }
+
+    private class HomeTrackCandidate(val track: Track, val releaseDate: Long?)
 
     private fun featuredArtistNames(): List<String> {
         val liveArtists = ArtistPagesStore.pagesForBrand(ArtistPageBrand.Zweizwei)
@@ -639,7 +644,9 @@ class HomeViewModel(
         return mergeZweizweiMusicArtists(liveArtists.ifEmpty { fallbackFeaturedArtists })
     }
 
-    private fun compareTracksForHomePriority(lhs: Track, rhs: Track): Int {
+    private fun compareTracksForHomePriority(lhsCandidate: HomeTrackCandidate, rhsCandidate: HomeTrackCandidate): Int {
+        val lhs = lhsCandidate.track
+        val rhs = rhsCandidate.track
         val lhsHasPreview = !lhs.previewUrl.isNullOrBlank()
         val rhsHasPreview = !rhs.previewUrl.isNullOrBlank()
         if (lhsHasPreview != rhsHasPreview) {
@@ -652,8 +659,8 @@ class HomeViewModel(
             return if (lhsHasFallbackTarget) -1 else 1
         }
 
-        val lhsDate = parsedTrackReleaseDate(lhs.releaseDate)
-        val rhsDate = parsedTrackReleaseDate(rhs.releaseDate)
+        val lhsDate = lhsCandidate.releaseDate
+        val rhsDate = rhsCandidate.releaseDate
 
         if (lhsDate != rhsDate) {
             return when {

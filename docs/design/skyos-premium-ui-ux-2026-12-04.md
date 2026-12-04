@@ -14,7 +14,8 @@ Behauptung, dass alle Screens bereits gestaltet oder nativ abgenommen sind.
 - Neue Baseline-Aufnahmen der bereits laufenden Apps: iOS-Direktchat und Android-KI
   als Gast, unter `tmp/premium-ui-20261204/`. Sie belegen diese Ansichten der vorhandenen
   Installation; ihre Build-Identität ist nicht bis zu einem Commit nachgewiesen.
-- Android-Gerät weiterhin nicht verfügbar. Simulator-/Emulatorbilder und frühere
+- Kein Android-Gerät vorhanden. Owner-Entscheidung 04.12.2026: Die Android-Abnahme erfolgt im
+  Emulator, Prüfungen auf echter Hardware entfallen. Simulator-/Emulatorbilder und frühere
   Instruments-Messungen ersetzen keine Abnahme des neuen Builds auf echter Hardware.
 
 ## Aktuelle Recherche und ihre Grenzen

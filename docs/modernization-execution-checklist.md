@@ -3265,8 +3265,11 @@ und Android-KI als Gast. Keine Installation oder Sichtabnahme des neu erzeugten 
 Angemeldeter Android-KI-/Direktchat, große Schrift, TalkBack/VoiceOver, Light/Dark und
 Fehlerauslösung der neuen Rückmeldung bleiben offen.
 
-**Geräteabnahme:** Ankunfts-Tonblende auf echter Android-Hardware weiterhin offen;
-kein Gerät verfügbar. Der frühere Kreis-Reveal ist entfernt und kein aktueller Abnahmepunkt.
+**Geräteabnahme:** Owner-Entscheidung 04.12.2026: Es ist kein Android-Gerät vorhanden. Die
+Android-Abnahme erfolgt im Emulator, wie bisher durch den Owner. Prüfungen auf echter Android-Hardware
+entfallen und sind kein offener Punkt mehr. Das gilt auch für die Ankunfts-Tonblende und die älteren
+Hardware-Vermerke oben. Eine Emulatorsichtung ist weiter kein Leistungsbeleg für echte Geräte. Der frühere
+Kreis-Reveal ist entfernt und kein aktueller Abnahmepunkt.
 Die Blasenfarbe und die serverseitige Inbox-Vorschau warten weiter auf Owner-Entscheidungen.
 Agent-Einzel-/Alle-Löschen bleibt ein gesondertes offenes Arbeitspaket. Diktat im
 Composer-Sheet und zurückgestelltes Kosten-Audit wurden nicht aufgenommen.

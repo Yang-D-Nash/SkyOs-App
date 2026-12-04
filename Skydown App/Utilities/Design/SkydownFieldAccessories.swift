@@ -19,23 +19,6 @@ struct SkydownKeyboardDone: ViewModifier {
     let onDone: () -> Void
 
     func body(content: Content) -> some View {
-        content.toolbar {
-            ToolbarItemGroup(placement: .keyboard) {
-                if isFocused {
-                    Spacer()
-                    SkydownBrandActionButton(
-                        title: AppLocalized.text("common.done", fallback: "Done"),
-                        accent: AppColors.accent(for: colorScheme),
-                        colorScheme: colorScheme,
-                        role: .muted,
-                        font: .subheadline.weight(.semibold),
-                        cornerRadius: SkydownLayout.denseRadius,
-                        verticalPadding: SkydownLayout.stackSpacingMicro,
-                        expandToFullWidth: false,
-                        action: onDone
-                    )
-                }
-            }
-        }
+        content.modifier(SkydownKeyboardDoneClaim(isActive: isFocused, action: onDone))
     }
 }

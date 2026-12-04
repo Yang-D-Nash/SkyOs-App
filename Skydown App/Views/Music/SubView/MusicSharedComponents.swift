@@ -459,24 +459,6 @@ struct NicmaProducerPackage: Identifiable {
     let price: String
 }
 
-private struct SkydownKeyboardDismissAccessory: View {
-    @Environment(\.colorScheme) private var colorScheme
-
-    var body: some View {
-        SkydownBrandActionButton(
-            title: AppLocalized.text("common.done", fallback: "Fertig"),
-            accent: AppColors.accent(for: colorScheme),
-            colorScheme: colorScheme,
-            role: .muted,
-            font: .subheadline.weight(.semibold),
-            cornerRadius: SkydownLayout.denseRadius,
-            verticalPadding: 8,
-            expandToFullWidth: false,
-            action: { UIApplication.shared.skydownDismissKeyboard() }
-        )
-    }
-}
-
 extension View {
     func skydownPremiumInputSurface() -> some View {
         self
@@ -485,12 +467,7 @@ extension View {
     }
 
     func skydownKeyboardDismissToolbar() -> some View {
-        toolbar {
-            ToolbarItemGroup(placement: .keyboard) {
-                Spacer()
-                SkydownKeyboardDismissAccessory()
-            }
-        }
+        modifier(SkydownKeyboardDoneClaim(isActive: true) { UIApplication.shared.skydownDismissKeyboard() })
     }
 
     func skydownDismissKeyboardOnTap() -> some View {

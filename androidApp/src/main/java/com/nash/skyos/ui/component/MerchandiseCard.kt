@@ -74,7 +74,7 @@ fun MerchandiseCard(
             "${item.currency} $number"
         }
     }
-    // 22kydwn retail accents only — never third-party brand colors for catalog source.
+    // Skydown retail accents only — never third-party brand colors for catalog source.
     val accentColor = if (item.featured) {
         MaterialTheme.colorScheme.tertiary
     } else {

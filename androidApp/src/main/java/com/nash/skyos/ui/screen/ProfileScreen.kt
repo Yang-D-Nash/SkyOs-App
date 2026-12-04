@@ -491,7 +491,7 @@ private fun ProfileHeroCard(
                                 // schrumpft stufenweise bis 32 sp (iOS: `ArtistHeroNameSizes`). Layout-Phase, keine Subcomposition.
                                 val posterName = heroImage != null && !largeText
                                 Text(
-                                    text = uiState.username.ifBlank { "22kydwn User" },
+                                    text = uiState.username.ifBlank { "Skydown User" },
                                     style = if (posterName) SkydownSectionTitleTextStyle.copy(
                                         fontSize = SkydownCinemaTokens.heroTitleSize.sp,
                                         lineHeight = (SkydownCinemaTokens.heroTitleSize * 1.04f).sp,

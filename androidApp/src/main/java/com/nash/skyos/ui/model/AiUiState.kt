@@ -49,19 +49,19 @@ data class AiUiState(
     val visualPrompts: List<AiVisualPrompt> = listOf(
         AiVisualPrompt(
             label = "Artist Foto",
-            prompt = "Generiere ein cineastisches Artist-Foto für 22kydwn wie ein hochwertiger ARRI-Frame: 35mm Prime, offene Blende um f/1.4, organisches Bokeh, natürliche Tiefenstaffelung, moody Licht, realistisches Editorial-Foto, keine Illustration, kein CGI und kein generischer AI-Look.",
+            prompt = "Generiere ein cineastisches Artist-Foto für Skydown wie ein hochwertiger ARRI-Frame: 35mm Prime, offene Blende um f/1.4, organisches Bokeh, natürliche Tiefenstaffelung, moody Licht, realistisches Editorial-Foto, keine Illustration, kein CGI und kein generischer AI-Look.",
         ),
         AiVisualPrompt(
             label = "Cover Art",
-            prompt = "Generiere ein quadratisches Cover-Art für einen dunklen Hip-Hop-Release von 22kydwn mit cineastischer Nachtstimmung und starkem Fokus auf Mood statt Schrift.",
+            prompt = "Generiere ein quadratisches Cover-Art für einen dunklen Hip-Hop-Release von Skydown mit cineastischer Nachtstimmung und starkem Fokus auf Mood statt Schrift.",
         ),
         AiVisualPrompt(
             label = "Release Poster",
-            prompt = "Generiere ein vertikales Release-Poster für 22kydwn, urban, premium, moody, mit Platz für einen künftigen Tracktitel.",
+            prompt = "Generiere ein vertikales Release-Poster für Skydown, urban, premium, moody, mit Platz für einen künftigen Tracktitel.",
         ),
         AiVisualPrompt(
             label = "Story Visual",
-            prompt = "Generiere ein starkes 9:16 Story-Visual für einen neuen 22kydwn Drop, street, cinematic, klarer Fokus und wenig Text im Bild.",
+            prompt = "Generiere ein starkes 9:16 Story-Visual für einen neuen Skydown Drop, street, cinematic, klarer Fokus und wenig Text im Bild.",
         ),
     ),
     val usageSnapshot: AiUsageSnapshot? = null,

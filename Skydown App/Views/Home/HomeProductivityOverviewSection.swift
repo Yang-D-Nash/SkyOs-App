@@ -55,7 +55,7 @@ struct HomeProductivityOverviewSection: View {
         let hasRecoveryNotice = syncPaused || !(recoverableError?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ?? true)
         VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingPill) {
             HomeSectionEyebrow(
-                AppLocalized.text("home.productivity.ask_anything", fallback: "Ask 22kydwn anything"),
+                AppLocalized.text("home.productivity.ask_anything", fallback: "Ask Skydown anything"),
                 colorScheme: colorScheme,
                 emphasizesWeight: true
             )

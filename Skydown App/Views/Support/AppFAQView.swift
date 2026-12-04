@@ -36,7 +36,7 @@ struct AppFAQView: View {
                         }.accessibilityValue(expanded == entry.id ? "Geöffnet" : "Geschlossen")
                         if expanded == entry.id {
                             Text(entry.answer).textSelection(.enabled)
-                            ShareLink(item: entry.question + "\n\n" + entry.answer + "\n\n22kydwn App-Hilfe · Stand " + AppFAQCatalog.version) {
+                            ShareLink(item: entry.question + "\n\n" + entry.answer + "\n\nSkydown App-Hilfe · Stand " + AppFAQCatalog.version) {
                                 Label("Antwort teilen", systemImage: "square.and.arrow.up")
                             }
                         }

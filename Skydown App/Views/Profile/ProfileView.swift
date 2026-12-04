@@ -662,7 +662,7 @@ struct ProfileView: View {
                 SkydownToggleRow(
                     title: localized("profile.ai_toggle.title", "Allow AI data sharing"),
                     isOn: $viewModel.aiAccessEnabledDraft, colorScheme: colorScheme,
-                    subtitle: localized("profile.ai_toggle.subtitle", "On sends AI prompts, optional attachments, recent context, account ID, usage metadata and outputs to changing AI providers through the 22kydwn AI gateway (including Google Gemini, NVIDIA, Mistral, Groq, Cloudflare, OpenRouter, Zhipu). Off blocks Bot, Visuals and Agent.")
+                    subtitle: localized("profile.ai_toggle.subtitle", "On sends AI prompts, optional attachments, recent context, account ID, usage metadata and outputs to changing AI providers through the Skydown AI gateway (including Google Gemini, NVIDIA, Mistral, Groq, Cloudflare, OpenRouter, Zhipu). Off blocks Bot, Visuals and Agent.")
                 )
             }
             .disabled(viewModel.isSavingProfile)

@@ -1885,7 +1885,7 @@ final class AgentChatViewModel: ObservableObject {
             case .notFound, .unimplemented:
                 return "Der Agent braucht aktuell den kostenpflichtigen Server-Tarif. Der Text-Bot funktioniert auch im kostenlosen Modus."
             case .unavailable:
-                return "Der 22kydwn Agent ist gerade kurz nicht erreichbar."
+                return "Der Skydown Agent ist gerade kurz nicht erreichbar."
             case .deadlineExceeded:
                 return "Die Agent-Antwort dauert gerade länger als gewohnt."
             case .resourceExhausted:
@@ -1906,7 +1906,7 @@ final class AgentChatViewModel: ObservableObject {
             }
         }
 
-        return "Der 22kydwn Agent ist gerade kurz pausiert. Bitte in einem Moment erneut versuchen."
+        return "Der Skydown Agent ist gerade kurz pausiert. Bitte in einem Moment erneut versuchen."
     }
 }
 

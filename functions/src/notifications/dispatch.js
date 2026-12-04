@@ -46,7 +46,7 @@ function createNotificationDispatch({firestore, messaging, access, now = Date.no
           try {
             // Neutral lockscreen payload. Source data is fetched only after authenticated tap.
             await messaging.send({token: current.token,
-              notification: {title: "22kydwn", body: "Es gibt Neuigkeiten in deiner App."},
+              notification: {title: "Skydown", body: "Es gibt Neuigkeiten in deiner App."},
               data: {v: "1", uid: item.uid, eventId: item.id, type: "skyos_notification", category: item.category, group: p.hash(item.category, item.reference)},
               android: {priority: "high", ttl: Math.max(0, item.expiresAt - now()),
                 notification: {channelId: `skyos_${item.category}`, tag: p.hash(item.category, item.reference)}},

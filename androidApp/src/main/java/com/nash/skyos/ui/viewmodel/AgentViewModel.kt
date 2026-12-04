@@ -1736,7 +1736,7 @@ class AgentViewModel : ViewModel() {
             FirebaseFunctionsException.Code.NOT_FOUND,
             FirebaseFunctionsException.Code.UNIMPLEMENTED,
             -> "Der Agent braucht aktuell den kostenpflichtigen Server-Tarif. Der Text-Bot funktioniert auch im kostenlosen Modus."
-            FirebaseFunctionsException.Code.UNAVAILABLE -> "Der 22kydwn Agent ist gerade kurz nicht erreichbar."
+            FirebaseFunctionsException.Code.UNAVAILABLE -> "Der Skydown Agent ist gerade kurz nicht erreichbar."
             FirebaseFunctionsException.Code.DEADLINE_EXCEEDED -> "Die Agent-Antwort dauert gerade länger als gewohnt."
             FirebaseFunctionsException.Code.RESOURCE_EXHAUSTED -> {
                 val server = error.message?.trim().orEmpty()
@@ -1753,10 +1753,10 @@ class AgentViewModel : ViewModel() {
             FirebaseFunctionsException.Code.PERMISSION_DENIED ->
                 AppTextResolver.string(R.string.ai_level_unavailable)
             FirebaseFunctionsException.Code.UNAUTHENTICATED -> "Bitte melde dich erneut an und versuch es noch einmal."
-            else -> "Der 22kydwn Agent ist gerade kurz pausiert."
+            else -> "Der Skydown Agent ist gerade kurz pausiert."
         }
         else -> error.message?.takeIf { it.isNotBlank() }
-            ?: "Der 22kydwn Agent ist gerade kurz pausiert."
+            ?: "Der Skydown Agent ist gerade kurz pausiert."
     }
 
     private fun isAgentRequestAllowed(): Boolean {
@@ -1766,7 +1766,7 @@ class AgentViewModel : ViewModel() {
             return false
         }
         if (!_uiState.value.isAgentEnabled) {
-            _uiState.update { it.copy(errorMessage = "Der 22kydwn Agent ist gerade pausiert.") }
+            _uiState.update { it.copy(errorMessage = "Der Skydown Agent ist gerade pausiert.") }
             return false
         }
         return true

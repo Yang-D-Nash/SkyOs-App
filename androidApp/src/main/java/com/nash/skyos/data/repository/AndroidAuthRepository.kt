@@ -627,8 +627,8 @@ private fun sanitizedUsername(
 ): String {
     val candidate = username?.trim()?.takeIf { it.isNotEmpty() }
         ?: authUserDisplayName?.trim()?.takeIf { it.isNotEmpty() }
-        ?: fallbackEmail.substringBefore("@").ifBlank { "22kydwn User" }
-    return candidate.trim().take(32).trim().ifBlank { "22kydwn User" }
+        ?: fallbackEmail.substringBefore("@").ifBlank { "Skydown User" }
+    return candidate.trim().take(32).trim().ifBlank { "Skydown User" }
 }
 
 private fun Throwable.toReadableAuthError(): Throwable {

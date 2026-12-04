@@ -181,7 +181,7 @@ struct NativeAIMembershipSheet: View {
                 .frame(maxWidth: .infinity)
             }
             .background(SkydownScreenBackground(colorScheme: colorScheme, world: .intelligence))
-            .navigationTitle(AppLocalized.text("ai.membership.sheet.title", fallback: "22kydwn AI Membership"))
+            .navigationTitle(AppLocalized.text("ai.membership.sheet.title", fallback: "Skydown AI Membership"))
             .navigationBarTitleDisplayMode(.inline)
             .skydownNavigationChrome(colorScheme: colorScheme)
             .toolbar {

@@ -274,19 +274,19 @@ final class AIChatViewModel: ObservableObject {
     let visualPrompts = [
         AIVisualPrompt(
             label: "Artist Foto",
-            prompt: "Generiere ein cineastisches Artist-Foto für 22kydwn wie ein hochwertiger ARRI-Frame: 35mm Prime, offene Blende um f/1.4, organisches Bokeh, natürliche Tiefenstaffelung, moody Licht, realistisches Editorial-Foto, keine Illustration, kein CGI und kein generischer AI-Look."
+            prompt: "Generiere ein cineastisches Artist-Foto für Skydown wie ein hochwertiger ARRI-Frame: 35mm Prime, offene Blende um f/1.4, organisches Bokeh, natürliche Tiefenstaffelung, moody Licht, realistisches Editorial-Foto, keine Illustration, kein CGI und kein generischer AI-Look."
         ),
         AIVisualPrompt(
             label: "Cover Art",
-            prompt: "Generiere ein quadratisches Cover-Art für einen dunklen Hip-Hop-Release von 22kydwn mit cineastischer Nachtstimmung und starkem Fokus auf Mood statt Schrift."
+            prompt: "Generiere ein quadratisches Cover-Art für einen dunklen Hip-Hop-Release von Skydown mit cineastischer Nachtstimmung und starkem Fokus auf Mood statt Schrift."
         ),
         AIVisualPrompt(
             label: "Release Poster",
-            prompt: "Generiere ein vertikales Release-Poster für 22kydwn, urban, premium, moody, mit Platz für einen künftigen Tracktitel."
+            prompt: "Generiere ein vertikales Release-Poster für Skydown, urban, premium, moody, mit Platz für einen künftigen Tracktitel."
         ),
         AIVisualPrompt(
             label: "Story Visual",
-            prompt: "Generiere ein starkes 9:16 Story-Visual für einen neuen 22kydwn Drop, street, cinematic, klarer Fokus und wenig Text im Bild."
+            prompt: "Generiere ein starkes 9:16 Story-Visual für einen neuen Skydown Drop, street, cinematic, klarer Fokus und wenig Text im Bild."
         )
     ]
 
@@ -1128,7 +1128,7 @@ final class AIChatViewModel: ObservableObject {
             return AppLocalized.text(key, fallback: "Die KI-Anfrage konnte nicht abgeschlossen werden.")
         }
         if let serviceError = error as? AIChatServiceError {
-            return serviceError.errorDescription ?? "Der 22kydwn Bot ist gerade kurz pausiert."
+            return serviceError.errorDescription ?? "Der Skydown Bot ist gerade kurz pausiert."
         }
 
         let nsError = error as NSError
@@ -1139,7 +1139,7 @@ final class AIChatViewModel: ObservableObject {
             case .notFound, .unimplemented:
                 return "Dieser Bot-Bereich wird gerade vorbereitet."
             case .unavailable:
-                return "Der 22kydwn Bot ist gerade kurz nicht erreichbar."
+                return "Der Skydown Bot ist gerade kurz nicht erreichbar."
             case .deadlineExceeded:
                 return "Die Antwort dauert gerade länger als gewohnt."
             case .resourceExhausted:
@@ -1169,6 +1169,6 @@ final class AIChatViewModel: ObservableObject {
             return "Der Visual-Server antwortet gerade unruhig. Bitte kurz erneut versuchen."
         }
 
-        return "Der 22kydwn Bot ist gerade kurz pausiert. Bitte in einem Moment erneut versuchen."
+        return "Der Skydown Bot ist gerade kurz pausiert. Bitte in einem Moment erneut versuchen."
     }
 }

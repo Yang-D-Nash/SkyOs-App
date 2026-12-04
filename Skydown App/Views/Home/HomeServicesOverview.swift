@@ -45,7 +45,7 @@ struct HomeServicesOverview: View {
             case .video: return AppLocalized.text("home.chapter.video.detail", fallback: "Musikvideos, Content und visuelle Projekte – vom ersten Gedanken bis zum fertigen Schnitt. Gemeinsam klären wir Format, Stil und Umfang.")
             case .studio: return AppLocalized.text("home.chapter.studio.detail", fallback: "Recording, Mixing und Mastering. Wir arbeiten an Performance, Klang und einem Ergebnis, das zur Musik passt.")
             case .development: return AppLocalized.text("home.chapter.development.detail", fallback: "App-Entwicklung und KI-Expertise für konkrete Aufgaben. Erst das Problem verstehen, dann Funktionen und Umsetzung sinnvoll aufbauen.")
-            case .merch: return AppLocalized.text("home.chapter.merch.detail", fallback: "Eigene Pieces und Kollektionen von 22kydwn. Entdecke verfügbare Designs, Varianten und Produktdetails direkt im Shop.")
+            case .merch: return AppLocalized.text("home.chapter.merch.detail", fallback: "Eigene Pieces und Kollektionen von Skydown. Entdecke verfügbare Designs, Varianten und Produktdetails direkt im Shop.")
             }
         }
     }
@@ -74,7 +74,7 @@ struct HomeServicesOverview: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .foregroundStyle(AppColors.text(for: colorScheme))
                     .accessibilityAddTraits(.isHeader)
-                Text(AppLocalized.text("home.chapter.intro", fallback: "22kydwn brings ZweiZwei and Skydown together: music, film, digital ideas and original pieces."))
+                Text(AppLocalized.text("home.chapter.intro", fallback: "Skydown brings together the music of ZweiZwei, film, digital ideas and original pieces."))
                     .font(.subheadline)
                     .foregroundStyle(AppColors.secondaryText(for: colorScheme))
                     .fixedSize(horizontal: false, vertical: true)

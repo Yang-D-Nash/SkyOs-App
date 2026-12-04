@@ -832,7 +832,7 @@ struct SettingsView: View {
                                         title: AppLocalized.text("settings.legal.field.brand_name", fallback: "Brand name"),
                                         text: $legalBrandNameDraft,
                                         colorScheme: effectiveColorScheme,
-                                        placeholder: AppLocalized.text("settings.legal.field.brand_name_placeholder", fallback: "e.g. 22kydwn")
+                                        placeholder: AppLocalized.text("settings.legal.field.brand_name_placeholder", fallback: "e.g. Skydown")
                                     )
 
                                     SettingsFormInputField(
@@ -1811,7 +1811,7 @@ struct SettingsView: View {
                         title: AppLocalized.text("settings.admin.headers.home_eyebrow", fallback: "Home eyebrow"),
                         text: $homeHeaderEyebrowDraft,
                         colorScheme: effectiveColorScheme,
-                        placeholder: AppLocalized.text("settings.admin.headers.home_eyebrow.placeholder", fallback: "e.g. Welcome to 22kydwn")
+                        placeholder: AppLocalized.text("settings.admin.headers.home_eyebrow.placeholder", fallback: "e.g. Welcome to Skydown")
                     )
 
                     SettingsFormInputField(
@@ -1994,7 +1994,7 @@ struct SettingsView: View {
                         statusText: paymentMethodSettingsStore.settings.stripe.connected ? "Verbunden" : "Nicht verbunden",
                         checkoutVisible: paymentMethodSettingsStore.settings.stripe.connected && paymentMethodSettingsStore.settings.stripe.enabled,
                         accountHintTitle: "Stripe Konto / Workspace",
-                        accountHintPlaceholder: "z. B. 22kydwn Merch Workspace",
+                        accountHintPlaceholder: "z. B. Skydown Merch Workspace",
                         accountHint: $stripeAccountHintDraft,
                         actionTitle: paymentMethodSettingsStore.settings.stripe.connected ? "Verbindung aktualisieren" : "Mit Stripe verbinden",
                         secondaryActionTitle: paymentMethodSettingsStore.settings.stripe.connected ? "Trennen" : nil,
@@ -2334,7 +2334,7 @@ struct SettingsView: View {
                         title: "Workflow Name",
                         text: $automationWorkflowNameDraft,
                         colorScheme: effectiveColorScheme,
-                        placeholder: "z. B. 22kydwn Owner Flow"
+                        placeholder: "z. B. Skydown Owner Flow"
                     )
 
                     SettingsFormInputField(

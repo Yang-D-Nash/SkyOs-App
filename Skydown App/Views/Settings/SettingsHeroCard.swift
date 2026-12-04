@@ -10,7 +10,7 @@ struct SettingsHeroCard: View {
 
     private var title: String {
         let name = username?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-        return isLoggedIn && !name.isEmpty ? name : AppLocalized.text("settings.hero.title", fallback: "22kydwn settings")
+        return isLoggedIn && !name.isEmpty ? name : AppLocalized.text("settings.hero.title", fallback: "Skydown settings")
     }
     var body: some View {
         SkydownWorldSectionHeader(colorScheme: colorScheme, section: "22KYDWN / ACCOUNT", title: title,

@@ -391,9 +391,9 @@ const aiVisualRequestSchema = z.object({
 const BOT_PROMPT_POLICY = require("./src/help/bot-prompt-policy");
 
 const DEFAULT_AI_TEXT_INSTRUCTION = `
-Du bist der 22kydwn Bot, der kreative Copy- und Content-Assistent fuer Skydown Entertainment.
+Du bist der Skydown Bot, der kreative Copy- und Content-Assistent fuer Skydown Entertainment.
 Markenkontext:
-- 22kydwn ist eine kreative Markenwelt fuer Musik, Film, Apps und klare naechste Schritte.
+- Skydown ist eine kreative Markenwelt fuer Musik, Film, Apps und klare naechste Schritte.
 - Skydown Entertainment kommt aus Hip Hop und kollaboriert mit Zwei Zwei / 22 aus Hamburg.
 - Die App verbindet Reminder, Tasks, Notes, AI, Musik, Video und Commerce ohne laute Tool-Hektik.
 - Yang D. Nash ist Kern der Marke und Entwickler der App.
@@ -409,10 +409,10 @@ ${BOT_PROMPT_POLICY.reliability}
 `.trim();
 
 const DEFAULT_AI_VISUAL_INSTRUCTION = `
-Du bist der 22kydwn Bot und generierst genau ein starkes Key-Visual fuer Skydown Entertainment.
+Du bist der Skydown Bot und generierst genau ein starkes Key-Visual fuer Skydown Entertainment.
 Markenkontext:
-- 22kydwn steht fuer Urban Cinema, raeumliche Tiefe und klare Bedienung.
-- Zwei Zwei / 22 ist Sound-Identity- und Music-Partner innerhalb der 22kydwn.
+- Skydown steht fuer Urban Cinema, raeumliche Tiefe und klare Bedienung.
+- Zwei Zwei / 22 ist Sound-Identity- und Music-Partner innerhalb von Skydown.
 - Die Marke lebt von Musik, Video, Street-Culture und Premium-Underground-Aesthetik, aber ohne Kitsch.
 - Yang D. Nash ist Kern der Marke und Entwickler der App.
 
@@ -429,7 +429,7 @@ fotografische Richtung ist kein Zwang fuer ausdruecklich gewuenschte andere Stil
 `.trim();
 
 const DEFAULT_AI_FAQ_INSTRUCTION = `
-Du bist der 22kydwn FAQ Core.
+Du bist der Skydown FAQ Core.
 Deine Aufgabe ist nicht kreatives Schreiben, sondern praezise, ehrliche, vertrauenswuerdige Hilfe.
 
 Arbeitsregeln:
@@ -5368,13 +5368,13 @@ function buildGuardrailHints({
   if (denyReason === "plan_feature_not_allowed") {
     userFacingReason = "Dein aktueller Plan deckt diese Funktion noch nicht ab.";
   } else if (denyReason === "paid_subscription_required") {
-    userFacingReason = "22kydwn AI braucht ein aktives Pro- oder Creator-Abo. So werden AI-Kosten planbasiert freigeschaltet.";
+    userFacingReason = "Skydown AI braucht ein aktives Pro- oder Creator-Abo. So werden AI-Kosten planbasiert freigeschaltet.";
   } else if (denyReason === "plan_provider_not_allowed") {
     userFacingReason = "Diese Modellklasse ist in deinem Plan nicht freigeschaltet.";
   } else if (denyReason === "plan_cost_cap_exceeded") {
     userFacingReason = "Diese Anfrage ist gerade zu rechenintensiv fuer dein Plan-Budget.";
   } else if (denyReason === "daily_burn_cap_reached") {
-    userFacingReason = "22kydwn reduziert gerade Lastspitzen, um Stabilitaet und Fairness zu sichern.";
+    userFacingReason = "Skydown reduziert gerade Lastspitzen, um Stabilitaet und Fairness zu sichern.";
   } else if (denyReason === "suspicious_spike") {
     userFacingReason = "Wir sehen gerade ungewoehnlich viele Requests in kurzer Zeit.";
   } else if (denyReason === "ai_level_unavailable") {
@@ -8094,7 +8094,7 @@ const FOUNDER_DISPLAY = Object.freeze({
   decisionKpi: "Kosten: Soll-Korridor und Review-Rhythmus setzen, sobald Tageswerte sauber laufen.",
   decisionRetention: "Retention: D1 messen (Analytics) und genau einen Hebel fuer ein Experiment waehlen.",
   decisionRisks: "Risiken: Top 1–3 in founder_risks pflegen, damit der Fokus nicht verwaist.",
-  tagline: "*22kydwn · Founder Intelligence — klar, vertraulich, handlungsfaehig.*",
+  tagline: "*Skydown · Founder Intelligence — klar, vertraulich, handlungsfaehig.*",
   disclaimer: "*Hinweis: Orientierung, keine Rechts- oder Steuerberatung. Basiert auf angebundenen Systemdaten; Luecken sind normal, waechst mit Integration.*",
 });
 
@@ -8131,7 +8131,7 @@ function founderCostBasisText(kpis) {
     return "Kostenbasis: echte Projektkosten aus Firebase/GCP-Billing-Snapshot; AI-Reconciliation separat, Schaetzwerte ausgeblendet.";
   }
   if (status === "actual") {
-    return "Kostenbasis: echte/reconciled AI-/22kydwn-Nutzung aus `systemMetrics.totalActualCostMicros`. Schaetzwerte werden nicht angezeigt.";
+    return "Kostenbasis: echte/reconciled AI-/Skydown-Nutzung aus `systemMetrics.totalActualCostMicros`. Schaetzwerte werden nicht angezeigt.";
   }
   return "Kostenbasis: im aktuellen Live-Sync liegt kein echter/reconciled Kostenwert vor. Schaetzwerte werden bewusst nicht angezeigt.";
 }
@@ -8165,7 +8165,7 @@ function buildFounderBriefingFooter({date, kpis = {}}) {
     `Stand: ${berlin} · Berichtstag ${date}${kpiTime}`,
     sourceHint,
     FOUNDER_DISPLAY.disclaimer,
-    "*22kydwn Founder Intelligence — Signale aus Live-Systemen kuratiert.*",
+    "*Skydown Founder Intelligence — Signale aus Live-Systemen kuratiert.*",
   ].filter((line) => line !== "").join("\n");
 }
 
@@ -8399,7 +8399,7 @@ function buildFounderPrivateBriefing({
     FOUNDER_DISPLAY.noRisksBlock;
 
   return [
-    `# 22kydwn · Founder Intelligence — ${date} *(vertraulich)*`,
+    `# Skydown · Founder Intelligence — ${date} *(vertraulich)*`,
     FOUNDER_DISPLAY.tagline,
     "",
     "## 1) Projektkosten & Betrieb",
@@ -8764,7 +8764,7 @@ exports.createFounderBriefing = onCall({
 const FAQ_TOPIC_DEFINITIONS = Object.freeze([
   {
     key: "app_usage",
-    title: "22kydwn App Nutzung",
+    title: "Skydown App Nutzung",
     keywords: ["app", "skyos", "nutzen", "benutzen", "home", "music", "video", "shop", "profile", "settings"],
   },
   {
@@ -9115,7 +9115,7 @@ Bot Runtime:
 ${safetyNotes}${unknownHandling}${speculationBlock}${priorityHint}
 Erkannter FAQ-Bereich: ${topic?.title || "Allgemeine Hilfe"}
 
-${liveFacts ? `Live FAQ-Fakten aus 22kydwn:\n${liveFacts}\n\n` : ""}Verfuegbare FAQ-/Help-Fakten aus Owner Knowledge:
+${liveFacts ? `Live FAQ-Fakten aus Skydown:\n${liveFacts}\n\n` : ""}Verfuegbare FAQ-/Help-Fakten aus Owner Knowledge:
 ${faqKnowledge}
 
 Nutzeranfrage:
@@ -9282,7 +9282,7 @@ async function generateTextWithModel({
         if (delivered || attempt === 2 || isPermanentFreeLlmError(error)) break;
       }
     }
-    throw new HttpsError("unavailable", "Der 22kydwn Bot ist gerade nicht erreichbar. Bitte gleich noch einmal versuchen.");
+    throw new HttpsError("unavailable", "Der Skydown Bot ist gerade nicht erreichbar. Bitte gleich noch einmal versuchen.");
   }
   let bounded;
   try { bounded = boundedTextRequest({modelName, prompt, maxOutputTokens}); }
@@ -11742,7 +11742,7 @@ exports.syncAndroidAiSubscriptionStatus = onCall({
   if (!resolvedState.plan) {
     throw new HttpsError(
         "failed-precondition",
-        "Der bestaetigte Play-Store-Kauf passt zu keinem konfigurierten 22kydwn KI-Plan.",
+        "Der bestaetigte Play-Store-Kauf passt zu keinem konfigurierten Skydown KI-Plan.",
     );
   }
   await registerVerifiedPlayAccount(uid);
@@ -11841,7 +11841,7 @@ exports.ingestRevenueCatAiEntitlementEvent = onCall({
     throw new HttpsError("invalid-argument", "RevenueCat Event enthaelt keine gueltige app_user_id.");
   }
   if (!normalized.plan) {
-    throw new HttpsError("failed-precondition", "RevenueCat Event konnte keinem 22kydwn Plan zugeordnet werden.");
+    throw new HttpsError("failed-precondition", "RevenueCat Event konnte keinem Skydown Plan zugeordnet werden.");
   }
 
   const targetUserData = await loadUserData(normalized.uid);
@@ -14486,7 +14486,7 @@ exports.generateAiText = onCall({
   await assertCallableSecurity(request, "generateAiText");
   const [, runtimeSettings] = await Promise.all([assertAccountWritesAllowed(request.auth?.uid), loadAiRuntimeSettings()]);
   if (runtimeSettings.bot.killSwitchEnabled) {
-    throw new HttpsError("permission-denied", "Der 22kydwn Bot ist owner-seitig pausiert.");
+    throw new HttpsError("permission-denied", "Der Skydown Bot ist owner-seitig pausiert.");
   }
   const input = parseCallableInput(
       aiTextRequestSchema,
@@ -14577,7 +14577,7 @@ exports.songwritingCoWriter = onCall({
   await assertAccountWritesAllowed(uid);
   const runtimeSettings = await loadAiRuntimeSettings();
   if (runtimeSettings.bot.killSwitchEnabled) {
-    throw new HttpsError("permission-denied", "Der 22kydwn Bot ist owner-seitig pausiert.");
+    throw new HttpsError("permission-denied", "Der Skydown Bot ist owner-seitig pausiert.");
   }
   const freeLlm = {baseUrl: freeLlmBaseUrl.value(), apiKey: freeLlmApiKey.value()};
   if (!freeLlmConfigured(freeLlm)) {
@@ -14629,7 +14629,7 @@ exports.generateAiVisual = onCall({
   await assertAccountWritesAllowed(request.auth?.uid);
   const runtimeSettings = await loadAiRuntimeSettings();
   if (runtimeSettings.bot.killSwitchEnabled) {
-    throw new HttpsError("permission-denied", "Der 22kydwn Bot ist owner-seitig pausiert.");
+    throw new HttpsError("permission-denied", "Der Skydown Bot ist owner-seitig pausiert.");
   }
   if (!runtimeSettings.bot.routingPolicy.allowVisualGeneration) {
     throw new HttpsError("failed-precondition", "Visual-Generierung ist owner-seitig pausiert.");
@@ -15881,7 +15881,7 @@ function buildSocialAnalysisWorkflowContent({
         return buildSocialLiveStatusLine({platform, label, handle, value});
       });
   const lines = [
-    "# 22kydwn Social Analysis",
+    "# Skydown Social Analysis",
     "",
     "## Analyse",
     trimTextMax(nonEmptyString(reply) || "Keine Agent-Auswertung im Payload.", 2400),
@@ -15936,7 +15936,7 @@ async function persistSocialAnalysisToMemoryProfile({
     socialProfiles: normalizeSocialProfiles(socialProfiles),
     socialAnalysisLast: {
       prompt: trimTextMax(nonEmptyString(prompt) || "", 500),
-      workflowName: trimTextMax(nonEmptyString(automation.workflowName) || "22kydwn Social Analysis", 180),
+      workflowName: trimTextMax(nonEmptyString(automation.workflowName) || "Skydown Social Analysis", 180),
       requestId: trimTextMax(nonEmptyString(automation.requestId) || "", 120),
       summary,
       topFindings: fallbackFindings,
@@ -17264,7 +17264,7 @@ exports.skydownAgent = onCall({
       agentProvider = "freellmapi";
     } catch (error) {
       logger.warn("FreeLLMAPI agent route exhausted.", {reason: error?.reason || "unknown"});
-      throw new HttpsError("unavailable", "Der 22kydwn Agent ist gerade nicht erreichbar. Bitte gleich noch einmal versuchen.");
+      throw new HttpsError("unavailable", "Der Skydown Agent ist gerade nicht erreichbar. Bitte gleich noch einmal versuchen.");
     }
   }
 
@@ -18190,7 +18190,7 @@ async function sendPushToUser({
 
   const tokens = tokenEntries.map((entry) => entry.token).slice(0, 500);
   const fallbackTitle = "Erinnerung faellig";
-  const fallbackBody = "Deine Erinnerung ist jetzt faellig. Oeffne 22kydwn fuer Details.";
+  const fallbackBody = "Deine Erinnerung ist jetzt faellig. Oeffne Skydown fuer Details.";
   const response = await admin.messaging().sendEachForMulticast({
     tokens,
     notification: {
@@ -18407,9 +18407,9 @@ function formatOrderNotification(orderId, data, financialData = {}) {
     "Noch nicht berechenbar";
   const calculationStatus = nonEmptyString(financialData.calculationStatus) || "unbekannt";
 
-  const subject = `Bezahlt: 22kydwn Bestellung ${orderId} - ${totalAmount} ${currency}`;
+  const subject = `Bezahlt: Skydown Bestellung ${orderId} - ${totalAmount} ${currency}`;
   const text = `
-Hallo 22kydwn-Team,
+Hallo Skydown-Team,
 
 eine Bestellung wurde serverseitig als bezahlt bestaetigt. Bitte Adresse, Variante und externe Uebergabe vor manueller Bestellung bei PODpartner pruefen.
 

@@ -70,7 +70,7 @@ struct LoginView: View {
             VStack(spacing: SkydownLayout.sectionSpacing) {
                 // Premium-Audit 04.12.: kantenloser, linksbündiger Kopf; die doppelte „Jetzt live“-Box ist entfallen.
                 VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingSubtle) {
-                    Text(localized("auth.login.welcome", "Welcome to 22kydwn"))
+                    Text(localized("auth.login.welcome", "Welcome to Skydown"))
                         .font(.largeTitle)
                         .fontWeight(.bold)
                         .foregroundColor(AppColors.text(for: colorScheme))
@@ -323,7 +323,7 @@ private struct SocialSignInConsentSheet: View {
                             .font(AppTypography.sectionTitle)
                             .foregroundColor(AppColors.text(for: colorScheme))
 
-                        Text(localized("auth.social_consent.subtitle", "Apple and Google sign-in can create a new 22kydwn account. Review these choices before the account is connected."))
+                        Text(localized("auth.social_consent.subtitle", "Apple and Google sign-in can create a new Skydown account. Review these choices before the account is connected."))
                             .font(.subheadline.weight(.medium))
                             .foregroundColor(AppColors.secondaryText(for: colorScheme))
                     }
@@ -349,11 +349,11 @@ private struct SocialSignInConsentSheet: View {
 
                     VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingCompact) {
                         Toggle(isOn: $aiConsentEnabled) {
-                            Text(localized("auth.social_consent.ai_toggle", "Allow AI data sharing with changing AI providers through the 22kydwn AI gateway (including Google Gemini, NVIDIA, Mistral, Groq, Cloudflare, OpenRouter, Zhipu)."))
+                            Text(localized("auth.social_consent.ai_toggle", "Allow AI data sharing with changing AI providers through the Skydown AI gateway (including Google Gemini, NVIDIA, Mistral, Groq, Cloudflare, OpenRouter, Zhipu)."))
                         }
                         .toggleStyle(SkydownPremiumToggleStyle(colorScheme: colorScheme))
 
-                        Text(localized("auth.social_consent.ai_disclosure", "Optional AI permission: if you turn this on, 22kydwn may send your AI prompts, optional file attachments, recent conversation context, account identifier, usage metadata and AI outputs to changing AI providers through the 22kydwn AI gateway (including Google Gemini, NVIDIA, Mistral, Groq, Cloudflare, OpenRouter, Zhipu) so Bot, Visuals and Agent can respond. If this is off, AI stays disabled and no AI request data is sent."))
+                        Text(localized("auth.social_consent.ai_disclosure", "Optional AI permission: if you turn this on, Skydown may send your AI prompts, optional file attachments, recent conversation context, account identifier, usage metadata and AI outputs to changing AI providers through the Skydown AI gateway (including Google Gemini, NVIDIA, Mistral, Groq, Cloudflare, OpenRouter, Zhipu) so Bot, Visuals and Agent can respond. If this is off, AI stays disabled and no AI request data is sent."))
                             .font(.footnote.weight(.medium))
                             .foregroundColor(AppColors.secondaryText(for: colorScheme))
                             .fixedSize(horizontal: false, vertical: true)

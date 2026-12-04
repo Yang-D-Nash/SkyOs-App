@@ -19,7 +19,7 @@ async function canonicalBriefing({trigger, automationScope, auth, data}, deps) {
   if (!text) throw deps.error("unavailable", "Kein vollständiger Bericht für dieses Ziel verfügbar.");
   const results = deps.normalizeResults([{type: "text", text, title: mode === "group" ? "Team-Briefing" : "Privates Briefing",
     id: "canonical_founder_briefing"}]);
-  return {ok: true, message: "Briefing bereit.", workflowName: "22kydwn Briefing", workflowStatus: "completed",
+  return {ok: true, message: "Briefing bereit.", workflowName: "Skydown Briefing", workflowStatus: "completed",
     provider: "firebase", schemaVersion: "skyos.founder_briefing.canonical.v1", requestId,
     private: privateText, group: groupText, briefingPrivate: privateText, briefingGroup: groupText,
     founderBriefingMarkdown: privateText, results, briefingResults: results,
@@ -34,7 +34,7 @@ function buildTeamBriefing({date, risks = [], highlights = [], tasks = []}) {
     return [`## ${label}`, summaries.length ? summaries.map(text => `- ${text}`).join("\n") :
       "- Keine ausdrücklich zum Teilen freigegebenen Einträge vorhanden."].join("\n");
   };
-  return [`# 22kydwn · Team-Update — ${date}`, "Nur ausdrücklich freigegebene Team-Zusammenfassungen. Kein Livebericht.",
+  return [`# Skydown · Team-Update — ${date}`, "Nur ausdrücklich freigegebene Team-Zusammenfassungen. Kein Livebericht.",
     section("Highlights", highlights), section("Risiken & nächste Schritte", risks), section("Aufgaben", tasks),
     "Private Notizen, Kontodaten, Kosten und Umsätze sind nicht Teil dieses Team-Exports."].join("\n\n");
 }

@@ -141,7 +141,7 @@ struct MainTabView: View {
         authManager.userSession?.isPlatformOwner == true
     }
 
-    /// Single 22kydwn chrome accent for tab bar + `.accentColor` — avoids per-tab Spotify/YouTube retail colors reading as five separate products.
+    /// Single Skydown chrome accent for tab bar + `.accentColor` — avoids per-tab Spotify/YouTube retail colors reading as five separate products.
     private var selectedTabAccent: Color {
         AppColors.accentMystic(for: currentScheme)
     }
@@ -1512,7 +1512,7 @@ private struct AIHubRestrictedCard: View {
             if canEnableAIConsent {
                 Text(AppLocalized.text(
                     "ai.consent.hub_disclosure",
-                    fallback: "To use Bot, Visuals or Agent, allow 22kydwn to send your AI prompts, optional attachments, recent context, account ID, usage metadata and AI outputs to changing AI providers through the 22kydwn AI gateway (including Google Gemini, NVIDIA, Mistral, Groq, Cloudflare, OpenRouter, Zhipu). Nothing is sent until you allow this."
+                    fallback: "To use Bot, Visuals or Agent, allow Skydown to send your AI prompts, optional attachments, recent context, account ID, usage metadata and AI outputs to changing AI providers through the Skydown AI gateway (including Google Gemini, NVIDIA, Mistral, Groq, Cloudflare, OpenRouter, Zhipu). Nothing is sent until you allow this."
                 ))
                 .font(.footnote.weight(.semibold))
                 .foregroundColor(AppColors.secondaryText(for: colorScheme))

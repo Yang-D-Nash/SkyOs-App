@@ -922,7 +922,7 @@ private struct AgentEmptyStateHeader: View {
     var body: some View {
         SkydownWorldSectionHeader(
             colorScheme: colorScheme,
-            section: AppLocalized.text("agent.bubble.assistant", fallback: "22kydwn Agent"),
+            section: AppLocalized.text("agent.bubble.assistant", fallback: "Skydown Agent"),
             title: AppLocalized.text("agent.empty.header.title", fallback: "Answers in the chat. Saves beside them."),
             message: AppLocalized.text("agent.empty.header.subtitle", fallback: "Store follow-ups in Tasks or Notes from the productivity dock. Reminders with push work from the agent or Home quick actions."),
             world: .intelligence
@@ -1466,7 +1466,7 @@ private struct AgentDisabledCard: View {
     let colorScheme: ColorScheme
     var body: some View {
         SkydownStatePanel(
-            title: AppLocalized.text("agent.paused", fallback: "22kydwn Agent paused"),
+            title: AppLocalized.text("agent.paused", fallback: "Skydown Agent paused"),
             message: AppLocalized.text("agent.paused.detail", fallback: "The rest of the app stays available. The agent continues once re-enabled."),
             colorScheme: colorScheme, systemImage: "lock"
         )
@@ -2337,14 +2337,14 @@ private struct AgentMessageBubble: View {
                 Text(
                     isUser
                         ? AppLocalized.text("agent.bubble.user", fallback: "You")
-                        : AppLocalized.text("agent.bubble.assistant", fallback: "22kydwn Agent")
+                        : AppLocalized.text("agent.bubble.assistant", fallback: "Skydown Agent")
                 )
                     .font(.caption.weight(.bold))
                     .foregroundColor(isUser ? AppColors.accent(for: colorScheme) : AppColors.accentMystic(for: colorScheme))
 
                 if replyActivity.isPlaceholder {
                     AIReplyActivityIndicator(activity: replyActivity,
-                        waitingText: AppLocalized.text("agent.progress.structuring", fallback: "22kydwn Agent is structuring the answer…"),
+                        waitingText: AppLocalized.text("agent.progress.structuring", fallback: "Skydown Agent is structuring the answer…"),
                         accent: AppColors.accentMystic(for: colorScheme), colorScheme: colorScheme)
                 } else {
                     if !isUser && message.resultType == .error {

@@ -10,7 +10,7 @@ struct AIAccessNoticeSheet: View {
     private var disclosure: String {
         AppLocalized.text(
             "ai.legal_disclosure_short",
-            fallback: "AI can be wrong. Requests are sent to changing AI providers through the 22kydwn AI gateway (including Google Gemini, NVIDIA, Mistral, Groq, Cloudflare, OpenRouter, Zhipu) only after AI consent. Full policy: Settings -> Privacy / Legal / Help."
+            fallback: "AI can be wrong. Requests are sent to changing AI providers through the Skydown AI gateway (including Google Gemini, NVIDIA, Mistral, Groq, Cloudflare, OpenRouter, Zhipu) only after AI consent. Full policy: Settings -> Privacy / Legal / Help."
         )
     }
 

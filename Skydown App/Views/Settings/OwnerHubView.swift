@@ -116,7 +116,7 @@ struct OwnerHubView: View {
     /// Daily Briefing Agent prompt. Keep verbatim in sync with `OwnerHubPrompts.dailyBriefing` in shared Kotlin.
     static var dailyBriefingPrompt: String {
         """
-        You are 22kydwn Daily Briefing for the product owner.
+        You are Skydown Daily Briefing for the product owner.
 
         Produce:
         1) Executive summary — max 5 bullets (plain language).

@@ -3,7 +3,7 @@
 // Shared instruction text only: no SDK, tool execution or production settings mutation.
 const brand = `
 Aktueller Markenkontext:
-22kydwn verbindet Musik, Film/Video, eigene Apps, kreative Arbeit und Merch.
+Skydown verbindet Musik, Film/Video, eigene Apps, kreative Arbeit und Merch.
 Die Bildsprache ist Urban Cinema, Clear Control: raeumlich, urban, mystisch und filmisch;
 Bedienung, Preise und Hilfe bleiben sachlich und leicht verstaendlich.
 Mystik und Metaphern sind Gestaltung, keine wissenschaftlichen Tatsachen oder Heilsversprechen.

@@ -83,7 +83,7 @@
 "ai.welcome.video.prompt" = "Hilf mir, eine Videoidee mit starkem Einstieg zu entwickeln. Frage zuerst nach Format, Thema und Zielgruppe.";
 "ai.prompt.too_long" = "Bitte kürze deine Anfrage auf höchstens 10.000 Zeichen.";
 "ai.response.stopped" = "Antwort gestoppt";
-"brand.system.name" = "22kydwn";
+"brand.system.name" = "Skydown";
 "brand.product.name" = "Skydown";
 "brand.music.name" = "ZweiZwei / 22";
 "brand.merch.name" = "Skydown x 22";
@@ -94,7 +94,7 @@
 "settings.appearance.system" = "System";
 "settings.appearance.light" = "Hell";
 "settings.appearance.dark" = "Dunkel";
-"settings.hero.title" = "22kydwn Einstellungen";
+"settings.hero.title" = "Skydown Einstellungen";
 "settings.hero.account_active" = "Angemeldet";
 "settings.hero.guest" = "Gast";
 "settings.hero.owner" = "Owner-Zugriff";
@@ -128,7 +128,7 @@
 "agent.queue.toast.queued" = "Offline gespeichert. Wird automatisch gesendet, sobald du online bist.";
 "agent.queue.toast.sent" = "Anfrage aus der Warteschlange erfolgreich gesendet.";
 "agent.automation.triggered" = "n8n-Workflow gestartet.";
-"auth.login.welcome" = "Willkommen bei 22kydwn";
+"auth.login.welcome" = "Willkommen bei Skydown";
 "auth.login.subtitle" = "Melde dich an, um auf dein Konto und Creator-Tools zuzugreifen.";
 "auth.login.title" = "Anmelden";
 "auth.email" = "E-Mail";
@@ -214,7 +214,7 @@
 "profile.field.whatsapp" = "WhatsApp";
 "profile.field.bio" = "Bio";
 "profile.ai_toggle.title" = "KI-Datenfreigabe erlauben";
-"profile.ai_toggle.subtitle" = "Ein sendet KI-Prompts, optionale Anhänge, aktuellen Kontext, Konto-ID, Nutzungsmetadaten und Ausgaben an wechselnde KI-Anbieter über den KI-Dienst von 22kydwn (u. a. Google Gemini, NVIDIA, Mistral, Groq, Cloudflare, OpenRouter, Zhipu). Aus blockiert Bot, Visuals und Agent.";
+"profile.ai_toggle.subtitle" = "Ein sendet KI-Prompts, optionale Anhänge, aktuellen Kontext, Konto-ID, Nutzungsmetadaten und Ausgaben an wechselnde KI-Anbieter über den KI-Dienst von Skydown (u. a. Google Gemini, NVIDIA, Mistral, Groq, Cloudflare, OpenRouter, Zhipu). Aus blockiert Bot, Visuals und Agent.";
 "profile.gallery.load_failed" = "Bild konnte nicht geladen werden.";
 "profile.ui_test.title" = "Studio Fixtures";
 "profile.ui_test.subtitle" = "Nur im internen Abnahme-Modus sichtbar.";
@@ -290,9 +290,9 @@
 "membership.restore.success" = "App-Store-Käufe synchronisiert.";
 "membership.restore.failed" = "Synchronisierung fehlgeschlagen";
 "membership.manage.failed" = "Abo-Verwaltung konnte nicht geöffnet werden.";
-"ai.membership.sheet.title" = "22kydwn KI Membership";
+"ai.membership.sheet.title" = "Skydown KI Membership";
 "ai.membership.sheet.subtitle" = "Capability-first. Kein Credit-Shop.";
-"ai.membership.plans.title" = "22kydwn KI Pläne";
+"ai.membership.plans.title" = "Skydown KI Pläne";
 "ai.membership.plans.title_short" = "KI Membership";
 "ai.membership.plans.tiers" = "Kostenlos, Pro, Creator";
 "ai.membership.plans.caption" = "Schalte mehr Reichweite und Priorität frei, wenn du sie brauchst.";
@@ -309,15 +309,15 @@
 "ai.usage.warning.critical" = "Kontingent fast aufgebraucht.";
 "ai.usage.warning.high" = "Kontingent steigt Richtung Limit.";
 "ai.empty.title" = "Was soll klar werden?";
-"ai.empty.subtitle" = "Benenne das Signal. 22kydwn formt daraus den ruhigen nächsten Schritt.";
+"ai.empty.subtitle" = "Benenne das Signal. Skydown formt daraus den ruhigen nächsten Schritt.";
 "ai.empty.memory" = "Dein Verlauf bleibt pro Konto aktiv, damit der Bot nicht jedes Mal bei null startet.";
-"ai.bot.paused" = "22kydwn Bot pausiert";
+"ai.bot.paused" = "Skydown Bot pausiert";
 "ai.bot.paused.detail" = "Rest der App bleibt nutzbar. Der Bot folgt, sobald er wieder freigeschaltet ist.";
 "agent.membership.caption" = "Creator schaltet mehr Reichweite und Premium-Ausgabe frei.";
 "agent.membership.sheet.subtitle" = "Upgrade als nächster Fortschritt, nicht als Druck.";
 "agent.usage.warning.critical" = "Fast am Limit. Upgrade macht den Flow ruhiger.";
 "agent.usage.warning.high" = "Hohe Nutzung erkannt. Alles stabil, aber beobachtet.";
-"agent.paused" = "22kydwn Agent pausiert";
+"agent.paused" = "Skydown Agent pausiert";
 "agent.paused.detail" = "Rest der App bleibt nutzbar. Der Agent folgt, sobald er wieder freigeschaltet ist.";
 "feature.status.live.title" = "Jetzt live:";
 "feature.status.live.body" = "Erinnerungen mit Push plus gespeicherte Aufgaben und Notizen in der Produktivitätsleiste.";
@@ -406,7 +406,7 @@
 "settings.admin.headers.home_header" = "Home Header";
 "settings.admin.headers.home_header.uploading" = "Home Header wird übernommen.";
 "settings.admin.headers.home_eyebrow" = "Home Eyebrow";
-"settings.admin.headers.home_eyebrow.placeholder" = "z. B. Willkommen bei 22kydwn";
+"settings.admin.headers.home_eyebrow.placeholder" = "z. B. Willkommen bei Skydown";
 "settings.admin.headers.home_title" = "Home Titel";
 "settings.admin.headers.home_title.placeholder" = "z. B. Dein Space für Musik, Store und Visuals";
 "settings.admin.headers.home_subtitle" = "Home Untertitel";
@@ -625,7 +625,7 @@
 "landing.video.detail" = "Videos öffnen.";
 "landing.merch.detail" = "Merch öffnen.";
 
-"home.hero.title" = "22kydwn";
+"home.hero.title" = "Skydown";
 "home.hero.business.subtitle" = "Zwischen Straße und Horizont.";
 "project.draft.title" = "Projekt vorbereiten";
 "project.draft.field_count" = "%d von %d Texteinheiten";
@@ -722,7 +722,7 @@
 "home.productivity.upcoming" = "Anstehend";
 "home.productivity.open_tasks" = "Offene Aufgaben";
 "home.productivity.recent_notes" = "Neueste Notizen";
-"home.productivity.ask_anything" = "Frag 22kydwn alles";
+"home.productivity.ask_anything" = "Frag Skydown alles";
 "home.productivity.empty_today" = "Heute keine fälligen Reminder";
 "home.productivity.empty_upcoming" = "Keine anstehenden Reminder";
 "home.productivity.empty_tasks" = "Keine offenen Aufgaben";
@@ -762,7 +762,7 @@
 "home.owner.workflows.followup" = "Nachverfolgen";
 "home.owner.workflows.summarize" = "Zusammenfassen";
 "home.productivity.quick_hint" = "Tippe auf eine Kurzaktion, um ein ruhiges Capture-Sheet auf Home zu öffnen — ohne Tab-Wechsel.";
-"home.sheet.reminder.hint" = "Wähle einen klaren Titel, dann Datum und Uhrzeit. 22kydwn nutzt den exakten Zeitstempel für Push-Scheduling.";
+"home.sheet.reminder.hint" = "Wähle einen klaren Titel, dann Datum und Uhrzeit. Skydown nutzt den exakten Zeitstempel für Push-Scheduling.";
 "home.sheet.reminder.title_hint" = "Reminder-Titel";
 "home.sheet.reminder.date_label" = "Fällig am";
 "home.sheet.task.hint" = "Starte mit einem Verb und formuliere die Aufgabe klar. Beispiel: Rechnung an Alex senden.";
@@ -987,7 +987,7 @@
 "project.handoff.preview" = "Anfragetext prüfen";
 "project.handoff.share" = "App und Empfänger auswählen";
 "project.handoff.unavailable" = "Ergänze eine Projektbeschreibung innerhalb der Feldgrenzen. Gesperrte oder unbestätigte Übermittlungen lassen sich hier nicht erneut teilen.";
-"project.handoff.subject" = "Projektanfrage · 22kydwn";
+"project.handoff.subject" = "Projektanfrage · Skydown";
 "project.handoff.service" = "Leistung";
 "project.handoff.description" = "Projekt";
 "project.handoff.scope" = "Umfang";
@@ -1066,9 +1066,9 @@
 "agent.section.attachments.footnote" = "Optional. Referenzen, PDFs, Bilder.";
 "agent.quick_starts" = "Schnelle Starts";
 "agent.chip.prompts" = "Prompts";
-"agent.progress.structuring" = "22kydwn Agent strukturiert gerade die Antwort...";
+"agent.progress.structuring" = "Skydown Agent strukturiert gerade die Antwort...";
 "agent.bubble.user" = "Du";
-"agent.bubble.assistant" = "22kydwn Agent";
+"agent.bubble.assistant" = "Skydown Agent";
 "agent.audio.player" = "Audio Player";
 "agent.workflow.debug.step" = "Step: %@";
 "agent.workflow.debug.eta" = "ETA: %@s";
@@ -1131,7 +1131,7 @@
 "agent.attachments.default_name" = "Datei";
 "nav.title.ai" = "KI";
 "nav.title.music" = "Musik";
-"music.hub.hero.eyebrow.fallback" = "22kydwn";
+"music.hub.hero.eyebrow.fallback" = "Skydown";
 "music.hub.hero.title.fallback" = "Musik";
 "music.hub.hero.subtitle.fallback" = "Ein Hub · drei Wege.";
 "music.hub.hero.detail.fallback" = "Katalog, Releases, Studio.";
@@ -1199,7 +1199,7 @@
 "ai.decision.limit_format" = "Limit: %@";
 "ai.decision.block_format" = "Block: %@";
 "ai.decision.retry_format" = "Retry: %@";
-"ai.bot.hero.title" = "22kydwn AI";
+"ai.bot.hero.title" = "Skydown AI";
 "ai.bot.hero.subtitle" = "Copy, Release-Ideen und Visual-Prompts in einem ruhigen Flow.";
 "ai.bot.chip.live" = "Live";
 "ai.bot.chip.text_mode" = "Text";
@@ -1213,8 +1213,8 @@
 "ai.visual.fullscreen.title" = "Generiertes Visual";
 "ai.visual.fullscreen.close" = "Schließen";
 "ai.visual.fullscreen.share_save" = "Teilen / sichern";
-"ai.bot.bubble.assistant" = "22kydwn Bot";
-"ai.bot.progress.building" = "22kydwn Bot baut gerade eine ruhige Antwort auf...";
+"ai.bot.bubble.assistant" = "Skydown Bot";
+"ai.bot.progress.building" = "Skydown Bot baut gerade eine ruhige Antwort auf...";
 "ai.bot.action.share_save" = "Teilen / Speichern";
 "ai.fab.state.working" = "Arbeitet";
 "ai.fab.state.prompt" = "Prompt";
@@ -1677,7 +1677,7 @@
 "artist.spotlight.preview" = "Tippen startet die Preview";
 "artist.spotlight.discover" = "%@ auf %@ entdecken.";
 "home.chapter.headline" = "Eine Idee.\nDeine Handschrift.";
-"home.chapter.intro" = "22kydwn verbindet ZweiZwei und Skydown: Musik, Film, digitale Ideen und eigene Pieces. Hier kannst du entdecken – oder selbst etwas beginnen.";
+"home.chapter.intro" = "Skydown verbindet die Musik von ZweiZwei mit Film, digitalen Ideen und eigenen Pieces. Hier kannst du entdecken – oder selbst etwas beginnen.";
 "home.story.title" = "Hinter dem Horizont";
 "home.story.metaphor_label" = "Unser Bild dafür";
 "home.story.metaphor" = "Wenn der Himmel fällt, beginnt ein anderer Horizont.";
@@ -1691,7 +1691,7 @@
 "home.chapter.video.detail" = "Musikvideos, Content und visuelle Projekte – vom ersten Gedanken bis zum fertigen Schnitt. Gemeinsam klären wir Format, Stil und Umfang.";
 "home.chapter.studio.detail" = "Recording, Mixing und Mastering. Wir arbeiten an Performance, Klang und einem Ergebnis, das zur Musik passt.";
 "home.chapter.development.detail" = "App-Entwicklung und KI-Expertise für konkrete Aufgaben. Erst das Problem verstehen, dann Funktionen und Umsetzung sinnvoll aufbauen.";
-"home.chapter.merch.detail" = "Eigene Pieces und Kollektionen von 22kydwn. Entdecke verfügbare Designs, Varianten und Produktdetails direkt im Shop.";
+"home.chapter.merch.detail" = "Eigene Pieces und Kollektionen von Skydown. Entdecke verfügbare Designs, Varianten und Produktdetails direkt im Shop.";
 "home.chapter.expanded" = "Aufgeklappt";
 "home.chapter.collapsed" = "Zugeklappt";
 "home.chapter.toggle_hint" = "Leistungen ein- oder ausblenden";

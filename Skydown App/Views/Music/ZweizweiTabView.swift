@@ -49,7 +49,7 @@ struct ZweizweiTabView: View {
                                 BrandHeroSurface(
                                     colorScheme: colorScheme,
                                     eyebrow: screenHeaderSettingsStore.settings.resolvedMusicHubEyebrow
-                                        ?? AppLocalized.text("music.hub.hero.eyebrow.fallback", fallback: "22kydwn"),
+                                        ?? AppLocalized.text("music.hub.hero.eyebrow.fallback", fallback: "Skydown"),
                                     title: screenHeaderSettingsStore.settings.resolvedMusicHubTitle
                                         ?? AppLocalized.text("music.hub.hero.title.fallback", fallback: "Music"),
                                     subtitle: screenHeaderSettingsStore.settings.resolvedMusicHubSubtitle

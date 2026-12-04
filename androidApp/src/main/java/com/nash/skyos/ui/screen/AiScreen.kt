@@ -767,7 +767,7 @@ private fun AiWelcomePanel(
         verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.screenSectionSpacing),
     ) {
         SkydownWorldSectionHeader(
-            section = "22kydwn AI",
+            section = "Skydown AI",
             title = stringResource(R.string.ai_welcome_title),
             message = stringResource(R.string.ai_welcome_subtitle),
             world = SkydownAtmosphereWorld.Intelligence,
@@ -1511,7 +1511,7 @@ private fun AiReplyCopyAction(message: AiMessage) {
     }
     TextButton(
         onClick = {
-            copyAiText(context, "22kydwn Bot", message.text)
+            copyAiText(context, "Skydown Bot", message.text)
             copied = true
             copyFeedbackGeneration++
             view.performSkydownHaptic(SkydownHapticKind.Success)
@@ -1685,7 +1685,7 @@ fun AiMessageBubble(
                                 text = stringResource(R.string.ai_action_share),
                             accent = MaterialTheme.colorScheme.secondary,
                             onClick = {
-                                shareAiText(context, "22kydwn Bot", message.text)
+                                shareAiText(context, "Skydown Bot", message.text)
                                 onFeedback(feedbackShareOpenedText, ToastType.Info)
                             },
                         )

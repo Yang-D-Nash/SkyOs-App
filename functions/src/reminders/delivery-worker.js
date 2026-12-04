@@ -67,7 +67,7 @@ function createReminderDeliveryWorker({firestore, timestampNow, timestampFromMil
           } else {
             const result = await sendPush({uid, reminderId: ref.id,
               title: String(claimed.title || "Erinnerung fällig").slice(0, 120),
-              body: String(claimed.body || "Deine Erinnerung ist fällig. Öffne 22kydwn für Details.").slice(0, 240)});
+              body: String(claimed.body || "Deine Erinnerung ist fällig. Öffne Skydown für Details.").slice(0, 240)});
             outcome = {
               notificationStatus: result.noTokens ? "failed_no_tokens" :
                 (result.sentCount > 0 ? "accepted_by_transport" : "failed_delivery"),

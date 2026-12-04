@@ -90,7 +90,7 @@ fun HomeBrandChapters(onOpenMerch: () -> Unit, onOpenStudio: (() -> Unit)?, onPr
         "Musikvideos, Content und visuelle Projekte – vom ersten Gedanken bis zum fertigen Schnitt. Gemeinsam klären wir Format, Stil und Umfang.",
         "Recording, Mixing und Mastering. Wir arbeiten an Performance, Klang und einem Ergebnis, das zur Musik passt.",
         "App-Entwicklung und KI-Expertise für konkrete Aufgaben. Erst das Problem verstehen, dann Funktionen und Umsetzung sinnvoll aufbauen.",
-        "Eigene Pieces und Kollektionen von 22kydwn. Entdecke verfügbare Designs, Varianten und Produktdetails direkt im Shop.")
+        "Eigene Pieces und Kollektionen von Skydown. Entdecke verfügbare Designs, Varianten und Produktdetails direkt im Shop.")
     val accents = listOf(scheme.skydownAccentHighlight(), scheme.skydownAccent(), scheme.skydownAccentMystic(), scheme.skydownText())
     val icons = listOf(Icons.Default.Videocam, Icons.Default.GraphicEq, Icons.Default.Code, Icons.Default.Checkroom)
     Column(verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.testTag("home.services")) {

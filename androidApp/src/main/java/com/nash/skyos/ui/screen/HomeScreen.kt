@@ -473,7 +473,7 @@ fun HomeScreen(
             TopAppBar(
                 title = {
                     SkydownTopBarTitle(
-                        "22kydwn",
+                        "Skydown",
                         accent = homeAccent,
                     )
                 },

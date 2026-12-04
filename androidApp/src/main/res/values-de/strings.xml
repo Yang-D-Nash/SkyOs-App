@@ -36,7 +36,7 @@
     <string name="attribution_auth">Authentication and sign-in</string>
     <string name="attribution_commerce">Store and checkout</string>
     <string name="attribution_ai">KI und Automatisierung</string>
-    <string name="brand_system_name">22kydwn</string>
+    <string name="brand_system_name">Skydown</string>
     <string name="brand_product_name">Skydown</string>
     <string name="brand_music_name">ZweiZwei / 22</string>
     <string name="brand_merch_name">Skydown x 22</string>
@@ -162,7 +162,7 @@
     <string name="notes_create_with_ai">Erstelle Notizen mit KI</string>
     <string name="auth_close">Schließen</string>
     <string name="auth_login_title">Anmelden</string>
-    <string name="auth_login_welcome">Willkommen bei 22kydwn</string>
+    <string name="auth_login_welcome">Willkommen bei Skydown</string>
     <string name="auth_login_subtitle">Melde dich an, um auf dein Konto und Creator-Tools zuzugreifen.</string>
     <string name="auth_entry_subtitle_ai">Melde dich an – deine Chats, Erinnerungen, Aufgaben und Notizen warten auf dich.</string>
     <string name="auth_entry_subtitle_merch">Bestellungen und Lieferung an einem ruhigen Ort nachverfolgen, wenn du soweit bist.</string>
@@ -269,7 +269,7 @@
     <string name="ai_retry_in">Bitte in etwa erneut versuchen in</string>
     <string name="ai_next_step">Nächster Schritt</string>
     <string name="ai_upgrade_hint">Upgrade-Tipp</string>
-    <string name="ai_membership_sheet_title">22kydwn KI Membership</string>
+    <string name="ai_membership_sheet_title">Skydown KI Membership</string>
     <string name="ai_membership_sheet_subtitle">Wähle Pro oder Creator, bevor KI-Generierungen laufen.</string>
     <string name="ai_membership_free_detail">Free: Konto, Restore und Planübersicht. Keine KI-Generierung.</string>
     <string name="ai_membership_pro_detail">Pro: Bot, Standard-Visuals und Tageslimits für regelmäßige Arbeit.</string>
@@ -281,7 +281,7 @@
     <string name="membership_decide_later">Später entscheiden</string>
     <string name="agent_empty_title">Was soll klar werden?</string>
     <string name="agent_empty_subtitle">Ein Signal reicht. Der Agent macht daraus Struktur und Handlung.</string>
-    <string name="agent_workspace_hero_title">22kydwn-Agent</string>
+    <string name="agent_workspace_hero_title">Skydown-Agent</string>
     <string name="agent_workspace_hero_status_on">Agent aktiv</string>
     <string name="agent_workspace_hero_status_off">Agent pausiert</string>
     <string name="agent_workspace_hero_body">Für Plan, Struktur und ruhige Ausführung.</string>
@@ -294,7 +294,7 @@
     <string name="agent_section_conversation">Dieser Faden</string>
     <string name="agent_section_conversation_sub">Hier verfeinert der Agent den Durchlauf mit dir — derselbe Arbeitsbereich, kein getrennter Chat.</string>
     <string name="agent_empty_first_step">Tippe unten ein oder wähle eine Schnellaufforderung. Der Agent hält den Ablauf strukturiert.</string>
-    <string name="agent_paused_title">22kydwn Agent pausiert</string>
+    <string name="agent_paused_title">Skydown Agent pausiert</string>
     <string name="agent_paused_subtitle">Rest der App bleibt nutzbar. Der Agent folgt, sobald er wieder verfügbar ist.</string>
     <string name="common_status_idle">Ruhend</string>
     <string name="common_save">Speichern</string>
@@ -331,7 +331,7 @@
     <string name="settings_membership_ops_rerun">Ähnliches Experiment neu starten</string>
     <string name="settings_admin_headers_home_header_uploading">Home Header wird übernommen.</string>
     <string name="settings_admin_headers_home_eyebrow">Home Eyebrow</string>
-    <string name="settings_admin_headers_home_eyebrow_placeholder">z. B. Willkommen bei 22kydwn</string>
+    <string name="settings_admin_headers_home_eyebrow_placeholder">z. B. Willkommen bei Skydown</string>
     <string name="settings_admin_headers_home_title">Home Titel</string>
     <string name="settings_admin_headers_home_title_placeholder">z. B. Dein Space für Musik, Store und Visuals</string>
     <string name="settings_admin_headers_home_subtitle">Home Untertitel</string>
@@ -463,7 +463,7 @@
     <string name="landing_eyebrow_music">Musik</string>
     <string name="landing_eyebrow_video">Video</string>
     <string name="landing_eyebrow_store">Speichern</string>
-    <string name="home_hero_title">22kydwn</string>
+    <string name="home_hero_title">Skydown</string>
     <string name="home_hero_business_subtitle">Zwischen Straße und Horizont.</string>
     <string name="home_services_title">Was wir für dein Projekt machen</string>
     <string name="project_draft_title">Projekt vorbereiten</string>
@@ -561,7 +561,7 @@
     <string name="home_productivity_upcoming">Anstehend</string>
     <string name="home_productivity_open_tasks">Offene Aufgaben</string>
     <string name="home_productivity_recent_notes">Neueste Notizen</string>
-    <string name="home_productivity_ask_anything">Frag 22kydwn alles</string>
+    <string name="home_productivity_ask_anything">Frag Skydown alles</string>
     <string name="home_productivity_empty_prompt">Noch nichts aktiv. Starte mit einem schnellen Reminder, Task oder einer Notiz.</string>
     <string name="home_productivity_empty_today">Heute keine fälligen Reminder</string>
     <string name="home_productivity_empty_upcoming">Keine anstehenden Reminder</string>
@@ -597,7 +597,7 @@
     <string name="home_owner_briefing_copy_label">Founder Briefing</string>
     <string name="home_productivity_quick_hint">Tippe auf eine Kurzaktion, um ein ruhiges Capture-Sheet auf Home zu öffnen — ohne Tab-Wechsel.</string>
     <string name="home_recovery_sync_paused">Die Synchronisierung ist pausiert. Tippe auf Aktualisieren, um fortzufahren.</string>
-    <string name="home_sheet_reminder_hint">Wähle einen klaren Titel, dann Datum und Uhrzeit. 22kydwn nutzt den exakten Zeitstempel für Push-Scheduling.</string>
+    <string name="home_sheet_reminder_hint">Wähle einen klaren Titel, dann Datum und Uhrzeit. Skydown nutzt den exakten Zeitstempel für Push-Scheduling.</string>
     <string name="home_sheet_reminder_title_hint">Reminder-Titel</string>
     <string name="home_sheet_reminder_when">Wann</string>
     <string name="home_sheet_reminder_pick_date">Datum setzen</string>
@@ -818,9 +818,9 @@
     <string name="video_action_delete">Löschen</string>
     <string name="video_inline_in_preview">In der Vorschau</string>
     <string name="video_inline_in_video">Direkt im Video</string>
-    <string name="video_reel_title_preview">22kydwn-Vorschau</string>
-    <string name="video_reel_title_reel">22kydwn Reel</string>
-    <string name="video_reel_title_video">22kydwn-Video</string>
+    <string name="video_reel_title_preview">Skydown-Vorschau</string>
+    <string name="video_reel_title_reel">Skydown Reel</string>
+    <string name="video_reel_title_video">Skydown-Video</string>
     <string name="video_reel_page_of">%1$d von %2$d</string>
     <string name="video_reel_swipe_hint">Wischen Sie vertikal durch alle Clips</string>
     <string name="video_reel_preparing">Clip wird vorbereitet…</string>
@@ -946,7 +946,7 @@
     <string name="settings_automation_activepieces">Activepieces</string>
     <string name="settings_automation_n8n">n8n</string>
     <string name="settings_automation_workflow_name">Workflow-Name</string>
-    <string name="settings_automation_workflow_name_placeholder">z. B. 22kydwn owner flow</string>
+    <string name="settings_automation_workflow_name_placeholder">z. B. Skydown owner flow</string>
     <string name="settings_automation_activepieces_base_url">Activepieces-Basis-URL</string>
     <string name="settings_automation_activepieces_base_url_placeholder">https://cloud.activepieces.com</string>
     <string name="settings_automation_webhook_path">Webhook-Pfad</string>
@@ -1356,7 +1356,7 @@
     <string name="settings_membership_ops_experiment_complete_failed">Experiment konnte nicht abgeschlossen werden.</string>
     <string name="settings_membership_ops_reset_defaults_failed">Reset auf Defaults fehlgeschlagen.</string>
     <string name="settings_payments_stripe_account_hint_label">Stripe-Konto / Workspace</string>
-    <string name="settings_payments_stripe_account_hint_placeholder">z. B. 22kydwn Merch Workspace</string>
+    <string name="settings_payments_stripe_account_hint_placeholder">z. B. Skydown Merch Workspace</string>
     <string name="settings_payments_paypal_account_hint_label">PayPal.Me-Link oder Business-E-Mail</string>
     <string name="settings_payments_paypal_account_hint_placeholder">z. B. https://paypal.me/deinname</string>
     <string name="settings_payments_klarna_account_hint_label">Klarna-Händler- / Store-ID</string>
@@ -1488,9 +1488,9 @@
     <string name="cart_email_item_color_part">| Farbe: %1$s</string>
     <string name="cart_email_item_line">- %1$s | Größe: %2$s%3$s | Menge: %4$d | Preis: EUR %5$s</string>
     <string name="cart_email_country_default">Deutschland</string>
-    <string name="cart_email_body_template">Hallo 22kydwn-Team,
+    <string name="cart_email_body_template">Hallo Skydown-Team,
 
-in 22kydwn wurde eine neue Bestellung vorbereitet.
+in Skydown wurde eine neue Bestellung vorbereitet.
 
 Name: %1$s
 E-Mail: %2$s
@@ -1582,7 +1582,7 @@ Nachricht:
     <string name="cart_route_callback">Die Zahlungsweise erfolgt per Rückruf.</string>
     <string name="cart_route_default">Zahlungsweg für diese Bestellung.</string>
     <string name="ai_sessions_title">KI-Chats</string>
-    <string name="ai_brand_title">22kydwn KI</string>
+    <string name="ai_brand_title">Skydown KI</string>
     <string name="ai_brand_subtitle">Kopieren, Ideen freisetzen und visuelle Anregungen in einem ruhigen Fluss.</string>
     <string name="ai_chip_live">Aktiv</string>
     <string name="ai_chip_text">Text</string>
@@ -1597,7 +1597,7 @@ Nachricht:
     <string name="prompt_starter_apply">Vorlage übernehmen</string>
     <string name="shop_editorial_open">Piece ansehen</string>
     <string name="profile_action_edit">Profil bearbeiten</string>
-    <string name="settings_hero_title">22kydwn Einstellungen</string>
+    <string name="settings_hero_title">Skydown Einstellungen</string>
     <string name="settings_hero_subtitle">Konto, Sichtbarkeit und Support an einem Ort.</string>
     <string name="settings_hero_signed_in">Angemeldet</string>
     <string name="settings_hero_guest">Gast</string>
@@ -1640,7 +1640,7 @@ Nachricht:
     <string name="ai_session_signal_mode">Modus</string>
     <string name="ai_session_signal_focus">Schwerpunkt</string>
     <string name="ai_session_signal_memory">Speicher</string>
-    <string name="ai_disabled_title">22kydwn Bot pausiert</string>
+    <string name="ai_disabled_title">Skydown Bot pausiert</string>
     <string name="ai_disabled_subtitle">Der Rest der App bleibt nutzbar - der Bot folgt, sobald er wieder verfügbar ist.</string>
     <string name="ai_prompt_library_title">Eingabeaufforderung Bibliothek</string>
     <string name="ai_prompt_library_subtitle">Schnelle Starts.</string>
@@ -1650,7 +1650,7 @@ Nachricht:
     <string name="ai_prompt_eyebrow_shot">SHOT</string>
     <string name="ai_prompt_detail_start_now">Jetzt beginnen</string>
     <string name="ai_user_label_you">Sie</string>
-    <string name="ai_streaming_reply">22kydwn KI antwortet…</string>
+    <string name="ai_streaming_reply">Skydown KI antwortet…</string>
     <string name="ai_action_copy">Kopieren</string>
     <string name="ai_action_share">Teilen</string>
     <string name="ai_action_save">Speichern</string>
@@ -1890,7 +1890,7 @@ Nachricht:
     <string name="agent_workflow_start">Arbeitsablauf starten</string>
     <string name="agent_workflow_attached">wird einbezogen</string>
     <string name="agent_workflow_provider">Activepieces</string>
-    <string name="agent_streaming_status">22kydwn Agent strukturiert die Antwort…</string>
+    <string name="agent_streaming_status">Skydown Agent strukturiert die Antwort…</string>
     <string name="agent_feedback_copied">Antwort kopiert.</string>
     <string name="agent_action_copy">Kopieren</string>
     <string name="agent_action_share">Teilen</string>
@@ -2103,8 +2103,8 @@ Nachricht:
     <string name="ai_upgrade_hint_value">Upgrade-Hinweis: %1$s</string>
     <string name="ai_session_memory_detail">Verlauf remains active per account</string>
     <string name="video_original_title">Original</string>
-    <string name="video_original_mode_video">22kydwn-Video</string>
-    <string name="video_original_mode_web">22kydwn web</string>
+    <string name="video_original_mode_video">Skydown-Video</string>
+    <string name="video_original_mode_web">Skydown web</string>
     <string name="video_nav_forward">Weiterleiten</string>
     <string name="video_action_open_external">Extern öffnen</string>
     <string name="video_nav_previous_clip">Vorheriger Clip</string>
@@ -2185,7 +2185,7 @@ Nachricht:
     <string name="nicma_validation_email_required">Bitte geben Sie eine gültige E-Mail ein.</string>
 
     <!-- Locale fallback sync -->
-    <string name="agent_error_no_response">Der 22kydwn-Agent hat keine Antwort gegeben.</string>
+    <string name="agent_error_no_response">Der Skydown-Agent hat keine Antwort gegeben.</string>
     <string name="agent_error_offline">Sie sind offline. Der Agent wird fortgesetzt, sobald das Internet wieder verfügbar ist.</string>
     <string name="agent_result_ready_fallback">Ihr Inhalt ist fertig.</string>
     <string name="ai_chat_error_offline">Sie sind offline. Der Bot ist wieder verfügbar, sobald das Internet zurückkehrt.</string>
@@ -2263,7 +2263,7 @@ Nachricht:
     <string name="home_productivity_collapse_summary" translatable="true">%1$d mehr - R %2$d - T %3$d - N %4$d</string>
     <string name="home_task_clear_due" translatable="true">Klar</string>
     <string name="home_task_due_sublabel" translatable="true">Fällig (fakultativ)</string>
-    <string name="notification_channel_productivity_description" translatable="true">Zeitbasierte Erinnerungen, die Sie in 22kydwn Home erstellen.</string>
+    <string name="notification_channel_productivity_description" translatable="true">Zeitbasierte Erinnerungen, die Sie in Skydown Home erstellen.</string>
     <string name="notification_channel_productivity_name" translatable="true">Erinnerungen &amp; Produktivität</string>
     <string name="notification_productivity_reminder_title" translatable="true">Erinnerung</string>
     <string name="settings_profile_save">Profil speichern</string>
@@ -2390,7 +2390,7 @@ Nachricht:
     <string name="shop_size_guide_show">Größentabelle anzeigen · cm</string>
     <string name="shop_size_guide_hide">Größentabelle ausblenden · cm</string>
     <string name="shop_size_guide_verified">Herstellermaße · geprüft am %1$s</string>
-    <string name="home_chapter_intro">22kydwn verbindet ZweiZwei und Skydown: Musik, Film, digitale Ideen und eigene Pieces. Hier kannst du entdecken – oder selbst etwas beginnen.</string>
+    <string name="home_chapter_intro">Skydown verbindet die Musik von ZweiZwei mit Film, digitalen Ideen und eigenen Pieces. Hier kannst du entdecken – oder selbst etwas beginnen.</string>
     <string name="home_chapter_headline">Eine Idee.\nDeine Handschrift.</string>
     <string name="home_story_title">Hinter dem Horizont</string>
     <string name="home_story_metaphor_label">Unser Bild dafür</string>

@@ -6,7 +6,7 @@ package com.skydown.shared.text
 object OwnerHubPrompts {
     val dailyBriefing: String =
         """
-        You are 22kydwn Daily Briefing for the product owner.
+        You are Skydown Daily Briefing for the product owner.
 
         Produce:
         1) Executive summary — max 5 bullets (plain language).

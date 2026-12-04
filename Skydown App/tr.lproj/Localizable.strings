@@ -8,7 +8,7 @@
 "artist.catalog.result_summary" = "Videolar: %1$d · Eserler: %2$d";
 "artist.catalog.live" = "Yayınlar";
 "offline.banner.title" = "Cevrim disi";
-"brand.system.name" = "22kydwn";
+"brand.system.name" = "Skydown";
 "brand.product.name" = "Skydown";
 "brand.music.name" = "ZweiZwei / 22";
 "brand.merch.name" = "Skydown x 22";
@@ -25,7 +25,7 @@
 "agent.queue.toast.queued" = "Cevrim disi kaydedildi. Online olunca otomatik gonderilecek.";
 "agent.queue.toast.sent" = "Kuyruktaki istek basariyla gonderildi.";
 "agent.automation.triggered" = "n8n akisi baslatildi.";
-"auth.login.welcome" = "22kydwn'a hos geldin";
+"auth.login.welcome" = "Skydown'a hos geldin";
 "auth.login.subtitle" = "Hesabina ve uretici araclarina erismek icin giris yap.";
 "auth.login.title" = "Giris yap";
 "auth.email" = "E-posta";
@@ -156,7 +156,7 @@
 "landing.video.detail" = "Videoları açın.";
 "landing.merch.detail" = "Ürünleri aç.";
 
-"home.hero.title" = "22kydwn";
+"home.hero.title" = "Skydown";
 "home.hero.live_count" = "%d/%d canlı";
 "home.hero.detail" = "Müzik, video veya ürünleri açın.";
 
@@ -180,7 +180,7 @@
 "agent.feature_status.next_title" = "SONRAKİ";
 "agent.membership.caption" = "Yaratıcı, daha fazla erişimin ve premium çıktının kilidini açar.";
 "agent.membership.sheet.subtitle" = "Gelişme olarak yükseltin, asla baskı olarak değil.";
-"agent.paused" = "22kydwn Agent duraklatıldı";
+"agent.paused" = "Skydown Agent duraklatıldı";
 "agent.paused.detail" = "Uygulamanın geri kalanı kullanılabilir durumda kalır. Aracı yeniden etkinleştirildiğinde devam eder.";
 "agent.prefill.create_note" = "Hakkında bir not oluşturun";
 "agent.prefill.create_reminder" = "Şunun için bir hatırlatıcı oluştur:";
@@ -191,7 +191,7 @@
 "agent.usage.warning.high" = "Yüksek kullanım algılandı. Her şey stabil ama izleniyor.";
 "agent.workspace.status.line.adjusted" = "Temsilci · Çalışma Alanı ayarlandı";
 "agent.workspace.status.line.ready" = "Temsilci · Çalışma Alanı";
-"ai.bot.paused" = "22kydwn Bot duraklatıldı";
+"ai.bot.paused" = "Skydown Bot duraklatıldı";
 "ai.bot.paused.detail" = "Uygulamanın geri kalanı kullanılabilir durumda kalır. Bot yeniden etkinleştirildiğinde devam eder.";
 "ai.empty.memory" = "Geçmişiniz hesap başına kalır, böylece bot her seferinde sıfırdan yeniden başlamaz.";
 "ai.empty.subtitle" = "Kısaca yazın ve sakin bir şekilde başlayın.";
@@ -211,11 +211,11 @@
 "ai.membership.open" = "açık";
 "ai.membership.plans.caption" = "İhtiyacınız olduğunda daha fazla erişimin ve önceliğin kilidini açın.";
 "ai.membership.plans.tiers" = "Ücretsiz, Profesyonel, Yaratıcı";
-"ai.membership.plans.title" = "22kydwn yapay zeka planları";
+"ai.membership.plans.title" = "Skydown yapay zeka planları";
 "ai.membership.plans.title_short" = "AI Üyeliği";
 "ai.membership.pro_detail" = "Daha fazla erişim, daha güçlü temsilci ve içerik oluşturucunun günlük akışı";
 "ai.membership.sheet.subtitle" = "Önce yetenek. Kredi dükkanı yok.";
-"ai.membership.sheet.title" = "22kydwn AI Üyeliği";
+"ai.membership.sheet.title" = "Skydown AI Üyeliği";
 "ai.membership.upgrade_hint" = "Yükseltme ipucu";
 "ai.retry_in" = "Lütfen yaklaşık olarak yeniden deneyin";
 "ai.usage.warning.critical" = "Kota neredeyse dolmak üzere.";
@@ -265,7 +265,7 @@
 "home.manager.empty" = "Her şey açık.";
 "home.manager.reminders.title" = "Hatırlatıcılar";
 "home.manager.rename_placeholder" = "Yeni başlık";
-"home.productivity.ask_anything" = "22kydwn'a herhangi bir şey sorun";
+"home.productivity.ask_anything" = "Skydown'a herhangi bir şey sorun";
 "home.productivity.collapse_summary" = "%d daha fazla · R%02d · T%02d · N%02d";
 "home.productivity.empty_notes" = "Yeni not yok";
 "home.productivity.empty_tasks" = "Açık görev yok";
@@ -287,7 +287,7 @@
 "home.sheet.add" = "Eklemek";
 "home.sheet.note.hint" = "Kısa bir başlık kullanın ve ilk satırı spesifik tutun.";
 "home.sheet.reminder.date_label" = "Vade tarihi:";
-"home.sheet.reminder.hint" = "Net bir başlık seçin, ardından tarih ve saati ayarlayın. 22kydwn, push planlama için tam zaman damgasını kullanır.";
+"home.sheet.reminder.hint" = "Net bir başlık seçin, ardından tarih ve saati ayarlayın. Skydown, push planlama için tam zaman damgasını kullanır.";
 "home.sheet.reminder.title_hint" = "Hatırlatma başlığı";
 "home.sheet.task.hint" = "Bir fiille başlayın ve onu eyleme geçirilebilir tutun. Örnek: Faturayı Alex'e gönder.";
 "home.task.due_sublabel" = "Vadesi gelmiş (isteğe bağlı)";
@@ -363,7 +363,7 @@
 "settings.admin.headers.home_detail" = "Ev detayı / hoş geldiniz metni";
 "settings.admin.headers.home_detail.placeholder" = "Değer, yön ve sonraki adımın yer aldığı daha uzun giriş kopyası.";
 "settings.admin.headers.home_eyebrow" = "Ana kaş";
-"settings.admin.headers.home_eyebrow.placeholder" = "örneğin 22kydwn'a hoş geldiniz";
+"settings.admin.headers.home_eyebrow.placeholder" = "örneğin Skydown'a hoş geldiniz";
 "settings.admin.headers.home_header" = "Ana sayfa başlığı";
 "settings.admin.headers.home_header.uploading" = "Ana sayfa başlığı uygulanıyor.";
 "settings.admin.headers.home_subtitle" = "Ana altyazı";
@@ -719,7 +719,7 @@
 "tasks.title" = "Görevler";
 "nav.title.ai" = "AI";
 "nav.title.music" = "Music";
-"music.hub.hero.eyebrow.fallback" = "22kydwn";
+"music.hub.hero.eyebrow.fallback" = "Skydown";
 "music.hub.hero.title.fallback" = "Music";
 "music.hub.hero.subtitle.fallback" = "One hub · three paths.";
 "music.hub.hero.detail.fallback" = "Catalog, releases, studio.";
@@ -796,7 +796,7 @@
 "agent.audio.player" = "Audio player";
 "agent.automation.workflow" = "Workflow";
 "agent.automation.workflow.personal" = "Personal workflow";
-"agent.bubble.assistant" = "22kydwn Agent";
+"agent.bubble.assistant" = "Skydown Agent";
 "agent.bubble.copied" = "Copied";
 "agent.bubble.copy" = "Copy";
 "agent.bubble.open_in_home" = "Open in Home";
@@ -841,7 +841,7 @@
 "agent.platform.tiktok" = "TikTok";
 "agent.platform.youtube" = "YouTube";
 "agent.primary.send" = "Send";
-"agent.progress.structuring" = "22kydwn Agent is structuring the answer…";
+"agent.progress.structuring" = "Skydown Agent is structuring the answer…";
 "agent.quick_starts" = "Quick starts";
 "agent.result.audio" = "Audio";
 "agent.result.file" = "File";
@@ -925,15 +925,15 @@
 
 /* sync_localizations: filled from en */
 "ai.bot.action.share_save" = "Share / save";
-"ai.bot.bubble.assistant" = "22kydwn Bot";
+"ai.bot.bubble.assistant" = "Skydown Bot";
 "ai.bot.chip.live" = "Live";
 "ai.bot.chip.memory" = "Memory";
 "ai.bot.chip.text_mode" = "Text";
 "ai.bot.chip.visual_mode" = "Visual";
 "ai.bot.hero.subtitle" = "Copy, release ideas, and visual prompts in one calm flow.";
-"ai.bot.hero.title" = "22kydwn AI";
+"ai.bot.hero.title" = "Skydown AI";
 "ai.bot.nav.title" = "Bot";
-"ai.bot.progress.building" = "22kydwn Bot is drafting a calm answer…";
+"ai.bot.progress.building" = "Skydown Bot is drafting a calm answer…";
 "ai.composer.format" = "Format";
 "ai.composer.generate" = "Generate";
 "ai.composer.picker.depth" = "Depth";
@@ -1012,7 +1012,7 @@
 "videohub.upload.title" = "Video upload";
 
 /* sync_localizations: filled from en */
-"profile.ai_toggle.subtitle" = "On sends AI prompts, optional attachments, recent context, account ID, usage metadata and outputs to changing AI providers through the 22kydwn AI gateway (including Google Gemini, NVIDIA, Mistral, Groq, Cloudflare, OpenRouter, Zhipu). Off blocks Bot, Visuals and Agent.";
+"profile.ai_toggle.subtitle" = "On sends AI prompts, optional attachments, recent context, account ID, usage metadata and outputs to changing AI providers through the Skydown AI gateway (including Google Gemini, NVIDIA, Mistral, Groq, Cloudflare, OpenRouter, Zhipu). Off blocks Bot, Visuals and Agent.";
 "profile.ai_toggle.title" = "Allow AI data sharing";
 "profile.edit.subtitle" = "Name, tagline, contact — live on your profile.";
 "profile.field.bio" = "Bio";

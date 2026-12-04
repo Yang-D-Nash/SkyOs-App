@@ -63,7 +63,7 @@ fun AppFAQDialog(onDismiss: () -> Unit) {
                             if (expanded == entry.id) {
                                 SelectionContainer { Text(entry.answer, modifier = Modifier.padding(horizontal = 12.dp)) }
                                 TextButton(onClick = {
-                                    val text = entry.question + "\n\n" + entry.answer + "\n\n22kydwn App-Hilfe · Stand " + AppFAQCatalog.version
+                                    val text = entry.question + "\n\n" + entry.answer + "\n\nSkydown App-Hilfe · Stand " + AppFAQCatalog.version
                                     try {
                                         val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
                                         context.startActivity(Intent.createChooser(send, "Antwort teilen"))

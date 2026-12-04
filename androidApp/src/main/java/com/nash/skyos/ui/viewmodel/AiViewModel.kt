@@ -856,14 +856,14 @@ class AiViewModel(
             FirebaseFunctionsException.Code.INVALID_ARGUMENT ->
                 "Die Anfrage braucht noch etwas mehr Kontext."
             else ->
-                "Der 22kydwn Bot ist gerade kurz pausiert."
+                "Der Skydown Bot ist gerade kurz pausiert."
         }
         else -> {
             val message = error.message?.takeIf { it.isNotBlank() }
             if (message?.contains("server responded with an error", ignoreCase = true) == true) {
                 "Der Visual-Server antwortet gerade unruhig. Bitte kurz erneut versuchen."
             } else {
-                message ?: "Der 22kydwn Bot ist gerade kurz pausiert."
+                message ?: "Der Skydown Bot ist gerade kurz pausiert."
             }
         }
         }
@@ -935,7 +935,7 @@ class AiViewModel(
             return false
         }
         if (!_uiState.value.isAiEnabled) {
-            _uiState.update { it.copy(errorMessage = "Der 22kydwn Bot ist gerade pausiert.") }
+            _uiState.update { it.copy(errorMessage = "Der Skydown Bot ist gerade pausiert.") }
             return false
         }
         return true

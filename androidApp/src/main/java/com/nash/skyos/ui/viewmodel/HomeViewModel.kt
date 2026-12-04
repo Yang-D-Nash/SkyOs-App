@@ -76,7 +76,7 @@ class HomeViewModel(
     /** Separate from [refreshGeneration]: a productivity-only reload must not drop a running full refresh. */
     private var productivityGeneration: Long = 0
 
-    /** 22kydwn Home notes auto-expire (align with creator-tier AI note retention messaging). */
+    /** Skydown Home notes auto-expire (align with creator-tier AI note retention messaging). */
     private val noteRetentionMillis: Long = 7L * 24L * 60L * 60L * 1000L
 
     private fun resString(resId: Int) = getApplication<Application>().getString(resId)

@@ -20,7 +20,7 @@ struct ProjectInquiryHandoffSection: View {
             (copy("name", "Name"), draft.name),
             (copy("email", "Email"), draft.email),
         ]
-        return ([copy("subject", "Project inquiry · 22kydwn")] + fields.compactMap { title, value in
+        return ([copy("subject", "Project inquiry · Skydown")] + fields.compactMap { title, value in
             let text = value.trimmingCharacters(in: .whitespacesAndNewlines)
             return text.isEmpty ? nil : "\(title):\n\(text)"
         }).joined(separator: "\n\n")
@@ -38,7 +38,7 @@ struct ProjectInquiryHandoffSection: View {
                         .textSelection(.enabled)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                ShareLink(item: message, subject: Text(copy("subject", "Project inquiry · 22kydwn"))) {
+                ShareLink(item: message, subject: Text(copy("subject", "Project inquiry · Skydown"))) {
                     Label(copy("share", "Choose app and recipient"), systemImage: "square.and.arrow.up")
                         .frame(minHeight: SkydownLayout.minimumTouchTarget)
                 }

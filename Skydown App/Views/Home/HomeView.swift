@@ -321,7 +321,7 @@ struct HomeViewContent: View {
                 .overlay { SkydownBrandWatermark(colorScheme: colorScheme) }
                 .ignoresSafeArea()
             }
-            .navigationTitle("22kydwn")
+            .navigationTitle("Skydown")
             .navigationBarTitleDisplayMode(.inline)
             .skydownNavigationChrome(colorScheme: colorScheme)
             .toolbar {

@@ -15,7 +15,7 @@ function sanitizeUsername(username, email, displayName = "") {
   const candidate = nonEmptyString(username) ||
     nonEmptyString(displayName) ||
     nonEmptyString(email).split("@")[0] ||
-    "22kydwn User";
+    "Skydown User";
   return candidate.length <= 32 ? candidate : candidate.slice(0, 32).trim();
 }
 

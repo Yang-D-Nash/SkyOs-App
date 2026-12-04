@@ -7,7 +7,7 @@
     <string name="attribution_auth">Authentication and sign-in</string>
     <string name="attribution_commerce">Store and checkout</string>
     <string name="attribution_ai">AI and automation tools</string>
-    <string name="brand_system_name">22kydwn</string>
+    <string name="brand_system_name">Skydown</string>
     <string name="brand_product_name">Skydown</string>
     <string name="brand_music_name">ZweiZwei / 22</string>
     <string name="brand_merch_name">Skydown x 22</string>
@@ -139,7 +139,7 @@
 
     <string name="auth_close">Close</string>
     <string name="auth_login_title">Sign in</string>
-    <string name="auth_login_welcome">Welcome to 22kydwn</string>
+    <string name="auth_login_welcome">Welcome to Skydown</string>
     <string name="auth_login_subtitle">Sign in to access your account and creator tools.</string>
     <string name="auth_entry_subtitle_ai">Live now: reminders with push, saved tasks and notes. Next: longer-lived profile memory and smarter follow-up automations.</string>
     <string name="auth_entry_subtitle_merch">Track orders and delivery in one place when you are ready.</string>
@@ -239,7 +239,7 @@
     <string name="ai_retry_in">Please retry in about</string>
     <string name="ai_next_step">Next step</string>
     <string name="ai_upgrade_hint">Upgrade hint</string>
-    <string name="ai_membership_sheet_title">22kydwn AI Membership</string>
+    <string name="ai_membership_sheet_title">Skydown AI Membership</string>
     <string name="ai_membership_sheet_subtitle">Choose Pro or Creator before AI generations run.</string>
     <string name="ai_membership_free_detail">Free: account, restore and plan overview. No AI generation.</string>
     <string name="ai_membership_pro_detail">Pro: Bot, standard visuals and daily limits for regular work.</string>
@@ -251,7 +251,7 @@
     <string name="membership_decide_later">Decide later</string>
     <string name="agent_empty_title">What should we build next?</string>
     <string name="agent_empty_subtitle">One clear task is enough. The agent structures the rest calmly.</string>
-    <string name="agent_workspace_hero_title">22kydwn Agent</string>
+    <string name="agent_workspace_hero_title">Skydown Agent</string>
     <string name="agent_workspace_hero_status_on">Agent on</string>
     <string name="agent_workspace_hero_status_off">Agent paused</string>
     <string name="agent_workspace_hero_body">For planning, structure, and calm execution.</string>
@@ -264,7 +264,7 @@
     <string name="agent_section_conversation">This thread</string>
     <string name="agent_section_conversation_sub">Where the agent refines the turn with you — same workspace, not a side chat.</string>
     <string name="agent_empty_first_step">Type below or pick a quick prompt. The agent keeps the run structured.</string>
-    <string name="agent_paused_title">22kydwn Agent paused</string>
+    <string name="agent_paused_title">Skydown Agent paused</string>
     <string name="agent_paused_subtitle">The rest of the app stays available. The agent continues once available again.</string>
     <string name="common_status_idle">Idle</string>
     <string name="common_save">Save</string>
@@ -301,7 +301,7 @@
     <string name="settings_membership_ops_rerun">Re-run similar experiment</string>
     <string name="settings_admin_headers_home_header_uploading">Home header is being applied.</string>
     <string name="settings_admin_headers_home_eyebrow">Home eyebrow</string>
-    <string name="settings_admin_headers_home_eyebrow_placeholder">e.g. Welcome to 22kydwn</string>
+    <string name="settings_admin_headers_home_eyebrow_placeholder">e.g. Welcome to Skydown</string>
     <string name="settings_admin_headers_home_title">Home title</string>
     <string name="settings_admin_headers_home_title_placeholder">e.g. Your space for music, store, and visuals</string>
     <string name="settings_admin_headers_home_subtitle">Home subtitle</string>
@@ -433,14 +433,14 @@
     <string name="landing_eyebrow_music">Music</string>
     <string name="landing_eyebrow_video">Video</string>
     <string name="landing_eyebrow_store">Store</string>
-    <string name="home_hero_title">22kydwn</string>
+    <string name="home_hero_title">Skydown</string>
     <string name="home_hero_live_count">%1$d/%2$d live</string>
     <string name="home_hero_detail">Open music, videos or merch.</string>
     <string name="home_productivity_today">Today</string>
     <string name="home_productivity_upcoming">Upcoming</string>
     <string name="home_productivity_open_tasks">Open Tasks</string>
     <string name="home_productivity_recent_notes">Recent Notes</string>
-    <string name="home_productivity_ask_anything">Ask 22kydwn anything</string>
+    <string name="home_productivity_ask_anything">Ask Skydown anything</string>
     <string name="home_productivity_empty_prompt">Aucun element actif pour le moment. Commencez avec un rappel, une tache ou une note rapide.</string>
     <string name="home_productivity_empty_today">No reminders due today</string>
     <string name="home_productivity_empty_upcoming">No upcoming reminders</string>
@@ -476,7 +476,7 @@
     <string name="home_owner_briefing_copy_label">Founder Briefing</string>
     <string name="home_productivity_quick_hint">Tap a shortcut to open a calm capture sheet on Home — no tab switch.</string>
     <string name="home_recovery_sync_paused">La synchronisation est actuellement en pause.</string>
-    <string name="home_sheet_reminder_hint">Pick a clear title, then set date and time. 22kydwn uses the exact timestamp for push scheduling.</string>
+    <string name="home_sheet_reminder_hint">Pick a clear title, then set date and time. Skydown uses the exact timestamp for push scheduling.</string>
     <string name="home_sheet_reminder_title_hint">Reminder title</string>
     <string name="home_sheet_reminder_when">When</string>
     <string name="home_sheet_reminder_pick_date">Set date</string>
@@ -697,9 +697,9 @@
     <string name="video_action_delete">Delete</string>
     <string name="video_inline_in_preview">In preview</string>
     <string name="video_inline_in_video">Direct in video</string>
-    <string name="video_reel_title_preview">22kydwn preview</string>
-    <string name="video_reel_title_reel">22kydwn reel</string>
-    <string name="video_reel_title_video">22kydwn video</string>
+    <string name="video_reel_title_preview">Skydown preview</string>
+    <string name="video_reel_title_reel">Skydown reel</string>
+    <string name="video_reel_title_video">Skydown video</string>
     <string name="video_reel_page_of">%1$d of %2$d</string>
     <string name="video_reel_swipe_hint">Swipe vertically through all clips</string>
     <string name="video_reel_preparing">Préparation du clip…</string>
@@ -740,7 +740,7 @@
     <string name="settings_automation_activepieces">Activepieces</string>
     <string name="settings_automation_n8n">n8n</string>
     <string name="settings_automation_workflow_name">Workflow name</string>
-    <string name="settings_automation_workflow_name_placeholder">e.g. 22kydwn owner flow</string>
+    <string name="settings_automation_workflow_name_placeholder">e.g. Skydown owner flow</string>
     <string name="settings_automation_activepieces_base_url">Activepieces base URL</string>
     <string name="settings_automation_activepieces_base_url_placeholder">https://cloud.activepieces.com</string>
     <string name="settings_automation_webhook_path">Webhook path</string>
@@ -1163,7 +1163,7 @@
 
     <!-- Payment provider admin (labels + status) -->
     <string name="settings_payments_stripe_account_hint_label">Stripe account / workspace</string>
-    <string name="settings_payments_stripe_account_hint_placeholder">e.g. 22kydwn merch workspace</string>
+    <string name="settings_payments_stripe_account_hint_placeholder">e.g. Skydown merch workspace</string>
     <string name="settings_payments_paypal_account_hint_label">PayPal.Me link or business email</string>
     <string name="settings_payments_paypal_account_hint_placeholder">e.g. https://paypal.me/yourname</string>
     <string name="settings_payments_klarna_account_hint_label">Klarna merchant / store ID</string>
@@ -1298,9 +1298,9 @@
     <string name="cart_email_item_color_part"> | Couleur : %1$s</string>
     <string name="cart_email_item_line">- %1$s | Taille : %2$s%3$s | Qté : %4$d | Prix : EUR %5$s</string>
     <string name="cart_email_country_default">Allemagne</string>
-    <string name="cart_email_body_template">Bonjour équipe 22kydwn,
+    <string name="cart_email_body_template">Bonjour équipe Skydown,
 
-Une nouvelle commande a été préparée dans 22kydwn.
+Une nouvelle commande a été préparée dans Skydown.
 
 Nom : %1$s
 E-mail : %2$s
@@ -1392,7 +1392,7 @@ Message :
     <string name="cart_route_callback">Le moyen de paiement suit par rappel.</string>
     <string name="cart_route_default">Route de paiement pour cette commande.</string>
     <string name="ai_sessions_title">AI chats</string>
-    <string name="ai_brand_title">22kydwn AI</string>
+    <string name="ai_brand_title">Skydown AI</string>
     <string name="ai_brand_subtitle">Copy, release ideas, and visual prompts in one calm flow.</string>
     <string name="ai_chip_live">Live</string>
     <string name="ai_chip_text">Text</string>
@@ -1434,7 +1434,7 @@ Message :
     <string name="ai_session_signal_mode">Mode</string>
     <string name="ai_session_signal_focus">Focus</string>
     <string name="ai_session_signal_memory">Memory</string>
-    <string name="ai_disabled_title">22kydwn bot paused</string>
+    <string name="ai_disabled_title">Skydown bot paused</string>
     <string name="ai_disabled_subtitle">The rest of the app stays usable — the bot follows once available again.</string>
     <string name="ai_prompt_library_title">Prompt library</string>
     <string name="ai_prompt_library_subtitle">Quick starts.</string>
@@ -1444,7 +1444,7 @@ Message :
     <string name="ai_prompt_eyebrow_shot">SHOT</string>
     <string name="ai_prompt_detail_start_now">Start now</string>
     <string name="ai_user_label_you">You</string>
-    <string name="ai_streaming_reply">22kydwn AI is responding…</string>
+    <string name="ai_streaming_reply">Skydown AI is responding…</string>
     <string name="ai_action_copy">Copy</string>
     <string name="ai_action_share">Share</string>
     <string name="ai_action_save">Save</string>
@@ -1652,7 +1652,7 @@ Message :
     <string name="agent_workflow_start">Start workflow</string>
     <string name="agent_workflow_attached">will be included</string>
     <string name="agent_workflow_provider">Activepieces</string>
-    <string name="agent_streaming_status">22kydwn Agent is structuring the response…</string>
+    <string name="agent_streaming_status">Skydown Agent is structuring the response…</string>
     <string name="agent_feedback_copied">Response copied.</string>
     <string name="agent_action_copy">Copy</string>
     <string name="agent_action_share">Share</string>
@@ -1865,8 +1865,8 @@ Message :
     <string name="ai_upgrade_hint_value">Upgrade hint: %1$s</string>
     <string name="ai_session_memory_detail">History remains active per account</string>
     <string name="video_original_title">Original</string>
-    <string name="video_original_mode_video">22kydwn video</string>
-    <string name="video_original_mode_web">22kydwn web</string>
+    <string name="video_original_mode_video">Skydown video</string>
+    <string name="video_original_mode_web">Skydown web</string>
     <string name="video_nav_forward">Forward</string>
     <string name="video_action_open_external">Open externally</string>
     <string name="video_nav_previous_clip">Previous clip</string>
@@ -1960,7 +1960,7 @@ Message :
     <string name="ai_visual_error_no_image_data">No image data in the response.</string>
     <string name="ai_visual_generated_fallback_text">Visual generated.</string>
     <string name="agent_error_offline">You are offline. The agent will continue once internet returns.</string>
-    <string name="agent_error_no_response">The 22kydwn agent did not return a response.</string>
+    <string name="agent_error_no_response">The Skydown agent did not return a response.</string>
     <string name="agent_result_ready_fallback">Your content is ready.</string>
     <!-- Round 5 localization additions -->
     <string name="auth_error_user_not_loaded">User could not be loaded.</string>
@@ -2013,7 +2013,7 @@ Message :
     <string name="spotify_error_api_with_code_payload">Spotify API error %1$d: %2$s</string>
     <string name="home_error_unknown_viewmodel_class">Unknown ViewModel class: %1$s</string>
     <string name="notification_channel_productivity_name" translatable="true">Reminders &amp; productivity</string>
-    <string name="notification_channel_productivity_description" translatable="true">Time-based reminders you create in 22kydwn Home.</string>
+    <string name="notification_channel_productivity_description" translatable="true">Time-based reminders you create in Skydown Home.</string>
     <string name="notification_productivity_reminder_title" translatable="true">Reminder</string>
     <string name="home_task_due_sublabel" translatable="true">Due (optional)</string>
     <string name="home_task_clear_due" translatable="true">Clear</string>

@@ -603,7 +603,7 @@ private struct AIWelcomePanel: View {
     var body: some View {
         SkydownWorldSectionHeader(
             colorScheme: colorScheme,
-            section: "22kydwn AI",
+            section: "Skydown AI",
             title: AppLocalized.text("ai.welcome.title", fallback: "Deine nächste Idee."),
             message: AppLocalized.text("ai.welcome.subtitle", fallback: "Schreib, was du vorhast. Wir machen den nächsten Schritt klar."),
             world: .intelligence,
@@ -823,7 +823,7 @@ private struct AIDisabledCard: View {
     let colorScheme: ColorScheme
     var body: some View {
         SkydownStatePanel(
-            title: AppLocalized.text("ai.bot.paused", fallback: "22kydwn Bot paused"),
+            title: AppLocalized.text("ai.bot.paused", fallback: "Skydown Bot paused"),
             message: AppLocalized.text("ai.bot.paused.detail", fallback: "The rest of the app stays available. The bot continues once re-enabled."),
             colorScheme: colorScheme, systemImage: "lock"
         )
@@ -953,14 +953,14 @@ private struct AIMessageBubble: View {
                 Text(
                     isUser
                         ? AppLocalized.text("agent.bubble.user", fallback: "You")
-                        : AppLocalized.text("ai.bot.bubble.assistant", fallback: "22kydwn Bot")
+                        : AppLocalized.text("ai.bot.bubble.assistant", fallback: "Skydown Bot")
                 )
                     .font(AppTypography.sectionEyebrow)
                     .foregroundColor(AppColors.secondaryText(for: colorScheme))
 
                 if replyActivity.isPlaceholder {
                     AIReplyActivityIndicator(activity: replyActivity,
-                        waitingText: AppLocalized.text("ai.bot.progress.building", fallback: "22kydwn Bot is drafting a calm answer…"),
+                        waitingText: AppLocalized.text("ai.bot.progress.building", fallback: "Skydown Bot is drafting a calm answer…"),
                         accent: AppColors.accent(for: colorScheme), colorScheme: colorScheme)
                 } else {
                     Text(message.text)

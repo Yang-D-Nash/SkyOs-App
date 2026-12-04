@@ -3474,6 +3474,4 @@ Owner: „der Umfang und das, was die KI kann – wie gut die insgesamt wird“,
 ## KI-Anbieter: Datennutzung geprüft (2026-12-05, lokal, nicht committet)
 
 - [x] Bewertung je Anbieter in `docs/compliance/KI_ANBIETER_DATENNUTZUNG_2026-12-05.md` (Web-Recherche, keine Rechtsberatung, Gateway-Konfiguration nicht eingesehen).
-- [ ] Gateway-Session: Zhipu und NVIDIA aus den Ketten nehmen, Mistral-Training aus, Groq-ZDR an, OpenRouter-Trainingsfilter an.
-- [ ] Owner: Google-Projekt EWR-Standort oder aktives Billing bestätigen.
-- [ ] Danach `privacy.md`, In-App-Datenschutz-Sheet und AVV-Register auf die verbleibenden Anbieter anpassen.
+- [x] Owner-Entscheidung 05.12.2026: Gateway und Anbieter bleiben unverändert. Folge: App und `privacy.md` sagen kein „kein Training auf deinen Eingaben“ zu; der Hinweis „keine sensiblen Daten teilen“ bleibt wichtig. Restrisiko vor öffentlichem Start mit dem Anwalt klären.

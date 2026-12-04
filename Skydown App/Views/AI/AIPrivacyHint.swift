@@ -61,7 +61,7 @@ struct AIPrivacyInfoSheet: View {
                   body: AppLocalized.text("ai.privacy.info.sent.body", fallback: "Your message, the recent chat, attachments and the instructions of your project or assistant go through the Skydown AI gateway to changing AI providers (such as Google Gemini, Mistral or Groq), only after you turned on AI.")),
             Point(id: "stored", icon: "clock.arrow.circlepath",
                   title: AppLocalized.text("ai.privacy.info.stored.title", fallback: "What is stored"),
-                  body: AppLocalized.text("ai.privacy.info.stored.body", fallback: "Your chat history for as long as you chose (1 to 30 days), then it is deleted automatically. Projects, assistants and your Co-Writer memory stay until you delete them.")),
+                  body: AppLocalized.text("ai.privacy.info.stored.body", fallback: "Your chat history for 1 to 30 days depending on your plan, then it is deleted automatically. Projects, assistants and your Co-Writer memory stay until you delete them.")),
             Point(id: "never", icon: "hand.raised",
                   title: AppLocalized.text("ai.privacy.info.never.title", fallback: "Please never share"),
                   body: AppLocalized.text("ai.privacy.info.never.body", fallback: "Passwords, PINs, full bank or card details, ID or tax numbers. The AI never asks for them. Health and other very personal details only if you really need to.")),

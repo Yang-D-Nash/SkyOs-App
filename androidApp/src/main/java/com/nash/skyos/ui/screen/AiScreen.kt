@@ -204,6 +204,7 @@ fun AiScreen(
     val workspaceState by workspaceViewModel.uiState.collectAsStateWithLifecycle()
     var showSidebar by rememberSaveable { mutableStateOf(false) }
     var workspaceEditor by remember { mutableStateOf<com.nash.skyos.ui.component.AiWorkspaceEditorTarget?>(null) }
+    var showKnowledge by rememberSaveable { mutableStateOf(false) }
     androidx.compose.runtime.LaunchedEffect(presentationUserID) {
         viewModel.workspaceSelectionProvider = workspaceViewModel::selection
         workspaceViewModel.configure(presentationUserID)
@@ -802,10 +803,19 @@ fun AiScreen(
             onDeleteAssistant = workspaceViewModel::deleteAssistant,
             onDismissError = workspaceViewModel::dismissError,
             onClose = { showSidebar = false },
+            onOpenKnowledge = { showKnowledge = true },
         )
     }
     androidx.activity.compose.BackHandler(enabled = showSidebar) { showSidebar = false }
     }
+    if (showKnowledge) com.nash.skyos.ui.component.AiKnowledgeSheet(
+        workspace = workspaceState,
+        chatCount = uiState.sessions.count { it.promptCount > 0 },
+        onEditProject = { workspaceEditor = com.nash.skyos.ui.component.AiWorkspaceEditorTarget.Project(it) },
+        onEditAssistant = { workspaceEditor = com.nash.skyos.ui.component.AiWorkspaceEditorTarget.Assistant(it) },
+        onDeleteAllChats = { viewModel.deleteAllConversations() },
+        onClose = { showKnowledge = false },
+    )
     workspaceEditor?.let { target ->
         com.nash.skyos.ui.component.AiWorkspaceEditorSheet(
             target = target,

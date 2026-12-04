@@ -3460,3 +3460,20 @@ Owner: „der Umfang und das, was die KI kann – wie gut die insgesamt wird“,
 - [x] Co-Writer auf 4.096 Tokens (05.12.2026, committet `8f2965c3` und gepusht): Zeitbudget 165 s ab Anfrage, ein Versuch bis 120 s, zweiter nur mit ≥ 30 s Rest; passt in die 180 s von Funktion und Apps.
 - [x] Deploy durch den Owner am 05.12.2026: `songwritingCoWriter` erfolgreich.
 - [ ] Offen: Texte nur de/en; gespeicherte Owner-Textanweisung in Firestore (falls vorhanden) ersetzt die neue Markenanweisung – der Kern-Assistent gilt trotzdem; kostenlose Anbieter im Gateway können Anfragen je nach deren Bedingungen weiterverwenden (Prüfung pro Anbieter offen).
+
+## „Das weiß die KI über dich“ und Einsteiger-Karten (2026-12-05, lokal, nicht committet)
+
+- [x] Neuer Eintrag in der KI-Seitenleiste (iOS `AIKnowledgeView`, Android `AiKnowledgeSheet`): Chatverlauf (Anzahl, Speicherdauer laut Tarif, „Alle Chats löschen“), Projekte, eigene Assistenten (antippen → bestehender Editor), Co-Writer-Gedächtnis (Stil-Profil, Bibliothek → „Dein Gedächtnis“), KI-Datenfreigabe mit „Was passiert mit meinen Daten?“ und „KI ausschalten“ (nicht für den Owner).
+- [x] Vier Einsteiger-Karten oben: Einfach fragen, Projekte, Eigene Assistenten, Co-Writer.
+- [x] Löschen und Ausschalten nur nach Bestätigung; Ausschalten auf Android an die Konto-Sitzung gebunden.
+- [x] Korrektur Datenschutz-Sheet: Verlauf „je nach Tarif 1 bis 30 Tage“ statt „so lange, wie du es gewählt hast“ (die Dauer legt der Tarif fest).
+- [x] Statische Checks grün (`check_ai_knowledge.mjs` neu), erwartet rot nur `check_apple_sandbox_signed_artifact`. iOS-Simulator und Android assembleDebug kompilieren. Kein Server-Deploy nötig.
+- [ ] Sichtprüfung angemeldet auf iPhone und Android.
+- [ ] Offen: Texte nur de/en; Einsteiger-Karten nur in dieser Ansicht, nicht beim ersten Öffnen des Chats.
+
+## KI-Anbieter: Datennutzung geprüft (2026-12-05, lokal, nicht committet)
+
+- [x] Bewertung je Anbieter in `docs/compliance/KI_ANBIETER_DATENNUTZUNG_2026-12-05.md` (Web-Recherche, keine Rechtsberatung, Gateway-Konfiguration nicht eingesehen).
+- [ ] Gateway-Session: Zhipu und NVIDIA aus den Ketten nehmen, Mistral-Training aus, Groq-ZDR an, OpenRouter-Trainingsfilter an.
+- [ ] Owner: Google-Projekt EWR-Standort oder aktives Billing bestätigen.
+- [ ] Danach `privacy.md`, In-App-Datenschutz-Sheet und AVV-Register auf die verbleibenden Anbieter anpassen.

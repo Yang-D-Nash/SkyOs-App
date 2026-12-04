@@ -14,6 +14,7 @@ struct AIWorkspaceSidebar: View {
     let onOpenCoWriter: (() -> Void)?
     let onEditProject: (AIWorkspaceProject?) -> Void
     let onEditAssistant: (AIWorkspaceAssistant?) -> Void
+    var onOpenKnowledge: (() -> Void)? = nil
     let onClose: () -> Void
 
     @State private var query = ""
@@ -44,6 +45,10 @@ struct AIWorkspaceSidebar: View {
                         row(title: AppLocalized.text("ai.sidebar.cowriter", fallback: "Co-Writer"), systemImage: "music.mic") {
                             onClose(); onOpenCoWriter()
                         }
+                    }
+                    if let onOpenKnowledge {
+                        row(title: AppLocalized.text("ai.knowledge.title", fallback: "What the AI knows about you"),
+                            systemImage: "person.text.rectangle") { onClose(); onOpenKnowledge() }
                     }
                     projectsSection
                     assistantsSection

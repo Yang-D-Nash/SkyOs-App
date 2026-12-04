@@ -38,6 +38,7 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.EditNote
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.outlined.AutoAwesome
+import androidx.compose.material.icons.outlined.Badge
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.CameraAlt
 import androidx.compose.material.icons.outlined.Campaign
@@ -158,6 +159,7 @@ fun AiWorkspaceSidebar(
     onDeleteAssistant: (AiWorkspaceAssistant) -> Unit,
     onDismissError: () -> Unit,
     onClose: () -> Unit,
+    onOpenKnowledge: (() -> Unit)? = null,
 ) {
     var query by remember { mutableStateOf("") }
     var limitNotice by remember { mutableStateOf<String?>(null) }
@@ -195,6 +197,10 @@ fun AiWorkspaceSidebar(
             if (onOpenCoWriter != null) item {
                 SidebarRow(stringResource(R.string.ai_sidebar_cowriter), Icons.Outlined.MusicNote, enabled = !isBusy,
                     onClick = { onClose(); onOpenCoWriter() })
+            }
+            if (onOpenKnowledge != null) item {
+                SidebarRow(stringResource(R.string.ai_knowledge_title), Icons.Outlined.Badge, enabled = true,
+                    onClick = { onClose(); onOpenKnowledge() })
             }
             item {
                 SidebarSectionHeader(stringResource(R.string.ai_sidebar_projects), stringResource(R.string.ai_sidebar_new_project),

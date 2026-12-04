@@ -22,6 +22,7 @@ struct AIView: View {
     @State private var followsLatestMessage = true
     /// Seitenleiste mit Projekten und eigenen Assistenten (Owner 04.12.2026).
     @StateObject private var workspaceStore = AIWorkspaceStore()
+    @State private var showingKnowledge = false
     @State private var showingSidebar = false
     @State private var workspaceEditor: AIWorkspaceEditorItem?
     private let showsNavigation: Bool
@@ -89,6 +90,11 @@ struct AIView: View {
             }
         }
         .overlay { sidebarOverlay }
+        .sheet(isPresented: $showingKnowledge) {
+            AIKnowledgeView(store: workspaceStore, chatCount: viewModel.sessions.filter { $0.promptCount > 0 }.count,
+                            onDeleteAllChats: { viewModel.deleteAllConversations() })
+                .skydownSheet(.form)
+        }
         .sheet(item: $workspaceEditor) { item in
             Group {
                 if item.kind == .project {
@@ -275,6 +281,7 @@ struct AIView: View {
                     onOpenCoWriter: onOpenCoWriter,
                     onEditProject: { workspaceEditor = .init(kind: .project, project: $0) },
                     onEditAssistant: { workspaceEditor = .init(kind: .assistant, assistant: $0) },
+                    onOpenKnowledge: { showingKnowledge = true },
                     onClose: { withAnimation(.snappy) { showingSidebar = false } })
             }
         }
